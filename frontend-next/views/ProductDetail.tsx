@@ -69,18 +69,6 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
         || await import("@/lib/api/entities").then(m => m.entities.Product.get(id));
       if (requestId !== productRequestId.current) return;
       if (p || !keep) setProduct(p);
-      // Check wishlist for authenticated users
-      try {
-        const { data } = await client.get(`/api/wishlists/check/${id}`);
-        if (requestId !== productRequestId.current) return;
-        setWishlisted(data.wishlisted);
-        try {
-          const { data: alerts } = await client.get("/api/wishlists/price-alerts");
-          if (requestId !== productRequestId.current) return;
-          const existing = alerts.find((a: any) => a.product_id === id);
-          if (existing) { setAlertActive(true); setAlertTarget(String(existing.target_price)); }
-        } catch { /* reviews and alerts are non-critical */ }
-      } catch { /* guests have no private wishlist state */ }
       if (p?.seller_id) {
         try {
           const { entities: entitiesApi } = await import("@/lib/api/entities");
@@ -89,9 +77,8 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
           if (profiles.length) setSeller(profiles[0]);
         } catch { /* seller details can be retried by reloading the product */ }
       }
-      if (p?.id) {
-        import("@/lib/api/entities").then(m => m.entities.Product.update(p.id, { view_count: (p.view_count || 0) + 1 })).catch(() => {});
-      }
+      // The view is counted by GET /api/products/:id above. The old extra
+      // PUT of view_count was refused for everyone but the owner (401/403).
     } catch (err) {
       // Otherwise surfaced by the empty product state.
       if (requestId === productRequestId.current) setSignInRequired(isSignInRequired(err));
@@ -103,7 +90,9 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
     loadProduct();
   }, [loadProduct]);
 
-  // Re-check wishlist when user logs in
+  // Wishlist and price alert for the signed-in user (also after signing in).
+  // Guests never call these private endpoints: each call was a 401 plus a
+  // failed token refresh on every product page they opened.
   useEffect(() => {
     if (!userId || !id) return;
     client.get(`/api/wishlists/check/${id}`)

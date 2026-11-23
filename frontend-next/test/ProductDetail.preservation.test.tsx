@@ -355,6 +355,8 @@ describe('Preservation: Existing ProductDetail Interactions Unchanged', () => {
    * Validates: Requirements 3.3
    */
   it('heart button click (wishlist on) calls client.delete with /api/wishlists/:id', async () => {
+    // Only a signed-in user has a wishlist (guests never load wishlist state).
+    signInAsBuyer();
     setupMocks(BASE_PRODUCT, { wishlisted: true });
     await renderAndWait();
 
