@@ -751,7 +751,8 @@ flag is off; `502 AI_PROVIDER_ERROR`
 when the provider fails (reported to Sentry, no provider detail returned).
 With Gemini, a busy model (429/5xx "high demand") is retried once and then
 `GEMINI_FALLBACK_MODEL` (default `gemini-flash-lite-latest`) is tried before
-the request fails.
+the request fails. A reply that takes longer than `AI_REQUEST_TIMEOUT_MS`
+(default 45 s) is cancelled and answered as `AI_PROVIDER_ERROR`.
 
 ### POST /api/ai/chat/stream
 Same body and checks, answered as Server-Sent Events: `delta` events

@@ -78,6 +78,14 @@ describe('AI assistant streaming', () => {
     expect(await screen.findByText(/ai\.apiFallback/)).toBeTruthy();
     expect(post).not.toHaveBeenCalled();
   });
+
+  it('shows the notice at once, without asking again, when the server reports a provider error', async () => {
+    apiFetch.mockResolvedValue(sseResponse([['error', { error: 'x', code: 'AI_PROVIDER_ERROR' }]]));
+    await ask('Hi');
+    expect(await screen.findByText(/ai\.apiFallback/)).toBeTruthy();
+    // Re-sending to /api/ai/chat would only repeat the same failing wait.
+    expect(post).not.toHaveBeenCalled();
+  });
 });
 
 describe('parseSseEvents', () => {
