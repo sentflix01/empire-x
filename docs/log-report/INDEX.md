@@ -5,6 +5,247 @@
 
 | Date | Type | Task | Report |
 |---|---|---|---|
+| 2026-11-24 | Maintenance | Merge pull request #286 from sentflix01/fix/a11y-signed-in-pages | [34e9490a1](2026-11-24-34e9490a1-merge-pull-request-286-from-sentflix01-fix-a11y-.md) |
+| 2026-11-24 | Maintenance | Merge pull request #284 from sentflix01/fix/csp-and-map-assets | [7f4c1dfeb](2026-11-24-7f4c1dfeb-merge-pull-request-284-from-sentflix01-fix-csp-a.md) |
+| 2026-11-24 | Bugfix | fix(a11y): badge counts in header link names; read notifications keep contrast | [7dac8eefd](2026-11-24-7dac8eefd-badge-counts-in-header-link-names-read-notificat.md) |
+| 2026-11-24 | Maintenance | Merge pull request #283 from sentflix01/fix/input-500s | [f4fca005b](2026-11-24-f4fca005b-merge-pull-request-283-from-sentflix01-fix-input.md) |
+| 2026-11-24 | Bugfix | fix(api): refuse out-of-range prices and malformed save ids with 4xx, not 500 | [286863307](2026-11-24-286863307-refuse-out-of-range-prices-and-malformed-save-id.md) |
+| 2026-11-24 | Maintenance | Merge pull request #285 from sentflix01/fix/landing-footer-legal-links | [79db638eb](2026-11-24-79db638eb-merge-pull-request-285-from-sentflix01-fix-landi.md) |
+| 2026-11-24 | Maintenance | Merge pull request #282 from sentflix01/fix/stories-respect-blocks | [8ab10f71a](2026-11-24-8ab10f71a-merge-pull-request-282-from-sentflix01-fix-stori.md) |
+| 2026-11-24 | Maintenance | chore(css-check): allow the SVG stroke-width attribute in the map pins | [ce4a1000d](2026-11-24-ce4a1000d-allow-the-svg-stroke-width-attribute-in-the-map-.md) |
+| 2026-11-24 | Bugfix | fix(a11y): signed-in seller pages pass axe WCAG 2.2 AA, now checked in CI | [3652031e4](2026-11-24-3652031e4-signed-in-seller-pages-pass-axe-wcag-2-2-aa-now-.md) |
+| 2026-11-24 | Bugfix | fix(legal): landing footer links every policy and shows who runs the site | [bf306b568](2026-11-24-bf306b568-landing-footer-links-every-policy-and-shows-who-.md) |
+| 2026-11-24 | Bugfix | fix(security): serve map assets ourselves and drop localhost from production CSP | [d13f8ca9c](2026-11-24-d13f8ca9c-serve-map-assets-ourselves-and-drop-localhost-fr.md) |
+| 2026-11-24 | Maintenance | Merge pull request #274 from sentflix01/dependabot/npm_and_yarn/frontend-next/testing-library/jest-dom-8.0.0 | [413cb57ba](2026-11-24-413cb57ba-merge-pull-request-274-from-sentflix01-dependabo.md) |
+| 2026-11-24 | Maintenance | Merge branch 'main' into dependabot/npm_and_yarn/frontend-next/testing-library/jest-dom-8.0.0 | [b30d9303c](2026-11-24-b30d9303c-merge-branch-main-into-dependabot-npm-and-yarn-f.md) |
+| 2026-11-24 | Maintenance | Merge pull request #273 from sentflix01/dependabot/npm_and_yarn/frontend-next/minor-and-patch-89f9de55a0 | [abb630450](2026-11-24-abb630450-merge-pull-request-273-from-sentflix01-dependabo.md) |
+| 2026-11-24 | Bugfix | fix(privacy): blocking now applies to stories | [244d4b31d](2026-11-24-244d4b31d-blocking-now-applies-to-stories.md) |
+| 2026-11-24 | Maintenance | Merge pull request #272 from sentflix01/dependabot/npm_and_yarn/backend/minor-and-patch-aa9f78f0ba | [b344aac8f](2026-11-24-b344aac8f-merge-pull-request-272-from-sentflix01-dependabo.md) |
+| 2026-11-24 | Maintenance | Merge branch 'main' into dependabot/npm_and_yarn/frontend-next/minor-and-patch-89f9de55a0 | [4c20d7cf2](2026-11-24-4c20d7cf2-merge-branch-main-into-dependabot-npm-and-yarn-f.md) |
+| 2026-11-24 | Maintenance | Merge branch 'main' into dependabot/npm_and_yarn/backend/minor-and-patch-aa9f78f0ba | [b2d08eae4](2026-11-24-b2d08eae4-merge-branch-main-into-dependabot-npm-and-yarn-b.md) |
+| 2026-11-23 | Maintenance | Merge pull request #280 from sentflix01/ci/e2e-parallel-landing | [f166c4263](2026-11-23-f166c4263-merge-pull-request-280-from-sentflix01-ci-e2e-pa.md) |
+| 2026-11-23 | Maintenance | Merge pull request #279 from sentflix01/fix/showroom-server-render | [28e26cbcb](2026-11-23-28e26cbcb-merge-pull-request-279-from-sentflix01-fix-showr.md) |
+| 2026-11-23 | Testing | test(e2e): open the page guide only once its lazy listener is ready | [4fec45f63](2026-11-23-4fec45f63-open-the-page-guide-only-once-its-lazy-listener-.md) |
+| 2026-11-23 | CI/CD | ci(e2e): run the journeys and the landing hero matrix as parallel jobs | [a5c0d5aa0](2026-11-23-a5c0d5aa0-run-the-journeys-and-the-landing-hero-matrix-as-.md) |
+| 2026-11-23 | Bugfix | fix(seo): render public business sites on the server | [e626616c4](2026-11-23-e626616c4-render-public-business-sites-on-the-server.md) |
+| 2026-11-23 | Maintenance | Merge pull request #278 from sentflix01/fix/sitemap-test-showrooms | [b0c5147cc](2026-11-23-b0c5147cc-merge-pull-request-278-from-sentflix01-fix-sitem.md) |
+| 2026-11-23 | Bugfix | fix(seo): list identical showroom copies once in the sitemap | [3fd87dca3](2026-11-23-3fd87dca3-list-identical-showroom-copies-once-in-the-sitem.md) |
+| 2026-11-23 | Maintenance | Merge pull request #277 from sentflix01/perf/profiles-visibility-batch | [c8bf4040d](2026-11-23-c8bf4040d-merge-pull-request-277-from-sentflix01-perf-prof.md) |
+| 2026-11-23 | Performance | perf(profiles): one plan-visibility query per list, not per profile | [4d7e9d8d6](2026-11-23-4d7e9d8d6-one-plan-visibility-query-per-list-not-per-profi.md) |
+| 2026-11-23 | Maintenance | Merge pull request #276 from sentflix01/perf/ai-guide-focused-prompt | [0cf7ab6ff](2026-11-23-0cf7ab6ff-merge-pull-request-276-from-sentflix01-perf-ai-g.md) |
+| 2026-11-23 | Performance | perf(ai): send the guide only the page and flow knowledge a question needs | [fa2c38bf0](2026-11-23-fa2c38bf0-send-the-guide-only-the-page-and-flow-knowledge-.md) |
+| 2026-11-23 | Maintenance | Merge pull request #275 from sentflix01/fix/ai-gemini-cut-off-answers | [b97c5a072](2026-11-23-b97c5a072-merge-pull-request-275-from-sentflix01-fix-ai-ge.md) |
+| 2026-11-23 | Bugfix | fix(ai): Gemini answers no longer stop mid-sentence | [b94ef98c9](2026-11-23-b94ef98c9-gemini-answers-no-longer-stop-mid-sentence.md) |
+| 2026-11-23 | Maintenance | Merge pull request #271 from sentflix01/feat/ai-anthropic-primary-fallback | [bfc2aeac8](2026-11-23-bfc2aeac8-merge-pull-request-271-from-sentflix01-feat-ai-a.md) |
+| 2026-11-23 | Maintenance | build(deps-dev): bump @testing-library/jest-dom in /frontend-next | [c380c69a0](2026-11-23-c380c69a0-bump-testing-library-jest-dom-in-frontend-next.md) |
+| 2026-11-23 | Maintenance | build(deps): bump the minor-and-patch group | [cd0b28761](2026-11-23-cd0b28761-bump-the-minor-and-patch-group.md) |
+| 2026-11-23 | Maintenance | build(deps): bump the minor-and-patch group in /backend with 7 updates | [cff3df772](2026-11-23-cff3df772-bump-the-minor-and-patch-group-in-backend-with-7.md) |
+| 2026-11-23 | Feature | feat(ai): optional backup provider (AI_FALLBACK_PROVIDER); Claude Haiku 5.5 default | [fdd2a812e](2026-11-23-fdd2a812e-optional-backup-provider-ai-fallback-provider-cl.md) |
+| 2026-11-23 | Maintenance | Merge pull request #270 from sentflix01/fix/ai-time-limit | [f4868f799](2026-11-23-f4868f799-merge-pull-request-270-from-sentflix01-fix-ai-ti.md) |
+| 2026-11-23 | Bugfix | fix(ai): time limit on every AI answer; no repeat request after a server error | [4808dca73](2026-11-23-4808dca73-time-limit-on-every-ai-answer-no-repeat-request-.md) |
+| 2026-11-23 | Bugfix | fix(ai): retry busy Gemini once, then fall back to gemini-flash-lite-latest (#269) | [22ca08510](2026-11-23-22ca08510-retry-busy-gemini-once-then-fall-back-to-gemini-.md) |
+| 2026-11-23 | Maintenance | Merge pull request #268 from sentflix01/docs/qa-audit-note | [075b0a9e8](2026-11-23-075b0a9e8-merge-pull-request-268-from-sentflix01-docs-qa-a.md) |
+| 2026-11-23 | Maintenance | Merge pull request #267 from sentflix01/fix/ux-confirm-tours-a11y | [3a61fc8a0](2026-11-23-3a61fc8a0-merge-pull-request-267-from-sentflix01-fix-ux-co.md) |
+| 2026-11-23 | Maintenance | Merge pull request #266 from sentflix01/i18n/amharic-review-sheet | [5b7747e7a](2026-11-23-5b7747e7a-merge-pull-request-266-from-sentflix01-i18n-amha.md) |
+| 2026-11-23 | Maintenance | Merge pull request #265 from sentflix01/feat/seo-profiles-marketplace | [90b0444c2](2026-11-23-90b0444c2-merge-pull-request-265-from-sentflix01-feat-seo-.md) |
+| 2026-11-23 | Maintenance | Merge pull request #264 from sentflix01/fix/guest-wishlist-calls | [f9285b5e0](2026-11-23-f9285b5e0-merge-pull-request-264-from-sentflix01-fix-guest.md) |
+| 2026-11-23 | Maintenance | Merge pull request #263 from sentflix01/feat/seo-product-ssr | [db15deb15](2026-11-23-db15deb15-merge-pull-request-263-from-sentflix01-feat-seo-.md) |
+| 2026-11-23 | Maintenance | Merge pull request #262 from sentflix01/fix/messages-layout | [641f993fb](2026-11-23-641f993fb-merge-pull-request-262-from-sentflix01-fix-messa.md) |
+| 2026-11-23 | Maintenance | Merge pull request #261 from sentflix01/feat/seo-structured-data | [2681d16fb](2026-11-23-2681d16fb-merge-pull-request-261-from-sentflix01-feat-seo-.md) |
+| 2026-11-23 | Maintenance | Merge pull request #260 from sentflix01/fix/lookup-cache-invalidation | [3383c25c1](2026-11-23-3383c25c1-merge-pull-request-260-from-sentflix01-fix-looku.md) |
+| 2026-11-23 | Maintenance | Merge pull request #259 from sentflix01/fix/app-pages-server-render | [e1b23d2e5](2026-11-23-e1b23d2e5-merge-pull-request-259-from-sentflix01-fix-app-p.md) |
+| 2026-11-23 | Maintenance | Merge pull request #258 from sentflix01/feat/seo-preview-api | [fd758f445](2026-11-23-fd758f445-merge-pull-request-258-from-sentflix01-feat-seo-.md) |
+| 2026-11-23 | Maintenance | Merge pull request #257 from sentflix01/perf/feed-web | [bcc1333cb](2026-11-23-bcc1333cb-merge-pull-request-257-from-sentflix01-perf-feed.md) |
+| 2026-11-23 | Maintenance | Merge pull request #256 from sentflix01/perf/auth-refresh | [403d2d8a8](2026-11-23-403d2d8a8-merge-pull-request-256-from-sentflix01-perf-auth.md) |
+| 2026-11-23 | Maintenance | Merge pull request #255 from sentflix01/perf/batched-lookups-api | [c6f85177e](2026-11-23-c6f85177e-merge-pull-request-255-from-sentflix01-perf-batc.md) |
+| 2026-11-23 | Maintenance | Merge pull request #254 from sentflix01/feat/ai-streaming-ui | [04630542b](2026-11-23-04630542b-merge-pull-request-254-from-sentflix01-feat-ai-s.md) |
+| 2026-11-23 | Maintenance | Merge pull request #253 from sentflix01/feat/ai-stream-endpoint | [f78e55d77](2026-11-23-f78e55d77-merge-pull-request-253-from-sentflix01-feat-ai-s.md) |
+| 2026-11-23 | Maintenance | Merge pull request #252 from sentflix01/feat/ai-stream-provider | [2b879be7f](2026-11-23-2b879be7f-merge-pull-request-252-from-sentflix01-feat-ai-s.md) |
+| 2026-11-23 | Maintenance | Merge pull request #251 from sentflix01/feat/ai-workspace-ui | [118933902](2026-11-23-118933902-merge-pull-request-251-from-sentflix01-feat-ai-w.md) |
+| 2026-11-23 | Maintenance | Merge pull request #250 from sentflix01/feat/ai-workspace-chat | [f2f5d9c62](2026-11-23-f2f5d9c62-merge-pull-request-250-from-sentflix01-feat-ai-w.md) |
+| 2026-11-23 | Maintenance | Merge pull request #249 from sentflix01/feat/ai-workspace-context | [d3db807ef](2026-11-23-d3db807ef-merge-pull-request-249-from-sentflix01-feat-ai-w.md) |
+| 2026-11-23 | Maintenance | Merge pull request #248 from sentflix01/fix/web-qa-audit | [573334acc](2026-11-23-573334acc-merge-pull-request-248-from-sentflix01-fix-web-q.md) |
+| 2026-11-23 | Maintenance | Merge pull request #247 from sentflix01/fix/reviews-cart-stock | [faccd530d](2026-11-23-faccd530d-merge-pull-request-247-from-sentflix01-fix-revie.md) |
+| 2026-11-23 | Maintenance | Merge pull request #246 from sentflix01/fix/ai-provider-errors | [95916c96c](2026-11-23-95916c96c-merge-pull-request-246-from-sentflix01-fix-ai-pr.md) |
+| 2026-11-23 | Documentation | docs(note): QA audit 2026-11-22 investigation and fix log | [03ef73780](2026-11-23-03ef73780-qa-audit-2026-11-22-investigation-and-fix-log.md) |
+| 2026-11-23 | Bugfix | fix(ux): confirm destructive actions, skip ends auto tours, reachable photo button, ETB samples | [3dbc355d6](2026-11-23-3dbc355d6-confirm-destructive-actions-skip-ends-auto-tours.md) |
+| 2026-11-23 | Maintenance | i18n: Amharic review sheet for 233 untranslated strings, and apply script | [f3f55d556](2026-11-23-f3f55d556-i18n-amharic-review-sheet-for-233-untranslated-s.md) |
+| 2026-11-23 | Feature | feat(seo): business profile titles; server-rendered marketplace; Amharic category fix | [6af956e3e](2026-11-23-6af956e3e-business-profile-titles-server-rendered-marketpl.md) |
+| 2026-11-23 | Bugfix | fix(web): guests no longer call private endpoints on product pages | [61649f26b](2026-11-23-61649f26b-guests-no-longer-call-private-endpoints-on-produ.md) |
+| 2026-11-23 | Feature | feat(seo): server-render public product pages | [7f0b9166b](2026-11-23-7f0b9166b-server-render-public-product-pages.md) |
+| 2026-11-23 | Bugfix | fix(web): messages fill the measured height; two columns on tablets | [48c9539fb](2026-11-23-48c9539fb-messages-fill-the-measured-height-two-columns-on.md) |
+| 2026-11-23 | Feature | feat(seo): Product and site JSON-LD; titles for public list pages | [ea197182e](2026-11-23-ea197182e-product-and-site-json-ld-titles-for-public-list-.md) |
+| 2026-11-23 | Bugfix | fix(web): clear cached feed lookups after profile/business writes, sign-in and mode switch | [f492c0394](2026-11-23-f492c0394-clear-cached-feed-lookups-after-profile-business.md) |
+| 2026-11-23 | Bugfix | fix(web): server-render app pages; real-only filter set before the first fetch | [d1e177cb6](2026-11-23-d1e177cb6-server-render-app-pages-real-only-filter-set-bef.md) |
+| 2026-11-23 | Feature | feat(api): share-preview fields for structured data; business preview | [e1174e85a](2026-11-23-e1174e85a-share-preview-fields-for-structured-data-busines.md) |
+| 2026-11-23 | Performance | perf(web): one lookup per feed page, prefetch nav on intent, no guide layout shift | [6cdf56b13](2026-11-23-6cdf56b13-one-lookup-per-feed-page-prefetch-nav-on-intent-.md) |
+| 2026-11-23 | Performance | perf(auth): one revocation query; parallel lookups on refresh | [6bf0e280f](2026-11-23-6bf0e280f-one-revocation-query-parallel-lookups-on-refresh.md) |
+| 2026-11-23 | Performance | perf(api): batched ?user_ids= and ?owner_ids= lookups | [b714c1e33](2026-11-23-b714c1e33-batched-user-ids-and-owner-ids-lookups.md) |
+| 2026-11-23 | Feature | feat(web): stream assistant replies with a Stop button and POST fallback | [d7c4a10ea](2026-11-23-d7c4a10ea-stream-assistant-replies-with-a-stop-button-and-.md) |
+| 2026-11-23 | Feature | feat(ai): POST /api/ai/chat/stream (Server-Sent Events) | [360f42a3a](2026-11-23-360f42a3a-post-api-ai-chat-stream-server-sent-events.md) |
+| 2026-11-23 | Feature | feat(ai): provider streaming for OpenAI, Gemini and Anthropic | [5034de6d3](2026-11-23-5034de6d3-provider-streaming-for-openai-gemini-and-anthrop.md) |
+| 2026-11-23 | Feature | feat(web): assistant shows sources, copy and follow-up suggestions | [dbafce022](2026-11-23-dbafce022-assistant-shows-sources-copy-and-follow-up-sugge.md) |
+| 2026-11-23 | Feature | feat(ai): /api/ai/chat answers from workspace data with cited sources and follow-ups | [deceb46cc](2026-11-23-deceb46cc-api-ai-chat-answers-from-workspace-data-with-cit.md) |
+| 2026-11-23 | Feature | feat(ai): read-only workspace snapshot for the assistant | [774179f78](2026-11-23-774179f78-read-only-workspace-snapshot-for-the-assistant.md) |
+| 2026-11-23 | Bugfix | fix(web): cart stock and labels, Amharic plurals, sitemap, logout clears local data, focus ring | [19a435b2e](2026-11-23-19a435b2e-cart-stock-and-labels-amharic-plurals-sitemap-lo.md) |
+| 2026-11-23 | Bugfix | fix(api): verified-purchase reviews, cart stock limits, demo visitors out of lists | [d9134f80c](2026-11-23-d9134f80c-verified-purchase-reviews-cart-stock-limits-demo.md) |
+| 2026-11-23 | Bugfix | fix(ai): working Gemini default, clear 503/502 codes, 5xx reported to Sentry | [a5a75e1f7](2026-11-23-a5a75e1f7-working-gemini-default-clear-503-502-codes-5xx-r.md) |
+| 2026-11-17 | Maintenance | Merge pull request #245 from sentflix01/fix/spotlight-feed-all-ticked-tabs | [55cc32967](2026-11-17-55cc32967-merge-pull-request-245-from-sentflix01-fix-spotl.md) |
+| 2026-11-17 | Maintenance | Spotlight: the feed card shows every ticked tab, like the preview | [d1790eb70](2026-11-17-d1790eb70-the-feed-card-shows-every-ticked-tab-like-the-pr.md) |
+| 2026-11-17 | Maintenance | Spotlight preview shows every ticked tab; Video plays in the card (#244) | [cfcf546c8](2026-11-17-cfcf546c8-spotlight-preview-shows-every-ticked-tab-video-p.md) |
+| 2026-11-16 | Maintenance | Merge pull request #243 from sentflix01/fix/spotlight-empty-sections-guidance | [8e68d309d](2026-11-16-8e68d309d-merge-pull-request-243-from-sentflix01-fix-spotl.md) |
+| 2026-11-16 | Maintenance | Spotlight: say what a ticked section needs, with "Fill it in" | [b1413dadb](2026-11-16-b1413dadb-say-what-a-ticked-section-needs-with-fill-it-in.md) |
+| 2026-11-16 | Maintenance | Merge pull request #242 from sentflix01/fix/spotlight-current-sections | [b93f833ee](2026-11-16-b93f833ee-merge-pull-request-242-from-sentflix01-fix-spotl.md) |
+| 2026-11-16 | Maintenance | Spotlight shows the owner's current sections, never template samples | [920d080d4](2026-11-16-920d080d4-spotlight-shows-the-owner-s-current-sections-nev.md) |
+| 2026-11-16 | Maintenance | Merge pull request #241 from sentflix01/chore/frontend-deps-minor-patch | [21c347c62](2026-11-16-21c347c62-merge-pull-request-241-from-sentflix01-chore-fro.md) |
+| 2026-11-16 | Maintenance | Merge branch 'main' into dependabot/npm_and_yarn/frontend-next/minor-and-patch-27179baa82 | [081e99410](2026-11-16-081e99410-merge-branch-main-into-dependabot-npm-and-yarn-f.md) |
+| 2026-11-16 | Maintenance | Merge pull request #240 from sentflix01/fix/landing-axe-after-theme-toggle | [4c408e76b](2026-11-16-4c408e76b-merge-pull-request-240-from-sentflix01-fix-landi.md) |
+| 2026-11-16 | Maintenance | Fix landing axe check timing and make scheduled jobs survive a timeout | [963a56c44](2026-11-16-963a56c44-fix-landing-axe-check-timing-and-make-scheduled-.md) |
+| 2026-11-16 | Maintenance | Merge pull request #237 from sentflix01/dependabot/npm_and_yarn/backend/minor-and-patch-4ddec40011 | [3118a3a4c](2026-11-16-3118a3a4c-merge-pull-request-237-from-sentflix01-dependabo.md) |
+| 2026-11-16 | Maintenance | Merge pull request #238 from sentflix01/dependabot/npm_and_yarn/backend/types/nodemailer-8.0.2 | [bc44bb657](2026-11-16-bc44bb657-merge-pull-request-238-from-sentflix01-dependabo.md) |
+| 2026-11-16 | Maintenance | build(deps): bump the minor-and-patch group | [6fa7e134c](2026-11-16-6fa7e134c-bump-the-minor-and-patch-group.md) |
+| 2026-11-16 | Maintenance | build(deps-dev): bump @types/nodemailer from 6.4.24 to 8.0.2 in /backend | [a0398a29f](2026-11-16-a0398a29f-bump-types-nodemailer-from-6-4-24-to-8-0-2-in-ba.md) |
+| 2026-11-16 | Maintenance | build(deps): bump the minor-and-patch group in /backend with 2 updates | [cb7b759fb](2026-11-16-cb7b759fb-bump-the-minor-and-patch-group-in-backend-with-2.md) |
+| 2026-11-15 | Maintenance | Studio colours: pick by sight and name, no colour codes (#236) | [b59136721](2026-11-15-b59136721-studio-colours-pick-by-sight-and-name-no-colour-.md) |
+| 2026-11-15 | Maintenance | Studio colours: pick by sight and name, no colour codes | [4781c78d2](2026-11-15-4781c78d2-studio-colours-pick-by-sight-and-name-no-colour-.md) |
+| 2026-11-15 | Maintenance | New-user audit + fixes: sign-up to first success in under a minute (#235) | [bc2e7ce03](2026-11-15-bc2e7ce03-new-user-audit-fixes-sign-up-to-first-success-in.md) |
+| 2026-11-15 | Maintenance | New-user audit: first visit to first success (report and scripts) (#234) | [9aa368cb3](2026-11-15-9aa368cb3-new-user-audit-first-visit-to-first-success-repo.md) |
+| 2026-11-15 | Maintenance | Spotlight preview never disappears; a live site's unpublished changes are kept (#233) | [50d5c3be3](2026-11-15-50d5c3be3-spotlight-preview-never-disappears-a-live-site-s.md) |
+| 2026-11-15 | Maintenance | Spotlight preview never disappears; a live site's unpublished changes are kept | [c71e2a45f](2026-11-15-c71e2a45f-spotlight-preview-never-disappears-a-live-site-s.md) |
+| 2026-11-15 | Maintenance | Studio: Spotlight Save button, undeformed controls platform-wide, Studio audit fixes (#230) | [442bc7ee5](2026-11-15-442bc7ee5-spotlight-save-button-undeformed-controls-platfo.md) |
+| 2026-11-15 | Maintenance | e2e: a published site's Studio button reads Update | [bb17c17b6](2026-11-15-bb17c17b6-e2e-a-published-site-s-studio-button-reads-updat.md) |
+| 2026-11-15 | Maintenance | Assistant and page-guide launchers stay below the top bar | [a707c1927](2026-11-15-a707c1927-assistant-and-page-guide-launchers-stay-below-th.md) |
+| 2026-11-15 | Maintenance | Merge remote-tracking branch 'origin/main' into claude/spotlight-colours-audit | [7746c02fc](2026-11-15-7746c02fc-merge-remote-tracking-branch-origin-main-into-cl.md) |
+| 2026-11-15 | Maintenance | Showroom card badge: 65% black scrim so it meets 4.5:1 on any header (#232) | [581b1324b](2026-11-15-581b1324b-showroom-card-badge-65-black-scrim-so-it-meets-4.md) |
+| 2026-11-14 | Maintenance | Landing hero: dark in both themes, left-aligned growing logo, slow repeating globe (#231) | [4d45473dd](2026-11-14-4d45473dd-landing-hero-dark-in-both-themes-left-aligned-gr.md) |
+| 2026-11-14 | Maintenance | DECISIONS: Spotlight Save, touch targets, Studio save and checks | [7993afd4d](2026-11-14-7993afd4d-spotlight-save-touch-targets-studio-save-and-che.md) |
+| 2026-11-14 | Maintenance | Studio audit: Spotlight Save button, undeformed controls, professional editor | [acaaed40f](2026-11-14-acaaed40f-studio-audit-spotlight-save-button-undeformed-co.md) |
+| 2026-11-14 | Maintenance | Studio: Feed Spotlight shows every chosen section in the owner's order, a visible preview, and any site colours | [15b64e6f8](2026-11-14-15b64e6f8-feed-spotlight-shows-every-chosen-section-in-the.md) |
+| 2026-11-14 | Maintenance | Landing hero: fits one screen on every device, a real turning globe, working theme and Start free (#229) | [77a1196db](2026-11-14-77a1196db-landing-hero-fits-one-screen-on-every-device-a-r.md) |
+| 2026-11-14 | Maintenance | Website builder audit: platform-owned customer reviews on every site, hardened create-showroom flow (#228) | [0037f4645](2026-11-14-0037f4645-website-builder-audit-platform-owned-customer-re.md) |
+| 2026-11-14 | Maintenance | Landing: big spinning logo alone above the headline (720° on load and on hover) (#227) | [0b0795c0f](2026-11-14-0b0795c0f-big-spinning-logo-alone-above-the-headline-720-o.md) |
+| 2026-11-14 | Maintenance | Landing hero for everyone: "Build it. Connect & share it. Buy or sell it." (#226) | [cf7607bc0](2026-11-14-cf7607bc0-landing-hero-for-everyone-build-it-connect-share.md) |
+| 2026-11-14 | Maintenance | Landing page: showroom-first hero, one type scale; builder video v2 (#225) | [5bc1462e2](2026-11-14-5bc1462e2-landing-page-showroom-first-hero-one-type-scale-.md) |
+| 2026-11-14 | Maintenance | Promo: builder video, build and change your website with no code (#224) | [5cacf004c](2026-11-14-5cacf004c-builder-video-build-and-change-your-website-with.md) |
+| 2026-11-13 | Maintenance | Feed banner: animation first, a slider fades the text in (#223) | [681fa0269](2026-11-13-681fa0269-feed-banner-animation-first-a-slider-fades-the-t.md) |
+| 2026-11-13 | Maintenance | Feed banner: the promo plays inside the banner, behind the text (#222) | [71fc16147](2026-11-13-71fc16147-feed-banner-the-promo-plays-inside-the-banner-be.md) |
+| 2026-11-13 | Maintenance | Nearest-first businesses, verified reviews, room bookings, free distance control, and promo videos (#207) | [a645e992a](2026-11-13-a645e992a-nearest-first-businesses-verified-reviews-room-b.md) |
+| 2026-11-13 | Maintenance | web-push 4 on Node 22, and push loading fails loudly (redo of #216) (#221) | [e688449d4](2026-11-13-e688449d4-web-push-4-on-node-22-and-push-loading-fails-lou.md) |
+| 2026-11-13 | Maintenance | google-auth-library 11 on Node 22 (redo of #215) (#220) | [52af6d175](2026-11-13-52af6d175-google-auth-library-11-on-node-22-redo-of-215-22.md) |
+| 2026-11-13 | Maintenance | Restore applied migrations so production deploys run again (#219) | [fda8d5d5e](2026-11-13-fda8d5d5e-restore-applied-migrations-so-production-deploys.md) |
+| 2026-11-13 | Maintenance | Run the backend and CI on Node 22 LTS (TD-029) (#218) | [f2bef2a8f](2026-11-13-f2bef2a8f-run-the-backend-and-ci-on-node-22-lts-td-029-218.md) |
+| 2026-11-13 | Maintenance | build(deps): bump the minor-and-patch group in /backend with 7 updates (#214) | [fde4702ba](2026-11-13-fde4702ba-bump-the-minor-and-patch-group-in-backend-with-7.md) |
+| 2026-11-13 | Maintenance | Quiet dotenv 18 in backend scripts; record TD-029 (Node 20 end of life) (#217) | [5e6aae460](2026-11-13-5e6aae460-quiet-dotenv-18-in-backend-scripts-record-td-029.md) |
+| 2026-11-13 | Maintenance | build(deps): bump the minor-and-patch group (#213) | [6b6e94956](2026-11-13-6b6e94956-bump-the-minor-and-patch-group-213.md) |
+| 2026-11-13 | Maintenance | Backend: dotenv 18 and Sentry 11 (replaces #100 and #99); remove missing Dependabot labels (#212) | [b040c01cf](2026-11-13-b040c01cf-dotenv-18-and-sentry-11-replaces-100-and-99-remo.md) |
+| 2026-11-13 | Maintenance | build(deps): bump framer-motion from 13.4.0 to 14.6.0 in /frontend-next (#167) | [fece61b59](2026-11-13-fece61b59-bump-framer-motion-from-13-4-0-to-14-6-0-in-fron.md) |
+| 2026-11-13 | Maintenance | build(deps): bump the minor-and-patch group across 1 directory with 18 updates (#181) | [c9e39685b](2026-11-13-c9e39685b-bump-the-minor-and-patch-group-across-1-director.md) |
+| 2026-11-13 | Maintenance | build(deps): bump react-i18next from 17.1.0 to 18.0.1 in /frontend-next (#210) | [e61d039bb](2026-11-13-e61d039bb-bump-react-i18next-from-17-1-0-to-18-0-1-in-fron.md) |
+| 2026-11-13 | Maintenance | build(deps): bump i18next from 26.5.4 to 27.1.0 in /frontend-next (#209) | [d3effd682](2026-11-13-d3effd682-bump-i18next-from-26-5-4-to-27-1-0-in-frontend-n.md) |
+| 2026-11-13 | Maintenance | build(deps): bump the minor-and-patch group across 1 directory with 2 updates (#208) | [4597b1c5d](2026-11-13-4597b1c5d-bump-the-minor-and-patch-group-across-1-director.md) |
+| 2026-11-13 | Maintenance | build(deps-dev): bump jsdom from 30.1.3 to 31.0.0 in /frontend-next (#211) | [8d9e777e0](2026-11-13-8d9e777e0-bump-jsdom-from-30-1-3-to-31-0-0-in-frontend-nex.md) |
+| 2026-11-13 | Maintenance | People get a rounded distance on the map and in search, never coordinates (#199) | [efecf6032](2026-11-13-efecf6032-people-get-a-rounded-distance-on-the-map-and-in-.md) |
+| 2026-11-13 | Maintenance | Skip TypeScript 7 and uuid 12+ updates until tooling supports them (#205) | [d29fd9666](2026-11-13-d29fd9666-skip-typescript-7-and-uuid-12-updates-until-tool.md) |
+| 2026-11-13 | Maintenance | Maximum lengths for text sent to the API (re-audit F-058, High) (#204) | [a4a26fd9a](2026-11-13-a4a26fd9a-maximum-lengths-for-text-sent-to-the-api-re-audi.md) |
+| 2026-11-12 | Bugfix | fix(auth): answer 503 AUTH_UNAVAILABLE when the user lookup fails (#203) | [782ec92a8](2026-11-12-782ec92a8-answer-503-auth-unavailable-when-the-user-lookup.md) |
+| 2026-11-12 | Maintenance | build(deps): bump the minor-and-patch group across 1 directory with 17 updates (#201) | [0cf750e4e](2026-11-12-0cf750e4e-bump-the-minor-and-patch-group-across-1-director.md) |
+| 2026-11-12 | Bugfix | fix(test): close DB pools per suite; return 503 when the auth check fails (#200) | [856f5c84f](2026-11-12-856f5c84f-close-db-pools-per-suite-return-503-when-the-aut.md) |
+| 2026-11-12 | Maintenance | Strict map screens (whole frontend at zero strict errors) + re-audit 2026-11-11 notes (#196) | [5cc9d73ca](2026-11-12-5cc9d73ca-strict-map-screens-whole-frontend-at-zero-strict.md) |
+| 2026-11-10 | Maintenance | Strict types for every non-map file; fix Telegram, Referral and Wallet screens (#195) | [5051b3658](2026-11-10-5051b3658-strict-types-for-every-non-map-file-fix-telegram.md) |
+| 2026-11-09 | Maintenance | Showrooms filter works in Amharic; formatted prices; strict types for profiles, Showrooms, Explore, Bookmarks (#194) | [1097a330c](2026-11-09-1097a330c-showrooms-filter-works-in-amharic-formatted-pric.md) |
+| 2026-11-09 | Maintenance | Open sites saved without sections; strict types for public showroom and coupons (#193) | [08ccf3a20](2026-11-09-08ccf3a20-open-sites-saved-without-sections-strict-types-f.md) |
+| 2026-11-09 | Maintenance | Business Analytics: revenue counts paid orders only (#192) | [8b43e389f](2026-11-09-8b43e389f-business-analytics-revenue-counts-paid-orders-on.md) |
+| 2026-11-09 | Maintenance | Business Analytics: show product saves; fix the business switcher (#191) | [e59b97564](2026-11-09-e59b97564-business-analytics-show-product-saves-fix-the-bu.md) |
+| 2026-11-09 | Maintenance | Fix Business Analytics revenue (added as text); strict types for Analytics and Profile (#190) | [3ddf47746](2026-11-09-3ddf47746-fix-business-analytics-revenue-added-as-text-str.md) |
+| 2026-11-09 | Maintenance | Strict TypeScript ratchet for the frontend; fix order photos and price formatting (#189) | [7ef6cb334](2026-11-09-7ef6cb334-strict-typescript-ratchet-for-the-frontend-fix-o.md) |
+| 2026-11-09 | Maintenance | Leave Demo with an explanation when the session has ended (#188) | [a55b73aff](2026-11-09-a55b73aff-leave-demo-with-an-explanation-when-the-session-.md) |
+| 2026-11-09 | Maintenance | Sharp vector logo, white-ring logo on blue, wordmark "o" (#187) | [b0d9e7437](2026-11-09-b0d9e7437-sharp-vector-logo-white-ring-logo-on-blue-wordma.md) |
+| 2026-11-08 | Maintenance | Small logo shows the globe; logo files versioned by name (#185) | [45ea768f9](2026-11-08-45ea768f9-small-logo-shows-the-globe-logo-files-versioned-.md) |
+| 2026-11-08 | Maintenance | Layering scale, strict TypeScript, OpenAPI, docs freshness; remove Task Log tab (#184) | [d64cc49a1](2026-11-08-d64cc49a1-layering-scale-strict-typescript-openapi-docs-fr.md) |
+| 2026-11-08 | Maintenance | Merge #183: logo in brand blue; audit close-out report | [53c6af2af](2026-11-08-53c6af2af-merge-183-logo-in-brand-blue-audit-close-out-rep.md) |
+| 2026-11-08 | Feature | feat(brand): recolour the logo to white on brand blue | [c003bb0e2](2026-11-08-c003bb0e2-recolour-the-logo-to-white-on-brand-blue.md) |
+| 2026-11-08 | Documentation | docs(audit): close-out report with production verification | [3d921920e](2026-11-08-3d921920e-close-out-report-with-production-verification.md) |
+| 2026-11-08 | Maintenance | Merge #180: audit fixes — colour system, accessibility, dependencies, docs | [756932dcb](2026-11-08-756932dcb-merge-180-audit-fixes-colour-system-accessibilit.md) |
+| 2026-11-07 | Feature | feat(design): one colour system — blue primary, violet secondary (F-046) | [195d93ea1](2026-11-07-195d93ea1-one-colour-system-blue-primary-violet-secondary-.md) |
+| 2026-11-07 | Feature | feat(legal): publish an accessibility statement; add a proprietary licence (F-055) | [ee509036c](2026-11-07-ee509036c-publish-an-accessibility-statement-add-a-proprie.md) |
+| 2026-11-07 | Maintenance | chore(lint): remove dead page-guide state and stale lint directives | [13d56b472](2026-11-07-13d56b472-remove-dead-page-guide-state-and-stale-lint-dire.md) |
+| 2026-11-07 | Bugfix | fix(landing): stop promoting a wallet and payments the platform no longer offers (F-047) | [ef157c6db](2026-11-07-ef157c6db-stop-promoting-a-wallet-and-payments-the-platfor.md) |
+| 2026-11-07 | Documentation | docs: bring engineering docs in line with the code (F-008) | [2f1249eb6](2026-11-07-2f1249eb6-bring-engineering-docs-in-line-with-the-code-f-0.md) |
+| 2026-11-07 | Maintenance | chore(deps): remove unused packages; drop Stripe hosts from the CSP (F-052) | [d7fde5dcf](2026-11-07-d7fde5dcf-remove-unused-packages-drop-stripe-hosts-from-th.md) |
+| 2026-11-07 | Bugfix | fix(deps): patch follow-redirects and nodemailer; empty the audit ignore list (F-021) | [0b60dfd21](2026-11-07-0b60dfd21-patch-follow-redirects-and-nodemailer-empty-the-.md) |
+| 2026-11-07 | Bugfix | fix(a11y): fix reflow at 320 px, password toggle size, forced colours (F-044) | [cc9a40a6a](2026-11-07-cc9a40a6a-fix-reflow-at-320-px-password-toggle-size-forced.md) |
+| 2026-11-06 | Documentation | docs(tests): record the flaky frontend test investigation (F-053) | [36725c305](2026-11-06-36725c305-record-the-flaky-frontend-test-investigation-f-0.md) |
+| 2026-11-06 | Bugfix | fix(products): require a business for every new product (F-033) | [6d7418dfe](2026-11-06-6d7418dfe-require-a-business-for-every-new-product-f-033.md) |
+| 2026-11-06 | Bugfix | fix(auth): give sign-in errors the standard error shape (F-007) | [1cf5fe88c](2026-11-06-1cf5fe88c-give-sign-in-errors-the-standard-error-shape-f-0.md) |
+| 2026-11-06 | Bugfix | fix(a11y): name the email verification code field (F-035) | [a37334d61](2026-11-06-a37334d61-name-the-email-verification-code-field-f-035.md) |
+| 2026-11-06 | Bugfix | fix(routing): send guests from product builder pages to sign-in (F-012) | [2c747d4fb](2026-11-06-2c747d4fb-send-guests-from-product-builder-pages-to-sign-i.md) |
+| 2026-11-07 | Maintenance | Merge #179: unblock the production deploy; audit fixes F-004, F-005, F-006, F-036 | [fd9eb8ed9](2026-11-07-fd9eb8ed9-merge-179-unblock-the-production-deploy-audit-fi.md) |
+| 2026-11-06 | Bugfix | fix(db): rename the migration ledger so deploys do not fail (F-009) | [7a9c0a5ca](2026-11-06-7a9c0a5ca-rename-the-migration-ledger-so-deploys-do-not-fa.md) |
+| 2026-11-06 | Documentation | docs(routing): describe the route visibility policy (F-036) | [9e98b822a](2026-11-06-9e98b822a-describe-the-route-visibility-policy-f-036.md) |
+| 2026-11-06 | Bugfix | fix(routing): show 404 for unknown URLs instead of sign-in (F-036) | [ac55109af](2026-11-06-ac55109af-show-404-for-unknown-urls-instead-of-sign-in-f-0.md) |
+| 2026-11-06 | Bugfix | fix(devops): add the console's missing error routes, drop the dead docs tab (F-006) | [136d7519d](2026-11-06-136d7519d-add-the-console-s-missing-error-routes-drop-the-.md) |
+| 2026-11-06 | Bugfix | fix(telegram): read the right table and add the settings routes (F-005) | [713d46086](2026-11-06-713d46086-read-the-right-table-and-add-the-settings-routes.md) |
+| 2026-11-06 | Bugfix | fix(auth): add the missing update-name route (F-004) | [b15a1beb2](2026-11-06-b15a1beb2-add-the-missing-update-name-route-f-004.md) |
+| 2026-11-06 | CI/CD | ci: make the secret scan blocking (F-024) | [23ab1859f](2026-11-06-23ab1859f-make-the-secret-scan-blocking-f-024.md) |
+| 2026-11-07 | Maintenance | Merge #178: international audit (Nov 2026) and fixes | [fa30c2e1b](2026-11-07-fa30c2e1b-merge-178-international-audit-nov-2026-and-fixes.md) |
+| 2026-11-06 | CI/CD | ci: allow the SQL upsert false positive in the secret scan (F-024) | [4ca967ac1](2026-11-06-4ca967ac1-allow-the-sql-upsert-false-positive-in-the-secre.md) |
+| 2026-11-06 | CI/CD | ci: allow the font-src CSP directive in the CSS check; list secret-scan findings | [071605f72](2026-11-06-071605f72-allow-the-font-src-csp-directive-in-the-css-chec.md) |
+| 2026-11-06 | Bugfix | fix(api): admin-only version board; minimal coupon validation answer with its own limit (F-023) | [4ecb392e8](2026-11-06-4ecb392e8-admin-only-version-board-minimal-coupon-validati.md) |
+| 2026-11-06 | CI/CD | ci: least-privilege tokens, SHA-pinned actions, secret scanning (F-022, F-024) | [fcb67a948](2026-11-06-fcb67a948-least-privilege-tokens-sha-pinned-actions-secret.md) |
+| 2026-11-06 | Bugfix | fix(security): revocation without Redis, legacy Chapa routes, sandbox return URLs (F-018, F-019, F-020) | [5619cb5fb](2026-11-06-5619cb5fb-revocation-without-redis-legacy-chapa-routes-san.md) |
+| 2026-11-06 | Bugfix | fix: page guide opens only on request by default; compliance docs no longer claim "Compliant" (F-031, F-054) | [5035ac993](2026-11-06-5035ac993-page-guide-opens-only-on-request-by-default-comp.md) |
+| 2026-11-06 | Testing | test(money): real-database tests for money paths; fix three bugs they found (F-051) | [ca26841d4](2026-11-06-ca26841d4-real-database-tests-for-money-paths-fix-three-bu.md) |
+| 2026-11-06 | CI/CD | ci(e2e): run all Chromium journeys as a blocking CI job (F-032) | [8af9a46ca](2026-11-06-8af9a46ca-run-all-chromium-journeys-as-a-blocking-ci-job-f.md) |
+| 2026-11-06 | Bugfix | fix(db): record applied migrations in schema_migrations (F-009) | [7ea00519a](2026-11-06-7ea00519a-record-applied-migrations-in-schema-migrations-f.md) |
+| 2026-11-06 | Feature | feat(auth): two-factor sign-in with authenticator apps, required for admins (F-017, part 2) | [8ea64b2d4](2026-11-06-8ea64b2d4-two-factor-sign-in-with-authenticator-apps-requi.md) |
+| 2026-11-06 | Bugfix | fix(auth): reject common passwords; require OTP_SALT in production (F-017, part 1) | [4edcb7eca](2026-11-06-4edcb7eca-reject-common-passwords-require-otp-salt-in-prod.md) |
+| 2026-11-06 | Performance | perf(frontend): drop the 1 MB intro video and the long splash (F-045) | [69620f861](2026-11-06-69620f861-drop-the-1-mb-intro-video-and-the-long-splash-f-.md) |
+| 2026-11-06 | Bugfix | fix(security): nonce-based script policy without unsafe-inline (F-016) | [d4cdf44c6](2026-11-06-d4cdf44c6-nonce-based-script-policy-without-unsafe-inline-.md) |
+| 2026-11-06 | Bugfix | fix(a11y): meet WCAG AA colour contrast in light and dark themes (F-041) | [ec0be9a46](2026-11-06-ec0be9a46-meet-wcag-aa-colour-contrast-in-light-and-dark-t.md) |
+| 2026-11-06 | Bugfix | fix(a11y): name every control and stop nesting interactive elements (F-043) | [8a0791a3e](2026-11-06-8a0791a3e-name-every-control-and-stop-nesting-interactive-.md) |
+| 2026-11-06 | Bugfix | fix(security): escape names in map marker labels (F-057) | [b50316aa0](2026-11-06-b50316aa0-escape-names-in-map-marker-labels-f-057.md) |
+| 2026-11-06 | Bugfix | fix(a11y): give every page a skip-link target, one main landmark and an h1 (F-042) | [a2c67d1cd](2026-11-06-a2c67d1cd-give-every-page-a-skip-link-target-one-main-land.md) |
+| 2026-11-06 | Bugfix | fix(api): answer 404/422 instead of 500 for malformed IDs and bodies (F-034) | [13bd1eb9e](2026-11-06-13bd1eb9e-answer-404-422-instead-of-500-for-malformed-ids-.md) |
+| 2026-11-06 | Documentation | docs: list /api/ai/status in the ProductCreate page notes (F-002) | [d20275b5d](2026-11-06-d20275b5d-list-api-ai-status-in-the-productcreate-page-not.md) |
+| 2026-11-06 | Bugfix | fix(orders): make delivery tracking load and save (F-003) | [b23d76684](2026-11-06-b23d76684-make-delivery-tracking-load-and-save-f-003.md) |
+| 2026-11-06 | Bugfix | fix(ai): add the product description route the AI button calls (F-002) | [9dd34ecc8](2026-11-06-9dd34ecc8-add-the-product-description-route-the-ai-button-.md) |
+| 2026-11-06 | Bugfix | fix(pwa): make the service worker install and cache only public static files (F-048) | [768fad41a](2026-11-06-768fad41a-make-the-service-worker-install-and-cache-only-p.md) |
+| 2026-11-06 | Bugfix | fix(privacy): redact guest order tokens and signed-link secrets from logs and Sentry (F-015) | [38ae1c657](2026-11-06-38ae1c657-redact-guest-order-tokens-and-signed-link-secret.md) |
+| 2026-11-06 | Bugfix | fix(privacy): keep identity documents private; delete files on account deletion (F-013, F-014) | [d30d50cf7](2026-11-06-d30d50cf7-keep-identity-documents-private-delete-files-on-.md) |
+| 2026-11-06 | Bugfix | fix(upload): add POST /api/upload/multiple for product photos (F-001) | [a1b9ec3a8](2026-11-06-a1b9ec3a8-add-post-api-upload-multiple-for-product-photos-.md) |
+| 2026-11-06 | Bugfix | fix(bookmarks): load saved items once instead of looping (F-040) | [96e486778](2026-11-06-96e486778-load-saved-items-once-instead-of-looping-f-040.md) |
+| 2026-11-06 | Documentation | docs(audit): Wave 5 and final report (F-051..F-056) | [2c8dc6fd7](2026-11-06-2c8dc6fd7-wave-5-and-final-report-f-051-f-056.md) |
+| 2026-11-06 | Documentation | docs(audit): Wave 4 accessibility, UX, performance (F-040..F-050) | [a9c23df2d](2026-11-06-a9c23df2d-wave-4-accessibility-ux-performance-f-040-f-050.md) |
+| 2026-11-05 | Documentation | docs(audit): fix output path in first-visit tour check | [d497dc1af](2026-11-05-d497dc1af-fix-output-path-in-first-visit-tour-check.md) |
+| 2026-11-05 | Documentation | docs(audit): keep Wave 3 browser checks with the audit | [504b8813f](2026-11-05-504b8813f-keep-wave-3-browser-checks-with-the-audit.md) |
+| 2026-11-05 | Documentation | docs(audit): fix F-035 evidence and Wave 3 status line | [4822234e2](2026-11-05-4822234e2-fix-f-035-evidence-and-wave-3-status-line.md) |
+| 2026-11-05 | Documentation | docs(audit): Wave 3 functional journeys (F-031..F-039) | [33f20bb80](2026-11-05-33f20bb80-wave-3-functional-journeys-f-031-f-039.md) |
+| 2026-11-05 | Documentation | docs(audit): production passive checks and Wave 2 summary | [648cd36c5](2026-11-05-648cd36c5-production-passive-checks-and-wave-2-summary.md) |
+| 2026-11-05 | Documentation | docs(audit): Wave 2 security and privacy findings (F-013..F-029) | [4e0b8e4b4](2026-11-05-4e0b8e4b4-wave-2-security-and-privacy-findings-f-013-f-029.md) |
+| 2026-11-05 | Documentation | docs(audit): Wave 1 inventory and first 12 findings | [f8766df18](2026-11-05-f8766df18-wave-1-inventory-and-first-12-findings.md) |
+| 2026-11-05 | Maintenance | chore(agents): add shared Claude Code setup and audit standards | [5ab9f974b](2026-11-05-5ab9f974b-add-shared-claude-code-setup-and-audit-standards.md) |
+| 2026-11-03 | Maintenance | Fix/international audit ux performance (#177) | [b9877bd22](2026-11-03-b9877bd22-fix-international-audit-ux-performance-177.md) |
+| 2026-11-03 | Maintenance | Fix/international audit ux performance (#176) | [97907cf29](2026-11-03-97907cf29-fix-international-audit-ux-performance-176.md) |
+| 2026-11-02 | Maintenance | Fix/international audit ux performance (#175) | [045309092](2026-11-02-045309092-fix-international-audit-ux-performance-175.md) |
+| 2026-11-02 | Maintenance | Fix/international audit ux performance (#174) | [93769087b](2026-11-02-93769087b-fix-international-audit-ux-performance-174.md) |
+| 2026-11-02 | Maintenance | Feat/spotlight preview tabs (#171) | [5ea6d1a41](2026-11-02-5ea6d1a41-feat-spotlight-preview-tabs-171.md) |
+| 2026-11-01 | Maintenance | build(deps): bump actions/upload-artifact from 4 to 7 (#170) | [0218498a9](2026-11-01-0218498a9-bump-actions-upload-artifact-from-4-to-7-170.md) |
+| 2026-11-01 | Maintenance | Feat/brand video logo (#169) | [bad23ca6e](2026-11-01-bad23ca6e-feat-brand-video-logo-169.md) |
+| 2026-10-26 | Feature | feat(notifications): 7-day history, and the page finally shows notifications (#165) | [56a743681](2026-10-26-56a743681-7-day-history-and-the-page-finally-shows-notific.md) |
+| 2026-10-26 | Bugfix | fix(upload): photos refused — check real content by file signature (#164) | [35be28716](2026-10-26-35be28716-photos-refused-check-real-content-by-file-signat.md) |
+| 2026-10-25 | Maintenance | Messages M7: two-person E2E on phone, iPhone, tablet and desktop (+3 bug fixes) (#161) | [b8a5b1f40](2026-10-25-b8a5b1f40-messages-m7-two-person-e2e-on-phone-iphone-table.md) |
+| 2026-10-25 | Bugfix | fix: show each person and chat once — one profile per person in every query (#162) | [71cde8877](2026-10-25-71cde8877-show-each-person-and-chat-once-one-profile-per-p.md) |
+| 2026-10-25 | Feature | feat(messages): M6 — groups and channels work end to end (#160) | [7e6421742](2026-10-25-7e6421742-m6-groups-and-channels-work-end-to-end-160.md) |
+| 2026-10-25 | Feature | feat(messages): M5 — rebuilt chat and inbox screens, split view, cleaner actions (#159) | [94d9ca2ae](2026-10-25-94d9ca2ae-m5-rebuilt-chat-and-inbox-screens-split-view-cle.md) |
+| 2026-10-25 | Bugfix | fix(chat): full-screen chat on phones sized to the visible screen; smooth Back (#158) | [4db6ba0b1](2026-10-25-4db6ba0b1-full-screen-chat-on-phones-sized-to-the-visible-.md) |
+| 2026-10-25 | Feature | feat(feed): same-size business cards with a sliding Spotlight strip (#157) | [d2dbb3d2e](2026-10-25-d2dbb3d2e-same-size-business-cards-with-a-sliding-spotligh.md) |
+| 2026-10-25 | Feature | feat(messages): M4 — every emoji for reactions, emoji in chat and comments, pinned bar (#156) | [2d2d0c310](2026-10-25-2d2d0c310-m4-every-emoji-for-reactions-emoji-in-chat-and-c.md) |
+| 2026-10-25 | Maintenance | Merge pull request #155 from sentflix01/feat/messages-business-inbox | [c3806da50](2026-10-25-c3806da50-merge-pull-request-155-from-sentflix01-feat-mess.md) |
+| 2026-10-25 | Feature | feat(messages): business inbox, context cards and quick replies (messaging M3) | [57b950e0d](2026-10-25-57b950e0d-business-inbox-context-cards-and-quick-replies-m.md) |
+| 2026-10-25 | Maintenance | Merge pull request #154 from sentflix01/feat/spotlight-redesign | [f60ed0cc0](2026-10-25-f60ed0cc0-merge-pull-request-154-from-sentflix01-feat-spot.md) |
+| 2026-10-24 | Feature | feat(spotlight): one selling section at its real size on every business card | [b8b9bfcfa](2026-10-24-b8b9bfcfa-one-selling-section-at-its-real-size-on-every-bu.md) |
+| 2026-10-24 | Maintenance | Merge pull request #153 from sentflix01/chore/protect-main | [328a3f2c3](2026-10-24-328a3f2c3-merge-pull-request-153-from-sentflix01-chore-pro.md) |
+| 2026-10-24 | CI/CD | ci: prepare main for branch protection | [f4be29ff2](2026-10-24-f4be29ff2-prepare-main-for-branch-protection.md) |
 | 2026-10-24 | Maintenance | Merge pull request #152 from sentflix01/fix/legal-identity-and-test-listings | [e77d15743](2026-10-24-e77d15743-merge-pull-request-152-from-sentflix01-fix-legal.md) |
 | 2026-10-24 | Bugfix | fix(legal): name sellers as recipients; state transfers without unverified safeguards | [4bba3bab5](2026-10-24-4bba3bab5-name-sellers-as-recipients-state-transfers-witho.md) |
 | 2026-10-24 | Bugfix | fix(legal): real operator details and a working contact; archive test listings | [e24012a41](2026-10-24-e24012a41-real-operator-details-and-a-working-contact-arch.md) |

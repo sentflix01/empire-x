@@ -15,16 +15,16 @@ Marketplace catalog: product listing/detail/create/edit/archive by sellers, imag
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/products/` | optional | 72 |
-| `GET` | `/api/products/mine` | auth | 176 |
-| `GET` | `/api/products/lookup/:code` | auth | 196 |
-| `POST` | `/api/products/import-image` | auth | 210 |
-| `POST` | `/api/products/scan-batch` | auth | 226 |
-| `GET` | `/api/products/:id` | optional | 288 |
-| `POST` | `/api/products/` | auth | 311 |
-| `PUT` | `/api/products/:id` | auth | 364 |
-| `DELETE` | `/api/products/:id` | auth | 447 |
-| `POST` | `/api/products/bulk-import` | auth | 459 |
+| `GET` | `/api/products/` | optional | 78 |
+| `GET` | `/api/products/mine` | auth | 185 |
+| `GET` | `/api/products/lookup/:code` | auth | 205 |
+| `POST` | `/api/products/import-image` | auth | 219 |
+| `POST` | `/api/products/scan-batch` | auth | 257 |
+| `GET` | `/api/products/:id` | optional | 325 |
+| `POST` | `/api/products/` | auth | 353 |
+| `PUT` | `/api/products/:id` | auth | 408 |
+| `DELETE` | `/api/products/:id` | auth | 491 |
+| `POST` | `/api/products/bulk-import` | auth | 503 |
 
 ## 4. What does it touch?
 

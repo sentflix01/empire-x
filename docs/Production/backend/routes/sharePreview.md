@@ -15,12 +15,13 @@ Newly introduced as part of recent development; see source and git history for t
 ## 3. What does it do?
 
 
-### Endpoints (2)
+### Endpoints (3)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/share-preview/showroom/:slug` | public | 43 |
-| `GET` | `/api/share-preview/product/:id` | public | 61 |
+| `GET` | `/api/share-preview/showroom/:slug` | public | 46 |
+| `GET` | `/api/share-preview/product/:id` | public | 71 |
+| `GET` | `/api/share-preview/business/:ownerId` | public | 107 |
 
 ## 4. What does it touch?
 
