@@ -739,7 +739,15 @@
     "startTourRequest": "Start a guided tour from the page I am viewing. Explain one verified area, then wait for me before continuing.",
     "endTour": "End tour",
     "tourEnded": "The guided tour has ended. You can ask me a question or start another tour from this page.",
-    "tourPageChanged": "The guided tour ended because you moved to another page. Start a new tour there if you’d like."
+    "tourPageChanged": "The guided tour ended because you moved to another page. Start a new tour there if you’d like.",
+    "smartSuggestion1": "Summarize my sales this month",
+    "smartSuggestion2": "Which of my products are low on stock?",
+    "smartSuggestion3": "Write a description for my newest product",
+    "smartSuggestion4": "Draft a post announcing a new arrival",
+    "sources": "Sources",
+    "copy": "Copy",
+    "copied": "Copied",
+    "send": "Send message"
   },
   "push": {
     "title": "Enable notifications",
