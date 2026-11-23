@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** September 22, 2026
+> **Last updated:** November 23, 2026
 > All variables listed here are set in **Render** (backend) or **Vercel** (frontend).
 > Never commit real secret values to git. This file documents keys and formats only.
 
@@ -112,7 +112,8 @@ Set at: Render → nodbusiness-backend → Environment
 |---|---|---|---|
 | `AI_PROVIDER` | `gemini` | No | Options: `openai`, `gemini`, `anthropic`. Default `openai`. |
 | `GEMINI_API_KEY` | `AIza...` | No* | Required if `AI_PROVIDER=gemini`. |
-| `GEMINI_MODEL` | `gemini-1.5-flash` | No | Default `gemini-1.5-flash`. |
+| `GEMINI_MODEL` | `gemini-flash-latest` | No | Default `gemini-flash-latest` (the `gemini-1.5-*` models are shut down). |
+| `GEMINI_FALLBACK_MODEL` | `gemini-flash-lite-latest` | No | Used when the main model is busy (Google answers 429/5xx "high demand"): one retry, then this model. Default `gemini-flash-lite-latest`; `none` turns it off. |
 | `OPENAI_API_KEY` | `sk-...` | No | Required if `AI_PROVIDER=openai`. |
 | `OPENAI_MODEL` | `gpt-3.5-turbo` | No | |
 | `ANTHROPIC_API_KEY` | `sk-ant-...` | No | Required if `AI_PROVIDER=anthropic`. |
