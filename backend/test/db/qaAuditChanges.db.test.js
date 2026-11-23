@@ -7,6 +7,7 @@ const request = require('supertest');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
+const { buildWorkspaceContext } = require('../../lib/aiWorkspaceContext');
 
 function buildApp() {
   const app = express();
@@ -67,5 +68,27 @@ describe('cart stock limit', () => {
     expect(tooMany.status).toBe(400);
     const ok = await request(app).put(`/api/cart/${add.body.id}`).set(auth(buyer)).send({ quantity: 10 });
     expect(ok.status).toBe(200);
+  });
+});
+
+describe('AI workspace snapshot', () => {
+  it('runs every query and reports the seller\'s own data and search hits', async () => {
+    const ctx = await buildWorkspaceContext({
+      userId: seller.id, realOnly: true, message: 'coffee sales',
+      page: '/products/[id]', entityId: shop.productId,
+    });
+    expect(ctx.text).toContain('Product on the current page');
+    expect(ctx.text).toContain('User\'s products');
+    expect(ctx.text).toMatch(/paid: 1 orders, 500 ETB/);
+    expect(ctx.text).toContain('Search results for: coffee');
+    expect(ctx.sources.some((s) => s.href === `/products/${shop.productId}`)).toBe(true);
+    // No query failed (each failure is logged and drops its section).
+    expect(ctx.text).not.toContain('None listed yet.');
+  });
+
+  it('shows a buyer their purchases, not the seller\'s sales', async () => {
+    const ctx = await buildWorkspaceContext({ userId: buyer.id, realOnly: true, message: 'my orders' });
+    expect(ctx.text).toContain('most recent purchases');
+    expect(ctx.text).not.toContain('most recent sales');
   });
 });
