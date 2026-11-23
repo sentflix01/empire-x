@@ -10574,7 +10574,40 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/sharePreview.ts:64"
+        "x-source": "backend/routes/sharePreview.ts:71"
+      }
+    },
+    "/api/share-preview/business/{ownerId}": {
+      "get": {
+        "operationId": "get_share_preview_business_ownerId",
+        "tags": [
+          "sharePreview"
+        ],
+        "summary": "GET /api/share-preview/business/{ownerId}",
+        "security": [],
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/routes/sharePreview.ts:107"
       }
     },
     "/api/showrooms": {
