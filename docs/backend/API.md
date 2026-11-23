@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-11-16
+Last reviewed: 2026-11-23
 
 > Base URL: `http://localhost:3001` (dev) · `https://api.nodbusiness.app` (production)
 > Frontend: `https://nodbusiness.app`
@@ -880,6 +880,10 @@ Get all reviews for a product.
 
 ### POST /api/reviews
 Create or update a review. Requires auth (one review per user per product).
+Verified purchase only: the reviewer needs an order for the product in status
+`paid`, `confirmed`, `processing`, `shipped`, `delivered` or `completed`,
+otherwise `403 REVIEW_REQUIRES_PURCHASE`. The order's id is stored with the
+review. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-23).
 
 **Request:**
 ```json

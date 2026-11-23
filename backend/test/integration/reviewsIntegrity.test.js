@@ -46,18 +46,36 @@ describe('POST /api/reviews integrity', () => {
       .mockResolvedValueOnce({ rows: [{ seller_id: 'seller-1' }] })
       .mockResolvedValueOnce({ rows: [] });
     const res = await request(buildApp()).post('/api/reviews').send({ product_id: 'p1', order_id: 'someone-elses', rating: 5 });
-    expect(res.status).toBe(400);
-    expect(pool.query.mock.calls[1][1]).toEqual(['someone-elses', 'buyer-1', 'p1']);
+    // Verified purchase only (QA audit 2026-11-22, D-02).
+    expect(res.status).toBe(403);
+    expect(res.body.code).toBe('REVIEW_REQUIRES_PURCHASE');
+    const [sql, params] = pool.query.mock.calls[1];
+    expect(sql).toMatch(/buyer_id=\$1 AND product_id=\$2/);
+    expect(params[0]).toBe('buyer-1');
+    expect(params[1]).toBe('p1');
+    expect(params[3]).toBe('someone-elses');
+  });
+
+  it('rejects a review from someone who never bought the product', async () => {
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ seller_id: 'seller-1' }] })
+      .mockResolvedValueOnce({ rows: [] });
+    const res = await request(buildApp()).post('/api/reviews').send({ product_id: 'p1', rating: 5 });
+    expect(res.status).toBe(403);
+    expect(pool.query).toHaveBeenCalledTimes(2);
   });
 
   it('accepts a buyer review and recalculates product stats', async () => {
     pool.query
       .mockResolvedValueOnce({ rows: [{ seller_id: 'seller-1' }] })
+      .mockResolvedValueOnce({ rows: [{ id: 'order-1' }] })
       .mockResolvedValueOnce({ rows: [{ id: 'r1', rating: 4 }] })
       .mockResolvedValueOnce({ rows: [] });
     const res = await request(buildApp()).post('/api/reviews').send({ product_id: 'p1', rating: 4, comment: 'Good' });
     expect(res.status).toBe(201);
-    expect(pool.query.mock.calls[1][0]).toMatch(/INSERT INTO reviews/);
-    expect(pool.query.mock.calls[2][0]).toMatch(/UPDATE products SET average_rating/);
+    expect(pool.query.mock.calls[1][0]).toMatch(/FROM orders/);
+    expect(pool.query.mock.calls[2][0]).toMatch(/INSERT INTO reviews/);
+    expect(pool.query.mock.calls[2][1][1]).toBe('order-1');
+    expect(pool.query.mock.calls[3][0]).toMatch(/UPDATE products SET average_rating/);
   });
 });

@@ -2738,7 +2738,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/cart.ts:62"
+        "x-source": "backend/routes/cart.ts:78"
       }
     },
     "/api/cart/add": {
@@ -2811,7 +2811,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/cart.ts:42"
+        "x-source": "backend/routes/cart.ts:49"
       },
       "delete": {
         "operationId": "delete_cart_itemId",
@@ -2849,7 +2849,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/cart.ts:55"
+        "x-source": "backend/routes/cart.ts:71"
       }
     },
     "/api/commission/my-commissions": {
@@ -9592,7 +9592,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:268"
+        "x-source": "backend/routes/profiles.ts:273"
       }
     },
     "/api/profiles": {
@@ -9645,7 +9645,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:231"
+        "x-source": "backend/routes/profiles.ts:236"
       }
     },
     "/api/profiles/me/upsert": {
@@ -9675,7 +9675,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:248"
+        "x-source": "backend/routes/profiles.ts:253"
       }
     },
     "/api/profiles/me/ticker": {
@@ -9705,7 +9705,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:286"
+        "x-source": "backend/routes/profiles.ts:291"
       }
     },
     "/api/profiles/follow/{targetUserId}": {
@@ -9748,7 +9748,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:312"
+        "x-source": "backend/routes/profiles.ts:317"
       }
     },
     "/api/proxy/{showroomId}/{sectionKey}": {
@@ -10134,7 +10134,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/reviews.ts:14"
+        "x-source": "backend/routes/reviews.ts:17"
       },
       "post": {
         "operationId": "post_reviews",
@@ -10162,7 +10162,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/reviews.ts:57"
+        "x-source": "backend/routes/reviews.ts:60"
       }
     },
     "/api/reviews/product/{productId}": {
@@ -10200,7 +10200,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/reviews.ts:40"
+        "x-source": "backend/routes/reviews.ts:43"
       }
     },
     "/api/reviews/{id}": {
@@ -10240,7 +10240,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/reviews.ts:90"
+        "x-source": "backend/routes/reviews.ts:104"
       }
     },
     "/api/rooms/{roomId}/availability": {
