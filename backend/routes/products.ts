@@ -12,6 +12,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
 import pool from '../db/pool';
+import { isValidCostPrice, isValidPrice, isValidStock } from '../lib/productLimits';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { checkTierLimit } from '../middleware/tierLimit';
 import { getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
@@ -288,8 +289,8 @@ router.post('/scan-batch', requireAuth, async (req: Request, res: Response) => {
       const price = Number(it.price);
       const stock = it.stock === undefined ? 1 : Number(it.stock);
       if (!title || title.length > 200) throw fail('Every new product needs a name');
-      if (!Number.isFinite(price) || price <= 0) throw fail(`Add a price for "${title}"`);
-      if (!Number.isInteger(stock) || stock < 0) throw fail('stock must be a whole number');
+      if (!isValidPrice(price)) throw fail(`Add a price for "${title}"`);
+      if (!isValidStock(stock)) throw fail('stock must be a whole number');
       let barcode: string | null = null;
       try { barcode = normaliseBarcode(it.barcode); } catch (e) { throw fail((e as Error).message); }
       if (barcode) {
@@ -355,7 +356,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
   const price = Number(body.price);
   const stock = body.stock === undefined ? 0 : Number(body.stock);
   if (!title || body.price == null) { res.status(400).json({ error: 'title and price are required' }); return; }
-  if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
+  if (!isValidPrice(price) || !isValidStock(stock)) {
     res.status(422).json({ error: 'price must be positive and stock must be a non-negative integer' }); return;
   }
   const data = pickProductFields(body);
@@ -413,10 +414,10 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     const body = req.body as Record<string, unknown>;
     const updates = pickProductFields(body);
     if (!Object.keys(updates).length) { res.status(400).json({ error: 'No updatable product fields provided' }); return; }
-    if (updates.price !== undefined && (!Number.isFinite(Number(updates.price)) || Number(updates.price) <= 0)) {
+    if (updates.price !== undefined && !isValidPrice(Number(updates.price))) {
       res.status(422).json({ error: 'price must be a positive number' }); return;
     }
-    if (updates.stock !== undefined && (!Number.isInteger(Number(updates.stock)) || Number(updates.stock) < 0)) {
+    if (updates.stock !== undefined && !isValidStock(Number(updates.stock))) {
       res.status(422).json({ error: 'stock must be a non-negative integer' }); return;
     }
     if (updates.status !== undefined && !['active', 'sold_out', 'draft', 'archived'].includes(String(updates.status))) {
@@ -548,7 +549,7 @@ router.post(
             continue;
           }
           const parsedPrice = Number(price);
-          if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+          if (!isValidPrice(parsedPrice)) {
             errors.push({ index: i, reason: 'price must be a positive number', data: product });
             continue;
           }
@@ -559,19 +560,19 @@ router.post(
           }
 
           const parsedStock = stock !== undefined && stock !== null && stock !== '' ? Number(stock) : 0;
-          if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+          if (!isValidStock(parsedStock)) {
             errors.push({ index: i, reason: 'stock must be a non-negative integer', data: product });
             continue;
           }
 
           const parsedCostPrice = cost_price !== undefined && cost_price !== null && cost_price !== '' ? Number(cost_price) : null;
-          if (cost_price !== undefined && cost_price !== null && cost_price !== '' && (!Number.isFinite(parsedCostPrice) || parsedCostPrice! < 0)) {
+          if (cost_price !== undefined && cost_price !== null && cost_price !== '' && !isValidCostPrice(parsedCostPrice!)) {
             errors.push({ index: i, reason: 'cost_price must be a non-negative number', data: product });
             continue;
           }
 
           const parsedMinStock = min_stock !== undefined && min_stock !== null && min_stock !== '' ? Number(min_stock) : 10;
-          if (!Number.isInteger(parsedMinStock) || parsedMinStock < 0) {
+          if (!isValidStock(parsedMinStock)) {
             errors.push({ index: i, reason: 'min_stock must be a non-negative integer', data: product });
             continue;
           }
