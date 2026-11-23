@@ -118,7 +118,8 @@ Set at: Render → nodbusiness-backend → Environment
 | `OPENAI_API_KEY` | `sk-...` | No | Required if `AI_PROVIDER=openai`. |
 | `OPENAI_MODEL` | `gpt-3.5-turbo` | No | |
 | `ANTHROPIC_API_KEY` | `sk-ant-...` | No | Required if `AI_PROVIDER=anthropic`. |
-| `ANTHROPIC_MODEL` | `claude-3-haiku-20240307` | No | |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | No | Default `claude-haiku-5-5`. |
+| `AI_FALLBACK_PROVIDER` | `gemini` | No | Backup provider (`openai`, `gemini` or `anthropic`, different from `AI_PROVIDER`, with its key set). Used only when the main provider is busy, unreachable or too slow; bad keys and bad requests still fail. Each switch is reported to Sentry (`action: fallback`). |
 
 ### Payments
 
