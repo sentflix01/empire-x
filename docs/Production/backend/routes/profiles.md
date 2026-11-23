@@ -15,17 +15,17 @@ User profile system: fetch/upsert profile rows, follow/unfollow toggle inside a 
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/profiles/me` | auth | 130 |
-| `GET` | `/api/profiles/by-user/:userId` | optional | 138 |
-| `GET` | `/api/profiles/me/follows` | auth | 152 |
-| `GET` | `/api/profiles/follows` | auth | 159 |
-| `GET` | `/api/profiles/:id` | optional | 166 |
-| `GET` | `/api/profiles/` | optional | 185 |
-| `POST` | `/api/profiles/` | auth | 228 |
-| `PUT` | `/api/profiles/me/upsert` | auth | 245 |
-| `PUT` | `/api/profiles/:id` | auth | 265 |
-| `PATCH` | `/api/profiles/me/ticker` | auth | 283 |
-| `POST` | `/api/profiles/follow/:targetUserId` | auth | 309 |
+| `GET` | `/api/profiles/me` | auth | 157 |
+| `GET` | `/api/profiles/by-user/:userId` | optional | 165 |
+| `GET` | `/api/profiles/me/follows` | auth | 179 |
+| `GET` | `/api/profiles/follows` | auth | 186 |
+| `GET` | `/api/profiles/:id` | optional | 193 |
+| `GET` | `/api/profiles/` | optional | 212 |
+| `POST` | `/api/profiles/` | auth | 264 |
+| `PUT` | `/api/profiles/me/upsert` | auth | 281 |
+| `PUT` | `/api/profiles/:id` | auth | 301 |
+| `PATCH` | `/api/profiles/me/ticker` | auth | 319 |
+| `POST` | `/api/profiles/follow/:targetUserId` | auth | 345 |
 
 ## 4. What does it touch?
 

@@ -17,9 +17,9 @@ Shopping cart: add/update/remove line items incl. variant selection, cart totals
 |---|---|---|---|
 | `GET` | `/api/cart/` | auth | 9 |
 | `POST` | `/api/cart/add` | auth | 21 |
-| `PUT` | `/api/cart/:itemId` | auth | 42 |
-| `DELETE` | `/api/cart/:itemId` | auth | 55 |
-| `DELETE` | `/api/cart/` | auth | 62 |
+| `PUT` | `/api/cart/:itemId` | auth | 49 |
+| `DELETE` | `/api/cart/:itemId` | auth | 71 |
+| `DELETE` | `/api/cart/` | auth | 78 |
 
 ## 4. What does it touch?
 

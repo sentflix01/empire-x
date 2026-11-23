@@ -11,13 +11,14 @@ Bookmark service powering the bookmarks store: toggle save/unsave for posts, pro
 ## 3. What does it do?
 
 
-### Endpoints (3)
+### Endpoints (4)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/saves/` | auth | 8 |
-| `POST` | `/api/saves/toggle` | auth | 64 |
-| `GET` | `/api/saves/check/:targetId` | auth | 79 |
+| `GET` | `/api/saves/` | auth | 9 |
+| `POST` | `/api/saves/toggle` | auth | 65 |
+| `GET` | `/api/saves/my-products` | auth | 87 |
+| `GET` | `/api/saves/check/:targetId` | auth | 107 |
 
 ## 4. What does it touch?
 
