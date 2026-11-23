@@ -66,21 +66,43 @@ async function guestMaySeeProfile(userId: unknown): Promise<boolean> {
 
 const SIGN_IN_FOR_PROFILE = { error: 'Sign in to see this profile.', code: SIGN_IN_REQUIRED };
 
-async function redactUnpaidBusinessProfile<T extends Record<string, unknown>>(profile: T, isOwner: boolean): Promise<T> {
-  if (profile.has_business_profile !== true) return redactContactFields(profile, isOwner);
+/**
+ * Owners among `userIds` whose business has a paid plan that is current (with
+ * a 24-hour grace period). One query for a whole list: checking each profile
+ * separately was the N+1 Sentry reported on GET /api/profiles?user_ids=
+ * (EMPIRE-X-BACKEND-6).
+ */
+async function ownersWithVisibleBusiness(userIds: unknown[]): Promise<Set<string>> {
+  if (!userIds.length) return new Set();
   const { rows } = await pool.query(
-    `SELECT EXISTS (
-       SELECT 1 FROM businesses b JOIN business_subscriptions bs ON bs.business_id=b.id
-       WHERE b.owner_id=$1 AND bs.tier <> 'freemium'
-         AND bs.current_period_end > NOW() - INTERVAL '24 hours'
-     ) AS visible`,
-    [profile.user_id],
+    `SELECT DISTINCT b.owner_id FROM businesses b JOIN business_subscriptions bs ON bs.business_id=b.id
+     WHERE b.owner_id = ANY($1::uuid[]) AND bs.tier <> 'freemium'
+       AND bs.current_period_end > NOW() - INTERVAL '24 hours'`,
+    [userIds],
   );
+  return new Set(rows.map((row: { owner_id: unknown }) => String(row.owner_id)));
+}
+
+function applyBusinessVisibility<T extends Record<string, unknown>>(profile: T, isOwner: boolean, visible: boolean): T {
   // The owner always sees their own business details until deletion on Day 10.
-  if (isOwner || rows[0]?.visible) return redactContactFields(profile, isOwner);
+  if (profile.has_business_profile !== true || isOwner || visible) return redactContactFields(profile, isOwner);
   const sanitized: Record<string, unknown> = { ...profile };
   for (const field of BUSINESS_PROFILE_FIELDS) sanitized[field] = field === 'has_business_profile' ? false : null;
   return sanitized as T;
+}
+
+/** Business details of unpaid plans are hidden from everyone but the owner. */
+async function redactUnpaidBusinessProfiles<T extends Record<string, unknown>>(profiles: T[], viewerId?: string): Promise<T[]> {
+  const toCheck = profiles
+    .filter((profile) => profile.has_business_profile === true && profile.user_id !== viewerId)
+    .map((profile) => profile.user_id);
+  const visible = await ownersWithVisibleBusiness([...new Set(toCheck)]);
+  return profiles.map((profile) => applyBusinessVisibility(profile, profile.user_id === viewerId, visible.has(String(profile.user_id))));
+}
+
+async function redactUnpaidBusinessProfile<T extends Record<string, unknown>>(profile: T, isOwner: boolean): Promise<T> {
+  const [safe] = await redactUnpaidBusinessProfiles([profile], isOwner ? String(profile.user_id) : undefined);
+  return safe;
 }
 
 function editableProfileFields(body: Record<string, unknown>): Record<string, unknown> {
@@ -197,7 +219,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
       const cached = await (redis as RedisClient).get(cacheKey);
       if (cached) {
         const parsed = JSON.parse(cached) as Array<Record<string, unknown>>;
-        const safe = await Promise.all(parsed.map(profile => redactUnpaidBusinessProfile(profile, profile.user_id === req.user?.id)));
+        const safe = await redactUnpaidBusinessProfiles(parsed, req.user?.id);
         res.set('X-Cache', 'HIT'); res.json(safe); return;
       }
     } catch { /* fall through */ }
@@ -232,7 +254,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
        ${whereClause} ORDER BY up.${sortCol} ${sortDir} LIMIT $${values.length}`,
       values,
     );
-    const safeRows = await Promise.all(rows.map(profile => redactUnpaidBusinessProfile(profile, profile.user_id === req.user?.id)));
+    const safeRows = await redactUnpaidBusinessProfiles(rows, req.user?.id);
     if (!redis.isNoOp && !includePrivateFields) (redis as RedisClient).setex(cacheKey, 60, JSON.stringify(safeRows)).catch(() => undefined);
     res.set('X-Cache', 'MISS');
     res.json(safeRows);

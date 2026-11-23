@@ -506,17 +506,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:135 |
-| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:143 |
-| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:157 |
-| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:164 |
-| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:171 |
-| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:190 |
-| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:242 |
-| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:259 |
-| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:279 |
-| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:297 |
-| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:323 |
+| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:157 |
+| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:165 |
+| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:179 |
+| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:186 |
+| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:193 |
+| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:212 |
+| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:264 |
+| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:281 |
+| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:301 |
+| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:319 |
+| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:345 |
 
 ## proxy — Public Proxy Route
 
