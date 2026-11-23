@@ -195,9 +195,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/cart/` | 🔒 auth | routes/cart.ts:9 |
 | `POST` | `/api/cart/add` | 🔒 auth | routes/cart.ts:21 |
-| `PUT` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:42 |
-| `DELETE` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:55 |
-| `DELETE` | `/api/cart/` | 🔒 auth | routes/cart.ts:62 |
+| `PUT` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:49 |
+| `DELETE` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:71 |
+| `DELETE` | `/api/cart/` | 🔒 auth | routes/cart.ts:78 |
 
 ## commission — Platform commission tracking
 
@@ -511,11 +511,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:162 |
 | `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:169 |
 | `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:188 |
-| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:231 |
-| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:248 |
-| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:268 |
-| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:286 |
-| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:312 |
+| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:236 |
+| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:253 |
+| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:273 |
+| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:291 |
+| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:317 |
 
 ## proxy — Public Proxy Route
 
@@ -552,10 +552,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/reviews/` | ⚪ optional | routes/reviews.ts:14 |
-| `GET` | `/api/reviews/product/:productId` | ⚪ optional | routes/reviews.ts:40 |
-| `POST` | `/api/reviews/` | 🔒 auth | routes/reviews.ts:57 |
-| `DELETE` | `/api/reviews/:id` | 🔒 auth | routes/reviews.ts:90 |
+| `GET` | `/api/reviews/` | ⚪ optional | routes/reviews.ts:17 |
+| `GET` | `/api/reviews/product/:productId` | ⚪ optional | routes/reviews.ts:43 |
+| `POST` | `/api/reviews/` | 🔒 auth | routes/reviews.ts:60 |
+| `DELETE` | `/api/reviews/:id` | 🔒 auth | routes/reviews.ts:104 |
 
 ## rooms — availability per night and closed nights for a room type.
 

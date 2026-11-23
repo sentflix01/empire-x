@@ -9,6 +9,9 @@ import { uuidParams } from '../lib/uuidParams';
 
 const router = Router();
 
+/** Order statuses that prove the reviewer actually bought the product. */
+const PURCHASED_ORDER_STATUSES = ['paid', 'confirmed', 'processing', 'shipped', 'delivered', 'completed'];
+
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['productId', 'id']);
 router.get('/', optionalAuth, async (req: Request, res: Response) => {
@@ -62,19 +65,30 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     const { rows: product } = await pool.query('SELECT seller_id FROM products WHERE id=$1', [product_id]);
     if (!product.length) { res.status(404).json({ error: 'Product not found' }); return; }
     if (product[0].seller_id === req.user!.id) { res.status(403).json({ error: 'You cannot review your own product' }); return; }
-    if (order_id != null) {
-      // An order reference must be the reviewer's own order for this product.
-      const { rows: order } = await pool.query(
-        'SELECT 1 FROM orders WHERE id=$1 AND buyer_id=$2 AND product_id=$3',
-        [order_id, req.user!.id, product_id],
-      );
-      if (!order.length) { res.status(400).json({ error: 'order_id does not match one of your orders for this product' }); return; }
+    // Verified purchase only (docs/trust-safety/CONTENT_POLICY.md, SPAM_PREVENTION.md):
+    // the reviewer must hold an order for this product that reached a paid state.
+    const orderParams: unknown[] = [req.user!.id, product_id, PURCHASED_ORDER_STATUSES];
+    let orderFilter = '';
+    if (order_id != null) { orderParams.push(order_id); orderFilter = `AND id=$${orderParams.length}`; }
+    const { rows: order } = await pool.query(
+      `SELECT id FROM orders WHERE buyer_id=$1 AND product_id=$2 AND status = ANY($3::text[]) ${orderFilter}
+       ORDER BY created_at DESC LIMIT 1`,
+      orderParams,
+    );
+    if (!order.length) {
+      res.status(403).json({
+        error: order_id != null
+          ? 'order_id does not match one of your paid orders for this product'
+          : 'Only buyers who have ordered and paid for this product can review it',
+        code: 'REVIEW_REQUIRES_PURCHASE',
+      });
+      return;
     }
     const { rows } = await pool.query(
       `INSERT INTO reviews (product_id, order_id, reviewer_id, rating, comment)
        VALUES ($1,$2,$3,$4,$5) ON CONFLICT (product_id, reviewer_id)
-       DO UPDATE SET rating=EXCLUDED.rating, comment=EXCLUDED.comment, updated_at=NOW() RETURNING *`,
-      [product_id, order_id ?? null, req.user!.id, rating, comment ?? null],
+       DO UPDATE SET rating=EXCLUDED.rating, comment=EXCLUDED.comment, order_id=EXCLUDED.order_id, updated_at=NOW() RETURNING *`,
+      [product_id, order[0].id, req.user!.id, rating, comment ?? null],
     );
     await pool.query(
       `UPDATE products SET average_rating=(SELECT AVG(rating) FROM reviews WHERE product_id=$1), review_count=(SELECT COUNT(*) FROM reviews WHERE product_id=$1) WHERE id=$1`,

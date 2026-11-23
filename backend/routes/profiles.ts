@@ -206,6 +206,11 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     if (user_id)      { values.push(user_id);      conditions.push(`up.user_id = $${values.length}`); }
     if (profile_type) { values.push(profile_type); conditions.push(`up.profile_type = $${values.length}`); }
     if (req.realOnly) conditions.push('u.is_seed = FALSE AND u.is_demo = FALSE');
+    // In demo mode, lists show the seeded sample people, never other visitors'
+    // temporary demo accounts (they cluttered "New message" with dozens of
+    // "Demo Visitor" rows and let strangers message each other). A direct
+    // lookup by user_id still works, so a visitor can load their own profile.
+    else if (!user_id) conditions.push('NOT (u.is_demo = TRUE AND u.is_seed = FALSE)');
     if (!req.user) conditions.push(GUEST_PROFILE_SQL);
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const lim = Math.min(parseInt(String(limit), 10) || 50, 500);

@@ -19,14 +19,21 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
 });
 
 router.post('/add', requireAuth, async (req: Request, res: Response) => {
-  const { product_id, quantity = 1 } = req.body as { product_id?: string; quantity?: number };
+  const { product_id } = req.body as { product_id?: string };
+  const quantity = Number((req.body as { quantity?: unknown }).quantity ?? 1);
   if (!product_id) { res.status(400).json({ error: 'product_id is required' }); return; }
+  if (!Number.isInteger(quantity) || quantity < 1) { res.status(400).json({ error: 'quantity must be a whole number of at least 1' }); return; }
   try {
     const { rows: products } = await pool.query('SELECT * FROM products WHERE id=$1', [product_id]);
     if (!products.length) { res.status(404).json({ error: 'Product not found' }); return; }
     const product = products[0] as Record<string, unknown>;
-    if (product.stock !== null && Number(product.stock) < quantity) {
-      res.status(400).json({ error: `Only ${product.stock} in stock` }); return;
+    // Count what is already in the cart, so repeated adds cannot pass the stock level.
+    const { rows: existing } = await pool.query(
+      'SELECT quantity FROM cart_items WHERE user_id=$1 AND product_id=$2', [req.user!.id, product_id],
+    );
+    const inCart = Number(existing[0]?.quantity ?? 0);
+    if (product.stock !== null && product.stock !== undefined && Number(product.stock) < inCart + quantity) {
+      res.status(400).json({ error: `Only ${product.stock} in stock`, code: 'INSUFFICIENT_STOCK', stock: Number(product.stock) }); return;
     }
     const { rows } = await pool.query(
       `INSERT INTO cart_items (user_id,product_id,quantity) VALUES ($1,$2,$3) ON CONFLICT (user_id,product_id) DO UPDATE SET quantity=cart_items.quantity+$3,updated_at=NOW() RETURNING *`,
@@ -40,9 +47,18 @@ router.post('/add', requireAuth, async (req: Request, res: Response) => {
 });
 
 router.put('/:itemId', requireAuth, async (req: Request, res: Response) => {
-  const { quantity } = req.body as { quantity?: number };
-  if (!quantity || quantity < 1) { res.status(400).json({ error: 'quantity must be >= 1' }); return; }
+  const quantity = Number((req.body as { quantity?: unknown }).quantity);
+  if (!Number.isInteger(quantity) || quantity < 1) { res.status(400).json({ error: 'quantity must be >= 1' }); return; }
   try {
+    const { rows: stockRows } = await pool.query(
+      'SELECT p.stock FROM cart_items ci JOIN products p ON p.id=ci.product_id WHERE ci.id=$1 AND ci.user_id=$2',
+      [req.params.itemId, req.user!.id],
+    );
+    if (!stockRows.length) { res.status(404).json({ error: 'Cart item not found' }); return; }
+    const stock = stockRows[0].stock as number | null;
+    if (stock !== null && stock !== undefined && Number(stock) < quantity) {
+      res.status(400).json({ error: `Only ${stock} in stock`, code: 'INSUFFICIENT_STOCK', stock: Number(stock) }); return;
+    }
     const { rows } = await pool.query(
       'UPDATE cart_items SET quantity=$1,updated_at=NOW() WHERE id=$2 AND user_id=$3 RETURNING *',
       [quantity, req.params.itemId, req.user!.id],

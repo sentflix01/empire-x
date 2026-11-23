@@ -1,0 +1,71 @@
+'use strict';
+
+/**
+ * Real-SQL checks for the QA audit changes (22 Nov 2026).
+ */
+const request = require('supertest');
+const express = require('express');
+const cookieParser = require('cookie-parser');
+const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
+
+function buildApp() {
+  const app = express();
+  app.use(express.json());
+  app.use(cookieParser());
+  for (const [path, mod] of [
+    ['/api/reviews', 'reviews'], ['/api/cart', 'cart'], ['/api/profiles', 'profiles'],
+    ['/api/businesses', 'businesses'], ['/api/share-preview', 'sharePreview'],
+  ]) app.use(path, require(`../../routes/${mod}`));
+  return app;
+}
+
+let app; let seller; let buyer; let other; let shop;
+
+beforeAll(async () => {
+  app = buildApp();
+  seller = await createUser();
+  buyer = await createUser();
+  other = await createUser();
+  shop = await createPublicBusiness(seller.id);
+  await pool.query(
+    `INSERT INTO orders (buyer_id, seller_id, product_id, product_title, quantity, total_price, currency, status)
+     VALUES ($1, $2, $3, 'DB Test Coffee', 2, 500, 'ETB', 'paid')`,
+    [buyer.id, seller.id, shop.productId],
+  );
+});
+
+afterAll(async () => {
+  for (const u of [buyer, other, seller]) if (u) await deleteUser(u.id);
+});
+
+const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
+
+describe('verified-purchase reviews', () => {
+  it('refuses a review without a paid order', async () => {
+    const res = await request(app).post('/api/reviews').set(auth(other)).send({ product_id: shop.productId, rating: 5 });
+    expect(res.status).toBe(403);
+    expect(res.body.code).toBe('REVIEW_REQUIRES_PURCHASE');
+  });
+
+  it('accepts a buyer and links the order', async () => {
+    const res = await request(app).post('/api/reviews').set(auth(buyer)).send({ product_id: shop.productId, rating: 4, comment: 'Good' });
+    expect(res.status).toBe(201);
+    expect(res.body.order_id).toBeTruthy();
+    const { rows: [p] } = await pool.query('SELECT review_count FROM products WHERE id = $1', [shop.productId]);
+    expect(p.review_count).toBe(1);
+  });
+});
+
+describe('cart stock limit', () => {
+  it('stops adds and updates above stock (10)', async () => {
+    const add = await request(app).post('/api/cart/add').set(auth(buyer)).send({ product_id: shop.productId, quantity: 8 });
+    expect(add.status).toBe(201);
+    const more = await request(app).post('/api/cart/add').set(auth(buyer)).send({ product_id: shop.productId, quantity: 3 });
+    expect(more.status).toBe(400);
+    expect(more.body.code).toBe('INSUFFICIENT_STOCK');
+    const tooMany = await request(app).put(`/api/cart/${add.body.id}`).set(auth(buyer)).send({ quantity: 16 });
+    expect(tooMany.status).toBe(400);
+    const ok = await request(app).put(`/api/cart/${add.body.id}`).set(auth(buyer)).send({ quantity: 10 });
+    expect(ok.status).toBe(200);
+  });
+});
