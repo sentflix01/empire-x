@@ -31,7 +31,7 @@
 ---
 
 ### TD-003: End-to-end test suite
-**Status:** Done (corrected 2026-11-07, audit F-008) — Playwright specs in `frontend-next/e2e/` run in the blocking "E2E — Chromium journeys" CI job against a real backend and Postgres (audit F-032).  
+**Status:** Done (corrected 2026-11-07, audit F-008) — Playwright specs in `frontend-next/e2e/` run in the blocking "E2E — …" CI jobs (journeys, and the landing hero in Chrome and in Safari's engine, in parallel since 2026-11-23) against a real backend and Postgres (audit F-032).  
 **Problem:** Backend API E2E coverage exists (`backend/test/e2e.test.js`), but there were no browser E2E tests for critical frontend flows.  
 **Fix:** Add Playwright tests for: registration → OTP → onboarding → create post → add product → checkout → view order.  
 **Impact:** Prevents regressions on every deploy.
