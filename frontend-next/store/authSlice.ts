@@ -1,5 +1,6 @@
 import { StateCreator } from 'zustand';
 import client, { clearToken, ensureFreshToken, getAccessToken } from '@/lib/api/client';
+import { clearUserLocalData } from '@/lib/clearUserLocalData';
 
 export interface User {
   id: string;
@@ -66,6 +67,7 @@ export const createAuthSlice: StateCreator<AuthSlice, [], [], AuthSlice> = (set)
   logout: (redirectTo?: string) => {
     client.post('/api/auth/logout').catch(() => {});
     clearToken();
+    clearUserLocalData();
     set({ user: null, isAuthenticated: false, error: null });
     if (typeof window !== 'undefined') {
       window.location.href = typeof redirectTo === 'string' ? redirectTo : '/login';

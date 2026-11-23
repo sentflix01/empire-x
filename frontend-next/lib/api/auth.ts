@@ -3,6 +3,7 @@
  * Uses storeToken/clearToken to keep cookie in sync for middleware.
  */
 import client, { storeToken, clearToken } from './client';
+import { clearUserLocalData } from '@/lib/clearUserLocalData';
 
 // Login and account recovery always start from the canonical Real identity.
 // The server treats this only as a request to clear any stale Demo selector;
@@ -99,6 +100,7 @@ export const auth = {
     // using the current account environment even if the caller immediately
     // changes the selected mode. Wait briefly so navigation cannot cancel it.
     clearToken();
+    clearUserLocalData();
     try {
       await client.post('/api/auth/logout', {}, { timeout: 5000 });
     } catch { /* local logout must still finish if the server is unavailable */ }

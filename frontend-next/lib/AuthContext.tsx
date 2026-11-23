@@ -2,6 +2,7 @@
 
 import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
 import client, { clearToken, ensureFreshToken, getAccessToken, DEMO_ENDED_EVENT } from '@/lib/api/client';
+import { clearUserLocalData } from '@/lib/clearUserLocalData';
 
 /** Where a visitor goes when their Demo practice session has ended. */
 export const DEMO_ENDED_REDIRECT = '/landing?demo=ended';
@@ -158,6 +159,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = (redirectTo?: string) => {
     // Clear local state immediately so the old account cannot remain visible.
     clearToken();
+    clearUserLocalData();
     setUser(null);
     setIsAuth(false);
     setAuthChecked(false);

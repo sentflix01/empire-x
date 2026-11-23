@@ -26,6 +26,7 @@ import NewChatMenu from '@/components/messaging/NewChatMenu';
 import NewMessageDialog from '@/components/messaging/NewMessageDialog';
 import ChoiceDialog from '@/components/messaging/ChoiceDialog';
 import { token } from '@/lib/colorTokens';
+import { CHAT_LIST_REFRESH_EVENT } from '@/lib/chatEvents';
 
 type Box = 'chats' | 'business' | 'requests' | 'archived';
 type Tab = Box | 'groups';
@@ -101,8 +102,15 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
       ['presence_updated', onPresence], ['typing_updated', onTyping],
     ];
     for (const [n, f] of events) socket.on(n, f as (...a: unknown[]) => void);
+    // Same-tab fallback: ChatRoom announces each message this user sends.
+    window.addEventListener(CHAT_LIST_REFRESH_EVENT, refresh);
     const poll = setInterval(() => void loadAll(true), 60_000);
-    return () => { for (const [n, f] of events) socket.off(n, f as (...a: unknown[]) => void); if (timer) clearTimeout(timer); clearInterval(poll); };
+    return () => {
+      for (const [n, f] of events) socket.off(n, f as (...a: unknown[]) => void);
+      window.removeEventListener(CHAT_LIST_REFRESH_EVENT, refresh);
+      if (timer) clearTimeout(timer);
+      clearInterval(poll);
+    };
   }, [user, me, loadAll]);
 
   // Presence for the people in your chats, once each; live updates keep it current.

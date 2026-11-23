@@ -41,6 +41,7 @@ import { messagePreview, type ChatMessage } from '@/lib/chatRules';
 import {
   enqueuePendingMessage, removePendingMessage, getPendingMessages, getAllPendingMessages,
 } from '@/lib/messageSendQueue';
+import { CHAT_LIST_REFRESH_EVENT } from '@/lib/chatEvents';
 
 const PAGE = 50;
 /** Queued (offline) messages being sent right now, so two "back online" signals don't send one twice. */
@@ -320,6 +321,10 @@ function ChatRoom() {
       setMessages((prev) => mergeById(prev.filter((m) => m.id !== temp.id), [data as ChatMessage]));
       // Replying to a message request accepts it.
       setConversation((c) => (c?.is_request ? { ...c, is_request: false } : c));
+      // Tell the chat list in this tab to refresh. The live socket event is the
+      // normal path, but it can be missed (blocked websockets, slow reconnect),
+      // and a brand-new chat must not stay hidden until the 60 s poll.
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(CHAT_LIST_REFRESH_EVENT));
     } catch (err) {
       setMessages((prev) => prev.map((m) => (m.id === temp.id ? { ...m, _failed: true } : m)));
       toast.error(apiErrorMessage(err, 'Message not sent'));
