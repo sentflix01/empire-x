@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **386** across **56** mounted modules · Generated: 2026-11-16
+> Endpoints: **386** across **56** mounted modules · Generated: 2026-11-23
 
 | Legend | Meaning |
 |---|---|
@@ -104,10 +104,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/ai/status` | 🌐 public | routes/ai.ts:50 |
-| `POST` | `/api/ai/generate` | 🔒 auth | routes/ai.ts:54 |
-| `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:90 |
-| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:111 |
+| `GET` | `/api/ai/status` | 🌐 public | routes/ai.ts:51 |
+| `POST` | `/api/ai/generate` | 🔒 auth | routes/ai.ts:55 |
+| `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:92 |
+| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:114 |
 
 ## auth — Authentication endpoints
 

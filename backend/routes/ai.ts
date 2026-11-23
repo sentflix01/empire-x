@@ -8,6 +8,7 @@ import { isEnabled } from '../lib/featureFlags';
 import { getRedis } from '../lib/redis';
 import type { ChatMessage } from '../lib/ai';
 import { buildAiGuideSystemPrompt, type AiGuideContext } from '../lib/aiGuidePrompt';
+import { captureServerError } from '../lib/sentry';
 
 const router = Router();
 
@@ -64,7 +65,8 @@ router.post('/generate', requireAuth, async (req: Request, res: Response) => {
     res.json({ text });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'AI generate error');
-    res.status(500).json({ error: 'AI generation failed. Please try again.' });
+    captureServerError(err, res, { feature: 'ai', action: 'generate', provider: process.env.AI_PROVIDER ?? 'openai' });
+    res.status(502).json({ error: 'AI generation failed. Please try again.', code: 'AI_PROVIDER_ERROR' });
   }
 });
 
@@ -104,13 +106,17 @@ router.post('/generate-description', requireAuth, async (req: Request, res: Resp
     res.json({ description: text.trim() });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'AI description error');
+    captureServerError(err, res, { feature: 'ai', action: 'description', provider: process.env.AI_PROVIDER ?? 'openai' });
     res.status(502).json({ error: 'AI could not write a description. Please try again.' });
   }
 });
 
 router.post('/chat', requireAuth, async (req: Request, res: Response) => {
+  if (!isConfigured()) {
+    res.status(503).json({ error: 'The AI guide is not available right now.', code: 'AI_NOT_CONFIGURED' }); return;
+  }
   if (!(await isEnabled('ai_chat', req.user!.id))) {
-    res.status(503).json({ error: 'AI chat is not enabled' }); return;
+    res.status(503).json({ error: 'AI chat is not enabled', code: 'AI_DISABLED' }); return;
   }
   if (!(await checkAiRateLimit(req.user!.id, 'chat', res))) return;
   const { messages, context, max_tokens } = req.body as {
@@ -155,8 +161,10 @@ router.post('/chat', requireAuth, async (req: Request, res: Response) => {
     // `reply` is the frontend contract; `text` is retained for older clients.
     res.json({ reply: text, text });
   } catch (err) {
-    logger.error({ err: (err as Error).message }, 'AI chat error');
-    res.status(500).json({ error: 'AI chat failed. Please try again.' });
+    logger.error({ err: (err as Error).message, provider: process.env.AI_PROVIDER ?? 'openai' }, 'AI chat error');
+    captureServerError(err, res, { feature: 'ai', action: 'chat', provider: process.env.AI_PROVIDER ?? 'openai' });
+    // 502: the upstream AI provider failed, not this server.
+    res.status(502).json({ error: 'The AI guide could not answer right now. Please try again shortly.', code: 'AI_PROVIDER_ERROR' });
   }
 });
 

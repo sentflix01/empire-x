@@ -975,7 +975,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/ai.ts:50"
+        "x-source": "backend/routes/ai.ts:51"
       }
     },
     "/api/ai/generate": {
@@ -1005,7 +1005,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/ai.ts:54"
+        "x-source": "backend/routes/ai.ts:55"
       }
     },
     "/api/ai/generate-description": {
@@ -1035,7 +1035,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/ai.ts:90"
+        "x-source": "backend/routes/ai.ts:92"
       }
     },
     "/api/ai/chat": {
@@ -1065,7 +1065,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/ai.ts:111"
+        "x-source": "backend/routes/ai.ts:114"
       }
     },
     "/api/auth/register": {
