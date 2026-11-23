@@ -107,8 +107,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/ai/status` | 🌐 public | routes/ai.ts:53 |
 | `POST` | `/api/ai/generate` | 🔒 auth | routes/ai.ts:57 |
 | `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:94 |
-| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:210 |
-| `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:236 |
+| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:215 |
+| `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:241 |
 
 ## auth — Authentication endpoints
 

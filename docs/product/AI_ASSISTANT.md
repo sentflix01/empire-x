@@ -1,5 +1,7 @@
 # Nodbusiness AI Guide
 
+Last reviewed: 2026-11-23
+
 ## Purpose
 
 The signed-in in-app AI assistant provides page-aware navigation and product guidance, including an optional conversational tour. It cannot perform account actions, orders, refunds, messages, or support escalation for the user.
@@ -7,6 +9,8 @@ The signed-in in-app AI assistant provides page-aware navigation and product gui
 ## Prompt source
 
 `backend/lib/aiGuidePrompt.ts` is the canonical system prompt used by `POST /api/ai/chat`. The detailed discovery report in `note/2026-10-19-ai-tour-guide-discovery.md`, Section D, is its review copy and should be kept synchronized when prompt behavior changes.
+
+Each question is sent a focused copy (`backend/lib/aiGuideFocus.ts`). The core sections always go in full; PAGE-BY-PAGE and FLOWS entries go in only when their subject matches the topics of the last three user messages or the current page, and TOUR MODE only during a tour or when the user asks about one. Lines are only selected, never edited, so Section D stays a full copy of the canonical prompt. When the question names no known topic (a vague follow-up, or a question in Amharic), the full prompt is sent. This cuts the guide prompt by about a third for common questions; `backend/__tests__/aiGuideFocus.test.ts` pins the facts each common question must keep. When adding a page or flow entry, start it with the subject it covers (as the existing entries do), or it is treated as general guidance and always sent.
 
 The backend owns the system prompt. Client-provided `system_prompt` values are ignored. The chat API accepts user/assistant messages only; callers cannot add system messages. The guide prompt applies for OpenAI, Google Gemini, and Anthropic through the shared AI provider adapter.
 
