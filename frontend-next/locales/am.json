@@ -511,7 +511,10 @@
     "orderPlaced": "ትዕዛዝ ተመዝግቧል! የመስመር ላይ ክፍያ ገና አልተዘጋጀም — ሲደርስ ይክፈሉ።",
     "ordersPlaced": "{{count}} ትዕዛዞች ተመዝግበዋል። የመስመር ላይ ክፍያ ገና አልተዘጋጀም — ሲደርስ ይክፈሉ።",
     "checkoutFailed": "ክፍያው አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
-    "partialCheckout": "{{placed}} ትዕዛዝ ተመዝግቧል፤ ቀሪዎቹ አልተሳኩም: {{reason}}"
+    "partialCheckout": "{{placed}} ትዕዛዝ ተመዝግቧል፤ ቀሪዎቹ አልተሳኩም: {{reason}}",
+    "clearConfirmTitle": "ጋሪዎን ባዶ ያድርጉ?",
+    "clearConfirmBody_one": "ይህ {{count}} ምርት ከጋሪዎ ያስወግዳል።",
+    "clearConfirmBody_other": "ይህ ሁሉንም {{count}} ምርቶች ከጋሪዎ ያስወግዳል።"
   },
   "wallet": {
     "title": "ኪስ ቦርሳዬ",

@@ -50,8 +50,10 @@ interface WizardTemplate {
   category: string;
 }
 
-/* ── Mini skeleton preview inside template cards ─────────────────────────── */
-function TemplateMiniPane({ premium }: { premium: boolean }) {
+/* ── Mini preview inside template cards ───────────────────────────────────── */
+// Shows the template's own sample headline and first items, so each card
+// looks different (QA audit D-24: every card was the same wireframe).
+function TemplateMiniPane({ premium, title, items }: { premium: boolean; title: string; items: string[] }) {
   return (
     <div
       className={`relative h-16 overflow-hidden rounded-lg border p-1.5 ${
@@ -61,28 +63,45 @@ function TemplateMiniPane({ premium }: { premium: boolean }) {
       }`}
     >
       <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 18% 34%, white 1px, transparent 1px)", backgroundSize: "12px 12px" }} />
-      <div className="relative flex items-center justify-between">
-        <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide" style={{ color: token.brandSecondary }}>
+      <div className="relative flex items-center justify-between gap-1">
+        <span className="shrink-0 rounded-full bg-white/90 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide" style={{ color: token.brandSecondary }}>
           {premium ? "Premium" : "Starter"}
         </span>
-        {premium && <BrandLogo variant="onBlue" className="h-3 w-3" />}
+        {premium && <BrandLogo variant="onBlue" className="h-3 w-3 shrink-0" />}
       </div>
-      <div className="relative mt-1.5 space-y-1">
-        <div className="h-1.5 w-2/3 rounded-full bg-white/80" />
+      <div className="relative mt-1 space-y-1" aria-hidden="true">
+        <p className="truncate text-[9px] font-semibold leading-tight text-white">{title}</p>
         <div className="grid grid-cols-3 gap-1">
-          <div className="h-5 rounded bg-white/70" />
-          <div className="h-5 rounded bg-white/50" />
-          <div className="h-5 rounded bg-white/35" />
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={`flex h-5 items-center rounded px-1 ${i === 0 ? "bg-white/80" : i === 1 ? "bg-white/60" : "bg-white/45"}`}>
+              <span className="truncate text-[7px] font-medium leading-none text-primary">{items[i] ?? ""}</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
 }
 
+/** Headline and first item names of a template's Starter and Premium samples. */
+function useTemplatePreview(template: WizardTemplate) {
+  return useMemo(() => {
+    const samples = getShowroomTemplateSamples(titleCase(template.id), template.category);
+    const pick = (id: string) => {
+      const data = samples.find((sample) => sample.id === id)?.formData ?? {};
+      const items = (Array.isArray(data.items) ? data.items : Array.isArray(data.services) ? data.services : [])
+        .map((item: { name?: unknown }) => String(item?.name ?? "")).filter(Boolean);
+      return { title: String(data.title || template.name), items };
+    };
+    return { starter: pick("starter"), premium: pick("premium") };
+  }, [template.id, template.category, template.name]);
+}
+
 function WizardTemplateCard({ template, selected, onSelect }: {
   template: WizardTemplate; selected: boolean; onSelect: () => void;
 }) {
   const { t } = useTranslation();
+  const preview = useTemplatePreview(template);
   return (
     <div
       onClick={onSelect}
@@ -102,8 +121,8 @@ function WizardTemplateCard({ template, selected, onSelect }: {
       }`}
     >
       <div className="grid gap-1.5 p-1.5">
-        <TemplateMiniPane premium={false} />
-        <TemplateMiniPane premium />
+        <TemplateMiniPane premium={false} title={preview.starter.title} items={preview.starter.items} />
+        <TemplateMiniPane premium title={preview.premium.title} items={preview.premium.items} />
       </div>
 
       <AnimatePresence>

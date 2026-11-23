@@ -36,7 +36,7 @@ interface PurchaseModalProps {
     currency?: string;
     images?: string | null;
     product_type?: string;
-    /** The price as written on the website, e.g. "From $16" (website items only). */
+    /** The price as written on the website, e.g. "From 2,100 ETB" (website items only). */
     listed_price?: string | null;
   };
   seller: {

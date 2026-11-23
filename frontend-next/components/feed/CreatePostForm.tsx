@@ -96,9 +96,13 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
             className="flex-1 min-w-0 text-sm bg-transparent outline-none placeholder:text-muted-foreground/60"
           />
           {/* Photo icon */}
-          <label className="shrink-0 cursor-pointer text-muted-foreground hover:text-primary transition-colors">
-            <Image className="w-4 h-4" />
-            <input type="file" accept="image/*" className="hidden" onChange={handleImageSelect} />
+          <label
+            className="tap-target shrink-0 cursor-pointer rounded-full text-muted-foreground hover:text-primary transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
+            title="Add a photo"
+          >
+            <Image className="w-4 h-4" aria-hidden="true" />
+            {/* Visually hidden but focusable, so keyboard users can add a photo. */}
+            <input type="file" accept="image/*" aria-label="Add a photo" className="sr-only" onChange={handleImageSelect} />
           </label>
           {/* Send icon */}
           <button

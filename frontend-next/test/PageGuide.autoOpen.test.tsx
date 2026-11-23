@@ -65,4 +65,38 @@ describe('page guide auto-open', () => {
     fireEvent.click(screen.getByTestId('page-guide-backdrop'));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
+
+  it('stops opening by itself on other pages once someone skips a guide (audit D-20)', async () => {
+    nav.pathname = '/feed';
+    flag(true);
+    const { unmount } = render(<><main id="main-content">Feed</main><PageGuide /></>);
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(Array.from(dialog.querySelectorAll('button')).find((b) => b.textContent === 'Skip guide')!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(localStorage.getItem('nodbusiness_page_guides_auto_off')).toBe('true');
+    unmount();
+
+    nav.pathname = '/marketplace';
+    render(<><main id="main-content">Marketplace</main><PageGuide /></>);
+    await waitFor(() => expect(http.get).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // The button still opens it.
+    fireEvent.click(screen.getByRole('button', { name: 'Page guide' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('stops waiting for a missing target once it unmounts', async () => {
+    nav.pathname = '/feed';
+    flag(false);
+    const view = render(<PageGuide />);
+    await waitFor(() => expect(http.get).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Page guide' }));
+    const query = vi.spyOn(document, 'querySelector');
+    view.unmount();
+    query.mockClear();
+    await new Promise((r) => setTimeout(r, 350));
+    expect(query).not.toHaveBeenCalled();
+    query.mockRestore();
+  });
 });
