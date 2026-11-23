@@ -80,14 +80,24 @@ export async function revokeAllSessions(userId: string): Promise<void> {
   await mirrorToRedis(`revoke_before:${userId}`, SEVEN_DAYS, String(now));
 }
 
-/** True when the token was revoked by id or issued before a revoke-all. */
+/**
+ * True when the token was revoked by id or issued before a revoke-all.
+ * One query for both keys: this runs on every token refresh, and two
+ * back-to-back lookups on the same table showed up in Sentry as an N+1
+ * (EMPIRE-X-BACKEND-5).
+ */
 export async function isTokenRevoked(jti: string | undefined, userId: string | undefined, issuedAtUnix: number | undefined): Promise<boolean> {
-  if (jti && (await getValue(`revoked:${jti}`)) !== null) return true;
-  if (userId && issuedAtUnix !== undefined) {
-    const before = await getValue(`revoke_before:${userId}`);
-    if (before !== null && issuedAtUnix < before) return true;
-  }
-  return false;
+  const revokedKey = jti ? `revoked:${jti}` : null;
+  const beforeKey = userId && issuedAtUnix !== undefined ? `revoke_before:${userId}` : null;
+  const keys = [revokedKey, beforeKey].filter((k): k is string => k !== null);
+  if (!keys.length) return false;
+  const { rows } = await pool.query<{ key: string; count: string }>(
+    'SELECT key, count FROM auth_security_state WHERE key = ANY($1::text[]) AND expires_at > NOW()',
+    [keys],
+  );
+  if (revokedKey && rows.some((r) => r.key === revokedKey)) return true;
+  const before = beforeKey ? rows.find((r) => r.key === beforeKey) : undefined;
+  return before !== undefined && issuedAtUnix! < Number(before.count);
 }
 
 /** Deletes expired rows; run by the auth-state-cleanup scheduled job. */

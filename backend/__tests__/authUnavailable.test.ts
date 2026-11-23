@@ -34,9 +34,12 @@ const { requireAuth, optionalAuth } = require('../middleware/auth');
 
 pool.query.mockImplementation(async (sql: string, params: unknown[] = []) => {
   if (sql.includes('auth_security_state')) {
-    const key = String(params[0]);
-    const jti = key.startsWith('revoked:') ? key.slice('revoked:'.length) : '';
-    return revokedJtis.has(jti) ? { rows: [{ count: '1' }] } : { rows: [] };
+    // isTokenRevoked sends all keys in one query (key = ANY($1)).
+    const keys = (Array.isArray(params[0]) ? params[0] : [params[0]]).map(String);
+    const rows = keys
+      .filter((key) => key.startsWith('revoked:') && revokedJtis.has(key.slice('revoked:'.length)))
+      .map((key) => ({ key, count: '1' }));
+    return { rows };
   }
   if (sql.includes('FROM users')) {
     const userId = String(params[0]);

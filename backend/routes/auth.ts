@@ -1303,10 +1303,16 @@ router.post('/refresh', async (req: Request, res: Response) => {
     return;
   }
 
-  const { rows } = await pool.query<{ id: string; is_banned: boolean; is_demo: boolean; is_seed: boolean }>(
-    'SELECT id, is_banned, is_demo, is_seed FROM users WHERE id = $1',
-    [payload.sub],
-  );
+  // The user lookup and the revocation check are independent: run them
+  // together rather than one after the other (Sentry N+1, EMPIRE-X-BACKEND-5).
+  // Demo-flagged tokens never need the revocation check.
+  const [{ rows }, revoked] = await Promise.all([
+    pool.query<{ id: string; is_banned: boolean; is_demo: boolean; is_seed: boolean }>(
+      'SELECT id, is_banned, is_demo, is_seed FROM users WHERE id = $1',
+      [payload.sub],
+    ),
+    payload.demo === true ? Promise.resolve(false) : isRevoked(payload.jti, payload.sub as string, payload.iat),
+  ]);
   if (!rows.length) {
     res.status(401).json({ error: 'User not found' });
     return;
@@ -1333,7 +1339,7 @@ router.post('/refresh', async (req: Request, res: Response) => {
     return;
   }
 
-  if (await isRevoked(payload.jti, payload.sub as string, payload.iat)) {
+  if (revoked) {
     res.status(401).json({ error: 'Token has been revoked' });
     return;
   }

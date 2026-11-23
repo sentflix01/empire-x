@@ -1632,7 +1632,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:1348"
+        "x-source": "backend/routes/auth.ts:1354"
       }
     },
     "/api/auth/logout-all": {
@@ -1662,7 +1662,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:1388"
+        "x-source": "backend/routes/auth.ts:1394"
       }
     },
     "/api/business-api-keys": {
