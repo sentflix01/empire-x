@@ -482,10 +482,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:218 |
 | `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:256 |
 | `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:324 |
-| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:347 |
-| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:402 |
-| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:485 |
-| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:497 |
+| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:352 |
+| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:407 |
+| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:490 |
+| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:502 |
 
 ## profilePartnerships — profilePartnerships
 
