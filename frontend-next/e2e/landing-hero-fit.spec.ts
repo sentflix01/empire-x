@@ -341,9 +341,13 @@ test('the page guide can be opened on request and closed by clicking outside it'
   const context = await browser.newContext(contextOptions({ viewport: { width: 1366, height: 768 } }));
   const page = await context.newPage();
   await openLanding(page, 'light');
-  await page.evaluate(() => window.dispatchEvent(new Event('nodbusiness:open-page-guide')));
   const backdrop = page.getByTestId('page-guide-backdrop');
-  await expect(backdrop).toHaveCount(1);
+  // The guide is loaded lazily after the page shows (next/dynamic, ssr:false), so an
+  // event sent too early has no listener yet (WebKit CI, #279). Send it until it opens.
+  await expect(async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event('nodbusiness:open-page-guide')));
+    await expect(backdrop).toHaveCount(1, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   await backdrop.click({ position: { x: 5, y: 300 } });
   await expect(backdrop).toHaveCount(0);
   expect(await notCovered(page, '[data-testid="hero-start"]')).toBe(true);
