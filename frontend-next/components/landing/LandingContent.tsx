@@ -47,6 +47,7 @@ import PromoVideo from '@/components/promo/PromoVideo';
 import { LandingPreferences } from './LandingControls';
 import TryDemoButton from './TryDemoButton';
 import DemoEndedNotice from './DemoEndedNotice';
+import { CONTACT_EMAIL, LEGAL_ADDRESS, LEGAL_NAME, mailto } from '@/lib/legalIdentity';
 
 const CONTAINER = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
 const EYEBROW = 'text-xs font-semibold uppercase tracking-[0.14em]';
@@ -357,7 +358,8 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             { key: 'product', title: 'Product', links: [['/marketplace', 'Marketplace'], ['/showrooms', 'Showrooms'], ['/businesses', 'Businesses']] },
             { key: 'account', title: 'Account', links: [['/login', 'Sign in'], ['/register', 'Create account'], ['/feed', 'Explore as guest']] },
             // Privacy is linked on its own: visitors look for it by that name (new-user audit NU-19).
-            { key: 'legal', title: 'Legal', links: [['/service-agreement?tab=privacy', 'Privacy policy'], ['/service-agreement?tab=terms', 'Terms of service'], ['/service-agreement', 'Service agreement']] },
+            // Cookies and accessibility too: every public policy is one click from the landing page (re-audit F-064).
+            { key: 'legal', title: 'Legal', links: [['/service-agreement?tab=privacy', 'Privacy policy'], ['/service-agreement?tab=terms', 'Terms of service'], ['/service-agreement?tab=cookies', 'Cookie policy'], ['/service-agreement?tab=accessibility', 'Accessibility'], ['/service-agreement', 'Service agreement']] },
           ].map((col) => (
             <nav key={col.key} aria-label={tr(`footer.${col.key}`, col.title)}>
               <p className="font-semibold text-white">{tr(`footer.${col.key}`, col.title)}</p>
@@ -370,7 +372,12 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           ))}
         </div>
         <div className={`${CONTAINER} mt-10 border-t border-white/10 pt-6 text-xs`}>
-          © {year} Nodbusiness. {tr('rights', 'All rights reserved.')}
+          <p>© {year} {LEGAL_NAME}. {tr('rights', 'All rights reserved.')}</p>
+          {/* Who runs the site and how to reach them (re-audit F-064); lib/legalIdentity.ts is the one place to change it. */}
+          <p className="mt-2">
+            {LEGAL_NAME} · {LEGAL_ADDRESS} · {tr('contact', 'Contact')}:{' '}
+            <a href={mailto('Nodbusiness enquiry')} className="hover:text-white hover:underline">{CONTACT_EMAIL}</a>
+          </p>
         </div>
       </footer>
     </div>
