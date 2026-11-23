@@ -13,6 +13,10 @@ import logger from './logger';
 
 const PROVIDER = (process.env.AI_PROVIDER ?? 'openai').toLowerCase();
 
+// gemini-1.5-flash was shut down by Google (requests now fail with "model not
+// found"). This alias always points at the current stable Flash model.
+const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export interface ChatMessage {
@@ -89,7 +93,7 @@ async function openaiChat(messages: ChatMessage[], opts: CompletionOptions = {})
 
 async function geminiComplete(prompt: string, _opts: CompletionOptions = {}): Promise<string> {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
-  const model = process.env.GEMINI_MODEL ?? 'gemini-1.5-flash';
+  const model = process.env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL;
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
     {
@@ -116,7 +120,7 @@ async function geminiChat(messages: ChatMessage[], opts: CompletionOptions = {})
   if (recentMessages[0]?.role === 'assistant') recentMessages.shift();
   if (!recentMessages.length) throw new Error('A user message is required');
 
-  const model = process.env.GEMINI_MODEL ?? 'gemini-1.5-flash';
+  const model = process.env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL;
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
     {

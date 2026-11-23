@@ -74,10 +74,67 @@ export function attachSentryToApp(app: Application): void {
     } else if (typeof Sentry.setupExpressErrorHandler === 'function') {
       Sentry.setupExpressErrorHandler(app);
     }
+    // Most routes catch their own errors and answer 500 without calling
+    // next(err), so the Express error handler never sees them. Report every
+    // 5xx response so outages (for example AI provider failures) show up.
+    app.use(reportServerErrorResponses(Sentry));
     logger.info('Sentry attached to Express app');
   } catch (err) {
     logger.warn({ err: (err as Error).message }, 'Failed to attach Sentry to app');
   }
+}
+
+/** The parts of the Sentry SDK the 5xx reporters use (typed, no `any`). */
+interface SentryScopeLike {
+  setTag(key: string, value: string): void;
+  setFingerprint(fingerprint: string[]): void;
+}
+interface SentryLike {
+  withScope(callback: (scope: SentryScopeLike) => void): void;
+  captureMessage(message: string, level?: 'error' | 'warning' | 'info'): unknown;
+  captureException(error: unknown): unknown;
+}
+
+/**
+ * Middleware: when a response finishes with status >= 500, send a Sentry
+ * message tagged with the route and request id. Exceptions already sent with
+ * captureServerError for the same request are not sent twice.
+ */
+export function reportServerErrorResponses(Sentry: SentryLike): RequestHandler {
+  return (req, res, next) => {
+    res.on('finish', () => {
+      if (res.statusCode < 500 || (res.locals as Record<string, unknown>).sentryCaptured) return;
+      try {
+        const route = `${req.method} ${req.baseUrl ?? ''}${req.route?.path ?? req.path}`;
+        Sentry.withScope((scope) => {
+          scope.setTag('route', route);
+          scope.setTag('status_code', String(res.statusCode));
+          const requestId = (req as unknown as { requestId?: string }).requestId;
+          if (requestId) scope.setTag('request_id', requestId);
+          scope.setFingerprint(['server-error-response', route, String(res.statusCode)]);
+          Sentry.captureMessage(`${res.statusCode} on ${route}`, 'error');
+        });
+      } catch { /* never let reporting break a response */ }
+    });
+    next();
+  };
+}
+
+/**
+ * Report a handled exception (one a route catches and turns into a 5xx) with
+ * its real error. Safe to call when Sentry is not configured.
+ */
+export function captureServerError(err: unknown, res?: { locals: Record<string, unknown> }, tags: Record<string, string> = {}): void {
+  if (!process.env.SENTRY_DSN) return;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- optional dependency, loaded lazily
+    const Sentry = require('@sentry/node') as SentryLike;
+    Sentry.withScope((scope) => {
+      for (const [key, value] of Object.entries(tags)) scope.setTag(key, value);
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+    });
+    if (res) res.locals.sentryCaptured = true;
+  } catch { /* Sentry missing or misconfigured: logging already happened */ }
 }
 
 export function getSentryErrorHandler(): ErrorRequestHandler | null {
@@ -92,4 +149,4 @@ export function getSentryErrorHandler(): ErrorRequestHandler | null {
   }
 }
 
-module.exports = { initSentryCore, attachSentryToApp, getSentryErrorHandler, sentryPrivacyOptions };
+module.exports = { initSentryCore, attachSentryToApp, getSentryErrorHandler, sentryPrivacyOptions, reportServerErrorResponses, captureServerError };
