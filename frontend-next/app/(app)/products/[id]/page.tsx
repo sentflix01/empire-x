@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import ProductDetail from '@/views/ProductDetail';
-import { productMetadata } from '@/lib/sharePreview';
+import { productMetadata, productJsonLd } from '@/lib/sharePreview';
+import JsonLd from '@/components/seo/JsonLd';
 
 // Server component so shared product links get a real preview.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -8,6 +9,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return productMetadata(id);
 }
 
-export default function ProductPage() {
-  return <ProductDetail />;
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const structuredData = await productJsonLd(id);
+  return (
+    <>
+      <JsonLd data={structuredData} />
+      <ProductDetail />
+    </>
+  );
 }
