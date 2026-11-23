@@ -123,7 +123,25 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
  * a bad key or a bad request, is returned at once. The caller reads the
  * response (or its error) as before.
  */
-async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?alt=sse', body: unknown, signal?: AbortSignal): Promise<Response> {
+// Gemini 3.x models think before answering, and that thinking counts toward
+// maxOutputTokens ("including thought tokens"), so an 800-token answer could
+// stop mid-sentence. In-app how-to answers need little reasoning: ask for the
+// "low" thinking level (accepted by every current Flash and Flash-Lite model)
+// and add headroom for it on top of the answer's own limit. Gemini 1.x/2.x
+// models do not take thinkingLevel and are sent the request unchanged.
+const GEMINI_THINKING_HEADROOM = 1024;
+
+interface GeminiBody { generationConfig?: Record<string, unknown>; [key: string]: unknown }
+
+export function geminiBodyFor(model: string, body: GeminiBody): GeminiBody {
+  if (/^gemini-[12](\.|-)/.test(model)) return body;
+  const config = { ...(body.generationConfig ?? {}) };
+  if (typeof config.maxOutputTokens === 'number') config.maxOutputTokens += GEMINI_THINKING_HEADROOM;
+  config.thinkingConfig = { thinkingLevel: 'low' };
+  return { ...body, generationConfig: config };
+}
+
+async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?alt=sse', body: GeminiBody, signal?: AbortSignal): Promise<Response> {
   const pauseMs = Number(process.env.GEMINI_RETRY_DELAY_MS ?? 700);
   let busy: Response | undefined;
   for (const model of geminiModels()) {
@@ -132,7 +150,7 @@ async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?
       const separator = action.includes('?') ? '&' : '?';
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:${action}${separator}key=${process.env.GEMINI_API_KEY}`,
-        { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+        { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(geminiBodyFor(model, body)) },
       );
       if (res.ok || !GEMINI_BUSY_STATUSES.has(res.status)) return res;
       busy = res;
@@ -169,8 +187,9 @@ async function geminiChat(messages: ChatMessage[], opts: CompletionOptions = {})
   }, opts.signal);
   if (!res.ok) return failFromResponse(res, 'Gemini');
   const data = await res.json() as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string }>;
   };
+  if (data.candidates?.[0]?.finishReason === 'MAX_TOKENS') logger.warn({ maxTokens }, 'Gemini answer hit the output limit');
   return data.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('').trim() ?? '';
 }
 
@@ -282,10 +301,11 @@ async function geminiChatStream(messages: ChatMessage[], opts: StreamOptions, on
   let full = '';
   await readSse(res, (data) => {
     try {
-      const parts = (JSON.parse(data) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> })
-        .candidates?.[0]?.content?.parts ?? [];
-      const text = parts.map((p) => p.text ?? '').join('');
+      const candidate = (JSON.parse(data) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string }> })
+        .candidates?.[0];
+      const text = (candidate?.content?.parts ?? []).map((p) => p.text ?? '').join('');
       if (text) { full += text; onDelta(text); }
+      if (candidate?.finishReason === 'MAX_TOKENS') logger.warn({ maxTokens }, 'Gemini answer hit the output limit');
     } catch { /* ignore malformed lines */ }
   });
   return full.trim();
