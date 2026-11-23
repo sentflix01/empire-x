@@ -749,6 +749,9 @@ business, showrooms, orders) and returns
 `503 AI_NOT_CONFIGURED` when no provider key is set, `503 AI_DISABLED` when the
 flag is off; `502 AI_PROVIDER_ERROR`
 when the provider fails (reported to Sentry, no provider detail returned).
+With Gemini, a busy model (429/5xx "high demand") is retried once and then
+`GEMINI_FALLBACK_MODEL` (default `gemini-flash-lite-latest`) is tried before
+the request fails.
 
 ### POST /api/ai/chat/stream
 Same body and checks, answered as Server-Sent Events: `delta` events

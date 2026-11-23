@@ -16,6 +16,12 @@ const PROVIDER = (process.env.AI_PROVIDER ?? 'openai').toLowerCase();
 // gemini-1.5-flash was shut down by Google (requests now fail with "model not
 // found"). This alias always points at the current stable Flash model.
 const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';
+// Used when the main model is overloaded. Google answers "This model is
+// currently experiencing high demand" (HTTP 503) or 429 at busy times; the
+// lighter Flash-Lite model usually still has capacity. GEMINI_FALLBACK_MODEL
+// overrides it, or "none" turns the fallback off.
+const GEMINI_FALLBACK_DEFAULT = 'gemini-flash-lite-latest';
+const GEMINI_BUSY_STATUSES = new Set([429, 500, 503, 504]);
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -91,17 +97,47 @@ async function openaiChat(messages: ChatMessage[], opts: CompletionOptions = {})
 
 // ── Google Gemini ─────────────────────────────────────────────────────────────
 
+function geminiModels(): string[] {
+  const primary = process.env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL;
+  const fallback = process.env.GEMINI_FALLBACK_MODEL ?? GEMINI_FALLBACK_DEFAULT;
+  return fallback && fallback !== 'none' && fallback !== primary ? [primary, fallback] : [primary];
+}
+
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(signal.reason ?? new Error('Aborted')); return; }
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason ?? new Error('Aborted')); }, { once: true });
+  });
+}
+
+/**
+ * POST to Gemini. A busy answer (429/5xx) is retried once after a short pause,
+ * then the fallback model gets the same two tries. Any other answer, including
+ * a bad key or a bad request, is returned at once. The caller reads the
+ * response (or its error) as before.
+ */
+async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?alt=sse', body: unknown, signal?: AbortSignal): Promise<Response> {
+  const pauseMs = Number(process.env.GEMINI_RETRY_DELAY_MS ?? 700);
+  let busy: Response | undefined;
+  for (const model of geminiModels()) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (busy) { await busy.body?.cancel().catch(() => undefined); await wait(pauseMs, signal); }
+      const separator = action.includes('?') ? '&' : '?';
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:${action}${separator}key=${process.env.GEMINI_API_KEY}`,
+        { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+      );
+      if (res.ok || !GEMINI_BUSY_STATUSES.has(res.status)) return res;
+      busy = res;
+    }
+  }
+  return busy as Response;
+}
+
 async function geminiComplete(prompt: string, _opts: CompletionOptions = {}): Promise<string> {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
-  const model = process.env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL;
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-    },
-  );
+  const res = await geminiRequest('generateContent', { contents: [{ parts: [{ text: prompt }] }] });
   if (!res.ok) {
     const e = await res.json() as { error?: { message?: string } };
     throw new Error(e.error?.message ?? 'Gemini error');
@@ -120,22 +156,14 @@ async function geminiChat(messages: ChatMessage[], opts: CompletionOptions = {})
   if (recentMessages[0]?.role === 'assistant') recentMessages.shift();
   if (!recentMessages.length) throw new Error('A user message is required');
 
-  const model = process.env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL;
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
-        contents: recentMessages.map((message) => ({
-          role: message.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: message.content }],
-        })),
-        generationConfig: { maxOutputTokens: maxTokens, temperature },
-      }),
-    },
-  );
+  const res = await geminiRequest('generateContent', {
+    ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+    contents: recentMessages.map((message) => ({
+      role: message.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: message.content }],
+    })),
+    generationConfig: { maxOutputTokens: maxTokens, temperature },
+  });
   if (!res.ok) {
     const e = await res.json() as { error?: { message?: string } };
     throw new Error(e.error?.message ?? 'Gemini error');
@@ -249,20 +277,11 @@ async function geminiChatStream(messages: ChatMessage[], opts: StreamOptions, on
   const recent = messages.slice(-10);
   if (recent[0]?.role === 'assistant') recent.shift();
   if (!recent.length) throw new Error('A user message is required');
-  const model = process.env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL;
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${process.env.GEMINI_API_KEY}`,
-    {
-      method: 'POST',
-      signal,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
-        contents: recent.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-        generationConfig: { maxOutputTokens: maxTokens, temperature },
-      }),
-    },
-  );
+  const res = await geminiRequest('streamGenerateContent?alt=sse', {
+    ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+    contents: recent.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+    generationConfig: { maxOutputTokens: maxTokens, temperature },
+  }, signal);
   if (!res.ok) return failFromResponse(res, 'Gemini');
   let full = '';
   await readSse(res, (data) => {
