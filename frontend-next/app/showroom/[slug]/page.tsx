@@ -10,7 +10,7 @@ import type { Metadata } from 'next';
 import ShowroomView from '@/views/ShowroomView';
 import MainContent from '@/components/layout/MainContent';
 import QrVisitorActions from '@/components/showroom/QrVisitorActions';
-import { showroomMetadata, showroomJsonLd } from '@/lib/sharePreview';
+import { showroomMetadata, showroomJsonLd, loadPublicShowroom } from '@/lib/sharePreview';
 import JsonLd from '@/components/seo/JsonLd';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -20,12 +20,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function PublicShowroomBySlugPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const structuredData = await showroomJsonLd(slug);
+  const [structuredData, initialShowroom] = await Promise.all([showroomJsonLd(slug), loadPublicShowroom(slug)]);
   return (
     <MainContent className="min-h-screen bg-background px-4 py-6">
       <JsonLd data={structuredData} />
       <QrVisitorActions />
-      <ShowroomView />
+      <ShowroomView initialShowroom={initialShowroom} />
     </MainContent>
   );
 }
