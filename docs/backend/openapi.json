@@ -1065,7 +1065,37 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/ai.ts:132"
+        "x-source": "backend/routes/ai.ts:210"
+      }
+    },
+    "/api/ai/chat/stream": {
+      "post": {
+        "operationId": "post_ai_chat_stream",
+        "tags": [
+          "ai"
+        ],
+        "summary": "POST /api/ai/chat/stream",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/ai.ts:236"
       }
     },
     "/api/auth/register": {

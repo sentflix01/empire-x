@@ -3,13 +3,13 @@ import type { Request, Response } from 'express';
 import type { Redis as RedisClient } from 'ioredis';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
-import { complete, chat, isConfigured } from '../lib/ai';
+import { complete, chat, chatStream, isConfigured } from '../lib/ai';
 import { isEnabled } from '../lib/featureFlags';
 import { getRedis } from '../lib/redis';
 import type { ChatMessage } from '../lib/ai';
 import { buildAiGuideSystemPrompt, AI_WORKSPACE_RULES, type AiGuideContext } from '../lib/aiGuidePrompt';
-import { buildWorkspaceContext } from '../lib/aiWorkspaceContext';
-import { splitFollowUps, citedSources } from '../lib/aiChatFormat';
+import { buildWorkspaceContext, type WorkspaceContext } from '../lib/aiWorkspaceContext';
+import { splitFollowUps, citedSources, createFollowUpStreamFilter } from '../lib/aiChatFormat';
 import { captureServerError } from '../lib/sentry';
 
 const router = Router();
@@ -129,29 +129,41 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null
   }
 }
 
-router.post('/chat', requireAuth, async (req: Request, res: Response) => {
+interface PreparedChat {
+  messages: ChatMessage[];
+  systemPrompt: string;
+  maxTokens: number;
+  workspace: WorkspaceContext | null;
+}
+
+/**
+ * Shared by /chat and /chat/stream: checks, rate limit, validation and the
+ * per-question workspace data. Returns null when it has already answered
+ * (error status), so the caller must stop.
+ */
+async function prepareChat(req: Request, res: Response): Promise<PreparedChat | null> {
   if (!isConfigured()) {
-    res.status(503).json({ error: 'The AI guide is not available right now.', code: 'AI_NOT_CONFIGURED' }); return;
+    res.status(503).json({ error: 'The AI guide is not available right now.', code: 'AI_NOT_CONFIGURED' }); return null;
   }
   if (!(await isEnabled('ai_chat', req.user!.id))) {
-    res.status(503).json({ error: 'AI chat is not enabled', code: 'AI_DISABLED' }); return;
+    res.status(503).json({ error: 'AI chat is not enabled', code: 'AI_DISABLED' }); return null;
   }
-  if (!(await checkAiRateLimit(req.user!.id, 'chat', res))) return;
+  if (!(await checkAiRateLimit(req.user!.id, 'chat', res))) return null;
   const { messages, context, max_tokens } = req.body as {
     messages?: ChatMessage[]; context?: Record<string, unknown>; max_tokens?: number;
   };
   if (!Array.isArray(messages) || !messages.length) {
-    res.status(400).json({ error: 'messages (array) is required' }); return;
+    res.status(400).json({ error: 'messages (array) is required' }); return null;
   }
-  if (messages.length > 20) { res.status(400).json({ error: 'Maximum 20 messages per request' }); return; }
+  if (messages.length > 20) { res.status(400).json({ error: 'Maximum 20 messages per request' }); return null; }
   if (messages.some((message) => !message || !['user', 'assistant'].includes(message.role)
     || typeof message.content !== 'string' || !message.content.trim() || message.content.length > 4_000)) {
-    res.status(400).json({ error: 'Each message must have a user or assistant role and contain 1 to 4,000 characters.' }); return;
+    res.status(400).json({ error: 'Each message must have a user or assistant role and contain 1 to 4,000 characters.' }); return null;
   }
   const totalCharacters = messages.reduce((total, message) => total + message.content.length, 0);
-  if (totalCharacters > 16_000) { res.status(400).json({ error: 'Conversation is too long. Clear some history and try again.' }); return; }
+  if (totalCharacters > 16_000) { res.status(400).json({ error: 'Conversation is too long. Clear some history and try again.' }); return null; }
   if (messages[messages.length - 1].role !== 'user') {
-    res.status(400).json({ error: 'The final conversation message must be from the user.' }); return;
+    res.status(400).json({ error: 'The final conversation message must be from the user.' }); return null;
   }
 
   const page = typeof context?.page === 'string' && context.page.length <= 80
@@ -192,6 +204,13 @@ router.post('/chat', requireAuth, async (req: Request, res: Response) => {
       ? `<workspace_data>\n${workspace.text}\n</workspace_data>`
       : '<workspace_data>\nNot available for this request. Answer from the guide knowledge above and say that account data could not be loaded.\n</workspace_data>',
   ].join('\n\n');
+  return { messages, systemPrompt, maxTokens, workspace };
+}
+
+router.post('/chat', requireAuth, async (req: Request, res: Response) => {
+  const prepared = await prepareChat(req, res);
+  if (!prepared) return;
+  const { messages, systemPrompt, maxTokens, workspace } = prepared;
   try {
     const raw = await chat(messages, { systemPrompt, maxTokens });
     const { reply, suggestions } = splitFollowUps(raw);
@@ -203,6 +222,52 @@ router.post('/chat', requireAuth, async (req: Request, res: Response) => {
     // 502: the upstream AI provider failed, not this server.
     res.status(502).json({ error: 'The AI guide could not answer right now. Please try again shortly.', code: 'AI_PROVIDER_ERROR' });
   }
+});
+
+/**
+ * Same as /chat, streamed as Server-Sent Events so the reply appears as it is
+ * written:
+ *   event: delta  data: {"text":"…"}          (repeated; FOLLOW_UPS line withheld)
+ *   event: done   data: {"reply","suggestions","sources"}  (final, authoritative text)
+ *   event: error  data: {"error","code"}
+ * Errors found before streaming starts (auth, validation, rate limit, not
+ * configured) answer with a normal JSON status, so clients can fall back.
+ */
+router.post('/chat/stream', requireAuth, async (req: Request, res: Response) => {
+  const prepared = await prepareChat(req, res);
+  if (!prepared) return;
+  const { messages, systemPrompt, maxTokens, workspace } = prepared;
+
+  const upstream = new AbortController();
+  // The user pressed Stop or closed the page: stop paying for tokens.
+  res.on('close', () => { if (!res.writableFinished) upstream.abort(); });
+
+  res.status(200);
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('X-Accel-Buffering', 'no'); // proxies: do not buffer
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders();
+  const flush = () => (res as Response & { flush?: () => void }).flush?.(); // compression middleware
+  const send = (event: string, data: unknown) => {
+    if (res.writableEnded) return;
+    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    flush();
+  };
+  const filter = createFollowUpStreamFilter((text) => send('delta', { text }));
+
+  try {
+    const raw = await chatStream(messages, { systemPrompt, maxTokens, signal: upstream.signal }, (text) => filter.push(text));
+    filter.end();
+    const { reply, suggestions } = splitFollowUps(raw);
+    send('done', { reply, suggestions, sources: citedSources(reply, workspace) });
+  } catch (err) {
+    if (upstream.signal.aborted) { res.end(); return; }
+    logger.error({ err: (err as Error).message, provider: process.env.AI_PROVIDER ?? 'openai' }, 'AI chat stream error');
+    captureServerError(err, res, { feature: 'ai', action: 'chat_stream', provider: process.env.AI_PROVIDER ?? 'openai' });
+    send('error', { error: 'The AI guide could not answer right now. Please try again shortly.', code: 'AI_PROVIDER_ERROR' });
+  }
+  res.end();
 });
 
 module.exports = router;

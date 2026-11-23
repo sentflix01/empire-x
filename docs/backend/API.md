@@ -732,6 +732,14 @@ business, showrooms, orders) and returns
 flag is off; `502 AI_PROVIDER_ERROR`
 when the provider fails (reported to Sentry, no provider detail returned).
 
+### POST /api/ai/chat/stream
+Same body and checks, answered as Server-Sent Events: `delta` events
+(`{ "text" }`) while the answer is written, then one `done` event (`{ "reply", "suggestions", "sources" }`,
+the final text), or one `error` event (`{ "error", "code" }`). The `FOLLOW_UPS` line the model
+writes is never streamed. The provider call is
+cancelled when the client disconnects. The web app falls back to
+`POST /api/ai/chat` if streaming is unavailable.
+
 ---
 
 ## Wallet
