@@ -43,6 +43,8 @@ export const ALLOWED = new Set([
   'text-only',
   // Content-Security-Policy directive in lib/csp.ts, not a class.
   'font-src',
+  // SVG attribute of the map pins drawn in lib/leafletAssets.ts, not a class.
+  'stroke-width',
 ]);
 
 /** Returns the utility part (no variants or modifiers) of every candidate in the source text. */
