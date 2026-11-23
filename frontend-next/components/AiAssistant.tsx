@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from "react";
-import { X, Send, RotateCcw, Wifi, WifiOff, Compass, Square } from "lucide-react";
+import { X, Send, RotateCcw, Wifi, WifiOff, Compass, Square, Copy, Check, Package, Store, Globe, FileText, Sparkles } from "lucide-react";
+import Link from "next/link";
+import AssistantMarkdown, { isSafeAppHref } from "@/components/ai/AssistantMarkdown";
 import client from "@/lib/api/client";
 import { offlineAnswer } from "@/lib/aiOffline";
 import { useTranslation } from "react-i18next";
@@ -9,11 +11,29 @@ import { useAuth } from "@/lib/AuthContext";
 import { usePathname } from "next/navigation";
 import { BRAND } from '@/lib/brandAssets';
 
+interface AssistantSourceLink {
+  label: string;
+  href: string;
+  kind: "product" | "business" | "site" | "order" | "page";
+}
+
 interface Message {
   role: "user" | "assistant";
   content: string;
   offline?: boolean; // true if answered by local engine
   ts: number;        // timestamp for display
+  /** App pages the reply cites (from the server's workspace data). */
+  sources?: AssistantSourceLink[];
+  /** Follow-up questions offered as chips under the latest reply. */
+  suggestions?: string[];
+}
+
+const SOURCE_ICONS = { product: Package, business: Store, site: Globe, order: FileText, page: FileText } as const;
+
+/** The id or slug in the current URL for pages the assistant can read about. */
+function getGuideEntityId(pathname: string): string | undefined {
+  const match = pathname.match(/^\/(?:products|showrooms|showroom)\/([A-Za-z0-9-]{1,80})$/);
+  return match && match[1] !== "create" && match[1] !== "edit" ? match[1] : undefined;
 }
 
 const STORAGE_KEY = "nodbusiness_ai_history";
@@ -202,12 +222,18 @@ function AiAssistantWidget() {
   const historyKey = `${STORAGE_KEY}:${user?.id ?? "guest"}:${user?.is_demo ? "demo" : "real"}`;
   const historyKeyRef = useRef(historyKey);
   historyKeyRef.current = historyKey;
-  const SUGGESTIONS = [
-    t('ai.suggestion1'),
-    t('ai.suggestion2'),
-    t('ai.suggestion3'),
-    t('ai.suggestion4'),
-  ];
+  // Signed-in people get prompts that use their own data; guests get the
+  // general how-to questions (the online guide needs sign-in).
+  const SUGGESTIONS = user
+    ? [t('ai.smartSuggestion1'), t('ai.smartSuggestion2'), t('ai.smartSuggestion3'), t('ai.smartSuggestion4')]
+    : [t('ai.suggestion1'), t('ai.suggestion2'), t('ai.suggestion3'), t('ai.suggestion4')];
+  const [copiedTs, setCopiedTs] = useState<number | null>(null);
+  const copyReply = (m: Message) => {
+    void navigator.clipboard?.writeText(m.content).then(() => {
+      setCopiedTs(m.ts);
+      setTimeout(() => setCopiedTs((current) => (current === m.ts ? null : current)), 1500);
+    }).catch(() => undefined);
+  };
   const [open, setOpen] = useState(false);
   const [viewportSize, setViewportSize] = useState<{ width: number; height: number } | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -500,6 +526,7 @@ function AiAssistantWidget() {
         messages: next.slice(-20).map(m => ({ role: m.role, content: m.content })),
         context: {
           page: getGuidePage(pathname ?? "/"),
+          entityId: getGuideEntityId(pathname ?? "/"),
           viewport: getViewportClass(),
           language: guideLanguage,
           tourMode: isTourRequest,
@@ -509,7 +536,13 @@ function AiAssistantWidget() {
         setLoading(false);
         return;
       }
-      addMessage({ role: "assistant", content: data.reply || data.text || "Sorry, I couldn't get a response.", ts: Date.now() }, requestHistoryKey);
+      addMessage({
+        role: "assistant",
+        content: data.reply || data.text || "Sorry, I couldn't get a response.",
+        ts: Date.now(),
+        sources: Array.isArray(data.sources) ? data.sources.slice(0, 6) : undefined,
+        suggestions: Array.isArray(data.suggestions) ? data.suggestions.slice(0, 3) : undefined,
+      }, requestHistoryKey);
       setLoading(false);
       return;
     } catch {
@@ -602,9 +635,9 @@ function AiAssistantWidget() {
         <div
           data-testid="ai-assistant-panel"
           className="fixed bottom-40 right-4 md:bottom-20 md:right-6 z-assistant
-            w-[calc(100vw-2rem)] max-w-sm bg-primary-subtle border border-primary/30 rounded-2xl shadow-2xl shadow-foreground/10
+            w-[calc(100vw-2rem)] max-w-md bg-primary-subtle border border-primary/30 rounded-2xl shadow-2xl shadow-foreground/10
             flex flex-col overflow-hidden"
-          style={{ ...(panelStyle.left !== undefined ? panelStyle : {}), height: "min(500px, calc(100dvh - 10.5rem))" }}
+          style={{ ...(panelStyle.left !== undefined ? panelStyle : {}), height: "min(620px, calc(100dvh - 10.5rem))" }}
         >
           <div className="flex items-center gap-2.5 px-4 py-3 bg-inverse shrink-0">
             <AssistantLogo size="sm" animated />
@@ -673,31 +706,69 @@ function AiAssistantWidget() {
                 )}
               </div>
             ) : (
-              visibleMessages.map((m, i) => (
+              visibleMessages.map((m, i) => {
+                const isAssistant = m.role === "assistant";
+                const isLatest = i === visibleMessages.length - 1;
+                return (
                 <div key={i} className={`flex items-end gap-2 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
-                  {m.role === "assistant" && (
+                  {isAssistant && (
                     <span className="mb-4 shrink-0"><AssistantLogo size="xs" /></span>
                   )}
-                  <div className="flex flex-col gap-0.5" style={{ maxWidth: "80%", alignItems: m.role === "user" ? "flex-end" : "flex-start" }}>
-                    <div className={`px-3 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap
+                  <div className="flex flex-col gap-1" style={{ maxWidth: isAssistant ? "88%" : "80%", alignItems: m.role === "user" ? "flex-end" : "flex-start" }}>
+                    <div className={`px-3 py-2.5 rounded-2xl text-sm leading-relaxed
                       ${m.role === "user"
-                        ? "bg-primary text-white rounded-br-sm"
+                        ? "bg-primary text-white rounded-br-sm whitespace-pre-wrap"
                         : "bg-white text-foreground border border-primary/30 rounded-bl-sm shadow-sm"
                       }`}>
-                      {m.content}
+                      {isAssistant ? <AssistantMarkdown text={m.content} /> : m.content}
                     </div>
-                    {/* Timestamp + offline badge */}
+                    {/* Pages the answer is based on */}
+                    {isAssistant && m.sources && m.sources.length > 0 && (
+                      <div className="flex flex-wrap gap-1" aria-label={t('ai.sources')}>
+                        {m.sources.filter((source) => isSafeAppHref(String(source.href))).map((source) => {
+                          const Icon = SOURCE_ICONS[source.kind] ?? FileText;
+                          return (
+                            <Link key={source.href} href={source.href}
+                              className="inline-flex max-w-[11rem] items-center gap-1 rounded-full border border-primary/25 bg-white px-2 py-0.5 text-[11px] text-primary-subtle-foreground hover:bg-primary-subtle">
+                              <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <span className="truncate">{source.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {/* Timestamp, offline badge, copy */}
                     <div className="flex items-center gap-1 px-1">
                       <span className="text-[10px] text-muted-foreground/60">{fmtTime(m.ts)}</span>
-                      {m.offline && m.role === "assistant" && (
+                      {m.offline && isAssistant && (
                         <span className="text-[9px] text-muted-foreground/50 flex items-center gap-0.5">
                           <WifiOff className="w-2 h-2" /> {t('ai.offline')}
                         </span>
                       )}
+                      {isAssistant && !m.offline && (
+                        <button type="button" onClick={() => copyReply(m)}
+                          aria-label={copiedTs === m.ts ? t('ai.copied') : t('ai.copy')} title={copiedTs === m.ts ? t('ai.copied') : t('ai.copy')}
+                          className="ml-1 inline-flex h-6 items-center gap-1 rounded-full px-1.5 text-[10px] text-muted-foreground hover:bg-secondary hover:text-foreground">
+                          {copiedTs === m.ts ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
+                          {copiedTs === m.ts ? t('ai.copied') : t('ai.copy')}
+                        </button>
+                      )}
                     </div>
+                    {/* Follow-up questions, under the latest reply only */}
+                    {isAssistant && isLatest && !loading && m.suggestions && m.suggestions.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        {m.suggestions.map((q) => (
+                          <button key={q} type="button" onClick={() => sendMessage(q)}
+                            className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-white/80 px-2.5 py-1 text-left text-[11px] font-medium text-primary hover:bg-primary-subtle">
+                            <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />{q}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
 
             {/* Typing indicator */}
@@ -727,8 +798,11 @@ function AiAssistantWidget() {
               className="flex-1 bg-primary-subtle border border-primary/30 rounded-full px-4 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-primary/45 disabled:opacity-50"
             />
             <button
+              type="button"
               onClick={() => sendMessage()}
               disabled={loading || !input.trim()}
+              aria-label={t('ai.send')}
+              title={t('ai.send')}
               className="w-9 h-9 rounded-full bg-primary hover:bg-primary-hover flex items-center justify-center text-white disabled:opacity-40 transition-all shrink-0"
             >
               <Send className="w-4 h-4" />
