@@ -10660,7 +10660,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:249"
+        "x-source": "backend/routes/showrooms.ts:258"
       }
     },
     "/api/showrooms/slug/{slug}": {
@@ -10850,7 +10850,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:172"
+        "x-source": "backend/routes/showrooms.ts:181"
       },
       "get": {
         "operationId": "get_showrooms_id_newsletter",
@@ -10888,7 +10888,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:190"
+        "x-source": "backend/routes/showrooms.ts:199"
       }
     },
     "/api/showrooms/{id}/spotlight": {
@@ -10931,7 +10931,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:203"
+        "x-source": "backend/routes/showrooms.ts:212"
       }
     },
     "/api/showrooms/{id}": {
@@ -10969,7 +10969,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:236"
+        "x-source": "backend/routes/showrooms.ts:245"
       },
       "put": {
         "operationId": "put_showrooms_id",
@@ -11010,7 +11010,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:320"
+        "x-source": "backend/routes/showrooms.ts:329"
       },
       "delete": {
         "operationId": "delete_showrooms_id",
@@ -11048,7 +11048,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:391"
+        "x-source": "backend/routes/showrooms.ts:400"
       }
     },
     "/api/social/relationship/{userId}": {

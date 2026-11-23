@@ -155,9 +155,18 @@ router.get('/sitemap-data', async (req: Request, res: Response) => {
       AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
         WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
           AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')` : '';
+    // One URL per distinct page: an owner who publishes the same template several times
+    // gets copies with identical content and timestamped slugs. Search engines treat those
+    // as duplicates, so list one of them: a clean slug first, then the oldest copy.
     const { rows } = await pool.query(
-      `SELECT slug, id, updated_at FROM showrooms WHERE status='published' AND (expires_at IS NULL OR expires_at > NOW()) ${realFilter}
-         AND ${notPrivateBusinessSql('showrooms.business_id')} ORDER BY updated_at DESC LIMIT 5000`
+      `SELECT slug, id, updated_at FROM (
+         SELECT DISTINCT ON (owner_id, title, COALESCE(description, ''), md5(COALESCE(sections, '')))
+                slug, id, updated_at
+           FROM showrooms WHERE status='published' AND (expires_at IS NULL OR expires_at > NOW()) ${realFilter}
+            AND ${notPrivateBusinessSql('showrooms.business_id')}
+          ORDER BY owner_id, title, COALESCE(description, ''), md5(COALESCE(sections, '')),
+                   (slug IS NULL OR slug ~ '-[0-9a-z]{8,}-?[0-9a-z]{4}$') ASC, created_at ASC
+       ) distinct_pages ORDER BY updated_at DESC LIMIT 5000`
     );
     res.json(rows);
   } catch { res.status(500).json({ error: 'Failed to fetch sitemap data' }); }
