@@ -747,7 +747,8 @@
     "sources": "Sources",
     "copy": "Copy",
     "copied": "Copied",
-    "send": "Send message"
+    "send": "Send message",
+    "stop": "Stop"
   },
   "push": {
     "title": "Enable notifications",
