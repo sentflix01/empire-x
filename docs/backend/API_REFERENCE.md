@@ -476,16 +476,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/products/` | ⚪ optional | routes/products.ts:77 |
-| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:184 |
-| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:204 |
-| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:218 |
-| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:256 |
-| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:324 |
-| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:352 |
-| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:407 |
-| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:490 |
-| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:502 |
+| `GET` | `/api/products/` | ⚪ optional | routes/products.ts:78 |
+| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:185 |
+| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:205 |
+| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:219 |
+| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:257 |
+| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:325 |
+| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:353 |
+| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:408 |
+| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:491 |
+| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:503 |
 
 ## profilePartnerships — profilePartnerships
 
@@ -569,10 +569,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/saves/` | 🔒 auth | routes/saves.ts:8 |
-| `POST` | `/api/saves/toggle` | 🔒 auth | routes/saves.ts:64 |
-| `GET` | `/api/saves/my-products` | 🔒 auth | routes/saves.ts:84 |
-| `GET` | `/api/saves/check/:targetId` | 🔒 auth | routes/saves.ts:104 |
+| `GET` | `/api/saves/` | 🔒 auth | routes/saves.ts:9 |
+| `POST` | `/api/saves/toggle` | 🔒 auth | routes/saves.ts:65 |
+| `GET` | `/api/saves/my-products` | 🔒 auth | routes/saves.ts:87 |
+| `GET` | `/api/saves/check/:targetId` | 🔒 auth | routes/saves.ts:107 |
 
 ## search — Cross-entity full-text search
 

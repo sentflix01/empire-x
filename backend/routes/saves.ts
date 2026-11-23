@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
+import { isUuid } from '../lib/uuidParams';
 import { requireAuth } from '../middleware/auth';
 
 const router = Router();
@@ -65,6 +66,8 @@ router.post('/toggle', requireAuth, async (req: Request, res: Response) => {
   const { target_id, target_type } = req.body as Record<string, string>;
   if (!target_id || !target_type) { res.status(400).json({ error: 'target_id and target_type are required' }); return; }
   if (!['post', 'product', 'showroom'].includes(target_type)) { res.status(400).json({ error: 'Unsupported bookmark type' }); return; }
+  // A malformed id used to reach Postgres and answer 500 (QA 2026-11-24).
+  if (!isUuid(target_id)) { res.status(400).json({ error: 'target_id must be a valid id' }); return; }
   try {
     const existing = await pool.query('SELECT id FROM saves WHERE user_id=$1 AND target_id=$2', [req.user!.id, target_id]);
     if (existing.rows.length) {

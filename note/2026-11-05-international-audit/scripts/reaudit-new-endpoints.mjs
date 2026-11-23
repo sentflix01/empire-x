@@ -2,6 +2,8 @@
 /**
  * Re-audit 2026-11-11 — access and edge-input checks on the endpoints added
  * since the 2026-11-05 audit, plus malformed-input checks. LOCAL ONLY.
+ * 2026-11-24: validation refusals answer 422 since the API standardised on it;
+ * the checks accept 422 alongside 400. A 500 still fails.
  * Account A (seed e2e user), account B (same role), guest.
  *
  *   source ~/.nodbusiness-local/env.sh
@@ -72,8 +74,8 @@ check('Private file path traversal', await call('GET', '/api/private-files/..%2f
 
 // MFA (new)
 check('Guest reads MFA status', await call('GET', '/api/auth/mfa/status'), [401]);
-check('B disables MFA without a code', await call('POST', '/api/auth/mfa/disable', B, {}), [400, 401, 403, 409, 503]);
-check('B verifies MFA with garbage', await call('POST', '/api/auth/mfa/verify', null, { code: "' OR 1=1 --" }), [400, 401, 503]);
+check('B disables MFA without a code', await call('POST', '/api/auth/mfa/disable', B, {}), [400, 401, 403, 409, 503, 422]);
+check('B verifies MFA with garbage', await call('POST', '/api/auth/mfa/verify', null, { code: "' OR 1=1 --" }), [400, 401, 503, 422]);
 
 // Admin-only DevOps routes (new)
 check('B reads devops error stats', await call('GET', '/api/devops/errors/stats', B), [403]);
@@ -81,8 +83,8 @@ check('B resolves all devops errors', await call('PATCH', '/api/devops/errors/re
 check('B edits a devops version', await call('PUT', '/api/devops/versions/1.0.0', B, { notes: 'x' }), [403]);
 
 // Name change (new): edge inputs
-check('Name change: empty', await call('PUT', '/api/auth/update-name', B, { full_name: '   ' }), [400]);
-check('Name change: 5,000 characters', await call('PUT', '/api/auth/update-name', B, { full_name: 'x'.repeat(5000) }), [400, 413]);
+check('Name change: empty', await call('PUT', '/api/auth/update-name', B, { full_name: '   ' }), [400, 422]);
+check('Name change: 5,000 characters', await call('PUT', '/api/auth/update-name', B, { full_name: 'x'.repeat(5000) }), [400, 413, 422]);
 const html = await call('PUT', '/api/auth/update-name', B, { full_name: '<img src=x onerror=alert(1)>' });
 results.push({ check: 'Name change: HTML stored as text (rendered escaped by React)', status: html.status, pass: html.status < 500, note: html.data?.user?.full_name ?? html.data?.full_name ?? null });
 await call('PUT', '/api/auth/update-name', B, { full_name: 'E2E User B' });
@@ -92,18 +94,18 @@ check('Guest multi-upload', await call('POST', '/api/upload/multiple'), [401]);
 check('Guest AI product description', await call('POST', '/api/ai/generate-description', null, { title: 'x' }), [401]);
 
 // Product edge inputs
-check('Product: negative price', await call('POST', '/api/products', A, { title: 'neg', price: -5, stock: 1, business_id: bizId }), [400]);
-check('Product: price 1e20', await call('POST', '/api/products', A, { title: 'huge', price: 1e20, stock: 1, business_id: bizId }), [400]);
-check('Product: price "abc"', await call('POST', '/api/products', A, { title: 'nan', price: 'abc', stock: 1, business_id: bizId }), [400]);
-check('Product: stock -1', await call('POST', '/api/products', A, { title: 'negstock', price: 1, stock: -1, business_id: bizId }), [400]);
-check('Product: whitespace title', await call('POST', '/api/products', A, { title: '   ', price: 1, stock: 1, business_id: bizId }), [400]);
+check('Product: negative price', await call('POST', '/api/products', A, { title: 'neg', price: -5, stock: 1, business_id: bizId }), [400, 422]);
+check('Product: price 1e20', await call('POST', '/api/products', A, { title: 'huge', price: 1e20, stock: 1, business_id: bizId }), [400, 422]);
+check('Product: price "abc"', await call('POST', '/api/products', A, { title: 'nan', price: 'abc', stock: 1, business_id: bizId }), [400, 422]);
+check('Product: stock -1', await call('POST', '/api/products', A, { title: 'negstock', price: 1, stock: -1, business_id: bizId }), [400, 422]);
+check('Product: whitespace title', await call('POST', '/api/products', A, { title: '   ', price: 1, stock: 1, business_id: bizId }), [400, 422]);
 const emoji = await call('POST', '/api/products', A, { title: 'ቡና ☕ قهوة 咖啡', price: 1.5, stock: 1, business_id: bizId });
 results.push({ check: 'Product: Amharic, emoji, Arabic, CJK title round-trips', status: emoji.status, pass: (emoji.data?.title ?? emoji.data?.product?.title) === 'ቡና ☕ قهوة 咖啡' });
 
 // Malformed requests
 check('Malformed JSON body', await call('POST', '/api/products', A, '{"title": '), [400]);
 check('Malformed UUID in path', await call('GET', '/api/products/not-a-uuid', A), [400, 404]);
-check('1 MB+ JSON body', await call('POST', '/api/products', A, { title: 'x'.repeat(2_000_000), price: 1 }), [400, 413]);
+check('1 MB+ JSON body', await call('POST', '/api/products', A, { title: 'x'.repeat(2_000_000), price: 1 }), [400, 413, 422]);
 check('Unknown API route', await call('GET', '/api/does-not-exist', A), [404]);
 
 await db.end();
