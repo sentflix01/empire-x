@@ -34,6 +34,8 @@ export interface CompletionOptions {
   maxTokens?: number;
   temperature?: number;
   systemPrompt?: string;
+  /** Cancels the provider request (user pressed Stop, or the time limit). */
+  signal?: AbortSignal;
 }
 
 type ProviderImpl = {
@@ -48,6 +50,7 @@ async function openaiComplete(prompt: string, opts: CompletionOptions = {}): Pro
   if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
+    signal: opts.signal,
     headers: {
       Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       'Content-Type': 'application/json',
@@ -76,6 +79,7 @@ async function openaiChat(messages: ChatMessage[], opts: CompletionOptions = {})
     : recentMessages;
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
+    signal: opts.signal,
     headers: {
       Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       'Content-Type': 'application/json',
@@ -137,7 +141,7 @@ async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?
 
 async function geminiComplete(prompt: string, _opts: CompletionOptions = {}): Promise<string> {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
-  const res = await geminiRequest('generateContent', { contents: [{ parts: [{ text: prompt }] }] });
+  const res = await geminiRequest('generateContent', { contents: [{ parts: [{ text: prompt }] }] }, _opts.signal);
   if (!res.ok) {
     const e = await res.json() as { error?: { message?: string } };
     throw new Error(e.error?.message ?? 'Gemini error');
@@ -163,7 +167,7 @@ async function geminiChat(messages: ChatMessage[], opts: CompletionOptions = {})
       parts: [{ text: message.content }],
     })),
     generationConfig: { maxOutputTokens: maxTokens, temperature },
-  });
+  }, opts.signal);
   if (!res.ok) {
     const e = await res.json() as { error?: { message?: string } };
     throw new Error(e.error?.message ?? 'Gemini error');
@@ -181,6 +185,7 @@ async function anthropicChat(messages: ChatMessage[], opts: CompletionOptions = 
   if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set');
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
+    signal: opts.signal,
     headers: {
       'x-api-key': process.env.ANTHROPIC_API_KEY,
       'anthropic-version': '2023-06-01',
@@ -206,9 +211,7 @@ async function anthropicChat(messages: ChatMessage[], opts: CompletionOptions = 
 // arrives; the promise resolves with the full text. Aborting `signal` stops
 // the upstream request (for example when the user presses Stop).
 
-export interface StreamOptions extends CompletionOptions {
-  signal?: AbortSignal;
-}
+export type StreamOptions = CompletionOptions;
 
 /** Calls onData with the `data:` payload of each SSE event in a fetch body. */
 export async function readSse(res: Response, onData: (data: string) => void): Promise<void> {
@@ -364,24 +367,42 @@ export function isConfigured(): boolean {
 export const provider: string = PROVIDER;
 
 /** Generate a text completion from the active AI provider. */
+/**
+ * Every provider call has a time limit (AI_REQUEST_TIMEOUT_MS, default 45 s,
+ * covering retries and fallbacks). A stalled provider then fails with a clear
+ * error instead of leaving the user waiting forever. The caller's own signal
+ * (Stop, page closed) still cancels at once and is reported as an abort.
+ */
+async function withTimeLimit<T>(outer: AbortSignal | undefined, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const ms = Number(process.env.AI_REQUEST_TIMEOUT_MS ?? 45_000);
+  const deadline = AbortSignal.timeout(ms);
+  const signal = outer ? AbortSignal.any([outer, deadline]) : deadline;
+  try {
+    return await run(signal);
+  } catch (err) {
+    if (deadline.aborted && !outer?.aborted) throw new Error(`AI provider did not answer within ${Math.round(ms / 1000)} s`);
+    throw err;
+  }
+}
+
 export async function complete(prompt: string, opts: CompletionOptions = {}): Promise<string> {
   if (!isConfigured()) throw new Error('No AI provider configured. Add OPENAI_API_KEY, GEMINI_API_KEY, or ANTHROPIC_API_KEY to .env');
   logger.debug({ provider: PROVIDER, promptLength: prompt.length }, 'AI complete');
-  return getProvider().complete(prompt, opts);
+  return withTimeLimit(opts.signal, (signal) => getProvider().complete(prompt, { ...opts, signal }));
 }
 
 /** Send a chat conversation to the active AI provider. */
 export async function chat(messages: ChatMessage[], opts: CompletionOptions = {}): Promise<string> {
   if (!isConfigured()) throw new Error('No AI provider configured');
   logger.debug({ provider: PROVIDER, messageCount: messages.length }, 'AI chat');
-  return getProvider().chat(messages, opts);
+  return withTimeLimit(opts.signal, (signal) => getProvider().chat(messages, { ...opts, signal }));
 }
 
 /** Stream a chat reply from the active AI provider; resolves with the full text. */
 export async function chatStream(messages: ChatMessage[], opts: StreamOptions, onDelta: (text: string) => void): Promise<string> {
   if (!isConfigured()) throw new Error('No AI provider configured');
   logger.debug({ provider: PROVIDER, messageCount: messages.length }, 'AI chat stream');
-  return (STREAMERS[PROVIDER] ?? STREAMERS.openai)(messages, opts, onDelta);
+  return withTimeLimit(opts.signal, (signal) => (STREAMERS[PROVIDER] ?? STREAMERS.openai)(messages, { ...opts, signal }, onDelta));
 }
 
 module.exports = { complete, chat, chatStream, readSse, isConfigured, provider };

@@ -584,8 +584,16 @@ function AiAssistantWidget() {
         setLoading(false);
         return;
       }
-      if (err instanceof StreamFailedError && streamedAny) {
-        updateMessage(replyTs, (m) => ({ ...m, content: `${m.content}\n\n${t('ai.apiFallback')}`, streaming: false }), requestHistoryKey);
+      if (err instanceof StreamFailedError) {
+        // The server answered and reported a provider error (busy, timed out).
+        // Asking again through /api/ai/chat would only repeat the wait, so
+        // keep what arrived and say so.
+        updateMessage(replyTs, (m) => ({
+          ...m,
+          content: streamedAny ? `${m.content}\n\n${t('ai.apiFallback')}` : t('ai.apiFallback'),
+          streaming: false,
+          ...(streamedAny ? {} : { offline: true }),
+        }), requestHistoryKey);
         setLoading(false);
         return;
       }
