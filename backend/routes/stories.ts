@@ -5,6 +5,7 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { requireSignInForPersonal } from '../lib/siteVisibility';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
+import { notBlockedSql } from '../lib/socialGraph';
 
 const router = Router();
 
@@ -13,6 +14,21 @@ uuidParams(router, ['userId', 'id']);
 // Inline engagement avoids N+1 correlated subqueries by being in same query
 // (Task 9 fix: these are still correlated but on a LIMIT 200 result — acceptable
 //  until story_reactions/story_comments tables grow; add denormalized counters then)
+/**
+ * A live story the viewer may interact with: it exists, has not expired, and
+ * there is no block either way between the viewer and its author ("neither of
+ * you sees or interacts with the other", routes/social.ts). Anything else
+ * answers 404, so a blocked person cannot tell they were blocked.
+ */
+async function visibleStory(storyId: string, viewerId: string): Promise<{ id: string; user_id: string } | null> {
+  const { rows } = await pool.query(
+    `SELECT s.id, s.user_id FROM stories s
+      WHERE s.id=$1 AND s.expires_at > NOW() AND ${notBlockedSql('$2', 's.user_id')}`,
+    [storyId, viewerId],
+  );
+  return (rows[0] as { id: string; user_id: string } | undefined) ?? null;
+}
+
 const engagementColumns = `
   (SELECT COUNT(*)::int FROM story_reactions sr WHERE sr.story_id = s.id) AS reaction_count,
   (SELECT COUNT(*)::int FROM story_comments sc WHERE sc.story_id = s.id) AS comment_count`;
@@ -24,7 +40,8 @@ router.get('/', optionalAuth, requireSignInForPersonal, async (req: Request, res
       `SELECT s.*, up.display_name, up.avatar_url, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$1) AS reacted
        FROM stories s ${personProfileJoin('s.user_id', 'up')} JOIN users u ON u.id=s.user_id
-       WHERE s.expires_at > NOW() ${realFilter} ORDER BY s.created_at DESC LIMIT 200`,
+       WHERE s.expires_at > NOW() ${realFilter} AND ${notBlockedSql('$1', 's.user_id')}
+       ORDER BY s.created_at DESC LIMIT 200`,
       [req.user?.id ?? null],
     );
     res.json(rows);
@@ -37,7 +54,9 @@ router.get('/user/:userId', optionalAuth, requireSignInForPersonal, async (req: 
     const { rows } = await pool.query(
       `SELECT s.*, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$2) AS reacted
-       FROM stories s JOIN users u ON u.id=s.user_id WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} ORDER BY s.created_at DESC`,
+       FROM stories s JOIN users u ON u.id=s.user_id
+       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} AND ${notBlockedSql('$2', 's.user_id')}
+       ORDER BY s.created_at DESC`,
       [req.params.userId, req.user?.id ?? null],
     );
     res.json(rows);
@@ -58,6 +77,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 
 router.post('/:id/view', requireAuth, async (req: Request, res: Response) => {
   try {
+    if (!await visibleStory(req.params.id, req.user!.id)) { res.status(404).json({ error: 'Story not found or expired' }); return; }
     await pool.query('INSERT INTO story_views (story_id, viewer_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [req.params.id, req.user!.id]);
     await pool.query('UPDATE stories SET view_count=view_count+1 WHERE id=$1', [req.params.id]);
     res.json({ success: true });
@@ -66,8 +86,7 @@ router.post('/:id/view', requireAuth, async (req: Request, res: Response) => {
 
 router.post('/:id/reactions', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows: stories } = await pool.query('SELECT id FROM stories WHERE id=$1 AND expires_at > NOW()', [req.params.id]);
-    if (!stories.length) { res.status(404).json({ error: 'Story not found or expired' }); return; }
+    if (!await visibleStory(req.params.id, req.user!.id)) { res.status(404).json({ error: 'Story not found or expired' }); return; }
     const { rows: existing } = await pool.query('SELECT id FROM story_reactions WHERE story_id=$1 AND user_id=$2', [req.params.id, req.user!.id]);
     if (existing.length) {
       await pool.query('DELETE FROM story_reactions WHERE id=$1', [existing[0].id]);
@@ -81,6 +100,7 @@ router.post('/:id/reactions', requireAuth, async (req: Request, res: Response) =
 
 router.get('/:id/comments', requireAuth, async (req: Request, res: Response) => {
   try {
+    if (!await visibleStory(req.params.id, req.user!.id)) { res.status(404).json({ error: 'Story not found or expired' }); return; }
     const { rows } = await pool.query('SELECT * FROM story_comments WHERE story_id=$1 ORDER BY created_at ASC', [req.params.id]);
     res.json(rows);
   } catch { res.status(500).json({ error: 'Failed to fetch story replies' }); }
@@ -92,8 +112,7 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
   if (!content) { res.status(400).json({ error: 'Reply is required' }); return; }
   if (content.length > 1000) { res.status(400).json({ error: 'Reply must be 1,000 characters or fewer' }); return; }
   try {
-    const { rows: stories } = await pool.query('SELECT id FROM stories WHERE id=$1 AND expires_at > NOW()', [req.params.id]);
-    if (!stories.length) { res.status(404).json({ error: 'Story not found or expired' }); return; }
+    if (!await visibleStory(req.params.id, req.user!.id)) { res.status(404).json({ error: 'Story not found or expired' }); return; }
     const { rows: profiles } = await pool.query('SELECT display_name, avatar_url FROM user_profiles WHERE user_id=$1', [req.user!.id]);
     const profile = profiles[0] as Record<string, string> ?? {};
     const { rows } = await pool.query(
