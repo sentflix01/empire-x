@@ -70,6 +70,7 @@ import { editComment, postLink, react, reactToComment, REACTIONS, setMuted, unhi
 import { loadOwnerFeedBusinesses } from '@/lib/feedBusiness';
 import EmojiInsertButton from '@/components/ui/EmojiInsertButton';
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
+import { loadUserProfiles, loadOwnerBusinesses } from '@/lib/api/batchedLookups';
 
 interface Profile extends UserProfile {
 }
@@ -490,10 +491,10 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
   }, [post.id, embeddedLikedByMe, isAuthenticated]);
   useEffect(() => {
     if (!post.author_id) return;
-    entities.UserProfile.filter({ user_id: post.author_id })
+    loadUserProfiles(post.author_id)
       .then((p: Profile[]) => { if (p.length) setAuthorProfile(p[0]); })
       .catch(() => {});
-    entities.Business.filter({ owner_id: post.author_id })
+    loadOwnerBusinesses(post.author_id)
       .then((b: Business[]) => setAuthorBusinesses(b ?? []))
       .catch(() => {});
   }, [post.author_id]);
@@ -551,7 +552,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
         const uniqueAuthorIds = [...new Set((rows as Comment[]).map(c => c.author_id).filter((id): id is string => Boolean(id)))];
         Promise.all(
           uniqueAuthorIds.map(id =>
-            entities.UserProfile.filter({ user_id: id })
+            loadUserProfiles(id)
               .then((p: Profile[]) => ({ id, profile: p[0] ?? null }))
               .catch(() => ({ id, profile: null }))
           )
@@ -598,7 +599,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       // Seed profile cache for the current user if not already present — read state
       // directly from the closure to avoid side effects inside a state updater.
       if (viewerId && !commentAuthorProfiles[viewerId]) {
-        entities.UserProfile.filter({ user_id: viewerId })
+        loadUserProfiles(viewerId)
           .then((p: Profile[]) => {
             if (p[0]) setCommentAuthorProfiles(m => ({ ...m, [viewerId]: { business_name: (p[0] as any).business_name ?? undefined, is_verified: (p[0] as any).is_verified ?? undefined, verification_type: (p[0] as any).verification_type ?? undefined } }));
           })
@@ -647,7 +648,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       // directly from the closure to avoid side effects inside a state updater.
       const authorId = (reply as Comment).author_id;
       if (authorId && !commentAuthorProfiles[authorId]) {
-        entities.UserProfile.filter({ user_id: authorId })
+        loadUserProfiles(authorId)
           .then((p: Profile[]) => {
             if (p[0]) setCommentAuthorProfiles(m => ({ ...m, [authorId]: { business_name: (p[0] as any).business_name ?? undefined, is_verified: (p[0] as any).is_verified ?? undefined, verification_type: (p[0] as any).verification_type ?? undefined } }));
           })

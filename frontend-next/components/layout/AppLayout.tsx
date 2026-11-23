@@ -392,9 +392,17 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     return pathname.startsWith(path);
   };
 
+  // The sidebar has ~20 links. Prefetching all of them as they enter the
+  // viewport cost ~40 requests on every page load (heavy on slow mobile data),
+  // so they prefetch on intent instead: hover, keyboard focus or touch.
+  const prefetchOnIntent = (path: string) => () => { try { router.prefetch(path); } catch { /* best effort */ } };
   const NavLink = ({ path, icon: Icon, label, badge }: { path: string; icon: any; label: string; badge?: number | null }) => (
     <Link
       href={path}
+      prefetch={false}
+      onMouseEnter={prefetchOnIntent(path)}
+      onFocus={prefetchOnIntent(path)}
+      onTouchStart={prefetchOnIntent(path)}
       title={sidebarCollapsed ? label : undefined}
       className={`flex items-center gap-3 rounded-xl transition-all text-sm font-medium group relative
         ${sidebarCollapsed ? "justify-center px-0 py-2.5 mx-1" : "px-3 py-2"}
@@ -658,6 +666,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             {/* Create Showroom */}
             <Link
               href="/showroom/create?step=3"
+              prefetch={false}
+              onMouseEnter={prefetchOnIntent("/showroom/create?step=3")}
+              onFocus={prefetchOnIntent("/showroom/create?step=3")}
+              onTouchStart={prefetchOnIntent("/showroom/create?step=3")}
               title={sidebarCollapsed ? t('common.createShowroom') : undefined}
               className={`relative flex items-center gap-3 rounded-xl bg-primary text-white text-sm font-semibold hover:opacity-90 transition-all shadow-sm group
                 ${sidebarCollapsed ? "justify-center px-0 py-2.5 mx-1" : "px-3 py-2"}`}
@@ -674,6 +686,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             {/* Showroom Studio */}
             <Link
               href="/showroom/templates"
+              prefetch={false}
+              onMouseEnter={prefetchOnIntent("/showroom/templates")}
+              onFocus={prefetchOnIntent("/showroom/templates")}
+              onTouchStart={prefetchOnIntent("/showroom/templates")}
               title={sidebarCollapsed ? t('common.showroomStudio') : undefined}
               className={`relative flex items-center gap-3 rounded-xl transition-all text-sm font-medium group
                 ${sidebarCollapsed ? "justify-center px-0 py-2.5 mx-1" : "px-3 py-2"}

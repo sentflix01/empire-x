@@ -28,6 +28,7 @@ import { useViewerLocation, type ViewerLocation } from '@/hooks/useViewerLocatio
 import { DemoBadge } from '@/components/profile/DemoBadge';
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { BRAND } from '@/lib/brandAssets';
+import { loadOwnerBusinesses } from '@/lib/api/batchedLookups';
 
 /* ── Types ───────────────────────────────────────────────────────── */
 interface SectionItem {
@@ -628,7 +629,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
     if (!ownerId) return;
     setLoading(true);
     try {
-      const businesses: Business[] = (await entities.Business.filter({ owner_id: ownerId })) as Business[];
+      const businesses: Business[] = (await loadOwnerBusinesses(ownerId)) as Business[];
       setAllBusinesses(businesses ?? []);
       if (businesses.length > 0) setSelectedBizId(businesses[0].id);
     } catch { /* ignore */ }

@@ -9,6 +9,7 @@
  */
 import { entities } from '@/lib/api/entities';
 import { spotlightSectionIds } from '@/lib/spotlightSections';
+import { loadOwnerBusinesses } from '@/lib/api/batchedLookups';
 
 type Row = Record<string, any>;
 
@@ -87,7 +88,7 @@ export function businessToFeedBusiness(business: Row, showrooms: Row[]): Row {
 export async function loadOwnerFeedBusinesses(ownerId: string): Promise<Row[]> {
   if (!ownerId) return [];
   const [businesses, showrooms] = await Promise.all([
-    (entities.Business.filter({ owner_id: ownerId }, '-created_at', 20) as Promise<Row[]>).catch(() => [] as Row[]),
+    (loadOwnerBusinesses(ownerId) as unknown as Promise<Row[]>).then((rows) => rows.slice(0, 20)).catch(() => [] as Row[]),
     (entities.Showroom.filter({ owner_id: ownerId, status: 'published' }, '-created_at', 20) as Promise<Row[]>).catch(() => [] as Row[]),
   ]);
   const published = showrooms.filter((s) => s.status === 'published');
