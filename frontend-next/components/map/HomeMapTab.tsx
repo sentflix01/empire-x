@@ -21,6 +21,7 @@ import type * as ReactLeaflet from "react-leaflet";
 import type { LeafletMouseEvent } from "leaflet";
 import { firstImage } from "@/lib/spotlightTiles";
 import { formatAmount } from "@/lib/money";
+import { addStylesheet, DEFAULT_MARKER_ICON, LEAFLET_CSS, pinIconUrl, type PinColor } from "@/lib/leafletAssets";
 
 // Leaflet modules — assigned after dynamic import inside useEffect
 // We CANNOT use require() or static import because Turbopack processes CSS imports at build time
@@ -40,15 +41,8 @@ async function loadLeaflet() {
   leafletLoaded = true;
   try {
 
-  // Inject Leaflet CSS via link tags (avoids Turbopack CSS factory issue)
-  const addCSS = (href: string) => {
-    if (document.querySelector(`link[href="${href}"]`)) return;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = href;
-    document.head.appendChild(link);
-  };
-  addCSS("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+  // Inject Leaflet CSS via link tags (avoids Turbopack CSS factory issue); our own copy (F-068)
+  addStylesheet(LEAFLET_CSS);
 
   const [rl, leaflet] = await Promise.all([
     import("react-leaflet"),
@@ -66,11 +60,7 @@ async function loadLeaflet() {
 
   // Fix default marker icons
     delete (leafletLib.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
-  leafletLib.Icon.Default.mergeOptions({
-    iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-    iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-    shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  });
+  leafletLib.Icon.Default.mergeOptions(DEFAULT_MARKER_ICON);
 
   } catch (error) {
     leafletLoaded = false;
@@ -79,14 +69,7 @@ async function loadLeaflet() {
   }
 }
 
-function makeLabeledIcon(label: string, color: "gold" | "red" | "blue" | "green" = "blue") {
-  const pinUrls: Record<string, string> = {
-    // "gold" marks businesses: violet, the business identity colour (F-046).
-    gold:  "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-violet.png",
-    red:   "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png",
-    blue:  "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png",
-    green: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png",
-  };
+function makeLabeledIcon(label: string, color: PinColor = "blue") {
   const accentColors: Record<string, string> = {
     gold: HEX.brandSecondary, red: HEX.destructive, blue: HEX.primary, green: HEX.success,
   };
@@ -112,7 +95,7 @@ function makeLabeledIcon(label: string, color: "gold" | "red" | "blue" | "green"
     </div>`;
 
   const pinHtml = `
-    <img loading="lazy" src="${pinUrls[color]}" alt="" width="25" height="41"
+    <img loading="lazy" src="${pinIconUrl(color)}" alt="" width="25" height="41"
       style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:1;" />`;
 
   if (!L) return undefined;

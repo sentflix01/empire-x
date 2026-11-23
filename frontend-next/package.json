@@ -23,7 +23,8 @@
     "typecheck:strict": "node scripts/typecheck-strict.mjs",
     "test": "vitest --run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "vendor:leaflet": "node scripts/vendor-leaflet.mjs"
   },
   "dependencies": {
     "@emoji-mart/data": "1.2.1",

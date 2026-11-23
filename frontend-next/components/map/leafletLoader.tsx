@@ -5,6 +5,7 @@
  * pin picker uses. Shared so maps don't each repeat the setup.
  */
 import { useEffect, type ComponentType } from 'react';
+import { addStylesheet, DEFAULT_MARKER_ICON, LEAFLET_CSS } from '@/lib/leafletAssets';
 
 export type LeafletKit = {
   MapContainer: ComponentType<any>;
@@ -22,21 +23,11 @@ export function loadLeaflet(): Promise<LeafletKit> {
   if (typeof window === 'undefined') return Promise.reject(new Error('Leaflet needs a browser'));
   if (pending) return pending;
   pending = (async () => {
-    const href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-    if (!document.querySelector(`link[href="${href}"]`)) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = href;
-      document.head.appendChild(link);
-    }
+    addStylesheet(LEAFLET_CSS);
     const [rl, leaflet] = await Promise.all([import('react-leaflet'), import('leaflet')]);
     const L = leaflet.default;
     delete (L.Icon.Default.prototype as any)._getIconUrl;
-    L.Icon.Default.mergeOptions({
-      iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-      iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-      shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-    });
+    L.Icon.Default.mergeOptions(DEFAULT_MARKER_ICON);
     function ClickToPin({ onPick }: { onPick: (lat: number, lng: number) => void }) {
       rl.useMapEvents({ click: (e: { latlng: { lat: number; lng: number } }) => onPick(e.latlng.lat, e.latlng.lng) });
       return null;

@@ -46,7 +46,10 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
-      { protocol: "http",  hostname: "localhost" },
+      // A local http API only (development, CI's production build): production
+      // images are https (F-071).
+      ...((process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001').startsWith('http://localhost')
+        ? [{ protocol: "http" as const, hostname: "localhost" }] : []),
       { protocol: "https", hostname: "*.r2.dev" },
       { protocol: "https", hostname: "pub-*.r2.dev" },
       { protocol: "https", hostname: "*.supabase.co" },
@@ -54,8 +57,6 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "storage.googleapis.com" },
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "avatars.githubusercontent.com" },
-      { protocol: "https", hostname: "unpkg.com" },
-      { protocol: "https", hostname: "raw.githubusercontent.com" },
       { protocol: "https", hostname: "picsum.photos" },
       { protocol: "https", hostname: "fastly.picsum.photos" },
       { protocol: "https", hostname: "placehold.co" },

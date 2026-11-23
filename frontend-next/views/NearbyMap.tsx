@@ -18,6 +18,7 @@ import ProfilePeek from "@/components/profile/ProfilePeek";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import UserIdentity from '@/components/ui/UserIdentity';
 import type * as Leaflet from "leaflet";
+import { DEFAULT_MARKER_ICON, LEAFLET_CSS, MARKER_CLUSTER_CSS, pinIconUrl, type PinColor } from "@/lib/leafletAssets";
 import type * as ReactLeaflet from "react-leaflet";
 import type { LeafletMouseEvent } from "leaflet";
 
@@ -50,8 +51,9 @@ async function loadLeaflet() {
     link.href = href;
     document.head.appendChild(link);
   };
-  addCSS('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
-  addCSS('https://unpkg.com/react-leaflet-cluster@2.1.0/lib/index.css');
+  // Our own copies (F-068), not unpkg.
+  addCSS(LEAFLET_CSS);
+  for (const href of MARKER_CLUSTER_CSS) addCSS(href);
 
   const [rl, leaflet, cluster] = await Promise.all([
     import("react-leaflet"),
@@ -69,11 +71,7 @@ async function loadLeaflet() {
   L = leafletLib;
 
     delete (leafletLib.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
-  leafletLib.Icon.Default.mergeOptions({
-    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  });
+  leafletLib.Icon.Default.mergeOptions(DEFAULT_MARKER_ICON);
   } catch (error) {
     leafletLoaded = false;
     MapContainer = TileLayer = Marker = Circle = MarkerClusterGroup = L = undefined;
@@ -85,16 +83,8 @@ const DEFAULT_CENTER: [number, number] = [9.005401, 38.763611];
 const DEFAULT_RADIUS = 20;
 
 /** DivIcon with a colored pin + name label chip floating above */
-type PinColor = "gold" | "red" | "blue" | "green";
 
 function makeLabeledIcon(label: string, color: PinColor = "blue") {
-  const pinUrls = {
-    // "gold" marks businesses: violet, the business identity colour (F-046).
-    gold:  "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-violet.png",
-    red:   "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png",
-    blue:  "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png",
-    green: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png",
-  };
   const accentColors: Record<PinColor, string> = { gold: HEX.brandSecondary, red: HEX.destructive, blue: HEX.primary, green: HEX.success };
   const accent = accentColors[color] || HEX.primary;
   // Escaped: names come from the database and this HTML is set with innerHTML (audit F-057).
@@ -102,7 +92,7 @@ function makeLabeledIcon(label: string, color: PinColor = "blue") {
 
   const bubbleHtml = `<div style="position:absolute;bottom:49px;left:50%;transform:translateX(-50%);background:#fff;color:${HEX.inverse};font-size:11px;font-weight:700;font-family:system-ui,sans-serif;white-space:nowrap;padding:5px 10px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,0.25);pointer-events:none;line-height:1.4;border:1.5px solid ${accent};z-index:2;">${truncated}<div style="position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid ${accent};"></div><div style="position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #fff;"></div></div>`;
 
-  const pinHtml = `<img loading="lazy" src="${pinUrls[color]}" alt="" width="25" height="41" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:1;" />`;
+  const pinHtml = `<img loading="lazy" src="${pinIconUrl(color)}" alt="" width="25" height="41" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:1;" />`;
 
   if (!L) return undefined;
   return new L.DivIcon({
