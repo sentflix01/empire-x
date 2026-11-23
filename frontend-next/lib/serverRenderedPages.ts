@@ -6,7 +6,7 @@
  * updates when the signed-in user is known.
  */
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-const SERVER_RENDERED_PUBLIC_PAGE = new RegExp(`^/(?:products/${UUID})$`, 'i');
+const SERVER_RENDERED_PUBLIC_PAGE = new RegExp(`^/(?:marketplace|products/${UUID}|profile/${UUID})$`, 'i');
 
 export function isServerRenderedPublicPage(pathname: string | null | undefined): boolean {
   return !!pathname && SERVER_RENDERED_PUBLIC_PAGE.test(pathname);

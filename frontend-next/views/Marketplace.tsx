@@ -24,30 +24,40 @@ function ProductSkeleton() {
   );
 }
 
-function Marketplace() {
+const ALL_CATEGORIES = 'All';
+/** Stored category values (products.category); labels come from marketplace.categories.*. */
+const MARKETPLACE_CATEGORIES = [ALL_CATEGORIES, 'Electronics', 'Fashion', 'Food', 'Services', 'Handmade', 'Beauty', 'Home', 'Other'];
+
+/** First page of listings fetched on the server (app/(app)/marketplace/page.tsx). */
+export interface MarketplaceInitialPage { products: MarketProduct[]; next_cursor: string | null }
+
+function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialPage | null }) {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
   const paymentResult = searchParams?.get('payment');
-  const CATEGORIES = [
-    t('marketplace.categories.all'), t('marketplace.categories.electronics'),
-    t('marketplace.categories.fashion'), t('marketplace.categories.food'),
-    t('marketplace.categories.services'), t('marketplace.categories.handmade'),
-    t('marketplace.categories.beauty'), t('marketplace.categories.home'),
-    t('marketplace.categories.other'),
-  ];
-  const [products, setProducts] = useState<MarketProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Filter by the stored (English) category value; show the translated label.
+  // Comparing translated labels hid every product in Amharic until "All" was
+  // tapped, and made every category filter empty (QA audit 2026-11-22).
+  const CATEGORIES = MARKETPLACE_CATEGORIES.map((value) => ({ value, label: t(`marketplace.categories.${value.toLowerCase()}`) }));
+  // Server-fetched listings render at once (real HTML for search engines and
+  // slow connections); the browser then refreshes them without a spinner.
+  const [products, setProducts] = useState<MarketProduct[]>(initialPage?.products ?? []);
+  const [loading, setLoading] = useState(!initialPage);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(initialPage ? Boolean(initialPage.next_cursor) : true);
+  const quietFirstRefresh = useRef(Boolean(initialPage));
+  const initialCursor = useRef(initialPage?.next_cursor ?? null);
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState<string>(ALL_CATEGORIES);
   const [paymentBanner, setPaymentBanner] = useState<"success"|"failed"|"cancelled"|null>(null);
   const obsRef = useRef<IntersectionObserver | null>(null);
-  const cursorRef = useRef<string | null>(null);
+  const cursorRef = useRef<string | null>(initialPage?.next_cursor ?? null);
   const PAGE_SIZE = 24;
 
   const loadProducts = useCallback(async (reset = false) => {
-    if (reset) { setLoading(true); cursorRef.current = null; setHasMore(true); }
+    const quiet = reset && quietFirstRefresh.current;
+    quietFirstRefresh.current = false;
+    if (reset) { if (!quiet) setLoading(true); cursorRef.current = null; setHasMore(true); }
     try {
       const { data } = await client.get('/api/products', {
         params: { status: 'active', sort: '-created_at', limit: PAGE_SIZE, ...(reset || !cursorRef.current ? {} : { cursor: cursorRef.current }) }
@@ -60,6 +70,12 @@ function Marketplace() {
       });
       setHasMore(!!cursorRef.current);
     } catch {
+      if (quiet) {
+        // Keep the server-rendered listings; only the refresh failed.
+        cursorRef.current = initialCursor.current;
+        setHasMore(Boolean(cursorRef.current));
+        return;
+      }
       if (reset) setProducts([]);
       setHasMore(false);
       toast.error('Could not load marketplace products. Refresh to try again.');
@@ -110,7 +126,7 @@ function Marketplace() {
 
   const filtered = products.filter(p => {
     const matchSearch = !search || p.title?.toLowerCase().includes(search.toLowerCase());
-    const matchCat = category === t('marketplace.categories.all') || p.category === category;
+    const matchCat = category === ALL_CATEGORIES || p.category?.toLowerCase() === category.toLowerCase();
     return matchSearch && matchCat;
   });
 
@@ -185,15 +201,17 @@ function Marketplace() {
         <div data-page-guide="marketplace-categories" className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
           {CATEGORIES.map(c => (
             <button
-              key={c}
-              onClick={() => setCategory(c)}
+              key={c.value}
+              type="button"
+              onClick={() => setCategory(c.value)}
+              aria-pressed={category === c.value}
               className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
-                category === c
+                category === c.value
                   ? "bg-primary text-white"
                   : "bg-card border border-border/50 text-muted-foreground hover:bg-secondary"
               }`}
             >
-              {c}
+              {c.label}
             </button>
           ))}
         </div>
@@ -220,7 +238,7 @@ function Marketplace() {
             })}
           </div>
           {/* Infinite scroll sentinel — only when not filtering locally */}
-          {!search && category === t('marketplace.categories.all') && (
+          {!search && category === ALL_CATEGORIES && (
             <>
               <div ref={sentinelCallbackRef} className="h-4" />
               {loadingMore && (
@@ -242,6 +260,6 @@ function Marketplace() {
 /** A product as the marketplace lists it (/api/products). */
 type MarketProduct = React.ComponentProps<typeof ProductCard>['product'] & { category?: string | null };
 
-export default function MarketplacePage() {
-  return <ErrorBoundary><Marketplace /></ErrorBoundary>;
+export default function MarketplacePage({ initialPage = null }: { initialPage?: MarketplaceInitialPage | null }) {
+  return <ErrorBoundary><Marketplace initialPage={initialPage} /></ErrorBoundary>;
 }
