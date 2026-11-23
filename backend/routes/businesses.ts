@@ -29,6 +29,8 @@ function privacyFieldError(updates: Record<string, unknown>): string | null {
   return locationFieldError(updates);
 }
 
+import { parseUuidList } from '../lib/uuidList';
+
 const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
@@ -36,14 +38,19 @@ uuidParams(router, ['id', 'accountId']);
 router.get('/', optionalAuth, cacheMiddleware('businesses:list', 30, { varyByAuth: true }), async (req: Request, res: Response) => {
   try {
     const { owner_id, sort = '-created_at', limit = '50' } = req.query as Record<string, string>;
-    const filter: Record<string, string> = {};
+    // Batched lookup for feeds: ?owner_ids=a,b,c (max 50) in one request
+    // instead of one request per post author.
+    const ownerIds = parseUuidList(req.query.owner_ids);
+    if (ownerIds && !ownerIds.length) { res.json([]); return; }
+    const filter: Record<string, string | string[]> = {};
     if (owner_id) filter.owner_id = owner_id;
+    else if (ownerIds) filter.owner_id = ownerIds;
     if (owner_id && req.user?.id === owner_id && await isBusinessOwnerBlocked(owner_id)) {
       res.status(423).json({ error: 'business_profile_blocked', message: 'This business profile is blocked until its subscription is renewed.' });
       return;
     }
     const rows = await listRecords('businesses', {
-      filter, sort, limit, realOnly: req.realOnly,
+      filter, sort, limit: ownerIds ? Math.min(200, ownerIds.length * 10) : limit, realOnly: req.realOnly,
       paidBusinessGrace: !owner_id || owner_id !== req.user?.id,
       publicOnly: !req.user,
     }) as Array<Record<string, unknown>>;

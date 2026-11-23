@@ -115,7 +115,8 @@ export function buildWhere(filter: FilterObject = {}, paramOffset = 1): WhereRes
 
   const parts = keys.map((k, i) => {
     const col = k.replace(/[^a-z0-9_]/gi, ''); // sanitize column name
-    return `${col} = $${paramOffset + i}`;
+    // An array matches any item: one query for several owners or users.
+    return Array.isArray(filter[k]) ? `${col} = ANY($${paramOffset + i})` : `${col} = $${paramOffset + i}`;
   });
 
   return {

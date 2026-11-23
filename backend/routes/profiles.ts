@@ -11,6 +11,8 @@ import { getRedis } from '../lib/redis';
 import { redactContactFields, parsePublicContactFields } from '../lib/contactPrivacy';
 import { uuidParams } from '../lib/uuidParams';
 
+import { parseUuidList } from '../lib/uuidList';
+
 const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
@@ -203,17 +205,21 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   try {
     const conditions: string[] = [];
     const values: unknown[] = [];
+    // Batched lookup for feeds: ?user_ids=a,b,c (max 50) in one request.
+    const userIds = user_id ? null : parseUuidList(req.query.user_ids);
+    if (userIds && !userIds.length) { res.json([]); return; }
     if (user_id)      { values.push(user_id);      conditions.push(`up.user_id = $${values.length}`); }
+    else if (userIds) { values.push(userIds);      conditions.push(`up.user_id = ANY($${values.length}::uuid[])`); }
     if (profile_type) { values.push(profile_type); conditions.push(`up.profile_type = $${values.length}`); }
     if (req.realOnly) conditions.push('u.is_seed = FALSE AND u.is_demo = FALSE');
     // In demo mode, lists show the seeded sample people, never other visitors'
     // temporary demo accounts (they cluttered "New message" with dozens of
     // "Demo Visitor" rows and let strangers message each other). A direct
     // lookup by user_id still works, so a visitor can load their own profile.
-    else if (!user_id) conditions.push('NOT (u.is_demo = TRUE AND u.is_seed = FALSE)');
+    else if (!user_id && !userIds) conditions.push('NOT (u.is_demo = TRUE AND u.is_seed = FALSE)');
     if (!req.user) conditions.push(GUEST_PROFILE_SQL);
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-    const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
+    const lim = userIds ? Math.min(500, userIds.length * 2) : Math.min(parseInt(String(limit), 10) || 50, 500);
     const sortDir = sort.startsWith('-') ? 'DESC' : 'ASC';
     // Explicit allowlist — never interpolate unsanitized user input as a column name
     const SORT_ALLOWLIST = new Set(['created_at', 'updated_at', 'follower_count', 'following_count', 'display_name']);
