@@ -98,6 +98,20 @@ describe('business site by link or QR code', () => {
     expect((await request(app('/api/showrooms', showrooms)).get('/api/showrooms/slug/abebe')).status).toBe(200);
   });
 
+  it('counts a guest visit to a public site', async () => {
+    pool.query.mockResolvedValueOnce({ rows: [site] }).mockResolvedValueOnce({ rows: [] });
+    policy.getBusinessSubscriptionAccess.mockResolvedValueOnce(PUBLIC);
+    expect((await request(app('/api/showrooms', showrooms)).get('/api/showrooms/slug/abebe')).status).toBe(200);
+    expect(pool.query.mock.calls.some(([sql]) => /view_count=view_count\+1/.test(sql))).toBe(true);
+  });
+
+  it('does not count the server render of the public page as a visit', async () => {
+    pool.query.mockResolvedValueOnce({ rows: [site] });
+    policy.getBusinessSubscriptionAccess.mockResolvedValueOnce(PUBLIC);
+    expect((await request(app('/api/showrooms', showrooms)).get('/api/showrooms/slug/abebe?count_view=false')).status).toBe(200);
+    expect(pool.query.mock.calls.some(([sql]) => /view_count=view_count\+1/.test(sql))).toBe(false);
+  });
+
   it('leaves private sites out of the sitemap', async () => {
     await request(app('/api/showrooms', showrooms)).get('/api/showrooms/sitemap-data');
     expect(pool.query.mock.calls[0][0]).toMatch(/visibility = 'private'/);

@@ -142,12 +142,21 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
   );
 }
 
-function ShowroomView() {
+type ShowroomViewProps = { initialShowroom?: Record<string, unknown> | null };
+
+function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const params = useParams();
   const router = useRouter();
   const id = params.id;
   const slugParam = params.slug;
-  const [showroom, setShowroom] = useState<Showroom | null>(null);
+  // Public data fetched on the server (app/showroom/[slug]/page.tsx) renders
+  // straight away, so the first HTML has the business name, sections and
+  // contact details for visitors and search engines. The browser still
+  // refreshes it (which also counts the visit and shows owner-only state).
+  const serverShowroom = initialShowroom && slugParam && initialShowroom.slug === slugParam
+    ? initialShowroom as unknown as Showroom : null;
+  const keepServerShowroom = useRef(Boolean(serverShowroom));
+  const [showroom, setShowroom] = useState<Showroom | null>(serverShowroom);
   const [products, setProducts] = useState<Product[]>([]);
   const [productSearch, setProductSearch] = useState('');
   const [productCategory, setProductCategory] = useState('');
@@ -157,7 +166,7 @@ function ShowroomView() {
   const [nextProductCursor, setNextProductCursor] = useState<string | null>(null);
   const [productsError, setProductsError] = useState('');
   const catalogRequestId = useRef(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!serverShowroom);
   const [signInRequired, setSignInRequired] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [rating, setRating] = useState({ average: 0, count: 0 });
@@ -168,7 +177,9 @@ function ShowroomView() {
   const [quoteItem, setQuoteItem] = useState<{ name: string; desc?: string } | null>(null);
 
   const loadShowroom = useCallback(async () => {
-    setLoading(true);
+    const keep = keepServerShowroom.current;
+    keepServerShowroom.current = false;
+    if (!keep) setLoading(true);
     setSignInRequired(false);
     try {
       const s = slugParam
@@ -176,8 +187,9 @@ function ShowroomView() {
         : await entities.Showroom.get(id as string);
       setShowroom(s);
     } catch (err) {
-      setShowroom(null);
-      setSignInRequired(isSignInRequired(err));
+      // A failed refresh keeps the server copy rather than blanking the page.
+      if (!keep) setShowroom(null);
+      if (!keep) setSignInRequired(isSignInRequired(err));
     } finally {
       setLoading(false);
     }
@@ -482,6 +494,6 @@ function UnavailableNotice({ title, message }: { title: string; message: string 
   );
 }
 
-export default function ShowroomViewPage() {
-  return <ErrorBoundary><ShowroomView /></ErrorBoundary>;
+export default function ShowroomViewPage({ initialShowroom = null }: ShowroomViewProps) {
+  return <ErrorBoundary><ShowroomView initialShowroom={initialShowroom} /></ErrorBoundary>;
 }

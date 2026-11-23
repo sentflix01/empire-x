@@ -245,15 +245,33 @@ jobs:
           ./gitleaks git --log-opts="${RANGE}" --redact --verbose --no-banner --exit-code 1 .
 
   e2e:
-    name: E2E — Chromium journeys (blocking)
+    name: E2E — ${{ matrix.title }} (blocking)
     # The browser journeys (sign-in, sign-up, checkout, chat, accessibility,
     # security headers, performance budget, service worker) against a production
     # build and a throwaway Postgres (audit F-032). The two-person messaging
     # suite runs in e2e-messaging.yml.
+    # Three parallel jobs, each with its own runner, build and database: the
+    # journeys (~2 min of tests), and the landing hero on every device in Chrome
+    # (~4 min) and in Safari's engine (~6 min). As one job they ran back to back
+    # (14-27 min). One worker each: the hero spec times the globe animation, and
+    # private-repo runners have 2 CPUs.
     needs: check-skip
     if: needs.check-skip.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: journeys
+            title: Chromium journeys
+            browsers: chromium
+          - suite: landing-chromium
+            title: Landing hero on every device, Chrome
+            browsers: chromium
+          - suite: landing-webkit
+            title: Landing hero on every device, Safari engine
+            browsers: webkit
     env:
       DATABASE_URL: postgresql://nodbusiness:testpassword@localhost:5432/nodbusiness_e2e
       DATABASE_URL_REQUIRE_TLS: 'false'
@@ -321,30 +339,33 @@ jobs:
       - name: Playwright browser
         working-directory: frontend-next
         # WebKit is Safari's engine (every iPhone browser uses it): the landing hero runs on it too.
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps ${{ matrix.browsers }}
 
       - name: Journeys (blocking)
+        if: matrix.suite == 'journeys'
         working-directory: frontend-next
         env:
           NODE_ENV: development
           PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-report.json
         run: npx playwright test --project=chromium --reporter=list,json
 
-      - name: No skipped journeys (blocking)
-        working-directory: frontend-next
-        run: node e2e/check-no-skips.mjs e2e-report.json
-
-      - name: Landing hero on every device, Safari engine (blocking)
+      - name: Landing hero on every device (blocking)
+        if: matrix.suite != 'journeys'
         working-directory: frontend-next
         env:
           NODE_ENV: development
-        run: npx playwright test --project=landing-webkit --reporter=list --output=test-results/webkit
+          PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-report.json
+        run: npx playwright test --project=${{ matrix.suite }} --reporter=list,json
+
+      - name: No skipped tests (blocking)
+        working-directory: frontend-next
+        run: node e2e/check-no-skips.mjs e2e-report.json
 
       - name: Landing hero screenshots (every device, light and dark)
-        if: always()
+        if: always() && matrix.suite != 'journeys'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: landing-hero-screenshots
+          name: ${{ matrix.suite }}-screenshots
           path: frontend-next/test-results/**/*.png
           retention-days: 14
           if-no-files-found: warn
@@ -353,7 +374,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-chromium-results
+          name: e2e-${{ matrix.suite }}-results
           path: |
             frontend-next/test-results
             frontend-next/e2e-report.json

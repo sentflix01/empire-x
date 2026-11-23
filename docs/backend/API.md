@@ -753,6 +753,9 @@ With Gemini, a busy model (429/5xx "high demand") is retried once and then
 `GEMINI_FALLBACK_MODEL` (default `gemini-flash-lite-latest`) is tried before
 the request fails. A reply that takes longer than `AI_REQUEST_TIMEOUT_MS`
 (default 45 s) is cancelled and answered as `AI_PROVIDER_ERROR`.
+With `AI_FALLBACK_PROVIDER` set, a busy, unreachable or slow main provider
+hands the question to the backup within the same time limit (for a stream,
+only before any text was sent).
 
 ### POST /api/ai/chat/stream
 Same body and checks, answered as Server-Sent Events: `delta` events

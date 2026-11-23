@@ -10,12 +10,20 @@
  *   const reply = await chat([{ role: 'user', content: 'Hello' }]);
  */
 import logger from './logger';
+import { captureServerError } from './sentry';
 
 const PROVIDER = (process.env.AI_PROVIDER ?? 'openai').toLowerCase();
+
+/** A provider's error answer. `status` decides whether the backup provider may take over. */
+export class ProviderError extends Error {
+  constructor(message: string, readonly status?: number) { super(message); this.name = 'ProviderError'; }
+}
 
 // gemini-1.5-flash was shut down by Google (requests now fail with "model not
 // found"). This alias always points at the current stable Flash model.
 const GEMINI_DEFAULT_MODEL = 'gemini-flash-latest';
+// Fast, low-cost current Claude model; ANTHROPIC_MODEL overrides it.
+const ANTHROPIC_DEFAULT_MODEL = 'claude-haiku-5-5';
 // Used when the main model is overloaded. Google answers "This model is
 // currently experiencing high demand" (HTTP 503) or 429 at busy times; the
 // lighter Flash-Lite model usually still has capacity. GEMINI_FALLBACK_MODEL
@@ -62,10 +70,7 @@ async function openaiComplete(prompt: string, opts: CompletionOptions = {}): Pro
       temperature,
     }),
   });
-  if (!res.ok) {
-    const e = await res.json() as { error?: { message?: string } };
-    throw new Error(e.error?.message ?? 'OpenAI error');
-  }
+  if (!res.ok) return failFromResponse(res, 'OpenAI');
   const data = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
   return data.choices?.[0]?.message?.content?.trim() ?? '';
 }
@@ -91,10 +96,7 @@ async function openaiChat(messages: ChatMessage[], opts: CompletionOptions = {})
       temperature,
     }),
   });
-  if (!res.ok) {
-    const e = await res.json() as { error?: { message?: string } };
-    throw new Error(e.error?.message ?? 'OpenAI error');
-  }
+  if (!res.ok) return failFromResponse(res, 'OpenAI');
   const data = await res.json() as { choices?: Array<{ message?: { content?: string } }> };
   return data.choices?.[0]?.message?.content?.trim() ?? '';
 }
@@ -121,7 +123,25 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
  * a bad key or a bad request, is returned at once. The caller reads the
  * response (or its error) as before.
  */
-async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?alt=sse', body: unknown, signal?: AbortSignal): Promise<Response> {
+// Gemini 3.x models think before answering, and that thinking counts toward
+// maxOutputTokens ("including thought tokens"), so an 800-token answer could
+// stop mid-sentence. In-app how-to answers need little reasoning: ask for the
+// "low" thinking level (accepted by every current Flash and Flash-Lite model)
+// and add headroom for it on top of the answer's own limit. Gemini 1.x/2.x
+// models do not take thinkingLevel and are sent the request unchanged.
+const GEMINI_THINKING_HEADROOM = 1024;
+
+interface GeminiBody { generationConfig?: Record<string, unknown>; [key: string]: unknown }
+
+export function geminiBodyFor(model: string, body: GeminiBody): GeminiBody {
+  if (/^gemini-[12](\.|-)/.test(model)) return body;
+  const config = { ...(body.generationConfig ?? {}) };
+  if (typeof config.maxOutputTokens === 'number') config.maxOutputTokens += GEMINI_THINKING_HEADROOM;
+  config.thinkingConfig = { thinkingLevel: 'low' };
+  return { ...body, generationConfig: config };
+}
+
+async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?alt=sse', body: GeminiBody, signal?: AbortSignal): Promise<Response> {
   const pauseMs = Number(process.env.GEMINI_RETRY_DELAY_MS ?? 700);
   let busy: Response | undefined;
   for (const model of geminiModels()) {
@@ -130,7 +150,7 @@ async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?
       const separator = action.includes('?') ? '&' : '?';
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:${action}${separator}key=${process.env.GEMINI_API_KEY}`,
-        { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+        { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(geminiBodyFor(model, body)) },
       );
       if (res.ok || !GEMINI_BUSY_STATUSES.has(res.status)) return res;
       busy = res;
@@ -142,10 +162,7 @@ async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?
 async function geminiComplete(prompt: string, _opts: CompletionOptions = {}): Promise<string> {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
   const res = await geminiRequest('generateContent', { contents: [{ parts: [{ text: prompt }] }] }, _opts.signal);
-  if (!res.ok) {
-    const e = await res.json() as { error?: { message?: string } };
-    throw new Error(e.error?.message ?? 'Gemini error');
-  }
+  if (!res.ok) return failFromResponse(res, 'Gemini');
   const data = await res.json() as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
   };
@@ -168,13 +185,11 @@ async function geminiChat(messages: ChatMessage[], opts: CompletionOptions = {})
     })),
     generationConfig: { maxOutputTokens: maxTokens, temperature },
   }, opts.signal);
-  if (!res.ok) {
-    const e = await res.json() as { error?: { message?: string } };
-    throw new Error(e.error?.message ?? 'Gemini error');
-  }
+  if (!res.ok) return failFromResponse(res, 'Gemini');
   const data = await res.json() as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string }>;
   };
+  if (data.candidates?.[0]?.finishReason === 'MAX_TOKENS') logger.warn({ maxTokens }, 'Gemini answer hit the output limit');
   return data.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('').trim() ?? '';
 }
 
@@ -192,16 +207,13 @@ async function anthropicChat(messages: ChatMessage[], opts: CompletionOptions = 
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: process.env.ANTHROPIC_MODEL ?? 'claude-3-haiku-20240307',
+      model: process.env.ANTHROPIC_MODEL || ANTHROPIC_DEFAULT_MODEL,
       max_tokens: maxTokens,
       system: systemPrompt,
       messages: messages.slice(-10),
     }),
   });
-  if (!res.ok) {
-    const e = await res.json() as { error?: { message?: string } };
-    throw new Error(e.error?.message ?? 'Anthropic error');
-  }
+  if (!res.ok) return failFromResponse(res, 'Anthropic');
   const data = await res.json() as { content?: Array<{ text?: string }> };
   return data.content?.[0]?.text?.trim() ?? '';
 }
@@ -243,7 +255,7 @@ async function failFromResponse(res: Response, provider: string): Promise<never>
     const e = await res.json() as { error?: { message?: string } };
     if (e.error?.message) message = e.error.message;
   } catch { /* non-JSON error body */ }
-  throw new Error(message);
+  throw new ProviderError(message, res.status);
 }
 
 async function openaiChatStream(messages: ChatMessage[], opts: StreamOptions, onDelta: (text: string) => void): Promise<string> {
@@ -289,14 +301,19 @@ async function geminiChatStream(messages: ChatMessage[], opts: StreamOptions, on
   let full = '';
   await readSse(res, (data) => {
     try {
-      const parts = (JSON.parse(data) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> })
-        .candidates?.[0]?.content?.parts ?? [];
-      const text = parts.map((p) => p.text ?? '').join('');
+      const candidate = (JSON.parse(data) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string }> })
+        .candidates?.[0];
+      const text = (candidate?.content?.parts ?? []).map((p) => p.text ?? '').join('');
       if (text) { full += text; onDelta(text); }
+      if (candidate?.finishReason === 'MAX_TOKENS') logger.warn({ maxTokens }, 'Gemini answer hit the output limit');
     } catch { /* ignore malformed lines */ }
   });
   return full.trim();
 }
+
+// Anthropic can accept a stream and then report an error event; map its types
+// to the HTTP statuses the same failure would have had.
+const ANTHROPIC_STREAM_ERROR_STATUS: Record<string, number> = { overloaded_error: 529, api_error: 500, rate_limit_error: 429 };
 
 async function anthropicChatStream(messages: ChatMessage[], opts: StreamOptions, onDelta: (text: string) => void): Promise<string> {
   const { maxTokens = 300, systemPrompt, signal } = opts;
@@ -306,7 +323,7 @@ async function anthropicChatStream(messages: ChatMessage[], opts: StreamOptions,
     signal,
     headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.ANTHROPIC_MODEL ?? 'claude-3-haiku-20240307',
+      model: process.env.ANTHROPIC_MODEL || ANTHROPIC_DEFAULT_MODEL,
       max_tokens: maxTokens,
       system: systemPrompt,
       messages: messages.slice(-10),
@@ -316,17 +333,19 @@ async function anthropicChatStream(messages: ChatMessage[], opts: StreamOptions,
   if (!res.ok) return failFromResponse(res, 'Anthropic');
   let full = '';
   let streamError: string | null = null;
+  let streamErrorType: string | undefined;
   await readSse(res, (data) => {
     try {
-      const event = JSON.parse(data) as { type?: string; delta?: { type?: string; text?: string }; error?: { message?: string } };
+      const event = JSON.parse(data) as { type?: string; delta?: { type?: string; text?: string }; error?: { type?: string; message?: string } };
       if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta' && event.delta.text) {
         full += event.delta.text; onDelta(event.delta.text);
       } else if (event.type === 'error') {
         streamError = event.error?.message ?? 'Anthropic stream error';
+        streamErrorType = event.error?.type;
       }
     } catch { /* ignore malformed lines */ }
   });
-  if (streamError && !full) throw new Error(streamError);
+  if (streamError && !full) throw new ProviderError(streamError, ANTHROPIC_STREAM_ERROR_STATUS[streamErrorType ?? ''] ?? 400);
   return full.trim();
 }
 
@@ -345,14 +364,6 @@ const PROVIDERS: Record<string, ProviderImpl> = {
   anthropic: { complete: anthropicChat as any,    chat: anthropicChat    },
 };
 
-function getProvider(): ProviderImpl {
-  const provider = PROVIDERS[PROVIDER];
-  if (!provider) {
-    logger.warn({ provider: PROVIDER }, 'Unknown AI provider — falling back to openai');
-    return PROVIDERS['openai'];
-  }
-  return provider;
-}
 
 /** Returns true when at least one provider API key is configured. */
 export function isConfigured(): boolean {
@@ -367,42 +378,96 @@ export function isConfigured(): boolean {
 export const provider: string = PROVIDER;
 
 /** Generate a text completion from the active AI provider. */
+const API_KEY_ENV: Record<string, string> = { openai: 'OPENAI_API_KEY', gemini: 'GEMINI_API_KEY', anthropic: 'ANTHROPIC_API_KEY' };
+// Busy, overloaded or temporarily unavailable (Anthropic uses 529 for "overloaded").
+const FALLBACK_STATUSES = new Set([408, 429, 500, 502, 503, 504, 529]);
+
+/** The backup provider, when AI_FALLBACK_PROVIDER names a different one that has a key. */
+function fallbackProvider(): string | null {
+  const name = (process.env.AI_FALLBACK_PROVIDER ?? '').toLowerCase().trim();
+  if (!name || name === 'none' || name === PROVIDER || !PROVIDERS[name]) return null;
+  return process.env[API_KEY_ENV[name]] ? name : null;
+}
+
 /**
- * Every provider call has a time limit (AI_REQUEST_TIMEOUT_MS, default 45 s,
- * covering retries and fallbacks). A stalled provider then fails with a clear
- * error instead of leaving the user waiting forever. The caller's own signal
- * (Stop, page closed) still cancels at once and is reported as an abort.
+ * Only a busy or unreachable provider hands over to the backup. A bad key, a
+ * missing key or a bad request fails as before, so a broken setup is not
+ * hidden behind the backup.
  */
-async function withTimeLimit<T>(outer: AbortSignal | undefined, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+function mayFallBack(err: unknown, primaryTimedOut: boolean): boolean {
+  if (primaryTimedOut) return true;
+  if (err instanceof ProviderError) return err.status === undefined || FALLBACK_STATUSES.has(err.status);
+  return err instanceof TypeError; // fetch could not reach the provider
+}
+
+/**
+ * Runs one answer with a time limit (AI_REQUEST_TIMEOUT_MS, default 45 s) that
+ * covers every attempt, so a stalled provider ends with a clear error instead
+ * of leaving the user waiting. With AI_FALLBACK_PROVIDER set, the main
+ * provider gets just over half of that time; if it is busy, unreachable or too
+ * slow, the backup answers with what is left. The caller's own signal (Stop,
+ * page closed) cancels at once and is never reported as a timeout.
+ */
+async function answer<T>(outer: AbortSignal | undefined, run: (provider: string, signal: AbortSignal) => Promise<T>, canSwitch: () => boolean = () => true): Promise<T> {
   const ms = Number(process.env.AI_REQUEST_TIMEOUT_MS ?? 45_000);
   const deadline = AbortSignal.timeout(ms);
-  const signal = outer ? AbortSignal.any([outer, deadline]) : deadline;
+  const overall = outer ? AbortSignal.any([outer, deadline]) : deadline;
+  const backup = fallbackProvider();
+  const primaryDeadline = backup ? AbortSignal.timeout(Math.round(ms * 0.55)) : null;
+  const timedOut = () => new Error(`AI provider did not answer within ${Math.round(ms / 1000)} s`);
   try {
-    return await run(signal);
+    try {
+      return await run(PROVIDER, primaryDeadline ? AbortSignal.any([overall, primaryDeadline]) : overall);
+    } catch (err) {
+      const primaryTimedOut = !!primaryDeadline?.aborted && !overall.aborted;
+      if (!backup || overall.aborted || !canSwitch() || !mayFallBack(err, primaryTimedOut)) {
+        throw primaryTimedOut ? timedOut() : err;
+      }
+      // Reported so a struggling main provider is visible even though users got an answer.
+      captureServerError(err, undefined, { feature: 'ai', action: 'fallback', provider: PROVIDER, fallback: backup });
+      logger.warn({ provider: PROVIDER, fallback: backup, err: (err as Error).message }, 'AI provider failed; using the backup provider');
+      return await run(backup, overall);
+    }
   } catch (err) {
-    if (deadline.aborted && !outer?.aborted) throw new Error(`AI provider did not answer within ${Math.round(ms / 1000)} s`);
+    if (deadline.aborted && !outer?.aborted) throw timedOut();
     throw err;
   }
+}
+
+function providerImpl(name: string): ProviderImpl {
+  if (PROVIDERS[name]) return PROVIDERS[name];
+  logger.warn({ provider: name }, 'Unknown AI provider — falling back to openai');
+  return PROVIDERS.openai;
 }
 
 export async function complete(prompt: string, opts: CompletionOptions = {}): Promise<string> {
   if (!isConfigured()) throw new Error('No AI provider configured. Add OPENAI_API_KEY, GEMINI_API_KEY, or ANTHROPIC_API_KEY to .env');
   logger.debug({ provider: PROVIDER, promptLength: prompt.length }, 'AI complete');
-  return withTimeLimit(opts.signal, (signal) => getProvider().complete(prompt, { ...opts, signal }));
+  return answer(opts.signal, (name, signal) => providerImpl(name).complete(prompt, { ...opts, signal }));
 }
 
 /** Send a chat conversation to the active AI provider. */
 export async function chat(messages: ChatMessage[], opts: CompletionOptions = {}): Promise<string> {
   if (!isConfigured()) throw new Error('No AI provider configured');
   logger.debug({ provider: PROVIDER, messageCount: messages.length }, 'AI chat');
-  return withTimeLimit(opts.signal, (signal) => getProvider().chat(messages, { ...opts, signal }));
+  return answer(opts.signal, (name, signal) => providerImpl(name).chat(messages, { ...opts, signal }));
 }
 
-/** Stream a chat reply from the active AI provider; resolves with the full text. */
+/**
+ * Stream a chat reply from the active AI provider; resolves with the full
+ * text. The backup only takes over before the first words are sent: a reply
+ * that already started is never mixed with a second provider's answer.
+ */
 export async function chatStream(messages: ChatMessage[], opts: StreamOptions, onDelta: (text: string) => void): Promise<string> {
   if (!isConfigured()) throw new Error('No AI provider configured');
   logger.debug({ provider: PROVIDER, messageCount: messages.length }, 'AI chat stream');
-  return withTimeLimit(opts.signal, (signal) => (STREAMERS[PROVIDER] ?? STREAMERS.openai)(messages, { ...opts, signal }, onDelta));
+  let started = false;
+  const forward = (text: string) => { started = true; onDelta(text); };
+  return answer(
+    opts.signal,
+    (name, signal) => (STREAMERS[name] ?? STREAMERS.openai)(messages, { ...opts, signal }, forward),
+    () => !started,
+  );
 }
 
 module.exports = { complete, chat, chatStream, readSse, isConfigured, provider };
