@@ -138,6 +138,27 @@ export async function loadPublicProduct(id: string): Promise<Record<string, unkn
 }
 
 /**
+ * The public showroom record (same response a guest's browser gets from
+ * GET /api/showrooms/slug/:slug), for server rendering. null when the site is
+ * not public or the API is slow; the page then loads it in the browser as before.
+ */
+export async function loadPublicShowroom(slug: string): Promise<Record<string, unknown> | null> {
+  if (!slug || slug.length > 120) return null;
+  try {
+    // count_view=false: this render is not a visit; the browser's request counts it.
+    const res = await fetch(`${API_BASE}/api/showrooms/slug/${encodeURIComponent(slug)}?count_view=false`, {
+      signal: AbortSignal.timeout(3000),
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return null;
+    const showroom = await res.json() as Record<string, unknown>;
+    return showroom && typeof showroom === 'object' && showroom.slug === slug ? showroom : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * /profile/:id — a person with a public business gets that business's title,
  * description and image. Anyone else (personal profiles are sign-in only, or a
  * private/unpaid business) is marked noindex so search engines do not index

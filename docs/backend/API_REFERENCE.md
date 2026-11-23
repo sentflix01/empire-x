@@ -107,8 +107,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/ai/status` | 🌐 public | routes/ai.ts:53 |
 | `POST` | `/api/ai/generate` | 🔒 auth | routes/ai.ts:57 |
 | `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:94 |
-| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:210 |
-| `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:236 |
+| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:215 |
+| `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:241 |
 
 ## auth — Authentication endpoints
 
@@ -506,17 +506,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:135 |
-| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:143 |
-| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:157 |
-| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:164 |
-| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:171 |
-| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:190 |
-| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:242 |
-| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:259 |
-| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:279 |
-| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:297 |
-| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:323 |
+| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:157 |
+| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:165 |
+| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:179 |
+| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:186 |
+| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:193 |
+| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:212 |
+| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:264 |
+| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:281 |
+| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:301 |
+| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:319 |
+| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:345 |
 
 ## proxy — Public Proxy Route
 
@@ -594,16 +594,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:22 |
 | `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:50 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:70 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:95 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:152 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:172 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:190 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:203 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:236 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:249 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:320 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:391 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:72 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:97 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:154 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:183 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:201 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:214 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:247 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:260 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:331 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:402 |
 
 ## social — how you relate to another person, and your privacy.
 
