@@ -12,7 +12,13 @@ import type { Metadata } from 'next';
 /** The API answered that this page is not public. */
 const NOT_PUBLIC = Symbol('not-public');
 
-type Preview = { title?: string | null; description?: string | null; image?: string | null; price?: number | null; currency?: string | null };
+type Rating = { average: number; count: number } | null;
+type Preview = {
+  title?: string | null; description?: string | null; image?: string | null;
+  price?: number | null; currency?: string | null;
+  in_stock?: boolean; category?: string | null; brand?: string | null; business_name?: string | null;
+  rating?: Rating;
+};
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001').replace(/\/$/, '');
 
@@ -53,4 +59,57 @@ export async function productMetadata(id: string): Promise<Metadata> {
   const preview = await loadPreview(`product/${encodeURIComponent(id)}`);
   const price = preview && preview !== NOT_PUBLIC && preview.price != null ? `${preview.price.toLocaleString('en-US')} ${preview.currency ?? 'ETB'}` : undefined;
   return build(preview, `/products/${encodeURIComponent(id)}`, 'Product on Nodbusiness', price);
+}
+
+// ── Structured data (schema.org JSON-LD) ──────────────────────────────────────
+// Lets search engines show the name, price, stock and rating in results. Built
+// only from the same public preview (a page the API reports as not public gets
+// none). fetch() with the same URL and revalidate is deduplicated by Next.js,
+// so generateMetadata and the page share one request.
+
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://nodbusiness.vercel.app').replace(/\/$/, '');
+
+function aggregateRating(rating: Rating | undefined) {
+  if (!rating || !(rating.count > 0) || !(rating.average > 0)) return undefined;
+  return { '@type': 'AggregateRating', ratingValue: Number(rating.average.toFixed(1)), reviewCount: rating.count, bestRating: 5, worstRating: 1 };
+}
+
+export async function productJsonLd(id: string): Promise<Record<string, unknown> | null> {
+  const preview = await loadPreview(`product/${encodeURIComponent(id)}`);
+  if (!preview || preview === NOT_PUBLIC || !preview.title) return null;
+  const url = `${SITE_URL}/products/${encodeURIComponent(id)}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: preview.title,
+    url,
+    ...(preview.description ? { description: preview.description } : {}),
+    ...(preview.image ? { image: [preview.image] } : {}),
+    ...(preview.category ? { category: preview.category } : {}),
+    ...(preview.brand ? { brand: { '@type': 'Brand', name: preview.brand } } : {}),
+    ...(preview.price != null ? {
+      offers: {
+        '@type': 'Offer',
+        url,
+        price: preview.price,
+        priceCurrency: preview.currency ?? 'ETB',
+        availability: preview.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      },
+    } : {}),
+    ...(aggregateRating(preview.rating) ? { aggregateRating: aggregateRating(preview.rating) } : {}),
+  };
+}
+
+export async function showroomJsonLd(slug: string): Promise<Record<string, unknown> | null> {
+  const preview = await loadPreview(`showroom/${encodeURIComponent(slug)}`);
+  if (!preview || preview === NOT_PUBLIC || !preview.title) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: preview.business_name || preview.title,
+    url: `${SITE_URL}/showroom/${encodeURIComponent(slug)}`,
+    ...(preview.description ? { description: preview.description } : {}),
+    ...(preview.image ? { image: preview.image } : {}),
+    ...(aggregateRating(preview.rating) ? { aggregateRating: aggregateRating(preview.rating) } : {}),
+  };
 }

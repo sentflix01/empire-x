@@ -1,0 +1,51 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { serializeJsonLd } from '@/components/seo/JsonLd';
+import { productJsonLd, showroomJsonLd } from '@/lib/sharePreview';
+
+// Search-engine structured data for product and showroom pages.
+
+afterEach(() => vi.unstubAllGlobals());
+
+function stubPreview(status: number, body: unknown) {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })));
+}
+
+describe('serializeJsonLd', () => {
+  it('cannot close the script tag from listing text', () => {
+    const out = serializeJsonLd({ name: '</script><script>alert(1)</script>' });
+    expect(out).not.toContain('</script>');
+    expect(JSON.parse(out).name).toBe('</script><script>alert(1)</script>');
+  });
+});
+
+describe('productJsonLd', () => {
+  it('builds a Product with offer, stock and rating', async () => {
+    stubPreview(200, { title: 'Red onions', description: 'Fresh', image: 'https://img/x.jpg', price: 95, currency: 'ETB', in_stock: true, brand: 'Merkato Fresh', category: 'Food', rating: { average: 4.25, count: 8 } });
+    const data = await productJsonLd('abc');
+    expect(data).toMatchObject({
+      '@type': 'Product', name: 'Red onions', brand: { name: 'Merkato Fresh' },
+      offers: { '@type': 'Offer', price: 95, priceCurrency: 'ETB', availability: 'https://schema.org/InStock' },
+      aggregateRating: { ratingValue: 4.3, reviewCount: 8 },
+    });
+  });
+
+  it('omits rating without reviews and marks sold-out items', async () => {
+    stubPreview(200, { title: 'Tea', price: 10, currency: 'ETB', in_stock: false, rating: null });
+    const data = await productJsonLd('abc');
+    expect(data?.aggregateRating).toBeUndefined();
+    expect((data?.offers as Record<string, unknown>).availability).toBe('https://schema.org/OutOfStock');
+  });
+
+  it('gives nothing for pages that are not public', async () => {
+    stubPreview(404, { error: 'Not found' });
+    expect(await productJsonLd('abc')).toBeNull();
+    expect(await showroomJsonLd('private-site')).toBeNull();
+  });
+});
+
+describe('showroomJsonLd', () => {
+  it('builds a LocalBusiness', async () => {
+    stubPreview(200, { title: 'Hair Salon', business_name: 'Mahide Hair', description: 'Cuts', rating: null });
+    expect(await showroomJsonLd('hair-salon')).toMatchObject({ '@type': 'LocalBusiness', name: 'Mahide Hair' });
+  });
+});
