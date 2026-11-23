@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { serializeJsonLd } from '@/components/seo/JsonLd';
-import { productJsonLd, showroomJsonLd, loadPublicProduct } from '@/lib/sharePreview';
+import { productJsonLd, showroomJsonLd, loadPublicProduct, profileMetadata, profileBusinessJsonLd } from '@/lib/sharePreview';
 
 // Search-engine structured data for product and showroom pages.
 
 afterEach(() => vi.unstubAllGlobals());
 
 function stubPreview(status: number, body: unknown) {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })));
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })));
 }
 
 describe('serializeJsonLd', () => {
@@ -64,5 +64,21 @@ describe('loadPublicProduct', () => {
     stubPreview(200, { id: 'someone-else', title: 'X' });
     expect(await loadPublicProduct(ID)).toBeNull();
     expect(await loadPublicProduct('../../admin')).toBeNull();
+  });
+});
+
+describe('profile pages', () => {
+  const ID = '1b0f9a52-5c1f-4d1b-9a43-2f3c8e1d7a10';
+  it('uses the public business for title, description and LocalBusiness data', async () => {
+    stubPreview(200, { title: 'Abebe Coffee', description: 'Roastery', business_name: 'Abebe Coffee', category: 'Food', rating: { average: 5, count: 1 } });
+    const meta = await profileMetadata(ID);
+    expect(meta.title).toBe('Abebe Coffee');
+    expect(meta.robots).toBeUndefined();
+    expect(await profileBusinessJsonLd(ID)).toMatchObject({ '@type': 'LocalBusiness', name: 'Abebe Coffee', aggregateRating: { reviewCount: 1 } });
+  });
+  it('marks personal profiles noindex', async () => {
+    stubPreview(404, { error: 'Not found' });
+    expect((await profileMetadata(ID)).robots).toEqual({ index: false, follow: true });
+    expect(await profileBusinessJsonLd(ID)).toBeNull();
   });
 });

@@ -136,3 +136,54 @@ export async function loadPublicProduct(id: string): Promise<Record<string, unkn
     return null;
   }
 }
+
+/**
+ * /profile/:id — a person with a public business gets that business's title,
+ * description and image. Anyone else (personal profiles are sign-in only, or a
+ * private/unpaid business) is marked noindex so search engines do not index
+ * a sign-in screen.
+ */
+export async function profileMetadata(userId: string): Promise<Metadata> {
+  const preview = await loadPreview(`business/${encodeURIComponent(userId)}`);
+  if (!preview || preview === NOT_PUBLIC || !preview.title) {
+    return { title: 'Profile', robots: { index: false, follow: true } };
+  }
+  return build(preview, `/profile/${encodeURIComponent(userId)}`, 'Business on Nodbusiness', preview.category ?? undefined);
+}
+
+export async function profileBusinessJsonLd(userId: string): Promise<Record<string, unknown> | null> {
+  const preview = await loadPreview(`business/${encodeURIComponent(userId)}`);
+  if (!preview || preview === NOT_PUBLIC || !preview.title) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: preview.business_name || preview.title,
+    url: `${SITE_URL}/profile/${encodeURIComponent(userId)}`,
+    ...(preview.description ? { description: preview.description } : {}),
+    ...(preview.image ? { image: preview.image } : {}),
+    ...(aggregateRating(preview.rating) ? { aggregateRating: aggregateRating(preview.rating) } : {}),
+  };
+}
+
+/**
+ * The first marketplace page a guest sees (same request as the browser's
+ * GET /api/products?status=active&sort=-created_at&limit=24), for server
+ * rendering. null when the API is slow or fails; the page then loads in the
+ * browser as before.
+ */
+export async function loadPublicMarketplacePage(): Promise<{ products: Array<Record<string, unknown>>; next_cursor: string | null } | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/products?status=active&sort=-created_at&limit=24`, {
+      signal: AbortSignal.timeout(3000),
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return null;
+    const data = await res.json() as unknown;
+    const rows = Array.isArray(data) ? data : Array.isArray((data as { products?: unknown })?.products) ? (data as { products: unknown[] }).products : null;
+    if (!rows) return null;
+    const next = (data as { next_cursor?: unknown })?.next_cursor;
+    return { products: rows as Array<Record<string, unknown>>, next_cursor: typeof next === 'string' ? next : null };
+  } catch {
+    return null;
+  }
+}
