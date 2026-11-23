@@ -597,13 +597,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:70 |
 | `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:95 |
 | `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:152 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:172 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:190 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:203 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:236 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:249 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:320 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:391 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:181 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:199 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:212 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:245 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:258 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:329 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:400 |
 
 ## social — how you relate to another person, and your privacy.
 
