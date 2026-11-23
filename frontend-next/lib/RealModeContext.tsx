@@ -12,6 +12,7 @@
  */
 import React, { createContext, useContext, useState, useLayoutEffect, useRef, ReactNode } from 'react';
 import client from '@/lib/api/client';
+import { invalidateLookups } from '@/lib/api/batchedLookups';
 
 const STORAGE_KEY = 'nodbusiness_real_mode';
 
@@ -70,6 +71,7 @@ export function RealModeProvider({ children }: { children: ReactNode }) {
     // Update Axios synchronously so a query started by the same interaction
     // cannot escape before a passive effect installs the filter header.
     syncInterceptor(enabled);
+    invalidateLookups(); // cached people and businesses were fetched in the other mode
     try { localStorage.setItem(STORAGE_KEY, String(enabled)); } catch { /* state still works for this page */ }
     setRealModeState(enabled);
     setGeneration((g) => g + 1);

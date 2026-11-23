@@ -26,6 +26,9 @@ vi.mock('@/lib/api/client', () => ({
   },
 }));
 
+const invalidateLookups = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/api/batchedLookups', () => ({ invalidateLookups }));
+
 import { RealModeProvider, useRealMode } from '@/lib/RealModeContext';
 
 function Probe() {
@@ -44,6 +47,7 @@ describe('RealModeProvider', () => {
     handlers.length = 0;
     installRequestInterceptor.mockClear();
     ejectRequestInterceptor.mockClear();
+    invalidateLookups.mockClear();
   });
 
   it('installs the real-only request header before mounting page content when enabled in storage', async () => {
@@ -62,6 +66,7 @@ describe('RealModeProvider', () => {
     await waitFor(() => expect(screen.getByText('all')).toBeTruthy());
 
     fireEvent.click(screen.getByRole('button', { name: 'Toggle mode' }));
+    expect(invalidateLookups).toHaveBeenCalledTimes(1);
 
     await waitFor(() => expect(screen.getByText('real')).toBeTruthy());
     expect(installRequestInterceptor).toHaveBeenCalledTimes(1);

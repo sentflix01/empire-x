@@ -7,6 +7,11 @@
  * loaders collect ids requested within a short window, fetch them in one
  * request (?user_ids= / ?owner_ids=, max 50 per request), share in-flight
  * requests, and keep results for a minute.
+ *
+ * What these return depends on who is asking (contact fields are redacted per
+ * viewer; "real users only" hides seeded people), so the cache is dropped
+ * after any profile or business write, after sign-in or sign-out, and when
+ * the real-users switch changes (RealModeContext).
  */
 import client from '@/lib/api/client';
 import type { UserProfile, Business } from '@/lib/api/entities';
@@ -81,8 +86,23 @@ const businesses = createBatcher<Business>(
 export const loadUserProfiles = (userId: string) => profiles.get(userId);
 /** The businesses a user owns (same shape as Business.filter({ owner_id })). */
 export const loadOwnerBusinesses = (ownerId: string) => businesses.get(ownerId);
-/** Call after a profile or business is created, edited or deleted. */
+/** Drop cached rows: one user's, or all of them. */
 export function invalidateLookups(userId?: string) {
   profiles.invalidate(userId);
   businesses.invalidate(userId);
 }
+
+/** True for a successful request after which cached lookups may be wrong. */
+export function changesLookups(method: string | undefined, url: string | undefined): boolean {
+  if (!method || method.toLowerCase() === 'get' || !url) return false;
+  const path = url.replace(/^https?:\/\/[^/]+/, '');
+  if (/^\/api\/(?:profiles|businesses)(?:[/?]|$)/.test(path)) return true;
+  return /^\/api\/auth\//.test(path) && !/^\/api\/auth\/refresh(?:[/?]|$)/.test(path);
+}
+
+// Writes go through many views (profile edit, onboarding, business and site
+// builders, follows), so the cache is cleared here rather than at each call.
+client.interceptors?.response?.use((res) => {
+  if (changesLookups(res.config?.method, res.config?.url)) invalidateLookups();
+  return res;
+});
