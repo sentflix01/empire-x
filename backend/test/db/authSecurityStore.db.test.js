@@ -46,3 +46,28 @@ it('cleanup deletes only expired rows', async () => {
   const { rows } = await pool.query('SELECT key FROM auth_security_state WHERE key = ANY($1)', [[live, dead]]);
   expect(rows.map((r) => r.key)).toEqual([live]);
 });
+
+it('checks both revocation keys in one query (Sentry N+1 fix)', async () => {
+  const jti = `dbtest-${tag()}`;
+  const userId = `dbtest-${tag()}`;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const dbPoolModule = require('../../db/pool');
+  const storePool = dbPoolModule.default ?? dbPoolModule;
+  const original = storePool.query;
+  let queries = 0;
+  storePool.query = (...args) => { queries += 1; return original.apply(storePool, args); };
+  try {
+    expect(await store.isTokenRevoked(jti, userId, nowSec)).toBe(false);
+    expect(queries).toBe(1);
+  } finally { storePool.query = original; }
+  // Revoke-all only: a token issued before it is revoked, one after is not.
+  await store.revokeAllSessions(userId);
+  expect(await store.isTokenRevoked(jti, userId, nowSec - 10)).toBe(true);
+  expect(await store.isTokenRevoked(jti, userId, nowSec + 10)).toBe(false);
+  // Token id only, even when the revoke-all would allow it.
+  await store.revokeTokenId(jti, nowSec + 600);
+  expect(await store.isTokenRevoked(jti, userId, nowSec + 10)).toBe(true);
+  // Expired rows never count.
+  await pool.query("UPDATE auth_security_state SET expires_at = NOW() - INTERVAL '1 second' WHERE key = ANY($1)", [[`revoked:${jti}`, `revoke_before:${userId}`]]);
+  expect(await store.isTokenRevoked(jti, userId, nowSec - 10)).toBe(false);
+});

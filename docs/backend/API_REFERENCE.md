@@ -135,8 +135,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1204 |
 | `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1226 |
 | `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1265 |
-| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1348 |
-| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1388 |
+| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1354 |
+| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1394 |
 
 ## businessApiKeys — Business API key management
 
