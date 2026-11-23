@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **387** across **56** mounted modules · Generated: 2026-11-23
+> Endpoints: **388** across **56** mounted modules · Generated: 2026-11-23
 
 | Legend | Meaning |
 |---|---|
@@ -60,7 +60,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`rooms`](#rooms) (2)
 - [`saves`](#saves) (4)
 - [`search`](#search) (1)
-- [`sharePreview`](#sharepreview) (2)
+- [`sharePreview`](#sharepreview) (3)
 - [`showrooms`](#showrooms) (12)
 - [`social`](#social) (10)
 - [`stories`](#stories) (8)
@@ -585,7 +585,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/share-preview/showroom/:slug` | 🌐 public | routes/sharePreview.ts:46 |
-| `GET` | `/api/share-preview/product/:id` | 🌐 public | routes/sharePreview.ts:64 |
+| `GET` | `/api/share-preview/product/:id` | 🌐 public | routes/sharePreview.ts:71 |
+| `GET` | `/api/share-preview/business/:ownerId` | 🌐 public | routes/sharePreview.ts:107 |
 
 ## showrooms — showrooms
 

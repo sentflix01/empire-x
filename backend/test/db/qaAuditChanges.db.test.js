@@ -1,7 +1,9 @@
 'use strict';
 
 /**
- * Real-SQL checks for the QA audit changes (22 Nov 2026).
+ * Real-SQL checks for the QA audit changes (22 Nov 2026): verified-purchase
+ * reviews, cart stock limits, batched profile/business lookups, the AI
+ * workspace snapshot and the share-preview fields used for structured data.
  */
 const request = require('supertest');
 const express = require('express');
@@ -105,5 +107,29 @@ describe('AI workspace snapshot', () => {
     const ctx = await buildWorkspaceContext({ userId: buyer.id, realOnly: true, message: 'my orders' });
     expect(ctx.text).toContain('most recent purchases');
     expect(ctx.text).not.toContain('most recent sales');
+  });
+});
+
+describe('share preview structured-data fields', () => {
+  it('adds stock, brand and rating for a public product', async () => {
+    const res = await request(app).get(`/api/share-preview/product/${shop.productId}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ in_stock: true, category: 'food', rating: { count: 1 } });
+    expect(res.body.brand).toMatch(/DB Test Shop/);
+  });
+
+  it('adds the business name for a public site', async () => {
+    const res = await request(app).get(`/api/share-preview/showroom/${shop.slug}`);
+    expect(res.status).toBe(200);
+    expect(res.body.business_name).toMatch(/DB Test Shop/);
+  });
+});
+
+describe('profile business preview', () => {
+  it('describes a seller\'s public business and 404s a person without one', async () => {
+    const res = await request(app).get(`/api/share-preview/business/${seller.id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.title).toMatch(/DB Test Shop/);
+    expect((await request(app).get(`/api/share-preview/business/${other.id}`)).status).toBe(404);
   });
 });

@@ -725,6 +725,15 @@ same job is already running (Postgres advisory lock), `500` without details on f
 ### GET /api/share-preview/showroom/:slug, GET /api/share-preview/product/:id
 Public fields used for link-preview metadata (title, description, image). Hidden or unpublished
 items return `404`. These reads do not count as views.
+The product preview also returns `in_stock`, `category`, `brand` (the business name) and
+`rating` (`{ average, count }` or `null`), used for the Product JSON-LD; the showroom
+preview adds `business_name` and `rating`.
+
+### GET /api/share-preview/business/:ownerId
+Public business card for a profile page: `title`, `description`, `image` (cover, else
+logo), `category`, `business_name` and `rating`. `404` for a malformed id, or when the owner has no business that is public
+and visible (those profiles are personal and get a `noindex` page). Used for the
+LocalBusiness JSON-LD.
 
 ## AI assistant
 
