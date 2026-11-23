@@ -10,7 +10,7 @@
  * When realMode = false (default):
  *   - Normal mode — seed users and real users are mixed together
  */
-import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useLayoutEffect, useRef, ReactNode } from 'react';
 import client from '@/lib/api/client';
 
 const STORAGE_KEY = 'nodbusiness_real_mode';
@@ -27,9 +27,17 @@ const RealModeContext = createContext<RealModeContextValue>({
   setRealMode: () => {},
 });
 
+function readSavedMode(): boolean {
+  try { return localStorage.getItem(STORAGE_KEY) === 'true'; } catch { return false; /* storage may be disabled */ }
+}
+
 export function RealModeProvider({ children }: { children: ReactNode }) {
+  // The server and the first client render both start in "all users" mode, so
+  // pages render on the server (their HTML has the real content) and hydrate
+  // without a mismatch. A saved "real users only" choice is restored right after.
   const [realMode, setRealModeState] = useState(false);
-  const [initialized, setInitialized] = useState(false);
+  // Changes only on an explicit toggle, which remounts the page so it refetches.
+  const [generation, setGeneration] = useState(0);
   const interceptorId = useRef<number | null>(null);
 
   const syncInterceptor = (enabled: boolean) => {
@@ -45,13 +53,13 @@ export function RealModeProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Install the request policy before mounting any page that can fetch data.
-  useEffect(() => {
-    let saved = false;
-    try { saved = localStorage.getItem(STORAGE_KEY) === 'true'; } catch { /* storage may be disabled */ }
+  // Install the request policy before any page can fetch data. React runs all
+  // layout effects before any passive effect (where pages and React Query
+  // start their requests), so the first request already carries the header.
+  useLayoutEffect(() => {
+    const saved = readSavedMode();
     syncInterceptor(saved);
-    setRealModeState(saved);
-    setInitialized(true);
+    if (saved) setRealModeState(true);
     return () => {
       if (interceptorId.current !== null) client.interceptors.request.eject(interceptorId.current);
       interceptorId.current = null;
@@ -64,14 +72,13 @@ export function RealModeProvider({ children }: { children: ReactNode }) {
     syncInterceptor(enabled);
     try { localStorage.setItem(STORAGE_KEY, String(enabled)); } catch { /* state still works for this page */ }
     setRealModeState(enabled);
+    setGeneration((g) => g + 1);
   };
   const toggleRealMode = () => setRealMode(!realMode);
 
   return (
     <RealModeContext.Provider value={{ realMode, toggleRealMode, setRealMode }}>
-      {initialized
-        ? <React.Fragment key={realMode ? 'real-users' : 'all-users'}>{children}</React.Fragment>
-        : <div className="min-h-screen" aria-busy="true" />}
+      <React.Fragment key={generation}>{children}</React.Fragment>
     </RealModeContext.Provider>
   );
 }
