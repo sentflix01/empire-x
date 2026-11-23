@@ -27,6 +27,7 @@ import {
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { fillForWhiteText } from '@/lib/contrast';
 import { formatAmount } from '@/lib/money';
+import { loadUserProfiles, loadOwnerBusinesses } from '@/lib/api/batchedLookups';
 
 /* ─── Types ─────────────────────────────────────────────────────────── */
 interface Profile {
@@ -355,8 +356,8 @@ export default function ProfilePeek({
 
   useEffect(() => {
     Promise.all([
-      entities.UserProfile.filter({ user_id: authorId }),
-      entities.Business.filter({ owner_id: authorId }),
+      loadUserProfiles(authorId),
+      loadOwnerBusinesses(authorId),
     ]).then(([profiles, bizs]) => {
       if (profiles.length) setProfile(profiles[0] as Profile);
       setBusinesses(bizs as Business[]);

@@ -11,6 +11,17 @@ import { connectSocket, getSocket } from '@/lib/socket';
 
 export interface UnreadCounts { chats: number; messages: number; requests: number }
 
+// Mount, socket connect and an unread event often fire within a moment of
+// each other; share one request instead of sending three.
+let recent: { at: number; promise: Promise<Partial<UnreadCounts> | null> } | null = null;
+function fetchUnreadCounts(): Promise<Partial<UnreadCounts> | null> {
+  if (recent && Date.now() - recent.at < 2000) return recent.promise;
+  const promise = client.get('/api/messages/unread-count').then(({ data }) => data ?? null);
+  recent = { at: Date.now(), promise };
+  promise.catch(() => { recent = null; });
+  return promise;
+}
+
 export function useMessagesBadge(userId: string | null | undefined): UnreadCounts {
   const [counts, setCounts] = useState<UnreadCounts>({ chats: 0, messages: 0, requests: 0 });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -19,8 +30,8 @@ export function useMessagesBadge(userId: string | null | undefined): UnreadCount
     if (!userId) { setCounts({ chats: 0, messages: 0, requests: 0 }); return; }
     let active = true;
     const load = () => {
-      client.get('/api/messages/unread-count')
-        .then(({ data }) => { if (active && data) setCounts({ chats: data.chats ?? 0, messages: data.messages ?? 0, requests: data.requests ?? 0 }); })
+      fetchUnreadCounts()
+        .then((data) => { if (active && data) setCounts({ chats: data.chats ?? 0, messages: data.messages ?? 0, requests: data.requests ?? 0 }); })
         .catch(() => undefined);
     };
     const loadSoon = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(load, 300); };

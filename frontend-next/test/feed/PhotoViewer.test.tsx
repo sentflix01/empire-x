@@ -18,6 +18,11 @@ vi.mock('@/lib/api/entities', () => ({
   },
 }));
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn().mockResolvedValue({ data: {} }), post: vi.fn(), delete: vi.fn() } }));
+// PostCard loads author profiles and businesses through the batched loader.
+vi.mock('@/lib/api/batchedLookups', () => ({
+  loadUserProfiles: vi.fn().mockResolvedValue([]),
+  loadOwnerBusinesses: vi.fn().mockResolvedValue([{ id: 'b1', business_name: 'Mountain Climb' }]),
+}));
 vi.mock('@/lib/api/auth', () => ({ auth: { me: vi.fn().mockResolvedValue({}) } }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('next/link', () => ({

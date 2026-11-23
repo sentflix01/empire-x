@@ -936,7 +936,9 @@ export default function PageGuide() {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
-  const [card, setCard] = useState({ top: 0, left: 0 });
+  // null until the first step is measured: the card stays transparent rather
+  // than appearing at the top and jumping into place (layout shift).
+  const [card, setCard] = useState<{ top: number; left: number } | null>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1020,6 +1022,8 @@ export default function PageGuide() {
           advance();
         } else {
           setRect(null);
+          // No target to anchor to: show the card near the top, centred.
+          setCard((prev) => prev ?? { top: 72, left: Math.max(16, (window.innerWidth - Math.min(360, window.innerWidth - 32)) / 2) });
         }
       }
       return;
@@ -1159,7 +1163,7 @@ export default function PageGuide() {
           aria-labelledby="page-guide-title"
           aria-describedby="page-guide-description"
           className="fixed z-guide-card max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-2rem)] max-w-[22.5rem] overflow-y-auto rounded-2xl border border-border bg-background p-4 text-foreground shadow-2xl sm:p-5"
-          style={{ top: card.top, left: card.left }}
+          style={card ? { top: card.top, left: card.left } : { top: 0, left: 0, opacity: 0, pointerEvents: 'none' }}
         >
           <div className="mb-3 flex items-start justify-between gap-3">
             <div className="min-w-0">
