@@ -60,11 +60,14 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], ...chrome },
-      // The two-person messaging suite has its own device projects below.
-      testIgnore: /messaging\.spec\.ts/,
+      // The two-person messaging suite and the landing-hero device matrix have
+      // their own projects below (CI runs them as separate, parallel jobs).
+      testIgnore: [/messaging\.spec\.ts/, /landing-hero-fit\.spec\.ts/],
     },
-    // Landing hero on every device profile (e2e/landing-hero-fit.spec.ts) in Safari's
-    // engine, which every iPhone browser uses. CI installs WebKit for this project.
+    // Landing hero on every device profile (e2e/landing-hero-fit.spec.ts), in Chrome
+    // and in Safari's engine, which every iPhone browser uses. CI installs WebKit.
+    // One worker: the spec times the globe animation, which CPU contention would skew.
+    { name: 'landing-chromium', testMatch: /landing-hero-fit\.spec\.ts/, use: { ...devices['Desktop Chrome'], ...chrome } },
     { name: 'landing-webkit', testMatch: /landing-hero-fit\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
     // Messaging M7: the same two-person flows on a phone, an iPhone, a tablet
     // and a computer. Chromium projects use the installed Chrome when

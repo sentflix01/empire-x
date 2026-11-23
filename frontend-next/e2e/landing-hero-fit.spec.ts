@@ -18,8 +18,8 @@ import { test, expect, devices, type Browser, type Page } from '@playwright/test
  *      logo has no play/pause button; with reduced motion it never turns;
  *   8. axe (WCAG 2.2 AA) finds no contrast, name or target-size problems in the
  *      header and hero.
- * Runs in the chromium project, and in landing-webkit (Safari's engine, used by
- * every iPhone browser) where WebKit is installed (CI).
+ * Runs in the landing-chromium project, and in landing-webkit (Safari's engine, used
+ * by every iPhone browser) where WebKit is installed (CI). CI runs each in its own job.
  */
 // Playwright compiles specs as CommonJS, so require is available.
 const AXE = require.resolve('axe-core/axe.min.js');
