@@ -719,6 +719,19 @@ same job is already running (Postgres advisory lock), `500` without details on f
 Public fields used for link-preview metadata (title, description, image). Hidden or unpublished
 items return `404`. These reads do not count as views.
 
+## AI assistant
+
+### POST /api/ai/chat
+Requires auth. Body `{ "messages": [{ "role": "user", "content": "..." }] }`: 1–20 messages,
+each 1–4,000 characters, the last from the user (otherwise `400`).
+The server adds read-only workspace data the question needs (your products,
+business, showrooms, orders) and returns
+`{ "reply", "text", "suggestions": string[], "sources": [{ "label", "href", "kind" }] }`;
+`sources` lists only what the reply links to (at most 6, in the order cited).
+`503 AI_NOT_CONFIGURED` when no provider key is set, `503 AI_DISABLED` when the
+flag is off; `502 AI_PROVIDER_ERROR`
+when the provider fails (reported to Sentry, no provider detail returned).
+
 ---
 
 ## Wallet

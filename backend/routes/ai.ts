@@ -7,7 +7,9 @@ import { complete, chat, isConfigured } from '../lib/ai';
 import { isEnabled } from '../lib/featureFlags';
 import { getRedis } from '../lib/redis';
 import type { ChatMessage } from '../lib/ai';
-import { buildAiGuideSystemPrompt, type AiGuideContext } from '../lib/aiGuidePrompt';
+import { buildAiGuideSystemPrompt, AI_WORKSPACE_RULES, type AiGuideContext } from '../lib/aiGuidePrompt';
+import { buildWorkspaceContext } from '../lib/aiWorkspaceContext';
+import { splitFollowUps, citedSources } from '../lib/aiChatFormat';
 import { captureServerError } from '../lib/sentry';
 
 const router = Router();
@@ -111,6 +113,22 @@ router.post('/generate-description', requireAuth, async (req: Request, res: Resp
   }
 });
 
+// ── Chat helpers ──────────────────────────────────────────────────────────────
+const WORKSPACE_TIMEOUT_MS = 2500;
+
+/** Resolves to null instead of waiting longer than `ms`; never rejects. */
+async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise.catch((err) => { logger.warn({ err: (err as Error).message }, 'AI workspace context failed'); return null; }),
+      new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), ms); }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 router.post('/chat', requireAuth, async (req: Request, res: Response) => {
   if (!isConfigured()) {
     res.status(503).json({ error: 'The AI guide is not available right now.', code: 'AI_NOT_CONFIGURED' }); return;
@@ -151,15 +169,34 @@ router.post('/chat', requireAuth, async (req: Request, res: Response) => {
   };
   const requestedMaxTokens = Number(max_tokens);
   const maxTokens = Number.isFinite(requestedMaxTokens)
-    ? Math.max(150, Math.min(700, Math.floor(requestedMaxTokens)))
-    : 500;
+    ? Math.max(150, Math.min(1200, Math.floor(requestedMaxTokens)))
+    : 800;
+  // The id or slug in the current URL (product, site). Validated shape only;
+  // buildWorkspaceContext applies ownership and visibility rules itself.
+  const entityId = typeof context?.entityId === 'string' && /^[a-z0-9-]{1,80}$/i.test(context.entityId)
+    ? context.entityId : undefined;
+  const workspace = await withTimeout(
+    buildWorkspaceContext({
+      userId: req.user!.id,
+      realOnly: Boolean(req.realOnly),
+      message: messages[messages.length - 1].content,
+      page,
+      entityId,
+    }),
+    WORKSPACE_TIMEOUT_MS,
+  );
+  const systemPrompt = [
+    buildAiGuideSystemPrompt(guideContext),
+    AI_WORKSPACE_RULES,
+    workspace?.text
+      ? `<workspace_data>\n${workspace.text}\n</workspace_data>`
+      : '<workspace_data>\nNot available for this request. Answer from the guide knowledge above and say that account data could not be loaded.\n</workspace_data>',
+  ].join('\n\n');
   try {
-    const text = await chat(messages, {
-      systemPrompt: buildAiGuideSystemPrompt(guideContext),
-      maxTokens,
-    });
+    const raw = await chat(messages, { systemPrompt, maxTokens });
+    const { reply, suggestions } = splitFollowUps(raw);
     // `reply` is the frontend contract; `text` is retained for older clients.
-    res.json({ reply: text, text });
+    res.json({ reply, text: reply, suggestions, sources: citedSources(reply, workspace) });
   } catch (err) {
     logger.error({ err: (err as Error).message, provider: process.env.AI_PROVIDER ?? 'openai' }, 'AI chat error');
     captureServerError(err, res, { feature: 'ai', action: 'chat', provider: process.env.AI_PROVIDER ?? 'openai' });
