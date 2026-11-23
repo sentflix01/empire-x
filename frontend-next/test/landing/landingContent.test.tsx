@@ -4,6 +4,7 @@
  * the two full videos load only on request, no invented numbers, and the
  * language switch changes the words.
  */
+import { CONTACT_EMAIL, LEGAL_ADDRESS } from '@/lib/legalIdentity';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, within, act } from '@testing-library/react';
 import React from 'react';
@@ -91,6 +92,16 @@ describe('LandingContent', () => {
     expect(container.querySelectorAll('main#main-content')).toHaveLength(1);
     expect(container.querySelector('header')).not.toBeNull();
     expect(container.querySelector('footer')).not.toBeNull();
+  });
+
+  it('links every public policy and says who runs the site and how to reach them (re-audit F-064)', () => {
+    const { container } = render(<LandingContent templateCount={20} />);
+    const footer = container.querySelector('footer')!;
+    const hrefs = [...footer.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    for (const tab of ['privacy', 'terms', 'cookies', 'accessibility']) expect(hrefs).toContain(`/service-agreement?tab=${tab}`);
+    const contact = [...footer.querySelectorAll('a')].find((a) => a.getAttribute('href')?.startsWith('mailto:'));
+    expect(contact?.getAttribute('href')).toContain(CONTACT_EMAIL);
+    expect(footer).toHaveTextContent(LEGAL_ADDRESS);
   });
 
   it('changes its words with the language', async () => {
