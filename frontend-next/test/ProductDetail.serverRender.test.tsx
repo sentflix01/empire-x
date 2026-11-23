@@ -69,4 +69,15 @@ describe('ProductDetail server rendering', () => {
     const html = renderToString(<ProductDetailPage initialProduct={{ ...product, id: 'other' }} />);
     expect(html).not.toContain('Red onions');
   });
+
+  it('does not call private wishlist or product-update endpoints for guests', async () => {
+    get.mockImplementation((url: string) => url === `/api/products/${PRODUCT_ID}`
+      ? Promise.resolve({ data: { ...product, stock: 3 } })
+      : Promise.reject(new Error('401')));
+    render(<ProductDetailPage initialProduct={product} />);
+    expect(await screen.findByText('3 in stock')).toBeTruthy();
+    expect(get.mock.calls.map(([url]) => String(url)).filter((url) => url.includes('/api/wishlists'))).toEqual([]);
+    const { entities } = await import('@/lib/api/entities');
+    expect(entities.Product.update).not.toHaveBeenCalled();
+  });
 });
