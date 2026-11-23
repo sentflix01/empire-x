@@ -173,6 +173,147 @@ async function anthropicChat(messages: ChatMessage[], opts: CompletionOptions = 
   return data.content?.[0]?.text?.trim() ?? '';
 }
 
+// ── Streaming ─────────────────────────────────────────────────────────────────
+// Each provider streams Server-Sent Events. `onDelta` receives text as it
+// arrives; the promise resolves with the full text. Aborting `signal` stops
+// the upstream request (for example when the user presses Stop).
+
+export interface StreamOptions extends CompletionOptions {
+  signal?: AbortSignal;
+}
+
+/** Calls onData with the `data:` payload of each SSE event in a fetch body. */
+export async function readSse(res: Response, onData: (data: string) => void): Promise<void> {
+  if (!res.body) throw new Error('Streaming response has no body');
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  const dispatch = (event: string) => {
+    const data = event.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).replace(/^ /, '')).join('\n');
+    if (data) onData(data);
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n?/g, '\n');
+    let at: number;
+    while ((at = buffer.indexOf('\n\n')) >= 0) {
+      dispatch(buffer.slice(0, at));
+      buffer = buffer.slice(at + 2);
+    }
+  }
+  buffer += decoder.decode();
+  if (buffer.trim()) dispatch(buffer);
+}
+
+async function failFromResponse(res: Response, provider: string): Promise<never> {
+  let message = `${provider} error (HTTP ${res.status})`;
+  try {
+    const e = await res.json() as { error?: { message?: string } };
+    if (e.error?.message) message = e.error.message;
+  } catch { /* non-JSON error body */ }
+  throw new Error(message);
+}
+
+async function openaiChatStream(messages: ChatMessage[], opts: StreamOptions, onDelta: (text: string) => void): Promise<string> {
+  const { maxTokens = 300, temperature = 0.7, systemPrompt, signal } = opts;
+  if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
+  const recent = messages.slice(-10);
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    signal,
+    headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.OPENAI_MODEL ?? 'gpt-3.5-turbo',
+      messages: systemPrompt ? [{ role: 'system', content: systemPrompt }, ...recent] : recent,
+      max_tokens: maxTokens,
+      temperature,
+      stream: true,
+    }),
+  });
+  if (!res.ok) return failFromResponse(res, 'OpenAI');
+  let full = '';
+  await readSse(res, (data) => {
+    if (data === '[DONE]') return;
+    try {
+      const text = (JSON.parse(data) as { choices?: Array<{ delta?: { content?: string } }> }).choices?.[0]?.delta?.content;
+      if (text) { full += text; onDelta(text); }
+    } catch { /* ignore keep-alive or malformed lines */ }
+  });
+  return full.trim();
+}
+
+async function geminiChatStream(messages: ChatMessage[], opts: StreamOptions, onDelta: (text: string) => void): Promise<string> {
+  const { maxTokens = 300, temperature = 0.7, systemPrompt, signal } = opts;
+  if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
+  const recent = messages.slice(-10);
+  if (recent[0]?.role === 'assistant') recent.shift();
+  if (!recent.length) throw new Error('A user message is required');
+  const model = process.env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL;
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${process.env.GEMINI_API_KEY}`,
+    {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+        contents: recent.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: maxTokens, temperature },
+      }),
+    },
+  );
+  if (!res.ok) return failFromResponse(res, 'Gemini');
+  let full = '';
+  await readSse(res, (data) => {
+    try {
+      const parts = (JSON.parse(data) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> })
+        .candidates?.[0]?.content?.parts ?? [];
+      const text = parts.map((p) => p.text ?? '').join('');
+      if (text) { full += text; onDelta(text); }
+    } catch { /* ignore malformed lines */ }
+  });
+  return full.trim();
+}
+
+async function anthropicChatStream(messages: ChatMessage[], opts: StreamOptions, onDelta: (text: string) => void): Promise<string> {
+  const { maxTokens = 300, systemPrompt, signal } = opts;
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not set');
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    signal,
+    headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: process.env.ANTHROPIC_MODEL ?? 'claude-3-haiku-20240307',
+      max_tokens: maxTokens,
+      system: systemPrompt,
+      messages: messages.slice(-10),
+      stream: true,
+    }),
+  });
+  if (!res.ok) return failFromResponse(res, 'Anthropic');
+  let full = '';
+  let streamError: string | null = null;
+  await readSse(res, (data) => {
+    try {
+      const event = JSON.parse(data) as { type?: string; delta?: { type?: string; text?: string }; error?: { message?: string } };
+      if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta' && event.delta.text) {
+        full += event.delta.text; onDelta(event.delta.text);
+      } else if (event.type === 'error') {
+        streamError = event.error?.message ?? 'Anthropic stream error';
+      }
+    } catch { /* ignore malformed lines */ }
+  });
+  if (streamError && !full) throw new Error(streamError);
+  return full.trim();
+}
+
+const STREAMERS: Record<string, (m: ChatMessage[], o: StreamOptions, d: (t: string) => void) => Promise<string>> = {
+  openai: openaiChatStream,
+  gemini: geminiChatStream,
+  anthropic: anthropicChatStream,
+};
+
 // ── Provider router ───────────────────────────────────────────────────────────
 
 const PROVIDERS: Record<string, ProviderImpl> = {
@@ -217,4 +358,11 @@ export async function chat(messages: ChatMessage[], opts: CompletionOptions = {}
   return getProvider().chat(messages, opts);
 }
 
-module.exports = { complete, chat, isConfigured, provider };
+/** Stream a chat reply from the active AI provider; resolves with the full text. */
+export async function chatStream(messages: ChatMessage[], opts: StreamOptions, onDelta: (text: string) => void): Promise<string> {
+  if (!isConfigured()) throw new Error('No AI provider configured');
+  logger.debug({ provider: PROVIDER, messageCount: messages.length }, 'AI chat stream');
+  return (STREAMERS[PROVIDER] ?? STREAMERS.openai)(messages, opts, onDelta);
+}
+
+module.exports = { complete, chat, chatStream, readSse, isConfigured, provider };
