@@ -61,7 +61,7 @@ describe('PostCard owner actions', () => {
     expect(screen.queryByRole('menuitem', { name: 'Delete post' })).toBeNull();
     expect(screen.getByRole('menuitem', { name: /Report post/ })).toBeTruthy();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
-    fireEvent.click(screen.getByRole('button', { name: 'Post options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch personal or business view' }));
     expect(screen.getByRole('menuitemradio', { name: /personal profile/i })).toBeTruthy();
   });
 

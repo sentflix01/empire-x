@@ -5,6 +5,7 @@
  * same added contact block and footer, so what owners see is what visitors
  * get. Buttons that would start an order explain themselves instead.
  */
+import { showroomSlugPreview } from "@/lib/showroomSlug";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import BrandLogo from "@/components/brand/BrandLogo";
@@ -134,7 +135,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#f39c12", display: "inline-block" }} />
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#27ae60", display: "inline-block" }} />
         <span style={{ flex: 1, background: "#fff", borderRadius: 8, padding: "2px 8px", fontSize: 10, color: "#64748b", textAlign: "center", marginLeft: 4 }}>
-          nodbusiness.vercel.app/showroom/{title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "") || "your-site"}
+          nodbusiness.vercel.app/showroom/{showroomSlugPreview(title)}
         </span>
       </div>
       {siteContent}

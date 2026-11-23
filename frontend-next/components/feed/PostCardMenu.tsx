@@ -53,6 +53,10 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
 
   const run = (action: () => void) => { setOpen(false); action(); };
   const hasOwnerActions = Boolean(onEdit || onDelete);
+  // Without Edit/Delete this menu only switches the card between the author's
+  // personal and business view, so it must not be announced as "Post options"
+  // (the post's real actions live in the "More options for this post" menu).
+  const menuLabel = hasOwnerActions ? "Post options" : "Switch personal or business view";
 
   return (
     <div className="relative" ref={ref}>
@@ -60,7 +64,8 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
         ref={buttonRef}
         onClick={toggle}
         className="p-1.5 rounded-full hover:bg-secondary transition-colors relative"
-        aria-label="Post options"
+        aria-label={menuLabel}
+        title={menuLabel}
         aria-haspopup="menu"
         aria-expanded={open}
       >
@@ -69,7 +74,7 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
       </button>
 
       {open && (
-        <div role="menu" aria-label="Post options" style={position} className="bg-card rounded-xl shadow-lg border border-border/50 z-50 w-48 overflow-hidden">
+        <div role="menu" aria-label={menuLabel} style={position} className="bg-card rounded-xl shadow-lg border border-border/50 z-50 w-48 overflow-hidden">
           {onEdit && (
             <button role="menuitem" onClick={() => run(onEdit)} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors">
               <Pencil className="w-4 h-4 text-muted-foreground" aria-hidden="true" />

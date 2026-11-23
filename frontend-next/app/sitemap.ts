@@ -5,6 +5,9 @@ const API = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
 
 interface SitemapShowroom { slug: string | null; id: string; updated_at: string }
 
+/** Same rule as backend SLUG_RE. Older rows can hold slugs like "-" from before it existed. */
+const VALID_SLUG = /^[a-z0-9](?:[a-z0-9-]{1,78})[a-z0-9]$/;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
@@ -12,8 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE, lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: `${BASE}/landing`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${BASE}/showrooms`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${BASE}/login`, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${BASE}/register`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/marketplace`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${BASE}/businesses`, lastModified: now, changeFrequency: 'daily', priority: 0.7 },
+    // /login and /register are left out: sign-in pages have no search value.
   ];
 
   try {
@@ -24,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (res.ok) {
       const showrooms: SitemapShowroom[] = await res.json();
       const showroomRoutes = showrooms.map((s) => ({
-        url: s.slug ? `${BASE}/showroom/${s.slug}` : `${BASE}/showrooms/${s.id}`,
+        url: s.slug && VALID_SLUG.test(s.slug) ? `${BASE}/showroom/${s.slug}` : `${BASE}/showrooms/${s.id}`,
         lastModified: new Date(s.updated_at),
         changeFrequency: 'weekly' as const,
         priority: 0.7,

@@ -56,6 +56,9 @@ function Cart() {
             {items.map(item => {
               const imgs = (() => { try { return JSON.parse(item.images || "[]"); } catch { return []; } })();
               const lineTotal = parseFloat(item.price) * item.quantity;
+              // `stock` is null for unlimited items; otherwise + stops at the stock level.
+              const stock = item.stock === null || item.stock === undefined ? null : Number(item.stock);
+              const atStockLimit = stock !== null && item.quantity >= stock;
               return (
                 <div key={item.id} className="bg-card rounded-2xl border border-border/50 p-4 flex gap-4">
                   {/* Thumbnail */}
@@ -75,20 +78,31 @@ function Cart() {
                     {/* Qty controls */}
                     <div className="flex items-center gap-2 mt-3">
                       <button
-                        onClick={() => item.quantity > 1 ? updateQty(item.id, item.quantity - 1) : removeItem(item.id)}
-                        className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors"
+                        type="button"
+                        aria-label={`Decrease quantity of ${item.title}`}
+                        onClick={() => void Promise.resolve(item.quantity > 1 ? updateQty(item.id, item.quantity - 1) : removeItem(item.id)).catch(() => {})}
+                        className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors"
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="w-3 h-3" aria-hidden="true" />
                       </button>
-                      <span className="w-6 text-center text-sm font-semibold">{item.quantity}</span>
+                      <span className="w-6 text-center text-sm font-semibold" aria-live="polite">{item.quantity}</span>
                       <button
-                        onClick={() => updateQty(item.id, item.quantity + 1)}
-                        className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors"
+                        type="button"
+                        aria-label={`Increase quantity of ${item.title}`}
+                        disabled={atStockLimit}
+                        onClick={() => void Promise.resolve(updateQty(item.id, item.quantity + 1)).catch(() => {})}
+                        className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-3 h-3" aria-hidden="true" />
                       </button>
-                      <button onClick={() => removeItem(item.id)} className="ml-auto text-muted-foreground hover:text-destructive transition-colors">
-                        <Trash2 className="w-4 h-4" />
+                      {atStockLimit && <span className="text-xs text-muted-foreground">{t('cart.onlyInStock', { count: stock ?? 0 })}</span>}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.title} from cart`}
+                        onClick={() => void Promise.resolve(removeItem(item.id)).catch(() => {})}
+                        className="ml-auto w-9 h-9 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
