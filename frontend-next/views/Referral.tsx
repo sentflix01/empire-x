@@ -155,7 +155,7 @@ function Referral() {
               <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                 {step}
               </span>
-              <p className="text-sm text-white/90">{text}</p>
+              <p className="text-sm text-white">{text}</p>
             </div>
           ))}
         </div>
@@ -168,20 +168,21 @@ function Referral() {
           <div className="flex-1 bg-secondary/50 rounded-xl px-4 py-3 font-mono text-lg font-bold tracking-widest text-primary text-center select-all">
             {referralData?.code ?? "—"}
           </div>
-          <Button variant="outline" size="icon" onClick={copyCode} className="h-12 w-12 rounded-xl shrink-0">
+          <Button variant="outline" size="icon" onClick={copyCode} aria-label={codeCopied ? 'Referral code copied' : 'Copy referral code'} className="h-12 w-12 rounded-xl shrink-0">
             {codeCopied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
           </Button>
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground font-medium">Referral Link</p>
+          <label htmlFor="referral-link" className="block text-xs text-muted-foreground font-medium">Referral Link</label>
           <div className="flex items-center gap-2">
             <Input
+              id="referral-link"
               readOnly
               value={referralData?.referral_link ?? ""}
               className="text-xs rounded-xl bg-secondary/30 border-border/50 h-9"
             />
-            <Button variant="outline" size="icon" onClick={copyLink} className="h-9 w-9 rounded-xl shrink-0">
+            <Button variant="outline" size="icon" onClick={copyLink} aria-label={linkCopied ? 'Referral link copied' : 'Copy referral link'} className="h-9 w-9 rounded-xl shrink-0">
               {linkCopied ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
             </Button>
           </div>
@@ -207,6 +208,7 @@ function Referral() {
             value={applyCode}
             onChange={e => setApplyCode(e.target.value.toUpperCase())}
             placeholder="e.g. ABC12345"
+            aria-label="Your friend's referral code"
             maxLength={8}
             className="rounded-xl font-mono tracking-wider uppercase"
             onKeyDown={e => { if (e.key === "Enter") handleApply(); }}

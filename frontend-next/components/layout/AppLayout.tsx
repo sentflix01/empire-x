@@ -450,7 +450,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
           </button>
 
           {/* Logo */}
-          <Link href="/feed" aria-label="Go to home" className={`flex items-center gap-2 shrink-0 transition-all w-8 ${sidebarCollapsed ? "md:w-8" : "md:w-44"}`}>
+          <Link href="/feed" aria-label="Nodbusiness home" className={`flex items-center gap-2 shrink-0 transition-all w-8 ${sidebarCollapsed ? "md:w-8" : "md:w-44"}`}>
             <BrandLogo size={32} label="Nodbusiness" className="w-8 h-8 shadow-sm" />
             {!sidebarCollapsed && (
               <span className="hidden md:inline font-body text-lg font-black tracking-tight text-primary whitespace-nowrap">
