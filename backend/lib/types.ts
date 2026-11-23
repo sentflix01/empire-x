@@ -317,7 +317,8 @@ export interface ApiError {
 
 // ── CRUD helper types ─────────────────────────────────────────────────────────
 
-export type FilterObject = Record<string, string | number | boolean | null | undefined>;
+/** Column filters. An array value matches any of its items (`col = ANY($n)`). */
+export type FilterObject = Record<string, string | number | boolean | string[] | null | undefined>;
 
 export interface WhereResult {
   clause: string;

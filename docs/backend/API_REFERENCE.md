@@ -150,16 +150,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:36 |
-| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:54 |
-| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:66 |
-| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:87 |
-| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:100 |
-| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:157 |
-| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:165 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:182 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:200 |
-| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:213 |
+| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:38 |
+| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:61 |
+| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:73 |
+| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:94 |
+| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:107 |
+| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:164 |
+| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:172 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:189 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:207 |
+| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:220 |
 
 ## businessReviews — Reviews of a business by verified customers.
 
@@ -506,17 +506,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:133 |
-| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:141 |
-| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:155 |
-| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:162 |
-| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:169 |
-| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:188 |
-| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:236 |
-| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:253 |
-| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:273 |
-| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:291 |
-| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:317 |
+| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:135 |
+| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:143 |
+| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:157 |
+| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:164 |
+| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:171 |
+| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:190 |
+| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:242 |
+| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:259 |
+| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:279 |
+| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:297 |
+| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:323 |
 
 ## proxy — Public Proxy Route
 

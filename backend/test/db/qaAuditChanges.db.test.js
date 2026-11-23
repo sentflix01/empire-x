@@ -71,6 +71,21 @@ describe('cart stock limit', () => {
   });
 });
 
+describe('batched lookups', () => {
+  it('returns profiles for several users in one request', async () => {
+    const res = await request(app).get(`/api/profiles?user_ids=${seller.id},${buyer.id},not-a-uuid`).set(auth(other));
+    expect(res.status).toBe(200);
+    expect(new Set(res.body.map((p) => p.user_id))).toEqual(new Set([seller.id, buyer.id]));
+  });
+
+  it('returns businesses for several owners in one request', async () => {
+    const res = await request(app).get(`/api/businesses?owner_ids=${seller.id},${buyer.id}`).set(auth(other));
+    expect(res.status).toBe(200);
+    expect(res.body.map((b) => b.owner_id)).toContain(seller.id);
+    expect(res.body.every((b) => b.owner_id === seller.id)).toBe(true);
+  });
+});
+
 describe('AI workspace snapshot', () => {
   it('runs every query and reports the seller\'s own data and search hits', async () => {
     const ctx = await buildWorkspaceContext({

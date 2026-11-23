@@ -208,6 +208,13 @@ Get profile by user ID. Public.
 ### GET /api/profiles/:id
 Get profile by profile ID. Public.
 
+### GET /api/profiles?user_ids=a,b,c
+Batched lookup used by the feed: up to 50 comma-separated user UUIDs in one
+request (invalid ids and duplicates are dropped; none valid returns `[]`). The
+same filter exists on `GET /api/businesses?owner_ids=a,b,c`. Both use the list
+endpoint's usual visibility, redaction and guest rules, so a feed page makes one
+request per kind instead of one per card. `user_id` / `owner_id` win when both are sent.
+
 ### PUT /api/profiles/me/upsert
 Create or update current user's profile. Requires auth.
 
