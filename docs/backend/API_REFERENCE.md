@@ -594,16 +594,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:22 |
 | `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:50 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:70 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:95 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:152 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:181 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:199 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:212 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:245 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:258 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:329 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:400 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:72 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:97 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:154 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:183 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:201 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:214 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:247 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:260 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:331 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:402 |
 
 ## social — how you relate to another person, and your privacy.
 

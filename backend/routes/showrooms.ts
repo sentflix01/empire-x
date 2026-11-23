@@ -58,8 +58,10 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
     const access = rows[0].business_id ? await getBusinessSubscriptionAccess(String(rows[0].business_id)) : null;
     const isOwner = rows[0].owner_id === req.user?.id;
     if (!isOwner && rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;
-    // The owner looking at their own site is not a visitor.
-    if (isOwner) { res.json(rows[0]); return; }
+    // The owner looking at their own site is not a visitor. Neither is the
+    // server render of the public page (search engines and link previews fetch
+    // it too): it passes ?count_view=false and the browser's request counts.
+    if (isOwner || req.query.count_view === 'false') { res.json(rows[0]); return; }
     await pool.query('UPDATE showrooms SET view_count=view_count+1 WHERE id=$1', [rows[0].id]);
     res.json({ ...rows[0], view_count: rows[0].view_count + 1 });
   } catch { res.status(500).json({ error: 'Failed to fetch showroom' }); }
