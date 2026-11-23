@@ -12,3 +12,6 @@
 *.woff2 binary
 *.ttf binary
 *.eot binary
+
+# Vendored third-party files are kept byte for byte (test/vendorLeaflet.test.ts compares them with node_modules).
+frontend-next/public/vendor/** -text

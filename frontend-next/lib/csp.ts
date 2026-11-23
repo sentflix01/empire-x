@@ -20,16 +20,20 @@ const SCRIPT_HOSTS = 'https://accounts.google.com https://browser.sentry-cdn.com
 export function buildCsp({ nonce, isDev, apiHost }: CspOptions): string {
   // https → wss (production), http → ws (local backends on any port).
   const wsHost = apiHost.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:');
+  // A local http API (development, CI's production build) serves uploaded
+  // images over http. Production's https API is covered by https: (F-071).
+  const localApiImages = apiHost.startsWith('http:') ? ` ${apiHost}` : '';
   return [
     `default-src 'self'`,
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${SCRIPT_HOSTS}${isDev ? ` 'unsafe-eval'` : ''}`,
     // Inline styles stay allowed: React style attributes cannot carry a nonce.
-    `style-src 'self' 'unsafe-inline' https://accounts.google.com https://unpkg.com https://cdnjs.cloudflare.com`,
+    // Map stylesheets are served from our own origin (F-068), so no CDN is listed.
+    `style-src 'self' 'unsafe-inline' https://accounts.google.com`,
     // Any HTTPS image: product photos and avatars come from storage and import
     // sources that cannot be listed in advance. Images cannot run code.
-    `img-src 'self' data: blob: https: http://localhost:3001 http://localhost:3002`,
+    `img-src 'self' data: blob: https:${localApiImages}`,
     `font-src 'self'`,
-    `connect-src 'self' ${apiHost} ${wsHost} ws://localhost:3001 wss://localhost:3001 https://*.sentry.io https://api.chapa.co https://accounts.google.com https://*.supabase.co https://*.supabase.in`,
+    `connect-src 'self' ${apiHost} ${wsHost} https://*.sentry.io https://api.chapa.co https://accounts.google.com https://*.supabase.co https://*.supabase.in`,
     // Google Sign-In; website Video (YouTube) and Map / Live location sections
     `frame-src https://accounts.google.com https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com https://maps.google.com https://www.openstreetmap.org`,
     `object-src 'none'`,
