@@ -244,7 +244,8 @@ function NotificationsView() {
               <div
                 className={`relative rounded-xl transition-colors group
                   ${n.is_read
-                    ? "opacity-60 hover:opacity-100 focus-within:opacity-100 hover:bg-secondary/30"
+                    // Read rows differ by having no card and border; fading them failed contrast (WCAG 1.4.3).
+                    ? "hover:bg-secondary/30"
                     : "bg-card border border-border/50 hover:bg-secondary/50 notif-unread-item"
                   }`}
               >
