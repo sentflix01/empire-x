@@ -1,6 +1,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 
 const { installRequestInterceptor, ejectRequestInterceptor, handlers } = vi.hoisted(() => {
   const handlers: Array<(config: { headers: Record<string, unknown> }) => unknown> = [];
@@ -67,5 +68,30 @@ describe('RealModeProvider', () => {
     const config = { headers: {} as Record<string, unknown> };
     handlers.at(-1)?.(config);
     expect(config.headers['X-Real-Only']).toBe('1');
+  });
+
+  it('renders page content on the server instead of an empty placeholder', () => {
+    const html = renderToString(<RealModeProvider><p>Fresh coffee beans</p></RealModeProvider>);
+    expect(html).toContain('Fresh coffee beans');
+    expect(html).not.toContain('aria-busy');
+  });
+
+  it('has the header in place before page effects fetch, without remounting the page', async () => {
+    localStorage.setItem('nodbusiness_real_mode', 'true');
+    const headerAtFetch: unknown[] = [];
+    let mounts = 0;
+    function Fetcher() {
+      React.useEffect(() => {
+        mounts += 1;
+        const config = { headers: {} as Record<string, unknown> };
+        handlers.forEach((h) => h(config));
+        headerAtFetch.push(config.headers['X-Real-Only']);
+      }, []);
+      return <Probe />;
+    }
+    render(<RealModeProvider><Fetcher /></RealModeProvider>);
+    await waitFor(() => expect(screen.getByText('real')).toBeTruthy());
+    expect(headerAtFetch[0]).toBe('1');
+    expect(mounts).toBe(1);
   });
 });
