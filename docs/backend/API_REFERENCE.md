@@ -624,14 +624,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:20 |
-| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:34 |
-| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:47 |
-| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:59 |
-| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:67 |
-| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:82 |
-| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:89 |
-| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:107 |
+| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:36 |
+| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:51 |
+| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:66 |
+| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:78 |
+| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:87 |
+| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:101 |
+| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:109 |
+| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:126 |
 
 ## subscriptions — Business subscription lifecycle
 
