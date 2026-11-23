@@ -10,10 +10,12 @@ import PurchaseModal from "@/components/checkout/PurchaseModal";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import ErrorBoundary from '@/components/ErrorBoundary';
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 function Cart() {
   const { t } = useTranslation();
   const { cart, updateQty, removeItem, clearCart } = useCart();
+  const [confirmClear, setConfirmClear] = useState(false);
   const { user } = useAuth();
   // Each seller is paid directly (NodBusiness never holds funds), so items are
   // checked out one at a time through the Buy view; ordered items leave the cart.
@@ -33,7 +35,7 @@ function Cart() {
             </div>
           </div>
           {items.length > 0 && (
-            <button onClick={clearCart} className="text-xs text-muted-foreground hover:text-destructive transition-colors flex items-center gap-1">
+            <button type="button" onClick={() => setConfirmClear(true)} className="text-xs text-muted-foreground hover:text-destructive transition-colors flex items-center gap-1">
               <Trash2 className="w-3.5 h-3.5" /> {t('cart.clearAll')}
             </button>
           )}
@@ -150,6 +152,15 @@ function Cart() {
             onPurchased={() => { const ordered = buying; void Promise.resolve(removeItem(ordered.id)).catch(() => undefined); }}
           />
         )}
+        <ConfirmDialog
+          open={confirmClear}
+          onOpenChange={setConfirmClear}
+          title={t('cart.clearConfirmTitle')}
+          description={t('cart.clearConfirmBody', { count: items.length })}
+          confirmLabel={t('cart.clearAll')}
+          cancelLabel={t('common.cancel')}
+          onConfirm={() => Promise.resolve(clearCart()).catch(() => undefined)}
+        />
       </div>
   );
 }

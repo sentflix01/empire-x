@@ -511,7 +511,10 @@
     "orderPlaced": "Order placed! Online payments aren't set up yet — pay on delivery.",
     "ordersPlaced": "{{count}} orders placed. Online payments aren't set up yet — pay on delivery.",
     "checkoutFailed": "Checkout failed. Please try again.",
-    "partialCheckout": "{{placed}} order(s) placed; remaining items failed: {{reason}}"
+    "partialCheckout": "{{placed}} order(s) placed; remaining items failed: {{reason}}",
+    "clearConfirmTitle": "Clear your cart?",
+    "clearConfirmBody_one": "This removes {{count}} item from your cart.",
+    "clearConfirmBody_other": "This removes all {{count}} items from your cart."
   },
   "wallet": {
     "title": "My Wallet",

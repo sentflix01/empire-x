@@ -15,6 +15,12 @@ type GuideStep = { target: string; title: string; description: string };
 // where a covering guide would block "Start free" and the header controls on a
 // first visit (owner, 2026-11-14). The "?" launcher still opens it on request.
 const NO_AUTO_OPEN = new Set(['LOGIN', 'REGISTER', 'FORGOT', 'RESET', 'LANDING']);
+/**
+ * Set when someone skips a guide. Guides then stop opening by themselves on
+ * every other page (QA audit D-20: the tour covered each new page); the Page
+ * guide button still opens any of them on request.
+ */
+export const GUIDES_AUTO_OFF_KEY = 'nodbusiness_page_guides_auto_off';
 
 function getTourId(pathname: string): string {
   if (pathname === '/landing' || pathname === '/') return 'LANDING';
@@ -969,6 +975,7 @@ export default function PageGuide() {
         // Backwards compat: treat legacy key as done for LANDING and FEED
         const legacyDone = (tourId === 'LANDING' || tourId === 'FEED') &&
           localStorage.getItem(legacyKey) === 'true';
+        if (localStorage.getItem(GUIDES_AUTO_OFF_KEY) === 'true') return;
         if (!localStorage.getItem(tourKey) && !legacyDone) setOpen(true);
       } catch { setOpen(true); }
     }).catch(() => {});
@@ -1057,6 +1064,9 @@ export default function PageGuide() {
     return () => {
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);
+      // Stop the wait-for-element retries too: they would otherwise keep
+      // polling for a target after the guide closed or the page changed.
+      if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null; }
     };
   }, [open, updatePosition]);
 
@@ -1066,6 +1076,12 @@ export default function PageGuide() {
     try { localStorage.setItem(tourKey, 'true'); } catch { /* storage disabled */ }
     launcherRef.current?.focus();
   }, [tourKey]);
+
+  /** Skip: close this guide and stop guides opening by themselves elsewhere. */
+  const skip = useCallback(() => {
+    try { localStorage.setItem(GUIDES_AUTO_OFF_KEY, 'true'); } catch { /* storage disabled */ }
+    close();
+  }, [close]);
 
   const advanceStep = () => {
     if (index >= steps.length - 1) { close(); return; }
@@ -1172,7 +1188,7 @@ export default function PageGuide() {
             </div>
             <button
               type="button"
-              onClick={close}
+              onClick={skip}
               className="-mr-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label={words.skip}
             >
@@ -1187,7 +1203,7 @@ export default function PageGuide() {
           <div className="mt-5 flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={close}
+              onClick={skip}
               className="min-h-11 px-2 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
             >
               {words.skip}

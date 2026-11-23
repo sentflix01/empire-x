@@ -6,6 +6,7 @@ import { StarRating } from "@/components/ui/Stars";
 import { toast } from "sonner";
 import client from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -82,6 +83,7 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
     }
   };
 
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const handleDelete = async () => {
     if (!myReview) return;
     setDeleting(true);
@@ -182,7 +184,7 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
                 variant="ghost"
                 className="text-destructive"
                 disabled={deleting}
-                onClick={handleDelete}
+                onClick={() => setConfirmDelete(true)}
               >
                 {deleting ? "Deleting…" : "Delete"}
               </Button>
@@ -197,6 +199,15 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
           </Link>
         </p>
       )}
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title="Delete your review?"
+        description="Your rating and comment are removed from this product. You can write a new review later."
+        confirmLabel="Delete"
+        busy={deleting}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }
