@@ -1065,7 +1065,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/ai.ts:210"
+        "x-source": "backend/routes/ai.ts:215"
       }
     },
     "/api/ai/chat/stream": {
@@ -1095,7 +1095,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/ai.ts:236"
+        "x-source": "backend/routes/ai.ts:241"
       }
     },
     "/api/auth/register": {

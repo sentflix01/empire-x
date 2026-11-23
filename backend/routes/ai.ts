@@ -198,7 +198,12 @@ async function prepareChat(req: Request, res: Response): Promise<PreparedChat | 
     WORKSPACE_TIMEOUT_MS,
   );
   const systemPrompt = [
-    buildAiGuideSystemPrompt(guideContext),
+    buildAiGuideSystemPrompt(
+      guideContext,
+      // The last few user messages pick the topics, so a short follow-up
+      // ("and then?") keeps the subject of the question before it.
+      messages.filter((message) => message.role === 'user').slice(-3).map((message) => message.content).join('\n'),
+    ),
     AI_WORKSPACE_RULES,
     workspace?.text
       ? `<workspace_data>\n${workspace.text}\n</workspace_data>`
