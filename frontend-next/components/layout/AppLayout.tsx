@@ -26,6 +26,19 @@ import { isServerRenderedPublicPage } from '@/lib/serverRenderedPages';
 // AccountSettings popup replaced by /settings navigation
 
 /* ── Right Panel — shortcuts, trending, suggestions ── */
+/** What a header badge shows: the count, or "9+" above nine. */
+export function badgeText(count: number): string {
+  return count > 9 ? '9+' : String(count);
+}
+
+/**
+ * Name for a header icon link with a count badge: the badge's own text is part
+ * of the name, so voice users can say what they see (WCAG 2.5.3 Label in Name).
+ */
+export function countLabel(label: string, count: number, unit: string): string {
+  return count > 0 ? `${label}, ${badgeText(count)} ${unit}` : label;
+}
+
 function RightPanel({ user }: { user: { full_name?: string; email?: string; role?: string; has_wallet_balance?: boolean } | null }) {
   // Real hashtag counts only (audit LEGAL-04: the panel used to show invented numbers).
   const [trending, setTrending] = useState<Array<{ name: string; post_count: number }>>([]);
@@ -450,7 +463,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
           </button>
 
           {/* Logo */}
-          <Link href="/feed" aria-label="Go to home" className={`flex items-center gap-2 shrink-0 transition-all w-8 ${sidebarCollapsed ? "md:w-8" : "md:w-44"}`}>
+          <Link href="/feed" aria-label="Nodbusiness home" className={`flex items-center gap-2 shrink-0 transition-all w-8 ${sidebarCollapsed ? "md:w-8" : "md:w-44"}`}>
             <BrandLogo size={32} label="Nodbusiness" className="w-8 h-8 shadow-sm" />
             {!sidebarCollapsed && (
               <span className="hidden md:inline font-body text-lg font-black tracking-tight text-primary whitespace-nowrap">
@@ -529,18 +542,18 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             )}
             {hasSignedInUser ? (
               <>
-                <Link href="/cart" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label="Cart">
+                <Link href="/cart" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel('Cart', cart.count, 'items')}>
                   <ShoppingCart className="w-5 h-5 text-muted-foreground" />
-                  {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{cart.count > 9 ? "9+" : cart.count}</span>}
+                  {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
                 </Link>
                 <Link href="/messages" className="relative p-2 rounded-full hover:bg-secondary transition-colors md:hidden"
-                  aria-label={messagesBadge.chats ? `Messages, ${messagesBadge.chats} unread` : "Messages"}>
+                  aria-label={countLabel('Messages', messagesBadge.chats, 'unread')}>
                   <MessageCircle className="w-5 h-5 text-muted-foreground" />
-                  {messagesBadge.chats > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{messagesBadge.chats > 9 ? "9+" : messagesBadge.chats}</span>}
+                  {messagesBadge.chats > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>}
                 </Link>
-                <Link href="/notifications" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label="Notifications">
+                <Link href="/notifications" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel('Notifications', unreadCount, 'unread')}>
                   <Bell className="w-5 h-5 text-muted-foreground" />
-                  {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{unreadCount > 9 ? "9+" : unreadCount}</span>}
+                  {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(unreadCount)}</span>}
                 </Link>
                 <Link href="/bookmarks" className="p-2 rounded-full hover:bg-secondary transition-colors flex items-center justify-center" aria-label="Bookmarks">
                   <Bookmark className="w-5 h-5 text-muted-foreground" />

@@ -416,21 +416,18 @@ function BusinessAnalytics() {
             <h3 className="font-semibold text-sm flex items-center gap-2">
               <Store className="w-4 h-4" /> Manage Businesses
             </h3>
-            <Link href="/business/create">
-              <Button size="sm" className="rounded-full h-7 text-xs bg-primary">
-                <Plus className="w-3 h-3 mr-1" /> Add Business
-              </Button>
-            </Link>
+            {/* One link styled as a button, not a button inside a link (re-audit F-060). */}
+            <Button asChild size="sm" className="rounded-full h-7 text-xs bg-primary">
+              <Link href="/business/create"><Plus className="w-3 h-3 mr-1" aria-hidden="true" /> Add Business</Link>
+            </Button>
           </div>
           {businesses.length === 0 ? (
             <div className="text-center py-8">
               <Store className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
               <p className="text-sm text-muted-foreground mb-3">You haven't created any businesses yet</p>
-              <Link href="/business/create">
-                <Button size="sm" className="rounded-full bg-primary">
-                  <Plus className="w-3 h-3 mr-1" /> Create Your First Business
-                </Button>
-              </Link>
+              <Button asChild size="sm" className="rounded-full bg-primary">
+                <Link href="/business/create"><Plus className="w-3 h-3 mr-1" aria-hidden="true" /> Create Your First Business</Link>
+              </Button>
             </div>
           ) : (
             <div className="space-y-2">
@@ -461,11 +458,11 @@ function BusinessAnalytics() {
                       >
                         {b.id === selectedBizId ? t('common.view') : t('common.view')}
                       </button>
-                      <Link href={`/business/edit?id=${b.id}`}>
-                        <Button size="icon" variant="ghost" className="h-8 w-8">
-                          <Pencil className="w-3 h-3" />
-                        </Button>
-                      </Link>
+                      <Button asChild size="icon" variant="ghost" className="h-8 w-8">
+                        <Link href={`/business/edit?id=${b.id}`} aria-label={`Edit ${b.business_name || 'business'}`}>
+                          <Pencil className="w-3 h-3" aria-hidden="true" />
+                        </Link>
+                      </Button>
                     </div>
                   </div>
                 );

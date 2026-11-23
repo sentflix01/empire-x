@@ -27,7 +27,7 @@ export default function StatCard({ icon: Icon, label, value, color, trend, note 
       </div>
       <p className="text-2xl font-bold mt-2">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
-      {note && <p className="text-[10px] text-muted-foreground/80">{note}</p>}
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
     </div>
   );
 }
