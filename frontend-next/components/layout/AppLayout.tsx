@@ -22,6 +22,7 @@ import { useProfileView } from "@/lib/ProfileViewContext";
 import { useAppStore } from "@/store";
 import { isGuestBrowsablePath } from "@/lib/publicPaths";
 import { HEX, IDENTITY } from '@/lib/colorTokens';
+import { isServerRenderedPublicPage } from '@/lib/serverRenderedPages';
 // AccountSettings popup replaced by /settings navigation
 
 /* ── Right Panel — shortcuts, trending, suggestions ── */
@@ -206,6 +207,7 @@ function ViewTogglePill({
     </div>
   );
 }
+
 
 export default function AppLayout({ children }: { children?: React.ReactNode }) {
   const { theme, setTheme } = useTheme();
@@ -893,7 +895,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             ? 'overflow-hidden'
             : 'app-main-safe-padding px-4 py-4'}`}>
           <WorkspaceSwitcher />
-          {isLoadingAuth ? (
+          {isLoadingAuth && !isServerRenderedPublicPage(pathname) ? (
             <div className="flex justify-center py-20">
               <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
             </div>

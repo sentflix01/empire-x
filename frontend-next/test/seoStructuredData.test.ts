@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { serializeJsonLd } from '@/components/seo/JsonLd';
-import { productJsonLd, showroomJsonLd } from '@/lib/sharePreview';
+import { productJsonLd, showroomJsonLd, loadPublicProduct } from '@/lib/sharePreview';
 
 // Search-engine structured data for product and showroom pages.
 
@@ -47,5 +47,22 @@ describe('showroomJsonLd', () => {
   it('builds a LocalBusiness', async () => {
     stubPreview(200, { title: 'Hair Salon', business_name: 'Mahide Hair', description: 'Cuts', rating: null });
     expect(await showroomJsonLd('hair-salon')).toMatchObject({ '@type': 'LocalBusiness', name: 'Mahide Hair' });
+  });
+});
+
+describe('loadPublicProduct', () => {
+  const ID = '1b0f9a52-5c1f-4d1b-9a43-2f3c8e1d7a10';
+  it('returns the public product for server rendering', async () => {
+    stubPreview(200, { id: ID, title: 'Red onions' });
+    expect(await loadPublicProduct(ID)).toEqual({ id: ID, title: 'Red onions' });
+    // A server render is not a visit: it must not count a view.
+    expect(String(vi.mocked(fetch).mock.calls[0][0])).toContain(`/api/products/${ID}?count_view=false`);
+  });
+  it('returns null for private products, other ids and malformed ids', async () => {
+    stubPreview(401, { error: 'Sign in' });
+    expect(await loadPublicProduct(ID)).toBeNull();
+    stubPreview(200, { id: 'someone-else', title: 'X' });
+    expect(await loadPublicProduct(ID)).toBeNull();
+    expect(await loadPublicProduct('../../admin')).toBeNull();
   });
 });

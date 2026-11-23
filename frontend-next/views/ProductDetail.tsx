@@ -19,7 +19,10 @@ import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequir
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { useStartChat } from '@/lib/messaging';
 
-function ProductDetail() {
+/** Public product fields loaded on the server (lib/sharePreview.ts loadPublicProduct). */
+type PublicProduct = Record<string, unknown>;
+
+function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProduct | null }) {
   const params = useParams();
   const idParam = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const id = typeof idParam === 'string' ? idParam : '';
@@ -28,9 +31,14 @@ function ProductDetail() {
   const { user } = useAuth();
   const chat = useStartChat();
   const userId = user?.id;
-  const [product, setProduct] = useState<any>(null);
+  // Public product data fetched on the server (app/(app)/products/[id]/page.tsx)
+  // renders straight away, so the first HTML has the real title, price and
+  // description for visitors and search engines. The client still refreshes it.
+  const serverProduct = initialProduct && String(initialProduct.id) === id ? initialProduct : null;
+  const keepServerProduct = useRef(Boolean(serverProduct));
+  const [product, setProduct] = useState<any>(serverProduct);
   const [seller, setSeller] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!serverProduct);
   const [selectedImage, setSelectedImage] = useState(0);
   const [wishlisted, setWishlisted] = useState(false);
   const [wishlistLoading, setWishlistLoading] = useState(false);
@@ -45,8 +53,12 @@ function ProductDetail() {
 
   const loadProduct = useCallback(async () => {
     const requestId = ++productRequestId.current;
-    setLoading(true);
-    setProduct(null);
+    const keep = keepServerProduct.current;
+    keepServerProduct.current = false;
+    if (!keep) {
+      setLoading(true);
+      setProduct(null);
+    }
     setSignInRequired(false);
     setSeller(null);
     setWishlisted(false);
@@ -56,7 +68,7 @@ function ProductDetail() {
       const p = await client.get(`/api/products/${id}`).then(r => r.data).catch((err) => { if (isSignInRequired(err)) throw err; return null; })
         || await import("@/lib/api/entities").then(m => m.entities.Product.get(id));
       if (requestId !== productRequestId.current) return;
-      setProduct(p);
+      if (p || !keep) setProduct(p);
       // Check wishlist for authenticated users
       try {
         const { data } = await client.get(`/api/wishlists/check/${id}`);
@@ -353,6 +365,6 @@ function ProductDetail() {
   );
 }
 
-export default function ProductDetailPage() {
-  return <ErrorBoundary><ProductDetail /></ErrorBoundary>;
+export default function ProductDetailPage({ initialProduct = null }: { initialProduct?: PublicProduct | null }) {
+  return <ErrorBoundary><ProductDetail initialProduct={initialProduct} /></ErrorBoundary>;
 }

@@ -339,7 +339,12 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
       const isOwner = record.seller_id === req.user?.id;
       if (!isOwner && rejectViewGate(res, businessViewGate(access, req), 'Product not found')) return;
     }
-    await pool.query('UPDATE products SET view_count=view_count+1 WHERE id=$1', [req.params.id]).catch(()=>undefined);
+    // Server-side page renders (the product page's first HTML, which search
+    // engines and link previews also fetch) pass ?count_view=false, so only the
+    // visitor's own browser request counts as a view.
+    if (req.query.count_view !== 'false') {
+      await pool.query('UPDATE products SET view_count=view_count+1 WHERE id=$1', [req.params.id]).catch(()=>undefined);
+    }
     res.json((!!req.user?.id && record.seller_id === req.user.id) || req.user?.role === 'admin' ? normalizeProduct(record) : publicProduct(record));
   } catch { res.status(500).json({ error: 'Failed to fetch product' }); }
 });

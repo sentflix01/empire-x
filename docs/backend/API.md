@@ -289,7 +289,9 @@ Add a comment. Requires auth.
 List products. Optional: `seller_id`, `business_id`, `showroom_id`, `status`, `sort`, `limit`
 
 ### GET /api/products/:id
-Get single product.
+Get single product. Each request counts a view, except with
+`count_view=false` (used by the server-side render of the product page, which
+search engines and link previews also fetch).
 
 ### POST /api/products
 Create product. Requires auth.

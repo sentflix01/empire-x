@@ -91,6 +91,23 @@ describe('product visibility and field authorization', () => {
     expect(pool.query).not.toHaveBeenCalled();
   });
 
+  it('counts a view for a browser request but not for a server-side render (?count_view=false)', async () => {
+    const id = '1b0f9a52-5c1f-4d1b-9a43-2f3c8e1d7a10';
+    getRecord.mockReset();
+    pool.query.mockReset();
+    getRecord.mockResolvedValue({ id, seller_id: 'seller-2', status: 'active' });
+    pool.query.mockResolvedValue({ rows: [] });
+    const counted = await request(buildApp()).get(`/api/products/${id}`);
+    expect(counted.status).toBe(200);
+    expect(pool.query.mock.calls.some(([sql]) => String(sql).includes('view_count=view_count+1'))).toBe(true);
+
+    pool.query.mockClear();
+    const rendered = await request(buildApp()).get(`/api/products/${id}?count_view=false`);
+    expect(rendered.status).toBe(200);
+    expect(pool.query.mock.calls.some(([sql]) => String(sql).includes('view_count'))).toBe(false);
+    pool.query.mockReset();
+  });
+
   it('creates products using only permitted fields and the authenticated seller id', async () => {
     // The seller's only business; later lookups (plan, payment method) find nothing.
     pool.query.mockResolvedValue({ rows: [] });

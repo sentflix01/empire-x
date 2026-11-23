@@ -8789,7 +8789,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:347"
+        "x-source": "backend/routes/products.ts:352"
       }
     },
     "/api/products/mine": {
@@ -8995,7 +8995,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:402"
+        "x-source": "backend/routes/products.ts:407"
       },
       "delete": {
         "operationId": "delete_products_id",
@@ -9033,7 +9033,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:485"
+        "x-source": "backend/routes/products.ts:490"
       }
     },
     "/api/products/bulk-import": {
@@ -9063,7 +9063,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:497"
+        "x-source": "backend/routes/products.ts:502"
       }
     },
     "/api/profile-partnerships/mine": {

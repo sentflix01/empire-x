@@ -113,3 +113,26 @@ export async function showroomJsonLd(slug: string): Promise<Record<string, unkno
     ...(aggregateRating(preview.rating) ? { aggregateRating: aggregateRating(preview.rating) } : {}),
   };
 }
+
+/**
+ * The public product record (same response the browser gets from
+ * GET /api/products/:id as a guest), for server rendering. null when the
+ * product is not public, the id is malformed, or the API is slow; the page
+ * then loads it in the browser as before.
+ */
+export async function loadPublicProduct(id: string): Promise<Record<string, unknown> | null> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
+  try {
+    // count_view=false: this render is not a visit (search engines and link
+    // previews fetch it too); the browser's own request counts the view.
+    const res = await fetch(`${API_BASE}/api/products/${encodeURIComponent(id)}?count_view=false`, {
+      signal: AbortSignal.timeout(3000),
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return null;
+    const product = await res.json() as Record<string, unknown>;
+    return product && typeof product === 'object' && String(product.id) === id ? product : null;
+  } catch {
+    return null;
+  }
+}
