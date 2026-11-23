@@ -5,6 +5,7 @@ import { X, Send, RotateCcw, Wifi, WifiOff, Compass, Square, Copy, Check, Packag
 import Link from "next/link";
 import AssistantMarkdown, { isSafeAppHref } from "@/components/ai/AssistantMarkdown";
 import client from "@/lib/api/client";
+import { streamAiChat, StreamFailedError } from "@/lib/ai/streamChat";
 import { offlineAnswer } from "@/lib/aiOffline";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/AuthContext";
@@ -26,6 +27,8 @@ interface Message {
   sources?: AssistantSourceLink[];
   /** Follow-up questions offered as chips under the latest reply. */
   suggestions?: string[];
+  /** True while the reply is still arriving (never persisted). */
+  streaming?: boolean;
 }
 
 const SOURCE_ICONS = { product: Package, business: Store, site: Globe, order: FileText, page: FileText } as const;
@@ -168,7 +171,8 @@ function loadHistory(storageKey: string): Message[] {
 /** Save messages to localStorage, keeping the last MAX_STORED */
 function saveHistory(storageKey: string, messages: Message[]) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(messages.slice(-MAX_STORED)));
+    const settled = messages.filter((m) => !m.streaming || m.content).map(({ streaming: _streaming, ...m }) => m);
+    localStorage.setItem(storageKey, JSON.stringify(settled.slice(-MAX_STORED)));
   } catch {}
 }
 
@@ -457,6 +461,21 @@ function AiAssistantWidget() {
     if (historyKeyRef.current === expectedKey) setMessages(prev => [...prev, msg]);
   }, []);
 
+  /** Updates the message created at `ts` (the streaming reply). */
+  const updateMessage = useCallback((ts: number, update: (m: Message) => Message | null, expectedKey: string) => {
+    if (historyKeyRef.current !== expectedKey) return;
+    setMessages(prev => prev.flatMap((m) => {
+      if (m.ts !== ts || m.role !== "assistant") return [m];
+      const next = update(m);
+      return next ? [next] : [];
+    }));
+  }, []);
+
+  // Stop button: aborts the streaming request (the server stops the provider too).
+  const streamAbortRef = useRef<AbortController | null>(null);
+  const stopStreaming = () => streamAbortRef.current?.abort();
+  useEffect(() => () => streamAbortRef.current?.abort(), []);
+
   useEffect(() => {
     if (previousPathname.current !== pathname && tourActive) {
       tourActiveRef.current = false;
@@ -521,18 +540,67 @@ function AiAssistantWidget() {
     }
 
     // 2. Send the conversation and minimal page/device context to the server.
+    const requestBody = {
+      messages: next.slice(-20).filter(m => m.content.trim()).map(m => ({ role: m.role, content: m.content })),
+      context: {
+        page: getGuidePage(pathname ?? "/"),
+        entityId: getGuideEntityId(pathname ?? "/"),
+        viewport: getViewportClass(),
+        language: guideLanguage,
+        tourMode: isTourRequest,
+      },
+    };
+    const tourMovedOn = () => isTourRequest && (!tourActiveRef.current || previousPathname.current !== requestPath);
+
+    // 2a. Stream the reply so it appears as it is written. The placeholder
+    // message shows the typing dots until the first words arrive.
+    const replyTs = Date.now() + 1;
+    const controller = new AbortController();
+    streamAbortRef.current = controller;
+    let streamedAny = false;
+    addMessage({ role: "assistant", content: "", ts: replyTs, streaming: true }, requestHistoryKey);
     try {
-      const { data } = await client.post("/api/ai/chat", {
-        messages: next.slice(-20).map(m => ({ role: m.role, content: m.content })),
-        context: {
-          page: getGuidePage(pathname ?? "/"),
-          entityId: getGuideEntityId(pathname ?? "/"),
-          viewport: getViewportClass(),
-          language: guideLanguage,
-          tourMode: isTourRequest,
+      const result = await streamAiChat(requestBody, {
+        signal: controller.signal,
+        onDelta: (text) => {
+          streamedAny = true;
+          updateMessage(replyTs, (m) => ({ ...m, content: m.content + text }), requestHistoryKey);
         },
       });
-      if (isTourRequest && (!tourActiveRef.current || previousPathname.current !== requestPath)) {
+      if (tourMovedOn()) { updateMessage(replyTs, () => null, requestHistoryKey); setLoading(false); return; }
+      updateMessage(replyTs, (m) => ({
+        ...m,
+        content: result.reply || m.content || "Sorry, I couldn't get a response.",
+        sources: result.sources.length ? result.sources : undefined,
+        suggestions: result.suggestions.length ? result.suggestions : undefined,
+        streaming: false,
+      }), requestHistoryKey);
+      setLoading(false);
+      return;
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") {
+        // Stopped by the user: keep what arrived, or drop the empty bubble.
+        updateMessage(replyTs, (m) => (m.content ? { ...m, streaming: false } : null), requestHistoryKey);
+        setLoading(false);
+        return;
+      }
+      if (err instanceof StreamFailedError && streamedAny) {
+        updateMessage(replyTs, (m) => ({ ...m, content: `${m.content}\n\n${t('ai.apiFallback')}`, streaming: false }), requestHistoryKey);
+        setLoading(false);
+        return;
+      }
+      // Nothing streamed (StreamUnavailableError: older server, buffering
+      // proxy, expired token, network): drop the placeholder and use the
+      // regular request below, which also handles token refresh.
+      updateMessage(replyTs, () => null, requestHistoryKey);
+    } finally {
+      if (streamAbortRef.current === controller) streamAbortRef.current = null;
+    }
+
+    // 2b. Regular request (fallback).
+    try {
+      const { data } = await client.post("/api/ai/chat", requestBody);
+      if (tourMovedOn()) {
         setLoading(false);
         return;
       }
@@ -669,7 +737,7 @@ function AiAssistantWidget() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-primary-subtle/70">
+          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 bg-primary-subtle/70" aria-live="polite" aria-busy={loading}>
             {visibleMessages.length === 0 ? (
               /* Welcome screen */
               <div className="space-y-3 pt-1">
@@ -706,9 +774,9 @@ function AiAssistantWidget() {
                 )}
               </div>
             ) : (
-              visibleMessages.map((m, i) => {
+              visibleMessages.filter(m => !(m.streaming && !m.content)).map((m, i, shown) => {
                 const isAssistant = m.role === "assistant";
-                const isLatest = i === visibleMessages.length - 1;
+                const isLatest = i === shown.length - 1;
                 return (
                 <div key={i} className={`flex items-end gap-2 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
                   {isAssistant && (
@@ -721,6 +789,7 @@ function AiAssistantWidget() {
                         : "bg-white text-foreground border border-primary/30 rounded-bl-sm shadow-sm"
                       }`}>
                       {isAssistant ? <AssistantMarkdown text={m.content} /> : m.content}
+                      {m.streaming && <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse rounded-sm bg-primary/60 align-baseline" aria-hidden="true" />}
                     </div>
                     {/* Pages the answer is based on */}
                     {isAssistant && m.sources && m.sources.length > 0 && (
@@ -745,7 +814,7 @@ function AiAssistantWidget() {
                           <WifiOff className="w-2 h-2" /> {t('ai.offline')}
                         </span>
                       )}
-                      {isAssistant && !m.offline && (
+                      {isAssistant && !m.offline && !m.streaming && (
                         <button type="button" onClick={() => copyReply(m)}
                           aria-label={copiedTs === m.ts ? t('ai.copied') : t('ai.copy')} title={copiedTs === m.ts ? t('ai.copied') : t('ai.copy')}
                           className="ml-1 inline-flex h-6 items-center gap-1 rounded-full px-1.5 text-[10px] text-muted-foreground hover:bg-secondary hover:text-foreground">
@@ -771,8 +840,8 @@ function AiAssistantWidget() {
               })
             )}
 
-            {/* Typing indicator */}
-            {loading && (
+            {/* Typing indicator (until the first streamed words arrive) */}
+            {loading && !visibleMessages.some(m => m.streaming && m.content) && (
               <div className="flex items-end gap-2">
                 <span className="shrink-0"><AssistantLogo size="xs" animated /></span>
                 <div className="bg-white border border-primary/30 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
@@ -797,6 +866,17 @@ function AiAssistantWidget() {
               disabled={loading}
               className="flex-1 bg-primary-subtle border border-primary/30 rounded-full px-4 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-primary/45 disabled:opacity-50"
             />
+            {visibleMessages.some(m => m.streaming) ? (
+            <button
+              type="button"
+              onClick={stopStreaming}
+              aria-label={t('ai.stop')}
+              title={t('ai.stop')}
+              className="w-9 h-9 rounded-full bg-inverse hover:opacity-90 flex items-center justify-center text-white transition-all shrink-0"
+            >
+              <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+            </button>
+            ) : (
             <button
               type="button"
               onClick={() => sendMessage()}
@@ -805,8 +885,9 @@ function AiAssistantWidget() {
               title={t('ai.send')}
               className="w-9 h-9 rounded-full bg-primary hover:bg-primary-hover flex items-center justify-center text-white disabled:opacity-40 transition-all shrink-0"
             >
-              <Send className="w-4 h-4" />
+              <Send className="w-4 h-4" aria-hidden="true" />
             </button>
+            )}
           </div>
         </div>
       )}
