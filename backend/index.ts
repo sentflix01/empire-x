@@ -233,7 +233,13 @@ app.use(cors({
   credentials: true,
 }));
 // The refresh cookie is SameSite=None in production: a foreign page must not rotate it.
-app.use('/api/auth/refresh', requireTrustedOrigin(isTrustedOrigin));
+// Every auth route that acts on a cookie (the refresh cookie is SameSite=None in
+// production, so other sites' requests carry it) accepts only our own origins:
+// refresh, logout and logout-all (a foreign page could sign people out) and Demo start/exit.
+// test/integration/cookieRouteOrigins.test.js fails if a cookie route is added unguarded.
+for (const path of ['/api/auth/refresh', '/api/auth/logout', '/api/auth/logout-all', '/api/auth/demo']) {
+  app.use(path, requireTrustedOrigin(isTrustedOrigin));
+}
 
 // ── In-memory rate limiting ───────────────────────────────────────────────────
 const isDev = process.env.NODE_ENV !== 'production';
