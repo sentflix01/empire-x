@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import { requiresSignIn } from '@/lib/publicPaths';
 import { safeReturnPath } from '@/lib/safeReturnPath';
 import { buildCsp, createNonce } from '@/lib/csp';
-import { checkPublicResource, publicResourceLookup } from '@/lib/publicResourceStatus';
+import { checkPublicResource, E2E_API_MOCKS_COOKIE, publicResourceLookup } from '@/lib/publicResourceStatus';
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001').replace(/\/$/, '');
 
@@ -71,7 +71,11 @@ export default async function proxy(request: NextRequest) {
   // 200 page that says "not found" (QA D-06). Guests and crawlers only: a
   // signed-in visitor may own a private page the public API hides, so their
   // request goes on to the page as before. Only a confirmed API 404 counts.
-  if (!isLoggedIn) {
+  // E2E specs that fake the API in the browser (page.route) name pages the real
+  // API doesn't have; they set this cookie. It counts only on a server started
+  // with E2E_ALLOW_API_MOCKS=1 (CI and local E2E), and can only skip this check.
+  const fakingApi = process.env.E2E_ALLOW_API_MOCKS === '1' && request.cookies.get(E2E_API_MOCKS_COOKIE)?.value === '1';
+  if (!isLoggedIn && !fakingApi) {
     const lookup = publicResourceLookup(pathname);
     if (lookup && ('missing' in lookup || await checkPublicResource(API_BASE, lookup.apiPath) === 'missing')) {
       return withCsp(request, new URL('/_nb-not-found', request.url));

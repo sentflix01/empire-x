@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { allowApiMocks } from './apiMocks';
 
 /**
  * Room booking on a published hotel site (decision "Room bookings:
@@ -18,6 +19,7 @@ const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa',
 
 async function mockHotel(page: Page, booked: Set<string>, sent: Record<string, unknown>[]) {
   const json = (body: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  await allowApiMocks(page.context());
   await page.route('**/api/**', (r) => r.fulfill(json([])));
   await page.route('**/api/products*', (r) => r.fulfill(json({ items: [], products: [], next_cursor: null })));
   await page.route('**/api/showrooms/slug/e2e-lake-hotel', (r) => r.fulfill(json({

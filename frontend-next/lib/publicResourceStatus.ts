@@ -15,6 +15,9 @@
 
 export type ResourceStatus = 'found' | 'missing' | 'unknown';
 
+/** Set by E2E specs that fake the API in the browser (e2e/apiMocks.ts); honoured only with E2E_ALLOW_API_MOCKS=1. */
+export const E2E_API_MOCKS_COOKIE = 'nb_e2e_api_mocks';
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
