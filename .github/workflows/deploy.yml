@@ -60,30 +60,49 @@ jobs:
     needs: gate
     if: needs.gate.outputs.proceed == 'true'
     runs-on: ubuntu-latest
+    # Reads earlier deploy runs to find the last frontend deploy.
+    permissions:
+      contents: read
+      actions: read
     outputs:
       frontend: ${{ steps.changed.outputs.frontend }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-          fetch-depth: 2
+          fetch-depth: 0
 
       - id: changed
         name: Check frontend files
+        # Compared with the last commit whose frontend actually deployed, not just
+        # this merge: a merge whose deploy was cancelled or skipped would otherwise
+        # never reach Vercel (#288 on 24 Nov: its CI timed out, and the next merge
+        # only touched CI files). When that commit can't be found, deploy anyway.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          IS_MERGE=$(git rev-parse --verify HEAD^2 2>/dev/null && echo "true" || echo "false")
-          if [ "$IS_MERGE" = "true" ]; then
-            MERGE_BASE=$(git merge-base HEAD^1 HEAD^2)
-            CHANGED=$(git diff --name-only "$MERGE_BASE" HEAD -- frontend-next)
-          else
-            CHANGED=$(git diff --name-only HEAD^ HEAD -- frontend-next)
+          LAST=""
+          for id in $(gh api "repos/$REPO/actions/workflows/deploy.yml/runs?branch=main&status=completed&per_page=30" --jq '.workflow_runs[].id'); do
+            ok=$(gh api "repos/$REPO/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name | startswith("Deploy Frontend")) | select(.conclusion == "success")] | length')
+            if [ "$ok" -gt 0 ]; then
+              LAST=$(gh api "repos/$REPO/actions/runs/$id" --jq .head_sha)
+              break
+            fi
+          done
+          if [ -z "$LAST" ] || ! git cat-file -e "$LAST^{commit}" 2>/dev/null; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "⚠️ Last frontend deploy not found — deploying the frontend to be safe."
+            exit 0
           fi
+          echo "Last frontend deploy: $LAST"
+          CHANGED=$(git diff --name-only "$LAST" HEAD -- frontend-next)
           if [ -z "$CHANGED" ]; then
             echo "frontend=false" >> "$GITHUB_OUTPUT"
-            echo "ℹ️ No frontend changes — skipping Vercel deployment."
+            echo "ℹ️ No frontend changes since the last frontend deploy — skipping Vercel deployment."
           else
             echo "frontend=true" >> "$GITHUB_OUTPUT"
-            echo "✅ Frontend changes detected — Vercel deployment required."
+            echo "✅ Frontend changed since the last frontend deploy — Vercel deployment required."
             echo "$CHANGED"
           fi
 
