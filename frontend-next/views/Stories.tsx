@@ -416,6 +416,26 @@ function Stories() {
   );
 }
 
+/**
+ * Whether stories are switched on (the `stories` feature flag, DECISIONS
+ * 2026-11-24). Shown until the server says otherwise, so the bar does not
+ * jump while the check loads; a failed check keeps it shown, since the server
+ * also refuses story actions when the flag is off.
+ */
+export function useStoriesEnabled(): boolean {
+  const [enabled, setEnabled] = useState(true);
+  useEffect(() => {
+    let live = true;
+    client.get('/api/flags/stories')
+      .then(({ data }) => { if (live && data?.enabled_for_user === false) setEnabled(false); })
+      .catch(() => { /* keep shown */ });
+    return () => { live = false; };
+  }, []);
+  return enabled;
+}
+
 export default function StoriesPage() {
+  const enabled = useStoriesEnabled();
+  if (!enabled) return null;
   return <ErrorBoundary><Stories /></ErrorBoundary>;
 }

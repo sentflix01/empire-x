@@ -1,11 +1,12 @@
 import { Router } from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import pool from '../db/pool';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { requireSignInForPersonal } from '../lib/siteVisibility';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 import { notBlockedSql } from '../lib/socialGraph';
+import { isEnabled } from '../lib/featureFlags';
 
 const router = Router();
 
@@ -14,6 +15,20 @@ uuidParams(router, ['userId', 'id']);
 // Inline engagement avoids N+1 correlated subqueries by being in same query
 // (Task 9 fix: these are still correlated but on a LIMIT 200 result — acceptable
 //  until story_reactions/story_comments tables grow; add denormalized counters then)
+/**
+ * Stories can be switched off with the `stories` feature flag (FF_STORIES=false
+ * or the admin flag), e.g. pending a patent check (DECISIONS 2026-11-24). Off:
+ * every list answers an empty list, so older app versions show nothing, and
+ * every other story request answers 503. Stored stories are kept.
+ */
+router.use(async (req: Request, res: Response, next: NextFunction) => {
+  let on = true;
+  try { on = await isEnabled('stories', null); } catch { on = true; }
+  if (on) { next(); return; }
+  if (req.method === 'GET') { res.json([]); return; }
+  res.status(503).json({ error: 'Stories are not available right now', code: 'FEATURE_DISABLED' });
+});
+
 /**
  * A live story the viewer may interact with: it exists, has not expired, and
  * there is no block either way between the viewer and its author ("neither of

@@ -4795,6 +4795,31 @@
         "x-source": "backend/routes/flags.ts:10"
       }
     },
+    "/api/flags/stories": {
+      "get": {
+        "operationId": "get_flags_stories",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/stories",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:17"
+      }
+    },
     "/api/flags": {
       "get": {
         "operationId": "get_flags",
@@ -4819,7 +4844,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:16"
+        "x-source": "backend/routes/flags.ts:23"
       }
     },
     "/api/flags/{name}": {
@@ -4859,7 +4884,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:30"
+        "x-source": "backend/routes/flags.ts:37"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -4903,7 +4928,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:37"
+        "x-source": "backend/routes/flags.ts:44"
       }
     },
     "/api/friends/mutual": {
@@ -11438,7 +11463,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/stories.ts:36"
+        "x-source": "backend/routes/stories.ts:51"
       },
       "post": {
         "operationId": "post_stories",
@@ -11466,7 +11491,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:66"
+        "x-source": "backend/routes/stories.ts:81"
       }
     },
     "/api/stories/user/{userId}": {
@@ -11504,7 +11529,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/stories.ts:51"
+        "x-source": "backend/routes/stories.ts:66"
       }
     },
     "/api/stories/{id}/view": {
@@ -11547,7 +11572,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:78"
+        "x-source": "backend/routes/stories.ts:93"
       }
     },
     "/api/stories/{id}/reactions": {
@@ -11590,7 +11615,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:87"
+        "x-source": "backend/routes/stories.ts:102"
       }
     },
     "/api/stories/{id}/comments": {
@@ -11630,7 +11655,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:101"
+        "x-source": "backend/routes/stories.ts:116"
       },
       "post": {
         "operationId": "post_stories_id_comments",
@@ -11671,7 +11696,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:109"
+        "x-source": "backend/routes/stories.ts:124"
       }
     },
     "/api/stories/{id}": {
@@ -11711,7 +11736,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:126"
+        "x-source": "backend/routes/stories.ts:141"
       }
     },
     "/api/subscriptions/plans": {
