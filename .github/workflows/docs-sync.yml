@@ -5,6 +5,12 @@ name: Nodbusiness Docs Sync
 # "docs-sync" branch. main is protected (PR + green CI), and a personal-account
 # repository cannot exempt this bot, so docs reach main through a pull request:
 # open one from docs-sync when you want them (opening it yourself starts CI).
+# The commit carries no [skip ci]: with it, GitHub skipped the PR's checks even
+# when the PR was opened or reopened by a person, so it could never merge
+# (#281). No loop follows: this push uses the workflow token, which starts no
+# workflows, and CI on main ignores docs-only changes. A bot re-push after the
+# PR is open does not re-run checks (workflow-token pushes never do): close
+# and reopen the PR, or push any commit to docs-sync, to run them again.
 on:
   workflow_run:
     workflows: ["Nodbusiness CI"]
@@ -60,7 +66,7 @@ jobs:
             git add docs/
             # Commit touches ONLY docs/ — ci.yml ignores docs/** so this push
             # will NOT re-trigger CI, breaking the loop.
-            git commit -m "docs(sync): auto-update Production encyclopedia + API reference [skip ci]"
+            git commit -m "docs(sync): auto-update Production encyclopedia + API reference"
             echo "changed=true" >> $GITHUB_OUTPUT
           fi
 
