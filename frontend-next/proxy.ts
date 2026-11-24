@@ -3,6 +3,9 @@ import type { NextRequest } from 'next/server';
 import { requiresSignIn } from '@/lib/publicPaths';
 import { safeReturnPath } from '@/lib/safeReturnPath';
 import { buildCsp, createNonce } from '@/lib/csp';
+import { checkPublicResource, publicResourceLookup } from '@/lib/publicResourceStatus';
+
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001').replace(/\/$/, '');
 
 /**
  * proxy.ts — Auth routing for Next.js 16+
@@ -19,7 +22,7 @@ const AUTH_PAGES = new Set([
   '/reset-password',
 ]);
 
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Skip Next.js internals and static files
@@ -64,6 +67,17 @@ export default function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // A product or business site that doesn't exist answers a real 404, not a
+  // 200 page that says "not found" (QA D-06). Guests and crawlers only: a
+  // signed-in visitor may own a private page the public API hides, so their
+  // request goes on to the page as before. Only a confirmed API 404 counts.
+  if (!isLoggedIn) {
+    const lookup = publicResourceLookup(pathname);
+    if (lookup && ('missing' in lookup || await checkPublicResource(API_BASE, lookup.apiPath) === 'missing')) {
+      return withCsp(request, new URL('/_nb-not-found', request.url));
+    }
+  }
+
   return withCsp(request);
 }
 
@@ -72,7 +86,7 @@ export default function proxy(request: NextRequest) {
  * policy from the request headers and adds the nonce to its scripts; the
  * root layout reads x-nonce for the theme script.
  */
-function withCsp(request: NextRequest) {
+function withCsp(request: NextRequest, notFoundRewrite?: URL) {
   const nonce = createNonce();
   const csp = buildCsp({
     nonce,
@@ -82,7 +96,10 @@ function withCsp(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  // A rewrite to a path no route matches renders app/not-found.tsx with status 404.
+  const response = notFoundRewrite
+    ? NextResponse.rewrite(notFoundRewrite, { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', csp);
   return response;
 }
