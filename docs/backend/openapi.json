@@ -13129,7 +13129,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/wallet.ts:293"
+        "x-source": "backend/routes/wallet.ts:296"
       }
     },
     "/api/wishlists": {
