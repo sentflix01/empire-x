@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { requiresSignIn } from '@/lib/publicPaths';
 import { safeReturnPath } from '@/lib/safeReturnPath';
 import { buildCsp, createNonce } from '@/lib/csp';
+import { applyClientIpHeaders } from '@/lib/clientIpForwarding';
 import { checkPublicResource, E2E_API_MOCKS_COOKIE, isFullPageLoad, publicResourceLookup } from '@/lib/publicResourceStatus';
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001').replace(/\/$/, '');
@@ -31,7 +32,12 @@ export default async function proxy(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.includes('.')
   ) {
-    return NextResponse.next();
+    if (!pathname.startsWith('/api/')) return NextResponse.next();
+    // API calls go on to the backend (next.config rewrite) with the
+    // visitor's address, signed, for its rate limits and audit logs.
+    const apiHeaders = new Headers(request.headers);
+    applyClientIpHeaders(pathname, apiHeaders);
+    return NextResponse.next({ request: { headers: apiHeaders } });
   }
 
   // Non-sensitive hint cookie ("this browser may have a session") — the JWT
@@ -99,6 +105,7 @@ function withCsp(request: NextRequest, notFoundRewrite?: URL) {
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
+  applyClientIpHeaders(request.nextUrl.pathname, requestHeaders); // drops spoofed copies on pages
   requestHeaders.set('Content-Security-Policy', csp);
   // A rewrite to a path no route matches renders app/not-found.tsx with status 404.
   const response = notFoundRewrite
