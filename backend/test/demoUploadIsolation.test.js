@@ -6,12 +6,12 @@ const demoSessionId = 'b77f1c5a-a0b0-4b61-9cb9-0fd2abe7d1a1';
 
 describe('demo upload isolation', () => {
   test('places cloud objects inside the session prefix cleaned by cleanup-demo', () => {
-    expect(uploadMiddleware.createStorageKey('logo.PNG', demoSessionId, 'asset-1'))
+    expect(uploadMiddleware.createStorageKey('image/png', demoSessionId, 'asset-1'))
       .toBe(`demo/${demoSessionId}/uploads/asset-1.png`);
   });
 
   test('keeps real-account uploads in the ordinary uploads prefix', () => {
-    expect(uploadMiddleware.createStorageKey('logo.PNG', undefined, 'asset-1'))
+    expect(uploadMiddleware.createStorageKey('image/png', undefined, 'asset-1'))
       .toBe('uploads/asset-1.png');
   });
 
@@ -21,7 +21,7 @@ describe('demo upload isolation', () => {
   });
 
   test('rejects unsafe session identifiers before building storage paths', () => {
-    expect(() => uploadMiddleware.createStorageKey('x.png', '../real', 'asset-1'))
+    expect(() => uploadMiddleware.createStorageKey('image/png', '../real', 'asset-1'))
       .toThrow(/Invalid demo session ID/i);
   });
 

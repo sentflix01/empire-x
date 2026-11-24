@@ -203,10 +203,26 @@ function assertValidDemoSessionId(sessionId: string): void {
   }
 }
 
+/**
+ * The stored file's extension, from its checked type only. The client's file
+ * name never decides it: a real PNG sent as "x.html" was stored as .html and
+ * served as text/html, so HTML hidden in the image would run (stored XSS,
+ * QA 2026-11-24). A type with no entry gets no extension.
+ */
+const EXT_BY_MIME: Record<string, string> = {
+  'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/pjpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif',
+  'image/webp': '.webp', 'image/avif': '.avif', 'image/heic': '.heic', 'image/heif': '.heif',
+  'application/pdf': '.pdf', 'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov',
+};
+
+export function extensionForType(mimeType: string): string {
+  return EXT_BY_MIME[(mimeType ?? '').toLowerCase()] ?? '';
+}
+
 // Object names must not be guessable: public URLs are the only access control
 // for public media (audit F-013). crypto.randomUUID() gives 122 random bits.
-export function createStorageKey(originalName: string, demoSessionId?: string, unique: string = crypto.randomUUID()): string {
-  const ext = path.extname(originalName).toLowerCase();
+export function createStorageKey(mimeType: string, demoSessionId?: string, unique: string = crypto.randomUUID()): string {
+  const ext = extensionForType(mimeType);
   if (demoSessionId) {
     assertValidDemoSessionId(demoSessionId);
     return `demo/${demoSessionId}/uploads/${unique}${ext}`;
@@ -222,11 +238,11 @@ export function getUploadDirectory(baseDirectory: string, demoSessionId?: string
 
 export async function uploadToSupabase(
   buffer: Buffer,
-  originalName: string,
+  _originalName: string, // not used for naming: the extension comes from mimeType
   mimeType: string,
   demoSessionId?: string,
 ): Promise<string> {
-  const key = createStorageKey(originalName, demoSessionId);
+  const key = createStorageKey(mimeType, demoSessionId);
   const bucket = demoSessionId ? getDemoSupabaseBucket() : process.env.SUPABASE_BUCKET as string;
   const projectUrl = getSupabaseProjectUrl(demoSessionId ? 'demo' : 'real');
   const serviceKey = (demoSessionId ? process.env.DEMO_SUPABASE_STORAGE_KEY : process.env.SUPABASE_STORAGE_KEY) as string;
@@ -302,7 +318,7 @@ function getR2Client(): any {
 
 export async function uploadToR2(
   buffer: Buffer,
-  originalName: string,
+  _originalName: string, // not used for naming: the extension comes from mimeType
   mimeType: string,
   demoSessionId?: string,
 ): Promise<string> {
@@ -310,7 +326,7 @@ export async function uploadToR2(
     throw Object.assign(new Error('Demo uploads currently require the verified private Supabase Storage bucket'), { statusCode: 503 });
   }
   const { PutObjectCommand } = require('@aws-sdk/client-s3') as typeof import('@aws-sdk/client-s3');
-  const key = createStorageKey(originalName, demoSessionId);
+  const key = createStorageKey(mimeType, demoSessionId);
 
   await getR2Client().send(new PutObjectCommand({
     Bucket: process.env.R2_BUCKET_NAME as string,
@@ -357,11 +373,6 @@ if (!fs.existsSync(uploadDir)) {
   try { fs.mkdirSync(uploadDir, { recursive: true }); } catch { /* already exists or Supabase/R2 in use */ }
 }
 
-const EXT_BY_MIME: Record<string, string> = {
-  'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/pjpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif',
-  'image/webp': '.webp', 'image/avif': '.avif', 'image/heic': '.heic', 'image/heif': '.heif',
-  'application/pdf': '.pdf', 'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov',
-};
 
 const diskStorage = multer.diskStorage({
   destination: (req: Request, _file: Express.Multer.File, cb: (err: Error | null, dest: string) => void) => {
@@ -374,8 +385,8 @@ const diskStorage = multer.diskStorage({
   },
   filename: (_req: Request, file: Express.Multer.File, cb: (err: Error | null, name: string) => void) => {
     const unique = crypto.randomUUID();
-    // Files on disk are served by extension, so give extensionless photos one from their type.
-    cb(null, `${unique}${path.extname(file.originalname) || EXT_BY_MIME[(file.mimetype ?? '').toLowerCase()] || ''}`);
+    // Files on disk are served by extension, so it comes from the checked type, never the client's name.
+    cb(null, `${unique}${extensionForType(file.mimetype)}`);
   },
 });
 
@@ -452,6 +463,7 @@ module.exports.sniffFormat              = sniffFormat;
 module.exports.SIGNATURE_BYTES          = SIGNATURE_BYTES;
 module.exports.allowedMimeTypesByExtension = allowedMimeTypesByExtension;
 module.exports.createStorageKey         = createStorageKey;
+module.exports.extensionForType         = extensionForType;
 module.exports.getUploadDirectory       = getUploadDirectory;
 module.exports.getDemoSupabaseBucket    = getDemoSupabaseBucket;
 module.exports.getSupabaseStorageAuthHeaders = getSupabaseStorageAuthHeaders;
