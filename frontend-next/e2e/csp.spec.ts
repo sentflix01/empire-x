@@ -24,11 +24,23 @@ test('the framework banner header is not sent', async ({ request }) => {
   expect((await request.get('/landing')).headers()['x-powered-by']).toBeUndefined();
 });
 
+// Playwright discourages waiting for 'networkidle': one slow image or
+// background request can hold it open past the test timeout (it did on CI
+// for /marketplace). The page loads, renders its main landmark, and gets a
+// bounded quiet period for hydration and lazy chunks; anything still loading
+// after that is logged so a slow request shows up in the CI log.
 for (const path of ['/landing', '/login', '/feed', '/marketplace', '/nearby']) {
   test(`${path} runs without CSP violations`, async ({ page }) => {
     const violations: string[] = [];
+    const inFlight = new Set<string>();
     page.on('console', (m) => { if (/Content Security Policy/.test(m.text())) violations.push(m.text()); });
-    await page.goto(path, { waitUntil: 'networkidle' });
+    page.on('request', (r) => inFlight.add(r.url()));
+    page.on('requestfinished', (r) => inFlight.delete(r.url()));
+    page.on('requestfailed', (r) => inFlight.delete(r.url()));
+    await page.goto(path, { waitUntil: 'load' });
+    await expect(page.locator('main').first()).toBeVisible();
+    const idle = await page.waitForLoadState('networkidle', { timeout: 8_000 }).then(() => true, () => false);
+    if (!idle) console.log(`[csp.spec] ${path}: still loading after 8 s:`, [...inFlight]);
     expect(violations).toEqual([]);
   });
 }
