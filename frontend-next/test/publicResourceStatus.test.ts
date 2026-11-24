@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
-import { checkPublicResource, PRODUCT_PAGES, publicResourceLookup, SHOWROOM_PAGES } from '@/lib/publicResourceStatus';
+import { checkPublicResource, isFullPageLoad, PRODUCT_PAGES, publicResourceLookup, SHOWROOM_PAGES } from '@/lib/publicResourceStatus';
 
 const ID = '5b0f9a52-5c1f-4d1b-9a43-2f3c8e1d7a10';
 
@@ -36,6 +36,22 @@ describe('publicResourceLookup', () => {
     expect([...siblings('showroom')].sort()).toEqual([...SHOWROOM_PAGES].sort());
     for (const name of PRODUCT_PAGES) expect(publicResourceLookup(`/products/${name}`)).toBeNull();
     for (const name of SHOWROOM_PAGES) expect(publicResourceLookup(`/showroom/${name}`)).toBeNull();
+  });
+});
+
+describe('isFullPageLoad', () => {
+  const h = (init: Record<string, string>) => new Headers(init);
+
+  it('is true for a first visit, a reload or a crawler', () => {
+    expect(isFullPageLoad(h({ accept: 'text/html' }))).toBe(true);
+    expect(isFullPageLoad(h({ 'user-agent': 'Googlebot/2.1' }))).toBe(true);
+  });
+
+  it('is false for client-side navigations and prefetches (checked once per page of cards would be too many)', () => {
+    expect(isFullPageLoad(h({ rsc: '1' }))).toBe(false);
+    expect(isFullPageLoad(h({ 'next-router-prefetch': '1' }))).toBe(false);
+    expect(isFullPageLoad(h({ purpose: 'prefetch' }))).toBe(false);
+    expect(isFullPageLoad(h({ 'sec-purpose': 'prefetch;prerender' }))).toBe(false);
   });
 });
 
