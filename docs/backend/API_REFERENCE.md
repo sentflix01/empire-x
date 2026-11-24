@@ -724,7 +724,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/wallet/topup/chapa` | 🔒 auth | routes/wallet.ts:172 |
 | `GET` | `/api/wallet/topup/chapa/sandbox` | 🌐 public | routes/wallet.ts:209 |
 | `GET` | `/api/wallet/topup/chapa/verify/:tx_ref` | 🌐 public | routes/wallet.ts:224 |
-| `POST` | `/api/wallet/topup/stripe` | 🔒 auth | routes/wallet.ts:293 |
+| `POST` | `/api/wallet/topup/stripe` | 🔒 auth | routes/wallet.ts:296 |
 
 ## wishlists — wishlists
 

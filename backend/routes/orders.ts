@@ -75,7 +75,7 @@ async function chapaPost(path: string, body: Record<string,unknown>): Promise<Re
     const frontendUrl = getPrimaryFrontendUrl();
     const apiUrl = process.env.API_URL ?? 'http://localhost:3001';
     const tx_ref = (body.tx_ref as string) ?? `sandbox-${Date.now()}`;
-    if (path === '/transaction/initialize') return { status:'success', data:{ checkout_url:`${apiUrl}/api/orders/chapa/sandbox?tx_ref=${tx_ref}&return_url=${encodeURIComponent((body.return_url as string)||frontendUrl)}` } };
+    if (path === '/transaction/initialize') return { status:'success', data:{ checkout_url:`${apiUrl}/api/orders/chapa/sandbox?tx_ref=${encodeURIComponent(String(tx_ref))}&return_url=${encodeURIComponent((body.return_url as string)||frontendUrl)}` } };
     return {};
   }
   const { default: fetch } = await import('node-fetch');
@@ -804,7 +804,7 @@ router.get('/chapa/verify/:tx_ref', async (req: Request, res: Response) => {
       emitNotification(order.buyer_id as string, buyerNotif as Record<string,unknown>);
       emitNotification(order.seller_id as string, sellerNotif as Record<string,unknown>);
     }
-    if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/orders/success?tx_ref=${tx_ref}&provider=chapa`); return; }
+    if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/orders/success?tx_ref=${encodeURIComponent(String(tx_ref))}&provider=chapa`); return; }
     res.json({ success:true, tx_ref, order:rows[0]??null });
   } catch (err) { logger.error({err},'Chapa verify error'); apiError.serverError(res,'Failed to verify Chapa payment'); }
 });

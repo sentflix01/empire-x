@@ -182,15 +182,15 @@ router.post('/topup/chapa', walletRetired, requireAuth, requireIsolatedPaymentEn
   try {
     let checkout_url: string;
     if (SANDBOX) {
-      const returnUrl = `${frontendUrl}/wallet?topup=success&tx_ref=${tx_ref}`;
+      const returnUrl = `${frontendUrl}/wallet?topup=success&tx_ref=${encodeURIComponent(String(tx_ref))}`;
       const verifyUrl = `${apiUrl}/api/wallet/topup/chapa/verify/${tx_ref}`;
-      checkout_url = `${apiUrl}/api/wallet/topup/chapa/sandbox?tx_ref=${tx_ref}&amount=${amount}&return_url=${encodeURIComponent(returnUrl)}&verify_url=${encodeURIComponent(verifyUrl)}`;
+      checkout_url = `${apiUrl}/api/wallet/topup/chapa/sandbox?tx_ref=${encodeURIComponent(String(tx_ref))}&amount=${amount}&return_url=${encodeURIComponent(returnUrl)}&verify_url=${encodeURIComponent(verifyUrl)}`;
     } else {
       const { default: nodeFetch } = await import('node-fetch');
       const chapaRes = await nodeFetch('https://api.chapa.co/v1/transaction/initialize', {
         method: 'POST',
         headers: { Authorization: `Bearer ${CHAPA_SECRET}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: String(amount), currency: 'ETB', email: email ?? req.user!.email, first_name: first_name ?? 'User', last_name: last_name ?? '', phone_number: phone_number ?? '', tx_ref, callback_url: `${apiUrl}/api/wallet/topup/chapa/verify/${tx_ref}`, return_url: `${frontendUrl}/wallet?topup=success&tx_ref=${tx_ref}` }),
+        body: JSON.stringify({ amount: String(amount), currency: 'ETB', email: email ?? req.user!.email, first_name: first_name ?? 'User', last_name: last_name ?? '', phone_number: phone_number ?? '', tx_ref, callback_url: `${apiUrl}/api/wallet/topup/chapa/verify/${tx_ref}`, return_url: `${frontendUrl}/wallet?topup=success&tx_ref=${encodeURIComponent(String(tx_ref))}` }),
       }).then(r => r.json()) as Record<string,unknown>;
       if (chapaRes.status !== 'success') { res.status(502).json({ error: (chapaRes.message as string) ?? 'Chapa error', detail: chapaRes }); return; }
       checkout_url = (chapaRes.data as Record<string,string>).checkout_url;
@@ -226,6 +226,9 @@ router.get('/topup/chapa/verify/:tx_ref', async (req: Request, res: Response) =>
   const SANDBOX = CHAPA_SECRET === 'SANDBOX';
   const { tx_ref } = req.params;
   const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3002';
+  // Same shape check as the order verifier: our references are
+  // `empx-wallet-<uuid>`, and anything else never reaches Chapa or a redirect.
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(tx_ref)) { res.status(404).json({ error: 'Not found' }); return; }
   if (!CHAPA_SECRET) { res.status(503).json({ error: 'Chapa not configured' }); return; }
   if (SANDBOX && process.env.NODE_ENV === 'production') { res.status(404).json({ error: 'Not found' }); return; }
   try {
@@ -239,7 +242,7 @@ router.get('/topup/chapa/verify/:tx_ref', async (req: Request, res: Response) =>
       // A public callback must not mark the top-up failed: it stays pending
       // until Chapa confirms it (audit F-019).
       if (!ok) {
-        if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/wallet?topup=failed&tx_ref=${tx_ref}`); return; }
+        if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/wallet?topup=failed&tx_ref=${encodeURIComponent(String(tx_ref))}`); return; }
         apiError.validationError(res, 'Payment not confirmed yet'); return;
       }
     }
@@ -254,7 +257,7 @@ router.get('/topup/chapa/verify/:tx_ref', async (req: Request, res: Response) =>
       );
       if (!claimed.length) {
         await client.query('COMMIT');
-        if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/wallet?topup=success&tx_ref=${tx_ref}`); return; }
+        if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/wallet?topup=success&tx_ref=${encodeURIComponent(String(tx_ref))}`); return; }
         res.json({ success: true, already_processed: true }); return;
       }
       const expected = parseFloat(String(claimed[0].amount));
@@ -263,7 +266,7 @@ router.get('/topup/chapa/verify/:tx_ref', async (req: Request, res: Response) =>
         // Underpaid — do not credit; keep an auditable failed record.
         await client.query(`UPDATE wallet_transactions SET type='failed_topup',description=$2 WHERE id=$1`, [claimed[0].id, `Chapa underpaid: sent ${paidAmount}, expected ${expected}`]);
         await client.query('COMMIT');
-        if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/wallet?topup=failed&tx_ref=${tx_ref}`); return; }
+        if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/wallet?topup=failed&tx_ref=${encodeURIComponent(String(tx_ref))}`); return; }
         recordEvent('topup_underpaid',{tx_ref,expected,paid:paidAmount},{level:'error'});
         apiError.validationError(res, 'Payment amount does not match the requested top-up'); return;
       }
@@ -271,7 +274,7 @@ router.get('/topup/chapa/verify/:tx_ref', async (req: Request, res: Response) =>
       // provider-reported figure that could exceed what was requested.
       await client.query('UPDATE wallets SET balance=balance+$1,updated_at=NOW() WHERE id=$2', [expected, claimed[0].wallet_id]);
       await client.query('COMMIT');
-      if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/wallet?topup=success&tx_ref=${tx_ref}`); return; }
+      if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/wallet?topup=success&tx_ref=${encodeURIComponent(String(tx_ref))}`); return; }
       recordEvent('wallet_topup_credited',{tx_ref,amount:expected,provider:SANDBOX?'chapa-sandbox':'chapa'});
       res.json({ success: true, amount_credited: expected });
     } catch (err) {
