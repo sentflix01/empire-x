@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** September 22, 2026
+> **Last updated:** November 24, 2026
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
 
@@ -130,7 +130,7 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 Checks that CI concluded with `success`. Blocks deploy if CI failed or was cancelled.
 
 ### 2. changes
-Detects whether `frontend-next/` files changed using `git diff`. Sets output `frontend=true/false` to skip unnecessary Vercel deploys.
+Detects whether `frontend-next/` changed since the last commit whose frontend actually deployed (found from earlier deploy runs through the Actions API), so a change whose own deploy was cancelled or skipped still ships with the next one. Sets output `frontend=true/false` to skip unnecessary Vercel deploys; if the last frontend deploy can't be found, it deploys.
 
 ### 3. migrate
 Runs `node db/migrate-all.js` against the production Supabase database.
