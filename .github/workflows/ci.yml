@@ -336,10 +336,38 @@ jobs:
           nohup npx next start -p 3002 > ../frontend.log 2>&1 &
           npx --yes wait-on@8.0.3 -t 120000 http://localhost:3002/landing
 
+      # Browser binaries and the Ubuntu packages they need, cached: the WebKit
+      # job twice hit a stalled Ubuntu mirror (139 MB at ~300 kB/s) and timed
+      # out at 30 min (2026-11-23, 2026-11-24). With a cache hit apt installs
+      # from the saved .deb files; the key follows the Playwright version.
+      - name: Playwright version
+        id: pw
+        working-directory: frontend-next
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers and system packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/playwright-debs
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ matrix.browsers }}
+
       - name: Playwright browser
         working-directory: frontend-next
         # WebKit is Safari's engine (every iPhone browser uses it): the landing hero runs on it too.
-        run: npx playwright install --with-deps ${{ matrix.browsers }}
+        # Each attempt is capped at 10 min and retried once, so a stalled mirror costs minutes, not the run.
+        run: |
+          if compgen -G "$HOME/.cache/playwright-debs/*.deb" > /dev/null; then
+            sudo cp "$HOME"/.cache/playwright-debs/*.deb /var/cache/apt/archives/
+          fi
+          for attempt in 1 2; do
+            if timeout 600 npx playwright install --with-deps ${{ matrix.browsers }}; then break; fi
+            [ "$attempt" = 2 ] && exit 1
+            echo "::warning::Playwright install attempt $attempt timed out or failed; retrying"
+          done
+          mkdir -p "$HOME/.cache/playwright-debs"
+          cp /var/cache/apt/archives/*.deb "$HOME/.cache/playwright-debs/" 2>/dev/null || true
 
       - name: Journeys (blocking)
         if: matrix.suite == 'journeys'

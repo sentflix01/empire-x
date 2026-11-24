@@ -89,9 +89,34 @@ jobs:
           nohup npx next start -p 3002 > ../frontend.log 2>&1 &
           npx --yes wait-on@8.0.3 -t 120000 http://localhost:3002/landing
 
+      # Cached browsers and Ubuntu packages, capped and retried: a stalled
+      # Ubuntu mirror made the WebKit install time out in CI (see ci.yml).
+      - name: Playwright version
+        id: pw
+        working-directory: frontend-next
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers and system packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/.cache/playwright-debs
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium webkit
+
       - name: Playwright browsers
         working-directory: frontend-next
-        run: npx playwright install --with-deps chromium webkit
+        run: |
+          if compgen -G "$HOME/.cache/playwright-debs/*.deb" > /dev/null; then
+            sudo cp "$HOME"/.cache/playwright-debs/*.deb /var/cache/apt/archives/
+          fi
+          for attempt in 1 2; do
+            if timeout 600 npx playwright install --with-deps chromium webkit; then break; fi
+            [ "$attempt" = 2 ] && exit 1
+            echo "::warning::Playwright install attempt $attempt timed out or failed; retrying"
+          done
+          mkdir -p "$HOME/.cache/playwright-debs"
+          cp /var/cache/apt/archives/*.deb "$HOME/.cache/playwright-debs/" 2>/dev/null || true
 
       - name: Two-person messaging on phone, iPhone, tablet and desktop
         working-directory: frontend-next
