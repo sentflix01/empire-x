@@ -58,11 +58,14 @@ import { activeStorageProvider, getSupabaseStorageAuthHeaders, isSupabaseConfigu
 import pool, { closeAllPools, runWithDatabaseEnvironment, verifySharedDatabaseIsolation } from './db/pool';
 import { verifyDemoAssetToken } from './middleware/demoEnvironment';
 import * as apiError from './lib/apiError';
+import { trustedClientIp } from './lib/trustedClientIp';
 
 // ── App setup ─────────────────────────────────────────────────────────────────
 
 const app = express();
 app.set('trust proxy', 1); // trust Railway / Render load-balancer → req.ip = real end-user IP
+// Behind the web app's proxy, its signed client address becomes req.ip.
+app.use(trustedClientIp());
 const server = http.createServer(app);
 const PORT = parseInt(process.env.PORT ?? '3001', 10);
 // Warn if PORT=3002 in production — that's the frontend port and means Render's
