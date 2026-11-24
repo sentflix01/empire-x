@@ -54,6 +54,8 @@ const DEFAULT_FLAGS = {
   swipe_feed:            { enabled: false, rollout: 0,   description: 'TikTok-style swipe feed' },
   virtual_gifts:         { enabled: false, rollout: 0,   description: 'Virtual gifting on posts' },
   live_streaming:        { enabled: false, rollout: 0,   description: 'Live streaming via Agora/LiveKit' },
+  // Kept switchable while the owner checks patents on the stories format (DECISIONS 2026-11-24).
+  stories:               { enabled: true,  rollout: 100, description: 'Stories (24-hour posts). Off: lists come back empty, story actions answer 503, the stories bar hides; nothing is deleted' },
 } as const satisfies Record<string, FlagDefinition>;
 
 // ── In-process flag cache ─────────────────────────────────────────────────────

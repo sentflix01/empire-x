@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** November 23, 2026
+> **Last updated:** November 24, 2026
 > All variables listed here are set in **Render** (backend) or **Vercel** (frontend).
 > Never commit real secret values to git. This file documents keys and formats only.
 
@@ -168,6 +168,7 @@ and monthly interval before checkout.
 | `FF_VIDEO_POSTS` | `true` / `false` | `false` | Allow video uploads |
 | `FF_COMMUNITY_GROUPS` | `true` / `false` | `false` | Community groups feature |
 | `FF_LIVE_STREAMING` | `true` / `false` | `false` | Live streaming |
+| `FF_STORIES` | `true` / `false` | `true` | Stories (24-hour posts). `false`: lists come back empty, story actions answer 503, the stories bar hides; stored stories are kept. Switchable pending a patent check (DECISIONS 2026-11-24) |
 
 ### Encryption
 

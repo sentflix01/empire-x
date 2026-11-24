@@ -13,6 +13,13 @@ router.get('/page-guided-tours', optionalAuth, async (req: Request, res: Respons
   } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
 });
 
+// Same kind of check for stories: the app hides the stories bar when it is off.
+router.get('/stories', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    res.json({ name: 'stories', enabled_for_user: await isEnabled('stories', req.user?.id ?? null) });
+  } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+});
+
 router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const all = await getAllFlags();
