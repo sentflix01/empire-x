@@ -330,6 +330,8 @@ jobs:
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: 000000000000-e2eplaceholder.apps.googleusercontent.com
           NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_ci_placeholder
           NEXT_PUBLIC_SENTRY_DSN: ''
+          # Lets specs that fake the API in the browser skip the proxy's real-404 check (e2e/apiMocks.ts).
+          E2E_ALLOW_API_MOCKS: '1'
         run: |
           npm ci --legacy-peer-deps
           npm run build

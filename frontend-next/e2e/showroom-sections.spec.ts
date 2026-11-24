@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { allowApiMocks } from './apiMocks';
 
 /**
  * A published site saved without sections (showrooms.sections is NULL) must
@@ -7,6 +8,7 @@ import { test, expect } from '@playwright/test';
  */
 test('a site with no saved sections still opens', async ({ page }) => {
   const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await allowApiMocks(page.context());
   await page.route('**/api/**', (r) => r.fulfill(json([])));
   await page.route('**/api/products*', (r) => r.fulfill(json({ items: [], products: [], next_cursor: null })));
   await page.route('**/api/showrooms/slug/e2e-empty-site', (r) => r.fulfill(json({

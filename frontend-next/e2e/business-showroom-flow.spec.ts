@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { allowApiMocks } from './apiMocks';
 
 const publishedShowroom = {
   id: 'e2e-showroom-id',
@@ -16,6 +17,7 @@ const publishedShowroom = {
 };
 
 async function mockShowroomApi(page: Page, options: { signedIn?: boolean; publishedByDefault?: boolean; onPublished?: (body: Record<string, unknown>) => void; onUpdated?: (body: Record<string, unknown>) => void } = {}) {
+  await allowApiMocks(page.context());
   let isPublished = false;
   await page.route('**/api/**', async route => {
     const request = route.request();
