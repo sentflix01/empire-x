@@ -59,6 +59,19 @@ export function publicResourceLookup(pathname: string): ResourceLookup {
   return null;
 }
 
+/**
+ * Whether a request is a full page load (first visit, reload, a crawler),
+ * the only kind whose HTTP status search engines see. Client-side navigations
+ * (RSC requests) and link prefetches skip the check: a page of product cards
+ * prefetches every product, and checking each one held /marketplace open in
+ * CI. Those still show the page's own "not found" message to users.
+ */
+export function isFullPageLoad(headers: Headers): boolean {
+  if (headers.get('rsc') === '1' || headers.has('next-router-prefetch')) return false;
+  const purpose = `${headers.get('purpose') ?? ''} ${headers.get('sec-purpose') ?? ''}`.toLowerCase();
+  return !purpose.includes('prefetch');
+}
+
 /** Asks the public API; only its 404 means missing. */
 export async function checkPublicResource(
   apiBase: string,
