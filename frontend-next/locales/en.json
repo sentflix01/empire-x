@@ -945,5 +945,112 @@
     "closer": "Closer",
     "farther": "Farther",
     "anywhereToggle": "Anywhere (no distance limit)"
+  },
+  "businessType": {
+    "fieldLabel": "Business Type",
+    "fieldHint": "Search, or pick a category, then the kind of business you run.",
+    "noticeLead": "New:",
+    "notice": "choose your business type so customers can find you in search. Your website stays as it is.",
+    "templateLabel": "Website Template",
+    "current": "{{name}} (current)",
+    "searchLabel": "Search business types",
+    "searchPlaceholder": "Search: e.g. dental clinic, coffee shop, salon",
+    "clearSearch": "Clear search",
+    "resultsLabel": "Matching business types",
+    "found_one": "{{count}} business type found. Use the arrow keys to choose.",
+    "found_other": "{{count}} business types found. Use the arrow keys to choose.",
+    "noneFound": "No business type found.",
+    "noMatch": "No match for “{{query}}”. Pick the closest category below, then type your own under “Not listed?”.",
+    "browseCategory": "Or browse: 1. Category",
+    "typeCount_one": "{{count}} type",
+    "typeCount_other": "{{count}} types",
+    "chooseGroup": "2. Choose a group",
+    "yourType": "3. Your business type",
+    "notListed": "Not listed? Type your business type",
+    "notListedPlaceholder": "e.g. Mobile Phone Repair",
+    "useThis": "Use this",
+    "keep": "Keep {{type}}",
+    "change": "Change",
+    "changeLabel": "Change business type (now {{type}})",
+    "other": "Other",
+    "all": "All",
+    "groupsLabel": "Groups in {{category}}",
+    "sub": {
+      "fashion-lifestyle": "Fashion & Lifestyle",
+      "home-tech-hobbies": "Home, Tech & Hobbies",
+      "daily-essentials": "Daily Essentials",
+      "auto-hardware": "Auto & Hardware",
+      "trade-b2b-property": "Trade, B2B & Property",
+      "clinics-specialists": "Clinics & Specialists",
+      "therapy-mental-health": "Therapy & Mental Health",
+      "fitness-wellness": "Fitness & Wellness",
+      "labs-supplies": "Labs & Supplies",
+      "care-support": "Care & Support",
+      "restaurants-cafes": "Restaurants & Cafés",
+      "drinks-desserts": "Drinks & Desserts",
+      "catering-delivery-classes": "Catering, Delivery & Classes",
+      "food-shops": "Food Shops",
+      "wholesale-supply": "Wholesale & Supply",
+      "builders-contractors": "Builders & Contractors",
+      "design-inspection": "Design & Inspection",
+      "specialist-trades": "Specialist Trades",
+      "energy-equipment-safety": "Energy, Equipment & Safety",
+      "property-services": "Property Services",
+      "passenger-transport": "Passenger Transport",
+      "cargo-delivery": "Cargo & Delivery",
+      "vehicle-sales-leasing": "Vehicle Sales & Leasing",
+      "repair-parts": "Repair & Parts",
+      "driver-road-services": "Driver & Road Services",
+      "schools-programs": "Schools & Programs",
+      "tutoring-exams": "Tutoring & Exams",
+      "vocational-professional": "Vocational & Professional",
+      "arts-sports-stem": "Arts, Sports & STEM",
+      "workshops-supplies": "Workshops & Supplies",
+      "legal-compliance": "Legal & Compliance",
+      "finance-insurance": "Finance & Insurance",
+      "creative-marketing": "Creative & Marketing",
+      "engineering-it": "Engineering & IT",
+      "business-support": "Business Support",
+      "events-life-services": "Events & Life Services",
+      "crops-plantations": "Crops & Plantations",
+      "livestock-animal-health": "Livestock & Animal Health",
+      "inputs-equipment": "Inputs & Equipment",
+      "processing-services": "Processing & Services",
+      "stays-venues": "Stays & Venues",
+      "guided-cultural-tours": "Guided & Cultural Tours",
+      "adventure-outdoor": "Adventure & Outdoor",
+      "travel-services": "Travel Services",
+      "hair-barber": "Hair & Barber",
+      "skin-nails-makeup": "Skin, Nails & Makeup",
+      "body-wellness": "Body & Wellness",
+      "beauty-products": "Beauty Products",
+      "style-training": "Style & Training"
+    },
+    "layout": {
+      "full_site": {
+        "name": "Complete Website",
+        "desc": "Multi-section site: about, services, gallery, FAQ and contact"
+      },
+      "booking": {
+        "name": "Appointments & Booking",
+        "desc": "Services with prices, your team and a booking call-to-action"
+      },
+      "catalog": {
+        "name": "Product Catalog",
+        "desc": "Featured items and a full product grid for selling online"
+      },
+      "landing": {
+        "name": "Simple Landing Page",
+        "desc": "One short page focused on a single call-to-action"
+      },
+      "menu": {
+        "name": "Menu & Ordering",
+        "desc": "Menu, photo gallery and opening hours for food businesses"
+      },
+      "courses": {
+        "name": "Courses & Programs",
+        "desc": "Course listings, instructors and enrollment questions"
+      }
+    }
   }
 }

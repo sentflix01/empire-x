@@ -4,6 +4,7 @@ import { TEXT_LIMITS } from "@/lib/textLimits";
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
+import { useTranslation } from "react-i18next";
 
 import { ArrowLeft, Store } from "lucide-react";
 import { withNoSSR } from "@/components/map/DynamicMap";
@@ -27,6 +28,7 @@ import PaymentAccountsManager from '@/components/business/PaymentAccountsManager
 import { VisibilityFieldset, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 
 function BusinessCreate() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -144,14 +146,24 @@ function BusinessCreate() {
 
   const loadedTemplate = loadedSections.current?.template ?? "";
   const layoutIds = business.business_main_category ? layoutsFor(business.business_main_category, business.business_subcategory) : [];
-  const templateCards = layoutIds.map(l => layoutCard(l, business.business_type));
+  // Layout names and descriptions are translated; older templates keep their own wording.
+  const localize = <C extends { id: string; name: string; desc?: string }>(card: C): C => {
+    const layout = parseLayoutTemplateId(card.id);
+    return layout
+      ? { ...card, name: t(`businessType.layout.${layout}.name`, { defaultValue: card.name }), desc: t(`businessType.layout.${layout}.desc`, { defaultValue: card.desc }) }
+      : card;
+  };
+  const templateCards = layoutIds.map(l => localize(layoutCard(l, business.business_type)));
   // An existing business always sees the template it is on, first, so saving without a new pick changes nothing.
   if (isEdit && loadedTemplate && !templateCards.some(t => t.id === loadedTemplate)) {
     const layout = parseLayoutTemplateId(loadedTemplate);
     const current = layout
       ? layoutCard(layout, business.business_type)
       : getTemplateById(loadedSections.current?.category ?? "", loadedTemplate);
-    if (current) templateCards.unshift({ ...current, id: loadedTemplate, name: `${current.name} (current)` });
+    if (current) {
+      const card = localize({ ...current, id: loadedTemplate });
+      templateCards.unshift({ ...card, name: t('businessType.current', { name: card.name }) });
+    }
   }
 
   const pickBusinessType = (next: BusinessTypeValue) => {
@@ -216,11 +228,11 @@ function BusinessCreate() {
             <Textarea id="business-description" value={business.business_description} onChange={e => setBusiness({...business, business_description: e.target.value})} placeholder="What does your business do?" className="mt-1" rows={2} />
           </div>
           <div data-testid="business-type-field">
-            <Label>Business Type</Label>
-            <p className="mt-0.5 text-xs text-muted-foreground">Search, or pick a category, then the kind of business you run.</p>
+            <Label>{t('businessType.fieldLabel')}</Label>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t('businessType.fieldHint')}</p>
             {isEdit && business.business_name && !business.business_type && (
               <p role="note" className="mt-2 rounded-lg border border-primary/30 bg-primary-subtle px-3 py-2 text-xs">
-                <span className="font-semibold">New:</span> choose your business type so customers can find you in search. Your website stays as it is.
+                <span className="font-semibold">{t('businessType.noticeLead')}</span> {t('businessType.notice')}
               </p>
             )}
             <BusinessTypePicker
@@ -230,7 +242,7 @@ function BusinessCreate() {
           </div>
           {business.business_main_category && (
             <div>
-              <Label>Website Template</Label>
+              <Label>{t('businessType.templateLabel')}</Label>
               <div className="space-y-2 mt-2">
                 {templateCards.map(tpl => (
                   <TemplateCard

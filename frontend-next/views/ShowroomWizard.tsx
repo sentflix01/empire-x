@@ -24,6 +24,8 @@ import { getShowroomTemplateSamples } from "@/lib/showroomTemplateSamples";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import ShowroomCreate from "@/views/ShowroomCreate";
 import ErrorBoundary from '@/components/ErrorBoundary';
+import SubcategoryChips, { ALL_SUBCATEGORIES } from '@/components/business/SubcategoryChips';
+import { getMainCategory } from '@/lib/businessTaxonomy';
 
 
 // Lucide icon mapping for categories (same names as BUILDER_CATEGORY_META.icon)
@@ -230,6 +232,8 @@ function ShowroomWizard() {
   const [templateId, setTemplateId] = useState(paramTemplate);
   const [sampleSel, setSampleSel] = useState(paramSample);
   const [search, setSearch] = useState("");
+  // Subcategory chip on step 2 (lib/businessTaxonomy.ts); "" shows all 30.
+  const [group, setGroup] = useState(ALL_SUBCATEGORIES);
   const [previewMode, setPreviewMode] = useState<"mobile" | "tablet">("tablet");
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -285,6 +289,7 @@ function ShowroomWizard() {
 
   const pickCategory = (cat: string) => {
     setCategory(cat);
+    setGroup(ALL_SUBCATEGORIES);
     setTemplateId("");
     setSampleSel("");
     setStep(2);
@@ -327,14 +332,19 @@ function ShowroomWizard() {
   const canGoTo = (n: number) => n < step || (n === 2 && !!category && step === 3);
 
   const activeCat = CATEGORIES.find(c => c.cat === category);
+  const groups = getMainCategory(category)?.subcategories ?? [];
+  // A group from another category (the URL changed the category) falls back to "All".
+  const activeGroup = groups.find(g => g.key === group);
+  const groupTypes = activeGroup?.types;
 
   const templates: WizardTemplate[] = useMemo(() => {
     if (!activeCat) return [];
     const q = search.trim().toLowerCase();
     return activeCat.templates
       .map(name => ({ id: slugify(name), name, category: activeCat.cat }))
+      .filter(tpl => !groupTypes || groupTypes.includes(tpl.name))
       .filter(tpl => !q || tpl.name.toLowerCase().includes(q));
-  }, [activeCat, search]);
+  }, [activeCat, search, groupTypes]);
 
   const samples = useMemo(
     () => (templateId && activeCat ? getShowroomTemplateSamples(titleCase(templateId), activeCat.cat) : []),
@@ -491,6 +501,20 @@ function ShowroomWizard() {
                     </button>
                   )}
                 </div>
+
+                {/* Same groups as the Business Type picker */}
+                {groups.length > 0 && (
+                  <div className="mb-4">
+                    <SubcategoryChips
+                      legend={t("businessType.groupsLabel", { category })}
+                      legendHidden
+                      subcategories={groups}
+                      value={activeGroup ? group : ALL_SUBCATEGORIES}
+                      onChange={setGroup}
+                      allCount={activeCat?.templates.length ?? 0}
+                    />
+                  </div>
+                )}
 
                 {/* Start from scratch — blank canvas */}
                 <button
