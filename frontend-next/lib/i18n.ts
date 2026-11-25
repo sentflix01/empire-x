@@ -25,12 +25,11 @@ const LOADERS: Record<string, () => Promise<{ default: Record<string, unknown> }
   fr: () => import('@/locales/fr.json'),
 };
 
-// Guard: localStorage is not available during SSR
-const savedLang =
-  typeof window !== 'undefined'
-    ? localStorage.getItem('empire_lang') || 'en'
-    : 'en';
-
+// Every page starts in English, on the server and in the browser's first render,
+// so React can hydrate the server HTML. The visitor's saved or browser language is
+// applied right after hydration by applySavedLanguage() (app/providers.tsx).
+// Starting in the saved language made the first browser render differ from the
+// server's English and every page failed to hydrate (decision 2026-11-25).
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
@@ -40,11 +39,13 @@ i18n
     },
     partialBundledLanguages: true,
     fallbackLng: 'en',
-    lng: savedLang,
+    lng: 'en',
     interpolation: { escapeValue: false },
     detection: {
       order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
+      // Read only: starting in English must not overwrite the saved choice.
+      // toggleLanguage() saves the owner's pick itself.
+      caches: [],
       lookupLocalStorage: 'empire_lang',
     },
   });
@@ -81,6 +82,36 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'sw', label: 'SW', name: 'Kiswahili' },
   { code: 'fr', label: 'FR', name: 'Français' },
 ] as const;
+
+/** The supported language code for a detected value such as "am-ET" or ["fr-FR", "en"]; English when none fits. */
+export function supportedLanguage(detected: string | readonly string[] | undefined | null): string {
+  const codes: readonly string[] = SUPPORTED_LANGUAGES.map((l) => l.code);
+  const list = Array.isArray(detected) ? detected : detected ? [detected] : [];
+  for (const value of list) {
+    const base = String(value).toLowerCase().split('-')[0];
+    if (codes.includes(base)) return base;
+  }
+  return 'en';
+}
+
+/**
+ * Switches to the visitor's language (saved choice, else the browser's) after
+ * the page has hydrated. Call once on mount; it does nothing for English.
+ */
+export async function applySavedLanguage(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  let detected: string | readonly string[] | undefined;
+  try {
+    detected = i18n.services.languageDetector?.detect();
+  } catch {
+    detected = undefined; // storage blocked (private mode): stay in English
+  }
+  const lng = supportedLanguage(detected);
+  if (lng === (i18n.language || 'en').split('-')[0]) return;
+  // Load the words first, so the page switches once, straight into the full language.
+  await ensureLanguage(lng);
+  await i18n.changeLanguage(lng);
+}
 
 export const toggleLanguage = () => {
   const next = i18n.language === 'en' ? 'am' : 'en';
