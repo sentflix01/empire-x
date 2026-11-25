@@ -28,6 +28,7 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { fillForWhiteText } from '@/lib/contrast';
 import { formatAmount } from '@/lib/money';
 import { loadUserProfiles, loadOwnerBusinesses } from '@/lib/api/batchedLookups';
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 /* ─── Types ─────────────────────────────────────────────────────────── */
 interface Profile {
@@ -54,6 +55,8 @@ interface Business {
   average_rating?: number | string | null;
   review_count?: number | null;
   business_category?: string;
+  business_main_category?: string | null;
+  business_type?: string | null;
   business_theme_color?: string;
   business_logo_url?: string;
   business_cover_url?: string;
@@ -191,6 +194,7 @@ function PersonalProfileEmbed({ profile }: any) {
 function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any) {
   const [products, setProducts] = useState<any[]>([]);
   const biz = { ...profile, ...(business ?? {}) };
+  const typeLabel = businessTypeLabel(biz);
 
   useEffect(() => {
     entities.Product.filter({ seller_id: profile.user_id, status: "active" }, "-created_at", 20)
@@ -233,8 +237,8 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
             )}
           </div>
           <RatingSummary average={business?.average_rating} count={business?.review_count} className="mt-0.5" />
-          {biz.business_category && (
-            <p className="text-xs text-muted-foreground mt-0.5">{biz.business_category}</p>
+          {typeLabel && (
+            <p className="text-xs text-muted-foreground mt-0.5">{typeLabel}</p>
           )}
           {biz.business_description && (
             <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{biz.business_description}</p>
@@ -279,7 +283,7 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">{b.business_name}</p>
-                  <p className="text-xs text-muted-foreground">{b.business_category}</p>
+                  <p className="text-xs text-muted-foreground">{businessTypeLabel(b)}</p>
                 </div>
               </div>
             ))}

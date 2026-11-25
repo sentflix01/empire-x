@@ -11,6 +11,7 @@ import { useProfileView } from '@/lib/ProfileViewContext';
 import { Button } from "@/components/ui/button";
 import PostCard from "@/components/feed/PostCard";
 import ProfilePartnerships from '@/components/profile/ProfilePartnerships';
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 type ProfilePost = React.ComponentProps<typeof PostCard>['post'];
 
@@ -164,7 +165,7 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{b.business_name}</p>
-                      <p className="text-xs text-muted-foreground">{b.business_category}</p>
+                      <p className="text-xs text-muted-foreground">{businessTypeLabel(b)}</p>
                     </div>
                     <Pencil className="w-3 h-3 text-muted-foreground" />
                   </Link>
