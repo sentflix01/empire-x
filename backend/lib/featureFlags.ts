@@ -56,6 +56,8 @@ const DEFAULT_FLAGS = {
   live_streaming:        { enabled: false, rollout: 0,   description: 'Live streaming via Agora/LiveKit' },
   // Kept switchable while the owner checks patents on the stories format (DECISIONS 2026-11-24).
   stories:               { enabled: true,  rollout: 100, description: 'Stories (24-hour posts). Off: lists come back empty, story actions answer 503, the stories bar hides; nothing is deleted' },
+  // New business type picker (DECISIONS 2026-11-25). Off brings back the older category grid without a deploy.
+  business_type_picker:  { enabled: true,  rollout: 100, description: 'Create/Edit Business picks Category › Subcategory › Type, and Studio\'s template step shows the same groups. Off: the older 9-category grid; saved data is kept' },
 } as const satisfies Record<string, FlagDefinition>;
 
 // ── In-process flag cache ─────────────────────────────────────────────────────

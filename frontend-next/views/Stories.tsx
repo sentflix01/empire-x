@@ -3,6 +3,7 @@ import { token } from '@/lib/colorTokens';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { entities } from '@/lib/api/entities';
 import client from '@/lib/api/client';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { uploadFile } from '@/lib/uploadFile';
 import { X, Plus, Clock, Heart, MessageCircle, Send } from 'lucide-react';
 import SafeImage from '@/components/ui/SafeImage';
@@ -423,15 +424,7 @@ function Stories() {
  * also refuses story actions when the flag is off.
  */
 export function useStoriesEnabled(): boolean {
-  const [enabled, setEnabled] = useState(true);
-  useEffect(() => {
-    let live = true;
-    client.get('/api/flags/stories')
-      .then(({ data }) => { if (live && data?.enabled_for_user === false) setEnabled(false); })
-      .catch(() => { /* keep shown */ });
-    return () => { live = false; };
-  }, []);
-  return enabled;
+  return useFeatureFlag('stories', true);
 }
 
 export default function StoriesPage() {

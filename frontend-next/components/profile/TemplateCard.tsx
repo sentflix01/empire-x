@@ -73,7 +73,7 @@ export default function TemplateCard({ template, selected, onSelect }: TemplateC
           {selected && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
         </div>
         <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{template.desc}</p>
-        <p className="text-[10px] text-muted-foreground/70 mt-1">{template.sections.length} sections</p>
+        <p className="text-[11px] text-muted-foreground mt-1">{template.sections.length} sections</p>
       </div>
     </button>
   );

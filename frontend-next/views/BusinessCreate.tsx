@@ -4,6 +4,7 @@ import { TEXT_LIMITS } from "@/lib/textLimits";
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
+import { useTranslation } from "react-i18next";
 
 import { ArrowLeft, Store } from "lucide-react";
 import { withNoSSR } from "@/components/map/DynamicMap";
@@ -11,38 +12,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { BUSINESS_CATEGORIES, type TemplateSection } from "@/lib/businessTemplates";
-import { businessSectionsToSave, type LoadedBusinessSections } from "@/lib/businessSectionsOnSave";
+import { getTemplateById, type TemplateSection } from "@/lib/businessTemplates";
+import { findSubcategoryForType, layoutsFor, legacyCategoryFor, mainCategoryFromLegacy } from "@/lib/businessTaxonomy";
+import { layoutCard, layoutTemplateId, parseLayoutTemplateId } from "@/lib/businessLayouts";
+import BusinessTypePicker, { type BusinessTypeValue } from "@/components/business/BusinessTypePicker";
+import LegacyCategoryPicker from "@/components/business/LegacyCategoryPicker";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import { finalBusinessSections, type LoadedBusinessSections } from "@/lib/businessSectionsOnSave";
 
 const LocationPinPicker = withNoSSR(() => import("@/components/map/LocationPinPicker"));
 
-/** Fill template sections with the user's real business data */
-interface SectionBusinessFields {
-  business_name?: string;
-  business_description?: string;
-  business_contact_email?: string;
-  business_contact_phone?: string;
-  business_address?: string;
-}
-
-function personalizeSections(sections: TemplateSection[], biz: SectionBusinessFields): TemplateSection[] {
-  return sections.map((s) => {
-    const copy: TemplateSection = { ...s, items: s.items ? s.items.map(i => ({ ...i })) : undefined };
-    if (copy.type === "hero") {
-      copy.title = biz.business_name || copy.title;
-      copy.subtitle = biz.business_description?.slice(0, 120) || copy.subtitle;
-    }
-    if (copy.type === "about" || copy.type === "story") {
-      copy.content = biz.business_description || copy.content || "";
-    }
-    if (copy.type === "contact") {
-      copy.email = biz.business_contact_email || copy.email || "";
-      copy.phone = biz.business_contact_phone || copy.phone || "";
-      copy.location = biz.business_address || copy.location || "";
-    }
-    return copy;
-  });
-}
 import TemplateCard from "@/components/profile/TemplateCard";
 import ImageUpload from "@/components/ui/ImageUpload";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -51,6 +30,9 @@ import PaymentAccountsManager from '@/components/business/PaymentAccountsManager
 import { VisibilityFieldset, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 
 function BusinessCreate() {
+  const { t } = useTranslation();
+  // Off brings back the older category grid without a deploy (DECISIONS 2026-11-25).
+  const typePickerOn = useFeatureFlag('business-type-picker', true);
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -64,6 +46,9 @@ function BusinessCreate() {
   type BizState = {
     business_name: string;
     business_category: string;
+    business_main_category: string;
+    business_subcategory: string;
+    business_type: string;
     business_template: string;
     business_description: string;
     business_contact_email: string;
@@ -80,6 +65,7 @@ function BusinessCreate() {
   };
   const [business, setBusiness] = useState<BizState>({
     business_name: "", business_category: "", business_template: "",
+    business_main_category: "", business_subcategory: "", business_type: "",
     business_description: "", business_contact_email: "", business_contact_phone: "",
     business_address: "", business_theme_color: "#2563EB",
       business_logo_url: "", business_cover_url: "",
@@ -111,9 +97,14 @@ function BusinessCreate() {
         template: Array.isArray(b.business_template) ? String(b.business_template[0] ?? "") : (b.business_template || ""),
         sections: Array.isArray(saved) ? (saved as TemplateSection[]) : [],
       };
+      const mainCategory = b.business_main_category || mainCategoryFromLegacy(b.business_category || "");
       setBusiness({
         business_name: b.business_name || "",
         business_category: b.business_category || "",
+        // Businesses saved before the type picker have only the older category.
+        business_main_category: mainCategory,
+        business_subcategory: b.business_subcategory || findSubcategoryForType(mainCategory, b.business_type || "")?.key || "",
+        business_type: b.business_type || "",
         // Older records stored the template as a list; keep its first value.
         business_template: Array.isArray(b.business_template) ? String(b.business_template[0] ?? "") : (b.business_template || ""),
         business_description: b.business_description || "",
@@ -136,9 +127,16 @@ function BusinessCreate() {
 
   const handleSave = async () => {
     setSaving(true);
-    const rawSections = businessSectionsToSave({ isEdit, loaded: loadedSections.current, category: business.business_category, template: business.business_template });
-    const sections = JSON.stringify(personalizeSections(rawSections, business));
-    const updateData = { ...business, business_sections: sections, owner_id: user?.id };
+    const sections = JSON.stringify(finalBusinessSections({ isEdit, loaded: loadedSections.current, category: business.business_category, template: business.business_template, businessType: business.business_type }, business));
+    // Picker fields not chosen yet are saved as empty (null), never as "".
+    const updateData = {
+      ...business,
+      business_main_category: business.business_main_category || null,
+      business_subcategory: business.business_subcategory || null,
+      business_type: business.business_type || null,
+      business_sections: sections,
+      owner_id: user?.id,
+    };
     try {
       if (isEdit) {
         await entities.Business.update(id, updateData);
@@ -158,7 +156,62 @@ function BusinessCreate() {
     }
   };
 
-  const selectedCategory = BUSINESS_CATEGORIES.find(c => c.value === business.business_category);
+  const loadedTemplate = loadedSections.current?.template ?? "";
+  const layoutIds = business.business_main_category ? layoutsFor(business.business_main_category, business.business_subcategory) : [];
+  // Layout names and descriptions are translated; older templates keep their own wording.
+  const localize = <C extends { id: string; name: string; desc?: string }>(card: C): C => {
+    const layout = parseLayoutTemplateId(card.id);
+    return layout
+      ? { ...card, name: t(`businessType.layout.${layout}.name`, { defaultValue: card.name }), desc: t(`businessType.layout.${layout}.desc`, { defaultValue: card.desc }) }
+      : card;
+  };
+  const templateCards = layoutIds.map(l => localize(layoutCard(l, business.business_type)));
+  // An existing business always sees the template it is on, first, so saving without a new pick changes nothing.
+  if (isEdit && loadedTemplate && !templateCards.some(t => t.id === loadedTemplate)) {
+    const layout = parseLayoutTemplateId(loadedTemplate);
+    const current = layout
+      ? layoutCard(layout, business.business_type)
+      : getTemplateById(loadedSections.current?.category ?? "", loadedTemplate);
+    if (current) {
+      const card = localize({ ...current, id: loadedTemplate });
+      templateCards.unshift({ ...card, name: t('businessType.current', { name: card.name }) });
+    }
+  }
+
+  // Flag off: the older grid sets the older category; the main category follows it,
+  // and a type chosen under another category is cleared.
+  const pickLegacyCategory = ({ category, template }: { category: string; template: string }) => {
+    setBusiness(prev => {
+      const main = mainCategoryFromLegacy(category);
+      const sameMain = main === prev.business_main_category;
+      return {
+        ...prev,
+        business_category: category,
+        business_template: template,
+        business_main_category: main,
+        business_subcategory: sameMain ? prev.business_subcategory : "",
+        business_type: sameMain ? prev.business_type : "",
+      };
+    });
+  };
+
+  const pickBusinessType = (next: BusinessTypeValue) => {
+    setBusiness(prev => {
+      const categoryChanged = next.category !== prev.business_main_category;
+      const layouts = layoutsFor(next.category, next.subcategory).map(layoutTemplateId);
+      // An edit never swaps the template by itself: that would replace the owner's website on save.
+      // A new business moves to the best-fit layout unless its current pick still fits.
+      const keepTemplate = isEdit || (!categoryChanged && layouts.includes(prev.business_template));
+      return {
+        ...prev,
+        business_main_category: next.category,
+        business_subcategory: next.subcategory,
+        business_type: next.type,
+        business_category: categoryChanged || !isEdit ? legacyCategoryFor(next.category, next.type) : prev.business_category,
+        business_template: keepTemplate ? prev.business_template : (layouts[0] ?? ""),
+      };
+    });
+  };
 
   return (
       <div data-page-guide="biz-create-name" className="max-w-lg mx-auto">
@@ -203,36 +256,43 @@ function BusinessCreate() {
             <Label htmlFor="business-description">Business Description</Label>
             <Textarea id="business-description" value={business.business_description} onChange={e => setBusiness({...business, business_description: e.target.value})} placeholder="What does your business do?" className="mt-1" rows={2} />
           </div>
-          <div>
-            <Label>Business Category</Label>
-            <div className="grid grid-cols-2 gap-2 mt-2 max-h-48 overflow-y-auto">
-              {BUSINESS_CATEGORIES.map(cat => {
-                const Icon = cat.icon;
-                return (
-                  <button key={cat.value} type="button" aria-pressed={business.business_category === cat.value} onClick={() => setBusiness({...business, business_category: cat.value, business_template: String(cat.templates[0].id)})} className={`flex items-center gap-2 p-3 rounded-xl border text-left transition-all ${business.business_category === cat.value ? "border-primary bg-primary-subtle" : "border-border hover:border-primary/30"}`}>
-                    <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: cat.color + "20" }}>
-                      <Icon className="w-3.5 h-3.5" style={{ color: cat.color }} />
-                    </div>
-                    <span className="text-xs font-medium">{cat.label}</span>
-                  </button>
-                );
-              })}
+          {typePickerOn ? (
+            <>
+            <div data-testid="business-type-field">
+              <Label>{t('businessType.fieldLabel')}</Label>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t('businessType.fieldHint')}</p>
+              {isEdit && business.business_name && !business.business_type && (
+                <p role="note" className="mt-2 rounded-lg border border-primary/30 bg-primary-subtle px-3 py-2 text-xs">
+                  <span className="font-semibold">{t('businessType.noticeLead')}</span> {t('businessType.notice')}
+                </p>
+              )}
+              <BusinessTypePicker
+                value={{ category: business.business_main_category, subcategory: business.business_subcategory, type: business.business_type }}
+                onChange={pickBusinessType}
+              />
             </div>
-          </div>
-          {selectedCategory && (
-            <div>
-              <Label>Website Template</Label>
-              <div className="space-y-2 mt-2">
-                {selectedCategory.templates.map(tpl => (
-                  <TemplateCard
-                    key={tpl.id}
-                    template={tpl}
-                    selected={business.business_template === String(tpl.id)}
-                    onSelect={() => setBusiness({...business, business_template: String(tpl.id)})}
-                  />
-                ))}
+            {business.business_main_category && (
+              <div>
+                <Label>{t('businessType.templateLabel')}</Label>
+                <div className="space-y-2 mt-2">
+                  {templateCards.map(tpl => (
+                    <TemplateCard
+                      key={tpl.id}
+                      template={tpl}
+                      selected={business.business_template === String(tpl.id)}
+                      onSelect={() => setBusiness({...business, business_template: String(tpl.id)})}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
+            </>
+          ) : (
+            <LegacyCategoryPicker
+              category={business.business_category}
+              template={business.business_template}
+              onChange={pickLegacyCategory}
+            />
           )}
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -279,7 +339,10 @@ function BusinessCreate() {
               ))}
             </div>
           </div>
-          <Button onClick={handleSave} disabled={saving || !business.business_name || !business.business_category} className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover">
+          <Button onClick={handleSave} disabled={saving || !business.business_name || (typePickerOn
+            // An existing business may keep a category the picker doesn't know yet (e.g. "food").
+            ? (isEdit ? !(business.business_main_category || business.business_category) : !business.business_main_category || !business.business_type)
+            : !business.business_category)} className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover">
             {saving ? "Saving..." : isEdit ? "Update Business" : "Create Business"}
           </Button>
           {isEdit && <PaymentAccountsManager businessId={id} />}

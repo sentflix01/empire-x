@@ -25,6 +25,9 @@ export const TEXT_LIMITS: Readonly<Record<string, number>> = Object.freeze({
   subtitle: 300,
   category: 100,
   business_category: 100,
+  business_main_category: 100,
+  business_subcategory: 100,
+  business_type: 100,
   // Longer text
   description: 5_000,
   business_description: 5_000,

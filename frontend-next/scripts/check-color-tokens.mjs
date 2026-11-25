@@ -35,8 +35,8 @@ const THIRD_PARTY_HEX = new Set(['2ca5e0', '1a94d2', /* Telegram */ '25d366', '1
 // that are not the app's own and are exempt:
 const HEX_EXEMPT = new Set([
   // Colours a business chooses for its own showroom/profile (pickers, templates).
-  'lib/builderSections.ts', 'lib/showroomTaxonomy.ts', 'lib/businessTemplates.ts', 'lib/layoutTemplates.ts',
-  'lib/showroomTemplateSamples.ts', 'views/ShowroomCreate.tsx', 'components/showroom/CategoryWizard.tsx',
+  'lib/builderSections.ts', 'lib/businessTemplates.ts', 'lib/layoutTemplates.ts',
+  'lib/showroomTemplateSamples.ts', 'views/ShowroomCreate.tsx',
   'components/showroom/BuilderPreview.tsx', 'views/ProfileEdit.tsx', 'views/BusinessCreate.tsx',
   // The named colours owners pick for their site in Studio's Style menu.
   'lib/colourNames.ts',

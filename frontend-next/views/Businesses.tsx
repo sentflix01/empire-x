@@ -5,12 +5,15 @@ import Link from 'next/link';
 import client from '@/lib/api/client';
 import { useCollapse } from '@/hooks/useCollapse';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Business {
   id: string;
   business_name: string;
   business_category: string;
+  business_main_category?: string | null;
+  business_type?: string | null;
   business_description: string | null;
   business_logo_url: string | null;
   owner_id: string;
@@ -72,7 +75,7 @@ function BusinessCard({
         <div className="flex items-start justify-between gap-2">
           <p className="text-sm font-semibold truncate">{biz.business_name}</p>
           <span className="text-[10px] font-medium bg-primary-subtle text-primary border border-primary/30 rounded-full px-2 py-0.5 shrink-0 capitalize">
-            {biz.business_category}
+            {businessTypeLabel(biz)}
           </span>
         </div>
 

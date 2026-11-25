@@ -20,6 +20,13 @@ router.get('/stories', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
 });
 
+// Same kind of check for the business type picker on Create/Edit Business and in Studio.
+router.get('/business-type-picker', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    res.json({ name: 'business_type_picker', enabled_for_user: await isEnabled('business_type_picker', req.user?.id ?? null) });
+  } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+});
+
 router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const all = await getAllFlags();

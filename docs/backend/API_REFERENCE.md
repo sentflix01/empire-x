@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **389** across **56** mounted modules · Generated: 2026-11-24
+> Endpoints: **390** across **56** mounted modules · Generated: 2026-11-25
 
 | Legend | Meaning |
 |---|---|
@@ -35,7 +35,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`docs`](#docs) (1)
 - [`externalSources`](#externalsources) (9)
 - [`feed`](#feed) (1)
-- [`flags`](#flags) (5)
+- [`flags`](#flags) (6)
 - [`friends`](#friends) (1)
 - [`hashtags`](#hashtags) (3)
 - [`internalJobs`](#internaljobs) (1)
@@ -150,16 +150,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:38 |
-| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:61 |
-| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:73 |
-| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:94 |
-| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:107 |
-| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:164 |
-| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:172 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:189 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:207 |
-| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:220 |
+| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:39 |
+| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:62 |
+| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:74 |
+| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:97 |
+| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:112 |
+| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:169 |
+| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:177 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:194 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:212 |
+| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:225 |
 
 ## businessReviews — Reviews of a business by verified customers.
 
@@ -298,9 +298,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/flags/page-guided-tours` | ⚪ optional | routes/flags.ts:10 |
 | `GET` | `/api/flags/stories` | ⚪ optional | routes/flags.ts:17 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:23 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:37 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:44 |
+| `GET` | `/api/flags/business-type-picker` | ⚪ optional | routes/flags.ts:24 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:30 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:44 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:51 |
 
 ## friends — friends
 

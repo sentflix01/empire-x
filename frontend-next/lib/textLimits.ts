@@ -8,4 +8,5 @@ export const TEXT_LIMITS = {
   description: 5_000,
   content: 5_000,
   business_name: 100,
+  business_type: 100,
 } as const;
