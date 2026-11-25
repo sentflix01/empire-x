@@ -23,6 +23,10 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Checks the picker fields present in a create/update body; returns an error message or null. Trims business_type in place. */
 export function businessTypeFieldError(fields: Record<string, unknown>): string | null {
+  // An empty value means "not chosen": store NULL.
+  for (const key of ['business_main_category', 'business_subcategory', 'business_type']) {
+    if (fields[key] === '') fields[key] = null;
+  }
   const { business_main_category: main, business_subcategory: sub, business_type: type } = fields;
   if (main !== undefined && main !== null && !(typeof main === 'string' && MAIN_CATEGORIES.includes(main))) {
     return 'business_main_category must be one of the listed business categories';

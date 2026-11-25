@@ -16,9 +16,11 @@ describe('businessTypeFieldError', () => {
     expect(fields.business_type).toBe('Dental Clinic');
   });
 
-  it('accepts a body without the fields, and empty values', () => {
+  it('accepts a body without the fields, and stores empty values as NULL', () => {
     expect(businessTypeFieldError({ business_name: 'x' })).toBeNull();
-    expect(businessTypeFieldError({ business_main_category: null, business_subcategory: '', business_type: '' })).toBeNull();
+    const fields: Record<string, unknown> = { business_main_category: '', business_subcategory: '', business_type: '' };
+    expect(businessTypeFieldError(fields)).toBeNull();
+    expect(fields).toEqual({ business_main_category: null, business_subcategory: null, business_type: null });
   });
 
   it('rejects an unknown category, a bad slug and a long or non-text type', () => {

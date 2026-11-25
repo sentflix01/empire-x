@@ -15,6 +15,7 @@ function buildApp() {
   const app = express();
   app.use(express.json());
   app.use('/api/businesses', require('../../routes/businesses'));
+  app.use('/api/flags', require('../../routes/flags'));
   return app;
 }
 const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
@@ -58,5 +59,20 @@ describe('PUT /api/businesses/:id', () => {
   it('rejects an unknown main category', async () => {
     const res = await request(app).put(`/api/businesses/${bizId}`).set(auth(owner)).send({ business_main_category: 'Space Mining' });
     expect(res.status).toBe(422);
+  });
+});
+
+describe('business_type_picker flag', () => {
+  afterEach(() => { delete process.env.FF_BUSINESS_TYPE_PICKER; });
+
+  it('is on by default, for guests too', async () => {
+    const res = await request(app).get('/api/flags/business-type-picker');
+    expect(res.body).toEqual({ name: 'business_type_picker', enabled_for_user: true });
+  });
+
+  it('can be switched off without a deploy', async () => {
+    process.env.FF_BUSINESS_TYPE_PICKER = 'false';
+    const res = await request(app).get('/api/flags/business-type-picker').set(auth(owner));
+    expect(res.body.enabled_for_user).toBe(false);
   });
 });

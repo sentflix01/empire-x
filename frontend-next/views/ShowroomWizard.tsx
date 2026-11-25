@@ -26,6 +26,7 @@ import ShowroomCreate from "@/views/ShowroomCreate";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import SubcategoryChips, { ALL_SUBCATEGORIES } from '@/components/business/SubcategoryChips';
 import { getMainCategory } from '@/lib/businessTaxonomy';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
 
 
 // Lucide icon mapping for categories (same names as BUILDER_CATEGORY_META.icon)
@@ -234,6 +235,8 @@ function ShowroomWizard() {
   const [search, setSearch] = useState("");
   // Subcategory chip on step 2 (lib/businessTaxonomy.ts); "" shows all 30.
   const [group, setGroup] = useState(ALL_SUBCATEGORIES);
+  // The groups belong to the business type picker; its flag switches both off.
+  const typeGroupsOn = useFeatureFlag('business-type-picker', true);
   const [previewMode, setPreviewMode] = useState<"mobile" | "tablet">("tablet");
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -332,7 +335,7 @@ function ShowroomWizard() {
   const canGoTo = (n: number) => n < step || (n === 2 && !!category && step === 3);
 
   const activeCat = CATEGORIES.find(c => c.cat === category);
-  const groups = getMainCategory(category)?.subcategories ?? [];
+  const groups = typeGroupsOn ? getMainCategory(category)?.subcategories ?? [] : [];
   // A group from another category (the URL changed the category) falls back to "All".
   const activeGroup = groups.find(g => g.key === group);
   const groupTypes = activeGroup?.types;

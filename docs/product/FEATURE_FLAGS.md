@@ -4,7 +4,7 @@
 > rollout rules every engineer follows.
 > **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
 > truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
-> Last updated: 2026-08-23
+> Last updated: 2026-11-25
 
 ---
 
@@ -88,6 +88,7 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 |------|---------|-------------|
 | `two_factor_auth` | ❌ off | TOTP two-factor authentication |
 | `business_hours` | ❌ off | Business hours and appointment booking |
+| `business_type_picker` | ✅ on (100%) | Create/Edit Business picks Category › Subcategory › Type, and Showroom Studio's template step shows the same groups. Off: the older 9-category grid comes back; saved data is kept. Public check: `GET /api/flags/business-type-picker`. Decision 2026-11-25 |
 
 ---
 

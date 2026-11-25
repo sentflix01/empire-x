@@ -4820,6 +4820,31 @@
         "x-source": "backend/routes/flags.ts:17"
       }
     },
+    "/api/flags/business-type-picker": {
+      "get": {
+        "operationId": "get_flags_business_type_picker",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/business-type-picker",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:24"
+      }
+    },
     "/api/flags": {
       "get": {
         "operationId": "get_flags",
@@ -4844,7 +4869,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:23"
+        "x-source": "backend/routes/flags.ts:30"
       }
     },
     "/api/flags/{name}": {
@@ -4884,7 +4909,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:37"
+        "x-source": "backend/routes/flags.ts:44"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -4928,7 +4953,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:44"
+        "x-source": "backend/routes/flags.ts:51"
       }
     },
     "/api/friends/mutual": {
