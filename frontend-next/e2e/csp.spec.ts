@@ -50,7 +50,13 @@ for (const path of ['/landing', '/login', '/feed', '/marketplace', '/nearby']) {
 // 'strict-dynamic', scripts created by code that already runs are trusted by
 // design (Next.js loads route chunks that way), so this checks markup only.
 test('injected event handlers and javascript: links do not run', async ({ page }) => {
-  await page.goto('/marketplace', { waitUntil: 'networkidle' });
+  // Same bounded wait as the page checks above: /marketplace prefetches product
+  // pages, so waiting for networkidle could outlast the test timeout (it did on
+  // CI for main, 25 Nov 2026). The policy applies from the document response,
+  // so the rendered page is enough; the quiet period only lets hydration settle.
+  await page.goto('/marketplace', { waitUntil: 'load' });
+  await expect(page.locator('main').first()).toBeVisible();
+  await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {});
   const ran = await page.evaluate(async () => {
     const w = window as unknown as { __injected?: string };
     const box = document.createElement('div');
