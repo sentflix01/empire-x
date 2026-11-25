@@ -1782,7 +1782,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/businesses.ts:38"
+        "x-source": "backend/routes/businesses.ts:39"
       },
       "post": {
         "operationId": "post_businesses",
@@ -1810,7 +1810,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:73"
+        "x-source": "backend/routes/businesses.ts:74"
       }
     },
     "/api/businesses/{id}": {
@@ -1848,7 +1848,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/businesses.ts:61"
+        "x-source": "backend/routes/businesses.ts:62"
       },
       "put": {
         "operationId": "put_businesses_id",
@@ -1889,7 +1889,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:94"
+        "x-source": "backend/routes/businesses.ts:97"
       },
       "delete": {
         "operationId": "delete_businesses_id",
@@ -1927,7 +1927,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:107"
+        "x-source": "backend/routes/businesses.ts:112"
       }
     },
     "/api/businesses/{id}/payment-accounts": {
@@ -1967,7 +1967,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:164"
+        "x-source": "backend/routes/businesses.ts:169"
       },
       "post": {
         "operationId": "post_businesses_id_payment_accounts",
@@ -2008,7 +2008,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:172"
+        "x-source": "backend/routes/businesses.ts:177"
       }
     },
     "/api/businesses/{id}/payment-accounts/{accountId}": {
@@ -2059,7 +2059,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:189"
+        "x-source": "backend/routes/businesses.ts:194"
       },
       "delete": {
         "operationId": "delete_businesses_id_payment_accounts_accountId",
@@ -2105,7 +2105,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:207"
+        "x-source": "backend/routes/businesses.ts:212"
       }
     },
     "/api/businesses/{id}/checkout-info": {
@@ -2143,7 +2143,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/businesses.ts:220"
+        "x-source": "backend/routes/businesses.ts:225"
       }
     },
     "/api/businesses/{businessId}/reviews": {

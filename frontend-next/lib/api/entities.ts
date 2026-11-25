@@ -96,7 +96,12 @@ export interface Business extends BaseEntity {
   average_rating?: number | string | null;
   review_count?: number | null;
   business_name?: string;
+  /** Older 9-value category (shop, course…), derived from the main category; kept for existing screens. */
   business_category?: string;
+  /** Business type picker (lib/businessTaxonomy.ts): main category, subcategory key and type name. */
+  business_main_category?: string | null;
+  business_subcategory?: string | null;
+  business_type?: string | null;
   business_template?: string | string[];
   business_theme_color?: string;
   business_contact_phone?: string;

@@ -10,6 +10,7 @@ import { redactContactFields, parsePublicContactFields } from '../lib/contactPri
 import { locationFieldError } from '../lib/locationPrivacy';
 import { businessViewGate, isBusinessVisibility, rejectViewGate } from '../lib/siteVisibility';
 import { uuidParams } from '../lib/uuidParams';
+import { businessTypeFieldError } from '../lib/businessTaxonomy';
 
 const canSeeAll = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
 
@@ -81,6 +82,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       res.status(400).json({ error: 'business_name and business_category are required' }); return;
     }
     const fields = withoutProtectedFields(req.body as Record<string, unknown>, 'owner_id');
+    const typeError = businessTypeFieldError(fields);
+    if (typeError) { res.status(422).json({ error: typeError }); return; }
     const privacyError = privacyFieldError(fields);
     if (privacyError) { res.status(422).json({ error: privacyError }); return; }
     const biz = await createRecord('businesses', { ...fields, owner_id: req.user!.id });
@@ -98,6 +101,8 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
     const updates = withoutProtectedFields(req.body as Record<string, unknown>, 'owner_id');
     if (!Object.keys(updates).length) { res.status(400).json({ error: 'No updatable business fields provided' }); return; }
+    const typeError = businessTypeFieldError(updates);
+    if (typeError) { res.status(422).json({ error: typeError }); return; }
     const privacyError = privacyFieldError(updates);
     if (privacyError) { res.status(422).json({ error: privacyError }); return; }
     res.json(await updateRecord('businesses', req.params.id, updates));

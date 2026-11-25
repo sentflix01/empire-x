@@ -27,4 +27,14 @@ describe('businessSectionsToSave', () => {
     const loaded = { category: 'shop', template: 'shop_grid', sections: [] };
     expect(businessSectionsToSave({ isEdit: true, loaded, category: 'shop', template: 'shop_grid' })).toEqual(template);
   });
+
+  it('builds a layout from the business type for a new business', () => {
+    const sections = businessSectionsToSave({ isEdit: false, loaded: null, category: 'health', template: 'layout:booking', businessType: 'Dental Clinic' });
+    expect(sections[0]).toMatchObject({ type: 'hero', title: 'Dental Clinic' });
+  });
+
+  it('keeps the current sections when an edit changes only the business type', () => {
+    const loaded = { category: 'health', template: 'layout:booking', sections: current };
+    expect(businessSectionsToSave({ isEdit: true, loaded, category: 'health', template: 'layout:booking', businessType: 'Physiotherapy' })).toBe(current);
+  });
 });
