@@ -6,6 +6,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { BUSINESS_CATEGORIES } from '@/lib/businessTemplates';
+import { BUSINESS_LAYOUTS } from '@/lib/businessLayouts';
+import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 
 const FACTUAL_CLAIMS = [
   /nationwide|shipping|same-day|\bdispatch\b|delivery (in|within)|\d+\s*-?\s*min(ute)?s?\b.*deliver|free deliver/i,
@@ -26,7 +28,12 @@ function texts(value: unknown, out: string[] = []): string[] {
 }
 
 describe('business templates', () => {
-  const all = BUSINESS_CATEGORIES.flatMap((c) => c.templates.map((t) => ({ id: t.id, strings: texts(t.sections) })));
+  const types = BUSINESS_TAXONOMY.flatMap((c) => c.subcategories.flatMap((s) => s.types));
+  const all = [
+    ...BUSINESS_CATEGORIES.flatMap((c) => c.templates.map((t) => ({ id: t.id, strings: texts(t.sections) }))),
+    // Layouts are filled with a business type: check each layout with every type name.
+    ...Object.values(BUSINESS_LAYOUTS).map((l) => ({ id: `layout:${l.id}`, strings: types.flatMap((t) => texts(l.build(t))) })),
+  ];
 
   it('has templates to check', () => {
     expect(all.length).toBeGreaterThan(20);
