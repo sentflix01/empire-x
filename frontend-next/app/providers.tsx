@@ -27,7 +27,7 @@ import DeferredMount from '@/components/DeferredMount';
 import ServiceWorkerRegistrar from '@/components/pwa/ServiceWorkerRegistrar';
 import { initSentry } from '@/lib/sentry';
 // Initialize i18n — must be imported here so it runs before any component renders
-import i18n from '@/lib/i18n';
+import i18n, { applySavedLanguage } from '@/lib/i18n';
 
 export default function Providers({ children, nonce }: { children: React.ReactNode; nonce?: string }) {
   // useState ensures the QueryClient is created once per component instance
@@ -36,6 +36,9 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
 
   // Initialize Sentry once on mount (no-ops when DSN is absent)
   React.useEffect(() => { initSentry(); }, []);
+
+  // The saved language is applied after hydration, so the first render matches the server's English.
+  React.useEffect(() => { void applySavedLanguage(); }, []);
 
   return (
     <I18nextProvider i18n={i18n}>
