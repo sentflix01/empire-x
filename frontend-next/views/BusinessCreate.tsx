@@ -12,40 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getTemplateById, type TemplateSection } from "@/lib/businessTemplates";
-import { layoutsFor, legacyCategoryFor, mainCategoryFromLegacy } from "@/lib/businessTaxonomy";
+import { findSubcategoryForType, layoutsFor, legacyCategoryFor, mainCategoryFromLegacy } from "@/lib/businessTaxonomy";
 import { layoutCard, layoutTemplateId, parseLayoutTemplateId } from "@/lib/businessLayouts";
 import BusinessTypePicker, { type BusinessTypeValue } from "@/components/business/BusinessTypePicker";
-import { businessSectionsToSave, type LoadedBusinessSections } from "@/lib/businessSectionsOnSave";
+import { finalBusinessSections, type LoadedBusinessSections } from "@/lib/businessSectionsOnSave";
 
 const LocationPinPicker = withNoSSR(() => import("@/components/map/LocationPinPicker"));
 
-/** Fill template sections with the user's real business data */
-interface SectionBusinessFields {
-  business_name?: string;
-  business_description?: string;
-  business_contact_email?: string;
-  business_contact_phone?: string;
-  business_address?: string;
-}
-
-function personalizeSections(sections: TemplateSection[], biz: SectionBusinessFields): TemplateSection[] {
-  return sections.map((s) => {
-    const copy: TemplateSection = { ...s, items: s.items ? s.items.map(i => ({ ...i })) : undefined };
-    if (copy.type === "hero") {
-      copy.title = biz.business_name || copy.title;
-      copy.subtitle = biz.business_description?.slice(0, 120) || copy.subtitle;
-    }
-    if (copy.type === "about" || copy.type === "story") {
-      copy.content = biz.business_description || copy.content || "";
-    }
-    if (copy.type === "contact") {
-      copy.email = biz.business_contact_email || copy.email || "";
-      copy.phone = biz.business_contact_phone || copy.phone || "";
-      copy.location = biz.business_address || copy.location || "";
-    }
-    return copy;
-  });
-}
 import TemplateCard from "@/components/profile/TemplateCard";
 import ImageUpload from "@/components/ui/ImageUpload";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -118,12 +91,13 @@ function BusinessCreate() {
         template: Array.isArray(b.business_template) ? String(b.business_template[0] ?? "") : (b.business_template || ""),
         sections: Array.isArray(saved) ? (saved as TemplateSection[]) : [],
       };
+      const mainCategory = b.business_main_category || mainCategoryFromLegacy(b.business_category || "");
       setBusiness({
         business_name: b.business_name || "",
         business_category: b.business_category || "",
         // Businesses saved before the type picker have only the older category.
-        business_main_category: b.business_main_category || mainCategoryFromLegacy(b.business_category || ""),
-        business_subcategory: b.business_subcategory || "",
+        business_main_category: mainCategory,
+        business_subcategory: b.business_subcategory || findSubcategoryForType(mainCategory, b.business_type || "")?.key || "",
         business_type: b.business_type || "",
         // Older records stored the template as a list; keep its first value.
         business_template: Array.isArray(b.business_template) ? String(b.business_template[0] ?? "") : (b.business_template || ""),
@@ -147,8 +121,7 @@ function BusinessCreate() {
 
   const handleSave = async () => {
     setSaving(true);
-    const rawSections = businessSectionsToSave({ isEdit, loaded: loadedSections.current, category: business.business_category, template: business.business_template, businessType: business.business_type });
-    const sections = JSON.stringify(personalizeSections(rawSections, business));
+    const sections = JSON.stringify(finalBusinessSections({ isEdit, loaded: loadedSections.current, category: business.business_category, template: business.business_template, businessType: business.business_type }, business));
     const updateData = { ...business, business_sections: sections, owner_id: user?.id };
     try {
       if (isEdit) {
@@ -172,17 +145,22 @@ function BusinessCreate() {
   const loadedTemplate = loadedSections.current?.template ?? "";
   const layoutIds = business.business_main_category ? layoutsFor(business.business_main_category, business.business_subcategory) : [];
   const templateCards = layoutIds.map(l => layoutCard(l, business.business_type));
-  // An existing business on an older template keeps it as the first choice, so saving changes nothing.
-  const currentLegacy = isEdit && loadedTemplate && !parseLayoutTemplateId(loadedTemplate) && loadedSections.current?.category === business.business_category
-    ? getTemplateById(business.business_category, loadedTemplate) : null;
-  if (currentLegacy) templateCards.unshift({ ...currentLegacy, id: loadedTemplate, name: `${currentLegacy.name} (current)` });
+  // An existing business always sees the template it is on, first, so saving without a new pick changes nothing.
+  if (isEdit && loadedTemplate && !templateCards.some(t => t.id === loadedTemplate)) {
+    const layout = parseLayoutTemplateId(loadedTemplate);
+    const current = layout
+      ? layoutCard(layout, business.business_type)
+      : getTemplateById(loadedSections.current?.category ?? "", loadedTemplate);
+    if (current) templateCards.unshift({ ...current, id: loadedTemplate, name: `${current.name} (current)` });
+  }
 
   const pickBusinessType = (next: BusinessTypeValue) => {
     setBusiness(prev => {
       const categoryChanged = next.category !== prev.business_main_category;
       const layouts = layoutsFor(next.category, next.subcategory).map(layoutTemplateId);
-      // A new category (or a new business's type) moves to the best-fit layout; an edit keeps its template.
-      const keepTemplate = !categoryChanged && (isEdit || layouts.includes(prev.business_template));
+      // An edit never swaps the template by itself: that would replace the owner's website on save.
+      // A new business moves to the best-fit layout unless its current pick still fits.
+      const keepTemplate = isEdit || (!categoryChanged && layouts.includes(prev.business_template));
       return {
         ...prev,
         business_main_category: next.category,
@@ -240,6 +218,11 @@ function BusinessCreate() {
           <div data-testid="business-type-field">
             <Label>Business Type</Label>
             <p className="mt-0.5 text-xs text-muted-foreground">Search, or pick a category, then the kind of business you run.</p>
+            {isEdit && business.business_name && !business.business_type && (
+              <p role="note" className="mt-2 rounded-lg border border-primary/30 bg-primary-subtle px-3 py-2 text-xs">
+                <span className="font-semibold">New:</span> choose your business type so customers can find you in search. Your website stays as it is.
+              </p>
+            )}
             <BusinessTypePicker
               value={{ category: business.business_main_category, subcategory: business.business_subcategory, type: business.business_type }}
               onChange={pickBusinessType}

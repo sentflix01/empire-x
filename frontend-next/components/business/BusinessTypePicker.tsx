@@ -1,12 +1,12 @@
 'use client';
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Store, Heart, UtensilsCrossed, HardHat, Truck, GraduationCap, Briefcase, Sprout, Hotel, Sparkles,
   Search, Check, ChevronRight, X, type LucideIcon,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { TEXT_LIMITS } from '@/lib/textLimits';
-import { BUSINESS_TAXONOMY, getMainCategory, searchBusinessTypes } from '@/lib/businessTaxonomy';
+import { BUSINESS_TAXONOMY, getMainCategory, searchBusinessTypes, type TypeSearchResult } from '@/lib/businessTaxonomy';
 
 const ICONS: Record<string, LucideIcon> = { Store, Heart, UtensilsCrossed, HardHat, Truck, GraduationCap, Briefcase, Sprout, Hotel, Sparkles };
 
@@ -28,7 +28,12 @@ interface Props {
  * Category › Subcategory › Business type picker (lib/businessTaxonomy.ts).
  * A search box finds any of the 300 types directly; browsing narrows one
  * level at a time. Each level is a native radio group, so arrow keys and
- * screen readers work without extra code.
+ * screen readers work without extra code. The search box follows the WAI-ARIA
+ * combobox pattern (list autocomplete, focus stays in the input).
+ *
+ * Focus is moved on purpose when the picker folds and unfolds: after a pick
+ * the chosen radio disappears, so focus goes to "Change"; after "Change" it
+ * goes to the search box (WCAG 2.4.3 Focus Order).
  */
 export default function BusinessTypePicker({ value, onChange }: Props) {
   const uid = useId();
@@ -42,6 +47,20 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
   const subKey = activeSub ?? value.subcategory;
   const sub = category?.subcategories.find((s) => s.key === subKey) ?? category?.subcategories[0];
   const results = useMemo(() => searchBusinessTypes(query), [query]);
+  const showResults = query.trim().length >= 2;
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const listId = `${uid}-results`;
+  const optionId = (i: number) => `${uid}-option-${i}`;
+
+  const changeRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  // Set only by the owner's own actions, so loading a saved business never steals focus.
+  const pendingFocus = useRef<'change' | 'search' | null>(null);
+  useEffect(() => {
+    const target = pendingFocus.current === 'change' ? changeRef.current : pendingFocus.current === 'search' ? searchRef.current : null;
+    pendingFocus.current = null;
+    target?.focus();
+  }, [browsing]);
   const subLabel = value.subcategory === OTHER_SUBCATEGORY
     ? 'Other'
     : category?.subcategories.find((s) => s.key === value.subcategory)?.label;
@@ -52,10 +71,37 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
     onChange({ category: name, subcategory: '', type: '' });
   };
   const pickType = (next: BusinessTypeValue) => {
+    pendingFocus.current = 'change';
     onChange(next);
     setQuery('');
+    setActiveIndex(-1);
     setBrowsing(false);
   };
+  const pickResult = (r: TypeSearchResult) => {
+    setActiveSub(r.subcategory.key);
+    pickType({ category: r.category, subcategory: r.subcategory.key, type: r.type });
+  };
+  const onSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const last = results.length - 1;
+    const move = (i: number) => { e.preventDefault(); if (results.length) setActiveIndex(i); };
+    switch (e.key) {
+      case 'ArrowDown': move(activeIndex >= last ? 0 : activeIndex + 1); break;
+      case 'ArrowUp': move(activeIndex <= 0 ? last : activeIndex - 1); break;
+      case 'Home': if (activeIndex >= 0) move(0); break;
+      case 'End': if (activeIndex >= 0) move(last); break;
+      case 'Enter': {
+        // Never submit the surrounding form from the search box.
+        e.preventDefault();
+        const r = results[activeIndex >= 0 ? activeIndex : 0];
+        if (showResults && r) pickResult(r);
+        break;
+      }
+      case 'Escape':
+        if (query) { e.preventDefault(); setQuery(''); setActiveIndex(-1); }
+        break;
+    }
+  };
+  const openBrowsing = () => { pendingFocus.current = 'search'; setBrowsing(true); };
 
   if (!browsing && complete) {
     return (
@@ -65,8 +111,8 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
           <span className="text-muted-foreground">{value.category}{subLabel ? ` › ${subLabel}` : ''} › </span>
           <span className="font-semibold">{value.type}</span>
         </p>
-        <button type="button" onClick={() => setBrowsing(true)} className="shrink-0 rounded-full px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          Change<span className="sr-only"> business type</span>
+        <button ref={changeRef} type="button" aria-label={`Change business type (now ${value.type})`} onClick={openBrowsing} className="shrink-0 rounded-full px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          Change
         </button>
       </div>
     );
@@ -74,47 +120,66 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
 
   return (
     <div className="mt-2 space-y-4">
-      {/* 1. Search shortcut */}
+      {/* 1. Search shortcut (combobox) */}
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
-          type="search"
+          ref={searchRef}
+          type="text"
+          role="combobox"
           aria-label="Search business types"
+          aria-autocomplete="list"
+          aria-expanded={showResults && results.length > 0}
+          aria-controls={listId}
+          aria-activedescendant={showResults && activeIndex >= 0 ? optionId(activeIndex) : undefined}
           placeholder="Search: e.g. dental clinic, coffee shop, salon"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="h-11 pl-9"
+          onChange={(e) => { setQuery(e.target.value); setActiveIndex(-1); }}
+          onKeyDown={onSearchKeyDown}
+          className="h-11 pl-9 pr-9"
           autoComplete="off"
+          spellCheck={false}
         />
         {query && (
-          <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground">
+          <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setActiveIndex(-1); searchRef.current?.focus(); }} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <X className="h-4 w-4" aria-hidden />
           </button>
         )}
       </div>
-      {query.trim().length >= 2 && (
-        <div>
-          <p className="mb-1 text-xs text-muted-foreground" aria-live="polite">
-            {results.length ? `${results.length} match${results.length === 1 ? '' : 'es'}` : 'No match. Pick a category below, then choose "Other".'}
-          </p>
-          <ul className="space-y-1">
-            {results.map((r) => (
-              <li key={`${r.category}/${r.type}`}>
-                <button
-                  type="button"
-                  onClick={() => { setActiveSub(r.subcategory.key); pickType({ category: r.category, subcategory: r.subcategory.key, type: r.type }); }}
-                  className="flex w-full items-center gap-2 rounded-lg border border-border px-3 py-2 text-left hover:border-primary/40 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      <p className="sr-only" role="status" aria-live="polite">
+        {showResults ? (results.length ? `${results.length} business type${results.length === 1 ? '' : 's'} found. Use the arrow keys to choose.` : 'No business type found.') : ''}
+      </p>
+      {showResults && (
+        results.length ? (
+          <ul id={listId} role="listbox" aria-label="Matching business types" className="space-y-1">
+            {results.map((r, i) => {
+              const active = i === activeIndex;
+              return (
+                <li
+                  key={`${r.category}/${r.type}`}
+                  id={optionId(i)}
+                  role="option"
+                  aria-selected={active}
+                  // Keep focus in the search box while clicking an option.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseMove={() => { if (!active) setActiveIndex(i); }}
+                  onClick={() => pickResult(r)}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 ${active ? 'border-primary bg-primary-subtle' : 'border-border'}`}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{r.type}</span>
+                    <span className="block truncate text-sm font-medium"><Highlight text={r.type} query={query} /></span>
                     <span className="block truncate text-xs text-muted-foreground">{r.category} › {r.subcategory.label}</span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                </button>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
-        </div>
+        ) : (
+          <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
+            No match for &ldquo;{query.trim()}&rdquo;. Pick the closest category below, then type your own under &ldquo;Not listed?&rdquo;.
+          </p>
+        )
       )}
 
       {/* 2. Category */}
@@ -153,7 +218,7 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
                 return (
                   <label key={s.key} className={`relative shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${checked ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary/40'}`}>
                     <input type="radio" name={`${uid}-sub`} value={s.key} checked={checked} onChange={() => setActiveSub(s.key)} className="sr-only" />
-                    {s.label} <span className={checked ? 'opacity-80' : 'text-muted-foreground'}>({s.types.length})</span>
+                    {s.label} <span className={checked ? undefined : 'text-muted-foreground'}>({s.types.length})</span>
                   </label>
                 );
               })}
@@ -184,7 +249,11 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
         </>
       )}
       {complete && (
-        <button type="button" onClick={() => setBrowsing(false)} className="text-xs font-medium text-muted-foreground underline-offset-2 hover:underline">
+        <button
+          type="button"
+          onClick={() => { pendingFocus.current = 'change'; setQuery(''); setBrowsing(false); }}
+          className="rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:border-primary/40 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
           Keep {value.type}
         </button>
       )}
@@ -214,5 +283,19 @@ function OtherType({ initial, onDone }: { initial: string; onDone: (type: string
         </button>
       </div>
     </div>
+  );
+}
+
+/** The type name with the first match of the search text marked. */
+function Highlight({ text, query }: { text: string; query: string }) {
+  const q = query.trim().toLowerCase();
+  const at = q ? text.toLowerCase().indexOf(q) : -1;
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="rounded-sm bg-primary/15 px-0.5 text-foreground">{text.slice(at, at + q.length)}</mark>
+      {text.slice(at + q.length)}
+    </>
   );
 }

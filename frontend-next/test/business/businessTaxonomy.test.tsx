@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 import React, { useState } from 'react';
 import { BUILDER_CATEGORY_META, BUILDER_TEMPLATES } from '@/lib/builderSections';
 import {
@@ -83,8 +84,8 @@ describe('BusinessTypePicker', () => {
   it('picks a type straight from search', () => {
     const onChange = vi.fn();
     render(<Harness initial={empty} onChange={onChange} />);
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search business types' }), { target: { value: 'dental' } });
-    fireEvent.click(screen.getByRole('button', { name: /Dental Clinic/ }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search business types' }), { target: { value: 'dental' } });
+    fireEvent.click(screen.getByRole('option', { name: /Dental Clinic/ }));
     expect(onChange).toHaveBeenLastCalledWith({ category: 'Health & Medical', subcategory: 'clinics-specialists', type: 'Dental Clinic' });
   });
 
@@ -109,5 +110,75 @@ describe('search ranking', () => {
     const types = searchBusinessTypes('coffee').map((r) => r.type);
     expect(types).toEqual(expect.arrayContaining(['Coffee Shop', 'Coffee Farm', 'Coffee Export', 'Coffee Tour']));
     expect(types).not.toContain('Cereal Farming');
+  });
+});
+
+describe('BusinessTypePicker keyboard and focus', () => {
+  it('moves focus to Change after a pick, and back to search after Change', () => {
+    render(<Harness initial={{ category: 'Health & Medical', subcategory: '', type: '' }} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Dental Clinic' }));
+    const change = screen.getByRole('button', { name: /Change business type/ });
+    expect(change).toHaveFocus();
+    fireEvent.click(change);
+    expect(screen.getByRole('combobox', { name: 'Search business types' })).toHaveFocus();
+  });
+
+  it('does not take focus when a saved value loads', () => {
+    render(<Harness initial={{ category: 'Food & Beverage', subcategory: 'restaurants-cafes', type: 'Coffee Shop' }} />);
+    expect(screen.getByRole('button', { name: /Change business type/ })).not.toHaveFocus();
+  });
+
+  it('follows the combobox pattern: arrows move, Enter picks, Escape clears', () => {
+    const onChange = vi.fn();
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    render(<form onSubmit={onSubmit}><Harness initial={empty} onChange={onChange} /></form>);
+    const box = screen.getByRole('combobox', { name: 'Search business types' });
+    fireEvent.change(box, { target: { value: 'coffee' } });
+    expect(box).toHaveAttribute('aria-expanded', 'true');
+    const options = screen.getAllByRole('option');
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    expect(box).toHaveAttribute('aria-activedescendant', options[1].id);
+    expect(options[1]).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(box, { key: 'ArrowUp' });
+    fireEvent.keyDown(box, { key: 'ArrowUp' });
+    expect(box).toHaveAttribute('aria-activedescendant', options[options.length - 1].id);
+    fireEvent.keyDown(box, { key: 'Home' });
+    const first = options[0].textContent ?? '';
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(first).toContain(onChange.mock.lastCall?.[0].type);
+  });
+
+  it('clears the search with Escape and says when nothing matches', () => {
+    render(<Harness initial={empty} />);
+    const box = screen.getByRole('combobox', { name: 'Search business types' });
+    fireEvent.change(box, { target: { value: 'zzzz' } });
+    expect(screen.getByRole('status')).toHaveTextContent('No business type found.');
+    expect(screen.getByText(/No match for/)).toBeInTheDocument();
+    fireEvent.keyDown(box, { key: 'Escape' });
+    expect(box).toHaveValue('');
+  });
+
+  it('marks the matched text in a result', () => {
+    render(<Harness initial={empty} />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search business types' }), { target: { value: 'dent' } });
+    const marks = Array.from(document.querySelectorAll('mark')).map((m) => m.textContent);
+    expect(marks).toContain('Dent');
+  });
+});
+
+describe('businessTypeLabel', () => {
+  it('prefers the type, then the main category, then the older category label', () => {
+    expect(businessTypeLabel({ business_type: 'Dental Clinic', business_main_category: 'Health & Medical', business_category: 'health' })).toBe('Dental Clinic');
+    expect(businessTypeLabel({ business_main_category: 'Education', business_category: 'course' })).toBe('Education');
+    expect(businessTypeLabel({ business_category: 'course' })).toBe('Course / Education');
+  });
+
+  it('never shows a raw key', () => {
+    expect(businessTypeLabel({ business_category: 'real_estate' })).toBe('Real Estate');
+    expect(businessTypeLabel({ business_category: 'Hospitality & Tourism' })).toBe('Hospitality & Tourism');
+    expect(businessTypeLabel({ business_type: '  ', business_category: '' })).toBe('');
+    expect(businessTypeLabel(null)).toBe('');
   });
 });

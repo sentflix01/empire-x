@@ -24,6 +24,7 @@ import StatCard from "@/components/analytics/StatCard";
 import { downloadCSV, buildAnalyticsReport } from "@/lib/exportReport";
 import { toast } from "@/components/ui/use-toast";
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 const CHART_COLORS = CHART_SERIES;
 
@@ -442,7 +443,7 @@ function BusinessAnalytics() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{b.business_name}</p>
                       <div className="flex items-center gap-3 mt-0.5">
-                        <span className="text-xs text-muted-foreground">{b.business_category}</span>
+                        <span className="text-xs text-muted-foreground">{businessTypeLabel(b)}</span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <Package className="w-3 h-3" /> {bizProds.length}
                         </span>

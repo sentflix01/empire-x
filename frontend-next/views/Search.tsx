@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import UserIdentity from '@/components/ui/UserIdentity';
 import { useViewerLocation } from '@/hooks/useViewerLocation';
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 // ── Category tabs ────────────────────────────────────────────────────────────
 const SORT_OPTIONS = [
@@ -352,7 +353,7 @@ function Search() {
                   </div>
                   <div className="flex items-center gap-2 min-w-0">
                     <RatingSummary average={b.average_rating} count={b.review_count} className="shrink-0" />
-                    <p className="text-xs text-muted-foreground truncate">{b.business_category}</p>
+                    <p className="text-xs text-muted-foreground truncate">{businessTypeLabel(b)}</p>
                   </div>
                 </div>
               </Link>
