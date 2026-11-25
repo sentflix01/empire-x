@@ -216,6 +216,27 @@ export function layoutsFor(categoryName: string, subcategoryKey: string): Layout
 
 export interface TypeSearchResult { category: string; subcategory: BusinessSubcategory; type: string; score: number }
 
+/**
+ * Types most owners mean when a search matches several equally well
+ * ("coffee" → Coffee Shop before Coffee Export). Earlier in the list ranks
+ * higher; anything not listed follows, alphabetically. Every name must be a
+ * listed type (test/business/businessTaxonomy.test.tsx).
+ */
+export const POPULAR_TYPES: readonly string[] = [
+  'Coffee Shop', 'Ethiopian Restaurant', 'Bakery & Pastry', 'Juice Bar', 'Catering Business', 'Food Delivery',
+  'Fashion & Clothing Store', 'Supermarket & Grocery', 'Electronics & Appliances', 'Pharmacy & Drugstore', 'Cosmetics Store', 'Furniture & Decor',
+  'Hair Salon', "Men's Salon", 'Nail Studio', 'Skin Care', 'Massage Therapy', 'Bridal Services',
+  'Medical Clinic', 'Dental Clinic', 'Gym & Fitness', 'Physiotherapy', 'Veterinary Clinic', 'Eye Care & Optical',
+  'Hotel & Guesthouse', 'Tour Operator', 'Travel Agency', 'Wedding Venue',
+  'Kindergarten', 'Language School', 'Driving School', 'Computer Training', 'Exam Prep',
+  'Car Rental', 'Taxi Service', 'Courier Service', 'Auto Body Repair', 'Car Wash',
+  'Construction Company', 'Plumbing & Electrical', 'Cleaning Services', 'Solar Energy',
+  'Law Firm', 'Accounting & Tax', 'Marketing Agency', 'Graphic Design', 'Web Development', 'Event Management', 'Wedding Planner',
+  'Real Estate Agency', 'Farm Producer', 'Poultry Farm', 'Coffee Farm',
+];
+const POPULAR_RANK = new Map(POPULAR_TYPES.map((t, i) => [t, i]));
+const popularity = (type: string) => POPULAR_RANK.get(type) ?? Number.MAX_SAFE_INTEGER;
+
 function norm(s: string): string {
   return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -247,7 +268,9 @@ export function searchBusinessTypes(query: string, limit = 8): TypeSearchResult[
   }
   // When some type names match, keyword-only matches are noise ("coffee" should not list Cereal Farming).
   const named = results.some((r) => r.score >= 50) ? results.filter((r) => r.score >= 50) : results;
-  return named.sort((a, b) => b.score - a.score || a.type.localeCompare(b.type)).slice(0, limit);
+  return named
+    .sort((a, b) => b.score - a.score || popularity(a.type) - popularity(b.type) || a.type.localeCompare(b.type))
+    .slice(0, limit);
 }
 
 /**

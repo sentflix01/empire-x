@@ -4,7 +4,7 @@
 > **Purpose:** Official register of all trade secrets held by Nodbusiness Technologies.
 > This document is maintained to establish the existence and value of trade secrets
 > in any future legal proceeding.
-> **Last Updated:** August 2026
+> **Last Updated:** 25 November 2026
 
 ---
 
@@ -175,15 +175,17 @@ the same platform for the same duration. It is a compounding data moat.
 
 **Date of Creation:** August 2026
 **Creator:** Nodbusiness Technologies
-**Location:** `frontend-next/lib/showroomTemplates.ts`, `showroomTaxonomy.ts`
+**Location:** `frontend-next/lib/showroomTemplates.ts`, `frontend-next/lib/builderSections.ts`, `frontend-next/lib/businessTaxonomy.ts`, `frontend-next/lib/businessLayouts.ts`
 **Access Level:** Internal engineering team (read), CEO (full access)
 
 **Description:**
 The proprietary mapping system that:
-- Assigns each of 500+ global business types to one of 20 categories
-- Defines which section types are appropriate for each category
+- Groups 300 business types into 10 categories and 49 subcategories, with search keywords
+  and a ranking of the types owners most often mean (25 Nov 2026; this replaced the earlier
+  20-category list in `showroomTaxonomy.ts`, which was removed unused)
+- Defines which section types and website layouts are appropriate for each subcategory
 - Specifies default content, field labels, and sample data per business type
-- The taxonomy hierarchy connecting global business classification to showroom sections
+- The taxonomy hierarchy connecting business classification to showroom sections
 
 **Why It Is Valuable:**
 This system enables any business owner in the world to instantly receive a

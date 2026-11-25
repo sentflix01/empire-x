@@ -5,14 +5,18 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import fs from 'node:fs';
+import path from 'node:path';
+import en from '@/locales/en.json';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 import React, { useState } from 'react';
 import { BUILDER_CATEGORY_META, BUILDER_TEMPLATES } from '@/lib/builderSections';
 import {
-  BUSINESS_TAXONOMY, findSubcategoryForType, layoutsFor, legacyCategoryFor, mainCategoryFromLegacy, searchBusinessTypes,
+  BUSINESS_TAXONOMY, POPULAR_TYPES, findSubcategoryForType, layoutsFor, legacyCategoryFor, mainCategoryFromLegacy, searchBusinessTypes,
 } from '@/lib/businessTaxonomy';
 import { BUSINESS_LAYOUTS, layoutCard, parseLayoutTemplateId } from '@/lib/businessLayouts';
 import { getCategoryByValue } from '@/lib/businessTemplates';
+import '@/lib/i18n'; // real English wording, so missing keys show up as failures
 import BusinessTypePicker, { type BusinessTypeValue } from '@/components/business/BusinessTypePicker';
 
 describe('business taxonomy', () => {
@@ -180,5 +184,39 @@ describe('businessTypeLabel', () => {
     expect(businessTypeLabel({ business_category: 'Hospitality & Tourism' })).toBe('Hospitality & Tourism');
     expect(businessTypeLabel({ business_type: '  ', business_category: '' })).toBe('');
     expect(businessTypeLabel(null)).toBe('');
+  });
+});
+
+describe('search order', () => {
+  it('puts the type owners most often mean first', () => {
+    expect(searchBusinessTypes('coffee')[0].type).toBe('Coffee Shop');
+    expect(searchBusinessTypes('clinic')[0].type).toBe('Medical Clinic');
+  });
+
+  it('lists only real types as popular, once each', () => {
+    const all = new Set(BUSINESS_TAXONOMY.flatMap((c) => c.subcategories.flatMap((s) => s.types)));
+    for (const t of POPULAR_TYPES) expect(all.has(t)).toBe(true);
+    expect(new Set(POPULAR_TYPES).size).toBe(POPULAR_TYPES.length);
+  });
+});
+
+describe('translations', () => {
+  const bt = (en as { businessType: { sub: Record<string, string>; layout: Record<string, { name: string; desc: string }> } }).businessType;
+
+  it('has an English label for every subcategory, matching the taxonomy', () => {
+    for (const c of BUSINESS_TAXONOMY) for (const s of c.subcategories) expect(bt.sub[s.key]).toBe(s.label);
+    expect(Object.keys(bt.sub)).toHaveLength(49);
+  });
+
+  it('has English wording for every layout, matching lib/businessLayouts.ts', () => {
+    for (const l of Object.values(BUSINESS_LAYOUTS)) expect(bt.layout[l.id]).toEqual({ name: l.name, desc: l.desc });
+  });
+
+  it('sends every businessType string to the Amharic review sheet', () => {
+    const leaves = (o: object, prefix: string): string[] => Object.entries(o).flatMap(([k, v]) =>
+      typeof v === 'string' ? [`${prefix}.${k}`] : leaves(v as object, `${prefix}.${k}`));
+    const csv = fs.readFileSync(path.join(process.cwd(), 'locales/review/am-2026-11-25.csv'), 'utf8');
+    const keys = new Set(csv.split('\n').slice(1).map((line) => line.split(',')[0]).filter(Boolean));
+    expect([...keys].sort()).toEqual(leaves(bt, 'businessType').sort());
   });
 });
