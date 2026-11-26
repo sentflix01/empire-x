@@ -4,7 +4,7 @@
 > rollout rules every engineer follows.
 > **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
 > truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
-> Last updated: 2026-11-25
+> Last updated: 2026-11-26
 
 ---
 
@@ -89,6 +89,7 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 | `two_factor_auth` | ❌ off | TOTP two-factor authentication |
 | `business_hours` | ❌ off | Business hours and appointment booking |
 | `business_type_picker` | ✅ on (100%) | Create/Edit Business picks Category › Subcategory › Type, and Showroom Studio's template step shows the same groups. Off: the older 9-category grid comes back; saved data is kept. Public check: `GET /api/flags/business-type-picker`. Decision 2026-11-25 |
+| `navigation_v2` | ✅ on (100%) | Navigation redesign: Social \| Business tabs at the top of the feed; sidebar top section Home, Profile, Messages (Friends, Businesses and Marketplace under Discover; Explore and the sidebar Personal \| Business pills removed); phone bottom bar More (with the unread-messages count), Businesses, Friends, Marketplace, Settings; no Messages icon in the phone top bar. Off: the earlier navigation. Public check: `GET /api/flags/navigation-v2`. Decision 2026-11-26 |
 
 ---
 

@@ -27,6 +27,13 @@ router.get('/business-type-picker', optionalAuth, async (req: Request, res: Resp
   } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
 });
 
+// Same kind of check for the navigation layout (sidebar, bottom bar, feed tabs).
+router.get('/navigation-v2', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    res.json({ name: 'navigation_v2', enabled_for_user: await isEnabled('navigation_v2', req.user?.id ?? null) });
+  } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+});
+
 router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const all = await getAllFlags();

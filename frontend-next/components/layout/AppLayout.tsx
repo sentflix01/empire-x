@@ -21,6 +21,7 @@ import WorkspaceSwitcher from "@/components/layout/WorkspaceSwitcher";
 import { useProfileView } from "@/lib/ProfileViewContext";
 import { useAppStore } from "@/store";
 import { isGuestBrowsablePath } from "@/lib/publicPaths";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { HEX, IDENTITY } from '@/lib/colorTokens';
 import { isServerRenderedPublicPage } from '@/lib/serverRenderedPages';
 // AccountSettings popup replaced by /settings navigation
@@ -235,6 +236,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const hasSignedInUser = authChecked && isAuthenticated && Boolean(user);
   const isDemoSession = user?.demo_session_active === true;
   const { homeFeedMode, setHomeFeedMode, profileViewMode, setProfileViewMode } = useProfileView();
+  // Navigation redesign (DECISIONS 2026-11-26): sidebar top Home/Profile/Messages,
+  // Friends/Businesses/Marketplace under Discover, Social | Business tabs on the feed,
+  // phone bottom bar More/Businesses/Friends/Marketplace/Settings. Off: the earlier layout.
+  const navV2 = useFeatureFlag('navigation-v2', true);
 
   const tr = (key: string) => String(t(key));
   const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? 'Account' : 'Guest');
@@ -376,22 +381,29 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     } catch {}
   };
 
-  const mainNavItems = [
-    { path: "/feed", icon: Home, label: tr('nav.home') },
-    { path: "/explore", icon: TrendingUp, label: tr('nav.explore') },
-    { path: "/friends", icon: Users, label: tr('nav.friends') },
-    { path: "/businesses", icon: Store, label: tr('nav.businesses') },
-    { path: "/marketplace", icon: ShoppingBag, label: tr('nav.marketplace') },
-    { path: "/messages", icon: MessageCircle, label: tr('nav.messages'), badge: messagesBadge.chats || null },
-    { path: "/profile", icon: User, label: tr('nav.profile') },
-  ];
-  const visibleMainNavItems = hasSignedInUser
-    ? mainNavItems
-    : mainNavItems.filter(item => isGuestBrowsablePath(item.path));
+  type NavItem = { path: string; icon: React.ElementType; label: string; badge?: number | null };
+  const navItem: Record<'home' | 'explore' | 'friends' | 'businesses' | 'marketplace' | 'messages' | 'profile' | 'showrooms', NavItem> = {
+    home:        { path: "/feed",        icon: Home,          label: tr('nav.home') },
+    explore:     { path: "/explore",     icon: TrendingUp,    label: tr('nav.explore') },
+    friends:     { path: "/friends",     icon: Users,         label: tr('nav.friends') },
+    businesses:  { path: "/businesses",  icon: Store,         label: tr('nav.businesses') },
+    marketplace: { path: "/marketplace", icon: ShoppingBag,   label: tr('nav.marketplace') },
+    messages:    { path: "/messages",    icon: MessageCircle, label: tr('nav.messages'), badge: messagesBadge.chats || null },
+    profile:     { path: "/profile",     icon: User,          label: tr('nav.profile') },
+    showrooms:   { path: "/showrooms",   icon: BrandLogo,     label: tr('nav.showrooms') },
+  };
+  const mainNavItems = navV2
+    ? [navItem.home, navItem.profile, navItem.messages]
+    : [navItem.home, navItem.explore, navItem.friends, navItem.businesses, navItem.marketplace, navItem.messages, navItem.profile];
+  const onlyGuestBrowsable = <T extends { path: string }>(items: T[]) =>
+    hasSignedInUser ? items : items.filter(item => isGuestBrowsablePath(item.path));
+  const visibleMainNavItems = onlyGuestBrowsable(mainNavItems);
 
-  const extraNavItems = [
-    { path: "/showrooms", icon: BrandLogo, label: tr('nav.showrooms') },
-  ];
+  // Discover: Explore is gone with navigation_v2; Friends, Businesses and
+  // Marketplace live here so every screen size can still reach them.
+  const extraNavItems = onlyGuestBrowsable(navV2
+    ? [navItem.showrooms, navItem.friends, navItem.businesses, navItem.marketplace]
+    : [navItem.showrooms]);
 
   const accountItems = [
     { path: "/orders",   icon: Package,     label: tr('nav.orders') },
@@ -546,11 +558,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <ShoppingCart className="w-5 h-5 text-muted-foreground" />
                   {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
                 </Link>
+                {/* navigation_v2: Messages moves to the sidebar / More (its unread count shows on More). */}
+                {!navV2 && (
                 <Link href="/messages" className="relative p-2 rounded-full hover:bg-secondary transition-colors md:hidden"
                   aria-label={countLabel('Messages', messagesBadge.chats, 'unread')}>
                   <MessageCircle className="w-5 h-5 text-muted-foreground" />
                   {messagesBadge.chats > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>}
                 </Link>
+                )}
                 <Link href="/notifications" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel('Notifications', unreadCount, 'unread')}>
                   <Bell className="w-5 h-5 text-muted-foreground" />
                   {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(unreadCount)}</span>}
@@ -652,14 +667,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               <React.Fragment key={item.path}>
                 <NavLink {...item} />
                 {/* Personal | Business pill — under Home, only when Home is active */}
-                {item.path === '/feed' && isAuthenticated && !sidebarCollapsed && isActive('/feed') && (
+                {!navV2 && item.path === '/feed' && isAuthenticated && !sidebarCollapsed && isActive('/feed') && (
                   <ViewTogglePill
                     value={homeFeedMode}
                     onChange={(v) => { if (v !== homeFeedMode) setHomeFeedMode(v); }}
                   />
                 )}
                 {/* Personal | Business pill — under Profile, only when Profile is active */}
-                {item.path === '/profile' && !sidebarCollapsed && isActive('/profile') && (
+                {!navV2 && item.path === '/profile' && !sidebarCollapsed && isActive('/profile') && (
                   <ViewTogglePill
                     value={profileViewMode}
                     onChange={(v) => {
@@ -990,14 +1005,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                         {badge ? <span className="w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span> : null}
                       </Link>
                       {/* Personal | Business pill — under Home in drawer */}
-                      {path === '/feed' && isAuthenticated && isActive('/feed') && (
+                      {!navV2 && path === '/feed' && isAuthenticated && isActive('/feed') && (
                         <ViewTogglePill
                           value={homeFeedMode}
                           onChange={(v) => { if (v !== homeFeedMode) setHomeFeedMode(v); }}
                         />
                       )}
                       {/* Personal | Business pill — under Profile in drawer */}
-                      {path === '/profile' && isActive('/profile') && (
+                      {!navV2 && path === '/profile' && isActive('/profile') && (
                         <ViewTogglePill
                           value={profileViewMode}
                           onChange={(v) => {
@@ -1172,14 +1187,19 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
             <div className="flex items-center h-16 px-1">
 
-              {/* 1 — More: opens the full drawer menu */}
+              {/* 1 — More: opens the full drawer menu. With navigation_v2 it also carries
+                  the unread-messages count, since Messages left the phone top bar. */}
               <button
                 onClick={() => { setDrawerOpen(v => !v); }}
-                aria-label="Open menu"
-                className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${drawerOpen ? 'text-primary' : 'text-muted-foreground'}`}
+                aria-label={navV2 ? countLabel(tr('nav.more'), messagesBadge.chats, 'unread messages') : "Open menu"}
+                aria-expanded={drawerOpen}
+                className={`relative flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${drawerOpen ? 'text-primary' : 'text-muted-foreground'}`}
               >
                 <Menu className="w-5 h-5" />
-                <span className="text-[10px] font-medium">More</span>
+                {navV2 && messagesBadge.chats > 0 && (
+                  <span aria-hidden className="absolute top-0 right-1/2 translate-x-4 min-w-4 h-4 px-1 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>
+                )}
+                <span className="text-[10px] font-medium">{tr('nav.more')}</span>
               </button>
 
               {/* 2 — Businesses: browse the business directory */}
@@ -1202,40 +1222,67 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 <span className="text-[10px] font-medium">Friends</span>
               </Link>
 
-              {/* 4 — Social-Feed: personal content feed (Newspaper icon = posts/articles) */}
-              <button
-                onClick={() => {
-                  setHomeFeedMode('personal');
-                  router.push('/feed');
-                }}
-                aria-label="Social Feed"
-                className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
-                  isActive('/feed') && homeFeedMode === 'personal'
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                <Newspaper className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'personal' ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px] font-medium">Social-Feed</span>
-              </button>
+              {navV2 ? (
+                <>
+                  {/* 4 — Marketplace */}
+                  <Link
+                    href="/marketplace"
+                    aria-label={tr('nav.marketplace')}
+                    aria-current={isActive('/marketplace') ? 'page' : undefined}
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/marketplace') ? 'text-primary' : 'text-muted-foreground'}`}
+                  >
+                    <ShoppingBag className={`w-5 h-5 ${isActive('/marketplace') ? 'stroke-[2.5]' : ''}`} />
+                    <span className="text-[10px] font-medium">{tr('nav.marketplace')}</span>
+                  </Link>
 
-              {/* 5 — Business-Feed: business/commerce feed (Briefcase icon) */}
-              <button
-                onClick={() => {
-                  setHomeFeedMode('business');
-                  router.push('/feed');
-                }}
-                aria-label="Business Feed"
-                className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
-                  isActive('/feed') && homeFeedMode === 'business'
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                <Briefcase className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'business' ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px] font-medium">Business-Feed</span>
-              </button>
+                  {/* 5 — Settings */}
+                  <Link
+                    href={hasSignedInUser ? '/settings' : '/login?return=/settings'}
+                    aria-label={tr('nav.settings')}
+                    aria-current={isActive('/settings') ? 'page' : undefined}
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/settings') ? 'text-primary' : 'text-muted-foreground'}`}
+                  >
+                    <Settings className={`w-5 h-5 ${isActive('/settings') ? 'stroke-[2.5]' : ''}`} />
+                    <span className="text-[10px] font-medium">{tr('nav.settings')}</span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {/* 4 — Social-Feed: personal content feed (Newspaper icon = posts/articles) */}
+                  <button
+                    onClick={() => {
+                      setHomeFeedMode('personal');
+                      router.push('/feed');
+                    }}
+                    aria-label="Social Feed"
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
+                      isActive('/feed') && homeFeedMode === 'personal'
+                        ? 'text-primary'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    <Newspaper className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'personal' ? 'stroke-[2.5]' : ''}`} />
+                    <span className="text-[10px] font-medium">Social-Feed</span>
+                  </button>
 
+                  {/* 5 — Business-Feed: business/commerce feed (Briefcase icon) */}
+                  <button
+                    onClick={() => {
+                      setHomeFeedMode('business');
+                      router.push('/feed');
+                    }}
+                    aria-label="Business Feed"
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
+                      isActive('/feed') && homeFeedMode === 'business'
+                        ? 'text-primary'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    <Briefcase className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'business' ? 'stroke-[2.5]' : ''}`} />
+                    <span className="text-[10px] font-medium">Business-Feed</span>
+                  </button>
+                </>
+              )}
             </div>
           </nav>
         </>

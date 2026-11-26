@@ -58,6 +58,8 @@ const DEFAULT_FLAGS = {
   stories:               { enabled: true,  rollout: 100, description: 'Stories (24-hour posts). Off: lists come back empty, story actions answer 503, the stories bar hides; nothing is deleted' },
   // New business type picker (DECISIONS 2026-11-25). Off brings back the older category grid without a deploy.
   business_type_picker:  { enabled: true,  rollout: 100, description: 'Create/Edit Business picks Category › Subcategory › Type, and Studio\'s template step shows the same groups. Off: the older 9-category grid; saved data is kept' },
+  // Navigation redesign (DECISIONS 2026-11-26). Off restores the earlier sidebar, bottom bar and Home pill.
+  navigation_v2:         { enabled: true,  rollout: 100, description: 'Social | Business tabs at the top of the feed; sidebar top Home, Profile, Messages (Friends, Businesses, Marketplace under Discover); phone bottom bar More, Businesses, Friends, Marketplace, Settings. Off: the earlier navigation' },
 } as const satisfies Record<string, FlagDefinition>;
 
 // ── In-process flag cache ─────────────────────────────────────────────────────
