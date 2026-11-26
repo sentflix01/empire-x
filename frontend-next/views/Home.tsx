@@ -7,6 +7,8 @@ import { HomeMapTabDynamic as HomeMapTab } from "@/components/map/DynamicMap";
 import PostCard from "@/components/feed/PostCard";
 import type { Post } from "@/lib/api/entities";
 import CreatePostForm from "@/components/feed/CreatePostForm";
+import FeedModeTabs from "@/components/feed/FeedModeTabs";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import Stories from "@/views/Stories";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -92,7 +94,9 @@ function CompanyAnnouncementTicker() {
 function Home() {
   const { user, isAuthenticated, authChecked } = useAuth();
   const { t } = useTranslation();
-  const { homeFeedTokens: accentTokens, homeFeedMode } = useProfileView();
+  const { homeFeedTokens: accentTokens, homeFeedMode, setHomeFeedMode } = useProfileView();
+  // Social | Business tabs at the top of the feed (navigation_v2, DECISIONS 2026-11-26).
+  const navV2 = useFeatureFlag('navigation-v2', true);
   // Guests see public businesses only; personal posts need sign-in (decision §7).
   const isGuest = authChecked && !isAuthenticated;
   const feedMode = isGuest ? "business" : homeFeedMode;
@@ -248,6 +252,8 @@ function Home() {
           <Link href="/register" className="shrink-0 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-hover transition-colors">Join Free</Link>
         </div>
       )}
+      {/* Social | Business: signed-in only (guests always see the business feed). */}
+      {navV2 && user && <FeedModeTabs value={homeFeedMode} onChange={setHomeFeedMode} />}
       {/* Signed in: the post box comes first, so the first thing to do is on the
           first screen of a phone (new-user audit NU-10). */}
       {user && !isNearbyActive && (

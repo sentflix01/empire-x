@@ -1,0 +1,82 @@
+/**
+ * Navigation redesign (navigation_v2, DECISIONS 2026-11-26):
+ * - sidebar top section Home, Profile, Messages; Friends, Businesses and
+ *   Marketplace under Discover; Explore and the Personal | Business pills gone;
+ * - phone bottom bar More (with the unread-messages count), Businesses,
+ *   Friends, Marketplace, Settings;
+ * - no Messages icon in the phone top bar.
+ * Off: the earlier layout.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, within, waitFor, fireEvent } from '@testing-library/react';
+import React from 'react';
+import '@/lib/i18n';
+
+const flagState = vi.hoisted(() => ({ navV2: true }));
+vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (route: string) => (route === 'navigation-v2' ? flagState.navV2 : true) }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/feed', useRouter: () => ({ push: vi.fn(), prefetch: vi.fn(), replace: vi.fn() }) }));
+vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'light', setTheme: vi.fn() }) }));
+vi.mock('@/lib/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'u1', full_name: 'Abebe', email: 'a@example.test' }, isAuthenticated: true, authChecked: true, isLoadingAuth: false, logout: vi.fn() }),
+}));
+vi.mock('@/lib/CartContext', () => ({ useCart: () => ({ cart: { count: 0 } }) }));
+vi.mock('@/lib/useMessagesBadge', () => ({ useMessagesBadge: () => ({ chats: 3 }) }));
+vi.mock('@/lib/socket', () => ({ connectSocket: vi.fn(), disconnectSocket: vi.fn(), resetSocket: vi.fn(), getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
+vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn().mockResolvedValue({ data: [] }) } }));
+vi.mock('@/lib/api/entities', () => ({ entities: { UserProfile: { filter: vi.fn().mockResolvedValue([{ id: 'p1' }]) } } }));
+vi.mock('@/components/PushPermissionBanner', () => ({ default: () => null }));
+vi.mock('@/components/layout/WorkspaceSwitcher', () => ({ default: () => null }));
+vi.mock('@/lib/ProfileViewContext', () => ({
+  useProfileView: () => ({ homeFeedMode: 'personal', setHomeFeedMode: vi.fn(), profileViewMode: 'personal', setProfileViewMode: vi.fn() }),
+}));
+
+import AppLayout from '@/components/layout/AppLayout';
+
+const names = (el: HTMLElement) => within(el).getAllByRole('link').map((a) => a.getAttribute('href'));
+
+beforeEach(() => { flagState.navV2 = true; });
+
+describe('navigation_v2 on', () => {
+  it('keeps Home, Profile and Messages at the top of the sidebar, the rest under Discover', async () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const sidebar = screen.getByRole('navigation', { name: 'Main navigation' });
+    const hrefs = names(sidebar);
+    const labels = within(sidebar).getAllByRole('link').map((a) => a.textContent?.replace(/\d+/g, '').trim());
+    expect(labels.slice(labels.indexOf('Home'), labels.indexOf('Home') + 3)).toEqual(['Home', 'Profile', 'Messages']);
+    expect(hrefs).not.toContain('/explore');
+    // Discover follows the Create Showroom / Studio links.
+    for (const label of ['Friends', 'Businesses', 'Marketplace']) {
+      expect(labels.indexOf(label)).toBeGreaterThan(labels.indexOf('Showroom Studio'));
+    }
+    expect(within(sidebar).queryByRole('button', { name: /Personal/ })).toBeNull();
+    await waitFor(() => expect(screen.getByText('page')).toBeInTheDocument());
+  });
+
+  it('gives phones More, Businesses, Friends, Marketplace, Settings, with the unread count on More', () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
+    const items = Array.from(bar.querySelectorAll('a, button')).map((el) => el.textContent?.replace(/\d+/g, '').trim());
+    expect(items).toEqual(['More', 'Businesses', 'Friends', 'Marketplace', 'Settings']);
+    expect(within(bar).getByRole('button', { name: 'More, 3 unread messages' })).toBeInTheDocument();
+    expect(within(bar).queryByRole('button', { name: /Social Feed|Business Feed/ })).toBeNull();
+  });
+
+  it('has no Messages icon in the top bar', () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const header = screen.getByRole('banner');
+    expect(within(header).queryByRole('link', { name: /^Messages/ })).toBeNull();
+  });
+});
+
+describe('navigation_v2 off', () => {
+  it('brings back the earlier sidebar, bottom bar and Home pill', () => {
+    flagState.navV2 = false;
+    render(<AppLayout><p>page</p></AppLayout>);
+    const sidebar = screen.getByRole('navigation', { name: 'Main navigation' });
+    expect(names(sidebar)).toContain('/explore');
+    expect(within(sidebar).getByRole('button', { name: /Personal/ })).toBeInTheDocument();
+    const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
+    expect(within(bar).getByRole('button', { name: 'Social Feed' })).toBeInTheDocument();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Open menu' }));
+  });
+});

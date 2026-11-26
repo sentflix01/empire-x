@@ -144,7 +144,12 @@
     "bookmarks": "Bookmarks",
     "wallet": "Wallet",
     "showrooms": "Showrooms",
-    "search": "Search"
+    "search": "Search",
+    "social": "Social",
+    "business": "Business",
+    "feedMode": "Feed",
+    "settings": "Settings",
+    "more": "More"
   },
   "auth": {
     "login": "Log in",

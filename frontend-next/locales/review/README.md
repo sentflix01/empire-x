@@ -11,6 +11,9 @@ type picker on Create/Edit Business and Showroom Studio's template groups
 layouts). Business type names (e.g. "Dental Clinic") stay English for now.
 Same review steps; apply it with the same command and this file's name.
 
+`am-2026-11-26.csv` holds draft Amharic for the 5 navigation labels added by
+the navigation redesign (Social, Business, Feed, Settings, More).
+
 How to review (any spreadsheet app; keep the file as UTF-8 CSV):
 
 1. Read `english` and `amharic_draft`.
