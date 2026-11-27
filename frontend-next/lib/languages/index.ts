@@ -142,15 +142,6 @@ export function countryFromText(data: LanguageData, text: string | null | undefi
   return hit?.code ?? null;
 }
 
-/** The country in the browser's language tags (am-ET → ET), if one is known. */
-export function countryFromBrowser(data: LanguageData, tags: readonly string[] | undefined): string | null {
-  for (const tag of tags ?? []) {
-    const region = tag.split('-').find((part, i) => i > 0 && /^[A-Za-z]{2}$/.test(part));
-    if (region && countryByCode(data, region)) return region.toUpperCase();
-  }
-  return null;
-}
-
 /** Plain language codes from the browser's tags (am-ET → am), known to the data, in order. */
 export function languagesFromBrowser(data: LanguageData, tags: readonly string[] | undefined): string[] {
   const out: string[] = [];

@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  allLanguages, countryFromBrowser, countryFromText, countryLanguages, flagFor, languagesFromBrowser,
+  allLanguages, countryFromText, countryLanguages, flagFor, languagesFromBrowser,
   loadLanguageData, suggestions, type LanguageData,
 } from '@/lib/languages';
 
@@ -69,13 +69,11 @@ describe('flags and detection', () => {
     expect(allLanguages(d, 'ET').find((r) => r.lang === 'am')).toEqual({ lang: 'am', country: 'ET' });
   });
 
-  it('finds the country in a profile location and in browser language tags', async () => {
+  it('finds the country in a profile location, and languages in browser tags', async () => {
     const d = await load();
     expect(countryFromText(d, 'Addis Ababa, Ethiopia')).toBe('ET');
     expect(countryFromText(d, 'ኢትዮጵያ')).toBe('ET');
     expect(countryFromText(d, 'somewhere nice')).toBeNull();
-    expect(countryFromBrowser(d, ['am-ET', 'en'])).toBe('ET');
-    expect(countryFromBrowser(d, ['en'])).toBeNull();
     expect(languagesFromBrowser(d, ['am-ET', 'en-US', 'en'])).toEqual(['am', 'en']);
   });
 });
