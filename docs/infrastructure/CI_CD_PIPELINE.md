@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** November 24, 2026
+> **Last updated:** November 27, 2026
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
 
@@ -106,6 +106,7 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 - Production frontend build with a well-formed fake `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (the Google button renders; no real Google call is made)
 - `npx playwright test --project=chromium` (every spec except the two-person messaging suite, which runs in `e2e-messaging.yml`)
 - `node e2e/check-no-skips.mjs e2e-report.json` fails the job if any test skipped: specs skip themselves when seed data or settings are missing, which would otherwise look green
+- Evidence uploads (landing screenshots, results on failure) are `continue-on-error`: a full artifact storage quota failed jobs whose tests all passed (27 Nov 2026), which blocked deploys. A failed upload shows as a warning; test failures still fail the job. Free space by deleting old artifacts or raising the Actions storage limit
 - Guided tours count as seen in every test browser (`e2e/tours-seen.ts`), so the specs do not depend on the tour default (F-031)
 - Make it a required check for `main` in the repository's branch protection settings
 
