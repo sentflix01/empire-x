@@ -1357,3 +1357,11 @@ items in the open list until confirmed.
 - **Safety:** behind the `language_picker` flag (on by default); off hides the button (English ⇄ Amharic stays in Settings).
 - **Not yet done (owner's roadmap):** translations for other languages; ordering search, social and business content by the visitor's location and language.
 - **Consequences:** Code: `frontend-next/components/i18n/LanguagePicker.tsx`, `lib/languages/` (data, ranking, preference), `lib/i18n.ts` (`setChosenLanguage`), `components/layout/AppLayout.tsx`; `backend/lib/featureFlags.ts`, `routes/flags.ts`. Tests: `frontend-next/test/languages/`, `test/layout/navigationV2.test.tsx`, `backend/test/db/languagePickerFlag.db.test.js`.
+
+### 2026-11-27 — CI evidence uploads never decide a job
+
+- **Status:** Accepted (owner, 27 Nov 2026: "go ahead and make the upload non-blocking")
+- **Decision owner:** Project owner
+- **Finding (VERIFIED 27 Nov, PR sentflix01/empire-x#302):** both "Landing hero on every device" jobs failed after all their tests passed, because uploading screenshots hit the repository's GitHub Actions artifact storage quota ("Artifact storage quota has been hit"). The same would fail `main` and block every deploy.
+- **Decision:** the `actions/upload-artifact` steps in `.github/workflows/ci.yml` and `e2e-messaging.yml` run with `continue-on-error: true`. A failed upload shows as a warning; a test failure still fails the job, so the release gate is unchanged.
+- **Consequences:** when the quota is full, screenshots and failure evidence are missing from the run until space is freed (delete old artifacts or raise the Actions storage limit). Docs: `docs/infrastructure/CI_CD_PIPELINE.md`.
