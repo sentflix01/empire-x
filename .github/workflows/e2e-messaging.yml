@@ -130,6 +130,9 @@ jobs:
       - name: Keep the evidence when it fails
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # Saving evidence must never decide a job: a full artifact quota failed
+        # jobs whose tests had all passed (27 Nov 2026). Test failures still fail the job.
+        continue-on-error: true
         with:
           name: messaging-e2e-results
           path: |
