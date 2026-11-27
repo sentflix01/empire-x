@@ -1079,7 +1079,13 @@
     "useLocation": "Use my location",
     "locating": "Finding your country…",
     "notNow": "Not now",
-    "locationFailed": "Couldn't find your country. Suggestions use your profile and browser language instead.",
-    "notTranslated": "{{name}} isn't translated yet, so the app stays in English for now. Your choice is saved."
+    "notTranslated": "{{name}} isn't translated yet, so the app stays in English for now. Your choice is saved.",
+    "locationFailed": {
+      "denied": "Location is blocked for this site in your browser settings. Suggestions use your network's country instead.",
+      "unavailable": "Your device couldn't share its location. On a Mac, turn on Location Services for your browser in System Settings › Privacy & Security. Suggestions use your network's country meanwhile.",
+      "timeout": "Finding your location took too long. Suggestions use your network's country meanwhile.",
+      "other": "Couldn't find your country from your location. Suggestions use your network's country instead."
+    },
+    "tryAgain": "Try again"
   }
 }

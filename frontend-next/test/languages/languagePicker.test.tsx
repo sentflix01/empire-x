@@ -19,8 +19,27 @@ import LanguagePicker from '@/components/i18n/LanguagePicker';
 Element.prototype.scrollIntoView = function scrollIntoView() {};
 globalThis.ResizeObserver ||= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
+const net = vi.hoisted(() => ({ country: null as string | null }));
+
+function setGeo(opts: { permission?: PermissionState; position?: { latitude: number; longitude: number }; errorCode?: number }) {
+  const getCurrentPosition = vi.fn((ok: PositionCallback, fail: PositionErrorCallback) => {
+    if (opts.position) ok({ coords: opts.position } as GeolocationPosition);
+    else fail({ code: opts.errorCode ?? 2 } as GeolocationPositionError);
+  });
+  Object.defineProperty(window.navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+  Object.defineProperty(window.navigator, 'permissions', {
+    configurable: true,
+    value: opts.permission ? { query: vi.fn().mockResolvedValue({ state: opts.permission }) } : undefined,
+  });
+  return getCurrentPosition;
+}
+
 beforeEach(async () => {
   localStorage.clear();
+  sessionStorage.clear();
+  net.country = null;
+  vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ country: net.country }) })));
+  setGeo({});
   toastFn.mockReset();
   coder.iso1A2Code.mockClear();
   Object.defineProperty(window.navigator, 'languages', { configurable: true, get: () => ['en-US'] });
@@ -66,9 +85,9 @@ describe('LanguagePicker', () => {
   });
 
   it('never asks for location until the visitor accepts, and keeps only the country', async () => {
-    const getCurrentPosition = vi.fn((ok: PositionCallback) => ok({ coords: { latitude: -1.29, longitude: 36.82 } } as GeolocationPosition));
-    Object.defineProperty(window.navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } });
+    const getCurrentPosition = setGeo({ permission: 'prompt', position: { latitude: -1.29, longitude: 36.82 } });
     await openPicker();
+    await screen.findByRole('button', { name: 'Use my location' });
     expect(getCurrentPosition).not.toHaveBeenCalled();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Use my location' })); });
     expect(getCurrentPosition).toHaveBeenCalledTimes(1);
@@ -78,7 +97,9 @@ describe('LanguagePicker', () => {
   });
 
   it('"Not now" hides the prompt for good', async () => {
+    setGeo({ permission: 'prompt' });
     await openPicker();
+    await screen.findByRole('button', { name: 'Not now' });
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(screen.queryByText('Suggest languages near you?')).toBeNull();
     expect(localStorage.getItem('nb_lang_location_asked')).toBe('no');
@@ -88,5 +109,41 @@ describe('LanguagePicker', () => {
     await openPicker();
     fireEvent.click(screen.getByRole('button', { name: 'አማርኛ' }));
     await waitFor(() => expect(i18n.language).toBe('am'));
+  });
+
+  it('finds the country by itself when location is already allowed: no second question', async () => {
+    coder.iso1A2Code.mockReturnValueOnce('ET');
+    const getCurrentPosition = setGeo({ permission: 'granted', position: { latitude: 9.0192, longitude: 38.7525 } });
+    await openPicker();
+    await screen.findByText('Your area · Ethiopia');
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Suggest languages near you?')).toBeNull();
+    expect(localStorage.getItem('nb_lang_country')).toBe('ET');
+  });
+
+  it("uses the network's country, never the browser's en-US, when the device can't locate", async () => {
+    // The owner's case: location allowed, but the Mac couldn't give a position; browser language en-US.
+    net.country = 'ET';
+    setGeo({ permission: 'granted', errorCode: 2 });
+    await openPicker();
+    await screen.findByText('Your area · Ethiopia');
+    expect(screen.queryByText(/United States/)).toBeNull();
+    expect(screen.getByText(/couldn't share its location/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('does not ask or locate when location is blocked for the site', async () => {
+    net.country = 'KE';
+    const getCurrentPosition = setGeo({ permission: 'denied' });
+    await openPicker();
+    await screen.findByText('Your area · Kenya');
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(screen.queryByText('Suggest languages near you?')).toBeNull();
+  });
+
+  it('shows no "Your area" rather than guessing from the browser language', async () => {
+    await openPicker();
+    expect(screen.queryByText(/^Your area/)).toBeNull();
+    expect(screen.getByText('Spoken in many countries')).toBeInTheDocument();
   });
 });

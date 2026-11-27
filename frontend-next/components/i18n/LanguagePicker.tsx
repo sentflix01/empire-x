@@ -23,13 +23,13 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { useIsMobile } from '@/hooks/use-mobile';
 import { setChosenLanguage, TRANSLATED_LANGUAGES } from '@/lib/i18n';
 import {
-  allLanguages, countryByCode, countryFromBrowser, countryFromText, countryLanguages, countrySearchText,
+  allLanguages, countryByCode, countryFromText, countryLanguages, countrySearchText,
   flagSrc, languageSearchText, languagesFromBrowser, loadLanguageData, matches, suggestions,
   type LanguageData, type LanguageRow,
 } from '@/lib/languages';
 import {
-  declineLocation, detectCountryFromLocation, locationAsked, readLocationCountry, useChosenLanguage,
-  type ChosenLanguage,
+  declineLocation, detectCountryFromLocation, locationAsked, locationPermission, networkCountry,
+  readLocationCountry, useChosenLanguage, type ChosenLanguage, type LocationFailure,
 } from '@/lib/languages/preference';
 
 type Mode = 'country' | 'language';
@@ -95,15 +95,38 @@ function LanguagePanel({ chosen, profileLocation, onDone }: { chosen: ChosenLang
   const [mode, setMode] = useState<Mode>('language');
   const [openCountry, setOpenCountry] = useState<string | null>(null);
   const [locationCountry, setLocationCountry] = useState<string | null>(() => readLocationCountry());
-  const [askLocation, setAskLocation] = useState(() => !readLocationCountry() && !locationAsked());
+  const [netCountry, setNetCountry] = useState<string | null>(null);
+  // Shown only when the browser would have to ask; never when location is already allowed or blocked.
+  const [askLocation, setAskLocation] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [locationFailed, setLocationFailed] = useState(false);
+  const [failure, setFailure] = useState<LocationFailure | null>(null);
 
-  useEffect(() => { let live = true; void loadLanguageData().then((d) => { if (live) setData(d); }); return () => { live = false; }; }, []);
+  const locate = async () => {
+    setLocating(true);
+    setFailure(null);
+    const result = await detectCountryFromLocation();
+    setLocating(false);
+    setAskLocation(false);
+    if ('failure' in result) setFailure(result.failure); else setLocationCountry(result.country);
+  };
+
+  useEffect(() => {
+    let live = true;
+    void loadLanguageData().then((d) => { if (live) setData(d); });
+    void networkCountry().then((c) => { if (live) setNetCountry(c); });
+    // Location already allowed for this site (e.g. for Nearby): find the country by itself, no second question.
+    void locationPermission().then((state) => {
+      if (!live) return;
+      if (state === 'granted') void locate();
+      else if (state !== 'denied') setAskLocation(!readLocationCountry() && !locationAsked());
+    });
+    return () => { live = false; };
+  }, []);
 
   const browserTags = typeof navigator !== 'undefined' ? navigator.languages : undefined;
+  // Never the browser's language region: "en-US" says US almost everywhere.
   const viewerCountry = data
-    ? locationCountry ?? countryFromText(data, profileLocation) ?? countryFromBrowser(data, browserTags)
+    ? locationCountry ?? netCountry ?? countryFromText(data, profileLocation)
     : null;
   const suggested = useMemo(() => (data
     ? suggestions(data, {
@@ -111,15 +134,6 @@ function LanguagePanel({ chosen, profileLocation, onDone }: { chosen: ChosenLang
       preferred: [...(chosen ? [chosen.lang] : []), ...languagesFromBrowser(data, browserTags)],
     })
     : { yourArea: [], global: [] }), [data, viewerCountry, chosen, browserTags]);
-
-  const useLocation = async () => {
-    setLocating(true);
-    setLocationFailed(false);
-    const country = await detectCountryFromLocation();
-    setLocating(false);
-    setAskLocation(false);
-    if (country) setLocationCountry(country); else setLocationFailed(true);
-  };
 
   const pick = (row: LanguageRow) => {
     if (!data) return;
@@ -176,7 +190,7 @@ function LanguagePanel({ chosen, profileLocation, onDone }: { chosen: ChosenLang
           <p className="flex items-center gap-1.5 font-semibold"><MapPin className="h-4 w-4 text-primary" aria-hidden />{t('languagePicker.locationTitle')}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{t('languagePicker.locationBody')}</p>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={useLocation} disabled={locating} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <button type="button" onClick={locate} disabled={locating} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               {locating && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
               {locating ? t('languagePicker.locating') : t('languagePicker.useLocation')}
             </button>
@@ -186,7 +200,21 @@ function LanguagePanel({ chosen, profileLocation, onDone }: { chosen: ChosenLang
           </div>
         </div>
       )}
-      {locationFailed && <p role="status" className="border-b border-border px-3 py-2 text-xs text-muted-foreground">{t('languagePicker.locationFailed')}</p>}
+      {!askLocation && locating && (
+        <p role="status" className="flex items-center gap-1.5 border-b border-border px-3 py-2 text-xs text-muted-foreground">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> {t('languagePicker.locating')}
+        </p>
+      )}
+      {failure && (
+        <div role="status" className="border-b border-border px-3 py-2 text-xs text-muted-foreground">
+          <p>{t(`languagePicker.locationFailed.${failure === 'lookup' || failure === 'unsupported' ? 'other' : failure}`)}</p>
+          {failure !== 'denied' && failure !== 'unsupported' && (
+            <button type="button" onClick={locate} className="mt-1 font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              {t('languagePicker.tryAgain')}
+            </button>
+          )}
+        </div>
+      )}
 
       <CommandInput value={query} onValueChange={setQuery} placeholder={String(t('languagePicker.search'))} aria-label={String(t('languagePicker.search'))} />
 

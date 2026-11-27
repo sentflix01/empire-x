@@ -6,10 +6,15 @@
  * - The choice ({ lang, country }) is kept in localStorage by
  *   setChosenLanguage() in lib/i18n.ts; the app itself switches only between
  *   the translated languages (English, Amharic).
- * - The country for "Your area" comes, in order, from: the visitor's own
- *   location, only after they accept, looked up on the device and kept as a
- *   country code (coordinates are never stored or sent); the country in their
- *   profile's location text; the region of their browser language.
+ * - The country for "Your area" comes, in order, from:
+ *   1. the device's location, looked up on the device and kept only as a
+ *      country code (coordinates are never stored or sent). When the visitor
+ *      has already allowed location for this site, this runs by itself;
+ *      otherwise only after they tap "Use my location";
+ *   2. their network's country (app/geo/country, from Vercel's edge);
+ *   3. the country in their profile's location text.
+ *   The browser's language region (en-US) is never used: most browsers say
+ *   "US" wherever the visitor is (owner report, 27 Nov 2026).
  */
 import { useEffect, useState } from 'react';
 import i18n, { LANGUAGE_PREF_EVENT, LANGUAGE_PREF_KEY, TRANSLATED_DISPLAY } from '@/lib/i18n';
@@ -82,26 +87,61 @@ export function declineLocation(): void {
   safeSet(LOCATION_ASKED_KEY, 'no');
 }
 
+export type LocationPermission = 'granted' | 'denied' | 'prompt' | 'unknown';
+
+/** Whether this site may already read the location, without asking (Permissions API). */
+export async function locationPermission(): Promise<LocationPermission> {
+  try {
+    const status = await navigator.permissions?.query({ name: 'geolocation' as PermissionName });
+    return status ? (status.state as LocationPermission) : 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+export type LocationFailure = 'denied' | 'unavailable' | 'timeout' | 'unsupported' | 'lookup';
+export type LocationResult = { country: string } | { country: null; failure: LocationFailure };
+
 /**
- * Asks the browser for the visitor's position (the browser shows its own
- * permission prompt), turns it into a country code on the device, and keeps
- * only that code. Resolves to null when refused, unavailable or at sea.
+ * Reads the visitor's position (the browser asks first if it hasn't been
+ * allowed yet), turns it into a country code on the device, and keeps only
+ * that code. On failure, says why, so the picker can explain it.
  */
-export function detectCountryFromLocation(): Promise<string | null> {
+export function detectCountryFromLocation(): Promise<LocationResult> {
   safeSet(LOCATION_ASKED_KEY, 'yes');
-  if (typeof navigator === 'undefined' || !navigator.geolocation) return Promise.resolve(null);
+  if (typeof navigator === 'undefined' || !navigator.geolocation) return Promise.resolve({ country: null, failure: 'unsupported' });
   return new Promise((resolve) => {
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         try {
           const { iso1A2Code } = await import('@rapideditor/country-coder');
           const code = iso1A2Code([coords.longitude, coords.latitude]);
-          if (code && /^[A-Z]{2}$/.test(code)) { safeSet(LOCATION_COUNTRY_KEY, code); resolve(code); return; }
-        } catch { /* lookup failed: fall back below */ }
-        resolve(null);
+          if (code && /^[A-Z]{2}$/.test(code)) { safeSet(LOCATION_COUNTRY_KEY, code); resolve({ country: code }); return; }
+        } catch { /* lookup failed: reported below */ }
+        resolve({ country: null, failure: 'lookup' });
       },
-      () => resolve(null),
-      { timeout: 10000, maximumAge: 60 * 60 * 1000 },
+      (err) => resolve({ country: null, failure: err.code === 1 ? 'denied' : err.code === 3 ? 'timeout' : 'unavailable' }),
+      // Laptops locate by Wi-Fi, which can take several seconds.
+      { timeout: 15000, maximumAge: 30 * 60 * 1000 },
     );
   });
+}
+
+const NETWORK_COUNTRY_KEY = 'nb_net_country';
+
+/** The country of the visitor's network (Vercel edge), once per browser session; null when unknown. */
+export async function networkCountry(): Promise<string | null> {
+  try {
+    const cached = sessionStorage.getItem(NETWORK_COUNTRY_KEY);
+    if (cached !== null) return /^[A-Z]{2}$/.test(cached) ? cached : null;
+  } catch { /* storage blocked */ }
+  try {
+    const res = await fetch('/geo/country', { cache: 'no-store' });
+    const { country } = (await res.json()) as { country?: unknown };
+    const code = typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : null;
+    try { sessionStorage.setItem(NETWORK_COUNTRY_KEY, code ?? ''); } catch { /* storage blocked */ }
+    return code;
+  } catch {
+    return null;
+  }
 }
