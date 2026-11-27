@@ -1345,6 +1345,7 @@ items in the open list until confirmed.
 - **Why:** The owner asked for a simpler, platform-style navigation: one place to switch the feed, fewer top-level items, and Explore's content is already covered by Friends, Businesses and Marketplace.
 - **Safety:** Behind the `navigation_v2` flag (on by default); off restores the earlier layout without a deploy. Public check `GET /api/flags/navigation-v2`.
 - **Consequences:** Code: `frontend-next/components/layout/AppLayout.tsx`, `components/feed/FeedModeTabs.tsx`, `views/Home.tsx`, `components/PageGuide.tsx` (new "Social or Business" step); `backend/lib/featureFlags.ts`, `routes/flags.ts`. Tests: `frontend-next/test/layout/navigationV2.test.tsx`, `test/feed/feedModeTabs.test.tsx`, `backend/test/db/navigationFlag.db.test.js`. New labels' Amharic drafts: `frontend-next/locales/review/am-2026-11-26.csv`.
+- **Update 2026-11-27 (owner):** One Settings on phones. The bottom bar's **Settings** opens the settings menu (Language, Theme, Account Settings, Analytics, Admin Panel for admins; guests get Language and Theme) that used to sit behind a second Settings button in the More drawer's footer; the footer keeps only **Log out** (or Sign in). `/settings` already redirects to Account Settings, so nothing is lost. Code: `components/layout/PhoneSettingsMenu.tsx`. Flag off keeps the earlier drawer footer.
 
 ### 2026-11-26 — Language picker: by country or by language, with flags and nearby suggestions
 
