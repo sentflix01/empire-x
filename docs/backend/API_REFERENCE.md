@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **391** across **56** mounted modules · Generated: 2026-11-26
+> Endpoints: **392** across **56** mounted modules · Generated: 2026-11-27
 
 | Legend | Meaning |
 |---|---|
@@ -35,7 +35,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`docs`](#docs) (1)
 - [`externalSources`](#externalsources) (9)
 - [`feed`](#feed) (1)
-- [`flags`](#flags) (7)
+- [`flags`](#flags) (8)
 - [`friends`](#friends) (1)
 - [`hashtags`](#hashtags) (3)
 - [`internalJobs`](#internaljobs) (1)
@@ -300,9 +300,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/stories` | ⚪ optional | routes/flags.ts:17 |
 | `GET` | `/api/flags/business-type-picker` | ⚪ optional | routes/flags.ts:24 |
 | `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:31 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:37 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:51 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:58 |
+| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:38 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:44 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:58 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:65 |
 
 ## friends — friends
 
