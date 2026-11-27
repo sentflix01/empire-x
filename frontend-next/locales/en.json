@@ -1057,5 +1057,29 @@
         "desc": "Course listings, instructors and enrollment questions"
       }
     }
+  },
+  "languagePicker": {
+    "choose": "Choose language",
+    "current": "Language: {{name}}",
+    "title": "Language",
+    "quick": "Quick switch",
+    "search": "Search a country or language",
+    "browse": "Browse",
+    "byLanguage": "By language",
+    "byCountry": "By country",
+    "yourArea": "Your area · {{country}}",
+    "global": "Spoken in many countries",
+    "allLanguages": "All languages",
+    "allCountriesHeading": "All countries",
+    "allCountries": "All countries",
+    "noResults": "No country or language matches.",
+    "loading": "Loading languages…",
+    "locationTitle": "Suggest languages near you?",
+    "locationBody": "We use your location once to find your country. Only the country is kept, on this device.",
+    "useLocation": "Use my location",
+    "locating": "Finding your country…",
+    "notNow": "Not now",
+    "locationFailed": "Couldn't find your country. Suggestions use your profile and browser language instead.",
+    "notTranslated": "{{name}} isn't translated yet, so the app stays in English for now. Your choice is saved."
   }
 }

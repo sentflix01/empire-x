@@ -4870,6 +4870,31 @@
         "x-source": "backend/routes/flags.ts:31"
       }
     },
+    "/api/flags/language-picker": {
+      "get": {
+        "operationId": "get_flags_language_picker",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/language-picker",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:38"
+      }
+    },
     "/api/flags": {
       "get": {
         "operationId": "get_flags",
@@ -4894,7 +4919,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:37"
+        "x-source": "backend/routes/flags.ts:44"
       }
     },
     "/api/flags/{name}": {
@@ -4934,7 +4959,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:51"
+        "x-source": "backend/routes/flags.ts:58"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -4978,7 +5003,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:58"
+        "x-source": "backend/routes/flags.ts:65"
       }
     },
     "/api/friends/mutual": {

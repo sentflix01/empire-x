@@ -60,6 +60,8 @@ const DEFAULT_FLAGS = {
   business_type_picker:  { enabled: true,  rollout: 100, description: 'Create/Edit Business picks Category › Subcategory › Type, and Studio\'s template step shows the same groups. Off: the older 9-category grid; saved data is kept' },
   // Navigation redesign (DECISIONS 2026-11-26). Off restores the earlier sidebar, bottom bar and Home pill.
   navigation_v2:         { enabled: true,  rollout: 100, description: 'Social | Business tabs at the top of the feed; sidebar top Home, Profile, Messages (Friends, Businesses, Marketplace under Discover); phone bottom bar More, Businesses, Friends, Marketplace, Settings. Off: the earlier navigation' },
+  // Language picker in the top bar (DECISIONS 2026-11-26). Off hides it; English ⇄ Amharic stays in Settings.
+  language_picker:       { enabled: true,  rollout: 100, description: 'Top-bar language picker: by country or by language, with flags, suggestions from location (with consent) or profile/browser. Only English and Amharic translate the app today. Off: hidden; the English ⇄ Amharic switch stays in Settings' },
 } as const satisfies Record<string, FlagDefinition>;
 
 // ── In-process flag cache ─────────────────────────────────────────────────────

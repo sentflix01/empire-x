@@ -27,3 +27,7 @@ How to review (any spreadsheet app; keep the file as UTF-8 CSV):
 The script refuses rows whose placeholders differ from the English and keys
 that no longer exist. `--all-drafts` applies every draft, for a preview build
 only.
+
+`am-2026-11-27.csv` holds draft Amharic for the 23 strings of the language
+picker (`languagePicker.*`). Language and country names come from CLDR and
+need no review.

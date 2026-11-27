@@ -34,6 +34,13 @@ router.get('/navigation-v2', optionalAuth, async (req: Request, res: Response) =
   } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
 });
 
+// Same kind of check for the top-bar language picker.
+router.get('/language-picker', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    res.json({ name: 'language_picker', enabled_for_user: await isEnabled('language_picker', req.user?.id ?? null) });
+  } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+});
+
 router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const all = await getAllFlags();

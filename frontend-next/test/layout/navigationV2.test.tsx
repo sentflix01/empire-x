@@ -24,6 +24,7 @@ vi.mock('@/lib/useMessagesBadge', () => ({ useMessagesBadge: () => ({ chats: 3 }
 vi.mock('@/lib/socket', () => ({ connectSocket: vi.fn(), disconnectSocket: vi.fn(), resetSocket: vi.fn(), getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn().mockResolvedValue({ data: [] }) } }));
 vi.mock('@/lib/api/entities', () => ({ entities: { UserProfile: { filter: vi.fn().mockResolvedValue([{ id: 'p1' }]) } } }));
+vi.mock('@/components/i18n/LanguagePicker', () => ({ default: () => <button type="button">Choose language</button> }));
 vi.mock('@/components/PushPermissionBanner', () => ({ default: () => null }));
 vi.mock('@/components/layout/WorkspaceSwitcher', () => ({ default: () => null }));
 vi.mock('@/lib/ProfileViewContext', () => ({
@@ -61,10 +62,11 @@ describe('navigation_v2 on', () => {
     expect(within(bar).queryByRole('button', { name: /Social Feed|Business Feed/ })).toBeNull();
   });
 
-  it('has no Messages icon in the top bar', () => {
+  it('has the language picker, not the Messages icon, in the top bar', () => {
     render(<AppLayout><p>page</p></AppLayout>);
     const header = screen.getByRole('banner');
     expect(within(header).queryByRole('link', { name: /^Messages/ })).toBeNull();
+    expect(within(header).getByRole('button', { name: 'Choose language' })).toBeInTheDocument();
   });
 });
 

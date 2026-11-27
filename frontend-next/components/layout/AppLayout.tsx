@@ -22,6 +22,7 @@ import { useProfileView } from "@/lib/ProfileViewContext";
 import { useAppStore } from "@/store";
 import { isGuestBrowsablePath } from "@/lib/publicPaths";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import LanguagePicker from "@/components/i18n/LanguagePicker";
 import { HEX, IDENTITY } from '@/lib/colorTokens';
 import { isServerRenderedPublicPage } from '@/lib/serverRenderedPages';
 // AccountSettings popup replaced by /settings navigation
@@ -240,6 +241,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   // Friends/Businesses/Marketplace under Discover, Social | Business tabs on the feed,
   // phone bottom bar More/Businesses/Friends/Marketplace/Settings. Off: the earlier layout.
   const navV2 = useFeatureFlag('navigation-v2', true);
+  // Language picker in the top bar on every device, where the Messages icon was (DECISIONS 2026-11-26).
+  const languagePickerOn = useFeatureFlag('language-picker', true);
 
   const tr = (key: string) => String(t(key));
   const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? 'Account' : 'Guest');
@@ -256,7 +259,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const [drawerSettingsOpen, setDrawerSettingsOpen] = useState(false);
   const [, setHomeTabsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [userProfile, setUserProfile] = useState<{ avatar_url?: string; cover_url?: string } | null>(null);
+  const [userProfile, setUserProfile] = useState<{ avatar_url?: string; cover_url?: string; location?: string } | null>(null);
   // Prefer the most recent profile fetch; fall back to the /me response so the
   // avatar is available immediately on login without waiting for a second API call.
   const avatarUrl = userProfile?.avatar_url || user?.avatar_url || '';
@@ -355,7 +358,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
         const p = profiles[0];
         const av = Array.isArray(p.avatar_url) ? p.avatar_url[0] : p.avatar_url;
         const cv = Array.isArray(p.cover_url) ? p.cover_url[0] : p.cover_url;
-        setUserProfile({ avatar_url: av || '', cover_url: cv || '' });
+        // The profile's location text lets the language picker suggest languages without asking for location.
+        setUserProfile({ avatar_url: av || '', cover_url: cv || '', location: typeof p.location === 'string' ? p.location : '' });
       }
     }).catch(() => {});
 
@@ -558,6 +562,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <ShoppingCart className="w-5 h-5 text-muted-foreground" />
                   {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
                 </Link>
+                {languagePickerOn && <LanguagePicker profileLocation={userProfile?.location} />}
                 {/* navigation_v2: Messages moves to the sidebar / More (its unread count shows on More). */}
                 {!navV2 && (
                 <Link href="/messages" className="relative p-2 rounded-full hover:bg-secondary transition-colors md:hidden"
@@ -581,6 +586,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               </>
             ) : (
               <>
+                {languagePickerOn && <LanguagePicker />}
                 <Link
                   href="/landing"
                   className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm"
