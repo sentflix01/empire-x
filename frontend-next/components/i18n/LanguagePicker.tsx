@@ -1,23 +1,24 @@
 'use client';
 /**
- * Language picker in the top bar (language_picker flag, DECISIONS 2026-11-26).
+ * Language picker (language_picker flag, DECISIONS 2026-11-26), opened from
+ * Settings → Language (owner, 28 Nov 2026: one language control in the app,
+ * not a second one in the top bar; the landing page keeps its EN ⇄ አማ switch).
  *
- * The button shows 🌐 until the visitor chooses, then the chosen language's
- * short form (አማ, OM, EN). It opens a popover (desktop) or a bottom sheet
- * (phones) with, in order: the English ⇄ አማርኛ quick switch; an optional
- * "Suggest languages near you?" prompt; Your area (main language + 2 more);
- * Spoken in many countries; then everything By country or By language, with
- * search. Every row: flag · country code · CODE (short) native name.
+ * A dialog (desktop) or bottom sheet (phones) with, in order: the English ⇄
+ * አማርኛ quick switch; an optional "Suggest languages near you?" prompt; Your
+ * area (main language + 2 more); Spoken in many countries; then everything By
+ * country or By language, with search. Every row: flag · country code ·
+ * CODE (short) native name.
  *
  * Only English and Amharic translate the app today; other choices are saved
  * and the app stays in English with a short note.
  */
-import React, { forwardRef, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronLeft, Globe, Loader2, MapPin } from 'lucide-react';
+import { Check, ChevronLeft, Loader2, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -34,59 +35,49 @@ import {
 
 type Mode = 'country' | 'language';
 
-export default function LanguagePicker({ profileLocation }: { profileLocation?: string | null }) {
+/** The chosen language's short form for a Settings row (አማ, OM, EN); the app's language before any choice. */
+export function useLanguageShort(): string {
+  const { i18n } = useTranslation();
+  const chosen = useChosenLanguage();
+  return chosen?.short ?? (i18n.language === 'am' ? 'አማ' : 'EN');
+}
+
+export default function LanguagePickerDialog({
+  open,
+  onOpenChange,
+  profileLocation,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  profileLocation?: string | null;
+}) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const chosen = useChosenLanguage();
-  const [open, setOpen] = useState(false);
-
-  const label = chosen ? String(t('languagePicker.current', { name: chosen.native })) : String(t('languagePicker.choose'));
-  const panel = <LanguagePanel chosen={chosen} profileLocation={profileLocation} onDone={() => setOpen(false)} />;
+  const title = String(t('languagePicker.title'));
+  const panel = <LanguagePanel chosen={chosen} profileLocation={profileLocation} onDone={() => onOpenChange(false)} />;
 
   if (isMobile) {
     return (
-      <>
-        <PickerButton chosen={chosen} label={label} onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" />
-        <Drawer open={open} onOpenChange={setOpen}>
-          {/* Modal sheet: aria-modal also hides the floating guide/assistant buttons over it (globals.css). */}
-          <DrawerContent className="max-h-[85dvh]" aria-modal="true">
-            <DrawerTitle className="px-4 pt-2 text-base font-semibold">{t('languagePicker.title')}</DrawerTitle>
-            {open && panel}
-          </DrawerContent>
-        </Drawer>
-      </>
+      <Drawer open={open} onOpenChange={onOpenChange}>
+        {/* Modal sheet: aria-modal also hides the floating guide/assistant buttons over it (globals.css). */}
+        <DrawerContent className="max-h-[85dvh]" aria-modal="true">
+          <DrawerTitle className="px-4 pt-2 text-base font-semibold">{title}</DrawerTitle>
+          {open && panel}
+        </DrawerContent>
+      </Drawer>
     );
   }
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild><PickerButton chosen={chosen} label={label} /></PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="w-[23rem] max-w-[calc(100vw-2rem)] p-0" aria-label={String(t('languagePicker.title'))}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent aria-modal="true" className="max-w-[23rem] gap-0 overflow-hidden p-0 sm:rounded-2xl">
+        <DialogTitle className="px-4 pb-1 pt-4 text-base font-semibold">{title}</DialogTitle>
+        <DialogDescription className="sr-only">{title}</DialogDescription>
         {open && panel}
-      </PopoverContent>
-    </Popover>
+      </DialogContent>
+    </Dialog>
   );
 }
-
-/** 🌐 until a language is chosen, then its short form (አማ, OM, EN). */
-const PickerButton = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { chosen: ChosenLanguage | null; label: string }>(
-  function PickerButton({ chosen, label, className, ...props }, ref) {
-    return (
-      <button
-        ref={ref}
-        type="button"
-        aria-label={label}
-        title={label}
-        data-testid="language-picker-button"
-        className={`relative flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${className ?? ''}`}
-        {...props}
-      >
-        {chosen
-          ? <span aria-hidden className="text-xs font-bold leading-none text-foreground">{chosen.short}</span>
-          : <Globe className="h-5 w-5" aria-hidden />}
-      </button>
-    );
-  },
-);
 
 function LanguagePanel({ chosen, profileLocation, onDone }: { chosen: ChosenLanguage | null; profileLocation?: string | null; onDone: () => void }) {
   const { t } = useTranslation();

@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import React from 'react';
+import React, { useState } from 'react';
 import i18n from '@/lib/i18n';
 
 const toastFn = vi.hoisted(() => vi.fn());
@@ -13,7 +13,19 @@ vi.mock('next/image', () => ({ default: (props: Record<string, unknown>) => <spa
 const coder = vi.hoisted(() => ({ iso1A2Code: vi.fn(() => 'KE') }));
 vi.mock('@rapideditor/country-coder', () => coder);
 
-import LanguagePicker from '@/components/i18n/LanguagePicker';
+import LanguagePickerDialog, { useLanguageShort } from '@/components/i18n/LanguagePicker';
+
+/** Settings → Language, as in the app: the row shows the short form and opens the picker. */
+function SettingsLanguageRow(props: { profileLocation?: string }) {
+  const [open, setOpen] = useState(false);
+  const short = useLanguageShort();
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>Language {short}</button>
+      <LanguagePickerDialog open={open} onOpenChange={setOpen} {...props} />
+    </>
+  );
+}
 
 // jsdom has no layout: cmdk scrolls the active option into view, Radix measures the popover.
 Element.prototype.scrollIntoView = function scrollIntoView() {};
@@ -47,18 +59,22 @@ beforeEach(async () => {
 });
 
 async function openPicker(props: { profileLocation?: string } = {}) {
-  render(<LanguagePicker {...props} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Choose language' }));
+  render(<SettingsLanguageRow {...props} />);
+  expect(screen.queryByPlaceholderText('Search a country or language')).toBeNull();
+  expect(screen.getByRole('button', { name: /^Language/ })).toHaveTextContent(i18n.language === 'am' ? 'Language አማ' : 'Language EN');
+  fireEvent.click(screen.getByRole('button', { name: /^Language/ }));
   await screen.findByPlaceholderText('Search a country or language');
 }
 const option = (name: RegExp) => screen.getAllByRole('option').find((o) => name.test(o.textContent ?? ''))!;
 
-describe('LanguagePicker', () => {
-  it('shows the globe until a language is chosen, then its short form', async () => {
+describe('Language picker (Settings → Language)', () => {
+  it("Settings' Language row shows the app language until one is chosen, then the chosen short form", async () => {
     await openPicker({ profileLocation: 'Addis Ababa, Ethiopia' });
     expect(screen.getByText('Your area · Ethiopia')).toBeInTheDocument();
     fireEvent.click(option(/^ETAM \(አማ\) አማርኛ/));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Language: አማርኛ' })).toHaveTextContent('አማ'));
+    // Choosing closes the picker; the row then shows the choice.
+    await waitFor(() => expect(screen.queryByPlaceholderText('Search a country or language')).toBeNull());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Language/ })).toHaveTextContent('Language አማ'));
     // The app switches once the Amharic words have loaded.
     await waitFor(() => expect(i18n.language).toBe('am'));
     expect(JSON.parse(localStorage.getItem('nb_language_pref')!)).toMatchObject({ lang: 'am', country: 'ET', short: 'አማ' });
@@ -72,7 +88,8 @@ describe('LanguagePicker', () => {
     fireEvent.click(option(/^ETEthiopia/));
     expect(option(/^ETOM \(OM\) Oromoo/)).toBeInTheDocument();
     fireEvent.click(option(/^ETOM \(OM\) Oromoo/));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Language: Oromoo' })).toHaveTextContent('OM'));
+    await waitFor(() => expect(screen.queryByPlaceholderText('Search a country or language')).toBeNull());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Language/ })).toHaveTextContent('Language OM'));
     // Oromo is not translated yet: the app stays in English and says so.
     expect(i18n.language).toBe('en');
     expect(toastFn).toHaveBeenCalledWith(expect.stringMatching(/Oromoo isn't translated yet/));

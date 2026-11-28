@@ -1059,8 +1059,6 @@
     }
   },
   "languagePicker": {
-    "choose": "Choose language",
-    "current": "Language: {{name}}",
     "title": "Language",
     "quick": "Quick switch",
     "search": "Search a country or language",

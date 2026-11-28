@@ -1,6 +1,4 @@
 key,english,amharic_draft,status,amharic_final
-languagePicker.choose,Choose language,ቋንቋ ይምረጡ,,
-languagePicker.current,Language: {{name}},ቋንቋ፦ {{name}},,
 languagePicker.title,Language,ቋንቋ,,
 languagePicker.quick,Quick switch,ፈጣን ቅየራ,,
 languagePicker.search,Search a country or language,አገር ወይም ቋንቋ ይፈልጉ,,
