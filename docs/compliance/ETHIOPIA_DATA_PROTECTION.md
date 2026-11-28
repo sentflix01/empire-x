@@ -101,7 +101,7 @@
 | Data Type | Collected? | Legal Basis | Safeguards |
 |-----------|------------|-------------|------------|
 | **Biometric (liveness)** | Yes | Explicit Consent (Art. 7(1)(a)) | AES-256-GCM, auto-delete post-verification |
-| **Health** | No | — | — |
+| **Health** | No (see note) | — | Booking at a health business asks no health details and its note field warns not to add any (DECISIONS 2026-11-28). **Open:** the booking itself (e.g. at an addiction-treatment centre) can reveal health information and orders have no retention period yet — owner decision pending |
 | **Racial/Ethnic** | No | — | — |
 | **Political/Religious** | No | — | — |
 | **Genetic** | No | — | — |

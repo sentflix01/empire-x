@@ -184,8 +184,11 @@ try {
           note(site.key, 'date and time picker offered', (await dlg.locator('input[type="date"], [data-testid="slot-list"]').count()) > 0);
           await page.screenshot({ path: path.join(OUT, `${site.key}-book-1440.png`) });
           if (AFTER && serviceId) {
-            const day = dlg.locator('[data-testid="slot-day"]').nth(1);
-            if (await day.count()) await day.click();
+            // Try the next days until one has free times (the test hours close on Sundays).
+            for (let d = 1; d < 5 && !(await dlg.locator('[data-testid="slot-list"] button').count()); d++) {
+              await dlg.locator('[data-testid="slot-day"]').nth(d).click();
+              await page.waitForTimeout(800);
+            }
             const slot = dlg.locator('[data-testid="slot-list"] button:not([disabled])').first();
             note(site.key, 'free time slots listed', await slot.count());
             if (await slot.count()) {

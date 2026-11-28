@@ -1328,6 +1328,50 @@ items in the open list until confirmed.
 - **Why:** The 9 older categories were too coarse for owners to find a fitting template; a flat list of 30 types per category is hard to scan, so a middle level keeps each choice to about 10 options (progressive disclosure), and search serves owners who already know their type.
 - **Consequences:** Code: `frontend-next/lib/businessTaxonomy.ts`, `lib/businessLayouts.ts`, `components/business/BusinessTypePicker.tsx`, `views/BusinessCreate.tsx`, `lib/businessSectionsOnSave.ts`; `backend/lib/businessTaxonomy.ts`, `routes/businesses.ts`, `routes/search.ts` (also matches the type), `db/migrate92.js`. Tests: `frontend-next/test/business/businessTaxonomy.test.tsx` (every Studio type grouped once), `test/businessTemplateClaims.test.ts` (layouts make no claims), `backend/__tests__/businessTaxonomy.test.ts`, `backend/test/db/businessType.db.test.js`. Existing businesses keep their sections and template until the owner picks another template; on edit, changing the category or type never swaps the template by itself, and the owner's own sections are saved untouched (they are no longer re-filled with the business name). Cards, lists and search show one label, `businessTypeLabel()` (`frontend-next/lib/businessTypeLabel.ts`): the type, else the main category, else the older category's label, never a raw key. Follow-up the same day: Showroom Studio's template step uses the same subcategory chips (`components/business/SubcategoryChips.tsx`) with an "All" chip; search breaks ties by `POPULAR_TYPES` ("coffee" → Coffee Shop first); the unused 20-category list (`lib/showroomTaxonomy.ts`, `components/showroom/CategoryWizard.tsx`) was removed and Trade Secret #5 updated; all picker and layout wording is in `businessType.*` translation keys, with Amharic drafts in `frontend-next/locales/review/am-2026-11-25.csv` awaiting a native speaker (type names stay English, as in Studio). Shipped behind the `business_type_picker` flag (on by default; CONTRIBUTING: new features ship behind a flag): off brings back the older 9-category grid on Create/Edit Business (`components/business/LegacyCategoryPicker.tsx`) and hides Studio's groups, without a deploy; saved data is kept and the server still accepts the new fields. Public check `GET /api/flags/business-type-picker`; frontend hook `lib/useFeatureFlag.ts` (also used by stories).
 
+### 2026-11-28 — Health & Medical: service-only reviews, appointment booking without health details
+
+- **Status:** Accepted (owner, 28 Nov 2026: "Service-only reviews", "No health details", build all recommended items)
+- **Decision owner:** Project owner
+- **Finding:** Health & Medical audit (`note/2026-11-28-health-medical-audit/REPORT.md`, F-001 to F-007).
+  - All 30 types started from one sample with outcome and invented claims.
+  - Booking was a sign-in-only chat message.
+  - Mandatory reviews could publish treatment-outcome testimonials. The Ministry of Health Directive No. 1134/2026 on health-service advertising, as reported by The Reporter (full text not found), bans these in advertising, websites included.
+- **Decision:**
+  - **Reviews on Health & Medical businesses describe the service only.**
+    - Stars still count.
+    - The form asks about waiting time, staff, cleanliness and communication.
+    - Comments with treatment-outcome, cure or superiority wording (English and Amharic) are refused when posted and hidden on older reviews (`backend/lib/healthReviews.ts`).
+    - **To revisit after a legal review** of the directive, including whether the platform, as the publisher, carries duties of its own.
+  - **Booking asks no health details.**
+    - It asks for name, phone, email, service, time and an optional practical note that says not to include medical details.
+    - The position "health data is not collected" (`docs/compliance/ETHIOPIA_DATA_PROTECTION.md`) stays true.
+  - **Appointment booking is generic** (any business with bookable services). It is built on the direct-order flow: one order per booking, with the private link, paying the business, expiry and reviews.
+    - A booking is held until a day after its time, so "pay at the visit" works.
+    - The business marks Attended (completed) or No-show.
+    - Guests cancel before the time.
+    - The business row is locked while a slot is re-checked, so there is no double booking.
+    - Visitors see free times only, never how full a business is.
+    - Times are Addis Ababa local time (UTC+3).
+  - **Reminders** go about 24 hours before, once (claimed atomically), by email and in-app/Telegram.
+  - **Health starter content** per type with no claims; a category registry (`frontend-next/lib/starterContent.ts`) replaces the Business & Commerce-only wiring.
+- **Flags (all on):** `health_starter_content`, `health_service_reviews`, `appointment_booking`, `appointment_reminders`. The unused `business_hours` flag was removed.
+- **Open for the owner (not decided here):**
+  1. A legal review of Directive 1134/2026 and of the platform's role.
+  2. A booking at a health business can itself reveal health information (for example addiction treatment), and orders have no retention or deletion period. Decide one with a data-protection review (Proclamation 1321/2024 treats health data as sensitive).
+  3. Class seat counts and staff calendars.
+  4. Online lab results (health data).
+- **Consequences:**
+  - Code:
+    - `backend/db/migrate94.js`
+    - `backend/lib/slotAvailability.ts`, `backend/lib/appointmentReminders.ts`, `backend/lib/healthReviews.ts`
+    - `backend/routes/businessAppointments.ts`, `backend/routes/directOrders.ts` (appointments, cancel, attended, no-show)
+    - `frontend-next/components/appointments/*`, `frontend-next/lib/healthStarterContent.ts`
+  - Tests:
+    - `backend/test/db/appointments.db.test.js`, `backend/test/db/healthReviews.db.test.js`
+    - `frontend-next/test/appointments/appointmentBooking.test.tsx`, `frontend-next/test/business/healthStarterContent.test.ts`
+  - API: `docs/backend/API.md`
+  - Scheduler: `appointment-reminders` in `routes/internalJobs.ts` and `.github/workflows/scheduled-jobs.yml`
+
 ### 2026-11-28 — Business & Commerce checkout: baskets, coupons, delivery zones and options
 
 - **Status:** Accepted (owner, 27 Nov 2026: "Real starter content, Variants + coupons, Delivery options + SEO, Multi-item checkout" for the first batch)

@@ -1,5 +1,9 @@
 # Project Brain Changelog
 
+## 2026-11-28 — Health & Medical audit and appointment booking
+
+- Registered the Health & Medical audit (`note/2026-11-28-health-medical-audit/`) and its decision (DECISIONS 2026-11-28, service-only reviews and booking without health details).
+
 ## 2026-11-28 — Business & Commerce audit and developer platform plan
 
 - Registered the Business & Commerce audit (`note/2026-11-27-business-commerce-audit/`) and the checkout decision (DECISIONS 2026-11-28).
