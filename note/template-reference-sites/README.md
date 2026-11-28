@@ -7,6 +7,16 @@ Two real websites for each of the 300 business types in `frontend-next/lib/busin
 - **⚠ = less sure:** 56 links (smaller or local businesses) are the most likely to have moved or closed. Check these first.
 - `sites.csv` in this folder has the same data for a spreadsheet.
 
+## How each category is reviewed
+
+The categories are reviewed one at a time (Business & Commerce 27 Nov 2026, Health & Medical and Beauty &
+Personal Care 28 Nov 2026). Until all 300 types are done, every review separates two kinds of builder
+(`project-brain/DECISIONS.md`, "Category template reviews: two kinds of builder"):
+
+- **A. No-code owner** (template or builder sections): implemented in that category's batch.
+- **B. Skilled developer or enterprise** (own landing page or mini app in the business feed): a plan only, in
+  `docs/product/DEVELOPER_PLATFORM_PLAN.md`, built in the future.
+
 ## Business & Commerce
 
 ### Fashion & Lifestyle
