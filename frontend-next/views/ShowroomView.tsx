@@ -199,6 +199,9 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
     loadShowroom();
   }, [loadShowroom]);
 
+  // The catalogue shows this site's business, not every business of its owner (audit F-007).
+  const siteBusinessId = typeof showroom?.business_id === 'string' ? showroom.business_id : null;
+
   useEffect(() => {
     const ownerId = showroom?.owner_id;
     if (!ownerId) return;
@@ -212,6 +215,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
       void entities.Product.filterPage({
           seller_id: ownerId,
           status: 'active',
+          ...(siteBusinessId ? { for_business: siteBusinessId } : {}),
           ...(productSearch.trim() ? { search: productSearch.trim() } : {}),
           ...(productCategory ? { category: productCategory } : {}),
         }, '-created_at', 24).then(({ items, nextCursor }) => {
@@ -238,7 +242,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
       window.clearTimeout(timer);
       if (catalogRequestId.current === requestId) catalogRequestId.current += 1;
     };
-  }, [showroom?.owner_id, productSearch, productCategory]);
+  }, [showroom?.owner_id, siteBusinessId, productSearch, productCategory]);
 
   const loadMoreProducts = useCallback(async () => {
     const ownerId = showroom?.owner_id;
@@ -251,6 +255,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
       const { items, nextCursor } = await entities.Product.filterPage({
         seller_id: ownerId,
         status: 'active',
+        ...(siteBusinessId ? { for_business: siteBusinessId } : {}),
         ...(productSearch.trim() ? { search: productSearch.trim() } : {}),
         ...(productCategory ? { category: productCategory } : {}),
       }, '-created_at', 24, cursor);
@@ -267,7 +272,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
     } finally {
       if (catalogRequestId.current === requestId) setProductsLoadingMore(false);
     }
-  }, [showroom?.owner_id, nextProductCursor, productsLoadingMore, productSearch, productCategory]);
+  }, [showroom?.owner_id, siteBusinessId, nextProductCursor, productsLoadingMore, productSearch, productCategory]);
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
   if (!showroom && signInRequired) return <SignInRequired />;

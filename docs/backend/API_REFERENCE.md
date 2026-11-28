@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **390** across **56** mounted modules · Generated: 2026-11-25
+> Endpoints: **391** across **56** mounted modules · Generated: 2026-11-28
 
 | Legend | Meaning |
 |---|---|
@@ -60,7 +60,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`rooms`](#rooms) (2)
 - [`saves`](#saves) (4)
 - [`search`](#search) (1)
-- [`sharePreview`](#sharepreview) (3)
+- [`sharePreview`](#sharepreview) (4)
 - [`showrooms`](#showrooms) (12)
 - [`social`](#social) (10)
 - [`stories`](#stories) (8)
@@ -299,9 +299,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/page-guided-tours` | ⚪ optional | routes/flags.ts:10 |
 | `GET` | `/api/flags/stories` | ⚪ optional | routes/flags.ts:17 |
 | `GET` | `/api/flags/business-type-picker` | ⚪ optional | routes/flags.ts:24 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:30 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:44 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:51 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:48 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:62 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:69 |
 
 ## friends — friends
 
@@ -479,15 +479,15 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/products/` | ⚪ optional | routes/products.ts:78 |
-| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:185 |
-| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:205 |
-| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:219 |
-| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:257 |
-| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:325 |
-| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:353 |
-| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:408 |
-| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:491 |
-| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:503 |
+| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:195 |
+| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:215 |
+| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:229 |
+| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:267 |
+| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:335 |
+| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:363 |
+| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:418 |
+| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:501 |
+| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:513 |
 
 ## profilePartnerships — profilePartnerships
 
@@ -586,9 +586,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/share-preview/showroom/:slug` | 🌐 public | routes/sharePreview.ts:46 |
-| `GET` | `/api/share-preview/product/:id` | 🌐 public | routes/sharePreview.ts:71 |
-| `GET` | `/api/share-preview/business/:ownerId` | 🌐 public | routes/sharePreview.ts:107 |
+| `GET` | `/api/share-preview/showroom/:slug` | 🌐 public | routes/sharePreview.ts:100 |
+| `GET` | `/api/share-preview/product/:id` | 🌐 public | routes/sharePreview.ts:127 |
+| `GET` | `/api/share-preview/business/:ownerId` | 🌐 public | routes/sharePreview.ts:163 |
+| `GET` | `/api/share-preview/sitemap/businesses` | 🌐 public | routes/sharePreview.ts:198 |
 
 ## showrooms — showrooms
 

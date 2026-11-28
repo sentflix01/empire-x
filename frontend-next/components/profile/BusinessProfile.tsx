@@ -63,7 +63,8 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
   const loadData = useCallback(async () => {
     setLoading(true);
     const [prods, ords, sites] = await Promise.all([
-      entities.Product.filter({ seller_id: profile.user_id, status: "active" }, "-created_at", 50).catch(() => []),
+      // This business's products only, when the owner has a business record (audit F-007).
+      entities.Product.filter({ seller_id: profile.user_id, status: "active", ...(business?.id ? { for_business: business.id } : {}) }, "-created_at", 50).catch(() => []),
       isOwner ? entities.Order.filter({ seller_id: profile.user_id }, "-created_at", 10).catch(() => []) : Promise.resolve([]),
       business?.id
         ? entities.Showroom.filter({ owner_id: profile.user_id, status: "published" }, "-updated_at", 50).catch(() => [] as Showroom[])

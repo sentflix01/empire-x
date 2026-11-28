@@ -46,11 +46,12 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
   useEffect(() => {
     if (!wantsCatalogue || !user?.id) return;
     let cancelled = false;
-    entities.Product.filterPage({ seller_id: user.id, status: "active" }, "-created_at", 24)
+    // Only the linked business's products, as on the live site (audit F-007).
+    entities.Product.filterPage({ seller_id: user.id, status: "active", ...(businessId ? { for_business: businessId } : {}) }, "-created_at", 24)
       .then(({ items }) => { if (!cancelled) setProducts(items); })
       .catch(() => { if (!cancelled) setProducts([]); });
     return () => { cancelled = true; };
-  }, [wantsCatalogue, user?.id]);
+  }, [wantsCatalogue, user?.id, businessId]);
 
   const categories = useMemo(() => [...new Set(products.map(p => String(p.category || "").trim()).filter(Boolean))].sort(), [products]);
   const shown = products.filter(p =>

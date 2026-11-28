@@ -82,3 +82,41 @@ describe('profile pages', () => {
     expect(await profileBusinessJsonLd(ID)).toBeNull();
   });
 });
+
+describe('shop structured data (audit F-008)', () => {
+  it('maps every Business & Commerce type to a schema.org type', async () => {
+    const { BUSINESS_TAXONOMY } = await import('@/lib/businessTaxonomy');
+    const { SCHEMA_TYPE_FOR } = await import('@/lib/sharePreview');
+    const types = BUSINESS_TAXONOMY.find((c) => c.name === 'Business & Commerce')!.subcategories.flatMap((s) => s.types);
+    expect(types.filter((t) => !SCHEMA_TYPE_FOR[t])).toEqual([]);
+  });
+
+  it('uses the specific type with public phone, address, pin and opening hours', async () => {
+    stubPreview(200, {
+      title: 'Desta Electronics', business_name: 'Desta Electronics', business_type: 'Electronics & Appliances',
+      telephone: '+251911000700', address: 'Bole Road, Addis Ababa', geo: { latitude: 9.01, longitude: 38.76 },
+      opening_hours: [{ day: 'Monday', opens: '08:30', closes: '20:00' }], rating: null,
+    });
+    expect(await showroomJsonLd('desta')).toMatchObject({
+      '@type': 'ElectronicsStore', telephone: '+251911000700',
+      address: { '@type': 'PostalAddress', streetAddress: 'Bole Road, Addis Ababa' },
+      geo: { '@type': 'GeoCoordinates', latitude: 9.01 },
+      openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: 'https://schema.org/Monday', opens: '08:30', closes: '20:00' }],
+      additionalType: 'Electronics & Appliances',
+    });
+  });
+
+  it('leaves out what the owner keeps private, and keeps LocalBusiness for other types', async () => {
+    stubPreview(200, { title: 'Cafe', business_name: 'Cafe', business_type: 'Coffee Shop', telephone: null, address: null, geo: null, opening_hours: [] });
+    const data = await showroomJsonLd('cafe');
+    expect(data?.['@type']).toBe('LocalBusiness');
+    expect(data).not.toHaveProperty('telephone');
+    expect(data).not.toHaveProperty('address');
+    expect(data).not.toHaveProperty('openingHoursSpecification');
+  });
+
+  it('real estate agencies are RealEstateAgent on the profile page too', async () => {
+    stubPreview(200, { title: 'Sheba Homes', business_name: 'Sheba Homes', business_type: 'Real Estate Agency' });
+    expect((await profileBusinessJsonLd('1b0f9a52-5c1f-4d1b-9a43-2f3c8e1d7a10'))?.['@type']).toBe('RealEstateAgent');
+  });
+});

@@ -28,5 +28,5 @@
   "effort": "S",
   "found_on": "2026-11-28",
   "environment": "local",
-  "regression_test": "frontend-next/test/showroomCatalogueScope.test.tsx"
+  "regression_test": "backend/test/db/commerceVisibility.db.test.js"
 }

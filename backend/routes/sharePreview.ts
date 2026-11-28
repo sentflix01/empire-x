@@ -11,6 +11,8 @@ import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { uuidParams } from '../lib/uuidParams';
+import { redactContactFields } from '../lib/contactPrivacy';
+import { isAddressPublic } from '../lib/locationPrivacy';
 
 const router = Router();
 
@@ -36,6 +38,58 @@ function clip(text: unknown, max: number): string | null {
   return clean ? (clean.length > max ? `${clean.slice(0, max - 1)}…` : clean) : null;
 }
 
+/** Contact and opening-hours fields of a published site's sections, for structured data. */
+type DayHours = { day: string; opens: string; closes: string };
+const DAYS = new Set(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+function sectionFacts(sections: unknown): { address: string | null; telephone: string | null; hours: DayHours[] } {
+  let list: unknown = sections;
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = []; } }
+  const out = { address: null as string | null, telephone: null as string | null, hours: [] as DayHours[] };
+  if (!Array.isArray(list)) return out;
+  for (const sec of list as Array<Record<string, unknown>>) {
+    if (!sec || typeof sec !== 'object') continue;
+    if (sec.type === 'contact') {
+      out.address ||= clip(sec.location, 200);
+      out.telephone ||= clip(sec.phone, 30);
+    }
+    if (sec.type === 'hours' && Array.isArray(sec.openingHours)) {
+      for (const d of sec.openingHours as Array<Record<string, unknown>>) {
+        if (d && d.open === true && typeof d.day === 'string' && DAYS.has(d.day) && TIME.test(String(d.from)) && TIME.test(String(d.to))) {
+          out.hours.push({ day: d.day, opens: String(d.from), closes: String(d.to) });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Public place details for LocalBusiness structured data (audit F-008): the
+ * business type and the address, phone and location a visitor may already
+ * see. Business fields pass through the same redaction as the business page
+ * (lib/contactPrivacy: only fields the owner made public; the exact pin only
+ * with a public address, decision 2026-10-16). What the owner typed into the
+ * published site's own contact section is public by their choice and fills gaps.
+ */
+function placeFields(row: Record<string, unknown>, facts: ReturnType<typeof sectionFacts>) {
+  const visible = redactContactFields({
+    business_contact_phone: row.business_contact_phone, business_address: row.business_address,
+    public_contact_fields: row.public_contact_fields,
+  }, false);
+  const lat = Number(row.latitude); const lng = Number(row.longitude);
+  const exactPin = isAddressPublic(row) && row.latitude != null && row.longitude != null
+    && Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  return {
+    business_type: clip(row.business_type, 100),
+    main_category: clip(row.business_main_category, 60),
+    address: clip(visible.business_address, 200) || facts.address,
+    telephone: clip(visible.business_contact_phone, 30) || facts.telephone,
+    geo: exactPin ? { latitude: lat, longitude: lng } : null,
+    opening_hours: facts.hours,
+  };
+}
+
 async function isPubliclyVisible(businessId: unknown): Promise<boolean> {
   if (typeof businessId !== 'string' || !businessId) return true;
   const access = await getBusinessSubscriptionAccess(businessId);
@@ -47,8 +101,9 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? `AND owner_id ${REAL_OWNER}` : '';
     const { rows } = await pool.query(
-      `SELECT s.title, s.description, s.cover_image, s.logo_url, s.business_id, s.category,
-              b.business_name, b.average_rating, b.review_count
+      `SELECT s.title, s.description, s.cover_image, s.logo_url, s.business_id, s.category, s.sections,
+              b.business_name, b.average_rating, b.review_count, b.business_type, b.business_main_category,
+              b.business_address, b.business_contact_phone, b.public_contact_fields, b.latitude, b.longitude
          FROM showrooms s LEFT JOIN businesses b ON b.id = s.business_id
         WHERE s.slug=$1 AND s.status='published' ${realFilter.replace('owner_id', 's.owner_id')} AND (s.expires_at IS NULL OR s.expires_at > NOW())`,
       [req.params.slug],
@@ -62,6 +117,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
       // For search-engine structured data (LocalBusiness); public fields only.
       category: clip(rows[0].category, 60) || null,
       business_name: clip(rows[0].business_name, 90) || null,
+      ...placeFields(rows[0], sectionFacts(rows[0].sections)),
       rating: Number(rows[0].review_count) > 0
         ? { average: Number(rows[0].average_rating), count: Number(rows[0].review_count) } : null,
     });
@@ -112,7 +168,8 @@ router.get('/business/:ownerId', async (req: Request, res: Response) => {
     const realFilter = req.realOnly ? `AND b.owner_id ${REAL_OWNER}` : '';
     const { rows } = await pool.query(
       `SELECT b.id, b.business_name, b.business_description, b.business_category, b.business_logo_url,
-              b.business_cover_url, b.average_rating, b.review_count
+              b.business_cover_url, b.average_rating, b.review_count, b.business_type, b.business_main_category,
+              b.business_address, b.business_contact_phone, b.public_contact_fields, b.latitude, b.longitude
          FROM businesses b
         WHERE b.owner_id = $1 AND b.visibility <> 'private' ${realFilter}
         ORDER BY b.created_at DESC LIMIT 1`,
@@ -127,9 +184,32 @@ router.get('/business/:ownerId', async (req: Request, res: Response) => {
       image: b.business_cover_url || b.business_logo_url || null,
       category: clip(b.business_category, 60),
       business_name: clip(b.business_name, 90),
+      ...placeFields(b, { address: null, telephone: null, hours: [] }),
       rating: Number(b.review_count) > 0 ? { average: Number(b.average_rating), count: Number(b.review_count) } : null,
     });
   } catch { res.status(500).json({ error: 'Failed to load preview' }); }
+});
+
+/**
+ * Owners whose business page (/profile/:ownerId) is public, for the sitemap
+ * (audit F-009). Same rule as the business preview above: a non-private
+ * business with a live paid plan (one day of grace, like the site sitemap).
+ */
+router.get('/sitemap/businesses', async (req: Request, res: Response) => {
+  try {
+    const realFilter = req.realOnly ? `AND b.owner_id ${REAL_OWNER}` : '';
+    const { rows } = await pool.query(
+      `SELECT b.owner_id, MAX(b.updated_at) AS updated_at
+         FROM businesses b
+        WHERE b.visibility <> 'private' ${realFilter}
+          AND EXISTS (SELECT 1 FROM business_subscriptions s
+                       WHERE s.business_id = b.id AND s.tier <> 'freemium'
+                         AND s.current_period_end > NOW() - INTERVAL '24 hours')
+        GROUP BY b.owner_id ORDER BY MAX(b.updated_at) DESC LIMIT 5000`,
+    );
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.json(rows.map((r) => ({ owner_id: r.owner_id, updated_at: r.updated_at })));
+  } catch { res.status(500).json({ error: 'Failed to load sitemap data' }); }
 });
 
 module.exports = router;

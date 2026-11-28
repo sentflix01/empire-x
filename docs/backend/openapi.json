@@ -4869,7 +4869,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:30"
+        "x-source": "backend/routes/flags.ts:48"
       }
     },
     "/api/flags/{name}": {
@@ -4909,7 +4909,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:44"
+        "x-source": "backend/routes/flags.ts:62"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -4953,7 +4953,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:51"
+        "x-source": "backend/routes/flags.ts:69"
       }
     },
     "/api/friends/mutual": {
@@ -8839,7 +8839,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:353"
+        "x-source": "backend/routes/products.ts:363"
       }
     },
     "/api/products/mine": {
@@ -8866,7 +8866,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:185"
+        "x-source": "backend/routes/products.ts:195"
       }
     },
     "/api/products/lookup/{code}": {
@@ -8906,7 +8906,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:205"
+        "x-source": "backend/routes/products.ts:215"
       }
     },
     "/api/products/import-image": {
@@ -8936,7 +8936,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:219"
+        "x-source": "backend/routes/products.ts:229"
       }
     },
     "/api/products/scan-batch": {
@@ -8966,7 +8966,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:257"
+        "x-source": "backend/routes/products.ts:267"
       }
     },
     "/api/products/{id}": {
@@ -9004,7 +9004,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/products.ts:325"
+        "x-source": "backend/routes/products.ts:335"
       },
       "put": {
         "operationId": "put_products_id",
@@ -9045,7 +9045,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:408"
+        "x-source": "backend/routes/products.ts:418"
       },
       "delete": {
         "operationId": "delete_products_id",
@@ -9083,7 +9083,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:491"
+        "x-source": "backend/routes/products.ts:501"
       }
     },
     "/api/products/bulk-import": {
@@ -9113,7 +9113,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/products.ts:503"
+        "x-source": "backend/routes/products.ts:513"
       }
     },
     "/api/profile-partnerships/mine": {
@@ -10591,7 +10591,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/sharePreview.ts:46"
+        "x-source": "backend/routes/sharePreview.ts:100"
       }
     },
     "/api/share-preview/product/{id}": {
@@ -10624,7 +10624,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/sharePreview.ts:71"
+        "x-source": "backend/routes/sharePreview.ts:127"
       }
     },
     "/api/share-preview/business/{ownerId}": {
@@ -10657,7 +10657,27 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/sharePreview.ts:107"
+        "x-source": "backend/routes/sharePreview.ts:163"
+      }
+    },
+    "/api/share-preview/sitemap/businesses": {
+      "get": {
+        "operationId": "get_share_preview_sitemap_businesses",
+        "tags": [
+          "sharePreview"
+        ],
+        "summary": "GET /api/share-preview/sitemap/businesses",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/routes/sharePreview.ts:198"
       }
     },
     "/api/showrooms": {

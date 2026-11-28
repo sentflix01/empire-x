@@ -18,6 +18,11 @@ type Preview = {
   price?: number | null; currency?: string | null;
   in_stock?: boolean; category?: string | null; brand?: string | null; business_name?: string | null;
   rating?: Rating;
+  // Place details (business and showroom previews), already limited by the
+  // owner's public-contact choices on the server (audit F-008).
+  business_type?: string | null; address?: string | null; telephone?: string | null;
+  geo?: { latitude: number; longitude: number } | null;
+  opening_hours?: Array<{ day: string; opens: string; closes: string }>;
 };
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001').replace(/\/$/, '');
@@ -100,18 +105,47 @@ export async function productJsonLd(id: string): Promise<Record<string, unknown>
   };
 }
 
+/**
+ * schema.org type for each Business & Commerce type (audit F-008). Types
+ * without a closer schema.org match stay generic Store; other categories
+ * keep LocalBusiness until their own audit.
+ */
+export const SCHEMA_TYPE_FOR: Record<string, string> = {
+  'Fashion & Clothing Store': 'ClothingStore', 'Jewelry Shop': 'JewelryStore', 'Cosmetics Store': 'HealthAndBeautyBusiness',
+  'Baby & Maternity': 'Store', 'Thrift Store': 'Store', 'Luggage Store': 'Store', 'Textile & Fabric': 'Store',
+  'Electronics & Appliances': 'ElectronicsStore', 'Furniture & Decor': 'FurnitureStore', 'Bookshop & Stationery': 'BookStore',
+  'Toys & Children': 'ToyStore', 'Sports Equipment': 'SportingGoodsStore', 'Music Instruments': 'MusicStore', 'Pet Shop': 'PetStore',
+  'Gift Shop': 'Store', 'Camera Rental': 'Store', 'Religious Products': 'Store',
+  'Pharmacy & Drugstore': 'Pharmacy', 'Supermarket & Grocery': 'GroceryStore', 'Cleaning Supplies': 'Store', 'Gas Station': 'GasStation',
+  'Auto Parts & Garage': 'AutoPartsStore', 'Hardware Store': 'HardwareStore', 'Car Care Products': 'Store', 'Chemical Supplies': 'Store',
+  'Wholesale Supplier': 'WholesaleStore', 'Import/Export': 'LocalBusiness', 'Office Supplies': 'OfficeEquipmentStore',
+  'Printing & Branding': 'LocalBusiness', 'Real Estate Agency': 'RealEstateAgent',
+};
+
+/** LocalBusiness (or a subtype) with the public place details a visitor can already see. */
+function localBusinessJsonLd(preview: Preview, url: string): Record<string, unknown> {
+  const type = (preview.business_type && SCHEMA_TYPE_FOR[preview.business_type]) || 'LocalBusiness';
+  const hours = (preview.opening_hours ?? []).map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${h.day}`, opens: h.opens, closes: h.closes }));
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    name: preview.business_name || preview.title,
+    url,
+    ...(preview.description ? { description: preview.description } : {}),
+    ...(preview.image ? { image: preview.image } : {}),
+    ...(preview.telephone ? { telephone: preview.telephone } : {}),
+    ...(preview.address ? { address: { '@type': 'PostalAddress', streetAddress: preview.address } } : {}),
+    ...(preview.geo ? { geo: { '@type': 'GeoCoordinates', latitude: preview.geo.latitude, longitude: preview.geo.longitude } } : {}),
+    ...(hours.length ? { openingHoursSpecification: hours } : {}),
+    ...(preview.business_type ? { additionalType: preview.business_type } : {}),
+    ...(aggregateRating(preview.rating) ? { aggregateRating: aggregateRating(preview.rating) } : {}),
+  };
+}
+
 export async function showroomJsonLd(slug: string): Promise<Record<string, unknown> | null> {
   const preview = await loadPreview(`showroom/${encodeURIComponent(slug)}`);
   if (!preview || preview === NOT_PUBLIC || !preview.title) return null;
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    name: preview.business_name || preview.title,
-    url: `${SITE_URL}/showroom/${encodeURIComponent(slug)}`,
-    ...(preview.description ? { description: preview.description } : {}),
-    ...(preview.image ? { image: preview.image } : {}),
-    ...(aggregateRating(preview.rating) ? { aggregateRating: aggregateRating(preview.rating) } : {}),
-  };
+  return localBusinessJsonLd(preview, `${SITE_URL}/showroom/${encodeURIComponent(slug)}`);
 }
 
 /**
@@ -175,15 +209,7 @@ export async function profileMetadata(userId: string): Promise<Metadata> {
 export async function profileBusinessJsonLd(userId: string): Promise<Record<string, unknown> | null> {
   const preview = await loadPreview(`business/${encodeURIComponent(userId)}`);
   if (!preview || preview === NOT_PUBLIC || !preview.title) return null;
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    name: preview.business_name || preview.title,
-    url: `${SITE_URL}/profile/${encodeURIComponent(userId)}`,
-    ...(preview.description ? { description: preview.description } : {}),
-    ...(preview.image ? { image: preview.image } : {}),
-    ...(aggregateRating(preview.rating) ? { aggregateRating: aggregateRating(preview.rating) } : {}),
-  };
+  return localBusinessJsonLd(preview, `${SITE_URL}/profile/${encodeURIComponent(userId)}`);
 }
 
 /**
