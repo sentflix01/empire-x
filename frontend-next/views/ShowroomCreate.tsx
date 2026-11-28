@@ -19,7 +19,7 @@ import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
-import { hasCommerceStarter } from "@/lib/commerceStarterContent";
+import { hasCategoryStarter } from "@/lib/starterContent";
 import BuilderForm from "@/components/showroom/BuilderForm";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -117,8 +117,8 @@ function getSmartDefaults(templateName: string, category: string): Record<string
 
 function getDefaultFormData(templateName: string, category: string, sampleId = "", options: SampleOptions = {}): Record<string, any> {
   if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId, options).formData;
-  // A Business & Commerce type with its own starter content opens on it (audit F-001).
-  if (options.commerceStarter !== false && category === "Business & Commerce" && hasCommerceStarter(templateName)) {
+  // A type with its own starter content opens on it (lib/starterContent.ts).
+  if (hasCategoryStarter(templateName, category, options)) {
     return getShowroomTemplateSample(templateName, category, "starter", options).formData;
   }
   if (!templateName) {
@@ -132,7 +132,7 @@ function getDefaultFormData(templateName: string, category: string, sampleId = "
 
 function getDefaultSections(templateName: string, category: string, sampleId = "", options: SampleOptions = {}): string[] {
   if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId, options).activeSections;
-  if (options.commerceStarter !== false && category === "Business & Commerce" && hasCommerceStarter(templateName)) {
+  if (hasCategoryStarter(templateName, category, options)) {
     return getShowroomTemplateSample(templateName, category, "starter", options).activeSections;
   }
   return CATEGORY_DEFAULT_SECTIONS[category] || ["hero", "services", "contact", "social"];
@@ -162,12 +162,13 @@ function ShowroomCreate({
   const editId = searchParams.get("edit") || "";
   const addSectionsParam = searchParams.get("add") || "";
   const templateName = templateParam.replace(/-/g, " ");
-  // Flag commerce_starter_content. Read through a ref so a late flag answer
-  // never resets a site the owner has started editing; it applies to the
-  // next template opened in this session.
+  // Starter content flags (lib/starterContent.ts). Read through a ref so a late
+  // flag answer never resets a site the owner has started editing; it applies
+  // to the next template opened in this session.
   const commerceStarterOn = useFeatureFlag("commerce-starter-content", true);
-  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true });
-  sampleOptionsRef.current = { commerceStarter: commerceStarterOn };
+  const healthStarterOn = useFeatureFlag("health-starter-content", true);
+  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true });
+  sampleOptionsRef.current = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn };
 
   const { user } = useAuth();
   // Each site being edited keeps its own device copy. One shared key let

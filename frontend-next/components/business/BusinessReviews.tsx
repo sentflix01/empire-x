@@ -95,6 +95,7 @@ export default function BusinessReviews({ businessId, businessName, onSummary }:
                   <StarRating value={r.rating} size="sm" />
                 </div>
                 {r.comment && <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line break-words">{r.comment}</p>}
+                {r.comment_hidden && <p className="mt-1 text-xs italic text-muted-foreground">{t('reviews.commentHiddenHealth', 'Comment hidden: reviews of health services cannot describe treatment results.')}</p>}
                 <p className="mt-1 text-[11px] text-muted-foreground">{new Date(r.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</p>
               </li>
             ))}

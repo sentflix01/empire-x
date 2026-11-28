@@ -15,6 +15,8 @@ export interface BusinessReview {
   updated_at?: string;
   reviewer_name?: string | null;
   reviewer_avatar?: string | null;
+  /** Health businesses: the comment described a treatment result and is hidden (rating still counts). */
+  comment_hidden?: boolean;
 }
 
 export interface BusinessReviewPage {
@@ -22,17 +24,20 @@ export interface BusinessReviewPage {
   average_rating: number;
   review_count: number;
   next_offset: number | null;
+  /** Health & Medical: reviews describe the service only (owner decision 2026-11-28). */
+  service_only?: boolean;
 }
 
 export interface MyBusinessReview {
   can_review: boolean;
   reason: 'owner' | 'no_completed_order' | null;
   review: BusinessReview | null;
+  service_only?: boolean;
 }
 
 export async function fetchBusinessReviews(businessId: string, offset = 0, limit = 5): Promise<BusinessReviewPage> {
   const { data } = await client.get<BusinessReviewPage>(`/api/businesses/${businessId}/reviews`, { params: { offset: String(offset), limit: String(limit) } });
-  return { reviews: data?.reviews ?? [], average_rating: Number(data?.average_rating ?? 0), review_count: Number(data?.review_count ?? 0), next_offset: data?.next_offset ?? null };
+  return { reviews: data?.reviews ?? [], average_rating: Number(data?.average_rating ?? 0), review_count: Number(data?.review_count ?? 0), next_offset: data?.next_offset ?? null, service_only: data?.service_only === true };
 }
 
 export async function fetchMyBusinessReview(businessId: string): Promise<MyBusinessReview> {

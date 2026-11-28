@@ -106,9 +106,9 @@ export async function productJsonLd(id: string): Promise<Record<string, unknown>
 }
 
 /**
- * schema.org type for each Business & Commerce type (audit F-008). Types
- * without a closer schema.org match stay generic Store; other categories
- * keep LocalBusiness until their own audit.
+ * schema.org type for each Business & Commerce (audit F-008) and Health &
+ * Medical (audit H-004) type. Types without a closer schema.org match stay
+ * generic; other categories keep LocalBusiness until their own audit.
  */
 export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Fashion & Clothing Store': 'ClothingStore', 'Jewelry Shop': 'JewelryStore', 'Cosmetics Store': 'HealthAndBeautyBusiness',
@@ -120,6 +120,16 @@ export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Auto Parts & Garage': 'AutoPartsStore', 'Hardware Store': 'HardwareStore', 'Car Care Products': 'Store', 'Chemical Supplies': 'Store',
   'Wholesale Supplier': 'WholesaleStore', 'Import/Export': 'LocalBusiness', 'Office Supplies': 'OfficeEquipmentStore',
   'Printing & Branding': 'LocalBusiness', 'Real Estate Agency': 'RealEstateAgent',
+  // Health & Medical (audit 2026-11-28, H-004). MedicalOrganization subtypes where schema.org has one.
+  'Medical Clinic': 'MedicalClinic', 'Dental Clinic': 'Dentist', 'Eye Care & Optical': 'Optician', 'Maternity Clinic': 'MedicalClinic',
+  'Oncology Center': 'MedicalClinic', 'Dermatology': 'MedicalClinic', 'Pediatric Clinic': 'MedicalClinic', 'Fertility Clinic': 'MedicalClinic',
+  'Sleep Clinic': 'MedicalClinic', 'Podiatry': 'MedicalClinic',
+  'Mental Health': 'MedicalClinic', 'Physiotherapy': 'MedicalClinic', 'Speech Therapy': 'MedicalClinic', 'Occupational Therapy': 'MedicalClinic',
+  'Chiropractic': 'MedicalClinic', 'Addiction Treatment': 'MedicalClinic',
+  'Gym & Fitness': 'HealthClub', 'Spa & Wellness': 'DaySpa', 'Nutrition Coaching': 'LocalBusiness', 'Herbal Medicine': 'LocalBusiness',
+  'Diagnostic Lab': 'DiagnosticLab', 'Lab Supplies': 'Store', 'Blood Bank': 'MedicalOrganization', 'Medical Waste': 'LocalBusiness',
+  'Home Healthcare': 'MedicalBusiness', 'Ambulance Service': 'EmergencyService', 'Veterinary Clinic': 'VeterinaryCare',
+  'Safety Training': 'EducationalOrganization', 'Medical Tourism': 'TravelAgency', 'Public Health': 'MedicalOrganization',
 };
 
 /** LocalBusiness (or a subtype) with the public place details a visitor can already see. */

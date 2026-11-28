@@ -49,7 +49,6 @@ const DEFAULT_FLAGS = {
   low_stock_alerts:      { enabled: true,  rollout: 100, description: 'Low stock notifications for sellers' },
   nearby_product_search: { enabled: true,  rollout: 100, description: 'Product/shop search on Nearby map' },
   profile_peek:          { enabled: true,  rollout: 100, description: 'Profile peek modal on map markers' },
-  business_hours:        { enabled: false, rollout: 0,   description: 'Business hours and appointment booking' },
   two_factor_auth:       { enabled: true,  rollout: 100, description: 'TOTP two-factor sign-in: people can turn it on in Settings (F-017)' },
   swipe_feed:            { enabled: false, rollout: 0,   description: 'TikTok-style swipe feed' },
   virtual_gifts:         { enabled: false, rollout: 0,   description: 'Virtual gifting on posts' },
@@ -64,6 +63,11 @@ const DEFAULT_FLAGS = {
   product_variants:      { enabled: true,  rollout: 100, description: 'Owners add size/colour options with their own stock and price; buyers pick one in checkout (F-006). Off: option editor and picker hide; orders with an option are refused' },
   checkout_delivery:     { enabled: true,  rollout: 100, description: 'Owners set pickup and delivery zones with fees; buyers choose in checkout and the fee is in the total (F-004). Off: no choice shown; orders ignore delivery' },
   multi_item_checkout:   { enabled: true,  rollout: 100, description: 'The cart checks out all items from one shop as one order with line items (F-003). Off: the cart goes back to one Buy per item' },
+  // Health & Medical audit 2026-11-28 (note/2026-11-28-health-medical-audit).
+  health_starter_content: { enabled: true, rollout: 100, description: 'Studio starts each Health & Medical type on its own sections and sample services, with no medical claims (H-001). Off: the older shared sample' },
+  health_service_reviews: { enabled: true, rollout: 100, description: 'Reviews of Health & Medical businesses describe the service only: outcome wording is refused and hidden (owner decision 2026-11-28, Directive 1134/2026). Off: reviews as for other businesses' },
+  appointment_booking:   { enabled: true,  rollout: 100, description: 'Owners list bookable services and hours; visitors book a free time slot as guests (H-005). Off: the booking button sends a message as before; existing bookings are kept' },
+  appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
 } as const satisfies Record<string, FlagDefinition>;
 
 // ── In-process flag cache ─────────────────────────────────────────────────────

@@ -173,11 +173,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/:businessId/reviews/` | ⚪ optional | routes/businessReviews.ts:63 |
-| `GET` | `/api/businesses/:businessId/reviews/mine` | 🔒 auth | routes/businessReviews.ts:88 |
-| `POST` | `/api/businesses/:businessId/reviews/` | 🔒 auth | routes/businessReviews.ts:104 |
-| `DELETE` | `/api/businesses/:businessId/reviews/:reviewId` | 🔒 auth | routes/businessReviews.ts:147 |
-| `PUT` | `/api/businesses/:businessId/reviews/:reviewId/status` | 👑 admin | routes/businessReviews.ts:161 |
+| `GET` | `/api/businesses/:businessId/reviews/` | ⚪ optional | routes/businessReviews.ts:64 |
+| `GET` | `/api/businesses/:businessId/reviews/mine` | 🔒 auth | routes/businessReviews.ts:92 |
+| `POST` | `/api/businesses/:businessId/reviews/` | 🔒 auth | routes/businessReviews.ts:109 |
+| `DELETE` | `/api/businesses/:businessId/reviews/:reviewId` | 🔒 auth | routes/businessReviews.ts:155 |
+| `PUT` | `/api/businesses/:businessId/reviews/:reviewId/status` | 👑 admin | routes/businessReviews.ts:169 |
 
 ## businessRooms — a business's room types and its bookings calendar.
 
@@ -203,10 +203,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/cart/` | 🔒 auth | routes/cart.ts:9 |
-| `POST` | `/api/cart/add` | 🔒 auth | routes/cart.ts:21 |
-| `PUT` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:49 |
-| `DELETE` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:71 |
-| `DELETE` | `/api/cart/` | 🔒 auth | routes/cart.ts:78 |
+| `POST` | `/api/cart/add` | 🔒 auth | routes/cart.ts:27 |
+| `PUT` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:55 |
+| `DELETE` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:77 |
+| `DELETE` | `/api/cart/` | 🔒 auth | routes/cart.ts:84 |
 
 ## commission — Platform commission tracking
 
@@ -310,9 +310,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/page-guided-tours` | ⚪ optional | routes/flags.ts:10 |
 | `GET` | `/api/flags/stories` | ⚪ optional | routes/flags.ts:17 |
 | `GET` | `/api/flags/business-type-picker` | ⚪ optional | routes/flags.ts:24 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:48 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:62 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:69 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:52 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:66 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:73 |
 
 ## friends — friends
 

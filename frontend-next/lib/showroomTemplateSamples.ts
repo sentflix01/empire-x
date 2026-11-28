@@ -1,5 +1,5 @@
 
-import { commerceSample } from "@/lib/commerceStarterContent";
+import { categoryStarterSample, type StarterFlags } from "@/lib/starterContent";
 
 export type ShowroomSampleId = "starter" | "premium";
 
@@ -200,17 +200,17 @@ function categorySample(templateName: string, category: string, premium = false)
   return base;
 }
 
-export interface SampleOptions {
-  /** Business & Commerce types get their own starter content (flag commerce_starter_content, audit F-001). */
-  commerceStarter?: boolean;
-}
+/**
+ * Per-category starter content flags (lib/starterContent.ts): Business &
+ * Commerce (commerce_starter_content) and Health & Medical (health_starter_content).
+ */
+export type SampleOptions = StarterFlags;
 
 export function getShowroomTemplateSamples(templateName: string, category: string, options: SampleOptions = {}): ShowroomTemplateSample[] {
   const starter = categorySample(templateName, category, false);
   const premium = categorySample(templateName, category, true);
-  const commerce = options.commerceStarter !== false && category === "Business & Commerce"
-    ? { starter: commerceSample(templateName, false, starter), premium: commerceSample(templateName, true, premium) }
-    : null;
+  const own = { starter: categoryStarterSample(templateName, category, false, starter, options), premium: categoryStarterSample(templateName, category, true, premium, options) };
+  const commerce = own.starter || own.premium ? own : null;
   return [
     {
       id: "starter",

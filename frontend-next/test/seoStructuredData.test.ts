@@ -84,11 +84,18 @@ describe('profile pages', () => {
 });
 
 describe('shop structured data (audit F-008)', () => {
-  it('maps every Business & Commerce type to a schema.org type', async () => {
+  it.each(['Business & Commerce', 'Health & Medical'])('maps every %s type to a schema.org type', async (cat) => {
     const { BUSINESS_TAXONOMY } = await import('@/lib/businessTaxonomy');
     const { SCHEMA_TYPE_FOR } = await import('@/lib/sharePreview');
-    const types = BUSINESS_TAXONOMY.find((c) => c.name === 'Business & Commerce')!.subcategories.flatMap((s) => s.types);
+    const types = BUSINESS_TAXONOMY.find((c) => c.name === cat)!.subcategories.flatMap((s) => s.types);
     expect(types.filter((t) => !SCHEMA_TYPE_FOR[t])).toEqual([]);
+  });
+
+  it('uses medical types for health businesses (audit H-004)', async () => {
+    stubPreview(200, { title: 'Fitsum Dental', business_name: 'Fitsum Dental', business_type: 'Dental Clinic', telephone: '+251911000300' });
+    expect((await showroomJsonLd('fitsum'))?.['@type']).toBe('Dentist');
+    stubPreview(200, { title: 'Paws', business_name: 'Paws', business_type: 'Veterinary Clinic' });
+    expect((await showroomJsonLd('paws'))?.['@type']).toBe('VeterinaryCare');
   });
 
   it('uses the specific type with public phone, address, pin and opening hours', async () => {

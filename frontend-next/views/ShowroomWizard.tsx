@@ -20,7 +20,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Search, X, Check, Plus, Store, Heart, UtensilsCrossed, HardHat, Truck, GraduationCap, Briefcase, Sprout, Hotel, Sparkles, Monitor, Smartphone, PenLine } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { BUILDER_CATEGORY_META, BUILDER_TEMPLATES } from "@/lib/builderSections";
-import { getShowroomTemplateSamples } from "@/lib/showroomTemplateSamples";
+import { getShowroomTemplateSamples, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import ShowroomCreate from "@/views/ShowroomCreate";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -87,9 +87,9 @@ function TemplateMiniPane({ premium, title, items }: { premium: boolean; title: 
 }
 
 /** Headline and first item names of a template's Starter and Premium samples. */
-function useTemplatePreview(template: WizardTemplate, commerceStarter: boolean) {
+function useTemplatePreview(template: WizardTemplate, sampleOptions: SampleOptions) {
   return useMemo(() => {
-    const samples = getShowroomTemplateSamples(titleCase(template.id), template.category, { commerceStarter });
+    const samples = getShowroomTemplateSamples(titleCase(template.id), template.category, sampleOptions);
     const pick = (id: string) => {
       const data = samples.find((sample) => sample.id === id)?.formData ?? {};
       const items = (Array.isArray(data.items) ? data.items : Array.isArray(data.services) ? data.services : [])
@@ -97,14 +97,14 @@ function useTemplatePreview(template: WizardTemplate, commerceStarter: boolean) 
       return { title: String(data.title || template.name), items };
     };
     return { starter: pick("starter"), premium: pick("premium") };
-  }, [template.id, template.category, template.name, commerceStarter]);
+  }, [template.id, template.category, template.name, sampleOptions]);
 }
 
-function WizardTemplateCard({ template, selected, onSelect, commerceStarter }: {
-  template: WizardTemplate; selected: boolean; onSelect: () => void; commerceStarter: boolean;
+function WizardTemplateCard({ template, selected, onSelect, sampleOptions }: {
+  template: WizardTemplate; selected: boolean; onSelect: () => void; sampleOptions: SampleOptions;
 }) {
   const { t } = useTranslation();
-  const preview = useTemplatePreview(template, commerceStarter);
+  const preview = useTemplatePreview(template, sampleOptions);
   return (
     <div
       onClick={onSelect}
@@ -237,8 +237,10 @@ function ShowroomWizard() {
   const [group, setGroup] = useState(ALL_SUBCATEGORIES);
   // The groups belong to the business type picker; its flag switches both off.
   const typeGroupsOn = useFeatureFlag('business-type-picker', true);
-  // Business & Commerce starter content per type (flag commerce_starter_content, audit F-001).
+  // Per-type starter content flags (lib/starterContent.ts).
   const commerceStarterOn = useFeatureFlag('commerce-starter-content', true);
+  const healthStarterOn = useFeatureFlag('health-starter-content', true);
+  const sampleOptions = useMemo<SampleOptions>(() => ({ commerceStarter: commerceStarterOn, healthStarter: healthStarterOn }), [commerceStarterOn, healthStarterOn]);
   const [previewMode, setPreviewMode] = useState<"mobile" | "tablet">("tablet");
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -352,8 +354,8 @@ function ShowroomWizard() {
   }, [activeCat, search, groupTypes]);
 
   const samples = useMemo(
-    () => (templateId && activeCat ? getShowroomTemplateSamples(titleCase(templateId), activeCat.cat, { commerceStarter: commerceStarterOn }) : []),
-    [templateId, activeCat, commerceStarterOn]
+    () => (templateId && activeCat ? getShowroomTemplateSamples(titleCase(templateId), activeCat.cat, sampleOptions) : []),
+    [templateId, activeCat, sampleOptions]
   );
 
   const stepLabels = [
@@ -550,7 +552,7 @@ function ShowroomWizard() {
                         key={tpl.id}
                         template={tpl}
                         selected={templateId === tpl.id}
-                        commerceStarter={commerceStarterOn}
+                        sampleOptions={sampleOptions}
                         onSelect={() => pickTemplate(tpl.id)}
                       />
                     ))}

@@ -21,6 +21,17 @@ const FACTUAL_CLAIMS = [
   /in \d+ (days|minutes)|proven results/i,
 ];
 
+/**
+ * Health wording a template must never put in an owner's mouth: outcomes,
+ * cures, superiority and slogans (Ministry of Health Directive 1134/2026 as
+ * reported; audit note/2026-11-28-health-medical-audit H-002).
+ */
+const HEALTH_CLAIMS = [
+  /\bcur(e|es|ed|ing)\b|\bheal(s|ed|ing)?\b|miracle|no side effects|painless|100\s*%/i,
+  /\bbest\b|first choice|everyone'?s choice|number one|no\.?\s*1\b|leading|top[- ]rated|\bexpert(s|ise)?\b|world[- ]class/i,
+  /better outcomes?|guaranteed|successful? rates?|results? guaranteed/i,
+];
+
 function texts(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach((v) => texts(v, out));
@@ -34,11 +45,13 @@ describe('business templates', () => {
     ...BUSINESS_CATEGORIES.flatMap((c) => c.templates.map((t) => ({ id: t.id, strings: texts(t.sections) }))),
     // Layouts are filled with a business type: check each layout with every type name.
     ...Object.values(BUSINESS_LAYOUTS).map((l) => ({ id: `layout:${l.id}`, strings: types.flatMap((t) => texts(l.build(t))) })),
-    // Studio samples for every Business & Commerce type (audit F-002, 2026-11-27).
-    // Other categories still share the older sample and are a follow-up.
-    ...BUSINESS_TAXONOMY.filter((c) => c.name === 'Business & Commerce').flatMap((c) => c.subcategories.flatMap((s) => s.types)).flatMap((t) =>
-      getShowroomTemplateSamples(t, 'Business & Commerce').map((sample) => ({
-        id: `studio:${t}:${sample.id}`,
+    // Studio samples for every Business & Commerce (audit F-002, 2026-11-27) and
+    // Health & Medical type (audit H-002, 2026-11-28). Other categories still
+    // share the older sample and are a follow-up.
+    ...BUSINESS_TAXONOMY.filter((c) => c.name === 'Business & Commerce' || c.name === 'Health & Medical').flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
+      getShowroomTemplateSamples(t, cat).map((sample) => ({
+        id: `studio:${cat}:${t}:${sample.id}`,
+        health: cat === 'Health & Medical',
         // Placeholder contact details are blocked at publish (findSamplePlaceholders).
         strings: texts(Object.fromEntries(Object.entries(sample.formData).filter(([k]) => !['location', 'phone', 'email', 'whatsapp', 'facebook', 'instagram', 'telegram', 'hours'].includes(k)))),
       }))),
@@ -51,5 +64,11 @@ describe('business templates', () => {
   it.each(all.map((t) => [t.id, t.strings] as const))('%s makes no factual promise for the owner', (_id, strings) => {
     const offending = strings.filter((s) => FACTUAL_CLAIMS.some((rx) => rx.test(s)));
     expect(offending).toEqual([]);
+  });
+
+  const health = all.filter((t) => 'health' in t && t.health);
+  it('checks every Health & Medical Studio sample', () => { expect(health).toHaveLength(60); });
+  it.each(health.map((t) => [t.id, t.strings] as const))('%s makes no health outcome, cure or superiority claim', (_id, strings) => {
+    expect(strings.filter((s) => HEALTH_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
   });
 });

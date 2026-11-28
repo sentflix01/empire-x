@@ -87,13 +87,17 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 | Flag | Default | Description |
 |------|---------|-------------|
 | `two_factor_auth` | ❌ off | TOTP two-factor authentication |
-| `business_hours` | ❌ off | Business hours and appointment booking |
+| ~~`business_hours`~~ | removed 2026-11-28 | Was never checked by any code; replaced by `appointment_booking` (Health & Medical audit) |
 | `business_type_picker` | ✅ on (100%) | Create/Edit Business picks Category › Subcategory › Type, and Showroom Studio's template step shows the same groups. Off: the older 9-category grid comes back; saved data is kept. Public check: `GET /api/flags/business-type-picker`. Decision 2026-11-25 |
 | `commerce_starter_content` | ✅ on (100%) | Showroom Studio opens each Business & Commerce type on its own section order and sample items, with no claims on the owner's behalf (audit F-001, F-002). Off: the older shared sample. Public check: `GET /api/flags/commerce-starter-content`. Audit 2026-11-27 |
 | `checkout_coupons` | ✅ on (100%) | Buyers enter the seller's coupon code in checkout; the server checks seller, dates, limit and minimum order and lowers the total; usage counts when the seller confirms payment (F-005). Off: the code field hides and codes are refused (503). Public check: `GET /api/flags/checkout-coupons`. Audit 2026-11-27 |
 | `product_variants` | ✅ on (100%) | Owners add options (size, colour…) with their own stock and optional price; buyers pick one with buttons in checkout and the order records it (F-006). Off: editor and picker hide; orders naming an option are refused (503). Public check: `GET /api/flags/product-variants`. Audit 2026-11-27 |
 | `checkout_delivery` | ✅ on (100%) | Owners set pickup and delivery zones (fee, free-over amount, time); buyers choose in checkout and the fee is part of the total (F-004). Off: no choice shown and orders carry no delivery fee. Public check: `GET /api/flags/checkout-delivery`. Audit 2026-11-27 |
 | `multi_item_checkout` | ✅ on (100%) | The cart checks out all items from one shop as a single order with line items, one payment and one delivery (F-003). Off: the cart shows one Buy per item again. Public check: `GET /api/flags/multi-item-checkout`. Audit 2026-11-27 |
+| `health_starter_content` | ✅ on (100%) | Showroom Studio opens each Health & Medical type on its own sections and sample services, with no outcome, cure or superiority wording (audit H-001, H-002). Off: the older shared sample. Public check: `GET /api/flags/health-starter-content`. Audit 2026-11-28 |
+| `health_service_reviews` | ✅ on (100%) | Reviews of Health & Medical businesses describe the service only: new comments with treatment-outcome wording are refused (422 `HEALTH_OUTCOME_REVIEW`) and older ones are hidden; stars still count. Owner decision 2026-11-28, to revisit after a legal review of Ministry of Health Directive 1134/2026. Off: reviews as for other businesses. Public check: `GET /api/flags/health-service-reviews` |
+| `appointment_booking` | ✅ on (100%) | Owners list bookable services (duration, price) and weekly hours; visitors pick a free time and book as guests, with no double booking; no health details are asked (audit H-005). Off: the booking button sends a message as before and booking routes answer 503; existing bookings are kept. Public check: `GET /api/flags/appointment-booking` |
+| `appointment_reminders` | ✅ on (100%) | About 24 hours before a confirmed appointment the patient or customer gets an email reminder (and Telegram when linked) (audit H-006). Off: no reminders are sent. Public check: `GET /api/flags/appointment-reminders` |
 
 ---
 

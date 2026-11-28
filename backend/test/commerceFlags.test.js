@@ -19,6 +19,10 @@ const ROUTES = {
   'product-variants': 'product_variants',
   'checkout-delivery': 'checkout_delivery',
   'multi-item-checkout': 'multi_item_checkout',
+  'health-starter-content': 'health_starter_content',
+  'health-service-reviews': 'health_service_reviews',
+  'appointment-booking': 'appointment_booking',
+  'appointment-reminders': 'appointment_reminders',
 };
 
 describe('Business & Commerce public flag checks', () => {

@@ -899,7 +899,10 @@
     "commentLabel": "Comment (optional)",
     "commentPlaceholder": "What went well? (optional)",
     "update": "Update review",
-    "submit": "Send review"
+    "submit": "Send review",
+    "healthServiceHint": "Tell others about the service: waiting time, staff, cleanliness, how things were explained. Please do not describe treatment results or medical details.",
+    "healthServicePlaceholder": "How was the service? (optional)",
+    "commentHiddenHealth": "Comment hidden: reviews of health services cannot describe treatment results."
   },
   "rooms": {
     "chooseDates": "Choose your dates",

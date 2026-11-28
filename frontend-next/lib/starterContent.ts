@@ -1,0 +1,30 @@
+/**
+ * starterContent.ts — which categories have their own Studio starter content
+ * per business type, and the flag each one sits behind.
+ *
+ * Business & Commerce (audit 2026-11-27) and Health & Medical (audit
+ * 2026-11-28) so far; the other categories keep the older shared sample until
+ * their own audit. Add a category here, not in the Studio screens.
+ */
+import { commerceSample, hasCommerceStarter, type CommerceSample } from '@/lib/commerceStarterContent';
+import { healthSample, hasHealthStarter } from '@/lib/healthStarterContent';
+
+/** Flags of the per-category starter content (true = on). Missing means on. */
+export interface StarterFlags { commerceStarter?: boolean; healthStarter?: boolean }
+
+const REGISTRY: Record<string, { flag: keyof StarterFlags; has: (t: string) => boolean; sample: (t: string, premium: boolean, base: Record<string, unknown>) => CommerceSample | null }> = {
+  'Business & Commerce': { flag: 'commerceStarter', has: hasCommerceStarter, sample: commerceSample },
+  'Health & Medical': { flag: 'healthStarter', has: hasHealthStarter, sample: healthSample },
+};
+
+/** The type's own starter content when its category has one and its flag is on; otherwise null. */
+export function categoryStarterSample(templateName: string, category: string, premium: boolean, base: Record<string, unknown>, flags: StarterFlags = {}): CommerceSample | null {
+  const entry = REGISTRY[category];
+  if (!entry || flags[entry.flag] === false) return null;
+  return entry.sample(templateName, premium, base);
+}
+
+export function hasCategoryStarter(templateName: string, category: string, flags: StarterFlags = {}): boolean {
+  const entry = REGISTRY[category];
+  return !!entry && flags[entry.flag] !== false && !!templateName && entry.has(templateName);
+}
