@@ -1,0 +1,29 @@
+{
+  "phase": "P6-privacy",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-008",
+  "title": "Gallery and before-after editors do not remind owners to get client consent",
+  "severity": "Low",
+  "standards": [
+    "Personal Data Protection Proclamation 1321/2024 (consent, purpose)",
+    "ISO/IEC 29100 privacy principles"
+  ],
+  "location": [
+    "frontend-next/lib/builderSections.ts:236"
+  ],
+  "steps": [
+    "Open the before & after or gallery editor in Studio"
+  ],
+  "expected": "A short note: only post client photos with their permission; they can ask you to remove them.",
+  "actual": "No note.",
+  "evidence": [
+    "frontend-next/lib/builderSections.ts"
+  ],
+  "impact": "Owners post client faces without consent; complaints land on the platform as publisher.",
+  "fix": "A consent note in both editors.",
+  "effort": "S",
+  "regression_test": "frontend-next/test/builderSections.test.ts"
+}

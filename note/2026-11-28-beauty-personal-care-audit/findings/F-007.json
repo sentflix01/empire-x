@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-007",
+  "title": "Service cards on a salon site say \"Buy Now\" instead of booking",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 user error protection",
+    "WCAG 2.2 SC 3.2.4 consistent identification"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx:338-385",
+    "frontend-next/lib/sectionItemPurchase.ts:35-46"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; BEAUTY_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-28-beauty-personal-care-audit/scripts/beauty-audit-run.mjs note/2026-11-28-beauty-personal-care-audit/evidence/run",
+    "Open the salon site; look at the \"Menu\" cards"
+  ],
+  "expected": "When the business takes online bookings, a service card offers \"Book\" for that service.",
+  "actual": "\"Box braids · From 1,500 ETB · Buy Now\" opens a product order for a service, with a \"from\" price as the total, next to a separate booking button.",
+  "evidence": [
+    "evidence/run/salon-book-1440.png",
+    "evidence/run/salon-1440.png"
+  ],
+  "impact": "Two different ways to \"buy\" the same visit; the Buy order has no time and charges a starting price.",
+  "fix": "Service cards whose name matches a bookable service open the booking with that service chosen.",
+  "effort": "S",
+  "regression_test": "frontend-next/test/appointments/appointmentBooking.test.tsx"
+}

@@ -1,0 +1,28 @@
+{
+  "phase": "P2-functional",
+  "kind": "positive",
+  "status": "POSITIVE",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-011",
+  "title": "Beauty sites built from sections work on phones and load without errors",
+  "severity": "Info",
+  "standards": [
+    "WCAG 2.2 SC 1.4.10 reflow"
+  ],
+  "location": [
+    "frontend-next/views/ShowroomView.tsx"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; BEAUTY_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-28-beauty-personal-care-audit/scripts/beauty-audit-run.mjs note/2026-11-28-beauty-personal-care-audit/evidence/run"
+  ],
+  "expected": "No sideways scroll at 375 px; no page errors.",
+  "actual": "5 of 5 sites: no sideways scroll, 0 page errors, booking reachable without an account once set up (Health batch).",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "None.",
+  "fix": "None.",
+  "effort": "S",
+  "regression_test": "note/2026-11-28-beauty-personal-care-audit/scripts/beauty-audit-run.mjs"
+}

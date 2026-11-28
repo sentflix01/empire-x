@@ -1,0 +1,29 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-010",
+  "title": "Before booking is set up, \"Book\" asks the visitor to sign in",
+  "severity": "Low",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness"
+  ],
+  "location": [
+    "frontend-next/components/appointments/BookingSectionAction.tsx"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; BEAUTY_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-28-beauty-personal-care-audit/scripts/beauty-audit-run.mjs note/2026-11-28-beauty-personal-care-audit/evidence/run",
+    "Tap \"Book a time\" on the salon site"
+  ],
+  "expected": "When the owner has not listed bookable services, the visitor can still reach the salon by phone or chat.",
+  "actual": "A \"Send a request: Sign in to continue\" dialog (the script reading \"guest must sign in: false\" is a false negative; the screenshot shows the wall).",
+  "evidence": [
+    "evidence/run/salon-book-1440.png"
+  ],
+  "impact": "Guests stop at a sign-in wall; most salons are booked by phone or Telegram.",
+  "fix": "Owners are guided to set up booking from the section; for guests the button falls back to contact (phone, WhatsApp, Telegram).",
+  "effort": "S",
+  "regression_test": "frontend-next/test/appointments/appointmentBooking.test.tsx"
+}

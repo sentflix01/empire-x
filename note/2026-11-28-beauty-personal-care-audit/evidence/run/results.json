@@ -1,0 +1,308 @@
+[
+  {
+    "site": "template:Hair Salon",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Hair Salon",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hair Salon",
+    "check": "Starter offers \"Delivery\" / \"After-Sales Support\" as services",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Nail Studio",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Nail Studio",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Nail Studio",
+    "check": "Starter offers \"Delivery\" / \"After-Sales Support\" as services",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Weight Loss",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Weight Loss",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Weight Loss",
+    "check": "Starter offers \"Delivery\" / \"After-Sales Support\" as services",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "salon",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "salon",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "salon",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "salon",
+    "check": "gift cards offered on the site",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "salon",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "salon",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "salon",
+    "check": "visitor can choose a stylist",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "salon",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "salon",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "barber",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "barber",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "barber",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "barber",
+    "check": "gift cards offered on the site",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "barber",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "barber",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "barber",
+    "check": "visitor can choose a stylist",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "barber",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "barber",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "nails",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "nails",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "nails",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "nails",
+    "check": "gift cards offered on the site",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "nails",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "nails",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "nails",
+    "check": "visitor can choose a stylist",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "nails",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "nails",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "spa",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "spa",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "spa",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "spa",
+    "check": "gift cards offered on the site",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "spa",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "spa",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "spa",
+    "check": "visitor can choose a stylist",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "spa",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "spa",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "perfume",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "perfume",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "perfume",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "perfume",
+    "check": "gift cards offered on the site",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "perfume",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "perfume",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

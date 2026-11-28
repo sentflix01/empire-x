@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-004",
+  "title": "No-show protection is missing and a pay-at-the-salon booking is shown as unpaid",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: Vagaro No-Show Protection, Booksy deposits"
+  ],
+  "location": [
+    "backend/routes/directOrders.ts:754-816",
+    "frontend-next/views/OrderStatus.tsx:147-149"
+  ],
+  "steps": [
+    "Book a priced service as a guest (Health after-run flow)",
+    "Open the private order link"
+  ],
+  "expected": "Pay at the salon by default; for long or costly services the owner can ask for a deposit, paid directly, and the time is released if it is not paid.",
+  "actual": "Every priced booking starts \"Waiting for your payment\" with the full price and is held until 24 hours after the visit; there is no deposit and no way to release an unpaid hold early.",
+  "evidence": [
+    "backend/routes/directOrders.ts:810-816"
+  ],
+  "impact": "Clients are told to pay in full in advance for what is normally paid at the salon; long bridal or extension slots can be blocked by no-shows.",
+  "fix": "Optional deposit per service with a short hold; without a deposit the booking is a request paid at the visit.",
+  "effort": "M",
+  "regression_test": "backend/test/db/appointmentDeposits.db.test.js"
+}

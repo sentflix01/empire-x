@@ -1,0 +1,29 @@
+{
+  "phase": "P6-privacy",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-009",
+  "title": "Medical-adjacent beauty types allow result testimonials",
+  "severity": "Medium",
+  "standards": [
+    "Owner decision 2026-11-28 (Health service-only reviews)",
+    "EFDA advertising guideline 2024"
+  ],
+  "location": [
+    "backend/lib/healthReviews.ts"
+  ],
+  "steps": [
+    "Post \"I lost 12 kg in a month\" as a review of a Weight Loss business"
+  ],
+  "expected": "Refused as for Health: reviews describe the service, not results.",
+  "actual": "Published; the service-only rule covers the Health & Medical category only.",
+  "evidence": [
+    "backend/lib/healthReviews.ts"
+  ],
+  "impact": "Weight Loss, Body Sculpting and Cosmetic Dentistry sites publish result claims the owner could not make themselves.",
+  "fix": "Apply service-only reviews to those three types.",
+  "effort": "S",
+  "regression_test": "backend/test/db/healthReviews.db.test.js"
+}

@@ -1,0 +1,29 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-005",
+  "title": "Gift cards and packages of visits cannot be sold",
+  "severity": "Medium",
+  "standards": [
+    "Market practice: Vagaro gift certificates and packages, GlossGenius gift cards"
+  ],
+  "location": [
+    "backend/routes",
+    "frontend-next/lib/builderSections.ts"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; BEAUTY_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-28-beauty-personal-care-audit/scripts/beauty-audit-run.mjs note/2026-11-28-beauty-personal-care-audit/evidence/run"
+  ],
+  "expected": "A salon or spa sells gift cards and packages (e.g. 5 massages) and redeems them at the visit.",
+  "actual": "No gift card or package feature exists (0 of 5 sites).",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "A main source of prepaid revenue for salons and spas (holidays, Valentine's, Mother's Day) is missing.",
+  "fix": "Gift offers (fixed value or N visits) sold through the direct-order flow; a code issued when the owner confirms payment; owner redeems at the visit.",
+  "effort": "L",
+  "regression_test": "backend/test/db/giftCards.db.test.js"
+}

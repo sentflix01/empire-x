@@ -1,0 +1,34 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-003",
+  "title": "A visitor cannot choose a stylist: booking has one shared calendar",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: Fresha, Phorest, Timely \"choose a team member / any professional\""
+  ],
+  "location": [
+    "backend/db/migrate94.js",
+    "backend/lib/slotAvailability.ts",
+    "frontend-next/components/appointments/AppointmentSheet.tsx"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; BEAUTY_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-28-beauty-personal-care-audit/scripts/beauty-audit-run.mjs note/2026-11-28-beauty-personal-care-audit/evidence/run",
+    "Open the booking on the salon, barber, nails or spa site"
+  ],
+  "expected": "The visitor picks a stylist or \"anyone available\" and sees that person's free times; each stylist has their own services and days.",
+  "actual": "No stylist step on 4 of 4 service sites. The owner can only set \"bookings at the same time\"; who does the service is unknown until the visit.",
+  "evidence": [
+    "evidence/run/salon-book-1440.png",
+    "evidence/run/results.json"
+  ],
+  "impact": "Salon clients choose by stylist; salons with several stylists cannot sell online the way clients expect.",
+  "fix": "Staff with their services and working days; free times per stylist; \"anyone available\" assigns a free stylist inside the booking lock.",
+  "effort": "L",
+  "regression_test": "backend/test/db/appointmentStaff.db.test.js"
+}
