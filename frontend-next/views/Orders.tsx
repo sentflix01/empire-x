@@ -24,6 +24,7 @@ import { formatDay } from '@/lib/roomDates';
 import RequestPricing from '@/components/orders/RequestPricing';
 import { MessageCircle, type LucideIcon } from 'lucide-react';
 import { useStartChat } from '@/lib/messaging';
+import OrderBreakdown from '@/components/orders/OrderBreakdown';
 
 const STATUS_CONFIG: Record<string, { label: string; icon: LucideIcon; color: string }> = {
   pending:    { label: "Pending",    icon: Clock,        color: "text-warning bg-warning-subtle border-warning/30" },
@@ -558,10 +559,11 @@ function Orders() {
                           {formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}
                         </p>
                       ) : (
-                        <p className="text-xs text-muted-foreground">Qty: {order.quantity}</p>
+                        <p className="text-xs text-muted-foreground">{Number(order.item_count ?? 1) > 1 ? `${String(order.item_count)} items · ${order.quantity} units` : `Qty: ${order.quantity}`}</p>
                       )}
                     </div>
                   </div>
+                  <OrderBreakdown order={order} loadItems />
 
                   {/* Status row */}
                   <div className="flex flex-wrap items-center gap-2">

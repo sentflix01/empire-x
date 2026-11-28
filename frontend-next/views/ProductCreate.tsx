@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import ImageUpload from "@/components/ui/ImageUpload";
 import { toast } from "sonner";
 import ErrorBoundary from '@/components/ErrorBoundary';
+import ProductOptionsManager from "@/components/products/ProductOptionsManager";
 
 const CATEGORIES = PRODUCT_CATEGORIES;
 
@@ -359,6 +360,7 @@ function ProductCreate() {
               </Select>
             </div>
           )}
+          {isEdit && id && <ProductOptionsManager productId={String(id)} productPrice={form.price} />}
           <Button onClick={handleSubmit} disabled={saving || needsBusiness} className="w-full h-11 rounded-full bg-primary">
             {saving ? "Saving..." : isEdit ? "Update Product" : "Publish Product"}
           </Button>

@@ -502,10 +502,10 @@
     "subtotal_other": "Subtotal ({{count}} items)",
     "onlyInStock": "Only {{count}} in stock",
     "delivery": "Delivery",
-    "deliveryNote": "Negotiated with seller",
+    "deliveryNote": "Chosen at checkout",
     "total": "Total",
     "checkout": "Checkout — {{total}} ETB",
-    "payNote": "You pay each seller directly. Check out each item with its Buy button.",
+    "payNote": "You pay each shop directly. Check out a shop's items together, or one item with its Buy button.",
     "each": "each",
     "checkoutRedirect": "Redirecting to secure checkout…",
     "orderPlaced": "Order placed! Online payments aren't set up yet — pay on delivery.",
@@ -514,7 +514,11 @@
     "partialCheckout": "{{placed}} order(s) placed; remaining items failed: {{reason}}",
     "clearConfirmTitle": "Clear your cart?",
     "clearConfirmBody_one": "This removes {{count}} item from your cart.",
-    "clearConfirmBody_other": "This removes all {{count}} items from your cart."
+    "clearConfirmBody_other": "This removes all {{count}} items from your cart.",
+    "fromShop": "From {{shop}}",
+    "otherItems": "Other items",
+    "checkoutShop_one": "Check out {{count}} item",
+    "checkoutShop_other": "Check out these {{count}} items"
   },
   "wallet": {
     "title": "My Wallet",

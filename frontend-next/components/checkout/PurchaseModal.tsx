@@ -10,6 +10,13 @@
  * products, so they are requested instead: the seller sets the price, then the
  * buyer pays the same way (POST /api/direct-orders/requests).
  *
+ * Business & Commerce audit 2026-11-27: the buyer picks an option (size,
+ * colour…) with buttons, chooses pickup or a delivery area, can enter the
+ * seller's coupon code, and sees the full price (items, discount, delivery,
+ * total) from POST /api/direct-orders/quote before ordering. With `cartItems`
+ * it checks out several products from one shop as one order (POST /cart).
+ * Every price comes from the server; the browser only shows it.
+ *
  * Rendered into <body> through a portal: business pages animate their
  * content with transforms, which would otherwise trap this fixed overlay
  * inside the page column instead of covering the screen.
@@ -55,17 +62,34 @@ interface PurchaseModalProps {
   businessId?: string | null;
   /** Starting quantity, e.g. from the cart. */
   initialQuantity?: number;
+  /** Several products from one shop, checked out as one order (cart, audit F-003). */
+  cartItems?: CartLine[];
   onClose: () => void;
   onPurchased?: () => void;
   partnershipCode?: string;
 }
+
+export interface CartLine { product_id: string; title: string; quantity: number; price?: number | string | null; variant_id?: string | null }
+interface ProductOption { id: string; name: string; value: string; price: number | null; in_stock: boolean }
+interface DeliveryZone { id: string; name: string; fee: number; free_over: number | null; eta_text: string | null }
+interface Quote {
+  currency: string; subtotal: number; discount: number; coupon_code: string | null;
+  delivery_method: 'pickup' | 'delivery' | null; delivery_zone: string | null; delivery_fee: number; total: number;
+  items: Array<{ title: string; variant_label: string | null; quantity: number; line_total: number }>;
+}
+type Features = { coupons?: boolean; variants?: boolean; delivery?: boolean; multi_item?: boolean };
 
 export interface PaymentAccount { id: string; method: string; provider_name: string; account_name: string; account_number: string; instructions: string | null }
 interface SellerDetails {
   business: { id?: string; business_name?: string; business_logo_url?: string | null; business_contact_phone?: string | null; business_contact_email?: string | null; business_address?: string | null; pickup_address?: string | null } | null;
   payment_accounts: PaymentAccount[];
   payment_window_days?: number;
+  features?: Features;
+  delivery?: { pickup: boolean; zones: DeliveryZone[] } | null;
+  options?: ProductOption[];
 }
+
+const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 const METHOD_LABEL: Record<string, string> = { bank: 'Bank transfer', mobile_money: 'Mobile money', other: 'Other' };
 
@@ -93,19 +117,29 @@ export function PaymentAccountList({ accounts }: { accounts: PaymentAccount[] })
   );
 }
 
-export default function PurchaseModal({ item, seller, buyer, showroomId, businessId, initialQuantity, onClose, onPurchased, partnershipCode }: PurchaseModalProps) {
+export default function PurchaseModal({ item, seller, buyer, showroomId, businessId, initialQuantity, cartItems, onClose, onPurchased, partnershipCode }: PurchaseModalProps) {
   const [step, setStep] = useState<'details' | 'contact' | 'done'>('details');
   const [details, setDetails] = useState<SellerDetails | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(true);
   const [quantity, setQuantity] = useState(Math.max(1, Math.floor(initialQuantity ?? 1)));
   const [processing, setProcessing] = useState(false);
   const [contact, setContact] = useState({ name: buyer?.full_name ?? '', phone: '', email: buyer?.email ?? '', address: '', notes: '' });
-  const [placed, setPlaced] = useState<{ access_token: string; details: SellerDetails } | null>(null);
+  const [placed, setPlaced] = useState<{ access_token: string; details: SellerDetails; total?: number } | null>(null);
+  const isCart = !!cartItems && cartItems.length > 0;
+  // Choices priced by the server (audit F-004 to F-006).
+  const [variantId, setVariantId] = useState<string | null>(null);
+  const [delivery, setDelivery] = useState<{ method: 'pickup' | 'delivery'; zoneId: string | null } | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponCode, setCouponCode] = useState('');
+  const [couponError, setCouponError] = useState('');
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [quoteError, setQuoteError] = useState('');
+  const [quoting, setQuoting] = useState(false);
 
   const router = useRouter();
   const pathname = usePathname();
   const [messaging, setMessaging] = useState(false);
-  const isProduct = !!item.id;
+  const isProduct = !!item.id || isCart;
   // Website items have no product: the buyer requests them and the seller sets the price.
   const isRequest = !isProduct;
   const [mounted, setMounted] = useState(false);
@@ -122,14 +156,14 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   // A card linked to a product may show an old price: always show the product as it is now.
   const [live, setLive] = useState<{ title?: string; price?: number | string; currency?: string; status?: string } | null>(null);
   useEffect(() => {
-    if (!item.id) return;
+    if (!item.id || isCart) return;
     let cancelled = false;
     client.get(`/api/products/${encodeURIComponent(item.id)}`)
       .then(({ data }) => { if (!cancelled) setLive(data as typeof live); })
       .catch(() => { if (!cancelled) setLive({ status: 'unavailable' }); });
     return () => { cancelled = true; };
-  }, [item.id]);
-  const unavailable = isProduct && live !== null && live.status !== 'active';
+  }, [item.id, isCart]);
+  const unavailable = !isCart && isProduct && live !== null && live.status !== 'active';
   const title = live?.title ?? item.title;
   const unitPrice = Number(live?.price ?? item.price ?? 0);
   const total = useMemo(() => Math.round(unitPrice * quantity * 100) / 100, [unitPrice, quantity]);
@@ -137,7 +171,8 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const sellerName = details?.business?.business_name ?? seller.business_name ?? seller.display_name ?? 'the seller';
 
   useEffect(() => {
-    const query = item.id ? `product_id=${encodeURIComponent(item.id)}`
+    const firstProduct = isCart ? cartItems![0].product_id : item.id;
+    const query = firstProduct ? `product_id=${encodeURIComponent(firstProduct)}`
       : showroomId ? `showroom_id=${encodeURIComponent(showroomId)}`
       : businessId ? `business_id=${encodeURIComponent(businessId)}`
       : seller.user_id ? `seller_id=${encodeURIComponent(seller.user_id)}` : null;
@@ -146,12 +181,57 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
       .then(({ data }) => setDetails(data))
       .catch(() => setDetails(null))
       .finally(() => setLoadingDetails(false));
-  }, [item.id, showroomId, businessId, seller.user_id]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the first cart line names the shop; it does not change while open
+  }, [item.id, showroomId, businessId, seller.user_id, isCart]);
 
   const accounts = details?.payment_accounts ?? [];
+  const features: Features = details?.features ?? {};
+  const options = useMemo(() => (!isCart && features.variants ? details?.options : undefined) ?? [], [isCart, features.variants, details?.options]);
+  const zones = features.delivery ? details?.delivery?.zones ?? [] : [];
+  const pickupOffered = features.delivery && !!details?.delivery?.pickup;
+  const deliveryChoiceNeeded = zones.length > 0;
+  const optionGroups = useMemo(() => {
+    const groups = new Map<string, ProductOption[]>();
+    for (const o of options) groups.set(o.name, [...(groups.get(o.name) ?? []), o]);
+    return [...groups.entries()];
+  }, [options]);
+  const lines = useMemo(() => (isCart
+    ? cartItems!.map((l) => ({ product_id: l.product_id, variant_id: l.variant_id ?? undefined, quantity: l.quantity }))
+    : [{ product_id: item.id!, variant_id: variantId ?? undefined, quantity }]), [isCart, cartItems, item.id, variantId, quantity]);
+  const choicesReady = (!options.length || !!variantId) && (!deliveryChoiceNeeded || (!!delivery && (delivery.method === 'pickup' || !!delivery.zoneId)));
+
+  // The full price from the server whenever a choice changes (Baymard: show every cost before ordering).
+  useEffect(() => {
+    if (!isProduct || isRequest || loadingDetails || !accounts.length || !choicesReady) { setQuote(null); return; }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setQuoting(true);
+      client.post<Quote>('/api/direct-orders/quote', {
+        ...(isCart ? { items: lines } : lines[0]),
+        coupon_code: couponCode || undefined,
+        delivery_method: delivery?.method,
+        delivery_zone_id: delivery?.method === 'delivery' ? delivery.zoneId ?? undefined : undefined,
+      })
+        .then(({ data }) => { if (!cancelled) { setQuote(data); setQuoteError(''); setCouponError(''); } })
+        .catch((err: { error?: string; code?: string }) => {
+          if (cancelled) return;
+          setQuote(null);
+          if (err?.code === 'COUPON_INVALID' || err?.code === 'COUPON_MINIMUM') { setCouponError(err.error ?? 'That code does not work here'); setCouponCode(''); }
+          // Only what the buyer must change blocks ordering; a lost connection keeps the
+          // simple total and the server prices the order anyway.
+          else if (err?.code) setQuoteError(err.error ?? 'Could not work out the price');
+        })
+        .finally(() => { if (!cancelled) setQuoting(false); });
+    }, 250);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- lines/delivery are derived from the listed values
+  }, [JSON.stringify(lines), couponCode, delivery?.method, delivery?.zoneId, loadingDetails, accounts.length, choicesReady, isProduct, isRequest, isCart]);
+  const shownTotal = quote?.total ?? total;
+  const addressNeeded = delivery?.method === 'delivery';
   const contactValid = !!contact.name.trim()
     && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim())
-    && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
+    && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim())
+    && (!addressNeeded || !!contact.address.trim());
 
   const placeOrder = async () => {
     setProcessing(true);
@@ -172,17 +252,20 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         onPurchased?.();
         return;
       }
-      const { data } = await client.post('/api/direct-orders', {
-        product_id: item.id,
-        quantity,
+      const choices = {
+        coupon_code: couponCode || undefined,
+        delivery_method: delivery?.method,
+        delivery_zone_id: delivery?.method === 'delivery' ? delivery.zoneId ?? undefined : undefined,
         buyer_name: contact.name.trim(),
         buyer_phone: contact.phone.trim(),
         buyer_email: contact.email.trim(),
         delivery_address: contact.address.trim() || undefined,
         notes: contact.notes.trim() || undefined,
-        partnership_code: partnershipCode,
-      });
-      setPlaced({ access_token: data.access_token, details: { business: data.business, payment_accounts: data.payment_accounts } });
+      };
+      const { data } = isCart
+        ? await client.post('/api/direct-orders/cart', { items: lines, ...choices })
+        : await client.post('/api/direct-orders', { ...lines[0], ...choices, partnership_code: partnershipCode });
+      setPlaced({ access_token: data.access_token, details: { business: data.business, payment_accounts: data.payment_accounts }, total: data.pricing?.total });
       setStep('done');
       onPurchased?.();
     } catch (err: any) {
@@ -226,10 +309,21 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         </div>
 
         <div className="rounded-xl bg-secondary/40 p-3">
-          <p className="font-medium">{title}</p>
-          {isRequest
-            ? <p className="text-sm text-muted-foreground">{item.listed_price ? `Listed: ${item.listed_price} · ` : ''}The seller confirms the price before you pay.</p>
-            : unitPrice > 0 && <p className="text-sm text-muted-foreground">{unitPrice.toLocaleString()} {currency} each</p>}
+          {isCart ? (
+            <>
+              <p className="font-medium">{cartItems!.length} items from {sellerName}</p>
+              <ul className="mt-1 space-y-0.5 text-sm text-muted-foreground" data-testid="checkout-cart-lines">
+                {cartItems!.map((l) => <li key={`${l.product_id}:${l.variant_id ?? ''}`}>{l.quantity}× {l.title}</li>)}
+              </ul>
+            </>
+          ) : (
+            <>
+              <p className="font-medium">{title}</p>
+              {isRequest
+                ? <p className="text-sm text-muted-foreground">{item.listed_price ? `Listed: ${item.listed_price} · ` : ''}The seller confirms the price before you pay.</p>
+                : unitPrice > 0 && <p className="text-sm text-muted-foreground">{unitPrice.toLocaleString()} {currency} each</p>}
+            </>
+          )}
         </div>
 
         {step === 'details' && (
@@ -297,12 +391,85 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
 
             {isProduct && !unavailable && accounts.length > 0 && (
               <>
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="purchase-qty">Quantity</Label>
-                  <Input id="purchase-qty" type="number" min={1} max={10000} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} className="w-24 h-10" />
-                </div>
-                {unitPrice > 0 && <p className="text-right font-semibold">Total: {total.toLocaleString()} {currency}</p>}
-                <Button onClick={() => setStep('contact')} className="w-full rounded-full">Continue</Button>
+                {optionGroups.map(([name, group]) => (
+                  <fieldset key={name} className="space-y-2">
+                    <legend className="text-sm font-medium">{name}</legend>
+                    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={name}>
+                      {group.map((o) => (
+                        <button
+                          key={o.id} type="button" role="radio" aria-checked={variantId === o.id} disabled={!o.in_stock}
+                          onClick={() => setVariantId(o.id)}
+                          className={`min-h-11 min-w-11 rounded-full border px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through ${variantId === o.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'}`}
+                        >
+                          {o.value}{o.price !== null && o.price !== unitPrice ? ` · ${fmt(o.price)}` : ''}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+                {options.length > 0 && !variantId && <p className="text-xs text-muted-foreground">Choose {optionGroups.map(([n]) => n.toLowerCase()).join(' or ')} to see the price.</p>}
+
+                {!isCart && (
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="purchase-qty">Quantity</Label>
+                    <Input id="purchase-qty" type="number" min={1} max={10000} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} className="w-24 h-10" />
+                  </div>
+                )}
+
+                {deliveryChoiceNeeded && (
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-medium">How do you want to get it?</legend>
+                    {pickupOffered && (
+                      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border/60 px-3 py-2 text-sm has-[:checked]:border-primary">
+                        <input type="radio" name="delivery" checked={delivery?.method === 'pickup'} onChange={() => setDelivery({ method: 'pickup', zoneId: null })} />
+                        <span className="flex-1">Pick up from {sellerName}</span><span className="text-muted-foreground">Free</span>
+                      </label>
+                    )}
+                    {zones.map((z) => (
+                      <label key={z.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border/60 px-3 py-2 text-sm has-[:checked]:border-primary">
+                        <input type="radio" name="delivery" checked={delivery?.method === 'delivery' && delivery.zoneId === z.id} onChange={() => setDelivery({ method: 'delivery', zoneId: z.id })} />
+                        <span className="flex-1">
+                          Delivery: {z.name}
+                          {(z.eta_text || z.free_over) && <span className="block text-xs text-muted-foreground">{[z.eta_text, z.free_over ? `Free over ${fmt(z.free_over)} ${currency}` : ''].filter(Boolean).join(' · ')}</span>}
+                        </span>
+                        <span className="text-muted-foreground">{z.fee > 0 ? `${fmt(z.fee)} ${currency}` : 'Free'}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                )}
+
+                {features.coupons && (
+                  <div className="space-y-1">
+                    {couponCode ? (
+                      <p className="flex items-center justify-between text-sm" data-testid="coupon-applied">
+                        <span>Code <strong>{couponCode}</strong> applied</span>
+                        <button type="button" className="text-xs underline" onClick={() => { setCouponCode(''); setCouponInput(''); }}>Remove</button>
+                      </p>
+                    ) : (
+                      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const c = couponInput.trim().toUpperCase(); if (c) { setCouponError(''); setCouponCode(c); } }}>
+                        <Label htmlFor="coupon" className="sr-only">Discount code</Label>
+                        <Input id="coupon" value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder="Discount code" maxLength={40} autoComplete="off" className="h-10" />
+                        <Button type="submit" variant="outline" className="h-10 rounded-full" disabled={!couponInput.trim()}>Apply</Button>
+                      </form>
+                    )}
+                    {couponError && <p role="alert" className="text-xs text-destructive">{couponError}</p>}
+                  </div>
+                )}
+
+                {quote ? (
+                  <dl className="space-y-1 rounded-xl border border-border/50 p-3 text-sm" aria-live="polite" data-testid="checkout-price">
+                    <div className="flex justify-between"><dt className="text-muted-foreground">Items</dt><dd>{fmt(quote.subtotal)} {quote.currency}</dd></div>
+                    {quote.discount > 0 && <div className="flex justify-between text-success"><dt>Discount ({quote.coupon_code})</dt><dd>−{fmt(quote.discount)} {quote.currency}</dd></div>}
+                    {quote.delivery_method && <div className="flex justify-between"><dt className="text-muted-foreground">{quote.delivery_method === 'pickup' ? 'Pickup' : `Delivery (${quote.delivery_zone})`}</dt><dd>{quote.delivery_fee > 0 ? `${fmt(quote.delivery_fee)} ${quote.currency}` : 'Free'}</dd></div>}
+                    <div className="flex justify-between border-t border-border/50 pt-1 font-semibold"><dt>Total</dt><dd>{fmt(quote.total)} {quote.currency}</dd></div>
+                  </dl>
+                ) : quoteError ? (
+                  <p role="alert" className="text-sm text-destructive">{quoteError}</p>
+                ) : quoting ? (
+                  <p className="text-sm text-muted-foreground"><Loader2 className="inline w-4 h-4 animate-spin mr-1" />Working out the price…</p>
+                ) : !isCart && unitPrice > 0 && choicesReady && <p className="text-right font-semibold">Total: {total.toLocaleString()} {currency}</p>}
+
+                <Button onClick={() => setStep('contact')} disabled={!choicesReady || !!quoteError || quoting} className="w-full rounded-full">Continue</Button>
               </>
             )}
           </>
@@ -315,13 +482,13 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
               <div><Label htmlFor="buyer-name">Name</Label><Input id="buyer-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
               <div><Label htmlFor="buyer-phone">Phone</Label><Input id="buyer-phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
               <div><Label htmlFor="buyer-email">Email</Label><Input id="buyer-email" type="email" autoComplete="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} maxLength={320} className="mt-1 h-11" /></div>
-              <div><Label htmlFor="buyer-address">Delivery address (optional)</Label><Input id="buyer-address" autoComplete="street-address" value={contact.address} onChange={(e) => setContact({ ...contact, address: e.target.value })} maxLength={2000} className="mt-1 h-11" /></div>
+              <div><Label htmlFor="buyer-address">{addressNeeded ? 'Delivery address' : 'Delivery address (optional)'}</Label><Input id="buyer-address" autoComplete="street-address" required={addressNeeded} value={contact.address} onChange={(e) => setContact({ ...contact, address: e.target.value })} maxLength={2000} className="mt-1 h-11" /></div>
               <div><Label htmlFor="buyer-notes">Note to seller (optional)</Label><Input id="buyer-notes" value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} maxLength={2000} className="mt-1 h-11" /></div>
             </div>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setStep('details')} className="flex-1 rounded-full" disabled={processing}>Back</Button>
               <Button onClick={placeOrder} disabled={!contactValid || processing} className="flex-1 rounded-full">
-                {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : isRequest ? 'Send request' : `Place order${unitPrice > 0 ? ` · ${total.toLocaleString()} ${currency}` : ''}`}
+                {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : isRequest ? 'Send request' : `Place order${shownTotal > 0 ? ` · ${fmt(shownTotal)} ${quote?.currency ?? currency}` : ''}`}
               </Button>
             </div>
           </>
@@ -342,7 +509,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         {step === 'done' && placed && !isRequest && (
           <>
             <ol className="list-decimal list-inside space-y-1 text-sm">
-              <li>Pay {sellerName}{unitPrice > 0 ? ` ${total.toLocaleString()} ${currency}` : ''} using one of the accounts below.</li>
+              <li>Pay {sellerName}{(placed.total ?? shownTotal) > 0 ? ` ${fmt(placed.total ?? shownTotal)} ${quote?.currency ?? currency}` : ''} using one of the accounts below.</li>
               <li>Open your order page and tap <strong>I&apos;ve paid</strong>.</li>
               <li>{sellerName} confirms when the money arrives.</li>
             </ol>

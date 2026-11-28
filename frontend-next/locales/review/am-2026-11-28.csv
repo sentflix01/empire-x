@@ -1,0 +1,7 @@
+key,english,amharic_draft,status,amharic_final
+cart.fromShop,From {{shop}},ከ{{shop}},,
+cart.otherItems,Other items,ሌሎች ዕቃዎች,,
+cart.checkoutShop_one,Check out {{count}} item,{{count}} ዕቃ ይግዙ,,
+cart.checkoutShop_other,Check out these {{count}} items,እነዚህን {{count}} ዕቃዎች በአንድ ይግዙ,,
+cart.payNote,"You pay each shop directly. Check out a shop's items together, or one item with its Buy button.",እያንዳንዱን ሱቅ በቀጥታ ይከፍላሉ። የአንድ ሱቅ ዕቃዎችን በአንድ ላይ፣ ወይም አንድን ዕቃ በ«ግዛ» ቁልፉ ይግዙ።,changed,
+cart.deliveryNote,Chosen at checkout,በክፍያ ጊዜ ይመረጣል,changed,

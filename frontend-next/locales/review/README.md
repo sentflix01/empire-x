@@ -24,3 +24,8 @@ How to review (any spreadsheet app; keep the file as UTF-8 CSV):
 The script refuses rows whose placeholders differ from the English and keys
 that no longer exist. `--all-drafts` applies every draft, for a preview build
 only.
+
+`am-2026-11-28.csv` holds draft Amharic for the cart's shop checkout (Business &
+Commerce audit, 2026-11-27): four new strings and two changed ones (`status`
+`changed`: the current Amharic still describes buying one item at a time). Until a
+native speaker approves them, the new strings show in English.

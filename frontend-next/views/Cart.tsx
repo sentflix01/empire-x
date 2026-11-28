@@ -2,15 +2,31 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useCart } from "@/lib/CartContext";
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+
+type CartRow = { id: string; product_id: string; title: string; price: string; currency?: string; quantity: number; seller_id: string; business_id?: string | null; shop_name?: string | null; images?: string; stock?: number | null };
+type CartGroup = { key: string; name: string | null; items: CartRow[] };
+
+/** One group per shop (business, else seller), in the order items were added. */
+function groupByShop(items: CartRow[]): CartGroup[] {
+  const groups = new Map<string, CartGroup>();
+  for (const item of items) {
+    const key = item.business_id || `seller:${item.seller_id}`;
+    const group = groups.get(key) ?? { key, name: item.shop_name ?? null, items: [] };
+    group.items.push(item);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
 
 function Cart() {
   const { t } = useTranslation();
@@ -22,6 +38,9 @@ function Cart() {
   const [buying, setBuying] = useState<null | { id: string; product_id: string; title: string; price: string; currency?: string; quantity: number; seller_id: string }>(null);
 
   const { items = [], total = 0 } = cart;
+  const multiItemOn = useFeatureFlag('multi-item-checkout', true);
+  const [buyingShop, setBuyingShop] = useState<CartGroup | null>(null);
+  const groups = useMemo(() => groupByShop(items as CartRow[]), [items]);
 
   return (
       <div data-page-guide="cart-items" className="max-w-2xl mx-auto">
@@ -54,8 +73,21 @@ function Cart() {
           </div>
         ) : (
           <div className="space-y-3">
-            {/* Cart Items */}
-            {items.map(item => {
+            {/* Cart items, grouped by shop: each shop is paid directly, so a shop's
+                items can be checked out together as one order (audit F-003). */}
+            {groups.map((group) => (
+              <section key={group.key} aria-label={group.name ? t('cart.fromShop', { shop: group.name }) : undefined} className="space-y-3">
+                {(groups.length > 1 || group.items.length > 1) && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <h2 className="text-sm font-semibold">{group.name ? t('cart.fromShop', { shop: group.name }) : t('cart.otherItems')}</h2>
+                    {multiItemOn && group.items.length > 1 && (
+                      <Button size="sm" className="h-9 rounded-full" onClick={() => setBuyingShop(group)}>
+                        {t('cart.checkoutShop', { count: group.items.length })}
+                      </Button>
+                    )}
+                  </div>
+                )}
+            {group.items.map(item => {
               const imgs = (() => { try { return JSON.parse(item.images || "[]"); } catch { return []; } })();
               const lineTotal = parseFloat(item.price) * item.quantity;
               // `stock` is null for unlimited items; otherwise + stops at the stock level.
@@ -120,6 +152,8 @@ function Cart() {
                 </div>
               );
             })}
+              </section>
+            ))}
 
             {/* Order Summary */}
             <div className="bg-card rounded-2xl border border-border/50 p-5">
@@ -141,6 +175,16 @@ function Cart() {
               <p className="text-xs text-muted-foreground mt-4">{t('cart.payNote')}</p>
             </div>
           </div>
+        )}
+        {buyingShop && (
+          <PurchaseModal
+            item={{ title: t('cart.checkoutShop', { count: buyingShop.items.length }) }}
+            cartItems={buyingShop.items.map((i) => ({ product_id: i.product_id, title: i.title, quantity: i.quantity, price: i.price }))}
+            seller={{ user_id: buyingShop.items[0].seller_id, business_name: buyingShop.name ?? undefined }}
+            buyer={user ?? undefined}
+            onClose={() => setBuyingShop(null)}
+            onPurchased={() => { const ordered = buyingShop; for (const i of ordered.items) void Promise.resolve(removeItem(i.id)).catch(() => undefined); }}
+          />
         )}
         {buying && (
           <PurchaseModal

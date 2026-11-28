@@ -18,6 +18,7 @@ import { useAuth } from '@/lib/AuthContext';
 import RateBusinessPrompt from '@/components/orders/RateBusinessPrompt';
 import { formatDay } from '@/lib/roomDates';
 import { PaymentAccountList, type PaymentAccount } from '@/components/checkout/PurchaseModal';
+import OrderBreakdown, { type BreakdownItem, type BreakdownOrder } from '@/components/orders/OrderBreakdown';
 
 interface OrderView {
   order: {
@@ -26,7 +27,8 @@ interface OrderView {
     business_id?: string | null;
     check_in?: string | null; check_out?: string | null; nights?: number | null; guests?: number | null; rooms?: number | null;
     payment_reference: string | null; has_receipt: boolean; payment_expires_at: string | null; created_at: string;
-  };
+    items?: BreakdownItem[];
+  } & Partial<BreakdownOrder>;
   business: { business_name?: string; business_contact_phone?: string | null; business_contact_email?: string | null; pickup_address?: string | null } | null;
   payment_accounts: PaymentAccount[];
   receipt_uploads: boolean;
@@ -98,7 +100,7 @@ export default function OrderStatus() {
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-md space-y-4 p-4 outline-none">
       <h1 className="text-xl font-bold">{isStay ? 'Your booking' : isRequest ? 'Your request' : 'Your order'}</h1>
       <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1">
-        <p className="font-medium">{order.check_in ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
+        <p className="font-medium">{order.check_in || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
         {order.check_in && order.check_out && (
           <p className="text-sm" data-testid="order-stay">
             {formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}
@@ -109,7 +111,10 @@ export default function OrderStatus() {
         ) : isRequest ? (
           <p className="text-sm">Price: <strong>to be confirmed by the seller</strong>{order.listed_price_text ? ` (listed as ${order.listed_price_text})` : ''}</p>
         ) : (
-          <p className="text-sm">Total: <strong>{Number(order.total_price).toLocaleString()} {order.currency}</strong></p>
+          <>
+            <OrderBreakdown order={order} items={order.items} />
+            <p className="text-sm">Total: <strong>{Number(order.total_price).toLocaleString()} {order.currency}</strong></p>
+          </>
         )}
         <p className="text-sm text-muted-foreground">From {business?.business_name ?? 'the seller'}</p>
         <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${status.tone === 'ok' ? 'text-success' : status.tone === 'bad' ? 'text-destructive' : 'text-primary'}`}>

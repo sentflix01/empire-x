@@ -9,8 +9,14 @@ const router = Router();
 router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(
-      `SELECT ci.*, p.title, p.price, p.currency, p.images, p.stock, p.seller_id
-       FROM cart_items ci JOIN products p ON p.id=ci.product_id WHERE ci.user_id=$1 ORDER BY ci.created_at DESC`,
+      // The shop (business) of each item, so the cart can check out one shop's
+      // items together (audit 2026-11-27, F-003). Unlinked products have none.
+      `SELECT ci.*, p.title, p.price, p.currency, p.images, p.stock, p.seller_id,
+              COALESCE(p.business_id, s.business_id) AS business_id, b.business_name AS shop_name
+       FROM cart_items ci JOIN products p ON p.id=ci.product_id
+       LEFT JOIN showrooms s ON s.id=p.showroom_id
+       LEFT JOIN businesses b ON b.id=COALESCE(p.business_id, s.business_id)
+       WHERE ci.user_id=$1 ORDER BY ci.created_at DESC`,
       [req.user!.id],
     );
     const total = rows.reduce((sum, i) => sum + parseFloat(i.price as string) * (i.quantity as number), 0);
