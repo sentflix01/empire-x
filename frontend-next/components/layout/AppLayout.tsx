@@ -23,6 +23,7 @@ import { useAppStore } from "@/store";
 import { isGuestBrowsablePath } from "@/lib/publicPaths";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import LanguagePicker from "@/components/i18n/LanguagePicker";
+import PhoneSettingsMenu from "@/components/layout/PhoneSettingsMenu";
 import { HEX, IDENTITY } from '@/lib/colorTokens';
 import { isServerRenderedPublicPage } from '@/lib/serverRenderedPages';
 // AccountSettings popup replaced by /settings navigation
@@ -1103,7 +1104,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
 
                   {/* Settings popup — appears above footer, same style as desktop */}
-                  {drawerSettingsOpen && (
+                  {/* With navigation_v2 this menu lives on the bottom bar instead (PhoneSettingsMenu). */}
+                  {!navV2 && drawerSettingsOpen && (
                     <>
                       {/* Backdrop */}
                       <div className="fixed inset-0 z-40" onClick={() => setDrawerSettingsOpen(false)} />
@@ -1169,11 +1171,11 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     </>
                   )}
 
-                  <button
+                  {!navV2 && <button
                     onClick={() => setDrawerSettingsOpen(v => !v)}
                     className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl transition-colors text-sm font-medium ${drawerSettingsOpen ? 'bg-secondary text-foreground' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
                     <Settings className="w-4 h-4 shrink-0" /><span>Settings</span>
-                  </button>
+                  </button>}
                   {hasSignedInUser ? <button onClick={() => { setDrawerOpen(false); handleLogout(); }}
                     disabled={loggingOut}
                     className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-destructive-subtle dark:hover:bg-destructive/10 hover:text-destructive dark:hover:text-destructive transition-colors text-muted-foreground dark:text-muted-foreground text-sm font-medium ${loggingOut ? 'opacity-60 cursor-not-allowed' : ''}`}>
@@ -1241,16 +1243,13 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     <span className="text-[10px] font-medium">{tr('nav.marketplace')}</span>
                   </Link>
 
-                  {/* 5 — Settings */}
-                  <Link
-                    href={hasSignedInUser ? '/settings' : '/login?return=/settings'}
-                    aria-label={tr('nav.settings')}
-                    aria-current={isActive('/settings') ? 'page' : undefined}
-                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/settings') ? 'text-primary' : 'text-muted-foreground'}`}
-                  >
-                    <Settings className={`w-5 h-5 ${isActive('/settings') ? 'stroke-[2.5]' : ''}`} />
-                    <span className="text-[10px] font-medium">{tr('nav.settings')}</span>
-                  </Link>
+                  {/* 5 — Settings: opens the settings menu; the More drawer's footer keeps only Log out */}
+                  <PhoneSettingsMenu
+                    signedIn={hasSignedInUser}
+                    isAdmin={user?.role === 'admin'}
+                    active={isActive('/account') || isActive('/analytics') || isActive('/admin')}
+                    mounted={mounted}
+                  />
                 </>
               ) : (
                 <>

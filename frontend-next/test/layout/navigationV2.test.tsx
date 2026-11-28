@@ -4,7 +4,9 @@
  *   Marketplace under Discover; Explore and the Personal | Business pills gone;
  * - phone bottom bar More (with the unread-messages count), Businesses,
  *   Friends, Marketplace, Settings;
- * - no Messages icon in the phone top bar.
+ * - no Messages icon in the phone top bar;
+ * - one Settings on phones: the bottom bar's Settings opens the settings
+ *   menu, and the More drawer's footer keeps only Log out (27 Nov 2026).
  * Off: the earlier layout.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -62,6 +64,30 @@ describe('navigation_v2 on', () => {
     expect(within(bar).queryByRole('button', { name: /Social Feed|Business Feed/ })).toBeNull();
   });
 
+  it("opens the settings menu from the bottom bar's Settings", async () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
+    fireEvent.click(within(bar).getByRole('button', { name: 'Settings' }));
+    const menu = await screen.findByRole('dialog', { name: 'Settings' });
+    expect(menu).toHaveAttribute('aria-modal', 'true'); // hides the floating launchers
+    expect(within(menu).getByRole('button', { name: /Language/ })).toBeInTheDocument();
+    expect(within(menu).getByRole('button', { name: /Theme/ })).toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: 'Account Settings' })).toHaveAttribute('href', '/account');
+    expect(within(menu).getByRole('link', { name: 'Analytics' })).toHaveAttribute('href', '/analytics');
+    expect(within(menu).queryByRole('link', { name: 'Admin Panel' })).toBeNull();
+  });
+
+  it("keeps only Log out in the More drawer's footer", () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
+    const logOuts = () => screen.getAllByRole('button', { name: /Log out/ });
+    const before = logOuts().length;
+    fireEvent.click(within(bar).getByRole('button', { name: /^More/ }));
+    expect(logOuts().length).toBe(before + 1);
+    const footer = logOuts().at(-1)!.parentElement!;
+    expect(within(footer).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Log out']);
+  });
+
   it('has the language picker, not the Messages icon, in the top bar', () => {
     render(<AppLayout><p>page</p></AppLayout>);
     const header = screen.getByRole('banner');
@@ -80,5 +106,8 @@ describe('navigation_v2 off', () => {
     const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
     expect(within(bar).getByRole('button', { name: 'Social Feed' })).toBeInTheDocument();
     fireEvent.click(within(bar).getByRole('button', { name: 'Open menu' }));
+    // The drawer keeps its own Settings button next to Log out.
+    const footer = screen.getAllByRole('button', { name: /Log out/ }).at(-1)!.parentElement!;
+    expect(within(footer).getByRole('button', { name: 'Settings' })).toBeInTheDocument();
   });
 });
