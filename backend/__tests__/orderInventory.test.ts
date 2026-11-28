@@ -42,9 +42,12 @@ describe('order inventory reservations', () => {
     await changeReservationStateInTransaction(client, ['order-1'], 'released');
     await changeReservationStateInTransaction(client, ['order-1'], 'committed');
 
-    expect(query).toHaveBeenCalledTimes(3);
+    // Each change also moves option (variant) holds in one statement (migrate93).
+    expect(query).toHaveBeenCalledTimes(5);
     expect(query.mock.calls[1][0]).toContain('stock+$2');
     expect(query.mock.calls[1][1]).toEqual(['product-1', 2]);
+    expect(query.mock.calls[2][0]).toContain('order_variant_reservations');
+    expect(query.mock.calls[2][1]).toEqual([['order-1'], 'released']);
   });
 
   it('commits through a state transition that only selects still-reserved rows', async () => {
@@ -52,6 +55,30 @@ describe('order inventory reservations', () => {
     await changeReservationStateInTransaction({ query } as unknown as PoolClient, ['order-1'], 'committed');
     expect(query.mock.calls[0][0]).toContain("status='reserved'");
     expect(query.mock.calls[0][1]).toEqual([['order-1'], 'committed']);
+    expect(query.mock.calls[1][0]).toContain('order_variant_reservations');
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
+  it('holds option stock as well as product stock, one row per product and option', async () => {
+    const query = jest.fn().mockResolvedValue({ rows: [{ id: 'x' }] });
+    await reserveOrderInventory({ query } as unknown as PoolClient, 'order-1', [
+      { productId: 'product-1', quantity: 1, variantId: 'size-m' },
+      { productId: 'product-1', quantity: 2, variantId: 'size-l' },
+    ]);
+    const sql = query.mock.calls.map((c) => String(c[0]));
+    expect(sql.filter((q) => q.includes('UPDATE product_variants'))).toHaveLength(2);
+    expect(query.mock.calls.find((c) => String(c[0]).includes('UPDATE product_variants') && c[1][0] === 'size-l')?.[1]).toEqual(['size-l', 2, 'product-1']);
+    // The product is held once for both options together.
+    const productHold = query.mock.calls.filter((c) => String(c[0]).includes('INSERT INTO order_inventory_reservations'));
+    expect(productHold).toHaveLength(1);
+    expect(productHold[0][1]).toEqual(['order-1', 'product-1', 3]);
+  });
+
+  it('refuses when an option has too little stock', async () => {
+    const query = jest.fn().mockResolvedValue({ rows: [] });
+    await expect(reserveOrderInventory({ query } as unknown as PoolClient, 'order-1', [
+      { productId: 'product-1', quantity: 5, variantId: 'size-m' },
+    ])).rejects.toBeInstanceOf(InventoryUnavailableError);
     expect(query).toHaveBeenCalledTimes(1);
   });
 

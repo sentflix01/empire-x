@@ -4,6 +4,8 @@ import type { QueryResultRow } from 'pg';
 export interface InventoryLine {
   productId: string;
   quantity: number;
+  /** The chosen option (size, colour…); its own stock is held too (migrate93). */
+  variantId?: string | null;
 }
 
 export class InventoryUnavailableError extends Error {
@@ -19,7 +21,30 @@ export async function reserveOrderInventory(
   orderId: string,
   lines: InventoryLine[],
 ): Promise<void> {
+  // One reservation row per product and per option, even when a cart holds the
+  // same product in two options (the reservation tables key on order + product/option).
+  const perProduct = new Map<string, number>();
+  const perVariant = new Map<string, { productId: string; quantity: number }>();
   for (const line of lines) {
+    perProduct.set(line.productId, (perProduct.get(line.productId) ?? 0) + line.quantity);
+    if (line.variantId) {
+      const v = perVariant.get(line.variantId) ?? { productId: line.productId, quantity: 0 };
+      perVariant.set(line.variantId, { productId: v.productId, quantity: v.quantity + line.quantity });
+    }
+  }
+  for (const [variantId, v] of perVariant) {
+    const { rows } = await client.query(
+      `UPDATE product_variants SET stock=stock-$2, updated_at=NOW()
+        WHERE id=$1 AND product_id=$3 AND stock >= $2 RETURNING id`,
+      [variantId, v.quantity, v.productId],
+    );
+    if (!rows.length) throw new InventoryUnavailableError(v.productId);
+    await client.query(
+      `INSERT INTO order_variant_reservations(order_id,variant_id,quantity,status) VALUES ($1,$2,$3,'reserved')`,
+      [orderId, variantId, v.quantity],
+    );
+  }
+  for (const line of [...perProduct].map(([productId, quantity]) => ({ productId, quantity }))) {
     const { rows } = await client.query(
       `UPDATE products
        SET stock=CASE WHEN stock IS NULL THEN NULL ELSE stock-$2 END,
@@ -63,6 +88,17 @@ export async function changeReservationStateInTransaction(
       );
     }
   }
+  // Option stock follows the same state (migrate93); one statement whatever the count.
+  await client.query(
+    `WITH changed AS (
+       UPDATE order_variant_reservations SET status=$2, updated_at=NOW()
+        WHERE order_id=ANY($1::uuid[]) AND status='reserved'
+        RETURNING variant_id, quantity
+     )
+     UPDATE product_variants v SET stock=v.stock+c.quantity, updated_at=NOW()
+       FROM changed c WHERE v.id=c.variant_id AND $2='released'`,
+    [orderIds, nextState],
+  );
 }
 
 async function changeReservationState(pool: Pool, orderIds: string[], nextState: 'committed' | 'released'): Promise<void> {

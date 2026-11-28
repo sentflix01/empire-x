@@ -10,6 +10,8 @@ jest.mock('../../middleware/auth', () => ({
   optionalAuth: (req, _res, next) => { if (user) req.user = user; next(); },
 }));
 jest.mock('../../socket', () => ({ emitNotification: jest.fn() }));
+// Business & Commerce checkout flags (audit 2026-11-27): on, as in production.
+jest.mock('../../lib/featureFlags', () => ({ isEnabled: jest.fn().mockResolvedValue(true) }));
 jest.mock('../../utils/mailer', () => ({ sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../lib/businessSubscriptionPolicy', () => ({ getBusinessSubscriptionAccess: jest.fn().mockResolvedValue({ hiddenFromPublic: false }) }));
 jest.mock('../../services/orderInventory', () => ({
@@ -29,15 +31,15 @@ function buildApp() {
   return app;
 }
 
-const PRODUCT = { id: 'p1', seller_id: 'seller-1', business_id: 'biz-1', title: 'Coffee', price: '500', stock: 5, status: 'active', currency: 'ETB' };
-const BUYER = { product_id: 'p1', quantity: 2, buyer_name: 'Guest', buyer_phone: '+251922222222', buyer_email: 'Guest@Example.test' };
+const PRODUCT = { id: '4ba3a454-1173-47a9-9227-0ec90bd8edcf', seller_id: 'seller-1', business_id: 'biz-1', title: 'Coffee', price: '500', stock: 5, status: 'active', currency: 'ETB' };
+const BUYER = { product_id: '4ba3a454-1173-47a9-9227-0ec90bd8edcf', quantity: 2, buyer_name: 'Guest', buyer_phone: '+251922222222', buyer_email: 'Guest@Example.test' };
 
 function mockCreate({ accounts = [{ id: 'a1' }] } = {}) {
   const client = { query: jest.fn(), release: jest.fn() };
   client.query.mockImplementation(async (sql) => (/INSERT INTO orders/.test(sql) ? { rows: [{ id: 'o1', status: 'awaiting_payment', buyer_email: 'guest@example.test', seller_id: 'seller-1', buyer_id: null, currency: 'ETB' }] } : { rows: [] }));
   pool.connect.mockResolvedValueOnce(client);
   pool.query.mockImplementation(async (sql) => {
-    if (/FROM products p/.test(sql)) return { rows: [PRODUCT] };
+    if (/FROM products/.test(sql)) return { rows: [PRODUCT] };
     if (/FROM businesses WHERE id/.test(sql)) return { rows: [{ id: 'biz-1', business_name: 'Shop', public_contact_fields: [], pickup_address: 'Back gate' }] };
     if (/FROM business_payment_accounts/.test(sql)) return { rows: accounts };
     return { rows: [] };
@@ -64,7 +66,7 @@ describe('creating a direct-payment order', () => {
     expect(params).not.toContain(res.body.access_token);
     expect(params[11]).toBe('guest@example.test');
     expect(params[8]).toBeNull(); // no account
-    expect(inventory.reserveOrderInventory).toHaveBeenCalledWith(client, 'o1', [{ productId: 'p1', quantity: 2 }]);
+    expect(inventory.reserveOrderInventory).toHaveBeenCalledWith(client, 'o1', [{ productId: '4ba3a454-1173-47a9-9227-0ec90bd8edcf', quantity: 2, variantId: null }]);
     expect(res.body.business.pickup_address).toBe('Back gate');
   });
 

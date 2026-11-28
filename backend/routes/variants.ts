@@ -4,6 +4,7 @@ import pool from '../db/pool';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { productNotPrivateSql } from '../lib/siteVisibility';
 import { uuidParams } from '../lib/uuidParams';
+import { isEnabled } from '../lib/featureFlags';
 
 const router = Router();
 
@@ -39,13 +40,54 @@ router.get('/product/:productId', optionalAuth, async (req: Request, res: Respon
   } catch { res.status(500).json({ error: 'Failed to fetch variants' }); }
 });
 
+/**
+ * Validated option fields (audit F-006): short name and value, an optional
+ * price above 0, whole stock from 0, an optional SKU. `partial` allows the
+ * fields an update leaves out.
+ */
+function variantFields(body: Record<string, unknown>, partial: boolean): { name?: string; value?: string; price?: number | null; stock?: number; sku?: string | null } | { error: string } {
+  const out: { name?: string; value?: string; price?: number | null; stock?: number; sku?: string | null } = {};
+  for (const [key, max] of [['name', 40], ['value', 60]] as const) {
+    if (body[key] === undefined && partial) continue;
+    const v = typeof body[key] === 'string' ? (body[key] as string).trim() : '';
+    if (!v || v.length > max) return { error: `${key === 'name' ? 'Option name (e.g. Size)' : 'Option value (e.g. XL)'} is required, up to ${max} characters` };
+    out[key] = v;
+  }
+  if (body.price !== undefined) {
+    const p = body.price === null || body.price === '' ? null : Number(body.price);
+    if (p !== null && (!Number.isFinite(p) || p <= 0 || p > 10_000_000)) return { error: 'Price must be more than 0, or empty to use the product price' };
+    out.price = p === null ? null : Math.round(p * 100) / 100;
+  } else if (!partial) out.price = null;
+  if (body.stock !== undefined || !partial) {
+    const s = body.stock === undefined ? 0 : Number(body.stock);
+    if (!Number.isInteger(s) || s < 0 || s > 1_000_000) return { error: 'Stock must be a whole number from 0' };
+    out.stock = s;
+  }
+  if (body.sku !== undefined) {
+    const sku = body.sku === null || body.sku === '' ? null : String(body.sku).trim();
+    if (sku !== null && sku.length > 60) return { error: 'SKU must be at most 60 characters' };
+    out.sku = sku;
+  } else if (!partial) out.sku = null;
+  return out;
+}
+
+async function variantsOff(req: Request, res: Response): Promise<boolean> {
+  if (await isEnabled('product_variants', req.user?.id ?? null)) return false;
+  res.status(503).json({ error: 'Product options are not available right now', code: 'FEATURE_OFF' });
+  return true;
+}
+
 router.post('/product/:productId', requireAuth, async (req: Request, res: Response) => {
-  const { name, value, price, stock, sku } = req.body as Record<string, unknown>;
-  if (!name || !value) { res.status(400).json({ error: 'name and value are required' }); return; }
+  const fields = variantFields((req.body ?? {}) as Record<string, unknown>, false);
+  if ('error' in fields) { res.status(400).json({ error: fields.error }); return; }
+  const { name, value, price, stock, sku } = fields;
   try {
+    if (await variantsOff(req, res)) return;
     const { rows: products } = await pool.query('SELECT seller_id FROM products WHERE id=$1', [req.params.productId]);
     if (!products.length) { res.status(404).json({ error: 'Product not found' }); return; }
     if (products[0].seller_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    const { rows: [count] } = await pool.query('SELECT COUNT(*)::int AS n FROM product_variants WHERE product_id=$1', [req.params.productId]);
+    if (count.n >= 100) { res.status(409).json({ error: 'A product can have up to 100 options' }); return; }
     const { rows } = await pool.query(
       `INSERT INTO product_variants (product_id,name,value,price,stock,sku) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
       [req.params.productId, name, value, price ?? null, stock ?? 0, sku ?? null],
@@ -55,14 +97,21 @@ router.post('/product/:productId', requireAuth, async (req: Request, res: Respon
 });
 
 router.put('/:id', requireAuth, async (req: Request, res: Response) => {
-  const { name, value, price, stock, sku } = req.body as Record<string, unknown>;
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const fields = variantFields(body, true);
+  if ('error' in fields) { res.status(400).json({ error: fields.error }); return; }
   try {
+    if (await variantsOff(req, res)) return;
     const access = await checkVariantOwner(req);
     if (access === 404) { res.status(404).json({ error: 'Variant not found' }); return; }
     if (access === 403) { res.status(403).json({ error: 'Forbidden' }); return; }
+    // Fields left out keep their value (price and SKU included; send null to clear them).
     const { rows } = await pool.query(
-      `UPDATE product_variants SET name=COALESCE($1,name),value=COALESCE($2,value),price=$3,stock=COALESCE($4,stock),sku=$5,updated_at=NOW() WHERE id=$6 RETURNING *`,
-      [name ?? null, value ?? null, price ?? null, stock ?? null, sku ?? null, req.params.id],
+      `UPDATE product_variants SET name=COALESCE($1,name), value=COALESCE($2,value),
+              price=CASE WHEN $7 THEN $3 ELSE price END, stock=COALESCE($4,stock),
+              sku=CASE WHEN $8 THEN $5 ELSE sku END, updated_at=NOW() WHERE id=$6 RETURNING *`,
+      [fields.name ?? null, fields.value ?? null, fields.price ?? null, fields.stock ?? null, fields.sku ?? null, req.params.id,
+        'price' in fields, 'sku' in fields],
     );
     if (!rows.length) { res.status(404).json({ error: 'Variant not found' }); return; }
     res.json(rows[0]);

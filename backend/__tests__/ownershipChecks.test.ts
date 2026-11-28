@@ -32,6 +32,8 @@ jest.mock('../socket', () => ({
 }));
 jest.mock('../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../lib/redis', () => ({ getRedis: () => null }));
+// Product options are behind product_variants (audit 2026-11-27); on here.
+jest.mock('../lib/featureFlags', () => ({ isEnabled: jest.fn().mockResolvedValue(true) }));
 
 const mockPool = pool as unknown as { query: jest.Mock };
 const app = express();

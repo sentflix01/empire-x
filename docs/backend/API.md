@@ -426,6 +426,38 @@ accounts. Never includes the pickup address. The response adds `payment_window_d
 `seller_id` resolves the seller's business when they have exactly one. A product with no
 business of its own (or through its showroom) uses the seller's business the same way;
 `POST /api/direct-orders` resolves the business with the same rule.
+Since the Business & Commerce audit (2026-11-27) it also returns what checkout can offer:
+`features` (`coupons`, `variants`, `delivery`, `multi_item`, from the flags of the same names),
+`delivery` (`{ pickup, zones: [{ id, name, fee, free_over, eta_text }] }`, or `null` when the
+business set no zones) and, for a product, `options` (`[{ id, name, value, price, in_stock }]`).
+
+### POST /api/direct-orders/quote
+Public (optional auth), 120 per 15 minutes. The full price before ordering, nothing stored.
+Same body as `POST /api/direct-orders` or `POST /api/direct-orders/cart` (without buyer details).
+**200:** `{ currency, items: [{ product_id, variant_id, title, variant_label, quantity, unit_price,
+line_total }], subtotal, coupon_code, discount, delivery_method, delivery_zone, delivery_fee, total }`.
+Prices always come from the database (`backend/lib/checkoutPricing.ts`); a price in the body is
+ignored. Total = subtotal − discount + delivery fee; the delivery fee is 0 when subtotal − discount
+reaches the zone's `free_over`. **422** with `code`: `COUPON_INVALID`, `COUPON_MINIMUM`,
+`OPTION_REQUIRED`, `OUT_OF_STOCK`, `MIXED_SHOPS` (items from two shops), `TOTAL_TOO_HIGH`,
+`VALIDATION_ERROR`. **503 `FEATURE_OFF`:** a coupon, option or cart while its flag is off.
+
+### POST /api/direct-orders/cart
+Public (optional auth), same rate limit as orders; flag `multi_item_checkout`. One order for
+several products from one shop (audit F-003):
+```json
+{ "items": [{ "product_id": "uuid", "variant_id": "optional uuid", "quantity": 2 }],
+  "coupon_code": "optional", "delivery_method": "pickup | delivery", "delivery_zone_id": "uuid when delivery",
+  "buyer_name": "Abebe", "buyer_phone": "+251911000000", "buyer_email": "buyer@example.com",
+  "delivery_address": "required for delivery", "notes": "optional" }
+```
+Up to 50 different items. **201:** as `POST /api/direct-orders`, with `order.items` and `pricing`.
+The order's `product_title` reads "First item + N more", `item_count` is the number of lines and
+`unit_price` is null; each line is in `order_items` with its own stock hold.
+
+### GET /api/direct-orders/:id/items
+Buyer, seller or admin. `{ items: [...] }` (empty for orders placed before line items existed).
+The private link view (`GET /link/:token`) includes `order.items` too.
 
 ### POST /api/direct-orders/requests
 Public (optional auth), same rate limit as orders. **Request to order** a website item that is
@@ -463,10 +495,17 @@ Public (optional auth). Rate limited to 10 per 15 minutes per IP.
   "buyer_email": "buyer@example.com",
   "delivery_address": "optional",
   "notes": "optional",
-  "partnership_code": "optional"
+  "partnership_code": "optional",
+  "variant_id": "optional: the chosen option (size, colour…)",
+  "coupon_code": "optional: the seller's code",
+  "delivery_method": "optional: pickup | delivery",
+  "delivery_zone_id": "uuid, required for delivery"
 }
 ```
-**201:** `{ order, access_token, order_url, business, payment_accounts }`. The order starts as
+Priced by the same rules as `/quote`. A product with options needs `variant_id`. The order keeps
+`subtotal`, `discount_amount`, `coupon_code`, `delivery_method`, `delivery_zone_name`, `delivery_fee`,
+`variant_label` and `item_count`.
+**201:** `{ order, pricing, access_token, order_url, business, payment_accounts }`. The order starts as
 `awaiting_payment` and its stock is reserved. The private link `/order/<access_token>` is also
 emailed; only a SHA-256 hash of the token is stored.
 **409 `NO_PAYMENT_ACCOUNTS`:** the seller has no active payment account.
@@ -485,13 +524,28 @@ and `receipt` (optional JPEG, PNG, WebP or PDF, up to 5 MB, stored in the privat
 private bucket is configured.
 
 ### POST /api/direct-orders/:id/confirm-payment
-Seller or admin only. Moves an open order to `paid`. Anyone else gets `404`.
+Seller or admin only. Moves an open order to `paid`. Anyone else gets `404`. A coupon used on the
+order counts as used once, here (never on order creation).
 
 ### POST /api/direct-orders/:id/reject-payment
 Seller or admin only. Moves `payment_reported` back to `awaiting_payment` and tells the buyer.
 
 ### GET /api/direct-orders/link/:token/receipt, GET /api/direct-orders/:id/receipt
 Returns a short-lived signed URL, `{ "url": "..." }`, for the buyer (by link) or the seller/admin.
+
+### Business delivery options (`/api/businesses/:businessId/delivery`)
+Owner or admin only; flag `checkout_delivery` for changes.
+- `GET`: `{ pickup_enabled, zones: [{ id, name, fee, free_over, eta_text }] }`.
+- `PUT` `{ pickup_enabled: boolean, zones: [{ name, fee, free_over?, eta_text? }] }` replaces the list
+  (up to 30 areas, unique names, fee 0–1,000,000, `free_over` empty or above 0, time up to 60 characters).
+  Pickup or at least one area is required. Older areas stay stored (inactive) so past orders keep
+  their name. **403** for anyone else.
+
+### Product options (`/api/variants`)
+Flag `product_variants` for changes. `POST /api/variants/product/:productId` and `PUT /api/variants/:id`
+take `name` (up to 40, e.g. "Size"), `value` (up to 60, e.g. "XL"), `price` (empty = the product price,
+else above 0), `stock` (whole number from 0) and `sku` (up to 60); up to 100 options per product.
+Only the product's seller or an admin may change them.
 
 ### Business payment accounts
 - `GET /api/businesses/:id/payment-accounts`: owner only.

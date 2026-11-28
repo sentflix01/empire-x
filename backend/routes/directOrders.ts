@@ -40,6 +40,8 @@ import { resolvePartnerAttribution } from './profilePartnerships';
 import { RECEIPT_MIME_TYPES, receiptUploadsAvailable, signedReceiptUrl, uploadReceipt } from '../lib/privateReceipts';
 import { resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
 import { ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
+import { isEnabled } from '../lib/featureFlags';
+import { CheckoutError, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
 const router = Router();
 
@@ -133,7 +135,8 @@ async function sellerPaymentDetails(businessId: string | null): Promise<Record<s
 const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, quantity, unit_price, total_price, currency, status, buyer_name,
   delivery_address, notes, payment_reference, receipt_key IS NOT NULL AS has_receipt, payment_reported_at,
   payment_confirmed_at, payment_expires_at, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
-  room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms`;
+  room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
+  subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count`;
 
 function publicOrder(row: Record<string, unknown>): Record<string, unknown> {
   const { buyer_email: _email, buyer_id: _buyer, seller_id: _seller, ...rest } = row;
@@ -179,9 +182,41 @@ router.get('/checkout-info', optionalAuth, async (req: Request, res: Response) =
     const details = await sellerPaymentDetails(businessId);
     const business = details.business as Record<string, unknown> | null;
     if (business) delete business.pickup_address;
-    res.json({ ...details, payment_window_days: PAYMENT_WINDOW_DAYS });
+    const features = await checkoutFeatures(req.user?.id ?? null);
+    res.json({
+      ...details,
+      payment_window_days: PAYMENT_WINDOW_DAYS,
+      // What checkout can offer here (audit 2026-11-27): the buyer sees choices, the server prices them.
+      features: { coupons: features.coupons, variants: features.variants, delivery: features.delivery, multi_item: features.multiItem },
+      delivery: features.delivery && businessId ? await deliveryOptions(businessId) : null,
+      options: features.variants && productId && UUID_RE.test(productId) ? await productOptions(productId) : [],
+    });
   } catch (err) { logger.error({ err: (err as Error).message }, 'checkout-info failed'); apiError.serverError(res, 'Could not load seller details'); }
 });
+
+/** The business's pickup choice and active delivery zones, or null when it offers no choice. */
+async function deliveryOptions(businessId: string): Promise<Record<string, unknown> | null> {
+  const [{ rows: biz }, { rows: zones }] = await Promise.all([
+    pool.query<{ pickup_enabled: boolean }>('SELECT pickup_enabled FROM businesses WHERE id=$1', [businessId]),
+    pool.query(
+      `SELECT id, name, fee::float8 AS fee, free_over::float8 AS free_over, eta_text FROM business_delivery_zones
+        WHERE business_id=$1 AND is_active=TRUE ORDER BY sort_order, created_at`,
+      [businessId],
+    ),
+  ]);
+  if (!zones.length) return null;
+  return { pickup: biz[0]?.pickup_enabled !== false, zones };
+}
+
+/** A product's options (size, colour…) for the buy view: price override and whether any are left. */
+async function productOptions(productId: string): Promise<Array<Record<string, unknown>>> {
+  const { rows } = await pool.query(
+    `SELECT id, name, value, price::float8 AS price, (stock > 0) AS in_stock FROM product_variants
+      WHERE product_id=$1 ORDER BY name, created_at, value`,
+    [productId],
+  );
+  return rows as Array<Record<string, unknown>>;
+}
 
 // ── Create ────────────────────────────────────────────────────────────────────
 
@@ -400,53 +435,65 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
   }
 });
 
-router.post('/', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
-  const body = (req.body ?? {}) as Record<string, unknown>;
-  const productId = typeof body.product_id === 'string' ? body.product_id : '';
-  const quantity = body.quantity === undefined ? 1 : Number(body.quantity);
+// ── Buy: one product, or a whole cart from one shop ──────────────────────────
+
+/** Which Business & Commerce checkout features are on for this buyer (flags, audit 2026-11-27). */
+async function checkoutFeatures(userId: string | null): Promise<CheckoutFeatures & { multiItem: boolean }> {
+  const [coupons, variants, delivery, multiItem] = await Promise.all([
+    isEnabled('checkout_coupons', userId), isEnabled('product_variants', userId),
+    isEnabled('checkout_delivery', userId), isEnabled('multi_item_checkout', userId),
+  ]);
+  return { coupons, variants, delivery, multiItem };
+}
+
+function sendCheckoutError(res: Response, err: CheckoutError): void {
+  res.status(err.status).json({ error: err.message, code: err.code });
+}
+
+/** Buyer contact fields shared by single and cart orders; null with the response sent when invalid. */
+function buyerContact(res: Response, body: Record<string, unknown>) {
   const buyerName = text(body.buyer_name, 200);
   const buyerPhone = text(body.buyer_phone, 30);
   const buyerEmail = text(body.buyer_email, 320)?.toLowerCase() ?? null;
-  if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10_000) { apiError.validationError(res, 'product_id and a valid quantity are required'); return; }
-  if (!buyerName) { apiError.validationError(res, 'Your name is required'); return; }
-  if (!buyerPhone || !PHONE_RE.test(buyerPhone)) { apiError.validationError(res, 'A valid phone number is required'); return; }
-  if (!buyerEmail || !EMAIL_RE.test(buyerEmail)) { apiError.validationError(res, 'A valid email address is required'); return; }
+  if (!buyerName) { apiError.validationError(res, 'Your name is required'); return null; }
+  if (!buyerPhone || !PHONE_RE.test(buyerPhone)) { apiError.validationError(res, 'A valid phone number is required'); return null; }
+  if (!buyerEmail || !EMAIL_RE.test(buyerEmail)) { apiError.validationError(res, 'A valid email address is required'); return null; }
   const deliveryAddress = body.delivery_address === undefined ? null : text(body.delivery_address, 2000);
   const notes = body.notes === undefined ? null : text(body.notes, 2000);
+  return { buyerName, buyerPhone, buyerEmail, deliveryAddress, notes };
+}
 
+/**
+ * Prices, checks the seller can be paid, and stores one order with its line
+ * items and stock holds. Shared by POST / (one product) and POST /cart.
+ */
+async function createDirectOrder(req: Request, res: Response, body: Record<string, unknown>, input: CheckoutInput): Promise<void> {
+  const contact = buyerContact(res, body);
+  if (!contact) return;
   let orderId: string | null = null;
   try {
-    const { rows: products } = await pool.query(
-      `SELECT p.id, p.seller_id, COALESCE(p.business_id, s.business_id) AS business_id, p.title, p.price, p.stock, p.status, p.currency
-         FROM products p LEFT JOIN showrooms s ON s.id = p.showroom_id WHERE p.id=$1`,
-      [productId],
-    );
-    const product = products[0] as Record<string, unknown> | undefined;
-    if (!product || product.status !== 'active') { apiError.notFound(res, 'This product is not available'); return; }
-    if (req.user?.id && product.seller_id === req.user.id) { apiError.validationError(res, 'You cannot buy your own product'); return; }
-    if (product.stock !== null && product.stock !== undefined && Number(product.stock) < quantity) {
-      apiError.validationError(res, `Only ${product.stock} of this product are in stock`); return;
-    }
-    const businessId = await resolveProductBusiness(product);
-    if (businessId) {
-      const access = await getBusinessSubscriptionAccess(businessId);
+    const features = await checkoutFeatures(req.user?.id ?? null);
+    const priced = await priceCheckout(input, features, req.user?.id ?? null);
+    if (priced.businessId) {
+      const access = await getBusinessSubscriptionAccess(priced.businessId);
       if (rejectViewGate(res, businessViewGate(access, req), 'This product is not available')) return;
     }
-    const details = await sellerPaymentDetails(businessId);
+    const details = await sellerPaymentDetails(priced.businessId);
     if (!(details.payment_accounts as unknown[]).length) {
       res.status(409).json({ error: 'This seller has not added payment details yet. Contact them to arrange payment.', code: 'NO_PAYMENT_ACCOUNTS' });
       return;
     }
-    const unitPrice = Number(product.price);
-    const totalPrice = Math.round(unitPrice * quantity * 100) / 100;
-    if (!Number.isFinite(unitPrice) || unitPrice <= 0 || !Number.isFinite(totalPrice) || totalPrice > 10_000_000) { apiError.validationError(res, 'Product price is invalid'); return; }
+    if (priced.deliveryMethod === 'delivery' && !contact.deliveryAddress) { apiError.validationError(res, 'Add your delivery address'); return; }
 
-    // Creator partnership links still attribute the sale; the commission is only
-    // recorded on completion and settled between the two parties (decision §1).
+    // Creator partnership links attribute a one-product sale (decision §1).
     let partner: Awaited<ReturnType<typeof resolvePartnerAttribution>> = null;
-    try { partner = await resolvePartnerAttribution(body.partnership_code, String(product.id), req.user?.id ?? ''); }
-    catch (err) { apiError.validationError(res, err instanceof Error ? err.message : 'Invalid partnership link'); return; }
+    if (priced.lines.length === 1) {
+      try { partner = await resolvePartnerAttribution(body.partnership_code, priced.lines[0].productId, req.user?.id ?? ''); }
+      catch (err) { apiError.validationError(res, err instanceof Error ? err.message : 'Invalid partnership link'); return; }
+    }
 
+    const single = priced.lines.length === 1 ? priced.lines[0] : null;
+    const title = orderTitle(priced.lines);
     const token = crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();
     let order: Record<string, unknown>;
@@ -456,17 +503,31 @@ router.post('/', guestLimiter, optionalAuth, async (req: Request, res: Response)
         `INSERT INTO orders (product_id, seller_id, business_id, product_title, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,
                              status, payment_provider, access_token_hash, payment_expires_at,
-                             profile_partnership_id, profile_owner_id, profile_commission_rate, profile_eligible_subtotal)
+                             profile_partnership_id, profile_owner_id, profile_commission_rate, profile_eligible_subtotal,
+                             subtotal, discount_amount, coupon_id, coupon_code, delivery_method, delivery_zone_id, delivery_zone_name,
+                             delivery_fee, variant_id, variant_label, item_count)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'awaiting_payment','direct',$15, NOW() + make_interval(days => $16),
-                 $17,$18,$19,$20)
+                 $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
-        [product.id, product.seller_id, businessId, product.title, quantity, unitPrice, totalPrice, product.currency ?? 'ETB',
-          req.user?.id ?? null, buyerName, buyerPhone, buyerEmail, deliveryAddress, notes, hashToken(token), PAYMENT_WINDOW_DAYS,
-          partner?.partnershipId ?? null, partner?.profileOwnerId ?? null, partner?.rate ?? null, partner ? totalPrice : null],
+        [priced.lines[0].productId, priced.sellerId, priced.businessId, title, priced.unitCount,
+          single ? single.unitPrice : null, priced.total, priced.currency,
+          req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.deliveryAddress, contact.notes,
+          hashToken(token), PAYMENT_WINDOW_DAYS,
+          partner?.partnershipId ?? null, partner?.profileOwnerId ?? null, partner?.rate ?? null, partner ? priced.subtotal - priced.discount : null,
+          priced.subtotal, priced.discount, priced.coupon?.id ?? null, priced.coupon?.code ?? null,
+          priced.deliveryMethod, priced.deliveryZone?.id ?? null, priced.deliveryZone?.name ?? null, priced.deliveryFee,
+          single?.variantId ?? null, single?.variantLabel ?? null, priced.itemCount],
       );
       order = rows[0] as Record<string, unknown>;
       orderId = String(order.id);
-      await reserveOrderInventory(client, orderId, [{ productId: String(product.id), quantity }]);
+      for (const l of priced.lines) {
+        await client.query(
+          `INSERT INTO order_items (order_id, product_id, variant_id, title, variant_label, quantity, unit_price, line_total)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+          [orderId, l.productId, l.variantId, l.title, l.variantLabel, l.quantity, l.unitPrice, l.lineTotal],
+        );
+      }
+      await reserveOrderInventory(client, orderId, priced.lines.map((l) => ({ productId: l.productId, quantity: l.quantity, variantId: l.variantId })));
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK').catch(() => undefined);
@@ -476,25 +537,105 @@ router.post('/', guestLimiter, optionalAuth, async (req: Request, res: Response)
     }
 
     const link = orderUrl(token);
-    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details });
+    const pricing = publicPricing(priced);
+    res.status(201).json({ order: { ...publicOrder(order), items: pricing.items }, pricing, access_token: token, order_url: link, ...details });
 
-    void notifyUser(String(product.seller_id), `New order: ${product.title}`, `${buyerName} ordered ${quantity}× ${product.title} and will pay you directly.`, '/orders');
-    void emailUser(String(product.seller_id), `New order: ${String(product.title)}`,
-      `<p>${escapeHtml(buyerName)} ordered ${quantity}× ${escapeHtml(product.title)} (${totalPrice} ${escapeHtml(order.currency)}).</p><p>They will pay you directly. Confirm the payment in your Orders once you receive it.</p>`);
-    void emailBuyer(order, `Your order: ${String(product.title)}`,
-      `<p>Thank you, ${escapeHtml(buyerName)}. Pay the seller directly using the details on your order page, then tap "I've paid".</p>
+    const summary = priced.lines.map((l) => `${l.quantity}× ${l.title}${l.variantLabel ? ` (${l.variantLabel})` : ''}`).join(', ');
+    const extras = [priced.discount ? `discount ${priced.discount} (${priced.coupon?.code})` : '', priced.deliveryMethod === 'delivery' ? `delivery to ${priced.deliveryZone?.name} ${priced.deliveryFee}` : priced.deliveryMethod === 'pickup' ? 'pickup' : ''].filter(Boolean).join(', ');
+    void notifyUser(priced.sellerId, `New order: ${title}`, `${contact.buyerName} ordered ${summary} and will pay you directly.`, '/orders');
+    void emailUser(priced.sellerId, `New order: ${title}`,
+      `<p>${escapeHtml(contact.buyerName)} ordered ${escapeHtml(summary)}${extras ? ` (${escapeHtml(extras)})` : ''}. Total ${priced.total} ${escapeHtml(priced.currency)}.</p><p>They will pay you directly. Confirm the payment in your Orders once you receive it.</p>`);
+    void emailBuyer(order, `Your order: ${title}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your total is ${priced.total} ${escapeHtml(priced.currency)}. Pay the seller directly using the details on your order page, then tap "I've paid".</p>
        <p><a href="${escapeHtml(link)}">View your order and payment details</a></p>
        <p>Keep this link private: anyone with it can see your order. Unpaid orders expire after ${PAYMENT_WINDOW_DAYS} days.</p>`);
   } catch (err) {
-    if (err instanceof InventoryUnavailableError) { apiError.validationError(res, err.message); return; }
+    if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
+    if (err instanceof InventoryUnavailableError) { apiError.validationError(res, 'Some items just sold out. Refresh and try again.'); return; }
     logger.error({ err: (err as Error).message, orderId }, 'Direct order creation failed');
     apiError.serverError(res, 'Could not place the order');
+  }
+}
+
+/** POST / — buy one product: { product_id, variant_id?, quantity, coupon_code?, delivery_method?, delivery_zone_id?, buyer_* }. */
+router.post('/', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  await createDirectOrder(req, res, body, {
+    lines: [{ product_id: body.product_id, variant_id: body.variant_id, quantity: body.quantity }],
+    coupon_code: body.coupon_code, delivery_method: body.delivery_method, delivery_zone_id: body.delivery_zone_id,
+  });
+});
+
+/**
+ * POST /cart — buy several products from one shop as one order (audit F-003):
+ * { items: [{ product_id, variant_id?, quantity }], coupon_code?, delivery_method?, delivery_zone_id?, buyer_* }.
+ * Items from different shops are refused; the cart sends one order per shop.
+ */
+router.post('/cart', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  try {
+    if (!(await isEnabled('multi_item_checkout', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Checking out a whole cart is not available right now. Buy items one at a time.', code: 'FEATURE_OFF' }); return;
+    }
+  } catch { apiError.serverError(res, 'Could not place the order'); return; }
+  await createDirectOrder(req, res, body, {
+    lines: Array.isArray(body.items) ? body.items as LineInput[] : [],
+    coupon_code: body.coupon_code, delivery_method: body.delivery_method, delivery_zone_id: body.delivery_zone_id,
+  });
+});
+
+const quoteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 120, skip: () => isDev, standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Too many requests. Please try again later.' },
+});
+
+/**
+ * POST /quote — the full price before ordering (items, discount, delivery fee,
+ * total), so the buyer sees every cost up front (Baymard: extra costs are the
+ * top reason to abandon). Same body as POST / or POST /cart; nothing is stored.
+ */
+router.post('/quote', quoteLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  try {
+    const features = await checkoutFeatures(req.user?.id ?? null);
+    const lines = Array.isArray(body.items) ? body.items as LineInput[] : [{ product_id: body.product_id, variant_id: body.variant_id, quantity: body.quantity }];
+    if (lines.length > 1 && !features.multiItem) { res.status(503).json({ error: 'Checking out a whole cart is not available right now.', code: 'FEATURE_OFF' }); return; }
+    const priced = await priceCheckout({ lines, coupon_code: body.coupon_code, delivery_method: body.delivery_method, delivery_zone_id: body.delivery_zone_id }, features, req.user?.id ?? null);
+    if (priced.businessId) {
+      const access = await getBusinessSubscriptionAccess(priced.businessId);
+      if (rejectViewGate(res, businessViewGate(access, req), 'This product is not available')) return;
+    }
+    res.json(publicPricing(priced));
+  } catch (err) {
+    if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
+    logger.error({ err: (err as Error).message }, 'checkout quote failed');
+    apiError.serverError(res, 'Could not work out the price');
   }
 });
 
 // ── Order access: private link (token) or signed-in buyer/seller (id) ────────
 
 type Access = { order: Record<string, unknown>; role: 'buyer' | 'seller' | 'admin' };
+
+/** Line items of an order (migrate93); empty for orders placed before line items existed. */
+export async function orderItems(orderId: string): Promise<Array<Record<string, unknown>>> {
+  const { rows } = await pool.query(
+    `SELECT product_id, variant_id, title, variant_label, quantity, unit_price::float8 AS unit_price, line_total::float8 AS line_total
+       FROM order_items WHERE order_id=$1 ORDER BY created_at, id`,
+    [orderId],
+  );
+  return rows as Array<Record<string, unknown>>;
+}
+
+/** GET /:id/items — line items for the signed-in buyer, seller or an admin. */
+router.get('/:id/items', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!UUID_RE.test(req.params.id)) { apiError.notFound(res, 'Order not found'); return; }
+    const access = await orderForUser(req);
+    if (!access) { apiError.notFound(res, 'Order not found'); return; }
+    res.json({ items: await orderItems(req.params.id) });
+  } catch { apiError.serverError(res, 'Could not load the order items'); }
+});
 
 async function orderByToken(token: string): Promise<Record<string, unknown> | null> {
   if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null;
@@ -518,7 +659,7 @@ router.get('/link/:token', reportLimiter, async (req: Request, res: Response) =>
     if (!order) { apiError.notFound(res, 'Order not found'); return; }
     const { receipt_key: _key, ...rest } = order;
     res.set('Cache-Control', 'private, no-store');
-    res.json({ order: publicOrder(rest), ...(await sellerPaymentDetails(order.business_id as string | null)), receipt_uploads: receiptUploadsAvailable() });
+    res.json({ order: { ...publicOrder(rest), items: await orderItems(String(order.id)) }, ...(await sellerPaymentDetails(order.business_id as string | null)), receipt_uploads: receiptUploadsAvailable() });
   } catch (err) { logger.error({ err: (err as Error).message }, 'direct order link view failed'); apiError.serverError(res, 'Could not load the order'); }
 });
 
@@ -576,6 +717,13 @@ router.post('/:id/confirm-payment', requireAuth, async (req: Request, res: Respo
     );
     if (!rows.length) { res.status(409).json({ error: 'Only an order awaiting payment can be confirmed' }); return; }
     const order = rows[0] as Record<string, unknown>;
+    // A coupon counts as used once, when the seller confirms the money arrived
+    // (the same rule the retired online checkout followed; audit F-005).
+    await pool.query(
+      `WITH o AS (UPDATE orders SET coupon_counted=TRUE WHERE id=$1 AND coupon_id IS NOT NULL AND coupon_counted=FALSE RETURNING coupon_id)
+       UPDATE coupons c SET usage_count=c.usage_count+1 FROM o WHERE c.id=o.coupon_id`,
+      [req.params.id],
+    ).catch((err: Error) => logger.error({ err: err.message, orderId: req.params.id }, 'coupon usage count failed'));
     res.json({ order: publicOrder(order) });
     void notifyUser(order.buyer_id as string | null, `Payment confirmed: ${String(order.product_title)}`, 'The seller confirmed your payment.', '/orders');
     void emailBuyer(order, `Payment confirmed: ${String(order.product_title)}`, `<p>The seller confirmed your payment for ${escapeHtml(order.product_title)}.</p>`);
