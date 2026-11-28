@@ -72,23 +72,23 @@ export default function PhoneSettingsMenu({
         <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('nav.settings')}</p>
 
         <button type="button" onClick={() => { close(); onLanguage(); }} className={`${ROW} justify-between`}>
-          <span className="flex items-center gap-2.5"><Languages className="h-4 w-4 shrink-0" />Language</span>
+          <span className="flex items-center gap-2.5"><Languages className="h-4 w-4 shrink-0" />{t('shell.language')}</span>
           <span className={VALUE}>{language}</span>
         </button>
 
         <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className={`${ROW} justify-between`}>
           <span className="flex items-center gap-2.5">
-            {dark ? <Sun className="h-4 w-4 shrink-0 text-primary" /> : <Moon className="h-4 w-4 shrink-0" />}Theme
+            {dark ? <Sun className="h-4 w-4 shrink-0 text-primary" /> : <Moon className="h-4 w-4 shrink-0" />}{t('shell.theme')}
           </span>
-          <span className={VALUE}>{mounted ? (dark ? 'Dark' : 'Light') : '…'}</span>
+          <span className={VALUE}>{mounted ? (dark ? t('shell.dark') : t('shell.light')) : '…'}</span>
         </button>
 
         {signedIn && (
           <>
             <div className="mx-3 my-1 border-t border-border/40" />
-            <Link href="/account" onClick={close} className={ROW}><Lock className="h-4 w-4 shrink-0" />Account Settings</Link>
-            <Link href="/analytics" onClick={close} className={ROW}><BarChart3 className="h-4 w-4 shrink-0" />Analytics</Link>
-            {isAdmin && <Link href="/admin" onClick={close} className={ROW}><ShieldAlert className="h-4 w-4 shrink-0" />Admin Panel</Link>}
+            <Link href="/account" onClick={close} className={ROW}><Lock className="h-4 w-4 shrink-0" />{t('shell.accountSettings')}</Link>
+            <Link href="/analytics" onClick={close} className={ROW}><BarChart3 className="h-4 w-4 shrink-0" />{t('common.analytics')}</Link>
+            {isAdmin && <Link href="/admin" onClick={close} className={ROW}><ShieldAlert className="h-4 w-4 shrink-0" />{t('common.adminPanel')}</Link>}
           </>
         )}
         <div className="h-1" />

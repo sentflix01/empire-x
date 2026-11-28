@@ -129,7 +129,10 @@
     "heroSell": "Buy or sell it.",
     "heroLead": "Share your moments, build your showroom, and buy or sell with anyone: people, creators and businesses, in one app.",
     "exploreLink": "Or explore as a guest",
-    "heroConnect": "Connect & share it."
+    "heroConnect": "Connect & share it.",
+    "contact": "Contact",
+    "switchToLight": "Switch to light",
+    "switchToDark": "Switch to dark"
   },
   "nav": {
     "home": "Home",
@@ -542,7 +545,8 @@
     "submitting": "Submitting...",
     "topUpSuccess": "Wallet topped up! ✅",
     "topUpFailed": "Top-up failed",
-    "withdrawFailed": "Withdrawal failed"
+    "withdrawFailed": "Withdrawal failed",
+    "withdrawSuccess": "Withdrawal request sent. It is processed within 1-3 business days."
   },
   "bookmarks": {
     "title": "Bookmarks",
@@ -560,7 +564,8 @@
     "current": "Current:",
     "target": "Target:",
     "removeAlert": "Price alert removed",
-    "removeAlertFailed": "Failed to remove alert"
+    "removeAlertFailed": "Failed to remove alert",
+    "untitled": "Untitled"
   },
   "search": {
     "title": "Search",
@@ -900,7 +905,15 @@
     "commentLabel": "Comment (optional)",
     "commentPlaceholder": "What went well? (optional)",
     "update": "Update review",
-    "submit": "Send review"
+    "submit": "Send review",
+    "unavailable": "Reviews are not available for this website yet.",
+    "loadFailed": "Reviews could not be loaded. Please try again later.",
+    "empty": "No reviews yet. Reviews appear here after customers complete an order.",
+    "verified": "Verified customer",
+    "ownerNote": "This is your business. Reviews come from your customers after a completed order.",
+    "signInNote": "Bought from this business?",
+    "signInLink": "Sign in to leave a review",
+    "notEligible": "You can review this business after your order with them is completed."
   },
   "rooms": {
     "chooseDates": "Choose your dates",
@@ -1085,5 +1098,56 @@
       "other": "Couldn't find your country from your location. Suggestions use your network's country instead."
     },
     "tryAgain": "Try again"
+  },
+  "shell": {
+    "proBody": "Get your business in front of more customers on Nodbusiness.",
+    "joinFree": "Join free",
+    "join": "Join",
+    "studioTagline": "Ready-made website templates",
+    "templateShop": "Shop",
+    "templateBlog": "Blog",
+    "templateAgency": "Agency",
+    "browseTemplates": "Browse Templates",
+    "createAccountToBuild": "Create an account to build",
+    "trending": "Trending",
+    "posts_one": "{{count}} post",
+    "posts_other": "{{count}} posts",
+    "footerLinks": "Nodbusiness · Privacy · Terms · About · Advertising",
+    "rights": "© {{year}} Nodbusiness. All rights reserved.",
+    "personal": "Personal",
+    "account": "Account",
+    "guest": "Guest",
+    "privacy": "Privacy",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "toggleSidebar": "Toggle sidebar",
+    "homeLink": "Nodbusiness home",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "backToLanding": "Back to landing page",
+    "landing": "Landing",
+    "signIn": "Sign in",
+    "browsingAsGuest": "Browsing as guest",
+    "guestSession": "Guest session",
+    "browsingAsAGuest": "Browsing as a guest",
+    "guestHint": "Sign in or join to save your activity.",
+    "readOnlyGuest": "Read-only guest access",
+    "demo": "Demo",
+    "practiceSession": "Temporary practice session",
+    "profileOf": "Profile: {{name}}",
+    "language": "Language",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "accountSettings": "Account Settings",
+    "logOut": "Log out",
+    "signingOut": "Signing out…",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "unread": "unread",
+    "unreadMessages": "unread messages",
+    "items": "items",
+    "socialFeed": "Social Feed",
+    "businessFeed": "Business Feed"
   }
 }

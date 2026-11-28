@@ -31,3 +31,13 @@ only.
 `am-2026-11-27.csv` holds draft Amharic for the 24 strings of the language
 picker (`languagePicker.*`). Language and country names come from CLDR and
 need no review.
+
+`am-2026-11-28.csv` holds draft Amharic for 63 strings: the app frame (top
+bar, sidebar, phone bottom bar and menus, right-hand panel: `shell.*`), and
+texts that had no translation key yet (`reviews.*`, `landing.contact`,
+`landing.switchTo*`, `bookmarks.untitled`, `wallet.withdrawSuccess`,
+`cart.itemCount_one`). Brand names (Nodbusiness, Nodbusiness Pro) stay as
+they are.
+
+`test/i18n/usedKeys.test.ts` fails when code uses a translation key that is
+not in `en.json`, so a raw key never reaches the screen.

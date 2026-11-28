@@ -1368,3 +1368,11 @@ items in the open list until confirmed.
 - **Finding (VERIFIED 27 Nov, PR sentflix01/empire-x#302):** both "Landing hero on every device" jobs failed after all their tests passed, because uploading screenshots hit the repository's GitHub Actions artifact storage quota ("Artifact storage quota has been hit"). The same would fail `main` and block every deploy.
 - **Decision:** the `actions/upload-artifact` steps in `.github/workflows/ci.yml` and `e2e-messaging.yml` run with `continue-on-error: true`. A failed upload shows as a warning; a test failure still fails the job, so the release gate is unchanged.
 - **Consequences:** when the quota is full, screenshots and failure evidence are missing from the run until space is freed (delete old artifacts or raise the Actions storage limit). Docs: `docs/infrastructure/CI_CD_PIPELINE.md`.
+
+### 2026-11-28 — Translating the app area by area, with a guard for keys
+
+- **Status:** Accepted (owner, 28 Nov 2026: "as you recommended")
+- **Decision owner:** Project owner
+- **Decision:** About 1,600 English strings are written straight into 157 components, so choosing Amharic leaves much of the app in English. They move into `locales/en.json` one area per change, in the order people see them: the app frame (top bar, sidebar, phone bottom bar, menus, right-hand panel) first, then feed, profile, messaging, checkout and orders, business pages, Showroom Studio, settings, and last the internal Admin and DevOps pages. Each change adds its Amharic drafts to a dated review sheet in `frontend-next/locales/review/`; they ship only after a native speaker approves them. Existing keys are reused where they already have Amharic (`common.*`, `nav.*`).
+- **Guard:** `frontend-next/test/i18n/usedKeys.test.ts` fails when code uses a literal key missing from `en.json`. On its first run it found two keys that showed their raw names on screen (`bookmarks.untitled`, `wallet.withdrawSuccess`) and ten more with English defaults only; all are now in `en.json`.
+- **Consequences:** First area: `components/layout/AppLayout.tsx`, `components/layout/PhoneSettingsMenu.tsx` (`shell.*`), sheet `am-2026-11-28.csv`. Landmark names ("Main navigation", "Mobile navigation") are translated too; English names are unchanged, so tests and screen readers in English see no change.
