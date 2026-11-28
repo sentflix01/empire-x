@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import Link from 'next/link';
 
 import {
-  Clock, ShoppingBag, Mail, Phone, MapPin, PlayCircle, CalendarCheck, Search,
+  Clock, ShoppingBag, Mail, Phone, MapPin, PlayCircle, Search,
   Medal, Send, Share2, Bookmark, Truck, BadgeCheck, Tag, CalendarDays, ArrowLeftRight, UserPlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,7 @@ export function sectionHasOwnerContent(s: Record<string, any>): boolean {
 
 /** A YouTube link in any common shape → privacy-friendly embed URL (lib/youtube.ts). */
 import { youtubeEmbedUrl } from "@/lib/youtube";
+import BookingSectionAction from '@/components/appointments/BookingSectionAction';
 export { youtubeEmbedUrl };
 
 /** Map for a typed address (no key needed); a saved Google "embed" link still works. */
@@ -706,15 +707,15 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20 text-center">
         <h2 className="font-display text-lg font-bold mb-2">{s.bookingTitle || s.title || "Book an Appointment"}</h2>
         {(s.bookingDesc || s.content) && <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">{s.bookingDesc || s.content}</p>}
-        {onGetQuote ? (
-          <Button type="button" onClick={() => onGetQuote(requestName, s.bookingDesc || s.content)} className="rounded-full text-white px-6" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-            <CalendarCheck className="w-4 h-4 mr-1" /> {buttonLabel}
-          </Button>
-        ) : (
-          <a href="#section-contact" className="inline-flex items-center justify-center rounded-full px-6 py-2 text-sm font-medium text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-            <CalendarCheck className="w-4 h-4 mr-1" /> {buttonLabel}
-          </a>
-        )}
+        {/* Real booking when the business lists bookable services (Health & Medical audit F-003). */}
+        <BookingSectionAction
+          businessId={businessId || biz.business_id || null}
+          businessName={biz.business_name || undefined}
+          label={buttonLabel}
+          color={fillForWhiteText(themeColor)}
+          preview={preview || isOwner}
+          onRequest={onGetQuote ? () => onGetQuote(requestName, s.bookingDesc || s.content) : undefined}
+        />
       </div>
     );
   }

@@ -1,0 +1,138 @@
+'use client';
+/**
+ * AppointmentSetupManager — on Edit Business, the owner lists bookable
+ * services (duration, price or price on request, places per time), the
+ * weekly hours they take bookings, and how many bookings can run at once
+ * (Health & Medical audit F-003). Visitors then book free times from the
+ * site's "Book or request" section. Bookings arrive in Orders. Hidden when
+ * appointment_booking is off.
+ */
+import React, { useEffect, useState } from 'react';
+import { CalendarClock, Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import HoursField from '@/components/showroom/HoursField';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { DEFAULT_WEEK, WEEK, type DayHours } from '@/lib/openingHours';
+import { createService, deleteService, getAvailability, listServices, saveAvailability, type AppointmentService, type AvailabilityRule } from '@/lib/api/appointments';
+
+/** WEEK is Monday-first; the server's weekday is 0 = Sunday. */
+const toWeekday = (i: number) => (i + 1) % 7;
+function rulesToWeek(rules: AvailabilityRule[]): DayHours[] | null {
+  if (!rules.length) return null;
+  return WEEK.map((day, i) => {
+    const r = rules.find((x) => x.weekday === toWeekday(i));
+    return r ? { day, open: true, from: r.from, to: r.to } : { day, open: false, from: '08:00', to: '17:00' };
+  });
+}
+const EMPTY = { name: '', duration: '30', price: '', capacity: '1' };
+
+export default function AppointmentSetupManager({ businessId }: { businessId: string }) {
+  const on = useFeatureFlag('appointment-booking', true);
+  const [services, setServices] = useState<AppointmentService[]>([]);
+  const [week, setWeek] = useState<DayHours[] | null>(null);
+  const [parallel, setParallel] = useState('1');
+  const [draft, setDraft] = useState(EMPTY);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    Promise.all([listServices(businessId), getAvailability(businessId)])
+      .then(([s, a]) => { if (!live) return; setServices(s.services); setWeek(rulesToWeek(a.rules)); setParallel(String(a.parallel)); })
+      .catch(() => { if (live) setError('Could not load your booking settings.'); })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, [businessId, on]);
+
+  if (!on) return null;
+
+  const addService = async () => {
+    setBusy(true); setError('');
+    try {
+      const s = await createService(businessId, {
+        name: draft.name.trim(), duration_minutes: Number(draft.duration), price: draft.price ? Number(draft.price) : null, capacity: Number(draft.capacity || 1),
+      });
+      setServices((list) => [...list, s]);
+      setDraft(EMPTY);
+      toast.success(`${s.name} can now be booked`);
+    } catch (err) { setError((err as { error?: string })?.error ?? 'Could not add the service.'); }
+    finally { setBusy(false); }
+  };
+
+  const removeService = async (s: AppointmentService) => {
+    setBusy(true); setError('');
+    try { await deleteService(businessId, s.id); setServices((list) => list.filter((x) => x.id !== s.id)); }
+    catch { setError('Could not remove the service.'); }
+    finally { setBusy(false); }
+  };
+
+  const saveHours = async () => {
+    setBusy(true); setError('');
+    try {
+      const days = week ?? DEFAULT_WEEK;
+      const saved = await saveAvailability(businessId, {
+        parallel: Number(parallel || 1),
+        rules: days.flatMap((d, i) => (d.open && d.to > d.from ? [{ weekday: toWeekday(i), from: d.from, to: d.to }] : [])),
+      });
+      setWeek(rulesToWeek(saved.rules));
+      setParallel(String(saved.parallel));
+      toast.success('Booking hours saved');
+    } catch (err) { setError((err as { error?: string })?.error ?? 'Could not save your hours.'); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <section id="appointments" className="scroll-mt-20 rounded-2xl border border-border/50 bg-card p-4 space-y-4" aria-labelledby="appointments-heading">
+      <div className="flex items-center gap-2">
+        <CalendarClock className="w-5 h-5 text-primary" aria-hidden="true" />
+        <h2 id="appointments-heading" className="font-semibold">Online booking</h2>
+      </div>
+      <p className="text-sm text-muted-foreground">List what people can book and when. Visitors pick a free time from your website&apos;s booking section; bookings arrive in your Orders and each person gets a reminder a day before.</p>
+      {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : (
+        <>
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">Services people can book</h3>
+            {services.length === 0 && <p className="text-sm text-muted-foreground">No bookable services yet.</p>}
+            <ul className="space-y-2" data-testid="appointment-services">
+              {services.map((s) => (
+                <li key={s.id} className="flex items-center gap-2 rounded-xl border border-border/50 p-2 text-sm">
+                  <span className="flex-1">
+                    <strong>{s.name}</strong> · {s.duration_minutes} min · {s.price ? `${s.price.toLocaleString()} ${s.currency}` : 'price on request'}
+                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{!s.active ? ' · hidden' : ''}
+                  </span>
+                  <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
+                </li>
+              ))}
+            </ul>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="col-span-2 sm:col-span-1"><Label htmlFor="svc-name">Service</Label><Input id="svc-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="General consultation" maxLength={120} className="mt-1 h-10" /></div>
+              <div><Label htmlFor="svc-duration">Minutes</Label><Input id="svc-duration" type="number" min={5} max={480} value={draft.duration} onChange={(e) => setDraft({ ...draft, duration: e.target.value })} className="mt-1 h-10" /></div>
+              <div><Label htmlFor="svc-price">Price (ETB)</Label><Input id="svc-price" type="number" min={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} placeholder="On request" className="mt-1 h-10" /></div>
+              <div><Label htmlFor="svc-capacity">Places per time</Label><Input id="svc-capacity" type="number" min={1} max={100} value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: e.target.value })} className="mt-1 h-10" /></div>
+            </div>
+            <Button type="button" variant="outline" className="rounded-full" onClick={addService} disabled={busy || !draft.name.trim()}>
+              <Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a bookable service
+            </Button>
+          </div>
+
+          <div className="space-y-2 border-t border-border/40 pt-4">
+            <h3 className="text-sm font-semibold">Booking hours</h3>
+            <HoursField id="booking-hours" value={week} onChange={setWeek} />
+            <div className="flex items-center gap-2">
+              <Label htmlFor="appt-parallel" className="text-sm">Bookings at the same time</Label>
+              <Input id="appt-parallel" type="number" min={1} max={50} value={parallel} onChange={(e) => setParallel(e.target.value)} className="h-10 w-20" />
+            </div>
+            <p className="text-xs text-muted-foreground">For example 2 if two doctors see people at the same time.</p>
+            <Button type="button" className="rounded-full" onClick={saveHours} disabled={busy}>Save booking hours</Button>
+          </div>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        </>
+      )}
+    </section>
+  );
+}

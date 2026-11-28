@@ -459,6 +459,17 @@ function Orders() {
     }
   };
 
+  // Booking actions (Health & Medical audit F-003).
+  const bookingAction = async (orderId: string, action: "attended" | "no-show" | "cancel-booking") => {
+    try {
+      const { data } = await client.post(`/api/direct-orders/${orderId}/${action}`, {});
+      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data.order } : o));
+      toast.success(action === "attended" ? "Marked as attended" : action === "no-show" ? "Marked as a no-show" : "Booking cancelled");
+    } catch (err: any) {
+      toast.error(err?.error ?? "Could not update the booking");
+    }
+  };
+
   const viewReceipt = async (orderId: string) => {
     try {
       const { data } = await client.get(`/api/direct-orders/${orderId}/receipt`);
@@ -510,7 +521,10 @@ function Orders() {
             const cfg  = STATUS_CONFIG[order.status] || STATUS_CONFIG.pending;
             const Icon = cfg.icon;
             // A guest buyer has no account to confirm delivery, so the seller completes it.
-            const next = NEXT_STATUS[order.status] ?? (order.status === "delivered" && !order.buyer_id ? "completed" : undefined);
+            // Bookings (Health & Medical audit F-003) use Attended / No-show instead of shipping steps.
+            const isBooking = order.product_type === "appointment";
+            const next = isBooking ? undefined : NEXT_STATUS[order.status] ?? (order.status === "delivered" && !order.buyer_id ? "completed" : undefined);
+            const started = isBooking && order.starts_at ? new Date(String(order.starts_at)).getTime() <= Date.now() + 3600_000 : false;
             const isExpanded = !!expanded[order.id];
             const canReturn  = !isSelling && ["completed", "paid"].includes(order.status);
 
@@ -554,7 +568,12 @@ function Orders() {
                       {order.status === "requested"
                         ? <p className="text-sm font-semibold text-primary">{order.listed_price_text ? `Listed: ${order.listed_price_text}` : "Price to confirm"}</p>
                         : <p className="font-bold text-primary">{order.total_price?.toLocaleString()} {order.currency}</p>}
-                      {order.check_in && order.check_out ? (
+                      {isBooking && order.starts_at ? (
+                        <p className="text-xs text-muted-foreground" data-testid="order-appointment">
+                          {new Date(String(order.starts_at)).toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                          {Number(order.party_size ?? 1) > 1 ? ` · ${String(order.party_size)} people` : ""}{order.no_show ? " · no-show" : ""}
+                        </p>
+                      ) : order.check_in && order.check_out ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-stay">
                           {formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}
                         </p>
@@ -628,8 +647,19 @@ function Orders() {
                         </Button>
                       )}
 
+                      {/* Bookings: the business marks attended or no-show; the customer can cancel before the time */}
+                      {isBooking && isSelling && started && ["awaiting_payment", "payment_reported", "paid", "confirmed"].includes(order.status) && (
+                        <Button size="sm" className="h-7 text-xs rounded-full" onClick={() => bookingAction(order.id, "attended")}>Attended</Button>
+                      )}
+                      {isBooking && isSelling && started && ["requested", "awaiting_payment", "payment_reported", "paid", "confirmed"].includes(order.status) && (
+                        <Button size="sm" variant="outline" className="h-7 text-xs rounded-full" onClick={() => bookingAction(order.id, "no-show")}>No-show</Button>
+                      )}
+                      {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported"].includes(order.status) && (
+                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking")}>Cancel booking</Button>
+                      )}
+
                       {/* Cancel */}
-                      {(["pending", "awaiting_payment"].includes(order.status) || (isSelling && order.status === "payment_reported")) && (
+                      {!isBooking && (["pending", "awaiting_payment"].includes(order.status) || (isSelling && order.status === "payment_reported")) && (
                         <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive"
                           onClick={() => updateStatus(order.id, "cancelled")}>
                           Cancel

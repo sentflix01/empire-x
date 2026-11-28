@@ -1,0 +1,68 @@
+/**
+ * appointments.ts — bookable services, free times and bookings (Health &
+ * Medical audit 2026-11-28, backend/routes/businessAppointments.ts and
+ * POST /api/direct-orders/appointments). Times are ISO strings; the server
+ * works in Addis Ababa local time (UTC+3).
+ */
+import client from './client';
+
+export interface AppointmentService {
+  id: string; business_id: string; name: string; description: string | null;
+  duration_minutes: number; buffer_minutes: number; price: number | null; currency: string; capacity: number; active: boolean;
+}
+export interface Slot { starts_at: string; ends_at: string }
+export interface AvailabilityRule { weekday: number; from: string; to: string }
+export interface Availability { parallel: number; rules: AvailabilityRule[]; blocks: Array<{ id: string; starts_at: string; ends_at: string; note: string | null }> }
+
+const base = (businessId: string) => `/api/businesses/${encodeURIComponent(businessId)}`;
+
+export async function listServices(businessId: string): Promise<{ enabled: boolean; services: AppointmentService[] }> {
+  const { data } = await client.get(`${base(businessId)}/services`);
+  return { enabled: data?.enabled === true, services: Array.isArray(data?.services) ? data.services : [] };
+}
+
+export async function fetchSlots(businessId: string, serviceId: string, date: string, party = 1): Promise<Slot[]> {
+  const { data } = await client.get(`${base(businessId)}/services/${encodeURIComponent(serviceId)}/slots`, { params: { date, party: String(party) } });
+  return Array.isArray(data?.slots) ? data.slots : [];
+}
+
+export async function bookAppointment(body: { service_id: string; starts_at: string; party_size?: number; buyer_name: string; buyer_phone: string; buyer_email: string; notes?: string }) {
+  const { data } = await client.post('/api/direct-orders/appointments', body);
+  return data as { access_token: string; order: Record<string, unknown> };
+}
+
+export async function cancelBookingByLink(token: string) {
+  const { data } = await client.post(`/api/direct-orders/link/${encodeURIComponent(token)}/cancel`);
+  return data;
+}
+
+// Owner
+export async function createService(businessId: string, body: Partial<AppointmentService>) {
+  const { data } = await client.post(`${base(businessId)}/services`, body);
+  return data.service as AppointmentService;
+}
+export async function updateService(businessId: string, id: string, body: Partial<AppointmentService>) {
+  const { data } = await client.put(`${base(businessId)}/services/${encodeURIComponent(id)}`, body);
+  return data.service as AppointmentService;
+}
+export async function deleteService(businessId: string, id: string) {
+  await client.delete(`${base(businessId)}/services/${encodeURIComponent(id)}`);
+}
+export async function getAvailability(businessId: string): Promise<Availability> {
+  const { data } = await client.get(`${base(businessId)}/availability`);
+  return data as Availability;
+}
+export async function saveAvailability(businessId: string, body: { parallel: number; rules: AvailabilityRule[] }): Promise<Availability> {
+  const { data } = await client.put(`${base(businessId)}/availability`, body);
+  return data as Availability;
+}
+
+/** The next `count` dates (YYYY-MM-DD) in Addis Ababa, starting today. */
+export function nextDates(count = 14, now = new Date()): string[] {
+  const start = now.getTime() + 3 * 3600_000;
+  return Array.from({ length: count }, (_, i) => new Date(start + i * 86400_000).toISOString().slice(0, 10));
+}
+
+/** "Mon 1 Dec" for a YYYY-MM-DD date; "09:30" for an ISO time (Addis Ababa). */
+export const dayLabel = (date: string) => new Date(`${date}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'short', day: 'numeric', month: 'short' });
+export const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit' });

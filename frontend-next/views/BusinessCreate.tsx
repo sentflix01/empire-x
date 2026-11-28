@@ -28,6 +28,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { toast } from 'sonner';
 import PaymentAccountsManager from '@/components/business/PaymentAccountsManager';
 import DeliveryOptionsManager from '@/components/business/DeliveryOptionsManager';
+import AppointmentSetupManager from '@/components/appointments/AppointmentSetupManager';
 import { VisibilityFieldset, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 
 function BusinessCreate() {
@@ -348,6 +349,7 @@ function BusinessCreate() {
           </Button>
           {isEdit && <PaymentAccountsManager businessId={id} />}
           {isEdit && <DeliveryOptionsManager businessId={id} />}
+          {isEdit && <AppointmentSetupManager businessId={id} />}
         </div>
       </div>
   );
