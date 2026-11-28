@@ -1,0 +1,29 @@
+{
+  "id": "F-007",
+  "title": "Health sites built from sections work on phones and load without errors",
+  "phase": "P2-functional",
+  "severity": "Info",
+  "kind": "positive",
+  "status": "POSITIVE",
+  "standards": [
+    "ISO/IEC 25010:2023"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; HEALTH_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-28-health-medical-audit/scripts/health-audit-run.mjs ../note/2026-11-28-health-medical-audit/evidence/run"
+  ],
+  "expected": "—",
+  "actual": "All five sites (clinic, physio, gym, lab, vet) published, had no page errors and no sideways scroll at 375 px; the certifications section already fits licences; services show prices with Buy or Get Quote.",
+  "evidence": [
+    "evidence/run/results.json",
+    "evidence/run/clinic-375.png"
+  ],
+  "impact": "A sound base for health sites.",
+  "fix": "Keep.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "local"
+}

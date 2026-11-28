@@ -1,0 +1,27 @@
+{
+  "id": "F-006",
+  "title": "No appointment reminders exist",
+  "phase": "P2-functional",
+  "severity": "Medium",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "Systematic reviews: reminders improve attendance (pooled OR 1.62; BMJ Open 2016)"
+  ],
+  "location": [
+    "backend/lib/queue.ts",
+    "backend/lib/directOrderExpiry.ts"
+  ],
+  "steps": [],
+  "expected": "A reminder reaches the patient or customer before a confirmed appointment.",
+  "actual": "No reminder job, no delayed jobs; the booking section's upgrade list promises 'Reminders'.",
+  "evidence": [
+    "frontend-next/lib/builderSections.ts:333"
+  ],
+  "impact": "More no-shows for clinics, therapists and gyms.",
+  "fix": "A reminder job in the internal-jobs runner, about 24 hours before, by email and Telegram when linked.",
+  "effort": "M",
+  "found_on": "2026-11-28",
+  "environment": "repository",
+  "regression_test": "backend/test/db/appointmentReminders.db.test.js"
+}

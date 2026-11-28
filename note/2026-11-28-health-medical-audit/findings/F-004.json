@@ -1,0 +1,31 @@
+{
+  "id": "F-004",
+  "title": "Search data for health businesses is a generic LocalBusiness",
+  "phase": "P9-i18n-seo",
+  "severity": "Medium",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "schema.org health types (MedicalClinic, Dentist, Optician, DiagnosticLab, VeterinaryCare…)",
+    "Google Search Central: LocalBusiness structured data"
+  ],
+  "location": [
+    "frontend-next/lib/sharePreview.ts:113-127"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; HEALTH_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-28-health-medical-audit/scripts/health-audit-run.mjs ../note/2026-11-28-health-medical-audit/evidence/run",
+    "Read the application/ld+json of each site"
+  ],
+  "expected": "A clinic is a MedicalClinic, a dentist a Dentist, a lab a DiagnosticLab, a gym a HealthClub, a vet VeterinaryCare.",
+  "actual": "All five sites emit '@type': 'LocalBusiness'; no Health type is in SCHEMA_TYPE_FOR.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Search engines cannot tell a clinic from a shop.",
+  "fix": "Add the 30 Health types to SCHEMA_TYPE_FOR.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "regression_test": "frontend-next/test/seoStructuredData.test.ts"
+}
