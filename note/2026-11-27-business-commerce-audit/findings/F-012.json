@@ -1,0 +1,26 @@
+{
+  "id": "F-012",
+  "title": "'Book' is a sign-in-only message with no date or time",
+  "phase": "P3-ux",
+  "severity": "Low",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness"
+  ],
+  "location": [
+    "frontend-next/views/ShowroomView.tsx:36-110",
+    "frontend-next/components/showroom/SectionRenderer.tsx:702-720"
+  ],
+  "steps": [],
+  "expected": "Garages and agencies let visitors pick a time for a service or viewing.",
+  "actual": "The booking section opens a quote request message that requires sign-in and says it is not a confirmed booking; no slots exist (flag business_hours is off and unused).",
+  "evidence": [
+    "frontend-next/views/ShowroomView.tsx:36"
+  ],
+  "impact": "Service bookings (garage, viewings) need back-and-forth chat.",
+  "fix": "Out of this batch; recorded for the next one (appointment slots).",
+  "effort": "L",
+  "found_on": "2026-11-28",
+  "environment": "repository"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "F-011",
+  "title": "Real estate listings are sold with a Buy button and fail for high prices",
+  "phase": "P3-ux",
+  "severity": "Medium",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "Nielsen heuristic 2: match between system and the real world"
+  ],
+  "location": [
+    "backend/routes/directOrders.ts:440"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "Real estate site: guest order of 2 × 9,500,000 ETB listing"
+  ],
+  "expected": "Property listings lead to 'Book a viewing' or 'Ask about this property', not a cart purchase.",
+  "actual": "Listings show 'Buy' with a quantity; an order over 10,000,000 ETB is refused with 'Product price is invalid'.",
+  "evidence": [
+    "evidence/run/results.json",
+    "evidence/run/realestate-1440.png"
+  ],
+  "impact": "Agencies cannot present properties the way real estate sites do (listing → viewing → offer).",
+  "fix": "Real estate starter content uses services/booking and price-on-request items; a dedicated listing section is a later item.",
+  "effort": "M",
+  "found_on": "2026-11-28",
+  "environment": "local"
+}

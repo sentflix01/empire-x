@@ -1,0 +1,34 @@
+{
+  "id": "F-003",
+  "title": "A buyer cannot order several products from one shop in one order",
+  "phase": "P2-functional",
+  "severity": "High",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Baymard checkout usability (cart and checkout flow)"
+  ],
+  "location": [
+    "frontend-next/views/Cart.tsx:20-21",
+    "backend/db/migrate.js:164-167",
+    "backend/routes/directOrders.ts:403-470"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "Add two products from the same seller to the cart and open /cart"
+  ],
+  "expected": "One checkout for all items from the same seller: one order, one payment to the seller, one delivery, like a WhatsApp cart message.",
+  "actual": "The cart shows a separate 'Buy' button per item; each creates its own order, payment and delivery. orders holds a single product_id and quantity.",
+  "evidence": [
+    "evidence/run/cart-two-items-1440.png",
+    "frontend-next/views/Cart.tsx:20"
+  ],
+  "impact": "Supermarkets, pharmacies, hardware and fashion shops normally sell baskets; buyers must pay and report payment once per item, and owners must confirm each separately.",
+  "fix": "Add order line items (order_items) and a cart checkout endpoint that creates one order per seller with server-calculated totals and stock holds per line.",
+  "effort": "L",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "regression_test": "backend/__tests__/directOrdersCart.test.ts"
+}

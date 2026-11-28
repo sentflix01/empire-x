@@ -1,0 +1,32 @@
+{
+  "id": "F-008",
+  "title": "Search data for shops is a bare LocalBusiness without address, phone or hours",
+  "phase": "P9-i18n-seo",
+  "severity": "Medium",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "Google Search Central: LocalBusiness structured data (address required; hours recommended)",
+    "schema.org Store and subtypes"
+  ],
+  "location": [
+    "frontend-next/lib/sharePreview.ts:103-115",
+    "frontend-next/lib/sharePreview.ts:175-187"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "Read the application/ld+json on each published site"
+  ],
+  "expected": "A specific type (ClothingStore, ElectronicsStore, GroceryStore, Pharmacy, AutoPartsStore, RealEstateAgent…) with address, telephone, opening hours and priceRange when the owner has entered them.",
+  "actual": "All 5 sites emit {'@type':'LocalBusiness', name, url} only; address, telephone and openingHours absent although the business has them.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Shops are not eligible for local business rich results and look identical to search engines.",
+  "fix": "Build the JSON-LD from the business record and site sections; map the business type to a schema.org type.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "regression_test": "frontend-next/test/sharePreview.test.ts"
+}

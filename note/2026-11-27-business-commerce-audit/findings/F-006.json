@@ -1,0 +1,34 @@
+{
+  "id": "F-006",
+  "title": "Size and colour options cannot be offered: variants have a backend but no screens",
+  "phase": "P2-functional",
+  "severity": "Medium",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "Baymard apparel research: size buttons and size guide",
+    "ISO/IEC 25010:2023 functional completeness"
+  ],
+  "location": [
+    "backend/routes/variants.ts",
+    "backend/db/migrate5.js:9-19",
+    "frontend-next/views/ProductCreate.tsx",
+    "frontend-next/components/checkout/PurchaseModal.tsx"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "Open Buy on the fashion site's dress"
+  ],
+  "expected": "Owners add options (size, colour) with own stock and optional price; buyers pick them with buttons in checkout.",
+  "actual": "No frontend calls /api/variants; checkout has no option picker (fashion checkout controls: variantPicker false); orders have no variant field.",
+  "evidence": [
+    "evidence/run/results.json",
+    "evidence/run/fashion-buy-1440.png"
+  ],
+  "impact": "Fashion, shoes, phones (storage), paint and many other shops must list each size as a separate product or take options by chat.",
+  "fix": "Owner variant editor in ProductCreate, option buttons in checkout, variant stock holds and variant label on the order.",
+  "effort": "M",
+  "found_on": "2026-11-28",
+  "environment": "local"
+}

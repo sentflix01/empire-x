@@ -1,0 +1,495 @@
+[
+  {
+    "site": "template:Pharmacy & Drugstore",
+    "check": "Starter sample shows \"<type> Standard / Premium / Bulk Order\" products",
+    "value": true,
+    "detail": "Contact UsProductsPharmacy & Drugstore StandardReliable everyday optionFrom 2,100 ETBBu"
+  },
+  {
+    "site": "template:Real Estate Agency",
+    "check": "Starter sample shows \"<type> Standard / Premium / Bulk Order\" products",
+    "value": true,
+    "detail": "Contact UsProductsReal Estate Agency StandardReliable everyday optionFrom 2,100 ETBBu"
+  },
+  {
+    "site": "template:Gas Station",
+    "check": "Starter sample shows \"<type> Standard / Premium / Bulk Order\" products",
+    "value": true,
+    "detail": "Contact UsProductsGas Station StandardReliable everyday optionFrom 2,100 ETBBu"
+  },
+  {
+    "site": "fashion",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "fashion",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"LocalBusiness\",\"name\":\"Fashion & Clothing Store e2d94a\",\"url\":\"http://localhost:3002/showroom/habesha-threads-e2d94a\"}"
+  },
+  {
+    "site": "fashion",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": false,
+      "telephone": false,
+      "openingHours": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "fashion",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": false,
+      "deliveryChoice": false,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "fashion",
+    "check": "guest order created (awaiting payment)",
+    "value": "awaiting_payment",
+    "detail": "{\"order\":{\"id\":\"02bec0c0-4ae7-4903-bd02-261ea70fd34b\",\"product_id\":\"0089ca05-a5a4-42b7-a28c-040ca2807e15\",\"product_title\":\"Hand-woven cotton dress\",\"listed_price_text\":null,\"quantity\":2,\"unit_price\":\""
+  },
+  {
+    "site": "fashion",
+    "check": "order total includes a delivery fee",
+    "value": false,
+    "detail": "total 4800.00"
+  },
+  {
+    "site": "fashion",
+    "check": "coupon code changes the total",
+    "value": false,
+    "detail": "total 2400.00"
+  },
+  {
+    "site": "electronics",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "electronics",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"LocalBusiness\",\"name\":\"Electronics & Appliances e2d94a\",\"url\":\"http://localhost:3002/showroom/desta-electronics-e2d94a\"}"
+  },
+  {
+    "site": "electronics",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": false,
+      "telephone": false,
+      "openingHours": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "electronics",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": false,
+      "deliveryChoice": false,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "electronics",
+    "check": "guest order created (awaiting payment)",
+    "value": "awaiting_payment",
+    "detail": "{\"order\":{\"id\":\"17cb3a0b-4257-4221-bd37-b122ca431568\",\"product_id\":\"c1518ee9-05cc-411e-8955-893734e47711\",\"product_title\":\"Smartphone 128 GB\",\"listed_price_text\":null,\"quantity\":2,\"unit_price\":\"18500."
+  },
+  {
+    "site": "electronics",
+    "check": "order total includes a delivery fee",
+    "value": false,
+    "detail": "total 37000.00"
+  },
+  {
+    "site": "electronics",
+    "check": "coupon code changes the total",
+    "value": false,
+    "detail": "total 18500.00"
+  },
+  {
+    "site": "supermarket",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "supermarket",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"LocalBusiness\",\"name\":\"Supermarket & Grocery e2d94a\",\"url\":\"http://localhost:3002/showroom/eden-supermarket-e2d94a\"}"
+  },
+  {
+    "site": "supermarket",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": false,
+      "telephone": false,
+      "openingHours": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "supermarket",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": false,
+      "deliveryChoice": false,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "supermarket",
+    "check": "guest order created (awaiting payment)",
+    "value": "awaiting_payment",
+    "detail": "{\"order\":{\"id\":\"a198f36b-304d-4ac4-a51c-e4205d3978ed\",\"product_id\":\"b12ed121-2cf6-4c5a-9929-971d324cb896\",\"product_title\":\"Teff flour 5 kg\",\"listed_price_text\":null,\"quantity\":2,\"unit_price\":\"950.00\","
+  },
+  {
+    "site": "supermarket",
+    "check": "order total includes a delivery fee",
+    "value": false,
+    "detail": "total 1900.00"
+  },
+  {
+    "site": "supermarket",
+    "check": "coupon code changes the total",
+    "value": false,
+    "detail": "total 950.00"
+  },
+  {
+    "site": "autoparts",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "autoparts",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"LocalBusiness\",\"name\":\"Auto Parts & Garage e2d94a\",\"url\":\"http://localhost:3002/showroom/abebe-auto-parts-garage-e2d94a\"}"
+  },
+  {
+    "site": "autoparts",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": false,
+      "telephone": false,
+      "openingHours": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "autoparts",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": false,
+      "deliveryChoice": false,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "autoparts",
+    "check": "guest order created (awaiting payment)",
+    "value": "awaiting_payment",
+    "detail": "{\"order\":{\"id\":\"e67ebb7b-07c4-4ed7-90e8-8d1528e83b0c\",\"product_id\":\"1e0abe1f-f041-4e2e-800e-39741bf67f8f\",\"product_title\":\"Brake pads (Toyota Corolla)\",\"listed_price_text\":null,\"quantity\":2,\"unit_pric"
+  },
+  {
+    "site": "autoparts",
+    "check": "order total includes a delivery fee",
+    "value": false,
+    "detail": "total 6400.00"
+  },
+  {
+    "site": "autoparts",
+    "check": "coupon code changes the total",
+    "value": false,
+    "detail": "total 3200.00"
+  },
+  {
+    "site": "realestate",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "realestate",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"LocalBusiness\",\"name\":\"Real Estate Agency e2d94a\",\"url\":\"http://localhost:3002/showroom/sheba-homes-e2d94a\"}"
+  },
+  {
+    "site": "realestate",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": false,
+      "telephone": false,
+      "openingHours": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "realestate",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": false,
+      "deliveryChoice": false,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "realestate",
+    "check": "guest order created (awaiting payment)",
+    "value": 422,
+    "detail": "{\"error\":\"Product price is invalid\",\"code\":\"VALIDATION_ERROR\",\"request_id\":\"3f3e0483-90c1-4055-84b6-b25c7650f426\",\"fields\":[]}"
+  },
+  {
+    "site": "realestate",
+    "check": "order total includes a delivery fee",
+    "value": false,
+    "detail": "total undefined"
+  },
+  {
+    "site": "realestate",
+    "check": "coupon code changes the total",
+    "value": false,
+    "detail": "total 9500000.00"
+  },
+  {
+    "site": "catalogue-scope",
+    "check": "electronics site shows the owner's pharmacy product",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "cart",
+    "check": "products added",
+    "value": 2,
+    "detail": ""
+  },
+  {
+    "site": "cart",
+    "check": "cart checks out items one at a time",
+    "value": false,
+    "detail": "0 per-item buttons"
+  },
+  {
+    "site": "seo",
+    "check": "sitemap lists /showroom/ pages",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "seo",
+    "check": "sitemap lists /profile/ business pages",
+    "value": false,
+    "detail": ""
+  }
+]

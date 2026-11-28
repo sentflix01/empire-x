@@ -1,0 +1,32 @@
+{
+  "id": "F-002",
+  "title": "Studio samples state facts for the owner (500+ customers, 24h response, fast delivery) and can be published unchanged",
+  "phase": "P8-legal",
+  "severity": "High",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "EU UCPD 2005/29/EC Art. 6 (misleading actions)",
+    "FTC Act §5",
+    "Repository rule: test/businessTemplateClaims.test.ts (audit LEGAL-01)"
+  ],
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts:70-95",
+    "frontend-next/test/businessTemplateClaims.test.ts:32-38",
+    "frontend-next/lib/showroomTemplateSamples.ts:37-45"
+  ],
+  "steps": [],
+  "expected": "Templates never state facts on the owner's behalf (the rule the Business Create layouts already follow and test).",
+  "actual": "The shared Studio sample contains 'Fast local delivery and clear order updates', '500+ Customers served', '24h Average response', 'Products and services checked before delivery' and 'Yes, delivery options are available'. findSamplePlaceholders only blocks placeholder contact details, and the claims test only checks BUSINESS_CATEGORIES and BUSINESS_LAYOUTS, not getShowroomTemplateSamples().",
+  "evidence": [
+    "frontend-next/lib/showroomTemplateSamples.ts:70",
+    "frontend-next/lib/showroomTemplateSamples.ts:87",
+    "frontend-next/test/businessTemplateClaims.test.ts:34"
+  ],
+  "impact": "A shop can publish invented numbers and promises to buyers; in Ethiopia, where Telegram shopping scams are eroding trust (The Reporter), this hurts both the owner and the platform.",
+  "fix": "Replace claims in Business & Commerce starter content with neutral prompts ('Add how long delivery takes'), and extend the claims test to every Studio sample of every type.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "repository",
+  "regression_test": "frontend-next/test/businessTemplateClaims.test.ts"
+}

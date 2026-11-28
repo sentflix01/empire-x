@@ -1,0 +1,29 @@
+{
+  "id": "F-009",
+  "title": "Business profile pages are missing from the sitemap",
+  "phase": "P9-i18n-seo",
+  "severity": "Low",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "Google Search Central: sitemaps"
+  ],
+  "location": [
+    "frontend-next/app/sitemap.ts"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "GET http://localhost:3002/sitemap.xml"
+  ],
+  "expected": "Public business pages (/profile/{owner}) are listed so search engines find shops without a Studio site.",
+  "actual": "sitemap.xml lists /showroom/ pages but no /profile/ page.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Shops that only use the business page (no Studio site) are harder to find in search.",
+  "fix": "Add public business owners' profile URLs to the sitemap from a public endpoint.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "local"
+}

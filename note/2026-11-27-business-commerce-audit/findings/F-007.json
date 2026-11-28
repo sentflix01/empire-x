@@ -1,0 +1,32 @@
+{
+  "id": "F-007",
+  "title": "A website's product catalogue shows products from all of the owner's businesses",
+  "phase": "P2-functional",
+  "severity": "Medium",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "ISO/IEC 25010:2023 functional correctness"
+  ],
+  "location": [
+    "frontend-next/views/ShowroomView.tsx:212-216",
+    "backend/routes/products.ts:129"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "One owner with an electronics business and a pharmacy business; publish the electronics site with a Product catalogue"
+  ],
+  "expected": "The catalogue on a business's website lists that business's products.",
+  "actual": "The site loads products by seller_id only, so the electronics site listed 'Paracetamol 500 mg' from the owner's pharmacy. The products API already supports business_id.",
+  "evidence": [
+    "evidence/run/catalogue-scope-1440.png",
+    "evidence/run/results.json"
+  ],
+  "impact": "Owners with more than one business show wrong products on each site.",
+  "fix": "Pass the site's business_id to the catalogue query when the site is linked to a business.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "regression_test": "frontend-next/test/showroomCatalogueScope.test.tsx"
+}
