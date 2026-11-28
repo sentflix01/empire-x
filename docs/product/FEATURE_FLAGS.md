@@ -4,7 +4,7 @@
 > rollout rules every engineer follows.
 > **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
 > truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
-> Last updated: 2026-11-25
+> Last updated: 2026-11-28
 
 ---
 
@@ -89,6 +89,11 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 | `two_factor_auth` | ❌ off | TOTP two-factor authentication |
 | `business_hours` | ❌ off | Business hours and appointment booking |
 | `business_type_picker` | ✅ on (100%) | Create/Edit Business picks Category › Subcategory › Type, and Showroom Studio's template step shows the same groups. Off: the older 9-category grid comes back; saved data is kept. Public check: `GET /api/flags/business-type-picker`. Decision 2026-11-25 |
+| `commerce_starter_content` | ✅ on (100%) | Showroom Studio opens each Business & Commerce type on its own section order and sample items, with no claims on the owner's behalf (audit F-001, F-002). Off: the older shared sample. Public check: `GET /api/flags/commerce-starter-content`. Audit 2026-11-27 |
+| `checkout_coupons` | ✅ on (100%) | Buyers enter the seller's coupon code in checkout; the server checks seller, dates, limit and minimum order and lowers the total; usage counts when the seller confirms payment (F-005). Off: the code field hides and codes are refused (503). Public check: `GET /api/flags/checkout-coupons`. Audit 2026-11-27 |
+| `product_variants` | ✅ on (100%) | Owners add options (size, colour…) with their own stock and optional price; buyers pick one with buttons in checkout and the order records it (F-006). Off: editor and picker hide; orders naming an option are refused (503). Public check: `GET /api/flags/product-variants`. Audit 2026-11-27 |
+| `checkout_delivery` | ✅ on (100%) | Owners set pickup and delivery zones (fee, free-over amount, time); buyers choose in checkout and the fee is part of the total (F-004). Off: no choice shown and orders carry no delivery fee. Public check: `GET /api/flags/checkout-delivery`. Audit 2026-11-27 |
+| `multi_item_checkout` | ✅ on (100%) | The cart checks out all items from one shop as a single order with line items, one payment and one delivery (F-003). Off: the cart shows one Buy per item again. Public check: `GET /api/flags/multi-item-checkout`. Audit 2026-11-27 |
 
 ---
 

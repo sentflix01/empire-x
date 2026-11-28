@@ -20,7 +20,8 @@ vi.mock('@/lib/api/entities', () => ({
     UserProfile: { filter: vi.fn().mockResolvedValue([]), update: vi.fn() },
   },
 }));
-vi.mock('@/lib/api/client', () => ({ apiFetch: vi.fn() }));
+// Feature flag checks (lib/useFeatureFlag) fail offline and keep their fallback.
+vi.mock('@/lib/api/client', () => ({ apiFetch: vi.fn(), default: { get: vi.fn().mockRejectedValue(new Error('offline')) } }));
 vi.mock('sonner', () => ({ toast: toasts }));
 vi.mock('@/components/showroom/BuilderForm', () => ({
   default: ({ onChange }: { onChange: (k: string, v: string) => void }) => (

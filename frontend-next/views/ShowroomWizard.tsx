@@ -87,9 +87,9 @@ function TemplateMiniPane({ premium, title, items }: { premium: boolean; title: 
 }
 
 /** Headline and first item names of a template's Starter and Premium samples. */
-function useTemplatePreview(template: WizardTemplate) {
+function useTemplatePreview(template: WizardTemplate, commerceStarter: boolean) {
   return useMemo(() => {
-    const samples = getShowroomTemplateSamples(titleCase(template.id), template.category);
+    const samples = getShowroomTemplateSamples(titleCase(template.id), template.category, { commerceStarter });
     const pick = (id: string) => {
       const data = samples.find((sample) => sample.id === id)?.formData ?? {};
       const items = (Array.isArray(data.items) ? data.items : Array.isArray(data.services) ? data.services : [])
@@ -97,14 +97,14 @@ function useTemplatePreview(template: WizardTemplate) {
       return { title: String(data.title || template.name), items };
     };
     return { starter: pick("starter"), premium: pick("premium") };
-  }, [template.id, template.category, template.name]);
+  }, [template.id, template.category, template.name, commerceStarter]);
 }
 
-function WizardTemplateCard({ template, selected, onSelect }: {
-  template: WizardTemplate; selected: boolean; onSelect: () => void;
+function WizardTemplateCard({ template, selected, onSelect, commerceStarter }: {
+  template: WizardTemplate; selected: boolean; onSelect: () => void; commerceStarter: boolean;
 }) {
   const { t } = useTranslation();
-  const preview = useTemplatePreview(template);
+  const preview = useTemplatePreview(template, commerceStarter);
   return (
     <div
       onClick={onSelect}
@@ -237,6 +237,8 @@ function ShowroomWizard() {
   const [group, setGroup] = useState(ALL_SUBCATEGORIES);
   // The groups belong to the business type picker; its flag switches both off.
   const typeGroupsOn = useFeatureFlag('business-type-picker', true);
+  // Business & Commerce starter content per type (flag commerce_starter_content, audit F-001).
+  const commerceStarterOn = useFeatureFlag('commerce-starter-content', true);
   const [previewMode, setPreviewMode] = useState<"mobile" | "tablet">("tablet");
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -350,8 +352,8 @@ function ShowroomWizard() {
   }, [activeCat, search, groupTypes]);
 
   const samples = useMemo(
-    () => (templateId && activeCat ? getShowroomTemplateSamples(titleCase(templateId), activeCat.cat) : []),
-    [templateId, activeCat]
+    () => (templateId && activeCat ? getShowroomTemplateSamples(titleCase(templateId), activeCat.cat, { commerceStarter: commerceStarterOn }) : []),
+    [templateId, activeCat, commerceStarterOn]
   );
 
   const stepLabels = [
@@ -548,6 +550,7 @@ function ShowroomWizard() {
                         key={tpl.id}
                         template={tpl}
                         selected={templateId === tpl.id}
+                        commerceStarter={commerceStarterOn}
                         onSelect={() => pickTemplate(tpl.id)}
                       />
                     ))}

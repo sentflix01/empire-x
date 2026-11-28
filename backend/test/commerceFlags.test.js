@@ -1,0 +1,43 @@
+// Public availability checks for the Business & Commerce features
+// (note/2026-11-27-business-commerce-audit). Each answers only on/off for the
+// caller and never exposes the flag registry.
+jest.mock('../middleware/auth', () => ({
+  requireAuth: (_req, res) => res.status(401).json({ error: 'auth' }),
+  optionalAuth: (req, _res, next) => { if (req.user === undefined) req.user = null; next(); },
+  requireAdmin: (_req, _res, next) => next(),
+}));
+jest.mock('../lib/featureFlags', () => ({ isEnabled: jest.fn(), getAllFlags: jest.fn(), setFlag: jest.fn() }));
+
+const express = require('express');
+const request = require('supertest');
+const { isEnabled } = require('../lib/featureFlags');
+const flagsRouter = require('../routes/flags');
+
+const ROUTES = {
+  'commerce-starter-content': 'commerce_starter_content',
+  'checkout-coupons': 'checkout_coupons',
+  'product-variants': 'product_variants',
+  'checkout-delivery': 'checkout_delivery',
+  'multi-item-checkout': 'multi_item_checkout',
+};
+
+describe('Business & Commerce public flag checks', () => {
+  const app = express();
+  app.use('/api/flags', flagsRouter);
+  beforeEach(() => jest.clearAllMocks());
+
+  it.each(Object.entries(ROUTES))('GET /api/flags/%s answers for a guest', async (route, name) => {
+    isEnabled.mockResolvedValue(true);
+    const res = await request(app).get(`/api/flags/${route}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ name, enabled_for_user: true });
+    expect(isEnabled).toHaveBeenCalledWith(name, null);
+  });
+
+  it('answers 500 without details when the flag store fails', async () => {
+    isEnabled.mockRejectedValue(new Error('redis down'));
+    const res = await request(app).get('/api/flags/commerce-starter-content');
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(res.body)).not.toMatch(/redis/);
+  });
+});

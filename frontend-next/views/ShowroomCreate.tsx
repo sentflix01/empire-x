@@ -17,7 +17,9 @@ import { MoreMenu, StyleMenu, type PreviewMode } from "@/components/showroom/stu
 import { useStudioLayout } from "@/hooks/useStudioLayout";
 import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
-import { findSamplePlaceholders, getShowroomTemplateSample } from "@/lib/showroomTemplateSamples";
+import { findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import { hasCommerceStarter } from "@/lib/commerceStarterContent";
 import BuilderForm from "@/components/showroom/BuilderForm";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -113,8 +115,12 @@ function getSmartDefaults(templateName: string, category: string): Record<string
     items:[{name:"Product One",desc:"Quality item",price:"ETB 500",icon:"fa-box"},{name:"Product Two",desc:"Premium option",price:"ETB 900",icon:"fa-star"},{name:"Product Three",desc:"Best value",price:"ETB 1,200",icon:"fa-gem"}], services:[] };
 }
 
-function getDefaultFormData(templateName: string, category: string, sampleId = ""): Record<string, any> {
-  if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId).formData;
+function getDefaultFormData(templateName: string, category: string, sampleId = "", options: SampleOptions = {}): Record<string, any> {
+  if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId, options).formData;
+  // A Business & Commerce type with its own starter content opens on it (audit F-001).
+  if (options.commerceStarter !== false && category === "Business & Commerce" && hasCommerceStarter(templateName)) {
+    return getShowroomTemplateSample(templateName, category, "starter", options).formData;
+  }
   if (!templateName) {
     return Object.fromEntries(SECTION_TYPES.flatMap(section => section.fields.map(field => [
       field.key,
@@ -124,8 +130,11 @@ function getDefaultFormData(templateName: string, category: string, sampleId = "
   return getSmartDefaults(templateName, category);
 }
 
-function getDefaultSections(templateName: string, category: string, sampleId = ""): string[] {
-  if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId).activeSections;
+function getDefaultSections(templateName: string, category: string, sampleId = "", options: SampleOptions = {}): string[] {
+  if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId, options).activeSections;
+  if (options.commerceStarter !== false && category === "Business & Commerce" && hasCommerceStarter(templateName)) {
+    return getShowroomTemplateSample(templateName, category, "starter", options).activeSections;
+  }
   return CATEGORY_DEFAULT_SECTIONS[category] || ["hero", "services", "contact", "social"];
 }
 
@@ -153,6 +162,12 @@ function ShowroomCreate({
   const editId = searchParams.get("edit") || "";
   const addSectionsParam = searchParams.get("add") || "";
   const templateName = templateParam.replace(/-/g, " ");
+  // Flag commerce_starter_content. Read through a ref so a late flag answer
+  // never resets a site the owner has started editing; it applies to the
+  // next template opened in this session.
+  const commerceStarterOn = useFeatureFlag("commerce-starter-content", true);
+  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true });
+  sampleOptionsRef.current = { commerceStarter: commerceStarterOn };
 
   const { user } = useAuth();
   // Each site being edited keeps its own device copy. One shared key let
@@ -265,11 +280,11 @@ function ShowroomCreate({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [activeSections, setActiveSections] = useState<string[]>(
-    getDefaultSections(templateName, categoryParam, sampleParam)
+    getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
   const sectionPlanRequirement = getSectionPlanRequirement(activeSections);
   const [formData, setFormData] = useState<Record<string, any>>(
-    getDefaultFormData(templateName, categoryParam, sampleParam)
+    getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
 
   // Bumped to load the owner's businesses again after a failure.
@@ -340,8 +355,8 @@ function ShowroomCreate({
   const [redoStack, setRedoStack] = useState<any[]>([]);
 
   useEffect(() => {
-    const defaultData = getDefaultFormData(templateName, categoryParam, sampleParam);
-    const defaultSections = getDefaultSections(templateName, categoryParam, sampleParam);
+    const defaultData = getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current);
+    const defaultSections = getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current);
     setLoadedDraftKey("");
     if (editId) {
       // Wait for the published site; never show or save defaults in its place.
@@ -613,7 +628,7 @@ function ShowroomCreate({
   // live version, so the Spotlight preview says so (owner, 16 Nov 2026).
   const hasUnpublishedEdits = Boolean(editId && editingStatus === 'published' && editSnapshot && spotlightOpen
     && JSON.stringify(serializeShowroomSections(activeSections, formData))
-      !== JSON.stringify(serializeShowroomSections(editSnapshot.sections, { ...getDefaultFormData(templateName, categoryParam, sampleParam), ...editSnapshot.fields })));
+      !== JSON.stringify(serializeShowroomSections(editSnapshot.sections, { ...getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current), ...editSnapshot.fields })));
 
   // A change not yet written to this device (auto-save waits 1.5 s) would be
   // lost by closing the tab: ask the browser to confirm.
@@ -782,8 +797,8 @@ function ShowroomCreate({
   const clearDraft = () => {
     pushUndo();
     localStorage.removeItem(draftKey);
-    setFormData(getDefaultFormData(templateName, categoryParam, sampleParam));
-    setActiveSections(getDefaultSections(templateName, categoryParam, sampleParam));
+    setFormData(getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current));
+    setActiveSections(getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current));
     toast.success("Draft cleared. Tap Undo to bring it back.");
   };
 
@@ -798,9 +813,9 @@ function ShowroomCreate({
   const loadLiveVersion = () => {
     if (!editSnapshot) return;
     pushUndo();
-    const defaults = getDefaultFormData(templateName, categoryParam, sampleParam);
+    const defaults = getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current);
     setFormData({ ...defaults, ...editSnapshot.fields });
-    setActiveSections(editSnapshot.sections.length ? editSnapshot.sections : getDefaultSections(templateName, categoryParam, sampleParam));
+    setActiveSections(editSnapshot.sections.length ? editSnapshot.sections : getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current));
   };
   const discardUnpublished = () => {
     loadLiveVersion();

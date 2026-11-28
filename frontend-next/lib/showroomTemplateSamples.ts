@@ -1,4 +1,6 @@
 
+import { commerceSample } from "@/lib/commerceStarterContent";
+
 export type ShowroomSampleId = "starter" | "premium";
 
 export interface ShowroomTemplateSample {
@@ -198,28 +200,36 @@ function categorySample(templateName: string, category: string, premium = false)
   return base;
 }
 
-export function getShowroomTemplateSamples(templateName: string, category: string): ShowroomTemplateSample[] {
+export interface SampleOptions {
+  /** Business & Commerce types get their own starter content (flag commerce_starter_content, audit F-001). */
+  commerceStarter?: boolean;
+}
+
+export function getShowroomTemplateSamples(templateName: string, category: string, options: SampleOptions = {}): ShowroomTemplateSample[] {
   const starter = categorySample(templateName, category, false);
   const premium = categorySample(templateName, category, true);
+  const commerce = options.commerceStarter !== false && category === "Business & Commerce"
+    ? { starter: commerceSample(templateName, false, starter), premium: commerceSample(templateName, true, premium) }
+    : null;
   return [
     {
       id: "starter",
       name: "Starter sample",
       desc: "Clean practical layout with ready-to-edit content.",
-      activeSections: ["hero", "items", "services", "features", "contact", "social"],
-      formData: starter,
+      activeSections: commerce?.starter?.activeSections ?? ["hero", "items", "services", "features", "contact", "social"],
+      formData: commerce?.starter?.formData ?? starter,
     },
     {
       id: "premium",
       name: "Premium sample",
       desc: "More complete business layout with packages, proof, and CTA.",
-      activeSections: ["hero", "about", "items", "services", "pricing", "stats", "faq", "contact", "social"],
-      formData: premium,
+      activeSections: commerce?.premium?.activeSections ?? ["hero", "about", "items", "services", "pricing", "stats", "faq", "contact", "social"],
+      formData: commerce?.premium?.formData ?? premium,
     },
   ];
 }
 
-export function getShowroomTemplateSample(templateName: string, category: string, sampleId: string): ShowroomTemplateSample {
-  const samples = getShowroomTemplateSamples(templateName, category);
+export function getShowroomTemplateSample(templateName: string, category: string, sampleId: string, options: SampleOptions = {}): ShowroomTemplateSample {
+  const samples = getShowroomTemplateSamples(templateName, category, options);
   return samples.find(sample => sample.id === sampleId) ?? samples[0];
 }

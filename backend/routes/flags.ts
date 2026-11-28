@@ -27,6 +27,24 @@ router.get('/business-type-picker', optionalAuth, async (req: Request, res: Resp
   } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
 });
 
+// Business & Commerce features (audit 2026-11-27): public availability checks
+// only, so checkout and Studio know what to show. The server still enforces
+// each flag on the routes that change data.
+const PUBLIC_FLAG_ROUTES: Record<string, Parameters<typeof isEnabled>[0]> = {
+  'commerce-starter-content': 'commerce_starter_content',
+  'checkout-coupons': 'checkout_coupons',
+  'product-variants': 'product_variants',
+  'checkout-delivery': 'checkout_delivery',
+  'multi-item-checkout': 'multi_item_checkout',
+};
+for (const [route, name] of Object.entries(PUBLIC_FLAG_ROUTES)) {
+  router.get(`/${route}`, optionalAuth, async (req: Request, res: Response) => {
+    try {
+      res.json({ name, enabled_for_user: await isEnabled(name, req.user?.id ?? null) });
+    } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+  });
+}
+
 router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const all = await getAllFlags();

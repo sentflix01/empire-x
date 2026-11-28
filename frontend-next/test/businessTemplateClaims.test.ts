@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { BUSINESS_CATEGORIES } from '@/lib/businessTemplates';
 import { BUSINESS_LAYOUTS } from '@/lib/businessLayouts';
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
+import { getShowroomTemplateSamples } from '@/lib/showroomTemplateSamples';
 
 const FACTUAL_CLAIMS = [
   /nationwide|shipping|same-day|\bdispatch\b|delivery (in|within)|\d+\s*-?\s*min(ute)?s?\b.*deliver|free deliver/i,
@@ -33,10 +34,18 @@ describe('business templates', () => {
     ...BUSINESS_CATEGORIES.flatMap((c) => c.templates.map((t) => ({ id: t.id, strings: texts(t.sections) }))),
     // Layouts are filled with a business type: check each layout with every type name.
     ...Object.values(BUSINESS_LAYOUTS).map((l) => ({ id: `layout:${l.id}`, strings: types.flatMap((t) => texts(l.build(t))) })),
+    // Studio samples for every Business & Commerce type (audit F-002, 2026-11-27).
+    // Other categories still share the older sample and are a follow-up.
+    ...BUSINESS_TAXONOMY.filter((c) => c.name === 'Business & Commerce').flatMap((c) => c.subcategories.flatMap((s) => s.types)).flatMap((t) =>
+      getShowroomTemplateSamples(t, 'Business & Commerce').map((sample) => ({
+        id: `studio:${t}:${sample.id}`,
+        // Placeholder contact details are blocked at publish (findSamplePlaceholders).
+        strings: texts(Object.fromEntries(Object.entries(sample.formData).filter(([k]) => !['location', 'phone', 'email', 'whatsapp', 'facebook', 'instagram', 'telegram', 'hours'].includes(k)))),
+      }))),
   ];
 
   it('has templates to check', () => {
-    expect(all.length).toBeGreaterThan(20);
+    expect(all.length).toBeGreaterThan(80);
   });
 
   it.each(all.map((t) => [t.id, t.strings] as const))('%s makes no factual promise for the owner', (_id, strings) => {
