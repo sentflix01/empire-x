@@ -106,8 +106,8 @@ export async function productJsonLd(id: string): Promise<Record<string, unknown>
 }
 
 /**
- * schema.org type for each Business & Commerce (audit F-008) and Health &
- * Medical (audit H-004) type. Types without a closer schema.org match stay
+ * schema.org type for each Business & Commerce (audit F-008), Health &
+ * Medical (audit H-004) and Beauty & Personal Care (audit F-006) type. Types without a closer schema.org match stay
  * generic; other categories keep LocalBusiness until their own audit.
  */
 export const SCHEMA_TYPE_FOR: Record<string, string> = {
@@ -130,6 +130,17 @@ export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Diagnostic Lab': 'DiagnosticLab', 'Lab Supplies': 'Store', 'Blood Bank': 'MedicalOrganization', 'Medical Waste': 'LocalBusiness',
   'Home Healthcare': 'MedicalBusiness', 'Ambulance Service': 'EmergencyService', 'Veterinary Clinic': 'VeterinaryCare',
   'Safety Training': 'EducationalOrganization', 'Medical Tourism': 'TravelAgency', 'Public Health': 'MedicalOrganization',
+  // Beauty & Personal Care (audit 2026-11-28, F-006).
+  'Hair Salon': 'HairSalon', "Men's Salon": 'HairSalon', "Men's Grooming": 'HealthAndBeautyBusiness', 'Barber Supply': 'Store',
+  'Hair Extensions': 'BeautySalon', 'Wig Shop': 'Store',
+  'Skin Care': 'BeautySalon', 'Nail Studio': 'NailSalon', 'Lash Extensions': 'BeautySalon', 'Permanent Makeup': 'BeautySalon',
+  'Waxing Salon': 'BeautySalon', 'Henna Art': 'BeautySalon', 'Bridal Services': 'BeautySalon', 'Makeup Agency': 'HealthAndBeautyBusiness',
+  'Tattoo Studio': 'TattooParlor',
+  'Massage Therapy': 'DaySpa', 'Aromatherapy': 'DaySpa', 'Reflexology': 'HealthAndBeautyBusiness', 'Body Sculpting': 'HealthAndBeautyBusiness',
+  'Weight Loss': 'HealthAndBeautyBusiness', 'Cosmetic Dentistry': 'Dentist',
+  'Perfume Shop': 'Store', 'Natural Soap': 'Store', 'Herbal Beauty': 'Store', 'Beauty Box': 'Store', 'Beauty Equipment': 'Store',
+  'Fitness Wear': 'ClothingStore',
+  'Personal Stylist': 'ProfessionalService', 'Image Consultant': 'ProfessionalService', 'Beauty School': 'EducationalOrganization',
 };
 
 /** LocalBusiness (or a subtype) with the public place details a visitor can already see. */

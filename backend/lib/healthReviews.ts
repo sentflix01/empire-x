@@ -10,6 +10,10 @@
  * - new comments with outcome or cure wording are refused with a clear message;
  * - older comments with such wording are hidden (the rating still counts).
  * Behind the flag health_service_reviews.
+ *
+ * Also for three medical-adjacent Beauty & Personal Care types (owner decision
+ * 2026-11-28, Beauty audit F-009): Weight Loss, Body Sculpting and Cosmetic
+ * Dentistry, where weight and body results are the same kind of claim.
  */
 import pool from '../db/pool';
 import { isEnabled } from './featureFlags';
@@ -27,7 +31,14 @@ const OUTCOME_PATTERNS: RegExp[] = [
   /\b(saved my (life|child|baby)|miracle|life[- ]changing)\b/i,
   /\b(best|better than (any|all|every|other)( other)?) (doctor|dentist|clinic|hospital|surgeon|therapist|treatment|lab|gym)s?\b/i,
   /(ዳንኩ|ዳነ|ዳነች|ተፈወስ|ፈወሰኝ|ፈወሰው|ፈወሳት|ሕይወቴን አተረፈ|ህይወቴን አተረፈ)/,
+  // Weight and body results (Beauty audit F-009).
+  /\b(lost|lose|losing|dropped|shed)\s+\d+(\.\d+)?\s*(kg|kgs|kilos?|kilograms?|pounds|lbs)\b/i,
+  /\b(slimmer|inches off|fat (is |was )?gone|flat(ter)? (stomach|belly)|body transformation|lost (so much )?weight)\b/i,
+  /(ኪሎ ቀነስኩ|ኪሎ ቀነሰ|ክብደቴ ቀነሰ|ቀጠንኩ)/,
 ];
+
+/** Beauty & Personal Care types whose reviews follow the same rule (owner decision 2026-11-28). */
+export const SERVICE_ONLY_BEAUTY_TYPES = ['Weight Loss', 'Body Sculpting', 'Cosmetic Dentistry'] as const;
 
 /** True when the text describes a treatment outcome or claims superiority. */
 export function mentionsOutcome(text: string | null | undefined): boolean {
@@ -36,13 +47,15 @@ export function mentionsOutcome(text: string | null | undefined): boolean {
 }
 
 export const OUTCOME_MESSAGE =
-  'Reviews of health businesses can only describe the service (waiting time, staff, cleanliness, communication). Please remove anything about treatment results.';
+  'Reviews of health and body-treatment businesses can only describe the service (waiting time, staff, cleanliness, communication). Please remove anything about treatment or weight results.';
 
 /** Whether this business's reviews follow the service-only rule. */
 export async function isServiceOnly(businessId: string, userId: string | null, db: Queryable = pool): Promise<boolean> {
   const { rows } = await db.query<{ health: boolean }>(
-    `SELECT (business_main_category = 'Health & Medical') AS health FROM businesses WHERE id = $1`,
-    [businessId],
+    `SELECT (business_main_category = 'Health & Medical'
+             OR (business_main_category = 'Beauty & Personal Care' AND business_type = ANY($2::text[]))) AS health
+       FROM businesses WHERE id = $1`,
+    [businessId, [...SERVICE_ONLY_BEAUTY_TYPES]],
   );
   if (!rows[0]?.health) return false;
   return isEnabled('health_service_reviews', userId);

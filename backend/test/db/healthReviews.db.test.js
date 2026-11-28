@@ -16,7 +16,7 @@ function buildApp() {
 }
 const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
 
-let app; let owner; let buyer; let shopOwner; let clinic; let shop;
+let app; let owner; let buyer; let shopOwner; let clinic; let shop; let slimOwner; let slim; let salonOwner; let salon;
 
 async function completedOrder(buyerId, sellerId, businessId) {
   await pool.query(
@@ -28,7 +28,13 @@ async function completedOrder(buyerId, sellerId, businessId) {
 
 beforeAll(async () => {
   app = buildApp();
-  [owner, buyer, shopOwner] = await Promise.all([createUser(), createUser(), createUser()]);
+  [owner, buyer, shopOwner, slimOwner, salonOwner] = await Promise.all([createUser(), createUser(), createUser(), createUser(), createUser()]);
+  ({ businessId: slim } = await createPublicBusiness(slimOwner.id));
+  ({ businessId: salon } = await createPublicBusiness(salonOwner.id));
+  await pool.query(`UPDATE businesses SET business_main_category='Beauty & Personal Care', business_type='Weight Loss' WHERE id=$1`, [slim]);
+  await pool.query(`UPDATE businesses SET business_main_category='Beauty & Personal Care', business_type='Hair Salon' WHERE id=$1`, [salon]);
+  await completedOrder(buyer.id, slimOwner.id, slim);
+  await completedOrder(buyer.id, salonOwner.id, salon);
   ({ businessId: clinic } = await createPublicBusiness(owner.id));
   ({ businessId: shop } = await createPublicBusiness(shopOwner.id));
   await pool.query(`UPDATE businesses SET business_main_category='Health & Medical', business_type='Medical Clinic' WHERE id=$1`, [clinic]);
@@ -37,8 +43,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  for (const u of [owner, shopOwner]) await pool.query('DELETE FROM orders WHERE seller_id=$1', [u.id]);
-  for (const u of [owner, buyer, shopOwner]) await deleteUser(u.id);
+  for (const u of [owner, shopOwner, slimOwner, salonOwner]) await pool.query('DELETE FROM orders WHERE seller_id=$1', [u.id]);
+  for (const u of [owner, buyer, shopOwner, slimOwner, salonOwner]) await deleteUser(u.id);
 });
 
 describe('health reviews describe the service only', () => {
@@ -69,6 +75,23 @@ describe('health reviews describe the service only', () => {
 
   it('leaves other categories unchanged', async () => {
     const res = await request(app).post(`/api/businesses/${shop}/reviews`).set(auth(buyer)).send({ rating: 4, comment: 'Best shop, cured my boredom' });
+    expect(res.status).toBeLessThan(300);
+  });
+});
+
+describe('medical-adjacent beauty types follow the same rule (Beauty audit F-009)', () => {
+  it('refuses a weight result on a Weight Loss business', async () => {
+    const mine = await request(app).get(`/api/businesses/${slim}/reviews/mine`).set(auth(buyer));
+    expect(mine.body.service_only).toBe(true);
+    const bad = await request(app).post(`/api/businesses/${slim}/reviews`).set(auth(buyer)).send({ rating: 5, comment: 'I lost 12 kg in a month' });
+    expect(bad.status).toBe(422);
+    expect(bad.body.code).toBe('HEALTH_OUTCOME_REVIEW');
+  });
+
+  it('keeps normal reviews for a hair salon', async () => {
+    const mine = await request(app).get(`/api/businesses/${salon}/reviews/mine`).set(auth(buyer));
+    expect(mine.body.service_only).toBe(false);
+    const res = await request(app).post(`/api/businesses/${salon}/reviews`).set(auth(buyer)).send({ rating: 5, comment: 'Healed my damaged hair, best braids in Bole' });
     expect(res.status).toBeLessThan(300);
   });
 });

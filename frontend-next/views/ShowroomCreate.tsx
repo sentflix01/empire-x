@@ -167,8 +167,9 @@ function ShowroomCreate({
   // to the next template opened in this session.
   const commerceStarterOn = useFeatureFlag("commerce-starter-content", true);
   const healthStarterOn = useFeatureFlag("health-starter-content", true);
-  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true });
-  sampleOptionsRef.current = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn };
+  const beautyStarterOn = useFeatureFlag("beauty-starter-content", true);
+  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true });
+  sampleOptionsRef.current = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn };
 
   const { user } = useAuth();
   // Each site being edited keeps its own device copy. One shared key let

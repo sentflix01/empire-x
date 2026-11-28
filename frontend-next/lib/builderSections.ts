@@ -92,6 +92,7 @@ export const SECTION_TYPES: SectionType[] = [
       { ...TITLE("Gallery"), key: "galleryTitle" },
       {
         key: "galleryImages", label: "Photos", type: "repeater",
+        hint: "Only post photos of clients with their permission, and take them down if they ask.",
         itemFields: [
           { key: "url",     label: "Photo",   type: "image" },
           { key: "caption", label: "Caption (optional)", type: "text", placeholder: "Our shop on a busy morning" },
@@ -241,6 +242,7 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "baTitle", label: "Section heading", type: "text", placeholder: "Before & After" },
       {
         key: "baPairs", label: "Pairs", type: "repeater",
+        hint: "Only post photos of clients with their permission, and take them down if they ask.",
         itemFields: [
           { key: "label",  label: "Label (optional)", type: "text",  placeholder: "Kitchen renovation" },
           { key: "before", label: "Before photo",     type: "image" },
@@ -338,6 +340,18 @@ export const SECTION_TYPES: SectionType[] = [
       { ...TITLE("Book an Appointment"), key: "bookingTitle" },
       { key: "bookingDesc",  label: "A few words",  type: "textarea", placeholder: "Tell us the day and time you'd like" },
       { key: "bookingBtn",   label: "Button words", type: "text",     placeholder: "Request a booking" },
+    ],
+  },
+  {
+    // Beauty & Personal Care audit F-005: the business's gift cards and visit
+    // packages (set up on Edit Business), bought through the direct-order checkout.
+    key: "gift_cards", label: "Gift cards & packages", icon: "Gift", tier: "premium",
+    purpose: "Sell gift cards and packages of visits. Buyers pay you directly; you redeem the code at the visit.",
+    tierLabel: "Premium feature",
+    tierFeatures: ["Gift cards", "Packages of visits", "Codes redeemed at your business"],
+    fields: [
+      { ...TITLE("Gift cards"), key: "giftTitle" },
+      { key: "giftDesc", label: "A few words", type: "textarea", placeholder: "A gift they will enjoy. Valid for a year." },
     ],
   },
   {

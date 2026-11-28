@@ -11,6 +11,11 @@ describe('health review outcome wording', () => {
     'Better than any other hospital',
     'ዶክተሩ ፈወሰኝ',
     'በሁለት ቀን ዳንኩ',
+    // Weight and body results (Beauty audit F-009).
+    'I lost 12 kg in a month',
+    'Dropped 5.5 kilos already',
+    'So much slimmer now, flat stomach!',
+    'በአንድ ወር 8 ኪሎ ቀነስኩ',
   ])('flags "%s"', (text) => { expect(mentionsOutcome(text)).toBe(true); });
 
   it.each([
@@ -18,6 +23,7 @@ describe('health review outcome wording', () => {
     'The results came on time and the lab was clean',
     'The receptionist explained everything clearly',
     'ሰራተኞቹ በጣም ትሁት ናቸው',
+    'The coach explained the weekly plan clearly',
     '',
   ])('accepts service feedback "%s"', (text) => { expect(mentionsOutcome(text)).toBe(false); });
 

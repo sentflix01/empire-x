@@ -84,7 +84,7 @@ describe('profile pages', () => {
 });
 
 describe('shop structured data (audit F-008)', () => {
-  it.each(['Business & Commerce', 'Health & Medical'])('maps every %s type to a schema.org type', async (cat) => {
+  it.each(['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care'])('maps every %s type to a schema.org type', async (cat) => {
     const { BUSINESS_TAXONOMY } = await import('@/lib/businessTaxonomy');
     const { SCHEMA_TYPE_FOR } = await import('@/lib/sharePreview');
     const types = BUSINESS_TAXONOMY.find((c) => c.name === cat)!.subcategories.flatMap((s) => s.types);
@@ -96,6 +96,15 @@ describe('shop structured data (audit F-008)', () => {
     expect((await showroomJsonLd('fitsum'))?.['@type']).toBe('Dentist');
     stubPreview(200, { title: 'Paws', business_name: 'Paws', business_type: 'Veterinary Clinic' });
     expect((await showroomJsonLd('paws'))?.['@type']).toBe('VeterinaryCare');
+  });
+
+  it('uses beauty types for salons and spas (Beauty audit F-006)', async () => {
+    stubPreview(200, { title: 'Hana Hair', business_name: 'Hana Hair', business_type: 'Hair Salon' });
+    expect((await showroomJsonLd('hana'))?.['@type']).toBe('HairSalon');
+    stubPreview(200, { title: 'Polish', business_name: 'Polish', business_type: 'Nail Studio' });
+    expect((await showroomJsonLd('polish'))?.['@type']).toBe('NailSalon');
+    stubPreview(200, { title: 'Calm', business_name: 'Calm', business_type: 'Massage Therapy' });
+    expect((await showroomJsonLd('calm'))?.['@type']).toBe('DaySpa');
   });
 
   it('uses the specific type with public phone, address, pin and opening hours', async () => {

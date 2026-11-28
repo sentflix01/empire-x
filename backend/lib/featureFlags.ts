@@ -67,6 +67,10 @@ const DEFAULT_FLAGS = {
   health_starter_content: { enabled: true, rollout: 100, description: 'Studio starts each Health & Medical type on its own sections and sample services, with no medical claims (H-001). Off: the older shared sample' },
   health_service_reviews: { enabled: true, rollout: 100, description: 'Reviews of Health & Medical businesses describe the service only: outcome wording is refused and hidden (owner decision 2026-11-28, Directive 1134/2026). Off: reviews as for other businesses' },
   appointment_booking:   { enabled: true,  rollout: 100, description: 'Owners list bookable services and hours; visitors book a free time slot as guests (H-005). Off: the booking button sends a message as before; existing bookings are kept' },
+  beauty_starter_content: { enabled: true, rollout: 100, description: 'Studio starts each Beauty & Personal Care type on its own menu and sections, with no skin, weight or result claims (Beauty F-001, F-002). Off: the older shared sample' },
+  appointment_staff: { enabled: true, rollout: 100, description: 'Owners list staff with their services and days; visitors choose a stylist or anyone available, each with their own free times (Beauty F-003). Off: one shared calendar' },
+  appointment_deposits: { enabled: true, rollout: 100, description: 'A service can ask for a deposit paid directly to the business; unpaid deposits release the time after a short hold. Bookings without a deposit are paid at the visit (Beauty F-004). Off: the full price is due as before' },
+  gift_cards: { enabled: true, rollout: 100, description: 'Owners sell gift cards and packages of visits; a code is issued when the owner confirms payment and redeemed at the visit (Beauty F-005). Off: hidden' },
   appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
 } as const satisfies Record<string, FlagDefinition>;
 

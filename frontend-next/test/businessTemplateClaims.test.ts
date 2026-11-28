@@ -32,6 +32,19 @@ const HEALTH_CLAIMS = [
   /better outcomes?|guaranteed|successful? rates?|results? guaranteed/i,
 ];
 
+/**
+ * Beauty wording a template must never put in an owner's mouth: skin
+ * lightening (mercury products, Minamata Convention), weight or body results,
+ * permanent or flawless results (Proclamation 1112/2019 Part 6; audit
+ * note/2026-11-28-beauty-personal-care-audit F-002). Health wording applies too.
+ */
+const BEAUTY_CLAIMS = [
+  ...HEALTH_CLAIMS,
+  /whiten|lighten|brighten|bleach|fair(er)? skin|glow(ing)? skin/i,
+  /lose \d+|\d+\s*kg|slimmer|burn fat|inches off|body transformation/i,
+  /permanent results?|flawless|look(s)? years younger|anti[- ]?ag(e|ing)|wrinkle[- ]free/i,
+];
+
 function texts(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach((v) => texts(v, out));
@@ -45,13 +58,14 @@ describe('business templates', () => {
     ...BUSINESS_CATEGORIES.flatMap((c) => c.templates.map((t) => ({ id: t.id, strings: texts(t.sections) }))),
     // Layouts are filled with a business type: check each layout with every type name.
     ...Object.values(BUSINESS_LAYOUTS).map((l) => ({ id: `layout:${l.id}`, strings: types.flatMap((t) => texts(l.build(t))) })),
-    // Studio samples for every Business & Commerce (audit F-002, 2026-11-27) and
-    // Health & Medical type (audit H-002, 2026-11-28). Other categories still
-    // share the older sample and are a follow-up.
-    ...BUSINESS_TAXONOMY.filter((c) => c.name === 'Business & Commerce' || c.name === 'Health & Medical').flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
+    // Studio samples for every Business & Commerce (audit F-002, 2026-11-27),
+    // Health & Medical (audit H-002) and Beauty & Personal Care type (audit F-002,
+    // 2026-11-28). Other categories still share the older sample and are a follow-up.
+    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
       getShowroomTemplateSamples(t, cat).map((sample) => ({
         id: `studio:${cat}:${t}:${sample.id}`,
         health: cat === 'Health & Medical',
+        beauty: cat === 'Beauty & Personal Care',
         // Placeholder contact details are blocked at publish (findSamplePlaceholders).
         strings: texts(Object.fromEntries(Object.entries(sample.formData).filter(([k]) => !['location', 'phone', 'email', 'whatsapp', 'facebook', 'instagram', 'telegram', 'hours'].includes(k)))),
       }))),
@@ -70,5 +84,11 @@ describe('business templates', () => {
   it('checks every Health & Medical Studio sample', () => { expect(health).toHaveLength(60); });
   it.each(health.map((t) => [t.id, t.strings] as const))('%s makes no health outcome, cure or superiority claim', (_id, strings) => {
     expect(strings.filter((s) => HEALTH_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
+  });
+
+  const beauty = all.filter((t) => 'beauty' in t && t.beauty);
+  it('checks every Beauty & Personal Care Studio sample', () => { expect(beauty).toHaveLength(60); });
+  it.each(beauty.map((t) => [t.id, t.strings] as const))('%s makes no skin, weight or results claim', (_id, strings) => {
+    expect(strings.filter((s) => BEAUTY_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
   });
 });

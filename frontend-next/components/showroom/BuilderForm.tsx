@@ -123,6 +123,7 @@ function SectionFields({ sec, secKey, formData, onChange, hideRepeater = false }
         hideRepeater ? null : (
           <div key={field.key}>
             <p className="mb-1 text-xs font-semibold text-muted-foreground">{field.label}</p>
+            {field.hint && <p className="mb-2 text-[11px] text-muted-foreground" data-testid={`hint-${field.key}`}>{field.hint}</p>}
             <RepeaterField field={field} value={formData[field.key]} onChange={(val: any) => onChange(field.key, val)} />
           </div>
         )

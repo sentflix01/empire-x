@@ -240,7 +240,8 @@ function ShowroomWizard() {
   // Per-type starter content flags (lib/starterContent.ts).
   const commerceStarterOn = useFeatureFlag('commerce-starter-content', true);
   const healthStarterOn = useFeatureFlag('health-starter-content', true);
-  const sampleOptions = useMemo<SampleOptions>(() => ({ commerceStarter: commerceStarterOn, healthStarter: healthStarterOn }), [commerceStarterOn, healthStarterOn]);
+  const beautyStarterOn = useFeatureFlag('beauty-starter-content', true);
+  const sampleOptions = useMemo<SampleOptions>(() => ({ commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn }), [commerceStarterOn, healthStarterOn, beautyStarterOn]);
   const [previewMode, setPreviewMode] = useState<"mobile" | "tablet">("tablet");
 
   const scrollRef = useRef<HTMLDivElement>(null);

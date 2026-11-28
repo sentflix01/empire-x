@@ -39,6 +39,10 @@ const PUBLIC_FLAG_ROUTES: Record<string, Parameters<typeof isEnabled>[0]> = {
   'health-starter-content': 'health_starter_content',
   'health-service-reviews': 'health_service_reviews',
   'appointment-booking': 'appointment_booking',
+  'beauty-starter-content': 'beauty_starter_content',
+  'appointment-staff': 'appointment_staff',
+  'appointment-deposits': 'appointment_deposits',
+  'gift-cards': 'gift_cards',
   'appointment-reminders': 'appointment_reminders',
 };
 for (const [route, name] of Object.entries(PUBLIC_FLAG_ROUTES)) {
