@@ -7,6 +7,7 @@
  * confirms, then the guest pays the hotel directly from the order link.
  */
 import React, { useEffect, useMemo, useState } from 'react';
+import { useAccountPrefill } from '@/lib/useAccountPrefill';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { BedDouble, Check, Loader2, X } from 'lucide-react';
@@ -36,6 +37,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose }: Pro
   const [guests, setGuests] = useState(Math.min(2, room.max_guests));
   const [rooms, setRooms] = useState(1);
   const [contact, setContact] = useState({ name: buyer?.full_name ?? '', phone: '', email: buyer?.email ?? '', notes: '' });
+  useAccountPrefill(buyer, setContact);
   const [shortNights, setShortNights] = useState<string[]>([]);
   const [checking, setChecking] = useState(false);
   const [sending, setSending] = useState(false);

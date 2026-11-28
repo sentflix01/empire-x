@@ -74,6 +74,26 @@ describe('PurchaseModal', () => {
     expect(screen.getByRole('link', { name: 'Open my request' }).getAttribute('href')).toBe('/order/tok123');
   });
 
+  it("fills the buyer's name and email when their account loads after the sheet opened", async () => {
+    // CI flake on e2e/buy-normal-product: Buy now was tapped before the account loaded, the
+    // fields stayed empty, and Place order stayed disabled.
+    client.get.mockImplementation(async (url: string) => (url.startsWith('/api/products/')
+      ? { data: { id: 'prod-1', title: 'Fridge', price: 100, currency: 'ETB', status: 'active' } }
+      : { data: { business: null, payment_accounts: accounts } }));
+    const props = { item: { id: 'prod-1', title: 'Fridge', price: 100 }, seller, onClose: () => {} };
+    const { rerender } = render(<PurchaseModal {...props} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('');
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'typed@example.test' } });
+
+    rerender(<PurchaseModal {...props} buyer={{ id: 'u1', full_name: 'Abebe Kebede', email: 'abebe@example.test' }} />);
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Abebe Kebede');
+    // What the buyer typed is kept.
+    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('typed@example.test');
+    fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '+251911223344' } });
+    expect(screen.getByRole('button', { name: /Place order/ })).not.toBeDisabled();
+  });
+
   it('falls back to the seller when the page has no business id', async () => {
     client.get.mockResolvedValue({ data: { business: null, payment_accounts: [] } });
     render(<PurchaseModal item={{ title: 'Consultation' }} seller={seller} onClose={() => {}} />);
