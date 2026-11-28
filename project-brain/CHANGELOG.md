@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-11-28 — Business & Commerce audit and developer platform plan
+
+- Registered the Business & Commerce audit (`note/2026-11-27-business-commerce-audit/`) and the checkout decision (DECISIONS 2026-11-28).
+- Registered the developer platform plan (`docs/product/DEVELOPER_PLATFORM_PLAN.md`) as planned, not built; its open questions await the owner.
+
 ## 2026-11-05 — Registered agent tooling and the international audit
 
 - Registered the shared Claude Code setup (`.claude/settings.json`, `.claude/skills/`) and recorded the decision.

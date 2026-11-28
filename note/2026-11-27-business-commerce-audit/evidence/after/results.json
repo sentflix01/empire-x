@@ -1,0 +1,561 @@
+[
+  {
+    "site": "template:Pharmacy & Drugstore",
+    "check": "Starter sample shows \"<type> Standard / Premium / Bulk Order\" products",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Pharmacy & Drugstore",
+    "check": "Starter sample shows type-specific items",
+    "value": true,
+    "detail": "Paracetamol 500 mg"
+  },
+  {
+    "site": "template:Real Estate Agency",
+    "check": "Starter sample shows \"<type> Standard / Premium / Bulk Order\" products",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Real Estate Agency",
+    "check": "Starter sample shows type-specific items",
+    "value": true,
+    "detail": "3-bedroom apartment, Bole"
+  },
+  {
+    "site": "template:Gas Station",
+    "check": "Starter sample shows \"<type> Standard / Premium / Bulk Order\" products",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Gas Station",
+    "check": "Starter sample shows type-specific items",
+    "value": true,
+    "detail": "Benzine"
+  },
+  {
+    "site": "fashion",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "fashion",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "search data type",
+    "value": "ClothingStore",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"ClothingStore\",\"name\":\"Fashion & Clothing Store 2f96c5\",\"url\":\"http://localhost:3002/showroom/habesha-threads-2f96c5\",\"telephone\":\"+251911000100\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"Bole Road, Addis Ababa\"},\"additionalType\":\"Fashion & Clothin"
+  },
+  {
+    "site": "fashion",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": true,
+      "telephone": true,
+      "openingHours": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "fashion",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "full price shown before ordering",
+    "value": "Items2,400 ETBDelivery (Bole)80 ETBTotal2,480 ETB",
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": true,
+      "couponField": true,
+      "deliveryChoice": true,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "fashion",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "fashion",
+    "check": "guest order created (awaiting payment)",
+    "value": "awaiting_payment",
+    "detail": "{\"order\":{\"id\":\"c33e04a6-2fbc-4269-abaf-6f3af346dd81\",\"product_id\":\"6152fbe1-0007-40aa-8c9d-4ad9af808c14\",\"product_title\":\"Hand-woven cotton dress (Size: M)\",\"listed_price_text\":null,\"quantity\":2,\"uni"
+  },
+  {
+    "site": "fashion",
+    "check": "order total includes a delivery fee",
+    "value": true,
+    "detail": "total 4880.00"
+  },
+  {
+    "site": "fashion",
+    "check": "coupon code changes the total",
+    "value": true,
+    "detail": "total 2040.00"
+  },
+  {
+    "site": "electronics",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "electronics",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "search data type",
+    "value": "ElectronicsStore",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"ElectronicsStore\",\"name\":\"Electronics & Appliances 2f96c5\",\"url\":\"http://localhost:3002/showroom/desta-electronics-2f96c5\",\"telephone\":\"+251911000100\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"Bole Road, Addis Ababa\"},\"openingHoursSpecification\":[{"
+  },
+  {
+    "site": "electronics",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": true,
+      "telephone": true,
+      "openingHours": true
+    },
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "electronics",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "full price shown before ordering",
+    "value": "Items4,200 ETBDelivery (Bole)80 ETBTotal4,280 ETB",
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": true,
+      "deliveryChoice": true,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "electronics",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "electronics",
+    "check": "guest order created (awaiting payment)",
+    "value": "awaiting_payment",
+    "detail": "{\"order\":{\"id\":\"a58a59fd-3026-4340-953b-a9e40234a903\",\"product_id\":\"63a3c703-eec4-4f36-8ec6-6c69227f59ba\",\"product_title\":\"Smartphone 128 GB\",\"listed_price_text\":null,\"quantity\":2,\"unit_price\":\"18500."
+  },
+  {
+    "site": "electronics",
+    "check": "order total includes a delivery fee",
+    "value": true,
+    "detail": "total 37080.00"
+  },
+  {
+    "site": "electronics",
+    "check": "coupon code changes the total",
+    "value": true,
+    "detail": "total 15725.00"
+  },
+  {
+    "site": "supermarket",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "supermarket",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "search data type",
+    "value": "GroceryStore",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"GroceryStore\",\"name\":\"Supermarket & Grocery 2f96c5\",\"url\":\"http://localhost:3002/showroom/eden-supermarket-2f96c5\",\"telephone\":\"+251911000100\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"Bole Road, Addis Ababa\"},\"openingHoursSpecification\":[{\"@type\":"
+  },
+  {
+    "site": "supermarket",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": true,
+      "telephone": true,
+      "openingHours": true
+    },
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "supermarket",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "full price shown before ordering",
+    "value": "Items95 ETBDelivery (Bole)80 ETBTotal175 ETB",
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": true,
+      "deliveryChoice": true,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "supermarket",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "supermarket",
+    "check": "guest order created (awaiting payment)",
+    "value": "awaiting_payment",
+    "detail": "{\"order\":{\"id\":\"311ca5c9-8562-4d01-90fd-d3f800c9c756\",\"product_id\":\"b86fa3f3-d491-4114-ba9d-6c066251779a\",\"product_title\":\"Teff flour 5 kg\",\"listed_price_text\":null,\"quantity\":2,\"unit_price\":\"950.00\","
+  },
+  {
+    "site": "supermarket",
+    "check": "order total includes a delivery fee",
+    "value": true,
+    "detail": "total 1980.00"
+  },
+  {
+    "site": "supermarket",
+    "check": "coupon code changes the total",
+    "value": true,
+    "detail": "total 807.50"
+  },
+  {
+    "site": "autoparts",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "autoparts",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "search data type",
+    "value": "AutoPartsStore",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"AutoPartsStore\",\"name\":\"Auto Parts & Garage 2f96c5\",\"url\":\"http://localhost:3002/showroom/abebe-auto-parts-garage-2f96c5\",\"telephone\":\"+251911000100\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"Bole Road, Addis Ababa\"},\"openingHoursSpecification\":[{\""
+  },
+  {
+    "site": "autoparts",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": true,
+      "telephone": true,
+      "openingHours": true
+    },
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "autoparts",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "full price shown before ordering",
+    "value": "Items9,800 ETBDelivery (Bole)80 ETBTotal9,880 ETB",
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": true,
+      "deliveryChoice": true,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "autoparts",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "autoparts",
+    "check": "guest order created (awaiting payment)",
+    "value": "awaiting_payment",
+    "detail": "{\"order\":{\"id\":\"edf67fe7-efd9-4bdd-86e6-e468582500c8\",\"product_id\":\"6c315ff8-c5db-4535-a5d3-db744082974f\",\"product_title\":\"Brake pads (Toyota Corolla)\",\"listed_price_text\":null,\"quantity\":2,\"unit_pric"
+  },
+  {
+    "site": "autoparts",
+    "check": "order total includes a delivery fee",
+    "value": true,
+    "detail": "total 6480.00"
+  },
+  {
+    "site": "autoparts",
+    "check": "coupon code changes the total",
+    "value": true,
+    "detail": "total 2720.00"
+  },
+  {
+    "site": "realestate",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "realestate",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "search data type",
+    "value": "RealEstateAgent",
+    "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"RealEstateAgent\",\"name\":\"Real Estate Agency 2f96c5\",\"url\":\"http://localhost:3002/showroom/sheba-homes-2f96c5\",\"telephone\":\"+251911000100\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"Bole Road, Addis Ababa\"},\"additionalType\":\"Real Estate Agency\"}"
+  },
+  {
+    "site": "realestate",
+    "check": "search data has address / phone / hours",
+    "value": {
+      "address": true,
+      "telephone": true,
+      "openingHours": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "real products shown on the site",
+    "value": true,
+    "detail": "1"
+  },
+  {
+    "site": "realestate",
+    "check": "Buy button on products",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "full price shown before ordering",
+    "value": "Items85,000 ETBDelivery (Bole)80 ETBTotal85,080 ETB",
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "checkout controls",
+    "value": {
+      "quantity": true,
+      "variantPicker": false,
+      "couponField": true,
+      "deliveryChoice": true,
+      "deliveryFeeShown": false,
+      "addressField": false
+    },
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "delivery section fee reaches checkout",
+    "value": "see checkout controls.deliveryFeeShown",
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "realestate",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "realestate",
+    "check": "guest order created (awaiting payment)",
+    "value": 422,
+    "detail": "{\"error\":\"Orders above 10,000,000 ETB are arranged with the seller directly\",\"code\":\"TOTAL_TOO_HIGH\"}"
+  },
+  {
+    "site": "realestate",
+    "check": "order total includes a delivery fee",
+    "value": false,
+    "detail": "total undefined"
+  },
+  {
+    "site": "realestate",
+    "check": "coupon code changes the total",
+    "value": true,
+    "detail": "total 8075000.00"
+  },
+  {
+    "site": "catalogue-scope",
+    "check": "electronics site shows the owner's pharmacy product",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "cart",
+    "check": "products added",
+    "value": 2,
+    "detail": ""
+  },
+  {
+    "site": "cart",
+    "check": "add to cart",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "cart",
+    "check": "add to cart",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "cart",
+    "check": "cart checks out items one at a time",
+    "value": true,
+    "detail": "2 per-item buttons"
+  },
+  {
+    "site": "cart",
+    "check": "one checkout for a shop's items",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "seo",
+    "check": "sitemap lists /showroom/ pages",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "seo",
+    "check": "sitemap lists /profile/ business pages",
+    "value": true,
+    "detail": ""
+  }
+]

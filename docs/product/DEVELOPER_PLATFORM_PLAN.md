@@ -1,0 +1,174 @@
+# Developer platform plan: apps and landing pages from skilled developers
+
+> **Status: planned, not built.** This is a plan for owner review. Nothing here
+> is decided until the open questions in §7 have answers recorded in
+> `project-brain/DECISIONS.md`.
+> Written 2026-11-28 alongside the Business & Commerce audit
+> (`note/2026-11-27-business-commerce-audit/REPORT.md`).
+
+## 1. Who this is for
+
+Nodbusiness serves two kinds of business owner:
+
+| | A. No-code owner | B. Skilled developer or enterprise |
+|---|---|---|
+| Builds with | Templates and builder sections in Showroom Studio | Their own code |
+| Wants | A store site that sells, quickly | Their own landing page or app inside Nodbusiness: on their business page and in the business feed, using our sign-in, orders, payments directory and messaging. The model is Telegram Mini Apps, where developers build an app that runs inside Telegram. |
+| Status | Being built (Business & Commerce first) | **This plan** |
+
+The goal for B: a developer or company team ships a web app or landing page
+that opens inside Nodbusiness. It can know who the visitor is (only with
+consent), read the business's products, and create orders through our
+checkout, without ever seeing our session cookie or the visitor's private data.
+
+## 2. What exists today (checked in code, 2026-11-28)
+
+| Piece | State | Evidence |
+|---|---|---|
+| API keys | **Created but unused.** Owners on Pro can create keys (hashed, with a prefix and a scope of `read` or `read_write`), but no middleware reads them. No request can authenticate with one. | `backend/routes/businessApiKeys.ts`; table in `backend/db/migrate37.js:101-118`; no other reader |
+| Outgoing webhooks | **Never sent.** Owners can register URLs and events such as `order.created`, but `queueWebhookDelivery` is imported and never called. The secret is stored as plain text. | `backend/routes/businessWebhooks.ts:28`; `backend/db/migrate37.js:78-92` |
+| External data sources | **Works.** A Premium site can pull outside data, with field mappings and refresh. | `backend/routes/externalSources.ts` |
+| Embeds | Only YouTube and map embeds; no custom code or iframe section. | `frontend-next/components/showroom/SectionRenderer.tsx:646,666` |
+| Feed placement | Every business card has a spotlight strip that shows selling sections. Apps have no slot in it. | `frontend-next/components/feed/BusinessSpotlight.tsx` |
+| Custom domains | None found. | Searched backend and frontend for `custom_domain` |
+| Public API docs | An internal catalogue exists (`docs/backend/openapi.json`, `docs/backend/API.md`), but there is no versioned public API or developer portal. | — |
+
+## 3. How others do it (sources, read 2026-11-28)
+
+| Platform | What we learn | Source |
+|---|---|---|
+| **Telegram Mini Apps** | A web app opens inside the messenger, from a button, menu, attachment menu or direct link. It gets signed launch data (`initData`), which the app's server checks: an HMAC-SHA256 with a key derived from the bot token, plus a freshness check on `auth_date`. Payments are built in. | [Telegram: Mini Apps](https://core.telegram.org/bots/webapps); validation summarised by [telegram-mini-apps init-data](https://docs.telegram-mini-apps.com/platform/init-data) |
+| **WeChat Mini Programs** | Logic and view run in separate threads and talk only through a bridge, so app code never touches the page directly. Apps are reviewed before release. | [WeChat framework](https://developers.weixin.qq.com/miniprogram/en/dev/framework/MINA.html); the review timing comes from a developer blog *(unverified)* |
+| **Shopify apps** | Embedded apps get a short-lived ID token from App Bridge and swap it on their server for an access token with the scopes the merchant approved. Storefront features ship as theme app extensions / app blocks that the merchant places, and they leave no code behind on uninstall. | [Shopify session/ID tokens](https://shopify.dev/docs/apps/auth/session-tokens), [token exchange](https://shopify.dev/docs/apps/build/authentication-authorization/implement-token-exchange), [App blocks](https://shopify.dev/docs/storefronts/themes/architecture/blocks/app-blocks) |
+| **Wix Blocks** | Apps add site widgets and dashboard pages. Their code runs on Wix's cloud, which handles authentication. | [Wix Blocks](https://dev.wix.com/docs/build-apps/develop-your-app/frameworks/wix-blocks/supported-extensions/about-extensions-in-blocks) |
+| **OAuth security (RFC 9700)** | Use PKCE with S256 for all clients, match redirect URIs exactly, and reject a verifier sent without a challenge. | [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) |
+| **Webhooks** | Each message carries an id, a timestamp and an HMAC-SHA256 signature over the raw body. Receivers reject messages more than 5 minutes old and use the id to drop duplicates. | [Standard Webhooks spec](https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/main/spec/standard-webhooks.md), [OWASP Webhook Security](https://cheatsheetseries.owasp.org/cheatsheets/Webhook_Security_Cheat_Sheet.html) |
+| **Embedded third-party code** | Use a sandboxed iframe with only the permissions it needs. Check `postMessage` origins against an exact list, never a substring, and never put message data into `innerHTML`. | [OWASP HTML5 Security](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html), [OWASP WSTG web messaging](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/11-Testing_Web_Messaging) |
+
+**The shared pattern.** The app runs isolated from the host page. It gets a
+signed and short-lived launch token, never the host's session. It calls a
+scoped API with a token the owner approved. It receives signed webhooks. An
+app is reviewed before it is listed, and an uninstall removes it cleanly.
+
+## 4. Proposed architecture
+
+```
+ Visitor's browser (nodbusiness app)                       Developer's server
+ ┌─────────────────────────────────────────┐               ┌──────────────────────┐
+ │ Business page / feed card               │               │ App backend          │
+ │  └─ <iframe sandbox src=app origin>     │  launch token │  verifies launch     │
+ │       App UI (developer's code)  ◀──────┼───────────────┼─ token (our public   │
+ │        ▲  postMessage bridge (SDK)      │               │  key, 5 min, aud)    │
+ │        │  exact-origin checks           │               │  calls Business API  │
+ │  Host  ▼  (consent prompts, checkout)   │               │  with OAuth token ──▶│
+ └─────────────────────────────────────────┘               └──────────┬───────────┘
+                                                                      │ HTTPS
+ Nodbusiness API  ◀───────────────────────────────────────────────────┘
+  /api/v1/... scoped, rate limited ──▶ signed webhooks ──▶ developer's endpoint
+```
+
+1. **Isolation.**
+   - The app always runs on the developer's own origin, in an iframe with
+     `sandbox="allow-scripts allow-forms allow-popups"`. It does not get
+     `allow-same-origin` together with our origin.
+   - The host's Content-Security-Policy `frame-src` is limited to approved
+     app origins.
+   - The app never runs inside our page, and our cookies never reach it.
+2. **Bridge SDK** (`@nodbusiness/app-sdk`, a small `postMessage` wrapper).
+   - It checks message origins exactly against the approved app origin and
+     never uses `innerHTML` with message data.
+   - Calls the app can make:
+     - `ready()`
+     - `getLaunchToken()`
+     - `requestUser({ scopes })`, which opens a host consent dialog
+     - `openCheckout({ items })`, which uses our checkout, so payment details
+       and the private order link stay on Nodbusiness
+     - `share()`
+     - `close()`
+     - `setHeight()`
+3. **Launch token.**
+   - A short-lived JWT (5 minutes) signed with our asymmetric key (Ed25519),
+     so app servers verify it with our published key and no shared secret.
+   - Claims: app id, business id, the visitor's anonymous app-scoped id,
+     `aud` set to the app's client id, and `iat`/`exp`.
+   - Real profile data (name, phone) only after the visitor consents, per
+     scope. The same pattern as Telegram's `initData`, but asymmetric.
+4. **Business API v1** (`/api/v1`). Versioned and documented from OpenAPI. It
+   uses:
+   - OAuth 2.0 authorization code with PKCE (S256) for apps installed by
+     several businesses (RFC 9700)
+   - the existing business API keys, finally wired in, for an owner's own
+     integration
+   - scopes: `products:read`, `products:write`, `orders:read`, `orders:write`,
+     `customers:read` (consented visitors only), `site:read`
+   - limits per token, an audit log entry per write, and errors in the same
+     format as `lib/apiError`
+5. **Webhooks.**
+   - Deliver the events owners already pick (`order.created`, `order.paid`,
+     `product.updated`, and so on).
+   - Each delivery carries Standard Webhooks headers (`webhook-id`,
+     `webhook-timestamp`, `webhook-signature`).
+   - Retries with backoff; endpoint URLs pass the existing SSRF check
+     (`services/ssrfValidator.ts`).
+   - Secrets encrypted at rest with `services/credentialEncryption.ts`.
+6. **Where apps appear.**
+   - An **"App" section** in Studio, placed and ordered like any section,
+     the same idea as Shopify app blocks. Removing it removes the app.
+   - An optional **feed spotlight tile** that opens the app.
+   - A **direct link** `/a/<app>/<business>` for sharing on Telegram or
+     WhatsApp.
+7. **App review and directory.**
+   - Each app has a manifest: name, origins, scopes, privacy-policy URL and
+     support contact.
+   - An admin reviews it before it is listed. Unlisted, private installs are
+     allowed for an owner's own app.
+   - An admin can disable an app at once (flag plus revoked tokens).
+   - Install counts and reports go to admins.
+
+## 5. Phases
+
+| Phase | What | Main files and migrations | Tests | Size | Depends on |
+|---|---|---|---|---|---|
+| **B0. Make what exists work** | API-key middleware: hash lookup, expiry, `last_used_at`, scope check. Webhook delivery queue that actually sends, signed per Standard Webhooks, with retries and failure counts. Encrypt webhook secrets. | `backend/middleware/apiKeyAuth.ts` (new), `backend/lib/queue.ts`, `backend/routes/businessWebhooks.ts`, `migrate9x` (encrypted secret column, `webhook_deliveries` log) | Unit tests for signing and the key check; DB tests for delivery, retry and a revoked key | M | none |
+| **B1. Public read API** | `/api/v1` read endpoints: business, products, site sections. OpenAPI document, developer docs page, sandbox keys on the local stack. | `backend/routes/v1/*.ts`, `docs/backend/openapi.json` generator, `docs/developers/` | Contract tests from OpenAPI; rate-limit tests | M | B0 |
+| **B2. Landing-page / app section** | Studio "App" section: an approved origin and a path, rendered in a sandboxed iframe with a height bridge. CSP `frame-src` allow-list from approved apps. No user data shared yet. | `frontend-next/lib/builderSections.ts`, `components/showroom/SectionRenderer.tsx`, `next.config` CSP, `backend` app registry table | Playwright: the iframe is sandboxed, a wrong-origin message is ignored, the CSP blocks unlisted origins | M | B1 |
+| **B3. Mini-app runtime** | Launch tokens (Ed25519, published JWKS), bridge SDK, consent dialog, `openCheckout`, OAuth with PKCE for multi-business apps, write scopes, app manifest and review queue, directory, feed tile and direct link. | `backend/routes/apps.ts`, `backend/lib/launchTokens.ts`, `packages/app-sdk/`, admin review screens, `migrate9x` (apps, installs, grants, consents) | Security tests for token replay and expiry, origin spoofing, scope escalation, consent revocation; e2e with a sample app | L | B2 |
+| **B4. Ecosystem** | Paid apps, revenue share, app analytics, a custom domain per business | — | — | L | owner decisions |
+
+## 6. Security requirements (OWASP ASVS 5.0)
+
+| Area | Requirement |
+|---|---|
+| V8 Authorization | Every `/api/v1` call is checked against the token's business and scopes. Never trust an id in the body. |
+| V9 Self-contained tokens | Launch tokens are signed (Ed25519), short-lived, audience-bound, and their keys can be rotated (JWKS). |
+| V10 OAuth | Authorization code with PKCE S256, exact redirect URIs, refresh-token rotation, revocation (RFC 9700). |
+| V3 Web frontend | Sandboxed iframes, CSP `frame-src` allow-list, exact `postMessage` origin checks, no `innerHTML` with app data. |
+| V4 API | Versioned API, rate limits per token, the same error format, no internal ids or stack traces. |
+| V14 Data protection | Visitor data only with consent, per scope; consents listed and revocable. The pickup address and private contact fields keep their existing rules (DECISIONS 2026-10-16). |
+| V12 Secure communication | Webhooks over HTTPS only, SSRF-checked targets, signed with a timestamp, replay window 5 minutes. |
+| V16 Logging | Audit log entry for each app install, grant, token issue and API write. |
+
+## 7. Open questions for the owner (not decided here)
+
+1. **Who may build apps:** only Pro or Enterprise businesses for their own
+   use, or any registered developer for the directory?
+2. **Money:** may apps charge businesses? If so, does Nodbusiness take a
+   share? (Today revenue is subscriptions only, DECISIONS 2026-10-16.)
+3. **Payments inside apps:** apps must use our checkout (`openCheckout`), so
+   the platform still never holds funds. Is that the rule?
+4. **Visitor data:** which scopes may an app ask for (name, phone, email,
+   location)? What review is needed for each? Does Ethiopian personal data
+   law need a data-processing agreement per app?
+5. **Review:** what must an app show before it is listed, and how fast must
+   a report or takedown happen?
+6. **Feed placement:** may apps put tiles in the business feed, and what
+   rules prevent spam?
+7. **Custom domains:** wanted for enterprise landing pages? This changes
+   cookies, TLS and SEO.
+8. **Plan limits:** are API calls, webhooks and apps per plan, given the
+   existing `checkTierLimit('api_keys' | 'webhooks')`?
+
+## 8. Next step
+
+Answer the questions in §7, then start B0. It fixes two features owners can
+already see but that do nothing today: API keys and webhooks.

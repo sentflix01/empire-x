@@ -67,6 +67,8 @@ maintains them.
 | Requirements and experience | `docs/product/PRD.md` | `docs/product/ACCESSIBILITY.md`, `docs/product/LOCALIZATION.md`, `docs/product/DESIGN_SYSTEM.md`, feature-specific specs in `docs/` |
 | AI assistant guidance | `docs/product/AI_ASSISTANT.md` | `backend/lib/aiGuidePrompt.ts` (canonical runtime prompt), dated discovery report in `note/` |
 | Page Guided Tours | `docs/product/PAGE_GUIDED_TOURS.md` | `docs/product/FEATURE_FLAGS.md`, frontend component and backend flag route |
+| Developer platform (planned, not built) | `docs/product/DEVELOPER_PLATFORM_PLAN.md` | `note/2026-11-27-business-commerce-audit/REPORT.md`, `backend/routes/businessApiKeys.ts`, `backend/routes/businessWebhooks.ts` |
+| Business & Commerce selling (starter content, checkout) | `project-brain/DECISIONS.md` (2026-11-28) | `note/2026-11-27-business-commerce-audit/`, `docs/backend/API.md` (direct orders), `docs/product/FEATURE_FLAGS.md` |
 | System architecture | `docs/architecture/C4.md` | `docs/architecture/ADR.md`, `docs/architecture/SEQUENCE_DIAGRAMS.md`, `docs/architecture/ERD.md`, `docs/architecture/DATA_FLOW.md` |
 | Security and privacy | `SECURITY.md` | `docs/architecture/THREAT_MODEL.md`, `docs/backend/SECURITY.md`, `docs/best-practice/security.md` |
 | Backend/API | `docs/backend/API_REFERENCE.md` | `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/backend/PAYMENT_INTEGRATION.md`, `backend/` source and tests |

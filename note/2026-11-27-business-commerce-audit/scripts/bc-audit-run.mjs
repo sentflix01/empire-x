@@ -60,6 +60,11 @@ async function makeBusiness(ownerId, name, type, sub) {
     [ownerId, name, sub, type]);
   await pool.query(`INSERT INTO business_subscriptions (business_id, tier, status, current_period_start, current_period_end) VALUES ($1,'pro','active',NOW(),NOW()+INTERVAL '30 days')`, [b.id]);
   await pool.query(`INSERT INTO business_payment_accounts (business_id, method, provider_name, account_name, account_number) VALUES ($1,'mobile_money','telebirr','BC Audit Shop','0911000100')`, [b.id]);
+  // After-run setup (migrate93): the owner's coupon and delivery areas, as an owner would add them.
+  if (process.env.BC_AFTER) {
+    await pool.query(`INSERT INTO coupons (seller_id, code, discount_type, discount_value) VALUES ($1,'NEW15','percentage',15) ON CONFLICT DO NOTHING`, [ownerId]);
+    await pool.query(`INSERT INTO business_delivery_zones (business_id, name, fee, eta_text, sort_order) VALUES ($1,'Bole',80,'1–2 hours',0), ($1,'Other areas',150,'Same day',1)`, [b.id]);
+  }
   return b.id;
 }
 async function makeProduct(ownerId, businessId, title, price, category) {
@@ -172,6 +177,8 @@ try {
       await page.waitForTimeout(2500);
       const body = (await page.locator('body').textContent()) || '';
       note(`template:${t}`, 'Starter sample shows "<type> Standard / Premium / Bulk Order" products', body.includes(`${t} Standard`) && body.includes('Bulk Order'), body.match(/[^.]{0,40}Standard[^.]{0,40}/)?.[0] || '');
+      const items = { 'Pharmacy & Drugstore': 'Paracetamol 500 mg', 'Real Estate Agency': '3-bedroom apartment, Bole', 'Gas Station': 'Benzine' }[t];
+      note(`template:${t}`, 'Starter sample shows type-specific items', body.includes(items), items);
       await page.screenshot({ path: path.join(OUT, `template-${t.replace(/\W+/g, '-').toLowerCase()}-1440.png`) });
     }
     await ctx.close();
@@ -183,6 +190,12 @@ try {
     const bizId = await makeBusiness(siteOwner.id, `${site.type} ${tag}`, site.type, site.sub);
     const pids = [];
     for (const [title, price, cat] of site.products) pids.push(await makeProduct(siteOwner.id, bizId, title, price, cat));
+    let variantId = null;
+    if (process.env.BC_AFTER && site.key === 'fashion') {
+      const { rows } = await pool.query(`INSERT INTO product_variants (product_id, name, value, stock) VALUES ($1,'Size','S',5), ($1,'Size','M',5), ($1,'Size','L',0) RETURNING id, value`, [pids[0]]);
+      variantId = rows.find((r) => r.value === 'M').id;
+    }
+    const zoneId = process.env.BC_AFTER ? (await pool.query(`SELECT id FROM business_delivery_zones WHERE business_id=$1 AND name='Bole'`, [bizId])).rows[0]?.id : null;
     const title = `${site.sections(pids)[0].title} ${tag}`;
     const sections = site.sections(pids).map((s, i) => (i === 0 ? { ...s, title } : s));
     const created = await api(siteOwner, 'POST', '/api/showrooms', { title, category: 'Business & Commerce', business_id: bizId, sections: JSON.stringify(sections), status: 'published', theme_color: sections[0].heroBg });
@@ -215,6 +228,15 @@ try {
           if (await visible(page.getByRole('dialog'), 5000)) {
             await page.getByText('Loading payment details').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
             await page.waitForTimeout(500);
+            if (process.env.BC_AFTER) {
+              const dlg = page.getByRole('dialog').first();
+              const firstOption = dlg.locator('[role="radiogroup"] [role="radio"]:not([disabled])').first();
+              if (await firstOption.count()) await firstOption.click();
+              const bole = dlg.getByRole('radio', { name: /Delivery: Bole/ });
+              if (await bole.count()) await bole.click();
+              await dlg.getByTestId('checkout-price').waitFor({ timeout: 10000 }).catch(() => {});
+              note(site.key, 'full price shown before ordering', await dlg.getByTestId('checkout-price').textContent().catch(() => 'none'));
+            }
             note(site.key, 'checkout controls', await inspectBuyDialog(page));
             await page.screenshot({ path: path.join(OUT, `${site.key}-buy-1440.png`) });
             await page.keyboard.press('Escape');
@@ -231,10 +253,11 @@ try {
     }
 
     // Guest order through the API the dialog uses, then the seller confirms.
-    const order = await api(null, 'POST', '/api/direct-orders', { product_id: pids[0], quantity: 2, buyer_name: 'Guest Buyer', buyer_phone: '+251911222333', buyer_email: `guest-${tag}@example.test`, delivery_address: 'Bole, Addis Ababa' });
+    const extra = process.env.BC_AFTER ? { variant_id: variantId ?? undefined, delivery_method: 'delivery', delivery_zone_id: zoneId } : {};
+    const order = await api(null, 'POST', '/api/direct-orders', { product_id: pids[0], quantity: 2, ...extra, buyer_name: 'Guest Buyer', buyer_phone: '+251911222333', buyer_email: `guest-${tag}@example.test`, delivery_address: 'Bole, Addis Ababa' });
     note(site.key, 'guest order created (awaiting payment)', order.status === 201 ? order.body.order?.status || order.body.status : order.status, JSON.stringify(order.body).slice(0, 200));
     note(site.key, 'order total includes a delivery fee', order.status === 201 && Number(order.body.order?.total_price ?? order.body.total_price) > site.products[0][1] * 2, `total ${order.body.order?.total_price ?? order.body.total_price}`);
-    const coupon = await api(null, 'POST', '/api/direct-orders', { product_id: pids[0], quantity: 1, coupon_code: 'NEW15', buyer_name: 'Guest Buyer', buyer_phone: '+251911222333', buyer_email: `guest2-${tag}@example.test` });
+    const coupon = await api(null, 'POST', '/api/direct-orders', { product_id: pids[0], quantity: 1, coupon_code: 'NEW15', ...(variantId ? { variant_id: variantId } : {}), buyer_name: 'Guest Buyer', buyer_phone: '+251911222333', buyer_email: `guest2-${tag}@example.test` });
     note(site.key, 'coupon code changes the total', coupon.status === 201 && Number(coupon.body.order?.total_price ?? coupon.body.total_price) < site.products[0][1], `total ${coupon.body.order?.total_price ?? coupon.body.total_price}`);
   }
 
@@ -276,6 +299,16 @@ try {
     const body = (await page.locator('main').textContent().catch(() => '')) || '';
     const perItem = await page.getByRole('button', { name: /^(Buy|Buy now|Checkout)$/i }).count();
     note('cart', 'cart checks out items one at a time', perItem >= 2 || /one at a time/i.test(body), `${perItem} per-item buttons`);
+    const shopCheckout = page.getByRole('button', { name: /Check out these \d+ items/ });
+    note('cart', 'one checkout for a shop\'s items', (await shopCheckout.count()) > 0);
+    if (await shopCheckout.count()) {
+      await shopCheckout.first().click();
+      const dlg = page.getByRole('dialog').first();
+      await dlg.getByTestId('checkout-price').waitFor({ timeout: 15000 }).catch(() => {});
+      note('cart', 'shop checkout shows all items and the total', await dlg.textContent().catch(() => ''));
+      await page.screenshot({ path: path.join(OUT, 'cart-shop-checkout-1440.png') });
+      await page.keyboard.press('Escape');
+    }
     await page.screenshot({ path: path.join(OUT, 'cart-two-items-1440.png'), fullPage: true });
     await ctx.close();
   }

@@ -34,6 +34,14 @@ confirmed on the running app:
 
 All five sites built from scratch had no page errors and no sideways scroll on a 375 px phone (F-013).
 
+**After this batch (28 Nov, same browser run, [IMPLEMENTATION.md](IMPLEMENTATION.md)):**
+- every type starts from its own content without claims
+- checkout offers options, pickup or delivery areas and a discount code, and shows the full price before ordering
+- a cart checks out one shop's items as one order
+- each site lists only its own business's products
+- search data names the shop type with its public phone, address and hours
+- business pages are in the sitemap
+
 ## 2. Two kinds of owner
 
 | | A. No-code owner (this audit, built now) | B. Developer or enterprise (future) |
@@ -94,6 +102,16 @@ Scores are out of 5 for "can a no-code owner build a convincing store and sell w
 | Auto & Hardware | 3 | 2 | Booking is a message (F-012); no basket (F-003) |
 | Trade, B2B & Property | 2 | 1 | Real estate has "Buy" on properties (F-011); no minimum order or volume prices for B2B |
 
+**After this batch (28 Nov):**
+
+| Subcategory | Build | Sell | What remains |
+|---|---|---|---|
+| Fashion & Lifestyle | 4 | 4 | Size guide is FAQ text only |
+| Home, Tech & Hobbies | 4 | 4 | Installation is a service line, not a checkout add-on |
+| Daily Essentials | 4 | 3 | Prescription upload (owner decision on health data); delivery time slots |
+| Auto & Hardware | 4 | 3 | Booking with times (F-012) |
+| Trade, B2B & Property | 3 | 2 | Minimum order and volume prices; property listing section (F-011) |
+
 ## 6. Market comparison
 
 The details and sources are in [research/competitors.md](research/competitors.md). The practices we adopt, and which
@@ -117,7 +135,7 @@ ETB pricing.
 
 | # | Change | Fixes | Size | Flag |
 |---|---|---|---|---|
-| 1 | Starter content per subcategory and special types, with no claims | F-001, F-002, F-010, F-011 | M | `commerce_starter_content` |
+| 1 | Starter content per subcategory and special types, with no claims | F-001, F-002, F-011 (F-010 worked around) | M | `commerce_starter_content` |
 | 2 | Search data (specific type, address, phone, hours) and business pages in the sitemap | F-008, F-009 | S | none: it fixes incomplete data |
 | 3 | Coupons in the direct checkout | F-005 | S | `checkout_coupons` |
 | 4 | Size and colour variants | F-006 | M | `product_variants` |
