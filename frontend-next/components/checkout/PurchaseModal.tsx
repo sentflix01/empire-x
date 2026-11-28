@@ -15,6 +15,7 @@
  * inside the page column instead of covering the screen.
  */
 import React, { useEffect, useMemo, useState } from "react";
+import { useAccountPrefill } from "@/lib/useAccountPrefill";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -100,6 +101,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const [quantity, setQuantity] = useState(Math.max(1, Math.floor(initialQuantity ?? 1)));
   const [processing, setProcessing] = useState(false);
   const [contact, setContact] = useState({ name: buyer?.full_name ?? '', phone: '', email: buyer?.email ?? '', address: '', notes: '' });
+  useAccountPrefill(buyer, setContact);
   const [placed, setPlaced] = useState<{ access_token: string; details: SellerDetails } | null>(null);
 
   const router = useRouter();
