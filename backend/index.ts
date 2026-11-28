@@ -362,6 +362,7 @@ app.use('/api/notifications',require('./routes/notifications'));
 app.use('/api/businesses/:businessId/reviews', require('./routes/businessReviews'));
 app.use('/api/businesses/:businessId/rooms', require('./routes/businessRooms'));
 app.use('/api/businesses/:businessId/delivery', require('./routes/businessDelivery'));
+app.use('/api/businesses/:businessId', require('./routes/businessAppointments'));
 app.use('/api/rooms',        require('./routes/rooms'));
 app.use('/api/businesses',   require('./routes/businesses'));
 app.use('/api/showrooms',    require('./routes/showrooms'));

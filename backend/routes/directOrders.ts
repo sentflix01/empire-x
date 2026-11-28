@@ -39,7 +39,8 @@ import { validateFileBytes } from '../middleware/upload';
 import { resolvePartnerAttribution } from './profilePartnerships';
 import { RECEIPT_MIME_TYPES, receiptUploadsAvailable, signedReceiptUrl, uploadReceipt } from '../lib/privateReceipts';
 import { resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
-import { ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
+import { BOOKING_TIME_ZONE, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
+import { freeSlots, type ServiceRow } from '../lib/slotAvailability';
 import { isEnabled } from '../lib/featureFlags';
 import { CheckoutError, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
@@ -136,7 +137,8 @@ const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, 
   delivery_address, notes, payment_reference, receipt_key IS NOT NULL AS has_receipt, payment_reported_at,
   payment_confirmed_at, payment_expires_at, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
   room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
-  subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count`;
+  subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
+  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show`;
 
 function publicOrder(row: Record<string, unknown>): Record<string, unknown> {
   const { buyer_email: _email, buyer_id: _buyer, seller_id: _seller, ...rest } = row;
@@ -746,6 +748,168 @@ router.post('/:id/reject-payment', requireAuth, async (req: Request, res: Respon
   } catch { apiError.serverError(res, 'Could not update the payment'); }
 });
 
+// ── Appointments: book a free time for a service (Health & Medical audit F-003) ──
+
+/** How long an unpaid or unpriced booking is held after its start (so "pay at the visit" works). */
+const APPOINTMENT_GRACE_HOURS = 24;
+const appointmentLimiter = guestLimiter;
+
+/**
+ * POST /appointments — { service_id, starts_at, party_size?, buyer_name, buyer_phone, buyer_email, notes? }.
+ * Guests welcome. No health details are asked (owner decision 2026-11-28): the
+ * note is for practical things only. The business row is locked while the
+ * slot is re-checked, so two visitors can never take the same last place.
+ * Priced services start awaiting payment (pay online to the business's
+ * accounts or at the visit); "price on request" services start as requested.
+ */
+router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const serviceId = typeof body.service_id === 'string' && UUID_RE.test(body.service_id) ? body.service_id : '';
+  const startsAt = new Date(String(body.starts_at ?? ''));
+  const party = body.party_size === undefined ? 1 : Number(body.party_size);
+  if (!serviceId || Number.isNaN(startsAt.getTime())) { apiError.validationError(res, 'Choose a service and a time'); return; }
+  if (!Number.isInteger(party) || party < 1 || party > 100) { apiError.validationError(res, 'Number of people must be 1 to 100'); return; }
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  let orderId: string | null = null;
+  try {
+    if (!(await isEnabled('appointment_booking', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Online booking is not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const { rows: services } = await pool.query<ServiceRow & { owner_id: string; business_name: string }>(
+      `SELECT s.id, s.business_id, s.name, s.duration_minutes, s.buffer_minutes, s.price, s.currency, s.capacity, s.active,
+              b.owner_id, b.business_name
+         FROM appointment_services s JOIN businesses b ON b.id = s.business_id WHERE s.id=$1`,
+      [serviceId],
+    );
+    const service = services[0];
+    if (!service || !service.active) { apiError.notFound(res, 'This service is not available'); return; }
+    if (req.user?.id && service.owner_id === req.user.id) { apiError.validationError(res, 'You cannot book your own business'); return; }
+    const access = await getBusinessSubscriptionAccess(service.business_id);
+    if (rejectViewGate(res, businessViewGate(access, req), 'This service is not available')) return;
+
+    const date = new Date(startsAt.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+    const occupiedEnd = new Date(startsAt.getTime() + (service.duration_minutes + service.buffer_minutes) * 60_000);
+    const price = service.price === null ? null : Number(service.price);
+    const token = crypto.randomBytes(32).toString('base64url');
+    const client = await pool.connect();
+    let order: Record<string, unknown>;
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT id FROM businesses WHERE id=$1 FOR UPDATE', [service.business_id]);
+      const free = await freeSlots(client as never, service, date, party);
+      if (!free.some((s) => new Date(s.starts_at).getTime() === startsAt.getTime())) {
+        await client.query('ROLLBACK');
+        res.status(409).json({ error: 'That time was just taken. Please choose another.', code: 'SLOT_TAKEN' });
+        return;
+      }
+      const when = startsAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const { rows } = await client.query(
+        `INSERT INTO orders (seller_id, business_id, product_title, product_type, quantity, unit_price, total_price, currency,
+                             buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider,
+                             access_token_hash, payment_expires_at, appointment_service_id, starts_at, ends_at, party_size)
+         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14, $15::timestamptz + make_interval(hours => $16),
+                 $17,$18,$19,$4)
+         RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+        [service.owner_id, service.business_id, `${service.name} · ${when}`, party, price, price === null ? 0 : Math.round(price * party * 100) / 100,
+          service.currency ?? 'ETB', req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes,
+          price === null ? 'requested' : 'awaiting_payment', hashToken(token), startsAt, APPOINTMENT_GRACE_HOURS,
+          service.id, startsAt, occupiedEnd],
+      );
+      order = rows[0] as Record<string, unknown>;
+      orderId = String(order.id);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+    const details = await sellerPaymentDetails(service.business_id);
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details });
+    void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}.`, '/orders');
+    void emailUser(service.owner_id, `New booking: ${String(order.product_title)}`,
+      `<p>${escapeHtml(contact.buyerName)} booked <strong>${escapeHtml(order.product_title)}</strong>${party > 1 ? ` for ${party} people` : ''}.</p><p>See it in your Orders.</p>`);
+    void emailBuyer(order, `Your booking: ${String(order.product_title)}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. You booked <strong>${escapeHtml(order.product_title)}</strong> at ${escapeHtml(service.business_name)}.</p>
+       <p><a href="${escapeHtml(link)}">View or cancel your booking</a></p>
+       <p>Keep this link private: anyone with it can see your booking.</p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message, orderId }, 'Appointment booking failed');
+    apiError.serverError(res, 'Could not book that time');
+  }
+});
+
+const CANCELLABLE = ['requested', 'awaiting_payment', 'payment_reported'];
+
+/** The buyer cancels a booking that has not started (and is not yet paid). */
+async function cancelAppointment(res: Response, order: Record<string, unknown>): Promise<void> {
+  if (order.product_type !== 'appointment') { res.status(409).json({ error: 'Only a booking can be cancelled here' }); return; }
+  if (!CANCELLABLE.includes(String(order.status)) || new Date(String(order.starts_at)).getTime() <= Date.now()) {
+    res.status(409).json({ error: 'This booking can no longer be cancelled here. Contact the business.' }); return;
+  }
+  const { rows } = await pool.query(
+    `UPDATE orders SET status='cancelled', updated_at=NOW() WHERE id=$1 AND status = ANY($2) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+    [order.id, CANCELLABLE],
+  );
+  if (!rows.length) { res.status(409).json({ error: 'Booking changed; refresh and try again' }); return; }
+  res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
+  void notifyUser(String(order.seller_id), `Booking cancelled: ${String(order.product_title)}`, `${String(order.buyer_name || 'The customer')} cancelled.`, '/orders');
+}
+
+router.post('/link/:token/cancel', reportLimiter, async (req: Request, res: Response) => {
+  try {
+    const order = await orderByToken(req.params.token);
+    if (!order) { apiError.notFound(res, 'Order not found'); return; }
+    await cancelAppointment(res, order);
+  } catch { apiError.serverError(res, 'Could not cancel the booking'); }
+});
+
+router.post('/:id/cancel-booking', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const access = await orderForUser(req);
+    if (!access || access.role === 'seller') { apiError.notFound(res, 'Order not found'); return; }
+    await cancelAppointment(res, access.order);
+  } catch { apiError.serverError(res, 'Could not cancel the booking'); }
+});
+
+/**
+ * POST /:id/attended — the business marks a booking as attended: it becomes
+ * completed (payment counted as received at the visit if it was not
+ * confirmed before), so the customer can leave a review.
+ * POST /:id/no-show — the customer did not come: cancelled with no_show set.
+ */
+router.post('/:id/attended', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const access = await orderForUser(req);
+    if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
+    const { rows } = await pool.query(
+      `UPDATE orders SET status='completed', payment_confirmed_at=COALESCE(payment_confirmed_at, NOW()), updated_at=NOW()
+        WHERE id=$1 AND product_type='appointment' AND starts_at <= NOW() + INTERVAL '1 hour'
+          AND status IN ('awaiting_payment','payment_reported','paid','confirmed') RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [req.params.id],
+    );
+    if (!rows.length) { res.status(409).json({ error: 'Only a booking that has started can be marked attended' }); return; }
+    res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
+  } catch { apiError.serverError(res, 'Could not update the booking'); }
+});
+
+router.post('/:id/no-show', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const access = await orderForUser(req);
+    if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
+    const { rows } = await pool.query(
+      `UPDATE orders SET status='cancelled', no_show=TRUE, updated_at=NOW()
+        WHERE id=$1 AND product_type='appointment' AND starts_at <= NOW()
+          AND status IN ('requested','awaiting_payment','payment_reported','paid','confirmed') RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [req.params.id],
+    );
+    if (!rows.length) { res.status(409).json({ error: 'Only a booking whose time has passed can be marked as a no-show' }); return; }
+    res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
+  } catch { apiError.serverError(res, 'Could not update the booking'); }
+});
+
 // ── Seller answers a request ─────────────────────────────────────────────────
 
 /** POST /:id/set-price { unit_price } — confirms a request at a price; the buyer can then pay. */
@@ -830,6 +994,11 @@ export async function expireStaleDirectOrders(): Promise<number> {
   if (!rows.length) return 0;
   await releaseOrderInventory(pool as never, rows.map((r) => String(r.id))).catch((err) => logger.error({ err }, 'release stock for expired orders failed'));
   for (const order of rows as Array<Record<string, unknown>>) {
+    if (order.product_type === 'appointment') {
+      // A booking left unconfirmed a day after its time (Health & Medical audit F-003).
+      void notifyUser(String(order.seller_id), `Booking closed: ${String(order.product_title)}`, 'It was not marked attended or paid within a day of its time.', '/orders');
+      continue;
+    }
     void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');
     void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : 'No payment was confirmed within 7 days.', '/orders');
     void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>`);

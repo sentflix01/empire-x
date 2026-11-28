@@ -33,6 +33,10 @@
       "description": "Business API key management"
     },
     {
+      "name": "businessAppointments",
+      "description": "bookable services, weekly hours and the"
+    },
+    {
       "name": "businessDelivery",
       "description": "a business's pickup and delivery choices."
     },
@@ -1762,6 +1766,440 @@
         },
         "x-auth": "auth",
         "x-source": "backend/routes/businessApiKeys.ts:107"
+      }
+    },
+    "/api/businesses/{businessId}/services": {
+      "get": {
+        "operationId": "get_businesses_businessId_services",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "GET /api/businesses/{businessId}/services",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/businessAppointments.ts:98"
+      },
+      "post": {
+        "operationId": "post_businesses_businessId_services",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "POST /api/businesses/{businessId}/services",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessAppointments.ts:116"
+      }
+    },
+    "/api/businesses/{businessId}/services/{serviceId}": {
+      "put": {
+        "operationId": "put_businesses_businessId_services_serviceId",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "PUT /api/businesses/{businessId}/services/{serviceId}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessAppointments.ts:137"
+      },
+      "delete": {
+        "operationId": "delete_businesses_businessId_services_serviceId",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "DELETE /api/businesses/{businessId}/services/{serviceId}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessAppointments.ts:158"
+      }
+    },
+    "/api/businesses/{businessId}/services/{serviceId}/slots": {
+      "get": {
+        "operationId": "get_businesses_businessId_services_serviceId_slots",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "GET /api/businesses/{businessId}/services/{serviceId}/slots",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/businessAppointments.ts:175"
+      }
+    },
+    "/api/businesses/{businessId}/availability": {
+      "get": {
+        "operationId": "get_businesses_businessId_availability",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "GET /api/businesses/{businessId}/availability",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessAppointments.ts:209"
+      },
+      "put": {
+        "operationId": "put_businesses_businessId_availability",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "PUT /api/businesses/{businessId}/availability",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessAppointments.ts:217"
+      }
+    },
+    "/api/businesses/{businessId}/availability/blocks": {
+      "post": {
+        "operationId": "post_businesses_businessId_availability_blocks",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "POST /api/businesses/{businessId}/availability/blocks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessAppointments.ts:252"
+      }
+    },
+    "/api/businesses/{businessId}/availability/blocks/{blockId}": {
+      "delete": {
+        "operationId": "delete_businesses_businessId_availability_blocks_blockId",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "DELETE /api/businesses/{businessId}/availability/blocks/{blockId}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "blockId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessAppointments.ts:270"
+      }
+    },
+    "/api/businesses/{businessId}/appointments": {
+      "get": {
+        "operationId": "get_businesses_businessId_appointments",
+        "tags": [
+          "businessAppointments"
+        ],
+        "summary": "GET /api/businesses/{businessId}/appointments",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businessAppointments.ts:282"
       }
     },
     "/api/businesses/{businessId}/delivery": {
@@ -3944,7 +4382,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:153"
+        "x-source": "backend/routes/directOrders.ts:155"
       }
     },
     "/api/direct-orders/requests": {
@@ -3972,7 +4410,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:279"
+        "x-source": "backend/routes/directOrders.ts:281"
       }
     },
     "/api/direct-orders/bookings": {
@@ -4000,7 +4438,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:358"
+        "x-source": "backend/routes/directOrders.ts:360"
       }
     },
     "/api/direct-orders": {
@@ -4028,7 +4466,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:561"
+        "x-source": "backend/routes/directOrders.ts:563"
       }
     },
     "/api/direct-orders/cart": {
@@ -4056,7 +4494,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:574"
+        "x-source": "backend/routes/directOrders.ts:576"
       }
     },
     "/api/direct-orders/quote": {
@@ -4084,7 +4522,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:597"
+        "x-source": "backend/routes/directOrders.ts:599"
       }
     },
     "/api/direct-orders/{id}/items": {
@@ -4124,7 +4562,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:631"
+        "x-source": "backend/routes/directOrders.ts:633"
       }
     },
     "/api/direct-orders/link/{token}": {
@@ -4157,7 +4595,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:656"
+        "x-source": "backend/routes/directOrders.ts:658"
       }
     },
     "/api/direct-orders/link/{token}/report-payment": {
@@ -4193,7 +4631,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:691"
+        "x-source": "backend/routes/directOrders.ts:693"
       }
     },
     "/api/direct-orders/{id}/report-payment": {
@@ -4236,7 +4674,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:699"
+        "x-source": "backend/routes/directOrders.ts:701"
       }
     },
     "/api/direct-orders/{id}/confirm-payment": {
@@ -4279,7 +4717,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:709"
+        "x-source": "backend/routes/directOrders.ts:711"
       }
     },
     "/api/direct-orders/{id}/reject-payment": {
@@ -4322,7 +4760,200 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:733"
+        "x-source": "backend/routes/directOrders.ts:735"
+      }
+    },
+    "/api/direct-orders/appointments": {
+      "post": {
+        "operationId": "post_direct_orders_appointments",
+        "tags": [
+          "directOrders"
+        ],
+        "summary": "POST /api/direct-orders/appointments",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/directOrders.ts:765"
+      }
+    },
+    "/api/direct-orders/link/{token}/cancel": {
+      "post": {
+        "operationId": "post_direct_orders_link_token_cancel",
+        "tags": [
+          "directOrders"
+        ],
+        "summary": "POST /api/direct-orders/link/{token}/cancel",
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/routes/directOrders.ts:861"
+      }
+    },
+    "/api/direct-orders/{id}/cancel-booking": {
+      "post": {
+        "operationId": "post_direct_orders_id_cancel_booking",
+        "tags": [
+          "directOrders"
+        ],
+        "summary": "POST /api/direct-orders/{id}/cancel-booking",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/directOrders.ts:869"
+      }
+    },
+    "/api/direct-orders/{id}/attended": {
+      "post": {
+        "operationId": "post_direct_orders_id_attended",
+        "tags": [
+          "directOrders"
+        ],
+        "summary": "POST /api/direct-orders/{id}/attended",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/directOrders.ts:883"
+      }
+    },
+    "/api/direct-orders/{id}/no-show": {
+      "post": {
+        "operationId": "post_direct_orders_id_no_show",
+        "tags": [
+          "directOrders"
+        ],
+        "summary": "POST /api/direct-orders/{id}/no-show",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/directOrders.ts:898"
       }
     },
     "/api/direct-orders/{id}/set-price": {
@@ -4365,7 +4996,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:752"
+        "x-source": "backend/routes/directOrders.ts:916"
       }
     },
     "/api/direct-orders/{id}/decline-request": {
@@ -4408,7 +5039,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:781"
+        "x-source": "backend/routes/directOrders.ts:945"
       }
     },
     "/api/direct-orders/link/{token}/receipt": {
@@ -4441,7 +5072,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:805"
+        "x-source": "backend/routes/directOrders.ts:969"
       }
     },
     "/api/direct-orders/{id}/receipt": {
@@ -4481,7 +5112,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:813"
+        "x-source": "backend/routes/directOrders.ts:977"
       }
     },
     "/api/docs": {
@@ -5293,7 +5924,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/internalJobs.ts:55"
+        "x-source": "backend/routes/internalJobs.ts:56"
       }
     },
     "/api/locations/update": {

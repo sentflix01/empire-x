@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **396** across **57** mounted modules · Generated: 2026-11-28
+> Endpoints: **411** across **58** mounted modules · Generated: 2026-11-28
 
 | Legend | Meaning |
 |---|---|
@@ -22,6 +22,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`ai`](#ai) (5)
 - [`auth`](#auth) (23)
 - [`businessApiKeys`](#businessapikeys) (3)
+- [`businessAppointments`](#businessappointments) (10)
 - [`businessDelivery`](#businessdelivery) (2)
 - [`businesses`](#businesses) (10)
 - [`businessReviews`](#businessreviews) (5)
@@ -32,7 +33,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`coupons`](#coupons) (6)
 - [`delivery`](#delivery) (2)
 - [`devops`](#devops) (18)
-- [`directOrders`](#directorders) (16)
+- [`directOrders`](#directorders) (21)
 - [`docs`](#docs) (1)
 - [`externalSources`](#externalsources) (9)
 - [`feed`](#feed) (1)
@@ -147,6 +148,21 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/business-api-keys/` | 🔒 auth | routes/businessApiKeys.ts:68 |
 | `DELETE` | `/api/business-api-keys/:id` | 🔒 auth | routes/businessApiKeys.ts:107 |
 
+## businessAppointments — bookable services, weekly hours and the
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/api/businesses/:businessId/services` | ⚪ optional | routes/businessAppointments.ts:98 |
+| `POST` | `/api/businesses/:businessId/services` | 🔒 auth | routes/businessAppointments.ts:116 |
+| `PUT` | `/api/businesses/:businessId/services/:serviceId` | 🔒 auth | routes/businessAppointments.ts:137 |
+| `DELETE` | `/api/businesses/:businessId/services/:serviceId` | 🔒 auth | routes/businessAppointments.ts:158 |
+| `GET` | `/api/businesses/:businessId/services/:serviceId/slots` | ⚪ optional | routes/businessAppointments.ts:175 |
+| `GET` | `/api/businesses/:businessId/availability` | 🔒 auth | routes/businessAppointments.ts:209 |
+| `PUT` | `/api/businesses/:businessId/availability` | 🔒 auth | routes/businessAppointments.ts:217 |
+| `POST` | `/api/businesses/:businessId/availability/blocks` | 🔒 auth | routes/businessAppointments.ts:252 |
+| `DELETE` | `/api/businesses/:businessId/availability/blocks/:blockId` | 🔒 auth | routes/businessAppointments.ts:270 |
+| `GET` | `/api/businesses/:businessId/appointments` | 🔒 auth | routes/businessAppointments.ts:282 |
+
 ## businessDelivery — a business's pickup and delivery choices.
 
 | Method | Path | Auth | Source |
@@ -260,22 +276,27 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:153 |
-| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:279 |
-| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:358 |
-| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:561 |
-| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:574 |
-| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:597 |
-| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:631 |
-| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:656 |
-| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:691 |
-| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:699 |
-| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:709 |
-| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:733 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:752 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:781 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:805 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:813 |
+| `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:155 |
+| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:281 |
+| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:360 |
+| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:563 |
+| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:576 |
+| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:599 |
+| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:633 |
+| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:658 |
+| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:693 |
+| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:701 |
+| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:711 |
+| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:735 |
+| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:765 |
+| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:861 |
+| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:869 |
+| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:883 |
+| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:898 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:916 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:945 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:969 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:977 |
 
 ## docs — docs
 
@@ -332,7 +353,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:55 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:56 |
 
 ## locations — Live GPS location for Enterprise businesses
 

@@ -43,7 +43,7 @@ jobs:
           # Wake a sleeping instance first (cold starts can take ~60 s).
           curl -s -o /dev/null --max-time 120 --retry 3 --retry-delay 10 "$BACKEND_URL/health" || true
           failed=0
-          for job in subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup; do
+          for job in subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup appointment-reminders; do
             rm -f response.json
             # A timeout or network error marks this job failed but still runs the rest.
             code=$(curl -s -o response.json -w '%{http_code}' --max-time 300 \

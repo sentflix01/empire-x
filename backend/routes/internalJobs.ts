@@ -15,7 +15,7 @@ import type { Request, Response } from 'express';
 import crypto from 'crypto';
 import logger from '../lib/logger';
 import pool from '../db/pool';
-import { runDirectOrderExpiry } from '../lib/directOrderExpiry';
+import { runDirectOrderExpiry, runAppointmentReminders } from '../lib/directOrderExpiry';
 import { deleteExpiredStories } from '../db/cleanupStories';
 import { deleteExpiredAuthState } from '../lib/authSecurityStore';
 
@@ -38,6 +38,7 @@ export const JOBS: Record<string, { lockKey: number; run: () => Promise<unknown>
   'feed-ticker-backfill':      { lockKey: 7_401_005, run: () => migrate83(pool) },
   'demo-spotlight-carousel':   { lockKey: 7_401_006, run: () => migrate84(pool) },
   'demo-spotlight-refresh':    { lockKey: 7_401_007, run: () => migrate85(pool) },
+  'appointment-reminders':     { lockKey: 7_401_008, run: () => runAppointmentReminders() },
 };
 
 const MIN_SECRET_LENGTH = 32;

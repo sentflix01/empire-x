@@ -7,6 +7,7 @@
 import logger from './logger';
 import { runWithDatabaseEnvironment } from '../db/pool';
 import { expireStaleDirectOrders } from '../routes/directOrders';
+import { sendAppointmentReminders } from './appointmentReminders';
 
 const INTERVAL_MS = 15 * 60 * 1000;
 
@@ -24,9 +25,23 @@ export async function runDirectOrderExpiry(): Promise<void> {
   }
 }
 
+/** Booking reminders (Health & Medical audit F-006), on the same 15-minute beat. Also POST /api/internal/jobs/appointment-reminders. */
+export async function runAppointmentReminders(): Promise<void> {
+  const environments: Array<'real' | 'demo'> = ['real'];
+  if (process.env.DEMO_ENABLED === 'true' && process.env.DEMO_DATABASE_URL) environments.push('demo');
+  for (const environment of environments) {
+    try {
+      const sent = await runWithDatabaseEnvironment({ environment }, () => sendAppointmentReminders());
+      if (sent) logger.info({ environment, sent }, 'Sent appointment reminders');
+    } catch (err) {
+      logger.error({ err: (err as Error).message, environment }, 'Appointment reminder tick failed');
+    }
+  }
+}
+
 export function startDirectOrderExpiry(): void {
   const enabled = process.env.NODE_ENV === 'production' || process.env.DIRECT_ORDER_EXPIRY_ENABLED === 'true';
   if (!enabled) return;
-  setInterval(() => { void runDirectOrderExpiry(); }, INTERVAL_MS).unref();
-  setTimeout(() => { void runDirectOrderExpiry(); }, 20_000).unref();
+  setInterval(() => { void runDirectOrderExpiry(); void runAppointmentReminders(); }, INTERVAL_MS).unref();
+  setTimeout(() => { void runDirectOrderExpiry(); void runAppointmentReminders(); }, 20_000).unref();
 }

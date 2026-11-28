@@ -533,6 +533,34 @@ Seller or admin only. Moves `payment_reported` back to `awaiting_payment` and te
 ### GET /api/direct-orders/link/:token/receipt, GET /api/direct-orders/:id/receipt
 Returns a short-lived signed URL, `{ "url": "..." }`, for the buyer (by link) or the seller/admin.
 
+### Appointments (Health & Medical audit 2026-11-28, flag `appointment_booking`)
+Bookable services and hours live under `/api/businesses/:businessId` (`backend/routes/businessAppointments.ts`):
+- `GET /services`: public, active services (`id, name, description, duration_minutes, buffer_minutes, price` (null = price
+  on request), `currency, capacity, active`) and `enabled` (the flag for the caller). The owner also sees hidden ones.
+- `POST /services`, `PUT /services/:serviceId`, `DELETE /services/:serviceId`: owner or admin. Name up to 120,
+  duration 5–480 minutes, break after 0–120, price above 0 or empty, places per time (capacity) 1–100, up to 50 services.
+  A service with bookings is hidden instead of deleted.
+- `GET /services/:serviceId/slots?date=YYYY-MM-DD&party=1`: public, free start times only
+  (`{ date, slots: [{ starts_at, ends_at }] }`), never how full the business is. Times are Addis Ababa local
+  (UTC+3); dates from today up to 90 days ahead; slots start at least 30 minutes from now.
+- `GET /availability`, `PUT /availability` `{ parallel, rules: [{ weekday (0 = Sunday), from: "HH:MM", to: "HH:MM", open? }] }`:
+  owner; `parallel` is how many bookings can run at once (1–50). `POST /availability/blocks` `{ starts_at, ends_at, note? }`
+  and `DELETE /availability/blocks/:blockId` close and reopen times.
+- `GET /appointments?from&to`: owner calendar (service, time, party, name, phone, note, status). No health fields exist.
+
+Booking is on the direct-order flow (`backend/routes/directOrders.ts`):
+- `POST /api/direct-orders/appointments` `{ service_id, starts_at, party_size?, buyer_name, buyer_phone, buyer_email, notes? }`:
+  guests welcome, same rate limit as orders. The business row is locked while the slot is re-checked: a taken time answers
+  **409 `SLOT_TAKEN`**. Priced services start `awaiting_payment` (pay to the business's accounts or at the visit);
+  price-on-request services start `requested`. The booking is held until a day after its time. **201:**
+  `{ order, access_token, order_url, business, payment_accounts }`; the private link is emailed.
+- `POST /api/direct-orders/link/:token/cancel` (guest) and `POST /api/direct-orders/:id/cancel-booking` (signed-in buyer):
+  cancel before the time while unpaid.
+- `POST /api/direct-orders/:id/attended` (seller, from an hour before the start): `completed`, so the customer can review.
+  `POST /api/direct-orders/:id/no-show` (seller, after the start): `cancelled` with `no_show: true`.
+- Reminders (flag `appointment_reminders`): about 24 hours before, by email and in-app/Telegram for signed-in customers;
+  `POST /api/internal/jobs/appointment-reminders` runs it on demand.
+
 ### Business delivery options (`/api/businesses/:businessId/delivery`)
 Owner or admin only; flag `checkout_delivery` for changes.
 - `GET`: `{ pickup_enabled, zones: [{ id, name, fee, free_over, eta_text }] }`.
