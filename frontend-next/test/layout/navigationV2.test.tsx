@@ -6,7 +6,9 @@
  *   Friends, Marketplace, Settings;
  * - no Messages icon in the phone top bar;
  * - one Settings on phones: the bottom bar's Settings opens the settings
- *   menu, and the More drawer's footer keeps only Log out (27 Nov 2026).
+ *   menu, and the More drawer's footer keeps only Log out (27 Nov 2026);
+ * - language: no top-bar button; Settings → Language opens the language
+ *   picker, on phones and in the desktop sidebar (28 Nov 2026).
  * Off: the earlier layout.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -26,7 +28,10 @@ vi.mock('@/lib/useMessagesBadge', () => ({ useMessagesBadge: () => ({ chats: 3 }
 vi.mock('@/lib/socket', () => ({ connectSocket: vi.fn(), disconnectSocket: vi.fn(), resetSocket: vi.fn(), getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn().mockResolvedValue({ data: [] }) } }));
 vi.mock('@/lib/api/entities', () => ({ entities: { UserProfile: { filter: vi.fn().mockResolvedValue([{ id: 'p1' }]) } } }));
-vi.mock('@/components/i18n/LanguagePicker', () => ({ default: () => <button type="button">Choose language</button> }));
+vi.mock('@/components/i18n/LanguagePicker', () => ({
+  default: ({ open }: { open: boolean }) => (open ? <div role="dialog" aria-label="Choose your language" /> : null),
+  useLanguageShort: () => 'አማ',
+}));
 vi.mock('@/components/PushPermissionBanner', () => ({ default: () => null }));
 vi.mock('@/components/layout/WorkspaceSwitcher', () => ({ default: () => null }));
 vi.mock('@/lib/ProfileViewContext', () => ({
@@ -75,6 +80,22 @@ describe('navigation_v2 on', () => {
     expect(within(menu).getByRole('link', { name: 'Account Settings' })).toHaveAttribute('href', '/account');
     expect(within(menu).getByRole('link', { name: 'Analytics' })).toHaveAttribute('href', '/analytics');
     expect(within(menu).queryByRole('link', { name: 'Admin Panel' })).toBeNull();
+    // Language shows the chosen short form and opens the language picker; the menu closes.
+    const language = within(menu).getByRole('button', { name: /Language/ });
+    expect(language).toHaveTextContent('አማ');
+    fireEvent.click(language);
+    expect(await screen.findByRole('dialog', { name: 'Choose your language' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull());
+  });
+
+  it("opens the language picker from the desktop sidebar's Settings", async () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const sidebar = screen.getByRole('navigation', { name: 'Main navigation' });
+    fireEvent.click(within(sidebar).getByRole('button', { name: 'Settings' }));
+    const language = within(sidebar).getByRole('button', { name: /Language/ });
+    expect(language).toHaveTextContent('አማ');
+    fireEvent.click(language);
+    expect(await screen.findByRole('dialog', { name: 'Choose your language' })).toBeInTheDocument();
   });
 
   it("keeps only Log out in the More drawer's footer", () => {
@@ -88,11 +109,11 @@ describe('navigation_v2 on', () => {
     expect(within(footer).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Log out']);
   });
 
-  it('has the language picker, not the Messages icon, in the top bar', () => {
+  it('has neither a Messages icon nor a language button in the top bar', () => {
     render(<AppLayout><p>page</p></AppLayout>);
     const header = screen.getByRole('banner');
     expect(within(header).queryByRole('link', { name: /^Messages/ })).toBeNull();
-    expect(within(header).getByRole('button', { name: 'Choose language' })).toBeInTheDocument();
+    expect(within(header).queryByRole('button', { name: /language/i })).toBeNull();
   });
 });
 

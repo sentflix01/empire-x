@@ -5,7 +5,8 @@
  * Settings button in the More drawer's footer. One Settings entry point on
  * phones; the drawer's footer keeps only Log out.
  *
- * Contents match the desktop sidebar's settings popup: Language, Theme, and
+ * Contents match the desktop sidebar's settings popup: Language (opens the
+ * language picker), Theme, and
  * for signed-in users Account Settings, Analytics and (admins) Admin Panel.
  * /settings itself redirects to /account, so Account Settings is the full page.
  */
@@ -15,7 +16,6 @@ import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
 import { BarChart3, Languages, Lock, Moon, Settings, ShieldAlert, Sun } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { toggleLanguage } from '@/lib/i18n';
 
 const ROW = 'flex w-full items-center gap-2.5 px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none';
 const VALUE = 'rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-semibold text-foreground';
@@ -25,6 +25,8 @@ export default function PhoneSettingsMenu({
   isAdmin,
   active,
   mounted,
+  language,
+  onLanguage,
 }: {
   signedIn: boolean;
   isAdmin: boolean;
@@ -32,8 +34,12 @@ export default function PhoneSettingsMenu({
   active: boolean;
   /** Client-rendered, so the theme is known. */
   mounted: boolean;
+  /** Short form of the current language (አማ, OM, EN). */
+  language: string;
+  /** Settings → Language: opens the language picker (the menu closes first). */
+  onLanguage: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const highlighted = open || active;
@@ -65,9 +71,9 @@ export default function PhoneSettingsMenu({
       >
         <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('nav.settings')}</p>
 
-        <button type="button" onClick={toggleLanguage} className={`${ROW} justify-between`}>
+        <button type="button" onClick={() => { close(); onLanguage(); }} className={`${ROW} justify-between`}>
           <span className="flex items-center gap-2.5"><Languages className="h-4 w-4 shrink-0" />Language</span>
-          <span className={VALUE}>{i18n.language === 'am' ? 'አማ' : 'EN'}</span>
+          <span className={VALUE}>{language}</span>
         </button>
 
         <button type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className={`${ROW} justify-between`}>

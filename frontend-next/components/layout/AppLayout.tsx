@@ -22,7 +22,7 @@ import { useProfileView } from "@/lib/ProfileViewContext";
 import { useAppStore } from "@/store";
 import { isGuestBrowsablePath } from "@/lib/publicPaths";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
-import LanguagePicker from "@/components/i18n/LanguagePicker";
+import LanguagePickerDialog, { useLanguageShort } from "@/components/i18n/LanguagePicker";
 import PhoneSettingsMenu from "@/components/layout/PhoneSettingsMenu";
 import { HEX, IDENTITY } from '@/lib/colorTokens';
 import { isServerRenderedPublicPage } from '@/lib/serverRenderedPages';
@@ -244,6 +244,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const navV2 = useFeatureFlag('navigation-v2', true);
   // Language picker in the top bar on every device, where the Messages icon was (DECISIONS 2026-11-26).
   const languagePickerOn = useFeatureFlag('language-picker', true);
+  // Settings → Language opens the language picker (language_picker on), or flips EN ⇄ አማ (off).
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const languageShort = useLanguageShort();
+  const openLanguage = () => { if (languagePickerOn) setLanguageOpen(true); else toggleLanguage(); };
 
   const tr = (key: string) => String(t(key));
   const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? 'Account' : 'Guest');
@@ -563,7 +567,6 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <ShoppingCart className="w-5 h-5 text-muted-foreground" />
                   {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
                 </Link>
-                {languagePickerOn && <LanguagePicker profileLocation={userProfile?.location} />}
                 {/* navigation_v2: Messages moves to the sidebar / More (its unread count shows on More). */}
                 {!navV2 && (
                 <Link href="/messages" className="relative p-2 rounded-full hover:bg-secondary transition-colors md:hidden"
@@ -587,7 +590,6 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               </>
             ) : (
               <>
-                {languagePickerOn && <LanguagePicker />}
                 <Link
                   href="/landing"
                   className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm"
@@ -809,7 +811,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
                   {/* Language */}
                   <button
-                    onClick={toggleLanguage}
+                    onClick={() => { if (languagePickerOn) setSettingsOpen(false); openLanguage(); }}
+                    aria-haspopup={languagePickerOn ? 'dialog' : undefined}
                     className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-secondary transition-colors text-sm"
                   >
                     <div className="flex items-center gap-2.5 text-muted-foreground">
@@ -817,7 +820,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       <span>Language</span>
                     </div>
                     <span className="text-xs font-semibold text-foreground bg-secondary border border-border rounded-full px-2 py-0.5">
-                      {i18n.language === 'am' ? 'አማ' : 'EN'}
+                      {languagePickerOn ? languageShort : (i18n.language === 'am' ? 'አማ' : 'EN')}
                     </span>
                   </button>
 
@@ -1249,6 +1252,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     isAdmin={user?.role === 'admin'}
                     active={isActive('/account') || isActive('/analytics') || isActive('/admin')}
                     mounted={mounted}
+                    language={languagePickerOn ? languageShort : (i18n.language === 'am' ? 'አማ' : 'EN')}
+                    onLanguage={openLanguage}
                   />
                 </>
               ) : (
@@ -1295,6 +1300,11 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
       {/* Push notification permission banner */}
       <PushPermissionBanner />
+
+      {/* Opened from Settings → Language (sidebar Settings on desktop, bottom-bar Settings on phones). */}
+      {languagePickerOn && (
+        <LanguagePickerDialog open={languageOpen} onOpenChange={setLanguageOpen} profileLocation={userProfile?.location} />
+      )}
 
     </div>
   );
