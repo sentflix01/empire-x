@@ -18,13 +18,13 @@ owner (A), and write the developer platform (B) as a plan only.
 | F-009: business pages missing from the sitemap | `GET /api/share-preview/sitemap/businesses`, added to `app/sitemap.ts` | none | `/profile/` pages: absent → listed |
 | F-010: live product grid only on Pro | Not changed (owner decision). Starter content uses "Things you sell", which works on every plan | — | — |
 | F-011: real estate sold with Buy | Real estate starter content sells by enquiry (all listings "Get Quote", a "Book a viewing" request). Orders above 10M ETB now say why they are refused | — | "Product price is invalid" → "Orders above 10,000,000 ETB are arranged with the seller directly". A site built from scratch with catalogue products still shows Buy; a listing section is a later batch |
-| F-012: Book is a message only | Not in this batch | — | — |
+| F-012: Book is a message only | Fixed in the Health & Medical batch (28 Nov): appointment booking works for any business that lists bookable services, on its website and its business page (`note/2026-11-28-health-medical-audit/IMPLEMENTATION.md`) | `appointment_booking` | Sign-in message → guest picks a free time and books (checked on 5 sites and a business page) |
 
 **Notes on the after-run.**
 - The browser run gave every test shop the same two delivery areas, so the real estate site
   also showed delivery. That comes from the test setup, not the product.
-- The check "delivery fee shown" in `results.json` uses an older text match ("delivery
-  fee") and reads `false`. The checkout shows the fee as "Delivery (Bole) 80 ETB" (see the
+- The check "delivery fee shown" in `results.json` used an older text match ("delivery
+  fee") and reads `false` (the script now also matches "Delivery (area) fee", 28 Nov). The checkout shows the fee as "Delivery (Bole) 80 ETB" (see the
   "full price shown before ordering" rows).
 - The check "one checkout for a shop's items" in `results.json` reads `false` because that
   cart held items from two different businesses, which correctly get one checkout each.
@@ -59,7 +59,7 @@ owner (A), and write the developer platform (B) as a plan only.
 - Enforcing the plan's product limit (`backend/lib/subscriptionPlans.ts:61-64`).
 - The pricing and commission conflict between `docs/growth/MONETIZATION.md`,
   `docs/strategy/COMPETITIVE_ANALYSIS.md`, the code and DECISIONS (REPORT §8).
-- Later batches: appointment slots, B2B minimum orders and volume prices, prescription
+- Later batches: B2B minimum orders and volume prices, prescription
   upload (a health-data decision), and a property listing section.
 - Amharic for the new cart wording: drafts in
   `frontend-next/locales/review/am-2026-11-28.csv`, awaiting a native speaker.

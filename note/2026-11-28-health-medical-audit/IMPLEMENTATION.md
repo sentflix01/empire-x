@@ -40,7 +40,8 @@ The script's "date and time picker offered" check reads `false` on all 5. It is 
 on today's date. Today had no free times left (the test hours end before the run time, or the day is closed), so
 the free-time list was not shown yet; the day buttons (`slot-day`) were. The script then moves to the next day, finds
 free times and books, which the rows above record. The screenshots `*-book-1440.png` show the day picker. The check
-is kept as recorded rather than edited after the fact.
+is kept as recorded rather than edited after the fact. The script now counts the day buttons as the date
+picker; a re-run on 28 Nov reads `true` on all 5.
 
 ## Checks run
 
@@ -52,6 +53,17 @@ is kept as recorded rather than edited after the fact.
 | Backend `tsc` and unit tests | 124 suites, 1,005 tests pass |
 | Backend `test:db` (local Postgres) | 58 suites, 468 tests pass, including two guests racing for one slot (one 201, one 409) |
 | `migrate94` applied, then `--rerun` | idempotent |
+
+## Follow-up fixes (28 Nov, before the next category)
+
+- The Next.js "1 Issue" badge on every site page was a hydration mismatch: the bottom bar's "Sign In" link
+  read `window.location` while rendering, so the server sent `/login?return=` and the browser
+  `/login?return=/showroom/…`. It now uses `usePathname()` (`views/ShowroomView.tsx`). Re-checked: no issue.
+- The visitor booking sheet is translatable (`appointments.*` in `locales/en.json`), like the room booking sheet.
+  Amharic drafts for it and for the service-only review wording are in
+  `frontend-next/locales/review/am-2026-11-28.csv`, awaiting a native speaker.
+- Booking on the business page (not only the website) was checked: it opens the same day and time picker.
+- Dependency alerts (moderate, test and lint tools only) patched.
 
 ## Still open for the owner
 

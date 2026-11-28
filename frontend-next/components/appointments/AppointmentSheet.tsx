@@ -10,6 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { CalendarCheck, Check, Loader2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,6 +26,7 @@ interface Props {
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 export default function AppointmentSheet({ businessId, businessName, services, onClose }: Props) {
+  const { t } = useTranslation();
   const [serviceId, setServiceId] = useState(services.length === 1 ? services[0].id : '');
   const dates = nextDates(14);
   const [date, setDate] = useState(dates[0]);
@@ -53,9 +55,9 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     setSlots(null); setChosen(null); setSlotError('');
     fetchSlots(businessId, serviceId, date)
       .then((s) => { if (live) setSlots(s); })
-      .catch(() => { if (live) { setSlots([]); setSlotError('Could not load free times. Please try again.'); } });
+      .catch(() => { if (live) { setSlots([]); setSlotError(t('appointments.loadError', 'Could not load free times. Please try again.')); } });
     return () => { live = false; };
-  }, [businessId, serviceId, date, reload]);
+  }, [businessId, serviceId, date, reload, t]);
 
   const contactOk = !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
 
@@ -73,7 +75,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     } catch (err) {
       const body = err as { error?: string; code?: string } | null;
       if (body?.code === 'SLOT_TAKEN') { setStep('time'); setChosen(null); setReload((n) => n + 1); }
-      setError(body?.error ?? 'Could not book that time. Please try again.');
+      setError(body?.error ?? t('appointments.bookError', 'Could not book that time. Please try again.'));
     } finally { setBusy(false); }
   };
 
@@ -85,21 +87,21 @@ export default function AppointmentSheet({ businessId, businessName, services, o
         <div className="flex items-center justify-between">
           <h2 id="appointment-title" className="font-semibold flex items-center gap-2">
             {step === 'done' ? <Check className="w-5 h-5 text-success" /> : <CalendarCheck className="w-5 h-5 text-primary" />}
-            {step === 'done' ? 'Booked' : `Book${businessName ? ` at ${businessName}` : ''}`}
+            {step === 'done' ? t('appointments.booked', 'Booked') : businessName ? t('appointments.bookAt', 'Book at {{name}}', { name: businessName }) : t('appointments.book', 'Book')}
           </h2>
-          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label="Close"><X className="w-5 h-5" /></button>
+          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label={t('appointments.close', 'Close')}><X className="w-5 h-5" /></button>
         </div>
 
         {step === 'time' && (
           <>
             {services.length > 1 && (
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Service</legend>
+                <legend className="text-sm font-medium">{t('appointments.service', 'Service')}</legend>
                 {services.map((s) => (
                   <label key={s.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border/60 px-3 py-2 text-sm has-[:checked]:border-primary">
                     <input type="radio" name="service" checked={serviceId === s.id} onChange={() => setServiceId(s.id)} />
-                    <span className="flex-1">{s.name}<span className="block text-xs text-muted-foreground">{s.duration_minutes} minutes</span></span>
-                    <span className="text-muted-foreground">{s.price ? `${fmt(s.price)} ${s.currency}` : 'Price on request'}</span>
+                    <span className="flex-1">{s.name}<span className="block text-xs text-muted-foreground">{t('appointments.minutes', '{{count}} minutes', { count: s.duration_minutes })}</span></span>
+                    <span className="text-muted-foreground">{s.price ? `${fmt(s.price)} ${s.currency}` : t('appointments.priceOnRequest', 'Price on request')}</span>
                   </label>
                 ))}
               </fieldset>
@@ -107,8 +109,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
             {service && (
               <>
                 <div>
-                  <p className="text-sm font-medium mb-2">Day</p>
-                  <div className="flex gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label="Day">
+                  <p className="text-sm font-medium mb-2">{t('appointments.day', 'Day')}</p>
+                  <div className="flex gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label={t('appointments.day', 'Day')}>
                     {dates.map((d) => (
                       <button key={d} type="button" role="radio" aria-checked={date === d} data-testid="slot-day" onClick={() => setDate(d)}
                         className={`min-h-11 shrink-0 rounded-xl border px-3 text-sm ${date === d ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'}`}>
@@ -118,13 +120,13 @@ export default function AppointmentSheet({ businessId, businessName, services, o
                   </div>
                 </div>
                 <div>
-                  <p className="text-sm font-medium mb-2">Free times</p>
+                  <p className="text-sm font-medium mb-2">{t('appointments.freeTimes', 'Free times')}</p>
                   {slots === null ? (
-                    <p className="text-sm text-muted-foreground"><Loader2 className="inline w-4 h-4 animate-spin mr-1" />Loading free times…</p>
+                    <p className="text-sm text-muted-foreground"><Loader2 className="inline w-4 h-4 animate-spin mr-1" />{t('appointments.loadingTimes', 'Loading free times…')}</p>
                   ) : slots.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">{slotError || 'No free times on this day. Try another day.'}</p>
+                    <p className="text-sm text-muted-foreground">{slotError || t('appointments.noTimes', 'No free times on this day. Try another day.')}</p>
                   ) : (
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid="slot-list" role="radiogroup" aria-label="Free times">
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-testid="slot-list" role="radiogroup" aria-label={t('appointments.freeTimes', 'Free times')}>
                       {slots.map((s) => (
                         <button key={s.starts_at} type="button" role="radio" aria-checked={chosen?.starts_at === s.starts_at} onClick={() => setChosen(s)}
                           className={`min-h-11 rounded-xl border text-sm font-medium ${chosen?.starts_at === s.starts_at ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'}`}>
@@ -137,39 +139,39 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               </>
             )}
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button className="w-full rounded-full" disabled={!service || !chosen} onClick={() => { setError(''); setStep('contact'); }}>Continue</Button>
+            <Button className="w-full rounded-full" disabled={!service || !chosen} onClick={() => { setError(''); setStep('contact'); }}>{t('appointments.continue', 'Continue')}</Button>
           </>
         )}
 
         {step === 'contact' && service && chosen && (
           <>
             <p className="rounded-xl bg-secondary/40 p-3 text-sm">
-              <strong>{service.name}</strong> · {dayLabel(date)} at {timeLabel(chosen.starts_at)}
-              {service.price ? ` · ${fmt(service.price)} ${service.currency}` : ' · price confirmed by the business'}
+              <strong>{service.name}</strong> · {t('appointments.when', '{{day}} at {{time}}', { day: dayLabel(date), time: timeLabel(chosen.starts_at) })}
+              {' · '}{service.price ? `${fmt(service.price)} ${service.currency}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
             </p>
-            <p className="text-sm text-muted-foreground">No account needed. We email you a private link to your booking.</p>
+            <p className="text-sm text-muted-foreground">{t('appointments.noAccount', 'No account needed. We email you a private link to your booking.')}</p>
             <div className="space-y-3">
-              <div><Label htmlFor="appt-name">Name</Label><Input id="appt-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
-              <div><Label htmlFor="appt-phone">Phone</Label><Input id="appt-phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
-              <div><Label htmlFor="appt-email">Email</Label><Input id="appt-email" type="email" autoComplete="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} maxLength={320} className="mt-1 h-11" /></div>
+              <div><Label htmlFor="appt-name">{t('appointments.name', 'Name')}</Label><Input id="appt-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
+              <div><Label htmlFor="appt-phone">{t('appointments.phone', 'Phone')}</Label><Input id="appt-phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
+              <div><Label htmlFor="appt-email">{t('appointments.email', 'Email')}</Label><Input id="appt-email" type="email" autoComplete="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} maxLength={320} className="mt-1 h-11" /></div>
               <div>
-                <Label htmlFor="appt-notes">Note (optional)</Label>
+                <Label htmlFor="appt-notes">{t('appointments.note', 'Note (optional)')}</Label>
                 <Input id="appt-notes" aria-describedby="appt-notes-hint" value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} maxLength={500} className="mt-1 h-11" />
-                <p id="appt-notes-hint" className="mt-1 text-xs text-muted-foreground">For practical things, like a language you prefer. Please don&apos;t include medical details.</p>
+                <p id="appt-notes-hint" className="mt-1 text-xs text-muted-foreground">{t('appointments.noteHint', "For practical things, like a language you prefer. Please don't include medical details.")}</p>
               </div>
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <div className="flex gap-2">
-              <Button variant="outline" className="flex-1 rounded-full" onClick={() => setStep('time')} disabled={busy}>Back</Button>
-              <Button className="flex-1 rounded-full" onClick={book} disabled={!contactOk || busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Book this time'}</Button>
+              <Button variant="outline" className="flex-1 rounded-full" onClick={() => setStep('time')} disabled={busy}>{t('appointments.back', 'Back')}</Button>
+              <Button className="flex-1 rounded-full" onClick={book} disabled={!contactOk || busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('appointments.bookThis', 'Book this time')}</Button>
             </div>
           </>
         )}
 
         {step === 'done' && service && chosen && (
           <>
-            <p className="text-sm">You booked <strong>{service.name}</strong> on {dayLabel(date)} at {timeLabel(chosen.starts_at)}. We emailed you a private link to see or cancel it; you get a reminder a day before.</p>
-            <Link href={`/order/${token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Open my booking</Link>
+            <p className="text-sm">{t('appointments.done', 'You booked {{service}} on {{day}} at {{time}}. We emailed you a private link to see or cancel it; you get a reminder a day before.', { service: service.name, day: dayLabel(date), time: timeLabel(chosen.starts_at) })}</p>
+            <Link href={`/order/${token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('appointments.openBooking', 'Open my booking')}</Link>
           </>
         )}
       </div>

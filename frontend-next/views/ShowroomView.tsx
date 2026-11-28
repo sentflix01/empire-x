@@ -3,7 +3,7 @@ import BusinessReviews from '@/components/business/BusinessReviews';
 import OwnerSiteActions from '@/components/showroom/OwnerSiteActions';
 import { RatingSummary } from '@/components/ui/Stars';
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { entities, type Product, type Showroom } from "@/lib/api/entities";
 import { sectionList } from "@/lib/showroomSectionsCodec";
@@ -147,6 +147,7 @@ type ShowroomViewProps = { initialShowroom?: Record<string, unknown> | null };
 function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const params = useParams();
   const router = useRouter();
+  const pathname = usePathname();
   const id = params.id;
   const slugParam = params.slug;
   // Public data fetched on the server (app/showroom/[slug]/page.tsx) renders
@@ -465,7 +466,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               </div>
               <div className="flex gap-2 shrink-0">
                 <Link
-                  href={`/login?return=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '')}`}
+                  href={`/login?return=${encodeURIComponent(pathname ?? '')}`}
                   className="h-8 px-3 rounded-xl border border-border text-xs font-semibold hover:bg-secondary/50 transition-colors flex items-center"
                 >
                   Sign In

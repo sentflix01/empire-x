@@ -181,7 +181,8 @@ try {
           const dlg = page.getByRole('dialog').first();
           const txt = (await dlg.textContent().catch(() => '')) || '';
           note(site.key, 'guest must sign in to book', /sign in/i.test(txt));
-          note(site.key, 'date and time picker offered', (await dlg.locator('input[type="date"], [data-testid="slot-list"]').count()) > 0);
+          // The day buttons are the date picker; the free-time list only shows for a day with free times.
+          note(site.key, 'date and time picker offered', (await dlg.locator('input[type="date"], [data-testid="slot-day"], [data-testid="slot-list"]').count()) > 0);
           await page.screenshot({ path: path.join(OUT, `${site.key}-book-1440.png`) });
           if (AFTER && serviceId) {
             // Try the next days until one has free times (the test hours close on Sundays).
@@ -218,7 +219,7 @@ try {
   note('run', 'run crashed', false, err?.stack || err);
 } finally {
   await browser?.close().catch(() => {});
-  for (const id of cleanup) {
+  for (const id of process.env.HEALTH_KEEP ? [] : cleanup) { // HEALTH_KEEP=1 keeps the test sites to inspect
     await pool.query('DELETE FROM orders WHERE buyer_id=$1 OR seller_id=$1', [id]).catch(() => {});
     await pool.query('DELETE FROM users WHERE id=$1', [id]).catch(() => {});
   }

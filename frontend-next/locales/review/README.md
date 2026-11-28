@@ -29,3 +29,6 @@ only.
 Commerce audit, 2026-11-27): four new strings and two changed ones (`status`
 `changed`: the current Amharic still describes buying one item at a time). Until a
 native speaker approves them, the new strings show in English.
+It also holds the Health & Medical service-only review wording (audit 2026-11-28:
+`reviews.healthServiceHint`, `reviews.healthServicePlaceholder`,
+`reviews.commentHiddenHealth`) and `cart.itemCount_one`, plus the visitor booking sheet (`appointments.*`).

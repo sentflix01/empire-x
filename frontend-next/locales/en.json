@@ -1059,5 +1059,33 @@
         "desc": "Course listings, instructors and enrollment questions"
       }
     }
+  },
+  "appointments": {
+    "booked": "Booked",
+    "bookAt": "Book at {{name}}",
+    "book": "Book",
+    "close": "Close",
+    "service": "Service",
+    "minutes": "{{count}} minutes",
+    "priceOnRequest": "Price on request",
+    "day": "Day",
+    "freeTimes": "Free times",
+    "loadingTimes": "Loading free times…",
+    "noTimes": "No free times on this day. Try another day.",
+    "loadError": "Could not load free times. Please try again.",
+    "bookError": "Could not book that time. Please try again.",
+    "continue": "Continue",
+    "when": "{{day}} at {{time}}",
+    "priceByBusiness": "price confirmed by the business",
+    "noAccount": "No account needed. We email you a private link to your booking.",
+    "name": "Name",
+    "phone": "Phone",
+    "email": "Email",
+    "note": "Note (optional)",
+    "noteHint": "For practical things, like a language you prefer. Please don't include medical details.",
+    "back": "Back",
+    "bookThis": "Book this time",
+    "done": "You booked {{service}} on {{day}} at {{time}}. We emailed you a private link to see or cancel it; you get a reminder a day before.",
+    "openBooking": "Open my booking"
   }
 }

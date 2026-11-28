@@ -148,7 +148,7 @@ async function inspectBuyDialog(page) {
     variantPicker: (await d.locator('select, [role="radiogroup"]').count()) > 0 || /\b(size|colou?r)\b/i.test(txt),
     couponField: /coupon|promo|discount code/i.test(txt),
     deliveryChoice: /pick ?up|delivery method|delivery option/i.test(txt),
-    deliveryFeeShown: /delivery fee|shipping/i.test(txt),
+    deliveryFeeShown: /delivery fee|shipping|Delivery \([^)]+\)\s*[\d,]+/i.test(txt), // the checkout shows "Delivery (Bole) 80 ETB"
     addressField: (await d.getByLabel(/Delivery address/).count()) > 0,
   };
 }
@@ -300,7 +300,8 @@ try {
     const perItem = await page.getByRole('button', { name: /^(Buy|Buy now|Checkout)$/i }).count();
     note('cart', 'cart checks out items one at a time', perItem >= 2 || /one at a time/i.test(body), `${perItem} per-item buttons`);
     const shopCheckout = page.getByRole('button', { name: /Check out these \d+ items/ });
-    note('cart', 'one checkout for a shop\'s items', (await shopCheckout.count()) > 0);
+    // Offered only for a shop with 2+ items; items from different shops correctly get one checkout each.
+    note('cart', 'one checkout for a shop with several items', (await shopCheckout.count()) > 0, 'scripts/cart-shop-check.mjs checks the one-shop case');
     if (await shopCheckout.count()) {
       await shopCheckout.first().click();
       const dlg = page.getByRole('dialog').first();
