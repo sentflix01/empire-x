@@ -9,12 +9,14 @@
  * never keys. A field the form no longer shows becomes "hidden" so saved
  * values are kept (see serializeShowroomSections).
  */
+import { DISH_TAGS } from "@/lib/dishTags";
 
 export interface RepeaterItemField {
   key: string;
   label: string;
-  /** "product": pick one of the owner's catalogue products; Buy Now then sells it. "image": Add photo. */
-  type: "text" | "textarea" | "product" | "image";
+  /** "product": pick one of the owner's catalogue products; Buy Now then sells it. "image": Add photo. "tags": tick labels from `options`. */
+  type: "text" | "textarea" | "product" | "image" | "tags";
+  options?: readonly string[];
   placeholder?: string;
 }
 
@@ -343,6 +345,15 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
+    // Food & Beverage audit F-006: a request with the event date and guests, priced by the owner.
+    key: "catering", label: "Catering request", icon: "ChefHat", tier: "freemium",
+    purpose: "A form for events: the date, the number of guests and what they want. You get a request and send the price.",
+    fields: [
+      { ...TITLE("Ask for a quote"), key: "cateringTitle" },
+      { key: "cateringDesc", label: "A few words", type: "textarea", placeholder: "Weddings, meetings and holidays. Tell us the date and number of guests." },
+    ],
+  },
+  {
     // Beauty & Personal Care audit F-005: the business's gift cards and visit
     // packages (set up on Edit Business), bought through the direct-order checkout.
     key: "gift_cards", label: "Gift cards & packages", icon: "Gift", tier: "premium",
@@ -506,6 +517,8 @@ export const SECTION_TYPES: SectionType[] = [
           { key: "desc",  label: "A few words (optional)", type: "text", placeholder: "With fresh injera" },
           { key: "price", label: "Price", type: "text", placeholder: "180 ETB" },
           { key: "photo", label: "Photo (optional)", type: "image" },
+          // Food & Beverage audit F-007: fasting, spicy and allergen labels the owner ticks.
+          { key: "tags", label: "Labels (optional)", type: "tags", options: DISH_TAGS },
           { key: "product_id", label: "Sell as product (optional)", type: "product" },
         ],
       },
@@ -664,7 +677,7 @@ export const BUILDER_CATEGORY_META = [
 export const BUILDER_TEMPLATES: Record<string, string[]> = {
   "Business & Commerce":    ["Fashion & Clothing Store","Electronics & Appliances","Pharmacy & Drugstore","Supermarket & Grocery","Real Estate Agency","Auto Parts & Garage","Wholesale Supplier","Import/Export","Furniture & Decor","Bookshop & Stationery","Hardware Store","Toys & Children","Sports Equipment","Jewelry Shop","Office Supplies","Pet Shop","Printing & Branding","Music Instruments","Gas Station","Cleaning Supplies","Textile & Fabric","Baby & Maternity","Thrift Store","Chemical Supplies","Cosmetics Store","Gift Shop","Camera Rental","Luggage Store","Religious Products","Car Care Products"],
   "Health & Medical":       ["Medical Clinic","Dental Clinic","Gym & Fitness","Spa & Wellness","Mental Health","Nutrition Coaching","Veterinary Clinic","Eye Care & Optical","Physiotherapy","Diagnostic Lab","Herbal Medicine","Home Healthcare","Blood Bank","Maternity Clinic","Oncology Center","Dermatology","Pediatric Clinic","Speech Therapy","Occupational Therapy","Chiropractic","Lab Supplies","Ambulance Service","Medical Waste","Safety Training","Fertility Clinic","Sleep Clinic","Podiatry","Addiction Treatment","Medical Tourism","Public Health"],
-  "Food & Beverage":        ["Catering Business","Bakery & Pastry","Coffee Shop","Juice Bar","Food Delivery","Ethiopian Restaurant","Pizza & Italian","Chinese & Asian","Shisha Lounge","Ice Cream Shop","Meal Prep Service","Butcher Shop","Fish Market","Honey & Organic","Beverage Distributor","Snacks Brand","Tej & Traditional","Canteen Service","Cooking Classes","Spice Shop","Smoothie Bar","Coffee Export","Craft Brewery","Vegan Restaurant","Food Truck","Oil Distributor","Bottled Water","Ice Supply","Street Food Aggregator","Restaurant Supply"],
+  "Food & Beverage":        ["Catering Business","Bakery & Pastry","Coffee Shop","Juice Bar","Food Delivery","Ethiopian Restaurant","Pizza & Italian","Chinese & Asian","Lounge & Café","Ice Cream Shop","Meal Prep Service","Butcher Shop","Fish Market","Honey & Organic","Beverage Distributor","Snacks Brand","Tej & Traditional","Canteen Service","Cooking Classes","Spice Shop","Smoothie Bar","Coffee Export","Craft Brewery","Vegan Restaurant","Food Truck","Oil Distributor","Bottled Water","Ice Supply","Street Food Aggregator","Restaurant Supply"],
   "Construction & Trade":   ["Construction Company","Architect & Interior","Solar Energy","Cleaning Services","Security Services","Plumbing & Electrical","Real Estate Developer","Glass & Aluminum","Tile & Flooring","Paint Shop","Water & Sanitation","Metal Fabrication","Roofing Contractor","Generator Supply","Landscaping","Elevator Services","Pool Construction","Event Equipment","Prefab Buildings","Scaffolding","Demolition","Flooring Install","Insulation","Concrete Cutting","Surveying","Heavy Equipment","Fire Safety","Waterproofing","Waste Management","Building Inspection"],
   "Transport & Logistics":  ["Courier Service","Car Rental","Travel Agency","Moving Service","Taxi Service","Bajaj Service","Vehicle Import","Auto Body Repair","Tire Shop","Car Wash","License Assistance","Roadside Help","Vehicle Tracking","Boat Transport","Air Cargo","Bicycle Shop","Truck Stop","Fuel Transport","Livestock Transport","Refrigerated Transport","Motorcycle Parts","Car Battery","Vehicle Leasing","Auto Glass","Container Sales","Port Handling","Courier Franchise","School Bus","Tour Charter","Airport Shuttle"],
   "Education":              ["Driving School","Language School","Kindergarten","Exam Prep","Vocational Training","Music School","Art School","Sports Academy","Test Prep Center","Online Learning","Adult Literacy","Special Needs","Religious School","Study Abroad","Scholarship Info","Entrepreneurship","Public Speaking","Summer Camp","School Supply","Educational Toys","Teacher Training","Parenting Workshop","STEM Robotics","Agri Training","Nursing School","Aviation Training","Hospitality Training","Computer Training","Photography Class","Culinary School"],

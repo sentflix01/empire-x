@@ -135,8 +135,37 @@ export async function priceCheckout(input: CheckoutInput, features: CheckoutFeat
 
   const subtotal = money(lines.reduce((n, l) => n + l.lineTotal, 0));
 
+  const { coupon, discount, deliveryMethod, deliveryZone, deliveryFee } = await priceExtras(
+    { sellerId: sellerId!, businessId: businessId ?? null, currency: currency ?? 'ETB', subtotal }, input, features, db);
+
+  const total = money(subtotal - discount + deliveryFee);
+  if (!(total > 0)) throw new CheckoutError(422, 'VALIDATION_ERROR', 'The order total must be more than 0');
+  if (total > MAX_ORDER_TOTAL) throw new CheckoutError(422, 'TOTAL_TOO_HIGH', `Orders above ${MAX_ORDER_TOTAL.toLocaleString('en-US')} ${currency} are arranged with the seller directly`);
+
+  return {
+    sellerId: sellerId!, businessId: businessId ?? null, currency: currency ?? 'ETB',
+    lines, itemCount: lines.length, unitCount: lines.reduce((n, l) => n + l.quantity, 0),
+    subtotal, coupon, discount, deliveryMethod, deliveryZone, deliveryFee, total,
+  };
+}
+
+
+export interface PriceExtras {
+  coupon: { id: string; code: string } | null; discount: number;
+  deliveryMethod: 'pickup' | 'delivery' | null; deliveryZone: { id: string; name: string } | null; deliveryFee: number;
+}
+
+/**
+ * The seller's coupon and the delivery choice on a subtotal. Shared by product
+ * checkout and menu orders (Food & Beverage audit F-002), so both price the same way.
+ */
+export async function priceExtras(
+  base: { sellerId: string; businessId: string | null; currency: string; subtotal: number },
+  input: Pick<CheckoutInput, 'coupon_code' | 'delivery_method' | 'delivery_zone_id'>, features: CheckoutFeatures, db: Queryable = pool,
+): Promise<PriceExtras> {
+  const { sellerId, businessId, currency, subtotal } = base;
   // Coupon: the seller's own code, active, in date, under its limit and minimum.
-  let coupon: PricedCheckout['coupon'] = null;
+  let coupon: PriceExtras['coupon'] = null;
   let discount = 0;
   const rawCode = typeof input.coupon_code === 'string' ? input.coupon_code.trim() : '';
   if (rawCode) {
@@ -159,8 +188,8 @@ export async function priceCheckout(input: CheckoutInput, features: CheckoutFeat
   }
 
   // Delivery: pickup or one of the business's active zones.
-  let deliveryMethod: PricedCheckout['deliveryMethod'] = null;
-  let deliveryZone: PricedCheckout['deliveryZone'] = null;
+  let deliveryMethod: PriceExtras['deliveryMethod'] = null;
+  let deliveryZone: PriceExtras['deliveryZone'] = null;
   let deliveryFee = 0;
   const method = input.delivery_method === 'pickup' || input.delivery_method === 'delivery' ? input.delivery_method : null;
   if (input.delivery_method !== undefined && input.delivery_method !== null && input.delivery_method !== '' && !method) {
@@ -187,15 +216,7 @@ export async function priceCheckout(input: CheckoutInput, features: CheckoutFeat
     }
   }
 
-  const total = money(subtotal - discount + deliveryFee);
-  if (!(total > 0)) throw new CheckoutError(422, 'VALIDATION_ERROR', 'The order total must be more than 0');
-  if (total > MAX_ORDER_TOTAL) throw new CheckoutError(422, 'TOTAL_TOO_HIGH', `Orders above ${MAX_ORDER_TOTAL.toLocaleString('en-US')} ${currency} are arranged with the seller directly`);
-
-  return {
-    sellerId: sellerId!, businessId: businessId ?? null, currency: currency ?? 'ETB',
-    lines, itemCount: lines.length, unitCount: lines.reduce((n, l) => n + l.quantity, 0),
-    subtotal, coupon, discount, deliveryMethod, deliveryZone, deliveryFee, total,
-  };
+  return { coupon, discount, deliveryMethod, deliveryZone, deliveryFee };
 }
 
 /**

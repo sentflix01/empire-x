@@ -46,6 +46,7 @@ const FILLED: Record<string, unknown> = {
   processTitle: 'How to order', processSteps: [{ title: 'Choose', desc: 'Pick your bread' }],
   bookingTitle: 'Book a cake', bookingBtn: 'Request a booking',
   giftTitle: 'Give bread', giftDesc: 'A gift they will enjoy',
+  cateringTitle: 'Cakes for your event', cateringDesc: 'Tell us the date',
   roomsTitle: 'Our rooms', roomsDesc: 'Breakfast included',
   caseTitle: 'Stories', caseStudies: [{ title: 'Hotel supply', result: 'Daily order since 2024' }],
   partnersTitle: 'Partners', partners: [{ name: 'Hotel Lalibela' }],
@@ -83,6 +84,8 @@ const SHOWS: Record<string, string> = {
   feed_ticker: 'New arrivals this week — browse now!',
   // Gift cards and packages (Beauty audit F-005): the title, once the business has offers.
   gift_cards: 'Give bread',
+  // Catering request (Food audit F-006).
+  catering: 'Cakes for your event',
 };
 
 const product = { id: 'p1', title: 'Injera pack', price: 80, currency: 'ETB', stock: 4, category: 'Bread', images: '[]' };

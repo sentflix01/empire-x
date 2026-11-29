@@ -107,7 +107,8 @@ export async function productJsonLd(id: string): Promise<Record<string, unknown>
 
 /**
  * schema.org type for each Business & Commerce (audit F-008), Health &
- * Medical (audit H-004) and Beauty & Personal Care (audit F-006) type. Types without a closer schema.org match stay
+ * Medical (audit H-004), Beauty & Personal Care (audit F-006) and Food &
+ * Beverage (audit F-009) type. Types without a closer schema.org match stay
  * generic; other categories keep LocalBusiness until their own audit.
  */
 export const SCHEMA_TYPE_FOR: Record<string, string> = {
@@ -141,6 +142,16 @@ export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Perfume Shop': 'Store', 'Natural Soap': 'Store', 'Herbal Beauty': 'Store', 'Beauty Box': 'Store', 'Beauty Equipment': 'Store',
   'Fitness Wear': 'ClothingStore',
   'Personal Stylist': 'ProfessionalService', 'Image Consultant': 'ProfessionalService', 'Beauty School': 'EducationalOrganization',
+  // Food & Beverage (audit 2026-11-29, F-009).
+  'Ethiopian Restaurant': 'Restaurant', 'Pizza & Italian': 'Restaurant', 'Chinese & Asian': 'Restaurant', 'Vegan Restaurant': 'Restaurant',
+  'Coffee Shop': 'CafeOrCoffeeShop', 'Lounge & Café': 'CafeOrCoffeeShop', 'Food Truck': 'FoodEstablishment',
+  'Juice Bar': 'FoodEstablishment', 'Smoothie Bar': 'FoodEstablishment', 'Ice Cream Shop': 'IceCreamShop', 'Bakery & Pastry': 'Bakery',
+  'Craft Brewery': 'Brewery', 'Tej & Traditional': 'BarOrPub',
+  'Catering Business': 'FoodEstablishment', 'Food Delivery': 'FoodEstablishment', 'Meal Prep Service': 'FoodEstablishment',
+  'Canteen Service': 'FoodEstablishment', 'Street Food Aggregator': 'FoodEstablishment', 'Cooking Classes': 'EducationalOrganization',
+  'Butcher Shop': 'Store', 'Fish Market': 'Store', 'Honey & Organic': 'GroceryStore', 'Spice Shop': 'Store', 'Snacks Brand': 'Store',
+  'Beverage Distributor': 'WholesaleStore', 'Coffee Export': 'WholesaleStore', 'Oil Distributor': 'WholesaleStore', 'Bottled Water': 'Store',
+  'Ice Supply': 'Store', 'Restaurant Supply': 'WholesaleStore',
 };
 
 /** LocalBusiness (or a subtype) with the public place details a visitor can already see. */

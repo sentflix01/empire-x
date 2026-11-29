@@ -42,6 +42,7 @@ import { resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
 import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
+import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '../lib/menuOrders';
 import { isEnabled } from '../lib/featureFlags';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
@@ -139,7 +140,7 @@ const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, 
   payment_confirmed_at, payment_expires_at, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
   room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
   subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
-  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount,
+  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count,
   (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name,
   gift_offer_id, gift_recipient_name`;
 
@@ -761,6 +762,194 @@ router.post('/:id/reject-payment', requireAuth, async (req: Request, res: Respon
   } catch { apiError.serverError(res, 'Could not update the payment'); }
 });
 
+// ── Menu orders and catering requests (Food & Beverage audit F-002, F-004, F-006) ──
+
+/** A menu order is held until a few hours after its ready time (paid on collection or by transfer). */
+const MENU_ORDER_HOLD_HOURS = 6;
+
+async function menuFeatures(userId: string | null) {
+  const [base, menu, orderTimes] = await Promise.all([checkoutFeatures(userId), isEnabled('menu_ordering', userId), isEnabled('order_times', userId)]);
+  return { ...base, menu, orderTimes };
+}
+
+function menuPricing(p: PricedMenuOrder) {
+  return {
+    currency: p.currency,
+    items: p.lines.map((l) => ({ title: l.title, quantity: l.quantity, unit_price: l.unitPrice, line_total: l.lineTotal })),
+    subtotal: p.subtotal, coupon_code: p.coupon?.code ?? null, discount: p.discount,
+    delivery_method: p.deliveryMethod, delivery_zone: p.deliveryZone?.name ?? null, delivery_fee: p.deliveryFee,
+    total: p.total, ready_at: p.readyAt ? p.readyAt.toISOString() : null,
+  };
+}
+
+/** GET /menu/times?showroom_id= — when a menu order can be ready (null = as soon as possible). */
+router.get('/menu/times', reportLimiter, async (req: Request, res: Response) => {
+  try {
+    const showroomId = String(req.query.showroom_id ?? '');
+    if (!UUID_RE.test(showroomId)) { apiError.validationError(res, 'Choose a menu'); return; }
+    const site = await loadSiteMenu(pool, showroomId);
+    if (!site) { apiError.notFound(res, 'This menu is not available'); return; }
+    const on = await isEnabled('order_times', req.user?.id ?? null);
+    res.set('Cache-Control', 'no-store');
+    res.json({ times: on ? readyTimes(site.hours, site.prepMinutes) : null, prep_minutes: site.prepMinutes });
+  } catch { apiError.serverError(res, 'Could not load the times'); }
+});
+
+/** POST /menu/quote — the full price of a basket of dishes, nothing stored. */
+router.post('/menu/quote', reportLimiter, optionalAuth, async (req: Request, res: Response) => {
+  try {
+    const features = await menuFeatures(req.user?.id ?? null);
+    if (!features.menu) { res.status(503).json({ error: 'Ordering from the menu is not available right now', code: 'FEATURE_OFF' }); return; }
+    const priced = await priceMenuOrder(pool, { ...(req.body ?? {}), ready_at: req.body?.ready_at ?? null }, { ...features, orderTimes: false }, req.user?.id ?? null);
+    res.json(menuPricing(priced));
+  } catch (err) {
+    if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
+    logger.error({ err: (err as Error).message }, 'menu quote failed');
+    apiError.serverError(res, 'Could not price the order');
+  }
+});
+
+/**
+ * POST /menu — { showroom_id, items: [{ dish, group?, quantity }], delivery_method?, delivery_zone_id?, ready_at?,
+ * coupon_code?, buyer_name, buyer_phone, buyer_email, delivery_address?, notes? }. Guests welcome. Prices come from the
+ * published menu; the buyer pays the business directly (by transfer, on collection or on delivery).
+ */
+router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  let orderId: string | null = null;
+  try {
+    const features = await menuFeatures(req.user?.id ?? null);
+    if (!features.menu) { res.status(503).json({ error: 'Ordering from the menu is not available right now', code: 'FEATURE_OFF' }); return; }
+    const priced = await priceMenuOrder(pool, body as never, features, req.user?.id ?? null);
+    await assertDeliveryChosen({ deliveryMethod: priced.deliveryMethod, businessId: priced.site.businessId } as never, features);
+    if (priced.site.businessId) {
+      const access = await getBusinessSubscriptionAccess(priced.site.businessId);
+      if (rejectViewGate(res, businessViewGate(access, req), 'This menu is not available')) return;
+    }
+    if (priced.deliveryMethod === 'delivery' && !contact.deliveryAddress) { apiError.validationError(res, 'Add your delivery address'); return; }
+    const title = priced.lines.length === 1 ? `${priced.lines[0].quantity}× ${priced.lines[0].title}` : `${priced.lines[0].title} + ${priced.lines.length - 1} more`;
+    const unitCount = priced.lines.reduce((n, l) => n + l.quantity, 0);
+    const holdUntil = new Date((priced.readyAt ?? new Date()).getTime() + MENU_ORDER_HOLD_HOURS * 3_600_000);
+    const token = crypto.randomBytes(32).toString('base64url');
+    const client = await pool.connect();
+    let order: Record<string, unknown>;
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
+                             buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,
+                             status, payment_provider, access_token_hash, payment_expires_at,
+                             subtotal, discount_amount, coupon_id, coupon_code, delivery_method, delivery_zone_id, delivery_zone_name,
+                             delivery_fee, item_count, ready_at)
+         VALUES ($1,$2,$3,$4,'menu',$5,NULL,$6,$7,$8,$9,$10,$11,$12,$13,'awaiting_payment','direct',$14,$15,
+                 $16,$17,$18,$19,$20,$21,$22,$23,$24,$25)
+         RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+        [priced.site.ownerId, priced.site.businessId, priced.site.showroomId, title, unitCount, priced.total, priced.currency,
+          req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.deliveryAddress, contact.notes,
+          hashToken(token), holdUntil,
+          priced.subtotal, priced.discount, priced.coupon?.id ?? null, priced.coupon?.code ?? null,
+          priced.deliveryMethod, priced.deliveryZone?.id ?? null, priced.deliveryZone?.name ?? null, priced.deliveryFee,
+          priced.lines.length, priced.readyAt],
+      );
+      order = rows[0] as Record<string, unknown>;
+      orderId = String(order.id);
+      for (const l of priced.lines) {
+        await client.query(
+          `INSERT INTO order_items (order_id, product_id, title, quantity, unit_price, line_total) VALUES ($1,$2,$3,$4,$5,$6)`,
+          [orderId, l.productId, l.title, l.quantity, l.unitPrice, l.lineTotal],
+        );
+      }
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+    const details = await sellerPaymentDetails(priced.site.businessId);
+    const link = orderUrl(token);
+    const pricing = menuPricing(priced);
+    res.status(201).json({ order: { ...publicOrder(order), items: pricing.items }, pricing, access_token: token, order_url: link, ...details });
+    const when = priced.readyAt ? priced.readyAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'as soon as possible';
+    const summary = priced.lines.map((l) => `${l.quantity}× ${l.title}`).join(', ');
+    const how = priced.deliveryMethod === 'delivery' ? `delivery to ${priced.deliveryZone?.name}` : 'pickup';
+    void notifyUser(priced.site.ownerId, `New order: ${title}`, `${contact.buyerName} ordered ${summary} for ${how}, ready ${when}.`, '/orders');
+    void emailUser(priced.site.ownerId, `New order: ${title}`,
+      `<p>${escapeHtml(contact.buyerName)} ordered ${escapeHtml(summary)} for ${escapeHtml(how)}, ready <strong>${escapeHtml(when)}</strong>. Total ${priced.total} ${escapeHtml(priced.currency)}.</p><p>See it in your Orders.</p>`);
+    void emailBuyer(order, `Your order: ${title}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your order (${escapeHtml(summary)}) is for ${escapeHtml(how)}, ready ${escapeHtml(when)}. Total ${priced.total} ${escapeHtml(priced.currency)}, paid to the business directly.</p>
+       <p><a href="${escapeHtml(link)}">View your order</a></p><p>Keep this link private: anyone with it can see your order.</p>`);
+  } catch (err) {
+    if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
+    logger.error({ err: (err as Error).message, orderId }, 'menu order failed');
+    apiError.serverError(res, 'Could not place the order');
+  }
+});
+
+/**
+ * POST /catering — { showroom_id, event_date (YYYY-MM-DD), guest_count, details, buyer_name, buyer_phone, buyer_email }.
+ * A request the business prices (set-price), like any request. Only for a published site with a catering section.
+ */
+router.post('/catering', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
+  const eventDate = typeof body.event_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.event_date) ? body.event_date : '';
+  const guests = Number(body.guest_count);
+  const details = text(body.details, 2000);
+  if (!showroomId) { apiError.validationError(res, 'Send the request from a website'); return; }
+  if (!eventDate) { apiError.validationError(res, 'Choose the event date'); return; }
+  const today = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
+  const latest = new Date(Date.now() + 3 * 3_600_000 + 730 * 86_400_000).toISOString().slice(0, 10);
+  if (eventDate < today || eventDate > latest) { apiError.validationError(res, 'Choose a date from today up to two years ahead'); return; }
+  if (!Number.isInteger(guests) || guests < 1 || guests > 100_000) { apiError.validationError(res, 'Enter the number of guests'); return; }
+  if (!details) { apiError.validationError(res, 'Tell the business what you would like'); return; }
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  try {
+    if (!(await isEnabled('catering_requests', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Catering requests are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const { rows: sites } = await pool.query<{ owner_id: string; business_id: string | null; sections: unknown }>(
+      `SELECT owner_id, business_id, sections FROM showrooms WHERE id=$1 AND status='published'`, [showroomId],
+    );
+    const site = sites[0];
+    const sections = site ? (typeof site.sections === 'string' ? (() => { try { return JSON.parse(site.sections as string); } catch { return []; } })() : site.sections) : [];
+    if (!site || !Array.isArray(sections) || !sections.some((s: { type?: string }) => s?.type === 'catering')) {
+      apiError.notFound(res, 'This business does not take catering requests here'); return;
+    }
+    if (req.user?.id && req.user.id === site.owner_id) { apiError.validationError(res, 'You cannot send a request to your own business'); return; }
+    if (site.business_id) {
+      const access = await getBusinessSubscriptionAccess(site.business_id);
+      if (rejectViewGate(res, businessViewGate(access, req), 'This business is not available')) return;
+    }
+    const pretty = new Date(`${eventDate}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' });
+    const title = `Catering · ${pretty} · ${guests} guests`;
+    const token = crypto.randomBytes(32).toString('base64url');
+    const { rows } = await pool.query(
+      `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
+                           event_date, guest_count)
+       VALUES ($1,$2,$3,$4,'catering',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13)
+       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [site.owner_id, site.business_id, showroomId, title, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
+        details, hashToken(token), PAYMENT_WINDOW_DAYS, eventDate, guests],
+    );
+    const order = rows[0] as Record<string, unknown>;
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
+    void notifyUser(site.owner_id, `Catering request: ${pretty}`, `${contact.buyerName} asks for catering for ${guests} guests. Set the price to reply.`, '/orders');
+    void emailUser(site.owner_id, `Catering request: ${pretty}`,
+      `<p>${escapeHtml(contact.buyerName)} asks for catering on <strong>${escapeHtml(pretty)}</strong> for <strong>${guests}</strong> guests:</p><p>${escapeHtml(details)}</p><p>Set the price in your Orders to reply.</p>`);
+    void emailBuyer(order, `Your catering request: ${pretty}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The business will reply with a price. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your request</a></p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'catering request failed');
+    apiError.serverError(res, 'Could not send the request');
+  }
+});
+
 // ── Gift cards and packages (Beauty & Personal Care audit F-005) ─────────────
 
 /** Emails the gift code: the only place the plain code is ever shown. */
@@ -857,9 +1046,11 @@ const appointmentLimiter = guestLimiter;
  *   - no deposit: 'confirmed', paid at the visit; held until the visit.
  * - Flag off: 'awaiting_payment' for the full price, held a day past the visit (as before).
  */
-export function bookingTerms(price: number | null, deposit: number | null, holdHours: number, startsAt: Date, depositsOn: boolean, now = new Date()):
+export function bookingTerms(price: number | null, deposit: number | null, holdHours: number, startsAt: Date, depositsOn: boolean, now = new Date(), isFree = false):
   { status: string; deposit: number | null; expiresAt: Date } {
   const graceEnd = new Date(startsAt.getTime() + APPOINTMENT_GRACE_HOURS * 3600_000);
+  // A free booking (a table) is confirmed straight away (Food audit F-005).
+  if (isFree) return { status: 'confirmed', deposit: null, expiresAt: graceEnd };
   if (price === null) return { status: 'requested', deposit: null, expiresAt: graceEnd };
   if (!depositsOn) return { status: 'awaiting_payment', deposit: null, expiresAt: graceEnd };
   if (deposit === null) return { status: 'confirmed', deposit: null, expiresAt: graceEnd };
@@ -893,11 +1084,11 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     }
     const { rows: services } = await pool.query<ServiceRow & { owner_id: string; business_name: string }>(
       `SELECT s.id, s.business_id, s.name, s.duration_minutes, s.buffer_minutes, s.price, s.currency, s.capacity, s.active,
-              s.deposit_amount, s.deposit_hold_hours, b.owner_id, b.business_name
+              s.deposit_amount, s.deposit_hold_hours, s.is_free, b.owner_id, b.business_name
          FROM appointment_services s JOIN businesses b ON b.id = s.business_id WHERE s.id=$1`,
       [serviceId],
     );
-    const service = services[0] as (ServiceRow & { owner_id: string; business_name: string; deposit_amount: string | null; deposit_hold_hours: number }) | undefined;
+    const service = services[0] as (ServiceRow & { owner_id: string; business_name: string; deposit_amount: string | null; deposit_hold_hours: number; is_free: boolean }) | undefined;
     if (!service || !service.active) { apiError.notFound(res, 'This service is not available'); return; }
     if (req.user?.id && service.owner_id === req.user.id) { apiError.validationError(res, 'You cannot book your own business'); return; }
     const access = await getBusinessSubscriptionAccess(service.business_id);
@@ -907,7 +1098,7 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const occupiedEnd = new Date(startsAt.getTime() + (service.duration_minutes + service.buffer_minutes) * 60_000);
     const price = service.price === null ? null : Number(service.price);
     const [staffOn, depositsOn] = await Promise.all([isEnabled('appointment_staff', req.user?.id ?? null), isEnabled('appointment_deposits', req.user?.id ?? null)]);
-    const terms = bookingTerms(price, service.deposit_amount === null ? null : Number(service.deposit_amount) * party, service.deposit_hold_hours ?? 3, startsAt, depositsOn);
+    const terms = bookingTerms(price, service.deposit_amount === null ? null : Number(service.deposit_amount) * party, service.deposit_hold_hours ?? 3, startsAt, depositsOn, new Date(), !!service.is_free);
     const token = crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();
     let order: Record<string, unknown>;

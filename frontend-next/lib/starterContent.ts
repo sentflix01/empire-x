@@ -3,20 +3,22 @@
  * per business type, and the flag each one sits behind.
  *
  * Business & Commerce (audit 2026-11-27), Health & Medical and Beauty &
- * Personal Care (audits 2026-11-28) so far; the other categories keep the older shared sample until
+ * Personal Care (audits 2026-11-28) and Food & Beverage (audit 2026-11-29) so far; the other categories keep the older shared sample until
  * their own audit. Add a category here, not in the Studio screens.
  */
 import { commerceSample, hasCommerceStarter, type CommerceSample } from '@/lib/commerceStarterContent';
 import { healthSample, hasHealthStarter } from '@/lib/healthStarterContent';
 import { beautySample, hasBeautyStarter } from '@/lib/beautyStarterContent';
+import { foodSample, hasFoodStarter } from '@/lib/foodStarterContent';
 
 /** Flags of the per-category starter content (true = on). Missing means on. */
-export interface StarterFlags { commerceStarter?: boolean; healthStarter?: boolean; beautyStarter?: boolean }
+export interface StarterFlags { commerceStarter?: boolean; healthStarter?: boolean; beautyStarter?: boolean; foodStarter?: boolean }
 
 const REGISTRY: Record<string, { flag: keyof StarterFlags; has: (t: string) => boolean; sample: (t: string, premium: boolean, base: Record<string, unknown>) => CommerceSample | null }> = {
   'Business & Commerce': { flag: 'commerceStarter', has: hasCommerceStarter, sample: commerceSample },
   'Health & Medical': { flag: 'healthStarter', has: hasHealthStarter, sample: healthSample },
   'Beauty & Personal Care': { flag: 'beautyStarter', has: hasBeautyStarter, sample: beautySample },
+  'Food & Beverage': { flag: 'foodStarter', has: hasFoodStarter, sample: foodSample },
 };
 
 /** The type's own starter content when its category has one and its flag is on; otherwise null. */

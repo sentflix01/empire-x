@@ -57,14 +57,15 @@ function parseZones(raw: unknown): Zone[] | string {
 
 async function load(businessId: string) {
   const [{ rows: biz }, { rows: zones }] = await Promise.all([
-    pool.query<{ pickup_enabled: boolean }>('SELECT pickup_enabled FROM businesses WHERE id=$1', [businessId]),
+    pool.query<{ pickup_enabled: boolean; order_prep_minutes: number }>('SELECT pickup_enabled, order_prep_minutes FROM businesses WHERE id=$1', [businessId]),
     pool.query(
       `SELECT id, name, fee::float8 AS fee, free_over::float8 AS free_over, eta_text FROM business_delivery_zones
         WHERE business_id=$1 AND is_active=TRUE ORDER BY sort_order, created_at`,
       [businessId],
     ),
   ]);
-  return { pickup_enabled: biz[0]?.pickup_enabled !== false, zones };
+  // Preparation time for menu orders (Food audit F-004): the earliest an order can be ready.
+  return { pickup_enabled: biz[0]?.pickup_enabled !== false, order_prep_minutes: Number(biz[0]?.order_prep_minutes ?? 30), zones };
 }
 
 router.get('/', requireAuth, async (req: Request, res: Response) => {
@@ -83,12 +84,14 @@ router.put('/', requireAuth, async (req: Request, res: Response) => {
   const zones = parseZones(body.zones ?? []);
   if (typeof zones === 'string') { apiError.validationError(res, zones); return; }
   if (!body.pickup_enabled && zones.length === 0) { apiError.validationError(res, 'Offer pickup or at least one delivery area'); return; }
+  const prep = body.order_prep_minutes === undefined ? null : Number(body.order_prep_minutes);
+  if (prep !== null && (!Number.isInteger(prep) || prep < 0 || prep > 1440)) { apiError.validationError(res, 'Preparation time must be 0 to 1440 minutes'); return; }
   const client = await pool.connect();
   try {
     if (!(await isEnabled('checkout_delivery', req.user!.id))) { res.status(503).json({ error: 'Delivery options are not available right now', code: 'FEATURE_OFF' }); return; }
     if (!(await ownedBusiness(req, res))) return;
     await client.query('BEGIN');
-    await client.query('UPDATE businesses SET pickup_enabled=$2, updated_at=NOW() WHERE id=$1', [req.params.businessId, body.pickup_enabled]);
+    await client.query('UPDATE businesses SET pickup_enabled=$2, order_prep_minutes=COALESCE($3, order_prep_minutes), updated_at=NOW() WHERE id=$1', [req.params.businessId, body.pickup_enabled, prep]);
     // Old zones are kept (inactive) so past orders still name their area.
     await client.query('UPDATE business_delivery_zones SET is_active=FALSE, updated_at=NOW() WHERE business_id=$1 AND is_active', [req.params.businessId]);
     for (const [i, z] of zones.entries()) {

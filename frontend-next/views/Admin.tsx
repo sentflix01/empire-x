@@ -298,7 +298,7 @@ function FeatureFlagsPanel() {
     'AI':           ['ai_description_gen', 'ai_chat'],
     'Features':     ['delivery_tracking', 'return_requests', 'invoice_generator', 'low_stock_alerts'],
     'Maps':         ['map_clustering', 'nearby_product_search', 'profile_peek'],
-    'Experimental': ['personalized_feed', 'video_posts', 'promoted_posts', 'community_groups', 'swipe_feed', 'virtual_gifts', 'live_streaming', 'two_factor_auth', 'appointment_booking', 'appointment_reminders', 'appointment_staff', 'appointment_deposits', 'gift_cards', 'beauty_starter_content'],
+    'Experimental': ['personalized_feed', 'video_posts', 'promoted_posts', 'community_groups', 'swipe_feed', 'virtual_gifts', 'live_streaming', 'two_factor_auth', 'appointment_booking', 'appointment_reminders', 'appointment_staff', 'appointment_deposits', 'gift_cards', 'beauty_starter_content', 'food_starter_content', 'menu_ordering', 'order_times', 'catering_requests'],
   };
 
   const FLAG_COLORS: Record<string, string> = {

@@ -45,6 +45,19 @@ const BEAUTY_CLAIMS = [
   /permanent results?|flawless|look(s)? years younger|anti[- ]?ag(e|ing)|wrinkle[- ]free/i,
 ];
 
+/**
+ * Food & Beverage wording a template must never put in an owner's mouth:
+ * shisha (sales banned under Proclamation 1112/2019), alcohol promotion,
+ * health claims about food, and the shared superiority and cure rules
+ * (audit note/2026-11-29-food-beverage-audit F-003, F-008).
+ */
+const FOOD_CLAIMS = [
+  ...HEALTH_CLAIMS,
+  /shisha|hookah|nargile|water ?pipe/i,
+  /happy hour|two for one|buy one,? get one|bottomless|unlimited (drinks|beer)|free (drink|beer|shot)|cheap (beer|drinks)/i,
+  /detox|boosts? (your )?immun|burns? fat|superfood|weight loss/i,
+];
+
 function texts(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach((v) => texts(v, out));
@@ -61,11 +74,12 @@ describe('business templates', () => {
     // Studio samples for every Business & Commerce (audit F-002, 2026-11-27),
     // Health & Medical (audit H-002) and Beauty & Personal Care type (audit F-002,
     // 2026-11-28). Other categories still share the older sample and are a follow-up.
-    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
+    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
       getShowroomTemplateSamples(t, cat).map((sample) => ({
         id: `studio:${cat}:${t}:${sample.id}`,
         health: cat === 'Health & Medical',
         beauty: cat === 'Beauty & Personal Care',
+        food: cat === 'Food & Beverage',
         // Placeholder contact details are blocked at publish (findSamplePlaceholders).
         strings: texts(Object.fromEntries(Object.entries(sample.formData).filter(([k]) => !['location', 'phone', 'email', 'whatsapp', 'facebook', 'instagram', 'telegram', 'hours'].includes(k)))),
       }))),
@@ -90,5 +104,11 @@ describe('business templates', () => {
   it('checks every Beauty & Personal Care Studio sample', () => { expect(beauty).toHaveLength(60); });
   it.each(beauty.map((t) => [t.id, t.strings] as const))('%s makes no skin, weight or results claim', (_id, strings) => {
     expect(strings.filter((s) => BEAUTY_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
+  });
+
+  const food = all.filter((t) => 'food' in t && t.food);
+  it('checks every Food & Beverage Studio sample', () => { expect(food).toHaveLength(60); });
+  it.each(food.map((t) => [t.id, t.strings] as const))('%s makes no shisha, alcohol-promotion or food health claim', (_id, strings) => {
+    expect(strings.filter((s) => FOOD_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
   });
 });

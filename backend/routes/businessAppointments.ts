@@ -40,7 +40,7 @@ import { checkDate, freeSlots, freeStaffSlots, staffForService, UTC_OFFSET, type
 
 const router = Router({ mergeParams: true });
 
-const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours';
+const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours, is_free';
 const MAX_STAFF = 30;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -104,6 +104,12 @@ function serviceFields(body: Record<string, unknown>, partial: boolean): Record<
     const d = body.deposit_amount === null || body.deposit_amount === '' ? null : Number(body.deposit_amount);
     if (d !== null && (!Number.isFinite(d) || d <= 0 || d > 10_000_000)) return { error: 'Deposit must be more than 0, or empty for "pay at the visit"' };
     out.deposit_amount = d === null ? null : Math.round(d * 100) / 100;
+  }
+  if (body.is_free !== undefined) {
+    // Free bookings (table reservations, Food audit F-005): confirmed straight away, nothing to pay.
+    if (typeof body.is_free !== 'boolean') return { error: 'is_free must be true or false' };
+    out.is_free = body.is_free;
+    if (body.is_free) { out.price = null; out.deposit_amount = null; }
   }
   if (body.deposit_hold_hours !== undefined) {
     const n = Number(body.deposit_hold_hours);

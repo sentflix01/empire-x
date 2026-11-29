@@ -158,7 +158,7 @@ function RepeaterField({ field, value, onChange }: any) {
     const next = [...items]; next.splice(idx, 1); onChange(next);
   };
 
-  const update = (idx: number, key: string, val: string) => {
+  const update = (idx: number, key: string, val: string | string[]) => {
     const next = [...items];
     next[idx] = { ...next[idx], [key]: val };
     onChange(next);
@@ -193,6 +193,20 @@ function RepeaterField({ field, value, onChange }: any) {
                     value={item[sub.key] || ""}
                     onChange={(url) => update(idx, sub.key, url)}
                   />
+                ) : sub.type === "tags" ? (
+                  <div id={`${field.key}-${idx}-${sub.key}`} role="group" aria-label={sub.label} className="flex flex-wrap gap-1.5">
+                    {(sub.options ?? []).map((opt: string) => {
+                      const chosen: string[] = Array.isArray(item[sub.key]) ? item[sub.key] : [];
+                      const on = chosen.includes(opt);
+                      return (
+                        <label key={opt} className={`flex min-h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs ${on ? "border-primary bg-primary-subtle text-primary" : "border-border"}`}>
+                          <input type="checkbox" className="sr-only" checked={on}
+                            onChange={() => update(idx, sub.key, on ? chosen.filter((x) => x !== opt) : [...chosen, opt])} />
+                          {opt}
+                        </label>
+                      );
+                    })}
+                  </div>
                 ) : sub.type === "textarea" ? (
                   <TextInput id={`${field.key}-${idx}-${sub.key}`} fieldKey={sub.key} label={sub.label} value={String(item[sub.key] ?? "")}
                     onChange={(v) => update(idx, sub.key, v)} placeholder={sub.placeholder} multiline rows={2} />

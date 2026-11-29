@@ -65,6 +65,7 @@ import { youtubeEmbedUrl } from "@/lib/youtube";
 import BookingSectionAction from '@/components/appointments/BookingSectionAction';
 import ServiceCardBook from '@/components/appointments/ServiceCardBook';
 import GiftCardsSection from '@/components/gifts/GiftCardsSection';
+import CateringSection from '@/components/food/CateringSection';
 export { youtubeEmbedUrl };
 
 /** Map for a typed address (no key needed); a saved Google "embed" link still works. */
@@ -704,6 +705,11 @@ export default function SectionRenderer({
         )}
       </div>
     );
+  }
+
+  if (s.type === "catering") {
+    // Catering request with date and guests (Food & Beverage audit F-006).
+    return <CateringSection showroomId={showroomId ?? null} title={s.cateringTitle || s.title} description={s.cateringDesc} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
   }
 
   if (s.type === "gift_cards") {

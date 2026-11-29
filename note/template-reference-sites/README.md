@@ -4,7 +4,7 @@ Two real websites for each of the 300 business types in `frontend-next/lib/busin
 
 - **How they were chosen:** real businesses of that exact type, from any country, Ethiopian where I know one. Most are well-known businesses. They are design and content references only, not endorsements.
 - **Not link-checked yet:** this cloud session can't reach outside websites, so no URL here was opened. Run `node note/template-reference-sites/check-links.mjs` on your own machine to check all 600.
-- **⚠ = less sure:** 56 links (smaller or local businesses) are the most likely to have moved or closed. Check these first.
+- **⚠ = less sure:** 54 links (smaller or local businesses) are the most likely to have moved or closed. Check these first.
 - `sites.csv` in this folder has the same data for a spreadsheet.
 
 ## How each category is reviewed
@@ -142,7 +142,7 @@ Personal Care 28 Nov 2026). Until all 300 types are done, every review separates
 | 63 | Chinese & Asian | [Din Tai Fung](https://www.dintaifungusa.com) · USA | [Wagamama](https://www.wagamama.com) · UK |
 | 64 | Vegan Restaurant | [Mildreds](https://www.mildreds.co.uk) · UK | [Crossroads Kitchen](https://www.crossroadskitchen.com) · USA |
 | 65 | Coffee Shop | [Tomoca Coffee](https://tomocacoffee.com) · Ethiopia ⚠ | [Blue Bottle Coffee](https://bluebottlecoffee.com) · USA |
-| 66 | Shisha Lounge | [Shishawi](https://www.shishawi.com) · UK ⚠ | [Kasbah Lounge](https://www.kasbahlounge.com) · USA ⚠ |
+| 66 | Lounge & Café (renamed from "Shisha Lounge", 29 Nov 2026: shisha sales are banned in Ethiopia) | [The Wolseley](https://www.thewolseley.com) · UK | [Caffè Florian](https://www.caffeflorian.com) · Italy |
 | 67 | Food Truck | [Kogi BBQ](https://kogibbq.com) · USA | [The Halal Guys](https://thehalalguys.com) · USA |
 
 ### Drinks & Desserts

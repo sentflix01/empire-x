@@ -88,7 +88,9 @@ export async function freeSlots(db: Queryable, service: ServiceRow, date: string
   const parallel = Math.max(1, Number(biz[0]?.appointment_parallel ?? 1));
   const duration = service.duration_minutes * 60_000;
   const occupied = (service.duration_minutes + service.buffer_minutes) * 60_000;
-  const step = Math.max(5 * 60_000, occupied);
+  // Places shared by many (tables, classes) start every 30 minutes at most, like restaurant bookings (Food audit F-005);
+  // places counted across overlapping bookings keep the total under capacity.
+  const step = Math.max(5 * 60_000, service.capacity > 1 ? Math.min(occupied, 30 * 60_000) : occupied);
   const earliest = now.getTime() + MIN_LEAD_MINUTES * 60_000;
   const slots: Slot[] = [];
   for (const rule of rules) {
@@ -152,7 +154,9 @@ export async function freeStaffSlots(db: Queryable, service: ServiceRow, staff: 
   );
   const duration = service.duration_minutes * 60_000;
   const occupied = (service.duration_minutes + service.buffer_minutes) * 60_000;
-  const step = Math.max(5 * 60_000, occupied);
+  // Places shared by many (tables, classes) start every 30 minutes at most, like restaurant bookings (Food audit F-005);
+  // places counted across overlapping bookings keep the total under capacity.
+  const step = Math.max(5 * 60_000, service.capacity > 1 ? Math.min(occupied, 30 * 60_000) : occupied);
   const earliest = now.getTime() + MIN_LEAD_MINUTES * 60_000;
   // A person with their own hours works only those; otherwise the business's booking hours.
   const { rows: ownToday } = await db.query<{ staff_id: string; start_time: string; end_time: string }>(

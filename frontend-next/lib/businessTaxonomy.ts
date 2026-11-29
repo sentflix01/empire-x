@@ -69,7 +69,7 @@ const SUBCATEGORIES: Record<string, { desc: string; subcategories: BusinessSubca
     desc: 'Restaurants, cafés, food shops and supply',
     subcategories: [
       { key: 'restaurants-cafes', label: 'Restaurants & Cafés', keywords: ['restaurant', 'cafe', 'injera', 'kitfo', 'buna', 'burger'], layouts: ['menu', 'full_site', 'landing'],
-        types: ['Ethiopian Restaurant', 'Pizza & Italian', 'Chinese & Asian', 'Vegan Restaurant', 'Coffee Shop', 'Shisha Lounge', 'Food Truck'] },
+        types: ['Ethiopian Restaurant', 'Pizza & Italian', 'Chinese & Asian', 'Vegan Restaurant', 'Coffee Shop', 'Lounge & Café', 'Food Truck'] },
       { key: 'drinks-desserts', label: 'Drinks & Desserts', keywords: ['cake', 'bread', 'juice', 'beer', 'tej bet'], layouts: ['menu', 'catalog', 'landing'],
         types: ['Juice Bar', 'Smoothie Bar', 'Ice Cream Shop', 'Bakery & Pastry', 'Craft Brewery', 'Tej & Traditional'] },
       { key: 'catering-delivery-classes', label: 'Catering, Delivery & Classes', keywords: ['wedding food', 'lunch box', 'takeaway', 'cooking'], layouts: ['booking', 'menu', 'full_site'],

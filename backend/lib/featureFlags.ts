@@ -71,6 +71,10 @@ const DEFAULT_FLAGS = {
   appointment_staff: { enabled: true, rollout: 100, description: 'Owners list staff with their services and days; visitors choose a stylist or anyone available, each with their own free times (Beauty F-003). Off: one shared calendar' },
   appointment_deposits: { enabled: true, rollout: 100, description: 'A service can ask for a deposit paid directly to the business; unpaid deposits release the time after a short hold. Bookings without a deposit are paid at the visit (Beauty F-004). Off: the full price is due as before' },
   gift_cards: { enabled: true, rollout: 100, description: 'Owners sell gift cards and packages of visits; a code is issued when the owner confirms payment and redeemed at the visit (Beauty F-005). Off: hidden' },
+  food_starter_content: { enabled: true, rollout: 100, description: 'Studio starts each Food & Beverage type on its own menu or products, with dish labels, no shisha and no alcohol promotion (Food F-001, F-003, F-008). Off: the older shared sample' },
+  menu_ordering: { enabled: true, rollout: 100, description: 'Visitors add several dishes from a site menu to one order at the menu prices, with pickup or delivery (Food F-002). Off: one-dish requests the owner prices' },
+  order_times: { enabled: true, rollout: 100, description: 'Menu orders ask when to collect or deliver, from the site\'s opening hours after the preparation time; nothing is ordered while closed (Food F-004). Off: no time asked' },
+  catering_requests: { enabled: true, rollout: 100, description: 'The Catering request section sends a request with the event date and number of guests, priced by the owner (Food F-006). Off: the section shows nothing' },
   appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
 } as const satisfies Record<string, FlagDefinition>;
 

@@ -26,6 +26,10 @@ const ROUTES = {
   'appointment-staff': 'appointment_staff',
   'appointment-deposits': 'appointment_deposits',
   'gift-cards': 'gift_cards',
+  'food-starter-content': 'food_starter_content',
+  'menu-ordering': 'menu_ordering',
+  'order-times': 'order_times',
+  'catering-requests': 'catering_requests',
   'appointment-reminders': 'appointment_reminders',
 };
 

@@ -84,7 +84,7 @@ describe('profile pages', () => {
 });
 
 describe('shop structured data (audit F-008)', () => {
-  it.each(['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care'])('maps every %s type to a schema.org type', async (cat) => {
+  it.each(['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage'])('maps every %s type to a schema.org type', async (cat) => {
     const { BUSINESS_TAXONOMY } = await import('@/lib/businessTaxonomy');
     const { SCHEMA_TYPE_FOR } = await import('@/lib/sharePreview');
     const types = BUSINESS_TAXONOMY.find((c) => c.name === cat)!.subcategories.flatMap((s) => s.types);
@@ -107,6 +107,15 @@ describe('shop structured data (audit F-008)', () => {
     expect((await showroomJsonLd('calm'))?.['@type']).toBe('DaySpa');
   });
 
+  it('uses food types for restaurants, cafés and bakeries (Food audit F-009)', async () => {
+    stubPreview(200, { title: 'Habesha', business_name: 'Habesha', business_type: 'Ethiopian Restaurant' });
+    expect((await showroomJsonLd('habesha'))?.['@type']).toBe('Restaurant');
+    stubPreview(200, { title: 'Buna', business_name: 'Buna', business_type: 'Coffee Shop' });
+    expect((await showroomJsonLd('buna'))?.['@type']).toBe('CafeOrCoffeeShop');
+    stubPreview(200, { title: 'Crumb', business_name: 'Crumb', business_type: 'Bakery & Pastry' });
+    expect((await showroomJsonLd('crumb'))?.['@type']).toBe('Bakery');
+  });
+
   it('uses the specific type with public phone, address, pin and opening hours', async () => {
     stubPreview(200, {
       title: 'Desta Electronics', business_name: 'Desta Electronics', business_type: 'Electronics & Appliances',
@@ -123,7 +132,7 @@ describe('shop structured data (audit F-008)', () => {
   });
 
   it('leaves out what the owner keeps private, and keeps LocalBusiness for other types', async () => {
-    stubPreview(200, { title: 'Cafe', business_name: 'Cafe', business_type: 'Coffee Shop', telephone: null, address: null, geo: null, opening_hours: [] });
+    stubPreview(200, { title: 'Fixit', business_name: 'Fixit', business_type: 'Plumbing Service', telephone: null, address: null, geo: null, opening_hours: [] });
     const data = await showroomJsonLd('cafe');
     expect(data?.['@type']).toBe('LocalBusiness');
     expect(data).not.toHaveProperty('telephone');
