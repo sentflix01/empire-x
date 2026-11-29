@@ -222,7 +222,7 @@ try {
               if (booked) {
                 const { rows: [o] } = await pool.query(`SELECT o.id, o.status, o.deposit_amount, s.display_name FROM orders o LEFT JOIN appointment_staff s ON s.id=o.staff_id WHERE o.seller_id=$1 AND o.product_type='appointment' ORDER BY o.created_at DESC LIMIT 1`, [owner.id]);
                 note(site.key, 'booking stored with stylist', o?.display_name ?? 'none');
-                note(site.key, 'booking status (deposit → awaiting_payment, none → requested)', o?.status, `deposit ${o?.deposit_amount ?? 'none'}`);
+                note(site.key, 'booking status (deposit → awaiting_payment, none → confirmed, paid at the visit)', o?.status, `deposit ${o?.deposit_amount ?? 'none'}`);
                 if (o?.status === 'awaiting_payment') {
                   const conf = await api(owner, 'POST', `/api/direct-orders/${o.id}/confirm-payment`);
                   note(site.key, 'owner confirms the deposit', conf.status);
@@ -233,17 +233,38 @@ try {
           await page.keyboard.press('Escape');
         }
         if (AFTER && giftOfferId) {
-          const buy = await api(null, 'POST', '/api/direct-orders/gifts', { offer_id: giftOfferId, buyer_name: 'Gift Buyer', buyer_phone: '+251911555666', buyer_email: `gift-${tag}@example.test`, recipient_name: 'Friend' });
-          note(site.key, 'guest buys a gift card', buy.status);
-          const orderId = buy.body?.order?.id;
-          if (orderId) {
-            const conf = await api(owner, 'POST', `/api/direct-orders/${orderId}/confirm-payment`);
-            const { rows: [g] } = await pool.query('SELECT id, code_last4, balance FROM gift_codes WHERE order_id=$1', [orderId]);
-            note(site.key, 'gift code issued when the owner confirms payment', !!g, `confirm ${conf.status}`);
-            const code = conf.body?.gift_code ?? null; // returned once to the owner screen for testing only when NODE_ENV!=production
-            if (code) {
+          // The guest buys through the site's gift section.
+          const buyBtn = page.getByTestId('buy-gift').first();
+          note(site.key, 'gift card offered with a Buy button', await visible(buyBtn, 8000));
+          if (await buyBtn.count()) {
+            await buyBtn.scrollIntoViewIfNeeded();
+            await buyBtn.click();
+            const gdlg = page.getByRole('dialog').first();
+            await gdlg.getByLabel('Name').fill('Gift Buyer');
+            await gdlg.getByLabel('Phone').fill('+251911555666');
+            await gdlg.getByLabel('Email').fill(`gift-${tag}@example.test`);
+            await gdlg.getByLabel('For (optional)').fill('Friend');
+            await gdlg.getByRole('button', { name: 'Order and pay the business' }).click();
+            note(site.key, 'guest orders a gift card', await visible(gdlg.getByRole('link', { name: 'Open my order' }), 10000));
+            await page.screenshot({ path: path.join(OUT, `${site.key}-gift-1440.png`) });
+            await page.keyboard.press('Escape');
+          }
+          const { rows: [go] } = await pool.query(`SELECT id FROM orders WHERE seller_id=$1 AND product_type='gift' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+          if (go) {
+            const conf = await api(owner, 'POST', `/api/direct-orders/${go.id}/confirm-payment`);
+            const { rows: [g] } = await pool.query('SELECT id, code_last4, balance FROM gift_codes WHERE order_id=$1', [go.id]);
+            note(site.key, 'gift code issued when the owner confirms payment', !!g, `confirm ${conf.status} ${conf.body?.gift_code_issued}`);
+            if (g) {
+              // The code itself is only emailed (the local mailer logs no body): give this local test code a known value,
+              // standing in for the buyer reading the email.
+              const pick = (n) => Array.from(crypto.randomBytes(n), (b) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+              const code = `TEST-${pick(4)}-${pick(4)}`;
+              const hash = crypto.createHash('sha256').update(`gift:${code.replace(/[^A-Z0-9]/g, '')}`).digest('hex');
+              await pool.query('UPDATE gift_codes SET code_hash=$2 WHERE id=$1', [g.id, hash]);
               const use = await api(owner, 'POST', `/api/businesses/${bizId}/gift-codes/redeem`, { code, amount: 400 });
-              note(site.key, 'owner redeems 400 ETB of the gift card', use.status, JSON.stringify(use.body).slice(0, 160));
+              note(site.key, 'owner redeems 400 ETB of the gift card', use.status, `balance left ${use.body?.code?.balance}`);
+              const over = await api(owner, 'POST', `/api/businesses/${bizId}/gift-codes/redeem`, { code, amount: 700 });
+              note(site.key, 'taking more than is left is refused', over.status, over.body?.error ?? '');
             }
           }
         }

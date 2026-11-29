@@ -86,11 +86,11 @@ lists are rare (research §1).
 
 | Subcategory | Before (build / get booked or paid) | After (see IMPLEMENTATION.md) |
 |---|---|---|
-| Hair & Barber | 2 / 2 | — |
-| Skin, Nails & Makeup | 2 / 2 | — |
-| Body & Wellness | 2 / 2 | — |
-| Beauty Products | 2 / 3 (shop checkout works) | — |
-| Style & Training | 2 / 2 | — |
+| Hair & Barber | 2 / 2 | 4 / 4 (stylist, deposit, gift cards) |
+| Skin, Nails & Makeup | 2 / 2 | 4 / 4 |
+| Body & Wellness | 2 / 2 | 4 / 4 (packages of sessions) |
+| Beauty Products | 2 / 3 (shop checkout works) | 4 / 3 (gift cards; products as before) |
+| Style & Training | 2 / 2 | 4 / 3 (consultation booking; course seats not counted yet) |
 
 ## 6. Recommendations
 

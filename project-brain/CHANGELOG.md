@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-11-29 — Beauty & Personal Care audit; stylists, deposits, gift cards
+
+- Registered the Beauty & Personal Care audit (`note/2026-11-28-beauty-personal-care-audit/`) and its decisions (DECISIONS 2026-11-28: two kinds of builder; Beauty & Personal Care booking, deposits and gift cards).
+- Added the builder-B plan for Health & Medical and Beauty & Personal Care to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a (planned, not built).
+
 ## 2026-11-28 — Health & Medical audit and appointment booking
 
 - Registered the Health & Medical audit (`note/2026-11-28-health-medical-audit/`) and its decision (DECISIONS 2026-11-28, service-only reviews and booking without health details).

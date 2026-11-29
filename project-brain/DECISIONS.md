@@ -1339,6 +1339,22 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-11-28 — Beauty & Personal Care: choose a stylist, optional deposits, gift cards and packages
+
+- **Status:** Accepted (owner, 28 Nov 2026: "Choose a stylist", "Optional deposit", "Strict for those types", batch "as you recommended" with stylist booking, deposits, gift cards and packages, portfolio from photos)
+- **Decision owner:** Project owner
+- **Finding:** Beauty & Personal Care audit (`note/2026-11-28-beauty-personal-care-audit/REPORT.md`, F-001 to F-011). All 30 types shared one generic sample; clients could not choose a stylist; pay-at-the-salon visits were shown as unpaid; no gift cards; service cards said "Buy Now"; generic search data.
+- **Decision (builder A, implemented):**
+  - **Choose a stylist.** Staff have a display name only, the services they do and optional own hours (otherwise the booking hours). Visitors pick a person or "anyone available"; "anyone" goes to the free person with the fewest bookings that day, inside the booking lock. Generic, so clinics can use it for doctors.
+  - **Deposits and paying at the visit.** A service may ask for a deposit, paid to the business directly and held 1–24 hours (never past an hour before the visit); an unpaid deposit releases the time. **Without a deposit a priced booking starts `confirmed`** (time held, paid at the visit, the guest may cancel). The plan first said `requested`; `confirmed` was chosen because `requested` tells the client the price is not set, and `confirmed` already works with Attended, No-show and reminders. This changes Health bookings too while `appointment_deposits` is on; off restores the full-price wait.
+  - **Gift cards and packages.** Sold through the direct-order flow; one code per order is issued when the owner confirms payment and emailed. Only its SHA-256 hash and last 4 characters are stored; re-sending replaces it. The owner redeems at the visit; a code can never be overdrawn. No online redemption yet.
+  - **Strict for medical-adjacent types.** No skin-lightening, weight or result wording in any Beauty sample (claims test over all 60); service-only reviews also for Weight Loss, Body Sculpting and Cosmetic Dentistry, which also never get a before & after sample.
+  - **Client photos:** the gallery and before & after editors remind owners to post client photos only with permission. The platform does not record that consent.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a (scopes for staff, slots, bookings and gift offers; no scope ever returns a gift code).
+- **Flags (all on, switchable without a deploy):** `beauty_starter_content`, `appointment_staff`, `appointment_deposits`, `gift_cards`; `health_service_reviews` now also covers the three types above.
+- **Not decided here (owner):** a legal check of cosmetics advertising (no cosmetics claim list was found in Proclamation 1112/2019 or EFDA guidance); recording client photo consent in the platform; monthly memberships; online gift redemption; staff photos in booking; order retention for health-revealing bookings (still open from Health).
+- **Consequences:** Code: `backend/db/migrate95.js`, `backend/lib/slotAvailability.ts`, `backend/lib/giftCodes.ts`, `backend/routes/businessAppointments.ts`, `backend/routes/giftCards.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/beautyStarterContent.ts`, `frontend-next/components/appointments/*`, `frontend-next/components/gifts/*`. Tests: `backend/test/db/appointmentStaff.db.test.js`, `appointmentDeposits.db.test.js`, `giftCards.db.test.js`, `frontend-next/test/business/beautyStarterContent.test.ts`, `test/gifts/giftCards.test.tsx`. API: `docs/backend/API.md`.
+
 ### 2026-11-28 — Health & Medical: service-only reviews, appointment booking without health details
 
 - **Status:** Accepted (owner, 28 Nov 2026: "Service-only reviews", "No health details", build all recommended items)

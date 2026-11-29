@@ -168,6 +168,50 @@ app is reviewed before it is listed, and an uninstall removes it cleanly.
 8. **Plan limits:** are API calls, webhooks and apps per plan, given the
    existing `checkTierLimit('api_keys' | 'webhooks')`?
 
+## 7a. Category needs (builder B, plan only)
+
+Each category review (`project-brain/DECISIONS.md`, "Category template reviews: two kinds of builder") builds what the
+no-code owner (A) needs and records here what a skilled developer or enterprise (B) would need. Nothing in this section
+is built yet. It reuses the data A already has, through `/api/v1` scopes, so B never gets a second set of rules.
+
+### Health & Medical (review 2026-11-28, `note/2026-11-28-health-medical-audit/`)
+
+- **What B would build:** a clinic chain's booking app across branches; a lab's test catalogue with home-collection
+  booking; a gym's class app.
+- **Scopes (read):** `services:read` (bookable services, durations, prices), `slots:read` (free times only, never
+  how full a business is). **Write:** `bookings:write`, through the same server-side lock and recount as
+  `POST /api/direct-orders/appointments`, so an app can never double-book.
+- **Webhooks:** `booking.created`, `booking.cancelled`, `booking.attended`, `booking.no_show`, `booking.reminder_sent`.
+- **Limits:** no health details in any scope, same as A (owner decision 2026-11-28). Reviews stay service-only, so an
+  app cannot publish outcome testimonials. Online lab results are health data and would need a separate owner and legal
+  decision before any scope exists.
+- **Open questions:** who is responsible for a third-party health app's content; does an app that books for a clinic
+  need its own data-processing agreement (§7.4)?
+
+### Beauty & Personal Care (review 2026-11-28, `note/2026-11-28-beauty-personal-care-audit/`)
+
+- **What B would build:** a salon chain's booking app where clients pick a stylist across branches; a spa's
+  membership app; a cosmetics brand's shop landing page in the feed.
+- **Scopes (read):** `staff:read` (display names and the services each person does, never more),
+  `slots:read?staff_id=`, `gift_offers:read`. **Write:** `bookings:write` with `staff_id` or `any` (the same
+  "fewest bookings that day" rule inside the lock), `gift_orders:write` (an order paid to the business; the code is
+  still issued only when the owner confirms payment).
+- **Gift codes:** no scope ever returns a code; apps may read a code's balance only when the client types it in the
+  app and the business has granted `gift_codes:check`. Redeeming stays an owner action.
+- **Deposits:** apps show the deposit the server computes; they never set or change it. Money still goes to the
+  business directly (`openCheckout`, §7.3).
+- **Webhooks:** `booking.created` (with `staff_id`), `deposit.confirmed`, `deposit.released`, `gift.issued`,
+  `gift.redeemed`.
+- **Limits:** the same claims rules as A (no skin lightening, weight or result claims); service-only reviews for
+  Weight Loss, Body Sculpting and Cosmetic Dentistry; no client photos without the client's consent.
+- **Open questions:** revenue share on gift cards sold inside apps (§7.2); whether a membership (a monthly plan)
+  becomes a platform feature for A first or stays app-only.
+
+### Phase placement
+
+These scopes and webhooks land in **B1** (read) and **B3** (write, consent) of §5. They need nothing new in the
+database: they reuse migrate94 and migrate95.
+
 ## 8. Next step
 
 Answer the questions in §7, then start B0. It fixes two features owners can
