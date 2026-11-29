@@ -1339,6 +1339,24 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-11-29 — Food & Beverage: menu basket, ready times, tables, catering; no shisha; alcohol plainly with 18+
+
+- **Status:** Accepted (owner, 29 Nov 2026: "Rename to Lounge & Café", "Plain listing + 18+ note", "Menu basket", batch "do all as you recommended" with table reservations, order times and hours, catering requests, dietary and allergen tags)
+- **Decision owner:** Project owner
+- **Finding:** Food & Beverage audit (`note/2026-11-29-food-beverage-audit/REPORT.md`, F-001 to F-010). Ordering a dish was a one-dish request the owner priced by hand; no ready times, tables, catering requests or labels; the "Shisha Lounge" type advertised a product whose sale is banned; alcohol had no age note; all 30 types shared one sample with no menu.
+- **Decision (builder A, implemented):**
+  - **Menu basket.** Several dishes in one order, **priced by the server from the published menu**; only plain prices can be ordered at that price ("From …" stays a request); a dish linked to a product uses the product's price. Pickup or the business's delivery areas; one order with lines. Paid to the business directly (transfer, on collection or on delivery): the platform never holds money, and no payment account is required for menu orders.
+  - **Ready times** from the site's opening hours, every 15 minutes, today and tomorrow, after the owner's preparation time (default 30 minutes); nothing can be ordered for a closed time. Without an hours section, "as soon as possible".
+  - **Tables** are free bookings (`is_free`), confirmed straight away, with a party size; places per time are seats. Group services now start every 30 minutes.
+  - **Catering requests** carry the event date and guests and are priced by the owner like any request.
+  - **No shisha:** the type "Shisha Lounge" is now "Lounge & Café" (migrate96 moves existing businesses; old template links open the new type); the claims test refuses shisha wording.
+  - **Alcohol:** drinks listed plainly, labelled "Alcohol 18+", with "Alcohol is sold to adults 18 and over only" on the menu; alcohol types get no offer section; the claims test refuses happy hour, free drinks and similar.
+  - **Labels** (fasting/vegan, vegetarian, spicy, contains nuts/gluten/dairy/egg, alcohol 18+) are the owner's own statement, with a fasting filter on the menu; the platform does not certify them.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Food & Beverage".
+- **Flags (all on):** `food_starter_content`, `menu_ordering`, `order_times`, `catering_requests`.
+- **Not decided here (owner):** a legal check of the current alcohol advertising rules (sources differ, research §3); whether alcohol may be ordered for delivery; B2B minimum orders for wholesale; order retention.
+- **Consequences:** Code: `backend/db/migrate96.js`, `backend/lib/menuOrders.ts`, `backend/lib/checkoutPricing.ts` (`priceExtras`), `backend/routes/directOrders.ts`, `frontend-next/lib/foodStarterContent.ts`, `frontend-next/lib/dishTags.ts`, `frontend-next/components/food/*`. Tests: `backend/test/db/menuOrders.db.test.js`, `backend/test/db/foodRequests.db.test.js`, `backend/__tests__/menuOrders.test.ts`, `frontend-next/test/food/menuOrdering.test.tsx`, `frontend-next/test/business/foodStarterContent.test.ts`. API: `docs/backend/API.md`.
+
 ### 2026-11-28 — Beauty & Personal Care: choose a stylist, optional deposits, gift cards and packages
 
 - **Status:** Accepted (owner, 28 Nov 2026: "Choose a stylist", "Optional deposit", "Strict for those types", batch "as you recommended" with stylist booking, deposits, gift cards and packages, portfolio from photos)

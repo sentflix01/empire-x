@@ -74,11 +74,11 @@ errors (F-010).
 
 | Subcategory | Before (build / take orders) | After (see IMPLEMENTATION.md) |
 |---|---|---|
-| Restaurants & Cafés | 2 / 1 | — |
-| Drinks & Desserts | 2 / 1 | — |
-| Catering, Delivery & Classes | 2 / 1 | — |
-| Food Shops | 2 / 3 (product checkout works) | — |
-| Wholesale & Supply | 2 / 2 | — |
+| Restaurants & Cafés | 2 / 1 | 4 / 4 (basket, ready time, tables) |
+| Drinks & Desserts | 2 / 1 | 4 / 4 (cakes "From …" stay a request) |
+| Catering, Delivery & Classes | 2 / 1 | 4 / 4 (catering requests with date and guests) |
+| Food Shops | 2 / 3 (product checkout works) | 4 / 3 (products as before) |
+| Wholesale & Supply | 2 / 2 | 4 / 2 (B2B minimums are a later batch) |
 
 ## 6. Recommendations
 

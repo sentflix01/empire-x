@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-11-29 — Food & Beverage audit; menu basket, ready times, tables, catering
+
+- Registered the Food & Beverage audit (`note/2026-11-29-food-beverage-audit/`) and its decision (DECISIONS 2026-11-29).
+- Added the builder-B plan for Food & Beverage to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a (planned, not built).
+- Registered the review of the first three batches (`note/2026-11-29-category-batches-review.md`).
+
 ## 2026-11-29 — Beauty & Personal Care audit; stylists, deposits, gift cards
 
 - Registered the Beauty & Personal Care audit (`note/2026-11-28-beauty-personal-care-audit/`) and its decisions (DECISIONS 2026-11-28: two kinds of builder; Beauty & Personal Care booking, deposits and gift cards).

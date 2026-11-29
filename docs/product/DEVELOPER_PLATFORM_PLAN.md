@@ -207,6 +207,27 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
 - **Open questions:** revenue share on gift cards sold inside apps (§7.2); whether a membership (a monthly plan)
   becomes a platform feature for A first or stays app-only.
 
+### Food & Beverage (review 2026-11-29, `note/2026-11-29-food-beverage-audit/`)
+
+- **What B would build:** a restaurant chain's ordering app across branches; a kitchen display that shows new orders by
+  ready time; a link to the restaurant's own POS; a delivery partner (rider) integration; a cloud kitchen's brand sites.
+- **Scopes (read):** `menu:read` (the published menu, dish labels and fixed prices), `order_times:read`.
+  **Write:** `menu_orders:write`, priced only by the server from the published menu, exactly as for A (an app can never
+  set a price); `orders:status` for kitchen states (preparing, ready, out for delivery).
+- **Webhooks:** `menu_order.created` (lines, ready time, pickup or delivery area), `menu_order.paid`,
+  `menu_order.cancelled`, `catering_request.created`, `table_booking.created`.
+- **POS and delivery partners:** POS sync reads orders and writes back states; a rider integration reads the delivery
+  area and address only for orders the business hands to it, with the customer told who delivers.
+- **Limits:**
+  - no shisha anywhere (Proclamation 1112/2019)
+  - alcohol listed plainly with the 18+ note, and no alcohol promotion or discounts in apps either
+  - fasting and allergen labels are the business's own statement, which apps show as written
+  - money still goes to the business directly (§7.3)
+- **Open questions:**
+  - may apps offer alcohol for delivery at all (an age check at the door)?
+  - revenue share on orders placed in apps (§7.2)
+  - who answers for a third-party kitchen app's mistakes
+
 ### Phase placement
 
 These scopes and webhooks land in **B1** (read) and **B3** (write, consent) of §5. They need nothing new in the

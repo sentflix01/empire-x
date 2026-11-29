@@ -582,6 +582,29 @@ Booking is on the direct-order flow (`backend/routes/directOrders.ts`):
   (never past an hour before the visit, at least 15 minutes), then released by the expiry job; no deposit starts
   `confirmed` (paid at the visit; the guest can still cancel). Orders show `staff_name` and `deposit_amount`.
 
+### Menu orders, catering requests and tables (Food & Beverage audit 2026-11-29)
+On the direct-order flow (`backend/routes/directOrders.ts`, `backend/lib/menuOrders.ts`, migrate96); builder A:
+- `GET /api/direct-orders/menu/times?showroom_id=` (flag `order_times`): ready times every 15 minutes inside the published
+  site's `hours` section (Addis Ababa time), today and tomorrow, after the business's `order_prep_minutes` (default 30).
+  `{ times: [iso…] | null, prep_minutes }`; `null` means no hours section ("as soon as possible").
+- `POST /api/direct-orders/menu/quote` and `POST /api/direct-orders/menu` (flag `menu_ordering`)
+  `{ showroom_id, items: [{ dish, group?, quantity }], delivery_method?, delivery_zone_id?, ready_at?, coupon_code?,
+  buyer_name, buyer_phone, buyer_email, delivery_address?, notes? }`. Prices come from the published menu: only plain
+  prices ("180 ETB") can be ordered (**422 `PRICE_ON_REQUEST`** for "From …" or "Get Quote"); a dish linked to a product
+  uses the product's price; a dish no longer on the menu is **422 `NOT_ON_MENU`**. Coupon and delivery fee are priced as
+  for products. With `order_times` on and an hours section: **422 `READY_TIME_REQUIRED`**, **`READY_TIME_INVALID`** or
+  **`CLOSED`**. At a shop with delivery areas a choice is required (**`DELIVERY_REQUIRED`**). The order is
+  `product_type: 'menu'`, `awaiting_payment` (paid to the business by transfer, on collection or on delivery), with
+  `order_items` lines, `ready_at` and `showroom_id`, and is held until 6 hours after `ready_at`. No payment account is
+  required.
+- `POST /api/direct-orders/catering` (flag `catering_requests`) `{ showroom_id, event_date (today to 2 years), guest_count,
+  details, buyer_* }`: only for a published site with a `catering` section; a `requested` order with `event_date` and
+  `guest_count`, priced by the owner with `set-price`.
+- Table reservations: `POST /api/businesses/:businessId/services` takes `is_free` (no price, no deposit). A free booking is
+  `confirmed` with `total_price` 0. Services with more than one place per time start every 30 minutes; places are counted
+  across overlapping bookings (seats for tables).
+- `GET/PUT /api/businesses/:businessId/delivery` also carry `order_prep_minutes` (0–1440).
+
 ### Gift cards and packages (Beauty & Personal Care audit 2026-11-28, flag `gift_cards`)
 Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftCards.ts`):
 - `GET /gift-offers`: public, active offers (`kind` `gift_card` with `value`, or `package` with `visits` and an optional

@@ -9,7 +9,8 @@
  * never keys. A field the form no longer shows becomes "hidden" so saved
  * values are kept (see serializeShowroomSections).
  */
-import { DISH_TAGS } from "@/lib/dishTags";
+// Relative, not "@/": the backend parity test loads this file too.
+import { DISH_TAGS } from "./dishTags";
 
 export interface RepeaterItemField {
   key: string;

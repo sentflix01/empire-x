@@ -71,6 +71,7 @@ maintains them.
 | Business & Commerce selling (starter content, checkout) | `project-brain/DECISIONS.md` (2026-11-28) | `note/2026-11-27-business-commerce-audit/`, `docs/backend/API.md` (direct orders), `docs/product/FEATURE_FLAGS.md` |
 | Health & Medical: appointment booking, service-only reviews | `project-brain/DECISIONS.md` (2026-11-28, Health & Medical) | `note/2026-11-28-health-medical-audit/`, `docs/backend/API.md` (Appointments), `docs/product/FEATURE_FLAGS.md` |
 | Beauty & Personal Care: stylists, deposits, gift cards and packages | `project-brain/DECISIONS.md` (2026-11-28, Beauty & Personal Care; two kinds of builder) | `note/2026-11-28-beauty-personal-care-audit/`, `docs/backend/API.md` (Staff and deposits; Gift cards), `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a |
+| Food & Beverage: menu basket, ready times, tables, catering, no shisha | `project-brain/DECISIONS.md` (2026-11-29, Food & Beverage) | `note/2026-11-29-food-beverage-audit/`, `docs/backend/API.md` (Menu orders), `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a |
 | System architecture | `docs/architecture/C4.md` | `docs/architecture/ADR.md`, `docs/architecture/SEQUENCE_DIAGRAMS.md`, `docs/architecture/ERD.md`, `docs/architecture/DATA_FLOW.md` |
 | Security and privacy | `SECURITY.md` | `docs/architecture/THREAT_MODEL.md`, `docs/backend/SECURITY.md`, `docs/best-practice/security.md` |
 | Backend/API | `docs/backend/API_REFERENCE.md` | `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/backend/PAYMENT_INTEGRATION.md`, `backend/` source and tests |

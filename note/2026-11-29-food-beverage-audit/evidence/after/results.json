@@ -1,0 +1,440 @@
+[
+  {
+    "site": "template:Ethiopian Restaurant",
+    "check": "Starter shows generic \"Signature Plate / Family Combo / Fresh Drink\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Ethiopian Restaurant",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Ethiopian Restaurant",
+    "check": "Starter mentions shisha or hookah",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Shop",
+    "check": "Starter shows generic \"Signature Plate / Family Combo / Fresh Drink\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Shop",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Shop",
+    "check": "Starter mentions shisha or hookah",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Lounge & Café",
+    "check": "Starter shows generic \"Signature Plate / Family Combo / Fresh Drink\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Lounge & Café",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Lounge & Café",
+    "check": "Starter mentions shisha or hookah",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "owner adds table booking (free, 20 seats per time)",
+    "value": 201,
+    "detail": "{\"service\":{\"id\":\"4023bb3d-2f86-477d-b9d7-6827fd8aff24\",\"business_id\":\"1b11bbdf-e926-4c49-9f87-3ab6561ea632\",\"name\":\"Table reservation\",\"des"
+  },
+  {
+    "site": "restaurant",
+    "check": "owner sets table hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "restaurant",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "search data type",
+    "value": "Restaurant",
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "dish labels shown (fasting, spicy, allergens)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "menu can add several dishes to one order",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "basket bar shows the items",
+    "value": true,
+    "detail": "View order · 3 items1,220 ETB"
+  },
+  {
+    "site": "restaurant",
+    "check": "pickup time offered",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "full price shown before ordering",
+    "value": "1,220",
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "guest places a multi-dish order",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "order stored with lines, ready time and menu prices",
+    "value": "awaiting_payment · 2 lines · 1220.00 ETB · ready yes",
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "table booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "guest must sign in to book a table",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "number of people asked",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "table for 4 booked (free, confirmed)",
+    "value": "confirmed · 4 people · 0.00 ETB",
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "coffee",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "coffee",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "search data type",
+    "value": "CafeOrCoffeeShop",
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "dish labels shown (fasting, spicy, allergens)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "menu can add several dishes to one order",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "basket bar shows the items",
+    "value": true,
+    "detail": "View order · 3 items160 ETB"
+  },
+  {
+    "site": "coffee",
+    "check": "pickup time offered",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "full price shown before ordering",
+    "value": "160",
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "guest places a multi-dish order",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "order stored with lines, ready time and menu prices",
+    "value": "awaiting_payment · 2 lines · 160.00 ETB · ready yes",
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "bakery",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "bakery",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "search data type",
+    "value": "Bakery",
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "dish labels shown (fasting, spicy, allergens)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "menu can add several dishes to one order",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "Order on a dish asks the seller to set the price",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "guest must sign in to order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "basket bar shows the items",
+    "value": true,
+    "detail": "View order · 3 items375 ETB"
+  },
+  {
+    "site": "bakery",
+    "check": "pickup time offered",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "full price shown before ordering",
+    "value": "375",
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "guest places a multi-dish order",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "order stored with lines, ready time and menu prices",
+    "value": "awaiting_payment · 2 lines · 375.00 ETB · ready yes",
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "catering",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "catering",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "search data type",
+    "value": "FoodEstablishment",
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "catering request form (date, guests)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "catering request stored (requested, guests, date)",
+    "value": "requested · 120 guests · date set",
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "tej",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "tej",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "search data type",
+    "value": "BarOrPub",
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "dish labels shown (fasting, spicy, allergens)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "menu can add several dishes to one order",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "alcohol 18+ note shown",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "basket bar shows the items",
+    "value": true,
+    "detail": "View order · 3 items580 ETB"
+  },
+  {
+    "site": "tej",
+    "check": "pickup time offered",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "full price shown before ordering",
+    "value": "580",
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "guest places a multi-dish order",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "order stored with lines, ready time and menu prices",
+    "value": "awaiting_payment · 2 lines · 580.00 ETB · ready yes",
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

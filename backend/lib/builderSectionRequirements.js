@@ -9,6 +9,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'delivery', 'certifications', 'brands', 'event_schedule',
     // feed announcement bar (scrolling ticker on the business feed card)
     'feed_ticker',
+    // catering request with event date and guests (Food & Beverage audit F-006)
+    'catering',
   ]),
   premium: Object.freeze([
     'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',
