@@ -29,10 +29,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 // ─── Mock react-i18next ──────────────────────────────────────────────────────
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-  initReactI18next: { type: '3rdParty', init: vi.fn() },
-}));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 // ─── Mock @/lib/api/auth ─────────────────────────────────────────────────────────
 vi.mock('@/lib/api/auth', () => ({

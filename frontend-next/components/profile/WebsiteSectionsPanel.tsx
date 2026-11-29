@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Loader2, Save, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { entities } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import BuilderForm from '@/components/showroom/BuilderForm';
@@ -36,6 +37,7 @@ const studioCreateHref = (category?: string) => {
  * published site. Adding, removing or reordering sections stays in Studio.
  */
 export default function WebsiteSectionsPanel({ businessCategory }: Props) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [sites, setSites] = useState<Site[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -86,11 +88,11 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
       const updated = await entities.Showroom.update(site.id, changes) as unknown as Site | null;
       setSites((prev) => (prev ?? []).map((s) => (s.id === site.id ? { ...s, ...(updated ?? {}), sections } : s)));
       setSavedFields(fields);
-      toast.success('Website updated');
+      toast.success(t('website.updated'));
     } catch (err) {
       // The API client rejects with the response body, e.g. { error, message } for a plan limit (402).
       const body = err as { message?: string; error?: string } | null;
-      toast.error(body?.message || body?.error || 'Could not update your website. Try again.');
+      toast.error(body?.message || body?.error || t('website.updateFailed'));
     } finally {
       setSaving(false);
     }
@@ -99,7 +101,7 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
   if (!user?.id || sites === null) {
     return (
       <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading your website…
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t('website.loading')}
       </div>
     );
   }
@@ -110,21 +112,21 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <BrandLogo className="h-4 w-4" /> {draft ? 'Your website is a draft' : 'No published website yet'}
+              <BrandLogo className="h-4 w-4" /> {draft ? t('website.isDraft') : t('website.nonePublished')}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {loadError
-                ? 'We could not load your website. Refresh to try again.'
+                ? t('website.loadFailed')
                 : draft
-                  ? 'Finish and publish it in Showroom Studio. Once it is live, you can edit its sections here.'
-                  : 'Build your website in Showroom Studio. Once it is published, you can edit its sections here.'}
+                  ? t('website.finishDraft')
+                  : t('website.buildHint')}
             </p>
           </div>
           <Link
             href={draft ? `/showroom/create?edit=${draft.id}` : studioCreateHref(businessCategory)}
             className="inline-flex h-9 shrink-0 items-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
           >
-            {draft ? 'Continue in Studio' : 'Build your website'}
+            {draft ? t('website.continueStudio') : t('website.build')}
           </Link>
         </div>
       </div>
@@ -135,30 +137,30 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground">{site.title || 'Your website'}</p>
+          <p className="truncate text-sm font-semibold text-foreground">{site.title || t('website.yours')}</p>
           <p className="text-xs text-muted-foreground">
-            <span className="mr-1.5 inline-block rounded-full bg-success-subtle px-2 py-0.5 text-[10px] font-semibold text-success">Published</span>
-            {keys.length} section{keys.length === 1 ? '' : 's'}
+            <span className="mr-1.5 inline-block rounded-full bg-success-subtle px-2 py-0.5 text-[10px] font-semibold text-success">{t('website.published')}</span>
+            {t('website.sections', { count: keys.length })}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {published.length > 1 && (
             <label className="text-xs text-muted-foreground">
-              <span className="sr-only">Website to edit</span>
+              <span className="sr-only">{t('website.toEdit')}</span>
               <select
                 value={site.id}
                 onChange={(e) => {
-                  if (dirty && !window.confirm('Discard your unsaved changes?')) return;
+                  if (dirty && !window.confirm(t('website.discardConfirm'))) return;
                   setSiteId(e.target.value);
                 }}
                 className="h-9 rounded-lg border border-border bg-background px-2 text-xs text-foreground"
               >
-                {published.map((s) => <option key={s.id} value={s.id}>{s.title || 'Untitled website'}</option>)}
+                {published.map((s) => <option key={s.id} value={s.id}>{s.title || t('website.untitled')}</option>)}
               </select>
             </label>
           )}
           <Link href={`/showrooms/${site.id}`} className="inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 text-xs font-medium text-foreground hover:bg-secondary">
-            View site <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            {t('profile.viewSite')} <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -168,12 +170,12 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
           <BuilderForm activeSections={keys} formData={fields as Record<string, any>} onChange={onChange} />
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">This website has no sections yet. Add them in Showroom Studio.</p>
+        <p className="text-sm text-muted-foreground">{t('website.noSections')}</p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href={`/showroom/create?edit=${site.id}`} className="text-xs font-medium text-primary hover:underline">
-          Add, remove or reorder sections in Studio
+          {t('website.reorderInStudio')}
         </Link>
         <div className="flex gap-2">
           <button
@@ -182,7 +184,7 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
             disabled={!dirty || saving}
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium text-foreground hover:bg-secondary disabled:opacity-50"
           >
-            <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> Discard
+            <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('website.discard')}
           </button>
           <button
             type="button"
@@ -191,7 +193,7 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Save className="h-3.5 w-3.5" aria-hidden="true" />}
-            Save website
+            {t('website.save')}
           </button>
         </div>
       </div>

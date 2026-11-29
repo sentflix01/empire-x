@@ -47,3 +47,10 @@ comment menus, the post card, report and edit dialogs, reactions (including
 the reaction names read to screen readers), photo viewer, business spotlight
 (tab names such as Products, Menu, Services), the business feed and the Home
 page messages.
+
+`am-2026-11-29-profile.csv` holds draft Amharic for 283 strings of the
+profile area: the profile page, personal and business tabs, the quick profile
+peek, Edit Profile (personal and business forms, business types, ticker
+types), identity verification, profile partnerships, and the website panels
+on the business profile. Business type and team size are saved in English;
+only their labels are translated.

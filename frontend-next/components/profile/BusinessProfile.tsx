@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useCallback } from "react";
 import { entities, type Business, type Order, type Product, type Showroom, type UserProfile } from "@/lib/api/entities";
 import type { AuthUser } from "@/lib/AuthContext";
@@ -46,6 +47,7 @@ interface BusinessProfileProps {
 }
 
 export default function BusinessProfile({ profile, business, user, isOwner }: BusinessProfileProps) {
+  const { t } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
   const [site, setSite] = useState<Showroom | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -116,7 +118,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
         <div className="bg-background/95 backdrop-blur-md border-b border-border/50 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 min-w-0">
             {biz.business_logo_url ? (
-              <SafeImage src={biz.business_logo_url} alt={biz.business_name || 'Business logo'} className="w-7 h-7 rounded-lg object-cover shrink-0"
+              <SafeImage src={biz.business_logo_url} alt={biz.business_name || t('profile.logo')} className="w-7 h-7 rounded-lg object-cover shrink-0"
                 fallback={<div className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{biz.business_name?.charAt(0) || "B"}</div>} />
             ) : (
               <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
@@ -133,19 +135,19 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
             ))}
             {isOwner ? (
               <div className="flex items-center gap-1.5">
-                {siteSlug && <Link href={`/showroom/${siteSlug}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><ExternalLink className="w-3 h-3 mr-1" /> View site</Button></Link>}
-                <Link href={siteEditId ? `/showroom/create?edit=${siteEditId}` : `/business/edit?id=${business?.id || ""}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><Edit2 className="w-3 h-3 mr-1" /> Edit</Button></Link>
+                {siteSlug && <Link href={`/showroom/${siteSlug}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><ExternalLink className="w-3 h-3 mr-1" /> {t('profile.viewSite')}</Button></Link>}
+                <Link href={siteEditId ? `/showroom/create?edit=${siteEditId}` : `/business/edit?id=${business?.id || ""}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><Edit2 className="w-3 h-3 mr-1" /> {t('common.edit')}</Button></Link>
                 {(sections.some(s => s.type === "rooms") || biz.business_category === "Hospitality & Tourism") && business?.id && (
-                  <Link href={`/business/rooms?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><BedDouble className="w-3 h-3 mr-1" aria-hidden="true" /> Rooms</Button></Link>
+                  <Link href={`/business/rooms?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><BedDouble className="w-3 h-3 mr-1" aria-hidden="true" /> {t('profile.rooms')}</Button></Link>
                 )}
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
                 <Button size="sm" variant="outline" className="rounded-full h-7 text-xs" onClick={handleMessage} disabled={messaging}>
-                  <MessageSquare className="w-3 h-3 mr-1" /> {messaging ? "..." : "Message"}
+                  <MessageSquare className="w-3 h-3 mr-1" /> {messaging ? "..." : t('businessFeed.message')}
                 </Button>
                 <Button size="sm" className="rounded-full h-7 text-xs text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-                  <a href={contactHref}>Contact</a>
+                  <a href={contactHref}>{t('landing.contact')}</a>
                 </Button>
               </div>
             )}
@@ -181,7 +183,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
           {/* Contact Section (a Studio site with its own contact section skips it) */}
           {siteContactIdx < 0 && <div id="section-contact" className="px-5 py-10 bg-secondary/30 border-t border-border/30">
             <div className="max-w-md mx-auto text-center">
-              <h2 className="font-display text-xl font-bold mb-4">Get in Touch</h2>
+              <h2 className="font-display text-xl font-bold mb-4">{t('profile.getInTouch')}</h2>
               <div className="space-y-2 text-sm">
                 {biz.business_contact_email && (
                   <a href={`mailto:${biz.business_contact_email}`} className="flex items-center justify-center gap-2 text-muted-foreground hover:text-foreground">
@@ -204,7 +206,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
 
           {/* Footer */}
           <div className="px-5 py-6 bg-muted text-center">
-            <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">© {new Date().getFullYear()} {biz.business_name}. Powered by <BrandLogo className="w-3.5 h-3.5" /> Nodbusiness</p>
+            <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">© {new Date().getFullYear()} {biz.business_name}. {t('profile.poweredBy')} <BrandLogo className="w-3.5 h-3.5" /> Nodbusiness</p>
           </div>
         </div>
       </div>
@@ -213,8 +215,8 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
       {isOwner && (
         <div className="mt-4 bg-primary rounded-2xl p-5 text-white flex items-center justify-between">
           <div>
-            <h3 className="font-display text-lg font-bold">Business Analytics</h3>
-            <p className="text-sm text-white/80 mt-0.5">Track sales, views & engagement</p>
+            <h3 className="font-display text-lg font-bold">{t('profile.businessAnalytics')}</h3>
+            <p className="text-sm text-white/80 mt-0.5">{t('profile.businessAnalyticsBody')}</p>
           </div>
           <Link href={`/analytics${business?.id ? `?business=${business.id}` : ""}`}><Button size="sm" variant="secondary" className="rounded-full">View Analytics</Button></Link>
         </div>
@@ -224,16 +226,16 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
       {isOwner && products.length === 0 && (
         <div className="mt-4 bg-primary-subtle rounded-2xl border border-primary/30 p-5 text-center">
           <ShoppingBag className="w-8 h-8 text-primary mx-auto mb-2" />
-          <h3 className="font-semibold text-sm">Add products to your business</h3>
-          <p className="text-xs text-muted-foreground mt-1 mb-3">Start selling directly from your mini-website</p>
-          <Link href="/products/create"><Button size="sm" className="rounded-full bg-primary"><Plus className="w-3 h-3 mr-1" /> Add Product</Button></Link>
+          <h3 className="font-semibold text-sm">{t('profile.addProductsTitle')}</h3>
+          <p className="text-xs text-muted-foreground mt-1 mb-3">{t('profile.addProductsBody')}</p>
+          <Link href="/products/create"><Button size="sm" className="rounded-full bg-primary"><Plus className="w-3 h-3 mr-1" /> {t('profile.addProduct')}</Button></Link>
         </div>
       )}
 
       {/* Owner: Recent Orders */}
       {isOwner && orders.length > 0 && (
         <div className="mt-4 bg-card rounded-2xl border border-border/50 p-5">
-          <h3 className="font-semibold text-sm mb-3">Recent Orders</h3>
+          <h3 className="font-semibold text-sm mb-3">{t('profile.recentOrders')}</h3>
           <div className="space-y-2">
             {orders.slice(0, 5).map(o => (
               <div key={o.id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">

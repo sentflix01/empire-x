@@ -3,6 +3,7 @@
  * hidden (plan ended), no website, or nothing when the site is live.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@/lib/i18n';
 import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 

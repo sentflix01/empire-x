@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, EyeOff, Globe } from 'lucide-react';
 import client from '@/lib/api/client';
 import { entities } from '@/lib/api/entities';
@@ -46,6 +47,7 @@ const formatDay = (value: string | null | undefined) =>
  * that fixes it. Nothing is shown while the website is live.
  */
 export default function WebsiteStatusBanner({ businessId, ownerId, businessCategory }: { businessId: string; ownerId: string; businessCategory?: string }) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<WebsiteStatus | null>(null);
 
   useEffect(() => {
@@ -73,26 +75,26 @@ export default function WebsiteStatusBanner({ businessId, ownerId, businessCateg
   let action: { href: string; label: string };
 
   if (status.kind === 'draft') {
-    title = `"${status.site.title || 'Your website'}" is a draft: customers can't see it yet`;
+    title = t('websiteStatus.draftTitle', { title: status.site.title || t('website.yours') });
     body = status.paid
-      ? `Your plan is active. Publish it to put it online and in your followers' and the Business feed.`
-      : `Publishing needs the ${status.requiredLabel} plan (${status.requiredPrice.toLocaleString()} ETB/month). Your website goes live and appears in feeds as soon as it is paid.`;
-    if (status.site.expires_at) body += ` Unpublished drafts are deleted on ${formatDay(status.site.expires_at)}.`;
+      ? t('websiteStatus.draftPaid')
+      : t('websiteStatus.draftUnpaid', { plan: status.requiredLabel, price: status.requiredPrice.toLocaleString() });
+    if (status.site.expires_at) body += ` ${t('websiteStatus.draftExpires', { date: formatDay(status.site.expires_at) })}`;
     action = status.paid
-      ? { href: `/showroom/create?edit=${encodeURIComponent(status.site.id)}`, label: 'Publish' }
-      : { href: planHref({ draftId: status.site.id, requiredTier: status.requiredTier }), label: 'Publish' };
+      ? { href: `/showroom/create?edit=${encodeURIComponent(status.site.id)}`, label: t('websiteStatus.publish') }
+      : { href: planHref({ draftId: status.site.id, requiredTier: status.requiredTier }), label: t('websiteStatus.publish') };
   } else if (status.kind === 'hidden') {
     tone = 'border-destructive/30 bg-destructive-subtle text-destructive-subtle-foreground';
     Icon = EyeOff;
-    title = 'Your website is hidden from customers';
-    body = `${status.endedOn ? `Your plan ended on ${formatDay(status.endedOn)}. ` : 'There is no active plan. '}Renew to make it visible again and show it in feeds.`;
-    action = { href: planHref(), label: 'Renew plan' };
+    title = t('websiteStatus.hiddenTitle');
+    body = `${status.endedOn ? t('websiteStatus.planEnded', { date: formatDay(status.endedOn) }) : t('websiteStatus.noPlan')} ${t('websiteStatus.renewHint')}`;
+    action = { href: planHref(), label: t('websiteStatus.renew') };
   } else {
     tone = 'border-border bg-secondary/60 text-foreground';
     Icon = Globe;
-    title = 'Your business has no website yet';
-    body = 'Build one in Showroom Studio. Once it is published it appears in your followers\' and the Business feed.';
-    action = { href: category ? `/showroom/create?category=${category}` : '/showroom/create', label: 'Build website' };
+    title = t('websiteStatus.noneTitle');
+    body = t('websiteStatus.noneBody');
+    action = { href: category ? `/showroom/create?category=${category}` : '/showroom/create', label: t('websiteStatus.build') };
   }
 
   return (
@@ -101,7 +103,7 @@ export default function WebsiteStatusBanner({ businessId, ownerId, businessCateg
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{title}</p>
         <p className="mt-0.5 text-xs opacity-90">{body}</p>
-        <p className="mt-1 text-[11px] opacity-70">Only you see this message.</p>
+        <p className="mt-1 text-[11px] opacity-70">{t('websiteStatus.onlyYou')}</p>
       </div>
       <Link href={action.href} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
         {action.label}
