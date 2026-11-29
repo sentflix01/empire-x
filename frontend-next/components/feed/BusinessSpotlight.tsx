@@ -12,6 +12,7 @@
  */
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, ShoppingBag, ArrowRight, Play } from 'lucide-react';
 import client from '@/lib/api/client';
 import SafeImage from '@/components/ui/SafeImage';
@@ -79,6 +80,7 @@ export default function BusinessSpotlight({
   profile = {}, onBuy, isOwner = false, visitHref, eager = false, onShownChange,
   showEmptyChosen = false, onFillSection,
 }: BusinessSpotlightProps) {
+  const { t } = useTranslation();
   const [rootRef, inView] = useInView<HTMLElement>(eager);
   const hasCatalogue = useMemo(() => sections.some((s) => isCatalogueSection(s?.type)), [sections]);
   // Without a catalogue section, products are still the fallback when no section has anything to show.
@@ -138,11 +140,11 @@ export default function BusinessSpotlight({
         const section = sections[index];
         const title = SPOTLIGHT_LABELS[type] ?? type;
         if ((type === 'about' || type === 'story') && description) {
-          const about: SpotlightTile = { key: 'about-description', kind: 'wide', title: String(section.aboutTitle || '').trim() || 'About us', subtitle: description };
+          const about: SpotlightTile = { key: 'about-description', kind: 'wide', title: String(section.aboutTitle || '').trim() || t('spotlight.aboutUs'), subtitle: description };
           return [{ section, index, tiles: [about] }];
         }
         const tile: SpotlightTile = showEmptyChosen
-          ? { key: `todo-${type}`, kind: 'placeholder', section: type, title, subtitle: spotlightMissing(section, products.length) ?? 'Add content to show this tab.' }
+          ? { key: `todo-${type}`, kind: 'placeholder', section: type, title, subtitle: spotlightMissing(section, products.length) ?? t('spotlight.addContent') }
           : { key: `visit-${type}`, kind: 'visit', section: type, title };
         return [{ section, index, tiles: [tile], ...(showEmptyChosen ? { placeholder: true } : {}) }];
       });
@@ -150,8 +152,8 @@ export default function BusinessSpotlight({
     }
     if (picked.length > 0 || hasCatalogue || products.length === 0 || spotlightMode === 'off') return picked;
     // Nothing on the site to show, but the business sells products: show those.
-    return withTiles([{ section: { type: 'products', title: 'Products' } as SpotlightSection, index: sections.length }]);
-  }, [sections, spotlightMode, spotlightSectionIds, products, hasCatalogue, showEmptyChosen, profile.business_description]);
+    return withTiles([{ section: { type: 'products', title: t('spotlight.labels.products') } as SpotlightSection, index: sections.length }]);
+  }, [sections, spotlightMode, spotlightSectionIds, products, hasCatalogue, showEmptyChosen, profile.business_description, t]);
 
   const activeIndex = Math.max(0, slides.findIndex((sl) => String(sl.section.type) === activeType));
   const current = slides[activeIndex];
@@ -184,12 +186,12 @@ export default function BusinessSpotlight({
     return <EmptySpotlight rootRef={rootRef} profile={profile} visitHref={visitHref} themeColor={themeColor} />;
   }
 
-  const label = (s: SpotlightSection) => SPOTLIGHT_LABELS[String(s.type)] ?? 'Spotlight';
+  const label = (s: SpotlightSection) => t(`spotlight.labels.${String(s.type)}`, SPOTLIGHT_LABELS[String(s.type)] ?? t('spotlight.title'));
   return (
-    <section ref={rootRef} aria-label={`Spotlight: ${label(current.section)}`} className={frame} style={{ height: SPOTLIGHT_HEIGHT }}>
+    <section ref={rootRef} aria-label={t('spotlight.named', { label: label(current.section) })} className={frame} style={{ height: SPOTLIGHT_HEIGHT }}>
       <div className="flex h-9 items-center justify-between gap-2 px-4">
         {slides.length > 1 ? (
-          <div ref={tablistRef} role="tablist" aria-label="Spotlight sections" className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto"
+          <div ref={tablistRef} role="tablist" aria-label={t('spotlight.sections')} className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto"
             onKeyDown={(e) => {
               // WAI-ARIA tabs: arrows move between tabs, Home/End jump to the ends.
               const last = slides.length - 1;
@@ -240,11 +242,12 @@ export default function BusinessSpotlight({
 function EmptySpotlight({ rootRef, profile, visitHref, themeColor }: {
   rootRef: React.Ref<HTMLElement>; profile: Record<string, any>; visitHref?: string; themeColor: string;
 }) {
+  const { t } = useTranslation();
   const about = typeof profile.business_description === 'string' ? profile.business_description.trim() : '';
   return (
-    <section ref={rootRef} aria-label="About this business" className={`${frame} flex flex-col justify-center gap-3 px-4`} style={{ height: SPOTLIGHT_HEIGHT }}>
+    <section ref={rootRef} aria-label={t('spotlight.aboutBusiness')} className={`${frame} flex flex-col justify-center gap-3 px-4`} style={{ height: SPOTLIGHT_HEIGHT }}>
       <p className="line-clamp-6 text-sm leading-relaxed text-muted-foreground">
-        {about || 'This business hasn’t added products or services to show here yet.'}
+        {about || t('spotlight.empty')}
       </p>
       {visitHref && (
         <Link href={visitHref} className="inline-flex h-9 w-fit items-center gap-1 rounded-full px-4 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
@@ -259,6 +262,7 @@ function EmptySpotlight({ rootRef, profile, visitHref, themeColor }: {
 export function TileStrip({ tiles, label, themeColor, onBuy, onFillSection, visitHref }: {
   tiles: SpotlightTile[]; label: string; themeColor: string; onBuy?: (item: Record<string, any>) => void; onFillSection?: (type: string) => void; visitHref?: string;
 }) {
+  const { t } = useTranslation();
   const row = useRef<HTMLUListElement | null>(null);
   const [pages, setPages] = useState(1);
   const [page, setPage] = useState(0);
@@ -297,25 +301,25 @@ export function TileStrip({ tiles, label, themeColor, onBuy, onFillSection, visi
           ref={row}
           onScroll={measure}
           tabIndex={0}
-          aria-label={`${label}: ${tiles.length} ${tiles.length === 1 ? 'item' : 'items'}. Scroll sideways for more`}
+          aria-label={t('spotlight.stripLabel', { label, count: tiles.length })}
           className="no-scrollbar flex h-full snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 px-4 py-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         >
-          {tiles.map((t) => <Tile key={t.key} tile={t} themeColor={themeColor} onBuy={onBuy} onFillSection={onFillSection} visitHref={visitHref} />)}
+          {tiles.map((tile) => <Tile key={tile.key} tile={tile} themeColor={themeColor} onBuy={onBuy} onFillSection={onFillSection} visitHref={visitHref} />)}
         </ul>
         {pages > 1 && page > 0 && (
-          <button type="button" onClick={() => goTo(page - 1)} aria-label={`Previous ${label}`} className={`${arrow} left-1`}>
+          <button type="button" onClick={() => goTo(page - 1)} aria-label={t('spotlight.previous', { label })} className={`${arrow} left-1`}>
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
         {pages > 1 && page < pages - 1 && (
-          <button type="button" onClick={() => goTo(page + 1)} aria-label={`More ${label}`} className={`${arrow} right-1`}>
+          <button type="button" onClick={() => goTo(page + 1)} aria-label={t('spotlight.more', { label })} className={`${arrow} right-1`}>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
       <div className="flex h-6 items-center justify-center gap-1" aria-hidden={pages <= 1}>
         {pages > 1 && Array.from({ length: pages }, (_, i) => (
-          <button key={i} type="button" onClick={() => goTo(i)} aria-label={`Page ${i + 1} of ${pages}`} aria-current={i === page ? 'true' : undefined}
+          <button key={i} type="button" onClick={() => goTo(i)} aria-label={t('spotlight.page', { page: i + 1, pages })} aria-current={i === page ? 'true' : undefined}
             className="flex h-6 w-6 items-center justify-center">
             <span className="block h-1.5 rounded-full transition-all"
               style={{ width: i === page ? 16 : 6, backgroundColor: i === page ? themeColor : 'hsl(var(--muted-foreground) / 0.35)' }} />
@@ -328,6 +332,7 @@ export function TileStrip({ tiles, label, themeColor, onBuy, onFillSection, visi
 
 /** The video's picture with a play button; pressing it plays the video in the card. */
 function VideoTile({ tile }: { tile: SpotlightTile }) {
+  const { t } = useTranslation();
   const [playing, setPlaying] = useState(false);
   return (
     <li className="relative h-full w-full shrink-0 snap-start overflow-hidden rounded-xl bg-black">
@@ -342,7 +347,7 @@ function VideoTile({ tile }: { tile: SpotlightTile }) {
           className="h-full w-full border-0"
         />
       ) : (
-        <button type="button" onClick={() => setPlaying(true)} aria-label={`Play video: ${tile.title}`}
+        <button type="button" onClick={() => setPlaying(true)} aria-label={t('spotlight.playVideo', { title: tile.title })}
           className="group relative block h-full w-full text-left">
           {tile.image && <SafeImage fill={false} width={480} height={360} loading="lazy" src={tile.image} alt="" className="h-full w-full object-cover opacity-90" />}
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
@@ -361,15 +366,16 @@ function VideoTile({ tile }: { tile: SpotlightTile }) {
 }
 
 function Tile({ tile, themeColor, onBuy, onFillSection, visitHref }: { tile: SpotlightTile; themeColor: string; onBuy?: (item: Record<string, any>) => void; onFillSection?: (type: string) => void; visitHref?: string }) {
+  const { t } = useTranslation();
   if (tile.kind === 'video') return <VideoTile tile={tile} />;
   if (tile.kind === 'visit') {
     return (
       <li className="flex h-full w-full shrink-0 snap-start flex-col items-start justify-center gap-2 rounded-xl border border-border/40 bg-secondary/20 px-4" data-testid={`spotlight-visit-${tile.section}`}>
         <p className="text-sm font-semibold">{tile.title}</p>
-        <p className="text-xs text-muted-foreground">See more on our page.</p>
+        <p className="text-xs text-muted-foreground">{t('spotlight.seeMore')}</p>
         {visitHref && (
           <Link href={visitHref} className="inline-flex h-9 items-center gap-1 rounded-full px-4 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-            Visit <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            {t('spotlight.visit')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         )}
       </li>
@@ -380,11 +386,11 @@ function Tile({ tile, themeColor, onBuy, onFillSection, visitHref }: { tile: Spo
       <li className="flex h-full w-full shrink-0 snap-start flex-col items-start justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4" data-testid={`spotlight-todo-${tile.section}`}>
         <p className="text-sm font-semibold">{tile.title}</p>
         <p className="text-xs text-muted-foreground">{tile.subtitle}</p>
-        <p className="text-[11px] text-muted-foreground">Until it has content, visitors see &ldquo;See more on our page&rdquo; here.</p>
+        <p className="text-[11px] text-muted-foreground">{t('spotlight.placeholderNote')}</p>
         {onFillSection && tile.section && (
-          <button type="button" onClick={() => onFillSection(tile.section!)} aria-label={`Fill in ${tile.title}`}
+          <button type="button" onClick={() => onFillSection(tile.section!)} aria-label={t('spotlight.fillInNamed', { title: tile.title })}
             className="rounded-full border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10">
-            Fill it in
+            {t('spotlight.fillIn')}
           </button>
         )}
       </li>
@@ -434,19 +440,20 @@ function Tile({ tile, themeColor, onBuy, onFillSection, visitHref }: { tile: Spo
     </div>
   );
   const canBuy = Boolean(onBuy && tile.buy && tile.action && tile.action !== 'Get quote');
+  const actionLabel = tile.action === 'Book' ? t('spotlight.book') : tile.action === 'Get quote' ? t('spotlight.getQuote') : t('spotlight.order');
   return (
     <li className="flex h-full w-[132px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-border/40 bg-card">
       {tile.href ? <Link href={tile.href} className="block">{picture}{words}</Link> : <>{picture}{words}</>}
       <div className="mt-auto px-2 pb-2">
         {canBuy ? (
-          <button type="button" onClick={() => onBuy!(tile.buy as Record<string, any>)} aria-label={`${tile.action} ${tile.title}`}
+          <button type="button" onClick={() => onBuy!(tile.buy as Record<string, any>)} aria-label={`${actionLabel} ${tile.title}`}
             className="h-8 w-full rounded-full text-xs font-semibold text-white active:scale-95" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-            {tile.action}
+            {actionLabel}
           </button>
         ) : tile.href ? (
-          <Link href={tile.href} aria-label={`View ${tile.title}`}
+          <Link href={tile.href} aria-label={t('spotlight.viewNamed', { title: tile.title })}
             className="flex h-8 w-full items-center justify-center rounded-full border border-border/60 text-xs font-semibold hover:bg-secondary">
-            View
+            {t('common.view')}
           </Link>
         ) : null}
       </div>

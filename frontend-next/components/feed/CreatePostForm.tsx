@@ -44,7 +44,7 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
       }
       const post = await entities.Post.create({
         author_id: user?.id || "",
-        author_name: user?.full_name || "User",
+        author_name: user?.full_name || t('reactions.member'),
         content: content.trim(),
         image_url,
         post_type: image_url ? "image" : "text",
@@ -64,12 +64,12 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
       {/* Image preview (shown above input when selected) */}
       {imagePreview && (
         <div className="relative mb-2">
-          <NextImage src={imagePreview} alt="Preview" width={600} height={160} className="rounded-xl max-h-40 object-cover w-full" unoptimized />
+          <NextImage src={imagePreview} alt={t('composer.preview')} width={600} height={160} className="rounded-xl max-h-40 object-cover w-full" unoptimized />
           <button
             type="button"
             onClick={handleRemoveImage}
             className="absolute top-2 right-2 w-6 h-6 bg-black/50 rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors"
-            aria-label="Remove image"
+            aria-label={t('editPost.removePhoto')}
           >
             <X className="w-3 h-3" />
           </button>
@@ -92,23 +92,23 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
             maxLength={TEXT_LIMITS.content}
             onChange={e => setContent(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSubmit()}
-            placeholder={t ? t('feed.whatsHappening') : "What's happening?"}
+            placeholder={t('feed.whatsHappening')}
             className="flex-1 min-w-0 text-sm bg-transparent outline-none placeholder:text-muted-foreground/60"
           />
           {/* Photo icon */}
           <label
             className="tap-target shrink-0 cursor-pointer rounded-full text-muted-foreground hover:text-primary transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
-            title="Add a photo"
+            title={t('editPost.addPhoto')}
           >
             <Image className="w-4 h-4" aria-hidden="true" />
             {/* Visually hidden but focusable, so keyboard users can add a photo. */}
-            <input type="file" accept="image/*" aria-label="Add a photo" className="sr-only" onChange={handleImageSelect} />
+            <input type="file" accept="image/*" aria-label={t('editPost.addPhoto')} className="sr-only" onChange={handleImageSelect} />
           </label>
           {/* Send icon */}
           <button
             onClick={handleSubmit}
             disabled={!content.trim() || posting}
-            aria-label="Post"
+            aria-label={t('common.post')}
             className="tap-target shrink-0 text-primary disabled:opacity-30 hover:text-primary transition-colors"
           >
             {posting

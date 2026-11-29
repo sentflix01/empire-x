@@ -7,6 +7,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 export interface ViewerPhoto { src: string; alt?: string }
@@ -21,6 +22,7 @@ export default function PhotoViewer({ photos, startIndex = 0, caption, author, f
   footer?: React.ReactNode;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [index, setIndex] = useState(Math.min(Math.max(startIndex, 0), Math.max(photos.length - 1, 0)));
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -108,11 +110,11 @@ export default function PhotoViewer({ photos, startIndex = 0, caption, author, f
   const fade = zoom > 1 ? 1 : Math.max(0.4, 1 - dragY / 400);
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Photo viewer" className="fixed inset-0 z-fullscreen flex flex-col text-white" style={{ backgroundColor: `rgba(0,0,0,${fade})` }}>
+    <div role="dialog" aria-modal="true" aria-label={t('photoViewer.title')} className="fixed inset-0 z-fullscreen flex flex-col text-white" style={{ backgroundColor: `rgba(0,0,0,${fade})` }}>
       <div className="flex shrink-0 items-center gap-2 px-3 py-2">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{author}</p>
         {photos.length > 1 && <span className="text-xs text-white/70">{index + 1} / {photos.length}</span>}
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close photo"
+        <button ref={closeRef} type="button" onClick={onClose} aria-label={t('photoViewer.close')}
           className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -127,11 +129,11 @@ export default function PhotoViewer({ photos, startIndex = 0, caption, author, f
           style={{ transform: `translate(${offset.x}px, ${offset.y + dragY}px) scale(${zoom})`, cursor: zoom > 1 ? 'grab' : 'zoom-in' }} />
         {photos.length > 1 && (
           <>
-            <button type="button" onClick={() => go(-1)} aria-label="Previous photo"
+            <button type="button" onClick={() => go(-1)} aria-label={t('photoViewer.previous')}
               className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 hover:bg-black/60">
               <ChevronLeft className="h-6 w-6" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => go(1)} aria-label="Next photo"
+            <button type="button" onClick={() => go(1)} aria-label={t('photoViewer.next')}
               className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 hover:bg-black/60">
               <ChevronRight className="h-6 w-6" aria-hidden="true" />
             </button>

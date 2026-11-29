@@ -4,6 +4,7 @@
  * edits and reactions. Rules are enforced by the backend (lib/socialGraph.ts).
  */
 import client from '@/lib/api/client';
+import i18n from 'i18next';
 
 /** The quick row; any single emoji is a valid reaction (the server checks). */
 export const REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '👏', '🔥'] as const;
@@ -11,8 +12,17 @@ export type Reaction = string;
 export const REACTION_LABEL: Record<string, string> = {
   '❤️': 'Love', '👍': 'Like', '😂': 'Haha', '😮': 'Wow', '😢': 'Sad', '👏': 'Clap', '🔥': 'Fire',
 };
-/** A name for screen readers: the quick ones have words; others read as "React with <emoji>". */
-export const reactionLabel = (r: string) => REACTION_LABEL[r] ?? `React with ${r}`;
+const REACTION_KEY: Record<string, string> = {
+  '❤️': 'reactions.love', '👍': 'reactions.like', '😂': 'reactions.haha', '😮': 'reactions.wow', '😢': 'reactions.sad', '👏': 'reactions.clap', '🔥': 'reactions.fire',
+};
+/** A name for screen readers, in the app's language: the quick ones have words; others read as "React with <emoji>". */
+export const reactionLabel = (r: string): string => {
+  const english = REACTION_LABEL[r] ?? `React with ${r}`;
+  if (!i18n.isInitialized) return english;
+  return REACTION_KEY[r]
+    ? String(i18n.t(REACTION_KEY[r], { defaultValue: english }))
+    : String(i18n.t('reactions.reactWith', { emoji: r, defaultValue: english }));
+};
 
 export interface ReactionSummary {
   my_reaction: Reaction | null;
