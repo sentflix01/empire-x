@@ -36,6 +36,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const { t } = useTranslation();
   const [serviceId, setServiceId] = useState(initialServiceId && services.some((s) => s.id === initialServiceId) ? initialServiceId : services.length === 1 ? services[0].id : '');
   const [staffId, setStaffId] = useState<string>('any');
+  // How many people (tables, classes: Food audit F-005); 1 for one-person services.
+  const [party, setParty] = useState(1);
   const [bookedWith, setBookedWith] = useState<string | null>(null);
   const dates = nextDates(14);
   const [date, setDate] = useState(dates[0]);
@@ -54,7 +56,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const staff = service?.staff ?? [];
   const deposit = service?.deposit_amount ?? null;
   // A person chosen for one service may not do the next one.
-  useEffect(() => { setStaffId('any'); }, [serviceId]);
+  useEffect(() => { setStaffId('any'); setParty(1); }, [serviceId]);
+  const maxParty = Math.min(service?.capacity ?? 1, 20);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -66,11 +69,11 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     if (!serviceId) return;
     let live = true;
     setSlots(null); setChosen(null); setSlotError('');
-    fetchSlots(businessId, serviceId, date, 1, staffId === 'any' ? null : staffId)
+    fetchSlots(businessId, serviceId, date, party, staffId === 'any' ? null : staffId)
       .then((s) => { if (live) setSlots(s); })
       .catch(() => { if (live) { setSlots([]); setSlotError(t('appointments.loadError', 'Could not load free times. Please try again.')); } });
     return () => { live = false; };
-  }, [businessId, serviceId, date, staffId, reload, t]);
+  }, [businessId, serviceId, date, staffId, party, reload, t]);
 
   const contactOk = !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
 
@@ -80,6 +83,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     try {
       const data = await bookAppointment({
         service_id: service.id, starts_at: chosen.starts_at,
+        ...(party > 1 ? { party_size: party } : {}),
         ...(staff.length ? { staff_id: staffId } : {}),
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         notes: contact.notes.trim() || undefined,
@@ -134,6 +138,14 @@ export default function AppointmentSheet({ businessId, businessName, services, o
                 </div>
               </div>
             )}
+            {service && maxParty > 1 && (
+              <div>
+                <Label htmlFor="appt-party">{t('appointments.people', 'Number of people')}</Label>
+                <select id="appt-party" data-testid="party-size" value={party} onChange={(e) => setParty(Number(e.target.value))} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-2 text-sm">
+                  {Array.from({ length: maxParty }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </div>
+            )}
             {service && (
               <>
                 <div>
@@ -176,7 +188,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
             <p className="rounded-xl bg-secondary/40 p-3 text-sm">
               <strong>{service.name}</strong> · {t('appointments.when', '{{day}} at {{time}}', { day: dayLabel(date), time: timeLabel(chosen.starts_at) })}
               {staffId !== 'any' && staff.length > 0 ? ` · ${t('appointments.withName', 'with {{name}}', { name: staff.find((p) => p.id === staffId)?.display_name ?? '' })}` : ''}
-              {' · '}{service.price ? `${fmt(service.price)} ${service.currency}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
+              {party > 1 ? ` · ${t('appointments.peopleCount', '{{count}} people', { count: party })}` : ''}
+              {' · '}{service.is_free ? t('appointments.free', 'free') : service.price ? `${fmt(service.price * party)} ${service.currency}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
             </p>
             {service.price ? (
               <p className="text-sm" data-testid="appointment-payment">

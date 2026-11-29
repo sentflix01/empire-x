@@ -32,7 +32,7 @@ function rulesToWeek(rules: AvailabilityRule[]): DayHours[] | null {
     return r ? { day, open: true, from: r.from, to: r.to } : { day, open: false, from: '08:00', to: '17:00' };
   });
 }
-const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3' };
+const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3', free: false };
 
 export default function AppointmentSetupManager({ businessId }: { businessId: string }) {
   const on = useFeatureFlag('appointment-booking', true);
@@ -62,8 +62,9 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
     setBusy(true); setError('');
     try {
       const s = await createService(businessId, {
-        name: draft.name.trim(), duration_minutes: Number(draft.duration), price: draft.price ? Number(draft.price) : null, capacity: Number(draft.capacity || 1),
-        ...(depositsOn && draft.deposit ? { deposit_amount: Number(draft.deposit), deposit_hold_hours: Number(draft.hold || 3) } : {}),
+        name: draft.name.trim(), duration_minutes: Number(draft.duration), price: draft.free ? null : draft.price ? Number(draft.price) : null, capacity: Number(draft.capacity || 1),
+        ...(draft.free ? { is_free: true } : {}),
+        ...(depositsOn && draft.deposit && !draft.free ? { deposit_amount: Number(draft.deposit), deposit_hold_hours: Number(draft.hold || 3) } : {}),
       });
       setServices((list) => [...list, s]);
       setDraft(EMPTY);
@@ -122,7 +123,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                 <li key={s.id} className="flex items-center gap-2 rounded-xl border border-border/50 p-2 text-sm">
                   <span className="flex-1">
                     <strong>{s.name}</strong> · {s.duration_minutes} min · {s.price ? `${s.price.toLocaleString()} ${s.currency}` : 'price on request'}
-                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
+                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.is_free ? ' · free' : s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
                   </span>
                   {s.active
                     ? <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
@@ -133,9 +134,13 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <div className="col-span-2 sm:col-span-1"><Label htmlFor="svc-name">Service</Label><Input id="svc-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="General consultation" maxLength={120} className="mt-1 h-10" /></div>
               <div><Label htmlFor="svc-duration">Minutes</Label><Input id="svc-duration" type="number" min={5} max={480} value={draft.duration} onChange={(e) => setDraft({ ...draft, duration: e.target.value })} className="mt-1 h-10" /></div>
-              <div><Label htmlFor="svc-price">Price (ETB)</Label><Input id="svc-price" type="number" min={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} placeholder="On request" className="mt-1 h-10" /></div>
+              <div><Label htmlFor="svc-price">Price (ETB)</Label><Input id="svc-price" type="number" min={1} value={draft.free ? '' : draft.price} disabled={draft.free} onChange={(e) => setDraft({ ...draft, price: e.target.value })} placeholder={draft.free ? 'Free' : 'On request'} className="mt-1 h-10" /></div>
               <div><Label htmlFor="svc-capacity">Places per time</Label><Input id="svc-capacity" type="number" min={1} max={100} value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: e.target.value })} className="mt-1 h-10" /></div>
-              {depositsOn && (
+              <label className="col-span-2 sm:col-span-4 flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={draft.free} onChange={(e) => setDraft({ ...draft, free: e.target.checked })} data-testid="svc-free" />
+                Free: nothing to pay, confirmed straight away (for example a table reservation)
+              </label>
+              {depositsOn && !draft.free && (
                 <div className="col-span-2 sm:col-span-4">
                   <Label htmlFor="svc-deposit">Deposit (ETB, optional)</Label>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -152,9 +157,17 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                 </div>
               )}
             </div>
-            <Button type="button" variant="outline" className="rounded-full" onClick={addService} disabled={busy || !draft.name.trim()}>
-              <Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a bookable service
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" className="rounded-full" onClick={addService} disabled={busy || !draft.name.trim()}>
+                <Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a bookable service
+              </Button>
+              {/* Restaurants (Food audit F-005): a free table booking, 90 minutes, seats per time. */}
+              <Button type="button" variant="ghost" className="rounded-full" data-testid="preset-table"
+                onClick={() => setDraft({ ...EMPTY, name: 'Table reservation', duration: '90', capacity: '20', free: true })}>
+                Use table booking
+              </Button>
+            </div>
+            {draft.free && Number(draft.capacity) > 1 && <p className="text-xs text-muted-foreground">&quot;Places per time&quot; is the number of seats: a party of 4 takes 4 of them.</p>}
           </div>
 
           <div className="space-y-2 border-t border-border/40 pt-4">

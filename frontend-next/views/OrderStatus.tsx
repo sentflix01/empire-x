@@ -30,6 +30,7 @@ interface OrderView {
     items?: BreakdownItem[];
     product_type?: string | null; starts_at?: string | null; party_size?: number | null;
     staff_name?: string | null; deposit_amount?: string | number | null; gift_recipient_name?: string | null;
+    ready_at?: string | null; event_date?: string | null; guest_count?: number | null;
   } & Partial<BreakdownOrder>;
   /** Beauty audit F-005: a gift order's code, shown by its last 4 characters only. */
   gift?: { kind: 'gift_card' | 'package'; code_last4: string; currency: string; balance: number | null; visits_left: number | null; expires_at: string; expired: boolean } | null;
@@ -124,11 +125,15 @@ export default function OrderStatus() {
   const canCancelBooking = isAppointment && !!order.starts_at && new Date(order.starts_at).getTime() > Date.now()
     && ['requested', 'awaiting_payment', 'payment_reported', 'confirmed'].includes(order.status);
   const isGift = order.product_type === 'gift';
+  // Food audit F-002, F-004, F-006: a menu order's ready time; a catering request's date and guests.
+  const isMenu = order.product_type === 'menu';
+  const isCatering = order.product_type === 'catering';
+  const addisTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const Icon = status.tone === 'ok' ? CheckCircle2 : status.tone === 'bad' ? XCircle : Clock;
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-md space-y-4 p-4 outline-none">
-      <h1 className="text-xl font-bold">{isStay || isAppointment ? 'Your booking' : isGift ? 'Your gift card' : isRequest ? 'Your request' : 'Your order'}</h1>
+      <h1 className="text-xl font-bold">{isStay || isAppointment ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isRequest ? 'Your request' : 'Your order'}</h1>
       <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1">
         <p className="font-medium">{order.check_in || isAppointment || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
         {isAppointment && order.starts_at && (
@@ -136,6 +141,16 @@ export default function OrderStatus() {
             {new Date(order.starts_at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} (Addis Ababa time)
             {(order.party_size ?? 1) > 1 ? ` · ${order.party_size} people` : ''}
             {order.staff_name ? ` · with ${order.staff_name}` : ''}
+          </p>
+        )}
+        {isMenu && (
+          <p className="text-sm" data-testid="order-ready">
+            {order.delivery_method === 'delivery' ? 'Delivery' : 'Pickup'}{order.ready_at ? ` · ready ${addisTime(order.ready_at)} (Addis Ababa time)` : ' · as soon as possible'}
+          </p>
+        )}
+        {isCatering && order.event_date && (
+          <p className="text-sm" data-testid="order-catering">
+            Event on {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}{order.guest_count ? ` · ${order.guest_count} guests` : ''}
           </p>
         )}
         {isGift && (
@@ -165,6 +180,9 @@ export default function OrderStatus() {
         <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${status.tone === 'ok' ? 'text-success' : status.tone === 'bad' ? 'text-destructive' : 'text-primary'}`}>
           <Icon className="w-4 h-4" /> {status.label}
         </p>
+        {isMenu && order.status === 'awaiting_payment' && (
+          <p className="text-xs text-muted-foreground">Pay the business with the details below, or {order.delivery_method === 'delivery' ? 'on delivery' : 'when you collect it'}.</p>
+        )}
         {isAppointment && order.status === 'awaiting_payment' && (
           <p className="text-xs text-muted-foreground" data-testid="order-deposit">
             {deposit

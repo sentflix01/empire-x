@@ -1094,7 +1094,10 @@
     "payAtVisit": "You pay at the visit.",
     "bookedWith": "You are booked with {{name}}.",
     "depositDue": "Open your booking to see how to pay the deposit of {{amount}} {{currency}}.",
-    "bookService": "Book"
+    "bookService": "Book",
+    "people": "Number of people",
+    "peopleCount": "{{count}} people",
+    "free": "free"
   },
   "gifts": {
     "title": "Gift cards",

@@ -576,6 +576,15 @@ function Orders() {
                           {order.staff_name ? ` · with ${String(order.staff_name)}` : ""}
                           {order.deposit_amount ? ` · deposit ${Number(order.deposit_amount).toLocaleString()} ${String(order.currency ?? "ETB")}` : isBooking && order.status === "confirmed" ? " · paid at the visit" : ""}
                         </p>
+                      ) : order.product_type === "menu" ? (
+                        <p className="text-xs text-muted-foreground" data-testid="order-ready">
+                          {order.delivery_method === "delivery" ? `Delivery${order.delivery_zone_name ? ` to ${String(order.delivery_zone_name)}` : ""}` : "Pickup"}
+                          {order.ready_at ? ` · ready ${new Date(String(order.ready_at)).toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : " · as soon as possible"}
+                        </p>
+                      ) : order.product_type === "catering" && order.event_date ? (
+                        <p className="text-xs text-muted-foreground" data-testid="order-catering">
+                          Event {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}{order.guest_count ? ` · ${String(order.guest_count)} guests` : ""}
+                        </p>
                       ) : order.product_type === "gift" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-gift">
                           Gift card{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}

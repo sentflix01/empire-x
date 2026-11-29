@@ -25,6 +25,8 @@ const EMPTY: ZoneDraft = { name: '', fee: '', free_over: '', eta_text: '' };
 export default function DeliveryOptionsManager({ businessId }: { businessId: string }) {
   const on = useFeatureFlag('checkout-delivery', true);
   const [pickup, setPickup] = useState(true);
+  // Menu orders (Food audit F-004): the earliest an order can be ready.
+  const [prep, setPrep] = useState('30');
   const [zones, setZones] = useState<ZoneDraft[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,8 +35,8 @@ export default function DeliveryOptionsManager({ businessId }: { businessId: str
   useEffect(() => {
     if (!on) return;
     let cancelled = false;
-    client.get<{ pickup_enabled: boolean; zones: SavedZone[] }>(`/api/businesses/${encodeURIComponent(businessId)}/delivery`)
-      .then(({ data }) => { if (!cancelled) { setPickup(data.pickup_enabled); setZones(data.zones.map(toDraft)); } })
+    client.get<{ pickup_enabled: boolean; order_prep_minutes?: number; zones: SavedZone[] }>(`/api/businesses/${encodeURIComponent(businessId)}/delivery`)
+      .then(({ data }) => { if (!cancelled) { setPickup(data.pickup_enabled); setPrep(String(data.order_prep_minutes ?? 30)); setZones(data.zones.map(toDraft)); } })
       .catch(() => { if (!cancelled) setError('Could not load your delivery options.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
@@ -50,6 +52,7 @@ export default function DeliveryOptionsManager({ businessId }: { businessId: str
     try {
       const body = {
         pickup_enabled: pickup,
+        order_prep_minutes: Math.max(0, Math.min(1440, Math.round(Number(prep || 0)))),
         zones: zones.filter((z) => z.name.trim()).map((z) => ({
           name: z.name.trim(), fee: Number(z.fee || 0), free_over: z.free_over ? Number(z.free_over) : null, eta_text: z.eta_text.trim() || null,
         })),
@@ -77,6 +80,11 @@ export default function DeliveryOptionsManager({ businessId }: { businessId: str
           <div className="flex items-center justify-between gap-3 rounded-xl border border-border/50 p-3">
             <Label htmlFor="pickup-enabled" className="text-sm">Buyers can pick up from you (free)</Label>
             <Switch id="pickup-enabled" checked={pickup} onCheckedChange={setPickup} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/50 p-3">
+            <Label htmlFor="order-prep" className="text-sm">Menu orders are ready at the earliest after</Label>
+            <Input id="order-prep" type="number" min={0} max={1440} value={prep} onChange={(e) => setPrep(e.target.value)} className="h-10 w-20" />
+            <span className="text-sm text-muted-foreground">minutes, inside your opening hours.</span>
           </div>
 
           {zones.length === 0 && <p className="text-sm text-muted-foreground">No delivery areas yet. Add the areas you deliver to and your fee for each.</p>}

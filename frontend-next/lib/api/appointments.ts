@@ -12,6 +12,8 @@ export interface AppointmentService {
   duration_minutes: number; buffer_minutes: number; price: number | null; currency: string; capacity: number; active: boolean;
   /** Beauty audit F-004: null = pay at the visit. */
   deposit_amount?: number | null; deposit_hold_hours?: number;
+  /** Food audit F-005: a free booking (a table), confirmed straight away. */
+  is_free?: boolean;
   /** Beauty audit F-003: who does this service (display names only); empty = no choice. */
   staff?: StaffChoice[];
 }

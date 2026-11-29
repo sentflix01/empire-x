@@ -327,7 +327,7 @@ export default function SectionRenderer({
 
   // Studio menus (dishes); older template menus fall through to the services layout.
   if (s.type === "menu" && Array.isArray(s.dishes)) {
-    return <MenuSection s={s} sectionIndex={sectionIndex} onBuy={onBuy} themeColor={themeColor} />;
+    return <MenuSection s={s} sectionIndex={sectionIndex} onBuy={onBuy} themeColor={themeColor} showroomId={showroomId} preview={preview} businessName={biz.business_name ?? undefined} />;
   }
 
   if (s.type === "offer") {
