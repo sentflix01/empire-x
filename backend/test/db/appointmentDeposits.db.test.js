@@ -9,7 +9,10 @@
  *   visit); unpaid, the expiry job releases it; confirmed, the booking stays.
  * - Flag off: the full price is awaited, as before.
  */
+jest.mock('../../utils/mailer', () => ({ sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
+
 const request = require('supertest');
+const { sendCustomEmail } = require('../../utils/mailer');
 const express = require('express');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
 
@@ -92,9 +95,24 @@ describe('booking terms', () => {
     await pool.query(`UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute' WHERE id=$1`, [res.body.order.id]);
     // Already free for visitors once the hold has passed, before the job runs.
     expect(await free(lashes)).toContain(at('11:00'));
+    sendCustomEmail.mockClear();
     await expireStaleDirectOrders();
     const { rows: [o] } = await pool.query('SELECT status FROM orders WHERE id=$1', [res.body.order.id]);
     expect(o.status).toBe('expired');
+    // The client is told the time was released (not "not marked attended").
+    await new Promise((r) => setTimeout(r, 100));
+    expect(sendCustomEmail.mock.calls.some(([, subject]) => /^Booking released/.test(subject))).toBe(true);
+  });
+
+  it('a booking paid at the visit closes a day after its time when nobody marks it', async () => {
+    const res = await book(7, nails, at('11:00'));
+    expect(res.body.order.status).toBe('confirmed');
+    // Not yet: the hold runs until a day after the visit.
+    await expireStaleDirectOrders();
+    expect((await pool.query('SELECT status FROM orders WHERE id=$1', [res.body.order.id])).rows[0].status).toBe('confirmed');
+    await pool.query(`UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute' WHERE id=$1`, [res.body.order.id]);
+    await expireStaleDirectOrders();
+    expect((await pool.query('SELECT status FROM orders WHERE id=$1', [res.body.order.id])).rows[0].status).toBe('expired');
   });
 
   it('a confirmed deposit keeps the booking', async () => {

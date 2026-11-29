@@ -1133,13 +1133,24 @@ router.get('/:id/receipt', requireAuth, async (req: Request, res: Response) => {
 export async function expireStaleDirectOrders(): Promise<number> {
   const { rows } = await pool.query(
     `UPDATE orders SET status='expired', updated_at=NOW()
-      WHERE payment_provider='direct' AND status IN ('requested','awaiting_payment','payment_reported') AND payment_expires_at < NOW()
+      WHERE payment_provider='direct' AND payment_expires_at < NOW()
+        AND (status IN ('requested','awaiting_payment','payment_reported')
+             -- A booking paid at the visit that was not marked attended or no-show a day after its time (Beauty audit F-004).
+             OR (product_type='appointment' AND status='confirmed' AND deposit_amount IS NULL))
       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
   );
   if (!rows.length) return 0;
   await releaseOrderInventory(pool as never, rows.map((r) => String(r.id))).catch((err) => logger.error({ err }, 'release stock for expired orders failed'));
   for (const order of rows as Array<Record<string, unknown>>) {
     if (order.product_type === 'appointment') {
+      if (order.deposit_amount && new Date(String(order.starts_at)).getTime() > Date.now()) {
+        // An unpaid deposit releases the time before the visit (Beauty audit F-004): tell both sides.
+        void notifyUser(String(order.seller_id), `Deposit not paid: ${String(order.product_title)}`, 'No deposit was confirmed in time, so the time is free for others again.', '/orders');
+        void notifyUser(order.buyer_id as string | null, `Booking released: ${String(order.product_title)}`, 'The deposit was not confirmed in time, so the time was released.', '/orders');
+        void emailBuyer(order, `Booking released: ${String(order.product_title)}`,
+          `<p>Your booking for ${escapeHtml(order.product_title)} was released because the business did not confirm a deposit in time. If you paid, contact the business with your payment reference; you can also book another time.</p>`);
+        continue;
+      }
       // A booking left unconfirmed a day after its time (Health & Medical audit F-003).
       void notifyUser(String(order.seller_id), `Booking closed: ${String(order.product_title)}`, 'It was not marked attended or paid within a day of its time.', '/orders');
       continue;

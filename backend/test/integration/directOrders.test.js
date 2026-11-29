@@ -126,7 +126,11 @@ describe('expiry', () => {
   it('expires open direct orders past their deadline and releases stock', async () => {
     pool.query.mockResolvedValueOnce({ rows: [{ id: 'o1', seller_id: 'seller-1', buyer_id: null, product_title: 'Coffee' }] }).mockResolvedValue({ rows: [] });
     await expect(directOrders.expireStaleDirectOrders()).resolves.toBe(1);
-    expect(pool.query.mock.calls[0][0]).toMatch(/payment_provider='direct' AND status IN \('requested','awaiting_payment','payment_reported'\) AND payment_expires_at < NOW\(\)/);
+    const sql = pool.query.mock.calls[0][0];
+    expect(sql).toMatch(/payment_provider='direct' AND payment_expires_at < NOW\(\)/);
+    expect(sql).toMatch(/status IN \('requested','awaiting_payment','payment_reported'\)/);
+    // Bookings paid at the visit close a day after their time if nobody marks them (Beauty audit F-004).
+    expect(sql).toMatch(/product_type='appointment' AND status='confirmed' AND deposit_amount IS NULL/);
     expect(inventory.releaseOrderInventory).toHaveBeenCalledWith(expect.anything(), ['o1']);
   });
 });

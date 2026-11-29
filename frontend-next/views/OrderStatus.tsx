@@ -182,7 +182,8 @@ export default function OrderStatus() {
               : <>Nothing is charged now. When the seller confirms the price, this page shows how to pay them{order.payment_expires_at ? `. Without an answer, the request expires on ${new Date(order.payment_expires_at).toLocaleDateString()}` : ''}.</>}
           </p>
         )}
-        {canReport && order.payment_expires_at && (
+        {/* A deposit booking already says the exact time it is held until (above). */}
+        {canReport && order.payment_expires_at && !(isAppointment && deposit) && (
           <p className="text-xs text-muted-foreground">Expires on {new Date(order.payment_expires_at).toLocaleDateString()} unless the seller confirms payment.</p>
         )}
       </section>

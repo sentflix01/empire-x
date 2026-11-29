@@ -66,13 +66,26 @@ Notes on the run:
 | `migrate95` applied, then re-run | idempotent |
 | OpenAPI regenerated | 424 endpoints |
 
+## Follow-up fixes (29 Nov, before the next category)
+
+- **Bookings paid at the visit now close.** A `confirmed` booking that nobody marked Attended or No-show is closed a
+  day after its time, as Health bookings were before. Without this, they stayed open in Orders forever.
+- **An unpaid deposit now has the right message.** The client is emailed and notified that the time was released;
+  the owner is told the deposit was not paid. Before, the client was not told and the owner read "not marked
+  attended". Both are covered by DB tests.
+- **Owner screens:** the deposit hold time (1–24 hours) can be set per service, and the gift screen lists sold codes
+  (last 4 characters, what is left, who it is for).
+- **The client's booking page** no longer repeats the deposit deadline as a date-only "Expires on" line.
+- **The audit script** reads the sign-in wall from the whole page (the before-run false negative).
+- Re-checked: no Next.js dev warnings or console errors on the sites, the booking page or the gift order page;
+  `npm audit` shows 0 in both packages.
+
 ## Still open for the owner
 
 - A legal check of cosmetics advertising. No cosmetics-specific claim list was found in Proclamation 1112/2019 or
   EFDA guidance (research §3).
 - Whether the platform should record client photo consent, rather than only reminding the owner.
-- Later batches: monthly memberships, online gift redemption, staff photos in booking, deposit hold set per service in
-  the owner screen (the API supports it; the screen uses the 3-hour default).
+- Later batches: monthly memberships, online gift redemption, staff photos in booking, restoring a removed team member.
 - Order retention for bookings that can reveal health information (still open from Health).
 - Amharic drafts in `frontend-next/locales/review/am-2026-11-29.csv` await a native speaker.
 - Developer platform (B): the questions in `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7 and §7a.

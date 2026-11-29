@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { listServices, type AppointmentService } from '@/lib/api/appointments';
-import { createGiftOffer, deleteGiftOffer, listGiftOffers, lookupGiftCode, redeemGiftCode, type GiftCode, type GiftOffer } from '@/lib/api/gifts';
+import { createGiftOffer, deleteGiftOffer, listGiftCodes, listGiftOffers, lookupGiftCode, redeemGiftCode, type GiftCode, type GiftOffer } from '@/lib/api/gifts';
 
 const EMPTY = { kind: 'gift_card' as 'gift_card' | 'package', name: '', price: '', visits: '5', serviceId: '' };
 const left = (c: GiftCode) => (c.kind === 'gift_card' ? `${(c.balance ?? 0).toLocaleString()} ${c.currency} left` : `${c.visits_left ?? 0} visit(s) left`);
@@ -29,12 +29,13 @@ export default function GiftManager({ businessId }: { businessId: string }) {
   const [found, setFound] = useState<GiftCode | null>(null);
   const [use, setUse] = useState('');
   const [error, setError] = useState('');
+  const [sold, setSold] = useState<GiftCode[]>([]);
 
   useEffect(() => {
     if (!on) return;
     let live = true;
-    Promise.all([listGiftOffers(businessId), listServices(businessId)])
-      .then(([g, s]) => { if (live) { setOffers(g.offers); setServices(s.services.filter((x) => x.active)); } })
+    Promise.all([listGiftOffers(businessId), listServices(businessId), listGiftCodes(businessId)])
+      .then(([g, s, c]) => { if (live) { setOffers(g.offers); setServices(s.services.filter((x) => x.active)); setSold(c); } })
       .catch(() => undefined);
     return () => { live = false; };
   }, [businessId, on]);
@@ -70,6 +71,7 @@ export default function GiftManager({ businessId }: { businessId: string }) {
     try {
       const c = await redeemGiftCode(businessId, found.kind === 'gift_card' ? { code, amount: Number(use) } : { code, visits: Number(use || 1) });
       setFound(c);
+      setSold((list) => list.map((x) => (x.id === c.id ? { ...x, ...c } : x)));
       setUse('');
       toast.success(`Used. ${left(c)}.`);
     } catch (err) { setError((err as { error?: string })?.error ?? 'Could not use the code.'); }
@@ -142,6 +144,22 @@ export default function GiftManager({ businessId }: { businessId: string }) {
           </div>
         )}
       </div>
+      {sold.length > 0 && (
+        <div className="space-y-2 border-t border-border/40 pt-4">
+          <h3 className="text-sm font-semibold">Sold codes</h3>
+          <ul className="space-y-1 text-sm" data-testid="gift-codes-sold">
+            {sold.map((c) => (
+              <li key={c.id} className="flex flex-wrap gap-x-2 text-muted-foreground">
+                <span className="font-mono text-foreground">…{c.code_last4}</span>
+                <span>{c.name}</span>
+                <span>· {left(c)}</span>
+                {c.gift_recipient_name ? <span>· for {c.gift_recipient_name}</span> : c.buyer_name ? <span>· {c.buyer_name}</span> : null}
+                <span>· {c.expired ? 'expired' : `until ${new Date(c.expires_at).toLocaleDateString()}`}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </section>
   );

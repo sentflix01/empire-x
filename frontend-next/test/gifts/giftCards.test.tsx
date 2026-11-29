@@ -22,7 +22,9 @@ const pack = { ...card, id: 'g2', kind: 'package', name: '5 massages', price: 65
 
 beforeEach(() => {
   http.get.mockReset(); http.post.mockReset();
-  http.get.mockImplementation(async (url: string) => (url.endsWith('/gift-offers') ? { data: { enabled: true, offers: [card, pack] } } : { data: { enabled: true, services: [] } }));
+  http.get.mockImplementation(async (url: string) => (url.endsWith('/gift-offers') ? { data: { enabled: true, offers: [card, pack] } }
+    : url.endsWith('/gift-codes') ? { data: { codes: [{ id: 'c9', kind: 'package', name: '5 massages', code_last4: 'WXYZ', currency: 'ETB', balance: null, initial_value: null, visits_left: 3, initial_visits: 5, expires_at: '2027-05-01T00:00:00Z', expired: false, gift_recipient_name: 'Selam' }] } }
+    : { data: { enabled: true, services: [] } }));
 });
 
 describe('gift cards section', () => {
@@ -57,6 +59,7 @@ describe('owner gift screen', () => {
     http.post.mockImplementation(async (url: string) => (url.endsWith('/lookup') ? { data: { code, uses: [] } } : { data: { code: { ...code, balance: 600 } } }));
     render(<GiftManager businessId="b1" />);
     expect(await screen.findByText(/5 visits of Massage/)).toBeInTheDocument();
+    expect(await screen.findByTestId('gift-codes-sold')).toHaveTextContent('…WXYZ5 massages· 3 visit(s) left· for Selam');
     fireEvent.change(screen.getByLabelText('Code'), { target: { value: 'abcd-efgh-jkmn' } });
     fireEvent.click(screen.getByRole('button', { name: 'Check' }));
     expect(await screen.findByTestId('gift-code-found')).toHaveTextContent('1,000 ETB left');

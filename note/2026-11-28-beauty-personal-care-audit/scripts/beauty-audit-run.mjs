@@ -195,7 +195,8 @@ try {
           await page.waitForTimeout(1500);
           const dlg = page.getByRole('dialog').first();
           const txt = (await dlg.textContent().catch(() => '')) || '';
-          note(site.key, 'guest must sign in to book', /sign in/i.test(txt));
+          // The request dialog is not always the first dialog: read the whole page for the sign-in wall.
+          note(site.key, 'guest must sign in to book', /sign in to (continue|send)/i.test((await page.locator('body').textContent()) || ''));
           note(site.key, 'visitor can choose a stylist', (await dlg.getByTestId('staff-choice').count()) > 0 || /stylist|anyone available/i.test(txt));
           await page.screenshot({ path: path.join(OUT, `${site.key}-book-1440.png`) });
           if (AFTER && serviceId && staff.length) {

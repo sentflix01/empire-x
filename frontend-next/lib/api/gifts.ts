@@ -43,6 +43,10 @@ export async function redeemGiftCode(businessId: string, body: { code: string; a
   const { data } = await client.post(`${base(businessId)}/gift-codes/redeem`, body);
   return data.code as GiftCode;
 }
+export async function listGiftCodes(businessId: string): Promise<GiftCode[]> {
+  const { data } = await client.get(`${base(businessId)}/gift-codes`);
+  return Array.isArray(data?.codes) ? data.codes : [];
+}
 export async function resendGiftCode(orderId: string) {
   const { data } = await client.post(`/api/direct-orders/${encodeURIComponent(orderId)}/resend-gift-code`);
   return data as { sent: boolean; code_last4: string };

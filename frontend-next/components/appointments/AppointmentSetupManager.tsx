@@ -32,7 +32,7 @@ function rulesToWeek(rules: AvailabilityRule[]): DayHours[] | null {
     return r ? { day, open: true, from: r.from, to: r.to } : { day, open: false, from: '08:00', to: '17:00' };
   });
 }
-const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '' };
+const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3' };
 
 export default function AppointmentSetupManager({ businessId }: { businessId: string }) {
   const on = useFeatureFlag('appointment-booking', true);
@@ -63,7 +63,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
     try {
       const s = await createService(businessId, {
         name: draft.name.trim(), duration_minutes: Number(draft.duration), price: draft.price ? Number(draft.price) : null, capacity: Number(draft.capacity || 1),
-        ...(depositsOn && draft.deposit ? { deposit_amount: Number(draft.deposit) } : {}),
+        ...(depositsOn && draft.deposit ? { deposit_amount: Number(draft.deposit), deposit_hold_hours: Number(draft.hold || 3) } : {}),
       });
       setServices((list) => [...list, s]);
       setDraft(EMPTY);
@@ -111,7 +111,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                 <li key={s.id} className="flex items-center gap-2 rounded-xl border border-border/50 p-2 text-sm">
                   <span className="flex-1">
                     <strong>{s.name}</strong> · {s.duration_minutes} min · {s.price ? `${s.price.toLocaleString()} ${s.currency}` : 'price on request'}
-                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
+                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
                   </span>
                   <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
                 </li>
@@ -125,8 +125,17 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
               {depositsOn && (
                 <div className="col-span-2 sm:col-span-4">
                   <Label htmlFor="svc-deposit">Deposit (ETB, optional)</Label>
-                  <Input id="svc-deposit" type="number" min={1} value={draft.deposit} onChange={(e) => setDraft({ ...draft, deposit: e.target.value })} placeholder="Leave empty: paid at the visit" className="mt-1 h-10 sm:w-60" aria-describedby="svc-deposit-hint" />
-                  <p id="svc-deposit-hint" className="mt-1 text-xs text-muted-foreground">For long or costly services. The client pays it to you directly; if it is not paid within 3 hours, the time is freed for others.</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <Input id="svc-deposit" type="number" min={1} value={draft.deposit} onChange={(e) => setDraft({ ...draft, deposit: e.target.value })} placeholder="Leave empty: paid at the visit" className="h-10 sm:w-60" aria-describedby="svc-deposit-hint" />
+                    {draft.deposit && (
+                      <>
+                        <Label htmlFor="svc-hold" className="text-sm">Hold the time for</Label>
+                        <Input id="svc-hold" type="number" min={1} max={24} value={draft.hold} onChange={(e) => setDraft({ ...draft, hold: e.target.value })} className="h-10 w-20" />
+                        <span className="text-sm text-muted-foreground">hours</span>
+                      </>
+                    )}
+                  </div>
+                  <p id="svc-deposit-hint" className="mt-1 text-xs text-muted-foreground">For long or costly services. The client pays it to you directly; if you have not confirmed it within the hold time, the time is freed for others.</p>
                 </div>
               )}
             </div>
