@@ -11,7 +11,7 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'feed_ticker',
   ]),
   premium: Object.freeze([
-    'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking',
+    'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',
     // sections added in builder overhaul
     'before_after', 'job_openings',
     // rooms with an availability calendar (migrate90)

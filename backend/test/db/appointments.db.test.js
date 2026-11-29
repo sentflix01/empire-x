@@ -71,7 +71,8 @@ describe('booking', () => {
     const [a, b] = await Promise.all([book(1, at('09:00')), book(2, at('09:00'))]);
     expect([a.status, b.status].sort()).toEqual([201, 409]);
     const won = a.status === 201 ? a : b;
-    expect(won.body.order).toMatchObject({ product_type: 'appointment', status: 'awaiting_payment', party_size: 1 });
+    // No deposit asked: booked and paid at the visit (Beauty audit F-004, appointment_deposits on).
+    expect(won.body.order).toMatchObject({ product_type: 'appointment', status: 'confirmed', party_size: 1 });
     expect(Number(won.body.order.total_price)).toBe(800);
     expect(won.body.access_token).toBeTruthy();
     // With one chair, the yoga class at 09:00 is taken too.
@@ -113,7 +114,7 @@ describe('booking', () => {
     const cal = await request(app).get(`/api/businesses/${clinic}/appointments`).set(auth(owner)).query({ from: day, to: day });
     expect(cal.status).toBe(200);
     expect(cal.body.appointments.length).toBeGreaterThanOrEqual(2);
-    expect(Object.keys(cal.body.appointments[0]).sort()).toEqual(['buyer_name', 'buyer_phone', 'currency', 'ends_at', 'id', 'no_show', 'notes', 'party_size', 'service_name', 'starts_at', 'status', 'total_price']);
+    expect(Object.keys(cal.body.appointments[0]).sort()).toEqual(['buyer_name', 'buyer_phone', 'currency', 'deposit_amount', 'ends_at', 'id', 'no_show', 'notes', 'party_size', 'service_name', 'staff_name', 'starts_at', 'status', 'total_price']);
     expect((await request(app).get(`/api/businesses/${clinic}/appointments`).set(auth(other))).status).toBe(403);
   });
 });

@@ -10,6 +10,13 @@
  * - the business has a free "chair": overlapping bookings ≤ appointment_parallel,
  *   where bookings of one group service at the same start share one chair.
  *
+ * With staff (Beauty & Personal Care audit F-003, migrate95; flag
+ * appointment_staff), when the service has active staff who do it, the
+ * "chairs" are people instead: a time is free when a chosen person (or, for
+ * "anyone", at least one eligible person) works then (their own weekly hours,
+ * or the business's when they have none) and has no overlapping booking.
+ * Older bookings without a person each take one eligible person away.
+ *
  * Holding bookings follow HOLDS_ROOMS_SQL (lib/roomAvailability), the same
  * rule room stays use. Times are Addis Ababa local time: Ethiopia has no
  * daylight saving, so local time is always UTC+3.
@@ -29,6 +36,9 @@ export interface ServiceRow {
   price: string | number | null; currency: string; capacity: number; active: boolean;
 }
 export interface Slot { starts_at: string; ends_at: string }
+/** A free slot with the people free at that time (staff mode); never sent to visitors. */
+export interface StaffSlot extends Slot { staff_ids: string[] }
+export interface StaffMember { id: string; display_name: string; sort_order: number }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -97,6 +107,87 @@ export async function freeSlots(db: Queryable, service: ServiceRow, date: string
       if (chairs.size + (joinsGroup ? 0 : 1) > parallel) continue;
       slots.push({ starts_at: new Date(t).toISOString(), ends_at: new Date(t + duration).toISOString() });
     }
+  }
+  return slots;
+}
+
+/** Active people who do `serviceId`, in the owner's order. */
+export async function staffForService(db: Queryable, serviceId: string): Promise<StaffMember[]> {
+  const { rows } = await db.query<StaffMember>(
+    `SELECT st.id, st.display_name, st.sort_order FROM appointment_staff st
+       JOIN appointment_staff_services ss ON ss.staff_id = st.id
+      WHERE ss.service_id = $1 AND st.active ORDER BY st.sort_order, st.created_at`,
+    [serviceId],
+  );
+  return rows;
+}
+
+/**
+ * Free slots when the service is done by named people. `staffId` limits it to
+ * one person; otherwise any eligible person. Each slot lists who is free.
+ */
+export async function freeStaffSlots(db: Queryable, service: ServiceRow, staff: StaffMember[], date: string, partySize = 1, staffId: string | null = null, now = new Date()): Promise<StaffSlot[]> {
+  if (!service.active || checkDate(date, now) || partySize < 1 || partySize > service.capacity) return [];
+  const people = staffId ? staff.filter((p) => p.id === staffId) : staff;
+  if (!people.length) return [];
+  const dayStart = at(date, '00:00');
+  const dayEnd = new Date(dayStart.getTime() + DAY_MS);
+  const weekday = weekdayOf(date);
+  const { rows: businessRules } = await db.query<{ start_time: string; end_time: string }>(
+    'SELECT start_time::text, end_time::text FROM availability_rules WHERE business_id=$1 AND weekday=$2 ORDER BY start_time',
+    [service.business_id, weekday],
+  );
+  const { rows: hasOwn } = await db.query<{ staff_id: string }>(
+    'SELECT DISTINCT staff_id FROM staff_availability_rules WHERE staff_id = ANY($1)', [staff.map((p) => p.id)],
+  );
+  const withOwnHours = new Set(hasOwn.map((r) => r.staff_id));
+  const { rows: blocks } = await db.query<{ starts_at: Date; ends_at: Date }>(
+    'SELECT starts_at, ends_at FROM availability_blocks WHERE business_id=$1 AND starts_at < $3 AND ends_at > $2',
+    [service.business_id, dayStart, dayEnd],
+  );
+  const { rows: booked } = await db.query<{ appointment_service_id: string | null; staff_id: string | null; starts_at: Date; ends_at: Date; party_size: number }>(
+    `SELECT o.appointment_service_id, o.staff_id, o.starts_at, o.ends_at, o.party_size FROM orders o
+      WHERE o.business_id=$1 AND o.starts_at IS NOT NULL AND o.starts_at < $3 AND o.ends_at > $2 AND ${HOLDS_ROOMS_SQL}`,
+    [service.business_id, dayStart, dayEnd],
+  );
+  const duration = service.duration_minutes * 60_000;
+  const occupied = (service.duration_minutes + service.buffer_minutes) * 60_000;
+  const step = Math.max(5 * 60_000, occupied);
+  const earliest = now.getTime() + MIN_LEAD_MINUTES * 60_000;
+  // A person with their own hours works only those; otherwise the business's booking hours.
+  const { rows: ownToday } = await db.query<{ staff_id: string; start_time: string; end_time: string }>(
+    'SELECT staff_id, start_time::text, end_time::text FROM staff_availability_rules WHERE staff_id = ANY($1) AND weekday=$2 ORDER BY start_time',
+    [staff.map((p) => p.id), weekday],
+  );
+  const rangesOf = (id: string) => (withOwnHours.has(id) ? ownToday.filter((r) => r.staff_id === id) : businessRules);
+  const works = (id: string, t: number) => rangesOf(id).some((r) => t >= at(date, r.start_time).getTime() && t + duration <= at(date, r.end_time).getTime());
+  const starts = new Set<number>();
+  for (const p of people) for (const r of rangesOf(p.id)) {
+    const end = at(date, r.end_time).getTime();
+    for (let t = at(date, r.start_time).getTime(); t + duration <= end; t += step) starts.add(t);
+  }
+  const slots: StaffSlot[] = [];
+  for (const t of [...starts].sort((a, b) => a - b)) {
+    const t1 = t + occupied;
+    if (t < earliest) continue;
+    if (blocks.some((b) => overlaps(t, t1, new Date(b.starts_at).getTime(), new Date(b.ends_at).getTime()))) continue;
+    const near = booked.filter((o) => overlaps(t, t1, new Date(o.starts_at).getTime(), new Date(o.ends_at).getTime()));
+    const isFree = (id: string) => {
+      if (!works(id, t)) return false;
+      const mine = near.filter((o) => o.staff_id === id);
+      if (!mine.length) return true;
+      // A group service may add people to the same person's booking at the same start.
+      return service.capacity > 1 && mine.every((o) => o.appointment_service_id === service.id && new Date(o.starts_at).getTime() === t)
+        && mine.reduce((n, o) => n + Number(o.party_size || 1), 0) + partySize <= service.capacity;
+    };
+    let free = people.filter((p) => isFree(p.id)).map((p) => p.id);
+    // Bookings with nobody named still need someone: each takes one eligible free person.
+    const unnamed = near.filter((o) => !o.staff_id).length;
+    if (unnamed) {
+      const eligibleFree = staff.filter((p) => isFree(p.id)).length;
+      if (eligibleFree - unnamed < 1) free = [];
+    }
+    if (free.length) slots.push({ starts_at: new Date(t).toISOString(), ends_at: new Date(t + duration).toISOString(), staff_ids: free });
   }
   return slots;
 }

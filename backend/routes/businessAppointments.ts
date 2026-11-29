@@ -13,7 +13,16 @@
  *   POST   /availability/blocks           owner: { starts_at, ends_at, note? }
  *   DELETE /availability/blocks/:blockId  owner
  *   GET    /appointments                  owner: bookings in ?from&to (YYYY-MM-DD)
+ *   GET    /staff                         owner: people, their services and own hours
+ *   POST   /staff                         owner: { display_name, service_ids?, rules? }
+ *   PUT    /staff/:staffId                owner: { display_name?, active?, service_ids?, rules? }
+ *   DELETE /staff/:staffId                owner (hidden instead when it has bookings)
  * Booking itself is POST /api/direct-orders/appointments. Behind appointment_booking.
+ *
+ * Beauty & Personal Care audit (migrate95): services can ask for a deposit
+ * (appointment_deposits); with appointment_staff, public services list the
+ * people who do them (display name only) and ?staff_id= gives one person's
+ * free times. Visitors never see how full a person is.
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
@@ -27,11 +36,12 @@ import { isUuid } from '../lib/uuidParams';
 import { isOwnerOrAdmin } from '../lib/roomTypes';
 import { isEnabled } from '../lib/featureFlags';
 import { HOLDS_ROOMS_SQL } from '../lib/roomAvailability';
-import { checkDate, freeSlots, UTC_OFFSET, type ServiceRow } from '../lib/slotAvailability';
+import { checkDate, freeSlots, freeStaffSlots, staffForService, UTC_OFFSET, type ServiceRow } from '../lib/slotAvailability';
 
 const router = Router({ mergeParams: true });
 
-const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order';
+const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours';
+const MAX_STAFF = 30;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** 404 for malformed ids; true when the request may go on. */
@@ -90,7 +100,38 @@ function serviceFields(body: Record<string, unknown>, partial: boolean): Record<
     if (typeof body.active !== 'boolean') return { error: 'active must be true or false' };
     out.active = body.active;
   }
+  if (body.deposit_amount !== undefined) {
+    const d = body.deposit_amount === null || body.deposit_amount === '' ? null : Number(body.deposit_amount);
+    if (d !== null && (!Number.isFinite(d) || d <= 0 || d > 10_000_000)) return { error: 'Deposit must be more than 0, or empty for "pay at the visit"' };
+    out.deposit_amount = d === null ? null : Math.round(d * 100) / 100;
+  }
+  if (body.deposit_hold_hours !== undefined) {
+    const n = Number(body.deposit_hold_hours);
+    if (!Number.isInteger(n) || n < 1 || n > 24) return { error: 'Hold the time for 1 to 24 hours' };
+    out.deposit_hold_hours = n;
+  }
+  const price = out.price as number | null | undefined;
+  const deposit = out.deposit_amount as number | null | undefined;
+  if (typeof deposit === 'number' && typeof price === 'number' && deposit > price) return { error: 'The deposit cannot be more than the price' };
   return out;
+}
+
+/** A database CHECK refused the row (e.g. a deposit above the saved price). */
+const isCheckViolation = (err: unknown) => (err as { code?: string })?.code === '23514';
+
+/** Validated weekly ranges: [{ weekday, from, to, open? }]. */
+function parseRules(value: unknown): Array<{ weekday: number; from: string; to: string }> | { error: string } {
+  if (!Array.isArray(value) || value.length > 50) return { error: 'rules must be a list of up to 50 time ranges' };
+  const rules: Array<{ weekday: number; from: string; to: string }> = [];
+  for (const r of value as Array<Record<string, unknown>>) {
+    if (r?.open === false) continue;
+    const weekday = Number(r?.weekday);
+    if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 || !TIME_RE.test(String(r?.from)) || !TIME_RE.test(String(r?.to)) || String(r.to) <= String(r.from)) {
+      return { error: 'Each range needs a weekday (0 = Sunday) and a start before its end (HH:MM)' };
+    }
+    rules.push({ weekday, from: String(r.from), to: String(r.to) });
+  }
+  return rules;
 }
 
 // ── Services ──────────────────────────────────────────────────────────────────
@@ -101,12 +142,26 @@ router.get('/services', optionalAuth, async (req: Request, res: Response) => {
     const access = await getBusinessSubscriptionAccess(req.params.businessId);
     const owner = isOwnerOrAdmin(req, access?.ownerId);
     if (!owner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
-    const enabled = await isEnabled('appointment_booking', req.user?.id ?? null);
+    const userId = req.user?.id ?? null;
+    const [enabled, staffOn, depositsOn] = await Promise.all([
+      isEnabled('appointment_booking', userId), isEnabled('appointment_staff', userId), isEnabled('appointment_deposits', userId),
+    ]);
     const { rows } = await pool.query(
       `SELECT ${SERVICE_COLUMNS} FROM appointment_services WHERE business_id=$1 ${owner ? '' : 'AND active'} ORDER BY sort_order, created_at`,
       [req.params.businessId],
     );
-    res.json({ enabled, services: enabled || owner ? rows : [] });
+    // Who does each service: display names only (Beauty audit F-003).
+    const { rows: links } = staffOn ? await pool.query<{ service_id: string; id: string; display_name: string }>(
+      `SELECT ss.service_id, st.id, st.display_name FROM appointment_staff_services ss JOIN appointment_staff st ON st.id = ss.staff_id
+        WHERE st.business_id=$1 AND st.active ORDER BY st.sort_order, st.created_at`,
+      [req.params.businessId],
+    ) : { rows: [] };
+    const services = rows.map((s) => ({
+      ...s,
+      deposit_amount: depositsOn || owner ? s.deposit_amount : null,
+      staff: links.filter((l) => l.service_id === s.id).map((l) => ({ id: l.id, display_name: l.display_name })),
+    }));
+    res.json({ enabled, staff_enabled: staffOn, deposits_enabled: depositsOn, services: enabled || owner ? services : [] });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'List appointment services failed');
     apiError.serverError(res, 'Could not load the services');
@@ -129,6 +184,7 @@ router.post('/services', requireAuth, async (req: Request, res: Response) => {
     );
     res.status(201).json({ service });
   } catch (err) {
+    if (isCheckViolation(err)) { apiError.validationError(res, 'The deposit cannot be more than the price'); return; }
     logger.error({ err: (err as Error).message }, 'Create appointment service failed');
     apiError.serverError(res, 'Could not save the service');
   }
@@ -150,6 +206,7 @@ router.put('/services/:serviceId', requireAuth, async (req: Request, res: Respon
     if (!rows.length) { apiError.notFound(res, 'Service not found'); return; }
     res.json({ service: rows[0] });
   } catch (err) {
+    if (isCheckViolation(err)) { apiError.validationError(res, 'The deposit cannot be more than the price'); return; }
     logger.error({ err: (err as Error).message }, 'Update appointment service failed');
     apiError.serverError(res, 'Could not save the service');
   }
@@ -188,6 +245,14 @@ router.get('/services/:serviceId/slots', optionalAuth, async (req: Request, res:
     );
     if (!rows.length || !rows[0].active) { apiError.notFound(res, 'Service not found'); return; }
     res.set('Cache-Control', 'no-store');
+    const staff = await isEnabled('appointment_staff', req.user?.id ?? null) ? await staffForService(pool, rows[0].id) : [];
+    if (staff.length) {
+      const wanted = typeof req.query.staff_id === 'string' && req.query.staff_id !== 'any' ? req.query.staff_id : null;
+      if (wanted && !staff.some((p) => p.id === wanted)) { apiError.notFound(res, 'That person does not do this service'); return; }
+      const slots = await freeStaffSlots(pool, rows[0], staff, date, party, wanted);
+      res.json({ date, slots: slots.map(({ starts_at, ends_at }) => ({ starts_at, ends_at })) });
+      return;
+    }
     res.json({ date, slots: await freeSlots(pool, rows[0], date, party) });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Load free slots failed');
@@ -219,16 +284,8 @@ router.put('/availability', requireAuth, async (req: Request, res: Response) => 
   const body = (req.body ?? {}) as Record<string, unknown>;
   const parallel = body.parallel === undefined ? 1 : Number(body.parallel);
   if (!Number.isInteger(parallel) || parallel < 1 || parallel > 50) { apiError.validationError(res, 'Bookings at the same time must be 1 to 50'); return; }
-  if (!Array.isArray(body.rules) || body.rules.length > 50) { apiError.validationError(res, 'rules must be a list of up to 50 time ranges'); return; }
-  const rules: Array<{ weekday: number; from: string; to: string }> = [];
-  for (const r of body.rules as Array<Record<string, unknown>>) {
-    if (r?.open === false) continue;
-    const weekday = Number(r?.weekday);
-    if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 || !TIME_RE.test(String(r?.from)) || !TIME_RE.test(String(r?.to)) || String(r.to) <= String(r.from)) {
-      apiError.validationError(res, 'Each range needs a weekday (0 = Sunday) and a start before its end (HH:MM)'); return;
-    }
-    rules.push({ weekday, from: String(r.from), to: String(r.to) });
-  }
+  const rules = parseRules(body.rules);
+  if ('error' in rules) { apiError.validationError(res, rules.error); return; }
   const client = await pool.connect();
   try {
     if (await featureOff(req, res) || !(await ownedBusiness(req, res))) return;
@@ -288,8 +345,9 @@ router.get('/appointments', requireAuth, async (req: Request, res: Response) => 
     if (!(await ownedBusiness(req, res))) return;
     const { rows } = await pool.query(
       `SELECT o.id, o.status, o.starts_at, o.ends_at, o.party_size, o.buyer_name, o.buyer_phone, o.notes, o.total_price, o.currency,
-              o.no_show, s.name AS service_name
+              o.no_show, o.deposit_amount, s.name AS service_name, st.display_name AS staff_name
          FROM orders o LEFT JOIN appointment_services s ON s.id = o.appointment_service_id
+         LEFT JOIN appointment_staff st ON st.id = o.staff_id
         WHERE o.business_id=$1 AND o.starts_at IS NOT NULL
           AND o.starts_at >= ($2 || 'T00:00:00${UTC_OFFSET}')::timestamptz AND o.starts_at < ($3 || 'T00:00:00${UTC_OFFSET}')::timestamptz + INTERVAL '1 day'
           AND ${HOLDS_ROOMS_SQL}
@@ -301,6 +359,144 @@ router.get('/appointments', requireAuth, async (req: Request, res: Response) => 
     logger.error({ err: (err as Error).message }, 'Owner appointment calendar failed');
     apiError.serverError(res, 'Could not load your appointments');
   }
+});
+
+// ── Staff (Beauty & Personal Care audit F-003) ────────────────────────────────
+
+async function staffOff(req: Request, res: Response): Promise<boolean> {
+  if (await isEnabled('appointment_staff', req.user?.id ?? null)) return false;
+  res.status(503).json({ error: 'Choosing a person is not available right now', code: 'FEATURE_OFF' });
+  return true;
+}
+
+async function loadStaff(businessId: string, staffId?: string) {
+  const { rows } = await pool.query(
+    `SELECT st.id, st.display_name, st.active, st.sort_order,
+            COALESCE((SELECT array_agg(ss.service_id) FROM appointment_staff_services ss WHERE ss.staff_id = st.id), '{}') AS service_ids,
+            COALESCE((SELECT json_agg(json_build_object('weekday', r.weekday, 'from', to_char(r.start_time, 'HH24:MI'), 'to', to_char(r.end_time, 'HH24:MI')) ORDER BY r.weekday, r.start_time)
+                        FROM staff_availability_rules r WHERE r.staff_id = st.id), '[]') AS rules
+       FROM appointment_staff st WHERE st.business_id=$1 ${staffId ? 'AND st.id=$2' : ''} ORDER BY st.sort_order, st.created_at`,
+    staffId ? [businessId, staffId] : [businessId],
+  );
+  return rows;
+}
+
+/** Validated { display_name, active, service_ids, rules } from a body. */
+function staffFields(body: Record<string, unknown>, partial: boolean) {
+  const out: { display_name?: string; active?: boolean; service_ids?: string[]; rules?: Array<{ weekday: number; from: string; to: string }> } = {};
+  if (body.display_name !== undefined || !partial) {
+    const name = typeof body.display_name === 'string' ? body.display_name.trim() : '';
+    if (!name || name.length > 60) return { error: 'Give a display name of up to 60 characters (a first name is enough)' };
+    out.display_name = name;
+  }
+  if (body.active !== undefined) {
+    if (typeof body.active !== 'boolean') return { error: 'active must be true or false' };
+    out.active = body.active;
+  }
+  if (body.service_ids !== undefined) {
+    if (!Array.isArray(body.service_ids) || body.service_ids.length > 50 || !body.service_ids.every((id) => isUuid(id))) return { error: 'service_ids must be a list of service ids' };
+    out.service_ids = [...new Set(body.service_ids as string[])];
+  }
+  if (body.rules !== undefined) {
+    const rules = parseRules(body.rules);
+    if ('error' in rules) return rules;
+    out.rules = rules;
+  }
+  return out;
+}
+
+async function writeStaffLinks(client: { query: typeof pool.query }, businessId: string, staffId: string, fields: ReturnType<typeof staffFields>) {
+  if ('error' in fields) return;
+  if (fields.service_ids) {
+    await client.query('DELETE FROM appointment_staff_services WHERE staff_id=$1', [staffId]);
+    // Only this business's services can be linked.
+    await client.query(
+      `INSERT INTO appointment_staff_services (staff_id, service_id)
+       SELECT $1, s.id FROM appointment_services s WHERE s.business_id=$2 AND s.id = ANY($3::uuid[]) ON CONFLICT DO NOTHING`,
+      [staffId, businessId, fields.service_ids],
+    );
+  }
+  if (fields.rules) {
+    await client.query('DELETE FROM staff_availability_rules WHERE staff_id=$1', [staffId]);
+    for (const r of fields.rules) {
+      await client.query('INSERT INTO staff_availability_rules (staff_id, weekday, start_time, end_time) VALUES ($1,$2,$3,$4)', [staffId, r.weekday, r.from, r.to]);
+    }
+  }
+}
+
+router.get('/staff', requireAuth, async (req: Request, res: Response) => {
+  if (!idsOk(req, res)) return;
+  try {
+    if (!(await ownedBusiness(req, res))) return;
+    res.json({ staff: await loadStaff(req.params.businessId) });
+  } catch { apiError.serverError(res, 'Could not load your team'); }
+});
+
+router.post('/staff', requireAuth, async (req: Request, res: Response) => {
+  if (!idsOk(req, res)) return;
+  const fields = staffFields((req.body ?? {}) as Record<string, unknown>, false);
+  if ('error' in fields) { apiError.validationError(res, String(fields.error)); return; }
+  const client = await pool.connect();
+  try {
+    if (await featureOff(req, res) || await staffOff(req, res) || !(await ownedBusiness(req, res))) return;
+    await client.query('BEGIN');
+    await client.query('SELECT id FROM businesses WHERE id=$1 FOR UPDATE', [req.params.businessId]);
+    const { rows: [count] } = await client.query('SELECT COUNT(*)::int AS n FROM appointment_staff WHERE business_id=$1', [req.params.businessId]);
+    if (count.n >= MAX_STAFF) { await client.query('ROLLBACK'); res.status(409).json({ error: `A business can list up to ${MAX_STAFF} people` }); return; }
+    const { rows: [row] } = await client.query(
+      'INSERT INTO appointment_staff (business_id, display_name, active, sort_order) VALUES ($1,$2,$3,$4) RETURNING id',
+      [req.params.businessId, fields.display_name, fields.active ?? true, count.n],
+    );
+    await writeStaffLinks(client, req.params.businessId, row.id, fields);
+    await client.query('COMMIT');
+    res.status(201).json({ staff: (await loadStaff(req.params.businessId, row.id))[0] });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    logger.error({ err: (err as Error).message }, 'Create staff failed');
+    apiError.serverError(res, 'Could not save this person');
+  } finally {
+    client.release();
+  }
+});
+
+router.put('/staff/:staffId', requireAuth, async (req: Request, res: Response) => {
+  if (!idsOk(req, res, 'staffId')) return;
+  const fields = staffFields((req.body ?? {}) as Record<string, unknown>, true);
+  if ('error' in fields) { apiError.validationError(res, String(fields.error)); return; }
+  const client = await pool.connect();
+  try {
+    if (await featureOff(req, res) || await staffOff(req, res) || !(await ownedBusiness(req, res))) return;
+    await client.query('BEGIN');
+    const { rowCount } = await client.query(
+      `UPDATE appointment_staff SET display_name=COALESCE($3, display_name), active=COALESCE($4, active), updated_at=NOW()
+        WHERE id=$1 AND business_id=$2`,
+      [req.params.staffId, req.params.businessId, fields.display_name ?? null, fields.active ?? null],
+    );
+    if (!rowCount) { await client.query('ROLLBACK'); apiError.notFound(res, 'Not found'); return; }
+    await writeStaffLinks(client, req.params.businessId, req.params.staffId, fields);
+    await client.query('COMMIT');
+    res.json({ staff: (await loadStaff(req.params.businessId, req.params.staffId))[0] });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    logger.error({ err: (err as Error).message }, 'Update staff failed');
+    apiError.serverError(res, 'Could not save this person');
+  } finally {
+    client.release();
+  }
+});
+
+router.delete('/staff/:staffId', requireAuth, async (req: Request, res: Response) => {
+  if (!idsOk(req, res, 'staffId')) return;
+  try {
+    if (!(await ownedBusiness(req, res))) return;
+    const { rows: [used] } = await pool.query('SELECT EXISTS (SELECT 1 FROM orders WHERE staff_id=$1) AS used', [req.params.staffId]);
+    // Someone with bookings is hidden, so past bookings keep the name.
+    const { rowCount } = used.used
+      ? await pool.query('UPDATE appointment_staff SET active=FALSE, updated_at=NOW() WHERE id=$1 AND business_id=$2', [req.params.staffId, req.params.businessId])
+      : await pool.query('DELETE FROM appointment_staff WHERE id=$1 AND business_id=$2', [req.params.staffId, req.params.businessId]);
+    if (!rowCount) { apiError.notFound(res, 'Not found'); return; }
+    res.json({ success: true, hidden: !!used.used });
+  } catch { apiError.serverError(res, 'Could not remove this person'); }
 });
 
 module.exports = router;

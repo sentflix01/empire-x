@@ -39,8 +39,8 @@ import { validateFileBytes } from '../middleware/upload';
 import { resolvePartnerAttribution } from './profilePartnerships';
 import { RECEIPT_MIME_TYPES, receiptUploadsAvailable, signedReceiptUrl, uploadReceipt } from '../lib/privateReceipts';
 import { resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
-import { BOOKING_TIME_ZONE, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
-import { freeSlots, type ServiceRow } from '../lib/slotAvailability';
+import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
+import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { isEnabled } from '../lib/featureFlags';
 import { CheckoutError, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
@@ -138,7 +138,9 @@ const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, 
   payment_confirmed_at, payment_expires_at, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
   room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
   subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
-  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show`;
+  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount,
+  (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name,
+  gift_offer_id, gift_recipient_name`;
 
 function publicOrder(row: Record<string, unknown>): Record<string, unknown> {
   const { buyer_email: _email, buyer_id: _buyer, seller_id: _seller, ...rest } = row;
@@ -755,7 +757,27 @@ const APPOINTMENT_GRACE_HOURS = 24;
 const appointmentLimiter = guestLimiter;
 
 /**
- * POST /appointments — { service_id, starts_at, party_size?, buyer_name, buyer_phone, buyer_email, notes? }.
+ * Status and hold of a new booking.
+ * - Price on request: 'requested' (the business confirms the price).
+ * - With appointment_deposits on (Beauty audit F-004):
+ *   - a deposit: 'awaiting_payment' for the deposit, held deposit_hold_hours
+ *     (never past an hour before the visit, never under 15 minutes), then
+ *     released by the expiry job;
+ *   - no deposit: 'confirmed', paid at the visit; held until the visit.
+ * - Flag off: 'awaiting_payment' for the full price, held a day past the visit (as before).
+ */
+export function bookingTerms(price: number | null, deposit: number | null, holdHours: number, startsAt: Date, depositsOn: boolean, now = new Date()):
+  { status: string; deposit: number | null; expiresAt: Date } {
+  const graceEnd = new Date(startsAt.getTime() + APPOINTMENT_GRACE_HOURS * 3600_000);
+  if (price === null) return { status: 'requested', deposit: null, expiresAt: graceEnd };
+  if (!depositsOn) return { status: 'awaiting_payment', deposit: null, expiresAt: graceEnd };
+  if (deposit === null) return { status: 'confirmed', deposit: null, expiresAt: graceEnd };
+  const hold = Math.min(now.getTime() + holdHours * 3600_000, startsAt.getTime() - 3600_000);
+  return { status: 'awaiting_payment', deposit, expiresAt: new Date(Math.max(hold, now.getTime() + 15 * 60_000)) };
+}
+
+/**
+ * POST /appointments — { service_id, starts_at, party_size?, staff_id? ('any' or an id), buyer_name, buyer_phone, buyer_email, notes? }.
  * Guests welcome. No health details are asked (owner decision 2026-11-28): the
  * note is for practical things only. The business row is locked while the
  * slot is re-checked, so two visitors can never take the same last place.
@@ -767,6 +789,8 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
   const serviceId = typeof body.service_id === 'string' && UUID_RE.test(body.service_id) ? body.service_id : '';
   const startsAt = new Date(String(body.starts_at ?? ''));
   const party = body.party_size === undefined ? 1 : Number(body.party_size);
+  const wantedStaff = typeof body.staff_id === 'string' && UUID_RE.test(body.staff_id) ? body.staff_id : null;
+  if (body.staff_id !== undefined && body.staff_id !== null && body.staff_id !== 'any' && !wantedStaff) { apiError.validationError(res, 'Choose a person from the list'); return; }
   if (!serviceId || Number.isNaN(startsAt.getTime())) { apiError.validationError(res, 'Choose a service and a time'); return; }
   if (!Number.isInteger(party) || party < 1 || party > 100) { apiError.validationError(res, 'Number of people must be 1 to 100'); return; }
   const contact = buyerContact(res, body);
@@ -778,11 +802,11 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     }
     const { rows: services } = await pool.query<ServiceRow & { owner_id: string; business_name: string }>(
       `SELECT s.id, s.business_id, s.name, s.duration_minutes, s.buffer_minutes, s.price, s.currency, s.capacity, s.active,
-              b.owner_id, b.business_name
+              s.deposit_amount, s.deposit_hold_hours, b.owner_id, b.business_name
          FROM appointment_services s JOIN businesses b ON b.id = s.business_id WHERE s.id=$1`,
       [serviceId],
     );
-    const service = services[0];
+    const service = services[0] as (ServiceRow & { owner_id: string; business_name: string; deposit_amount: string | null; deposit_hold_hours: number }) | undefined;
     if (!service || !service.active) { apiError.notFound(res, 'This service is not available'); return; }
     if (req.user?.id && service.owner_id === req.user.id) { apiError.validationError(res, 'You cannot book your own business'); return; }
     const access = await getBusinessSubscriptionAccess(service.business_id);
@@ -791,30 +815,58 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const date = new Date(startsAt.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
     const occupiedEnd = new Date(startsAt.getTime() + (service.duration_minutes + service.buffer_minutes) * 60_000);
     const price = service.price === null ? null : Number(service.price);
+    const [staffOn, depositsOn] = await Promise.all([isEnabled('appointment_staff', req.user?.id ?? null), isEnabled('appointment_deposits', req.user?.id ?? null)]);
+    const terms = bookingTerms(price, service.deposit_amount === null ? null : Number(service.deposit_amount) * party, service.deposit_hold_hours ?? 3, startsAt, depositsOn);
     const token = crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();
     let order: Record<string, unknown>;
     try {
       await client.query('BEGIN');
       await client.query('SELECT id FROM businesses WHERE id=$1 FOR UPDATE', [service.business_id]);
-      const free = await freeSlots(client as never, service, date, party);
-      if (!free.some((s) => new Date(s.starts_at).getTime() === startsAt.getTime())) {
-        await client.query('ROLLBACK');
-        res.status(409).json({ error: 'That time was just taken. Please choose another.', code: 'SLOT_TAKEN' });
-        return;
+      // With staff (Beauty audit F-003): the chosen person, or the free person with the fewest bookings that day.
+      const staff = staffOn ? await staffForService(client as never, service.id) : [];
+      let staffId: string | null = null;
+      if (staff.length) {
+        if (wantedStaff && !staff.some((p) => p.id === wantedStaff)) {
+          await client.query('ROLLBACK'); apiError.validationError(res, 'That person does not do this service'); return;
+        }
+        const slot = (await freeStaffSlots(client as never, service, staff, date, party, wantedStaff))
+          .find((s) => new Date(s.starts_at).getTime() === startsAt.getTime());
+        if (!slot) {
+          await client.query('ROLLBACK');
+          res.status(409).json({ error: 'That time was just taken. Please choose another.', code: 'SLOT_TAKEN' });
+          return;
+        }
+        if (slot.staff_ids.length === 1) staffId = slot.staff_ids[0];
+        else {
+          const { rows: load } = await client.query<{ staff_id: string; n: number }>(
+            `SELECT o.staff_id, COUNT(*)::int AS n FROM orders o
+              WHERE o.staff_id = ANY($1) AND o.starts_at >= $2::date::timestamptz - INTERVAL '3 hours' AND o.starts_at < $2::date::timestamptz + INTERVAL '21 hours'
+                AND ${HOLDS_ROOMS_SQL} GROUP BY o.staff_id`,
+            [slot.staff_ids, date],
+          );
+          const count = (id: string) => load.find((l) => l.staff_id === id)?.n ?? 0;
+          staffId = [...slot.staff_ids].sort((a, b) => count(a) - count(b) || staff.findIndex((p) => p.id === a) - staff.findIndex((p) => p.id === b))[0];
+        }
+      } else {
+        const free = await freeSlots(client as never, service, date, party);
+        if (!free.some((s) => new Date(s.starts_at).getTime() === startsAt.getTime())) {
+          await client.query('ROLLBACK');
+          res.status(409).json({ error: 'That time was just taken. Please choose another.', code: 'SLOT_TAKEN' });
+          return;
+        }
       }
       const when = startsAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       const { rows } = await client.query(
         `INSERT INTO orders (seller_id, business_id, product_title, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider,
-                             access_token_hash, payment_expires_at, appointment_service_id, starts_at, ends_at, party_size)
-         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14, $15::timestamptz + make_interval(hours => $16),
-                 $17,$18,$19,$4)
+                             access_token_hash, payment_expires_at, appointment_service_id, starts_at, ends_at, party_size, staff_id, deposit_amount)
+         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$4,$19,$20)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [service.owner_id, service.business_id, `${service.name} · ${when}`, party, price, price === null ? 0 : Math.round(price * party * 100) / 100,
           service.currency ?? 'ETB', req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes,
-          price === null ? 'requested' : 'awaiting_payment', hashToken(token), startsAt, APPOINTMENT_GRACE_HOURS,
-          service.id, startsAt, occupiedEnd],
+          terms.status, hashToken(token), terms.expiresAt,
+          service.id, startsAt, occupiedEnd, staffId, terms.deposit],
       );
       order = rows[0] as Record<string, unknown>;
       orderId = String(order.id);
@@ -828,11 +880,13 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const details = await sellerPaymentDetails(service.business_id);
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details });
-    void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}.`, '/orders');
+    const withWhom = order.staff_name ? ` with ${String(order.staff_name)}` : '';
+    void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}.`, '/orders');
     void emailUser(service.owner_id, `New booking: ${String(order.product_title)}`,
       `<p>${escapeHtml(contact.buyerName)} booked <strong>${escapeHtml(order.product_title)}</strong>${party > 1 ? ` for ${party} people` : ''}.</p><p>See it in your Orders.</p>`);
     void emailBuyer(order, `Your booking: ${String(order.product_title)}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. You booked <strong>${escapeHtml(order.product_title)}</strong> at ${escapeHtml(service.business_name)}.</p>
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. You booked <strong>${escapeHtml(order.product_title)}</strong>${escapeHtml(withWhom)} at ${escapeHtml(service.business_name)}.</p>
+       ${terms.deposit ? `<p>Please pay the deposit of ${escapeHtml(terms.deposit.toLocaleString('en-US'))} ${escapeHtml(service.currency ?? 'ETB')} to the business by ${escapeHtml(terms.expiresAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }))}, or the time is released. The rest is paid at the visit.</p>` : terms.status === 'confirmed' ? '<p>You pay at the visit.</p>' : ''}
        <p><a href="${escapeHtml(link)}">View or cancel your booking</a></p>
        <p>Keep this link private: anyone with it can see your booking.</p>`);
   } catch (err) {
@@ -841,7 +895,8 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
   }
 });
 
-const CANCELLABLE = ['requested', 'awaiting_payment', 'payment_reported'];
+// 'confirmed' is a booking paid at the visit (Beauty audit F-004): nothing paid yet, so the guest may cancel.
+const CANCELLABLE = ['requested', 'awaiting_payment', 'payment_reported', 'confirmed'];
 
 /** The buyer cancels a booking that has not started (and is not yet paid). */
 async function cancelAppointment(res: Response, order: Record<string, unknown>): Promise<void> {
