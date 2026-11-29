@@ -952,7 +952,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
           )}
           <button
             onClick={handleShowComments}
-            aria-label={`${showComments ? 'Hide' : 'View'} comments (${commentCount})`}
+            aria-label={showComments ? t('postCard.hideComments', { count: commentCount }) : t('postCard.viewComments', { count: commentCount })}
             aria-expanded={showComments}
             className="post-action-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm text-muted-foreground hover:bg-secondary transition-all"
           >
