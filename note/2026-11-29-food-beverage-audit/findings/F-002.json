@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-002",
+  "title": "Ordering from a menu is a one-dish request the owner must price by hand",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: commission-free restaurant ordering (Toast, ChowNow)"
+  ],
+  "location": [
+    "frontend-next/components/showroom/NewPieces.tsx:120-160",
+    "backend/routes/directOrders.ts:242-345"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run",
+    "Tap \"Order\" on any dish"
+  ],
+  "expected": "A visitor adds several dishes to one order, sees the full price with pickup or delivery, and orders at the menu prices.",
+  "actual": "\"Request to order · Listed: 420 ETB · The seller confirms the price before you pay\", one dish per request, on 4 of 4 menu sites; no basket.",
+  "evidence": [
+    "evidence/run/restaurant-order-1440.png"
+  ],
+  "impact": "A family ordering lunch makes four requests and waits for four prices; most give up or phone.",
+  "fix": "A menu basket priced from the published menu, with pickup or delivery zones, one order with lines.",
+  "effort": "L",
+  "regression_test": "backend/test/db/menuOrders.db.test.js"
+}

@@ -1,0 +1,30 @@
+{
+  "phase": "P8-legal",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-008",
+  "title": "Alcohol is shown with no age note and could be promoted",
+  "severity": "Medium",
+  "standards": [
+    "Food and Medicine Administration Proclamation 1112/2019 (alcohol advertising)"
+  ],
+  "location": [
+    "frontend-next/test/businessTemplateClaims.test.ts",
+    "frontend-next/components/showroom/NewPieces.tsx"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run",
+    "Open the tej house site"
+  ],
+  "expected": "Drinks listed plainly with an \"18+ only\" note; no promotion or discounts on alcohol in templates.",
+  "actual": "No age note (tej house); the claims test does not cover Food & Beverage samples.",
+  "evidence": [
+    "evidence/run/tej-1440.png"
+  ],
+  "impact": "Templates could put alcohol promotion in owners' mouths.",
+  "fix": "18+ note for alcohol dishes and alcohol types; FOOD_CLAIMS in the claims test.",
+  "effort": "S",
+  "regression_test": "frontend-next/test/businessTemplateClaims.test.ts"
+}

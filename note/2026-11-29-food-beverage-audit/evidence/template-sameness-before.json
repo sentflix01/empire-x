@@ -1,0 +1,89 @@
+{
+  "types": 30,
+  "samples": {
+    "starter": {
+      "distinctContents": 1,
+      "groups": [
+        "30 types (Ethiopian Restaurant, Pizza & Italian, Chinese & Asian, ...)"
+      ]
+    },
+    "premium": {
+      "distinctContents": 1,
+      "groups": [
+        "30 types (Ethiopian Restaurant, Pizza & Italian, Chinese & Asian, ...)"
+      ]
+    }
+  },
+  "layouts": {
+    "full_site": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"Welcome to our {TYPE}\",\"cta\":\"Learn More\"},{\"type\":\"about\",\"title\":\"About Us\"},{\"type\":\"services\",\"title\":\"What We ",
+    "booking": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"Book your visit with us\",\"cta\":\"Book Now\"},{\"type\":\"services\",\"title\":\"Our Services\"},{\"type\":\"team\",\"title\":\"Meet ",
+    "catalog": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"Browse our products\",\"cta\":\"Shop Now\"},{\"type\":\"featured_products\",\"title\":\"Featured\"},{\"type\":\"products\",\"title\":\"",
+    "landing": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"Get in touch today\",\"cta\":\"Contact Us\"},{\"type\":\"features\",\"title\":\"Why Choose Us\",\"items\":[{\"title\":\"Quality\",\"des",
+    "menu": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"See our menu\",\"cta\":\"View Menu\"},{\"type\":\"menu\",\"title\":\"Our Menu\"},{\"type\":\"gallery\",\"title\":\"Gallery\"},{\"type\":\"h",
+    "courses": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"E{TYPE}plore our programs\",\"cta\":\"View Courses\"},{\"type\":\"courses\",\"title\":\"Our Courses\"},{\"type\":\"instructor\",\"tit"
+  },
+  "exampleEthiopianRestaurantStarter": {
+    "sections": [
+      "hero",
+      "items",
+      "services",
+      "features",
+      "contact",
+      "social"
+    ],
+    "items": [
+      {
+        "name": "Signature Plate",
+        "desc": "Freshly prepared customer favorite",
+        "price": "From 650 ETB",
+        "icon": "fa-utensils"
+      },
+      {
+        "name": "Family Combo",
+        "desc": "Perfect for groups and delivery",
+        "price": "From 2,300 ETB",
+        "icon": "fa-plate-wheat"
+      },
+      {
+        "name": "Fresh Drink",
+        "desc": "Juice, coffee, or house special",
+        "price": "From 250 ETB",
+        "icon": "fa-mug-hot"
+      }
+    ],
+    "services": [
+      {
+        "name": "Consultation",
+        "desc": "Understand customer needs and recommend the right solution",
+        "price": "Free",
+        "icon": "fa-comments"
+      },
+      {
+        "name": "Delivery",
+        "desc": "Fast local delivery and clear order updates",
+        "price": "From 400 ETB",
+        "icon": "fa-truck"
+      },
+      {
+        "name": "After-Sales Support",
+        "desc": "Help customers after purchase",
+        "price": "Included",
+        "icon": "fa-headset"
+      }
+    ],
+    "stats": [
+      {
+        "number": "500+",
+        "label": "Customers served"
+      },
+      {
+        "number": "24h",
+        "label": "Average response"
+      },
+      {
+        "number": "3",
+        "label": "Ways to reach us"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-005",
+  "title": "A table cannot be reserved",
+  "severity": "Medium",
+  "standards": [
+    "Market practice: table reservations (OpenTable, Resy)"
+  ],
+  "location": [
+    "backend/db/migrate94.js",
+    "frontend-next/components/appointments/AppointmentSheet.tsx"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run",
+    "Look for \"Book a table\" on the restaurant site"
+  ],
+  "expected": "Book a table: day, time and number of people, free, confirmed straight away.",
+  "actual": "The button only jumps to contact. Booking exists but every booking has a price or \"price on request\" (a request the owner prices), and the number of people is never asked.",
+  "evidence": [
+    "evidence/run/restaurant-1440.png"
+  ],
+  "impact": "Restaurants take reservations by phone only.",
+  "fix": "Free bookable services and a party-size picker; owner preset for table booking.",
+  "effort": "M",
+  "regression_test": "backend/test/db/appointmentDeposits.db.test.js"
+}

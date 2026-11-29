@@ -1,0 +1,28 @@
+{
+  "phase": "P9-i18n-seo",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-009",
+  "title": "Search data for food businesses is a generic LocalBusiness",
+  "severity": "Medium",
+  "standards": [
+    "schema.org Restaurant, CafeOrCoffeeShop, Bakery, BarOrPub, Brewery, IceCreamShop"
+  ],
+  "location": [
+    "frontend-next/lib/sharePreview.ts"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run"
+  ],
+  "expected": "Restaurant, CafeOrCoffeeShop, Bakery… per type.",
+  "actual": "LocalBusiness on 5 of 5 sites.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Weaker local search (\"restaurant near me\").",
+  "fix": "Map all 30 types.",
+  "effort": "S",
+  "regression_test": "frontend-next/test/seoStructuredData.test.ts"
+}
