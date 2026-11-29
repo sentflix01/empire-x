@@ -63,6 +63,8 @@ export function sectionHasOwnerContent(s: Record<string, any>): boolean {
 /** A YouTube link in any common shape → privacy-friendly embed URL (lib/youtube.ts). */
 import { youtubeEmbedUrl } from "@/lib/youtube";
 import BookingSectionAction from '@/components/appointments/BookingSectionAction';
+import ServiceCardBook from '@/components/appointments/ServiceCardBook';
+import GiftCardsSection from '@/components/gifts/GiftCardsSection';
 export { youtubeEmbedUrl };
 
 /** Map for a typed address (no key needed); a saved Google "embed" link still works. */
@@ -352,6 +354,9 @@ export default function SectionRenderer({
                 {(item.desc || item.description) && <p className="text-xs text-muted-foreground mt-1">{item.desc || item.description}</p>}
                 {(item.price || buy) && (
                   <div className="mt-2 flex items-center justify-between gap-2">
+                    {/* A service the business takes bookings for books that service (Beauty audit F-007). */}
+                    <ServiceCardBook businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? undefined} itemName={item.name || item.title}
+                      price={item.price ? String(item.price) : undefined} preview={preview} textStyle={{ ...themeTextStyle(themeColor) }}>
                     {isQuote ? (
                       <button
                         type="button"
@@ -375,6 +380,7 @@ export default function SectionRenderer({
                       <span className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{item.price}</span>
                     ) : <span />}
                     {buy && onBuy && !isQuote && <CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} />}
+                    </ServiceCardBook>
                   </div>
                 )}
               </div>
@@ -696,6 +702,15 @@ export default function SectionRenderer({
             <Button className="rounded-full px-6 bg-white/90 hover:bg-white" style={{ color: s.ctaBg || themeColor }}>{s.ctaBtn || s.cta}</Button>
           </a>
         )}
+      </div>
+    );
+  }
+
+  if (s.type === "gift_cards") {
+    // Gift cards and packages (Beauty & Personal Care audit F-005).
+    return (
+      <div id={`section-${sectionIndex}`}>
+        <GiftCardsSection businessId={businessId || biz.business_id || null} title={s.giftTitle || s.title} description={s.giftDesc} themeColor={themeColor} preview={preview} isOwner={isOwner} />
       </div>
     );
   }

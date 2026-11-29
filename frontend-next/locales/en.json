@@ -1086,6 +1086,29 @@
     "back": "Back",
     "bookThis": "Book this time",
     "done": "You booked {{service}} on {{day}} at {{time}}. We emailed you a private link to see or cancel it; you get a reminder a day before.",
-    "openBooking": "Open my booking"
+    "openBooking": "Open my booking",
+    "with": "With",
+    "anyone": "Anyone available",
+    "withName": "with {{name}}",
+    "depositNote": "Deposit {{amount}} {{currency}}, paid to the business; the rest at the visit. Pay it within {{hours}} hours or the time is released.",
+    "payAtVisit": "You pay at the visit.",
+    "bookedWith": "You are booked with {{name}}.",
+    "depositDue": "Open your booking to see how to pay the deposit of {{amount}} {{currency}}.",
+    "bookService": "Book"
+  },
+  "gifts": {
+    "title": "Gift cards",
+    "ownerEmpty": "Add gift cards and packages on Edit Business to show them here.",
+    "valueLine": "{{value}} {{currency}} to spend",
+    "visitsLine": "{{count}} visits",
+    "validFor": "valid {{days}} days",
+    "buy": "Buy",
+    "ordered": "Ordered",
+    "next": "Pay the business with the details on your order page. When they confirm your payment, we email you the code.",
+    "openOrder": "Open my order",
+    "how": "No account needed. You pay the business directly; the code is emailed to you once they confirm.",
+    "for": "For (optional)",
+    "order": "Order and pay the business",
+    "error": "Could not place the order. Please try again."
   }
 }

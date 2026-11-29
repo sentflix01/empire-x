@@ -5,6 +5,11 @@
  * optional practical note. No health details are asked (owner decision
  * 2026-11-28); the note says so. The server re-checks the time when booking:
  * a time taken meanwhile is refreshed with a clear message.
+ *
+ * Beauty & Personal Care audit (builder A): when the service has staff, the
+ * visitor picks a person or "anyone available" (F-003); a deposit, when the
+ * business asks for one, is shown before booking (F-004); a service card can
+ * open the sheet with its service chosen (F-007).
  */
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,13 +26,17 @@ interface Props {
   businessName?: string;
   services: AppointmentService[];
   onClose: () => void;
+  /** Opens with this service chosen (a service card's Book button). */
+  initialServiceId?: string;
 }
 
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-export default function AppointmentSheet({ businessId, businessName, services, onClose }: Props) {
+export default function AppointmentSheet({ businessId, businessName, services, onClose, initialServiceId }: Props) {
   const { t } = useTranslation();
-  const [serviceId, setServiceId] = useState(services.length === 1 ? services[0].id : '');
+  const [serviceId, setServiceId] = useState(initialServiceId && services.some((s) => s.id === initialServiceId) ? initialServiceId : services.length === 1 ? services[0].id : '');
+  const [staffId, setStaffId] = useState<string>('any');
+  const [bookedWith, setBookedWith] = useState<string | null>(null);
   const dates = nextDates(14);
   const [date, setDate] = useState(dates[0]);
   const [slots, setSlots] = useState<Slot[] | null>(null);
@@ -42,6 +51,10 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   const service = services.find((s) => s.id === serviceId) ?? null;
+  const staff = service?.staff ?? [];
+  const deposit = service?.deposit_amount ?? null;
+  // A person chosen for one service may not do the next one.
+  useEffect(() => { setStaffId('any'); }, [serviceId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -53,11 +66,11 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     if (!serviceId) return;
     let live = true;
     setSlots(null); setChosen(null); setSlotError('');
-    fetchSlots(businessId, serviceId, date)
+    fetchSlots(businessId, serviceId, date, 1, staffId === 'any' ? null : staffId)
       .then((s) => { if (live) setSlots(s); })
       .catch(() => { if (live) { setSlots([]); setSlotError(t('appointments.loadError', 'Could not load free times. Please try again.')); } });
     return () => { live = false; };
-  }, [businessId, serviceId, date, reload, t]);
+  }, [businessId, serviceId, date, staffId, reload, t]);
 
   const contactOk = !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
 
@@ -67,10 +80,12 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     try {
       const data = await bookAppointment({
         service_id: service.id, starts_at: chosen.starts_at,
+        ...(staff.length ? { staff_id: staffId } : {}),
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         notes: contact.notes.trim() || undefined,
       });
       setToken(data.access_token);
+      setBookedWith(typeof data.order?.staff_name === 'string' ? data.order.staff_name : null);
       setStep('done');
     } catch (err) {
       const body = err as { error?: string; code?: string } | null;
@@ -105,6 +120,19 @@ export default function AppointmentSheet({ businessId, businessName, services, o
                   </label>
                 ))}
               </fieldset>
+            )}
+            {service && staff.length > 0 && (
+              <div>
+                <p className="text-sm font-medium mb-2">{t('appointments.with', 'With')}</p>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('appointments.with', 'With')}>
+                  {[{ id: 'any', display_name: t('appointments.anyone', 'Anyone available') }, ...staff].map((p) => (
+                    <button key={p.id} type="button" role="radio" aria-checked={staffId === p.id} data-testid="staff-choice" onClick={() => setStaffId(p.id)}
+                      className={`min-h-11 rounded-xl border px-3 text-sm ${staffId === p.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary'}`}>
+                      {p.display_name}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
             {service && (
               <>
@@ -147,8 +175,16 @@ export default function AppointmentSheet({ businessId, businessName, services, o
           <>
             <p className="rounded-xl bg-secondary/40 p-3 text-sm">
               <strong>{service.name}</strong> · {t('appointments.when', '{{day}} at {{time}}', { day: dayLabel(date), time: timeLabel(chosen.starts_at) })}
+              {staffId !== 'any' && staff.length > 0 ? ` · ${t('appointments.withName', 'with {{name}}', { name: staff.find((p) => p.id === staffId)?.display_name ?? '' })}` : ''}
               {' · '}{service.price ? `${fmt(service.price)} ${service.currency}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
             </p>
+            {service.price ? (
+              <p className="text-sm" data-testid="appointment-payment">
+                {deposit
+                  ? t('appointments.depositNote', 'Deposit {{amount}} {{currency}}, paid to the business; the rest at the visit. Pay it within {{hours}} hours or the time is released.', { amount: fmt(deposit), currency: service.currency, hours: service.deposit_hold_hours ?? 3 })
+                  : t('appointments.payAtVisit', 'You pay at the visit.')}
+              </p>
+            ) : null}
             <p className="text-sm text-muted-foreground">{t('appointments.noAccount', 'No account needed. We email you a private link to your booking.')}</p>
             <div className="space-y-3">
               <div><Label htmlFor="appt-name">{t('appointments.name', 'Name')}</Label><Input id="appt-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
@@ -171,6 +207,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
         {step === 'done' && service && chosen && (
           <>
             <p className="text-sm">{t('appointments.done', 'You booked {{service}} on {{day}} at {{time}}. We emailed you a private link to see or cancel it; you get a reminder a day before.', { service: service.name, day: dayLabel(date), time: timeLabel(chosen.starts_at) })}</p>
+            {bookedWith && <p className="text-sm">{t('appointments.bookedWith', 'You are booked with {{name}}.', { name: bookedWith })}</p>}
+            {deposit && service.price ? <p className="text-sm font-medium">{t('appointments.depositDue', 'Open your booking to see how to pay the deposit of {{amount}} {{currency}}.', { amount: fmt(deposit), currency: service.currency })}</p> : null}
             <Link href={`/order/${token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('appointments.openBooking', 'Open my booking')}</Link>
           </>
         )}

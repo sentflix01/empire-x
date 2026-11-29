@@ -29,6 +29,7 @@ import { toast } from 'sonner';
 import PaymentAccountsManager from '@/components/business/PaymentAccountsManager';
 import DeliveryOptionsManager from '@/components/business/DeliveryOptionsManager';
 import AppointmentSetupManager from '@/components/appointments/AppointmentSetupManager';
+import GiftManager from '@/components/gifts/GiftManager';
 import { VisibilityFieldset, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 
 function BusinessCreate() {
@@ -350,6 +351,7 @@ function BusinessCreate() {
           {isEdit && <PaymentAccountsManager businessId={id} />}
           {isEdit && <DeliveryOptionsManager businessId={id} />}
           {isEdit && <AppointmentSetupManager businessId={id} />}
+          {isEdit && <GiftManager businessId={id} />}
         </div>
       </div>
   );

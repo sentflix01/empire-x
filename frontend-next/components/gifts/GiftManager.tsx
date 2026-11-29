@@ -1,0 +1,148 @@
+'use client';
+/**
+ * GiftManager — on Edit Business, the gift cards and packages the business
+ * sells, and redeeming a code at the counter (Beauty & Personal Care audit
+ * F-005; flag gift_cards). Builder A. Show them on the website with the
+ * "Gift cards & packages" section. Orders arrive in Orders; confirming the
+ * payment emails the code to the buyer.
+ */
+import React, { useEffect, useState } from 'react';
+import { Gift, Plus, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { listServices, type AppointmentService } from '@/lib/api/appointments';
+import { createGiftOffer, deleteGiftOffer, listGiftOffers, lookupGiftCode, redeemGiftCode, type GiftCode, type GiftOffer } from '@/lib/api/gifts';
+
+const EMPTY = { kind: 'gift_card' as 'gift_card' | 'package', name: '', price: '', visits: '5', serviceId: '' };
+const left = (c: GiftCode) => (c.kind === 'gift_card' ? `${(c.balance ?? 0).toLocaleString()} ${c.currency} left` : `${c.visits_left ?? 0} visit(s) left`);
+
+export default function GiftManager({ businessId }: { businessId: string }) {
+  const on = useFeatureFlag('gift-cards', true);
+  const [offers, setOffers] = useState<GiftOffer[]>([]);
+  const [services, setServices] = useState<AppointmentService[]>([]);
+  const [draft, setDraft] = useState(EMPTY);
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState('');
+  const [found, setFound] = useState<GiftCode | null>(null);
+  const [use, setUse] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    Promise.all([listGiftOffers(businessId), listServices(businessId)])
+      .then(([g, s]) => { if (live) { setOffers(g.offers); setServices(s.services.filter((x) => x.active)); } })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [businessId, on]);
+
+  if (!on) return null;
+
+  const add = async () => {
+    setBusy(true); setError('');
+    try {
+      const o = await createGiftOffer(businessId, draft.kind === 'gift_card'
+        ? { kind: 'gift_card', name: draft.name.trim(), price: Number(draft.price) }
+        : { kind: 'package', name: draft.name.trim(), price: Number(draft.price), visits: Number(draft.visits), service_id: draft.serviceId || null });
+      setOffers((list) => [...list, o]);
+      setDraft(EMPTY);
+      toast.success(`${o.name} is ready to sell`);
+    } catch (err) { setError((err as { error?: string })?.error ?? 'Could not save.'); }
+    finally { setBusy(false); }
+  };
+
+  const remove = async (o: GiftOffer) => {
+    try { await deleteGiftOffer(businessId, o.id); setOffers((list) => list.filter((x) => x.id !== o.id)); } catch { setError('Could not remove it.'); }
+  };
+
+  const check = async () => {
+    setError(''); setFound(null);
+    try { setFound((await lookupGiftCode(businessId, code)).code); }
+    catch (err) { setError((err as { error?: string })?.error ?? 'Could not check the code.'); }
+  };
+
+  const redeem = async () => {
+    if (!found) return;
+    setError('');
+    try {
+      const c = await redeemGiftCode(businessId, found.kind === 'gift_card' ? { code, amount: Number(use) } : { code, visits: Number(use || 1) });
+      setFound(c);
+      setUse('');
+      toast.success(`Used. ${left(c)}.`);
+    } catch (err) { setError((err as { error?: string })?.error ?? 'Could not use the code.'); }
+  };
+
+  return (
+    <section id="gift-cards" className="scroll-mt-20 rounded-2xl border border-border/50 bg-card p-4 space-y-4" aria-labelledby="gift-cards-heading" data-testid="gift-manager">
+      <div className="flex items-center gap-2">
+        <Gift className="w-5 h-5 text-primary" aria-hidden="true" />
+        <h2 id="gift-cards-heading" className="font-semibold">Gift cards and packages</h2>
+      </div>
+      <p className="text-sm text-muted-foreground">Sell gift cards (an amount to spend) or packages (a number of visits). Buyers pay you directly; when you confirm the payment in Orders, the code is emailed to them. Add the &quot;Gift cards &amp; packages&quot; section to your website to show them.</p>
+
+      <ul className="space-y-2">
+        {offers.filter((o) => o.active).map((o) => (
+          <li key={o.id} className="flex items-center gap-2 rounded-xl border border-border/50 p-2 text-sm">
+            <span className="flex-1"><strong>{o.name}</strong> · {o.price.toLocaleString()} {o.currency} · {o.kind === 'gift_card' ? `${(o.value ?? 0).toLocaleString()} to spend` : `${o.visits} visits${o.service_name ? ` of ${o.service_name}` : ''}`}</span>
+            <button type="button" onClick={() => void remove(o)} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${o.name}`}><Trash2 className="w-4 h-4" /></button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1">
+          <Label htmlFor="gift-kind">Kind</Label>
+          <select id="gift-kind" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as 'gift_card' | 'package' })} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm">
+            <option value="gift_card">Gift card</option>
+            <option value="package">Package of visits</option>
+          </select>
+        </div>
+        <div className="col-span-2 sm:col-span-1"><Label htmlFor="gift-offer-name">Name</Label><Input id="gift-offer-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder={draft.kind === 'gift_card' ? 'Gift card 1,000 ETB' : '5 massages'} maxLength={120} className="mt-1 h-10" /></div>
+        <div><Label htmlFor="gift-offer-price">Price (ETB)</Label><Input id="gift-offer-price" type="number" min={1} value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} className="mt-1 h-10" /></div>
+        {draft.kind === 'package' && (
+          <>
+            <div><Label htmlFor="gift-offer-visits">Visits</Label><Input id="gift-offer-visits" type="number" min={1} max={100} value={draft.visits} onChange={(e) => setDraft({ ...draft, visits: e.target.value })} className="mt-1 h-10" /></div>
+            {services.length > 0 && (
+              <div className="col-span-2">
+                <Label htmlFor="gift-offer-service">For (optional)</Label>
+                <select id="gift-offer-service" value={draft.serviceId} onChange={(e) => setDraft({ ...draft, serviceId: e.target.value })} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm">
+                  <option value="">Any service</option>
+                  {services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      <Button type="button" variant="outline" className="rounded-full" onClick={add} disabled={busy || !draft.name.trim() || !(Number(draft.price) > 0)}>
+        <Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add
+      </Button>
+
+      <div className="space-y-2 border-t border-border/40 pt-4">
+        <h3 className="text-sm font-semibold">Use a code</h3>
+        <div className="flex items-end gap-2">
+          <div className="flex-1"><Label htmlFor="gift-code">Code</Label><Input id="gift-code" value={code} onChange={(e) => { setCode(e.target.value); setFound(null); }} placeholder="ABCD-EFGH-JKMN" autoComplete="off" className="mt-1 h-10 font-mono uppercase" /></div>
+          <Button type="button" variant="outline" className="rounded-full" onClick={check} disabled={code.replace(/[^a-z0-9]/gi, '').length !== 12}>Check</Button>
+        </div>
+        {found && (
+          <div className="rounded-xl bg-secondary/40 p-3 text-sm space-y-2" data-testid="gift-code-found">
+            <p><strong>{found.name}</strong> · {left(found)} · {found.expired ? 'expired' : `valid until ${new Date(found.expires_at).toLocaleDateString()}`}</p>
+            {!found.expired && (
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Label htmlFor="gift-use">{found.kind === 'gift_card' ? 'Amount to take off (ETB)' : 'Visits to use'}</Label>
+                  <Input id="gift-use" type="number" min={1} value={use} onChange={(e) => setUse(e.target.value)} placeholder={found.kind === 'gift_card' ? '' : '1'} className="mt-1 h-10" />
+                </div>
+                <Button type="button" className="rounded-full" onClick={redeem} disabled={found.kind === 'gift_card' && !(Number(use) > 0)}>Use</Button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    </section>
+  );
+}

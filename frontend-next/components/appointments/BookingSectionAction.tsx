@@ -3,15 +3,17 @@
  * BookingSectionAction — the button of the "Book or request" section.
  * When the business lists bookable services and online booking is on
  * (flag appointment_booking), it opens AppointmentSheet: a real booking with
- * a free time, as a guest (Health & Medical audit F-003). Otherwise it keeps
- * the older behaviour: a request message (onGetQuote) or a jump to contact.
+ * a free time, as a guest (Health & Medical audit F-003). Otherwise a
+ * signed-in visitor can send a request message (onRequest) and a guest goes
+ * to the contact details, never to a sign-in wall (Beauty audit F-010).
  * The Studio preview never books.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { CalendarCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import AppointmentSheet from '@/components/appointments/AppointmentSheet';
-import { listServices, type AppointmentService } from '@/lib/api/appointments';
+import { useAuth } from '@/lib/AuthContext';
+import { useBookableServices } from '@/lib/useBookableServices';
 
 interface Props {
   businessId: string | null;
@@ -23,23 +25,15 @@ interface Props {
 }
 
 export default function BookingSectionAction({ businessId, businessName, label, color, preview = false, onRequest }: Props) {
-  const [services, setServices] = useState<AppointmentService[] | null>(null);
+  const services = useBookableServices(businessId, preview);
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!businessId || preview) { setServices([]); return; }
-    let live = true;
-    listServices(businessId)
-      .then(({ enabled, services: list }) => { if (live) setServices(enabled ? list.filter((s) => s.active) : []); })
-      .catch(() => { if (live) setServices([]); });
-    return () => { live = false; };
-  }, [businessId, preview]);
 
   const bookable = !!businessId && !!services && services.length > 0;
   const content = <><CalendarCheck className="w-4 h-4 mr-1" aria-hidden="true" /> {label}</>;
-  if (!bookable && !onRequest) {
+  if (!bookable && (!onRequest || !user)) {
     return (
-      <a href="#section-contact" className="inline-flex items-center justify-center rounded-full px-6 py-2 text-sm font-medium text-white" style={{ backgroundColor: color }}>
+      <a href="#section-contact" data-testid="booking-contact" className="inline-flex items-center justify-center rounded-full px-6 py-2 text-sm font-medium text-white" style={{ backgroundColor: color }}>
         {content}
       </a>
     );

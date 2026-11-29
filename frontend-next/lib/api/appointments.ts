@@ -6,10 +6,16 @@
  */
 import client from './client';
 
+export interface StaffChoice { id: string; display_name: string }
 export interface AppointmentService {
   id: string; business_id: string; name: string; description: string | null;
   duration_minutes: number; buffer_minutes: number; price: number | null; currency: string; capacity: number; active: boolean;
+  /** Beauty audit F-004: null = pay at the visit. */
+  deposit_amount?: number | null; deposit_hold_hours?: number;
+  /** Beauty audit F-003: who does this service (display names only); empty = no choice. */
+  staff?: StaffChoice[];
 }
+export interface StaffMember { id: string; display_name: string; active: boolean; sort_order: number; service_ids: string[]; rules: AvailabilityRule[] }
 export interface Slot { starts_at: string; ends_at: string }
 export interface AvailabilityRule { weekday: number; from: string; to: string }
 export interface Availability { parallel: number; rules: AvailabilityRule[]; blocks: Array<{ id: string; starts_at: string; ends_at: string; note: string | null }> }
@@ -21,12 +27,14 @@ export async function listServices(businessId: string): Promise<{ enabled: boole
   return { enabled: data?.enabled === true, services: Array.isArray(data?.services) ? data.services : [] };
 }
 
-export async function fetchSlots(businessId: string, serviceId: string, date: string, party = 1): Promise<Slot[]> {
-  const { data } = await client.get(`${base(businessId)}/services/${encodeURIComponent(serviceId)}/slots`, { params: { date, party: String(party) } });
+export async function fetchSlots(businessId: string, serviceId: string, date: string, party = 1, staffId?: string | null): Promise<Slot[]> {
+  const params: Record<string, string> = { date, party: String(party) };
+  if (staffId) params.staff_id = staffId;
+  const { data } = await client.get(`${base(businessId)}/services/${encodeURIComponent(serviceId)}/slots`, { params });
   return Array.isArray(data?.slots) ? data.slots : [];
 }
 
-export async function bookAppointment(body: { service_id: string; starts_at: string; party_size?: number; buyer_name: string; buyer_phone: string; buyer_email: string; notes?: string }) {
+export async function bookAppointment(body: { service_id: string; starts_at: string; party_size?: number; staff_id?: string; buyer_name: string; buyer_phone: string; buyer_email: string; notes?: string }) {
   const { data } = await client.post('/api/direct-orders/appointments', body);
   return data as { access_token: string; order: Record<string, unknown> };
 }
@@ -55,6 +63,22 @@ export async function getAvailability(businessId: string): Promise<Availability>
 export async function saveAvailability(businessId: string, body: { parallel: number; rules: AvailabilityRule[] }): Promise<Availability> {
   const { data } = await client.put(`${base(businessId)}/availability`, body);
   return data as Availability;
+}
+
+export async function listStaff(businessId: string): Promise<StaffMember[]> {
+  const { data } = await client.get(`${base(businessId)}/staff`);
+  return Array.isArray(data?.staff) ? data.staff : [];
+}
+export async function createStaff(businessId: string, body: { display_name: string; service_ids?: string[]; rules?: AvailabilityRule[] }) {
+  const { data } = await client.post(`${base(businessId)}/staff`, body);
+  return data.staff as StaffMember;
+}
+export async function updateStaff(businessId: string, id: string, body: Partial<Pick<StaffMember, 'display_name' | 'active' | 'service_ids' | 'rules'>>) {
+  const { data } = await client.put(`${base(businessId)}/staff/${encodeURIComponent(id)}`, body);
+  return data.staff as StaffMember;
+}
+export async function deleteStaff(businessId: string, id: string) {
+  await client.delete(`${base(businessId)}/staff/${encodeURIComponent(id)}`);
 }
 
 /** The next `count` dates (YYYY-MM-DD) in Addis Ababa, starting today. */

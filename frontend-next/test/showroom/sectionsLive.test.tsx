@@ -45,6 +45,7 @@ const FILLED: Record<string, unknown> = {
   ctaTitle: 'Order today', ctaBtn: 'Message us',
   processTitle: 'How to order', processSteps: [{ title: 'Choose', desc: 'Pick your bread' }],
   bookingTitle: 'Book a cake', bookingBtn: 'Request a booking',
+  giftTitle: 'Give bread', giftDesc: 'A gift they will enjoy',
   roomsTitle: 'Our rooms', roomsDesc: 'Breakfast included',
   caseTitle: 'Stories', caseStudies: [{ title: 'Hotel supply', result: 'Daily order since 2024' }],
   partnersTitle: 'Partners', partners: [{ name: 'Hotel Lalibela' }],
@@ -80,6 +81,8 @@ const SHOWS: Record<string, string> = {
   delivery: 'Bole', certifications: 'Food Safety Licence', brands: 'Anchor',
   event_schedule: 'Sourdough Workshop', before_after: 'Kitchen renovation', job_openings: 'Baker',
   feed_ticker: 'New arrivals this week — browse now!',
+  // Gift cards and packages (Beauty audit F-005): the title, once the business has offers.
+  gift_cards: 'Give bread',
 };
 
 const product = { id: 'p1', title: 'Injera pack', price: 80, currency: 'ETB', stock: 4, category: 'Bread', images: '[]' };
@@ -88,7 +91,9 @@ beforeEach(() => {
   http.get.mockReset(); http.post.mockReset(); productsApi.filterPage.mockReset(); upload.uploadFile.mockReset();
   http.get.mockImplementation(async (url: string) => url.includes('checkout-info')
     ? { data: { payment_accounts: [{ id: 'a1', method: 'bank', provider_name: 'CBE', account_name: 'Selam Bakery', account_number: '1000123456789' }] } }
-    : { data: { available: false } });
+    : url.endsWith('/gift-offers')
+      ? { data: { enabled: true, offers: [{ id: 'g1', kind: 'gift_card', name: 'Bread card', price: 500, currency: 'ETB', value: 500, visits: null, valid_days: 365, active: true }] } }
+      : { data: { available: false } });
   productsApi.filterPage.mockResolvedValue({ items: [product], nextCursor: null });
 });
 
@@ -99,12 +104,13 @@ describe('every Studio section on the published site', () => {
     expect(Object.keys(SHOWS).sort()).toEqual(SECTION_TYPES.map(s => s.key).sort());
   });
 
-  it.each(sections.map((s, i) => [s.type, s, i] as const))('%s shows what the owner filled in', (type, section, i) => {
+  it.each(sections.map((s, i) => [s.type, s, i] as const))('%s shows what the owner filled in', async (type, section, i) => {
     const { container } = render(
       <SectionRenderer section={section} sectionIndex={i} products={[product]} onBuy={() => {}} onGetQuote={() => {}}
         profile={{ business_name: 'Selam Bakery' }} showroomId="site-1" businessId="biz-1" ctaTarget="#section-contact" />,
     );
-    expect(container.textContent, `${type} should show "${SHOWS[type]}"`).toContain(SHOWS[type]);
+    // Sections that load their own data (gift cards) show it once it arrives.
+    await waitFor(() => expect(container.textContent, `${type} should show "${SHOWS[type]}"`).toContain(SHOWS[type]));
     expect(container.querySelector(`#section-${i}`)).toBeTruthy();
   });
 });

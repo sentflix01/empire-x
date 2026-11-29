@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { generateInvoice } from "@/lib/generateInvoice";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
+import { resendGiftCode } from "@/lib/api/gifts";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { formatDay } from '@/lib/roomDates';
@@ -572,6 +573,13 @@ function Orders() {
                         <p className="text-xs text-muted-foreground" data-testid="order-appointment">
                           {new Date(String(order.starts_at)).toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                           {Number(order.party_size ?? 1) > 1 ? ` · ${String(order.party_size)} people` : ""}{order.no_show ? " · no-show" : ""}
+                          {order.staff_name ? ` · with ${String(order.staff_name)}` : ""}
+                          {order.deposit_amount ? ` · deposit ${Number(order.deposit_amount).toLocaleString()} ${String(order.currency ?? "ETB")}` : isBooking && order.status === "confirmed" ? " · paid at the visit" : ""}
+                        </p>
+                      ) : order.product_type === "gift" ? (
+                        <p className="text-xs text-muted-foreground" data-testid="order-gift">
+                          Gift card{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}
+                          {["paid", "completed"].includes(order.status) ? " · code emailed" : " · the code is emailed when the payment is confirmed"}
                         </p>
                       ) : order.check_in && order.check_out ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-stay">
@@ -654,7 +662,13 @@ function Orders() {
                       {isBooking && isSelling && started && ["requested", "awaiting_payment", "payment_reported", "paid", "confirmed"].includes(order.status) && (
                         <Button size="sm" variant="outline" className="h-7 text-xs rounded-full" onClick={() => bookingAction(order.id, "no-show")}>No-show</Button>
                       )}
-                      {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported"].includes(order.status) && (
+                      {order.product_type === "gift" && isSelling && ["paid", "completed"].includes(order.status) && (
+                        <Button size="sm" variant="outline" className="h-7 text-xs rounded-full"
+                          onClick={() => { void resendGiftCode(order.id).then((r) => toast.success(`A new code ending ${r.code_last4} was emailed`)).catch(() => toast.error("Could not re-send the code")); }}>
+                          Re-send code
+                        </Button>
+                      )}
+                      {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported", "confirmed"].includes(order.status) && (
                         <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking")}>Cancel booking</Button>
                       )}
 

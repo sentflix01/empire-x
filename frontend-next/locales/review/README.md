@@ -32,3 +32,6 @@ native speaker approves them, the new strings show in English.
 It also holds the Health & Medical service-only review wording (audit 2026-11-28:
 `reviews.healthServiceHint`, `reviews.healthServicePlaceholder`,
 `reviews.commentHiddenHealth`) and `cart.itemCount_one`, plus the visitor booking sheet (`appointments.*`).
+
+`am-2026-11-29.csv` holds draft Amharic for the Beauty & Personal Care batch (audit 2026-11-28): choosing a stylist,
+deposits and paying at the visit (`appointments.*`), and gift cards and packages (`gifts.*`). Same review steps.

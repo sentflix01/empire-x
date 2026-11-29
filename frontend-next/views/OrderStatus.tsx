@@ -29,7 +29,10 @@ interface OrderView {
     payment_reference: string | null; has_receipt: boolean; payment_expires_at: string | null; created_at: string;
     items?: BreakdownItem[];
     product_type?: string | null; starts_at?: string | null; party_size?: number | null;
+    staff_name?: string | null; deposit_amount?: string | number | null; gift_recipient_name?: string | null;
   } & Partial<BreakdownOrder>;
+  /** Beauty audit F-005: a gift order's code, shown by its last 4 characters only. */
+  gift?: { kind: 'gift_card' | 'package'; code_last4: string; currency: string; balance: number | null; visits_left: number | null; expires_at: string; expired: boolean } | null;
   business: { business_name?: string; business_contact_phone?: string | null; business_contact_email?: string | null; pickup_address?: string | null } | null;
   payment_accounts: PaymentAccount[];
   receipt_uploads: boolean;
@@ -104,25 +107,43 @@ export default function OrderStatus() {
   if (!view) return <main id="main-content" className="flex min-h-[50vh] items-center justify-center"><Loader2 className="w-6 h-6 animate-spin" /></main>;
 
   const { order, business } = view;
-  const status = STATUS_TEXT[order.status] ?? { label: order.status, tone: 'wait' as const };
+  const deposit = order.deposit_amount ? Number(order.deposit_amount) : null;
+  // A booking paid at the visit is 'confirmed'; one with a deposit waits for the deposit only (Beauty audit F-004).
+  const status = order.product_type === 'appointment' && order.status === 'confirmed'
+    ? { label: 'Booked — you pay at the visit', tone: 'ok' as const }
+    : order.product_type === 'appointment' && deposit && order.status === 'awaiting_payment'
+      ? { label: 'Waiting for your deposit', tone: 'wait' as const }
+      : order.product_type === 'appointment' && deposit && order.status === 'paid'
+        ? { label: 'Deposit confirmed — the rest at the visit', tone: 'ok' as const }
+        : STATUS_TEXT[order.status] ?? { label: order.status, tone: 'wait' as const };
   const canReport = ['awaiting_payment', 'payment_reported'].includes(order.status);
   const isRequest = order.status === 'requested';
   const isStay = !!order.check_in;
   // A booked time (Health & Medical audit F-003): the guest can cancel before it, while unpaid.
   const isAppointment = order.product_type === 'appointment';
   const canCancelBooking = isAppointment && !!order.starts_at && new Date(order.starts_at).getTime() > Date.now()
-    && ['requested', 'awaiting_payment', 'payment_reported'].includes(order.status);
+    && ['requested', 'awaiting_payment', 'payment_reported', 'confirmed'].includes(order.status);
+  const isGift = order.product_type === 'gift';
   const Icon = status.tone === 'ok' ? CheckCircle2 : status.tone === 'bad' ? XCircle : Clock;
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-md space-y-4 p-4 outline-none">
-      <h1 className="text-xl font-bold">{isStay || isAppointment ? 'Your booking' : isRequest ? 'Your request' : 'Your order'}</h1>
+      <h1 className="text-xl font-bold">{isStay || isAppointment ? 'Your booking' : isGift ? 'Your gift card' : isRequest ? 'Your request' : 'Your order'}</h1>
       <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1">
         <p className="font-medium">{order.check_in || isAppointment || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
         {isAppointment && order.starts_at && (
           <p className="text-sm" data-testid="order-appointment">
             {new Date(order.starts_at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} (Addis Ababa time)
             {(order.party_size ?? 1) > 1 ? ` · ${order.party_size} people` : ''}
+            {order.staff_name ? ` · with ${order.staff_name}` : ''}
+          </p>
+        )}
+        {isGift && (
+          <p className="text-sm" data-testid="order-gift">
+            {order.gift_recipient_name ? `For ${order.gift_recipient_name}. ` : ''}
+            {view.gift
+              ? <>Code ending <strong>{view.gift.code_last4}</strong> (emailed to you) · {view.gift.kind === 'gift_card' ? `${Number(view.gift.balance ?? 0).toLocaleString()} ${view.gift.currency} left` : `${view.gift.visits_left ?? 0} visit(s) left`} · {view.gift.expired ? 'expired' : `valid until ${new Date(view.gift.expires_at).toLocaleDateString()}`}</>
+              : 'The code is emailed to you when the business confirms your payment.'}
           </p>
         )}
         {order.check_in && order.check_out && (
@@ -145,7 +166,11 @@ export default function OrderStatus() {
           <Icon className="w-4 h-4" /> {status.label}
         </p>
         {isAppointment && order.status === 'awaiting_payment' && (
-          <p className="text-xs text-muted-foreground">Pay the business with the details below, or as they tell you at your visit.</p>
+          <p className="text-xs text-muted-foreground" data-testid="order-deposit">
+            {deposit
+              ? <>Pay the deposit of <strong>{deposit.toLocaleString()} {order.currency}</strong> to the business with the details below{order.payment_expires_at ? ` by ${new Date(order.payment_expires_at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}` : ''}, or the time is released. The rest is paid at the visit.</>
+              : 'Pay the business with the details below, or as they tell you at your visit.'}
+          </p>
         )}
         {canCancelBooking && (
           <Button variant="outline" size="sm" className="mt-2 rounded-full" disabled={sending} onClick={cancelBooking}>Cancel this booking</Button>
