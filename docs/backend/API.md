@@ -561,6 +561,39 @@ Booking is on the direct-order flow (`backend/routes/directOrders.ts`):
 - Reminders (flag `appointment_reminders`): about 24 hours before, by email and in-app/Telegram for signed-in customers;
   `POST /api/internal/jobs/appointment-reminders` runs it on demand.
 
+**Staff and deposits** (Beauty & Personal Care audit 2026-11-28, migrate95; builder A):
+- Services also take `deposit_amount` (above 0 and not above the price, or empty = pay at the visit) and
+  `deposit_hold_hours` (1–24, default 3). With flag `appointment_deposits` off, public lists show `deposit_amount: null`.
+- Flag `appointment_staff`: `GET /services` adds `staff_enabled`, `deposits_enabled` and per service `staff: [{ id, display_name }]`
+  (display names only). `GET /services/:serviceId/slots?staff_id=<id>|any` gives one person's free times
+  (404 when that person does not do the service). A person with their own hours works only those; otherwise the business's.
+- Owner: `GET /staff`; `POST /staff` `{ display_name (1–60), service_ids?, rules? }` (up to 30 people);
+  `PUT /staff/:staffId` `{ display_name?, active?, service_ids?, rules? }` (only this business's services are linked);
+  `DELETE /staff/:staffId` (hidden instead when it has bookings). The owner calendar adds `staff_name` and `deposit_amount`.
+- `POST /api/direct-orders/appointments` also takes `staff_id` (an id or `any`). "Anyone" picks the free person with
+  the fewest bookings that day, inside the same lock. With `appointment_deposits` on: a deposit starts `awaiting_payment`
+  for the deposit (stored as `deposit_amount`; `total_price` stays the full price) and is held `deposit_hold_hours`
+  (never past an hour before the visit, at least 15 minutes), then released by the expiry job; no deposit starts
+  `confirmed` (paid at the visit; the guest can still cancel). Orders show `staff_name` and `deposit_amount`.
+
+### Gift cards and packages (Beauty & Personal Care audit 2026-11-28, flag `gift_cards`)
+Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftCards.ts`):
+- `GET /gift-offers`: public, active offers (`kind` `gift_card` with `value`, or `package` with `visits` and an optional
+  `service_id`/`service_name`; `price`, `valid_days`) and `enabled`. The owner also sees hidden ones.
+- `POST /gift-offers`, `PUT /gift-offers/:offerId`, `DELETE /gift-offers/:offerId`: owner. Price above 0; a card's value
+  defaults to its price; 1–100 visits; valid 30–1095 days (default 365); up to 20 offers; sold offers are hidden, not deleted.
+- `GET /gift-codes`: owner list (last 4 characters, balance or visits left, buyer and recipient name; never the code).
+- `POST /gift-codes/lookup` `{ code }` and `POST /gift-codes/redeem` `{ code, amount | visits, note? }`: owner, 20 tries a
+  minute. A use never takes more than is left (409 with what is left), even when two run at once; expired codes answer 409.
+
+Buying is on the direct-order flow:
+- `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes? }`: guests
+  welcome; an order with `product_type: 'gift'`, `awaiting_payment`, paid to the business directly.
+- `POST /api/direct-orders/:id/confirm-payment` on a gift order issues one code (answer adds `gift_code_issued`) and
+  emails it to the buyer. Only the code's SHA-256 hash and last 4 characters are stored.
+- `GET /api/direct-orders/link/:token` adds `gift: { kind, code_last4, balance, visits_left, expires_at, expired }`.
+- `POST /api/direct-orders/:id/resend-gift-code` (seller): a new code replaces the old one and is emailed.
+
 ### Business delivery options (`/api/businesses/:businessId/delivery`)
 Owner or admin only; flag `checkout_delivery` for changes.
 - `GET`: `{ pickup_enabled, zones: [{ id, name, fee, free_over, eta_text }] }`.

@@ -41,6 +41,7 @@ import { RECEIPT_MIME_TYPES, receiptUploadsAvailable, signedReceiptUrl, uploadRe
 import { resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
 import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
+import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
 import { isEnabled } from '../lib/featureFlags';
 import { CheckoutError, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
@@ -663,7 +664,13 @@ router.get('/link/:token', reportLimiter, async (req: Request, res: Response) =>
     if (!order) { apiError.notFound(res, 'Order not found'); return; }
     const { receipt_key: _key, ...rest } = order;
     res.set('Cache-Control', 'private, no-store');
-    res.json({ order: { ...publicOrder(rest), items: await orderItems(String(order.id)) }, ...(await sellerPaymentDetails(order.business_id as string | null)), receipt_uploads: receiptUploadsAvailable() });
+    // A gift's code is only ever emailed; the page shows its last 4 characters and what is left (Beauty audit F-005).
+    const { rows: gift } = order.product_type === 'gift'
+      ? await pool.query(
+        `SELECT kind, code_last4, currency, balance::float8 AS balance, visits_left, expires_at, (expires_at <= NOW()) AS expired
+           FROM gift_codes WHERE order_id=$1`, [order.id])
+      : { rows: [] };
+    res.json({ order: { ...publicOrder(rest), items: await orderItems(String(order.id)) }, ...(await sellerPaymentDetails(order.business_id as string | null)), receipt_uploads: receiptUploadsAvailable(), ...(order.product_type === 'gift' ? { gift: gift[0] ?? null } : {}) });
   } catch (err) { logger.error({ err: (err as Error).message }, 'direct order link view failed'); apiError.serverError(res, 'Could not load the order'); }
 });
 
@@ -728,9 +735,12 @@ router.post('/:id/confirm-payment', requireAuth, async (req: Request, res: Respo
        UPDATE coupons c SET usage_count=c.usage_count+1 FROM o WHERE c.id=o.coupon_id`,
       [req.params.id],
     ).catch((err: Error) => logger.error({ err: err.message, orderId: req.params.id }, 'coupon usage count failed'));
-    res.json({ order: publicOrder(order) });
+    // A gift card or package gets its code now that the money arrived (Beauty audit F-005).
+    const gift = order.product_type === 'gift' ? await issueGiftCode(pool, String(order.id)) : null;
+    res.json({ order: publicOrder(order), ...(order.product_type === 'gift' ? { gift_code_issued: !!gift } : {}) });
     void notifyUser(order.buyer_id as string | null, `Payment confirmed: ${String(order.product_title)}`, 'The seller confirmed your payment.', '/orders');
-    void emailBuyer(order, `Payment confirmed: ${String(order.product_title)}`, `<p>The seller confirmed your payment for ${escapeHtml(order.product_title)}.</p>`);
+    if (gift) void emailGiftCode(order, gift.code, gift.view);
+    else void emailBuyer(order, `Payment confirmed: ${String(order.product_title)}`, `<p>The seller confirmed your payment for ${escapeHtml(order.product_title)}.</p>`);
   } catch { apiError.serverError(res, 'Could not confirm the payment'); }
 });
 
@@ -748,6 +758,86 @@ router.post('/:id/reject-payment', requireAuth, async (req: Request, res: Respon
     void notifyUser(order.buyer_id as string | null, `Payment not received: ${String(order.product_title)}`, 'The seller has not received your payment yet. Check the details and try again.', '/orders');
     void emailBuyer(order, `Payment not received: ${String(order.product_title)}`, `<p>The seller has not received your payment for ${escapeHtml(order.product_title)} yet. Please check the payment details on your order page.</p>`);
   } catch { apiError.serverError(res, 'Could not update the payment'); }
+});
+
+// ── Gift cards and packages (Beauty & Personal Care audit F-005) ─────────────
+
+/** Emails the gift code: the only place the plain code is ever shown. */
+async function emailGiftCode(order: Record<string, unknown>, code: string, view: GiftCodeView): Promise<void> {
+  const { rows } = await pool.query<{ business_name: string }>('SELECT business_name FROM businesses WHERE id=$1', [order.business_id]).catch(() => ({ rows: [] as Array<{ business_name: string }> }));
+  const what = view.kind === 'gift_card'
+    ? `${Number(view.initial_value ?? 0).toLocaleString('en-US')} ${escapeHtml(view.currency)} to spend`
+    : `${view.initial_visits} visit${view.initial_visits === 1 ? '' : 's'}`;
+  const forWhom = order.gift_recipient_name ? ` for ${escapeHtml(order.gift_recipient_name)}` : '';
+  await emailBuyer(order, `Your gift code: ${String(view.name)}`,
+    `<p>Thank you. Here is your ${escapeHtml(view.name)}${forWhom} from ${escapeHtml(rows[0]?.business_name ?? 'the business')}: ${what}.</p>
+     <p style="font-size:20px;font-weight:bold;letter-spacing:2px">${escapeHtml(code)}</p>
+     <p>Show this code at the business; they take it off when you use it. Valid until ${escapeHtml(new Date(view.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}.</p>
+     <p>Keep it private: anyone with the code can use it.</p>`);
+}
+
+/**
+ * POST /gifts — { offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes? }.
+ * Guests welcome. Paid to the business directly like any order; the code is
+ * issued and emailed when the owner confirms the payment.
+ */
+router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const offerId = typeof body.offer_id === 'string' && UUID_RE.test(body.offer_id) ? body.offer_id : '';
+  if (!offerId) { apiError.validationError(res, 'Choose a gift card or package'); return; }
+  const recipient = body.recipient_name === undefined || body.recipient_name === null || body.recipient_name === '' ? null : text(body.recipient_name, 80);
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  try {
+    if (!(await isEnabled('gift_cards', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Gift cards are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const { rows: offers } = await pool.query(
+      `SELECT g.id, g.business_id, g.kind, g.name, g.price, g.currency, g.active, b.owner_id
+         FROM gift_offers g JOIN businesses b ON b.id = g.business_id WHERE g.id=$1`,
+      [offerId],
+    );
+    const offer = offers[0];
+    if (!offer || !offer.active) { apiError.notFound(res, 'This gift card is not available'); return; }
+    if (req.user?.id && offer.owner_id === req.user.id) { apiError.validationError(res, 'You cannot buy from your own business'); return; }
+    const access = await getBusinessSubscriptionAccess(offer.business_id);
+    if (rejectViewGate(res, businessViewGate(access, req), 'This gift card is not available')) return;
+    const price = Number(offer.price);
+    const token = crypto.randomBytes(32).toString('base64url');
+    const { rows } = await pool.query(
+      `INSERT INTO orders (seller_id, business_id, product_title, product_type, quantity, unit_price, total_price, currency,
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider,
+                           access_token_hash, payment_expires_at, gift_offer_id, gift_recipient_name)
+       VALUES ($1,$2,$3,'gift',1,$4,$4,$5,$6,$7,$8,$9,$10,'awaiting_payment','direct',$11, NOW() + make_interval(days => $12), $13, $14)
+       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [offer.owner_id, offer.business_id, offer.name, price, offer.currency ?? 'ETB', req.user?.id ?? null,
+        contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, hashToken(token), PAYMENT_WINDOW_DAYS, offer.id, recipient],
+    );
+    const order = rows[0] as Record<string, unknown>;
+    const details = await sellerPaymentDetails(offer.business_id);
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details });
+    void notifyUser(offer.owner_id, `Gift card ordered: ${String(offer.name)}`, `${contact.buyerName} ordered ${String(offer.name)}. Confirm when you receive the payment; the code is then emailed.`, '/orders');
+    void emailBuyer(order, `Your order: ${String(offer.name)}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Pay the business directly with the details on your order page. When they confirm your payment, we email you the code.</p>
+       <p><a href="${escapeHtml(link)}">Open your order</a></p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Gift order failed');
+    apiError.serverError(res, 'Could not place the order');
+  }
+});
+
+/** The seller re-sends a gift code (lost email): a new code replaces the old one. */
+router.post('/:id/resend-gift-code', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const access = await orderForUser(req);
+    if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
+    if (access.order.product_type !== 'gift') { res.status(409).json({ error: 'Only a gift card order has a code' }); return; }
+    const gift = await replaceGiftCode(pool, String(access.order.id));
+    if (!gift) { res.status(409).json({ error: 'The code is issued when you confirm the payment' }); return; }
+    res.json({ sent: true, code_last4: gift.view.code_last4 });
+    void emailGiftCode(access.order, gift.code, gift.view);
+  } catch { apiError.serverError(res, 'Could not re-send the code'); }
 });
 
 // ── Appointments: book a free time for a service (Health & Medical audit F-003) ──

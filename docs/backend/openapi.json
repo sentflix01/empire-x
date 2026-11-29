@@ -101,6 +101,10 @@
       "description": "friends"
     },
     {
+      "name": "giftCards",
+      "description": "gift cards and packages a business sells (Beauty &"
+    },
+    {
       "name": "hashtags",
       "description": "hashtags"
     },
@@ -4560,7 +4564,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:157"
+        "x-source": "backend/routes/directOrders.ts:158"
       }
     },
     "/api/direct-orders/requests": {
@@ -4588,7 +4592,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:283"
+        "x-source": "backend/routes/directOrders.ts:284"
       }
     },
     "/api/direct-orders/bookings": {
@@ -4616,7 +4620,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:362"
+        "x-source": "backend/routes/directOrders.ts:363"
       }
     },
     "/api/direct-orders": {
@@ -4644,7 +4648,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:565"
+        "x-source": "backend/routes/directOrders.ts:566"
       }
     },
     "/api/direct-orders/cart": {
@@ -4672,7 +4676,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:578"
+        "x-source": "backend/routes/directOrders.ts:579"
       }
     },
     "/api/direct-orders/quote": {
@@ -4700,7 +4704,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:601"
+        "x-source": "backend/routes/directOrders.ts:602"
       }
     },
     "/api/direct-orders/{id}/items": {
@@ -4740,7 +4744,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:635"
+        "x-source": "backend/routes/directOrders.ts:636"
       }
     },
     "/api/direct-orders/link/{token}": {
@@ -4773,7 +4777,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:660"
+        "x-source": "backend/routes/directOrders.ts:661"
       }
     },
     "/api/direct-orders/link/{token}/report-payment": {
@@ -4809,7 +4813,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:695"
+        "x-source": "backend/routes/directOrders.ts:702"
       }
     },
     "/api/direct-orders/{id}/report-payment": {
@@ -4852,7 +4856,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:703"
+        "x-source": "backend/routes/directOrders.ts:710"
       }
     },
     "/api/direct-orders/{id}/confirm-payment": {
@@ -4895,7 +4899,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:713"
+        "x-source": "backend/routes/directOrders.ts:720"
       }
     },
     "/api/direct-orders/{id}/reject-payment": {
@@ -4938,7 +4942,78 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:737"
+        "x-source": "backend/routes/directOrders.ts:747"
+      }
+    },
+    "/api/direct-orders/gifts": {
+      "post": {
+        "operationId": "post_direct_orders_gifts",
+        "tags": [
+          "directOrders"
+        ],
+        "summary": "POST /api/direct-orders/gifts",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/directOrders.ts:784"
+      }
+    },
+    "/api/direct-orders/{id}/resend-gift-code": {
+      "post": {
+        "operationId": "post_direct_orders_id_resend_gift_code",
+        "tags": [
+          "directOrders"
+        ],
+        "summary": "POST /api/direct-orders/{id}/resend-gift-code",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/directOrders.ts:831"
       }
     },
     "/api/direct-orders/appointments": {
@@ -4966,7 +5041,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:787"
+        "x-source": "backend/routes/directOrders.ts:877"
       }
     },
     "/api/direct-orders/link/{token}/cancel": {
@@ -5002,7 +5077,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:916"
+        "x-source": "backend/routes/directOrders.ts:1006"
       }
     },
     "/api/direct-orders/{id}/cancel-booking": {
@@ -5045,7 +5120,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:924"
+        "x-source": "backend/routes/directOrders.ts:1014"
       }
     },
     "/api/direct-orders/{id}/attended": {
@@ -5088,7 +5163,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:938"
+        "x-source": "backend/routes/directOrders.ts:1028"
       }
     },
     "/api/direct-orders/{id}/no-show": {
@@ -5131,7 +5206,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:953"
+        "x-source": "backend/routes/directOrders.ts:1043"
       }
     },
     "/api/direct-orders/{id}/set-price": {
@@ -5174,7 +5249,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:971"
+        "x-source": "backend/routes/directOrders.ts:1061"
       }
     },
     "/api/direct-orders/{id}/decline-request": {
@@ -5217,7 +5292,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:1000"
+        "x-source": "backend/routes/directOrders.ts:1090"
       }
     },
     "/api/direct-orders/link/{token}/receipt": {
@@ -5250,7 +5325,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:1024"
+        "x-source": "backend/routes/directOrders.ts:1114"
       }
     },
     "/api/direct-orders/{id}/receipt": {
@@ -5290,7 +5365,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:1032"
+        "x-source": "backend/routes/directOrders.ts:1122"
       }
     },
     "/api/docs": {
@@ -5971,6 +6046,308 @@
         },
         "x-auth": "auth",
         "x-source": "backend/routes/friends.ts:9"
+      }
+    },
+    "/api/businesses/{businessId}/gift-offers": {
+      "get": {
+        "operationId": "get_businesses_businessId_gift_offers",
+        "tags": [
+          "giftCards"
+        ],
+        "summary": "GET /api/businesses/{businessId}/gift-offers",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/giftCards.ts:122"
+      },
+      "post": {
+        "operationId": "post_businesses_businessId_gift_offers",
+        "tags": [
+          "giftCards"
+        ],
+        "summary": "POST /api/businesses/{businessId}/gift-offers",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/giftCards.ts:140"
+      }
+    },
+    "/api/businesses/{businessId}/gift-offers/{offerId}": {
+      "put": {
+        "operationId": "put_businesses_businessId_gift_offers_offerId",
+        "tags": [
+          "giftCards"
+        ],
+        "summary": "PUT /api/businesses/{businessId}/gift-offers/{offerId}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/giftCards.ts:162"
+      },
+      "delete": {
+        "operationId": "delete_businesses_businessId_gift_offers_offerId",
+        "tags": [
+          "giftCards"
+        ],
+        "summary": "DELETE /api/businesses/{businessId}/gift-offers/{offerId}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/giftCards.ts:185"
+      }
+    },
+    "/api/businesses/{businessId}/gift-codes": {
+      "get": {
+        "operationId": "get_businesses_businessId_gift_codes",
+        "tags": [
+          "giftCards"
+        ],
+        "summary": "GET /api/businesses/{businessId}/gift-codes",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/giftCards.ts:200"
+      }
+    },
+    "/api/businesses/{businessId}/gift-codes/lookup": {
+      "post": {
+        "operationId": "post_businesses_businessId_gift_codes_lookup",
+        "tags": [
+          "giftCards"
+        ],
+        "summary": "POST /api/businesses/{businessId}/gift-codes/lookup",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/giftCards.ts:216"
+      }
+    },
+    "/api/businesses/{businessId}/gift-codes/redeem": {
+      "post": {
+        "operationId": "post_businesses_businessId_gift_codes_redeem",
+        "tags": [
+          "giftCards"
+        ],
+        "summary": "POST /api/businesses/{businessId}/gift-codes/redeem",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/giftCards.ts:230"
       }
     },
     "/api/hashtags/trending": {
