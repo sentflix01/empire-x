@@ -32,6 +32,7 @@ import ImageUpload from '@/components/ui/ImageUpload';
 import CoverPositionEditor, { CoverPositionTrigger } from '@/components/ui/CoverPositionEditor';
 import TickerBar, { TICKER_TYPES } from '@/components/feed/TickerBar';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import VerificationRequest from '@/components/profile/VerificationRequest';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
@@ -61,6 +62,7 @@ function Section({ icon: Icon, title, children, defaultOpen = true }: {
 function TagListEditor({ values, onChange, placeholder }: {
   values: string[]; onChange: (v: string[]) => void; placeholder: string;
 }) {
+  const { t } = useTranslation();
   const [input, setInput] = useState('');
   const add = () => {
     const v = input.trim();
@@ -73,7 +75,7 @@ function TagListEditor({ values, onChange, placeholder }: {
         <Input value={input} onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }}
           placeholder={placeholder} className="h-9 flex-1" />
-        <Button type="button" size="sm" onClick={add} className="h-9 px-3 rounded-xl">
+        <Button type="button" size="sm" onClick={add} aria-label={t('editProfile.add')} className="h-9 px-3 rounded-xl">
           <Plus className="w-4 h-4" />
         </Button>
       </div>
@@ -81,7 +83,7 @@ function TagListEditor({ values, onChange, placeholder }: {
         {values.map(v => (
           <span key={v} className="inline-flex items-center gap-1 px-2.5 py-1 bg-primary-subtle text-primary rounded-full text-xs font-medium">
             {v}
-            <button onClick={() => onChange(values.filter(x => x !== v))} className="text-primary hover:text-primary">
+            <button onClick={() => onChange(values.filter(x => x !== v))} aria-label={t('editProfile.removeItem', { item: v })} className="text-primary hover:text-primary">
               <X className="w-3 h-3" />
             </button>
           </span>
@@ -97,6 +99,7 @@ function EntryListEditor({ values, onChange, labels }: {
   values: ExpEntry[]; onChange: (v: ExpEntry[]) => void;
   labels: { title: string; org: string; titlePH: string; orgPH: string };
 }) {
+  const { t } = useTranslation();
   const blank = (): ExpEntry => ({ id: Date.now().toString(), title: '', org: '', period: '', desc: '' });
   const update = (id: string, field: keyof ExpEntry, val: string) =>
     onChange(values.map(e => e.id === id ? { ...e, [field]: val } : e));
@@ -113,13 +116,13 @@ function EntryListEditor({ values, onChange, labels }: {
           </div>
           <Input value={entry.title} onChange={e => update(entry.id, 'title', e.target.value)} placeholder={labels.titlePH} className="h-9" />
           <Input value={entry.org} onChange={e => update(entry.id, 'org', e.target.value)} placeholder={labels.orgPH} className="h-9" />
-          <Input value={entry.period} onChange={e => update(entry.id, 'period', e.target.value)} placeholder="e.g. Jan 2020 – Present" className="h-9" />
-          <Textarea value={entry.desc} onChange={e => update(entry.id, 'desc', e.target.value)} placeholder="Brief description..." rows={2} className="text-sm" />
+          <Input value={entry.period} onChange={e => update(entry.id, 'period', e.target.value)} placeholder={t('editProfile.periodPlaceholder')} className="h-9" />
+          <Textarea value={entry.desc} onChange={e => update(entry.id, 'desc', e.target.value)} placeholder={t('editProfile.descPlaceholder')} rows={2} className="text-sm" />
         </div>
       ))}
       <button onClick={() => onChange([...values, blank()])}
         className="w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-border rounded-xl text-sm text-muted-foreground hover:text-foreground hover:border-primary transition-all">
-        <Plus className="w-4 h-4" /> Add {labels.title}
+        <Plus className="w-4 h-4" /> {t('editProfile.addItem', { item: labels.title })}
       </button>
     </div>
   );
@@ -130,18 +133,19 @@ interface CertEntry { id: string; name: string; issuer: string; year: string; cr
 function CertListEditor({ values, onChange, type }: {
   values: CertEntry[]; onChange: (v: CertEntry[]) => void; type: 'cert' | 'award';
 }) {
+  const { t } = useTranslation();
   const blank = (): CertEntry => ({ id: Date.now().toString(), name: '', issuer: '', year: '', credentialId: '' });
   const update = (id: string, field: keyof CertEntry, val: string) =>
     onChange(values.map(e => e.id === id ? { ...e, [field]: val } : e));
   const ph = type === 'cert'
-    ? { name: 'e.g. ISO 9001:2015 Certification', issuer: 'e.g. ISO / Bureau Veritas', id: 'Credential ID (optional)' }
-    : { name: 'e.g. Best Startup 2023', issuer: 'e.g. Chamber of Commerce', id: '' };
+    ? { name: t('editProfile.certNamePlaceholder'), issuer: t('editProfile.certIssuerPlaceholder'), id: t('editProfile.credentialPlaceholder') }
+    : { name: t('editProfile.awardNamePlaceholder'), issuer: t('editProfile.awardIssuerPlaceholder'), id: '' };
   return (
     <div className="space-y-3">
       {values.map(entry => (
         <div key={entry.id} className="border border-border/50 rounded-xl p-3 space-y-2 bg-secondary/20">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground">{type === 'cert' ? 'Certificate' : 'Award'}</span>
+            <span className="text-xs font-semibold text-muted-foreground">{type === 'cert' ? t('editProfile.certificate') : t('editProfile.award')}</span>
             <button onClick={() => onChange(values.filter(e => e.id !== entry.id))} className="text-muted-foreground hover:text-destructive">
               <X className="w-4 h-4" />
             </button>
@@ -149,14 +153,14 @@ function CertListEditor({ values, onChange, type }: {
           <Input value={entry.name} onChange={e => update(entry.id, 'name', e.target.value)} placeholder={ph.name} className="h-9" />
           <Input value={entry.issuer} onChange={e => update(entry.id, 'issuer', e.target.value)} placeholder={ph.issuer} className="h-9" />
           <div className="grid grid-cols-2 gap-2">
-            <Input value={entry.year} onChange={e => update(entry.id, 'year', e.target.value)} placeholder="Year" className="h-9" />
+            <Input value={entry.year} onChange={e => update(entry.id, 'year', e.target.value)} placeholder={t('editProfile.year')} className="h-9" />
             {type === 'cert' && <Input value={entry.credentialId || ''} onChange={e => update(entry.id, 'credentialId', e.target.value)} placeholder={ph.id} className="h-9" />}
           </div>
         </div>
       ))}
       <button onClick={() => onChange([...values, blank()])}
         className="w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-border rounded-xl text-sm text-muted-foreground hover:text-foreground hover:border-primary transition-all">
-        <Plus className="w-4 h-4" /> Add {type === 'cert' ? 'Certificate' : 'Award'}
+        <Plus className="w-4 h-4" /> {t('editProfile.addItem', { item: type === 'cert' ? t('editProfile.certificate') : t('editProfile.award') })}
       </button>
     </div>
   );
@@ -170,6 +174,7 @@ function parseJSON(v: any, fallback: any) {
 }
 
 function ProfileEdit() {
+  const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
   const isBusinessSetup = pathname.includes('setup-business');
@@ -289,10 +294,10 @@ function ProfileEdit() {
       } else {
         await entities.UserProfile.create({ ...payload, user_id: user?.id, profile_type: 'personal' });
       }
-      toast.success('Profile saved ✓');
+      toast.success(t('editProfile.saved'));
       router.push('/profile');
     } catch (err: any) {
-      toast.error(err?.error || err?.message || 'Failed to save profile');
+      toast.error(err?.error || err?.message || t('editProfile.saveFailed'));
     } finally { setSaving(false); }
   };
 
@@ -334,10 +339,10 @@ function ProfileEdit() {
       } else {
         await entities.UserProfile.create({ ...payload, user_id: user?.id, display_name: user?.full_name, profile_type: 'business' });
       }
-      toast.success('Business profile saved ✓');
+      toast.success(t('editProfile.businessSaved'));
       router.push('/profile');
     } catch (err: any) {
-      toast.error(err?.error || err?.message || 'Failed to save business profile');
+      toast.error(err?.error || err?.message || t('editProfile.businessSaveFailed'));
     } finally { setSaving(false); }
   };
 
@@ -352,12 +357,12 @@ function ProfileEdit() {
     <div className="max-w-2xl mx-auto pb-20">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6 pt-2">
-        <button type="button" onClick={() => router.back()} aria-label="Go back" className="p-2 rounded-xl hover:bg-secondary transition-colors">
+        <button type="button" onClick={() => router.back()} aria-label={t('profile.goBack')} className="p-2 rounded-xl hover:bg-secondary transition-colors">
           <ArrowLeft className="w-5 h-5" aria-hidden="true" />
         </button>
         <div>
-          <h1 className="text-xl font-bold">{isBusinessSetup ? 'Business Profile Setup' : 'Edit Profile'}</h1>
-          <p className="text-xs text-muted-foreground">Your information is only shown to people you choose</p>
+          <h1 className="text-xl font-bold">{isBusinessSetup ? t('editProfile.businessSetupTitle') : t('editProfile.title')}</h1>
+          <p className="text-xs text-muted-foreground">{t('editProfile.subtitle')}</p>
         </div>
       </div>
 
@@ -367,12 +372,12 @@ function ProfileEdit() {
           <button onClick={() => setTab('personal')}
             className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2
               ${tab === 'personal' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:bg-secondary'}`}>
-            <User className="w-4 h-4" /> Personal
+            <User className="w-4 h-4" /> {t('shell.personal')}
           </button>
           <button onClick={() => setTab('business')}
             className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2
               ${tab === 'business' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:bg-secondary'}`}>
-            <Store className="w-4 h-4" /> Business
+            <Store className="w-4 h-4" /> {t('nav.business')}
           </button>
         </div>
       )}
@@ -398,7 +403,7 @@ function ProfileEdit() {
                 ) : (
                   <>
                     {p.cover_url && typeof p.cover_url === 'string' && p.cover_url && (
-                      <Image src={p.cover_url} alt="Cover" fill className="object-cover" unoptimized
+                      <Image src={p.cover_url} alt={t('profile.coverPhoto')} fill className="object-cover" unoptimized
                         style={{ objectPosition: p.cover_position || 'center' }} />
                     )}
                     <div data-page-guide="profile-edit-cover" className="absolute inset-0 flex items-center justify-center">
@@ -407,7 +412,7 @@ function ProfileEdit() {
                         className="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
                       <div className="bg-black/40 backdrop-blur-sm rounded-xl px-3 py-1.5 flex items-center gap-1.5 pointer-events-none">
                         <Camera className="w-3.5 h-3.5 text-white" />
-                        <span className="text-white text-xs font-medium">Edit cover</span>
+                        <span className="text-white text-xs font-medium">{t('editProfile.editCover')}</span>
                       </div>
                     </div>
                     {typeof p.cover_url === 'string' && p.cover_url && (
@@ -422,7 +427,7 @@ function ProfileEdit() {
                 <div className="relative">
                   <div className="w-20 h-20 rounded-2xl ring-4 ring-card overflow-hidden bg-primary flex items-center justify-center text-white text-2xl font-bold shadow-lg">
                     {p.avatar_url && typeof p.avatar_url === 'string' && p.avatar_url
-                      ? <Image src={p.avatar_url} alt="Avatar" width={80} height={80} className="w-full h-full object-cover" unoptimized />
+                      ? <Image src={p.avatar_url} alt={t('profile.profilePhoto')} width={80} height={80} className="w-full h-full object-cover" unoptimized />
                       : (p.display_name?.charAt(0) || 'U')}
                   </div>
                   <div data-page-guide="profile-edit-avatar" className="absolute inset-0 rounded-2xl overflow-hidden">
@@ -439,72 +444,72 @@ function ProfileEdit() {
           </div>
 
           {/* Basic info */}
-          <Section icon={User} title="Basic Information">
+          <Section icon={User} title={t('editProfile.basicInfo')}>
             <div>
-              <Label>Full Name *</Label>
-              <Input data-page-guide="profile-edit-name" value={p.display_name} onChange={e => sp('display_name', e.target.value)} placeholder="Your full name" className="mt-1 h-11" />
+              <Label>{t('editProfile.fullName')}</Label>
+              <Input data-page-guide="profile-edit-name" value={p.display_name} onChange={e => sp('display_name', e.target.value)} placeholder={t('editProfile.fullNamePlaceholder')} className="mt-1 h-11" />
             </div>
             <div>
-              <Label>Headline</Label>
-              <Input value={p.headline} onChange={e => sp('headline', e.target.value)} placeholder="e.g. Software Engineer · New York" className="mt-1 h-11" />
-              <p className="text-[11px] text-muted-foreground mt-1">This appears under your name across the app</p>
+              <Label>{t('profile.headline')}</Label>
+              <Input value={p.headline} onChange={e => sp('headline', e.target.value)} placeholder={t('editProfile.headlinePlaceholder')} className="mt-1 h-11" />
+              <p className="text-[11px] text-muted-foreground mt-1">{t('editProfile.headlineHint')}</p>
             </div>
             <div>
-              <Label>Bio / About</Label>
+              <Label>{t('editProfile.bio')}</Label>
               <Textarea data-page-guide="profile-edit-bio" value={p.bio} onChange={e => sp('bio', e.target.value)}
-                placeholder="Tell people who you are, what you do, and what you're passionate about..." rows={4} className="mt-1" />
+                placeholder={t('editProfile.bioPlaceholder')} rows={4} className="mt-1" />
             </div>
           </Section>
 
           {/* Contact & Location */}
-          <Section icon={MapPin} title="Contact & Location">
+          <Section icon={MapPin} title={t('editProfile.contactLocation')}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Label>Location</Label>
-                <Input data-page-guide="profile-edit-location" value={p.location} onChange={e => sp('location', e.target.value)} placeholder="City, Country" className="mt-1 h-11" />
+                <Label>{t('profile.location')}</Label>
+                <Input data-page-guide="profile-edit-location" value={p.location} onChange={e => sp('location', e.target.value)} placeholder={t('editProfile.cityCountry')} className="mt-1 h-11" />
               </div>
               <div>
-                <Label>Phone</Label>
+                <Label>{t('editProfile.phone')}</Label>
                 <Input value={p.phone} onChange={e => sp('phone', e.target.value)} placeholder="+1 234 567 8900" className="mt-1 h-11" />
               </div>
             </div>
             <div>
-              <Label>Website / Portfolio</Label>
+              <Label>{t('editProfile.website')}</Label>
               <Input value={p.website} onChange={e => sp('website', e.target.value)} placeholder="https://yourwebsite.com" className="mt-1 h-11" />
             </div>
           </Section>
 
           {/* Experience */}
-          <Section icon={Briefcase} title="Work Experience" defaultOpen={false}>
+          <Section icon={Briefcase} title={t('editProfile.workExperience')} defaultOpen={false}>
             <EntryListEditor values={p.experience} onChange={v => sp('experience', v)}
-              labels={{ title: 'Job Title', org: 'Company', titlePH: 'e.g. Senior Engineer', orgPH: 'e.g. Ethio Telecom' }} />
+              labels={{ title: t('editProfile.jobTitle'), org: t('editProfile.company'), titlePH: t('editProfile.jobTitlePlaceholder'), orgPH: t('editProfile.companyPlaceholder') }} />
           </Section>
 
           {/* Education */}
-          <Section icon={GraduationCap} title="Education" defaultOpen={false}>
+          <Section icon={GraduationCap} title={t('profile.education')} defaultOpen={false}>
             <EntryListEditor values={p.education} onChange={v => sp('education', v)}
-              labels={{ title: 'Degree / Field', org: 'Institution', titlePH: 'e.g. BSc Computer Science', orgPH: 'e.g. University Name' }} />
+              labels={{ title: t('editProfile.degree'), org: t('editProfile.institution'), titlePH: t('editProfile.degreePlaceholder'), orgPH: t('editProfile.institutionPlaceholder') }} />
           </Section>
 
           {/* Skills */}
-          <Section icon={Star} title="Skills" defaultOpen={false}>
-            <p className="text-xs text-muted-foreground">Add up to 50 skills — press Enter after each one</p>
-            <TagListEditor values={p.skills} onChange={v => sp('skills', v)} placeholder="e.g. React, Python, Marketing..." />
+          <Section icon={Star} title={t('profile.skills')} defaultOpen={false}>
+            <p className="text-xs text-muted-foreground">{t('editProfile.skillsHint')}</p>
+            <TagListEditor values={p.skills} onChange={v => sp('skills', v)} placeholder={t('editProfile.skillsPlaceholder')} />
           </Section>
 
           {/* Languages */}
-          <Section icon={LangIcon} title="Languages" defaultOpen={false}>
-            <TagListEditor values={p.languages} onChange={v => sp('languages', v)} placeholder="e.g. English, Spanish, French..." />
+          <Section icon={LangIcon} title={t('editProfile.languages')} defaultOpen={false}>
+            <TagListEditor values={p.languages} onChange={v => sp('languages', v)} placeholder={t('editProfile.languagesPlaceholder')} />
           </Section>
 
           {/* Social links */}
-          <Section icon={Globe} title="Social Links" defaultOpen={false}>
+          <Section icon={Globe} title={t('editProfile.socialLinks')} defaultOpen={false}>
             {[
-              { field: 'social_linkedin',  icon: LinkedinIcon,  ph: 'LinkedIn profile URL' },
-              { field: 'social_twitter',   icon: TwitterIcon,   ph: 'X / Twitter profile URL' },
-              { field: 'social_instagram', icon: InstagramIcon, ph: 'Instagram profile URL' },
-              { field: 'social_facebook',  icon: FacebookIcon,  ph: 'Facebook profile URL' },
-              { field: 'social_youtube',   icon: YoutubeIcon,   ph: 'YouTube channel URL' },
+              { field: 'social_linkedin',  icon: LinkedinIcon,  ph: t('editProfile.linkedin') },
+              { field: 'social_twitter',   icon: TwitterIcon,   ph: t('editProfile.twitter') },
+              { field: 'social_instagram', icon: InstagramIcon, ph: t('editProfile.instagram') },
+              { field: 'social_facebook',  icon: FacebookIcon,  ph: t('editProfile.facebook') },
+              { field: 'social_youtube',   icon: YoutubeIcon,   ph: t('editProfile.youtube') },
             ].map(({ field, icon: Icon, ph }) => (
               <div key={field} className="relative">
                 <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -515,9 +520,9 @@ function ProfileEdit() {
           </Section>
 
           {/* Ticker */}
-          <Section icon={Radio} title="Post Ticker Bar" defaultOpen={false}>
+          <Section icon={Radio} title={t('editProfile.ticker')} defaultOpen={false}>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-xs text-muted-foreground">Scrolls under every post you make</p>
+              <p className="text-xs text-muted-foreground">{t('editProfile.tickerHint')}</p>
               <button data-page-guide="profile-edit-ticker" type="button" role="switch" aria-checked={p.ticker_type !== 'none'}
                 onClick={() => sp('ticker_type', p.ticker_type === 'none' ? 'auto' : 'none')}
                 className={`relative inline-flex h-6 w-11 rounded-full transition-colors ${p.ticker_type !== 'none' ? 'bg-primary' : 'bg-secondary'}`}>
@@ -527,20 +532,20 @@ function ProfileEdit() {
             {p.ticker_type !== 'none' && (
               <>
                 <div className="grid grid-cols-2 gap-2 mb-3">
-                  {TICKER_TYPES.filter(t => t.value !== 'none').map(tt => {
+                  {TICKER_TYPES.filter(tt => tt.value !== 'none').map(tt => {
                     const TI = tt.Icon;
                     const sel = p.ticker_type === tt.value;
                     return (
                       <button key={tt.value} type="button" onClick={() => sp('ticker_type', tt.value)}
                         className={`flex items-center gap-2 p-2.5 rounded-xl border text-left transition-all text-xs ${sel ? 'border-primary bg-primary-subtle' : 'border-border hover:border-primary/30'}`}>
                         <TI className="w-3.5 h-3.5 shrink-0 text-primary" />
-                        <span className="font-medium">{tt.label}</span>
+                        <span className="font-medium">{t(`ticker.${tt.value}.label`, tt.label)}</span>
                       </button>
                     );
                   })}
                 </div>
                 <Input value={p.ticker_text} onChange={e => sp('ticker_text', e.target.value)}
-                  placeholder={TICKER_TYPES.find(t => t.value === p.ticker_type)?.placeholder || 'Your message...'} className="h-11 mb-2" />
+                  placeholder={t(`ticker.${p.ticker_type}.placeholder`, TICKER_TYPES.find(tt => tt.value === p.ticker_type)?.placeholder || t('editProfile.tickerMessage'))} className="h-11 mb-2" />
                 {p.ticker_text && <TickerBar text={p.ticker_text} type={p.ticker_type} />}
               </>
             )}
@@ -550,7 +555,7 @@ function ProfileEdit() {
 
           <Button onClick={handleSavePersonal} disabled={saving || !p.display_name}
             className="w-full h-12 rounded-2xl bg-primary hover:bg-primary-hover text-white font-semibold text-base shadow-md shadow-primary/20">
-            {saving ? 'Saving...' : 'Save Profile'}
+            {saving ? t('editProfile.saving') : t('editProfile.save')}
           </Button>
         </div>
       )}
@@ -576,7 +581,7 @@ function ProfileEdit() {
                 ) : (
                   <>
                     {b.business_cover_url && typeof b.business_cover_url === 'string' && b.business_cover_url && (
-                      <Image src={b.business_cover_url} alt="Cover" fill className="object-cover" unoptimized
+                      <Image src={b.business_cover_url} alt={t('profile.coverPhoto')} fill className="object-cover" unoptimized
                         style={{ objectPosition: b.business_cover_position || 'center' }} />
                     )}
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -585,7 +590,7 @@ function ProfileEdit() {
                         className="opacity-0 absolute inset-0 w-full h-full cursor-pointer" />
                       <div className="bg-black/40 backdrop-blur-sm rounded-xl px-3 py-1.5 flex items-center gap-1.5 pointer-events-none">
                         <Camera className="w-3.5 h-3.5 text-white" />
-                        <span className="text-white text-xs font-medium">Edit cover</span>
+                        <span className="text-white text-xs font-medium">{t('editProfile.editCover')}</span>
                       </div>
                     </div>
                     {typeof b.business_cover_url === 'string' && b.business_cover_url && (
@@ -599,7 +604,7 @@ function ProfileEdit() {
                 <div className="relative w-20 h-20">
                   <div className="w-20 h-20 rounded-2xl ring-4 ring-card overflow-hidden bg-primary flex items-center justify-center text-white text-2xl font-bold shadow-lg">
                     {b.business_logo_url && typeof b.business_logo_url === 'string' && b.business_logo_url
-                      ? <Image src={b.business_logo_url} alt="Logo" width={80} height={80} className="w-full h-full object-cover" unoptimized />
+                      ? <Image src={b.business_logo_url} alt={t('profile.logo')} width={80} height={80} className="w-full h-full object-cover" unoptimized />
                       : (b.business_name?.charAt(0) || 'B')}
                   </div>
                   <div className="absolute inset-0 rounded-2xl overflow-hidden">
@@ -616,38 +621,38 @@ function ProfileEdit() {
           </div>
 
           {/* Core business info */}
-          <Section icon={Building2} title="Business Information">
+          <Section icon={Building2} title={t('editProfile.businessInfo')}>
             <div>
-              <Label htmlFor="business-name">Business Name *</Label>
-              <Input id="business-name" value={b.business_name} onChange={e => sb('business_name', e.target.value)} placeholder="e.g. Haile Construction PLC" className="mt-1 h-11" />
+              <Label htmlFor="business-name">{t('editProfile.businessName')}</Label>
+              <Input id="business-name" value={b.business_name} onChange={e => sb('business_name', e.target.value)} placeholder={t('editProfile.businessNamePlaceholder')} className="mt-1 h-11" />
             </div>
             <div>
-              <Label htmlFor="business-description">About / Description</Label>
+              <Label htmlFor="business-description">{t('editProfile.businessAbout')}</Label>
               <Textarea id="business-description" value={b.business_description} onChange={e => sb('business_description', e.target.value)}
-                placeholder="Describe what your business does, your mission, and what makes you unique..." rows={4} className="mt-1" />
+                placeholder={t('editProfile.businessAboutPlaceholder')} rows={4} className="mt-1" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="business-type">Business Type</Label>
+                <Label htmlFor="business-type">{t('editProfile.businessType')}</Label>
                 <select id="business-type" value={b.business_type} onChange={e => sb('business_type', e.target.value)}
                   className="w-full h-11 px-3 mt-1 bg-secondary/50 border border-border/50 rounded-xl text-sm outline-none focus:ring-1 focus:ring-primary/30">
-                  <option value="">Select type</option>
-                  <option>Sole Proprietorship</option>
-                  <option>Partnership</option>
-                  <option>Private Limited Company (PLC)</option>
-                  <option>Public Limited Company (SC)</option>
-                  <option>NGO / Non-Profit</option>
-                  <option>Government Entity</option>
-                  <option>Cooperative</option>
-                  <option>Franchise</option>
+                  <option value="">{t('editProfile.selectType')}</option>
+                  <option value="Sole Proprietorship">{t('editProfile.types.soleProprietorship')}</option>
+                  <option value="Partnership">{t('editProfile.types.partnership')}</option>
+                  <option value="Private Limited Company (PLC)">{t('editProfile.types.plc')}</option>
+                  <option value="Public Limited Company (SC)">{t('editProfile.types.sc')}</option>
+                  <option value="NGO / Non-Profit">{t('editProfile.types.ngo')}</option>
+                  <option value="Government Entity">{t('editProfile.types.government')}</option>
+                  <option value="Cooperative">{t('editProfile.types.cooperative')}</option>
+                  <option value="Franchise">{t('editProfile.types.franchise')}</option>
                 </select>
               </div>
               <div>
-                <Label htmlFor="business-team-size">Team Size</Label>
+                <Label htmlFor="business-team-size">{t('editProfile.teamSize')}</Label>
                 <select id="business-team-size" value={b.business_team_size} onChange={e => sb('business_team_size', e.target.value)}
                   className="w-full h-11 px-3 mt-1 bg-secondary/50 border border-border/50 rounded-xl text-sm outline-none focus:ring-1 focus:ring-primary/30">
-                  <option value="">Select size</option>
-                  <option>1 (Just me)</option>
+                  <option value="">{t('editProfile.selectSize')}</option>
+                  <option value="1 (Just me)">{t('editProfile.justMe')}</option>
                   <option>2–10</option>
                   <option>11–50</option>
                   <option>51–200</option>
@@ -658,76 +663,76 @@ function ProfileEdit() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="business-founded-year">Founded Year</Label>
-                <Input id="business-founded-year" inputMode="numeric" value={b.business_founded_year} onChange={e => sb('business_founded_year', e.target.value)} placeholder="e.g. 2018" className="mt-1 h-11" />
+                <Label htmlFor="business-founded-year">{t('editProfile.foundedYear')}</Label>
+                <Input id="business-founded-year" inputMode="numeric" value={b.business_founded_year} onChange={e => sb('business_founded_year', e.target.value)} placeholder={t('editProfile.foundedPlaceholder')} className="mt-1 h-11" />
               </div>
               <div>
-                <Label htmlFor="business-registration-number">Registration No.</Label>
+                <Label htmlFor="business-registration-number">{t('editProfile.registration')}</Label>
                 <Input id="business-registration-number" value={b.business_registration_number} onChange={e => sb('business_registration_number', e.target.value)} placeholder="e.g. ETH-123456" className="mt-1 h-11" />
               </div>
             </div>
           </Section>
 
           {/* The published website's sections, edited in place */}
-          <Section icon={Globe} title="Your website">
+          <Section icon={Globe} title={t('website.yours')}>
             <WebsiteSectionsPanel businessCategory={b.business_category} />
           </Section>
 
           {/* Contact */}
-          <Section icon={Phone} title="Contact Information">
+          <Section icon={Phone} title={t('editProfile.contactInfo')}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input type="email" aria-label="Business contact email" value={b.business_contact_email} onChange={e => sb('business_contact_email', e.target.value)}
+                <Input type="email" aria-label={t('editProfile.businessEmail')} value={b.business_contact_email} onChange={e => sb('business_contact_email', e.target.value)}
                   placeholder="contact@business.com" className="pl-9 mt-0 h-11" />
               </div>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input aria-label="Business contact phone" value={b.business_contact_phone} onChange={e => sb('business_contact_phone', e.target.value)}
+                <Input aria-label={t('editProfile.businessPhone')} value={b.business_contact_phone} onChange={e => sb('business_contact_phone', e.target.value)}
                   placeholder="+1 234 567 8900" className="pl-9 mt-0 h-11" />
               </div>
             </div>
             <div className="relative">
               <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input aria-label="Business address" value={b.business_address} onChange={e => sb('business_address', e.target.value)}
-                placeholder="Street, City, Country" className="pl-9 h-11" />
+              <Input aria-label={t('editProfile.businessAddress')} value={b.business_address} onChange={e => sb('business_address', e.target.value)}
+                placeholder={t('editProfile.addressPlaceholder')} className="pl-9 h-11" />
             </div>
             <div className="relative">
               <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input aria-label="Business website" value={b.business_website} onChange={e => sb('business_website', e.target.value)}
+              <Input aria-label={t('editProfile.businessWebsite')} value={b.business_website} onChange={e => sb('business_website', e.target.value)}
                 placeholder="https://yourcompany.com" className="pl-9 h-11" />
             </div>
           </Section>
 
           {/* Services */}
-          <Section icon={Star} title="Services Offered" defaultOpen={false}>
-            <TagListEditor values={b.services} onChange={v => sb('services', v)} placeholder="e.g. Web Design, Consulting..." />
+          <Section icon={Star} title={t('editProfile.services')} defaultOpen={false}>
+            <TagListEditor values={b.services} onChange={v => sb('services', v)} placeholder={t('editProfile.servicesPlaceholder')} />
           </Section>
 
           {/* Service areas */}
-          <Section icon={MapPin} title="Service Areas" defaultOpen={false}>
-            <p className="text-xs text-muted-foreground">Where do you provide your services?</p>
-            <TagListEditor values={b.service_areas} onChange={v => sb('service_areas', v)} placeholder="e.g. London, Manchester..." />
+          <Section icon={MapPin} title={t('editProfile.serviceAreas')} defaultOpen={false}>
+            <p className="text-xs text-muted-foreground">{t('editProfile.serviceAreasHint')}</p>
+            <TagListEditor values={b.service_areas} onChange={v => sb('service_areas', v)} placeholder={t('editProfile.serviceAreasPlaceholder')} />
           </Section>
 
           {/* Certifications */}
-          <Section icon={CheckCircle} title="Certifications & Standards" defaultOpen={false}>
-            <p className="text-xs text-muted-foreground mb-2">Add professional certifications (ISO, CE, FDA, etc.)</p>
+          <Section icon={CheckCircle} title={t('editProfile.certifications')} defaultOpen={false}>
+            <p className="text-xs text-muted-foreground mb-2">{t('editProfile.certificationsHint')}</p>
             <CertListEditor values={b.certifications} onChange={v => sb('certifications', v)} type="cert" />
           </Section>
 
           {/* Awards */}
-          <Section icon={Award} title="Awards & Recognition" defaultOpen={false}>
-            <p className="text-xs text-muted-foreground mb-2">Business awards, recognitions, and achievements</p>
+          <Section icon={Award} title={t('editProfile.awards')} defaultOpen={false}>
+            <p className="text-xs text-muted-foreground mb-2">{t('editProfile.awardsHint')}</p>
             <CertListEditor values={b.awards} onChange={v => sb('awards', v)} type="award" />
           </Section>
 
           {/* Social links */}
-          <Section icon={Globe} title="Social & Online Presence" defaultOpen={false}>
+          <Section icon={Globe} title={t('editProfile.socialPresence')} defaultOpen={false}>
             {[
-              { field: 'business_social_linkedin', icon: LinkedinIcon, ph: 'LinkedIn company page URL' },
-              { field: 'business_social_twitter',  icon: TwitterIcon,  ph: 'X / Twitter handle URL' },
-              { field: 'business_social_facebook', icon: FacebookIcon, ph: 'Facebook page URL' },
+              { field: 'business_social_linkedin', icon: LinkedinIcon, ph: t('editProfile.linkedinCompany') },
+              { field: 'business_social_twitter',  icon: TwitterIcon,  ph: t('editProfile.twitterHandle') },
+              { field: 'business_social_facebook', icon: FacebookIcon, ph: t('editProfile.facebookPage') },
             ].map(({ field, icon: Icon, ph }) => (
               <div key={field} className="relative">
                 <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -739,10 +744,10 @@ function ProfileEdit() {
 
           {/* Theme color */}
           <div className="bg-card rounded-2xl border border-border/50 p-4">
-            <Label className="text-sm font-semibold">Brand Color</Label>
+            <Label className="text-sm font-semibold">{t('editProfile.brandColor')}</Label>
             <div className="flex gap-3 mt-3 flex-wrap">
               {['#2563EB','#D4AF37','#8B5CF6','#06B6D4','#F97316','#EC4899','#10B981','#EF4444','#0F172A','#64748B'].map(color => (
-                <button key={color} type="button" aria-label={`Brand color ${color}`} aria-pressed={b.business_theme_color === color} onClick={() => sb('business_theme_color', color)}
+                <button key={color} type="button" aria-label={t('editProfile.brandColorNamed', { color })} aria-pressed={b.business_theme_color === color} onClick={() => sb('business_theme_color', color)}
                   className={`w-9 h-9 rounded-full border-2 transition-all shadow-sm ${b.business_theme_color === color ? 'border-foreground scale-110 shadow-md' : 'border-transparent'}`}
                   style={{ backgroundColor: color }} />
               ))}
@@ -751,7 +756,7 @@ function ProfileEdit() {
 
           <Button onClick={handleSaveBusiness} disabled={saving || !b.business_name}
             className="w-full h-12 rounded-2xl bg-primary hover:bg-primary-hover text-white font-semibold text-base shadow-md shadow-primary/20">
-            {saving ? 'Saving business profile…' : profile?.has_business_profile ? 'Save Business Profile' : 'Create Business Profile'}
+            {saving ? t('editProfile.businessSaving') : profile?.has_business_profile ? t('editProfile.businessSave') : t('profile.createBusinessProfile')}
           </Button>
         </div>
       )}

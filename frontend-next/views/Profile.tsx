@@ -3,6 +3,7 @@ import { HEX, IDENTITY, token } from '@/lib/colorTokens';
 import React, { useState, useEffect } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from "@/lib/AuthContext";
 import { auth } from "@/lib/api/auth";
 import { entities, type Business, type UserProfile } from "@/lib/api/entities";
@@ -26,6 +27,7 @@ import { useProfileView } from '@/lib/ProfileViewContext';
 import PhotoViewer, { type ViewerPhoto } from '@/components/feed/PhotoViewer';
 
 function Profile() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -176,18 +178,18 @@ function Profile() {
           <div className="w-16 h-16 rounded-full bg-primary-subtle flex items-center justify-center mx-auto mb-4">
             <BrandLogo size={28} className="w-7 h-7 text-primary" />
           </div>
-          <h2 className="font-display text-xl font-bold">Sign in to view profiles</h2>
-          <p className="text-sm text-muted-foreground mt-1 mb-6">Create an account to see profiles, posts, and businesses.</p>
+          <h2 className="font-display text-xl font-bold">{t('profile.signInTitle')}</h2>
+          <p className="text-sm text-muted-foreground mt-1 mb-6">{t('profile.signInBody')}</p>
           <div className="flex gap-3 justify-center">
-            <Link href={`/login?return=${encodeURIComponent(pathname || "/")}`}><Button className="rounded-xl">Sign In</Button></Link>
-            <Link href={`/register?return=${encodeURIComponent(pathname || "/")}`}><Button variant="outline" className="rounded-xl">Join Free</Button></Link>
+            <Link href={`/login?return=${encodeURIComponent(pathname || "/")}`}><Button className="rounded-xl">{t('shell.signIn')}</Button></Link>
+            <Link href={`/register?return=${encodeURIComponent(pathname || "/")}`}><Button variant="outline" className="rounded-xl">{t('shell.joinFree')}</Button></Link>
           </div>
         </>
       ) : (
         <>
           <BrandLogo size={48} className="w-12 h-12 text-primary mx-auto mb-3" />
-          <h2 className="font-display text-xl font-bold">Profile not found</h2>
-          <p className="text-sm text-muted-foreground mt-1">This user hasn't set up their profile yet.</p>
+          <h2 className="font-display text-xl font-bold">{t('profile.notFoundTitle')}</h2>
+          <p className="text-sm text-muted-foreground mt-1">{t('profile.notFoundBody')}</p>
           <Link href="/"><Button variant="outline" className="mt-4 rounded-full">Go Home</Button></Link>
         </>
       )}
@@ -200,16 +202,16 @@ function Profile() {
         {profile.is_seed && (
           <div className="mb-3 flex items-center gap-2 px-4 py-3 bg-primary-subtle border border-primary/30 rounded-2xl text-primary-subtle-foreground text-sm font-medium">
             <DemoBadge />
-            <span>This is an AI-generated demo account</span>
+            <span>{t('profile.demoAccount')}</span>
           </div>
         )}
         {/* Back button — shown when navigated from another page */}
         <button
           onClick={() => router.back()}
-          aria-label="Go back to previous page"
+          aria-label={t('profile.goBack')}
           className="tap-target flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-3 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> {t('common.back')}
         </button>
         {viewerPhoto && (
           <PhotoViewer photos={[viewerPhoto]} author={view === "business" ? profile.business_name : profile.display_name} onClose={() => setViewerPhoto(null)} />
@@ -227,8 +229,8 @@ function Profile() {
                 style={{ objectPosition: profile.cover_position || 'center' }} />
             )}
             {(view === "business" ? profile.business_cover_url : profile.cover_url) && (
-              <button type="button" aria-label="Open cover photo full screen" className="absolute inset-0 cursor-zoom-in"
-                onClick={() => setViewerPhoto({ src: resolveMediaUrl(view === "business" ? profile.business_cover_url : profile.cover_url) ?? '', alt: 'Cover photo' })} />
+              <button type="button" aria-label={t('profile.openCover')} className="absolute inset-0 cursor-zoom-in"
+                onClick={() => setViewerPhoto({ src: resolveMediaUrl(view === "business" ? profile.business_cover_url : profile.cover_url) ?? '', alt: t('profile.coverPhoto') })} />
             )}
           </div>
           <div className="px-5 pb-4">
@@ -237,20 +239,20 @@ function Profile() {
               <div className="relative">
                 <div data-page-guide="profile-avatar" className="relative w-24 h-24 rounded-2xl bg-card p-0.5 shadow-lg">
                   {(view === "personal" ? profile.avatar_url : profile.business_logo_url) && (
-                    <button type="button" aria-label={view === "personal" ? 'Open profile photo full screen' : 'Open logo full screen'}
+                    <button type="button" aria-label={view === "personal" ? t('profile.openPhoto') : t('profile.openLogo')}
                       className="absolute inset-0 z-10 cursor-zoom-in rounded-2xl"
                       onClick={() => setViewerPhoto(view === "personal"
-                        ? { src: resolveMediaUrl(profile.avatar_url) ?? '', alt: profile.display_name || 'Profile photo' }
-                        : { src: resolveMediaUrl(profile.business_logo_url) ?? '', alt: profile.business_name || 'Logo' })} />
+                        ? { src: resolveMediaUrl(profile.avatar_url) ?? '', alt: profile.display_name || t('profile.profilePhoto') }
+                        : { src: resolveMediaUrl(profile.business_logo_url) ?? '', alt: profile.business_name || t('profile.logo') })} />
                   )}
                   {view === "personal" ? (
                     <div className="w-full h-full rounded-xl overflow-hidden flex items-center justify-center text-white text-3xl font-bold"
                       style={{ background: token.primary }}>
-                      <SafeImage src={profile.avatar_url} alt={profile.display_name || 'User'} className="w-full h-full object-cover rounded-xl"
+                      <SafeImage src={profile.avatar_url} alt={profile.display_name || t('profile.profilePhoto')} className="w-full h-full object-cover rounded-xl"
                         fallback={profile.display_name?.charAt(0) || "U"} />
                     </div>
                   ) : profile.business_logo_url ? (
-                    <SafeImage src={profile.business_logo_url} alt={profile.business_name || 'Business'} className="w-full h-full rounded-xl object-cover"
+                    <SafeImage src={profile.business_logo_url} alt={profile.business_name || t('profile.logo')} className="w-full h-full rounded-xl object-cover"
                       fallback={<div className="w-full h-full rounded-xl bg-primary flex items-center justify-center text-white text-3xl font-bold">{profile.business_name?.charAt(0) || "B"}</div>} />
                   ) : (
                     <div className="w-full h-full rounded-xl bg-primary flex items-center justify-center text-white text-3xl font-bold overflow-hidden">
@@ -293,9 +295,9 @@ function Profile() {
                 {isOwner && (
                   <div className="flex gap-2 items-center">
                     <Button asChild variant="outline" size="sm" className="rounded-full h-8">
-                      <Link data-page-guide="profile-edit-btn" href="/profile/edit"><Edit2 className="w-3 h-3 mr-1" aria-hidden="true" /> Edit</Link>
+                      <Link data-page-guide="profile-edit-btn" href="/profile/edit"><Edit2 className="w-3 h-3 mr-1" aria-hidden="true" /> {t('common.edit')}</Link>
                     </Button>
-                    <Button type="button" variant="ghost" size="sm" className="rounded-full h-8 text-muted-foreground" onClick={() => auth.logout("/")} aria-label="Sign out" title="Sign out">
+                    <Button type="button" variant="ghost" size="sm" className="rounded-full h-8 text-muted-foreground" onClick={() => auth.logout("/")} aria-label={t('profile.signOut')} title={t('profile.signOut')}>
                       <LogOut className="w-3 h-3" aria-hidden="true" />
                     </Button>
                   </div>
@@ -329,8 +331,8 @@ function Profile() {
                         <p className="text-xs text-muted-foreground flex items-center gap-1 mt-2"><MapPin className="w-3 h-3" />{profile.location}</p>
                       )}
                       <div className="flex gap-4 mt-3 text-sm">
-                        <span><strong>{profile.connection_count || 0}</strong> <span className="text-muted-foreground">connections</span></span>
-                        <span><strong>{profile.follower_count || 0}</strong> <span className="text-muted-foreground">followers</span></span>
+                        <span><strong>{profile.connection_count || 0}</strong> <span className="text-muted-foreground">{t('profile.connections', { count: profile.connection_count || 0 })}</span></span>
+                        <span><strong>{profile.follower_count || 0}</strong> <span className="text-muted-foreground">{t('profile.followers', { count: profile.follower_count || 0 })}</span></span>
                       </div>
                     </>
                   ) : (
@@ -352,7 +354,7 @@ function Profile() {
                       {businesses.length > 0 && (
                         <div className="mt-3">
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">My Businesses</span>
+                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t('profile.myBusinesses')}</span>
                             {isOwner && (
                               <Link href="/business/create" className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
                                 <Plus className="w-2.5 h-2.5" /> Add
