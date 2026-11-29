@@ -3,6 +3,7 @@
  * are edited and saved in place; drafts and missing sites point to Studio.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@/lib/i18n';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 

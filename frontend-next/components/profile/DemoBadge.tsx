@@ -1,5 +1,6 @@
 // @ts-check
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * DemoBadge — small badge that marks AI-generated demo/seed accounts.
@@ -8,12 +9,13 @@ import React from 'react';
  *   {profile.is_seed && <DemoBadge />}
  */
 export function DemoBadge() {
+  const { t } = useTranslation();
   return (
     <span
-      aria-label="AI-generated demo account"
+      aria-label={t('profile.demoAccountShort')}
       className="bg-primary-subtle text-primary-subtle-foreground text-xs font-semibold px-1.5 py-0.5 rounded"
     >
-      Demo
+      {t('shell.demo')}
     </span>
   );
 }
