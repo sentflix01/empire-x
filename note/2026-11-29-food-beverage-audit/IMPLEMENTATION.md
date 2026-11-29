@@ -59,6 +59,21 @@ Notes on the run:
   not start at 19:00. Services with more than one place per time now start every 30 minutes, and seats are counted
   across overlapping bookings.
 
+## Review fixes (29 Nov, before the next category)
+
+- **Sold-out products were sold at the menu price.** A dish linked to a catalogue product did not hold the product's
+  stock, and once the product sold out, the order fell back to the price typed on the menu. Now the dish holds stock
+  like product checkout, is refused as sold out when the product is, and its stock comes back when the order closes
+  (DB test in `backend/test/db/foodRequests.db.test.js`).
+- **The basket could hit the rate limit.** It re-prices on every change, and its limit was the 20-per-15-minutes report
+  limit. It now uses the product quote's 120.
+- **Expired menu orders had the wrong message.** It said "not confirmed within 7 days". It now says "not marked paid
+  within 6 hours of its ready time", and tells the customer too.
+- **A stale ready time left the customer stuck.** If the sheet stayed open past the chosen time, ordering failed and
+  the list never refreshed. Now the times reload and the next one is chosen.
+- **No code field in the basket.** The server accepted the shop's coupon codes on menu orders, but the basket had no
+  field for them. It has one now; a wrong code is dropped with a message instead of blocking the order.
+
 ## Checks run
 
 | Gate | Result |

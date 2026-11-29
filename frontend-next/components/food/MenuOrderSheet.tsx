@@ -45,6 +45,9 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
+  const [code, setCode] = useState('');
+  const [appliedCode, setAppliedCode] = useState('');
+  const [timesReload, setTimesReload] = useState(0);
 
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
@@ -62,11 +65,22 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
       setPickupOffered(d ? d.pickup !== false : true);
       if (!d?.zones?.length) setMethod('pickup');
     }).catch(() => { if (live) setMethod('pickup'); });
-    client.get('/api/direct-orders/menu/times', { params: { showroom_id: showroomId } })
-      .then(({ data }) => { if (live) { setTimes(data?.times ?? null); if (data?.times?.length) setReadyAt(data.times[0]); } })
-      .catch(() => { if (live) setTimes(null); });
     return () => { live = false; };
   }, [showroomId]);
+
+  // Ready times; fetched again when a chosen time has passed meanwhile (review 2026-11-29).
+  useEffect(() => {
+    let live = true;
+    client.get('/api/direct-orders/menu/times', { params: { showroom_id: showroomId } })
+      .then(({ data }) => {
+        if (!live) return;
+        const list: string[] | null = data?.times ?? null;
+        setTimes(list);
+        setReadyAt((cur) => (list?.length ? (list.includes(cur) ? cur : list[0]) : ''));
+      })
+      .catch(() => { if (live) setTimes(null); });
+    return () => { live = false; };
+  }, [showroomId, timesReload]);
 
   const items = useMemo(() => lines.map((l) => ({ dish: l.dish, group: l.group, quantity: l.quantity })), [lines]);
   const deliveryReady = method === 'pickup' || (method === 'delivery' && !!zoneId);
@@ -77,10 +91,17 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
     client.post('/api/direct-orders/menu/quote', {
       showroom_id: showroomId, items,
       ...(deliveryReady ? { delivery_method: method, delivery_zone_id: method === 'delivery' ? zoneId : undefined } : {}),
+      ...(appliedCode ? { coupon_code: appliedCode } : {}),
     }).then(({ data }) => { if (live) { setQuote(data); setError(''); } })
-      .catch((err) => { if (live) { setQuote(null); setError((err as { error?: string })?.error ?? 'Could not price the order.'); } });
+      .catch((err) => {
+        if (!live) return;
+        const body = err as { error?: string; code?: string };
+        // A wrong code should not block the order: drop it and say why.
+        if (appliedCode && /^COUPON/.test(body?.code ?? '')) { setAppliedCode(''); setError(body.error ?? 'That code is not valid.'); return; }
+        setQuote(null); setError(body?.error ?? 'Could not price the order.');
+      });
     return () => { live = false; };
-  }, [showroomId, items, method, zoneId, deliveryReady]);
+  }, [showroomId, items, method, zoneId, deliveryReady, appliedCode]);
 
   const contactOk = !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim())
     && (method !== 'delivery' || !!contact.address.trim());
@@ -94,12 +115,15 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
         showroom_id: showroomId, items,
         delivery_method: method, ...(method === 'delivery' ? { delivery_zone_id: zoneId, delivery_address: contact.address.trim() } : {}),
         ...(readyAt ? { ready_at: readyAt } : {}),
+        ...(appliedCode ? { coupon_code: appliedCode } : {}),
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(), notes: contact.notes.trim() || undefined,
       });
       setToken(data.access_token);
       onPlaced();
     } catch (err) {
-      setError((err as { error?: string })?.error ?? 'Could not place the order. Please try again.');
+      const body = err as { error?: string; code?: string };
+      if (body?.code === 'READY_TIME_INVALID' || body?.code === 'READY_TIME_REQUIRED') setTimesReload((n) => n + 1);
+      setError(body?.error ?? 'Could not place the order. Please try again.');
     } finally { setBusy(false); }
   };
 
@@ -170,9 +194,14 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
               <div><Label htmlFor="menu-notes">Note (optional)</Label><Input id="menu-notes" value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} maxLength={500} placeholder="For example: no onions" className="mt-1 h-11" /></div>
             </div>
 
+            <div className="flex items-end gap-2">
+              <div className="flex-1"><Label htmlFor="menu-code">Code (optional)</Label><Input id="menu-code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} autoComplete="off" className="mt-1 h-11 uppercase" /></div>
+              <Button type="button" variant="outline" className="rounded-full" disabled={!code.trim()} onClick={() => { setError(''); setAppliedCode(code.trim().toUpperCase()); }}>Apply</Button>
+            </div>
             {quote && (
               <dl className="rounded-xl bg-secondary/40 p-3 text-sm space-y-1" data-testid="menu-quote">
                 <div className="flex justify-between"><dt>Dishes</dt><dd>{fmt(quote.subtotal)} ETB</dd></div>
+                {quote.discount > 0 && <div className="flex justify-between"><dt>Discount ({appliedCode})</dt><dd>−{fmt(quote.discount)} ETB</dd></div>}
                 {method === 'delivery' && <div className="flex justify-between"><dt>Delivery</dt><dd>{quote.delivery_fee > 0 ? `${fmt(quote.delivery_fee)} ETB` : 'Free'}</dd></div>}
                 <div className="flex justify-between font-semibold"><dt>Total</dt><dd>{fmt(quote.total)} ETB</dd></div>
                 <p className="text-xs text-muted-foreground">You pay the business directly. NodBusiness never receives your money.</p>

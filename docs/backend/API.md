@@ -591,7 +591,9 @@ On the direct-order flow (`backend/routes/directOrders.ts`, `backend/lib/menuOrd
   `{ showroom_id, items: [{ dish, group?, quantity }], delivery_method?, delivery_zone_id?, ready_at?, coupon_code?,
   buyer_name, buyer_phone, buyer_email, delivery_address?, notes? }`. Prices come from the published menu: only plain
   prices ("180 ETB") can be ordered (**422 `PRICE_ON_REQUEST`** for "From …" or "Get Quote"); a dish linked to a product
-  uses the product's price; a dish no longer on the menu is **422 `NOT_ON_MENU`**. Coupon and delivery fee are priced as
+  uses the product's price and holds its stock, and is **422 `OUT_OF_STOCK`** when that product is sold out or removed
+  (never sold at the price typed on the menu); a dish no longer on the menu is **422 `NOT_ON_MENU`**. The quote and the
+  times share the product quote's limit (120 per 15 minutes). Coupon and delivery fee are priced as
   for products. With `order_times` on and an hours section: **422 `READY_TIME_REQUIRED`**, **`READY_TIME_INVALID`** or
   **`CLOSED`**. At a shop with delivery areas a choice is required (**`DELIVERY_REQUIRED`**). The order is
   `product_type: 'menu'`, `awaiting_payment` (paid to the business by transfer, on collection or on delivery), with

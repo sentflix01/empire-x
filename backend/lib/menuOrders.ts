@@ -145,7 +145,10 @@ export async function priceMenuOrder(
     : { rows: [] as Array<{ id: string; price: string; status: string; seller_id: string }> };
   const lines: PricedMenuLine[] = [];
   for (const { dish, quantity } of merged.values()) {
-    const product = dish.productId ? products.find((p) => p.id === dish.productId && p.status === 'active' && p.seller_id === site.ownerId) : null;
+    const product = dish.productId ? products.find((p) => p.id === dish.productId && p.seller_id === site.ownerId) : null;
+    // A dish sold as a product follows that product: sold out or removed means it cannot be ordered,
+    // never at the price typed on the menu (review 2026-11-29).
+    if (dish.productId && (!product || product.status !== 'active')) throw new CheckoutError(422, 'OUT_OF_STOCK', `${dish.name} is sold out`);
     const unitPrice = product ? Number(product.price) : plainPrice(dish.price);
     if (!unitPrice || !(unitPrice > 0)) throw new CheckoutError(422, 'PRICE_ON_REQUEST', `${dish.name} has no fixed price; ask the business for it`);
     lines.push({ title: dish.name, productId: product ? product.id : null, quantity, unitPrice, lineTotal: money(unitPrice * quantity) });

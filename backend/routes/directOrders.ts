@@ -783,7 +783,7 @@ function menuPricing(p: PricedMenuOrder) {
 }
 
 /** GET /menu/times?showroom_id= — when a menu order can be ready (null = as soon as possible). */
-router.get('/menu/times', reportLimiter, async (req: Request, res: Response) => {
+router.get('/menu/times', quoteLimiter, async (req: Request, res: Response) => {
   try {
     const showroomId = String(req.query.showroom_id ?? '');
     if (!UUID_RE.test(showroomId)) { apiError.validationError(res, 'Choose a menu'); return; }
@@ -796,7 +796,8 @@ router.get('/menu/times', reportLimiter, async (req: Request, res: Response) => 
 });
 
 /** POST /menu/quote — the full price of a basket of dishes, nothing stored. */
-router.post('/menu/quote', reportLimiter, optionalAuth, async (req: Request, res: Response) => {
+// Same limit as product quotes: the basket re-prices on every change (review 2026-11-29).
+router.post('/menu/quote', quoteLimiter, optionalAuth, async (req: Request, res: Response) => {
   try {
     const features = await menuFeatures(req.user?.id ?? null);
     if (!features.menu) { res.status(503).json({ error: 'Ordering from the menu is not available right now', code: 'FEATURE_OFF' }); return; }
@@ -861,6 +862,9 @@ router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Respo
           [orderId, l.productId, l.title, l.quantity, l.unitPrice, l.lineTotal],
         );
       }
+      // Dishes sold as catalogue products hold their stock, like product checkout (review 2026-11-29).
+      const stocked = priced.lines.filter((l) => l.productId).map((l) => ({ productId: l.productId as string, quantity: l.quantity }));
+      if (stocked.length) await reserveOrderInventory(client, orderId, stocked);
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK').catch(() => undefined);
@@ -883,6 +887,7 @@ router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Respo
        <p><a href="${escapeHtml(link)}">View your order</a></p><p>Keep this link private: anyone with it can see your order.</p>`);
   } catch (err) {
     if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
+    if (err instanceof InventoryUnavailableError) { apiError.validationError(res, 'Some dishes just sold out. Refresh the menu and try again.'); return; }
     logger.error({ err: (err as Error).message, orderId }, 'menu order failed');
     apiError.serverError(res, 'Could not place the order');
   }
@@ -1365,6 +1370,12 @@ export async function expireStaleDirectOrders(): Promise<number> {
       }
       // A booking left unconfirmed a day after its time (Health & Medical audit F-003).
       void notifyUser(String(order.seller_id), `Booking closed: ${String(order.product_title)}`, 'It was not marked attended or paid within a day of its time.', '/orders');
+      continue;
+    }
+    if (order.product_type === 'menu') {
+      // A menu order not marked paid a few hours after its ready time (Food audit F-002; review 2026-11-29).
+      void notifyUser(String(order.seller_id), `Order closed: ${String(order.product_title)}`, 'It was not marked paid within 6 hours of its ready time. If it was collected, you can still find it under closed orders.', '/orders');
+      void notifyUser(order.buyer_id as string | null, `Order closed: ${String(order.product_title)}`, 'The business did not confirm this order in time.', '/orders');
       continue;
     }
     void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');

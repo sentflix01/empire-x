@@ -82,6 +82,31 @@ describe('menu on the website', () => {
     expect(within(sheet).getByLabelText('Delivery address')).toBeInTheDocument();
   });
 
+  it('applies the shop\'s code, and refreshes the times when the chosen one has passed (review 2026-11-29)', async () => {
+    let calls = 0;
+    http.post.mockImplementation(async (url: string, body: { coupon_code?: string }) => {
+      if (url.endsWith('/menu/quote')) return { data: { subtotal: 180, delivery_fee: 0, discount: body.coupon_code ? 27 : 0, total: body.coupon_code ? 153 : 180, currency: 'ETB' } };
+      calls += 1;
+      throw { error: 'That time is not available; choose another', code: 'READY_TIME_INVALID' };
+    });
+    render(<MenuSection s={menu} sectionIndex={0} themeColor="#7c2d12" showroomId="site-1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Shiro' }));
+    fireEvent.click(screen.getByTestId('menu-basket-bar'));
+    const sheet = await screen.findByTestId('menu-order-sheet');
+    fireEvent.click(within(sheet).getByRole('radio', { name: 'Pickup' }));
+    fireEvent.change(within(sheet).getByLabelText('Code (optional)'), { target: { value: 'new15' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Apply' }));
+    expect(await within(sheet).findByText('Discount (NEW15)')).toBeInTheDocument();
+    fireEvent.change(within(sheet).getByLabelText('Name'), { target: { value: 'A' } });
+    fireEvent.change(within(sheet).getByLabelText('Phone'), { target: { value: '+251911223344' } });
+    fireEvent.change(within(sheet).getByLabelText('Email'), { target: { value: 'a@example.test' } });
+    const timesBefore = http.get.mock.calls.filter(([u]: [string]) => u.includes('/menu/times')).length;
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Place order' }));
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent('choose another');
+    await waitFor(() => expect(http.get.mock.calls.filter(([u]: [string]) => u.includes('/menu/times')).length).toBeGreaterThan(timesBefore));
+    expect(calls).toBe(1);
+  });
+
   it('the Studio preview never orders', () => {
     render(<MenuSection s={menu} sectionIndex={0} themeColor="#7c2d12" showroomId="site-1" preview />);
     expect(screen.queryByTestId('menu-add')).toBeNull();

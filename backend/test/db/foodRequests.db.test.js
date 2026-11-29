@@ -106,3 +106,23 @@ describe('catering requests', () => {
     expect((await send({ showroom_id: noCatering.id })).status).toBe(404);
   });
 });
+
+describe('menu orders with catalogue products (review 2026-11-29)', () => {
+  const { expireStaleDirectOrders } = require('../../routes/directOrders');
+  const times = async () => (await request(app).get('/api/direct-orders/menu/times').query({ showroom_id: site.id })).body.times;
+
+  it('a dish sold as a product holds its stock, refuses more than is left, and gives it back when the order closes', async () => {
+    await pool.query('UPDATE products SET stock=2 WHERE id=$1', [product]);
+    const [readyAt] = await times();
+    const res = await request(app).post('/api/direct-orders/menu').send(guest(7, { showroom_id: site.id, items: [{ dish: 'Coffee beans', quantity: 2 }], delivery_method: 'pickup', ready_at: readyAt }));
+    expect(res.status).toBe(201);
+    expect((await pool.query('SELECT stock FROM products WHERE id=$1', [product])).rows[0].stock).toBe(0);
+    const again = await request(app).post('/api/direct-orders/menu').send(guest(8, { showroom_id: site.id, items: [{ dish: 'Coffee beans', quantity: 1 }], delivery_method: 'pickup', ready_at: readyAt }));
+    expect(again.status).toBe(422);
+    // Not marked paid a few hours after its ready time: closed, and the stock comes back.
+    await pool.query(`UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute' WHERE id=$1`, [res.body.order.id]);
+    await expireStaleDirectOrders();
+    expect((await pool.query('SELECT status FROM orders WHERE id=$1', [res.body.order.id])).rows[0].status).toBe('expired');
+    expect((await pool.query('SELECT stock FROM products WHERE id=$1', [product])).rows[0].stock).toBe(2);
+  });
+});

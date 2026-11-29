@@ -60,3 +60,42 @@ expiry line on the booking page; the sign-in check in the Beauty script.
   there, so search engines see little. Whether profiles should be public is a product decision.
 - **Developer platform (builder B):** the questions in `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7 and §7a.
 - **Translation:** Amharic drafts await a native speaker (set aside for now).
+
+## Second review, including Food & Beverage (29 Nov 2026, later)
+
+The Food & Beverage code was reviewed again, and all four audit scripts were re-run.
+
+**Fixed:**
+
+| Area | Problem | Fix | Test |
+|---|---|---|---|
+| Menu orders | A dish linked to a catalogue product held no stock. Once the product sold out, it was sold at the price typed on the menu | It holds stock like product checkout, is refused as sold out, and its stock returns when the order closes | `backend/test/db/foodRequests.db.test.js` |
+| Menu orders | The basket re-prices on every change but had the 20-per-15-minutes limit | The product quote's 120 | — |
+| Menu orders | Expired orders said "not confirmed within 7 days" | "Not marked paid within 6 hours of its ready time"; the customer is told too | — |
+| Basket screen | A ready time that passed while the sheet was open left the customer stuck | Times reload and the next one is chosen | `frontend-next/test/food/menuOrdering.test.tsx` |
+| Basket screen | No code field, though the server accepts the shop's codes | Code field; a wrong code is dropped with a message | same |
+
+**Fresh browser runs** in after mode:
+
+| Script | Checks | Result |
+|---|---|---|
+| Business & Commerce | 84 | as expected |
+| Health & Medical | 71 | as expected |
+| Beauty & Personal Care | 110 | as expected |
+| Food & Beverage | 73 | as expected |
+
+All four had 0 page errors and no sideways scroll at 375 px.
+
+**Checks:**
+- **Frontend:** lint, `tsc`, 143 test files with 1,608 tests, production build and `check:css` all pass.
+- **Backend:** `tsc`, 126 unit suites with 1,038 tests, 63 DB suites with 509 tests and the OpenAPI document all pass.
+
+**Left for the owner** (decisions or later batches, unchanged):
+- **Business & Commerce:** the plan for the live product grid, product limits, pricing wording, a property listing
+  section, B2B minimums, prescription upload.
+- **Health & Medical:** a legal review of Directive 1134/2026, order retention, whether booking stays Premium-only.
+- **Beauty & Personal Care:** a legal check of cosmetics advertising, whether the platform records photo consent.
+- **Food & Beverage:** a legal check of alcohol advertising, whether alcohol may be ordered for delivery, minimums
+  for wholesale.
+- **All batches:** whether profiles are public (the sitemap), the developer platform questions, Amharic (set aside),
+  and the pull request to `main` (not opened yet).
