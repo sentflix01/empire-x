@@ -53,8 +53,9 @@ export async function updateService(businessId: string, id: string, body: Partia
   const { data } = await client.put(`${base(businessId)}/services/${encodeURIComponent(id)}`, body);
   return data.service as AppointmentService;
 }
-export async function deleteService(businessId: string, id: string) {
-  await client.delete(`${base(businessId)}/services/${encodeURIComponent(id)}`);
+export async function deleteService(businessId: string, id: string): Promise<{ hidden: boolean }> {
+  const { data } = await client.delete(`${base(businessId)}/services/${encodeURIComponent(id)}`);
+  return { hidden: data?.hidden === true };
 }
 export async function getAvailability(businessId: string): Promise<Availability> {
   const { data } = await client.get(`${base(businessId)}/availability`);

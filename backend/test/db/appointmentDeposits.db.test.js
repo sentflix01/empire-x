@@ -125,9 +125,15 @@ describe('booking terms', () => {
     expect(await free(lashes)).not.toContain(at('12:00'));
   });
 
-  it('price on request is still a request', async () => {
+  it('price on request is still a request; once priced it is confirmed and held until the visit', async () => {
     const res = await book(5, quote, at('09:00'));
     expect(res.body.order.status).toBe('requested');
+    const priced = await request(app).post(`/api/direct-orders/${res.body.order.id}/set-price`).set(auth(owner)).send({ unit_price: 2500 });
+    expect(priced.status).toBe(200);
+    expect(priced.body.order.status).toBe('confirmed');
+    expect(Number(priced.body.order.total_price)).toBe(2500);
+    // Held until a day after the visit, not 7 days from now.
+    expect(new Date(priced.body.order.payment_expires_at).getTime()).toBe(new Date(at('09:00')).getTime() + 24 * 3600_000);
   });
 
   it('with the flag off, the full price is awaited as before and no deposit is shown', async () => {

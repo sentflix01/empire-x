@@ -441,6 +441,9 @@ ignored. Total = subtotal − discount + delivery fee; the delivery fee is 0 whe
 reaches the zone's `free_over`. **422** with `code`: `COUPON_INVALID`, `COUPON_MINIMUM`,
 `OPTION_REQUIRED`, `OUT_OF_STOCK`, `MIXED_SHOPS` (items from two shops), `TOTAL_TOO_HIGH`,
 `VALIDATION_ERROR`. **503 `FEATURE_OFF`:** a coupon, option or cart while its flag is off.
+Placing an order (`POST /api/direct-orders` or `/cart`) at a shop with active delivery areas also needs
+`delivery_method` (`pickup` or `delivery` with a zone): otherwise **422 `DELIVERY_REQUIRED`**, so an address can never
+skip the fee (review 2026-11-29). A quote may come before that choice.
 
 ### POST /api/direct-orders/cart
 Public (optional auth), same rate limit as orders; flag `multi_item_checkout`. One order for
@@ -556,6 +559,9 @@ Booking is on the direct-order flow (`backend/routes/directOrders.ts`):
   `{ order, access_token, order_url, business, payment_accounts }`; the private link is emailed.
 - `POST /api/direct-orders/link/:token/cancel` (guest) and `POST /api/direct-orders/:id/cancel-booking` (signed-in buyer):
   cancel before the time while unpaid.
+- `POST /api/direct-orders/:id/set-price` on a price-on-request booking keeps the booking rules: with
+  `appointment_deposits` on it becomes `confirmed` (paid at the visit); otherwise `awaiting_payment`. Either way it is
+  held until a day after the visit (not 7 days), and no payment account is needed (review 2026-11-29).
 - `POST /api/direct-orders/:id/attended` (seller, from an hour before the start): `completed`, so the customer can review.
   `POST /api/direct-orders/:id/no-show` (seller, after the start): `cancelled` with `no_show: true`.
 - Reminders (flag `appointment_reminders`): about 24 hours before, by email and in-app/Telegram for signed-in customers;

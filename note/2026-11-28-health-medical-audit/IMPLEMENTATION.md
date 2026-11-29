@@ -70,7 +70,8 @@ picker; a re-run on 28 Nov reads `true` on all 5.
 - A legal review of Directive 1134/2026 and the platform's role as the publisher.
 - **Health privacy:** a booking at a health business can reveal health information, and orders have no retention
   period yet. Decide one with a data-protection review (noted in `docs/compliance/ETHIOPIA_DATA_PROTECTION.md`).
-- Later batches: class seat counts and timetables linked to booking, staff calendars, insurance lists, online lab
-  results (health data).
+- Later batches: class seat counts and timetables linked to booking, insurance lists, online lab results (health
+  data). Staff calendars (choose a doctor) were built in the Beauty & Personal Care batch (flag `appointment_staff`) and
+  work for clinics too.
 - The booking section is a Premium section, as before (the plan list says "Booking & appointments" is Premium). Free
   and Normal clinics can list services but need Premium to show the booking button. Decide whether to change that.

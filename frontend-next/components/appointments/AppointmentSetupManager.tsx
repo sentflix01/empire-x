@@ -21,7 +21,7 @@ import HoursField from '@/components/showroom/HoursField';
 import StaffManager from '@/components/appointments/StaffManager';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { DEFAULT_WEEK, WEEK, type DayHours } from '@/lib/openingHours';
-import { createService, deleteService, getAvailability, listServices, saveAvailability, type AppointmentService, type AvailabilityRule } from '@/lib/api/appointments';
+import { createService, deleteService, getAvailability, listServices, saveAvailability, updateService, type AppointmentService, type AvailabilityRule } from '@/lib/api/appointments';
 
 /** WEEK is Monday-first; the server's weekday is 0 = Sunday. */
 const toWeekday = (i: number) => (i + 1) % 7;
@@ -72,9 +72,20 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
     finally { setBusy(false); }
   };
 
+  const showAgain = async (s: AppointmentService) => {
+    setBusy(true); setError('');
+    try { const updated = await updateService(businessId, s.id, { active: true }); setServices((list) => list.map((x) => (x.id === s.id ? updated : x))); }
+    catch { setError('Could not show the service again.'); }
+    finally { setBusy(false); }
+  };
+
   const removeService = async (s: AppointmentService) => {
     setBusy(true); setError('');
-    try { await deleteService(businessId, s.id); setServices((list) => list.filter((x) => x.id !== s.id)); }
+    try {
+      const { hidden } = await deleteService(businessId, s.id);
+      // A service with bookings is hidden, not deleted, so it can be shown again.
+      setServices((list) => (hidden ? list.map((x) => (x.id === s.id ? { ...x, active: false } : x)) : list.filter((x) => x.id !== s.id)));
+    }
     catch { setError('Could not remove the service.'); }
     finally { setBusy(false); }
   };
@@ -113,7 +124,9 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                     <strong>{s.name}</strong> · {s.duration_minutes} min · {s.price ? `${s.price.toLocaleString()} ${s.currency}` : 'price on request'}
                     {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
                   </span>
-                  <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
+                  {s.active
+                    ? <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
+                    : <button type="button" onClick={() => void showAgain(s)} disabled={busy} className="text-xs text-primary underline-offset-2 hover:underline">Show again</button>}
                 </li>
               ))}
             </ul>

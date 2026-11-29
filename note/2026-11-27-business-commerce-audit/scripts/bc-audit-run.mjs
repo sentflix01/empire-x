@@ -257,7 +257,7 @@ try {
     const order = await api(null, 'POST', '/api/direct-orders', { product_id: pids[0], quantity: 2, ...extra, buyer_name: 'Guest Buyer', buyer_phone: '+251911222333', buyer_email: `guest-${tag}@example.test`, delivery_address: 'Bole, Addis Ababa' });
     note(site.key, 'guest order created (awaiting payment)', order.status === 201 ? order.body.order?.status || order.body.status : order.status, JSON.stringify(order.body).slice(0, 200));
     note(site.key, 'order total includes a delivery fee', order.status === 201 && Number(order.body.order?.total_price ?? order.body.total_price) > site.products[0][1] * 2, `total ${order.body.order?.total_price ?? order.body.total_price}`);
-    const coupon = await api(null, 'POST', '/api/direct-orders', { product_id: pids[0], quantity: 1, coupon_code: 'NEW15', ...(variantId ? { variant_id: variantId } : {}), buyer_name: 'Guest Buyer', buyer_phone: '+251911222333', buyer_email: `guest2-${tag}@example.test` });
+    const coupon = await api(null, 'POST', '/api/direct-orders', { product_id: pids[0], quantity: 1, coupon_code: 'NEW15', ...(variantId ? { variant_id: variantId } : {}), ...(process.env.BC_AFTER ? { delivery_method: 'pickup' } : {}), buyer_name: 'Guest Buyer', buyer_phone: '+251911222333', buyer_email: `guest2-${tag}@example.test` });
     note(site.key, 'coupon code changes the total', coupon.status === 201 && Number(coupon.body.order?.total_price ?? coupon.body.total_price) < site.products[0][1], `total ${coupon.body.order?.total_price ?? coupon.body.total_price}`);
   }
 

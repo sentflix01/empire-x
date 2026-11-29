@@ -85,7 +85,7 @@ Notes on the run:
 - A legal check of cosmetics advertising. No cosmetics-specific claim list was found in Proclamation 1112/2019 or
   EFDA guidance (research §3).
 - Whether the platform should record client photo consent, rather than only reminding the owner.
-- Later batches: monthly memberships, online gift redemption, staff photos in booking, restoring a removed team member.
+- Later batches: monthly memberships, online gift redemption, staff photos in booking.
 - Order retention for bookings that can reveal health information (still open from Health).
 - Amharic drafts in `frontend-next/locales/review/am-2026-11-29.csv` await a native speaker.
 - Developer platform (B): the questions in `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7 and §7a.

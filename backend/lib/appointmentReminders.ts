@@ -26,11 +26,12 @@ const escapeHtml = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
 /** Sends due reminders; returns how many bookings were reminded. */
 export async function sendAppointmentReminders(now = new Date()): Promise<number> {
   if (!(await isEnabled('appointment_reminders', null))) return 0;
-  const { rows } = await pool.query<{ id: string; buyer_id: string | null; buyer_email: string | null; buyer_name: string | null; product_title: string; starts_at: Date; business_id: string }>(
+  const { rows } = await pool.query<{ id: string; buyer_id: string | null; buyer_email: string | null; buyer_name: string | null; product_title: string; starts_at: Date; business_id: string; staff_name: string | null }>(
     `UPDATE orders SET reminder_sent_at = NOW()
       WHERE product_type = 'appointment' AND reminder_sent_at IS NULL AND status = ANY($1)
         AND starts_at > $2 AND starts_at <= $2::timestamptz + make_interval(hours => $3)
-      RETURNING id, buyer_id, buyer_email, buyer_name, product_title, starts_at, business_id`,
+      RETURNING id, buyer_id, buyer_email, buyer_name, product_title, starts_at, business_id,
+                (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name`,
     [BOOKED, now, REMINDER_HOURS_BEFORE],
   );
   if (!rows.length) return 0;
@@ -44,7 +45,8 @@ export async function sendAppointmentReminders(now = new Date()): Promise<number
     const phoneShown = biz?.business_contact_phone && (biz.public_contact_fields ?? ['business_contact_phone']).includes('business_contact_phone');
     const when = new Date(r.starts_at).toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     const title = `Reminder: ${r.product_title}`;
-    const text = `Your booking at ${biz?.business_name ?? 'the business'} is on ${when} (Addis Ababa time).`;
+    // Who the visit is with, when the client chose or was given a person (Beauty audit F-003).
+    const text = `Your booking at ${biz?.business_name ?? 'the business'}${r.staff_name ? ` with ${r.staff_name}` : ''} is on ${when} (Addis Ababa time).`;
     try {
       if (r.buyer_email) {
         await sendCustomEmail(r.buyer_email, title,

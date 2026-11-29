@@ -8,7 +8,10 @@
  * person at the same time; a person who does not do the service is refused;
  * the public list shows display names only.
  */
+jest.mock('../../utils/mailer', () => ({ sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
+
 const request = require('supertest');
+const { sendCustomEmail } = require('../../utils/mailer');
 const express = require('express');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
 
@@ -121,6 +124,14 @@ describe('free times per person', () => {
   it('the owner calendar shows who each booking is with', async () => {
     const cal = await request(app).get(`/api/businesses/${salon}/appointments`).set(auth(owner)).query({ from: day, to: day });
     expect(cal.body.appointments.map((a) => a.staff_name).sort()).toEqual(['Hana', 'Hana', 'Meron']);
+  });
+
+  it('the reminder says who the visit is with', async () => {
+    const { sendAppointmentReminders } = require('../../lib/appointmentReminders');
+    sendCustomEmail.mockClear();
+    await sendAppointmentReminders(new Date(new Date(at('10:00')).getTime() - 23 * 3600_000));
+    const mine = sendCustomEmail.mock.calls.find(([, , html]) => /Box braids/.test(html) || /with Hana/.test(html));
+    expect(mine?.[2]).toMatch(/with Hana is on/);
   });
 
   it('removing someone with bookings hides them instead', async () => {

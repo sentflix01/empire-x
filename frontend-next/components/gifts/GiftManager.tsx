@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { listServices, type AppointmentService } from '@/lib/api/appointments';
-import { createGiftOffer, deleteGiftOffer, listGiftCodes, listGiftOffers, lookupGiftCode, redeemGiftCode, type GiftCode, type GiftOffer } from '@/lib/api/gifts';
+import { createGiftOffer, deleteGiftOffer, updateGiftOffer, listGiftCodes, listGiftOffers, lookupGiftCode, redeemGiftCode, type GiftCode, type GiftOffer } from '@/lib/api/gifts';
 
 const EMPTY = { kind: 'gift_card' as 'gift_card' | 'package', name: '', price: '', visits: '5', serviceId: '' };
 const left = (c: GiftCode) => (c.kind === 'gift_card' ? `${(c.balance ?? 0).toLocaleString()} ${c.currency} left` : `${c.visits_left ?? 0} visit(s) left`);
@@ -56,7 +56,16 @@ export default function GiftManager({ businessId }: { businessId: string }) {
   };
 
   const remove = async (o: GiftOffer) => {
-    try { await deleteGiftOffer(businessId, o.id); setOffers((list) => list.filter((x) => x.id !== o.id)); } catch { setError('Could not remove it.'); }
+    try {
+      const { hidden } = await deleteGiftOffer(businessId, o.id);
+      // A sold offer is hidden, not deleted (its codes keep working), so it can be offered again.
+      setOffers((list) => (hidden ? list.map((x) => (x.id === o.id ? { ...x, active: false } : x)) : list.filter((x) => x.id !== o.id)));
+    } catch { setError('Could not remove it.'); }
+  };
+
+  const offerAgain = async (o: GiftOffer) => {
+    try { const u = await updateGiftOffer(businessId, o.id, { active: true }); setOffers((list) => list.map((x) => (x.id === o.id ? u : x))); }
+    catch { setError('Could not offer it again.'); }
   };
 
   const check = async () => {
@@ -94,6 +103,13 @@ export default function GiftManager({ businessId }: { businessId: string }) {
         ))}
       </ul>
 
+      {offers.some((o) => !o.active) && (
+        <p className="text-xs text-muted-foreground" data-testid="gift-offers-hidden">
+          Not on sale: {offers.filter((o) => !o.active).map((o, i) => (
+            <React.Fragment key={o.id}>{i > 0 && ', '}{o.name} <button type="button" className="text-primary underline-offset-2 hover:underline" onClick={() => void offerAgain(o)}>Offer again</button></React.Fragment>
+          ))}
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="col-span-2 sm:col-span-1">
           <Label htmlFor="gift-kind">Kind</Label>

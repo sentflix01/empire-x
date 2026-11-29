@@ -32,8 +32,13 @@ export async function createGiftOffer(businessId: string, body: Partial<GiftOffe
   const { data } = await client.post(`${base(businessId)}/gift-offers`, body);
   return data.offer as GiftOffer;
 }
-export async function deleteGiftOffer(businessId: string, id: string) {
-  await client.delete(`${base(businessId)}/gift-offers/${encodeURIComponent(id)}`);
+export async function updateGiftOffer(businessId: string, id: string, body: Partial<GiftOffer>) {
+  const { data } = await client.put(`${base(businessId)}/gift-offers/${encodeURIComponent(id)}`, body);
+  return data.offer as GiftOffer;
+}
+export async function deleteGiftOffer(businessId: string, id: string): Promise<{ hidden: boolean }> {
+  const { data } = await client.delete(`${base(businessId)}/gift-offers/${encodeURIComponent(id)}`);
+  return { hidden: data?.hidden === true };
 }
 export async function lookupGiftCode(businessId: string, code: string) {
   const { data } = await client.post(`${base(businessId)}/gift-codes/lookup`, { code });

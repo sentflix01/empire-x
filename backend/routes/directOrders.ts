@@ -43,7 +43,7 @@ import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAva
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
 import { isEnabled } from '../lib/featureFlags';
-import { CheckoutError, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
+import { CheckoutError, assertDeliveryChosen, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
 const router = Router();
 
@@ -479,6 +479,7 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
   try {
     const features = await checkoutFeatures(req.user?.id ?? null);
     const priced = await priceCheckout(input, features, req.user?.id ?? null);
+    await assertDeliveryChosen(priced, features);
     if (priced.businessId) {
       const access = await getBusinessSubscriptionAccess(priced.businessId);
       if (rejectViewGate(res, businessViewGate(access, req), 'This product is not available')) return;
@@ -1064,6 +1065,26 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
     if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
     const unitPrice = Number(req.body?.unit_price);
     if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 10_000_000) { apiError.validationError(res, 'Enter a price greater than 0'); return; }
+    // A priced booking keeps the booking rules (review 2026-11-29): with deposits on it is confirmed and paid at
+    // the visit, held until a day after it; otherwise it waits for payment until then too, never only 7 days.
+    const isBooking = access.order.product_type === 'appointment' && !!access.order.starts_at;
+    const payAtVisit = isBooking && await isEnabled('appointment_deposits', req.user?.id ?? null);
+    if (isBooking) {
+      const { rows } = await pool.query(
+        `UPDATE orders SET unit_price=$2::numeric, total_price=ROUND($2::numeric * quantity, 2), status=$3,
+                payment_expires_at=starts_at + make_interval(hours => $4), updated_at=NOW()
+          WHERE id=$1 AND status='requested' RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+        [req.params.id, Math.round(unitPrice * 100) / 100, payAtVisit ? 'confirmed' : 'awaiting_payment', APPOINTMENT_GRACE_HOURS],
+      );
+      if (!rows.length) { res.status(409).json({ error: 'Only a request can be priced' }); return; }
+      const order = rows[0] as Record<string, unknown>;
+      res.json({ order: publicOrder(order) });
+      const total = `${Number(order.total_price).toLocaleString('en-US')} ${String(order.currency)}`;
+      const how = payAtVisit ? 'You pay at the visit.' : 'Pay the business with the details on your booking page, or at the visit.';
+      void notifyUser(order.buyer_id as string | null, `Price confirmed: ${String(order.product_title)}`, `The business confirmed ${total}. ${how}`, '/orders');
+      void emailBuyer(order, `Price confirmed: ${String(order.product_title)}`, `<p>The business confirmed your booking for ${escapeHtml(order.product_title)} at <strong>${escapeHtml(total)}</strong>. ${escapeHtml(how)}</p>`);
+      return;
+    }
     const details = await sellerPaymentDetails(access.order.business_id as string | null);
     if (!(details.payment_accounts as unknown[]).length) {
       res.status(409).json({ error: 'Add a payment account to your business first, so the buyer knows how to pay you.', code: 'NO_PAYMENT_ACCOUNTS' });

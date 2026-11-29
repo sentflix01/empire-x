@@ -198,6 +198,17 @@ export async function priceCheckout(input: CheckoutInput, features: CheckoutFeat
   };
 }
 
+/**
+ * Placing an order at a shop with delivery areas needs pickup or an area, as
+ * the checkout asks; otherwise an order could carry an address without the
+ * fee (review 2026-11-29). A quote may come before the choice.
+ */
+export async function assertDeliveryChosen(p: PricedCheckout, features: CheckoutFeatures, db: Queryable = pool): Promise<void> {
+  if (!features.delivery || p.deliveryMethod || !p.businessId) return;
+  const { rows } = await db.query<{ n: number }>('SELECT COUNT(*)::int AS n FROM business_delivery_zones WHERE business_id=$1 AND is_active=TRUE', [p.businessId]);
+  if (Number(rows[0]?.n ?? 0) > 0) throw new CheckoutError(422, 'DELIVERY_REQUIRED', 'Choose pickup or a delivery area');
+}
+
 /** Short order title: "Teff flour 5 kg" or "Teff flour 5 kg + 2 more". */
 export function orderTitle(lines: PricedLine[]): string {
   const first = lines[0].variantLabel ? `${lines[0].title} (${lines[0].variantLabel})` : lines[0].title;

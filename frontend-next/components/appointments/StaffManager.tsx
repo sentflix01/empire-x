@@ -59,7 +59,16 @@ export default function StaffManager({ businessId, services }: { businessId: str
   };
 
   const remove = async (p: StaffMember) => {
-    try { await deleteStaff(businessId, p.id); setStaff((list) => list.filter((x) => x.id !== p.id)); } catch { toast.error('Could not remove this person'); }
+    try {
+      await deleteStaff(businessId, p.id);
+      // Someone with bookings is hidden, not deleted, so they can be restored.
+      setStaff((list) => list.map((x) => (x.id === p.id ? { ...x, active: false } : x)));
+    } catch { toast.error('Could not remove this person'); }
+  };
+
+  const restore = async (p: StaffMember) => {
+    try { replace(await updateStaff(businessId, p.id, { active: true })); toast.success(`${p.display_name} can be booked again`); }
+    catch { toast.error('Could not restore this person'); }
   };
 
   return (
@@ -92,6 +101,13 @@ export default function StaffManager({ businessId, services }: { businessId: str
           </li>
         ))}
       </ul>
+      {staff.some((p) => !p.active) && (
+        <p className="text-xs text-muted-foreground" data-testid="staff-removed">
+          Removed: {staff.filter((p) => !p.active).map((p, i) => (
+            <React.Fragment key={p.id}>{i > 0 && ', '}{p.display_name} <button type="button" className="text-primary underline-offset-2 hover:underline" onClick={() => void restore(p)}>Restore</button></React.Fragment>
+          ))}
+        </p>
+      )}
       <div className="flex items-end gap-2">
         <div className="flex-1"><Label htmlFor="staff-name">Name clients see</Label><Input id="staff-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Hana" maxLength={60} className="mt-1 h-10" /></div>
         <Button type="button" variant="outline" className="rounded-full" onClick={add} disabled={busy || !name.trim()}><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add</Button>

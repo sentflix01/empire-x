@@ -284,26 +284,26 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:158 |
 | `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:284 |
 | `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:363 |
-| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:566 |
-| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:579 |
-| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:602 |
-| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:636 |
-| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:661 |
-| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:702 |
-| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:710 |
-| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:720 |
-| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:747 |
-| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:784 |
-| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:831 |
-| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:877 |
-| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:1006 |
-| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:1014 |
-| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:1028 |
-| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:1043 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:1061 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:1090 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:1114 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:1122 |
+| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:567 |
+| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:580 |
+| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:603 |
+| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:637 |
+| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:662 |
+| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:703 |
+| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:711 |
+| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:721 |
+| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:748 |
+| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:785 |
+| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:832 |
+| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:878 |
+| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:1007 |
+| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:1015 |
+| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:1029 |
+| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:1044 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:1062 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:1111 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:1135 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:1143 |
 
 ## docs — docs
 

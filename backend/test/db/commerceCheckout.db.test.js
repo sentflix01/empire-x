@@ -110,6 +110,12 @@ describe('quote: the full price before ordering', () => {
     expect(noOption.body.code).toBe('OPTION_REQUIRED');
   });
 
+  it('a shop with delivery areas needs pickup or an area: no address without the fee (review 2026-11-29)', async () => {
+    const res = await request(app).post('/api/direct-orders').send(buyer({ product_id: oil, quantity: 1, delivery_address: 'Bole, near Edna Mall' }));
+    expect(res.status).toBe(422);
+    expect(res.body.code).toBe('DELIVERY_REQUIRED');
+  });
+
   it('never takes a price from the browser', async () => {
     const q = await request(app).post('/api/direct-orders/quote').send({ product_id: oil, quantity: 1, unit_price: 1, total: 1 });
     expect(q.body.total).toBe(780);
@@ -168,7 +174,7 @@ describe('ordering', () => {
   });
 
   it('releases option stock when an open order expires or is cancelled', async () => {
-    const res = await request(app).post('/api/direct-orders').send(buyer({ product_id: dress, variant_id: sizeM, quantity: 1 }));
+    const res = await request(app).post('/api/direct-orders').send(buyer({ product_id: dress, variant_id: sizeM, quantity: 1, delivery_method: 'pickup' }));
     expect(res.status).toBe(201);
     expect((await pool.query('SELECT stock FROM product_variants WHERE id=$1', [sizeM])).rows[0].stock).toBe(1);
     const { releaseOrderInventory } = require('../../services/orderInventory');
