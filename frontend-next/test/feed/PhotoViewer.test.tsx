@@ -87,7 +87,7 @@ describe('PostCard photos and profile links', () => {
     const viewer = screen.getByRole('dialog', { name: 'Photo viewer' });
     expect(viewer).toBeTruthy();
     expect(screen.getByRole('button', { name: /Like photo/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Comments \(/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Comments, \d/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close photo' }));
     expect(screen.queryByRole('dialog', { name: 'Photo viewer' })).toBeNull();
   });

@@ -1296,8 +1296,8 @@
     "replyFailed": "Could not post your reply.",
     "hiddenNote": "You won’t see this post in your feed.",
     "undoFailed": "Could not undo.",
-    "commentsCount_one": "Comments ({{count}})",
-    "commentsCount_other": "Comments ({{count}})",
+    "commentsCount_one": "Comments, {{count}}",
+    "commentsCount_other": "Comments, {{count}}",
     "user": "user",
     "viewProfile": "View {{name}}'s profile",
     "unknown": "Unknown",
@@ -1306,8 +1306,8 @@
     "profilePeek": "Quick profile peek for {{name}}",
     "holdForReactions": "Hold for more reactions",
     "seeReactions": "See reactions",
-    "seeWhoReacted_one": "See who reacted ({{count}})",
-    "seeWhoReacted_other": "See who reacted ({{count}})",
+    "seeWhoReacted_one": "See who reacted, {{count}}",
+    "seeWhoReacted_other": "See who reacted, {{count}}",
     "commentsOff": "Comments are turned off for this post.",
     "sendComment": "Post comment",
     "unlikeComment": "Unlike comment",
@@ -1319,7 +1319,9 @@
     "unlikeReply": "Unlike reply",
     "likeReply": "Like reply",
     "deleteTitle": "Delete post?",
-    "deleteBody": "This removes the post with its likes and comments. It can’t be undone."
+    "deleteBody": "This removes the post with its likes and comments. It can’t be undone.",
+    "viewComments": "View comments, {{count}}",
+    "hideComments": "Hide comments, {{count}}"
   },
   "spotlight": {
     "labels": {

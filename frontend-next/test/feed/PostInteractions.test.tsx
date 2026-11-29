@@ -67,7 +67,7 @@ describe('reactions', () => {
     render(<PostCard post={others} />);
     fireEvent.click(screen.getByRole('button', { name: /Like post by Mewacho/ }));
     await waitFor(() => expect(http.put).toHaveBeenCalledWith('/api/posts/p1/reaction', { reaction: '❤️' }));
-    const count = await screen.findByRole('button', { name: 'See who reacted (3)' });
+    const count = await screen.findByRole('button', { name: 'See who reacted, 3' });
     fireEvent.click(count);
     expect(await screen.findByText('Hana')).toBeTruthy();
   });
