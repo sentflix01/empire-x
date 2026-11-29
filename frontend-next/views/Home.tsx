@@ -28,14 +28,12 @@ const FILTERS = [
   { key: "trending",  label: "feed.trending", icon: TrendingUp },
 ];
 
-const COMPANY_TICKER =
-  "Nodbusiness announcement: Launch your mini website from Showroom Studio, promote updates, and share new offers with your customers.";
 const COMPANY_TICKER_HIDDEN_KEY = "nodbusiness_company_ticker_hidden";
 
 function CompanyAnnouncementTicker() {
   const { t } = useTranslation();
   const [hidden, setHidden] = useState(false);
-  const repeated = Array(5).fill(`${COMPANY_TICKER}   ·   `).join("");
+  const repeated = Array(5).fill(`${t('home.announcement')}   ·   `).join("");
 
   useEffect(() => {
     setHidden(localStorage.getItem(COMPANY_TICKER_HIDDEN_KEY) === "true");
@@ -56,7 +54,7 @@ function CompanyAnnouncementTicker() {
       <div className="flex justify-end">
         <button type="button" onClick={showTicker}
           className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-white px-3 text-xs font-bold text-primary shadow-sm shadow-primary/5 transition-colors hover:bg-primary-subtle"
-          title="Show announcements" aria-label="Show announcements">
+          title={t('home.showAnnouncements')} aria-label={t('home.showAnnouncements')}>
           <Eye className="h-3.5 w-3.5" />
           {t('feed.showNews')}
         </button>
@@ -81,8 +79,8 @@ function CompanyAnnouncementTicker() {
           type="button"
           onClick={hideTicker}
           className="mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary-subtle"
-          title="Hide Nodbusiness announcements"
-          aria-label="Hide Nodbusiness announcements"
+          title={t('home.hideAnnouncements')}
+          aria-label={t('home.hideAnnouncements')}
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -167,7 +165,7 @@ function Home() {
       if (!cursorRef.current) setHasMore(false);
     } catch (err: any) {
       if (reset) setPosts([]);
-      setFeedError(err?.error || err?.message || 'Failed to load posts. Check your connection.');
+      setFeedError(err?.error || err?.message || t('home.loadFailedConnection'));
     }
     if (reset) setLoading(false);
   };
@@ -236,7 +234,7 @@ function Home() {
       setFeedError('');
     } catch (err: any) {
       setPosts([]);
-      setFeedError(err?.error || err?.message || 'Failed to load posts.');
+      setFeedError(err?.error || err?.message || t('home.loadFailed'));
     }
     setLoading(false);
   };
@@ -248,8 +246,8 @@ function Home() {
       {/* Guest read-only banner — only shown after auth fully resolves to unauthenticated */}
       {authChecked && !isAuthenticated && (
         <div data-page-guide="feed-guest-banner" className="flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary-subtle/80 px-4 py-3">
-          <p className="text-xs font-medium text-primary-subtle-foreground">👋 Browsing as a guest: you see public businesses. Sign in to see personal posts, like and follow.</p>
-          <Link href="/register" className="shrink-0 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-hover transition-colors">Join Free</Link>
+          <p className="text-xs font-medium text-primary-subtle-foreground">{t('home.guestBanner')}</p>
+          <Link href="/register" className="shrink-0 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-hover transition-colors">{t('shell.joinFree')}</Link>
         </div>
       )}
       {/* Social | Business: signed-in only (guests always see the business feed). */}
@@ -318,7 +316,7 @@ function Home() {
               ) : feedError ? (
                 <div className="text-center py-12 rounded-2xl border border-destructive/20 bg-destructive/5">
                   <p className="text-sm text-destructive font-medium">{feedError}</p>
-                  <button onClick={() => loadPosts()} className="mt-3 text-xs hover:underline font-medium" style={{ color: accentTokens.primary }}>Try again</button>
+                  <button onClick={() => loadPosts()} className="mt-3 text-xs hover:underline font-medium" style={{ color: accentTokens.primary }}>{t('home.tryAgain')}</button>
                 </div>
               ) : posts.length === 0 ? (
                 <div className="text-center py-16 text-muted-foreground">
@@ -358,7 +356,7 @@ function Home() {
                     </div>
                   )}
                   {!hasMore && posts.length > 0 && (
-                    <p key="feed-end-of-list" className="text-center text-xs text-muted-foreground py-4">You've seen all posts</p>
+                    <p key="feed-end-of-list" className="text-center text-xs text-muted-foreground py-4">{t('home.endOfFeed')}</p>
                   )}
                 </AnimatePresence>
                 </div>

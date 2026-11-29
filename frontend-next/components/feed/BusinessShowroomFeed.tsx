@@ -21,6 +21,7 @@ import BusinessSpotlight from './BusinessSpotlight';
 import TickerBar from './TickerBar';
 import { businessToFeedBusiness, showroomToFeedBusiness, spotlightSectionsOf } from '@/lib/feedBusiness';
 import { useTranslation } from 'react-i18next';
+import i18n from 'i18next';
 import { RatingSummary } from '@/components/ui/Stars';
 import DistanceRange from '@/components/ui/DistanceRange';
 import { fetchBusinessFeed, type BusinessFeedSort, type FeedRelationship } from '@/lib/api/feed';
@@ -139,7 +140,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
   } | null>(null);
 
   const color      = (biz.business_theme_color as string) || '#2563EB';
-  const bizName    = (biz.business_name as string)        || 'Business';
+  const bizName    = (biz.business_name as string)        || t('nav.business');
   const category   = (biz.business_category as string)    || 'other';
   const CatIcon    = CAT_ICONS[category] ?? Store;
   const sections   = parseSections(biz.business_sections as string | undefined);
@@ -223,8 +224,8 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                 type="button"
                 onClick={() => setQrOpen(v => !v)}
                 className="w-14 h-14 rounded-xl border-4 border-white bg-white flex items-center justify-center hover:border-primary/60 transition-all shadow-sm overflow-hidden"
-                aria-label={`Show QR code for ${bizName}`}
-                title="Scan to open this business profile"
+                aria-label={t('businessFeed.showQr', { name: bizName })}
+                title={t('businessFeed.scanQr')}
               >
                 <QRCodeSVG
                   value={qrUrl}
@@ -249,7 +250,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                         onClick={() => setQrOpen(false)}
                         className="absolute top-3 right-3 w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors"
                         type="button"
-                        aria-label="Close QR code"
+                        aria-label={t('businessFeed.closeQr')}
                       >
                         ✕
                       </button>
@@ -289,7 +290,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                         style={{ backgroundColor: fillForWhiteText(color) }}
                         onClick={() => setQrOpen(false)}
                       >
-                        Visit Business Profile
+                        {t('businessFeed.visitProfile')}
                       </Link>
                     </div>
                   </div>
@@ -306,9 +307,9 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
           <div className="flex shrink-0 gap-1.5 mb-1">
             {viewer && ownerId && ownerId !== viewer.id && (
               <Button size="sm" variant="outline" className="rounded-full h-7 px-2.5 text-xs"
-                onClick={handleMessage} disabled={chat.busy} aria-label={`Message ${bizName}`}>
+                onClick={handleMessage} disabled={chat.busy} aria-label={t('businessFeed.messageName', { name: bizName })}>
                 {/* Icon only on small phones so the row fits inside the card. */}
-                <MessageSquare className="w-3 h-3 min-[400px]:mr-1" aria-hidden="true" /><span className="hidden min-[400px]:inline">Message</span>
+                <MessageSquare className="w-3 h-3 min-[400px]:mr-1" aria-hidden="true" /><span className="hidden min-[400px]:inline">{t('businessFeed.message')}</span>
               </Button>
             )}
             <Link href={visitPath}>
@@ -512,9 +513,10 @@ function LoadMoreSentinel({ onVisible, loading }: { onVisible: () => void; loadi
  */
 export function feedLoadErrorMessage(err: unknown): string {
   const status = err && typeof err === 'object' ? (err as { status?: unknown }).status : undefined;
-  return typeof status === 'number'
-    ? 'Business profiles could not be loaded right now. Please try again in a moment.'
-    : 'We could not load business profiles. Check your connection and try again.';
+  const [key, english] = typeof status === 'number'
+    ? ['businessFeed.loadFailedServer', 'Business profiles could not be loaded right now. Please try again in a moment.']
+    : ['businessFeed.loadFailedConnection', 'We could not load business profiles. Check your connection and try again.'];
+  return i18n.isInitialized ? String(i18n.t(key, { defaultValue: english })) : english;
 }
 
 export default function BusinessShowroomFeed({ profile, currentUser, businesses: propBusinesses }: BusinessShowroomFeedProps) {
@@ -712,7 +714,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
           {feedError ? (
             <>
               <p role="alert" className="text-sm font-medium text-destructive">{feedError}</p>
-              <button type="button" onClick={() => void loadFeedBusinesses()} className="mt-3 text-sm font-semibold text-primary hover:underline">Try again</button>
+              <button type="button" onClick={() => void loadFeedBusinesses()} className="mt-3 text-sm font-semibold text-primary hover:underline">{t('home.tryAgain')}</button>
             </>
           ) : feedSort === 'nearest' && feedRadius !== null ? (
             <p data-testid="feed-none-in-range" className="text-sm font-medium text-muted-foreground">
@@ -721,10 +723,10 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
           ) : (
             <>
               <Store className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
-              <p className="text-sm font-medium text-muted-foreground">No published businesses yet</p>
-              <p className="text-xs text-muted-foreground/60 mt-1">Create a showroom and publish it to share it here.</p>
+              <p className="text-sm font-medium text-muted-foreground">{t('businessFeed.emptyTitle')}</p>
+              <p className="text-xs text-muted-foreground/60 mt-1">{t('businessFeed.emptyBody')}</p>
               <Link href={buildPath} className="mt-4 inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">
-                Build a showroom
+                {t('businessFeed.buildShowroom')}
               </Link>
             </>
           )}
@@ -767,7 +769,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
   // ── Single profile mode (original behaviour) ───────────────────────
   const business = allBusinesses.find(b => b.id === selectedBizId) ?? null;
   const biz: Business | Profile = business ?? profile!;
-  const bizName = (biz.business_name as string | undefined) ?? profile!.display_name ?? 'Business';
+  const bizName = (biz.business_name as string | undefined) ?? profile!.display_name ?? t('nav.business');
   const themeColor = (biz.business_theme_color as string | undefined) ?? '#2563EB';
   const sections = parseSections(biz.business_sections as string | undefined);
   const hasBusiness = allBusinesses.length > 0 || profile!.has_business_profile || biz.business_description;
@@ -782,8 +784,8 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
     return (
       <div className="text-center py-8 px-4">
         <Store className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
-        <p className="text-sm font-medium text-muted-foreground">No business profile set up</p>
-        <p className="text-xs text-muted-foreground/60 mt-1">This user hasn't created a business showroom yet.</p>
+        <p className="text-sm font-medium text-muted-foreground">{t('businessFeed.noProfileTitle')}</p>
+        <p className="text-xs text-muted-foreground/60 mt-1">{t('businessFeed.noProfileBody')}</p>
       </div>
     );
   }
@@ -833,7 +835,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
             <Button size="sm" variant="outline" className="rounded-full h-8 text-xs"
               onClick={() => handleMessage({ businessId: business?.id ?? null, userId: profile!.user_id })} disabled={chat.busy}>
               <MessageSquare className="w-3 h-3 mr-1" />
-              {chat.busy ? '...' : 'Message'}
+              {chat.busy ? '...' : t('businessFeed.message')}
             </Button>
             <Link href={`/profile/${profile!.user_id}?view=business`}>
               <Button size="sm" className="rounded-full h-8 text-xs text-white"

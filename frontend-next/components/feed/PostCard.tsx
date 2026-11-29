@@ -146,22 +146,23 @@ function RenderText({ text }: { text?: string | null }) {
 
 /** Edit a comment in place (Enter saves, Escape cancels). */
 function CommentEditor({ initial, onSave, onCancel }: { initial: string; onSave: (text: string) => Promise<void>; onCancel: () => void }) {
+  const { t } = useTranslation();
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const save = async () => {
     const value = text.trim();
     if (!value || busy) return;
     setBusy(true);
-    try { await onSave(value); } catch (err) { toast.error(apiErrorMessage(err, 'Could not save your edit.')); setBusy(false); }
+    try { await onSave(value); } catch (err) { toast.error(apiErrorMessage(err, t('postCard.editFailed'))); setBusy(false); }
   };
   return (
     <div className="mt-1 space-y-1">
-      <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={2} aria-label="Edit comment"
+      <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={2} aria-label={t('postCard.editComment')}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void save(); } if (e.key === 'Escape') onCancel(); }}
         className="w-full resize-none rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       <div className="flex gap-2">
-        <button type="button" onClick={() => void save()} disabled={busy || !text.trim()} className="min-h-8 rounded-full bg-primary px-3 text-xs font-semibold text-white disabled:opacity-50">Save</button>
-        <button type="button" onClick={onCancel} className="min-h-8 rounded-full px-3 text-xs">Cancel</button>
+        <button type="button" onClick={() => void save()} disabled={busy || !text.trim()} className="min-h-8 rounded-full bg-primary px-3 text-xs font-semibold text-white disabled:opacity-50">{t('common.save')}</button>
+        <button type="button" onClick={onCancel} className="min-h-8 rounded-full px-3 text-xs">{t('common.cancel')}</button>
       </div>
     </div>
   );
@@ -169,6 +170,7 @@ function CommentEditor({ initial, onSave, onCancel }: { initial: string; onSave:
 
 /* ── Post type renderers ────────────────────────────── */
 function ImagePost({ post, onOpen }: { post: Post; onOpen: () => void }) {
+  const { t } = useTranslation();
   const [err, setErr] = useState(false);
   if (err || !post.image_url) {
     return (
@@ -181,10 +183,10 @@ function ImagePost({ post, onOpen }: { post: Post; onOpen: () => void }) {
     <div className="pb-3">
       <div className="relative overflow-hidden bg-secondary/20" style={{ height: '22rem' }}>
         {/* The photo opens full screen; the caption sits above it so hashtag links stay tappable. */}
-        <button type="button" onClick={onOpen} aria-label="Open photo full screen" className="absolute inset-0 block cursor-zoom-in">
+        <button type="button" onClick={onOpen} aria-label={t('postCard.openPhoto')} className="absolute inset-0 block cursor-zoom-in">
           <SafeImage
             src={post.image_url}
-            alt={post.content ? post.content.slice(0, 120) : 'Post image'}
+            alt={post.content ? post.content.slice(0, 120) : t('editPost.photo')}
             fill
             sizes="(max-width: 640px) 100vw, 600px"
             className="object-cover"
@@ -206,14 +208,15 @@ function ImagePost({ post, onOpen }: { post: Post; onOpen: () => void }) {
 }
 
 function PromoPost({ post, themeColor, primaryBiz, onOpen }: { post: Post; themeColor: string; primaryBiz: Business | null; onOpen: () => void }) {
+  const { t } = useTranslation();
   const [err, setErr] = useState(false);
   return (
     <div>
       {post.image_url && !err && (
-        <button type="button" onClick={onOpen} aria-label="Open photo full screen" className="relative block w-full overflow-hidden bg-secondary/20 cursor-zoom-in " style={{ height: 220 }}>
+        <button type="button" onClick={onOpen} aria-label={t('postCard.openPhoto')} className="relative block w-full overflow-hidden bg-secondary/20 cursor-zoom-in " style={{ height: 220 }}>
           <SafeImage
             src={post.image_url}
-            alt="Promo"
+            alt={t('postCard.badgePromo')}
             fill
             sizes="(max-width: 640px) 100vw, 600px"
             className="object-cover"
@@ -240,15 +243,16 @@ function PromoPost({ post, themeColor, primaryBiz, onOpen }: { post: Post; theme
 }
 
 function EventPost({ post, onOpen }: { post: Post; onOpen: () => void }) {
+  const { t } = useTranslation();
   const [err, setErr] = useState(false);
   return (
     <div>
       {post.image_url && !err && (
         <div className="mx-4 mb-3">
-        <button type="button" onClick={onOpen} aria-label="Open photo full screen" className="relative block w-full overflow-hidden bg-secondary/20 cursor-zoom-in rounded-xl" style={{ height: 200 }}>
+        <button type="button" onClick={onOpen} aria-label={t('postCard.openPhoto')} className="relative block w-full overflow-hidden bg-secondary/20 cursor-zoom-in rounded-xl" style={{ height: 200 }}>
           <SafeImage
             src={post.image_url}
-            alt="Event"
+            alt={t('postCard.badgeEvent')}
             fill
             sizes="(max-width: 640px) 100vw, 600px"
             className="object-cover rounded-xl"
@@ -317,6 +321,7 @@ function TextPost({ post, isPromo, themeColor, primaryBiz }: { post: Post; isPro
 }
 
 function PollPost({ post }: { post: Post }) {
+  const { t } = useTranslation();
   const [options, setOptions] = useState<Array<{ id: string; text: string; vote_count?: number }>>(() => {
     try { return JSON.parse(post.poll_options ?? '[]'); } catch { return []; }
   });
@@ -377,7 +382,7 @@ function PollPost({ post }: { post: Post }) {
       </div>
       <p className="text-xs text-muted-foreground mt-2">
         {total} vote{total !== 1 ? 's' : ''}
-        {isEnded ? ' · Poll ended' : post.poll_ends_at ? ` · Ends ${fromNow(post.poll_ends_at)}` : ''}
+        {isEnded ? ` · ${t('common.pollEnded')}` : post.poll_ends_at ? ` · ${t('postCard.pollEnds', { when: fromNow(post.poll_ends_at) })}` : ''}
       </p>
     </div>
   );
@@ -416,7 +421,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
     try {
       const saved = await entities.Post.update(before.id, { ...changes, post_type }) as Partial<Post> | null;
       if (saved) setPost((current) => ({ ...current, ...saved }));
-      toast.success('Post updated');
+      toast.success(t('postCard.updated'));
     } catch (err) {
       setPost(before);
       throw err;
@@ -430,11 +435,11 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
     setDeleted(true);
     try {
       await entities.Post.delete(post.id);
-      toast.success('Post deleted');
+      toast.success(t('postCard.deleted'));
       onDeleted?.(post.id);
     } catch {
       setDeleted(false);
-      toast.error('Could not delete the post. Try again.');
+      toast.error(t('postCard.deleteFailed'));
     } finally {
       setDeleting(false);
     }
@@ -520,7 +525,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       setTopReactions(summary.top_reactions);
     } catch (err) {
       setMyReaction(before.myReaction); setLikeCount(before.likeCount); setTopReactions(before.topReactions);
-      toast.error(apiErrorMessage(err, 'Could not save your reaction.'));
+      toast.error(apiErrorMessage(err, t('postCard.reactionFailed')));
     }
   };
   const handleLike = () => applyReaction(myReaction ? null : '❤️');
@@ -531,13 +536,13 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
   const cancelLongPress = () => { if (pressTimer.current) clearTimeout(pressTimer.current); };
   const removeFromFeed = (why: 'muted' | 'blocked') => {
     setDeleted(true);
-    const name = post.author_name ?? 'this person';
+    const name = post.author_name ?? t('postMenu.thisPerson');
     if (why === 'muted') {
-      toast.success(`Muted ${name}. Their posts won’t show in your feed.`, {
-        action: { label: 'Undo', onClick: () => { void setMuted(post.author_id, false).then(() => setDeleted(false)); } },
+      toast.success(t('postCard.muted', { name }), {
+        action: { label: t('postCard.undo'), onClick: () => { void setMuted(post.author_id, false).then(() => setDeleted(false)); } },
       });
     } else {
-      toast.success(`Blocked ${name}. You can unblock them in Privacy settings.`);
+      toast.success(t('postCard.blocked', { name }));
     }
   };
 
@@ -580,7 +585,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
     const optimistic: Comment = {
       id: optimisticId,
       author_id: viewerId,
-      author_name: currentUser?.full_name ?? currentUserData?.full_name ?? 'You',
+      author_name: currentUser?.full_name ?? currentUserData?.full_name ?? t('postCard.you'),
       author_avatar: undefined,
       content: text,
       created_at: new Date().toISOString(),
@@ -609,7 +614,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       setComments(prev => prev.filter(x => x.id !== optimisticId));
       setCommentCount(count => Math.max(0, count - 1));
       setCommentText(text);
-      toast.error(apiErrorMessage(err, 'Could not post your comment.'));
+      toast.error(apiErrorMessage(err, t('postCard.commentFailed')));
     }
   };
 
@@ -621,7 +626,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
     const optimistic: Comment = {
       id: optimisticId,
       author_id: viewerId,
-      author_name: currentUser?.full_name ?? currentUserData?.full_name ?? 'You',
+      author_name: currentUser?.full_name ?? currentUserData?.full_name ?? t('postCard.you'),
       author_avatar: undefined,
       content,
       created_at: new Date().toISOString(),
@@ -663,7 +668,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       setComments(prev => prev.map(c =>
         c.id === parent.id ? { ...c, reply_count: Math.max(0, (c.reply_count ?? 1) - 1) } : c
       ));
-      toast.error(apiErrorMessage(err, 'Could not post your reply.'));
+      toast.error(apiErrorMessage(err, t('postCard.replyFailed')));
       return false;
     }
   };
@@ -749,11 +754,11 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
 
   type BadgeEntry = { Icon: React.ComponentType<{ className?: string }> ; label: string; cls: string };
   const VBADGE: Partial<Record<Variant, BadgeEntry>> = {
-    promo:    { Icon: Tag as React.ComponentType<{ className?: string }>,          label: 'Promo',    cls: 'bg-destructive-subtle text-destructive' },
-    event:    { Icon: CalendarDays as React.ComponentType<{ className?: string }>, label: 'Event',    cls: 'bg-success-subtle text-success' },
-    location: { Icon: MapPin as React.ComponentType<{ className?: string }>,       label: 'Location', cls: 'bg-primary-subtle text-primary' },
-    poll:     { Icon: BarChart2 as React.ComponentType<{ className?: string }>,    label: 'Poll',     cls: 'bg-brand-secondary-subtle text-brand-secondary' },
-    image:    { Icon: Newspaper as React.ComponentType<{ className?: string }>,    label: 'Photo',    cls: 'bg-secondary text-muted-foreground' },
+    promo:    { Icon: Tag as React.ComponentType<{ className?: string }>,          label: t('postCard.badgePromo'),    cls: 'bg-destructive-subtle text-destructive' },
+    event:    { Icon: CalendarDays as React.ComponentType<{ className?: string }>, label: t('postCard.badgeEvent'),    cls: 'bg-success-subtle text-success' },
+    location: { Icon: MapPin as React.ComponentType<{ className?: string }>,       label: t('postCard.badgeLocation'), cls: 'bg-primary-subtle text-primary' },
+    poll:     { Icon: BarChart2 as React.ComponentType<{ className?: string }>,    label: t('postCard.badgePoll'),     cls: 'bg-brand-secondary-subtle text-brand-secondary' },
+    image:    { Icon: Newspaper as React.ComponentType<{ className?: string }>,    label: t('postCard.badgePhoto'),    cls: 'bg-secondary text-muted-foreground' },
   };
   const vb = VBADGE[variant] ?? null;
 
@@ -761,9 +766,9 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
   if (hiddenNote) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/50 bg-card px-4 py-3 text-sm">
-        <span className="text-muted-foreground">You won’t see this post in your feed.</span>
-        <button type="button" onClick={() => { void unhidePost(post.id).then(() => setHiddenNote(false)).catch(() => toast.error('Could not undo.')); }}
-          className="min-h-9 rounded-full px-3 font-semibold text-primary hover:bg-secondary">Undo</button>
+        <span className="text-muted-foreground">{t('postCard.hiddenNote')}</span>
+        <button type="button" onClick={() => { void unhidePost(post.id).then(() => setHiddenNote(false)).catch(() => toast.error(t('postCard.undoFailed'))); }}
+          className="min-h-9 rounded-full px-3 font-semibold text-primary hover:bg-secondary">{t('postCard.undo')}</button>
       </div>
     );
   }
@@ -772,7 +777,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
     <div className="bg-card rounded-2xl border border-border/50 overflow-hidden hover:shadow-sm transition-shadow">
       {viewerOpen && post.image_url && (
         <PhotoViewer
-          photos={[{ src: post.image_url, alt: post.content ? post.content.slice(0, 120) : 'Post photo' }]}
+          photos={[{ src: post.image_url, alt: post.content ? post.content.slice(0, 120) : t('editPost.photo') }]}
           author={post.author_name}
           caption={post.content}
           onClose={() => setViewerOpen(false)}
@@ -783,7 +788,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                 <Heart className={`h-4 w-4 ${liked ? 'fill-current' : ''}`} aria-hidden="true" /> {likeCount}
               </button>
               {viewMode === 'personal' && (
-                <button type="button" onClick={() => { setViewerOpen(false); if (!showComments) void handleShowComments(); }} aria-label={`Comments (${commentCount})`}
+                <button type="button" onClick={() => { setViewerOpen(false); if (!showComments) void handleShowComments(); }} aria-label={t('postCard.commentsCount', { count: commentCount })}
                   className="flex min-h-11 items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-semibold text-white">
                   <MessageCircle className="h-4 w-4" aria-hidden="true" /> {commentCount}
                 </button>
@@ -797,7 +802,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
         <Link
           href={`/profile/${post.author_id}?view=${viewMode === 'business' ? 'business' : 'personal'}`}
           className={`relative w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0 overflow-hidden ${viewMode === 'business' ? 'bg-primary' : 'bg-primary'}`}
-          aria-label={`View ${post.author_name ?? 'user'}'s profile`}
+          aria-label={t('postCard.viewProfile', { name: post.author_name ?? t('postCard.user') })}
         >
           <SafeAvatar
             src={(post.author_avatar || authorProfile?.avatar_url) as string | undefined}
@@ -809,7 +814,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <Link href={`/profile/${post.author_id}?view=${viewMode === 'business' ? 'business' : 'personal'}`} className="text-sm font-semibold hover:underline truncate">
-              {post.author_name ?? 'Unknown'}
+              {post.author_name ?? t('postCard.unknown')}
             </Link>
             {authorProfile?.is_verified && (
               <VerifiedBadge type={authorProfile.verification_type as VerificationType} size="sm" />
@@ -850,7 +855,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
           <p className="text-xs text-muted-foreground">
             {viewMode === 'business' ? t('feed.businessShowroom') : fromNow(post.created_at)}
             {viewMode !== 'business' && post.edited_at && (
-              <span title={`Edited ${fromNow(post.edited_at)}`}> · Edited</span>
+              <span title={t('postCard.editedWhen', { when: fromNow(post.edited_at) })}> · {t('postCard.edited')}</span>
             )}
           </p>
         </div>
@@ -858,7 +863,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
         <button
           onClick={() => setPeekOpen(true)}
           className="p-1.5 rounded-full hover:bg-secondary transition-colors shrink-0"
-          aria-label={`Quick profile peek for ${post.author_name ?? 'user'}`}
+          aria-label={t('postCard.profilePeek', { name: post.author_name ?? t('postCard.user') })}
         >
           <Maximize2 className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
         </button>
@@ -922,7 +927,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                 onContextMenu={(e) => { e.preventDefault(); setLikePicker(true); }}
                 aria-label={`${liked ? 'Unlike' : 'Like'} post by ${post.author_name ?? 'user'}`}
                 aria-pressed={liked}
-                title="Hold for more reactions"
+                title={t('postCard.holdForReactions')}
                 className={`post-action-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm transition-all select-none ${liked ? 'text-destructive bg-destructive-subtle' : 'text-muted-foreground hover:bg-secondary'}`}
               >
                 {myReaction && myReaction !== '❤️'
@@ -938,7 +943,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
             <button
               type="button"
               onClick={() => setReactionsOpen(true)}
-              aria-label={likeCount === null ? 'See reactions' : `See who reacted (${likeCount})`}
+              aria-label={likeCount === null ? t('postCard.seeReactions') : t('postCard.seeWhoReacted', { count: likeCount })}
               className="post-action-btn -ml-1 flex items-center gap-1 rounded-full px-2 py-1.5 text-sm text-muted-foreground hover:bg-secondary"
             >
               <span aria-hidden="true" className="flex -space-x-1 text-sm">{topReactions.map((r) => <span key={r}>{r}</span>)}</span>
@@ -999,7 +1004,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       {showComments && viewMode === 'personal' && (
         <div className="border-t border-border/50 px-4 py-3">
           {post.comment_policy === 'off' && !isAuthor ? (
-            <p className="mb-3 rounded-xl bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">Comments are turned off for this post.</p>
+            <p className="mb-3 rounded-xl bg-secondary/50 px-3 py-2 text-xs text-muted-foreground">{t('postCard.commentsOff')}</p>
           ) : (
           <div className="flex gap-2 mb-3 items-center">
             <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-semibold shrink-0" aria-hidden="true">
@@ -1030,7 +1035,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
             <button
               onClick={handleAddComment}
               disabled={!commentText.trim()}
-              aria-label="Post comment"
+              aria-label={t('postCard.sendComment')}
               className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-primary text-white disabled:opacity-40 transition-opacity"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -1054,7 +1059,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                         <Link
                           href={`/profile/${c.author_id}`}
                           className="relative w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-xs font-semibold shrink-0 overflow-hidden"
-                          aria-label={`View ${c.author_name ?? 'user'}'s profile`}
+                          aria-label={t('postCard.viewProfile', { name: c.author_name ?? t('postCard.user') })}
                         >
                           <SafeAvatar
                             src={(c as any).author_avatar}
@@ -1084,10 +1089,10 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                 href={`/profile/${c.author_id}`}
                                 className="text-xs font-semibold hover:underline"
                               >
-                                {c.author_name ?? 'Unknown'}
+                                {c.author_name ?? t('postCard.unknown')}
                               </Link>
                             ) : (
-                              <span className="text-xs font-semibold">{c.author_name ?? 'Unknown'}</span>
+                              <span className="text-xs font-semibold">{c.author_name ?? t('postCard.unknown')}</span>
                             )}
                             {commentAuthorProfiles[c.author_id ?? '']?.is_verified && (
                               <VerifiedBadge type={commentAuthorProfiles[c.author_id ?? '']?.verification_type as VerificationType} size="sm" />
@@ -1127,7 +1132,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                               if (result) setComments(prev => prev.map(x => x.id === c.id ? { ...x, my_reaction: result.my_reaction, reaction_count: result.reaction_count, top_reactions: result.my_reaction ? Array.from(new Set([result.my_reaction, ...(x.top_reactions ?? [])])).slice(0, 3) as typeof REACTIONS[number][] : x.top_reactions } : x));
                             }}
                             className={`flex items-center gap-0.5 transition-colors ${c.my_reaction ? 'text-destructive' : 'hover:text-destructive'}`}
-                            aria-label={c.my_reaction ? 'Unlike comment' : 'Like comment'}
+                            aria-label={c.my_reaction ? t('postCard.unlikeComment') : t('postCard.likeComment')}
                             aria-pressed={Boolean(c.my_reaction)}
                           >
                             <Heart className={`w-3 h-3 ${c.my_reaction ? 'fill-current' : ''}`} aria-hidden="true" />
@@ -1197,7 +1202,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                 if (ok) setReplyTexts(prev => ({ ...prev, [c.id]: '' }));
                               }}
                               className="shrink-0 w-7 h-7 flex items-center justify-center rounded-full bg-primary text-white text-xs"
-                              aria-label="Send reply"
+                              aria-label={t('postCard.sendReply')}
                             >↑</button>
                           </div>
                         )}
@@ -1211,8 +1216,8 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                           className="text-[11px] font-medium text-primary hover:text-primary flex items-center gap-0.5"
                         >
                           {expandedReplies[c.id]
-                            ? <><ChevronUp className="w-3 h-3" /> Hide replies</>
-                            : <><ChevronDown className="w-3 h-3" /> View {repliesByParent[c.id]?.length || c.reply_count} repl{(repliesByParent[c.id]?.length || c.reply_count) === 1 ? 'y' : 'ies'}</>
+                            ? <><ChevronUp className="w-3 h-3" /> {t('postCard.hideReplies')}</>
+                            : <><ChevronDown className="w-3 h-3" /> {t('postCard.viewReplies', { count: repliesByParent[c.id]?.length || c.reply_count })}</>
                           }
                         </button>
                         <div
@@ -1226,7 +1231,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                     <Link
                                       href={`/profile/${reply.author_id}`}
                                       className="relative w-6 h-6 rounded-full bg-secondary shrink-0 overflow-hidden text-[10px] font-semibold flex items-center justify-center"
-                                      aria-label={`View ${reply.author_name ?? 'user'}'s profile`}
+                                      aria-label={t('postCard.viewProfile', { name: reply.author_name ?? t('postCard.user') })}
                                     >
                                       <SafeAvatar src={(reply as any).author_avatar} alt={`${reply.author_name ?? 'User'} avatar`} className="w-full h-full object-cover" fallback={reply.author_name?.charAt(0) ?? '?'} />
                                     </Link>
@@ -1243,10 +1248,10 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                             href={`/profile/${reply.author_id}`}
                                             className="text-xs font-semibold hover:underline"
                                           >
-                                            {reply.author_name ?? 'Unknown'}
+                                            {reply.author_name ?? t('postCard.unknown')}
                                           </Link>
                                         ) : (
-                                          <span className="text-xs font-semibold">{reply.author_name ?? 'Unknown'}</span>
+                                          <span className="text-xs font-semibold">{reply.author_name ?? t('postCard.unknown')}</span>
                                         )}
                                         {commentAuthorProfiles[reply.author_id ?? '']?.is_verified && (
                                           <VerifiedBadge type={commentAuthorProfiles[reply.author_id ?? '']?.verification_type as VerificationType} size="sm" />
@@ -1286,7 +1291,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                           if (result) setComments(prev => prev.map(x => x.id === reply.id ? { ...x, my_reaction: result.my_reaction, reaction_count: result.reaction_count, top_reactions: result.my_reaction ? Array.from(new Set([result.my_reaction, ...(x.top_reactions ?? [])])).slice(0, 3) as typeof REACTIONS[number][] : x.top_reactions } : x));
                                         }}
                                         className={`flex items-center gap-0.5 transition-colors ${reply.my_reaction ? 'text-destructive' : 'hover:text-destructive'}`}
-                                        aria-label={reply.my_reaction ? 'Unlike reply' : 'Like reply'}
+                                        aria-label={reply.my_reaction ? t('postCard.unlikeReply') : t('postCard.likeReply')}
                                         aria-pressed={Boolean(reply.my_reaction)}
                                       >
                                         <Heart className={`w-3 h-3 ${reply.my_reaction ? 'fill-current' : ''}`} aria-hidden="true" />
@@ -1361,19 +1366,19 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       <AlertDialog open={confirmDelete} onOpenChange={(open: boolean) => { if (!deleting) setConfirmDelete(open); }}>
         <AlertDialogContent>
           <AlertDialogHeader className="">
-            <AlertDialogTitle>Delete post?</AlertDialogTitle>
+            <AlertDialogTitle>{t('postCard.deleteTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the post with its likes and comments. It can&apos;t be undone.
+              {t('postCard.deleteBody')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="">
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               disabled={deleting}
               onClick={(e: React.MouseEvent) => { e.preventDefault(); void deletePost(); }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

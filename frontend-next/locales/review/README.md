@@ -41,3 +41,9 @@ they are.
 
 `test/i18n/usedKeys.test.ts` fails when code uses a translation key that is
 not in `en.json`, so a raw key never reaches the screen.
+
+`am-2026-11-29.csv` holds draft Amharic for 226 strings of the feed: post and
+comment menus, the post card, report and edit dialogs, reactions (including
+the reaction names read to screen readers), photo viewer, business spotlight
+(tab names such as Products, Menu, Services), the business feed and the Home
+page messages.
