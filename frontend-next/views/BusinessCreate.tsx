@@ -31,6 +31,8 @@ import DeliveryOptionsManager from '@/components/business/DeliveryOptionsManager
 import AppointmentSetupManager from '@/components/appointments/AppointmentSetupManager';
 import GiftManager from '@/components/gifts/GiftManager';
 import { VisibilityFieldset, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
+import { topicById, topicsFor } from '@/lib/contentRules';
+import { guideHref } from '@/lib/sellerGuide';
 
 function BusinessCreate() {
   const { t } = useTranslation();
@@ -273,6 +275,19 @@ function BusinessCreate() {
                 value={{ category: business.business_main_category, subcategory: business.business_subcategory, type: business.business_type }}
                 onChange={pickBusinessType}
               />
+              {(() => {
+                // Rules that come with this kind of business (owner decision 29 Nov 2026); confirmed before publishing.
+                const rules = topicsFor({ main_category: business.business_main_category, type: business.business_type }, []).filter((id) => id !== 'responsibility');
+                if (!business.business_type || !rules.length) return null;
+                return (
+                  <p role="note" data-testid="business-type-rules" className="mt-2 rounded-lg border border-warning/30 bg-warning-subtle px-3 py-2 text-xs text-warning-subtle-foreground">
+                    <span className="font-semibold">Rules for this kind of business:</span>{' '}
+                    {rules.map((id, i) => (
+                      <React.Fragment key={id}>{i > 0 && ', '}<a href={guideHref(id)} target="_blank" rel="noopener" className="underline">{topicById(id)?.title}</a></React.Fragment>
+                    ))}. You will be asked to confirm them before your website goes live.
+                  </p>
+                );
+              })()}
             </div>
             {business.business_main_category && (
               <div>

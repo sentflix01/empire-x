@@ -757,6 +757,13 @@ Owner (or admin for PUT). Only these fields are written: `title` (≤ 120), `des
 - Errors: `400 { error, message, field }` with `error` one of `invalid_field`, `field_too_long`, `invalid_status`, `invalid_slug`, `invalid_showroom_sections`; `field` names the place, e.g. `sections[2].facebook`.
 - The address (`slug`) is made from the title on create (non-Latin titles: `site…`) and never changes on update unless a different free `slug` is sent; a taken one is `409 { error: 'slug_taken', field: 'slug' }`.
 - Publishing needs a Business profile (`409 business_profile_required` / `business_selection_required`) and a plan covering the sections (`402 subscription_required`).
+- **Before you publish** (flag `publish_acknowledgements`): publishing also needs the owner's confirmation of every topic the site touches. Otherwise `409 { error: 'acknowledgement_required', businessId, draftId, topics: [{ id, title, slug, version, summary, acknowledged }], missing: [topicId], message }`. A first publish is kept as a draft (`draftId`); an edit to a live site is not saved. Confirm with `POST /api/businesses/:businessId/acknowledgements`, then publish again (`PUT` the draft).
+
+### POST /api/businesses/:businessId/publish-check
+Owner or admin. Body `{ sections }` (the site's sections). Returns `{ topics, missing, phrases: [{ phrase, topic, reason }], required }`: the topics the site touches (from the business type, the sections, a deposit on a booked service and risky wording), whether each is confirmed at its current version, and the risky wording found. `required` is false when the flag is off (then `missing` is empty). 403 for anyone else, 404 for an unknown business.
+
+### POST /api/businesses/:businessId/acknowledgements
+Owner or admin. Body `{ topics: [topicId] }` (at most 40). Records each known topic at its current guide version for this business and user; repeats are ignored. `201 { acknowledged }`; `400` when no topic is given; 403 / 404 as above. Topics and guide pages: `frontend-next/lib/contentRules.ts`, `/guide`.
 - **Unpublish:** `PUT { status: 'archived' }`; visitors get 404, the owner still sees it, nothing expires. **Publish again:** `PUT { status: 'published' }`, with the same plan check.
 
 ### GET /api/showrooms/slug/:slug

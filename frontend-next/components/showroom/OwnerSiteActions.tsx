@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { entities } from '@/lib/api/entities';
 import client from '@/lib/api/client';
+import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
 
 type ApiError = { error?: string; message?: string; businessId?: string; requiredTier?: string; draftId?: string } | null;
 
@@ -37,6 +38,7 @@ export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Pr
   const router = useRouter();
   const [busy, setBusy] = useState<'status' | 'delete' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [ackPrompt, setAckPrompt] = useState<{ businessId: string; topics: ChecklistTopic[] } | null>(null);
   const published = site.status === 'published';
 
   const changeStatus = async () => {
@@ -48,6 +50,10 @@ export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Pr
       toast.success(next === 'published' ? 'Your website is live again.' : 'Your website is unpublished. Visitors can no longer open it.');
     } catch (err) {
       const e = err as ApiError;
+      if (e?.error === 'acknowledgement_required' && e.businessId) {
+        setAckPrompt({ businessId: String(e.businessId), topics: ((e as { topics?: ChecklistTopic[] }).topics) ?? [] });
+        return;
+      }
       if (e?.error === 'subscription_required' && e.businessId) {
         const q = new URLSearchParams({ businessId: e.businessId, draftId: site.id });
         if (e.requiredTier) q.set('requiredTier', e.requiredTier);
@@ -77,6 +83,11 @@ export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Pr
 
   return (
     <div data-testid="owner-site-actions" className="flex flex-wrap items-center gap-2">
+      {ackPrompt && (
+        <PublishChecklistDialog open businessId={ackPrompt.businessId} topics={ackPrompt.topics} phrases={[]}
+          onOpenChange={(open) => { if (!open) setAckPrompt(null); }}
+          onConfirmed={() => { setAckPrompt(null); void changeStatus(); }} />
+      )}
       <Link href={`/showroom/create?edit=${encodeURIComponent(site.id)}`}>
         <Button size="sm" variant="outline" className="h-8 rounded-full"><Pencil className="mr-1 h-3 w-3" aria-hidden="true" /> Edit</Button>
       </Link>

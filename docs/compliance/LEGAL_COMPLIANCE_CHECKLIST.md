@@ -20,6 +20,15 @@
 | **Ethiopian Revenue and Customs Authority (ERCA)** | VAT on digital services, income tax on platform revenue |
 | **Ministry of Labor and Social Affairs** | Employment terms if hiring staff |
 
+### Seller content rules ("Before you publish", 30 Nov 2026)
+
+Sellers confirm, before their website goes live, the topics it touches: advertising claims, health, weight and
+cosmetic treatments, alcohol, tobacco and shisha, cosmetics, client and team photos, bookings, deposits, gift cards,
+offers, newsletters, food labels, property, pharmacy and payments. Each topic links to a guide page at `/guide`
+(Proclamations 1112/2019, 759/2012, 1321/2024, Ministry of Health Directive 1134/2026, EFDA advertising guideline).
+Confirmations are stored per business, topic and guide version (`publish_acknowledgements`).
+**Status: guide pages drafted, awaiting legal review.** Decision: `project-brain/DECISIONS.md` 2026-11-30.
+
 ### Payment Compliance (NBE)
 - Wallet operations may require NBE Payment Instrument Issuer license for balances above ETB 5,000
 - KYC (Know Your Customer) required for wallet top-ups above NBE thresholds

@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-11-30 — Before you publish: topic confirmations and seller guide
+
+- Registered the decision (DECISIONS 2026-11-30) and its record (`note/2026-11-30-publish-acknowledgements/`).
+- Added the seller guide (`/guide`, draft awaiting legal review) to the compliance checklist, and the builder-B rule (no bypass) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-11-29 — Food & Beverage audit; menu basket, ready times, tables, catering
 
 - Registered the Food & Beverage audit (`note/2026-11-29-food-beverage-audit/`) and its decision (DECISIONS 2026-11-29).

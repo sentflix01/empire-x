@@ -1339,6 +1339,22 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-11-30 — Before you publish: owners confirm the legal and sensitive topics their website touches
+
+- **Status:** Accepted (owner, 29 Nov 2026: "Required to publish", "Warn while typing", "I draft, lawyer reviews")
+- **Decision owner:** Project owner
+- **Context:** The four category reviews found rules owners must follow (health testimonials, alcohol and shisha, cosmetics, client photos, deposits, gift cards, offers, newsletters, payments). The owner asked that owners are told, while they build, which rules apply to their site, can read a plain guide with official sources, and agree to take responsibility before the site goes live.
+- **Decision (builder A, implemented):**
+  - **Topics.** One rule source (`frontend-next/lib/contentRules.ts`, server copy `backend/lib/contentRules.ts`, parity test) picks the topics a site touches from its business category and type, its sections, a deposit on a booked service, the "Alcohol 18+" label, and risky wording. "You are responsible for your website" always applies.
+  - **Required to publish.** Publishing (create, update, "Publish again") returns `409 acknowledgement_required` with the missing topics until the owner has confirmed each one at its current guide version. A refused first publish is kept as a draft; a live site is not changed. Confirmations are stored per business, topic and version (`publish_acknowledgements`, migrate97) with the user who confirmed. Bumping a topic's version asks owners again. Demo users are exempt as before.
+  - **Studio:** a "Before you publish" dialog lists the site's topics with a guide link each; every one must be ticked, then the site publishes. Risky wording found on the site is listed there too.
+  - **Warn while typing.** Text fields show a warning with a "Read why" link under wording such as "best", "No. 1", "guaranteed", "cure", "whitening", "lose 10 kg", "happy hour" and "shisha". Warnings never block.
+  - **Guide pages** at `/guide` and `/guide/<topic>` (public): the rule, what you must do, what Nodbusiness does, and official sources, marked **"Draft – awaiting legal review"** with a "not legal advice" line. Edit Business shows the rules for a sensitive type.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Publishing rules": apps and the API pass the same acknowledgement; there is no bypass.
+- **Flag (on):** `publish_acknowledgements` (off: no topic is required; warnings and guides stay).
+- **Not decided here (owner):** a lawyer's review of every guide page (then remove the draft badge, and bump versions where the substance changes); whether existing live sites must confirm before their next edit only (current behaviour) or by a date.
+- **Consequences:** Code: `backend/db/migrate97.js`, `backend/lib/publishAcknowledgements.ts`, `backend/routes/publishAcknowledgements.ts`, `backend/routes/showrooms.ts`, `frontend-next/lib/sellerGuide.ts`, `frontend-next/app/guide/*`, `frontend-next/components/showroom/PublishChecklistDialog.tsx`, `BuilderForm.tsx`, `views/BusinessCreate.tsx`. Tests: `backend/__tests__/contentRules.test.ts`, `backend/test/db/showroomLifecycle.db.test.js`, `frontend-next/test/publish/beforeYouPublish.test.tsx`. API: `docs/backend/API.md`.
+
 ### 2026-11-29 — Food & Beverage: menu basket, ready times, tables, catering; no shisha; alcohol plainly with 18+
 
 - **Status:** Accepted (owner, 29 Nov 2026: "Rename to Lounge & Café", "Plain listing + 18+ note", "Menu basket", batch "do all as you recommended" with table reservations, order times and hours, catering requests, dietary and allergen tags)

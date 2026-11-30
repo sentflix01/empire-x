@@ -1,0 +1,137 @@
+[
+ {
+  "check": "Studio shows the Business name field",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "no warning for ordinary wording",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "warning while typing \"No. 1\"",
+  "value": true,
+  "detail": "Check “No. 1”: \"Best\" or \"No. 1\" claims need proof; superiority claims are restricted. Read why (opens in a new tab)"
+ },
+ {
+  "check": "warning links to the guide",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "Publish asks the server first and gets 409 acknowledgement_required",
+  "value": true,
+  "detail": "POST /api/showrooms 409"
+ },
+ {
+  "check": "Publish opens \"Before you publish\"",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "topics listed",
+  "value": true,
+  "detail": "You are responsible for your website · Honest advertising and claims · Photos of clients · Photos and names of your team"
+ },
+ {
+  "check": "includes \"You are responsible for your website\"",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "includes \"Honest advertising and claims\" (from the wording)",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "wording reminder in the dialog",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "a guide link per topic",
+  "value": true,
+  "detail": "4 links, 4 topics"
+ },
+ {
+  "check": "confirm disabled until every topic is ticked",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "site kept as a draft while unconfirmed",
+  "value": true,
+  "detail": "draft"
+ },
+ {
+  "check": "guide page opens in a new tab",
+  "value": true,
+  "detail": "http://localhost:3002/guide/your-responsibility"
+ },
+ {
+  "check": "guide page shows the draft status",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "confirm enabled after ticking all",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "site published after confirming",
+  "value": true,
+  "detail": "http://localhost:3002/showrooms/17287d5b-47ad-452f-be3e-4cb0af3fdd58"
+ },
+ {
+  "check": "confirmations stored per topic, version and owner",
+  "value": true,
+  "detail": "responsibility, claims, client_photos, team"
+ },
+ {
+  "check": "one site, now published (no duplicate)",
+  "value": true,
+  "detail": "published, 1 site(s)"
+ },
+ {
+  "check": "guide index loads without signing in",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "guide index: no sideways scroll at 375 px",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "guide page lists official sources",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "guide page: no sideways scroll at 375 px",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "unknown guide page is 404",
+  "value": true,
+  "detail": "404"
+ },
+ {
+  "check": "Edit Business: no note for a hair salon (no sensitive type)",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "Edit Business: Weight Loss shows its rules with guide links",
+  "value": true,
+  "detail": "Rules for this kind of business: Weight loss, body and cosmetic dental treatments. You will be asked to confirm them before your website goes live."
+ },
+ {
+  "check": "page errors",
+  "value": 0,
+  "detail": ""
+ }
+]

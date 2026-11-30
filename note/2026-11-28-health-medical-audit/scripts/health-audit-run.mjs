@@ -65,8 +65,18 @@ async function api(user, method, url, body) {
   const headers = { 'content-type': 'application/json' };
   if (user) headers.authorization = `Bearer ${token(user.id)}`;
   const res = await fetch(`${API}${url}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
-  return { status: res.status, body: await res.json().catch(() => ({})) };
+  const out = { status: res.status, body: await res.json().catch(() => ({})) };
+  // "Before you publish" (29 Nov 2026): confirm the site's topics like an owner in Studio, then publish the kept draft.
+  if (out.status === 409 && out.body.error === 'acknowledgement_required' && out.body.missing?.length) {
+    acknowledgedTopics.push(...out.body.missing);
+    const ack = await api(user, 'POST', `/api/businesses/${out.body.businessId}/acknowledgements`, { topics: out.body.missing });
+    if (ack.status !== 201) return out;
+    const again = await api(user, 'PUT', `/api/showrooms/${out.body.draftId}`, body);
+    return method === 'POST' && again.status === 200 ? { ...again, status: 201 } : again;
+  }
+  return out;
 }
+const acknowledgedTopics = [];
 
 const week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => ({ day, open: day !== 'Sunday', from: '08:30', to: '17:30' }));
 const contact = (n) => ({ type: 'contact', phone: `+25191100020${n}`, email: 'care@example.test', whatsapp: `+25191100020${n}`, location: 'Kazanchis, Addis Ababa' });

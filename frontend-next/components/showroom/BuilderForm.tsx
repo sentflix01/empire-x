@@ -13,6 +13,8 @@ import HoursField from "./HoursField";
 import { Switch } from "@/components/ui/switch";
 import type { BuilderField, SectionType } from "@/lib/builderSections";
 import { checkField, fieldRule, normaliseUrl } from "@/lib/builderFieldRules";
+import { riskyPhrases } from "@/lib/contentRules";
+import { guideHref } from "@/lib/sellerGuide";
 
 // 16 px text on phones: iOS Safari zooms the page into any smaller field on focus.
 const inputClass = "w-full text-base sm:text-sm px-3 py-2 min-h-11 rounded-xl border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive";
@@ -31,7 +33,10 @@ function TextInput({ id, fieldKey, label, value, onChange, placeholder, multilin
   const problem = touched ? checkField(rule, value) : null;
   const msgId = `${id}-problem`;
   const countId = `${id}-count`;
-  const describedBy = [problem ? msgId : null, rule.counter ? countId : null].filter(Boolean).join(" ") || undefined;
+  // Risky wording warns while typing and never blocks (owner decision 29 Nov 2026).
+  const risky = rule.kind === "text" ? riskyPhrases(value) : [];
+  const riskyId = `${id}-wording`;
+  const describedBy = [problem ? msgId : null, risky.length ? riskyId : null, rule.counter ? countId : null].filter(Boolean).join(" ") || undefined;
   const onBlur = () => {
     setTouched(true);
     if (rule.kind === "url") { const tidy = normaliseUrl(value); if (tidy !== value) onChange(tidy); }
@@ -49,6 +54,16 @@ function TextInput({ id, fieldKey, label, value, onChange, placeholder, multilin
         : <input {...common} type={rule.inputType} inputMode={rule.inputMode} autoComplete={rule.autoComplete ?? "off"}
             spellCheck={rule.kind === "text" ? undefined : false}
             onChange={e => onChange(e.target.value)} className={inputClass} />}
+      {risky.length > 0 && (
+        <div id={riskyId} data-testid="wording-warning" className="mt-1 space-y-0.5 text-[11px] text-warning-subtle-foreground">
+          {risky.map((h) => (
+            <p key={h.phrase + h.topic}>
+              Check “{h.phrase}”: {h.reason}{" "}
+              <a href={guideHref(h.topic)} target="_blank" rel="noopener" className="underline">Read why<span className="sr-only"> (opens in a new tab)</span></a>
+            </p>
+          ))}
+        </div>
+      )}
       {(problem || rule.counter) && (
         <div className="mt-1 flex items-start gap-2 text-[11px]">
           {problem && <p id={msgId} className="flex-1 text-destructive">{problem}</p>}

@@ -228,6 +228,21 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
   - revenue share on orders placed in apps (§7.2)
   - who answers for a third-party kitchen app's mistakes
 
+### Publishing rules (all categories, owner decision 29 Nov 2026)
+
+Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",
+`project-brain/DECISIONS.md` 2026-11-30). For builder B:
+- **No bypass.** An app or API client that publishes or changes a live site gets the same
+  `409 acknowledgement_required`. Only the **business owner** can confirm topics, in Nodbusiness itself or through a
+  consent screen that shows the same guide pages; an app can never confirm on the owner's behalf.
+- **Scopes:** `publish_check:read` (topics and risky wording for draft content, so an app can show them early);
+  no write scope for acknowledgements.
+- **Webhook:** `guide.topic_updated` when a guide version changes, so an app can tell the owner to confirm again.
+- **Enterprise:** one owner account may confirm for each of its businesses separately; there is no account-wide
+  confirmation, because the topics depend on each business's type and content.
+- **Open questions:** whether agencies building for clients may hold a delegated "confirm" right with the client's
+  written consent; how long confirmations are kept.
+
 ### Phase placement
 
 These scopes and webhooks land in **B1** (read) and **B3** (write, consent) of §5. They need nothing new in the

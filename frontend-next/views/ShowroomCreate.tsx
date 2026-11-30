@@ -25,6 +25,8 @@ import BuilderPreview from "@/components/showroom/BuilderPreview";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { VisibilitySelect, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 import PublishBusinessDialog, { type NewBusiness } from '@/components/showroom/PublishBusinessDialog';
+import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
+import { riskyPhrases, type RiskyHit } from '@/lib/contentRules';
 import { getBusinessCategoryForBuilder } from '@/lib/showroomCategoryMapping';
 import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
 import FeedSpotlightPanel from '@/components/showroom/studio/FeedSpotlightPanel';
@@ -196,6 +198,8 @@ function ShowroomCreate({
   // 'loading' until the owner's Business profiles are known; 'failed' leaves the check to the API.
   const [businessesState, setBusinessesState] = useState<'loading' | 'loaded' | 'failed'>('loading');
   const [businessDialog, setBusinessDialog] = useState<'create' | 'choose' | null>(null);
+  // "Before you publish": topics the owner must confirm (409 acknowledgement_required).
+  const [ackPrompt, setAckPrompt] = useState<{ businessId: string; topics: ChecklistTopic[]; phrases: RiskyHit[] } | null>(null);
   const [saving, setSaving] = useState(false);
   const [darkBuilder, setDarkBuilder] = useState(false);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
@@ -758,9 +762,19 @@ function ShowroomCreate({
       router.push(`/showrooms/${showroom.id}`);
     } catch (error) {
       // The API client rejects with the response body itself (see api/client.ts).
-      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'normal' | 'premium' | 'pro' };
+      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'normal' | 'premium' | 'pro'; topics?: ChecklistTopic[] };
       const apiError = error as PublishError & { response?: { data?: PublishError } };
       const details: PublishError | undefined = apiError.response?.data ?? apiError;
+      if (details?.error === 'acknowledgement_required' && details.businessId) {
+        // The server kept the site as a draft: publish into that draft next time.
+        if (!editId && details.draftId) { localStorage.setItem(serverDraftKey, details.draftId); setServerDraftId(details.draftId); }
+        const texts: string[] = [];
+        const collect = (v: unknown) => { if (typeof v === 'string') texts.push(v); else if (Array.isArray(v)) v.forEach(collect); else if (v && typeof v === 'object') Object.values(v).forEach(collect); };
+        collect(Object.fromEntries(Object.entries(formData).filter(([k]) => publishedKeys.has(k))));
+        setAckPrompt({ businessId: details.businessId, topics: details.topics ?? [], phrases: texts.flatMap(riskyPhrases) });
+        setSaving(false);
+        return;
+      }
       if (details?.error === 'subscription_required' && details.businessId) {
         const query = new URLSearchParams({ businessId: details.businessId });
         if (details.draftId) query.set('draftId', details.draftId);
@@ -1078,6 +1092,16 @@ function ShowroomCreate({
         </div>
       )}
 
+      {ackPrompt && (
+        <PublishChecklistDialog
+          open
+          businessId={ackPrompt.businessId}
+          topics={ackPrompt.topics}
+          phrases={ackPrompt.phrases}
+          onOpenChange={(open) => { if (!open) setAckPrompt(null); }}
+          onConfirmed={() => { const id = ackPrompt.businessId; setAckPrompt(null); toast.success('Thank you. Publishing your website…'); void handlePublish(id); }}
+        />
+      )}
       <PublishBusinessDialog
         open={businessDialog !== null}
         mode={businessDialog ?? 'create'}
