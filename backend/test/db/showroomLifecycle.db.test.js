@@ -7,6 +7,8 @@
  * again, count visits, refuse strangers, delete. Also the retirement of
  * owner-written testimonials (decision "Reviews are platform-owned and
  * mandatory on every website").
+ * Publishing needs the owner to confirm each topic the site touches (owner
+ * decision 29 Nov 2026, migrate97): refused first, allowed after confirming.
  */
 const request = require('supertest');
 const express = require('express');
@@ -18,6 +20,7 @@ function buildApp() {
   app.use(express.json({ limit: '2mb' }));
   app.use(cookieParser());
   app.use('/api/showrooms', require('../../routes/showrooms'));
+  app.use('/api/businesses/:businessId', require('../../routes/publishAcknowledgements'));
   return app;
 }
 
@@ -67,6 +70,25 @@ describe('website lifecycle', () => {
     expect((await update(owner, siteId, { status: 'live' })).status).toBe(400);
   });
 
+  it('refuses to publish until the owner confirms each topic, keeping the draft (Before you publish)', async () => {
+    const body = { status: 'published', sections: JSON.stringify([{ type: 'hero', title: 'The best food in Addis' }, { type: 'menu' }, { type: 'contact' }]) };
+    const refused = await update(owner, siteId, body);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error).toBe('acknowledgement_required');
+    // Only the topics this site touches, each with its guide page.
+    expect(refused.body.missing).toEqual(['responsibility', 'claims', 'food', 'payments']);
+    expect(refused.body.topics.find((t) => t.id === 'claims')).toMatchObject({ slug: 'honest-advertising', acknowledged: false });
+    expect((await pool.query('SELECT status FROM showrooms WHERE id=$1', [siteId])).rows[0].status).toBe('draft');
+    const check = await request(app).post(`/api/businesses/${bizId}/publish-check`).set(auth(owner)).send({ sections: body.sections });
+    expect(check.body.phrases).toEqual([expect.objectContaining({ phrase: 'best', topic: 'claims' })]);
+    expect((await request(app).post(`/api/businesses/${bizId}/acknowledgements`).set(auth(stranger)).send({ topics: ['claims'] })).status).toBe(403);
+    const ack = await request(app).post(`/api/businesses/${bizId}/acknowledgements`).set(auth(owner)).send({ topics: refused.body.missing });
+    expect(ack.status).toBe(201);
+    const { rows } = await pool.query('SELECT topic, guide_version, user_id FROM publish_acknowledgements WHERE business_id=$1 ORDER BY topic', [bizId]);
+    expect(rows.map((r) => r.topic)).toEqual(['claims', 'food', 'payments', 'responsibility']);
+    expect(rows.every((r) => r.user_id === owner.id && r.guide_version === 1)).toBe(true);
+  });
+
   it('publishes, dropping an old owner-written testimonials section', async () => {
     const res = await update(owner, siteId, {
       status: 'published', theme_color: '#7C3AED', cover_image: 'https://cdn.example/cover.jpg',
@@ -88,6 +110,20 @@ describe('website lifecycle', () => {
     expect(clash.status).toBe(409);
     expect(clash.body.error).toBe('slug_taken');
     await request(app).delete(`/api/showrooms/${other.body.id}`).set(auth(owner));
+  });
+
+  it('asks only for a new topic when a live site adds it, and only the current guide version counts', async () => {
+    const withGallery = JSON.stringify([{ type: 'hero' }, { type: 'menu' }, { type: 'gallery' }, { type: 'contact' }]);
+    const refused = await update(owner, siteId, { sections: withGallery });
+    expect(refused.status).toBe(409);
+    expect(refused.body.missing).toEqual(['client_photos']);
+    // A live site stays live with its old sections while the owner reads the new topic.
+    expect((await pool.query('SELECT status FROM showrooms WHERE id=$1', [siteId])).rows[0].status).toBe('published');
+    // An acknowledgement of another guide version does not count.
+    await pool.query(`INSERT INTO publish_acknowledgements (business_id, user_id, topic, guide_version) VALUES ($1,$2,'client_photos',99)`, [bizId, owner.id]);
+    expect((await update(owner, siteId, { sections: withGallery })).status).toBe(409);
+    await request(app).post(`/api/businesses/${bizId}/acknowledgements`).set(auth(owner)).send({ topics: ['client_photos'] });
+    expect((await update(owner, siteId, { sections: withGallery })).status).toBe(200);
   });
 
   it('counts visitors but not the owner', async () => {

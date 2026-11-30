@@ -1,3 +1,4 @@
+import { publishCheck } from '../lib/publishAcknowledgements';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
@@ -291,6 +292,10 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     }
     const subscriptionRequired = requestedStatus === 'published' && !req.user!.is_demo && !!businessId
       && !await canPublishBusinessSite(businessId, req.user!.id, requestedSections);
+    // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.
+    const ackCheck = requestedStatus === 'published' && !req.user!.is_demo && !!businessId && !subscriptionRequired
+      ? await publishCheck(pool, businessId, requestedSections, req.user!.id) : null;
+    const acknowledgementRequired = !!ackCheck && ackCheck.missing.length > 0;
     // Readable and stable: the title (or "site" for non-Latin titles), with a
     // short random suffix only when that address is taken.
     const base = slugBase(title);
@@ -300,7 +305,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     const fields: Record<string, unknown> = { ...input };
     delete fields.slug;
     fields.business_id = businessId ?? null;
-    const saveAsDraft = businessProfileRequired || businessSelectionRequired || subscriptionRequired;
+    const saveAsDraft = businessProfileRequired || businessSelectionRequired || subscriptionRequired || acknowledgementRequired;
     fields.status = saveAsDraft ? 'draft' : requestedStatus;
     if (req.user!.is_demo && fields.status === 'published') {
       fields.expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -318,6 +323,11 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     }
     if (subscriptionRequired) {
       res.status(402).json({ error: 'subscription_required', businessId, draftId: showroom.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
+      return;
+    }
+    if (acknowledgementRequired) {
+      res.status(409).json({ error: 'acknowledgement_required', businessId, draftId: showroom.id, topics: ackCheck!.topics, missing: ackCheck!.missing,
+        message: 'Your draft is saved. Read and confirm the topics your website touches, then publish.' });
       return;
     }
     if (showroom.status === 'published') void announceShowroomPublished(showroom as unknown as PublishedShowroom);
@@ -380,6 +390,18 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
           await updateRecord('showrooms', req.params.id, updates);
         }
         res.status(402).json({ error: 'subscription_required', businessId, draftId: req.params.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
+        return;
+      }
+      // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.
+      const ackCheck = await publishCheck(pool, businessId, requestedSections, req.user!.id);
+      if (ackCheck.missing.length) {
+        if (existing.status === 'draft') {
+          updates.status = 'draft';
+          updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+          await updateRecord('showrooms', req.params.id, updates);
+        }
+        res.status(409).json({ error: 'acknowledgement_required', businessId, draftId: req.params.id, topics: ackCheck.topics, missing: ackCheck.missing,
+          message: 'Read and confirm the topics your website touches, then publish.' });
         return;
       }
       updates.expires_at = null;

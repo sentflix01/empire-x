@@ -47,6 +47,7 @@ const PUBLIC_FLAG_ROUTES: Record<string, Parameters<typeof isEnabled>[0]> = {
   'menu-ordering': 'menu_ordering',
   'order-times': 'order_times',
   'catering-requests': 'catering_requests',
+  'publish-acknowledgements': 'publish_acknowledgements',
   'appointment-reminders': 'appointment_reminders',
 };
 for (const [route, name] of Object.entries(PUBLIC_FLAG_ROUTES)) {

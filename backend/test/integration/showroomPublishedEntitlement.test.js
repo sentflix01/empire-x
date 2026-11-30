@@ -17,6 +17,10 @@ jest.mock('../../utils/crud', () => ({
   updateRecord: jest.fn(async (_t, id, data) => ({ id, ...data })),
   withoutProtectedFields: (data) => ({ ...data }),
 }));
+// This file checks plan limits; "Before you publish" acknowledgements have their own DB tests (showroomLifecycle).
+jest.mock('../../lib/publishAcknowledgements', () => ({
+  publishCheck: jest.fn().mockResolvedValue({ topics: [], missing: [], phrases: [], required: true }),
+}));
 jest.mock('../../lib/businessSubscriptionPolicy', () => ({
   getBusinessSubscriptionAccess: jest.fn().mockResolvedValue({ hiddenFromPublic: false }),
   getRequiredBusinessTier: jest.fn(() => 'pro'),

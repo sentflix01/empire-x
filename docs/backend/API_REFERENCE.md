@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **428** across **59** mounted modules · Generated: 2026-11-29
+> Endpoints: **430** across **60** mounted modules · Generated: 2026-11-30
 
 | Legend | Meaning |
 |---|---|
@@ -56,6 +56,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`profilePartnerships`](#profilepartnerships) (10)
 - [`profiles`](#profiles) (11)
 - [`proxy`](#proxy) (1)
+- [`publishAcknowledgements`](#publishacknowledgements) (2)
 - [`push`](#push) (3)
 - [`referral`](#referral) (1)
 - [`returns`](#returns) (6)
@@ -342,9 +343,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/page-guided-tours` | ⚪ optional | routes/flags.ts:10 |
 | `GET` | `/api/flags/stories` | ⚪ optional | routes/flags.ts:17 |
 | `GET` | `/api/flags/business-type-picker` | ⚪ optional | routes/flags.ts:24 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:60 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:74 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:81 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:61 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:75 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:82 |
 
 ## friends — friends
 
@@ -581,6 +582,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/proxy/:showroomId/:sectionKey` | ⚪ optional | routes/proxy.ts:17 |
 
+## publishAcknowledgements — "Before you publish" (owner decision
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `POST` | `/api/businesses/:businessId/publish-check` | 🔒 auth | routes/publishAcknowledgements.ts:26 |
+| `POST` | `/api/businesses/:businessId/acknowledgements` | 🔒 auth | routes/publishAcknowledgements.ts:33 |
+
 ## push — push
 
 | Method | Path | Auth | Source |
@@ -650,18 +658,18 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:22 |
-| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:50 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:72 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:97 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:154 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:183 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:201 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:214 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:247 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:260 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:331 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:402 |
+| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:23 |
+| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:51 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:73 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:98 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:155 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:184 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:202 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:215 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:248 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:261 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:341 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:424 |
 
 ## social — how you relate to another person, and your privacy.
 

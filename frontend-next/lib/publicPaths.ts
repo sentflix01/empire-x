@@ -18,6 +18,7 @@ const PUBLIC_PATHS = new Set([
   '/choose-account',
   '/choose-mode',   // always accessible — handles own auth check via AuthContext
   '/service-agreement',
+  '/guide',         // Rules for your website: readable before sign-up (publish acknowledgements, 29 Nov 2026)
   '/not-found',
   '/offline',       // served by the service worker when the network is down
   '/sitemap',
@@ -65,6 +66,7 @@ export function isPublicPath(pathname: string): boolean {
   if (pathname.startsWith('/showrooms/')) return true;
   if (pathname.startsWith('/businesses/')) return true;
   if (pathname.startsWith('/hashtag/')) return true;
+  if (pathname.startsWith('/guide/')) return true;
   // Private order links for guest checkout; access is the token itself.
   if (pathname.startsWith('/order/')) return true;
   return false;

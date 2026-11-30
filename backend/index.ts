@@ -365,6 +365,8 @@ app.use('/api/businesses/:businessId/delivery', require('./routes/businessDelive
 app.use('/api/businesses/:businessId', require('./routes/businessAppointments'));
 // Gift cards and packages (Beauty & Personal Care audit F-005, migrate95).
 app.use('/api/businesses/:businessId', require('./routes/giftCards'));
+// Before you publish: topics and acknowledgements (29 Nov 2026, migrate97).
+app.use('/api/businesses/:businessId', require('./routes/publishAcknowledgements'));
 app.use('/api/rooms',        require('./routes/rooms'));
 app.use('/api/businesses',   require('./routes/businesses'));
 app.use('/api/showrooms',    require('./routes/showrooms'));

@@ -1,0 +1,111 @@
+/**
+ * lib/contentRules.ts (server copy) — which legal or sensitive topics a website touches, and
+ * wording to warn about while the owner types (owner decision 29 Nov 2026:
+ * publishing needs an acknowledgement per topic; risky wording warns, never
+ * blocks). Builder A. The guide pages for each topic are in lib/sellerGuide.ts.
+ *
+ * This is the server copy of frontend-next/lib/contentRules.ts; it enforces
+ * the acknowledgement when a site is published; a parity test keeps the two
+ * the same. Bump a topic's `version` when its guide changes in substance:
+ * owners are then asked to acknowledge it again.
+ */
+
+export type TopicId =
+  | 'responsibility' | 'claims' | 'health' | 'medical_adjacent' | 'alcohol' | 'tobacco' | 'cosmetics'
+  | 'client_photos' | 'team' | 'bookings' | 'deposits' | 'gift_cards' | 'offers' | 'newsletter'
+  | 'food' | 'real_estate' | 'pharmacy' | 'payments';
+
+export interface Topic { id: TopicId; title: string; slug: string; version: number; summary: string }
+
+/** In the order the "Before you publish" list shows them. */
+export const TOPICS: readonly Topic[] = [
+  { id: 'responsibility', title: 'You are responsible for your website', slug: 'your-responsibility', version: 1, summary: 'What you publish is your statement to customers. Nodbusiness hosts it; you answer for it.' },
+  { id: 'claims', title: 'Honest advertising and claims', slug: 'honest-advertising', version: 1, summary: 'No false, misleading or "best" claims, no promised results.' },
+  { id: 'health', title: 'Health businesses', slug: 'health-businesses', version: 1, summary: 'No treatment-result testimonials or cure claims; your licence; no health details in bookings.' },
+  { id: 'medical_adjacent', title: 'Weight loss, body and cosmetic dental treatments', slug: 'body-and-weight-treatments', version: 1, summary: 'No weight or body result claims; reviews describe the service only.' },
+  { id: 'alcohol', title: 'Alcohol', slug: 'alcohol', version: 1, summary: 'Sold to adults 18 and over only; no promotions or discounts on alcohol.' },
+  { id: 'tobacco', title: 'Tobacco and shisha', slug: 'tobacco-and-shisha', version: 1, summary: 'Selling shisha is banned in Ethiopia; tobacco only to adults 21 and over.' },
+  { id: 'cosmetics', title: 'Cosmetics and skin products', slug: 'cosmetics', version: 1, summary: 'Registered products only; never skin lightening or mercury products.' },
+  { id: 'client_photos', title: 'Photos of clients', slug: 'client-photos', version: 1, summary: 'Only with the client\'s permission; remove them when asked.' },
+  { id: 'team', title: 'Photos and names of your team', slug: 'team-photos', version: 1, summary: 'Ask each person before showing their photo or full name.' },
+  { id: 'bookings', title: 'Bookings and cancellations', slug: 'bookings', version: 1, summary: 'Say how people pay and cancel; keep the times you offer.' },
+  { id: 'deposits', title: 'Deposits', slug: 'deposits', version: 1, summary: 'Say when a deposit is kept or returned; customers pay you directly.' },
+  { id: 'gift_cards', title: 'Gift cards and packages', slug: 'gift-cards', version: 1, summary: 'Honour the value and expiry you promise; say what they can be used for.' },
+  { id: 'offers', title: 'Offers and discounts', slug: 'offers', version: 1, summary: 'Only real prices and real end dates.' },
+  { id: 'newsletter', title: 'Newsletters and customer emails', slug: 'newsletter', version: 1, summary: 'Write only to people who signed up; let them leave.' },
+  { id: 'food', title: 'Food, labels and allergens', slug: 'food', version: 1, summary: 'Labels are your statement; no health claims about food; keep your licence.' },
+  { id: 'real_estate', title: 'Property listings', slug: 'property', version: 1, summary: 'Real, available properties with honest prices; your licence.' },
+  { id: 'pharmacy', title: 'Pharmacies and medicines', slug: 'pharmacy', version: 1, summary: 'No prescription medicines without a prescription; licensed products only.' },
+  { id: 'payments', title: 'Prices and payments', slug: 'payments', version: 1, summary: 'Customers pay you directly; confirm payments honestly and deliver what was paid for.' },
+];
+
+export const topicById = (id: string): Topic | undefined => TOPICS.find((t) => t.id === id);
+
+/** Wording to warn about while typing: why, and which guide explains it. Warnings only, never blocking. */
+export const RISKY_WORDING: ReadonlyArray<{ pattern: RegExp; topic: TopicId; reason: string }> = [
+  { pattern: /\bcur(e|es|ed|ing)\b|\bheal(s|ed|ing)?\b|miracle|no side effects|painless/i, topic: 'claims', reason: 'Cure or result claims are not allowed in health and beauty advertising.' },
+  { pattern: /\bguarantee(d|s)?\b|100\s*%|money[- ]back|results? guaranteed|proven results/i, topic: 'claims', reason: 'Promise only what you can always deliver; guarantees must be real.' },
+  { pattern: /\bbest\b(?! regards| wishes)|\bno\.?\s*1\b|number one|first choice|top[- ]rated|world[- ]class|\bleading\b/i, topic: 'claims', reason: '"Best" or "No. 1" claims need proof; superiority claims are restricted.' },
+  { pattern: /whiten|lighten|bleach|fair(er)? skin/i, topic: 'cosmetics', reason: 'Skin-lightening claims are restricted; mercury skin lighteners are banned.' },
+  { pattern: /lose \d+|\d+\s*kg\b|burn fat|slimmer|detox|boosts? (your )?immun/i, topic: 'claims', reason: 'Weight-loss and health claims about products or food are restricted.' },
+  { pattern: /happy hour|two for one|buy one,? get one|bottomless|unlimited (drinks|beer)|free (drink|beer|shot)|cheap (beer|drinks)/i, topic: 'alcohol', reason: 'Alcohol may not be promoted with discounts or free drinks.' },
+  { pattern: /shisha|hookah|nargile|water ?pipe/i, topic: 'tobacco', reason: 'Selling shisha is banned in Ethiopia (Proclamation 1112/2019).' },
+];
+
+export interface RiskyHit { phrase: string; topic: TopicId; reason: string }
+
+/** Risky phrases in one text (the first match per rule). */
+export function riskyPhrases(text: unknown): RiskyHit[] {
+  if (typeof text !== 'string' || !text.trim()) return [];
+  const hits: RiskyHit[] = [];
+  for (const rule of RISKY_WORDING) {
+    const m = rule.pattern.exec(text);
+    if (m) hits.push({ phrase: m[0], topic: rule.topic, reason: rule.reason });
+  }
+  return hits;
+}
+
+const ALCOHOL_TYPES = new Set(['Craft Brewery', 'Tej & Traditional', 'Beverage Distributor']);
+const MEDICAL_ADJACENT = new Set(['Weight Loss', 'Body Sculpting', 'Cosmetic Dentistry']);
+const COSMETICS_TYPES = new Set(['Cosmetics Store', 'Skin Care', 'Herbal Beauty', 'Natural Soap', 'Beauty Box', 'Permanent Makeup']);
+const REAL_ESTATE_TYPES = new Set(['Real Estate Agency', 'Real Estate Developer']);
+const PHARMACY_TYPES = new Set(['Pharmacy & Drugstore']);
+
+function allStrings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) value.forEach((v) => allStrings(v, out));
+  else if (value && typeof value === 'object') Object.values(value).forEach((v) => allStrings(v, out));
+  return out;
+}
+
+export interface BusinessFacts { main_category?: string | null; type?: string | null }
+
+/** The topics a website touches, from its business and its sections. Always includes "responsibility". */
+export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Record<string, unknown>>): TopicId[] {
+  const found = new Set<TopicId>(['responsibility']);
+  const type = business.type ?? '';
+  const cat = business.main_category ?? '';
+  if (cat === 'Health & Medical') found.add('health');
+  if (MEDICAL_ADJACENT.has(type)) found.add('medical_adjacent');
+  if (ALCOHOL_TYPES.has(type)) found.add('alcohol');
+  if (COSMETICS_TYPES.has(type) || (cat === 'Beauty & Personal Care' && /product|skin|soap|herbal/i.test(type))) found.add('cosmetics');
+  if (cat === 'Food & Beverage') found.add('food');
+  if (REAL_ESTATE_TYPES.has(type)) found.add('real_estate');
+  if (PHARMACY_TYPES.has(type)) found.add('pharmacy');
+  for (const s of sections) {
+    switch (s?.type) {
+      case 'gallery': case 'before_after': found.add('client_photos'); break;
+      case 'team': found.add('team'); break;
+      case 'booking': case 'rooms': found.add('bookings'); break;
+      case 'gift_cards': found.add('gift_cards'); break;
+      case 'offer': found.add('offers'); break;
+      case 'newsletter': found.add('newsletter'); break;
+      case 'menu': case 'catering': found.add('food'); found.add('payments'); break;
+      case 'payment_info': case 'items': case 'inventory_catalog': case 'delivery': found.add('payments'); break;
+      default: break;
+    }
+    if (s?.type === 'menu' && Array.isArray(s.dishes) && (s.dishes as Array<Record<string, unknown>>).some((d) => Array.isArray(d?.tags) && (d.tags as unknown[]).includes('Alcohol 18+'))) found.add('alcohol');
+  }
+  for (const text of allStrings(sections)) for (const hit of riskyPhrases(text)) found.add(hit.topic);
+  return TOPICS.map((t) => t.id).filter((id) => found.has(id));
+}

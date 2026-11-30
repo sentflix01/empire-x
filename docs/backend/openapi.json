@@ -169,6 +169,10 @@
       "description": "Public Proxy Route"
     },
     {
+      "name": "publishAcknowledgements",
+      "description": "\"Before you publish\" (owner decision"
+    },
+    {
       "name": "push",
       "description": "push"
     },
@@ -6038,7 +6042,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:60"
+        "x-source": "backend/routes/flags.ts:61"
       }
     },
     "/api/flags/{name}": {
@@ -6078,7 +6082,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:74"
+        "x-source": "backend/routes/flags.ts:75"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -6122,7 +6126,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:81"
+        "x-source": "backend/routes/flags.ts:82"
       }
     },
     "/api/friends/mutual": {
@@ -11348,6 +11352,92 @@
         "x-source": "backend/routes/proxy.ts:17"
       }
     },
+    "/api/businesses/{businessId}/publish-check": {
+      "post": {
+        "operationId": "post_businesses_businessId_publish_check",
+        "tags": [
+          "publishAcknowledgements"
+        ],
+        "summary": "POST /api/businesses/{businessId}/publish-check",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/publishAcknowledgements.ts:26"
+      }
+    },
+    "/api/businesses/{businessId}/acknowledgements": {
+      "post": {
+        "operationId": "post_businesses_businessId_acknowledgements",
+        "tags": [
+          "publishAcknowledgements"
+        ],
+        "summary": "POST /api/businesses/{businessId}/acknowledgements",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/publishAcknowledgements.ts:33"
+      }
+    },
     "/api/push/vapid-public-key": {
       "get": {
         "operationId": "get_push_vapid_public_key",
@@ -12173,7 +12263,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:22"
+        "x-source": "backend/routes/showrooms.ts:23"
       },
       "post": {
         "operationId": "post_showrooms",
@@ -12201,7 +12291,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:260"
+        "x-source": "backend/routes/showrooms.ts:261"
       }
     },
     "/api/showrooms/slug/{slug}": {
@@ -12239,7 +12329,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:50"
+        "x-source": "backend/routes/showrooms.ts:51"
       }
     },
     "/api/showrooms/{id}/recheck/{sectionKey}": {
@@ -12290,7 +12380,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:72"
+        "x-source": "backend/routes/showrooms.ts:73"
       }
     },
     "/api/showrooms/{id}/doctor": {
@@ -12330,7 +12420,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:97"
+        "x-source": "backend/routes/showrooms.ts:98"
       }
     },
     "/api/showrooms/sitemap-data": {
@@ -12350,7 +12440,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/showrooms.ts:154"
+        "x-source": "backend/routes/showrooms.ts:155"
       }
     },
     "/api/showrooms/{id}/newsletter": {
@@ -12391,7 +12481,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:183"
+        "x-source": "backend/routes/showrooms.ts:184"
       },
       "get": {
         "operationId": "get_showrooms_id_newsletter",
@@ -12429,7 +12519,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:201"
+        "x-source": "backend/routes/showrooms.ts:202"
       }
     },
     "/api/showrooms/{id}/spotlight": {
@@ -12472,7 +12562,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:214"
+        "x-source": "backend/routes/showrooms.ts:215"
       }
     },
     "/api/showrooms/{id}": {
@@ -12510,7 +12600,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:247"
+        "x-source": "backend/routes/showrooms.ts:248"
       },
       "put": {
         "operationId": "put_showrooms_id",
@@ -12551,7 +12641,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:331"
+        "x-source": "backend/routes/showrooms.ts:341"
       },
       "delete": {
         "operationId": "delete_showrooms_id",
@@ -12589,7 +12679,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:402"
+        "x-source": "backend/routes/showrooms.ts:424"
       }
     },
     "/api/social/relationship/{userId}": {

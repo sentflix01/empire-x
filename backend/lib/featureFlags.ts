@@ -75,6 +75,7 @@ const DEFAULT_FLAGS = {
   menu_ordering: { enabled: true, rollout: 100, description: 'Visitors add several dishes from a site menu to one order at the menu prices, with pickup or delivery (Food F-002). Off: one-dish requests the owner prices' },
   order_times: { enabled: true, rollout: 100, description: 'Menu orders ask when to collect or deliver, from the site\'s opening hours after the preparation time; nothing is ordered while closed (Food F-004). Off: no time asked' },
   catering_requests: { enabled: true, rollout: 100, description: 'The Catering request section sends a request with the event date and number of guests, priced by the owner (Food F-006). Off: the section shows nothing' },
+  publish_acknowledgements: { enabled: true, rollout: 100, description: 'Publishing a site needs the owner to confirm each legal or sensitive topic it touches, after reading its guide page (29 Nov 2026). Off: sites publish without it' },
   appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
 } as const satisfies Record<string, FlagDefinition>;
 

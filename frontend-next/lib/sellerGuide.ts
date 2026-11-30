@@ -1,0 +1,139 @@
+/**
+ * sellerGuide.ts — "Rules for your website": the plain-language guide each
+ * "Before you publish" topic links to (owner decision 29 Nov 2026). Builder A.
+ *
+ * DRAFT, awaiting legal review: written from the category audits' research
+ * (note/2026-11-2*-audit/research/market-and-rules.md), with official sources.
+ * Guidance, not legal advice. When a page changes in substance, bump the
+ * topic's version in lib/contentRules.ts (and the server copy) so owners
+ * acknowledge it again.
+ */
+import { TOPICS, type TopicId } from '@/lib/contentRules';
+
+export interface Source { label: string; url: string }
+export interface GuidePage {
+  topic: TopicId; slug: string; title: string; version: number;
+  /** The rule in one or two plain sentences. */
+  rule: string;
+  mustDo: string[];
+  platformDoes: string[];
+  sources: Source[];
+}
+
+export const GUIDE_STATUS = 'Draft – awaiting legal review';
+export const GUIDE_UPDATED = '29 November 2026';
+export const NOT_LEGAL_ADVICE = 'This guide explains the rules in plain words. It is not legal advice: if you are unsure, ask a lawyer or the authority that licenses your business.';
+
+const S = {
+  p1112: { label: 'Food and Medicine Administration Proclamation No. 1112/2019 (EFDA)', url: 'https://www.efda.gov.et/wp-content/uploads/2020/06/Food-and-Medicine-Administration-Proclamation-1112.pdf' },
+  efdaAds: { label: 'EFDA guideline for control of advertising and promotion (2024)', url: 'https://www.eris.efda.gov.et/assets/pdf/2024.01.11%20Guideline%20for%20control%20of%20advertising%20and%20promotion.pdf' },
+  p759: { label: 'Advertisement Proclamation No. 759/2012 (summary)', url: 'https://leap.unep.org/en/countries/et/national-legislation/advertisement-proclamation-no-7592012' },
+  d1134: { label: 'The Reporter: Ministry of Health bans patient testimonials (Directive 1134/2026)', url: 'https://www.thereporterethiopia.com/50740/' },
+  p1321: { label: 'Personal Data Protection Proclamation No. 1321/2024 (guide)', url: 'https://www.mondaq.com/privacy-protection/1766200/ethiopian-personal-data-protection-law-proclamation-13212024-business-compliance-guide' },
+  tobacco: { label: 'Tobacco Control Laws: Ethiopia sales restrictions', url: 'https://tobaccocontrollaws.org/legislation/ethiopia/sales-restrictions' },
+  alcohol: { label: 'Africanews: Ethiopia regulates sale and advertising of alcohol (2019)', url: 'https://www.africanews.com/2019/04/10/ethiopia-passes-tough-law-regulating-sale-and-advertising-of-alcohol/' },
+  minamata: { label: 'UNEP: mercury in cosmetics (Minamata Convention)', url: 'https://minamataconvention.org/sites/default/files/documents/information_document/UNEP-MC-COP6-INF08-Cosmetics-Report_English.pdf' },
+  agreement: { label: 'Nodbusiness Service Agreement', url: '/service-agreement' },
+  privacy: { label: 'Nodbusiness Privacy Policy', url: '/privacy' },
+};
+
+const PAGES: Array<Omit<GuidePage, 'slug' | 'title' | 'version'>> = [
+  { topic: 'responsibility',
+    rule: 'Everything on your website — words, prices, photos, offers and promises — is your statement to your customers. Nodbusiness hosts your site and gives you tools; you are responsible for what you publish and for delivering what you sell.',
+    mustDo: ['Check that every fact, price and promise on your site is true and up to date.', 'Hold the licences your business needs, and keep them valid.', 'Remove anything you are asked to remove by a customer, an authority or Nodbusiness.', 'Read the guide pages for each topic your site touches before you publish.'],
+    platformDoes: ['Shows you, before you publish, which topics your site touches and links each to its guide.', 'Keeps a record that you read and accepted each topic.', 'May hide content that breaks the law or the Service Agreement.'],
+    sources: [S.agreement, S.privacy] },
+  { topic: 'claims',
+    rule: 'Advertising must not be false or misleading. Claims that you are "the best" or "No. 1", promised results, cures and guarantees need to be true and provable; in health, medicine and cosmetics many such claims are not allowed at all.',
+    mustDo: ['Describe what you do, not results you cannot promise.', 'Do not call yourself "best", "No. 1" or "first choice" unless you can prove it.', 'Only offer a guarantee or "money back" you will always honour.'],
+    platformDoes: ['Warns you while you type wording that is often a problem, and lists it before you publish.', 'Starter templates never put claims in your mouth.'],
+    sources: [S.p759, S.efdaAds, S.p1112] },
+  { topic: 'health',
+    rule: 'Health businesses may not publish testimonials about treatment results, cure claims or superiority slogans (Ministry of Health Directive No. 1134/2026, as reported). Health information about patients is sensitive personal data.',
+    mustDo: ['Do not publish patient stories about results or before/after treatment photos.', 'Show your licence and who issued it.', 'Never ask patients for health details through your website.'],
+    platformDoes: ['Reviews on health businesses describe the service only; result wording is refused.', 'The booking form asks no health details and says so.'],
+    sources: [S.d1134, S.p1321, S.efdaAds] },
+  { topic: 'medical_adjacent',
+    rule: 'Weight-loss, body-sculpting and cosmetic dental treatments follow the health rules: no promised weight or body results, no result testimonials.',
+    mustDo: ['Do not promise kilos lost, inches off or a new smile.', 'Start with a consultation and explain the options honestly.', 'Show your licence and qualifications.'],
+    platformDoes: ['Reviews describe the service only; weight-result wording is refused.', 'Templates for these types have no before & after section.'],
+    sources: [S.d1134, S.efdaAds] },
+  { topic: 'alcohol',
+    rule: 'Alcohol advertising is restricted under Proclamation No. 1112/2019. Alcohol may be sold only to adults.',
+    mustDo: ['List drinks plainly: name, size and price.', 'No happy hours, free drinks, "two for one" or discounts on alcohol.', 'Sell and deliver alcohol only to adults 18 and over; ask for ID.'],
+    platformDoes: ['Adds "Alcohol is sold to adults 18 and over only" where you list alcohol.', 'Templates for alcohol businesses have no offer section.'],
+    sources: [S.p1112, S.alcohol] },
+  { topic: 'tobacco',
+    rule: 'The sale of shisha is banned under Proclamation No. 1112/2019. Tobacco products may be sold only to adults 21 and over, and smoking is banned in public places.',
+    mustDo: ['Do not offer or advertise shisha.', 'Do not advertise tobacco.'],
+    platformDoes: ['There is no shisha business type; templates never mention shisha.'],
+    sources: [S.p1112, S.tobacco] },
+  { topic: 'cosmetics',
+    rule: 'Cosmetics must be registered or notified with the Ethiopian Food and Drug Authority before they are sold. Mercury skin-lightening products are banned.',
+    mustDo: ['Sell only registered products.', 'Do not advertise skin lightening, whitening or bleaching.', 'Do not promise permanent or medical results.'],
+    platformDoes: ['Warns you about lightening and result wording while you type.'],
+    sources: [S.p1112, S.minamata, S.efdaAds] },
+  { topic: 'client_photos',
+    rule: 'A photo of a client is their personal data (Proclamation No. 1321/2024). You need their permission to post it, and they can ask you to take it down.',
+    mustDo: ['Ask each client before posting a photo of them, and keep their answer.', 'Remove a photo as soon as the client asks.', 'Avoid faces when you can show the work without them.'],
+    platformDoes: ['Reminds you in the photo editors.'],
+    sources: [S.p1321, S.privacy] },
+  { topic: 'team',
+    rule: 'Your team\'s photos and full names are their personal data. Show them only with their agreement.',
+    mustDo: ['Ask each person before showing their photo or full name.', 'Remove them when they leave or ask.'],
+    platformDoes: ['Booking staff need only a display name, such as a first name.'],
+    sources: [S.p1321] },
+  { topic: 'bookings',
+    rule: 'When people book a time, they rely on it. Say clearly how they pay and how they cancel, and keep the times you offer.',
+    mustDo: ['Keep your booking hours and closed times up to date.', 'Write your cancellation and late-arrival rule on your site.', 'Mark bookings attended or no-show honestly.'],
+    platformDoes: ['Sends reminders and private booking links; never books the same place twice.'],
+    sources: [S.agreement, S.p1321] },
+  { topic: 'deposits',
+    rule: 'A deposit is money a customer pays you to hold a time. They pay you directly; Nodbusiness never holds it.',
+    mustDo: ['Say on your site when you keep a deposit and when you return it.', 'Confirm a deposit in Orders only when you have received it.', 'Return deposits you promised to return.'],
+    platformDoes: ['Releases the time if you do not confirm the deposit in time, and tells the customer.'],
+    sources: [S.agreement] },
+  { topic: 'gift_cards',
+    rule: 'A gift card or package is a promise of value. Honour the amount, the visits and the expiry date you sold.',
+    mustDo: ['Say what the card or package can be used for.', 'Redeem codes honestly at the visit.', 'Honour cards you sold even if you change your prices.'],
+    platformDoes: ['Issues a code only when you confirm the payment, and never lets a card be overdrawn.'],
+    sources: [S.agreement] },
+  { topic: 'offers',
+    rule: 'An offer must be real: a real price and a real end date. A "was" price must be a price you really charged.',
+    mustDo: ['Show only discounts you really give.', 'Set an end date, and end the offer when you said.'],
+    platformDoes: ['Hides an offer from visitors after its last day.'],
+    sources: [S.p759] },
+  { topic: 'newsletter',
+    rule: 'Email people only if they signed up, and let them leave (Proclamation No. 1321/2024).',
+    mustDo: ['Do not add people who did not sign up.', 'Stop writing to anyone who asks.'],
+    platformDoes: ['Collects sign-ups with their permission and shows them only to you.'],
+    sources: [S.p1321, S.privacy] },
+  { topic: 'food',
+    rule: 'Food businesses need a valid licence. Labels such as "fasting" or "contains nuts" are your own statement to customers, and food must not be sold with health or cure claims.',
+    mustDo: ['Keep labels accurate; if unsure, leave a label off and say "ask us".', 'Do not claim that food cures, detoxes or boosts immunity.', 'Keep your food-safety licence valid.'],
+    platformDoes: ['Shows your labels as you wrote them; Nodbusiness does not check or certify them.'],
+    sources: [S.p1112] },
+  { topic: 'real_estate',
+    rule: 'List only real properties that are available, with honest prices and conditions.',
+    mustDo: ['Remove a property when it is sold or let.', 'Say whether a price is fixed or negotiable.', 'Show your licence where one is required.'],
+    platformDoes: ['Large orders are arranged with you directly, never paid through a Buy button.'],
+    sources: [S.p759] },
+  { topic: 'pharmacy',
+    rule: 'Medicines are regulated by the Ethiopian Food and Drug Authority. Prescription medicines may not be sold or advertised to the public without a prescription.',
+    mustDo: ['Do not list prescription-only medicines for online order.', 'Sell only registered products from a licensed pharmacy.'],
+    platformDoes: ['Templates never make claims about medicines.'],
+    sources: [S.p1112, S.efdaAds] },
+  { topic: 'payments',
+    rule: 'Customers pay you directly, by transfer, on collection or on delivery. Nodbusiness never receives their money.',
+    mustDo: ['Keep your payment details correct.', 'Confirm a payment in Orders only when you have it.', 'Deliver what was paid for, or return the money.'],
+    platformDoes: ['Shows your payment details only to customers with an order, and the full price before they order.'],
+    sources: [S.agreement] },
+];
+
+export const GUIDE: readonly GuidePage[] = PAGES.map((p) => {
+  const topic = TOPICS.find((t) => t.id === p.topic)!;
+  return { ...p, slug: topic.slug, title: topic.title, version: topic.version };
+});
+
+export const guideBySlug = (slug: string) => GUIDE.find((g) => g.slug === slug);
+export const guideHref = (topic: TopicId) => `/guide/${TOPICS.find((t) => t.id === topic)?.slug ?? ''}`;
