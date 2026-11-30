@@ -10,6 +10,7 @@ import { Send, Check, X, Pencil, ImagePlus } from 'lucide-react';
 import EmojiInsertButton from '@/components/ui/EmojiInsertButton';
 import { cn } from '@/lib/utils';
 import { enterSends } from '@/lib/chatRules';
+import { useTranslation } from 'react-i18next';
 
 const MAX_LENGTH = 4000;
 const draftKey = (id: string) => `nodbusiness:chat-draft:${id}`;
@@ -39,6 +40,7 @@ export interface ComposerProps {
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
   conversationId, replyTo, editing, uploading, extras, onSend, onSaveEdit, onCancelReply, onCancelEdit, onTyping, onPickPhotos, onFocus,
 }, ref) {
+  const { t } = useTranslation();
   const [text, setText] = useState('');
   const [editText, setEditText] = useState('');
   const box = useRef<HTMLTextAreaElement | null>(null);
@@ -95,7 +97,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
             <p className="text-xs font-semibold text-primary">Reply to {replyTo.name}</p>
             <p className="truncate text-xs text-muted-foreground">{replyTo.text}</p>
           </div>
-          <button type="button" onClick={onCancelReply} aria-label="Cancel reply" className="inline-flex size-9 items-center justify-center rounded-full hover:bg-secondary">
+          <button type="button" onClick={onCancelReply} aria-label={t('messages.cancelReply')} className="inline-flex size-9 items-center justify-center rounded-full hover:bg-secondary">
             <X className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </button>
         </div>
@@ -103,8 +105,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
       {editing && (
         <div className="flex items-center gap-2 border-b border-border/20 bg-primary-subtle px-4 py-2">
           <Pencil className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <p className="flex-1 text-xs font-semibold text-primary-subtle-foreground">Editing message</p>
-          <button type="button" onClick={onCancelEdit} aria-label="Cancel edit" className="inline-flex size-9 items-center justify-center rounded-full hover:bg-primary-subtle">
+          <p className="flex-1 text-xs font-semibold text-primary-subtle-foreground">{t('messages.editing')}</p>
+          <button type="button" onClick={onCancelEdit} aria-label={t('messages.cancelEdit')} className="inline-flex size-9 items-center justify-center rounded-full hover:bg-primary-subtle">
             <X className="h-4 w-4 text-primary" aria-hidden="true" />
           </button>
         </div>
@@ -125,7 +127,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
         />
         {!editing && (
           <button data-page-guide="chat-attachments" type="button" onClick={() => files.current?.click()} disabled={Boolean(uploading)}
-            aria-label="Send photos" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary/10 disabled:opacity-40">
+            aria-label={t('messages.sendPhotos')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary/10 disabled:opacity-40">
             <ImagePlus className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
@@ -134,8 +136,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
             ref={box}
             value={value}
             rows={1}
-            aria-label={editing ? 'Edit message' : 'Message'}
-            placeholder={editing ? 'Edit message' : 'Message'}
+            aria-label={editing ? t('messages.editMessage') : t('businessFeed.message')}
+            placeholder={editing ? t('messages.editMessage') : t('businessFeed.message')}
             maxLength={MAX_LENGTH}
             onChange={(e) => change(e.target.value)}
             onFocus={onFocus}
@@ -151,7 +153,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
           type="button"
           onClick={submit}
           disabled={!hasContent}
-          aria-label={editing ? 'Save edit' : 'Send message'}
+          aria-label={editing ? t('messages.saveEdit') : t('messages.sendMessage')}
           className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all duration-150',
             hasContent ? 'scale-100 opacity-100' : 'scale-90 opacity-40')}
         >

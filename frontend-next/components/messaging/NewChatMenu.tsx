@@ -3,8 +3,10 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { Menu, Users, Radio, ShieldCheck } from "lucide-react";
 import CreateGroupDialog from "@/components/messaging/CreateGroupDialog";
+import { useTranslation } from 'react-i18next';
 
 export default function NewChatMenu({ onCreated }: { user?: unknown; contacts?: unknown; onCreated?: () => void }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [groupOpen, setGroupOpen] = useState(false);
   const [channelOpen, setChannelOpen] = useState(false);
@@ -21,7 +23,7 @@ export default function NewChatMenu({ onCreated }: { user?: unknown; contacts?: 
       <div className="relative" ref={ref}>
         <button
           type="button"
-          aria-label="New group or channel"
+          aria-label={t('messages.newGroupOrChannel')}
           aria-expanded={open}
           onClick={() => setOpen(o => !o)}
           className="size-11 rounded-full flex items-center justify-center hover:bg-secondary transition-colors text-primary"

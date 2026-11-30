@@ -7,14 +7,15 @@
 import Link from 'next/link';
 import { ClipboardList, Package, ShoppingBag, Store } from 'lucide-react';
 import SafeImage from '@/components/ui/SafeImage';
+import { useTranslation } from 'react-i18next';
 
 export interface ContextCardData { kind: 'product' | 'order' | 'showroom' | 'quote'; id?: string; title: string; image?: string | null; url?: string; status?: string }
 
 const META = {
-  product: { label: 'Product', Icon: ShoppingBag },
-  order: { label: 'Order', Icon: Package },
-  showroom: { label: 'Showroom', Icon: Store },
-  quote: { label: 'Quote request', Icon: ClipboardList },
+  product: { label: 'messages.ctx.product', Icon: ShoppingBag },
+  order: { label: 'messages.ctx.order', Icon: Package },
+  showroom: { label: 'messages.ctx.showroom', Icon: Store },
+  quote: { label: 'messages.ctx.quote', Icon: ClipboardList },
 } as const;
 
 export function parseContextCard(content: string): ContextCardData | null {
@@ -25,6 +26,7 @@ export function parseContextCard(content: string): ContextCardData | null {
 }
 
 export default function ContextCard({ content, mine }: { content: string; mine?: boolean }) {
+  const { t } = useTranslation();
   const card = parseContextCard(content);
   if (!card) return null;
   const { label, Icon } = META[card.kind];
@@ -38,14 +40,14 @@ export default function ContextCard({ content, mine }: { content: string; mine?:
       </div>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-          <Icon className="h-3 w-3" aria-hidden="true" />{label}{status}
+          <Icon className="h-3 w-3" aria-hidden="true" />{t(label)}{status}
         </p>
         <p className="truncate text-sm font-semibold text-foreground">{card.title}</p>
-        {card.url && <p className="text-xs font-medium text-primary">View</p>}
+        {card.url && <p className="text-xs font-medium text-primary">{t('common.view')}</p>}
       </div>
     </div>
   );
   return card.url
-    ? <Link href={card.url} aria-label={`${label}: ${card.title}. View`} className="block">{body}</Link>
-    : <div role="note" aria-label={`${label}: ${card.title}`}>{body}</div>;
+    ? <Link href={card.url} aria-label={t('messages.ctx.linkLabel', { kind: t(label), title: card.title })} className="block">{body}</Link>
+    : <div role="note" aria-label={t('messages.ctx.noteLabel', { kind: t(label), title: card.title })}>{body}</div>;
 }

@@ -6,18 +6,19 @@
  */
 import React, { useEffect, useState } from 'react';
 import { Pin } from 'lucide-react';
+import { tx } from '@/lib/tx';
 
 export interface PinnedPreview { id: string; text: string }
 
 /** Short one-line preview of a message for the bar. */
 export function pinPreviewText(m: { type?: string; content?: unknown } | undefined): string {
-  if (!m) return 'Pinned message';
-  if (m.type === 'image') return 'Photo';
-  if (m.type === 'file') return 'File';
-  if (m.type === 'product') return 'Product';
-  if (m.type === 'order_update') return 'Order update';
+  if (!m) return tx('messages.pinned', 'Pinned message');
+  if (m.type === 'image') return tx('messages.photo', 'Photo');
+  if (m.type === 'file') return tx('messages.file', 'File');
+  if (m.type === 'product') return tx('messages.ctx.product', 'Product');
+  if (m.type === 'order_update') return tx('messages.orderUpdate', 'Order update');
   const text = typeof m.content === 'string' ? m.content.trim() : '';
-  return text || 'Pinned message';
+  return text || tx('messages.pinned', 'Pinned message');
 }
 
 export default function PinnedBar({ pins, onJump }: {

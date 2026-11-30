@@ -5,6 +5,7 @@ import { Forward, X, Users, Radio } from 'lucide-react';
 import client from '@/lib/api/client';
 import { chatTitle, chatAvatar, type ChatSummary } from '@/lib/chatDisplay';
 import { messagePreview, type ChatMessage } from '@/lib/chatRules';
+import { useTranslation } from 'react-i18next';
 
 export default function ForwardDialog({ message, currentChatId, me, onForward, onClose }: {
   message: ChatMessage;
@@ -13,6 +14,7 @@ export default function ForwardDialog({ message, currentChatId, me, onForward, o
   onForward: (targetId: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [chats, setChats] = useState<ChatSummary[] | null>(null);
   const [q, setQ] = useState('');
   const search = useRef<HTMLInputElement | null>(null);
@@ -36,22 +38,22 @@ export default function ForwardDialog({ message, currentChatId, me, onForward, o
 
   return (
     <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Forward message" onClick={(e) => e.stopPropagation()}
+      <div role="dialog" aria-modal="true" aria-label={t('messages.forward')} onClick={(e) => e.stopPropagation()}
         className="flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-sm sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-border/30 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
-          <p className="flex items-center gap-2 text-sm font-semibold"><Forward className="h-4 w-4 text-primary" aria-hidden="true" />Forward to…</p>
-          <button type="button" onClick={onClose} aria-label="Close" className="inline-flex size-10 items-center justify-center rounded-full hover:bg-secondary">
+          <p className="flex items-center gap-2 text-sm font-semibold"><Forward className="h-4 w-4 text-primary" aria-hidden="true" />{t('messages.forwardTo')}</p>
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="inline-flex size-10 items-center justify-center rounded-full hover:bg-secondary">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         <p className="mx-4 mt-3 line-clamp-2 rounded-xl bg-secondary/50 px-3 py-2 text-sm">{messagePreview(message)}</p>
         <div className="px-4 pt-3">
-          <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" aria-label="Search chats"
+          <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('messages.searchChats')} aria-label={t('messages.searchChats')}
             className="h-10 w-full rounded-full bg-secondary/60 px-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-          {chats === null && <li className="py-6 text-center text-sm text-muted-foreground" role="status">Loading chats…</li>}
-          {chats !== null && shown.length === 0 && <li className="py-6 text-center text-sm text-muted-foreground">No other chats</li>}
+          {chats === null && <li className="py-6 text-center text-sm text-muted-foreground" role="status">{t('messages.loadingChats')}</li>}
+          {chats !== null && shown.length === 0 && <li className="py-6 text-center text-sm text-muted-foreground">{t('messages.noOtherChats')}</li>}
           {shown.map((c) => {
             const title = chatTitle(c, me);
             const avatar = chatAvatar(c);

@@ -15,6 +15,7 @@ import ContextCard from '@/components/messaging/ContextCard';
 import { fmtTime } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import type { ChatMessage } from '@/lib/chatRules';
+import { useTranslation } from 'react-i18next';
 
 type Tick = React.ComponentProps<typeof MessageTicks>['tick'];
 
@@ -51,6 +52,7 @@ export default function MessageBubble({
   onRetry: (msg: ChatMessage) => void;
   onQuoteClick?: (id: string) => void;
 }) {
+  const { t } = useTranslation();
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelPress = () => { if (pressTimer.current) { clearTimeout(pressTimer.current); pressTimer.current = null; } };
 
@@ -95,7 +97,7 @@ export default function MessageBubble({
           <button
             type="button"
             onClick={() => onOpenActions(msg)}
-            aria-label="Message actions"
+            aria-label={t('messages.actions')}
             className="absolute end-1 top-1 z-10 hidden h-6 w-6 items-center justify-center rounded-full bg-card/90 text-muted-foreground shadow-sm opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:flex"
           >
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -112,8 +114,8 @@ export default function MessageBubble({
           )}
 
           {msg.type === 'image' ? (
-            <button type="button" onClick={() => msg.content && onOpenPhoto(msg.content)} aria-label="Open photo" className="block">
-              <SafeImage fill={false} src={msg.content ?? ''} alt="Photo" width={320} height={240} className="block h-auto max-h-72 w-full rounded-xl object-cover" />
+            <button type="button" onClick={() => msg.content && onOpenPhoto(msg.content)} aria-label={t('messages.openPhoto')} className="block">
+              <SafeImage fill={false} src={msg.content ?? ''} alt={t('messages.photo')} width={320} height={240} className="block h-auto max-h-72 w-full rounded-xl object-cover" />
             </button>
           ) : msg.type === 'product' ? (
             <ProductMessageBubble metadata={msg.metadata ?? {}} isMe={isMe} />
@@ -124,7 +126,7 @@ export default function MessageBubble({
           )}
 
           <div className={cn('flex items-center justify-end gap-1', msg.type === 'image' ? 'px-2 pb-1' : '-mb-0.5 mt-0.5')}>
-            {msg.edited && <span className="text-[10px] italic text-muted-foreground">edited</span>}
+            {msg.edited && <span className="text-[10px] italic text-muted-foreground">{t('messages.edited')}</span>}
             <span className="text-[10px] text-muted-foreground">{fmtTime(msg.created_at)}</span>
             {isMe && <MessageTicks tick={failed ? 'failed' : waiting ? 'sending' : tick} />}
           </div>

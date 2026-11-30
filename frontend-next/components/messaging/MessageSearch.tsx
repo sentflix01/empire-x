@@ -5,6 +5,7 @@ import { Search, X } from 'lucide-react';
 import client from '@/lib/api/client';
 import { fmtTime } from '@/lib/date';
 import { parseISO } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 
 interface SearchMessage {
   id: string;
@@ -30,6 +31,7 @@ interface MessageSearchProps {
 
 /** Full-text message search panel. Debounces input 300 ms before querying. */
 export default function MessageSearch({ conversationId, onClose }: MessageSearchProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchMessage[]>([]);
@@ -61,7 +63,7 @@ export default function MessageSearch({ conversationId, onClose }: MessageSearch
         setResults(data.messages ?? []);
         setError(null);
       } catch {
-        setError('Search failed. Please try again.');
+        setError(t('messages.searchFailed'));
         setResults([]);
       } finally {
         setLoading(false);
@@ -71,7 +73,7 @@ export default function MessageSearch({ conversationId, onClose }: MessageSearch
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [query, conversationId]);
+  }, [query, conversationId, t]);
 
   const handleResultClick = (msg: SearchMessage) => {
     router.push(`/messages/${msg.conversation_id}?msg=${msg.id}`);
@@ -95,14 +97,14 @@ export default function MessageSearch({ conversationId, onClose }: MessageSearch
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search messages…"
+            placeholder={t('messages.searchPlaceholder')}
             className="w-full h-10 ps-10 pe-4 rounded-xl text-sm outline-none bg-secondary text-foreground border border-border"
           />
         </div>
         <button
           onClick={onClose}
           className="size-11 rounded-xl flex items-center justify-center transition-colors shrink-0 bg-secondary text-foreground"
-          aria-label="Close search"
+          aria-label={t('messages.closeSearch')}
         >
           <X className="w-4 h-4" />
         </button>
@@ -142,7 +144,7 @@ export default function MessageSearch({ conversationId, onClose }: MessageSearch
             )}
             {/* Message content snippet */}
             <p className="text-sm truncate text-foreground">
-              {msg.type === 'image' ? '📷 Photo' : snippet(msg.content ?? '')}
+              {msg.type === 'image' ? t('messages.photoPreview') : snippet(msg.content ?? '')}
             </p>
             {/* Timestamp */}
             <p className="text-[11px] mt-0.5 text-muted-foreground">

@@ -5,6 +5,7 @@
  * the business box; it used to filter a list that never holds those chats).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@/lib/i18n';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import React from 'react';
 

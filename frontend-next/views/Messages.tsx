@@ -8,8 +8,10 @@ import { MessageCircle } from 'lucide-react';
 import Inbox from '@/components/messaging/Inbox';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useSplitMessages } from '@/lib/useMediaQuery';
+import { useTranslation } from 'react-i18next';
 
 function Messages() {
+  const { t } = useTranslation();
   const split = useSplitMessages();
   if (split) {
     return (
@@ -17,8 +19,8 @@ function Messages() {
         <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/15 text-primary" aria-hidden="true">
           <MessageCircle className="h-7 w-7" />
         </span>
-        <p className="text-sm font-semibold">Choose a chat</p>
-        <p className="max-w-xs text-xs text-muted-foreground">Pick a conversation on the left, or start a new message.</p>
+        <p className="text-sm font-semibold">{t('messages.chooseChat')}</p>
+        <p className="max-w-xs text-xs text-muted-foreground">{t('messages.chooseChatHint')}</p>
       </div>
     );
   }
