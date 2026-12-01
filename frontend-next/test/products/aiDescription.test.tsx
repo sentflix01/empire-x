@@ -4,6 +4,7 @@
  * setup instructions to sellers.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@/lib/i18n';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import client from '@/lib/api/client';
 import React from 'react';

@@ -89,10 +89,7 @@ vi.mock('@/lib/AuthContext', () => ({
 }));
 
 // ─── Mock react-i18next ───────────────────────────────────────────────────────
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-  initReactI18next: { type: '3rdParty', init: vi.fn() },
-}));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 // ─── Mock sonner ─────────────────────────────────────────────────────────────
 vi.mock('sonner', () => ({

@@ -14,6 +14,7 @@ import { useCart } from "@/lib/CartContext";
 import ShareButton from "@/components/ui/ShareButton";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
 import { toast } from "sonner";
+import { Trans, useTranslation } from "react-i18next";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequired';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
@@ -23,6 +24,7 @@ import { useStartChat } from '@/lib/messaging';
 type PublicProduct = Record<string, unknown>;
 
 function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProduct | null }) {
+  const { t } = useTranslation();
   const params = useParams();
   const idParam = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const id = typeof idParam === 'string' ? idParam : '';
@@ -111,21 +113,21 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
       if (wishlisted) {
         await client.delete(`/api/wishlists/${id}`);
         setWishlisted(false);
-        toast.success("Removed from wishlist");
+        toast.success(t('product.wishlistRemoved'));
       } else {
         await client.post("/api/wishlists", { product_id: id });
         setWishlisted(true);
-        toast.success("Added to wishlist! ❤️");
+        toast.success(t('product.wishlistAdded'));
       }
     } catch (e) {
-      toast.error(apiErrorMessage(e, "Failed to update wishlist"));
+      toast.error(apiErrorMessage(e, t('product.wishlistFailed')));
     }
     setWishlistLoading(false);
   };
 
   const handleSetAlert = async () => {
     const price = parseFloat(alertInput);
-    if (!alertInput || isNaN(price) || price <= 0) { toast.error("Enter a valid target price"); return; }
+    if (!alertInput || isNaN(price) || price <= 0) { toast.error(t('product.alertInvalid')); return; }
     setAlertSaving(true);
     try {
       await client.post("/api/wishlists/price-alerts", { product_id: id, target_price: price });
@@ -133,9 +135,9 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
       setAlertTarget(String(price));
       setShowAlertForm(false);
       setAlertInput("");
-      toast.success(`🔔 Alert set! We'll notify you when price drops to ${price.toLocaleString()} ${product?.currency || "USD"}`);
+      toast.success(t('product.alertSet', { price: `${price.toLocaleString()} ${product?.currency || "ETB"}` }));
     } catch (e) {
-      toast.error(apiErrorMessage(e, "Failed to set alert"));
+      toast.error(apiErrorMessage(e, t('product.alertFailed')));
     }
     setAlertSaving(false);
   };
@@ -144,13 +146,13 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
     try {
       await client.delete(`/api/wishlists/price-alerts/${id}`);
       setAlertActive(false); setAlertTarget(""); setShowAlertForm(false);
-      toast.success("Price alert removed");
-    } catch { toast.error("Failed to remove alert"); }
+      toast.success(t('product.alertRemoved'));
+    } catch { toast.error(t('product.alertRemoveFailed')); }
   };
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
   if (!product && signInRequired) return <SignInRequired />;
-  if (!product) return <div className="text-center py-20"><p>Product not found</p></div>;
+  if (!product) return <div className="text-center py-20"><p>{t('product.notFound')}</p></div>;
 
   const images: string[] = (() => {
     try {
@@ -166,12 +168,12 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
   return (
     <div data-page-guide="product-title" className="max-w-2xl mx-auto">
       <button onClick={() => router.back()} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors">
-        <ArrowLeft className="w-4 h-4" /> Back
+        <ArrowLeft className="w-4 h-4" /> {t('common.back')}
       </button>
 
       {user?.id === product.seller_id && (
         <div className="flex justify-end mb-2">
-          <Button size="sm" variant="outline" className="rounded-full" onClick={() => router.push(`/products/edit?id=${encodeURIComponent(product.id)}`)}>Edit Product</Button>
+          <Button size="sm" variant="outline" className="rounded-full" onClick={() => router.push(`/products/edit?id=${encodeURIComponent(product.id)}`)}>{t('product.edit')}</Button>
         </div>
       )}
 
@@ -185,7 +187,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
           )}
           {!inStock && (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-              <Badge className="text-base px-4 py-1.5 bg-black/70 text-white border-0">Out of Stock</Badge>
+              <Badge className="text-base px-4 py-1.5 bg-black/70 text-white border-0">{t('product.outOfStock')}</Badge>
             </div>
           )}
         </div>
@@ -195,7 +197,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
           <div className="flex gap-2 p-3 overflow-x-auto">
             {images.map((img, i) => (
               <button key={i} onClick={() => setSelectedImage(i)} className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all relative ${i === selectedImage ? "border-primary" : "border-transparent opacity-60 hover:opacity-100"}`}>
-                <Image src={img} alt={`${product.title} thumbnail`} fill className="object-cover" unoptimized />
+                <Image src={img} alt={t('product.thumbnail', { title: product.title })} fill className="object-cover" unoptimized />
               </button>
             ))}
           </div>
@@ -207,7 +209,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
             <div className="flex-1 min-w-0">
               <h1 className="font-display text-xl font-bold leading-tight">{product.title}</h1>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                {product.category && <Badge variant="secondary">{product.category}</Badge>}
+                {product.category && <Badge variant="secondary">{t(`marketplace.categories.${String(product.category).toLowerCase()}`, { defaultValue: product.category })}</Badge>}
                 {product.condition && <Badge variant="outline" className="text-xs">{product.condition}</Badge>}
               </div>
             </div>
@@ -219,9 +221,9 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
 
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <span className={`font-medium ${inStock ? "text-success" : "text-destructive"}`}>
-              {inStock ? (product.stock ? `${product.stock} in stock` : "In stock") : "Out of stock"}
+              {inStock ? (product.stock ? t('product.stockCount', { count: product.stock }) : t('product.inStock')) : t('product.outOfStockShort')}
             </span>
-            {product.view_count > 0 && <span>{product.view_count} views</span>}
+            {product.view_count > 0 && <span>{t('product.views', { count: product.view_count })}</span>}
             {Number(product.average_rating) > 0 && (
               <span className="flex items-center gap-0.5">
                 <Star className="w-3 h-3 text-rating fill-rating" />
@@ -251,7 +253,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold truncate">{seller.display_name}</p>
-                  <p className="text-xs text-muted-foreground">{seller.headline || "Seller on Nodbusiness"}</p>
+                  <p className="text-xs text-muted-foreground">{seller.headline || t('product.sellerOnNodbusiness')}</p>
                 </div>
               </Link>
               {String(user?.id) !== String(product.seller_id) && (
@@ -262,36 +264,36 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                     userId: product.seller_id,
                     context: product.business_id ? { kind: 'product', id: product.id } : undefined,
                   })}>
-                  <MessageCircle className="w-4 h-4 mr-1" aria-hidden="true" />Message seller
+                  <MessageCircle className="w-4 h-4 mr-1" aria-hidden="true" />{t('orders.messageSeller')}
                 </Button>
               )}
             </div>
           )}
 
           <div className="flex gap-3 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-success" /> Pay the seller directly</div>
+            <div className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-success" /> {t('checkout.payDirectly')}</div>
           </div>
 
           <div className="flex gap-2 pt-1">
             {user?.id !== product.seller_id && (
               <Button onClick={() => setPurchaseItem(product)} disabled={!inStock}
                 className="flex-1 h-11 rounded-full bg-brand-secondary hover:bg-brand-secondary/90 font-semibold">
-                <Zap className="w-4 h-4 mr-2" /> Buy Now
+                <Zap className="w-4 h-4 mr-2" /> {t('marketplace.buyNow')}
               </Button>
             )}
             {user && (
               <Button onClick={() => addItem(product.id)} disabled={!inStock} variant="outline"
                 className="flex-1 h-11 rounded-full border-primary/30 text-primary hover:bg-primary-subtle font-semibold">
-                <ShoppingCart className="w-4 h-4 mr-2" /> Add to Cart
+                <ShoppingCart className="w-4 h-4 mr-2" /> {t('marketplace.addToCart')}
               </Button>
             )}
             <Button variant="outline" size="icon"
               className={`h-11 w-11 rounded-full transition-colors ${wishlisted ? "text-destructive border-destructive/30 bg-destructive-subtle" : ""}`}
               onClick={handleWishlist} disabled={wishlistLoading}
-              aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={wishlisted}>
+              aria-label={wishlisted ? t('product.wishlistRemove') : t('product.wishlistAdd')} aria-pressed={wishlisted}>
               <Heart className={`w-4 h-4 ${wishlisted ? "fill-current" : ""}`} aria-hidden="true" />
             </Button>
-            <ShareButton title={product.title} text={product.description?.slice(0, 100)} url={typeof window !== 'undefined' ? window.location.href : `${process.env.NEXT_PUBLIC_APP_URL || ''}/products/${id}`} size="md" label="Share" />
+            <ShareButton title={product.title} text={product.description?.slice(0, 100)} url={typeof window !== 'undefined' ? window.location.href : `${process.env.NEXT_PUBLIC_APP_URL || ''}/products/${id}`} size="md" label={t('common.share')} />
           </div>
 
           {/* Price Alert */}
@@ -301,9 +303,9 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-primary-subtle border border-primary/30">
                   <Bell className="w-4 h-4 text-primary shrink-0" />
                   <p className="text-xs text-primary flex-1">
-                    Alert active — notifying you when price drops to <strong>{parseFloat(alertTarget).toLocaleString()} {product.currency || "ETB"}</strong>
+                    <Trans i18nKey="product.alertActive" values={{ price: `${parseFloat(alertTarget).toLocaleString()} ${product.currency || "ETB"}` }} components={{ b: <strong /> }} />
                   </p>
-                  <button onClick={handleRemoveAlert} className="text-xs text-warning hover:text-destructive font-medium transition-colors">Remove</button>
+                  <button onClick={handleRemoveAlert} className="text-xs text-warning hover:text-destructive font-medium transition-colors">{t('product.alertRemove')}</button>
                 </div>
               ) : showAlertForm ? (
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-secondary/40 border border-border/50">
@@ -312,22 +314,22 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                     type="number"
                     value={alertInput}
                     onChange={e => setAlertInput(e.target.value)}
-                    placeholder={`Target price (${product.currency || "ETB"})`}
+                    placeholder={t('product.targetPrice', { currency: product.currency || "ETB" })}
                     className="flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
                     onKeyDown={e => { if (e.key === "Enter") handleSetAlert(); }}
                     autoFocus
                   />
                   <button onClick={handleSetAlert} disabled={alertSaving}
                     className="text-xs font-semibold text-primary hover:text-primary disabled:opacity-50 transition-colors">
-                    {alertSaving ? "Saving…" : "Set"}
+                    {alertSaving ? t('product.saving') : t('product.alertSetButton')}
                   </button>
                   <button onClick={() => { setShowAlertForm(false); setAlertInput(""); }}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors">{t('common.cancel')}</button>
                 </div>
               ) : (
                 <button onClick={() => setShowAlertForm(true)}
                   className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors">
-                  <Bell className="w-3.5 h-3.5" /> Set price drop alert
+                  <Bell className="w-3.5 h-3.5" /> {t('product.alertOpen')}
                 </button>
               )}
             </div>
