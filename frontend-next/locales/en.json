@@ -869,7 +869,17 @@
     "views": "views",
     "remote": "Remote",
     "online": "Online",
-    "businesses": "Businesses"
+    "businesses": "Businesses",
+    "sort": {
+      "relevance": "Most Relevant",
+      "recent": "Most Recent",
+      "distance": "Nearest First",
+      "priceAsc": "Price: Low → High",
+      "priceDesc": "Price: High → Low"
+    },
+    "voice": "Voice search",
+    "min": "Min",
+    "max": "Max"
   },
   "explore": {
     "title": "Explore",
@@ -2502,5 +2512,22 @@
     "codeOrRecovery": "Code from the app or a recovery code",
     "turnOffFull": "Turn off two-factor sign-in",
     "copied": "Copied"
+  },
+  "friendsPage": {
+    "followsError": "Could not load your follows. Follow states may be inaccurate.",
+    "followsToast": "Could not load your follows list.",
+    "suggError": "Could not load suggestions. Please try again.",
+    "mutualError": "Could not load mutual friends. Please try again.",
+    "myFriendsError": "Could not load friends list. Please try again.",
+    "followFailed": "Failed to update follow status",
+    "title": "Friends",
+    "mine": "My Friends",
+    "mineEmpty": "You are not following anyone yet.",
+    "suggestions": "Friend Suggestions",
+    "suggestionsEmpty": "No new suggestions right now.",
+    "mutual": "Mutual Friends",
+    "mutualEmpty": "No mutual friends yet.",
+    "mutualCount_one": "{{count}} mutual",
+    "mutualCount_other": "{{count}} mutual"
   }
 }
