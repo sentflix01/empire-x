@@ -26,34 +26,38 @@ import { MessageCircle, type LucideIcon } from 'lucide-react';
 import { useStartChat } from '@/lib/messaging';
 
 const STATUS_CONFIG: Record<string, { label: string; icon: LucideIcon; color: string }> = {
-  pending:    { label: "Pending",    icon: Clock,        color: "text-warning bg-warning-subtle border-warning/30" },
-  paid:       { label: "Paid",       icon: CheckCircle,  color: "text-success bg-success-subtle border-success/30" },
-  processing: { label: "Processing", icon: Package,      color: "text-primary bg-primary-subtle border-primary/30" },
-  completed:  { label: "Completed",  icon: CheckCircle,  color: "text-muted-foreground bg-secondary border-border" },
-  cancelled:  { label: "Cancelled",  icon: XCircle,      color: "text-destructive bg-destructive-subtle border-destructive/30" },
+  pending:    { label: 'orders.status.pending',    icon: Clock,        color: "text-warning bg-warning-subtle border-warning/30" },
+  paid:       { label: 'orders.status.paid',       icon: CheckCircle,  color: "text-success bg-success-subtle border-success/30" },
+  processing: { label: 'orders.status.processing', icon: Package,      color: "text-primary bg-primary-subtle border-primary/30" },
+  completed:  { label: 'orders.status.completed',  icon: CheckCircle,  color: "text-muted-foreground bg-secondary border-border" },
+  cancelled:  { label: 'orders.status.cancelled',  icon: XCircle,      color: "text-destructive bg-destructive-subtle border-destructive/30" },
   // Direct payment (buyer pays the seller; only the seller confirms)
-  requested:        { label: "Request: price to confirm", icon: Clock, color: "text-primary bg-primary-subtle border-primary/30" },
-  awaiting_payment: { label: "Awaiting payment", icon: Clock,       color: "text-warning bg-warning-subtle border-warning/30" },
-  payment_reported: { label: "Payment reported", icon: Clock,       color: "text-primary bg-primary-subtle border-primary/30" },
-  expired:          { label: "Expired",          icon: XCircle,     color: "text-muted-foreground bg-secondary border-border" },
-  confirmed:        { label: "Confirmed",        icon: CheckCircle, color: "text-success bg-success-subtle border-success/30" },
-  shipped:          { label: "Shipped",          icon: Package,     color: "text-primary bg-primary-subtle border-primary/30" },
-  delivered:        { label: "Delivered",        icon: CheckCircle, color: "text-success bg-success-subtle border-success/30" },
+  requested:        { label: 'orders.status.requested', icon: Clock, color: "text-primary bg-primary-subtle border-primary/30" },
+  awaiting_payment: { label: 'orders.status.awaiting_payment', icon: Clock,       color: "text-warning bg-warning-subtle border-warning/30" },
+  payment_reported: { label: 'orders.status.payment_reported', icon: Clock,       color: "text-primary bg-primary-subtle border-primary/30" },
+  expired:          { label: 'orders.status.expired',          icon: XCircle,     color: "text-muted-foreground bg-secondary border-border" },
+  confirmed:        { label: 'orders.status.confirmed',        icon: CheckCircle, color: "text-success bg-success-subtle border-success/30" },
+  shipped:          { label: 'orders.status.shipped',          icon: Package,     color: "text-primary bg-primary-subtle border-primary/30" },
+  delivered:        { label: 'orders.status.delivered',        icon: CheckCircle, color: "text-success bg-success-subtle border-success/30" },
 };
 
 // Seller next steps, matching the backend SELLER_TRANSITIONS.
 const NEXT_STATUS: Record<string, string> = { pending: "confirmed", paid: "processing", confirmed: "processing", processing: "shipped", shipped: "delivered" };
-const NEXT_LABEL: Record<string, string> = { confirmed: "Confirm order", processing: "Mark as processing", shipped: "Mark as shipped", delivered: "Mark as delivered", completed: "Mark as completed" };
+// Labels are translation keys under orders.next.*
+const NEXT_LABEL = new Set(['confirmed', 'processing', 'shipped', 'delivered', 'completed']);
 
+// Saved in English (the backend stores the step); only the label is translated.
 const DELIVERY_STEPS = ["Packed", "Picked Up", "In Transit", "Out for Delivery", "Delivered"];
+const STEP_KEY: Record<string, string> = { "Packed": "packed", "Picked Up": "pickedUp", "In Transit": "inTransit", "Out for Delivery": "outForDelivery", "Delivered": "delivered" };
 
-const RETURN_REASONS = [
-  "Wrong item received",
-  "Item damaged or defective",
-  "Item not as described",
-  "Changed my mind",
-  "Duplicate order",
-  "Other",
+// Saved in English for the seller; only the label is translated.
+const RETURN_REASONS: [string, string][] = [
+  ["Wrong item received", "wrongItem"],
+  ["Item damaged or defective", "damaged"],
+  ["Item not as described", "notAsDescribed"],
+  ["Changed my mind", "changedMind"],
+  ["Duplicate order", "duplicate"],
+  ["Other", "other"],
 ];
 
 /* ── Delivery Timeline ──────────────────────────────────────────────────── */
@@ -92,7 +96,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
       setUpdates(prev => [...prev, data]);
       setNote(""); setLocation(""); setAdding(false);
     } catch (err) {
-      toast.error(apiErrorMessage(err, "Failed to add delivery update"));
+      toast.error(apiErrorMessage(err, t('orders.failedUpdate')));
     }
     setSaving(false);
   };
@@ -104,12 +108,13 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
   );
 
   const latestStatus = updates[updates.length - 1]?.status;
+  const stepLabel = (s: string) => (STEP_KEY[s] ? t(`orders.step.${STEP_KEY[s]}`) : s);
   const latestIdx    = DELIVERY_STEPS.indexOf(latestStatus ?? "");
 
   return (
     <div className="mt-3 pt-3 border-t border-border/40">
       <p className="text-xs font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
-        <Truck className="w-3.5 h-3.5" /> Delivery Tracking
+        <Truck className="w-3.5 h-3.5" /> {t('orders.deliveryTracking')}
       </p>
 
       {/* Progress steps */}
@@ -126,7 +131,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
               <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${done ? "bg-primary text-white" : "bg-border/40 text-muted-foreground"}`}>
                 {done ? "✓" : i + 1}
               </div>
-              <span className="text-[9px] text-muted-foreground whitespace-nowrap hidden sm:block">{step}</span>
+              <span className="text-[9px] text-muted-foreground whitespace-nowrap hidden sm:block">{stepLabel(step)}</span>
             </div>
           );
         })}
@@ -140,7 +145,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
               <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${i === updates.length - 1 ? "bg-primary" : "bg-border"}`} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold">{u.status}</span>
+                  <span className="text-xs font-semibold">{stepLabel(u.status)}</span>
                   <span className="text-[10px] text-muted-foreground shrink-0">{fromNow(u.created_at)}</span>
                 </div>
                 {u.note && <p className="text-[11px] text-muted-foreground">{u.note}</p>}
@@ -157,13 +162,13 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
 
       {loadFailed && (
         <p role="alert" className="text-xs text-destructive mb-3">
-          Delivery updates could not be loaded.{" "}
-          <button type="button" onClick={load} className="underline font-medium">Try again</button>
+          {t('orders.deliveryLoadFailed')}{" "}
+          <button type="button" onClick={load} className="underline font-medium">{t('orders.tryAgain')}</button>
         </p>
       )}
 
       {!loadFailed && updates.length === 0 && (
-        <p className="text-xs text-muted-foreground mb-3">No delivery updates yet.</p>
+        <p className="text-xs text-muted-foreground mb-3">{t('orders.noDeliveryUpdates')}</p>
       )}
 
       {/* Seller: add update */}
@@ -174,7 +179,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
               onClick={() => setAdding(true)}
               className="flex items-center gap-1.5 text-xs text-primary hover:text-primary font-medium"
             >
-              <Plus className="w-3.5 h-3.5" /> Add update
+              <Plus className="w-3.5 h-3.5" /> {t('orders.addUpdate')}
             </button>
           ) : (
             <div className="space-y-2 mt-2">
@@ -183,16 +188,16 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
                 onChange={e => setStatus(e.target.value)}
                 className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
               >
-                {DELIVERY_STEPS.map(s => <option key={s} value={s}>{s}</option>)}
+                {DELIVERY_STEPS.map(s => <option key={s} value={s}>{stepLabel(s)}</option>)}
               </select>
               <input
-                placeholder="Note (optional)"
+                placeholder={t('orders.notePlaceholder')}
                 value={note}
                 onChange={e => setNote(e.target.value)}
                 className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
               />
               <input
-                placeholder="Location (optional)"
+                placeholder={t('orders.locationPlaceholder')}
                 value={location}
                 onChange={e => setLocation(e.target.value)}
                 className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
@@ -203,7 +208,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
                   {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : t('orders.save')}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setAdding(false)}
-                  className="h-7 text-xs rounded-full">Cancel</Button>
+                  className="h-7 text-xs rounded-full">{t('common.cancel')}</Button>
               </div>
             </div>
           )}
@@ -216,7 +221,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
 /* ── Return Request Form ─────────────────────────────────────────────────── */
 function ReturnRequestForm({ order, onSubmitted }: { order: any; onSubmitted: () => void }) {
   const { t } = useTranslation();
-  const [reason, setReason]   = useState(RETURN_REASONS[0]);
+  const [reason, setReason]   = useState(RETURN_REASONS[0][0]);
   const [details, setDetails] = useState("");
   const [saving, setSaving]   = useState(false);
   const [error, setError]     = useState("");
@@ -228,7 +233,7 @@ function ReturnRequestForm({ order, onSubmitted }: { order: any; onSubmitted: ()
       await client.post("/api/returns", { order_id: order.id, reason, details });
       onSubmitted();
     } catch (err: any) {
-      setError(apiErrorMessage(err, "Failed to submit request"));
+      setError(apiErrorMessage(err, t('orders.submitFailed')));
     }
     setSaving(false);
   };
@@ -236,17 +241,17 @@ function ReturnRequestForm({ order, onSubmitted }: { order: any; onSubmitted: ()
   return (
     <div className="mt-3 pt-3 border-t border-border/40 space-y-2">
       <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-        <RotateCcw className="w-3.5 h-3.5" /> Request Return / Refund
+        <RotateCcw className="w-3.5 h-3.5" /> {t('orders.returnRequest')}
       </p>
       <select
         value={reason}
         onChange={e => setReason(e.target.value)}
         className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
       >
-        {RETURN_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
+        {RETURN_REASONS.map(([value, key]) => <option key={value} value={value}>{t(`orders.returnReason.${key}`)}</option>)}
       </select>
       <textarea
-        placeholder="Additional details (optional)…"
+        placeholder={t('orders.additionalDetails')}
         value={details}
         onChange={e => setDetails(e.target.value)}
         rows={2}
@@ -269,6 +274,7 @@ function ReturnRequestForm({ order, onSubmitted }: { order: any; onSubmitted: ()
 
 /* ── Return Status Badge ────────────────────────────────────────────────── */
 function ReturnBadge({ orderId, isSeller }: { orderId: string; isSeller: boolean }) {
+  const { t } = useTranslation();
   const [returns, setReturns] = useState<any[]>([]);
   const [loaded, setLoaded]   = useState(false);
 
@@ -298,13 +304,14 @@ function ReturnBadge({ orderId, isSeller }: { orderId: string; isSeller: boolean
   return (
     <Badge variant="outline" className={`text-[10px] ${returnStatusColors[latest.status] ?? ""}`}>
       <RotateCcw className="w-2.5 h-2.5 mr-1" />
-      Return: {latest.status}
+      {t('orders.returnBadge', { status: returnStatusColors[latest.status] ? t(`orders.returnStatus.${latest.status}`) : latest.status })}
     </Badge>
   );
 }
 
 /* ── Seller: approve/reject return ─────────────────────────────────────── */
 function SellerReturnActions({ orderId, onActioned }: { orderId: string; onActioned: () => void }) {
+  const { t } = useTranslation();
   const [returns, setReturns]         = useState<any[]>([]);
   const [loaded, setLoaded]           = useState(false);
   const [refundAmount, setRefundAmount] = useState("");
@@ -333,20 +340,20 @@ function SellerReturnActions({ orderId, onActioned }: { orderId: string; onActio
         refund_amount: status === "approved" ? parseFloat(refundAmount) || rr.total_price : undefined,
       });
       onActioned();
-    } catch { toast.error("Failed to update return status"); }
+    } catch { toast.error(t('orders.returnUpdateFailed')); }
     setSaving(false);
   };
 
   return (
     <div className="mt-3 pt-3 border-t border-border/40">
       <p className="text-xs font-semibold text-primary flex items-center gap-1.5 mb-2">
-        <AlertCircle className="w-3.5 h-3.5" /> Pending Return Request
+        <AlertCircle className="w-3.5 h-3.5" /> {t('orders.pendingReturn')}
       </p>
-      <p className="text-xs text-muted-foreground mb-1">Reason: <span className="font-medium text-foreground">{rr.reason}</span></p>
+      <p className="text-xs text-muted-foreground mb-1">{t('orders.reason')} <span className="font-medium text-foreground">{rr.reason}</span></p>
       {rr.details && <p className="text-xs text-muted-foreground mb-2">{rr.details}</p>}
       <input
         type="number"
-        placeholder={`Agreed refund to arrange manually (max ${rr.total_price} ${rr.currency || "USD"})`}
+        placeholder={t('orders.refundPlaceholder', { amount: `${rr.total_price} ${rr.currency || "USD"}` })}
         value={refundAmount}
         onChange={e => setRefundAmount(e.target.value)}
         className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40 mb-2"
@@ -354,14 +361,14 @@ function SellerReturnActions({ orderId, onActioned }: { orderId: string; onActio
       <div className="flex gap-2">
         <Button size="sm" onClick={() => act("approved")} disabled={saving}
           className="h-7 text-xs rounded-full bg-success hover:bg-success/90 text-white">
-          Approve Return
+          {t('orders.approveReturn')}
         </Button>
         <Button size="sm" onClick={() => act("rejected")} disabled={saving}
           variant="destructive" className="h-7 text-xs rounded-full">
-          Reject
+          {t('orders.reject')}
         </Button>
       </div>
-      <p className="mt-2 text-[10px] text-muted-foreground">Approval records the agreed amount. Buyer and seller arrange payment separately.</p>
+      <p className="mt-2 text-[10px] text-muted-foreground">{t('orders.approvalNote')}</p>
     </div>
   );
 }
@@ -428,7 +435,7 @@ function Orders() {
         }
       }
     } catch (err: any) {
-      setLoadError(err?.error || err?.message || 'Failed to load orders');
+      setLoadError(err?.error || err?.message || t('orders.loadFailed'));
     }
     setLoading(false);
   };
@@ -443,7 +450,7 @@ function Orders() {
       await entities.Order.update(orderId, { status });
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status } : o));
     } catch (err: any) {
-      toast.error(err?.error ?? "Could not update the order");
+      toast.error(err?.error ?? t('orders.updateFailed'));
     }
   };
 
@@ -452,9 +459,9 @@ function Orders() {
     try {
       const { data } = await client.post(`/api/direct-orders/${orderId}/${action}`, {});
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data.order } : o));
-      toast.success(action === "confirm-payment" ? "Payment confirmed" : action === "reject-payment" ? "Buyer told the payment has not arrived" : "The seller has been told you paid");
+      toast.success(action === "confirm-payment" ? t('orders.paymentConfirmed') : action === "reject-payment" ? t('orders.paymentRejected') : t('orders.paymentReported'));
     } catch (err: any) {
-      toast.error(err?.error ?? "Could not update the payment");
+      toast.error(err?.error ?? t('orders.paymentUpdateFailed'));
     }
   };
 
@@ -463,7 +470,7 @@ function Orders() {
       const { data } = await client.get(`/api/direct-orders/${orderId}/receipt`);
       window.open(data.url, "_blank", "noopener,noreferrer");
     } catch (err: any) {
-      toast.error(err?.error ?? "Could not open the receipt");
+      toast.error(err?.error ?? t('orders.receiptFailed'));
     }
   };
 
@@ -476,7 +483,7 @@ function Orders() {
     <div className="max-w-2xl mx-auto">
       <div data-page-guide="orders-header" className="flex items-center gap-3 mb-6">
         <ShoppingBag className="w-6 h-6 text-primary" />
-        <h1 className="font-display text-2xl font-bold">Orders</h1>
+        <h1 className="font-display text-2xl font-bold">{t('orders.title')}</h1>
       </div>
 
       <div data-page-guide="orders-tabs" className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
@@ -496,7 +503,7 @@ function Orders() {
       ) : loadError ? (
         <div className="text-center py-12 rounded-2xl border border-destructive/20 bg-destructive/5">
           <p className="text-sm text-destructive font-medium">{loadError}</p>
-          <button onClick={() => user && loadOrders(user, tab)} className="mt-3 text-xs text-primary hover:underline font-medium">Retry</button>
+          <button onClick={() => user && loadOrders(user, tab)} className="mt-3 text-xs text-primary hover:underline font-medium">{t('common.retry')}</button>
         </div>
       ) : orders.length === 0 ? (
         <div className="text-center py-16">
@@ -521,7 +528,7 @@ function Orders() {
                     <div className="flex items-start gap-3 flex-1 min-w-0">
                       {/* Product thumbnail */}
                       {order.product_id && (
-                        <Link href={`/products/${order.product_id}`} className="shrink-0" aria-label={`View ${order.product_title || "product"}`}>
+                        <Link href={`/products/${order.product_id}`} className="shrink-0" aria-label={order.product_title ? t('orders.viewProduct', { title: order.product_title }) : t('orders.viewProductGeneric')}>
                           <div className="w-14 h-14 rounded-xl bg-secondary/30 overflow-hidden relative">
                             {order.product_images ? (
                               <Image
@@ -543,22 +550,22 @@ function Orders() {
                         <p className="font-semibold text-sm truncate">{order.product_title}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
                           {isSelling
-                            ? `Buyer: ${order.buyer_name || (order.buyer_id && nameMap[order.buyer_id]) || "Unknown"}`
-                            : `Seller: ${nameMap[order.seller_id] || order.seller_id.slice(0, 8) + '…'}`}
+                            ? t('orders.buyer', { name: order.buyer_name || (order.buyer_id && nameMap[order.buyer_id]) || t('orders.unknown') })
+                            : t('orders.seller', { name: nameMap[order.seller_id] || order.seller_id.slice(0, 8) + '…' })}
                         </p>
                         <p className="text-xs text-muted-foreground">{fromNow(order.created_at)}</p>
                       </div>
                     </div>
                     <div className="text-right ml-2 shrink-0">
                       {order.status === "requested"
-                        ? <p className="text-sm font-semibold text-primary">{order.listed_price_text ? `Listed: ${order.listed_price_text}` : "Price to confirm"}</p>
+                        ? <p className="text-sm font-semibold text-primary">{order.listed_price_text ? t('checkout.listed', { price: order.listed_price_text }) : t('orders.priceToConfirm')}</p>
                         : <p className="font-bold text-primary">{order.total_price?.toLocaleString()} {order.currency}</p>}
                       {order.check_in && order.check_out ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-stay">
-                          {formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}
+                          {formatDay(order.check_in)} → {formatDay(order.check_out)} · {t('orderStatus.nights', { count: order.nights ?? 0 })} · {t('orderStatus.rooms', { count: order.rooms ?? 0 })} · {t('orderStatus.guests', { count: order.guests ?? 0 })}
                         </p>
                       ) : (
-                        <p className="text-xs text-muted-foreground">Qty: {order.quantity}</p>
+                        <p className="text-xs text-muted-foreground">{t('orders.qty', { qty: order.quantity })}</p>
                       )}
                     </div>
                   </div>
@@ -566,7 +573,7 @@ function Orders() {
                   {/* Status row */}
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge data-page-guide="orders-status-badge" variant="outline" className={`text-xs ${cfg.color}`}>
-                      <Icon className="w-3 h-3 mr-1" />{cfg.label}
+                      <Icon className="w-3 h-3 mr-1" />{t(cfg.label)}
                     </Badge>
 
                     <ReturnBadge orderId={order.id} isSeller={isSelling} />
@@ -575,7 +582,7 @@ function Orders() {
                       {(isSelling ? order.buyer_id : order.seller_id) && (
                         <button type="button" onClick={() => messageAbout(order)} disabled={chat.busy}
                           className="flex items-center gap-1 text-xs text-primary hover:text-primary font-medium px-2 py-1 rounded-full hover:bg-primary-subtle transition-colors">
-                          <MessageCircle className="w-3 h-3" aria-hidden="true" /> {isSelling ? 'Message buyer' : 'Message seller'}
+                          <MessageCircle className="w-3 h-3" aria-hidden="true" /> {isSelling ? t('orders.messageBuyer') : t('orders.messageSeller')}
                         </button>
                       )}
                       {/* Invoice */}
@@ -584,7 +591,7 @@ function Orders() {
                           onClick={() => { void generateInvoice(order); }}
                           className="flex items-center gap-1 text-xs text-primary hover:text-primary font-medium px-2 py-1 rounded-full hover:bg-primary-subtle transition-colors"
                           data-page-guide="orders-invoice-btn"                        >
-                          <FileDown className="w-3 h-3" /> Invoice
+                          <FileDown className="w-3 h-3" /> {t('orders.invoice')}
                         </button>
                       )}
 
@@ -592,7 +599,7 @@ function Orders() {
                       {isSelling && next && (
                         <Button data-page-guide="orders-seller-actions" size="sm" variant="outline" className="h-7 text-xs rounded-full"
                           onClick={() => updateStatus(order.id, next)}>
-                          {NEXT_LABEL[next] ?? next}
+                          {NEXT_LABEL.has(next) ? t(`orders.next.${next}`) : next}
                         </Button>
                       )}
 
@@ -601,28 +608,28 @@ function Orders() {
                         <RequestPricing order={order} onUpdated={(updated) => setOrders(prev => prev.map(o => o.id === order.id ? { ...o, ...updated } : o))} />
                       )}
                       {!isSelling && order.status === "requested" && (
-                        <span className="text-xs text-muted-foreground">Waiting for the seller&apos;s price</span>
+                        <span className="text-xs text-muted-foreground">{t('orders.waitingPrice')}</span>
                       )}
 
                       {/* Direct payment: seller confirms; buyer reports */}
                       {isSelling && ["awaiting_payment", "payment_reported"].includes(order.status) && (
                         <Button size="sm" className="h-7 text-xs rounded-full" onClick={() => directAction(order.id, "confirm-payment")}>
-                          Confirm payment received
+                          {t('orders.confirmPayment')}
                         </Button>
                       )}
                       {isSelling && order.status === "payment_reported" && (
                         <Button size="sm" variant="outline" className="h-7 text-xs rounded-full" onClick={() => directAction(order.id, "reject-payment")}>
-                          Not received
+                          {t('orders.notReceived')}
                         </Button>
                       )}
                       {order.has_receipt && (
                         <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full" onClick={() => viewReceipt(order.id)}>
-                          View receipt
+                          {t('orders.viewReceipt')}
                         </Button>
                       )}
                       {!isSelling && order.status === "awaiting_payment" && (
                         <Button size="sm" className="h-7 text-xs rounded-full" onClick={() => directAction(order.id, "report-payment")}>
-                          I&apos;ve paid
+                          {t('orderStatus.paid')}
                         </Button>
                       )}
 
@@ -630,7 +637,7 @@ function Orders() {
                       {(["pending", "awaiting_payment"].includes(order.status) || (isSelling && order.status === "payment_reported")) && (
                         <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive"
                           onClick={() => updateStatus(order.id, "cancelled")}>
-                          Cancel
+                          {t('orders.cancel')}
                         </Button>
                       )}
 
@@ -641,7 +648,7 @@ function Orders() {
                           data-page-guide="orders-return-btn"
                           className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-full hover:bg-secondary transition-colors"
                         >
-                          <RotateCcw className="w-3 h-3" /> Return
+                          <RotateCcw className="w-3 h-3" /> {t('orders.return')}
                         </button>
                       )}
 
@@ -651,7 +658,7 @@ function Orders() {
                         onClick={() => toggleExpand(order.id)}
                         data-page-guide="orders-detail-expand"
                         aria-expanded={isExpanded}
-                        aria-label={isExpanded ? "Hide order details" : "Show order details"}
+                        aria-label={isExpanded ? t('orders.hideDetails') : t('orders.showDetails')}
                         className="p-1 rounded-full hover:bg-secondary transition-colors text-muted-foreground"
                       >
                         {isExpanded ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
@@ -667,10 +674,10 @@ function Orders() {
                   )}
                   {/* Direct payment: what the buyer reported, and how to reach a guest buyer */}
                   {order.payment_reference && (
-                    <p className="text-xs text-muted-foreground mt-1">Payment reference: <span className="font-mono">{order.payment_reference}</span></p>
+                    <p className="text-xs text-muted-foreground mt-1">{t('orders.paymentReference')} <span className="font-mono">{order.payment_reference}</span></p>
                   )}
                   {isSelling && (order.buyer_phone || order.buyer_email) && (
-                    <p className="text-xs text-muted-foreground mt-1">Contact: {[order.buyer_phone, order.buyer_email].filter(Boolean).join(" · ")}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{t('orders.contact', { contact: [order.buyer_phone, order.buyer_email].filter(Boolean).join(" · ") })}</p>
                   )}
                 </div>
 
