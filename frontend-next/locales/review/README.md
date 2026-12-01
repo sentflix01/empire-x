@@ -67,3 +67,9 @@ buyer's private order page and its statuses, the Orders page (statuses, seller
 actions, delivery tracking, returns) and the seller's price answer to a
 request. Words between `<b>` and `</b>` (or `<a>` and `</a>`) are shown bold
 (or as a link): keep the tags around the matching Amharic words.
+
+`am-2026-12-01-marketplace.csv` holds draft Amharic for 140 strings of the
+marketplace and products: the Marketplace page and its payment banners, the
+product page (wishlist, price alerts, stock), the product form (list and edit,
+what a seller must set up before buyers can order), the barcode scanner and
+"Scan many".

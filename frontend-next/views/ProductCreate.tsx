@@ -18,6 +18,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ImageUpload from "@/components/ui/ImageUpload";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { tx } from "@/lib/tx";
 import ErrorBoundary from '@/components/ErrorBoundary';
 
 const CATEGORIES = PRODUCT_CATEGORIES;
@@ -27,15 +29,16 @@ type CheckoutBlocker = "no_business" | "no_plan" | "no_payment_method";
 /** What the seller must do before buyers can order (the API's checkout_blocker). */
 function blockerAdvice(blocker: CheckoutBlocker, businessId: string | null | undefined) {
   if (blocker === "no_plan") {
-    return { description: "Your business needs an active plan before buyers can see and order its products.", label: "Choose a plan", href: "/business/subscription" };
+    return { description: tx("productForm.blocker.noPlan", "Your business needs an active plan before buyers can see and order its products."), label: tx("productForm.blocker.choosePlan", "Choose a plan"), href: "/business/subscription" };
   }
   if (blocker === "no_payment_method" && businessId) {
-    return { description: "Add a payment method so buyers know how to pay you.", label: "Add payment method", href: `/business/edit?id=${encodeURIComponent(businessId)}` };
+    return { description: tx("productForm.blocker.noPayment", "Add a payment method so buyers know how to pay you."), label: tx("productForm.blocker.addPayment", "Add payment method"), href: `/business/edit?id=${encodeURIComponent(businessId)}` };
   }
-  return { description: "Create a business and add a payment method so buyers know how to pay you.", label: "Create business", href: "/business/create" };
+  return { description: tx("productForm.blocker.noBusiness", "Create a business and add a payment method so buyers know how to pay you."), label: tx("productForm.createBusiness", "Create business"), href: "/business/create" };
 }
 
 function ProductCreate() {
+  const { t } = useTranslation();
   const params = useParams();
   const searchParams = useSearchParams();
   const paramId = Array.isArray(params?.id) ? params.id[0] : params?.id;
@@ -104,7 +107,7 @@ function ProductCreate() {
       if (result.source === "mine" && result.existing_product) { setAlreadyMine(result.existing_product); return; }
       const sug = result.suggestion;
       if (!sug) {
-        setScanNote({ tone: "info", text: "We don't know this product yet. Fill it in once: the next seller who scans it gets your name and photo (never your price)." });
+        setScanNote({ tone: "info", text: t('productForm.scan.unknown') });
         return;
       }
       const category = productCategory(sug.category, result.source);
@@ -113,11 +116,11 @@ function ProductCreate() {
       setUnit(sug.unit ?? "");
       if (sug.image_url && images.length === 0) {
         try { setImages([await importPhoto(sug.image_url)] as never[]); }
-        catch { toast.info("We couldn't copy the photo. Add your own."); }
+        catch { toast.info(t('productForm.scan.photoFailed')); }
       }
-      setScanNote({ tone: "info", text: `Filled from ${result.credit || SOURCE_LABEL[result.source]}. Check it, add your price, and save.` });
+      setScanNote({ tone: "info", text: t('productForm.scan.filled', { source: result.credit || SOURCE_LABEL[result.source] }) });
     } catch (err) {
-      setScanNote({ tone: "warn", text: apiErrorMessage(err, "Could not look up this barcode. Type the details instead.") });
+      setScanNote({ tone: "warn", text: apiErrorMessage(err, t('productForm.scan.lookupFailed')) });
     } finally { setLooking(false); }
   };
 
@@ -132,7 +135,7 @@ function ProductCreate() {
     try {
       const p = await entities.Product.get(id);
       if (p.seller_id !== currentUser?.id && currentUser?.role !== "admin") {
-        toast.error("You can only edit your own products");
+        toast.error(t('productForm.notYours'));
         router.push("/marketplace");
         return;
       }
@@ -152,7 +155,7 @@ function ProductCreate() {
         status: (p.status as string) || "active",
       });
     } catch {
-      toast.error("Product not found");
+      toast.error(t('product.notFound'));
       router.push("/marketplace");
     }
     setLoading(false);
@@ -167,9 +170,9 @@ function ProductCreate() {
     } catch (err) {
       if (apiErrorBody(err)?.status === 503) {
         setAiAvailable(false);
-        toast.info("AI descriptions aren't available right now. Please write your own.");
+        toast.info(t('productForm.aiUnavailable'));
       } else {
-        toast.error(apiErrorMessage(err, "AI couldn't write a description. Please try again."));
+        toast.error(apiErrorMessage(err, t('productForm.aiFailed')));
       }
     }
     setGenerating(false);
@@ -178,7 +181,7 @@ function ProductCreate() {
   const handleSubmit = async () => {
     if (!form.title || !form.price || needsBusiness) return;
     if (!isEdit && businesses.length > 1 && !businessId) {
-      toast.error("Choose which business sells this product.");
+      toast.error(t('productForm.chooseBusinessError'));
       return;
     }
     setSaving(true);
@@ -199,7 +202,7 @@ function ProductCreate() {
     try {
       if (isEdit && id) {
         await entities.Product.update(id, payload);
-        toast.success("Product updated");
+        toast.success(t('productForm.updated'));
       } else {
         const created = await entities.Product.create({ ...payload, status: "active", ...(businessId ? { business_id: businessId } : {}) }) as {
           selling_business_id?: string | null; payment_ready?: boolean; checkout_blocker?: CheckoutBlocker | null;
@@ -207,13 +210,13 @@ function ProductCreate() {
         if (created?.payment_ready === false) {
           // Listed, but buyers cannot order yet: say why and where to fix it.
           const next = blockerAdvice(created.checkout_blocker ?? "no_business", created.selling_business_id || businessId);
-          toast.warning("Product listed, but buyers can't order it yet", {
+          toast.warning(t('productForm.listedNotOrderable'), {
             description: next.description,
             duration: 12000,
             action: { label: next.label, onClick: () => router.push(next.href) },
           });
         } else {
-          toast.success("Product listed");
+          toast.success(t('productForm.listed'));
         }
       }
       router.push("/marketplace");
@@ -221,11 +224,11 @@ function ProductCreate() {
       const body = err as { error?: string; existing_product_id?: string };
       const apiBody = apiErrorBody(err);
       if (apiBody?.code === "BUSINESS_REQUIRED" && apiBody.reason === "no_business") {
-        toast.error("Create a business first, then add products to it.", { action: { label: "Create business", onClick: () => router.push("/business/create") } });
+        toast.error(t('productForm.businessRequired'), { action: { label: t('productForm.createBusiness'), onClick: () => router.push("/business/create") } });
       } else if (body?.error === "barcode_exists" && body.existing_product_id) {
-        toast.error("You already sell a product with this barcode.", { action: { label: "Open it", onClick: () => router.push(`/products/${body.existing_product_id}`) } });
+        toast.error(t('productForm.barcodeExists'), { action: { label: t('productForm.openIt'), onClick: () => router.push(`/products/${body.existing_product_id}`) } });
       } else {
-        toast.error(apiErrorMessage(err, "Failed to save product"));
+        toast.error(apiErrorMessage(err, t('productForm.saveFailed')));
       }
     }
     setSaving(false);
@@ -238,16 +241,16 @@ function ProductCreate() {
   return (
     <div data-page-guide="product-create-title" className="max-w-lg mx-auto">
         <button onClick={() => router.back()} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
-          <ArrowLeft className="w-4 h-4" /> Back
+          <ArrowLeft className="w-4 h-4" /> {t('common.back')}
         </button>
-        <h1 className="font-display text-2xl font-bold mb-4">{isEdit ? "Edit Product" : "List a Product"}</h1>
+        <h1 className="font-display text-2xl font-bold mb-4">{isEdit ? t('product.edit') : t('productForm.title')}</h1>
         {!isEdit && (
           <div className="mb-5 space-y-3 rounded-2xl border border-border/60 bg-card p-4">
             {scanning ? (
               <>
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold">Scan the product's barcode</p>
-                  <button type="button" onClick={() => setScanning(false)} aria-label="Close scanner" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary"><X className="h-4 w-4" aria-hidden="true" /></button>
+                  <p className="text-sm font-semibold">{t('productForm.scan.heading')}</p>
+                  <button type="button" onClick={() => setScanning(false)} aria-label={t('productForm.scan.close')} className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary"><X className="h-4 w-4" aria-hidden="true" /></button>
                 </div>
                 <BarcodeScanner onCode={(c) => { void handleCode(c); }} />
               </>
@@ -255,19 +258,19 @@ function ProductCreate() {
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => setScanning(true)} disabled={looking}
                   className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-white disabled:opacity-60">
-                  <ScanBarcode className="h-5 w-5" aria-hidden="true" />{looking ? "Looking it up…" : "Scan barcode"}
+                  <ScanBarcode className="h-5 w-5" aria-hidden="true" />{looking ? t('productForm.scan.looking') : t('productForm.scan.button')}
                 </button>
-                <Link href="/products/scan" className="inline-flex min-h-12 items-center rounded-full border border-border px-4 text-sm font-medium hover:bg-secondary">Scan many</Link>
+                <Link href="/products/scan" className="inline-flex min-h-12 items-center rounded-full border border-border px-4 text-sm font-medium hover:bg-secondary">{t('productForm.scan.many')}</Link>
               </div>
             )}
-            <p className="text-xs text-muted-foreground">Point your camera at the barcode and we fill in the name, photo and details for you.</p>
+            <p className="text-xs text-muted-foreground">{t('productForm.scan.hint')}</p>
             {alreadyMine && (
               <div role="status" className="rounded-xl border border-primary/30 bg-primary-subtle p-3 text-sm text-primary-subtle-foreground">
-                <p className="font-semibold">You already sell this: {alreadyMine.title}</p>
-                <p className="text-xs">In stock: {alreadyMine.stock}</p>
+                <p className="font-semibold">{t('productForm.scan.alreadyMine', { title: alreadyMine.title })}</p>
+                <p className="text-xs">{t('productForm.scan.stock', { count: alreadyMine.stock })}</p>
                 <div className="mt-2 flex gap-2">
-                  <Link href={`/products/edit?id=${alreadyMine.id}`} className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white">Add stock</Link>
-                  <Link href={`/products/${alreadyMine.id}`} className="inline-flex min-h-10 items-center rounded-full border border-primary px-4 text-sm">Open it</Link>
+                  <Link href={`/products/edit?id=${alreadyMine.id}`} className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white">{t('productForm.scan.addStock')}</Link>
+                  <Link href={`/products/${alreadyMine.id}`} className="inline-flex min-h-10 items-center rounded-full border border-primary px-4 text-sm">{t('productForm.openIt')}</Link>
                 </div>
               </div>
             )}
@@ -278,89 +281,89 @@ function ProductCreate() {
         )}
         <div className="space-y-4">
           <div>
-            <Label className="text-sm font-medium mb-2 block">Product Images</Label>
+            <Label className="text-sm font-medium mb-2 block">{t('productForm.images')}</Label>
             <ImageUpload multiple max={6} value={images} onChange={setImages as any} />
           </div>
           <div>
-            <Label htmlFor="product-title">Title</Label>
-            <Input id="product-title" maxLength={TEXT_LIMITS.title} value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="Product name" className="mt-1" />
+            <Label htmlFor="product-title">{t('productForm.titleLabel')}</Label>
+            <Input id="product-title" maxLength={TEXT_LIMITS.title} value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder={t('productForm.titlePlaceholder')} className="mt-1" />
           </div>
           <div>
             <div className="flex items-center justify-between">
-              <Label htmlFor="product-description">Description</Label>
+              <Label htmlFor="product-description">{t('productForm.description')}</Label>
               {aiAvailable && (
                 <button type="button" onClick={handleGenerateDesc} disabled={generating || !form.title} className="flex items-center gap-1 text-xs text-rating hover:underline disabled:opacity-50">
-                  <Sparkles className="w-3 h-3" aria-hidden="true" /> {generating ? "Generating..." : "AI Generate"}
+                  <Sparkles className="w-3 h-3" aria-hidden="true" /> {generating ? t('productForm.generating') : t('productForm.aiGenerate')}
                 </button>
               )}
             </div>
-            <Textarea id="product-description" maxLength={TEXT_LIMITS.description} value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder="Describe your product..." className="mt-1 min-h-[100px]" />
+            <Textarea id="product-description" maxLength={TEXT_LIMITS.description} value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder={t('productForm.descriptionPlaceholder')} className="mt-1 min-h-[100px]" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="product-price">Price</Label>
+              <Label htmlFor="product-price">{t('productForm.price')}</Label>
               <Input id="product-price" type="number" min="0" step="0.01" inputMode="decimal" value={form.price} onChange={e => setForm({...form, price: e.target.value})} className="mt-1" />
             </div>
             <div>
-              <Label htmlFor="product-stock">Stock</Label>
+              <Label htmlFor="product-stock">{t('productForm.stock')}</Label>
               <Input id="product-stock" type="number" min="0" step="1" inputMode="numeric" value={form.stock} onChange={e => setForm({...form, stock: e.target.value})} className="mt-1" />
             </div>
           </div>
           {(barcode || brand || unit) && (
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <Label htmlFor="product-barcode">Barcode</Label>
+                <Label htmlFor="product-barcode">{t('productForm.barcode')}</Label>
                 <Input id="product-barcode" value={barcode} onChange={e => setBarcode(e.target.value.replace(/[^\d]/g, ""))} inputMode="numeric" className="mt-1 font-mono" />
               </div>
               <div>
-                <Label htmlFor="product-brand">Brand</Label>
+                <Label htmlFor="product-brand">{t('productForm.brand')}</Label>
                 <Input id="product-brand" value={brand} onChange={e => setBrand(e.target.value)} className="mt-1" />
               </div>
               <div>
-                <Label htmlFor="product-unit">Size</Label>
+                <Label htmlFor="product-unit">{t('productForm.size')}</Label>
                 <Input id="product-unit" value={unit} onChange={e => setUnit(e.target.value)} placeholder="500 ml" className="mt-1" />
               </div>
             </div>
           )}
           <div>
-            <Label htmlFor="product-category">Category</Label>
+            <Label htmlFor="product-category">{t('productForm.category')}</Label>
             <Select value={form.category} onValueChange={v => setForm({...form, category: v})}>
-              <SelectTrigger id="product-category" className="mt-1"><SelectValue placeholder="Select category" /></SelectTrigger>
-              <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              <SelectTrigger id="product-category" className="mt-1"><SelectValue placeholder={t('productForm.selectCategory')} /></SelectTrigger>
+              <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c}>{t(`marketplace.categories.${c.toLowerCase()}`)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           {needsBusiness && (
             <div role="status" className="rounded-xl border border-border bg-secondary/50 p-3 text-sm">
-              <p className="font-medium">Create a business first</p>
-              <p className="mt-1 text-muted-foreground">Products are sold by a business. Buyers can&apos;t see a product without one.</p>
-              <Link href="/business/create" className="mt-2 inline-block font-semibold text-primary hover:underline">Create business</Link>
+              <p className="font-medium">{t('productForm.needsBusinessTitle')}</p>
+              <p className="mt-1 text-muted-foreground">{t('productForm.needsBusinessText')}</p>
+              <Link href="/business/create" className="mt-2 inline-block font-semibold text-primary hover:underline">{t('productForm.createBusiness')}</Link>
             </div>
           )}
           {!isEdit && businesses.length > 1 && (
             <div>
-              <Label htmlFor="product-business">Sold by</Label>
+              <Label htmlFor="product-business">{t('productForm.soldBy')}</Label>
               <Select value={businessId} onValueChange={setBusinessId}>
-                <SelectTrigger id="product-business" className="mt-1"><SelectValue placeholder="Choose a business" /></SelectTrigger>
-                <SelectContent>{businesses.map(b => <SelectItem key={b.id} value={b.id}>{b.business_name || "Untitled business"}</SelectItem>)}</SelectContent>
+                <SelectTrigger id="product-business" className="mt-1"><SelectValue placeholder={t('productForm.chooseBusiness')} /></SelectTrigger>
+                <SelectContent>{businesses.map(b => <SelectItem key={b.id} value={b.id}>{b.business_name || t('productForm.untitledBusiness')}</SelectItem>)}</SelectContent>
               </Select>
-              <p className="mt-1 text-xs text-muted-foreground">Buyers pay into this business's payment methods.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t('productForm.soldByHint')}</p>
             </div>
           )}
           {isEdit && (
             <div>
-              <Label htmlFor="product-status">Status</Label>
+              <Label htmlFor="product-status">{t('productForm.status')}</Label>
               <Select value={form.status} onValueChange={v => setForm({...form, status: v})}>
                 <SelectTrigger id="product-status" className="mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="sold_out">Sold Out</SelectItem>
-                  <SelectItem value="archived">Archived</SelectItem>
+                  <SelectItem value="active">{t('productForm.statusActive')}</SelectItem>
+                  <SelectItem value="sold_out">{t('productForm.statusSoldOut')}</SelectItem>
+                  <SelectItem value="archived">{t('productForm.statusArchived')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           )}
           <Button onClick={handleSubmit} disabled={saving || needsBusiness} className="w-full h-11 rounded-full bg-primary">
-            {saving ? "Saving..." : isEdit ? "Update Product" : "Publish Product"}
+            {saving ? t('product.saving') : isEdit ? t('productForm.update') : t('productForm.publish')}
           </Button>
         </div>
       </div>
