@@ -35,7 +35,7 @@ flowchart LR
     PX[RDS Proxy]
     AUR[(Aurora PostgreSQL<br/>I/O-Optimized<br/>writer + readers)]
     VC[(Valkey: cache, sessions,<br/>rate limits, socket adapter)]
-    VQ[(Valkey: BullMQ<br/>noeviction, AOF)]
+    VQ[(Valkey: BullMQ<br/>noeviction, replicated)]
     TS[(Typesense cluster)]
     COG[Amazon Cognito Plus]
     SES[Amazon SES]
