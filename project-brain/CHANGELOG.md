@@ -1,5 +1,9 @@
 # Project Brain Changelog
 
+## 2026-12-01 — Registered the nodbusiness.com production infrastructure blueprint
+
+- Registered `folder/` (proposed infrastructure and tech-stack blueprint for the production app, with budget and mirrored recommendation tree) and its research notes. No existing document was moved or rewritten.
+
 ## 2026-11-05 — Registered agent tooling and the international audit
 
 - Registered the shared Claude Code setup (`.claude/settings.json`, `.claude/skills/`) and recorded the decision.

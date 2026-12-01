@@ -50,6 +50,17 @@ These six decisions need the owner, counsel or a measurement. The blueprint desi
 | 5 | **Cloudflare vs CloudFront at the edge** (recommended: Cloudflare) | Edge, WAF, media, realtime phase 2 | Cloudflare Enterprise quote; confirm African PoPs, including Addis Ababa | [03](real/03-cloud-and-regions/README.md), [13](real/13-security/README.md) |
 | 6 | **Billing method for international cloud contracts from Ethiopia** (ADR-016: card funding from Ethiopia blocked earlier providers) | Every vendor contract | Invoice billing through a foreign entity or a bank-issued international card under the amended NBE forex directive; confirm with AWS, Vercel, Cloudflare | [20](real/20-infrastructure-budget/README.md) |
 
+## Budget at a glance (expected case, USD, indicative)
+
+| Stage | Monthly run-rate |
+|---|--:|
+| A. Pre-launch / staging | $39.5k |
+| B. Launch-spike month | $152.3k |
+| C. Steady 100k DAU | $93.4k |
+| D. 1M+ DAU | $268.5k |
+
+12-month total: **$0.74M low / $1.12M expected / $1.72M high**. 24-month total: **$2.60M / $3.89M / $5.84M**. These include one-off costs and placeholder people costs. They exclude the optional Ethiopian in-country data store. Cloudflare and Vercel Enterprise are usually paid as annual commitments, about $150–200k due around launch. Full model: [real/20-infrastructure-budget](real/20-infrastructure-budget/README.md), with machine-readable [`budget.csv`](real/20-infrastructure-budget/budget.csv).
+
 ## Prices: verify before budget approval
 
 All prices in this folder are **2026 list or indicative prices, mostly taken from secondary sources** (pricing trackers, vendor-authored comparisons), because several vendor pricing pages could not be fetched during research. Every figure is labelled **"verify before budget approval"**, and enterprise items (Vercel Enterprise, Cloudflare Enterprise, Auth0/Clerk at volume, Ably, Typesense HA, LaunchDarkly, Temporal commits) are labelled **"quote required"**. Unit prices are mostly us-east-1; EU regions typically run 10–30% higher and af-south-1 higher still. Capacity figures (sign-ups per second, requests per second, concurrent sockets) are **model estimates, not measurements**, and must be replaced by load-test results. The consolidated budget is in [real/20-infrastructure-budget](real/20-infrastructure-budget/README.md).

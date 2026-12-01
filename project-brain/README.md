@@ -78,6 +78,7 @@ maintains them.
 | Current known work | `docs/operations/TECHNICAL_DEBT.md` | `docs/PRODUCTION_READINESS_SCORECARD.md`; verify each item is still current |
 | Exploratory notes | `note/README.md` | Contents of `note/` are non-authoritative until adopted into a maintained spec |
 | Agent tooling | `.claude/settings.json`, `.claude/skills/` | `CONTRIBUTING.md` (Agent tooling), decision 2026-11-05 in `DECISIONS.md` |
+| nodbusiness.com production infrastructure (proposed) | `folder/README.md` | `folder/real/` (decisions per layer, budget in `folder/real/20-infrastructure-budget/`), `folder/recommendation/` (suggestions by type), research in `note/2026-12-01-production-infrastructure-research/`; decision 2026-12-01 in `DECISIONS.md` |
 | Current audit (2026-11) | `note/2026-11-05-international-audit/README.md` | Findings in `findings/`, validated by `scripts/validate-findings.mjs`; non-authoritative until adopted |
 
 ## Keep this brain trustworthy
