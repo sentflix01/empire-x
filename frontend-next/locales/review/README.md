@@ -84,3 +84,9 @@ subscription and billing pages: plans, usage, cancelling, the Chapa checkout
 panel (months, amount, upgrade notes), billing history, the test-mode helper,
 the page shown after paying, and the receipt. Words between `<b>` and `</b>`
 are shown bold: keep the tags around the matching Amharic words.
+
+`am-2026-12-01-account.csv` holds draft Amharic for 87 strings: Account
+Settings (change password, push notifications), two-factor sign-in (setup,
+recovery codes, turning it off), the Wallet (top-up banners, withdrawals) and
+the Notifications page. Words between `<b>` and `</b>` are shown in a
+different style: keep the tags around the matching Amharic words.
