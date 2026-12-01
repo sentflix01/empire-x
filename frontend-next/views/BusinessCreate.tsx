@@ -121,7 +121,7 @@ function BusinessCreate() {
         longitude: b.longitude != null && b.longitude !== "" ? Number(b.longitude) : null,
       });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not load this business. Please try again.');
+      toast.error(e instanceof Error ? e.message : t('businessForm.loadFailed'));
     }
   };
 
@@ -150,7 +150,7 @@ function BusinessCreate() {
       }
       router.push(draftId && !isEdit ? `/showroom/create?edit=${encodeURIComponent(draftId)}` : "/profile?view=business");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not save this business. Please try again.');
+      toast.error(e instanceof Error ? e.message : t('businessForm.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -216,45 +216,45 @@ function BusinessCreate() {
   return (
       <div data-page-guide="biz-create-name" className="max-w-lg mx-auto">
         <button onClick={() => router.back()} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
-          <ArrowLeft className="w-4 h-4" /> Back
+          <ArrowLeft className="w-4 h-4" /> {t('common.back')}
         </button>
         <div className="flex items-center gap-2 mb-6">
           <Store className="w-6 h-6 text-primary" />
-          <h1 className="font-display text-2xl font-bold">{isEdit ? "Edit Business" : "New Business"}</h1>
+          <h1 className="font-display text-2xl font-bold">{isEdit ? t('businessForm.editTitle') : t('businessForm.newTitle')}</h1>
         </div>
 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Business Logo</Label>
+              <Label>{t('businessForm.logo')}</Label>
               <div className="mt-1">
                 <ImageUpload
                   value={business.business_logo_url}
                   onChange={url => setBusiness({...business, business_logo_url: url})}
-                  placeholder="Upload logo"
+                  placeholder={t('businessForm.uploadLogo')}
                   aspectRatio="aspect-square"
                 />
               </div>
             </div>
             <div>
-              <Label>Cover Image</Label>
+              <Label>{t('businessForm.cover')}</Label>
               <div className="mt-1">
                 <ImageUpload
                   value={business.business_cover_url}
                   onChange={url => setBusiness({...business, business_cover_url: url})}
-                  placeholder="Upload cover"
+                  placeholder={t('businessForm.uploadCover')}
                   aspectRatio="aspect-video"
                 />
               </div>
             </div>
           </div>
           <div>
-            <Label htmlFor="business-name">Business Name</Label>
-            <Input id="business-name" maxLength={TEXT_LIMITS.business_name} value={business.business_name} onChange={e => setBusiness({...business, business_name: e.target.value})} placeholder="e.g. Abebe's Coffee Shop" className="mt-1 h-11" />
+            <Label htmlFor="business-name">{t('businessForm.name')}</Label>
+            <Input id="business-name" maxLength={TEXT_LIMITS.business_name} value={business.business_name} onChange={e => setBusiness({...business, business_name: e.target.value})} placeholder={t('businessForm.namePlaceholder')} className="mt-1 h-11" />
           </div>
           <div>
-            <Label htmlFor="business-description">Business Description</Label>
-            <Textarea id="business-description" value={business.business_description} onChange={e => setBusiness({...business, business_description: e.target.value})} placeholder="What does your business do?" className="mt-1" rows={2} />
+            <Label htmlFor="business-description">{t('businessForm.description')}</Label>
+            <Textarea id="business-description" value={business.business_description} onChange={e => setBusiness({...business, business_description: e.target.value})} placeholder={t('businessForm.descriptionPlaceholder')} className="mt-1" rows={2} />
           </div>
           {typePickerOn ? (
             <>
@@ -296,21 +296,21 @@ function BusinessCreate() {
           )}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="business-contact-email">Contact Email</Label>
+              <Label htmlFor="business-contact-email">{t('businessForm.contactEmail')}</Label>
               <Input id="business-contact-email" type="email" value={business.business_contact_email} onChange={e => setBusiness({...business, business_contact_email: e.target.value})} className="mt-1 h-11" />
             </div>
             <div>
-              <Label htmlFor="business-contact-phone">Contact Phone</Label>
+              <Label htmlFor="business-contact-phone">{t('businessForm.contactPhone')}</Label>
               <Input id="business-contact-phone" type="tel" value={business.business_contact_phone} onChange={e => setBusiness({...business, business_contact_phone: e.target.value})} placeholder="+251 9 12 34 56 78" className="mt-1 h-11" />
             </div>
           </div>
           <div>
-            <Label htmlFor="business-address">Business Address</Label>
-            <Input id="business-address" autoComplete="street-address" value={business.business_address} onChange={e => setBusiness({...business, business_address: e.target.value})} placeholder="Your city or area" className="mt-1 h-11" />
+            <Label htmlFor="business-address">{t('businessForm.address')}</Label>
+            <Input id="business-address" autoComplete="street-address" value={business.business_address} onChange={e => setBusiness({...business, business_address: e.target.value})} placeholder={t('businessForm.addressPlaceholder')} className="mt-1 h-11" />
           </div>
           <div>
-            <Label>Location on the map</Label>
-            <p className="mt-0.5 mb-2 text-xs text-muted-foreground">Your pin lets nearby customers find you. They see only how far away you are, unless you show your address below.</p>
+            <Label>{t('businessForm.mapLabel')}</Label>
+            <p className="mt-0.5 mb-2 text-xs text-muted-foreground">{t('businessForm.mapHint')}</p>
             <LocationPinPicker
               value={business.latitude != null && business.longitude != null ? { lat: business.latitude, lng: business.longitude } : null}
               onChange={pin => setBusiness({ ...business, latitude: pin ? pin.lat : null, longitude: pin ? pin.lng : null })}
@@ -318,24 +318,24 @@ function BusinessCreate() {
           </div>
           <VisibilityFieldset value={business.visibility} onChange={visibility => setBusiness({ ...business, visibility })} />
           <fieldset className="rounded-xl border border-border/50 p-3">
-            <legend className="px-1 text-sm font-medium">Show on my public site</legend>
-            <p className="text-xs text-muted-foreground mb-2">Only the details you tick are visible to visitors. Never share a personal home address here.</p>
-            {([["business_contact_phone", "Contact phone"], ["business_contact_email", "Contact email"], ["business_address", "Business address"]] as const).map(([field, label]) => (
+            <legend className="px-1 text-sm font-medium">{t('businessForm.publicLegend')}</legend>
+            <p className="text-xs text-muted-foreground mb-2">{t('businessForm.publicHint')}</p>
+            {([["business_contact_phone", "businessForm.publicPhone"], ["business_contact_email", "businessForm.publicEmail"], ["business_address", "businessForm.publicAddress"]] as const).map(([field, labelKey]) => (
               <label key={field} className="flex items-center gap-2 py-1 text-sm">
                 <input type="checkbox" checked={business.public_contact_fields.includes(field)} onChange={e => setBusiness({ ...business, public_contact_fields: e.target.checked ? [...business.public_contact_fields, field] : business.public_contact_fields.filter(f => f !== field) })} />
-                {label}
+                {t(labelKey)}
               </label>
             ))}
           </fieldset>
           <div>
-            <Label htmlFor="pickup-address">Pickup address (private)</Label>
-            <Input id="pickup-address" value={business.pickup_address} onChange={e => setBusiness({...business, pickup_address: e.target.value})} placeholder="Shown to a buyer only after they order" maxLength={500} className="mt-1 h-11" />
+            <Label htmlFor="pickup-address">{t('businessForm.pickup')}</Label>
+            <Input id="pickup-address" value={business.pickup_address} onChange={e => setBusiness({...business, pickup_address: e.target.value})} placeholder={t('businessForm.pickupPlaceholder')} maxLength={500} className="mt-1 h-11" />
           </div>
           <div>
-            <Label>Theme Color</Label>
+            <Label>{t('businessForm.themeColor')}</Label>
             <div className="flex gap-2 mt-2">
               {["#D4AF37", "#3B82F6", "#8B5CF6", "#06B6D4", "#F97316", "#EC4899", "#10B981", "#EF4444"].map(color => (
-                <button key={color} type="button" aria-label={`Theme color ${color}`} aria-pressed={business.business_theme_color === color} onClick={() => setBusiness({...business, business_theme_color: color})} className={`w-8 h-8 rounded-full border-2 transition-all ${business.business_theme_color === color ? "border-foreground scale-110" : "border-transparent"}`} style={{ backgroundColor: color }} />
+                <button key={color} type="button" aria-label={t('businessForm.themeColorOption', { color })} aria-pressed={business.business_theme_color === color} onClick={() => setBusiness({...business, business_theme_color: color})} className={`w-8 h-8 rounded-full border-2 transition-all ${business.business_theme_color === color ? "border-foreground scale-110" : "border-transparent"}`} style={{ backgroundColor: color }} />
               ))}
             </div>
           </div>
@@ -343,7 +343,7 @@ function BusinessCreate() {
             // An existing business may keep a category the picker doesn't know yet (e.g. "food").
             ? (isEdit ? !(business.business_main_category || business.business_category) : !business.business_main_category || !business.business_type)
             : !business.business_category)} className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover">
-            {saving ? "Saving..." : isEdit ? "Update Business" : "Create Business"}
+            {saving ? t('product.saving') : isEdit ? t('businessForm.update') : t('businessForm.create')}
           </Button>
           {isEdit && <PaymentAccountsManager businessId={id} />}
         </div>

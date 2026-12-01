@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import {  Star, Eye, Users, Building2, MapPin } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import client from '@/lib/api/client';
 import { useCollapse } from '@/hooks/useCollapse';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -149,6 +150,7 @@ function BusinessSection({
   error,
   emptyMessage,
 }: BusinessSectionProps) {
+  const { t } = useTranslation();
   const { visibleCount, isExpanded, showMoreButton, expand, collapse } =
     useCollapse(items.length);
 
@@ -202,7 +204,7 @@ function BusinessSection({
               onClick={expand}
               className="mt-2 w-full text-xs font-medium text-primary hover:text-primary py-2 rounded-xl hover:bg-primary-subtle transition-colors"
             >
-              Show {items.length - 5} more
+              {t('businessesPage.showMore', { count: items.length - 5 })}
             </button>
           )}
           {isExpanded && (
@@ -210,7 +212,7 @@ function BusinessSection({
               onClick={collapse}
               className="mt-2 w-full text-xs font-medium text-muted-foreground hover:text-foreground py-2 rounded-xl hover:bg-secondary transition-colors"
             >
-              Show less
+              {t('businessesPage.showLess')}
             </button>
           )}
         </>
@@ -221,7 +223,9 @@ function BusinessSection({
 
 // ── Main Businesses view ──────────────────────────────────────────────────────
 function Businesses() {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
+  // Holds a translation key, so the message follows the language.
   const [error, setError] = useState<string | null>(null);
 
   const [myBusinesses, setMyBusinesses] = useState<Business[]>([]);
@@ -315,7 +319,7 @@ function Businesses() {
         }
       } catch {
         if (!cancelled) {
-          setError('Failed to load businesses. Please try again.');
+          setError('businessesPage.loadFailed');
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -330,57 +334,57 @@ function Businesses() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="font-display text-2xl font-bold mb-6">Businesses</h1>
+      <h1 className="font-display text-2xl font-bold mb-6">{t('businessesPage.title')}</h1>
 
       {/* Global error */}
       {!loading && error && (
         <div className="bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3 text-sm text-destructive mb-6">
-          {error}
+          {t(error)}
         </div>
       )}
 
       {/* Your Businesses */}
       <BusinessSection
-        title="Your Businesses"
+        title={t('businessesPage.mine')}
         icon={Building2}
         items={myBusinesses}
         ownerMap={ownerMap}
         loading={loading}
         error={null}
-        emptyMessage="You haven't created a business yet."
+        emptyMessage={t('businessesPage.mineEmpty')}
       />
 
       {/* Friends' Businesses */}
       <BusinessSection
-        title="Friends' Businesses"
+        title={t('businessesPage.friends')}
         icon={Users}
         items={friendsBusinesses}
         ownerMap={ownerMap}
         loading={loading}
         error={null}
-        emptyMessage="No businesses from people you follow yet."
+        emptyMessage={t('businessesPage.friendsEmpty')}
       />
 
       {/* Suggested Businesses */}
       <BusinessSection
-        title="Suggested Businesses"
+        title={t('businessesPage.suggested')}
         icon={Star}
         items={suggestedBusinesses}
         ownerMap={ownerMap}
         loading={loading}
         error={null}
-        emptyMessage="No suggested businesses right now."
+        emptyMessage={t('businessesPage.suggestedEmpty')}
       />
 
       {/* Near You */}
       <BusinessSection
-        title="Near You"
+        title={t('businessesPage.nearby')}
         icon={MapPin}
         items={nearbyBusinesses}
         ownerMap={ownerMap}
         loading={loading}
         error={null}
-        emptyMessage="No nearby businesses found."
+        emptyMessage={t('businessesPage.nearbyEmpty')}
       />
     </div>
   );

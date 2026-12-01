@@ -5,6 +5,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import '@/lib/i18n';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/showroom/abebe-coffee' }));
 vi.mock('next/link', () => ({
