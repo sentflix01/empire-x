@@ -90,3 +90,7 @@ Settings (change password, push notifications), two-factor sign-in (setup,
 recovery codes, turning it off), the Wallet (top-up banners, withdrawals) and
 the Notifications page. Words between `<b>` and `</b>` are shown in a
 different style: keep the tags around the matching Amharic words.
+
+`am-2026-12-01-search-friends.csv` holds draft Amharic for 23 strings: the
+Search page's sort options, voice search and price filter, and the Friends
+page (sections, empty states, errors, mutual count).

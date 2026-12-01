@@ -2,6 +2,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Users, UserCheck, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 import client from '@/lib/api/client';
 import { friendsApi } from '@/lib/api/friends';
 import {  suggestionsApi } from '@/lib/api/suggestions';
@@ -58,6 +60,7 @@ function FriendsSection({
   onToggleFollow,
   'data-page-guide': dataPageGuide,
 }: FriendsSectionProps) {
+  const { t } = useTranslation();
   const { visibleCount, isExpanded, showMoreButton, expand, collapse } =
     useCollapse(items.length);
 
@@ -84,7 +87,7 @@ function FriendsSection({
       {/* Error state */}
       {!loading && error && (
         <div className="bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3 text-sm text-destructive">
-          {error}
+          {t(error)}
         </div>
       )}
 
@@ -118,7 +121,7 @@ function FriendsSection({
               onClick={expand}
               className="mt-2 w-full text-xs font-medium text-primary hover:text-primary py-2 rounded-xl hover:bg-primary-subtle transition-colors"
             >
-              Show {items.length - 5} more
+              {t('businessesPage.showMore', { count: items.length - 5 })}
             </button>
           )}
           {isExpanded && (
@@ -126,7 +129,7 @@ function FriendsSection({
               onClick={collapse}
               className="mt-2 w-full text-xs font-medium text-muted-foreground hover:text-foreground py-2 rounded-xl hover:bg-secondary transition-colors"
             >
-              Show less
+              {t('businessesPage.showLess')}
             </button>
           )}
         </>
@@ -137,6 +140,8 @@ function FriendsSection({
 
 // ── Main Friends view ─────────────────────────────────────────────────────────
 function Friends() {
+  const { t } = useTranslation();
+  // Error states hold translation keys, so messages follow the language.
   const { user, authChecked } = useAuth();
   // Follow state — single source of truth for all sections
   const [followsSet, setFollowsSet] = useState<Set<string>>(new Set());
@@ -186,9 +191,9 @@ function Friends() {
 
       // Process follows
       if (followedIds === null) {
-        setFollowsError('Could not load your follows. Follow states may be inaccurate.');
+        setFollowsError('friendsPage.followsError');
         setFollowsSet(new Set());
-        toast.error('Could not load your follows list.');
+        toast.error(tx('friendsPage.followsToast', 'Could not load your follows list.'));
       } else {
         setFollowsSet(new Set(followedIds));
       }
@@ -196,7 +201,7 @@ function Friends() {
 
       // Process suggestions
       if (suggData === null) {
-        setSuggError('Could not load suggestions. Please try again.');
+        setSuggError('friendsPage.suggError');
       } else {
         setSuggestions(
           suggData.map((s) => ({
@@ -213,7 +218,7 @@ function Friends() {
 
       // Process mutuals
       if (mutualData === null) {
-        setMutualError('Could not load mutual friends. Please try again.');
+        setMutualError('friendsPage.mutualError');
       } else {
         setMutuals(
           mutualData.map((m) => ({
@@ -252,7 +257,7 @@ function Friends() {
           }
         } catch {
           if (!cancelled) {
-            setMyFriendsError('Could not load friends list. Please try again.');
+            setMyFriendsError('friendsPage.myFriendsError');
           }
         }
       } else if (followedIds !== null) {
@@ -298,7 +303,7 @@ function Friends() {
           return next;
         });
         // Revert suggestions removal if we failed to follow
-        toast.error('Failed to update follow status');
+        toast.error(tx('friendsPage.followFailed', 'Failed to update follow status'));
       }
     },
     []
@@ -306,16 +311,16 @@ function Friends() {
 
   return (
     <div data-page-guide="friends-header" className="max-w-2xl mx-auto">
-      <h1 data-page-guide="friends-tabs" className="font-display text-2xl font-bold mb-6">Friends</h1>
+      <h1 data-page-guide="friends-tabs" className="font-display text-2xl font-bold mb-6">{t('friendsPage.title')}</h1>
 
       {/* My Friends */}
       <FriendsSection
-        title="My Friends"
+        title={t('friendsPage.mine')}
         icon={UserCheck}
         items={myFriends}
         loading={loadingFollows || loadingMyFriends}
         error={myFriendsError || followsError}
-        emptyMessage="You are not following anyone yet."
+        emptyMessage={t('friendsPage.mineEmpty')}
         followsSet={followsSet}
         onToggleFollow={toggleFollow}
       />
@@ -323,24 +328,24 @@ function Friends() {
       {/* Friend Suggestions */}
       <FriendsSection
         data-page-guide="friends-suggestions"
-        title="Friend Suggestions"
+        title={t('friendsPage.suggestions')}
         icon={Sparkles}
         items={suggestions}
         loading={loadingSugg}
         error={suggError}
-        emptyMessage="No new suggestions right now."
+        emptyMessage={t('friendsPage.suggestionsEmpty')}
         followsSet={followsSet}
         onToggleFollow={toggleFollow}
       />
 
       {/* Mutual Friends */}
       <FriendsSection
-        title="Mutual Friends"
+        title={t('friendsPage.mutual')}
         icon={Users}
         items={mutuals}
         loading={loadingMutual}
         error={mutualError}
-        emptyMessage="No mutual friends yet."
+        emptyMessage={t('friendsPage.mutualEmpty')}
         followsSet={followsSet}
         onToggleFollow={toggleFollow}
       />

@@ -19,12 +19,13 @@ import { useViewerLocation } from '@/hooks/useViewerLocation';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 // ── Category tabs ────────────────────────────────────────────────────────────
+// label is a translation key
 const SORT_OPTIONS = [
-  { value: "relevance", label: "Most Relevant" },
-  { value: "recent",    label: "Most Recent" },
-  { value: "distance",  label: "Nearest First" },
-  { value: "price_asc", label: "Price: Low → High" },
-  { value: "price_desc","label": "Price: High → Low" },
+  { value: "relevance", label: "search.sort.relevance" },
+  { value: "recent",    label: "search.sort.recent" },
+  { value: "distance",  label: "search.sort.distance" },
+  { value: "price_asc", label: "search.sort.priceAsc" },
+  { value: "price_desc", label: "search.sort.priceDesc" },
 ];
 
 
@@ -48,7 +49,7 @@ function Search() {
     { key: "all",       label: t('search.all'),        Icon: SearchIcon },
     { key: "users",     label: t('search.people'),     Icon: Users },
     { key: "products",  label: t('search.products'),   Icon: ShoppingBag },
-    { key: "businesses", label: t('search.businesses', 'Businesses'), Icon: Store },
+    { key: "businesses", label: t('search.businesses'), Icon: Store },
     { key: "showrooms", label: t('search.showrooms'),  Icon: BrandLogo },
     { key: "posts",     label: t('search.posts'),      Icon: FileText },
   ];
@@ -155,12 +156,14 @@ function Search() {
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             <button onClick={handleVoiceSearch}
               className={`p-1.5 rounded-full transition-colors ${listening ? "text-destructive animate-pulse" : "text-muted-foreground hover:text-foreground hover:bg-secondary"}`}
-              title="Voice search" aria-label="Voice search">
+              title={t('search.voice')} aria-label={t('search.voice')}>
               {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
             <button
               onClick={() => setFiltersOpen(v => !v)}
-              title="Filters"
+              title={t('search.filters')}
+              aria-label={t('search.filters')}
+              aria-expanded={filtersOpen}
               className={`p-1.5 rounded-full transition-colors relative ${filtersOpen || hasActiveFilters ? "text-primary bg-primary-subtle" : "text-muted-foreground hover:text-foreground hover:bg-secondary"}`}>
               <SlidersHorizontal className="w-4 h-4" />
               {hasActiveFilters && <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full" />}
@@ -188,7 +191,7 @@ function Search() {
                 {SORT_OPTIONS.map(opt => (
                   <button key={opt.value} onClick={() => { setSort(opt.value); if (opt.value === "distance" && !locRequested.current) requestLocation(); }}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${sort === opt.value ? "bg-primary text-white border-primary" : "border-border/50 text-muted-foreground hover:bg-secondary"}`}>
-                    {opt.label}
+                    {t(opt.label)}
                   </button>
                 ))}
               </div>
@@ -208,9 +211,9 @@ function Search() {
                   <span className="flex items-center gap-1"><DollarSign className="w-3 h-3" /> {t('search.priceRange')}</span>
                 </label>
                 <div className="flex items-center gap-2">
-                  <Input type="number" placeholder="Min" value={priceMin} onChange={e => setPriceMin(e.target.value)} className="h-8 text-xs" />
+                  <Input type="number" placeholder={t('search.min')} aria-label={t('search.min')} value={priceMin} onChange={e => setPriceMin(e.target.value)} className="h-8 text-xs" />
                   <span className="text-muted-foreground text-xs">—</span>
-                  <Input type="number" placeholder="Max" value={priceMax} onChange={e => setPriceMax(e.target.value)} className="h-8 text-xs" />
+                  <Input type="number" placeholder={t('search.max')} aria-label={t('search.max')} value={priceMax} onChange={e => setPriceMax(e.target.value)} className="h-8 text-xs" />
                 </div>
               </div>
             )}
@@ -315,7 +318,7 @@ function Search() {
                       }
                       {p.status === 'sold_out' && (
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                          <span className="text-[10px] font-bold text-white bg-black/60 px-2 py-0.5 rounded-full">Sold Out</span>
+                          <span className="text-[10px] font-bold text-white bg-black/60 px-2 py-0.5 rounded-full">{t('marketplace.outOfStock')}</span>
                         </div>
                       )}
                     </div>
@@ -339,7 +342,7 @@ function Search() {
         )}
 
         {results.businesses?.length > 0 && (tab === "all" || tab === "businesses") && (
-          <CollapsibleSection title={t('search.businesses', 'Businesses')} icon={Store} count={results.businesses.length} sectionKey="businesses" expandedSections={expandedSections} setExpandedSections={setExpandedSections}>
+          <CollapsibleSection title={t('search.businesses')} icon={Store} count={results.businesses.length} sectionKey="businesses" expandedSections={expandedSections} setExpandedSections={setExpandedSections}>
             {results.businesses.map(b => (
               <Link key={b.id} href={`/profile/${b.owner_id}?view=business`} data-testid="search-business"
                 className="flex items-center gap-3 p-3 rounded-xl hover:bg-secondary/50 transition-colors">
