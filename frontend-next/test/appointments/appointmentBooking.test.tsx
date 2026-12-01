@@ -157,4 +157,13 @@ describe('salons (Beauty audit)', () => {
     expect(await screen.findAllByTestId('staff-choice')).toHaveLength(3);
     expect(http.get.mock.calls.filter(([u]: [string]) => u.endsWith('/services'))).toHaveLength(1);
   });
+
+  it('the Studio preview shows the same "Book" but opens nothing', async () => {
+    routes([salonService]);
+    render(<ServiceCardBook businessId="b1" itemName="Box braids" price="From 1,500 ETB" preview><button>Request</button></ServiceCardBook>);
+    const book = await screen.findByTestId('service-card-book');
+    expect(screen.queryByRole('button', { name: 'Request' })).toBeNull();
+    fireEvent.click(book);
+    expect(screen.queryByTestId('staff-choice')).toBeNull();
+  });
 });

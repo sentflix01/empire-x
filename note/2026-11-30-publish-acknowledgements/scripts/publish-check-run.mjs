@@ -67,6 +67,11 @@ try {
   await warn.first().scrollIntoViewIfNeeded().catch(() => {});
   await page.screenshot({ path: path.join(OUT, 'studio-warning-1440.png') });
 
+  // Salon services in the preview: a request, never "Buy Now" (follow-up 1 Dec 2026).
+  const preview = page.locator('main');
+  note('Studio preview: salon services do not say "Buy Now"', (await preview.getByRole('button', { name: 'Buy Now', exact: true }).count()) === 0);
+  note('Studio preview: priced salon services say "Request"', (await preview.getByRole('button', { name: 'Request', exact: true }).count()) > 0);
+
   // Replace the sample contact details, as Studio asks before any publish.
   for (const [label, value] of [['Address or landmark', 'Bole, Addis Ababa'], ['Phone', '+251911000400'], ['Email', 'hello@example.test'], ['WhatsApp number', '+251911000400']]) {
     const f = page.getByLabel(label, { exact: true });
@@ -115,6 +120,18 @@ try {
   const { rows: [live] } = await pool.query(`SELECT status FROM showrooms WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 1`, [u.id]);
   const { rows: [{ n }] } = await pool.query(`SELECT COUNT(*)::int AS n FROM showrooms WHERE owner_id=$1`, [u.id]);
   note('one site, now published (no duplicate)', live?.status === 'published' && n === 1, `${live?.status}, ${n} site(s)`);
+
+  // The live site as a visitor: no "Buy Now" on salon services.
+  const { rows: [{ slug }] } = await pool.query(`SELECT slug FROM showrooms WHERE owner_id=$1 ORDER BY created_at DESC LIMIT 1`, [u.id]);
+  const guest = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const gp = await guest.newPage();
+  gp.on('pageerror', (e) => errors.push(e.message));
+  await gp.goto(`${WEB}/showroom/${slug}`, { waitUntil: 'networkidle' });
+  await gp.getByText(/Continue as guest/).first().click({ timeout: 5000 }).catch(() => {});
+  await gp.waitForTimeout(1500);
+  note('live salon: services do not say "Buy Now"', (await gp.getByRole('button', { name: 'Buy Now', exact: true }).count()) === 0);
+  note('live salon: priced services say "Request"', (await gp.getByRole('button', { name: 'Request', exact: true }).count()) > 0);
+  await gp.screenshot({ path: path.join(OUT, 'live-salon-services-375.png'), fullPage: true });
 
   // 3. Phone width: the dialog fits.
   const phone = await browser.newContext({ viewport: { width: 375, height: 812 } });

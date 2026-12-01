@@ -20,6 +20,16 @@
   "detail": ""
  },
  {
+  "check": "Studio preview: salon services do not say \"Buy Now\"",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "Studio preview: priced salon services say \"Request\"",
+  "value": true,
+  "detail": ""
+ },
+ {
   "check": "Publish asks the server first and gets 409 acknowledgement_required",
   "value": true,
   "detail": "POST /api/showrooms 409"
@@ -82,7 +92,7 @@
  {
   "check": "site published after confirming",
   "value": true,
-  "detail": "http://localhost:3002/showrooms/17287d5b-47ad-452f-be3e-4cb0af3fdd58"
+  "detail": "http://localhost:3002/showrooms/5dd80e11-6f85-4d23-b0b9-d6cf67e50d4d"
  },
  {
   "check": "confirmations stored per topic, version and owner",
@@ -93,6 +103,16 @@
   "check": "one site, now published (no duplicate)",
   "value": true,
   "detail": "published, 1 site(s)"
+ },
+ {
+  "check": "live salon: services do not say \"Buy Now\"",
+  "value": true,
+  "detail": ""
+ },
+ {
+  "check": "live salon: priced services say \"Request\"",
+  "value": true,
+  "detail": ""
  },
  {
   "check": "guide index loads without signing in",

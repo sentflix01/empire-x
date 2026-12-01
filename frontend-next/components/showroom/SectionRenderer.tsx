@@ -380,7 +380,8 @@ export default function SectionRenderer({
                       // Nothing to order here (owner view, Studio preview, or "Free"/"Included"): plain text, not a dead button.
                       <span className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{item.price}</span>
                     ) : <span />}
-                    {buy && onBuy && !isQuote && <CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} />}
+                    {/* A service is not a product: only a card linked to a catalogue product says "Buy Now"; others ask the owner (a request they price). */}
+                    {buy && onBuy && !isQuote && <CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} label={buy.id ? 'Buy Now' : 'Request'} />}
                     </ServiceCardBook>
                   </div>
                 )}
@@ -1176,8 +1177,8 @@ function WhatsAppIcon() {
   );
 }
 
-/** The small "Buy Now" pill on website cards. */
-function CardBuyButton({ themeColor, onClick }: { themeColor: string; onClick: () => void }) {
+/** The small "Buy Now" pill on website cards ("Request" for a service the owner prices). */
+function CardBuyButton({ themeColor, onClick, label = 'Buy Now' }: { themeColor: string; onClick: () => void; label?: string }) {
   return (
     <button
       type="button"
@@ -1185,7 +1186,7 @@ function CardBuyButton({ themeColor, onClick }: { themeColor: string; onClick: (
       className="text-[11px] font-semibold px-2.5 py-1 rounded-full text-white transition-opacity hover:opacity-90 active:scale-95"
       style={{ backgroundColor: fillForWhiteText(themeColor) }}
     >
-      Buy Now
+      {label}
     </button>
   );
 }

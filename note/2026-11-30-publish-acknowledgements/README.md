@@ -31,7 +31,7 @@ Decision: `project-brain/DECISIONS.md` 2026-11-30.
 
 ## Browser check (`scripts/publish-check-run.mjs`, `evidence/`)
 
-27 checks on the local stack, 0 failed, 0 page errors.
+31 checks on the local stack (including the follow-up below), 0 failed, 0 page errors.
 
 - **Studio, warnings:** typing "The No. 1 salon" warns under the field, with a link to `/guide/honest-advertising`;
   ordinary wording gets no warning.
@@ -54,6 +54,25 @@ matched their previous after-runs:
 | Food & Beverage | 73 | 5 of 5 |
 
 All four had 0 page errors and no sideways scroll at 375 px.
+
+## Follow-up fix (1 Dec 2026): "Buy Now" on salon services
+
+The browser check showed "Buy Now" on a hair salon's service cards. A service card only said "Book" when the business
+had a bookable service with the same name, and the Studio preview never looked them up. So every new salon, and every
+salon on the starter plan (no booking section), offered its haircuts with the product wording "Buy Now".
+
+- **Linked to a catalogue product:** the service card keeps "Buy Now", because it sells that product.
+- **Matches a bookable service:** the card says "Book" (unchanged).
+- **Any other priced service:** the card says **"Request"**. That is what the button does: the owner confirms the
+  price. This applies to every category's services section.
+- **Studio preview:** it loads the business's bookable services, so it shows the same "Book" visitors see; there the
+  button opens nothing.
+- **Code and tests:** `components/showroom/SectionRenderer.tsx`, `components/appointments/ServiceCardBook.tsx`; tests
+  in `test/showroom/sectionItemPurchase.test.tsx` and `test/appointments/appointmentBooking.test.tsx`.
+- **Browser check:** the salon in the Studio preview and on the live site (as a guest) shows "Request" and no "Buy Now".
+  The script now has 31 checks, 0 failed.
+- **Audit re-runs:** Beauty (110 checks: booking, stylists and deposits) and Business & Commerce (84 checks: Buy on
+  products) are unchanged.
 
 ## Tests
 

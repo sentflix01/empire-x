@@ -49,6 +49,14 @@ describe('SectionRenderer cards', () => {
     expect(onBuy).toHaveBeenCalledWith(expect.objectContaining({ id: PRODUCT, title: 'Installation' }));
   });
 
+  it('a priced service not linked to a product is a request, not "Buy Now"', () => {
+    const onBuy = vi.fn();
+    render(<SectionRenderer section={{ type: 'services', services: [{ name: 'Box braids', desc: 'About 3 hours', price: 'From 1,500 ETB' }] }} sectionIndex={0} themeColor="#000" onBuy={onBuy} />);
+    expect(screen.queryByRole('button', { name: 'Buy Now' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Request' }));
+    expect(onBuy).toHaveBeenCalledWith(expect.objectContaining({ title: 'Box braids', listed_price: 'From 1,500 ETB' }));
+  });
+
   it('shows no Buy Now to the owner', () => {
     render(<SectionRenderer section={{ type: 'items', items: [{ name: 'Phone', price: '9,000' }] }} sectionIndex={0} themeColor="#000" />);
     expect(screen.queryByRole('button', { name: 'Buy Now' })).toBeNull();
