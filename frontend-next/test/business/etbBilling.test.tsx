@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import React from 'react';
+import '@/lib/i18n';
 
 const api = vi.hoisted(() => ({
   getQuote: vi.fn(),

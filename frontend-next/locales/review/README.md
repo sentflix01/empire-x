@@ -78,3 +78,9 @@ what a seller must set up before buyers can order), the barcode scanner and
 setup: the Businesses directory, Create / Edit Business (logo, cover, contact
 details, map pin, what is public, pickup address, theme colour), payment
 accounts, and who can view a business (public / private).
+
+`am-2026-12-01-billing.csv` holds draft Amharic for 128 strings of the
+subscription and billing pages: plans, usage, cancelling, the Chapa checkout
+panel (months, amount, upgrade notes), billing history, the test-mode helper,
+the page shown after paying, and the receipt. Words between `<b>` and `</b>`
+are shown bold: keep the tags around the matching Amharic words.
