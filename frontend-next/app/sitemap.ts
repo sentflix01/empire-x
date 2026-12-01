@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { GUIDE } from '@/lib/sellerGuide';
 
 const BASE = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3002';
 const API = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
@@ -38,6 +39,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/marketplace`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${BASE}/businesses`, lastModified: now, changeFrequency: 'daily', priority: 0.7 },
     // /login and /register are left out: sign-in pages have no search value.
+    // Seller guide ("Before you publish"): public rules pages.
+    { url: `${BASE}/guide`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    ...GUIDE.map((g) => ({ url: `${BASE}/guide/${g.slug}`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.4 })),
   ];
 
   const businesses = await businessRoutes();

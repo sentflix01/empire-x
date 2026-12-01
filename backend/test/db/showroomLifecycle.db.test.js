@@ -126,6 +126,19 @@ describe('website lifecycle', () => {
     expect((await update(owner, siteId, { sections: withGallery })).status).toBe(200);
   });
 
+  it('only the owner confirms: an admin edit is not asked, and an admin cannot confirm for the owner', async () => {
+    const admin = await createUser();
+    await pool.query(`UPDATE users SET role='admin' WHERE id=$1`, [admin.id]);
+    try {
+      expect((await request(app).post(`/api/businesses/${bizId}/acknowledgements`).set(auth(admin)).send({ topics: ['team'] })).status).toBe(403);
+      const withTeam = JSON.stringify([{ type: 'hero' }, { type: 'menu' }, { type: 'gallery' }, { type: 'team' }, { type: 'contact' }]);
+      expect((await update(owner, siteId, { sections: withTeam })).status).toBe(409);
+      // Never asked to confirm (the plan check before it still applies to admins, as before).
+      expect((await update(admin, siteId, { sections: withTeam })).body.error).not.toBe('acknowledgement_required');
+      expect((await pool.query(`SELECT COUNT(*)::int AS n FROM publish_acknowledgements WHERE business_id=$1 AND topic='team'`, [bizId])).rows[0].n).toBe(0);
+    } finally { await deleteUser(admin.id); }
+  });
+
   it('counts visitors but not the owner', async () => {
     const before = (await pool.query('SELECT view_count FROM showrooms WHERE id=$1', [siteId])).rows[0].view_count;
     expect((await request(app).get(`/api/showrooms/slug/${slug}`).set(auth(owner))).status).toBe(200);

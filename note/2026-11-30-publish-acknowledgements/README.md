@@ -74,6 +74,19 @@ salon on the starter plan (no booking section), offered its haircuts with the pr
 - **Audit re-runs:** Beauty (110 checks: booking, stylists and deposits) and Business & Commerce (84 checks: Buy on
   products) are unchanged.
 
+## Review before moving on (1 Dec 2026)
+
+| Area | Problem | Fix | Test |
+|---|---|---|---|
+| Wording warnings | Our own starter content set off warnings, and with them a "claims" topic to confirm: product sizes ("Teff flour 5 kg", "Cement 50 kg"), "Best sellers" and the "Best Value" plan label in 7 categories. "Teeth whitening" and "100% cotton" would also warn | Weight wording only for weight loss ("lose 10 kg", "fat burn"). "Best sellers / value / before" are allowed. Lightening only for skin, face, body or creams. "100%" only next to a promise | Every one of the 300 starter templates is now checked: 0 warnings (`test/publish/beforeYouPublish.test.tsx`) |
+| "Your website" on the business profile | Saving a live site's sections there could be refused with only a toast, and the owner had no way to confirm | It opens the same checklist and saves again | `test/profile/WebsiteSectionsPanel.test.tsx` |
+| Admins | An admin could record a confirmation for the owner, and an admin's edit was asked to confirm | Only the owner can confirm (403 for admins); an admin's edit is not asked | `backend/test/db/showroomLifecycle.db.test.js` |
+| Search | The public guide pages were missing from the sitemap | `/guide` and all 18 pages are listed | `test/sitemapBusinesses.test.ts` |
+
+**Noticed, not changed:** an admin cannot change a live site's sections at all. The plan check compares the editor
+with the owner, so it answers 402 "subscription required". This predates this work, and admins moderate through other
+routes. Whether admins should edit site content is an owner decision.
+
 ## Tests
 
 - **Backend:**

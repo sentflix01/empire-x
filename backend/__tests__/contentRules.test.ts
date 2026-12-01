@@ -33,7 +33,7 @@ describe('topics and risky wording', () => {
 
   it('warns on risky wording, not on everyday words', () => {
     expect(server.riskyPhrases('The best kitfo in Addis').map((h) => h.topic)).toEqual(['claims']);
-    expect(server.riskyPhrases('Skin whitening cream')[0]).toMatchObject({ topic: 'cosmetics', phrase: 'whiten' });
+    expect(server.riskyPhrases('Skin whitening cream')[0]).toMatchObject({ topic: 'cosmetics', phrase: 'Skin whitening' });
     expect(server.riskyPhrases('Best regards, the team')).toEqual([]);
     expect(server.riskyPhrases('Fresh injera every morning')).toEqual([]);
   });

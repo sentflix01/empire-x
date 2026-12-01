@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **430** across **60** mounted modules · Generated: 2026-11-30
+> Endpoints: **430** across **60** mounted modules · Generated: 2026-12-01
 
 | Legend | Meaning |
 |---|---|
@@ -669,7 +669,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:248 |
 | `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:261 |
 | `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:341 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:424 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:425 |
 
 ## social — how you relate to another person, and your privacy.
 

@@ -763,7 +763,7 @@ Owner (or admin for PUT). Only these fields are written: `title` (≤ 120), `des
 Owner or admin. Body `{ sections }` (the site's sections). Returns `{ topics, missing, phrases: [{ phrase, topic, reason }], required }`: the topics the site touches (from the business type, the sections, a deposit on a booked service and risky wording), whether each is confirmed at its current version, and the risky wording found. `required` is false when the flag is off (then `missing` is empty). 403 for anyone else, 404 for an unknown business.
 
 ### POST /api/businesses/:businessId/acknowledgements
-Owner or admin. Body `{ topics: [topicId] }` (at most 40). Records each known topic at its current guide version for this business and user; repeats are ignored. `201 { acknowledged }`; `400` when no topic is given; 403 / 404 as above. Topics and guide pages: `frontend-next/lib/contentRules.ts`, `/guide`.
+Owner only: an admin cannot confirm on the owner's behalf (403), and an admin's own edit of someone else's site is never asked to confirm. Body `{ topics: [topicId] }` (at most 40). Records each known topic at its current guide version for this business and user; repeats are ignored. `201 { acknowledged }`; `400` when no topic is given; 403 / 404 as above. Topics and guide pages: `frontend-next/lib/contentRules.ts`, `/guide`.
 - **Unpublish:** `PUT { status: 'archived' }`; visitors get 404, the owner still sees it, nothing expires. **Publish again:** `PUT { status: 'published' }`, with the same plan check.
 
 ### GET /api/showrooms/slug/:slug

@@ -393,8 +393,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
         return;
       }
       // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.
-      const ackCheck = await publishCheck(pool, businessId, requestedSections, req.user!.id);
-      if (ackCheck.missing.length) {
+      // Only the owner confirms: an admin moderating someone else's site is not asked to (and cannot confirm for them).
+      const ackCheck = existing.owner_id === req.user!.id ? await publishCheck(pool, businessId, requestedSections, req.user!.id) : null;
+      if (ackCheck && ackCheck.missing.length) {
         if (existing.status === 'draft') {
           updates.status = 'draft';
           updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);

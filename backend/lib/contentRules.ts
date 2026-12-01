@@ -44,10 +44,12 @@ export const topicById = (id: string): Topic | undefined => TOPICS.find((t) => t
 /** Wording to warn about while typing: why, and which guide explains it. Warnings only, never blocking. */
 export const RISKY_WORDING: ReadonlyArray<{ pattern: RegExp; topic: TopicId; reason: string }> = [
   { pattern: /\bcur(e|es|ed|ing)\b|\bheal(s|ed|ing)?\b|miracle|no side effects|painless/i, topic: 'claims', reason: 'Cure or result claims are not allowed in health and beauty advertising.' },
-  { pattern: /\bguarantee(d|s)?\b|100\s*%|money[- ]back|results? guaranteed|proven results/i, topic: 'claims', reason: 'Promise only what you can always deliver; guarantees must be real.' },
-  { pattern: /\bbest\b(?! regards| wishes)|\bno\.?\s*1\b|number one|first choice|top[- ]rated|world[- ]class|\bleading\b/i, topic: 'claims', reason: '"Best" or "No. 1" claims need proof; superiority claims are restricted.' },
-  { pattern: /whiten|lighten|bleach|fair(er)? skin/i, topic: 'cosmetics', reason: 'Skin-lightening claims are restricted; mercury skin lighteners are banned.' },
-  { pattern: /lose \d+|\d+\s*kg\b|burn fat|slimmer|detox|boosts? (your )?immun/i, topic: 'claims', reason: 'Weight-loss and health claims about products or food are restricted.' },
+  { pattern: /\bguarantee(d|s)?\b|100\s*% (guaranteed|effective|safe|success|results?|satisfaction|cure)|money[- ]back|results? guaranteed|proven results/i, topic: 'claims', reason: 'Promise only what you can always deliver; guarantees must be real.' },
+  { pattern: /\bbest\b(?! regards| wishes| sellers?| value| before)|\bno\.?\s*1\b|number one|first choice|top[- ]rated|world[- ]class|\bleading\b/i, topic: 'claims', reason: '"Best" or "No. 1" claims need proof; superiority claims are restricted.' },
+  // Skin only: teeth whitening and hair bleaching are ordinary services.
+  { pattern: /\b(skin|face|body)[- ](whiten|lighten|bleach)\w*|\b(whiten|lighten|bleach)\w* (your |the )?(skin|face|body|cream|soap|lotion|injection)|fair(er)? skin|skin tone lighter/i, topic: 'cosmetics', reason: 'Skin-lightening claims are restricted; mercury skin lighteners are banned.' },
+  // Not a plain weight ("Teff flour 5 kg"): only weight-loss wording.
+  { pattern: /lose \d+\s*(kg|kilo)|lose weight fast|burn fat|fat burn|slimmer|detox|boosts? (your )?immun/i, topic: 'claims', reason: 'Weight-loss and health claims about products or food are restricted.' },
   { pattern: /happy hour|two for one|buy one,? get one|bottomless|unlimited (drinks|beer)|free (drink|beer|shot)|cheap (beer|drinks)/i, topic: 'alcohol', reason: 'Alcohol may not be promoted with discounts or free drinks.' },
   { pattern: /shisha|hookah|nargile|water ?pipe/i, topic: 'tobacco', reason: 'Selling shisha is banned in Ethiopia (Proclamation 1112/2019).' },
 ];

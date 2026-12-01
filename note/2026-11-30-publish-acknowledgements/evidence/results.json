@@ -92,7 +92,7 @@
  {
   "check": "site published after confirming",
   "value": true,
-  "detail": "http://localhost:3002/showrooms/5dd80e11-6f85-4d23-b0b9-d6cf67e50d4d"
+  "detail": "http://localhost:3002/showrooms/4a2e8782-e00b-4400-9212-f5e572a1c95b"
  },
  {
   "check": "confirmations stored per topic, version and owner",

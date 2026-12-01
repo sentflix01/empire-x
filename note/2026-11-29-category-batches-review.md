@@ -99,3 +99,32 @@ All four had 0 page errors and no sideways scroll at 375 px.
   for wholesale.
 - **All batches:** whether profiles are public (the sitemap), the developer platform questions, Amharic (set aside),
   and the pull request to `main` (not opened yet).
+
+## Third review, after "Before you publish" (1 Dec 2026)
+
+Details: `note/2026-11-30-publish-acknowledgements/README.md` ("Follow-up fix" and "Review before moving on").
+
+**Fixed:**
+- **Service cards:** salon and other service cards said "Buy Now". Now they say "Book", "Request", or "Buy Now" only
+  when the card is linked to a product. The Studio preview shows the "Book" visitors will see.
+- **Wording warnings:** our own templates set them off ("5 kg", "Best sellers", "Best Value"; also "Teeth whitening",
+  "100% cotton"). The rules are narrowed, and a test checks all 300 templates (0 warnings).
+- **"Your website" panel:** saving a live site there could be refused with only a toast. It now opens the checklist.
+- **Admins:** only the owner can confirm a topic, and an admin's edit is not asked to.
+- **Search:** the guide pages are in the sitemap.
+
+**Fresh runs:**
+- **Category audits (after mode):** all four were run again and matched (84, 71, 110 and 73 checks). Every site
+  published, with 0 page errors and no sideways scroll. Health bookings were still placed on all five sites.
+- **Publish check:** 31 checks, 0 failed.
+
+**Checks:**
+- **Frontend:** lint, `tsc`, 144 test files with 1,623 tests, the production build and `check:css` all pass.
+- **Backend:** `tsc`, 127 unit suites with 1,047 tests, 63 DB suites with 512 tests and the OpenAPI document all pass.
+
+**Left for the owner** (decisions, not bugs):
+- **Earlier lists:** everything above, unchanged.
+- **New from "Before you publish":**
+  - a lawyer's review of the guide pages
+  - whether existing live sites must confirm by a date
+  - whether admins should be able to edit a site's content (today the plan check refuses them with 402)

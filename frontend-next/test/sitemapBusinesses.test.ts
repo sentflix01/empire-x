@@ -16,6 +16,7 @@ describe('sitemap', () => {
     expect(urls.some((u) => u.endsWith('/showroom/desta-electronics'))).toBe(true);
     expect(urls.some((u) => u.endsWith('/profile/1b0f9a52-5c1f-4d1b-9a43-2f3c8e1d7a10'))).toBe(true);
     expect(urls.some((u) => u.includes('../x'))).toBe(false);
+    expect(urls.some((u) => u.endsWith('/guide/alcohol'))).toBe(true);
   });
 
   it('still lists business pages when the site list fails', async () => {

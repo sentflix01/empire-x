@@ -13,6 +13,8 @@ vi.mock('next/link', () => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const showroomApi = vi.hoisted(() => ({ filter: vi.fn(), update: vi.fn() }));
 vi.mock('@/lib/api/entities', () => ({ entities: { Showroom: showroomApi } }));
+const http = vi.hoisted(() => ({ post: vi.fn() }));
+vi.mock('@/lib/api/client', () => ({ default: http, apiFetch: vi.fn() }));
 
 import WebsiteSectionsPanel from '@/components/profile/WebsiteSectionsPanel';
 import { toast } from 'sonner';
@@ -52,6 +54,24 @@ describe('WebsiteSectionsPanel', () => {
       { type: 'hero', title: 'Mountain Climb', subtitle: 'Guided treks in Simien' },
       { type: 'about', aboutTitle: 'About Us' },
     ]);
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Website updated'));
+  });
+
+  it('asks the owner to confirm new topics, then saves again (Before you publish)', async () => {
+    showroomApi.filter.mockResolvedValue([publishedSite]);
+    showroomApi.update
+      .mockRejectedValueOnce({ error: 'acknowledgement_required', businessId: 'b1', topics: [{ id: 'claims', acknowledged: false }], missing: ['claims'], status: 409 })
+      .mockResolvedValueOnce({ ...publishedSite });
+    http.post.mockResolvedValue({ data: { acknowledged: 1 } });
+    render(<WebsiteSectionsPanel />);
+    fireEvent.change(await screen.findByDisplayValue('Guided treks'), { target: { value: 'The best treks, guaranteed' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save website/ }));
+    expect(await screen.findByTestId('publish-checklist')).toBeTruthy();
+    expect(screen.getByTestId('publish-checklist-phrases').textContent).toMatch(/guaranteed/);
+    fireEvent.click(screen.getByLabelText('Honest advertising and claims'));
+    fireEvent.click(screen.getByTestId('publish-checklist-confirm'));
+    await waitFor(() => expect(showroomApi.update).toHaveBeenCalledTimes(2));
+    expect(http.post).toHaveBeenCalledWith('/api/businesses/b1/acknowledgements', { topics: ['claims'] });
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Website updated'));
   });
 

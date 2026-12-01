@@ -19,6 +19,8 @@ import GuideIndex from '@/app/guide/page';
 import GuidePage, { generateStaticParams } from '@/app/guide/[slug]/page';
 import { GUIDE, GUIDE_STATUS } from '@/lib/sellerGuide';
 import { TOPICS, riskyPhrases, topicsFor } from '@/lib/contentRules';
+import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
+import { getShowroomTemplateSamples } from '@/lib/showroomTemplateSamples';
 
 beforeEach(() => { http.post.mockReset(); });
 
@@ -30,9 +32,31 @@ describe('content rules', () => {
     expect(riskyPhrases('Fresh injera daily')).toEqual([]);
   });
 
+  it('does not warn on ordinary shop and service wording (template scan, 1 Dec 2026)', () => {
+    for (const ok of ['Teff flour 5 kg', 'Cement 50 kg', 'Shop our best sellers', 'Best Value', 'Best before 12 Dec',
+      'Teeth whitening', 'Hair bleaching and colour', '100% cotton', 'Health check-up', 'Secure parking']) {
+      expect(riskyPhrases(ok), ok).toEqual([]);
+    }
+    for (const bad of ['Lose 10 kg in a month', 'Skin whitening cream', 'Lightening soap for your skin', '100% guaranteed results', 'Fat burner tea', 'The best salon in Bole']) {
+      expect(riskyPhrases(bad).length, bad).toBeGreaterThan(0);
+    }
+  });
+
   it('chooses topics from the business and the sections', () => {
     expect(topicsFor({ main_category: 'Food & Beverage', type: 'Craft Brewery' }, [{ type: 'gallery' }]))
       .toEqual(['responsibility', 'alcohol', 'client_photos', 'food']);
+  });
+
+  it('none of the 300 starter templates warns its owner about our own wording', () => {
+    const strings = (v: unknown, acc: string[] = []): string[] => { if (typeof v === 'string') acc.push(v); else if (v && typeof v === 'object') Object.values(v).forEach((x) => strings(x, acc)); return acc; };
+    const hits: string[] = [];
+    let types = 0;
+    for (const c of BUSINESS_TAXONOMY) for (const sc of c.subcategories) for (const t of sc.types) {
+      types++;
+      for (const sample of getShowroomTemplateSamples(t, c.name, {})) for (const str of strings(sample.formData)) for (const h of riskyPhrases(str)) hits.push(`${t}: "${h.phrase}" in "${str}"`);
+    }
+    expect(types).toBe(300);
+    expect(hits).toEqual([]);
   });
 
   it('has a guide page for every topic', () => {

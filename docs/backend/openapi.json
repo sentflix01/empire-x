@@ -12679,7 +12679,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:424"
+        "x-source": "backend/routes/showrooms.ts:425"
       }
     },
     "/api/social/relationship/{userId}": {
