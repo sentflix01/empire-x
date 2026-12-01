@@ -73,3 +73,8 @@ marketplace and products: the Marketplace page and its payment banners, the
 product page (wishlist, price alerts, stock), the product form (list and edit,
 what a seller must set up before buyers can order), the barcode scanner and
 "Scan many".
+
+`am-2026-12-01-businesses.csv` holds draft Amharic for 71 strings of business
+setup: the Businesses directory, Create / Edit Business (logo, cover, contact
+details, map pin, what is public, pickup address, theme colour), payment
+accounts, and who can view a business (public / private).
