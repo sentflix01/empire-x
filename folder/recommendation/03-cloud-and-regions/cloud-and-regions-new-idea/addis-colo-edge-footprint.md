@@ -6,7 +6,7 @@
 | Type | new-idea |
 | Priority | P2 — later |
 | Relates to | [03 Cloud and regions](../../../real/03-cloud-and-regions/README.md) |
-| Evidence | [Research note 02 Q2](../../../../note/2026-12-01-production-infrastructure-research/02-topology-cloud-compute.md); [Research note 05 local data centres](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md); [DCD: wingu.africa ETH1](https://datacenterdynamics.com/en/news/winguafrica-inaugurates-ethiopia-data-center) |
+| Evidence | [Research note 02 Q2](../../../research-notes/02-topology-cloud-compute.md); [Research note 05 local data centres](../../../research-notes/05-africa-global-performance-payments.md); [DCD: wingu.africa ETH1](https://datacenterdynamics.com/en/news/winguafrica-inaugurates-ethiopia-data-center) |
 | Status | Proposed |
 
 ## Summary

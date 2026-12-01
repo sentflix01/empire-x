@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [15 Observability and SRE](../../../real/15-observability-sre/README.md) |
-| Evidence | [Research note 06 §1](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md); [Datadog list prices](https://www.datadoghq.com/pricing/list/) |
+| Evidence | [Research note 06 §1](../../../research-notes/06-ops-sre-cicd-dr-budget.md); [Datadog list prices](https://www.datadoghq.com/pricing/list/) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [15 Observability and SRE](../../../real/15-observability-sre/README.md) |
-| Evidence | [Research note 05 low-bandwidth](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md); [web.dev: Web Vitals](https://web.dev/articles/vitals) |
+| Evidence | [Research note 05 low-bandwidth](../../../research-notes/05-africa-global-performance-payments.md); [web.dev: Web Vitals](https://web.dev/articles/vitals) |
 | Status | Proposed |
 
 ## Summary

@@ -1,6 +1,6 @@
 # Security, Identity and Compliance-Driven Infrastructure (Nodbusiness, as of 2026-12-01)
 
-> Status: exploratory research note (non-authoritative, per `project-brain/README.md`). Not legal advice. Sixteen tool calls were used. Most pricing comes from vendor pages seen through search snippets or from third-party aggregators, and is marked that way. Items marked **[prior knowledge, unverified here]** come from model training data and were not re-confirmed in this session. Verify them before relying on them. `digitalpolicyalert.org` could not be fetched because it is not on the session's network allowlist; Ethiopian article-level detail therefore rests on secondary summaries.
+> Status: exploratory research note (non-authoritative). Not legal advice. Sixteen tool calls were used. Most pricing comes from vendor pages seen through search snippets or from third-party aggregators, and is marked that way. Items marked **[prior knowledge, unverified here]** come from model training data and were not re-confirmed in this session. Verify them before relying on them. `digitalpolicyalert.org` could not be fetched because it is not on the session's network allowlist; Ethiopian article-level detail therefore rests on secondary summaries.
 >
 > Legend: **[LAW]** = legal requirement; **[BP]** = best practice / standard voluntarily adopted; **[CONTRACT]** = imposed by contract (card schemes, acquirer, PSP).
 
@@ -29,7 +29,7 @@ Use a managed CIAM product instead of building JWT/session handling in-house. **
   - Social login (Google, Apple, Facebook).
   - Bot defence at signup, login and OTP send (Cloudflare Turnstile or WAF Bot Control) to stop SMS-pumping fraud.
   - Rate limits per phone number and prefix, and an OTP geo-allowlist.
-- In-house JWT should be kept only as the **API-side token validation** layer, verifying IdP-issued tokens. It should not be a home-grown password, MFA and recovery stack, which carries high ASVS L2 burden and risk. The current repo appears to use in-house auth; migration is a product/security decision to record in `project-brain/DECISIONS.md`.
+- In-house JWT should be kept only as the **API-side token validation** layer, verifying IdP-issued tokens. It should not be a home-grown password, MFA and recovery stack, which carries high ASVS L2 burden and risk. The current repo appears to use in-house auth; migration is a product/security decision for the owner to record.
 - Self-hosted Keycloak or Zitadel has no per-MAU fee but needs a staffed IAM team, HA Postgres and patch cadence. Choose it only if Ethiopian law forces identity data in-country and no managed IdP has an Ethiopian region.
 
 ### Gaps

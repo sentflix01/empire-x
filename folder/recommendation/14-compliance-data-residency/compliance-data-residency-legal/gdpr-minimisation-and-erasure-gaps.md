@@ -6,7 +6,7 @@
 | Type | legal |
 | Priority | P0 — before launch |
 | Relates to | [14 Compliance and data residency](../../../real/14-compliance-data-residency/README.md) |
-| Evidence | [note/2026-11-05-international-audit/REPORT.md](../../../../note/2026-11-05-international-audit/REPORT.md); [Research note 01 §6](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/note/2026-11-05-international-audit/REPORT.md`; [Research note 01 §6](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [11 Identity and auth](../../../real/11-identity-auth/README.md) |
-| Evidence | [backend/routes/auth.ts](../../../../backend/routes/auth.ts); [backend/lib/totp.ts](../../../../backend/lib/totp.ts); [Research note 04 §1](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md); [Research note 00 row 11](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md) |
+| Evidence | `empire-x/backend/routes/auth.ts`; `empire-x/backend/lib/totp.ts`; [Research note 04 §1](../../../research-notes/04-security-identity-compliance.md); [Research note 00 row 11](../../../research-notes/00-canonical-decisions.md) |
 | Status | Proposed |
 
 ## Summary

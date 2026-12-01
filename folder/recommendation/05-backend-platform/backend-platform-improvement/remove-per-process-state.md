@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [05 Backend platform](../../../real/05-backend-platform/README.md) |
-| Evidence | [backend/routes/messages.ts](../../../../backend/routes/messages.ts); [backend/middleware/auth.ts](../../../../backend/middleware/auth.ts); [backend/lib/chapaClient.ts](../../../../backend/lib/chapaClient.ts); [Research note 01 §7](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/backend/routes/messages.ts`; `empire-x/backend/middleware/auth.ts`; `empire-x/backend/lib/chapaClient.ts`; [Research note 01 §7](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

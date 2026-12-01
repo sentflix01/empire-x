@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [15 Observability and SRE](../../../real/15-observability-sre/README.md) |
-| Evidence | [frontend-next/lib/sentry.ts](../../../../frontend-next/lib/sentry.ts); [frontend-next/package.json](../../../../frontend-next/package.json); [TECHNICAL_DEBT.md (TD-011)](../../../../docs/operations/TECHNICAL_DEBT.md) |
+| Evidence | `empire-x/frontend-next/lib/sentry.ts`; `empire-x/frontend-next/package.json`; TECHNICAL_DEBT.md (TD-011) (`empire-x/docs/operations/TECHNICAL_DEBT.md`) |
 | Status | Proposed |
 
 ## Summary

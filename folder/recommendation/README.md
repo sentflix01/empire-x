@@ -2,7 +2,7 @@
 
 This tree holds every suggestion, warning, improvement, new idea, legal concern, patent-risk flag and forbidden practice found while designing the production platform for nodbusiness.com. It mirrors the authoritative sections in [`../real/`](../real/): each file points back to the section it improves, so you can read a decision in `real/` and find everything that challenges or extends it here.
 
-There are **106 recommendations**: 69 P0, 29 P1 and 8 P2. They are grounded in the research notes in [`note/2026-12-01-production-infrastructure-research/`](../../note/2026-12-01-production-infrastructure-research/) and in repository files. No recommendation contradicts the canonical decisions; alternatives are labelled as options. All are **Proposed**: adopting one means recording it in `project-brain/DECISIONS.md` and updating the matching `real/` section.
+There are **106 recommendations**: 69 P0, 29 P1 and 8 P2. They are grounded in the research notes in [`research-notes/`](../research-notes/) and in repository files. No recommendation contradicts the canonical decisions; alternatives are labelled as options. All are **Proposed**: adopting one means recording the owner's decision and updating the matching `real/` section.
 
 ## How the tree is organised
 

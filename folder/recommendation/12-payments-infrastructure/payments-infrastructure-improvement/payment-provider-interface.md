@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [12 Payments infrastructure](../../../real/12-payments-infrastructure/README.md) |
-| Evidence | [backend/lib/chapaClient.ts](../../../../backend/lib/chapaClient.ts); [Research note 05 payments, orchestration](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md) |
+| Evidence | `empire-x/backend/lib/chapaClient.ts`; [Research note 05 payments, orchestration](../../../research-notes/05-africa-global-performance-payments.md) |
 | Status | Proposed |
 
 ## Summary

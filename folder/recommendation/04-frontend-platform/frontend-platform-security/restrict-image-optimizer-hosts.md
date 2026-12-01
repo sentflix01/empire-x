@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [frontend-next/next.config.ts](../../../../frontend-next/next.config.ts); [Research note 01 §7](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/frontend-next/next.config.ts`; [Research note 01 §7](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

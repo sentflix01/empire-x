@@ -6,7 +6,7 @@
 | Type | new-idea |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [frontend-next/public/sw.js](../../../../frontend-next/public/sw.js); [Research note 05 shutdowns](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md); [Access Now: Ethiopia](https://www.accessnow.org/region/ethiopia/) |
+| Evidence | `empire-x/frontend-next/public/sw.js`; [Research note 05 shutdowns](../../../research-notes/05-africa-global-performance-payments.md); [Access Now: Ethiopia](https://www.accessnow.org/region/ethiopia/) |
 | Status | Proposed |
 
 ## Summary

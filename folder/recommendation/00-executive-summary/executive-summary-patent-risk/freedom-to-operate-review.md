@@ -6,7 +6,7 @@
 | Type | patent-risk |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [00 Executive summary](../../../real/00-executive-summary/README.md) |
-| Evidence | [Research note 04 §7](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Research note 04 §7](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 > **Patent-risk flag for counsel only.** No patent search, prior-art search or freedom-to-operate analysis was performed for this documentation set. Nothing here is a legal conclusion about infringement or validity.

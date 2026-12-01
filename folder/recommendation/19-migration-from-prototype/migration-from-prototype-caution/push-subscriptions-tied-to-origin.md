@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [19 Migration from prototype](../../../real/19-migration-from-prototype/README.md) |
-| Evidence | [frontend-next/public/sw.js](../../../../frontend-next/public/sw.js); [backend/lib/webPush.ts](../../../../backend/lib/webPush.ts) |
+| Evidence | `empire-x/frontend-next/public/sw.js`; `empire-x/backend/lib/webPush.ts` |
 | Status | Proposed |
 
 ## Summary

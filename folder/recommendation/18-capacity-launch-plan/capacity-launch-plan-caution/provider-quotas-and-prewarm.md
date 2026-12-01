@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [18 Capacity and launch plan](../../../real/18-capacity-launch-plan/README.md) |
-| Evidence | [Research note 02 Q4](../../../../note/2026-12-01-production-infrastructure-research/02-topology-cloud-compute.md); [Research note 06 §4](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | [Research note 02 Q4](../../../research-notes/02-topology-cloud-compute.md); [Research note 06 §4](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 ## Summary

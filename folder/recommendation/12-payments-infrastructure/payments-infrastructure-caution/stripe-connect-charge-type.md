@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [12 Payments infrastructure](../../../real/12-payments-infrastructure/README.md) |
-| Evidence | [Stripe Connect review (secondary)](https://whop.com/blog/stripe-connect/); [project-brain/DECISIONS.md](../../../../project-brain/DECISIONS.md); [Research note 05 global marketplaces](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md) |
+| Evidence | [Stripe Connect review (secondary)](https://whop.com/blog/stripe-connect/); `empire-x/project-brain/DECISIONS.md`; [Research note 05 global marketplaces](../../../research-notes/05-africa-global-performance-payments.md) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

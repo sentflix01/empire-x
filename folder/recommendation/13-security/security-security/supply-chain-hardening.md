@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [13 Security](../../../real/13-security/README.md) |
-| Evidence | [Socket on OWASP 2025](https://socket.dev/blog/owasp-2025-top-10-adds-software-supply-chain-failures); [Research note 04 §3](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Socket on OWASP 2025](https://socket.dev/blog/owasp-2025-top-10-adds-software-supply-chain-failures); [Research note 04 §3](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 ## Summary

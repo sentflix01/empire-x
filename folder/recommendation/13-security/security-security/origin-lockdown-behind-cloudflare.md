@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [13 Security](../../../real/13-security/README.md) |
-| Evidence | [Research note 02 Q6](../../../../note/2026-12-01-production-infrastructure-research/02-topology-cloud-compute.md); [Research note 04 §2](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Research note 02 Q6](../../../research-notes/02-topology-cloud-compute.md); [Research note 04 §2](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 ## Summary

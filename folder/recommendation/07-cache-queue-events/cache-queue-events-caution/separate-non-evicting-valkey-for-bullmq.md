@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [07 Cache, queue and events](../../../real/07-cache-queue-events/README.md) |
-| Evidence | [backend/lib/queue.ts](../../../../backend/lib/queue.ts); [docker-compose.yml](../../../../docker-compose.yml); [Research note 03 §2, §3](../../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md) |
+| Evidence | `empire-x/backend/lib/queue.ts`; `empire-x/docker-compose.yml`; [Research note 03 §2, §3](../../../research-notes/03-data-layer.md) |
 | Status | Proposed |
 
 ## Summary

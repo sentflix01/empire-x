@@ -6,7 +6,7 @@
 | Type | new-idea |
 | Priority | P2 — later |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [Research note 05 shutdowns, communications](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md) |
+| Evidence | [Research note 05 shutdowns, communications](../../../research-notes/05-africa-global-performance-payments.md) |
 | Status | Proposed |
 
 ## Summary

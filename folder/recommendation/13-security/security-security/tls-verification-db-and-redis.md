@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [13 Security](../../../real/13-security/README.md) |
-| Evidence | [backend/lib/redis.ts](../../../../backend/lib/redis.ts); [docs/architecture/THREAT_MODEL.md](../../../../docs/architecture/THREAT_MODEL.md) |
+| Evidence | `empire-x/backend/lib/redis.ts`; `empire-x/docs/architecture/THREAT_MODEL.md` |
 | Status | Proposed |
 
 ## Summary

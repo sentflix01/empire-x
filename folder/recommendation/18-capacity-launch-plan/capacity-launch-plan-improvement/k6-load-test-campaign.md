@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [18 Capacity and launch plan](../../../real/18-capacity-launch-plan/README.md) |
-| Evidence | [Grafana k6 VUH docs](https://grafana.com/docs/grafana-cloud/k6/get-started/vu-hours); [Research note 06 §4](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md); [Audit F-050](../../../../note/2026-11-05-international-audit/findings/F-050.json) |
+| Evidence | [Grafana k6 VUH docs](https://grafana.com/docs/grafana-cloud/k6/get-started/vu-hours); [Research note 06 §4](../../../research-notes/06-ops-sre-cicd-dr-budget.md); Audit F-050 (`empire-x/note/2026-11-05-international-audit/findings/F-050.json`) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

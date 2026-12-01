@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [frontend-next/proxy.ts](../../../../frontend-next/proxy.ts); [project-brain/DECISIONS.md](../../../../project-brain/DECISIONS.md); [Research note 01 §1](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/frontend-next/proxy.ts`; `empire-x/project-brain/DECISIONS.md`; [Research note 01 §1](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

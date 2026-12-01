@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [05 Backend platform](../../../real/05-backend-platform/README.md) |
-| Evidence | [backend/index.ts](../../../../backend/index.ts); [TECHNICAL_DEBT.md (TD-026)](../../../../docs/operations/TECHNICAL_DEBT.md) |
+| Evidence | `empire-x/backend/index.ts`; TECHNICAL_DEBT.md (TD-026) (`empire-x/docs/operations/TECHNICAL_DEBT.md`) |
 | Status | Proposed |
 
 ## Summary

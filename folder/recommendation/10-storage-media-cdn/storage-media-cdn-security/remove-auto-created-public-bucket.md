@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [10 Storage, media and CDN](../../../real/10-storage-media-cdn/README.md) |
-| Evidence | [backend/index.ts](../../../../backend/index.ts); [Research note 01 §2, §7](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/backend/index.ts`; [Research note 01 §2, §7](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

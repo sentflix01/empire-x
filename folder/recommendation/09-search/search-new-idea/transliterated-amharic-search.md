@@ -6,7 +6,7 @@
 | Type | new-idea |
 | Priority | P2 — later |
 | Relates to | [09 Search](../../../real/09-search/README.md) |
-| Evidence | [Research note 03 §5](../../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md) |
+| Evidence | [Research note 03 §5](../../../research-notes/03-data-layer.md) |
 | Status | Proposed |
 
 ## Summary

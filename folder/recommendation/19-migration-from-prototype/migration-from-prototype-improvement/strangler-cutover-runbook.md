@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [19 Migration from prototype](../../../real/19-migration-from-prototype/README.md) |
-| Evidence | [backend/db/migrate-all.js](../../../../backend/db/migrate-all.js); [docs/infrastructure/DATABASE_STRATEGY.md](../../../../docs/infrastructure/DATABASE_STRATEGY.md); [Research note 00 row 19](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md) |
+| Evidence | `empire-x/backend/db/migrate-all.js`; `empire-x/docs/infrastructure/DATABASE_STRATEGY.md`; [Research note 00 row 19](../../../research-notes/00-canonical-decisions.md) |
 | Status | Proposed |
 
 ## Summary

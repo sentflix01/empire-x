@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [05 Backend platform](../../../real/05-backend-platform/README.md) |
-| Evidence | [backend/Dockerfile](../../../../backend/Dockerfile); [backend/package.json](../../../../backend/package.json); [Research note 01 §1](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/backend/Dockerfile`; `empire-x/backend/package.json`; [Research note 01 §1](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

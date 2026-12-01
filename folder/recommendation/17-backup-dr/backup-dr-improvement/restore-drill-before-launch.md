@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [17 Backup and DR](../../../real/17-backup-dr/README.md) |
-| Evidence | [AWS: Aurora Global Database DR](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html); [Research note 06 §3](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | [AWS: Aurora Global Database DR](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html); [Research note 06 §3](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 ## Summary

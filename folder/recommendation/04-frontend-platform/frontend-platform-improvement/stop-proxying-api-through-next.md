@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [frontend-next/next.config.ts](../../../../frontend-next/next.config.ts); [frontend-next/lib/clientIpForwarding.ts](../../../../frontend-next/lib/clientIpForwarding.ts); [backend/lib/trustedClientIp.ts](../../../../backend/lib/trustedClientIp.ts); [backend/routes/auth.ts](../../../../backend/routes/auth.ts) |
+| Evidence | `empire-x/frontend-next/next.config.ts`; `empire-x/frontend-next/lib/clientIpForwarding.ts`; `empire-x/backend/lib/trustedClientIp.ts`; `empire-x/backend/routes/auth.ts` |
 | Status | Proposed |
 
 ## Summary

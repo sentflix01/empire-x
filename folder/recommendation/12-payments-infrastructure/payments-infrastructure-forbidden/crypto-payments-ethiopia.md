@@ -6,7 +6,7 @@
 | Type | forbidden |
 | Priority | P0 — before launch |
 | Relates to | [12 Payments infrastructure](../../../real/12-payments-infrastructure/README.md) |
-| Evidence | [Afriwise on NBE virtual-asset notice (Jul 2026)](https://www.afriwise.com/blog/ethiopias-virtual-asset-ban-explained-what-the-nbes-july-2026-notice-actually-covers); [Research note 05 payments](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md) |
+| Evidence | [Afriwise on NBE virtual-asset notice (Jul 2026)](https://www.afriwise.com/blog/ethiopias-virtual-asset-ban-explained-what-the-nbes-july-2026-notice-actually-covers); [Research note 05 payments](../../../research-notes/05-africa-global-performance-payments.md) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

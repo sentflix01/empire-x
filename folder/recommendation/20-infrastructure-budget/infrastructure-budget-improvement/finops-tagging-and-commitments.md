@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [20 Infrastructure budget](../../../real/20-infrastructure-budget/README.md) |
-| Evidence | [Research note 06 §5](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | [Research note 06 §5](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 ## Summary

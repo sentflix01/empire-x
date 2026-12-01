@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [08 Realtime](../../../real/08-realtime/README.md) |
-| Evidence | [frontend-next/lib/socket.ts](../../../../frontend-next/lib/socket.ts); [backend/socket.ts](../../../../backend/socket.ts); [Socket.IO: using multiple nodes](https://socket.io/docs/using-multiple-nodes) |
+| Evidence | `empire-x/frontend-next/lib/socket.ts`; `empire-x/backend/socket.ts`; [Socket.IO: using multiple nodes](https://socket.io/docs/using-multiple-nodes) |
 | Status | Proposed |
 
 ## Summary

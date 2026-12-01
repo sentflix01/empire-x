@@ -6,7 +6,7 @@
 | Type | forbidden |
 | Priority | P0 — before launch |
 | Relates to | [17 Backup and DR](../../../real/17-backup-dr/README.md) |
-| Evidence | [backend/scripts/backup-database.js](../../../../backend/scripts/backup-database.js); [TECHNICAL_DEBT.md (TD-022)](../../../../docs/operations/TECHNICAL_DEBT.md) |
+| Evidence | `empire-x/backend/scripts/backup-database.js`; TECHNICAL_DEBT.md (TD-022) (`empire-x/docs/operations/TECHNICAL_DEBT.md`) |
 | Status | Proposed |
 
 ## Summary

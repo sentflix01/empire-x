@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [06 Database](../../../real/06-database/README.md) |
-| Evidence | [Research note 01 §3](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md); [Audit F-050](../../../../note/2026-11-05-international-audit/findings/F-050.json) |
+| Evidence | [Research note 01 §3](../../../research-notes/01-current-app-requirements.md); Audit F-050 (`empire-x/note/2026-11-05-international-audit/findings/F-050.json`) |
 | Status | Proposed |
 
 ## Summary

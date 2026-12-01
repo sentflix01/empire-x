@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [19 Migration from prototype](../../../real/19-migration-from-prototype/README.md) |
-| Evidence | [render.yaml](../../../../render.yaml); [docs/infrastructure/SCALING_PLAN.md](../../../../docs/infrastructure/SCALING_PLAN.md); [Research note 01 §5](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/render.yaml`; `empire-x/docs/infrastructure/SCALING_PLAN.md`; [Research note 01 §5](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

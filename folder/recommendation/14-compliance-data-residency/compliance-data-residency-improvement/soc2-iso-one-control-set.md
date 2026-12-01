@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [14 Compliance and data residency](../../../real/14-compliance-data-residency/README.md) |
-| Evidence | [Vendr: Drata](https://www.vendr.com/marketplace/Drata); [Research note 04 §6](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md); [Research note 06 §5](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | [Vendr: Drata](https://www.vendr.com/marketplace/Drata); [Research note 04 §6](../../../research-notes/04-security-identity-compliance.md); [Research note 06 §5](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

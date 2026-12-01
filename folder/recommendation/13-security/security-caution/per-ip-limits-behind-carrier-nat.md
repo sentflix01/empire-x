@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [13 Security](../../../real/13-security/README.md) |
-| Evidence | [backend/index.ts](../../../../backend/index.ts); [Research note 01 §7](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/backend/index.ts`; [Research note 01 §7](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

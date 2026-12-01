@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [01 Current app requirements](../../../real/01-current-app-requirements/README.md) |
-| Evidence | [docs/infrastructure/CURRENT_STATE.md](../../../../docs/infrastructure/CURRENT_STATE.md); [backend/lib/ai.ts](../../../../backend/lib/ai.ts); [backend/middleware/upload.ts](../../../../backend/middleware/upload.ts); [Research note 01 §2, §5](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/docs/infrastructure/CURRENT_STATE.md`; `empire-x/backend/lib/ai.ts`; `empire-x/backend/middleware/upload.ts`; [Research note 01 §2, §5](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

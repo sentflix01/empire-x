@@ -6,7 +6,7 @@
 | Type | new-idea |
 | Priority | P2 — later |
 | Relates to | [15 Observability and SRE](../../../real/15-observability-sre/README.md) |
-| Evidence | [Research note 05 shutdowns](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md) |
+| Evidence | [Research note 05 shutdowns](../../../research-notes/05-africa-global-performance-payments.md) |
 | Status | Proposed |
 
 ## Summary

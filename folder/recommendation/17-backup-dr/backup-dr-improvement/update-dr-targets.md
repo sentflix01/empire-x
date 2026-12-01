@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [17 Backup and DR](../../../real/17-backup-dr/README.md) |
-| Evidence | [docs/infrastructure/DISASTER_RECOVERY.md](../../../../docs/infrastructure/DISASTER_RECOVERY.md); [Research note 00 row 17](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md) |
+| Evidence | `empire-x/docs/infrastructure/DISASTER_RECOVERY.md`; [Research note 00 row 17](../../../research-notes/00-canonical-decisions.md) |
 | Status | Proposed |
 
 ## Summary

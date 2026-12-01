@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [16 CI/CD and IaC](../../../real/16-cicd-iac/README.md) |
-| Evidence | [docs/PRODUCTION_READINESS_SCORECARD.md](../../../../docs/PRODUCTION_READINESS_SCORECARD.md); [Research note 01 §6](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/docs/PRODUCTION_READINESS_SCORECARD.md`; [Research note 01 §6](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

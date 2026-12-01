@@ -6,7 +6,7 @@
 | Type | patent-risk |
 | Priority | P2 — later |
 | Relates to | [10 Storage, media and CDN](../../../real/10-storage-media-cdn/README.md) |
-| Evidence | [backend/middleware/upload.ts](../../../../backend/middleware/upload.ts); [Research note 03 §6](../../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md) |
+| Evidence | `empire-x/backend/middleware/upload.ts`; [Research note 03 §6](../../../research-notes/03-data-layer.md) |
 | Status | Proposed |
 
 > **Patent-risk flag for counsel only.** No patent search, prior-art search or freedom-to-operate analysis was performed for this documentation set. Nothing here is a legal conclusion about infringement or validity.

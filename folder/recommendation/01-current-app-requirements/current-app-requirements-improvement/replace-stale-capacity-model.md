@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [01 Current app requirements](../../../real/01-current-app-requirements/README.md) |
-| Evidence | [docs/infrastructure/CAPACITY_PLANNING.md](../../../../docs/infrastructure/CAPACITY_PLANNING.md); [docs/infrastructure/SCALING_PLAN.md](../../../../docs/infrastructure/SCALING_PLAN.md); [Research note 01 §6](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/docs/infrastructure/CAPACITY_PLANNING.md`; `empire-x/docs/infrastructure/SCALING_PLAN.md`; [Research note 01 §6](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

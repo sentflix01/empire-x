@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [16 CI/CD and IaC](../../../real/16-cicd-iac/README.md) |
-| Evidence | [.github/workflows/deploy.yml](../../../../.github/workflows/deploy.yml) |
+| Evidence | `empire-x/.github/workflows/deploy.yml` |
 | Status | Proposed |
 
 ## Summary

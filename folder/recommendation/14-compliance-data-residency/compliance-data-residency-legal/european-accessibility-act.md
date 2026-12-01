@@ -6,7 +6,7 @@
 | Type | legal |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [14 Compliance and data residency](../../../real/14-compliance-data-residency/README.md) |
-| Evidence | [Research note 04 §5](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md); [a11y-audit skill](../../../../.claude/skills/a11y-audit/SKILL.md) |
+| Evidence | [Research note 04 §5](../../../research-notes/04-security-identity-compliance.md); a11y-audit skill (`empire-x/.claude/skills/a11y-audit/SKILL.md`) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

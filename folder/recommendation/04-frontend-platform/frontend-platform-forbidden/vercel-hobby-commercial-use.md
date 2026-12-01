@@ -6,7 +6,7 @@
 | Type | forbidden |
 | Priority | P0 — before launch |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [docs/infrastructure/CLOUD_PROVIDERS.md](../../../../docs/infrastructure/CLOUD_PROVIDERS.md); [ADR-016](../../../../docs/architecture/ADR.md); [Research note 01 §5](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/docs/infrastructure/CLOUD_PROVIDERS.md`; ADR-016 (`empire-x/docs/architecture/ADR.md`); [Research note 01 §5](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

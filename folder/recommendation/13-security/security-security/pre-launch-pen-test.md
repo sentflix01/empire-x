@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [13 Security](../../../real/13-security/README.md) |
-| Evidence | [docs/infrastructure/SECURITY_HARDENING.md](../../../../docs/infrastructure/SECURITY_HARDENING.md); [SecurityWall pen-test cost guide](https://securitywall.co/blog/soc-2-penetration-testing-cost-what-to-budget-and-what-affects-pricing); [Research note 06 §5](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | `empire-x/docs/infrastructure/SECURITY_HARDENING.md`; [SecurityWall pen-test cost guide](https://securitywall.co/blog/soc-2-penetration-testing-cost-what-to-budget-and-what-affects-pricing); [Research note 06 §5](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

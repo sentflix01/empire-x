@@ -6,7 +6,7 @@
 | Type | legal |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [14 Compliance and data residency](../../../real/14-compliance-data-residency/README.md) |
-| Evidence | [Federal Register: COPPA rule](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule); [Research note 04 §5](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Federal Register: COPPA rule](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule); [Research note 04 §5](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

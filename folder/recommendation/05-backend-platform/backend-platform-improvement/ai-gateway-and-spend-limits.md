@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [05 Backend platform](../../../real/05-backend-platform/README.md) |
-| Evidence | [backend/lib/ai.ts](../../../../backend/lib/ai.ts); [Research note 05 AI providers](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md); [Research note 00 Other picks](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md) |
+| Evidence | `empire-x/backend/lib/ai.ts`; [Research note 05 AI providers](../../../research-notes/05-africa-global-performance-payments.md); [Research note 00 Other picks](../../../research-notes/00-canonical-decisions.md) |
 | Status | Proposed |
 
 ## Summary

@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [15 Observability and SRE](../../../real/15-observability-sre/README.md) |
-| Evidence | [docs/infrastructure/SLO.md](../../../../docs/infrastructure/SLO.md); [Research note 06 §1](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md); [Google SRE book: on-call](https://sre.google/sre-book/being-on-call/) |
+| Evidence | `empire-x/docs/infrastructure/SLO.md`; [Research note 06 §1](../../../research-notes/06-ops-sre-cicd-dr-budget.md); [Google SRE book: on-call](https://sre.google/sre-book/being-on-call/) |
 | Status | Proposed |
 
 ## Summary

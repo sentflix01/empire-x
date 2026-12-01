@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [06 Database](../../../real/06-database/README.md) |
-| Evidence | [Research note 03 §1](../../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md); [ClickHouse on Aurora I/O cost](https://clickhouse.com/resources/engineering/aurora-io-costs-flat-pricing-managed-postgres) |
+| Evidence | [Research note 03 §1](../../../research-notes/03-data-layer.md); [ClickHouse on Aurora I/O cost](https://clickhouse.com/resources/engineering/aurora-io-costs-flat-pricing-managed-postgres) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

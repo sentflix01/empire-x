@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [08 Realtime](../../../real/08-realtime/README.md) |
-| Evidence | [frontend-next/components/layout/AppLayout.tsx](../../../../frontend-next/components/layout/AppLayout.tsx); [frontend-next/components/messaging/Inbox.tsx](../../../../frontend-next/components/messaging/Inbox.tsx); [frontend-next/views/ChatRoom.tsx](../../../../frontend-next/views/ChatRoom.tsx) |
+| Evidence | `empire-x/frontend-next/components/layout/AppLayout.tsx`; `empire-x/frontend-next/components/messaging/Inbox.tsx`; `empire-x/frontend-next/views/ChatRoom.tsx` |
 | Status | Proposed |
 
 ## Summary

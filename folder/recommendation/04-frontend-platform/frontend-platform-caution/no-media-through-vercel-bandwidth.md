@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [Research note 02 Q3, Q8](../../../../note/2026-12-01-production-infrastructure-research/02-topology-cloud-compute.md); [Vercel pricing](https://vercel.com/pricing) |
+| Evidence | [Research note 02 Q3, Q8](../../../research-notes/02-topology-cloud-compute.md); [Vercel pricing](https://vercel.com/pricing) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

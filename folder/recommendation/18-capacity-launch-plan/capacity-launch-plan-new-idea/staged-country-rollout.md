@@ -6,7 +6,7 @@
 | Type | new-idea |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [18 Capacity and launch plan](../../../real/18-capacity-launch-plan/README.md) |
-| Evidence | [Research note 00 Framing](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md); [Research note 04 §5](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Research note 00 Framing](../../../research-notes/00-canonical-decisions.md); [Research note 04 §5](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 ## Summary

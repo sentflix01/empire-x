@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [frontend-next/proxy.ts](../../../../frontend-next/proxy.ts); [frontend-next/lib/publicResourceStatus.ts](../../../../frontend-next/lib/publicResourceStatus.ts) |
+| Evidence | `empire-x/frontend-next/proxy.ts`; `empire-x/frontend-next/lib/publicResourceStatus.ts` |
 | Status | Proposed |
 
 ## Summary

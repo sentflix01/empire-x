@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [20 Infrastructure budget](../../../real/20-infrastructure-budget/README.md) |
-| Evidence | [Research note 00 Framing](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md); [Research note 06 §5](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md); [Research note 04 §1](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Research note 00 Framing](../../../research-notes/00-canonical-decisions.md); [Research note 06 §5](../../../research-notes/06-ops-sre-cicd-dr-budget.md); [Research note 04 §1](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

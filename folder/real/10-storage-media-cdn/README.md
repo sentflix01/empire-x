@@ -18,15 +18,15 @@ The media stack is:
 
 ## Why
 
-**Media is the largest bandwidth line in social commerce, and R2 makes it free to serve.** R2 Standard costs **$0.015/GB-month** with **Class A (writes) at $4.50 per million**, **Class B (reads) at $0.36 per million** and **free egress** ([flarelog](https://flarelog.dev/cloudflare-r2-pricing); [Upstash KB](https://upstash.com/kb/cloudflare-r2-pricing-in-2026-storage-operations-and-real-monthly-bills)). Vercel bills data transfer from $0.15/GB ([Vercel pricing](https://vercel.com/pricing)). Serving hundreds of terabytes of images from a metered origin would cost many times more than storing them. R2 sits behind the same Cloudflare network that is closest to Ethiopia's Djibouti gateway, and R2 already appears in the app's ADR-009 and storage code ([docs/architecture/ADR.md](../../../docs/architecture/ADR.md); [backend/middleware/upload.ts](../../../backend/middleware/upload.ts)).
+**Media is the largest bandwidth line in social commerce, and R2 makes it free to serve.** R2 Standard costs **$0.015/GB-month** with **Class A (writes) at $4.50 per million**, **Class B (reads) at $0.36 per million** and **free egress** ([flarelog](https://flarelog.dev/cloudflare-r2-pricing); [Upstash KB](https://upstash.com/kb/cloudflare-r2-pricing-in-2026-storage-operations-and-real-monthly-bills)). Vercel bills data transfer from $0.15/GB ([Vercel pricing](https://vercel.com/pricing)). Serving hundreds of terabytes of images from a metered origin would cost many times more than storing them. R2 sits behind the same Cloudflare network that is closest to Ethiopia's Djibouti gateway, and R2 already appears in the app's ADR-009 and storage code (`empire-x/docs/architecture/ADR.md`; `empire-x/backend/middleware/upload.ts`).
 
-**Presigned uploads decouple upload concurrency from API memory.** Today Multer buffers whole files in Node RAM when cloud storage is configured, up to 10 files of 10 MB per request ([backend/middleware/upload.ts](../../../backend/middleware/upload.ts)). During a sign-up spike, profile and product photo uploads would drive `api` memory directly. With presigned PUTs, the API only authorises and signs, and the bytes go straight to R2.
+**Presigned uploads decouple upload concurrency from API memory.** Today Multer buffers whole files in Node RAM when cloud storage is configured, up to 10 files of 10 MB per request (`empire-x/backend/middleware/upload.ts`). During a sign-up spike, profile and product photo uploads would drive `api` memory directly. With presigned PUTs, the API only authorises and signs, and the bytes go straight to R2.
 
-**Right-sized images matter more for the Ethiopian user than any server setting.** Files are stored as-is today, with no resize pipeline (TD-009). Mobile LCP is 3.2–4.0 s ([international audit](../../../note/2026-11-05-international-audit/REPORT.md)). Ethiopia's median fixed speed is about 9 Mbps ([DataReportal](https://datareportal.com/reports/digital-2025-ethiopia)). Cloudflare Images produces width-bounded AVIF/WebP variants at the edge, which is the single most effective LCP fix for product-heavy pages.
+**Right-sized images matter more for the Ethiopian user than any server setting.** Files are stored as-is today, with no resize pipeline (TD-009). Mobile LCP is 3.2–4.0 s (international audit (`empire-x/note/2026-11-05-international-audit/REPORT.md`)). Ethiopia's median fixed speed is about 9 Mbps ([DataReportal](https://datareportal.com/reports/digital-2025-ethiopia)). Cloudflare Images produces width-bounded AVIF/WebP variants at the edge, which is the single most effective LCP fix for product-heavy pages.
 
 **Video delivery, not storage, drives the video bill.** Stream charges **$5 per 1,000 minutes stored** and **$1 per 1,000 minutes delivered**, with encoding included ([Kanopy Labs](https://kanopylabs.com/blog/mux-vs-cloudflare-stream-vs-aws-ivs)). Clip length and resolution caps are therefore product controls as much as cost controls.
 
-**Scanning belongs in the pipeline, not in the request.** The threat model records no malware or CSAM scanning, and video is not content-sniffed ([docs/architecture/THREAT_MODEL.md](../../../docs/architecture/THREAT_MODEL.md)). A quarantine bucket means nothing reaches a public URL until it passes.
+**Scanning belongs in the pipeline, not in the request.** The threat model records no malware or CSAM scanning, and video is not content-sniffed (`empire-x/docs/architecture/THREAT_MODEL.md`). A quarantine bucket means nothing reaches a public URL until it passes.
 
 ## Alternatives considered and why rejected
 
@@ -51,13 +51,13 @@ The media stack is:
 
 The changes in code and configuration:
 
-- Replace Multer memory storage and the Supabase/R2 provider order with presigned flows ([backend/middleware/upload.ts](../../../backend/middleware/upload.ts); [backend/routes/upload.ts](../../../backend/routes/upload.ts)).
-- Move private documents and receipts from private Supabase buckets to `media-private`, keeping the short-lived signed-URL model ([backend/lib/privateFiles.ts](../../../backend/lib/privateFiles.ts)).
-- **Delete the startup code that auto-creates a public Supabase bucket** ([backend/index.ts](../../../backend/index.ts)).
+- Replace Multer memory storage and the Supabase/R2 provider order with presigned flows (`empire-x/backend/middleware/upload.ts`; `empire-x/backend/routes/upload.ts`).
+- Move private documents and receipts from private Supabase buckets to `media-private`, keeping the short-lived signed-URL model (`empire-x/backend/lib/privateFiles.ts`).
+- **Delete the startup code that auto-creates a public Supabase bucket** (`empire-x/backend/index.ts`).
 - Stop serving `/uploads` and `private-uploads` from local disk.
-- Restrict `remotePatterns` in [frontend-next/next.config.ts](../../../frontend-next/next.config.ts) to `media.nodbusiness.com`.
+- Restrict `remotePatterns` in `empire-x/frontend-next/next.config.ts` to `media.nodbusiness.com`.
 - Remove the ~1 MB intro video from every page.
-- Replace the public OSM tile URLs in [frontend-next/components/map/HomeMapTab.tsx](../../../frontend-next/components/map/HomeMapTab.tsx) and related map components.
+- Replace the public OSM tile URLs in `empire-x/frontend-next/components/map/HomeMapTab.tsx` and related map components.
 
 Which store is live today (Supabase Storage or R2) conflicts in the docs and must be checked before migrating objects ([19](../19-migration-from-prototype/README.md)).
 
@@ -87,4 +87,4 @@ Full budget: [20-infrastructure-budget](../20-infrastructure-budget/README.md).
 
 ## Sources
 
-[Note 03 §6](../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md); [note 02 Q6](../../../note/2026-12-01-production-infrastructure-research/02-topology-cloud-compute.md); [note 01 §2, §4, §7](../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md); [note 05, maps](../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md). R2, Stream and Mux prices come from third-party 2026 guides, and the Mux figures conflict. Suggestions: [../../recommendation/README.md](../../recommendation/README.md).
+[Note 03 §6](../../research-notes/03-data-layer.md); [note 02 Q6](../../research-notes/02-topology-cloud-compute.md); [note 01 §2, §4, §7](../../research-notes/01-current-app-requirements.md); [note 05, maps](../../research-notes/05-africa-global-performance-payments.md). R2, Stream and Mux prices come from third-party 2026 guides, and the Mux figures conflict. Suggestions: [../../recommendation/README.md](../../recommendation/README.md).

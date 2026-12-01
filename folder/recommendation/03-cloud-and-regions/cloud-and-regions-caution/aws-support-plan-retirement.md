@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [03 Cloud and regions](../../../real/03-cloud-and-regions/README.md) |
-| Evidence | [AWS support plans end-of-support](https://docs.aws.amazon.com/awssupport/latest/user/support-plans-eos.html); [AWS Support pricing](https://aws.amazon.com/premiumsupport/pricing); [Research note 06 §4](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | [AWS support plans end-of-support](https://docs.aws.amazon.com/awssupport/latest/user/support-plans-eos.html); [AWS Support pricing](https://aws.amazon.com/premiumsupport/pricing); [Research note 06 §4](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

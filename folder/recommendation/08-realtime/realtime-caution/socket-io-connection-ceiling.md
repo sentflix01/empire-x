@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [08 Realtime](../../../real/08-realtime/README.md) |
-| Evidence | [Ably: scaling Socket.IO](https://ably.com/topic/scaling-socketio); [Research note 03 §4](../../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md); [Research note 06 §4](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | [Ably: scaling Socket.IO](https://ably.com/topic/scaling-socketio); [Research note 03 §4](../../../research-notes/03-data-layer.md); [Research note 06 §4](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 ## Summary

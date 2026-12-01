@@ -6,7 +6,7 @@
 | Type | forbidden |
 | Priority | P0 — before launch |
 | Relates to | [11 Identity and auth](../../../real/11-identity-auth/README.md) |
-| Evidence | [Textbee: Twilio SMS pricing](https://textbee.dev/sms-pricing/twilio); [eSMS Africa pricing](https://esmsafrica.io/sms-pricing); [Research note 05 communications](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md) |
+| Evidence | [Textbee: Twilio SMS pricing](https://textbee.dev/sms-pricing/twilio); [eSMS Africa pricing](https://esmsafrica.io/sms-pricing); [Research note 05 communications](../../../research-notes/05-africa-global-performance-payments.md) |
 | Status | Proposed |
 
 > Prices are 2026 list or indicative figures from secondary sources: verify before budget approval; enterprise items need a quote.

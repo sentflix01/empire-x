@@ -6,7 +6,7 @@
 | Type | legal |
 | Priority | P0 — before launch |
 | Relates to | [14 Compliance and data residency](../../../real/14-compliance-data-residency/README.md) |
-| Evidence | [Goodwin on Art. 50](https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force); [backend/lib/aiGuidePrompt.ts](../../../../backend/lib/aiGuidePrompt.ts); [Research note 04 §5](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Goodwin on Art. 50](https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force); `empire-x/backend/lib/aiGuidePrompt.ts`; [Research note 04 §5](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

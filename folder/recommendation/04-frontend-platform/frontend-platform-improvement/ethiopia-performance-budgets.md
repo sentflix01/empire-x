@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [04 Frontend platform](../../../real/04-frontend-platform/README.md) |
-| Evidence | [International audit (LCP 3.2–4.0 s)](../../../../note/2026-11-05-international-audit/REPORT.md); [Research note 05 low-bandwidth](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md) |
+| Evidence | International audit (LCP 3.2–4.0 s) (`empire-x/note/2026-11-05-international-audit/REPORT.md`); [Research note 05 low-bandwidth](../../../research-notes/05-africa-global-performance-payments.md) |
 | Status | Proposed |
 
 ## Summary

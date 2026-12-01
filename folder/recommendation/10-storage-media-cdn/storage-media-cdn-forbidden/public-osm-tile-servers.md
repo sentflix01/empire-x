@@ -6,7 +6,7 @@
 | Type | forbidden |
 | Priority | P0 — before launch |
 | Relates to | [10 Storage, media and CDN](../../../real/10-storage-media-cdn/README.md) |
-| Evidence | [frontend-next/components/map/HomeMapTab.tsx](../../../../frontend-next/components/map/HomeMapTab.tsx); [frontend-next/views/NearbyMap.tsx](../../../../frontend-next/views/NearbyMap.tsx); [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/); [Research note 00 Other picks](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md) |
+| Evidence | `empire-x/frontend-next/components/map/HomeMapTab.tsx`; `empire-x/frontend-next/views/NearbyMap.tsx`; [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/); [Research note 00 Other picks](../../../research-notes/00-canonical-decisions.md) |
 | Status | Proposed |
 
 ## Summary

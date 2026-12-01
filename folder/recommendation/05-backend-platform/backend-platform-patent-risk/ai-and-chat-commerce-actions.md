@@ -6,7 +6,7 @@
 | Type | patent-risk |
 | Priority | P2 — later |
 | Relates to | [05 Backend platform](../../../real/05-backend-platform/README.md) |
-| Evidence | [backend/lib/aiGuidePrompt.ts](../../../../backend/lib/aiGuidePrompt.ts); [Research note 04 §7](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | `empire-x/backend/lib/aiGuidePrompt.ts`; [Research note 04 §7](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 > **Patent-risk flag for counsel only.** No patent search, prior-art search or freedom-to-operate analysis was performed for this documentation set. Nothing here is a legal conclusion about infringement or validity.

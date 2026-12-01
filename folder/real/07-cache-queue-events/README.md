@@ -18,7 +18,7 @@ Runners-up: **Inngest** for workflows; **SQS-only** for queues.
 
 ## Why
 
-**Valkey keeps the client code and drops the quota and licence questions.** Valkey is the Linux Foundation fork of Redis (BSD-licensed, March 2024), and Valkey 9 added multi-tenant clustering ([The Register](https://www.theregister.com/2025/09/29/valkey_9/)). It speaks the Redis OSS 7.2 protocol, so ioredis, BullMQ and `@socket.io/redis-adapter` should run unchanged (confirm with BullMQ docs in staging). On ElastiCache Serverless it costs about a third less than Redis OSS: **$0.084 vs $0.125 per GB-hour** and **$0.0023 vs $0.0034 per million ECPUs**. Its metered minimum is 100 MB, against 1 GB for Redis OSS ([Upstash, secondary](https://upstash.com/blog/aws-elasticache-pricing-explained-2026-full-cost-breakdown); [Cloudburn](https://cloudburn.io/blog/amazon-elasticache-pricing)). Today's Upstash free tier allows 500K commands a day. When that runs out, the app silently degrades: per-instance rate limiting, disabled JWT revocation, synchronous queues ([docs/operations/TECHNICAL_DEBT.md](../../../docs/operations/TECHNICAL_DEBT.md), TD-023). A provisioned cluster has no command quota.
+**Valkey keeps the client code and drops the quota and licence questions.** Valkey is the Linux Foundation fork of Redis (BSD-licensed, March 2024), and Valkey 9 added multi-tenant clustering ([The Register](https://www.theregister.com/2025/09/29/valkey_9/)). It speaks the Redis OSS 7.2 protocol, so ioredis, BullMQ and `@socket.io/redis-adapter` should run unchanged (confirm with BullMQ docs in staging). On ElastiCache Serverless it costs about a third less than Redis OSS: **$0.084 vs $0.125 per GB-hour** and **$0.0023 vs $0.0034 per million ECPUs**. Its metered minimum is 100 MB, against 1 GB for Redis OSS ([Upstash, secondary](https://upstash.com/blog/aws-elasticache-pricing-explained-2026-full-cost-breakdown); [Cloudburn](https://cloudburn.io/blog/amazon-elasticache-pricing)). Today's Upstash free tier allows 500K commands a day. When that runs out, the app silently degrades: per-instance rate limiting, disabled JWT revocation, synchronous queues (`empire-x/docs/operations/TECHNICAL_DEBT.md`, TD-023). A provisioned cluster has no command quota.
 
 **Queues and caches must not share a failure domain.** An evicting cache under memory pressure will drop BullMQ job keys and lose work. A non-evicting queue store under memory pressure rejects writes, and that must page someone, not degrade silently. Separating them is the basic durability rule for Redis-backed queues.
 
@@ -44,7 +44,7 @@ Runners-up: **Inngest** for workflows; **SQS-only** for queues.
 
 ## What changes from the current empire-x app
 
-Today Redis is optional. Producers run only when `REDIS_URL`, `ENABLE_QUEUE_PRODUCERS` and production mode are all set; otherwise jobs run synchronously inside the request. Workers run at `concurrency: 1` ([backend/lib/queue.ts](../../../backend/lib/queue.ts)). Redis falls back to a no-op stub when it is absent or over quota, and its TLS verification is off unless `REDIS_TLS_REJECT_UNAUTHORIZED=true` ([backend/lib/redis.ts](../../../backend/lib/redis.ts)).
+Today Redis is optional. Producers run only when `REDIS_URL`, `ENABLE_QUEUE_PRODUCERS` and production mode are all set; otherwise jobs run synchronously inside the request. Workers run at `concurrency: 1` (`empire-x/backend/lib/queue.ts`). Redis falls back to a no-op stub when it is absent or over quota, and its TLS verification is off unless `REDIS_TLS_REJECT_UNAUTHORIZED=true` (`empire-x/backend/lib/redis.ts`).
 
 In production:
 
@@ -52,8 +52,8 @@ In production:
 - Revocation and rate limiting fail closed.
 - TLS verification is on.
 - Two connection strings replace one: `REDIS_URL` is split into separate cache and queue variables (names to be added to the env templates; no values in Git).
-- Per-process caches move to Valkey ([backend/middleware/cache.ts](../../../backend/middleware/cache.ts), [backend/lib/featureFlags.ts](../../../backend/lib/featureFlags.ts), [backend/middleware/tierLimit.ts](../../../backend/middleware/tierLimit.ts)).
-- Order and payment flows in [backend/routes/orders.ts](../../../backend/routes/orders.ts) move behind Temporal workflows.
+- Per-process caches move to Valkey (`empire-x/backend/middleware/cache.ts`, `empire-x/backend/lib/featureFlags.ts`, `empire-x/backend/middleware/tierLimit.ts`).
+- Order and payment flows in `empire-x/backend/routes/orders.ts` move behind Temporal workflows.
 - An outbox migration is added.
 
 ## Open decisions and risks
@@ -66,4 +66,4 @@ Indicative (verify before budget approval). Valkey Serverless model: 20 GB hot �
 
 ## Sources
 
-[Note 03 §2–3](../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md); [note 01 §2, §7](../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md). ElastiCache prices are from third-party 2026 guides (one outlier conflicts); the Temporal pay-as-you-go change is single-source; Redis 8 performance claims are vendor claims. Suggestions: [../../recommendation/README.md](../../recommendation/README.md).
+[Note 03 §2–3](../../research-notes/03-data-layer.md); [note 01 §2, §7](../../research-notes/01-current-app-requirements.md). ElastiCache prices are from third-party 2026 guides (one outlier conflicts); the Temporal pay-as-you-go change is single-source; Redis 8 performance claims are vendor claims. Suggestions: [../../recommendation/README.md](../../recommendation/README.md).

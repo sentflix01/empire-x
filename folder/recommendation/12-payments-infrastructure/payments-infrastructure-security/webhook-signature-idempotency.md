@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [12 Payments infrastructure](../../../real/12-payments-infrastructure/README.md) |
-| Evidence | [backend/index.ts](../../../../backend/index.ts); [backend/lib/chapaClient.ts](../../../../backend/lib/chapaClient.ts); [Research note 04 §4](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | `empire-x/backend/index.ts`; `empire-x/backend/lib/chapaClient.ts`; [Research note 04 §4](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 ## Summary

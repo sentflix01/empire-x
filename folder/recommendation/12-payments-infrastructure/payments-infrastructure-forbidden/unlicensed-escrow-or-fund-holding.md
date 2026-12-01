@@ -6,7 +6,7 @@
 | Type | forbidden |
 | Priority | P0 — before launch |
 | Relates to | [12 Payments infrastructure](../../../real/12-payments-infrastructure/README.md) |
-| Evidence | [project-brain/DECISIONS.md](../../../../project-brain/DECISIONS.md); [backend/routes/wallet.ts](../../../../backend/routes/wallet.ts); [Research note 05 payments](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md); [Research note 04 §4](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | `empire-x/project-brain/DECISIONS.md`; `empire-x/backend/routes/wallet.ts`; [Research note 05 payments](../../../research-notes/05-africa-global-performance-payments.md); [Research note 04 §4](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

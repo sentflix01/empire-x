@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [02 Deployment topology](../../../real/02-deployment-topology/README.md) |
-| Evidence | [backend/index.ts](../../../../backend/index.ts); [backend/routes/internalJobs.ts](../../../../backend/routes/internalJobs.ts); [.github/workflows/scheduled-jobs.yml](../../../../.github/workflows/scheduled-jobs.yml); [Research note 01 §4, §7](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/backend/index.ts`; `empire-x/backend/routes/internalJobs.ts`; `empire-x/.github/workflows/scheduled-jobs.yml`; [Research note 01 §4, §7](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

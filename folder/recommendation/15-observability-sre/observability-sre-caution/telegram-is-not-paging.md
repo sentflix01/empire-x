@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [15 Observability and SRE](../../../real/15-observability-sre/README.md) |
-| Evidence | [backend/lib/alerts.ts](../../../../backend/lib/alerts.ts); [TECHNICAL_DEBT.md (TD-027)](../../../../docs/operations/TECHNICAL_DEBT.md); [Research note 06 §1](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | `empire-x/backend/lib/alerts.ts`; TECHNICAL_DEBT.md (TD-027) (`empire-x/docs/operations/TECHNICAL_DEBT.md`); [Research note 06 §1](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 ## Summary

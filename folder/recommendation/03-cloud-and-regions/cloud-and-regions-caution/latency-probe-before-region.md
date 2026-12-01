@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [03 Cloud and regions](../../../real/03-cloud-and-regions/README.md) |
-| Evidence | [Research note 02 Q2](../../../../note/2026-12-01-production-infrastructure-research/02-topology-cloud-compute.md); [Research note 05 network reality](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md); [Cloudflare: African traffic via Europe](https://blog.cloudflare.com/african-traffic-growth-and-predictions-for-the-future/) |
+| Evidence | [Research note 02 Q2](../../../research-notes/02-topology-cloud-compute.md); [Research note 05 network reality](../../../research-notes/05-africa-global-performance-payments.md); [Cloudflare: African traffic via Europe](https://blog.cloudflare.com/african-traffic-growth-and-predictions-for-the-future/) |
 | Status | Proposed |
 
 ## Summary

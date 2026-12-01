@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [02 Deployment topology](../../../real/02-deployment-topology/README.md) |
-| Evidence | [backend/index.ts](../../../../backend/index.ts); [backend/lib/queue.ts](../../../../backend/lib/queue.ts); [Research note 02 Q1](../../../../note/2026-12-01-production-infrastructure-research/02-topology-cloud-compute.md); [Research note 01 §7](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/backend/index.ts`; `empire-x/backend/lib/queue.ts`; [Research note 02 Q1](../../../research-notes/02-topology-cloud-compute.md); [Research note 01 §7](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

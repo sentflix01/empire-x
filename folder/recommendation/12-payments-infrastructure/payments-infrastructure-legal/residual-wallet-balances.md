@@ -6,7 +6,7 @@
 | Type | legal |
 | Priority | P0 — before launch |
 | Relates to | [12 Payments infrastructure](../../../real/12-payments-infrastructure/README.md) |
-| Evidence | [backend/routes/wallet.ts](../../../../backend/routes/wallet.ts); [project-brain/DECISIONS.md](../../../../project-brain/DECISIONS.md) |
+| Evidence | `empire-x/backend/routes/wallet.ts`; `empire-x/project-brain/DECISIONS.md` |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

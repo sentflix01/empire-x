@@ -6,7 +6,7 @@
 | Type | forbidden |
 | Priority | P0 — before launch |
 | Relates to | [14 Compliance and data residency](../../../real/14-compliance-data-residency/README.md) |
-| Evidence | [Research note 04 §5 Forbidden practices](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md); [International audit (transfers UNVERIFIED)](../../../../note/2026-11-05-international-audit/REPORT.md) |
+| Evidence | [Research note 04 §5 Forbidden practices](../../../research-notes/04-security-identity-compliance.md); International audit (transfers UNVERIFIED) (`empire-x/note/2026-11-05-international-audit/REPORT.md`) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

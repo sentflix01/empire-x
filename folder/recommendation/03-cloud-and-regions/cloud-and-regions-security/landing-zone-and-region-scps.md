@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [03 Cloud and regions](../../../real/03-cloud-and-regions/README.md) |
-| Evidence | [Research note 04 §3](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md); [Research note 00 row 03](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md) |
+| Evidence | [Research note 04 §3](../../../research-notes/04-security-identity-compliance.md); [Research note 00 row 03](../../../research-notes/00-canonical-decisions.md) |
 | Status | Proposed |
 
 ## Summary

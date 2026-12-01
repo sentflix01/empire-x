@@ -6,7 +6,7 @@
 | Type | forbidden |
 | Priority | P0 — before launch |
 | Relates to | [10 Storage, media and CDN](../../../real/10-storage-media-cdn/README.md) |
-| Evidence | [backend/index.ts](../../../../backend/index.ts); [backend/lib/privateFiles.ts](../../../../backend/lib/privateFiles.ts); [backend/Dockerfile](../../../../backend/Dockerfile) |
+| Evidence | `empire-x/backend/index.ts`; `empire-x/backend/lib/privateFiles.ts`; `empire-x/backend/Dockerfile` |
 | Status | Proposed |
 
 ## Summary

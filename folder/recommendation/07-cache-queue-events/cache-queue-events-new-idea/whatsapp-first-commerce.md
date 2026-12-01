@@ -6,7 +6,7 @@
 | Type | new-idea |
 | Priority | P2 — later |
 | Relates to | [07 Cache, queue and events](../../../real/07-cache-queue-events/README.md) |
-| Evidence | [Research note 05 communications](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md); [Meta WhatsApp pricing](https://developers.facebook.com/docs/whatsapp/pricing) |
+| Evidence | [Research note 05 communications](../../../research-notes/05-africa-global-performance-payments.md); [Meta WhatsApp pricing](https://developers.facebook.com/docs/whatsapp/pricing) |
 | Status | Proposed |
 
 ## Summary

@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [07 Cache, queue and events](../../../real/07-cache-queue-events/README.md) |
-| Evidence | [Research note 03 §3](../../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md); [backend/lib/queue.ts](../../../../backend/lib/queue.ts) |
+| Evidence | [Research note 03 §3](../../../research-notes/03-data-layer.md); `empire-x/backend/lib/queue.ts` |
 | Status | Proposed |
 
 ## Summary

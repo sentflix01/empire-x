@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [20 Infrastructure budget](../../../real/20-infrastructure-budget/README.md) |
-| Evidence | [ADR-016](../../../../docs/architecture/ADR.md); [Addis Standard: forex directive](https://addisstandard.com/national-bank-amends-forex-directive-allowing-international-payment-cards-easing-fx-account-rules/); [Research note 00 row 20](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md) |
+| Evidence | ADR-016 (`empire-x/docs/architecture/ADR.md`); [Addis Standard: forex directive](https://addisstandard.com/national-bank-amends-forex-directive-allowing-international-payment-cards-easing-fx-account-rules/); [Research note 00 row 20](../../../research-notes/00-canonical-decisions.md) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

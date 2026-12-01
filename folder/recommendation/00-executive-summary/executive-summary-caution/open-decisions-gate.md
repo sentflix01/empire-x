@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [00 Executive summary](../../../real/00-executive-summary/README.md) |
-| Evidence | [Research note 00 (Open decisions)](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md); [AGENTS.md](../../../../AGENTS.md) |
+| Evidence | [Research note 00 (Open decisions)](../../../research-notes/00-canonical-decisions.md); `empire-x/AGENTS.md` |
 | Status | Proposed |
 
 ## Summary
@@ -21,5 +21,5 @@ Each one changes contracts, region layout or the data model. Signing multi-year 
 
 1. Give each open decision an owner, a deadline and an input (latency probe, counsel opinion, quote).
 2. Make residency and payouts gating: no production data migration until both have a written answer.
-3. Record each outcome as an ADR in `project-brain/DECISIONS.md` and update the matching `real/` section.
+3. Record each outcome as a dated decision record for the nodbusiness.com project and update the matching `real/` section.
 4. Sign only month-to-month or pilot terms with vendors until the gate is passed.

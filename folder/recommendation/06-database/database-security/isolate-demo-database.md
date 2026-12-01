@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [06 Database](../../../real/06-database/README.md) |
-| Evidence | [backend/db/pool.ts](../../../../backend/db/pool.ts); [project-brain/DECISIONS.md](../../../../project-brain/DECISIONS.md) |
+| Evidence | `empire-x/backend/db/pool.ts`; `empire-x/project-brain/DECISIONS.md` |
 | Status | Proposed |
 
 ## Summary

@@ -6,7 +6,7 @@
 | Type | caution |
 | Priority | P0 — before launch |
 | Relates to | [07 Cache, queue and events](../../../real/07-cache-queue-events/README.md) |
-| Evidence | [backend/lib/redis.ts](../../../../backend/lib/redis.ts); [TECHNICAL_DEBT.md (TD-023)](../../../../docs/operations/TECHNICAL_DEBT.md); [note/2026-11-12-devops-versions-flake.md](../../../../note/2026-11-12-devops-versions-flake.md) |
+| Evidence | `empire-x/backend/lib/redis.ts`; TECHNICAL_DEBT.md (TD-023) (`empire-x/docs/operations/TECHNICAL_DEBT.md`); `empire-x/note/2026-11-12-devops-versions-flake.md` |
 | Status | Proposed |
 
 ## Summary

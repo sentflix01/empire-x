@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [11 Identity and auth](../../../real/11-identity-auth/README.md) |
-| Evidence | [Research note 04 §1](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md); [backend/index.ts](../../../../backend/index.ts) |
+| Evidence | [Research note 04 §1](../../../research-notes/04-security-identity-compliance.md); `empire-x/backend/index.ts` |
 | Status | Proposed |
 
 ## Summary

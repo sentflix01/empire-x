@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [10 Storage, media and CDN](../../../real/10-storage-media-cdn/README.md) |
-| Evidence | [backend/middleware/upload.ts](../../../../backend/middleware/upload.ts); [backend/routes/upload.ts](../../../../backend/routes/upload.ts); [Research note 03 §6](../../../../note/2026-12-01-production-infrastructure-research/03-data-layer.md) |
+| Evidence | `empire-x/backend/middleware/upload.ts`; `empire-x/backend/routes/upload.ts`; [Research note 03 §6](../../../research-notes/03-data-layer.md) |
 | Status | Proposed |
 
 ## Summary

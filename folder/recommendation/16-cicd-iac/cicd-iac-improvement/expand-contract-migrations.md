@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [16 CI/CD and IaC](../../../real/16-cicd-iac/README.md) |
-| Evidence | [backend/db/migrate-all.js](../../../../backend/db/migrate-all.js); [pgroll](https://github.com/xataio/pgroll); [Research note 06 §2](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md) |
+| Evidence | `empire-x/backend/db/migrate-all.js`; [pgroll](https://github.com/xataio/pgroll); [Research note 06 §2](../../../research-notes/06-ops-sre-cicd-dr-budget.md) |
 | Status | Proposed |
 
 ## Summary

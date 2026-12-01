@@ -6,7 +6,7 @@
 | Type | legal |
 | Priority | P1 — within 90 days of launch |
 | Relates to | [14 Compliance and data residency](../../../real/14-compliance-data-residency/README.md) |
-| Evidence | [Research note 04 §5 Other EU obligations](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Research note 04 §5 Other EU obligations](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 > Not legal advice. Confirm with qualified counsel in the named jurisdiction before acting.

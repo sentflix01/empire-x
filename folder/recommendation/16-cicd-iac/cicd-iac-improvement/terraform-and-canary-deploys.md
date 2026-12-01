@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [16 CI/CD and IaC](../../../real/16-cicd-iac/README.md) |
-| Evidence | [Research note 06 §2](../../../../note/2026-12-01-production-infrastructure-research/06-ops-sre-cicd-dr-budget.md); [Research note 00 row 16](../../../../note/2026-12-01-production-infrastructure-research/00-canonical-decisions.md) |
+| Evidence | [Research note 06 §2](../../../research-notes/06-ops-sre-cicd-dr-budget.md); [Research note 00 row 16](../../../research-notes/00-canonical-decisions.md) |
 | Status | Proposed |
 
 ## Summary

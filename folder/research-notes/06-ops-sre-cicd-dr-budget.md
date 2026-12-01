@@ -1,6 +1,6 @@
 # Operations, SRE, CI/CD, DR, Launch Readiness and Budget Modelling (Nodbusiness, as of 2026-12-01)
 
-Research note, not authoritative until adopted (see `project-brain/README.md`). Scope: ops tooling winner/runner-up, launch capacity model, cost model inputs.
+Research note, not authoritative. Scope: ops tooling winner/runner-up, launch capacity model, cost model inputs.
 
 **Method and source-quality caveat (read first):** This session's network allowlist blocked direct fetches of `grafana.com`, `sentry.io` and `developers.cloudflare.com` (DNS resolution refused). Datadog's list-price page was fetched directly. All other figures come from search-result snippets of official pages or from third-party / vendor-authored comparison posts; each is labelled. Many comparison posts are written by a competing vendor (incident.io, Statsig, Unleash), so treat them as biased. Re-verify every price on the vendor page before the budget is signed off. Arithmetic marked "Inference" is my own worked example from the cited unit rates, not a published figure.
 

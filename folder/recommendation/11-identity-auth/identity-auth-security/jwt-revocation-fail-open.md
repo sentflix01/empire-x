@@ -6,7 +6,7 @@
 | Type | security |
 | Priority | P0 — before launch |
 | Relates to | [11 Identity and auth](../../../real/11-identity-auth/README.md) |
-| Evidence | [note/2026-11-12-devops-versions-flake.md](../../../../note/2026-11-12-devops-versions-flake.md); [backend/middleware/auth.ts](../../../../backend/middleware/auth.ts); [backend/lib/redis.ts](../../../../backend/lib/redis.ts) |
+| Evidence | `empire-x/note/2026-11-12-devops-versions-flake.md`; `empire-x/backend/middleware/auth.ts`; `empire-x/backend/lib/redis.ts` |
 | Status | Proposed |
 
 ## Summary

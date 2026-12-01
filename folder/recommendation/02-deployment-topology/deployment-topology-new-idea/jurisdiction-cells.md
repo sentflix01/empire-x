@@ -6,7 +6,7 @@
 | Type | new-idea |
 | Priority | P2 — later |
 | Relates to | [02 Deployment topology](../../../real/02-deployment-topology/README.md) |
-| Evidence | [Research note 02 Q1, Q7](../../../../note/2026-12-01-production-infrastructure-research/02-topology-cloud-compute.md); [Research note 04 §5](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md) |
+| Evidence | [Research note 02 Q1, Q7](../../../research-notes/02-topology-cloud-compute.md); [Research note 04 §5](../../../research-notes/04-security-identity-compliance.md) |
 | Status | Proposed |
 
 ## Summary

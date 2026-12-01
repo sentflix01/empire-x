@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [11 Identity and auth](../../../real/11-identity-auth/README.md) |
-| Evidence | [Research note 04 §1](../../../../note/2026-12-01-production-infrastructure-research/04-security-identity-compliance.md); [Research note 05 communications](../../../../note/2026-12-01-production-infrastructure-research/05-africa-global-performance-payments.md); [Meta authentication-international rates](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/authentication-international-rates) |
+| Evidence | [Research note 04 §1](../../../research-notes/04-security-identity-compliance.md); [Research note 05 communications](../../../research-notes/05-africa-global-performance-payments.md); [Meta authentication-international rates](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/authentication-international-rates) |
 | Status | Proposed |
 
 ## Summary

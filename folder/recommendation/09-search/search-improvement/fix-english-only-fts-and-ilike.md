@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [09 Search](../../../real/09-search/README.md) |
-| Evidence | [backend/db/migrate32.js](../../../../backend/db/migrate32.js); [backend/routes/search.ts](../../../../backend/routes/search.ts); [Research note 01 §3](../../../../note/2026-12-01-production-infrastructure-research/01-current-app-requirements.md) |
+| Evidence | `empire-x/backend/db/migrate32.js`; `empire-x/backend/routes/search.ts`; [Research note 01 §3](../../../research-notes/01-current-app-requirements.md) |
 | Status | Proposed |
 
 ## Summary

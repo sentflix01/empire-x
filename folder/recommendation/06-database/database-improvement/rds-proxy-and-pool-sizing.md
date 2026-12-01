@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [06 Database](../../../real/06-database/README.md) |
-| Evidence | [backend/db/pool.ts](../../../../backend/db/pool.ts); [backend/db/migrate-all.js](../../../../backend/db/migrate-all.js); [docs/infrastructure/DATABASE_STRATEGY.md](../../../../docs/infrastructure/DATABASE_STRATEGY.md) |
+| Evidence | `empire-x/backend/db/pool.ts`; `empire-x/backend/db/migrate-all.js`; `empire-x/docs/infrastructure/DATABASE_STRATEGY.md` |
 | Status | Proposed |
 
 ## Summary

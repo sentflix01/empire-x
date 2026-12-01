@@ -6,7 +6,7 @@
 | Type | improvement |
 | Priority | P0 — before launch |
 | Relates to | [16 CI/CD and IaC](../../../real/16-cicd-iac/README.md) |
-| Evidence | [.github/workflows/scheduled-jobs.yml](../../../../.github/workflows/scheduled-jobs.yml); [backend/routes/internalJobs.ts](../../../../backend/routes/internalJobs.ts) |
+| Evidence | `empire-x/.github/workflows/scheduled-jobs.yml`; `empire-x/backend/routes/internalJobs.ts` |
 | Status | Proposed |
 
 ## Summary
