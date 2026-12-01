@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import client from '@/lib/api/client';
 import { toast } from 'sonner';
+import { Trans, useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useAuth } from '@/lib/AuthContext';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
@@ -91,6 +93,7 @@ function formatMonthlyPrice(amount: number, currency: BillingCurrency) {
 }
 
 function UsageBar({ label, used, max, icon: Icon }: { label: string; used: number; max: number; icon: React.ComponentType<{ className?: string }> }) {
+  const { t } = useTranslation();
   const pct = max === Infinity ? 0 : Math.min(100, (used / max) * 100);
   const isHigh = pct >= 80;
   return (
@@ -101,7 +104,7 @@ function UsageBar({ label, used, max, icon: Icon }: { label: string; used: numbe
           <span className="font-medium">{label}</span>
         </div>
         <span className="text-muted-foreground text-xs">
-          {max === Infinity ? `${used.toLocaleString()} / Unlimited` : `${used.toLocaleString()} / ${max.toLocaleString()}`}
+          {max === Infinity ? t('billing.usageUnlimited', { used: used.toLocaleString() }) : `${used.toLocaleString()} / ${max.toLocaleString()}`}
         </span>
       </div>
       {max !== Infinity && (
@@ -114,7 +117,7 @@ function UsageBar({ label, used, max, icon: Icon }: { label: string; used: numbe
       )}
       {isHigh && max !== Infinity && (
         <p className="text-xs text-destructive flex items-center gap-1">
-          <AlertTriangle className="w-3 h-3" /> {Math.round(pct)}% used — consider upgrading
+          <AlertTriangle className="w-3 h-3" /> {t('billing.usageHigh', { pct: Math.round(pct) })}
         </p>
       )}
     </div>
@@ -122,6 +125,7 @@ function UsageBar({ label, used, max, icon: Icon }: { label: string; used: numbe
 }
 
 function BusinessSubscription() {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
@@ -138,15 +142,15 @@ function BusinessSubscription() {
   const [chapaPlan, setChapaPlan] = useState<PaidTier | null>(null);
   const requestedTier = searchParams.get('requiredTier');
   const requiredTier = requestedTier === 'normal' || requestedTier === 'premium' || requestedTier === 'pro' ? requestedTier : null;
-  const requiredTierLabel = requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal';
+  const requiredTierLabel = t(`billing.tier.${requiredTier ?? 'normal'}`);
   const requiredPlan = requiredTier ? plans?.[REQUIRED_PLAN_KEYS[requiredTier]] : undefined;
 
   useEffect(() => {
     // Show success/cancel banners from Stripe redirect
     const upgraded = searchParams.get('upgraded');
     const cancelled = searchParams.get('cancelled');
-    if (upgraded) toast.success('Subscription activated! Your new features are unlocked.');
-    if (cancelled) toast.info('Upgrade cancelled — no charge was made.');
+    if (upgraded) toast.success(tx('billing.activated', 'Subscription activated! Your new features are unlocked.'));
+    if (cancelled) toast.info(tx('billing.upgradeCancelled', 'Upgrade cancelled — no charge was made.'));
 
     if (!user?.id) return;
     setLoading(true);
@@ -162,7 +166,7 @@ function BusinessSubscription() {
         : current && owned.some(b => b.id === current)
           ? current
           : owned.length === 1 ? owned[0].id : '');
-    }).catch(() => toast.error('Failed to load subscription data'))
+    }).catch(() => toast.error(tx('billing.loadFailed', 'Failed to load subscription data')))
       .finally(() => setLoading(false));
   }, [user?.id, searchParams]);
 
@@ -177,13 +181,13 @@ function BusinessSubscription() {
           setSelectedCurrency(subscription.currency);
         }
       })
-      .catch(() => toast.error('Failed to load this business subscription'))
+      .catch(() => toast.error(tx('billing.loadBusinessFailed', 'Failed to load this business subscription')))
       .finally(() => setLoading(false));
   }, [selectedBusinessId]);
 
   async function handleUpgrade(planKey: string) {
     if (!selectedBusinessId) {
-      toast.error('Choose the business website for this subscription first.');
+      toast.error(t('billing.chooseBusinessFirst'));
       return;
     }
     const plan = plans?.[planKey as keyof Plans] as Plan | undefined;
@@ -203,7 +207,7 @@ function BusinessSubscription() {
       });
       window.location.href = data.checkout_url;
     } catch (err: unknown) {
-      toast.error(apiErrorMessage(err, 'Failed to start subscription'));
+      toast.error(apiErrorMessage(err, t('billing.startFailed')));
       setUpgrading(null);
     }
   }
@@ -212,11 +216,11 @@ function BusinessSubscription() {
     setCancelling(true);
     try {
       await client.post('/api/subscriptions/cancel', { business_id: selectedBusinessId });
-      toast.success('Subscription will cancel at end of billing period.');
+      toast.success(t('billing.willCancel'));
       setSub(prev => prev ? { ...prev, cancel_at_period_end: true } : prev);
       setShowCancelConfirm(false);
     } catch {
-      toast.error('Failed to cancel subscription');
+      toast.error(t('billing.cancelFailed'));
     }
     setCancelling(false);
   }
@@ -234,46 +238,46 @@ function BusinessSubscription() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold">Subscription</h1>
-        <p className="text-sm text-muted-foreground mt-1">Manage your plan and usage</p>
+        <h1 className="font-display text-2xl font-bold">{t('billing.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('billing.subtitle')}</p>
       </div>
 
       {requiredTier && (
         <div role="status" className="rounded-xl border border-primary/50 bg-primary/10 p-4 text-sm">
-          <p className="font-semibold">Your selected website sections require the {requiredTierLabel} plan.</p>
+          <p className="font-semibold">{t('billing.requiredTitle', { plan: requiredTierLabel })}</p>
           <p className="mt-1 text-muted-foreground">
-            {requiredPlan ? `${formatMonthlyPrice(requiredPlan.prices[selectedCurrency], selectedCurrency)} per month. ` : ''}
-            The plan is required to publish this website.
+            {requiredPlan ? `${t('billing.perMonth', { price: formatMonthlyPrice(requiredPlan.prices[selectedCurrency], selectedCurrency) })} ` : ''}
+            {t('billing.requiredText')}
           </p>
         </div>
       )}
 
       {businesses.length > 1 && (
         <div className="space-y-2">
-          <label htmlFor="subscription-business" className="text-sm font-medium">Business website</label>
+          <label htmlFor="subscription-business" className="text-sm font-medium">{t('billing.businessWebsite')}</label>
           <select id="subscription-business" value={selectedBusinessId}
             onChange={event => setSelectedBusinessId(event.target.value)}
             className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm">
-            <option value="">Choose a business</option>
+            <option value="">{t('productForm.chooseBusiness')}</option>
             {businesses.map(business => <option key={business.id} value={business.id}>{business.business_name}</option>)}
           </select>
         </div>
       )}
       {businesses.length > 1 && !selectedBusinessId && (
-        <p className="text-sm text-muted-foreground" role="status">Select a business to view its subscription and available plans.</p>
+        <p className="text-sm text-muted-foreground" role="status">{t('billing.selectBusiness')}</p>
       )}
 
       {!businesses.length && !loading && (
         <div className="rounded-xl border border-border p-4 text-sm">
-          Create a Business profile before choosing a monthly plan.
-          <Button className="ml-3" size="sm" onClick={() => router.push('/business/create')}>Create Business profile</Button>
+          {t('billing.noBusiness')}
+          <Button className="ml-3" size="sm" onClick={() => router.push('/business/create')}>{t('billing.createBusiness')}</Button>
         </div>
       )}
 
       {searchParams.get('upgraded') === '1' && searchParams.get('draftId') && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-success/30 bg-success/5 p-4">
-          <p className="text-sm">Your subscription is confirmed. Continue to your saved website draft and publish it.</p>
-          <Button onClick={() => router.push(`/showroom/create?edit=${encodeURIComponent(searchParams.get('draftId')!)}`)}>Continue to website</Button>
+          <p className="text-sm">{t('billing.confirmedDraft')}</p>
+          <Button onClick={() => router.push(`/showroom/create?edit=${encodeURIComponent(searchParams.get('draftId')!)}`)}>{t('billing.continueToWebsite')}</Button>
         </div>
       )}
 
@@ -281,27 +285,26 @@ function BusinessSubscription() {
       <div className="bg-card border border-border/50 rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Current plan</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('billing.currentPlan')}</p>
             <p className="text-xl font-bold mt-0.5 capitalize">
-              {tier === 'freemium' ? 'No active plan' : tier === 'normal' ? 'Normal' : tier === 'premium' ? 'Premium' : 'Pro'}
+              {tier === 'freemium' ? t('billing.noPlan') : t(`billing.tier.${tier}`)}
             </p>
             {tier !== 'freemium' && sub?.current_period_end && (
               <p className="text-sm text-muted-foreground mt-1">
-                {sub.status === 'trialing' ? 'Free until ' : sub.billing_provider === 'chapa' ? 'Paid until ' : 'Renews or ends '}
-                <span className="font-medium text-foreground">{formatDate(sub.current_period_end)}</span>
+                <Trans i18nKey={sub.status === 'trialing' ? 'billing.freeUntil' : sub.billing_provider === 'chapa' ? 'billing.paidUntil' : 'billing.renewsOrEnds'} values={{ date: formatDate(sub.current_period_end) }} components={{ b: <span className="font-medium text-foreground" /> }} />
               </p>
             )}
             {tier !== 'freemium' && sub?.billing_provider !== 'chapa' && sub?.status !== 'trialing' && (
-              <p className="text-sm text-muted-foreground mt-1">Billing currency: {sub?.currency ?? 'ETB'}</p>
+              <p className="text-sm text-muted-foreground mt-1">{t('billing.currencyIs', { currency: sub?.currency ?? 'ETB' })}</p>
             )}
           </div>
           {sub?.cancel_at_period_end && (
             <Badge variant="outline" className="text-primary border-primary/30">
-              Cancels {sub.current_period_end ? new Date(sub.current_period_end).toLocaleDateString() : 'soon'}
+              {sub.current_period_end ? t('billing.cancelsOn', { date: new Date(sub.current_period_end).toLocaleDateString() }) : t('billing.cancelsSoon')}
             </Badge>
           )}
           {sub?.status === 'past_due' && (
-            <Badge variant="destructive">Payment failed</Badge>
+            <Badge variant="destructive">{t('billing.paymentFailed')}</Badge>
           )}
         </div>
 
@@ -309,20 +312,20 @@ function BusinessSubscription() {
         {storageGB / limits.maxStorageGB >= 0.9 && limits.maxStorageGB !== Infinity && (
           <div className="flex items-center gap-2 p-3 rounded-xl bg-destructive-subtle border border-destructive/30 text-destructive text-sm">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>Storage at {Math.round((storageGB / limits.maxStorageGB) * 100)}% — upgrade to avoid interruption</span>
+            <span>{t('billing.storageWarning', { pct: Math.round((storageGB / limits.maxStorageGB) * 100) })}</span>
           </div>
         )}
 
         {/* Usage bars */}
         <div className="space-y-4 pt-1">
           <UsageBar
-            label="Products"
+            label={t('billing.products')}
             used={sub?.product_count ?? 0}
             max={limits.maxProducts}
             icon={Package}
           />
           <UsageBar
-            label="Storage"
+            label={t('billing.storage')}
             used={parseFloat(storageGB.toFixed(2))}
             max={limits.maxStorageGB}
             icon={HardDrive}
@@ -335,7 +338,7 @@ function BusinessSubscription() {
             onClick={() => setShowCancelConfirm(true)}
             className="text-xs text-muted-foreground hover:text-destructive transition-colors"
           >
-            Cancel subscription
+            {t('billing.cancel')}
           </button>
         )}
       </div>
@@ -346,18 +349,18 @@ function BusinessSubscription() {
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-sm">Cancel subscription?</p>
+              <p className="font-semibold text-sm">{t('billing.cancelConfirmTitle')}</p>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Your site stays public through the paid period. After expiry, it is hidden after 24 hours and the overdue recovery schedule begins.
+                {t('billing.cancelConfirmText')}
               </p>
             </div>
           </div>
           <div className="flex gap-2">
             <Button variant="destructive" size="sm" onClick={handleCancel} disabled={cancelling}>
-              {cancelling ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Yes, cancel'}
+              {cancelling ? <Loader2 className="w-4 h-4 animate-spin" /> : t('billing.yesCancel')}
             </Button>
             <Button variant="outline" size="sm" onClick={() => setShowCancelConfirm(false)}>
-              <X className="w-4 h-4 mr-1" /> Keep plan
+              <X className="w-4 h-4 mr-1" /> {t('billing.keepPlan')}
             </Button>
           </div>
         </div>
@@ -365,14 +368,14 @@ function BusinessSubscription() {
 
       {/* Plan comparison */}
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold">Choose a plan</h2>
+        <h2 className="text-sm font-semibold">{t('billing.choosePlanHeading')}</h2>
         {PAID_PLAN_KEYS.some(k => plans?.[k]?.testMode?.ETB || plans?.[k]?.testMode?.USD) && (
           <p role="note" className="rounded-xl border border-primary/30 bg-primary-subtle px-3 py-2 text-sm text-primary-subtle-foreground">
-            <strong>Test mode:</strong> payments use test cards and test phone numbers. No real money moves.
+            <strong>{t('billing.testModeLead')}</strong> {t('billing.testModeText')}
           </p>
         )}
         <div className="max-w-xs space-y-2">
-          <label htmlFor="subscription-currency" className="text-sm font-medium">Billing currency</label>
+          <label htmlFor="subscription-currency" className="text-sm font-medium">{t('billing.currency')}</label>
           <select id="subscription-currency" name="billing_currency" value={selectedCurrency}
             onChange={event => {
               if (event.target.value === 'ETB' || event.target.value === 'USD') {
@@ -380,8 +383,8 @@ function BusinessSubscription() {
               }
             }}
             className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm">
-            <option value="ETB">ETB — Ethiopian birr</option>
-            <option value="USD">USD — US dollars</option>
+            <option value="ETB">{t('billing.etb')}</option>
+            <option value="USD">{t('billing.usd')}</option>
           </select>
         </div>
         {selectedCurrency === 'USD' && PAID_PLAN_KEYS.some(k => plans?.[k]?.testMode?.USD && plans?.[k]?.currencyAvailability.USD) && (
@@ -401,13 +404,13 @@ function BusinessSubscription() {
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <p className="font-semibold">{plan.label}</p>
-                  <p className="text-2xl font-bold mt-0.5">{formatMonthlyPrice(plan.prices[selectedCurrency], selectedCurrency)}<span className="text-sm font-normal text-muted-foreground">/month</span></p>
+                  <p className="text-2xl font-bold mt-0.5">{formatMonthlyPrice(plan.prices[selectedCurrency], selectedCurrency)}<span className="text-sm font-normal text-muted-foreground">{t('billing.slashMonth')}</span></p>
                 </div>
-                {selected ? <Badge>Current plan</Badge> : requiredTier === plan.tier ? <Badge variant="outline">Required by your sections</Badge> : null}
+                {selected ? <Badge>{t('billing.currentPlan')}</Badge> : requiredTier === plan.tier ? <Badge variant="outline">{t('billing.requiredBadge')}</Badge> : null}
                 {canPay && (
                   <Button size="sm" onClick={() => handleUpgrade(planKey)} disabled={!!upgrading || !selectedBusinessId || !currencyAvailable}
                     className={index === 2 ? 'bg-brand-secondary hover:bg-brand-secondary/90 text-white' : 'bg-primary hover:bg-primary-hover text-white'}>
-                    {upgrading === planKey ? <Loader2 className="w-4 h-4 animate-spin" /> : selected ? 'Renew' : 'Choose plan'}
+                    {upgrading === planKey ? <Loader2 className="w-4 h-4 animate-spin" /> : selected ? t('billing.renew') : t('billing.choosePlan')}
                   </Button>
                 )}
               </div>
@@ -422,7 +425,7 @@ function BusinessSubscription() {
               )}
               {!currencyAvailable && (
                 <p className="mb-3 text-sm text-muted-foreground" role="status">
-                  Checkout is not configured for {selectedCurrency} on this plan yet.
+                  {t('billing.notConfigured', { currency: selectedCurrency })}
                 </p>
               )}
               <ul className="space-y-1.5 text-sm text-muted-foreground">
@@ -432,11 +435,11 @@ function BusinessSubscription() {
           );
         })}
         <div className="bg-card border border-brand-secondary/40 rounded-2xl p-5">
-          <div className="flex items-center gap-2"><BrandLogo className="w-4 h-4 text-brand-secondary" /><p className="font-semibold">Enterprise</p></div>
-          <p className="text-sm text-muted-foreground mt-1">Custom pricing in ETB or USD, with tailored plan and service terms.</p>
+          <div className="flex items-center gap-2"><BrandLogo className="w-4 h-4 text-brand-secondary" /><p className="font-semibold">{t('billing.enterprise')}</p></div>
+          <p className="text-sm text-muted-foreground mt-1">{t('billing.enterpriseText')}</p>
           <a href={mailto("Nodbusiness Enterprise plan")}
             className="inline-flex mt-3 items-center justify-center rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary">
-            Contact Nodbusiness
+            {t('billing.contact')}
           </a>
         </div>
       </div>
