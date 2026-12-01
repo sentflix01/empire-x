@@ -12,7 +12,7 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'seller-1' } }) }));
 vi.mock('@/lib/messaging', () => ({ useStartChat: () => vi.fn() }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => (k === 'orders.save' ? 'Save' : k) }) }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 import { DeliveryTimeline } from '@/views/Orders';
 

@@ -60,3 +60,10 @@ messaging: the inbox and its tabs, the chat header, composer, message list
 and bubbles, message actions, search, new message / group / channel dialogs,
 forward, pinned messages, quick replies, and the read ticks (Sent, Delivered,
 Seen).
+
+`am-2026-12-01-checkout.csv` holds draft Amharic for 178 strings of checkout
+and orders: the Buy window (payment accounts, contact form, next steps), the
+buyer's private order page and its statuses, the Orders page (statuses, seller
+actions, delivery tracking, returns) and the seller's price answer to a
+request. Words between `<b>` and `</b>` (or `<a>` and `</a>`) are shown bold
+(or as a link): keep the tags around the matching Amharic words.
