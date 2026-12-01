@@ -94,3 +94,9 @@ different style: keep the tags around the matching Amharic words.
 `am-2026-12-01-search-friends.csv` holds draft Amharic for 23 strings: the
 Search page's sort options, voice search and price filter, and the Friends
 page (sections, empty states, errors, mutual count).
+
+`am-2026-12-01-chat-room.csv` holds draft Amharic for 107 strings of the open
+chat screen (menu, request banner, mute / report / block / delete dialogs,
+photo limits, toasts) and group and channel info (members, admins, adding
+people, leaving, deleting). Words between `<b>` and `</b>` are shown bold:
+keep the tags around the matching Amharic words.
