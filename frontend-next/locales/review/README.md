@@ -54,3 +54,9 @@ peek, Edit Profile (personal and business forms, business types, ticker
 types), identity verification, profile partnerships, and the website panels
 on the business profile. Business type and team size are saved in English;
 only their labels are translated.
+
+`am-2026-11-30-messages.csv` holds draft Amharic for 108 strings of
+messaging: the inbox and its tabs, the chat header, composer, message list
+and bubbles, message actions, search, new message / group / channel dialogs,
+forward, pinned messages, quick replies, and the read ticks (Sent, Delivered,
+Seen).

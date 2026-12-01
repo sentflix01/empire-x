@@ -10,6 +10,8 @@ import { ChevronDown } from 'lucide-react';
 import { parseISO, isToday, isYesterday, format } from 'date-fns';
 import { fmtLongDate } from '@/lib/date';
 import type { ChatMessage } from '@/lib/chatRules';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 
 export function dayKey(iso: string): string {
   const d = parseISO(iso);
@@ -19,8 +21,8 @@ export function dayKey(iso: string): string {
 export function dayLabel(key: string): string {
   const d = parseISO(key);
   if (Number.isNaN(d.getTime())) return '';
-  if (isToday(d)) return 'Today';
-  if (isYesterday(d)) return 'Yesterday';
+  if (isToday(d)) return tx('messages.today', 'Today');
+  if (isYesterday(d)) return tx('messages.yesterday', 'Yesterday');
   return fmtLongDate(d);
 }
 
@@ -44,6 +46,7 @@ export default function MessageList({
   /** You reached the latest message (clears the new-messages count). */
   onAtBottom?: () => void;
 }) {
+  const { t } = useTranslation();
   const scroller = useRef<HTMLDivElement | null>(null);
   const atBottom = useRef(true);
   const firstOpen = useRef(true);
@@ -109,16 +112,16 @@ export default function MessageList({
         data-page-guide="chat-messages"
         onScroll={onScroll}
         role="log"
-        aria-label="Messages"
+        aria-label={t('nav.messages')}
         aria-busy={loading || loadingOlder}
         className="h-full overflow-y-auto overscroll-contain bg-[hsl(var(--chat-bg))] px-2 py-3 sm:px-4"
       >
-        {loadingOlder && <p className="py-2 text-center text-xs text-muted-foreground" role="status">Loading earlier messages…</p>}
+        {loadingOlder && <p className="py-2 text-center text-xs text-muted-foreground" role="status">{t('messages.loadingEarlier')}</p>}
         {!hasOlder && !loading && messages.length > 0 && (
-          <p className="py-2 text-center text-[11px] text-muted-foreground">Start of the conversation</p>
+          <p className="py-2 text-center text-[11px] text-muted-foreground">{t('messages.start')}</p>
         )}
         {loading && messages.length === 0 && (
-          <div className="flex justify-center py-8" role="status" aria-label="Loading messages">
+          <div className="flex justify-center py-8" role="status" aria-label={t('messages.loading')}>
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
           </div>
         )}
@@ -136,9 +139,9 @@ export default function MessageList({
                 </div>
               )}
               {firstUnreadId === msg.id && (
-                <div id="chat-unread-line" className="my-2 flex items-center gap-2" role="separator" aria-label="New messages">
+                <div id="chat-unread-line" className="my-2 flex items-center gap-2" role="separator" aria-label={t('messages.newMessages')}>
                   <span className="h-px flex-1 bg-primary/40" />
-                  <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">New messages</span>
+                  <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">{t('messages.newMessages')}</span>
                   <span className="h-px flex-1 bg-primary/40" />
                 </div>
               )}
@@ -151,7 +154,7 @@ export default function MessageList({
           <div className="flex justify-start py-px">
             <div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-card px-3 py-2">
               {[0, 150, 300].map((d) => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" style={{ animationDelay: `${d}ms` }} />)}
-              <span className="sr-only">typing…</span>
+              <span className="sr-only">{t('messages.typing')}</span>
             </div>
           </div>
         )}

@@ -5,6 +5,7 @@
  * Context cards link to the live page and never show a price.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@/lib/i18n';
 import { render, screen, act } from '@testing-library/react';
 import React from 'react';
 

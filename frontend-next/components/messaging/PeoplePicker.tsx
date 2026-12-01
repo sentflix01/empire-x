@@ -10,6 +10,7 @@ import client from '@/lib/api/client';
 import { entities } from '@/lib/api/entities';
 import { cn } from '@/lib/utils';
 import { uniquePeople } from '@/lib/chatDisplay';
+import { useTranslation } from 'react-i18next';
 
 export interface Person { user_id: string; display_name?: string | null; avatar_url?: string | string[] | null; headline?: string | null }
 
@@ -34,6 +35,7 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
   onChange: (people: Person[]) => void;
   max?: number;
 }) {
+  const { t } = useTranslation();
   const [q, setQ] = useState('');
   const [suggested, setSuggested] = useState<Person[]>([]);
   const [results, setResults] = useState<Person[] | null>(null);
@@ -68,7 +70,7 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {selected.length > 0 && (
-        <ul className="flex max-h-24 flex-wrap gap-2 overflow-y-auto px-4 pb-2" aria-label="Chosen people">
+        <ul className="flex max-h-24 flex-wrap gap-2 overflow-y-auto px-4 pb-2" aria-label={t('messages.chosenPeople')}>
           {selected.map((p) => (
             <li key={p.user_id}>
               <button type="button" onClick={() => toggle(p)} aria-label={`Remove ${p.display_name || 'person'}`}
@@ -82,7 +84,7 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
       <div className="px-4">
         <div className="relative">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people by name" aria-label="Search people"
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('messages.searchPeopleByName')} aria-label={t('messages.searchPeopleLabel')}
             className="h-11 w-full rounded-xl border border-border bg-secondary pe-4 ps-10 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
         </div>
         <p className="px-1 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -91,7 +93,7 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2" aria-busy={searching}>
         {people.length === 0 && !searching && (
-          <li className="px-4 py-6 text-center text-sm text-muted-foreground">{results === null ? 'Type a name to find someone.' : 'No one found by that name.'}</li>
+          <li className="px-4 py-6 text-center text-sm text-muted-foreground">{results === null ? t('messages.typeName') : t('messages.noOneFound')}</li>
         )}
         {people.map((p) => {
           const already = exclude.includes(p.user_id);
@@ -103,7 +105,7 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
                 <PersonAvatar person={p} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{p.display_name || 'User'}</span>
-                  {(already || p.headline) && <span className="block truncate text-xs text-muted-foreground">{already ? 'Already a member' : p.headline}</span>}
+                  {(already || p.headline) && <span className="block truncate text-xs text-muted-foreground">{already ? t('messages.alreadyMember') : p.headline}</span>}
                 </span>
                 <span className={cn('flex h-6 w-6 items-center justify-center rounded-full border-2', on ? 'border-primary bg-primary text-primary-foreground' : 'border-border')} aria-hidden="true">
                   {on && <Check className="h-3.5 w-3.5" />}

@@ -27,6 +27,7 @@ import NewMessageDialog from '@/components/messaging/NewMessageDialog';
 import ChoiceDialog from '@/components/messaging/ChoiceDialog';
 import { token } from '@/lib/colorTokens';
 import { CHAT_LIST_REFRESH_EVENT } from '@/lib/chatEvents';
+import { useTranslation } from 'react-i18next';
 
 type Box = 'chats' | 'business' | 'requests' | 'archived';
 type Tab = Box | 'groups';
@@ -45,6 +46,7 @@ type Row = ChatSummary & {
 };
 
 export default function Inbox({ selectedId }: { selectedId?: string | null }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const me = user?.id ? String(user.id) : null;
   const [boxes, setBoxes] = useState<Partial<Record<Box, Row[]>>>({});
@@ -130,11 +132,11 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
     requests: (boxes.requests ?? []).length,
   };
   const tabs: Array<{ id: Tab; label: string; icon: React.ElementType; badge?: number; show: boolean }> = [
-    { id: 'chats', label: 'Chats', icon: MessageCircle, show: true },
-    { id: 'business', label: 'Business', icon: Store, badge: counts.business, show: (boxes.business ?? []).length > 0 || tab === 'business' },
-    { id: 'requests', label: 'Requests', icon: InboxIcon, badge: counts.requests, show: counts.requests > 0 || tab === 'requests' },
-    { id: 'groups', label: 'Groups', icon: Users, show: true },
-    { id: 'archived', label: 'Archived', icon: Archive, show: true },
+    { id: 'chats', label: t('messages.chats'), icon: MessageCircle, show: true },
+    { id: 'business', label: t('nav.business'), icon: Store, badge: counts.business, show: (boxes.business ?? []).length > 0 || tab === 'business' },
+    { id: 'requests', label: t('messages.requests'), icon: InboxIcon, badge: counts.requests, show: counts.requests > 0 || tab === 'requests' },
+    { id: 'groups', label: t('messages.groups'), icon: Users, show: true },
+    { id: 'archived', label: t('messages.archived'), icon: Archive, show: true },
   ];
 
   const rows = useMemo(() => {
@@ -153,28 +155,28 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
       if (action === 'delete') await client.delete(`/api/messages/conversations/${row.id}/for-me`);
       if (action === 'accept') await client.post(`/api/messages/conversations/${row.id}/accept`);
       await load(['chats', 'business', 'requests', ...(boxes.archived ? ['archived' as const] : [])], true);
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not update the chat')); }
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.updateFailed'))); }
   };
 
   const empty: Record<Tab, { title: string; text: string }> = {
-    chats: { title: 'No chats yet', text: 'Tap New message to write to someone.' },
-    business: { title: 'No customer messages', text: 'When customers message your business, they appear here.' },
-    requests: { title: 'No message requests', text: 'First messages from people you don’t follow wait here.' },
-    groups: { title: 'No groups or channels', text: 'Create one from the menu at the top.' },
-    archived: { title: 'Nothing archived', text: 'Archived chats come back when a new message arrives, unless they’re muted.' },
+    chats: { title: t('messages.empty.chatsTitle'), text: t('messages.empty.chatsText') },
+    business: { title: t('messages.empty.businessTitle'), text: t('messages.empty.businessText') },
+    requests: { title: t('messages.empty.requestsTitle'), text: t('messages.empty.requestsText') },
+    groups: { title: t('messages.empty.groupsTitle'), text: t('messages.empty.groupsText') },
+    archived: { title: t('messages.empty.archivedTitle'), text: t('messages.empty.archivedText') },
   };
 
   return (
     <div data-page-guide="messages-header" className="flex h-full min-h-0 flex-col bg-background">
       <div className="shrink-0 bg-background">
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
-          <h1 className="text-xl font-bold">Messages</h1>
+          <h1 className="text-xl font-bold">{t('nav.messages')}</h1>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setShowSearch(true)} aria-label="Search in all messages"
+            <button type="button" onClick={() => setShowSearch(true)} aria-label={t('messages.searchAll')}
               className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary">
               <Search className="h-5 w-5" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => setShowNew(true)} aria-label="New message" data-page-guide="messages-new"
+            <button type="button" onClick={() => setShowNew(true)} aria-label={t('messages.newMessageLabel')} data-page-guide="messages-new"
               className="inline-flex size-11 items-center justify-center rounded-full text-primary hover:bg-secondary">
               <PenSquare className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -184,11 +186,11 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
         <div data-page-guide="messages-search" className="px-4 pb-2">
           <div className="relative">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" aria-label="Search chats"
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('messages.searchChats')} aria-label={t('messages.searchChats')}
               className="h-10 w-full rounded-xl border border-border bg-secondary ps-10 pe-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
           </div>
         </div>
-        <div role="tablist" aria-label="Chat lists" className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3">
+        <div role="tablist" aria-label={t('messages.chatLists')} className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3">
           {tabs.filter((t) => t.show).map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
@@ -221,7 +223,7 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
             <p className="text-sm font-semibold">{q ? `No chats match “${q}”` : empty[tab].title}</p>
             {!q && <p className="mt-1 max-w-xs text-xs text-muted-foreground">{empty[tab].text}</p>}
             {!q && tab === 'chats' && (
-              <button type="button" onClick={() => setShowNew(true)} className="mt-4 h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">New message</button>
+              <button type="button" onClick={() => setShowNew(true)} className="mt-4 h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.newMessageLabel')}</button>
             )}
           </li>
         )}
@@ -238,10 +240,10 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
           onClose={() => setRowMenu(null)}
           onChoose={(v) => void act(rowMenu, v)}
           choices={[
-            ...(rowMenu.is_request ? [{ label: 'Accept', value: 'accept' }] : []),
-            rowMenu.muted ? { label: 'Unmute notifications', value: 'unmute' } : { label: 'Mute notifications', value: 'mute' },
-            ...(!rowMenu.is_request ? [rowMenu.archived_at ? { label: 'Unarchive', value: 'unarchive' } : { label: 'Archive', value: 'archive' }] : []),
-            { label: rowMenu.is_request ? 'Delete request' : 'Delete chat for me', value: 'delete', destructive: true },
+            ...(rowMenu.is_request ? [{ label: t('partners.accept'), value: 'accept' }] : []),
+            rowMenu.muted ? { label: t('messages.unmute'), value: 'unmute' } : { label: t('messages.mute'), value: 'mute' },
+            ...(!rowMenu.is_request ? [rowMenu.archived_at ? { label: t('messages.unarchive'), value: 'unarchive' } : { label: t('messages.archive'), value: 'archive' }] : []),
+            { label: rowMenu.is_request ? t('messages.deleteRequest') : t('messages.deleteChat'), value: 'delete', destructive: true },
           ]}
         />
       )}
@@ -254,6 +256,7 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
 function ChatRow({ c, me, selected, typing, online, onMenu }: {
   c: Row; me: string | null; selected: boolean; typing: boolean; online: boolean; onMenu: () => void;
 }) {
+  const { t } = useTranslation();
   const press = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressed = useRef(false);
   const cancel = () => { if (press.current) clearTimeout(press.current); press.current = null; };
@@ -261,7 +264,7 @@ function ChatRow({ c, me, selected, typing, online, onMenu }: {
   const unread = Number(c.unread_count) || 0;
   const isDm = c.type === 'dm';
   const mineLast = Boolean(c.last_message_id) && String(c.last_message_sender_id) === String(me);
-  const preview = typing ? 'typing…' : c.last_message || (c.is_request ? 'Message request' : 'No messages yet');
+  const preview = typing ? t('messages.typing') : c.last_message || (c.is_request ? t('messages.request') : t('messages.noMessages'));
 
   return (
     <li>
@@ -302,7 +305,7 @@ function ChatRow({ c, me, selected, typing, online, onMenu }: {
                   <Store className="h-2.5 w-2.5" aria-hidden="true" />{c.business_name}
                 </span>
               )}
-              {c.muted && <BellOff className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label="Muted" />}
+              {c.muted && <BellOff className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label={t('messages.muted')} />}
             </span>
             <span className={cn('shrink-0 text-[11px]', unread ? 'font-semibold text-primary' : 'text-muted-foreground')}>{inboxTime(c.last_message_at)}</span>
           </span>

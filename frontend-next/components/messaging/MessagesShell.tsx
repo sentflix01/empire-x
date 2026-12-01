@@ -8,8 +8,10 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Inbox from '@/components/messaging/Inbox';
 import { useSplitMessages } from '@/lib/useMediaQuery';
+import { useTranslation } from 'react-i18next';
 
 export default function MessagesShell({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   const split = useSplitMessages();
   const pathname = usePathname() ?? '';
   const match = /^\/messages\/([^/]+)/.exec(pathname);
@@ -51,12 +53,12 @@ export default function MessagesShell({ children }: { children: React.ReactNode 
       className={`${selectedId ? '' : '-mx-4 -my-4 '}${columns} ${height === null ? 'h-[calc(100dvh-3.5rem)]' : ''}`}
       style={height === null ? undefined : { height }}
     >
-      <aside aria-label="Chats" className="min-h-0 border-e border-border">
+      <aside aria-label={t('messages.chats')} className="min-h-0 border-e border-border">
         <Inbox selectedId={selectedId} />
       </aside>
       {/* data-chat-open: below 1024 px the floating assistant and guide
           buttons covered the Send button, so globals.css hides them here. */}
-      <section aria-label="Chat" className="min-h-0 min-w-0" data-chat-open={selectedId ? '' : undefined}>{children}</section>
+      <section aria-label={t('messages.chat')} className="min-h-0 min-w-0" data-chat-open={selectedId ? '' : undefined}>{children}</section>
     </div>
   );
 }
