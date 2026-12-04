@@ -11,7 +11,9 @@
     "micromatch": ">=4.0.8",
     "fast-glob": ">=3.3.3",
     "source-map-js": ">=1.2.2",
-    "sharp": ">=0.35.5"
+    "sharp": ">=0.35.5",
+    "ws": ">=8.23.1",
+    "dompurify": ">=3.5.1"
   },
   "scripts": {
     "dev": "next dev --port 3002",
