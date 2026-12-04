@@ -2645,5 +2645,894 @@
     "mutualEmpty": "No mutual friends yet.",
     "mutualCount_one": "{{count}} mutual",
     "mutualCount_other": "{{count}} mutual"
+  },
+  "tours": {
+    "launcher": "Page guide",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip guide",
+    "done": "Finish",
+    "steps": {
+      "header": {
+        "title": "Platform header",
+        "description": "The top bar stays visible on every page. Use it to go home, search, and reach notifications and your profile."
+      },
+      "navigation": {
+        "title": "Platform navigation",
+        "description": "Use the sidebar to move between the platform areas available to your account."
+      },
+      "mobileNavigation": {
+        "title": "Mobile navigation",
+        "description": "On smaller screens, use this bottom bar to reach common areas. Open More for additional links."
+      },
+      "generic": {
+        "title": "Page content",
+        "description": "This is the main area for this page. Use its visible controls to continue."
+      },
+      "landingNav": {
+        "title": "Your account options",
+        "description": "Create an account or sign in here. You can also change language and display preferences."
+      },
+      "landingPreferences": {
+        "title": "Display preferences",
+        "description": "Switch between light and dark mode, or change the app language here."
+      },
+      "landingRegister": {
+        "title": "Create an account",
+        "description": "Start here to get your own Nodbusiness profile, business showroom, and wallet."
+      },
+      "landingSignin": {
+        "title": "Already have an account?",
+        "description": "Tap Sign In to return to your feed, orders, and messages."
+      },
+      "landingActions": {
+        "title": "Three ways to start",
+        "description": "Create a full account, try the demo workspace, or browse as a guest — no sign-up needed."
+      },
+      "landingDemo": {
+        "title": "Try the demo",
+        "description": "The demo workspace lets you explore all features with sample data. Activity stays separate from real accounts."
+      },
+      "landingGuest": {
+        "title": "Browse without signing in",
+        "description": "See public businesses and the marketplace as a guest. Sign up later to like, follow, and buy."
+      },
+      "landingStats": {
+        "title": "What's included",
+        "description": "Six merchant tools, 27+ showroom templates, a 24/7 AI assistant, and one connected platform."
+      },
+      "landingModules": {
+        "title": "All tools in one place",
+        "description": "Every card is a platform module — Feed, Marketplace, Showrooms, Wallet, Messaging, and AI."
+      },
+      "landingCta": {
+        "title": "Ready to start?",
+        "description": "Create your account now to unlock the full platform. It takes under a minute."
+      },
+      "registerPage": {
+        "title": "Create your account",
+        "description": "Fill in your email and choose a password to register. Or use Google for a faster sign-up."
+      },
+      "registerGoogle": {
+        "title": "Sign up with Google",
+        "description": "The fastest option — one tap links your Google account with no password needed."
+      },
+      "registerEmail": {
+        "title": "Email field",
+        "description": "Enter the email address you want linked to your account."
+      },
+      "registerPassword": {
+        "title": "Choose a password",
+        "description": "Pick a strong password. It must match the confirm field below."
+      },
+      "registerConfirm": {
+        "title": "Confirm your password",
+        "description": "Re-enter the same password to make sure it is correct."
+      },
+      "registerTerms": {
+        "title": "Terms of Service",
+        "description": "Tick this box to agree before your account can be created."
+      },
+      "registerSubmit": {
+        "title": "Create your account",
+        "description": "Tap this button to submit. A verification code will be sent to your email."
+      },
+      "registerOtp": {
+        "title": "Verify your email",
+        "description": "Enter the 6-digit code we emailed you. It expires in a few minutes."
+      },
+      "registerResend": {
+        "title": "Didn't get the code?",
+        "description": "Tap Resend after the countdown to receive a new verification code."
+      },
+      "loginGoogle": {
+        "title": "Sign in with Google",
+        "description": "The quickest way in — one tap and you are back in your account."
+      },
+      "loginEmail": {
+        "title": "Email address",
+        "description": "Enter the email you used when you registered."
+      },
+      "loginPassword": {
+        "title": "Your password",
+        "description": "Enter your password. Tap the eye icon to reveal it if needed."
+      },
+      "loginForgot": {
+        "title": "Forgot your password?",
+        "description": "Tap here to receive a reset link by email."
+      },
+      "loginSubmit": {
+        "title": "Log in",
+        "description": "Tap to sign in and go to your Feed."
+      },
+      "loginRegisterLink": {
+        "title": "New here?",
+        "description": "No account yet? Tap Create Account to register for free."
+      },
+      "onboardWelcome": {
+        "title": "You're in — welcome!",
+        "description": "This quick setup helps Nodbusiness personalise your experience. It only takes a moment."
+      },
+      "onboardName": {
+        "title": "Your display name",
+        "description": "This is how other users will see you across the platform."
+      },
+      "onboardType": {
+        "title": "Personal or Business?",
+        "description": "Choose Personal to browse and buy, or Business to sell and create a showroom."
+      },
+      "onboardContinue": {
+        "title": "Continue to your Feed",
+        "description": "Tap Continue when you are ready. You can update everything later in Settings."
+      },
+      "feedBanner": {
+        "title": "Build a showroom",
+        "description": "Tap Get Started to create a mini website for your business — pick a template and go live in minutes."
+      },
+      "feedContent": {
+        "title": "Nodbusiness announcements",
+        "description": "Platform news scrolls here. Tap × to hide it, or the eye icon to bring it back."
+      },
+      "feedModeTabs": {
+        "title": "Social or Business",
+        "description": "Switch between posts from people (Social) and showrooms from businesses (Business)."
+      },
+      "feedFilters": {
+        "title": "Filter your feed",
+        "description": "Switch between For You, Nearby, Following, and Trending to change which posts you see."
+      },
+      "feedRefresh": {
+        "title": "Refresh the feed",
+        "description": "Tap this button to load the latest posts from scratch."
+      },
+      "feedPosts": {
+        "title": "Posts from your network",
+        "description": "Scroll down to browse posts. Like, comment, share, or bookmark any post with the icons below each one."
+      },
+      "feedCreatePost": {
+        "title": "Share something",
+        "description": "Tap here to write a post, add photos, or share a product to your feed."
+      },
+      "feedEnd": {
+        "title": "Feed tour complete",
+        "description": "Explore the sidebar to visit Marketplace, Messages, or your Profile."
+      },
+      "marketplaceHeading": {
+        "title": "The Marketplace",
+        "description": "Browse and buy products from local sellers all in one place."
+      },
+      "marketplaceSearch": {
+        "title": "Find a product",
+        "description": "Type a product name or keyword to narrow the list instantly."
+      },
+      "marketplaceCategories": {
+        "title": "Browse by category",
+        "description": "Tap a category chip to filter products by type. Tap All to reset."
+      },
+      "marketplaceProducts": {
+        "title": "Product cards",
+        "description": "Each card shows the price and seller. Tap a card to see full details and buy."
+      },
+      "marketplaceEnd": {
+        "title": "Marketplace done",
+        "description": "Tap any product to open the detail page, add to cart, or contact the seller."
+      },
+      "searchInput": {
+        "title": "Search anything",
+        "description": "Enter a name, product, showroom, or hashtag to find matches across the platform."
+      },
+      "searchTabs": {
+        "title": "Filter by type",
+        "description": "Choose People, Products, Showrooms, or Posts to focus your results."
+      },
+      "searchResults": {
+        "title": "Your results",
+        "description": "Tap any result to open it. Results update as you type."
+      },
+      "searchEmpty": {
+        "title": "No results yet",
+        "description": "If nothing appears, check the spelling or try a different filter tab."
+      },
+      "profileHeader": {
+        "title": "Your profile",
+        "description": "Your name, avatar, and cover photo appear here. These are visible to everyone on the platform."
+      },
+      "profileAvatar": {
+        "title": "Profile photo",
+        "description": "This is your public avatar. Tap Edit Profile to change it."
+      },
+      "profileVerified": {
+        "title": "Verified badge",
+        "description": "This badge shows your account is verified by Nodbusiness."
+      },
+      "profileViewToggle": {
+        "title": "Switch views",
+        "description": "Toggle between your Personal and Business profiles. Each has its own posts and showrooms."
+      },
+      "profilePersonalTab": {
+        "title": "Personal profile",
+        "description": "Your personal posts, followers, and following count live here."
+      },
+      "profileBusinessTab": {
+        "title": "Business profile",
+        "description": "Your registered businesses and their showrooms are listed here."
+      },
+      "profileEditBtn": {
+        "title": "Edit your profile",
+        "description": "Tap Edit to update your name, bio, location, and photo."
+      },
+      "profileCreateShowroom": {
+        "title": "Add a showroom",
+        "description": "Tap the + button to create a new showroom for one of your businesses."
+      },
+      "profileEnd": {
+        "title": "Profile tour done",
+        "description": "Visit Settings to manage privacy, security, and notification preferences."
+      },
+      "profileEditAvatar": {
+        "title": "Profile photo",
+        "description": "Tap the avatar to upload a new photo. Recommended size: 400 × 400 px."
+      },
+      "profileEditCover": {
+        "title": "Cover image",
+        "description": "The cover appears at the top of your profile. Landscape images work best."
+      },
+      "profileEditName": {
+        "title": "Display name",
+        "description": "This is the name everyone sees on your posts and profile."
+      },
+      "profileEditBio": {
+        "title": "Bio",
+        "description": "Write a short description of who you are or what your business does."
+      },
+      "profileEditLocation": {
+        "title": "Location",
+        "description": "Adding a city helps local customers find you in Nearby searches."
+      },
+      "profileEditTicker": {
+        "title": "Profile ticker",
+        "description": "Turn on a scrolling announcement on your profile — great for promotions."
+      },
+      "profileEditEnd": {
+        "title": "Profile edit done",
+        "description": "Tap Save to apply your changes. They appear on your profile immediately."
+      },
+      "ordersHeader": {
+        "title": "Your orders",
+        "description": "Every order you placed or received as a seller appears here."
+      },
+      "ordersTabs": {
+        "title": "Buyer and seller tabs",
+        "description": "Switch between orders you placed and orders you received."
+      },
+      "ordersList": {
+        "title": "Order cards",
+        "description": "Each card shows the product, status badge, and order date. Tap a card to expand it."
+      },
+      "ordersStatusBadge": {
+        "title": "Order status",
+        "description": "Colours tell you the order state — yellow for pending, green for paid, red for cancelled."
+      },
+      "ordersDetailExpand": {
+        "title": "Order details",
+        "description": "Expanding an order shows item breakdown, delivery address, and available actions."
+      },
+      "ordersInvoiceBtn": {
+        "title": "Download invoice",
+        "description": "Tap the invoice icon to download a PDF receipt for any completed order."
+      },
+      "ordersReturnBtn": {
+        "title": "Request a return",
+        "description": "If something is wrong, tap Return to start a return or refund request."
+      },
+      "ordersSellerActions": {
+        "title": "Seller controls",
+        "description": "As a seller, confirm, process, ship, or mark orders as delivered from this panel."
+      },
+      "ordersDeliveryTimeline": {
+        "title": "Delivery timeline",
+        "description": "Track where the shipment is — sellers add updates and buyers see them in real time."
+      },
+      "ordersEnd": {
+        "title": "Orders tour done",
+        "description": "Open the Wallet tour to see payment history and manage your balance."
+      },
+      "walletBalance": {
+        "title": "Your wallet balance",
+        "description": "This is the amount available to spend or transfer in your Nodbusiness wallet."
+      },
+      "walletCurrency": {
+        "title": "Currency display",
+        "description": "Your balance is shown in ETB (Ethiopian Birr) by default."
+      },
+      "walletTransactions": {
+        "title": "Transaction history",
+        "description": "Every incoming and outgoing payment is listed here with date and status."
+      },
+      "walletFilter": {
+        "title": "Filter transactions",
+        "description": "Filter by date, type, or status to find a specific payment."
+      },
+      "walletTopup": {
+        "title": "Add funds",
+        "description": "Top up your wallet with Stripe or Chapa using the Add Funds button."
+      },
+      "walletPayout": {
+        "title": "Withdraw funds",
+        "description": "Move your wallet balance to a bank account or mobile money with Withdraw."
+      },
+      "walletEnd": {
+        "title": "Wallet tour done",
+        "description": "Use your wallet balance at checkout in the Marketplace or to pay for subscriptions."
+      },
+      "messagesHeader": {
+        "title": "Your messages",
+        "description": "All your direct conversations appear here, newest first."
+      },
+      "messagesList": {
+        "title": "Conversation list",
+        "description": "Tap any conversation to open it and see the full message history."
+      },
+      "messagesSearch": {
+        "title": "Search conversations",
+        "description": "Type a name to quickly find a specific conversation."
+      },
+      "messagesNew": {
+        "title": "Start a conversation",
+        "description": "Tap the compose button to message any user or business directly."
+      },
+      "messagesEnd": {
+        "title": "Messages done",
+        "description": "Open a conversation to see the Chat Room tour for sending messages and files."
+      },
+      "chatHeader": {
+        "title": "Conversation header",
+        "description": "The other person's name and online status appear here. Tap their name to view their profile."
+      },
+      "chatMessages": {
+        "title": "Message thread",
+        "description": "Your messages appear on the right; theirs on the left. Scroll up to see older messages."
+      },
+      "chatInput": {
+        "title": "Type a message",
+        "description": "Write here and press Enter or the send button to deliver your message."
+      },
+      "chatAttachments": {
+        "title": "Send a file",
+        "description": "Tap the attachment icon to share an image or file in the conversation."
+      },
+      "chatEnd": {
+        "title": "Chat tour done",
+        "description": "Go back to Messages to start another conversation."
+      },
+      "notifHeader": {
+        "title": "Your notifications",
+        "description": "Every alert about your account appears here — likes, comments, orders, and messages."
+      },
+      "notifList": {
+        "title": "Notification list",
+        "description": "Tap any notification to go directly to the related post, order, or conversation."
+      },
+      "notifUnread": {
+        "title": "Unread indicator",
+        "description": "Unread notifications are highlighted. Tapping one marks it as read."
+      },
+      "notifMarkAll": {
+        "title": "Mark all as read",
+        "description": "Tap this button to clear all unread indicators at once."
+      },
+      "notifEnd": {
+        "title": "Notifications done",
+        "description": "Adjust which notifications you receive in Settings → Notifications."
+      },
+      "friendsHeader": {
+        "title": "Friends and followers",
+        "description": "See who follows you, who you follow, and people you might know."
+      },
+      "friendsTabs": {
+        "title": "Switch tabs",
+        "description": "Toggle between Followers, Following, and Suggestions to manage your network."
+      },
+      "friendsSuggestions": {
+        "title": "People you may know",
+        "description": "These are accounts with mutual connections or shared interests."
+      },
+      "friendsFollowBtn": {
+        "title": "Follow or unfollow",
+        "description": "Tap Follow to add someone to your feed. Tap again to unfollow."
+      },
+      "friendsEnd": {
+        "title": "Friends done",
+        "description": "Your following list determines who appears in the Following feed filter."
+      },
+      "bookmarksHeader": {
+        "title": "Your bookmarks",
+        "description": "Everything you have saved — posts, products, and showrooms — is here."
+      },
+      "bookmarksTabs": {
+        "title": "Filter by type",
+        "description": "Switch between Posts, Products, and Showrooms to find what you saved."
+      },
+      "bookmarksList": {
+        "title": "Saved items",
+        "description": "Tap any item to open it. Tap the bookmark icon again on a post or product to remove it."
+      },
+      "bookmarksEnd": {
+        "title": "Bookmarks done",
+        "description": "Add bookmarks by tapping the bookmark icon on any post or product card."
+      },
+      "exploreHeader": {
+        "title": "Explore Nodbusiness",
+        "description": "Discover trending posts, new businesses, and featured showrooms."
+      },
+      "exploreFeatured": {
+        "title": "Featured content",
+        "description": "Curated posts and businesses promoted by Nodbusiness appear at the top."
+      },
+      "exploreTrending": {
+        "title": "Trending now",
+        "description": "The most-liked and shared content across the platform is shown here."
+      },
+      "exploreCategories": {
+        "title": "Browse categories",
+        "description": "Tap a category to filter the explore feed by business type or topic."
+      },
+      "exploreEnd": {
+        "title": "Explore done",
+        "description": "Tap any hashtag in a post to open a dedicated hashtag feed."
+      },
+      "hashtagHeader": {
+        "title": "Hashtag feed",
+        "description": "All posts tagged with this hashtag are collected here."
+      },
+      "hashtagFollowBtn": {
+        "title": "Follow this hashtag",
+        "description": "Tap Follow to add posts with this tag to your main feed."
+      },
+      "hashtagPosts": {
+        "title": "Tagged posts",
+        "description": "Scroll to browse. Like, comment, or share just as you would in the main feed."
+      },
+      "nearbyMap": {
+        "title": "Nearby map",
+        "description": "The map shows businesses and products near your current location."
+      },
+      "nearbyLocate": {
+        "title": "Your location",
+        "description": "Tap the locate button to centre the map on where you are right now."
+      },
+      "nearbyFilters": {
+        "title": "Filter nearby results",
+        "description": "Choose to show Businesses, Products, or People on the map."
+      },
+      "nearbyMarker": {
+        "title": "Map pins",
+        "description": "Tap a pin to see a quick preview. Tap the preview to open the full profile or product."
+      },
+      "nearbyEnd": {
+        "title": "Nearby done",
+        "description": "Adjust your search radius from the filter panel to see more or fewer results."
+      },
+      "productImages": {
+        "title": "Product photos",
+        "description": "Swipe through the images to see the product from every angle."
+      },
+      "productTitle": {
+        "title": "Product details",
+        "description": "The name, price, and description tell you exactly what is included."
+      },
+      "productCategory": {
+        "title": "Category and tags",
+        "description": "Use these to find similar products in the Marketplace."
+      },
+      "productAddCart": {
+        "title": "Add to cart",
+        "description": "Tap Add to Cart to save this product for checkout later."
+      },
+      "productBuyNow": {
+        "title": "Buy now",
+        "description": "Tap Buy Now to go straight to checkout without saving to cart."
+      },
+      "productRequest": {
+        "title": "Request pricing",
+        "description": "Some products need a quote. Tap Request Price to message the seller directly."
+      },
+      "productSeller": {
+        "title": "About the seller",
+        "description": "See the seller's rating and tap their name to visit their profile or showroom."
+      },
+      "productEnd": {
+        "title": "Product tour done",
+        "description": "Go to your Cart to review items and complete checkout."
+      },
+      "cartItems": {
+        "title": "Your cart",
+        "description": "Every product you have added appears here. Check quantities before proceeding."
+      },
+      "cartQuantity": {
+        "title": "Adjust quantity",
+        "description": "Use + and − to change how many of each item you want."
+      },
+      "cartRemove": {
+        "title": "Remove an item",
+        "description": "Tap the trash icon to remove a product from your cart."
+      },
+      "cartSummary": {
+        "title": "Order summary",
+        "description": "See the subtotal, any fees, and the final amount before you pay."
+      },
+      "cartCheckout": {
+        "title": "Go to checkout",
+        "description": "Tap Checkout to choose your payment method and confirm the order."
+      },
+      "cartEnd": {
+        "title": "Cart tour done",
+        "description": "After checkout, track your orders on the Orders page."
+      },
+      "showroomsHeader": {
+        "title": "Business showrooms",
+        "description": "Every business with a live mini website is listed here."
+      },
+      "showroomsSearch": {
+        "title": "Find a showroom",
+        "description": "Type a business name or category to filter the list."
+      },
+      "showroomsGrid": {
+        "title": "Showroom cards",
+        "description": "Each card shows the logo, name, and category. Tap to open the full showroom."
+      },
+      "showroomsEnd": {
+        "title": "Showrooms done",
+        "description": "Create your own showroom from the Feed banner or Showroom Studio."
+      },
+      "showroomHero": {
+        "title": "Business showroom",
+        "description": "This is the business's public mini website — logo, cover, and headline section."
+      },
+      "showroomSections": {
+        "title": "Showroom sections",
+        "description": "Scroll down to see products, services, team, customer reviews and contact details."
+      },
+      "showroomProducts": {
+        "title": "Products section",
+        "description": "Tap any product to open its detail page and buy directly."
+      },
+      "showroomContact": {
+        "title": "Contact the business",
+        "description": "Tap Message to chat with the seller, or use their listed phone and address."
+      },
+      "showroomViewEnd": {
+        "title": "Showroom done",
+        "description": "Browse more showrooms in the Showrooms directory."
+      },
+      "showroomCreateName": {
+        "title": "Name your showroom",
+        "description": "This becomes your business's public web address on Nodbusiness."
+      },
+      "showroomCreateCategory": {
+        "title": "Choose a category",
+        "description": "Select the category that best describes your business type."
+      },
+      "showroomTemplates": {
+        "title": "Pick a template",
+        "description": "Templates give you a ready-made layout. Choose the one closest to your business."
+      },
+      "showroomBuilder": {
+        "title": "Customise sections",
+        "description": "Add, remove, or reorder sections — hero, products, team, FAQ and more."
+      },
+      "showroomSectionEditor": {
+        "title": "Edit a section",
+        "description": "Tap any section to edit its text, images, and layout. Changes preview instantly."
+      },
+      "showroomPreview": {
+        "title": "Live preview",
+        "description": "This panel shows exactly how your showroom looks to visitors."
+      },
+      "showroomPublish": {
+        "title": "Publish your showroom",
+        "description": "Tap Publish to make your showroom live. You can edit it any time after."
+      },
+      "showroomCreateEnd": {
+        "title": "Showroom done",
+        "description": "Share the link to your showroom on the Feed to reach customers immediately."
+      },
+      "bizCreateName": {
+        "title": "Business name",
+        "description": "Enter the official name customers will see on your profile and showroom."
+      },
+      "bizCreateCategory": {
+        "title": "Business category",
+        "description": "Choose the category that best matches what your business sells or offers."
+      },
+      "bizCreateDescription": {
+        "title": "Description",
+        "description": "Write a short summary of your business. This appears on your profile."
+      },
+      "bizCreateLogo": {
+        "title": "Business logo",
+        "description": "Upload a square logo. It will appear on your showroom and product cards."
+      },
+      "bizCreateColor": {
+        "title": "Theme colour",
+        "description": "Pick a colour that matches your brand. It is used across your showroom."
+      },
+      "bizCreateSubmit": {
+        "title": "Create your business",
+        "description": "Tap Create to register the business. You can add products and a showroom next."
+      },
+      "bizCreateEnd": {
+        "title": "Business created",
+        "description": "Start the Showroom Creation tour to build your mini website."
+      },
+      "inventoryHeader": {
+        "title": "Your inventory",
+        "description": "Every product you have listed for this business is shown here."
+      },
+      "inventoryAddBtn": {
+        "title": "Add a product",
+        "description": "Tap Add Product to list a new item in your inventory and Marketplace."
+      },
+      "inventorySearch": {
+        "title": "Search products",
+        "description": "Type a name to filter your product list."
+      },
+      "inventoryFilters": {
+        "title": "Filter by status",
+        "description": "Show all products, or filter by Active, Draft, or Out of Stock."
+      },
+      "inventoryProductCard": {
+        "title": "Product card",
+        "description": "Each card shows price, stock level, and status. Tap to edit or manage the product."
+      },
+      "inventoryBulkActions": {
+        "title": "Bulk actions",
+        "description": "Select multiple products to publish, archive, or delete them together."
+      },
+      "inventoryEnd": {
+        "title": "Inventory done",
+        "description": "Add your first product to make it available in the Marketplace."
+      },
+      "productCreateTitle": {
+        "title": "Product name",
+        "description": "Enter a clear name that buyers will search for in the Marketplace."
+      },
+      "productCreateDesc": {
+        "title": "Description",
+        "description": "Describe the product in detail. Tap the AI button to generate a draft automatically."
+      },
+      "productCreateCategory": {
+        "title": "Category",
+        "description": "Choose the right category so buyers find this product easily."
+      },
+      "productCreateImages": {
+        "title": "Product images",
+        "description": "Upload up to five photos. The first image is the main listing photo."
+      },
+      "productCreatePrice": {
+        "title": "Set the price",
+        "description": "Enter the price buyers will pay. Leave blank to enable Request Price mode."
+      },
+      "productCreateStock": {
+        "title": "Stock quantity",
+        "description": "Enter how many you have available. We alert you when stock runs low."
+      },
+      "productCreatePublish": {
+        "title": "Publish or save draft",
+        "description": "Publish makes the product live. Save as Draft hides it until you are ready."
+      },
+      "productCreateEnd": {
+        "title": "Product done",
+        "description": "Your product is live in the Marketplace. Check Inventory to manage it."
+      },
+      "scanViewfinder": {
+        "title": "Scan a product",
+        "description": "Point your camera at a product barcode or QR code to find it in the Marketplace."
+      },
+      "scanTorch": {
+        "title": "Torch",
+        "description": "Tap the torch button to turn on your camera light in dim conditions."
+      },
+      "scanResult": {
+        "title": "Scan result",
+        "description": "When a product is found, a card appears with its name, price, and a link to the detail page."
+      },
+      "subHeader": {
+        "title": "Nodbusiness Pro",
+        "description": "Upgrade to unlock promoted posts, priority support, and advanced analytics."
+      },
+      "subFeatures": {
+        "title": "What's included",
+        "description": "Each plan tier lists exactly which features are unlocked with it."
+      },
+      "subPlans": {
+        "title": "Choose a plan",
+        "description": "Select the monthly or annual plan that suits your business size. Annual saves you money."
+      },
+      "subCheckout": {
+        "title": "Proceed to payment",
+        "description": "Tap Subscribe to go to the secure payment screen."
+      },
+      "subEnd": {
+        "title": "Subscription done",
+        "description": "After payment, your Pro badge and features activate immediately."
+      },
+      "referralCode": {
+        "title": "Your referral code",
+        "description": "Share this unique code with friends. When they sign up using it, both of you earn a reward."
+      },
+      "referralCopy": {
+        "title": "Copy your link",
+        "description": "Tap Copy to copy your personal referral link to share anywhere."
+      },
+      "referralStats": {
+        "title": "Referral stats",
+        "description": "See how many people signed up using your code and the rewards you have earned."
+      },
+      "referralShare": {
+        "title": "Share with friends",
+        "description": "Use the share buttons to send your link via WhatsApp, Telegram, or any app."
+      },
+      "scorecardScore": {
+        "title": "Your score",
+        "description": "Your Nodbusiness score reflects how active and engaged you are on the platform."
+      },
+      "scorecardStreak": {
+        "title": "Activity streak",
+        "description": "Log in and take actions every day to build and maintain your streak."
+      },
+      "scorecardBadges": {
+        "title": "Earned badges",
+        "description": "Badges are awarded for reaching milestones. Tap a badge to see how you earned it."
+      },
+      "scorecardMilestones": {
+        "title": "Next milestones",
+        "description": "See what actions you need to take to earn your next badge or level up."
+      },
+      "scorecardEnd": {
+        "title": "Scorecard done",
+        "description": "Share your badges on the Feed to let your network know about your achievements."
+      },
+      "couponsHeader": {
+        "title": "Coupons and discounts",
+        "description": "Create promo codes that buyers enter at checkout for a discount."
+      },
+      "couponsList": {
+        "title": "Your coupons",
+        "description": "Active, expired, and draft coupons are listed here with their codes and usage count."
+      },
+      "couponsCreateBtn": {
+        "title": "Create a coupon",
+        "description": "Tap New Coupon to set a code, discount amount, and expiry date."
+      },
+      "couponsUsage": {
+        "title": "Track usage",
+        "description": "See how many times each code has been used and how much discount was given."
+      },
+      "analyticsHeader": {
+        "title": "Business analytics",
+        "description": "See how your posts, showroom, and products are performing."
+      },
+      "analyticsTiles": {
+        "title": "Summary numbers",
+        "description": "Total views, followers, orders, and revenue at a glance."
+      },
+      "analyticsChart": {
+        "title": "Growth chart",
+        "description": "The chart shows your follower and visit trends over time. Hover a point for details."
+      },
+      "analyticsTopPosts": {
+        "title": "Top posts",
+        "description": "Your best-performing posts by reach and engagement are ranked here."
+      },
+      "analyticsEnd": {
+        "title": "Analytics done",
+        "description": "Use these insights to decide when to post and which products to promote."
+      },
+      "settingsHeader": {
+        "title": "Account settings",
+        "description": "Manage everything about your account from this page."
+      },
+      "settingsEmail": {
+        "title": "Email address",
+        "description": "Your login email is shown here. Contact support to change it."
+      },
+      "settingsPassword": {
+        "title": "Change password",
+        "description": "Update your password here. You will need to confirm your current one first."
+      },
+      "settingsLanguage": {
+        "title": "Language",
+        "description": "Switch between English and Amharic. The change applies immediately."
+      },
+      "settingsTheme": {
+        "title": "Theme",
+        "description": "Choose light or dark mode, or follow your device's system setting."
+      },
+      "settingsNotifications": {
+        "title": "Notification preferences",
+        "description": "Choose which activity types send you a notification or an email."
+      },
+      "settingsDanger": {
+        "title": "Danger zone",
+        "description": "Delete your account permanently here. This action cannot be undone."
+      },
+      "settingsEnd": {
+        "title": "Settings done",
+        "description": "Visit Privacy and Security to manage who can see your content."
+      },
+      "privacyHeader": {
+        "title": "Privacy and security",
+        "description": "Control who sees your profile and how your data is used."
+      },
+      "privacyVisibility": {
+        "title": "Profile visibility",
+        "description": "Set your profile to Public or Private. Private profiles are only visible to followers."
+      },
+      "privacyBlocked": {
+        "title": "Blocked users",
+        "description": "Accounts you have blocked cannot see your profile or message you."
+      },
+      "privacyExport": {
+        "title": "Export your data",
+        "description": "Download a copy of all your account data at any time."
+      },
+      "privacyEnd": {
+        "title": "Privacy done",
+        "description": "Your changes are saved automatically."
+      },
+      "adminHeader": {
+        "title": "Admin dashboard",
+        "description": "Platform-wide controls for users, content, feature flags, and system health."
+      },
+      "adminStats": {
+        "title": "Platform stats",
+        "description": "Total users, active businesses, daily orders, and system status at a glance."
+      },
+      "adminUsers": {
+        "title": "User management",
+        "description": "Search, view, suspend, or delete any user account from this table."
+      },
+      "adminFlags": {
+        "title": "Feature flags",
+        "description": "Enable or disable platform features for all users or specific rollout percentages."
+      },
+      "adminModeration": {
+        "title": "Content moderation",
+        "description": "Review reported posts and take action — approve, remove, or escalate."
+      },
+      "devopsHeader": {
+        "title": "DevOps live feed",
+        "description": "Real-time server errors, warnings, and events stream here as they happen."
+      },
+      "devopsErrors": {
+        "title": "Error log",
+        "description": "Each entry shows the error type, route, and timestamp. Tap to see the full stack trace."
+      },
+      "devopsHealth": {
+        "title": "Health checks",
+        "description": "Service status for the API, database, Redis, and storage are shown here."
+      }
+    }
   }
 }

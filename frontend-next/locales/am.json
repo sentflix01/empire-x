@@ -666,5 +666,891 @@
     "guideTitle": "ኖድቢዝነስ እንዴት እንደሚሰራ",
     "bannerDescription": "አኒሜሽን፦ አንድ ሰው የድረ-ገጽ አብነት መርጦ ፎቶና ሊንክ ያክላል፣ ያትመዋል፣ ድረ-ገጹም ከምርቶቹ ጋር በቢዝነስ ፊድ ላይ ይታያል።",
     "guideDescription": "ቃል የሌለው አኒሜሽን በስድስት ደረጃዎች፦ ሕይወትዎን በግል ፊድ ላይ ያጋሩ፤ ድረ-ገጽ ከተዘጋጀ አብነት ወይም ከባዶ ክፍሎች ይጀምሩ፤ ፎቶ በማከል፣ ሊንክ በመለጠፍ እና ቀላል ቅጾችን በመሙላት ያዘጋጁት፤ ቀለም መርጠው በኮምፒውተር፣ በታብሌት እና በስልክ ይመልከቱት፤ በቢዝነስ ፊድ ላይ ያትሙት፣ ሰዎችም ያገኙታል እና የQR ኮዱን ይቃኛሉ፤ ደንበኞች ያዝዛሉ፣ መልእክት ይልካሉ እና በቀጥታ ይከፍሉዎታል። አንድ መለያ የግል ሕይወትዎንም ቢዝነስዎንም ይይዛል።"
+  },
+  "tours": {
+    "launcher": "የገጽ መመሪያ",
+    "next": "ቀጣይ",
+    "back": "ተመለስ",
+    "skip": "መመሪያውን ዝለል",
+    "done": "ጨርስ",
+    "steps": {
+      "header": {
+        "title": "የመድረኩ ራስጌ",
+        "description": "ወደ መነሻ ገጽ ለመመለስና የተለመዱ እርምጃዎችን ለማግኘት ራስጌውን ይጠቀሙ።"
+      },
+      "navigation": {
+        "title": "የመድረክ አሰሳ",
+        "description": "ለመለያዎ የሚገኙ የመድረኩን ክፍሎች ለመክፈት አሰሳውን ይጠቀሙ።"
+      },
+      "mobileNavigation": {
+        "title": "የሞባይል አሰሳ",
+        "description": "በትንንሽ ስክሪኖች ላይ ዋና ክፍሎችን ለመክፈት የታችኛውን አሰሳ ይጠቀሙ።"
+      },
+      "generic": {
+        "title": "የገጹ ይዘት",
+        "description": "ይህ የገጹ ዋና ክፍል ነው። ለመቀጠል የሚታዩትን መቆጣጠሪያዎች ይጠቀሙ።"
+      },
+      "landingNav": {
+        "title": "የመለያ አማራጮች",
+        "description": "እዚህ መለያ ይፍጠሩ ወይም ይግቡ። ቋንቋና የማሳያ ምርጫዎችንም መቀየር ይችላሉ።"
+      },
+      "landingPreferences": {
+        "title": "የማሳያ ምርጫዎች",
+        "description": "ጨለማ ወይም ብርሃን ሁነታ ይምረጡ ወይም ቋንቋ ይቀይሩ።"
+      },
+      "landingRegister": {
+        "title": "መለያ ይፍጠሩ",
+        "description": "ራስዎን ለ Nodbusiness ለመመዝገብ ይጀምሩ።"
+      },
+      "landingSignin": {
+        "title": "ቀደም ብለው ምዝገባ አደረጉ?",
+        "description": "ወደ Feed፣ ትዕዛዞችዎ እና መልዕክቶችዎ ለመመለስ Sign In ን ይምሩ።"
+      },
+      "landingActions": {
+        "title": "ለመጀመር ሦስት መንገዶች",
+        "description": "ሙሉ መለያ ይፍጠሩ፣ ዲሞ ቦታን ይሞክሩ ወይም ያለ ምዝገባ ያስሱ።"
+      },
+      "landingDemo": {
+        "title": "ዲሞን ይሞክሩ",
+        "description": "ዲሞ የስሪት ቦታ ሁሉም ባህሪያትን ለማሰስ ያስችልዎታል። ወሳኝ ዳታ ከዲሞ ተለይቷል።"
+      },
+      "landingGuest": {
+        "title": "ሳይመዘገቡ ያስሱ",
+        "description": "ወደ ሕዝባዊ ንግዶች እና ሸቀጣ ሸቀጥ ይስሱ። ለተጨማሪ ባህሪያት ኋላ ይመዝገቡ።"
+      },
+      "landingStats": {
+        "title": "ምን ይካተታል",
+        "description": "6 የነጋዴ መሳሪያዎች፣ 27+ ቅርጸቶች፣ 24/7 AI ረዳት እና አንድ የተቀናጀ ፕላትፎርም።"
+      },
+      "landingModules": {
+        "title": "ሁሉም ዝዝ በአንድ ቦታ",
+        "description": "እያንዳንዱ ካርድ የፕላትፎርም ሞዱል ነው — Feed, Marketplace, Showrooms, Wallet, Messaging, AI።"
+      },
+      "landingCta": {
+        "title": "ለመጀመር ዝግጁ ናቸሁ?",
+        "description": "አሁን መለያዎን ይፍጠሩ። ከአንድ ደቂቃ ያነሰ ጊዜ ይወስዳል።"
+      },
+      "registerPage": {
+        "title": "መለያዎን ይፍጠሩ",
+        "description": "ኢሜይልዎን ያስገቡ እና 암ኮድ ይምረጡ። ወይም Google ይጠቀሙ።"
+      },
+      "registerGoogle": {
+        "title": "Google ይጠቀሙ",
+        "description": "ፈጣኑ አማራጭ — አንድ ጠቅ እና አዲስ ግንኙነት ተፈጠረ።"
+      },
+      "registerEmail": {
+        "title": "ኢሜይል አስገቡ",
+        "description": "ለ Nodbusiness ሂሳብዎ ሊያገናኙ የሚፈልጉትን ኢሜይል ያስገቡ።"
+      },
+      "registerPassword": {
+        "title": "ምስጢር ቃል ይምረጡ",
+        "description": "ጠንካራ ምስጢር ቃል ይምረጡ። ከዚህ ቀጥሎ ካለው ማረጋገጫ ጋር ይዛሙ።"
+      },
+      "registerConfirm": {
+        "title": "ምስጢር ቃሉን ያረጋግጡ",
+        "description": "ትክክለኛ ምስጢር ቃሉን እንደ ያዘ ሌላ ጊዜ ያስገቡ።"
+      },
+      "registerTerms": {
+        "title": "የአጠቃቀም ደንቦች",
+        "description": "ምዝገባ ከማከናወናቸው ይህን ሳጥን ምልክት ያድርጉ።"
+      },
+      "registerSubmit": {
+        "title": "ምዝገባ ይጨርሱ",
+        "description": "ይህን ቁልፍ ሲጫኑ ለኢሜይልዎ ሁለተኛ ማረጋገጫ ኮድ ይላካል።"
+      },
+      "registerOtp": {
+        "title": "ኢሜይልዎን ያረጋግጡ",
+        "description": "ለኢሜይልዎ የተላከውን 6 ቁጥር ያስገቡ። ኮዱ ለጥቂት ደቂቃዎች ብቻ ይሰራል።"
+      },
+      "registerResend": {
+        "title": "ኮዱ አልደረሰዎትም?",
+        "description": "ቆጠሮ ካለቀ በኋላ Resend ን ጠቅ ያድርጉ።"
+      },
+      "loginGoogle": {
+        "title": "Google ይጠቀሙ",
+        "description": "ፈጣኑ መንገድ — አንድ ጠቅ እና ወደ ሂሳብዎ ይገቡ።"
+      },
+      "loginEmail": {
+        "title": "ኢሜይል አድራሻ",
+        "description": "ሲመዘገቡ የተጠቀሙትን ኢሜይል ያስገቡ።"
+      },
+      "loginPassword": {
+        "title": "ምስጢር ቃልዎ",
+        "description": "ምስጢር ቃልዎን ያስገቡ። አስፈላጊ ከሆነ Eye icon ን ጠቅ ያድርጉ።"
+      },
+      "loginForgot": {
+        "title": "ምስጢር ቃሉን ረሱ?",
+        "description": "ለሊንክ ይህን ጠቅ ያድርጉ። ወደ ኢሜይልዎ ይላካል።"
+      },
+      "loginSubmit": {
+        "title": "ይግቡ",
+        "description": "ጠቅ ያድርጉ — ወደ Feed ይሸጋገራሉ።"
+      },
+      "loginRegisterLink": {
+        "title": "አዲስ ናቸሁ?",
+        "description": "ሂሳብ ካልፈጠሩ Create Account ን ጠቅ ያድርጉ።"
+      },
+      "onboardWelcome": {
+        "title": "ሰላም! ተቀበሉ",
+        "description": "ይህ ፈጣን ቅርፀት ልምዳዎን ያበጃል። ጥቂት ጊዜ ይወስዳል።"
+      },
+      "onboardName": {
+        "title": "ስምዎ",
+        "description": "ይህ ሌሎች ተጠቃሚዎች በፕላትፎርሙ ላይ የሚያዩዎት ስም ነው።"
+      },
+      "onboardType": {
+        "title": "ሰው ወይም ንግድ?",
+        "description": "ለግዢ እና ፍሰት Personal ይምረጡ፣ ለሽያጭ ወይም ሾውሩም Business ይምረጡ።"
+      },
+      "onboardContinue": {
+        "title": "ወደ Feed ይሂዱ",
+        "description": "ዝግጁ ሲሆኑ Continue ን ጠቅ ያድርጉ። ሁሉንም ኋላ ማዘመን ይቻላል።"
+      },
+      "feedBanner": {
+        "title": "ሾውሩም ይፍጠሩ",
+        "description": "ለንግድዎ ሚኒ ድረ ቤት ለመፍጠር Get Started ን ጠቅ ያድርጉ።"
+      },
+      "feedContent": {
+        "title": "የ Nodbusiness ማስታወቂያዎች",
+        "description": "የፕላትፎርም ዜናዎች እዚህ ይሸፈናሉ። × ን ሸሽ ወይም Eye ን ጠቅ ያድርጉ።"
+      },
+      "feedModeTabs": {
+        "title": "ማህበራዊ ወይም ንግድ",
+        "description": "ከሰዎች ልጥፎች (ማህበራዊ) እና ከንግዶች ማሳያዎች (ንግድ) መካከል ይቀያይሩ።"
+      },
+      "feedFilters": {
+        "title": "Feedዎን ያጣሩ",
+        "description": "ለናቸሁ፣ Nearby፣ Following እና Trending ያስሱ።"
+      },
+      "feedRefresh": {
+        "title": "Feedን አዘምኑ",
+        "description": "ቁልፉን ጠቅ አድርጉ ለቅርብ ጊዜ ልጥፎችን ለማስወጣት።"
+      },
+      "feedPosts": {
+        "title": "ከኔትዎርክዎ ልጥፎች",
+        "description": "ወደ ታች ስሩ። ምሳሌ፣ አስተያየት፣ አጋፋ ወይም Bookmark ያድርጉ።"
+      },
+      "feedCreatePost": {
+        "title": "አጋፍሩ",
+        "description": "ልጥፍ ለመፃፍ፣ ፎቶ ለማስጨመር ወይም ምርት ለማካፈል ጠቅ ያድርጉ።"
+      },
+      "feedEnd": {
+        "title": "Feed ጉዞ አለቀ",
+        "description": "Marketplace፣ Messages ወይም Profile ለመክፈት Sidebar ን ያስሱ።"
+      },
+      "marketplaceHeading": {
+        "title": "ሸቀጣ ሸቀጥ",
+        "description": "ሁሉም ሻጮች ምርቶቻቸውን በአንድ ቦታ ያዘጋጃሉ።"
+      },
+      "marketplaceSearch": {
+        "title": "ምርት ፈልጉ",
+        "description": "የምርት ስም ወይም ቁልፍ ቃል ያስገቡ።"
+      },
+      "marketplaceCategories": {
+        "title": "ምድብ ሁሉ ፈልጉ",
+        "description": "ምድብ ቺፕ ጠቅ ያድርጉ። \"ሁሉ\" ምድቦቹን ያስወዳዳሉ።"
+      },
+      "marketplaceProducts": {
+        "title": "ምርት ካርዶች",
+        "description": "ዋጋ እና ሻጭ ይታያሉ። ለዝርዝር ካርዱን ጠቅ ያድርጉ።"
+      },
+      "marketplaceEnd": {
+        "title": "Marketplace ጉዞ አለቀ",
+        "description": "ምርት ጠቅ አድርጉ ዝርዝር ለማየት፣ ወደ Cart ለመጨመር ወይም ሻጭ ለማናገር።"
+      },
+      "searchInput": {
+        "title": "ፍለጋ",
+        "description": "ሰው፣ ምርት፣ ሾውሩም ወይም ሃሽታግ ያስገቡ።"
+      },
+      "searchTabs": {
+        "title": "ዓይነት ያጣሩ",
+        "description": "ሰዎች፣ ምርቶች፣ ሾውሩሞች ወይም ልጥፎች ይምረጡ።"
+      },
+      "searchResults": {
+        "title": "ውጤቶችዎ",
+        "description": "ለመክፈት ውጤቱን ጠቅ ያድርጉ። ሲጽፉ ይዘምናሉ።"
+      },
+      "searchEmpty": {
+        "title": "ምንም ውጤት አልተገኘም",
+        "description": "ፊደሉን ያረጋግጡ ወይም ሌላ ማጣሪያ ሞክሩ።"
+      },
+      "profileHeader": {
+        "title": "ፕሮፋይልዎ",
+        "description": "ስምዎ፣ አቫታርዎ እና ሽፋን ፎቶዎ እዚህ ይታያሉ።"
+      },
+      "profileAvatar": {
+        "title": "ፕሮፋይል ፎቶ",
+        "description": "ይህ ሕዝባዊ አቫታርዎ ነው። ለማስቀየር ፕሮፋይል ያርትዑ ጠቅ ያድርጉ።"
+      },
+      "profileVerified": {
+        "title": "የተረጋገጠ ምልክት",
+        "description": "ይህ ምልክት ሂሳብዎ በ Nodbusiness መሆኑን ያሳያል።"
+      },
+      "profileViewToggle": {
+        "title": "ዕይታ ቀያሪ",
+        "description": "ሰው እና ንግድ ፕሮፋይሎችዎ ይቀያዩ። ሁሉ ለየብቻ ልጥፎቻቸው አሏቸው።"
+      },
+      "profilePersonalTab": {
+        "title": "ሰዋዊ ፕሮፋይል",
+        "description": "ልጥፎችዎ፣ ተከታዮችዎ እና ተከታዮቻቸዎ ቆጠሮ እዚህ ይሆናሉ።"
+      },
+      "profileBusinessTab": {
+        "title": "ስራ ፕሮፋይል",
+        "description": "የተመዘገቡ ስራዎቻቸዎ እና ሾውሩሞቻቸዎ እዚህ ናቸው።"
+      },
+      "profileEditBtn": {
+        "title": "ፕሮፋይልዎን ያርትዑ",
+        "description": "ስም፣ ባዮ፣ አካባቢ እና ፎቶ ለማዘዘ ያርትዑ ጠቅ ያድርጉ።"
+      },
+      "profileCreateShowroom": {
+        "title": "ሾውሩም ያክሉ",
+        "description": "+ ቁልፍ ጠቅ ያድርጉ ለንግድዎ አዲስ ሾውሩም ለመፍጠር።"
+      },
+      "profileEnd": {
+        "title": "ፕሮፋይል ጉዞ አለቀ",
+        "description": "ምስጢርነት፣ ደህንነት እና ማሳወቂያዎችን ለማስተዳደር Settings ይጎብኙ።"
+      },
+      "profileEditAvatar": {
+        "title": "ፕሮፋይል ፎቶ",
+        "description": "አቫታሩን ጠቅ አድርጉ አዲስ ፎቶ ለመጫን። 400×400 px ሰብስቦ ያቅዱ።"
+      },
+      "profileEditCover": {
+        "title": "ሽፋን ምስል",
+        "description": "ሽፋን ፕሮፋይልዎ ላይ ይታያል። ሰፊ ምስሎች ይሻላሉ።"
+      },
+      "profileEditName": {
+        "title": "ዕይታ ስም",
+        "description": "ሁሉ ይህን ስም ይዩዋቸዋል።"
+      },
+      "profileEditBio": {
+        "title": "ባዮ",
+        "description": "ስለ ራስዎ ወይም ንግድዎ አጭር ማብራሪያ ያስገቡ።"
+      },
+      "profileEditLocation": {
+        "title": "ቦታ",
+        "description": "ከተማ ማከል ቅርብ ደንበኞቸ ለ Nearby ፍለጋ ይረዳዎታቸዋል።"
+      },
+      "profileEditTicker": {
+        "title": "ፕሮፋይል ቲከር",
+        "description": "ማስታወቂያ ለማሸብለል ያብሩ — ለሽያጭ ጥሩ ነው።"
+      },
+      "profileEditEnd": {
+        "title": "ፕሮፋይል ኤዲት ጉዞ አለቀ",
+        "description": "ለውጦቹ ወዲያው ፕሮፋይልዎ ላይ ይታያሉ።"
+      },
+      "ordersHeader": {
+        "title": "ትዕዛዞችዎ",
+        "description": "አስቀምጠዋቸሁ ወይም እንደ ሻጭ የደረሳቸሁ ትዕዛዞች እዚህ ናቸው።"
+      },
+      "ordersTabs": {
+        "title": "ገዢ እና ሻጭ ትርዝሞች",
+        "description": "ያስቀመጧቸዉ እና ያገኛቸሁ ትዕዛዞች ይቀያዩ።"
+      },
+      "ordersList": {
+        "title": "ትዕዛዝ ካርዶች",
+        "description": "እያንዳንዱ ካርድ ምርቱ፣ ሁኔታ ምልክቱ እና ቀኑን ያሳያሉ።"
+      },
+      "ordersStatusBadge": {
+        "title": "ትዕዛዝ ሁኔታ",
+        "description": "ቀለሞቹ ሁኔታ ያሳያሉ — ቢጫ ለ pending፣ አረንጓዴ ለ paid።"
+      },
+      "ordersDetailExpand": {
+        "title": "ዝርዝር ያሳዩ",
+        "description": "ትዕዛዙን ሲዘረጉ ዝርዝር፣ አድራሻ እና ተቀናቃኞቹ ይታያሉ።"
+      },
+      "ordersInvoiceBtn": {
+        "title": "ደረሰኝ አውርዱ",
+        "description": "ለፈጸሙ ትዕዛዞች PDF ደረሰኝ ለማውረድ ጠቅ ያድርጉ።"
+      },
+      "ordersReturnBtn": {
+        "title": "መልስ ጠይቁ",
+        "description": "ችግር ካለ ለ Return ጠቅ ያድርጉ።"
+      },
+      "ordersSellerActions": {
+        "title": "የሻጭ ቁጥጥሮች",
+        "description": "ትዕዛዙን ያረጋግጡ፣ ያሂዱ፣ ያሰጡ ወይም ያደረሱ ብሉ።"
+      },
+      "ordersDeliveryTimeline": {
+        "title": "የቡሎ መከታተያ",
+        "description": "ሻጮቹ አዘምናሉ — ገዢዎቹ ሁኔታ ያዩዋቸዋሉ።"
+      },
+      "ordersEnd": {
+        "title": "ትዕዛዝ ጉዞ አለቀ",
+        "description": "ክፍያ ታሪክ ለማየት Wallet ጎብኙ።"
+      },
+      "walletBalance": {
+        "title": "የWallet ቀሪ ሂሳብ",
+        "description": "ለ Nodbusiness Wallet ለማውጣት ወይም ለማዛወር ያለ ገንዘብ።"
+      },
+      "walletCurrency": {
+        "title": "ምንዛሪ ዕይታ",
+        "description": "ቀሪ ሂሳብ ETB (ብር) ሁነው ይታያሉ።"
+      },
+      "walletTransactions": {
+        "title": "ክፍያ ታሪክ",
+        "description": "ሁሉም ክፍያዎች እዚህ ዝርዝር ናቸው።"
+      },
+      "walletFilter": {
+        "title": "ጣሪያ",
+        "description": "በቀን፣ ዓይነት ወይም ሁኔታ ያጣሩ።"
+      },
+      "walletTopup": {
+        "title": "ገንዘብ ያስጨምሩ",
+        "description": "Stripe ወይም Chapa ተጠቅሞ ወደ Wallet ያስጨምሩ።"
+      },
+      "walletPayout": {
+        "title": "ያስወጡ",
+        "description": "ቀሪ ሂሳቡ ወደ ባንክ ወይም ሞባይል ብር ያዛውሩ።"
+      },
+      "walletEnd": {
+        "title": "Wallet ጉዞ አለቀ",
+        "description": "Wallet ሂሳቡን ቼክ አውት ሲሉ ወይም Subscription ሲከፍሉ ይጠቀሙ።"
+      },
+      "messagesHeader": {
+        "title": "ስልኮቻቸዎ",
+        "description": "ሁሉም ቀጥተኛ ዕርቅ ውይይቶቻቸዎ እዚህ አሉ።"
+      },
+      "messagesList": {
+        "title": "ውይይት ዝርዝር",
+        "description": "ሙሉ የቃለ-ጉዞ ታሪኩን ለማየት ውይይቱን ጠቅ ያድርጉ።"
+      },
+      "messagesSearch": {
+        "title": "ውይይቶችን ፈልጉ",
+        "description": "ስም አስገብቶ ሪኮርዱን ያጣሩ።"
+      },
+      "messagesNew": {
+        "title": "ውይይት ጀምሩ",
+        "description": "የ compose ቁልፍ ጠቅ ያድርጉ ለማናጋር።"
+      },
+      "messagesEnd": {
+        "title": "Messages ጉዞ አለቀ",
+        "description": "Chat Room ጉዞ ለምርጥ ሲፋትሃት ለማፅናናት።"
+      },
+      "chatHeader": {
+        "title": "ውይይት ራስጌ",
+        "description": "ሌላኛው ሰው ስም እዚህ ይታያሉ። ፕሮፋይሉን ለመክፈት ጠቅ ያድርጉ።"
+      },
+      "chatMessages": {
+        "title": "ዕርቅ ቃሎች",
+        "description": "ያንቺ ቃሎቸ ቀኝ; ሌላኛው ሰው ቃሎቸ ግራ። ወደ ላይ ስሩ ታሪኩን ለማየት።"
+      },
+      "chatInput": {
+        "title": "መልዕክት ፃፉ",
+        "description": "ፃፍ ወይም Enter / ላኪ ቁልፍ ጠቅ ያድርጉ።"
+      },
+      "chatAttachments": {
+        "title": "ፋይል ላኩ",
+        "description": "Attachment icon ጠቅ ያድርጉ ምስል ወይም ፋይል ለሌላ ሰው ለማጋራት።"
+      },
+      "chatEnd": {
+        "title": "Chat ጉዞ አለቀ",
+        "description": "ሌላ ውይይት ለመጀመር ወደ Messages ይምለሱ።"
+      },
+      "notifHeader": {
+        "title": "ማሳወቂያዎችዎ",
+        "description": "ሁሉም ማሳወቂያዎቸ — Likes፣ አስተያየቶቸ፣ ትዕዛዞቸ — እዚህ ናቸው።"
+      },
+      "notifList": {
+        "title": "ማሳወቂያ ዝርዝር",
+        "description": "ለዕርምጃ ቀጥታ ለመሸጋገር ማሳወቂያውን ጠቅ ያድርጉ።"
+      },
+      "notifUnread": {
+        "title": "ያልተነበቡ ምልክቶች",
+        "description": "ያልተነበቡ ምልክቶች ይደምቃሉ። ጠቅ ሲሉ ያነበቡ ይሆናሉ።"
+      },
+      "notifMarkAll": {
+        "title": "ሁሉ ያነበቡ",
+        "description": "ሁሉ ምልክቶቸን ለማጽዳት ይህን ጠቅ ያድርጉ።"
+      },
+      "notifEnd": {
+        "title": "ማሳወቂያ ጉዞ አለቀ",
+        "description": "የምርጦ ማሳወቂያዎቸን ለማስተካከል Settings ይሂዱ።"
+      },
+      "friendsHeader": {
+        "title": "ጓደኞቸ እና ተከታዮቸ",
+        "description": "ተከታዮቸ፣ ተከታዮቻቸዎ እና ሊያውቋቸዎ የሚችሉ ሰዎች ይታያሉ።"
+      },
+      "friendsTabs": {
+        "title": "ትርዝሞቸ ቀያሪ",
+        "description": "ተከታዮቸ፣ ተከታዮቻቸዎ እና Suggestions ይቀያዩ።"
+      },
+      "friendsSuggestions": {
+        "title": "ሊያውቋቸዎ ሰዎቸ",
+        "description": "ሙቱዋዊ ትስስር ያላቸዎ ሰዎቸ ናቸው።"
+      },
+      "friendsFollowBtn": {
+        "title": "Follow ወይም Unfollow",
+        "description": "Follow ጠቅ ያድርጉ Feedዎ ለማስጨመር። ለይፌ ለቀነስ ይጠቀሙ።"
+      },
+      "friendsEnd": {
+        "title": "Friends ጉዞ አለቀ",
+        "description": "ተከታዮቻቸዎ ዝርዝር Following Feed filter ይወስናሉ።"
+      },
+      "bookmarksHeader": {
+        "title": "Bookmarks ዎ",
+        "description": "ያቆዩ ልጥፎቸ፣ ምርቶቸ እና ሾውሩሞቸ እዚህ ናቸው።"
+      },
+      "bookmarksTabs": {
+        "title": "ዓይነት ያጣሩ",
+        "description": "ልጥፎቸ፣ ምርቶቸ እና ሾውሩሞቸ ይቀያዩ።"
+      },
+      "bookmarksList": {
+        "title": "የቀዩ ዝርዝሮቸ",
+        "description": "ለመክፈት ጠቅ ያድርጉ። Bookmark icon ዳግም ጠቅ ለማስወገድ።"
+      },
+      "bookmarksEnd": {
+        "title": "Bookmarks ጉዞ አለቀ",
+        "description": "ልጥፍ ወይም ምርት ካርድ ላይ Bookmark icon ጠቅ ያድርጉ።"
+      },
+      "exploreHeader": {
+        "title": "Nodbusiness ያስሱ",
+        "description": "ምርጥ ልጥፎቸ፣ ስራዎቸ እና ሾውሩሞቸ ያስሱ።"
+      },
+      "exploreFeatured": {
+        "title": "Featured ይዘቶቸ",
+        "description": "ፕሮሞ ልጥፎቸ እና ስራዎቸ እዚህ ናቸው።"
+      },
+      "exploreTrending": {
+        "title": "Trending",
+        "description": "ፕላትፎርሙ ላይ ምርጦቸ ተሰምረዋቸዋሉ።"
+      },
+      "exploreCategories": {
+        "title": "ምድቦቸ ያስሱ",
+        "description": "ምድብ ጠቅ ያድርጉ Feed ለማጣር።"
+      },
+      "exploreEnd": {
+        "title": "Explore ጉዞ አለቀ",
+        "description": "Hashtag Feed ጉዞ ለሂሽታጎቸ።"
+      },
+      "hashtagHeader": {
+        "title": "Hashtag Feed",
+        "description": "ይህ Hashtag ጋር የሚዛመዱ ሁሉ ልጥፎቸ እዚህ ናቸው።"
+      },
+      "hashtagFollowBtn": {
+        "title": "Hashtag ተከተሉ",
+        "description": "Follow ጠቅ ያድርጉ ዋና Feed ለማምጣት።"
+      },
+      "hashtagPosts": {
+        "title": "የ Tag ልጥፎቸ",
+        "description": "ወደ ታች ያስሱ። Like, Comment, Share ሁሉ ተደርጋሉ።"
+      },
+      "nearbyMap": {
+        "title": "ቅርብ ካርታ",
+        "description": "ካርታ ቅርብ ስራዎቸ እና ምርቶቸ ያሳያሉ።"
+      },
+      "nearbyLocate": {
+        "title": "ቦታዎ",
+        "description": "አሁን ያሉ ቦታ ካርታውን ለማዕከል ጠቅ ያድርጉ።"
+      },
+      "nearbyFilters": {
+        "title": "ቅርብ ማጣሪያ",
+        "description": "ስራዎቸ፣ ምርቶቸ ወይም ሰዎቸ ለማሳየት ይምረጡ።"
+      },
+      "nearbyMarker": {
+        "title": "ካርታ ፒኖቸ",
+        "description": "ፒን ጠቅ ያድርጉ ዝርዝር ለማየት። ዝርዝሩን ጠቅ ፕሮፋይሉን ለማሳያ።"
+      },
+      "nearbyEnd": {
+        "title": "Nearby ጉዞ አለቀ",
+        "description": "የፍለጋ ርቀት ለመቀየር ፊልተር ፓኔሉን ይጠቀሙ።"
+      },
+      "productImages": {
+        "title": "ምርት ፎቶዎቸ",
+        "description": "ምርቱን ከሁሉ አቅጣጫ ለማየት ምስሎቸ ያስሱ።"
+      },
+      "productTitle": {
+        "title": "ዝርዝር ምርት",
+        "description": "ስሙ፣ ዋጋ እና ዝርዝሩ ምን ያካትቱ ያሳያሉ።"
+      },
+      "productCategory": {
+        "title": "ምድብ እና ታጎቸ",
+        "description": "ሌሎቸ ምርቶቸ ለማፈለግ ጠቅ ያድርጉ።"
+      },
+      "productAddCart": {
+        "title": "ወደ Cart ያስጨምሩ",
+        "description": "ምርቱን ለኋሊ ለማቆየት ጠቅ ያድርጉ።"
+      },
+      "productBuyNow": {
+        "title": "አሁን ይግዙ",
+        "description": "ወደ Checkout ቀጥ ለመሄድ ጠቅ ያድርጉ።"
+      },
+      "productRequest": {
+        "title": "ዋጋ ይጠይቁ",
+        "description": "አንዳንዶቸ ዋጋ ያስፈልጋቸዋሉ። ሻጩ ለማናጋር Request Price ጠቅ ያድርጉ።"
+      },
+      "productSeller": {
+        "title": "ሻጩ ማነው",
+        "description": "Rating ያዩ፣ ፕሮፋይሉ ወይም ሾውሩሙ ለማፈለግ ስሙ ጠቅ ያድርጉ።"
+      },
+      "productEnd": {
+        "title": "ምርት ጉዞ አለቀ",
+        "description": "ዝርዝሮቸ ያዩ። ወደ Cart ሂዱ ክፍያ ለማጠናቀቅ።"
+      },
+      "cartItems": {
+        "title": "Cart ዎ",
+        "description": "ያስጨምሯቸዉ ምርቶቸ ሁሉ እዚህ ናቸው።"
+      },
+      "cartQuantity": {
+        "title": "ብዛት ያስቀይሩ",
+        "description": "+ እና − ጠቅ ያድርጉ ቁጥሩ ለመቀያየር።"
+      },
+      "cartRemove": {
+        "title": "ምርት ያስወግዱ",
+        "description": "ምርቱን ለማስወጣት Trash icon ጠቅ ያድርጉ።"
+      },
+      "cartSummary": {
+        "title": "ሂሳብ ማጠቃለያ",
+        "description": "Subtotal፣ ክፍያዎቸ እና ጠቅላላ ዋጋ ያዩ።"
+      },
+      "cartCheckout": {
+        "title": "Checkout ሂዱ",
+        "description": "ክፍያ ዘዴ ለመምረጥ Checkout ጠቅ ያድርጉ።"
+      },
+      "cartEnd": {
+        "title": "Cart ጉዞ አለቀ",
+        "description": "Checkout ካደረጉ ትዕዛዙን Orders ሲፈልጉ ያዩ።"
+      },
+      "showroomsHeader": {
+        "title": "ሾውሩሞቸ ዳይሬክቶሪ",
+        "description": "ሕያው ሚኒ ድረ ቤት ያላቸዉ ሁሉ ስራዎቸ እዚህ ናቸው።"
+      },
+      "showroomsSearch": {
+        "title": "ሾውሩም ፈልጉ",
+        "description": "ስራ ስም ወይም ምድብ ያስገቡ።"
+      },
+      "showroomsGrid": {
+        "title": "ሾውሩም ካርዶቸ",
+        "description": "Logo፣ ስም እና ምድብ ያሳያሉ። ሾውሩሙ ለማከፈት ጠቅ ያድርጉ።"
+      },
+      "showroomsEnd": {
+        "title": "Showrooms ጉዞ አለቀ",
+        "description": "ሾውሩም ለመፍጠር Feed Banner ወይም Studio ይጠቀሙ።"
+      },
+      "showroomHero": {
+        "title": "ሾውሩም Hero",
+        "description": "ሚኒ ድረ ቤቱ Logo፣ ሽፋን እና ዝርዝር ዋና ክፍሉ።"
+      },
+      "showroomSections": {
+        "title": "ሾውሩም Sections",
+        "description": "ምርቶቸ፣ ቡድን፣ ምስክርነቶቸ እና ያዕቀፉ ያዩ።"
+      },
+      "showroomProducts": {
+        "title": "ምርቶቸ Section",
+        "description": "ምርቱን ዝርዝር ለማይ ጠቅ ያድርጉ — ቀጥ ያሰጡ ይቻላሉ።"
+      },
+      "showroomContact": {
+        "title": "ስራ ያናጉ",
+        "description": "Message ጠቅ ያድርጉ ሻጩ ለማናጋር።"
+      },
+      "showroomViewEnd": {
+        "title": "Showroom ጉዞ አለቀ",
+        "description": "ሌሎቸ ሾውሩሞቸ ያስሱ ዳይሬክቶሪ ውስጥ።"
+      },
+      "showroomCreateName": {
+        "title": "ሾውሩሙን ስሙ",
+        "description": "ስሙ Nodbusiness ላይ የሕዝብ ድርሳን አድራሻ ይሆናሉ።"
+      },
+      "showroomCreateCategory": {
+        "title": "ምድብ ይምረጡ",
+        "description": "ስራዎ ምን እንደሚሸጥ ወይም እንደሚሰጥ ያጣምሩ።"
+      },
+      "showroomTemplates": {
+        "title": "Template ይምረጡ",
+        "description": "Templates ዝግጁ አቀማምጦ ያቀርባሉ። ለስራዎ የቀረበ ያዩ።"
+      },
+      "showroomBuilder": {
+        "title": "Sections ያበጁ",
+        "description": "Sections ያስጨምሩ፣ ያስወጡ ወይም ቅደም ይቀያይሩ።"
+      },
+      "showroomSectionEditor": {
+        "title": "Section ያርትዑ",
+        "description": "ጽሑፉ፣ ምስሎቸ እና አቀማምጦ ለማስቀየር ጠቅ ያድርጉ።"
+      },
+      "showroomPreview": {
+        "title": "Live Preview",
+        "description": "ፓኔሉ ጎብኚዎቸ ሾውሩሙ ያዩትን ያሳያሉ።"
+      },
+      "showroomPublish": {
+        "title": "ሾውሩሙ Publish ያድርጉ",
+        "description": "Publish ጠቅ ያድርጉ ሕያው ለማድረግ። ኋሊ ማርትዓት ይቻላሉ።"
+      },
+      "showroomCreateEnd": {
+        "title": "Showroom ፈጠራ ጉዞ አለቀ",
+        "description": "ሾውሩሙ ሊንክ Feed ላይ አጋሩ ደንበኞቸ ለማሳወቅ።"
+      },
+      "bizCreateName": {
+        "title": "ስራ ስም",
+        "description": "ዕደ ደንበኞቸ ፕሮፋይልዎ ወይም ሾውሩም ላይ የሚያዩ ስም።"
+      },
+      "bizCreateCategory": {
+        "title": "ስራ ምድብ",
+        "description": "ስራዎ ምን እንደሚሸጥ ወይም እንደሚሰጥ ያጣምሩ።"
+      },
+      "bizCreateDescription": {
+        "title": "ዝርዝር",
+        "description": "አጭር ማብራሪያ ያስገቡ — ፕሮፋይልዎ ላይ ይታያሉ።"
+      },
+      "bizCreateLogo": {
+        "title": "ስራ Logo",
+        "description": "ካሬ Logo ይጫኑ — ሾውሩምዎ እና ምርት ካርዶቸ ላይ ይታያሉ።"
+      },
+      "bizCreateColor": {
+        "title": "Theme ቀለም",
+        "description": "ብራንድዎ ቀለም ይምረጡ — ሾውሩሙ ላይ ይሰራሉ።"
+      },
+      "bizCreateSubmit": {
+        "title": "ስራ ፍጠሩ",
+        "description": "Create ጠቅ ያድርጉ። ቀጥሎ ምርት እና ሾውሩም ያክሉ።"
+      },
+      "bizCreateEnd": {
+        "title": "ስራ ተፈጠረ",
+        "description": "Showroom ለመፍጠር Showroom Creation ጉዞ ጀምሩ።"
+      },
+      "inventoryHeader": {
+        "title": "ዕቃ ቋቱዎ",
+        "description": "ለዚህ ስራ ያስቀናቁዋቸዉ ሁሉ ምርቶቸ እዚህ ናቸው።"
+      },
+      "inventoryAddBtn": {
+        "title": "ምርት ያክሉ",
+        "description": "Add Product ጠቅ ያድርጉ አዲስ ምርት ለ Marketplace።"
+      },
+      "inventorySearch": {
+        "title": "ምርቶቸ ፈልጉ",
+        "description": "ስም ፃፍ ዝርዝሩ ለማጣር።"
+      },
+      "inventoryFilters": {
+        "title": "ሁኔታ ያጣሩ",
+        "description": "ሁሉ፣ Active፣ Draft ወይም Out of Stock ያሳዩ።"
+      },
+      "inventoryProductCard": {
+        "title": "ምርት ካርድ",
+        "description": "ዋጋ፣ ክምችት እና ሁኔታ ያሳያሉ። ለማርትዓ ጠቅ ያድርጉ።"
+      },
+      "inventoryBulkActions": {
+        "title": "ቡድን ዕርምጃዎቸ",
+        "description": "ብዙ ምርቶቸ ምረጡ — Publish፣ Archive ወይም Delete።"
+      },
+      "inventoryEnd": {
+        "title": "Inventory ጉዞ አለቀ",
+        "description": "Marketplace ለማምጣት ምርቱ ያስጨምሩ።"
+      },
+      "productCreateTitle": {
+        "title": "ምርት ስም",
+        "description": "ግዢዎቸ ሸቀጣ ሸቀጥ ላይ ምን ይፈልጉ ለሚለው ግልጽ ስም ያስገቡ።"
+      },
+      "productCreateDesc": {
+        "title": "ዝርዝር",
+        "description": "ምርቱ ዝርዝር ያስገቡ። AI ቁልፍ ሁለተኛ ጽሑፍ ያስፈጥራሉ።"
+      },
+      "productCreateCategory": {
+        "title": "ምድብ",
+        "description": "ምርቱ በቀላሉ ለሸቀጣ ሸቀጥ ያሳያሉ።"
+      },
+      "productCreateImages": {
+        "title": "ምርት ምስሎቸ",
+        "description": "እስከ 5 ፎቶዎቸ ይጫኑ። 1ኛው ዋና ምስል ይሆናሉ።"
+      },
+      "productCreatePrice": {
+        "title": "ዋጋ ያዘጋጁ",
+        "description": "ግዢዎቸ የሚከፍሉትን ዋጋ ያስገቡ። ባዶ ካለ Request Price ሁነት።"
+      },
+      "productCreateStock": {
+        "title": "ክምችት ብዛት",
+        "description": "ምን ያህል ናቸዉ ያስገቡ። ዝቅ ሲል ማስጠንቀቂያ ይሰጣቸዋሉ።"
+      },
+      "productCreatePublish": {
+        "title": "Publish ወይም Draft",
+        "description": "Publish ሕያው ያደርጋሉ። Draft ዝግጁ ሲሆኑ ይሸሸጋሉ።"
+      },
+      "productCreateEnd": {
+        "title": "ምርት ጉዞ አለቀ",
+        "description": "ምርቱ Marketplace ላይ ቀርቧል — Inventory ያስተዳድሩ።"
+      },
+      "scanViewfinder": {
+        "title": "ምርት ይቃኙ",
+        "description": "ካሜራዎ ባርኮድ ወይም QR ኮድ ላይ ያቅዱ።"
+      },
+      "scanTorch": {
+        "description": "ጎዶሎ ቦታ Torch ቁልፍ ጠቅ ያድርጉ ካሜራ መብራቱን ለማብራት።"
+      },
+      "scanResult": {
+        "title": "Scan ውጤት",
+        "description": "ምርቱ ሲገኝ ስሙ፣ ዋጋ እና ሊንክ ካርድ ይታያሉ።"
+      },
+      "subHeader": {
+        "description": "Promoted posts፣ ፈጣን ድጋፍ እና Analytics ለማቅናት Upgrade ያድርጉ።"
+      },
+      "subFeatures": {
+        "title": "ምን ያካትቱ",
+        "description": "ዋጋ Tier ምን Unlock እንደሚያደርጉ ዝርዝሩ ይሰጥዎቸዋሉ።"
+      },
+      "subPlans": {
+        "title": "Plan ይምረጡ",
+        "description": "ወርሃዊ ወይም ዓመታዊ ስምምነት ይምረጡ። ዓመቱ ይቆጥቡዎታቸዋሉ።"
+      },
+      "subCheckout": {
+        "title": "ወደ ክፍያ ሂዱ",
+        "description": "Subscribe ጠቅ ያድርጉ ለ Secure ክፍያ ፓኔሉ ለመሸጋገር።"
+      },
+      "subEnd": {
+        "title": "Subscription ጉዞ አለቀ",
+        "description": "ክፍያ ካደረጉ Pro ምልክቱ ወዲያው ይሰራሉ።"
+      },
+      "referralCode": {
+        "title": "Referral ኮዱዎ",
+        "description": "ኮዱ ለጓደኞቸ አጋሩ — ሁለቱም ሲመዘገቡ ሽልማት ያገኛሉ።"
+      },
+      "referralCopy": {
+        "title": "ሊንኩ ቅዱ",
+        "description": "Copy ጠቅ ያድርጉ ሊንኩ ለቀጥ ለሚቀጥሉ ለሌሎቸ ለማጋራት።"
+      },
+      "referralStats": {
+        "title": "Referral ስታቲስቲክስ",
+        "description": "ምን ያህሎቸ ሲመዘገቡ ያዩ እና ሽልማቶቸዎ።"
+      },
+      "referralShare": {
+        "title": "ጓደኞቸ አጋሩ",
+        "description": "WhatsApp፣ Telegram ወይም ሌላ App ሊንኩ ሊጋሩ ይጠቀሙ።"
+      },
+      "scorecardScore": {
+        "title": "ውጤትዎ",
+        "description": "ውጤቱ ምን ያህሎቸ ፕላትፎርሙ ላይ ንቁ እንደሆኑ ያሳያሉ።"
+      },
+      "scorecardStreak": {
+        "title": "ቀጣይ ቆይ",
+        "description": "ዘወትር ይጠቀሙ ቀጣዩን ቅደም ለማቆየት።"
+      },
+      "scorecardBadges": {
+        "title": "ያሸለሙ Badges",
+        "description": "Milestones ሲደርሱ Badges ያሸልሙዎቸዋሉ። ጠቅ ለዝርዝር።"
+      },
+      "scorecardMilestones": {
+        "title": "ቀጣዩ Milestones",
+        "description": "ቀጣዩ Badge ወይም Level ለምን ማድረግ እንደሚፈልጉ ያዩ።"
+      },
+      "scorecardEnd": {
+        "title": "Scorecard ጉዞ አለቀ",
+        "description": "Badges Feed ላይ አጋሩ ኔትዎርክዎ ያውቃቸዋሉ።"
+      },
+      "couponsHeader": {
+        "title": "Coupons እና ቅናሾቸ",
+        "description": "ፕሮሞ ኮዶቸ ፍጠሩ — ግዢዎቸ Checkout ሲከፍሉ ያስጨምሩዋቸዋሉ።"
+      },
+      "couponsList": {
+        "title": "Coupons ዎ",
+        "description": "Active፣ ያለፉ እና Draft Coupons ዝርዝር ናቸው።"
+      },
+      "couponsCreateBtn": {
+        "title": "Coupon ይፍጠሩ",
+        "description": "ኮድ፣ ቅናሽ እና ማብቂያ ቀን ለማዘጋጀት New Coupon ጠቅ ያድርጉ።"
+      },
+      "couponsUsage": {
+        "title": "Usage ይከታተሉ",
+        "description": "ምን ያህሎቸ ጊዜ ጥቅም ላይ ዋሉ እና ምን ያህሎቸ ቅናሽ ሰጠዋሉ ያዩ።"
+      },
+      "analyticsHeader": {
+        "title": "ስራ Analytics",
+        "description": "ልጥፎቸ፣ ሾውሩሙ እና ምርቶቸ ምን ያህሎቸ ፍሬ አፈሩ ያዩ።"
+      },
+      "analyticsTiles": {
+        "title": "ማጠቃለያ ቁጥሮቸ",
+        "description": "ጠቅ Views፣ ተከታዮቸ፣ ትዕዛዞቸ እና ገቢ ያዩ።"
+      },
+      "analyticsChart": {
+        "title": "ዕድገት Chart",
+        "description": "ቀን ሲዘልቅ ተከታዮቸ እና ጎብኝ አዝማሚያ ያሳያሉ።"
+      },
+      "analyticsTopPosts": {
+        "title": "ምርጥ ልጥፎቸ",
+        "description": "ምርጥ ፍሬ ያፈሩ ልጥፎቸ ደረጃ ይሰጣሉ።"
+      },
+      "analyticsEnd": {
+        "title": "Analytics ጉዞ አለቀ",
+        "description": "ምን ጊዜ ልጥፍ ለማኖር እና ምን ምርት ለ Promote ለሚለው ያጠቀሙ።"
+      },
+      "settingsHeader": {
+        "title": "Account Settings",
+        "description": "ሂሳብዎ ሁሉ ይህ ገጽ ላይ ያስተዳደሩ።"
+      },
+      "settingsEmail": {
+        "title": "ኢሜይል አድራሻ",
+        "description": "ሎጊን ኢሜይልዎ እዚህ ይታያሉ።"
+      },
+      "settingsPassword": {
+        "title": "ምስጢር ቃሉ ቀያሪ",
+        "description": "ዋናውን ምስጢር ቃሉ ካረጋገጡ አዲሱን ያስገቡ።"
+      },
+      "settingsLanguage": {
+        "title": "ቋንቋ",
+        "description": "አማርኛ ወይም English ይምረጡ — ወዲያው ይሰራሉ።"
+      },
+      "settingsTheme": {
+        "description": "ብርሃን ወይም ጨለማ ሁነቱ ይምረጡ — ወይም ሲስተሙ ይቁ ያድርጉ።"
+      },
+      "settingsNotifications": {
+        "title": "ማሳወቂያ ምርጫዎቸ",
+        "description": "ምን ዓይነቶቸ ማሳወቂያ ወይም ኢሜይሉ ይሰጥዎቸዋሉ ይምረጡ።"
+      },
+      "settingsDanger": {
+        "title": "Danger Zone",
+        "description": "ሂሳብዎ ቋሚ ለመሰረዝ። ይህ ሊቀለበስ አይችልም።"
+      },
+      "settingsEnd": {
+        "title": "Settings ጉዞ አለቀ",
+        "description": "ምስጢርነት እና ደህንነት ለ Privacy ይጎብኙ።"
+      },
+      "privacyHeader": {
+        "title": "ምስጢርነት እና ደህንነት",
+        "description": "ፕሮፋይልዎ ማን ያያሉ እና ዳታዎ ምን ለሚሰራ ይቆጣጠሩ።"
+      },
+      "privacyVisibility": {
+        "title": "ፕሮፋይሉ ዕይታ",
+        "description": "Public ወይም Private ይምረጡ — Private ተከታዮቸ ብቻ ያዩ።"
+      },
+      "privacyBlocked": {
+        "title": "ታግደዋቸዉ ሂሳቦቸ",
+        "description": "ያዘጋቸዉ ሂሳቦቸ ፕሮፋይልዎ ወይም Message ማድረግ አይችሉም።"
+      },
+      "privacyExport": {
+        "title": "ዳታ አውርዱ",
+        "description": "ሁሉ ሂሳብ ዳታዎ ቅዳ ለማውረድ ጠቅ ያድርጉ።"
+      },
+      "privacyEnd": {
+        "title": "Privacy ጉዞ አለቀ",
+        "description": "ለውጦቹ ራሳቸው ይቀመጣሉ።"
+      },
+      "adminHeader": {
+        "title": "Admin Dashboard",
+        "description": "ሰዎቸ፣ ይዘቶቸ፣ Feature Flags እና System Health ቁጥጥሮቸ።"
+      },
+      "adminStats": {
+        "title": "Platform Stats",
+        "description": "ጠቅ ሰዎቸ፣ ስራዎቸ፣ ትዕዛዞቸ እና System Status ያዩ።"
+      },
+      "adminUsers": {
+        "title": "የሰዎቸ አስተዳደር",
+        "description": "ሂሳቦቸ ፈልጉ፣ ያዩ፣ ያቁሙ ወይም ይሰርዙ።"
+      },
+      "adminFlags": {
+        "title": "Feature Flags",
+        "description": "ፕላትፎርሙ ባህሪያቶቸ ያስሩ ወይም ያሰናክሉ።"
+      },
+      "adminModeration": {
+        "title": "ይዘቶቸ Moderation",
+        "description": "የሪፖርት ልጥፎቸ ያዩ — ያስፈቅዱ፣ ያስወጡ ወይም ያስተላልፉ።"
+      },
+      "devopsHeader": {
+        "title": "DevOps Live Feed",
+        "description": "ሲስተሙ Errors፣ ማስጠንቀቂያዎቸ እና ዝርዝሮቸ Real-time ናቸው።"
+      },
+      "devopsErrors": {
+        "title": "Error Log",
+        "description": "ዓይነቱ፣ Route እና ጊዜ ያሳያሉ — Stack ለማሳየት ጠቅ ያድርጉ።"
+      },
+      "devopsHealth": {
+        "title": "Health Checks",
+        "description": "API፣ Database፣ Redis እና Storage ሁኔቶቸ እዚህ ናቸው።"
+      }
+    }
   }
 }
