@@ -7,11 +7,11 @@ Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 610 lines approved and live; 1,766 drafts to check; 1 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 1,052 lines approved and live; 1,766 drafts to check; 4 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 4 December 2026. The first sheet of each file,
+The counts above are from 4 December 2026 (2,822 lines, page tours included). The first sheet of each file,
 "How to translate", always shows the current counts.
 
 ## For translators
