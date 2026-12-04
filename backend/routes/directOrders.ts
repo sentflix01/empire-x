@@ -44,6 +44,7 @@ import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
 import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '../lib/menuOrders';
 import { isEnabled } from '../lib/featureFlags';
+import { MAX_PEOPLE_PER_BOOKING, departuresFor } from '../lib/tours';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
 const router = Router();
@@ -140,7 +141,7 @@ const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, 
   payment_confirmed_at, payment_expires_at, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
   room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
   subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
-  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count,
+  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count, tour_departure_id,
   (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name,
   gift_offer_id, gift_recipient_name`;
 
@@ -374,7 +375,7 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
 
   try {
     const { rows: [room] } = await pool.query(
-      `SELECT r.id, r.business_id, r.name, r.price_per_night, r.currency, r.max_guests, r.units, b.owner_id
+      `SELECT r.id, r.business_id, r.kind, r.name, r.price_per_night, r.currency, r.max_guests, r.units, b.owner_id
          FROM room_types r JOIN businesses b ON b.id = r.business_id WHERE r.id = $1 AND r.active`,
       [body.room_type_id],
     );
@@ -384,10 +385,16 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
     if (rejectViewGate(res, businessViewGate(access, req), 'This business is not available')) return;
     const stay = validateStay(body as never, room);
     if ('error' in stay) { apiError.validationError(res, stay.error); return; }
+    // A vehicle rented by the day (Hospitality audit F-005): same calendar, its own words.
+    const car = room.kind === 'vehicle';
+    if (car && !(await isEnabled('rentals_by_day', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Rentals are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const per = car ? 'day' : 'night';
 
     const price = Number(room.price_per_night);
     const total = Math.round(price * stay.nights * stay.rooms * 100) / 100;
-    const title = `${String(room.name)} · ${stay.nights} night${stay.nights === 1 ? '' : 's'}`;
+    const title = `${String(room.name)} · ${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}`;
     const token = crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();
     let order: Record<string, unknown>;
@@ -402,12 +409,12 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
         `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
                              room_type_id, check_in, check_out, nights, guests, rooms)
-         VALUES (NULL,$1,$2,$3,$4,'room',$5,$6,$7,$8,$9,$10,$11,$12,$13,'requested','direct',$14, NOW() + make_interval(hours => $15),
+         VALUES (NULL,$1,$2,$3,$4,$21,$5,$6,$7,$8,$9,$10,$11,$12,$13,'requested','direct',$14, NOW() + make_interval(hours => $15),
                  $16,$17,$18,$19,$20,$5)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
-        [room.owner_id, room.business_id, title, `${price.toLocaleString('en-US')} ${String(room.currency)} / night`, stay.rooms, price, total, room.currency,
+        [room.owner_id, room.business_id, title, `${price.toLocaleString('en-US')} ${String(room.currency)} / ${per}`, stay.rooms, price, total, room.currency,
           req.user?.id ?? null, buyerName, buyerPhone, buyerEmail, notes, hashToken(token), ROOM_REQUEST_HOLD_HOURS,
-          room.id, stay.checkIn, stay.checkOut, stay.nights, stay.guests],
+          room.id, stay.checkIn, stay.checkOut, stay.nights, stay.guests, car ? 'rental' : 'room'],
       );
       await client.query('COMMIT');
       order = rows[0] as Record<string, unknown>;
@@ -427,16 +434,106 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
 
     const when = `${stay.checkIn} to ${stay.checkOut}`;
     const amount = `${total.toLocaleString('en-US')} ${String(room.currency)}`;
-    void notifyUser(room.owner_id, `New booking request: ${String(room.name)}`, `${buyerName} asks for ${stay.rooms} room${stay.rooms === 1 ? '' : 's'}, ${when} (${amount}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
+    const unit = car ? 'vehicle' : 'room';
+    void notifyUser(room.owner_id, `New ${car ? 'rental' : 'booking'} request: ${String(room.name)}`, `${buyerName} asks for ${stay.rooms} ${unit}${stay.rooms === 1 ? '' : 's'}, ${when} (${amount}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
     void emailUser(room.owner_id, `New booking request: ${String(room.name)}`,
-      `<p>${escapeHtml(buyerName)} asks for ${stay.rooms}× ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} (${stay.nights} night${stay.nights === 1 ? '' : 's'}, ${stay.guests} guest${stay.guests === 1 ? '' : 's'}): ${escapeHtml(amount)}.</p>
-       <p>The rooms are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
+      `<p>${escapeHtml(buyerName)} asks for ${stay.rooms}× ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} (${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}, ${stay.guests} ${car ? 'people' : `guest${stay.guests === 1 ? '' : 's'}`}): ${escapeHtml(amount)}.</p>
+       <p>The ${unit}s are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
     void emailBuyer(order, `Booking request sent: ${String(room.name)}`,
-      `<p>Thank you, ${escapeHtml(buyerName)}. Your request for ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} is held for ${ROOM_REQUEST_HOLD_HOURS} hours while the hotel confirms it. You will then pay the hotel directly.</p>
+      `<p>Thank you, ${escapeHtml(buyerName)}. Your request for ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} is held for ${ROOM_REQUEST_HOLD_HOURS} hours while the ${car ? 'business' : 'hotel'} confirms it. You will then pay the ${car ? 'business' : 'hotel'} directly.</p>
        <p><a href="${escapeHtml(link)}">View your booking</a></p>
        <p>Keep this link private: anyone with it can see your booking.</p>`);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Room booking failed');
+    apiError.serverError(res, 'Could not send the booking request');
+  }
+});
+
+// ── Tour seats on a departure date (Hospitality & Tourism audit F-002) ────────
+
+/** Stops two travellers getting the last seats: thrown inside the booking transaction. */
+class SeatsUnavailableError extends Error {
+  constructor(public left: number) { super('Not enough seats'); }
+}
+
+/**
+ * POST /tour-bookings — { departure_id, people, buyer_name, buyer_phone, buyer_email, notes? }.
+ * A request for seats, held for 48 hours while the operator confirms (like a room request);
+ * the total is the price per person × people. Then it is paid to the operator directly.
+ */
+router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  if (typeof body.departure_id !== 'string' || !UUID_RE.test(body.departure_id)) { apiError.validationError(res, 'Choose a departure date'); return; }
+  const people = Number(body.people);
+  if (!Number.isInteger(people) || people < 1 || people > MAX_PEOPLE_PER_BOOKING) { apiError.validationError(res, `Book 1 to ${MAX_PEOPLE_PER_BOOKING} people`); return; }
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  try {
+    if (!(await isEnabled('tour_departures', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Tour bookings are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const { rows: [dep] } = await pool.query(
+      `SELECT d.id, d.seats, d.active AS dep_active, to_char(d.start_date, 'YYYY-MM-DD') AS start_date,
+              t.id AS tour_id, t.name, t.days, t.price_per_person, t.currency, t.active, t.business_id, b.owner_id
+         FROM tour_departures d JOIN tours t ON t.id = d.tour_id JOIN businesses b ON b.id = t.business_id WHERE d.id = $1`,
+      [body.departure_id],
+    );
+    if (!dep || !dep.active || !dep.dep_active) { apiError.notFound(res, 'This departure is not available'); return; }
+    if (req.user?.id === dep.owner_id) { apiError.validationError(res, 'You cannot book your own business'); return; }
+    const access = await getBusinessSubscriptionAccess(dep.business_id);
+    if (rejectViewGate(res, businessViewGate(access, req), 'This business is not available')) return;
+    const todayAddis = new Intl.DateTimeFormat('en-CA', { timeZone: BOOKING_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    if (dep.start_date <= todayAddis) { apiError.validationError(res, 'This departure has already left'); return; }
+
+    const price = Number(dep.price_per_person);
+    const total = Math.round(price * people * 100) / 100;
+    const pretty = new Date(`${dep.start_date}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' });
+    const title = `${String(dep.name)} · ${pretty} · ${people} ${people === 1 ? 'person' : 'people'}`;
+    const token = crypto.randomBytes(32).toString('base64url');
+    const client = await pool.connect();
+    let order: Record<string, unknown>;
+    try {
+      await client.query('BEGIN');
+      // One booking at a time per departure: the second waits, then counts the first.
+      await client.query('SELECT id FROM tour_departures WHERE id = $1 FOR UPDATE', [dep.id]);
+      const [now] = (await departuresFor(client as never, [dep.tour_id], false)).filter((d) => d.id === dep.id);
+      if (!now || now.seats_left < people) throw new SeatsUnavailableError(now?.seats_left ?? 0);
+      const { rows } = await client.query(
+        `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
+                             buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
+                             tour_departure_id, event_date, guest_count)
+         VALUES (NULL,$1,$2,$3,$4,'tour',$5,$6,$7,$8,$9,$10,$11,$12,$13,'requested','direct',$14, NOW() + make_interval(hours => $15), $16, $17, $5)
+         RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+        [dep.owner_id, dep.business_id, title, `${price.toLocaleString('en-US')} ${String(dep.currency)} per person`, people, price, total, dep.currency,
+          req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, hashToken(token), ROOM_REQUEST_HOLD_HOURS,
+          dep.id, dep.start_date],
+      );
+      await client.query('COMMIT');
+      order = rows[0] as Record<string, unknown>;
+    } catch (err) {
+      await client.query('ROLLBACK');
+      if (err instanceof SeatsUnavailableError) {
+        res.status(409).json({ error: err.left ? `Only ${err.left} seat${err.left === 1 ? '' : 's'} left on this date` : 'This date is full', code: 'SEATS_UNAVAILABLE', seats_left: err.left });
+        return;
+      }
+      throw err;
+    } finally {
+      client.release();
+    }
+
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...(await sellerPaymentDetails(dep.business_id)) });
+    const amount = `${total.toLocaleString('en-US')} ${String(dep.currency)}`;
+    void notifyUser(dep.owner_id, `New tour booking: ${String(dep.name)}`, `${contact.buyerName} asks for ${people} seat${people === 1 ? '' : 's'} on ${pretty} (${amount}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
+    void emailUser(dep.owner_id, `New tour booking: ${String(dep.name)}`,
+      `<p>${escapeHtml(contact.buyerName)} asks for <strong>${people}</strong> seat${people === 1 ? '' : 's'} on ${escapeHtml(dep.name)}, leaving <strong>${escapeHtml(pretty)}</strong>: ${escapeHtml(amount)}.</p>
+       <p>The seats are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
+    void emailBuyer(order, `Tour booking request sent: ${String(dep.name)}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your ${people} seat${people === 1 ? '' : 's'} on ${escapeHtml(dep.name)} (${escapeHtml(pretty)}) are held for ${ROOM_REQUEST_HOLD_HOURS} hours while the operator confirms. You will then pay the operator directly.</p>
+       <p><a href="${escapeHtml(link)}">View your booking</a></p>
+       <p>Keep this link private: anyone with it can see your booking.</p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Tour booking failed');
     apiError.serverError(res, 'Could not send the booking request');
   }
 });
@@ -893,36 +990,45 @@ router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Respo
   }
 });
 
+/** Event types a venue request may name (Hospitality audit F-004). */
+export const EVENT_TYPES = ['Wedding', 'Engagement', 'Birthday', 'Meeting or conference', 'Holiday party', 'Other'] as const;
+
 /**
  * POST /catering — { showroom_id, event_date (YYYY-MM-DD), guest_count, details, buyer_name, buyer_phone, buyer_email }.
- * A request the business prices (set-price), like any request. Only for a published site with a catering section.
+ * POST /event-request — the same plus event_type, for venues (Hospitality audit F-004, "Check a date").
+ * A request the business prices (set-price), like any request. Only for a published site with that section.
  */
-router.post('/catering', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+function dateRequestHandler(kind: 'catering' | 'event') {
+  const section = kind === 'catering' ? 'catering' : 'event_request';
+  const flag = kind === 'catering' ? 'catering_requests' : 'date_requests';
+  return async (req: Request, res: Response) => {
   const body = (req.body ?? {}) as Record<string, unknown>;
   const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
   const eventDate = typeof body.event_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.event_date) ? body.event_date : '';
   const guests = Number(body.guest_count);
   const details = text(body.details, 2000);
+  const eventType = kind === 'event' ? (EVENT_TYPES as readonly string[]).find((t) => t === body.event_type) ?? null : null;
   if (!showroomId) { apiError.validationError(res, 'Send the request from a website'); return; }
   if (!eventDate) { apiError.validationError(res, 'Choose the event date'); return; }
   const today = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
   const latest = new Date(Date.now() + 3 * 3_600_000 + 730 * 86_400_000).toISOString().slice(0, 10);
   if (eventDate < today || eventDate > latest) { apiError.validationError(res, 'Choose a date from today up to two years ahead'); return; }
   if (!Number.isInteger(guests) || guests < 1 || guests > 100_000) { apiError.validationError(res, 'Enter the number of guests'); return; }
-  if (!details) { apiError.validationError(res, 'Tell the business what you would like'); return; }
+  if (kind === 'event' && !eventType) { apiError.validationError(res, 'Choose the kind of event'); return; }
+  if (!details && kind === 'catering') { apiError.validationError(res, 'Tell the business what you would like'); return; }
   const contact = buyerContact(res, body);
   if (!contact) return;
   try {
-    if (!(await isEnabled('catering_requests', req.user?.id ?? null))) {
-      res.status(503).json({ error: 'Catering requests are not available right now', code: 'FEATURE_OFF' }); return;
+    if (!(await isEnabled(flag, req.user?.id ?? null))) {
+      res.status(503).json({ error: kind === 'catering' ? 'Catering requests are not available right now' : 'Date requests are not available right now', code: 'FEATURE_OFF' }); return;
     }
     const { rows: sites } = await pool.query<{ owner_id: string; business_id: string | null; sections: unknown }>(
       `SELECT owner_id, business_id, sections FROM showrooms WHERE id=$1 AND status='published'`, [showroomId],
     );
     const site = sites[0];
     const sections = site ? (typeof site.sections === 'string' ? (() => { try { return JSON.parse(site.sections as string); } catch { return []; } })() : site.sections) : [];
-    if (!site || !Array.isArray(sections) || !sections.some((s: { type?: string }) => s?.type === 'catering')) {
-      apiError.notFound(res, 'This business does not take catering requests here'); return;
+    if (!site || !Array.isArray(sections) || !sections.some((s: { type?: string }) => s?.type === section)) {
+      apiError.notFound(res, kind === 'catering' ? 'This business does not take catering requests here' : 'This business does not take date requests here'); return;
     }
     if (req.user?.id && req.user.id === site.owner_id) { apiError.validationError(res, 'You cannot send a request to your own business'); return; }
     if (site.business_id) {
@@ -930,30 +1036,37 @@ router.post('/catering', guestLimiter, optionalAuth, async (req: Request, res: R
       if (rejectViewGate(res, businessViewGate(access, req), 'This business is not available')) return;
     }
     const pretty = new Date(`${eventDate}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' });
-    const title = `Catering · ${pretty} · ${guests} guests`;
+    const what = kind === 'catering' ? 'Catering' : String(eventType);
+    const title = `${what} · ${pretty} · ${guests} guests`;
+    const notes = details ?? null;
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
                            event_date, guest_count)
-       VALUES ($1,$2,$3,$4,'catering',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13)
+       VALUES ($1,$2,$3,$4,$14,1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        details, hashToken(token), PAYMENT_WINDOW_DAYS, eventDate, guests],
+        notes, hashToken(token), PAYMENT_WINDOW_DAYS, eventDate, guests, kind],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
-    void notifyUser(site.owner_id, `Catering request: ${pretty}`, `${contact.buyerName} asks for catering for ${guests} guests. Set the price to reply.`, '/orders');
-    void emailUser(site.owner_id, `Catering request: ${pretty}`,
-      `<p>${escapeHtml(contact.buyerName)} asks for catering on <strong>${escapeHtml(pretty)}</strong> for <strong>${guests}</strong> guests:</p><p>${escapeHtml(details)}</p><p>Set the price in your Orders to reply.</p>`);
-    void emailBuyer(order, `Your catering request: ${pretty}`,
+    const subject = kind === 'catering' ? `Catering request: ${pretty}` : `Date request: ${what}, ${pretty}`;
+    const asks = kind === 'catering' ? `asks for catering for ${guests} guests` : `asks about ${pretty} for a ${what.toLowerCase()} with ${guests} guests`;
+    void notifyUser(site.owner_id, subject, `${contact.buyerName} ${asks}. Set the price to reply.`, '/orders');
+    void emailUser(site.owner_id, subject,
+      `<p>${escapeHtml(contact.buyerName)} ${kind === 'catering' ? 'asks for catering' : `asks about a <strong>${escapeHtml(what.toLowerCase())}</strong>`} on <strong>${escapeHtml(pretty)}</strong> for <strong>${guests}</strong> guests${notes ? ':' : '.'}</p>${notes ? `<p>${escapeHtml(notes)}</p>` : ''}<p>Set the price in your Orders to reply.</p>`);
+    void emailBuyer(order, kind === 'catering' ? `Your catering request: ${pretty}` : `Your date request: ${pretty}`,
       `<p>Thank you, ${escapeHtml(contact.buyerName)}. The business will reply with a price. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your request</a></p>`);
   } catch (err) {
-    logger.error({ err: (err as Error).message }, 'catering request failed');
+    logger.error({ err: (err as Error).message, kind }, 'date request failed');
     apiError.serverError(res, 'Could not send the request');
   }
-});
+  };
+}
+router.post('/catering', guestLimiter, optionalAuth, dateRequestHandler('catering'));
+router.post('/event-request', guestLimiter, optionalAuth, dateRequestHandler('event'));
 
 // ── Gift cards and packages (Beauty & Personal Care audit F-005) ─────────────
 
@@ -1089,7 +1202,7 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     }
     const { rows: services } = await pool.query<ServiceRow & { owner_id: string; business_name: string }>(
       `SELECT s.id, s.business_id, s.name, s.duration_minutes, s.buffer_minutes, s.price, s.currency, s.capacity, s.active,
-              s.deposit_amount, s.deposit_hold_hours, s.is_free, b.owner_id, b.business_name
+              s.deposit_amount, s.deposit_hold_hours, s.is_free, s.start_times, b.owner_id, b.business_name
          FROM appointment_services s JOIN businesses b ON b.id = s.business_id WHERE s.id=$1`,
       [serviceId],
     );
@@ -1102,7 +1215,8 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const date = new Date(startsAt.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
     const occupiedEnd = new Date(startsAt.getTime() + (service.duration_minutes + service.buffer_minutes) * 60_000);
     const price = service.price === null ? null : Number(service.price);
-    const [staffOn, depositsOn] = await Promise.all([isEnabled('appointment_staff', req.user?.id ?? null), isEnabled('appointment_deposits', req.user?.id ?? null)]);
+    const [staffOn, depositsOn, fixedOn] = await Promise.all([isEnabled('appointment_staff', req.user?.id ?? null), isEnabled('appointment_deposits', req.user?.id ?? null), isEnabled('fixed_start_times', req.user?.id ?? null)]);
+    if (!fixedOn) service.start_times = null;
     const terms = bookingTerms(price, service.deposit_amount === null ? null : Number(service.deposit_amount) * party, service.deposit_hold_hours ?? 3, startsAt, depositsOn, new Date(), !!service.is_free);
     const token = crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();

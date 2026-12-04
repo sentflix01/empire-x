@@ -34,6 +34,23 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export interface ServiceRow {
   id: string; business_id: string; name: string; duration_minutes: number; buffer_minutes: number;
   price: string | number | null; currency: string; capacity: number; active: boolean;
+  /** Fixed start times ('09:00') of a day tour or activity (Hospitality audit F-003); empty = every step. */
+  start_times?: string[] | null;
+}
+
+/**
+ * Start times inside one opening range: the service's fixed times when it has
+ * them, otherwise every `step` from the start of the range.
+ */
+function startsIn(date: string, from: string, to: string, duration: number, step: number, fixed: string[] | null | undefined): number[] {
+  const begin = at(date, from).getTime();
+  const end = at(date, to).getTime();
+  if (fixed && fixed.length) {
+    return [...new Set(fixed.map((t) => at(date, t).getTime()))].filter((t) => t >= begin && t + duration <= end).sort((a, b) => a - b);
+  }
+  const out: number[] = [];
+  for (let t = begin; t + duration <= end; t += step) out.push(t);
+  return out;
 }
 export interface Slot { starts_at: string; ends_at: string }
 /** A free slot with the people free at that time (staff mode); never sent to visitors. */
@@ -94,8 +111,7 @@ export async function freeSlots(db: Queryable, service: ServiceRow, date: string
   const earliest = now.getTime() + MIN_LEAD_MINUTES * 60_000;
   const slots: Slot[] = [];
   for (const rule of rules) {
-    const end = at(date, rule.end_time).getTime();
-    for (let t = at(date, rule.start_time).getTime(); t + duration <= end; t += step) {
+    for (const t of startsIn(date, rule.start_time, rule.end_time, duration, step, service.start_times)) {
       const t1 = t + occupied;
       if (t < earliest) continue;
       if (blocks.some((b) => overlaps(t, t1, new Date(b.starts_at).getTime(), new Date(b.ends_at).getTime()))) continue;
@@ -167,8 +183,7 @@ export async function freeStaffSlots(db: Queryable, service: ServiceRow, staff: 
   const works = (id: string, t: number) => rangesOf(id).some((r) => t >= at(date, r.start_time).getTime() && t + duration <= at(date, r.end_time).getTime());
   const starts = new Set<number>();
   for (const p of people) for (const r of rangesOf(p.id)) {
-    const end = at(date, r.end_time).getTime();
-    for (let t = at(date, r.start_time).getTime(); t + duration <= end; t += step) starts.add(t);
+    for (const t of startsIn(date, r.start_time, r.end_time, duration, step, service.start_times)) starts.add(t);
   }
   const slots: StaffSlot[] = [];
   for (const t of [...starts].sort((a, b) => a - b)) {

@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-04 — Hospitality & Tourism audit; tours, date requests, rentals, stay rules
+
+- Registered the Hospitality & Tourism audit (`note/2026-12-04-hospitality-tourism-audit/`) and its decision (DECISIONS 2026-12-04).
+- Added the tourism guide topic to the compliance checklist and the builder-B plan (channel manager, iCal, tour systems) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-11-30 — Before you publish: topic confirmations and seller guide
 
 - Registered the decision (DECISIONS 2026-11-30) and its record (`note/2026-11-30-publish-acknowledgements/`).

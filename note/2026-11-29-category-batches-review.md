@@ -128,3 +128,13 @@ Details: `note/2026-11-30-publish-acknowledgements/README.md` ("Follow-up fix" a
   - a lawyer's review of the guide pages
   - whether existing live sites must confirm by a date
   - whether admins should be able to edit a site's content (today the plan check refuses them with 402)
+
+## Hospitality & Tourism batch (4 Dec 2026)
+
+Fifth batch, same method. Record: `note/2026-12-04-hospitality-tourism-audit/` (REPORT, IMPLEMENTATION).
+- **Built (A):** tours with departure dates and seats; fixed start times; "Check a date" for venues; rentals by day;
+  stay rules in the booking sheet; starter content for all 30 types; search data; the tourism publish topic and guide.
+- **Planned (B):** channel manager and OTA sync, iCal, tour-system API (`DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Checks:** backend unit 127 suites / 1,052 tests, DB 64 / 522; frontend 146 files / 1,803 tests, build and
+  `check:css` pass. After-run: 5 of 5 sites published, 0 page errors, no sideways scroll.
+- **Left for the owner:** a lawyer's review of the tourism guide; checking the NBE and Ministry of Tourism links.

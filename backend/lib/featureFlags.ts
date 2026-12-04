@@ -76,6 +76,12 @@ const DEFAULT_FLAGS = {
   order_times: { enabled: true, rollout: 100, description: 'Menu orders ask when to collect or deliver, from the site\'s opening hours after the preparation time; nothing is ordered while closed (Food F-004). Off: no time asked' },
   catering_requests: { enabled: true, rollout: 100, description: 'The Catering request section sends a request with the event date and number of guests, priced by the owner (Food F-006). Off: the section shows nothing' },
   publish_acknowledgements: { enabled: true, rollout: 100, description: 'Publishing a site needs the owner to confirm each legal or sensitive topic it touches, after reading its guide page (29 Nov 2026). Off: sites publish without it' },
+  // Hospitality & Tourism audit 2026-12-04 (note/2026-12-04-hospitality-tourism-audit).
+  hospitality_starter_content: { enabled: true, rollout: 100, description: 'Studio starts each Hospitality & Tourism type on its own sections: rooms, tours, rentals or a date request, with no invented numbers or star grades (Hospitality F-001). Off: the older shared sample' },
+  tour_departures: { enabled: true, rollout: 100, description: 'Tour operators list tours of 1 to 60 days with a price per person and fixed departure dates with seats; travellers book seats, held 48 hours (Hospitality F-002). Off: the Tours section and booking hide; existing bookings are kept' },
+  fixed_start_times: { enabled: true, rollout: 100, description: 'A day tour or activity can start only at the owner\'s fixed times, e.g. 09:00 and 14:00 (Hospitality F-003). Off: a start every step as before' },
+  date_requests: { enabled: true, rollout: 100, description: 'The "Check a date" section sends a venue or event request with the date, guests and event type, priced by the owner (Hospitality F-004). Off: the section shows nothing' },
+  rentals_by_day: { enabled: true, rollout: 100, description: 'Car rentals list vehicles with a price per day; visitors choose pick-up and return dates with no double-booking (Hospitality F-005). Off: vehicles cannot be added or booked' },
   appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
 } as const satisfies Record<string, FlagDefinition>;
 

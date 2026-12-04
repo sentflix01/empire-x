@@ -8,6 +8,8 @@ import client from './client';
 export interface RoomType {
   id: string;
   business_id: string;
+  /** 'vehicle' = rented by the day (Hospitality audit F-005). Older rows: room. */
+  kind?: 'room' | 'vehicle';
   name: string;
   description: string | null;
   photo_url: string | null;
@@ -26,7 +28,7 @@ export interface RoomBooking {
   status: string; buyer_name: string | null; total_price: number; currency: string;
 }
 
-export type RoomInput = Partial<Pick<RoomType, 'name' | 'description' | 'photo_url' | 'price_per_night' | 'max_guests' | 'units' | 'active'>>;
+export type RoomInput = Partial<Pick<RoomType, 'kind' | 'name' | 'description' | 'photo_url' | 'price_per_night' | 'max_guests' | 'units' | 'active'>>;
 
 export async function listRooms(businessId: string): Promise<RoomType[]> {
   const { data } = await client.get<{ rooms: RoomType[] }>(`/api/businesses/${businessId}/rooms`);

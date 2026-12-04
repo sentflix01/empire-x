@@ -58,6 +58,18 @@ const FOOD_CLAIMS = [
   /detox|boosts? (your )?immun|burns? fat|superfood|weight loss/i,
 ];
 
+/**
+ * Hospitality & Tourism wording a template must never put in an owner's mouth:
+ * star grades (given by the Ministry of Tourism), superiority, guarantees and
+ * foreign-currency prices (audit note/2026-12-04-hospitality-tourism-audit F-001, F-008).
+ */
+const HOSPITALITY_CLAIMS = [
+  /\bbest\b|first choice|number one|no\.?\s*1\b|leading|top[- ]rated|world[- ]class|luxur(y|ious)/i,
+  /\b[1-7][- ]?star\b|\b(one|two|three|four|five|six|seven)[- ]star/i,
+  /guaranteed|\bsafe(st)?\b(?! ?gear)|unforgettable|once in a lifetime/i,
+  /\$\s*\d|\bUSD\b|\bdollars?\b|\beuros?\b/i,
+];
+
 function texts(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach((v) => texts(v, out));
@@ -74,12 +86,13 @@ describe('business templates', () => {
     // Studio samples for every Business & Commerce (audit F-002, 2026-11-27),
     // Health & Medical (audit H-002) and Beauty & Personal Care type (audit F-002,
     // 2026-11-28). Other categories still share the older sample and are a follow-up.
-    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
+    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage', 'Hospitality & Tourism'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
       getShowroomTemplateSamples(t, cat).map((sample) => ({
         id: `studio:${cat}:${t}:${sample.id}`,
         health: cat === 'Health & Medical',
         beauty: cat === 'Beauty & Personal Care',
         food: cat === 'Food & Beverage',
+        hospitality: cat === 'Hospitality & Tourism',
         // Placeholder contact details are blocked at publish (findSamplePlaceholders).
         strings: texts(Object.fromEntries(Object.entries(sample.formData).filter(([k]) => !['location', 'phone', 'email', 'whatsapp', 'facebook', 'instagram', 'telegram', 'hours'].includes(k)))),
       }))),
@@ -110,5 +123,11 @@ describe('business templates', () => {
   it('checks every Food & Beverage Studio sample', () => { expect(food).toHaveLength(60); });
   it.each(food.map((t) => [t.id, t.strings] as const))('%s makes no shisha, alcohol-promotion or food health claim', (_id, strings) => {
     expect(strings.filter((s) => FOOD_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
+  });
+
+  const hospitality = all.filter((t) => 'hospitality' in t && t.hospitality);
+  it('checks every Hospitality & Tourism Studio sample', () => { expect(hospitality).toHaveLength(60); });
+  it.each(hospitality.map((t) => [t.id, t.strings] as const))('%s makes no star-grade, superiority or foreign-currency claim', (_id, strings) => {
+    expect(strings.filter((s) => HOSPITALITY_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
   });
 });

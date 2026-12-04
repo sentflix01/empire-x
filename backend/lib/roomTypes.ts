@@ -7,7 +7,7 @@ import type { Request, Response } from 'express';
 import * as apiError from './apiError';
 import { MAX_CALENDAR_DAYS, addDays, daysBetween, parseDay, today } from './roomAvailability';
 
-export const ROOM_COLUMNS = 'id, business_id, name, description, photo_url, price_per_night, currency, max_guests, units, active, sort_order, created_at, updated_at';
+export const ROOM_COLUMNS = 'id, business_id, kind, name, description, photo_url, price_per_night, currency, max_guests, units, active, sort_order, created_at, updated_at';
 
 export function publicRoom(row: Record<string, unknown>): Record<string, unknown> {
   return { ...row, price_per_night: Number(row.price_per_night) };
@@ -19,6 +19,12 @@ export const isOwnerOrAdmin = (req: Request, ownerId: unknown) => !!req.user && 
 export function roomFields(body: Record<string, unknown>, partial: boolean): Record<string, unknown> | { error: string } {
   const out: Record<string, unknown> = {};
   const has = (k: string) => body[k] !== undefined;
+  // 'room' (a night) or 'vehicle' (a rental day, Hospitality audit F-005); set when created only.
+  if (!partial) {
+    const kind = body.kind === undefined ? 'room' : body.kind;
+    if (kind !== 'room' && kind !== 'vehicle') return { error: 'kind must be room or vehicle' };
+    out.kind = kind;
+  } else if (has('kind')) return { error: 'A room cannot change into a vehicle; add a new one' };
   if (!partial || has('name')) {
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     if (!name || name.length > 120) return { error: 'Give the room a name (up to 120 characters)' };
@@ -41,10 +47,11 @@ export function roomFields(body: Record<string, unknown>, partial: boolean): Rec
   }
   if (!partial || has('price_per_night')) {
     const price = Number(body.price_per_night);
-    if (!Number.isFinite(price) || price <= 0 || price > 10_000_000) return { error: 'Enter a price per night greater than 0' };
+    if (!Number.isFinite(price) || price <= 0 || price > 10_000_000) return { error: out.kind === 'vehicle' ? 'Enter a price per day greater than 0' : 'Enter a price per night greater than 0' };
     out.price_per_night = Math.round(price * 100) / 100;
   }
-  for (const [key, min, max, label] of [['max_guests', 1, 20, 'Guests per room'], ['units', 1, 500, 'Number of rooms']] as const) {
+  const vehicle = out.kind === 'vehicle';
+  for (const [key, min, max, label] of [['max_guests', 1, 20, vehicle ? 'Seats' : 'Guests per room'], ['units', 1, 500, vehicle ? 'Number of vehicles' : 'Number of rooms']] as const) {
     if (!partial || has(key)) {
       const n = Number(body[key]);
       if (!Number.isInteger(n) || n < min || n > max) return { error: `${label} must be ${min} to ${max}` };

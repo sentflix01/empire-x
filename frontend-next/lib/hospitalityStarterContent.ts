@@ -1,0 +1,236 @@
+/**
+ * hospitalityStarterContent.ts
+ *
+ * Studio starter content for the 30 Hospitality & Tourism types: the section
+ * order real hotels, tour operators, activity providers, venues and travel
+ * services use (audit note/2026-12-04-hospitality-tourism-audit, F-001,
+ * F-006, owner decisions 4 Dec 2026). Builder A.
+ *
+ * Rules:
+ * - No claims on the owner's behalf: no "best", no star grades (the Ministry
+ *   of Tourism grades hotels), no counts, years or guarantees.
+ *   test/businessTemplateClaims.test.ts checks every type.
+ * - Prices are in birr and are samples for the owner to change.
+ * - Starter samples use at most 5 free sections; Premium may add Premium
+ *   sections (rooms, tours, rentals, booking, map), never Pro.
+ * - Stays carry a check-in, check-out and cancellation sample (F-006); tours
+ *   and rentals carry their rules for the owner to fill in.
+ * - Behind the flag hospitality_starter_content.
+ */
+import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
+import type { CommerceSample } from '@/lib/commerceStarterContent';
+
+type Line = { name: string; desc: string; price: string };
+const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
+
+/** What each type lists in its starter (services, or products for the shop). */
+const LINES: Record<string, Line[]> = {
+  'Hotel & Guesthouse': [L('Single room', 'Breakfast included', 'From 1,800 ETB / night'), L('Double room', 'Breakfast included', 'From 2,400 ETB / night'), L('Family room', 'Up to 4 guests', 'From 3,800 ETB / night')],
+  'Resort & Spa': [L('Garden room', 'Breakfast and pool', 'From 6,500 ETB / night'), L('Lake-view room', 'Breakfast and pool', 'From 8,000 ETB / night'), L('Spa day', 'Massage and pool access', '2,500 ETB')],
+  'Eco-Lodge': [L('Tukul', 'Traditional round house', 'From 3,200 ETB / night'), L('Family tukul', 'Up to 4 guests', 'From 4,800 ETB / night'), L('Guided nature walk', '2 hours', '600 ETB per person')],
+  'Bed & Breakfast': [L('Double room', 'Home-cooked breakfast', 'From 1,900 ETB / night'), L('Twin room', 'Two beds', 'From 1,900 ETB / night'), L('Airport pickup', 'On request', 'Get Quote')],
+  'Hostel': [L('Bed in a shared room', '6 beds, lockers', 'From 450 ETB / night'), L('Private room', 'Shared bathroom', 'From 1,200 ETB / night'), L('Laundry', 'Washed and folded', '150 ETB')],
+  'Campground': [L('Tent pitch', 'Bring your own tent', 'From 300 ETB / night'), L('Tent with bedding', 'Ready when you arrive', 'From 900 ETB / night'), L('Campfire and dinner', 'For groups', 'Get Quote')],
+  'Safari Lodge': [L('Lodge room', 'All meals included', 'From 7,500 ETB / night'), L('Game drive', 'With a ranger', '2,200 ETB per person'), L('Walking safari', 'Morning, with a scout', '1,500 ETB per person')],
+  'Desert Camp': [L('Camp bed', 'Under the stars', 'From 1,500 ETB / night'), L('Hut with bedding', 'Shared facilities', 'From 2,500 ETB / night'), L('Sunrise walk', 'With a local guide', '800 ETB per person')],
+  'Wedding Venue': [L('Garden and hall', 'Add how many guests fit', 'Get Quote'), L('Engagement party', 'Smaller events', 'Get Quote'), L('Decoration and lighting', 'Add what is included', 'Get Quote')],
+  'Hotel Restaurant': [L('Breakfast buffet', 'Every morning', '450 ETB'), L('Lunch set menu', 'Changes daily', '380 ETB'), L('Fasting platter', 'Beyaynetu', '280 ETB')],
+  'Tour Operator': [L('4-day Simien trek', 'Camps, scout, cook and mules', '18,000 ETB per person'), L('Lalibela day trip', 'With a licensed guide', '3,500 ETB per person'), L('Private tour', 'Your dates and route', 'Get Quote')],
+  'Cultural Guide': [L('City walk', '3 hours with a licensed guide', '900 ETB per person'), L('Coffee ceremony visit', 'With a local family', '600 ETB per person'), L('Private guiding', 'Full day', 'Get Quote')],
+  'Historical Tour': [L('Gondar castles', 'Half day with a guide', '1,200 ETB per person'), L('Northern circuit', '7 days, Bahir Dar to Lalibela', '42,000 ETB per person'), L('Private tour', 'Your dates and route', 'Get Quote')],
+  'Coffee Tour': [L('Coffee farm morning', '3 hours, ceremony included', '1,500 ETB per person'), L('Roasting class', '2 hours', '900 ETB per person'), L('Private group visit', 'For groups', 'Get Quote')],
+  'Photo Tour': [L('Sunrise photo walk', '3 hours with a photographer', '1,400 ETB per person'), L('Market photo tour', 'Half day', '1,600 ETB per person'), L('Multi-day photo trip', 'Your dates', 'Get Quote')],
+  'Bird Watching': [L('Morning birding', '4 hours with a birding guide', '1,800 ETB per person'), L('Lake birding', 'By boat', '2,200 ETB per person'), L('Endemics trip', 'Several days', 'Get Quote')],
+  'Pilgrimage Tour': [L('Lalibela pilgrimage', '3 days, for the holiday', '9,500 ETB per person'), L('Axum pilgrimage', '4 days', '12,000 ETB per person'), L('Group pilgrimage', 'For parishes and groups', 'Get Quote')],
+  'Balloon Tour': [L('Sunrise flight', 'About 1 hour in the air', '9,000 ETB per person'), L('Private basket', 'For two', 'Get Quote'), L('Photo package', 'Photos of your flight', '1,500 ETB')],
+  'Horse Riding': [L('One-hour ride', 'With a guide', '700 ETB per person'), L('Half-day ride', 'To the viewpoint', '1,600 ETB per person'), L('Riding lesson', 'For beginners', '900 ETB')],
+  'Bike Tour': [L('City bike tour', '3 hours, bike and helmet', '1,100 ETB per person'), L('Hill ride', 'Half day', '1,700 ETB per person'), L('Bike hire', 'Per day', '800 ETB')],
+  'Lake Cruise': [L('Island monasteries trip', 'Half day by boat', '1,800 ETB per person'), L('Sunset cruise', '2 hours', '1,200 ETB per person'), L('Private boat', 'For groups', 'Get Quote')],
+  'Rafting': [L('Half-day rafting', 'Guide and safety gear', '2,500 ETB per person'), L('Full-day rafting', 'Lunch included', '4,200 ETB per person'), L('Group trip', 'For groups', 'Get Quote')],
+  'Helicopter Tour': [L('Scenic flight', 'Add the length of the flight', 'Get Quote'), L('Charter', 'Your route and date', 'Get Quote'), L('Photo flight', 'Doors-off on request', 'Get Quote')],
+  'Mountain Climb': [L('Ras Dashen climb', '5 days with a scout and cook', '24,000 ETB per person'), L('Day hike', 'With a guide', '1,500 ETB per person'), L('Private expedition', 'Your dates', 'Get Quote')],
+  'Tourist Info': [L('Trip planning', 'Ask us about routes and prices', 'Free'), L('Guide booking', 'We find a licensed guide', 'Get Quote'), L('City map', 'Printed map', '50 ETB')],
+  'Tourist Car Rental': [L('Land Cruiser with driver', 'Fuel extra', '6,500 ETB per day'), L('Minibus with driver', 'Up to 11 people', '8,000 ETB per day'), L('Airport transfer', 'One way', '1,200 ETB')],
+  'Travel Insurance': [L('Trip cover', 'Add what it covers', 'Get Quote'), L('Medical cover', 'Add what it covers', 'Get Quote'), L('Group cover', 'For tour groups', 'Get Quote')],
+  'Visa Service': [L('e-Visa help', 'We fill in the form with you', '1,000 ETB'), L('Visa extension help', 'Add what you do', 'Get Quote'), L('Document check', 'Before you apply', '500 ETB')],
+  'Airport Greet': [L('Meet and greet', 'At arrivals with your name', '1,500 ETB'), L('Transfer to your hotel', 'In Addis Ababa', '1,200 ETB'), L('Fast-track help', 'Add what you offer', 'Get Quote')],
+  'Souvenir Shop': [L('Handwoven scarf', 'Cotton', '850 ETB'), L('Coffee pot (jebena)', 'Clay', '450 ETB'), L('Wooden cross', 'Hand carved', '600 ETB')],
+};
+
+/** Types whose starter is a tour with departure dates (several days). */
+const MULTI_DAY = new Set(['Tour Operator', 'Historical Tour', 'Pilgrimage Tour', 'Mountain Climb']);
+/** Day activities that leave at fixed times (booking with fixed start times, F-003). */
+const DAY_TRIPS = new Set(['Cultural Guide', 'Coffee Tour', 'Photo Tour', 'Bird Watching', 'Balloon Tour', 'Horse Riding', 'Bike Tour', 'Lake Cruise', 'Rafting', 'Helicopter Tour']);
+
+const faq = (title: string, pairs: Array<[string, string]>) => ({ faqTitle: title, faqs: pairs.map(([question, answer]) => ({ question, answer })) });
+const gallery = (title: string) => ({ galleryTitle: title, galleryImages: [] });
+const stayRules = () => ({
+  roomsTitle: 'Our rooms', roomsDesc: 'Add what every room has, for example breakfast and Wi-Fi.',
+  checkInTime: '14:00', checkOutTime: '11:00', stayPolicy: 'Add your cancellation rule and how guests pay, for example "Free cancellation up to 3 days before arrival. Pay at check-in."',
+});
+const stayFaq = () => faq('Before you stay', [
+  ['When can I check in?', 'Add your check-in and check-out times.'],
+  ['Can I cancel?', 'Add your cancellation rule.'],
+  ['Do prices include VAT and service charge?', 'Add whether your prices include VAT and the service charge.'],
+]);
+const tourFaq = () => faq('Before you book', [
+  ['What is included?', 'Add what the price includes and what it does not.'],
+  ['Can I cancel?', 'Add your cancellation rule.'],
+  ['Is the guide licensed?', 'Add your tour operator or guide licence number.'],
+]);
+
+interface Pack {
+  hero: { subtitle: string; cta: string };
+  list: 'services' | 'items' | 'menu';
+  listTitle: string;
+  starter: string[];
+  premium: string[];
+  extra: () => Record<string, unknown>;
+}
+
+const SUB_PACKS: Record<string, Pack> = {
+  'stays-venues': {
+    hero: { subtitle: 'Book a room directly with us.', cta: 'Book a room' },
+    list: 'services', listTitle: 'Rooms and prices',
+    starter: ['hero', 'services', 'gallery', 'faq', 'contact'],
+    premium: ['hero', 'rooms', 'gallery', 'features', 'map', 'faq', 'contact'],
+    extra: () => ({
+      ...stayRules(), ...gallery('Our place'), ...stayFaq(), mapTitle: 'How to find us',
+      featTitle: 'Facilities', features: [{ title: 'Add a facility', desc: 'For example Wi-Fi, parking or a restaurant' }, { title: 'Add a facility', desc: 'For example airport pickup on request' }],
+    }),
+  },
+  'guided-cultural-tours': {
+    hero: { subtitle: 'Tours with a licensed guide. Choose a date and book your seats.', cta: 'See our tours' },
+    list: 'services', listTitle: 'Tours',
+    starter: ['hero', 'services', 'gallery', 'faq', 'contact'],
+    premium: ['hero', 'tours', 'gallery', 'faq', 'map', 'contact'],
+    extra: () => ({
+      toursTitle: 'Tours and dates', toursDesc: 'Small groups with a licensed guide.', tourPolicy: 'Add how travellers pay and cancel, for example "Pay 30% to confirm; the rest on the first day."',
+      ...gallery('On the road'), ...tourFaq(), mapTitle: 'Where we start',
+    }),
+  },
+  'adventure-outdoor': {
+    hero: { subtitle: 'Book your place for the next start time.', cta: 'Book now' },
+    list: 'services', listTitle: 'Activities',
+    starter: ['hero', 'services', 'gallery', 'faq', 'contact'],
+    premium: ['hero', 'services', 'booking', 'gallery', 'faq', 'map', 'contact'],
+    extra: () => ({
+      bookingTitle: 'Book an activity', bookingDesc: 'Choose a day, a start time and how many people.', bookingBtn: 'Book now',
+      ...gallery('Out there'), ...faq('Before you book', [
+        ['Can beginners take part?', 'Add who can take part and the safety gear you provide.'],
+        ['What if the weather is bad?', 'Add what happens when you cancel for weather.'],
+        ['What should I bring?', 'Add what to wear and bring.'],
+      ]), mapTitle: 'Where we meet',
+    }),
+  },
+  'travel-services': {
+    hero: { subtitle: 'Help for your trip. Tell us what you need.', cta: 'Contact us' },
+    list: 'services', listTitle: 'Services',
+    starter: ['hero', 'services', 'faq', 'about', 'contact'],
+    premium: ['hero', 'services', 'process', 'faq', 'map', 'contact'],
+    extra: () => ({
+      processTitle: 'How it works', processSteps: [{ title: 'Tell us what you need', desc: 'Send a request or message us.' }, { title: 'Get a price', desc: 'Add how you confirm the price.' }, { title: 'We help you', desc: 'Add what happens next.' }],
+      ...faq('Questions', [['How do I pay?', 'Add how customers pay you.'], ['Do prices include VAT?', 'Add whether your prices include VAT.']]),
+      mapTitle: 'Find our office',
+    }),
+  },
+};
+
+/** Types whose site works differently from their subcategory. */
+const TYPE_PACKS: Record<string, Partial<Pack>> = {
+  'Wedding Venue': {
+    hero: { subtitle: 'Weddings and celebrations. Ask about your date.', cta: 'Check a date' },
+    listTitle: 'Packages',
+    starter: ['hero', 'services', 'event_request', 'gallery', 'contact'],
+    premium: ['hero', 'services', 'event_request', 'gallery', 'map', 'faq', 'contact'],
+    extra: () => ({
+      eventTitle: 'Check a date', eventDesc: 'Tell us the date, the kind of event and how many guests.',
+      ...gallery('Past events'), mapTitle: 'How to find us',
+      ...faq('Questions', [['How many guests fit?', 'Add how many guests fit in each space.'], ['Do you ask for a deposit?', 'Add your deposit and cancellation rule.']]),
+    }),
+  },
+  'Hotel Restaurant': {
+    hero: { subtitle: 'Breakfast, lunch and dinner. Guests and visitors welcome.', cta: 'See the menu' },
+    list: 'menu', listTitle: 'Menu',
+    starter: ['hero', 'menu', 'gallery', 'hours', 'contact'],
+    premium: ['hero', 'menu', 'booking', 'gallery', 'hours', 'map', 'contact'],
+    extra: () => ({
+      bookingTitle: 'Book a table', bookingDesc: 'Choose a day, a time and how many people.', bookingBtn: 'Book a table',
+      ...gallery('Our restaurant'), hoursTitle: 'Opening hours', mapTitle: 'Find us',
+    }),
+  },
+  'Tourist Car Rental': {
+    hero: { subtitle: 'Cars with a driver for your trip. Choose your dates.', cta: 'Rent a car' },
+    listTitle: 'Cars and prices',
+    starter: ['hero', 'services', 'faq', 'gallery', 'contact'],
+    premium: ['hero', 'rentals', 'services', 'faq', 'map', 'contact'],
+    extra: () => ({
+      rentalsTitle: 'Our cars', rentalsDesc: 'Add what every rental includes, for example a driver.',
+      rentalPolicy: 'Add your pick-up time, what is included and your cancellation rule.',
+      ...gallery('Our cars'), mapTitle: 'Where to pick up',
+      ...faq('Before you rent', [['Is a driver included?', 'Add whether cars come with a driver.'], ['Who pays for fuel?', 'Add who pays for fuel.'], ['Can I cancel?', 'Add your cancellation rule.']]),
+    }),
+  },
+  'Souvenir Shop': {
+    hero: { subtitle: 'Handmade gifts to take home.', cta: 'Shop now' },
+    list: 'items', listTitle: 'Products',
+    starter: ['hero', 'items', 'gallery', 'hours', 'contact'],
+    premium: ['hero', 'items', 'delivery', 'gallery', 'hours', 'map', 'contact'],
+    extra: () => ({
+      ...gallery('Our shop'), hoursTitle: 'Opening hours', mapTitle: 'Find us',
+      deliveryTitle: 'Pickup and delivery', deliveryZones: [{ zone: 'Add an area', fee: 'Add the fee', time: 'Add the time' }],
+    }),
+  },
+};
+
+const TITLE_CASE = (v: string) => v.replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
+
+const SUBCATEGORY_OF: Record<string, string> = Object.fromEntries(
+  (BUSINESS_TAXONOMY.find((c) => c.name === 'Hospitality & Tourism')?.subcategories ?? [])
+    .flatMap((sub) => sub.types.map((t) => [t, sub.key] as const)),
+);
+
+/** The 30 Hospitality & Tourism types, each with its own starter content. */
+export const HOSPITALITY_STARTER_TYPES: readonly string[] = Object.keys(LINES);
+
+const findType = (templateName: string) => {
+  const wanted = TITLE_CASE(templateName).toLowerCase();
+  return HOSPITALITY_STARTER_TYPES.find((t) => TITLE_CASE(t).toLowerCase() === wanted || t.toLowerCase() === templateName.trim().toLowerCase());
+};
+
+export function hasHospitalityStarter(templateName: string): boolean {
+  return Boolean(templateName && findType(templateName));
+}
+
+/** Keys of the shared sample that hold invented claims or generic shop wording; never carried into these samples. */
+const DROP = ['stats', 'statsTitle', 'plans', 'pricingTitle', 'features', 'featTitle', 'faqs', 'faqTitle', 'items', 'itemsTitle',
+  'ctaTitle', 'ctaDesc', 'ctaBtn', 'services', 'servTitle', 'cta'];
+
+export function hospitalitySample(templateName: string, premium: boolean, base: Record<string, unknown>): CommerceSample | null {
+  const typeKey = findType(templateName);
+  if (!typeKey) return null;
+  const subKey = SUBCATEGORY_OF[typeKey] ?? '';
+  let sub = SUB_PACKS[subKey];
+  if (!sub) return null;
+  // A multi-day tour in Adventure, or a day trip in Guided tours, works like the other subcategory.
+  if (MULTI_DAY.has(typeKey)) sub = SUB_PACKS['guided-cultural-tours'];
+  else if (DAY_TRIPS.has(typeKey)) sub = { ...SUB_PACKS['adventure-outdoor'], hero: { subtitle: 'Choose a day and a start time, and book your places.', cta: 'Book a tour' } };
+  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const formData: Record<string, unknown> = { ...base };
+  for (const key of DROP) delete formData[key];
+  const lines = LINES[typeKey].map((l) => ({ ...l }));
+  Object.assign(formData, {
+    title: typeKey,
+    subtitle: pack.hero.subtitle,
+    cta: pack.hero.cta,
+    aboutTitle: `About ${typeKey}`,
+    aboutDesc: 'Add who you are, what you offer and where to find you. Add your licence number if you have one.',
+    ...pack.extra(),
+    ...(pack.list === 'services' ? { servTitle: pack.listTitle, services: lines } : {}),
+    ...(pack.list === 'items' ? { itemsTitle: pack.listTitle, items: lines } : {}),
+    ...(pack.list === 'menu' ? { menuTitle: pack.listTitle, dishes: lines.map((l) => ({ category: 'Menu', name: l.name, desc: l.desc, price: l.price, tags: [] })) } : {}),
+  });
+  if (DAY_TRIPS.has(typeKey)) Object.assign(formData, { bookingTitle: 'Book a tour', bookingBtn: 'Book a tour' });
+  const sections = premium ? pack.premium : pack.starter;
+  return { activeSections: [...new Set(sections)], formData };
+}

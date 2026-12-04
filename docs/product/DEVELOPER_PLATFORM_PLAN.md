@@ -228,6 +228,25 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
   - revenue share on orders placed in apps (§7.2)
   - who answers for a third-party kitchen app's mistakes
 
+### Hospitality & Tourism (review 2026-12-04, `note/2026-12-04-hospitality-tourism-audit/`)
+
+- **What B would build:** a channel manager that keeps rooms in step with Booking.com, Expedia or Airbnb; a hotel
+  chain's own booking engine across properties; a tour operator's reservation system pushing tours and departures;
+  a car-rental fleet system.
+- **Scopes (read):** `rooms:read` and `availability:read` (free nights or days, never who booked), `tours:read`
+  (tours, departures, seats left). **Write:** `rooms:write`, `availability:write` (close nights, as owners do),
+  `tours:write` (departures and seats, never below those booked), `bookings:write` (requests priced only by the
+  server: nights or days × price, or seats × price per person).
+- **iCal:** a read-only iCal feed per room or vehicle (busy dates only) and import of an outside calendar as closed
+  nights; the simplest bridge before a full channel manager.
+- **Webhooks:** `room_booking.created|confirmed|cancelled`, `rental_booking.*`, `tour_booking.*`,
+  `departure.seats_low`, `event_request.created`.
+- **Limits:** the same holds as A (48 hours, released on decline or expiry); a departure is never oversold, whatever
+  the source; prices in ETB (NBE rule); star grades only as granted; the tourism publish topic applies to sites an app
+  publishes.
+- **Open questions:** OTA commission and who answers for double bookings across channels; deposits or online payment
+  for tours; whether an app may confirm bookings on the owner's behalf.
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

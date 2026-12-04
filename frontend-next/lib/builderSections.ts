@@ -373,7 +373,44 @@ export const SECTION_TYPES: SectionType[] = [
     tierFeatures: ["Availability calendar", "No double-booking", "Close nights yourself"],
     fields: [
       { ...TITLE("Our rooms"), key: "roomsTitle", hint: "Add rooms, prices and closed nights on the Rooms page (Business → Rooms)." },
-      { key: "roomsDesc", label: "A few words", type: "textarea", placeholder: "Breakfast included. Check-in from 2 pm." },
+      { key: "roomsDesc", label: "A few words", type: "textarea", placeholder: "Breakfast included." },
+      // Hospitality audit F-006: shown to guests before they send a booking request.
+      { key: "checkInTime", label: "Check-in from", type: "text", placeholder: "14:00" },
+      { key: "checkOutTime", label: "Check-out by", type: "text", placeholder: "11:00" },
+      { key: "stayPolicy", label: "Cancellation and payment rules", type: "textarea", placeholder: "Free cancellation up to 3 days before arrival. Pay at check-in." },
+    ],
+  },
+  {
+    // Hospitality & Tourism audit F-002: tours with departure dates and seats.
+    key: "tours", label: "Tours & departures", icon: "Map", tier: "premium",
+    purpose: "Your tours with days, a price per person and departure dates; travellers book seats and you confirm.",
+    tierLabel: "Premium feature",
+    tierFeatures: ["Departure dates with seats", "Price per person", "No overbooking"],
+    fields: [
+      { ...TITLE("Our tours"), key: "toursTitle", hint: "Add tours and departure dates on the Tours page (Business → Tours)." },
+      { key: "toursDesc", label: "A few words", type: "textarea", placeholder: "Small groups with a licensed guide." },
+      { key: "tourPolicy", label: "Cancellation and payment rules", type: "textarea", placeholder: "Pay 30% to confirm; the rest on the first day." },
+    ],
+  },
+  {
+    // Hospitality & Tourism audit F-005: vehicles rented by the day (the rooms calendar).
+    key: "rentals", label: "Rentals by day", icon: "Car", tier: "premium",
+    purpose: "Your cars with a price per day; visitors choose pick-up and return dates and you get a request. Booked days close by themselves.",
+    tierLabel: "Premium feature",
+    tierFeatures: ["Pick-up and return dates", "Price per day", "No double-booking"],
+    fields: [
+      { ...TITLE("Our cars"), key: "rentalsTitle", hint: "Add vehicles, prices and closed days on the Rooms page (Business → Rooms, Vehicles)." },
+      { key: "rentalsDesc", label: "A few words", type: "textarea", placeholder: "All cars come with a driver. Fuel is extra." },
+      { key: "rentalPolicy", label: "Rental rules", type: "textarea", placeholder: "Pick-up from 8 am. Free cancellation up to 2 days before." },
+    ],
+  },
+  {
+    // Hospitality & Tourism audit F-004: a venue or event request with the date, guests and kind of event.
+    key: "event_request", label: "Check a date", icon: "CalendarHeart", tier: "freemium",
+    purpose: "Visitors ask about a date: the kind of event, the date and the number of guests. You get a request and send the price.",
+    fields: [
+      { ...TITLE("Check a date"), key: "eventTitle" },
+      { key: "eventDesc", label: "A few words", type: "textarea", placeholder: "Tell us the date, the kind of event and how many guests." },
     ],
   },
   {
@@ -639,7 +676,7 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Education":              ["hero", "services", "event_schedule", "features", "contact"],
   "Professional Services":  ["hero", "services", "certifications", "portfolio", "team", "contact"],
   "Agriculture & Farming":  ["hero", "items", "about", "contact"],
-  "Hospitality & Tourism":  ["hero", "rooms", "gallery", "services", "event_schedule", "contact", "social"],
+  "Hospitality & Tourism":  ["hero", "rooms", "tours", "rentals", "event_request", "gallery", "services", "faq", "contact"],
   "Beauty & Personal Care": ["hero", "services", "gallery", "before_after", "pricing", "contact", "social"],
 };
 

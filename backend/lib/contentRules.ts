@@ -13,7 +13,7 @@
 export type TopicId =
   | 'responsibility' | 'claims' | 'health' | 'medical_adjacent' | 'alcohol' | 'tobacco' | 'cosmetics'
   | 'client_photos' | 'team' | 'bookings' | 'deposits' | 'gift_cards' | 'offers' | 'newsletter'
-  | 'food' | 'real_estate' | 'pharmacy' | 'payments';
+  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'payments';
 
 export interface Topic { id: TopicId; title: string; slug: string; version: number; summary: string }
 
@@ -36,6 +36,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'food', title: 'Food, labels and allergens', slug: 'food', version: 1, summary: 'Labels are your statement; no health claims about food; keep your licence.' },
   { id: 'real_estate', title: 'Property listings', slug: 'property', version: 1, summary: 'Real, available properties with honest prices; your licence.' },
   { id: 'pharmacy', title: 'Pharmacies and medicines', slug: 'pharmacy', version: 1, summary: 'No prescription medicines without a prescription; licensed products only.' },
+  { id: 'tourism', title: 'Hotels, tours and travel', slug: 'tourism', version: 1, summary: 'Your tourism licence; only the star grade you hold now; say if VAT and service charge are included; foreign currency only where allowed.' },
   { id: 'payments', title: 'Prices and payments', slug: 'payments', version: 1, summary: 'Customers pay you directly; confirm payments honestly and deliver what was paid for.' },
 ];
 
@@ -51,6 +52,8 @@ export const RISKY_WORDING: ReadonlyArray<{ pattern: RegExp; topic: TopicId; rea
   // Not a plain weight ("Teff flour 5 kg"): only weight-loss wording.
   { pattern: /lose \d+\s*(kg|kilo)|lose weight fast|burn fat|fat burn|slimmer|detox|boosts? (your )?immun/i, topic: 'claims', reason: 'Weight-loss and health claims about products or food are restricted.' },
   { pattern: /happy hour|two for one|buy one,? get one|bottomless|unlimited (drinks|beer)|free (drink|beer|shot)|cheap (beer|drinks)/i, topic: 'alcohol', reason: 'Alcohol may not be promoted with discounts or free drinks.' },
+  // Hotel star grades are given by the Ministry of Tourism (Hospitality audit F-008).
+  { pattern: /\b[1-7][- ]?star\b|\b(one|two|three|four|five|six|seven)[- ]star\b/i, topic: 'tourism', reason: 'Star grades are given by the Ministry of Tourism; claim only the grade you hold now.' },
   { pattern: /shisha|hookah|nargile|water ?pipe/i, topic: 'tobacco', reason: 'Selling shisha is banned in Ethiopia (Proclamation 1112/2019).' },
 ];
 
@@ -94,11 +97,13 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
   if (cat === 'Food & Beverage') found.add('food');
   if (REAL_ESTATE_TYPES.has(type)) found.add('real_estate');
   if (PHARMACY_TYPES.has(type)) found.add('pharmacy');
+  if (cat === 'Hospitality & Tourism') found.add('tourism');
   for (const s of sections) {
     switch (s?.type) {
       case 'gallery': case 'before_after': found.add('client_photos'); break;
       case 'team': found.add('team'); break;
-      case 'booking': case 'rooms': found.add('bookings'); break;
+      case 'booking': case 'rooms': case 'event_request': found.add('bookings'); break;
+      case 'tours': case 'rentals': found.add('bookings'); found.add('payments'); break;
       case 'gift_cards': found.add('gift_cards'); break;
       case 'offer': found.add('offers'); break;
       case 'newsletter': found.add('newsletter'); break;

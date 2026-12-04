@@ -32,12 +32,16 @@ function rulesToWeek(rules: AvailabilityRule[]): DayHours[] | null {
     return r ? { day, open: true, from: r.from, to: r.to } : { day, open: false, from: '08:00', to: '17:00' };
   });
 }
-const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3', free: false };
+const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3', free: false, starts: '' };
+/** "09:00, 14:00" → ['09:00', '14:00']; an empty or unreadable list means "any time" (Hospitality audit F-003). */
+export const parseStartTimes = (text: string): string[] => [...new Set(text.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean)
+  .map((t) => (/^\d:\d\d$/.test(t) ? `0${t}` : t)).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
 
 export default function AppointmentSetupManager({ businessId }: { businessId: string }) {
   const on = useFeatureFlag('appointment-booking', true);
   const depositsOn = useFeatureFlag('appointment-deposits', true);
   const staffOn = useFeatureFlag('appointment-staff', true);
+  const fixedOn = useFeatureFlag('fixed-start-times', true);
   const [services, setServices] = useState<AppointmentService[]>([]);
   const [week, setWeek] = useState<DayHours[] | null>(null);
   const [parallel, setParallel] = useState('1');
@@ -64,6 +68,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
       const s = await createService(businessId, {
         name: draft.name.trim(), duration_minutes: Number(draft.duration), price: draft.free ? null : draft.price ? Number(draft.price) : null, capacity: Number(draft.capacity || 1),
         ...(draft.free ? { is_free: true } : {}),
+        ...(fixedOn && parseStartTimes(draft.starts).length ? { start_times: parseStartTimes(draft.starts) } : {}),
         ...(depositsOn && draft.deposit && !draft.free ? { deposit_amount: Number(draft.deposit), deposit_hold_hours: Number(draft.hold || 3) } : {}),
       });
       setServices((list) => [...list, s]);
@@ -123,7 +128,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                 <li key={s.id} className="flex items-center gap-2 rounded-xl border border-border/50 p-2 text-sm">
                   <span className="flex-1">
                     <strong>{s.name}</strong> · {s.duration_minutes} min · {s.price ? `${s.price.toLocaleString()} ${s.currency}` : 'price on request'}
-                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.is_free ? ' · free' : s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
+                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.start_times?.length ? ` · starts ${s.start_times.join(', ')}` : ''}{s.is_free ? ' · free' : s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
                   </span>
                   {s.active
                     ? <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
@@ -136,6 +141,13 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
               <div><Label htmlFor="svc-duration">Minutes</Label><Input id="svc-duration" type="number" min={5} max={480} value={draft.duration} onChange={(e) => setDraft({ ...draft, duration: e.target.value })} className="mt-1 h-10" /></div>
               <div><Label htmlFor="svc-price">Price (ETB)</Label><Input id="svc-price" type="number" min={1} value={draft.free ? '' : draft.price} disabled={draft.free} onChange={(e) => setDraft({ ...draft, price: e.target.value })} placeholder={draft.free ? 'Free' : 'On request'} className="mt-1 h-10" /></div>
               <div><Label htmlFor="svc-capacity">Places per time</Label><Input id="svc-capacity" type="number" min={1} max={100} value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: e.target.value })} className="mt-1 h-10" /></div>
+              {fixedOn && (
+                <div className="col-span-2 sm:col-span-4">
+                  <Label htmlFor="svc-starts">Fixed start times (optional)</Label>
+                  <Input id="svc-starts" value={draft.starts} onChange={(e) => setDraft({ ...draft, starts: e.target.value })} placeholder="09:00, 14:00" className="mt-1 h-10 sm:w-60" aria-describedby="svc-starts-hint" />
+                  <p id="svc-starts-hint" className="mt-1 text-xs text-muted-foreground">For tours and activities that leave at set times. Leave empty to offer any time in your hours.</p>
+                </div>
+              )}
               <label className="col-span-2 sm:col-span-4 flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={draft.free} onChange={(e) => setDraft({ ...draft, free: e.target.checked })} data-testid="svc-free" />
                 Free: nothing to pay, confirmed straight away (for example a table reservation)

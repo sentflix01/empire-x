@@ -128,14 +128,18 @@ export default function OrderStatus() {
   // Food audit F-002, F-004, F-006: a menu order's ready time; a catering request's date and guests.
   const isMenu = order.product_type === 'menu';
   const isCatering = order.product_type === 'catering';
+  // Hospitality audit F-002, F-004, F-005: tour seats, a venue date request, a vehicle rented by the day.
+  const isTour = order.product_type === 'tour';
+  const isEvent = order.product_type === 'event';
+  const isRental = order.product_type === 'rental';
   const addisTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const Icon = status.tone === 'ok' ? CheckCircle2 : status.tone === 'bad' ? XCircle : Clock;
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-md space-y-4 p-4 outline-none">
-      <h1 className="text-xl font-bold">{isStay || isAppointment ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isRequest ? 'Your request' : 'Your order'}</h1>
+      <h1 className="text-xl font-bold">{isStay || isAppointment || isTour ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isEvent ? 'Your date request' : isRequest ? 'Your request' : 'Your order'}</h1>
       <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1">
-        <p className="font-medium">{order.check_in || isAppointment || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
+        <p className="font-medium">{order.check_in || isAppointment || isTour || isEvent || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
         {isAppointment && order.starts_at && (
           <p className="text-sm" data-testid="order-appointment">
             {new Date(order.starts_at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} (Addis Ababa time)
@@ -148,7 +152,12 @@ export default function OrderStatus() {
             {order.delivery_method === 'delivery' ? 'Delivery' : 'Pickup'}{order.ready_at ? ` · ready ${addisTime(order.ready_at)} (Addis Ababa time)` : ' · as soon as possible'}
           </p>
         )}
-        {isCatering && order.event_date && (
+        {isTour && order.event_date && (
+          <p className="text-sm" data-testid="order-tour">
+            Leaves on {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · {order.guest_count ?? 1} {order.guest_count === 1 ? 'person' : 'people'}
+          </p>
+        )}
+        {(isCatering || isEvent) && order.event_date && (
           <p className="text-sm" data-testid="order-catering">
             Event on {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}{order.guest_count ? ` · ${order.guest_count} guests` : ''}
           </p>
@@ -163,11 +172,13 @@ export default function OrderStatus() {
         )}
         {order.check_in && order.check_out && (
           <p className="text-sm" data-testid="order-stay">
-            {formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}
+            {isRental
+              ? <>Pick-up {formatDay(order.check_in)} → return {formatDay(order.check_out)} · {order.nights} day{order.nights === 1 ? '' : 's'} · {order.rooms} vehicle{order.rooms === 1 ? '' : 's'}</>
+              : <>{formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}</>}
           </p>
         )}
-        {isRequest && isStay ? (
-          <p className="text-sm">Total: <strong>{Number(order.total_price).toLocaleString()} {order.currency}</strong> (the hotel confirms the price)</p>
+        {isRequest && (isStay || isTour) ? (
+          <p className="text-sm">Total: <strong>{Number(order.total_price).toLocaleString()} {order.currency}</strong> ({isTour ? 'the operator' : isRental ? 'the business' : 'the hotel'} confirms the price)</p>
         ) : isRequest ? (
           <p className="text-sm">Price: <strong>to be confirmed by the seller</strong>{order.listed_price_text ? ` (listed as ${order.listed_price_text})` : ''}</p>
         ) : (

@@ -66,6 +66,7 @@ import BookingSectionAction from '@/components/appointments/BookingSectionAction
 import ServiceCardBook from '@/components/appointments/ServiceCardBook';
 import GiftCardsSection from '@/components/gifts/GiftCardsSection';
 import CateringSection from '@/components/food/CateringSection';
+import ToursSection from '@/components/tours/ToursSection';
 export { youtubeEmbedUrl };
 
 /** Map for a typed address (no key needed); a saved Google "embed" link still works. */
@@ -713,6 +714,30 @@ export default function SectionRenderer({
     return <CateringSection showroomId={showroomId ?? null} title={s.cateringTitle || s.title} description={s.cateringDesc} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
   }
 
+  if (s.type === "event_request") {
+    // "Check a date" for venues: the date, guests and kind of event (Hospitality & Tourism audit F-004).
+    return <CateringSection kind="event" showroomId={showroomId ?? null} title={s.eventTitle || s.title} description={s.eventDesc} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+  }
+
+  if (s.type === "tours") {
+    // Tours with departure dates and seats (Hospitality & Tourism audit F-002).
+    return (
+      <ToursSection sectionIndex={sectionIndex} title={s.toursTitle || s.title || "Our tours"} description={s.toursDesc || s.content} policy={s.tourPolicy}
+        businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
+        themeColor={themeColor} isOwner={isOwner} preview={preview} />
+    );
+  }
+
+  if (s.type === "rentals") {
+    // Vehicles rented by the day on the rooms calendar (Hospitality & Tourism audit F-005).
+    return (
+      <RoomsSection kind="vehicle" sectionIndex={sectionIndex} title={s.rentalsTitle || s.title || "Our cars"} description={s.rentalsDesc || s.content}
+        policy={{ text: s.rentalPolicy }}
+        businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
+        themeColor={themeColor} isOwner={isOwner} preview={preview} />
+    );
+  }
+
   if (s.type === "gift_cards") {
     // Gift cards and packages (Beauty & Personal Care audit F-005).
     return (
@@ -745,6 +770,7 @@ export default function SectionRenderer({
   if (s.type === "rooms") {
     return (
       <RoomsSection sectionIndex={sectionIndex} title={s.roomsTitle || s.title || "Our rooms"} description={s.roomsDesc || s.content}
+        policy={{ checkIn: s.checkInTime, checkOut: s.checkOutTime, text: s.stayPolicy }}
         businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
         themeColor={themeColor} isOwner={isOwner} preview={preview} />
     );

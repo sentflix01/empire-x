@@ -9,7 +9,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { BedDouble, Check, Loader2, X } from 'lucide-react';
+import { BedDouble, Car, Check, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,15 +21,33 @@ const PHONE_RE = /^\+?[0-9\s-]{7,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_NIGHTS = 30;
 
+/** What the guest should know before sending (Hospitality audit F-006); set on the section by the owner. */
+export interface StayPolicy { checkIn?: string | null; checkOut?: string | null; text?: string | null }
+
 interface Props {
   room: RoomType;
+  policy?: StayPolicy;
   businessName?: string | null;
   buyer?: { full_name?: string | null; email?: string | null } | null;
   onClose: () => void;
 }
 
-export default function BookingSheet({ room, businessName, buyer, onClose }: Props) {
+export default function BookingSheet({ room, businessName, buyer, onClose, policy }: Props) {
   const { t } = useTranslation();
+  // A vehicle rented by the day uses the same calendar with its own words (Hospitality audit F-005).
+  const car = room.kind === 'vehicle';
+  const L = car
+    ? { title: 'Rent this vehicle', in: 'Pick-up', out: 'Return', guests: 'People', units: 'Vehicles', unit: 'vehicle', unitPl: 'vehicles', per: '/ day', night: 'day', nights: 'days', who: 'business',
+        past: 'Pick-up cannot be in the past', after: 'Return must be after pick-up', tooLong: 'A rental can be at most 30 days', sent: 'Rental request sent',
+        held: 'The vehicle is held for 48 hours while the business confirms. Nothing is paid yet: once confirmed, your booking page shows how to pay the business directly.',
+        notes: 'Pick-up place, flight or anything else (optional)', tooMany: 'Up to {{n}} people for this many vehicles' }
+    : { title: t('rooms.bookTitle', 'Book a room'), in: t('rooms.checkIn', 'Check-in'), out: t('rooms.checkOut', 'Check-out'), guests: t('rooms.guests', 'Guests'), units: t('rooms.rooms', 'Rooms'),
+        unit: t('rooms.room', 'room'), unitPl: t('rooms.roomsLower', 'rooms'), per: t('rooms.perNight', '/ night'), night: t('rooms.night', 'night'), nights: t('rooms.nights', 'nights'), who: 'hotel',
+        past: t('rooms.pastDate', 'Check-in cannot be in the past'), after: t('rooms.checkoutAfter', 'Check-out must be after check-in'), tooLong: t('rooms.tooLong', 'A booking can be at most 30 nights'),
+        sent: t('rooms.requestSent', 'Booking request sent'),
+        held: t('rooms.heldNote', 'Your rooms are held for 48 hours while the hotel confirms. Nothing is paid yet: once confirmed, your booking page shows how to pay the hotel directly.'),
+        notes: t('rooms.notes', 'Anything the hotel should know (optional)'), tooMany: t('rooms.tooManyGuests', 'Up to {{n}} guests for this many rooms') };
+  const hasPolicy = !!(policy?.checkIn?.trim() || policy?.checkOut?.trim() || policy?.text?.trim());
   const first = todayDay();
   const [checkIn, setCheckIn] = useState(addDays(first, 1));
   const [checkOut, setCheckOut] = useState(addDays(first, 2));
@@ -54,9 +72,9 @@ export default function BookingSheet({ room, businessName, buyer, onClose }: Pro
 
   const nights = nightsBetween(checkIn, checkOut);
   const datesError = !checkIn || !checkOut ? t('rooms.chooseDates', 'Choose your dates')
-    : checkIn < first ? t('rooms.pastDate', 'Check-in cannot be in the past')
-    : nights < 1 ? t('rooms.checkoutAfter', 'Check-out must be after check-in')
-    : nights > MAX_NIGHTS ? t('rooms.tooLong', 'A booking can be at most 30 nights') : '';
+    : checkIn < first ? L.past
+    : nights < 1 ? L.after
+    : nights > MAX_NIGHTS ? L.tooLong : '';
   const maxGuests = room.max_guests * rooms;
   const total = useMemo(() => Math.round(room.price_per_night * Math.max(nights, 0) * rooms * 100) / 100, [room.price_per_night, nights, rooms]);
 
@@ -103,21 +121,21 @@ export default function BookingSheet({ room, businessName, buyer, onClose }: Pro
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 id="booking-title" className="font-semibold flex items-center gap-2">
-            {done ? <Check className="w-5 h-5 text-success" aria-hidden="true" /> : <BedDouble className="w-5 h-5 text-primary" aria-hidden="true" />}
-            {done ? t('rooms.requestSent', 'Booking request sent') : t('rooms.bookTitle', 'Book a room')}
+            {done ? <Check className="w-5 h-5 text-success" aria-hidden="true" /> : car ? <Car className="w-5 h-5 text-primary" aria-hidden="true" /> : <BedDouble className="w-5 h-5 text-primary" aria-hidden="true" />}
+            {done ? L.sent : L.title}
           </h2>
           <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label={t('common.close', 'Close')}><X className="w-5 h-5" /></button>
         </div>
 
         <div className="rounded-xl bg-secondary/40 p-3">
           <p className="font-medium">{room.name}</p>
-          <p className="text-sm text-muted-foreground">{money(room.price_per_night)} {t('rooms.perNight', '/ night')}{businessName ? ` · ${businessName}` : ''}</p>
+          <p className="text-sm text-muted-foreground">{money(room.price_per_night)} {L.per}{businessName ? ` · ${businessName}` : ''}</p>
         </div>
 
         {done ? (
           <div className="space-y-3 text-sm" role="status">
-            <p>{t('rooms.heldNote', 'Your rooms are held for 48 hours while the hotel confirms. Nothing is paid yet: once confirmed, your booking page shows how to pay the hotel directly.')}</p>
-            <p className="font-medium">{formatDay(checkIn)} → {formatDay(checkOut)} · {nights} {nights === 1 ? t('rooms.night', 'night') : t('rooms.nights', 'nights')} · {money(total)}</p>
+            <p>{L.held}</p>
+            <p className="font-medium">{formatDay(checkIn)} → {formatDay(checkOut)} · {nights} {nights === 1 ? L.night : L.nights} · {money(total)}</p>
             <Link href={`/order/${done.token}`} className="inline-flex w-full items-center justify-center rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground">
               {t('rooms.viewBooking', 'View my booking')}
             </Link>
@@ -128,36 +146,48 @@ export default function BookingSheet({ room, businessName, buyer, onClose }: Pro
             <fieldset className="grid grid-cols-2 gap-3">
               <legend className="sr-only">{t('rooms.dates', 'Dates')}</legend>
               <div className="space-y-1">
-                <Label htmlFor="booking-in">{t('rooms.checkIn', 'Check-in')}</Label>
+                <Label htmlFor="booking-in">{L.in}</Label>
                 <Input id="booking-in" type="date" min={first} max={addDays(first, 365)} value={checkIn}
                   onChange={(e) => { const v = e.target.value; setCheckIn(v); if (v && (!checkOut || checkOut <= v)) setCheckOut(addDays(v, 1)); }} className="h-11" />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="booking-out">{t('rooms.checkOut', 'Check-out')}</Label>
+                <Label htmlFor="booking-out">{L.out}</Label>
                 <Input id="booking-out" type="date" min={checkIn ? addDays(checkIn, 1) : first} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="h-11" />
               </div>
             </fieldset>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="booking-guests">{t('rooms.guests', 'Guests')}</Label>
+                <Label htmlFor="booking-guests">{L.guests}</Label>
                 <Input id="booking-guests" type="number" inputMode="numeric" min={1} max={maxGuests} value={guests} onChange={(e) => setGuests(Math.max(1, Math.floor(Number(e.target.value) || 1)))} className="h-11" />
               </div>
               <div className="space-y-1">
-                <Label htmlFor="booking-rooms">{t('rooms.rooms', 'Rooms')}</Label>
+                <Label htmlFor="booking-rooms">{L.units}</Label>
                 <Input id="booking-rooms" type="number" inputMode="numeric" min={1} max={room.units} value={rooms} onChange={(e) => setRooms(Math.min(room.units, Math.max(1, Math.floor(Number(e.target.value) || 1))))} className="h-11" />
               </div>
             </div>
 
             <div aria-live="polite" className="text-sm">
               {datesError ? <p className="text-destructive">{datesError}</p>
-                : guests > maxGuests ? <p className="text-destructive">{t('rooms.tooManyGuests', 'Up to {{n}} guests for this many rooms', { n: maxGuests }).replace('{{n}}', String(maxGuests))}</p>
+                : guests > maxGuests ? <p className="text-destructive">{L.tooMany.replace('{{n}}', String(maxGuests))}</p>
                 : shortNights.length ? (
                   <p data-testid="booking-unavailable" className="text-destructive">
-                    {t('rooms.notAvailable', 'Not available on')}: {shortNights.map((n) => formatDay(n)).join(', ')}. {t('rooms.tryOther', 'Try other dates or fewer rooms.')}
+                    {t('rooms.notAvailable', 'Not available on')}: {shortNights.map((n) => formatDay(n)).join(', ')}. {car ? 'Try other dates or fewer vehicles.' : t('rooms.tryOther', 'Try other dates or fewer rooms.')}
                   </p>
                 ) : checking ? <p className="text-muted-foreground flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> {t('rooms.checking', 'Checking availability…')}</p>
-                : <p data-testid="booking-summary" className="font-medium">{nights} {nights === 1 ? t('rooms.night', 'night') : t('rooms.nights', 'nights')} · {rooms} {rooms === 1 ? t('rooms.room', 'room') : t('rooms.roomsLower', 'rooms')} · {money(total)}</p>}
+                : <p data-testid="booking-summary" className="font-medium">{nights} {nights === 1 ? L.night : L.nights} · {rooms} {rooms === 1 ? L.unit : L.unitPl} · {money(total)}</p>}
             </div>
+
+            {hasPolicy && (
+              <div data-testid="stay-policy" className="rounded-xl border border-border/60 p-3 text-sm space-y-1">
+                <p className="font-medium">{car ? 'Rental rules' : 'Before you book'}</p>
+                {(policy?.checkIn?.trim() || policy?.checkOut?.trim()) && (
+                  <p className="text-muted-foreground">
+                    {policy?.checkIn?.trim() ? `Check-in from ${policy.checkIn.trim()}` : ''}{policy?.checkIn?.trim() && policy?.checkOut?.trim() ? ' · ' : ''}{policy?.checkOut?.trim() ? `Check-out by ${policy.checkOut.trim()}` : ''}
+                  </p>
+                )}
+                {policy?.text?.trim() && <p className="text-muted-foreground whitespace-pre-line">{policy.text.trim()}</p>}
+              </div>
+            )}
 
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">{t('rooms.yourDetails', 'Your details')}</legend>
@@ -167,8 +197,8 @@ export default function BookingSheet({ room, businessName, buyer, onClose }: Pro
               <Input id="booking-phone" type="tel" autoComplete="tel" placeholder={t('rooms.phone', 'Phone')} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className="h-11" />
               <Label htmlFor="booking-email" className="sr-only">{t('rooms.email', 'Email')}</Label>
               <Input id="booking-email" type="email" autoComplete="email" placeholder={t('rooms.email', 'Email')} value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} className="h-11" />
-              <Label htmlFor="booking-notes" className="sr-only">{t('rooms.notes', 'Anything the hotel should know (optional)')}</Label>
-              <textarea id="booking-notes" rows={2} maxLength={2000} placeholder={t('rooms.notes', 'Anything the hotel should know (optional)')} value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })}
+              <Label htmlFor="booking-notes" className="sr-only">{L.notes}</Label>
+              <textarea id="booking-notes" rows={2} maxLength={2000} placeholder={L.notes} value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })}
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
             </fieldset>
 
@@ -176,7 +206,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose }: Pro
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
               {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : t('rooms.sendRequest', 'Send booking request')}
             </Button>
-            <p className="text-xs text-muted-foreground">{t('rooms.noPayment', 'Nothing is charged now. The hotel confirms first; NodBusiness never receives your money.')}</p>
+            <p className="text-xs text-muted-foreground">{car ? 'Nothing is charged now. The business confirms first; NodBusiness never receives your money.' : t('rooms.noPayment', 'Nothing is charged now. The hotel confirms first; NodBusiness never receives your money.')}</p>
           </>
         )}
       </div>

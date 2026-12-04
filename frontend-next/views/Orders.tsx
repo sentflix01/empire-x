@@ -581,7 +581,11 @@ function Orders() {
                           {order.delivery_method === "delivery" ? `Delivery${order.delivery_zone_name ? ` to ${String(order.delivery_zone_name)}` : ""}` : "Pickup"}
                           {order.ready_at ? ` · ready ${new Date(String(order.ready_at)).toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : " · as soon as possible"}
                         </p>
-                      ) : order.product_type === "catering" && order.event_date ? (
+                      ) : order.product_type === "tour" && order.event_date ? (
+                        <p className="text-xs text-muted-foreground" data-testid="order-tour">
+                          Leaves {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · {String(order.guest_count ?? 1)} {Number(order.guest_count) === 1 ? "person" : "people"}
+                        </p>
+                      ) : (order.product_type === "catering" || order.product_type === "event") && order.event_date ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-catering">
                           Event {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}{order.guest_count ? ` · ${String(order.guest_count)} guests` : ""}
                         </p>
@@ -592,7 +596,9 @@ function Orders() {
                         </p>
                       ) : order.check_in && order.check_out ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-stay">
-                          {formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}
+                          {order.product_type === "rental"
+                            ? <>{formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} day{order.nights === 1 ? '' : 's'} · {order.rooms} vehicle{order.rooms === 1 ? '' : 's'}</>
+                            : <>{formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}</>}
                         </p>
                       ) : (
                         <p className="text-xs text-muted-foreground">{Number(order.item_count ?? 1) > 1 ? `${String(order.item_count)} items · ${order.quantity} units` : `Qty: ${order.quantity}`}</p>

@@ -1339,6 +1339,24 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-04 — Hospitality & Tourism: tour departures with seats, date requests, rentals by day, stay rules
+
+- **Status:** Accepted (owner, 4 Dec 2026: "Departure dates + seats", "Venue request + rentals by day", "ETB only, guide explains", batch "Starter content + search data, Stay policy in booking, Fixed start times, Tourism publish topic")
+- **Decision owner:** Project owner
+- **Finding:** Hospitality & Tourism audit (`note/2026-12-04-hospitality-tourism-audit/REPORT.md`, F-001 to F-009). Rooms and day tours already worked; multi-day tours were refused (services stop at 8 hours), day tours started every 30 minutes, venues and car rental could not ask for dates, no rules were shown before booking, all 30 types shared one generic sample, search data was `LocalBusiness`, and nothing covered tourism licences, star grades or foreign-currency prices.
+- **Decision (builder A, implemented):**
+  - **Tours with departures.** A tour has days, a price per person, what is and is not included, and fixed departure dates with seats. Travellers book seats (up to 50 per booking) on one departure; seats are counted under a row lock so a departure is never oversold, and a request holds its seats for 48 hours, the same rule as rooms. A departure with bookings is closed, not deleted; seats never drop below those booked. Visitors see seats left, never who booked.
+  - **Fixed start times** (up to 12) for a bookable service, e.g. 09:00 and 14:00 for a day tour; without them, slots stay as before.
+  - **"Check a date"** for venues: date, guests and kind of event, priced by the owner like a catering request.
+  - **Rentals by day** reuse rooms (`kind = 'vehicle'`): price per day, pick-up and return dates, no double-booking. A unit's kind cannot change after creation.
+  - **Stay rules** (check-in, check-out, cancellation) and rental and tour rules are shown in the booking sheet before the request.
+  - **Currency:** prices stay in ETB. The guide page "Hotels, tours and travel" explains the NBE rule on foreign-currency prices, tourism licences and star grading; a warning appears when an owner types star wording ("5-star").
+  - **Publish topic** `tourism` for the category and for sites with tours or rentals.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Hospitality & Tourism" (channel manager and OTA sync, iCal, tour-system API).
+- **Flags (all on):** `hospitality_starter_content`, `tour_departures`, `fixed_start_times`, `date_requests`, `rentals_by_day`.
+- **Not decided here (owner):** a lawyer's review of the tourism guide page; checking the NBE and Ministry of Tourism links (not opened: network blocked); deposits or online payment for tours (today paid to the business directly); child or group prices.
+- **Consequences:** Code: `backend/db/migrate98.js`, `backend/lib/tours.ts`, `backend/routes/businessTours.ts`, `backend/routes/directOrders.ts` (`/tour-bookings`, `/event-request`, vehicles), `backend/lib/slotAvailability.ts`, `frontend-next/lib/hospitalityStarterContent.ts`, `frontend-next/components/tours/*`, `frontend-next/views/BusinessTours.tsx`. Tests: `backend/test/db/hospitality.db.test.js`, `frontend-next/test/hospitality/hospitalityBooking.test.tsx`, `frontend-next/test/business/hospitalityStarterContent.test.ts`. API: `docs/backend/API.md`.
+
 ### 2026-11-30 — Before you publish: owners confirm the legal and sensitive topics their website touches
 
 - **Status:** Accepted (owner, 29 Nov 2026: "Required to publish", "Warn while typing", "I draft, lawyer reviews")

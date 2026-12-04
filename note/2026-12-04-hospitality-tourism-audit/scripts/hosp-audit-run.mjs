@@ -90,7 +90,8 @@ const SITES = [
   { key: 'hotel', type: 'Hotel & Guesthouse', sub: 'stays-venues', rooms: true,
     sections: () => [
       { type: 'hero', title: 'Fasil View Guesthouse', subtitle: 'Rooms with a view of the castles', cta: 'Book a room', heroBg: '#1e3a8a', heroBg2: '#0f766e' },
-      { type: 'rooms', roomsTitle: 'Our rooms', roomsDesc: 'Breakfast included. Check-in from 2 pm.' },
+      { type: 'rooms', roomsTitle: 'Our rooms', roomsDesc: 'Breakfast included.',
+        ...(AFTER ? { checkInTime: '14:00', checkOutTime: '11:00', stayPolicy: 'Free cancellation up to 3 days before arrival. Pay at check-in.' } : {}) },
       { type: 'faq', faqTitle: 'Before you stay', faqs: [{ question: 'When is check-in?', answer: 'From 2 pm; check-out by 11 am.' }] },
       contact(1)] },
   { key: 'tour', type: 'Tour Operator', sub: 'guided-cultural-tours', multiDay: true,
@@ -99,7 +100,9 @@ const SITES = [
       { type: 'services', servTitle: 'Tours', services: [
         { name: '4-day Simien trek', desc: 'Camps, scout, cook and mules', price: '18,000 ETB per person' },
         { name: 'Lalibela day trip', desc: 'Churches with a licensed guide', price: '3,500 ETB per person' }] },
-      { type: 'booking', bookingTitle: 'Book a tour', bookingDesc: 'Choose a date and how many people.', bookingBtn: 'Book a tour' },
+      ...(AFTER
+        ? [{ type: 'tours', toursTitle: 'Tours and dates', toursDesc: 'Small groups with a licensed guide.', tourPolicy: 'Pay 30% to confirm; the rest on the first day.' }]
+        : [{ type: 'booking', bookingTitle: 'Book a tour', bookingDesc: 'Choose a date and how many people.', bookingBtn: 'Book a tour' }]),
       contact(2)] },
   { key: 'daytour', type: 'Coffee Tour', sub: 'guided-cultural-tours', dayTour: true,
     sections: () => [
@@ -111,11 +114,14 @@ const SITES = [
     sections: () => [
       { type: 'hero', title: 'Entoto Gardens', subtitle: 'Weddings for up to 400 guests', cta: 'Ask for a date', heroBg: '#831843', heroBg2: '#db2777' },
       { type: 'services', servTitle: 'Packages', services: [{ name: 'Garden and hall', desc: 'Up to 400 guests', price: 'Get Quote' }, { name: 'Engagement party', desc: 'Up to 80 guests', price: 'From 45,000 ETB' }] },
+      ...(AFTER ? [{ type: 'event_request', eventTitle: 'Check a date', eventDesc: 'Tell us the date, the kind of event and how many guests.' }] : []),
       contact(4)] },
   { key: 'carrental', type: 'Tourist Car Rental', sub: 'travel-services',
     sections: () => [
       { type: 'hero', title: 'Highland 4x4', subtitle: 'Cars with driver for the northern circuit', cta: 'Rent a car', heroBg: '#334155', heroBg2: '#0f172a' },
-      { type: 'services', servTitle: 'Cars', services: [{ name: 'Land Cruiser with driver', desc: 'Fuel extra', price: '6,500 ETB per day' }, { name: 'Minibus with driver', desc: 'Up to 11 people', price: '8,000 ETB per day' }] },
+      ...(AFTER
+        ? [{ type: 'rentals', rentalsTitle: 'Our cars', rentalsDesc: 'All cars come with a driver.', rentalPolicy: 'Pick-up from 8 am. Fuel is extra.' }]
+        : [{ type: 'services', servTitle: 'Cars', services: [{ name: 'Land Cruiser with driver', desc: 'Fuel extra', price: '6,500 ETB per day' }, { name: 'Minibus with driver', desc: 'Up to 11 people', price: '8,000 ETB per day' }] }]),
       contact(5)] },
 ];
 
@@ -145,8 +151,9 @@ try {
         note(k, 'shows generic "Starter Offer / Best Value / Premium Package"', /Starter Offer/.test(body) && /Best Value/.test(body));
         note(k, 'shows invented "500+ customers served"', /500\+/.test(body));
         note(k, 'includes rooms', /No rooms yet|Our rooms|Rooms & booking/.test(body));
-        note(k, 'includes a booking section', /Book an Appointment|Book a time|Book a tour|Book now/i.test(body));
-        note(k, 'includes a gallery', /Gallery|Photos/.test(body));
+        note(k, 'includes a booking section', /Book an Appointment|Book a time|Book a tour|Book now|Book seats|Check a date|Check dates/i.test(body));
+        note(k, 'includes a gallery', /Gallery|Photos|Our place|On the road|Past events|Our cars/.test(body));
+        note(k, 'includes tours with dates, rentals or a date request', /Tours and dates|No tours yet|No vehicles yet|Check a date/.test(body));
         if (sample === 'starter') await page.screenshot({ path: path.join(OUT, `template-${t.replace(/\W+/g, '-').toLowerCase()}-1440.png`) });
       }
     }
@@ -165,11 +172,23 @@ try {
     }
     let serviceId = null;
     if (site.dayTour) {
-      const svc = await api(owner, 'POST', `/api/businesses/${bizId}/services`, { name: 'Coffee farm morning', duration_minutes: 180, capacity: 12, price: 1500 });
+      const svc = await api(owner, 'POST', `/api/businesses/${bizId}/services`, { name: 'Coffee farm morning', duration_minutes: 180, capacity: 12, price: 1500, ...(AFTER ? { start_times: ['09:00', '14:00'] } : {}) });
       note(site.key, 'owner adds a day tour (3 h, 12 places, 1,500 ETB)', svc.status, JSON.stringify(svc.body).slice(0, 160));
       serviceId = svc.body?.service?.id ?? svc.body?.id ?? null;
       const hours = await api(owner, 'PUT', `/api/businesses/${bizId}/availability`, { rules: rules() });
       note(site.key, 'owner sets tour hours', hours.status);
+    }
+    if (AFTER && site.multiDay) {
+      const t = await api(owner, 'POST', `/api/businesses/${bizId}/tours`, { name: '4-day Simien trek', days: 4, price_per_person: 18000, included: 'Guide, scout, cook, park fees', not_included: 'Tips' });
+      note(site.key, 'owner adds a 4-day tour', t.status);
+      for (const [d, seats] of [[14, 8], [28, 8]]) {
+        const dep = await api(owner, 'POST', `/api/businesses/${bizId}/tours/${t.body.tour?.id}/departures`, { start_date: ymd(d), seats });
+        note(site.key, `owner adds a departure in ${d} days with ${seats} seats`, dep.status);
+      }
+    }
+    if (AFTER && site.key === 'carrental') {
+      const v = await api(owner, 'POST', `/api/businesses/${bizId}/rooms`, { kind: 'vehicle', name: 'Land Cruiser with driver', price_per_night: 6500, max_guests: 7, units: 2 });
+      note(site.key, 'owner adds a vehicle rented by the day', v.status);
     }
     if (site.multiDay) {
       const svc = await api(owner, 'POST', `/api/businesses/${bizId}/services`, { name: '4-day Simien trek', duration_minutes: 4 * 24 * 60, capacity: 12, price: 18000 });
@@ -223,7 +242,7 @@ try {
             await page.keyboard.press('Escape');
           }
         }
-        if (site.dayTour || site.multiDay) {
+        if (site.dayTour || (site.multiDay && !AFTER)) {
           const btn = page.getByRole('button', { name: /Book a tour/ }).first();
           const link = page.getByTestId('booking-contact');
           note(site.key, 'booking button opens booking (not contact)', (await btn.count()) > 0 && !(await link.count()));
@@ -255,7 +274,64 @@ try {
             await page.keyboard.press('Escape');
           }
         }
-        if (site.key === 'venue' || site.key === 'carrental' || site.key === 'tour') {
+        if (AFTER && site.key === 'tour') {
+          const card = page.getByTestId('tour-card').first();
+          note(site.key, 'tour card: days, price per person, next dates', ((await card.textContent().catch(() => '')) || '').replace(/\s+/g, ' ').slice(0, 200));
+          await card.getByRole('button', { name: 'Book seats' }).click();
+          const dlg = page.getByRole('dialog').first();
+          await dlg.getByLabel('People').fill('3');
+          note(site.key, 'price for the group before booking', (await dlg.getByTestId('tour-summary').textContent().catch(() => '')) || 'none');
+          note(site.key, 'payment and cancellation rule shown before booking', (await dlg.getByTestId('tour-policy').count()) > 0);
+          await dlg.getByPlaceholder('Full name').fill('Guest Traveller');
+          await dlg.getByPlaceholder('Phone').fill('+251911555888');
+          await dlg.getByPlaceholder('Email').fill(`trek-${tag}@example.test`);
+          await page.screenshot({ path: path.join(OUT, `${site.key}-book-1440.png`) });
+          await dlg.getByRole('button', { name: 'Send booking request' }).click();
+          await page.waitForTimeout(2500);
+          const { rows: [o] } = await pool.query(`SELECT status, total_price, guest_count, to_char(event_date,'YYYY-MM-DD') AS d FROM orders WHERE seller_id=$1 AND product_type='tour' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+          note(site.key, 'tour seats booking stored', o ? `${o.status} · ${o.guest_count} people · ${o.total_price} ETB · leaves ${o.d}` : 'none');
+          await page.keyboard.press('Escape');
+        }
+        if (AFTER && site.key === 'venue') {
+          const form = page.getByTestId('event-request-form');
+          note(site.key, '"Check a date" form shown (F-004)', (await form.count()) > 0);
+          if (await form.count()) {
+            await form.getByLabel('Kind of event').selectOption('Wedding');
+            await form.getByLabel('Event date').fill(ymd(120));
+            await form.getByLabel('Number of guests').fill('300');
+            await form.getByLabel('Name').fill('Guest Couple');
+            await form.getByLabel('Phone').fill('+251911555999');
+            await form.getByLabel('Email').fill(`couple-${tag}@example.test`);
+            await page.screenshot({ path: path.join(OUT, `${site.key}-date-request-1440.png`) });
+            await form.getByRole('button', { name: 'Send request' }).click();
+            await page.waitForTimeout(2500);
+            const { rows: [o] } = await pool.query(`SELECT status, product_title FROM orders WHERE seller_id=$1 AND product_type='event' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            note(site.key, 'date request stored', o ? `${o.status} · ${o.product_title}` : 'none');
+          }
+        }
+        if (AFTER && site.key === 'carrental') {
+          note(site.key, 'vehicle cards shown', await page.getByTestId('vehicle-card').count());
+          const btn = page.getByRole('button', { name: 'Check dates' }).first();
+          if (await btn.count()) {
+            await btn.click();
+            const dlg = page.getByRole('dialog').first();
+            await dlg.locator('#booking-in').fill(ymd(6));
+            await dlg.locator('#booking-out').fill(ymd(9));
+            await page.waitForTimeout(1500);
+            note(site.key, 'price for the rental before booking', (await dlg.getByTestId('booking-summary').textContent().catch(() => '')) || 'none');
+            note(site.key, 'rental rules shown before booking', (await dlg.getByTestId('stay-policy').count()) > 0);
+            await dlg.locator('#booking-name').fill('Guest Driver');
+            await dlg.locator('#booking-phone').fill('+251911555444');
+            await dlg.locator('#booking-email').fill(`car-${tag}@example.test`);
+            await page.screenshot({ path: path.join(OUT, `${site.key}-book-1440.png`) });
+            await dlg.getByRole('button', { name: /Send booking request/ }).click();
+            await page.waitForTimeout(2500);
+            const { rows: [o] } = await pool.query(`SELECT status, total_price, nights, product_type FROM orders WHERE seller_id=$1 AND room_type_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            note(site.key, 'rental request stored', o ? `${o.product_type} · ${o.status} · ${o.nights} days · ${o.total_price} ETB` : 'none');
+            await page.keyboard.press('Escape');
+          }
+        }
+        if (!AFTER && (site.key === 'venue' || site.key === 'carrental' || site.key === 'tour')) {
           const body = (await page.locator('body').innerText()) || '';
           note(site.key, 'a date (or date range) can be asked for', /Event date|Pick-up date|Start date|Departure/i.test(body));
           const req = page.getByRole('button', { name: /^(Request|Buy Now|Get Quote)$/ }).first();

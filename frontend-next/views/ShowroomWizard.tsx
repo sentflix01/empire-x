@@ -242,7 +242,8 @@ function ShowroomWizard() {
   const healthStarterOn = useFeatureFlag('health-starter-content', true);
   const beautyStarterOn = useFeatureFlag('beauty-starter-content', true);
   const foodStarterOn = useFeatureFlag('food-starter-content', true);
-  const sampleOptions = useMemo<SampleOptions>(() => ({ commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn }), [commerceStarterOn, healthStarterOn, beautyStarterOn, foodStarterOn]);
+  const hospitalityStarterOn = useFeatureFlag('hospitality-starter-content', true);
+  const sampleOptions = useMemo<SampleOptions>(() => ({ commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn }), [commerceStarterOn, healthStarterOn, beautyStarterOn, foodStarterOn, hospitalityStarterOn]);
   const [previewMode, setPreviewMode] = useState<"mobile" | "tablet">("tablet");
 
   const scrollRef = useRef<HTMLDivElement>(null);

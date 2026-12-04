@@ -11,6 +11,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'feed_ticker',
     // catering request with event date and guests (Food & Beverage audit F-006)
     'catering',
+    // venue "Check a date" request (Hospitality & Tourism audit F-004)
+    'event_request',
   ]),
   premium: Object.freeze([
     'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',
@@ -18,6 +20,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'before_after', 'job_openings',
     // rooms with an availability calendar (migrate90)
     'rooms',
+    // tours with departure dates and vehicle rentals by day (Hospitality & Tourism audit F-002, F-005)
+    'tours', 'rentals',
   ]),
   pro: Object.freeze([
     'caseStudies', 'partners', 'awards', 'industries',

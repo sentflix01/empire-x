@@ -40,7 +40,7 @@ import { checkDate, freeSlots, freeStaffSlots, staffForService, UTC_OFFSET, type
 
 const router = Router({ mergeParams: true });
 
-const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours, is_free';
+const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours, is_free, start_times';
 const MAX_STAFF = 30;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -115,6 +115,16 @@ function serviceFields(body: Record<string, unknown>, partial: boolean): Record<
     const n = Number(body.deposit_hold_hours);
     if (!Number.isInteger(n) || n < 1 || n > 24) return { error: 'Hold the time for 1 to 24 hours' };
     out.deposit_hold_hours = n;
+  }
+  if (body.start_times !== undefined) {
+    // Fixed start times for a day tour or activity (Hospitality audit F-003): up to 12 'HH:MM'; empty = every step.
+    if (body.start_times === null || (Array.isArray(body.start_times) && body.start_times.length === 0)) out.start_times = null;
+    else {
+      if (!Array.isArray(body.start_times) || body.start_times.length > 12) return { error: 'Add up to 12 start times' };
+      const times = [...new Set(body.start_times.map((t) => String(t).trim()))];
+      if (times.some((t) => !TIME_RE.test(t))) return { error: 'Start times must look like 09:00' };
+      out.start_times = times.sort();
+    }
   }
   const price = out.price as number | null | undefined;
   const deposit = out.deposit_amount as number | null | undefined;
@@ -250,6 +260,7 @@ router.get('/services/:serviceId/slots', optionalAuth, async (req: Request, res:
       `SELECT ${SERVICE_COLUMNS} FROM appointment_services WHERE id=$1 AND business_id=$2`, [req.params.serviceId, req.params.businessId],
     );
     if (!rows.length || !rows[0].active) { apiError.notFound(res, 'Service not found'); return; }
+    if (!(await isEnabled('fixed_start_times', req.user?.id ?? null))) rows[0].start_times = null;
     res.set('Cache-Control', 'no-store');
     const staff = await isEnabled('appointment_staff', req.user?.id ?? null) ? await staffForService(pool, rows[0].id) : [];
     if (staff.length) {

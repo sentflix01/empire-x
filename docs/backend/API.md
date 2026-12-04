@@ -607,6 +607,27 @@ On the direct-order flow (`backend/routes/directOrders.ts`, `backend/lib/menuOrd
   across overlapping bookings (seats for tables).
 - `GET/PUT /api/businesses/:businessId/delivery` also carry `order_prep_minutes` (0–1440).
 
+### Tours, date requests, rentals and fixed start times (Hospitality & Tourism audit 2026-12-04)
+Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/routes/directOrders.ts`, migrate98:
+- `GET /api/businesses/:businessId/tours` (flag `tour_departures`): active tours (`name, description, itinerary, included,
+  not_included, photo_url, days` 1–60, `price_per_person, currency`) with upcoming active departures
+  `{ id, start_date, seats_left }`; the owner also sees hidden tours, closed and past dates, and seats and booked counts.
+- `POST /tours`, `PUT /tours/:tourId`, `DELETE /tours/:tourId`: owner or admin; a tour with bookings is hidden instead
+  of deleted. `POST /tours/:tourId/departures { start_date, seats 1–500 }` (one per date), `PUT …/departures/:id`
+  (`seats` never below those booked, **422**; `active`), `DELETE …/departures/:id` (closed instead when it has bookings).
+- `POST /api/direct-orders/tour-bookings { departure_id, people 1–50, buyer_*, notes? }`: a `requested` order,
+  `product_type: 'tour'`, `tour_departure_id`, `event_date` = the departure date, `guest_count` = people,
+  `total_price` = price per person × people, held 48 hours like rooms. Seats are counted under a row lock:
+  **409 `SEATS_UNAVAILABLE`** with `seats_left`; a closed departure is **404**, one already left is **422**.
+- `POST /api/direct-orders/event-request` (flag `date_requests`) `{ showroom_id, event_date, guest_count, event_type
+  (Wedding · Engagement · Birthday · Meeting or conference · Holiday party · Other), details?, buyer_* }`: only for a
+  published site with an `event_request` section; a `requested` order, `product_type: 'event'`, priced by the owner.
+- Rooms take `kind` (`room` · `vehicle`, set on create only): `GET /api/businesses/:businessId/rooms?kind=vehicle`;
+  creating a vehicle needs the flag `rentals_by_day`. `POST /api/direct-orders/bookings` on a vehicle is a
+  `product_type: 'rental'` order priced per day (pick-up to return), with the same 48-hour hold and no double-booking.
+- Services take `start_times` (up to 12 `HH:MM`, sorted, no repeats; `null` or `[]` clears them). With the flag
+  `fixed_start_times` on, slots start only at those times inside the hours.
+
 ### Gift cards and packages (Beauty & Personal Care audit 2026-11-28, flag `gift_cards`)
 Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftCards.ts`):
 - `GET /gift-offers`: public, active offers (`kind` `gift_card` with `value`, or `package` with `visits` and an optional

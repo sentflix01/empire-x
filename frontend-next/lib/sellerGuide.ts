@@ -21,10 +21,12 @@ export interface GuidePage {
 }
 
 export const GUIDE_STATUS = 'Draft – awaiting legal review';
-export const GUIDE_UPDATED = '29 November 2026';
+export const GUIDE_UPDATED = '4 December 2026';
 export const NOT_LEGAL_ADVICE = 'This guide explains the rules in plain words. It is not legal advice: if you are unsure, ask a lawyer or the authority that licenses your business.';
 
 const S = {
+  nbe: { label: 'National Bank of Ethiopia: foreign exchange directives (FXD/56/2018 and later)', url: 'https://nbe.gov.et/' },
+  mot: { label: 'Ministry of Tourism: licences and hotel star grading', url: 'https://www.mot.gov.et/' },
   p1112: { label: 'Food and Medicine Administration Proclamation No. 1112/2019 (EFDA)', url: 'https://www.efda.gov.et/wp-content/uploads/2020/06/Food-and-Medicine-Administration-Proclamation-1112.pdf' },
   efdaAds: { label: 'EFDA guideline for control of advertising and promotion (2024)', url: 'https://www.eris.efda.gov.et/assets/pdf/2024.01.11%20Guideline%20for%20control%20of%20advertising%20and%20promotion.pdf' },
   p759: { label: 'Advertisement Proclamation No. 759/2012 (summary)', url: 'https://leap.unep.org/en/countries/et/national-legislation/advertisement-proclamation-no-7592012' },
@@ -123,6 +125,21 @@ const PAGES: Array<Omit<GuidePage, 'slug' | 'title' | 'version'>> = [
     mustDo: ['Do not list prescription-only medicines for online order.', 'Sell only registered products from a licensed pharmacy.'],
     platformDoes: ['Templates never make claims about medicines.'],
     sources: [S.p1112, S.efdaAds] },
+  { topic: 'tourism',
+    rule: 'Tour operators, guides and hotels are licensed by the Ministry of Tourism, which also gives hotels their star grade for a set period. Prices are in birr; only businesses the National Bank allows may take foreign currency, and only from foreign guests.',
+    mustDo: [
+      'Offer only the services your licence covers, and show your licence number if you have one.',
+      'Claim a star grade only if the Ministry gave it to you and it is still valid; never write "5-star" as a slogan.',
+      'Say whether your prices include VAT and the service charge.',
+      'Show prices in birr. If you may take foreign currency, say "USD accepted from foreign guests" in your text; do not ask local guests to pay in foreign currency.',
+      'Keep the departure dates, seats and rooms you publish up to date, and say how cancellations work.',
+    ],
+    platformDoes: [
+      'Holds rooms, seats and vehicles for 48 hours while you confirm, and never lets two guests book the last one.',
+      'Warns you when you type a star grade, so you can check it is yours.',
+      'Never asks guests for passport or ID numbers.',
+    ],
+    sources: [S.mot, S.nbe, S.p759] },
   { topic: 'payments',
     rule: 'Customers pay you directly, by transfer, on collection or on delivery. Nodbusiness never receives their money.',
     mustDo: ['Keep your payment details correct.', 'Confirm a payment in Orders only when you have it.', 'Deliver what was paid for, or return the money.'],

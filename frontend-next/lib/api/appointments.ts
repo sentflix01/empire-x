@@ -14,6 +14,8 @@ export interface AppointmentService {
   deposit_amount?: number | null; deposit_hold_hours?: number;
   /** Food audit F-005: a free booking (a table), confirmed straight away. */
   is_free?: boolean;
+  /** Hospitality audit F-003: fixed start times ('09:00'); empty = any time in the hours. */
+  start_times?: string[] | null;
   /** Beauty audit F-003: who does this service (display names only); empty = no choice. */
   staff?: StaffChoice[];
 }

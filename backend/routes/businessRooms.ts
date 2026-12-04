@@ -19,6 +19,7 @@ import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { HOLDS_ROOMS_SQL } from '../lib/roomAvailability';
 import { ROOM_COLUMNS, dateRange, isOwnerOrAdmin, publicRoom, roomFields } from '../lib/roomTypes';
+import { isEnabled } from '../lib/featureFlags';
 
 const router = Router({ mergeParams: true });
 // :businessId comes from the mount path, where router.param does not fire.
@@ -38,9 +39,11 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     const access = await getBusinessSubscriptionAccess(businessId);
     const owner = isOwnerOrAdmin(req, access?.ownerId);
     if (!owner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
+    // ?kind=room | vehicle (rentals by day, Hospitality audit F-005); none = all.
+    const kind = req.query.kind === 'room' || req.query.kind === 'vehicle' ? req.query.kind : null;
     const { rows } = await pool.query(
-      `SELECT ${ROOM_COLUMNS} FROM room_types WHERE business_id = $1 ${owner ? '' : 'AND active'} ORDER BY sort_order, created_at`,
-      [businessId],
+      `SELECT ${ROOM_COLUMNS} FROM room_types WHERE business_id = $1 ${owner ? '' : 'AND active'} AND ($2::text IS NULL OR kind = $2) ORDER BY sort_order, created_at`,
+      [businessId, kind],
     );
     res.json({ rooms: rows.map(publicRoom) });
   } catch (err) {
@@ -54,6 +57,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
   if ('error' in fields) { apiError.validationError(res, fields.error as string); return; }
   try {
     if (!(await ownedBusiness(req, res))) return;
+    if (fields.kind === 'vehicle' && !(await isEnabled('rentals_by_day', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Rentals by day are not available right now', code: 'FEATURE_OFF' }); return;
+    }
     const { rows: [count] } = await pool.query('SELECT COUNT(*)::int AS n FROM room_types WHERE business_id = $1', [req.params.businessId]);
     if (count.n >= 50) { res.status(409).json({ error: 'A business can list up to 50 room types' }); return; }
     const keys = Object.keys(fields);

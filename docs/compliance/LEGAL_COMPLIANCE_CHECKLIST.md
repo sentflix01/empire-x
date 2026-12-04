@@ -29,6 +29,11 @@ offers, newsletters, food labels, property, pharmacy and payments. Each topic li
 Confirmations are stored per business, topic and guide version (`publish_acknowledgements`).
 **Status: guide pages drafted, awaiting legal review.** Decision: `project-brain/DECISIONS.md` 2026-11-30.
 
+**Tourism (4 Dec 2026):** the topic "Hotels, tours and travel" (`/guide/tourism`) covers tourism licences, star
+grading (owners are warned when they type star wording such as "5-star") and the NBE rule that prices are shown and
+charged in birr. **Status: draft, awaiting legal review; the NBE and Ministry of Tourism links still need checking.**
+Decision: `project-brain/DECISIONS.md` 2026-12-04.
+
 ### Payment Compliance (NBE)
 - Wallet operations may require NBE Payment Instrument Issuer license for balances above ETB 5,000
 - KYC (Know Your Customer) required for wallet top-ups above NBE thresholds

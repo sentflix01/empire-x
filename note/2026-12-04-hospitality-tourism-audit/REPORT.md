@@ -4,7 +4,7 @@
 **Scope:** the 30 Hospitality & Tourism types (4 subcategories)
 **Environment:** local stack, Chromium at 1440 and 375 px
 **Same method as:** the Business & Commerce, Health, Beauty and Food audits in `note/`
-**Also in this folder:** [findings/](findings/) (F-001 to F-009), [research/market-and-rules.md](research/market-and-rules.md)
+**Also in this folder:** [findings/](findings/) (F-001 to F-009), [research/market-and-rules.md](research/market-and-rules.md), [IMPLEMENTATION.md](IMPLEMENTATION.md) (what was built, after-run)
 
 **Two kinds of builder** (standing rule, `project-brain/DECISIONS.md`):
 - **A. No-code owner:** a guesthouse, tour operator, venue or rental using a template or builder sections. Implemented in this batch.
@@ -86,3 +86,15 @@ Hospitality sells **dates**: nights in a room, seats on a departure, a day at a 
    - a stay policy in the booking sheet
    - fixed start times for day tours
    - the tourism publish topic, with a "5-star" wording warning
+
+## 7. After (4 Dec 2026)
+
+Built for builder A as decided above; details and the after-run in [IMPLEMENTATION.md](IMPLEMENTATION.md)
+(`evidence/after/`).
+
+| Subcategory | Before | After |
+|---|---|---|
+| Stays & Venues | 2 / 3 | 4 / 4 |
+| Guided & Cultural Tours | 2 / 1 | 4 / 4 |
+| Adventure & Outdoor | 2 / 2 | 3 / 4 |
+| Travel Services | 2 / 1 | 3 / 3 |

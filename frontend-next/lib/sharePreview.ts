@@ -152,6 +152,16 @@ export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Butcher Shop': 'Store', 'Fish Market': 'Store', 'Honey & Organic': 'GroceryStore', 'Spice Shop': 'Store', 'Snacks Brand': 'Store',
   'Beverage Distributor': 'WholesaleStore', 'Coffee Export': 'WholesaleStore', 'Oil Distributor': 'WholesaleStore', 'Bottled Water': 'Store',
   'Ice Supply': 'Store', 'Restaurant Supply': 'WholesaleStore',
+  // Hospitality & Tourism (audit 2026-12-04, F-007).
+  'Hotel & Guesthouse': 'Hotel', 'Resort & Spa': 'Resort', 'Eco-Lodge': 'LodgingBusiness', 'Bed & Breakfast': 'BedAndBreakfast',
+  'Hostel': 'Hostel', 'Campground': 'Campground', 'Safari Lodge': 'LodgingBusiness', 'Desert Camp': 'Campground',
+  'Wedding Venue': 'EventVenue', 'Hotel Restaurant': 'Restaurant',
+  'Tour Operator': 'TravelAgency', 'Cultural Guide': 'TravelAgency', 'Historical Tour': 'TravelAgency', 'Coffee Tour': 'TravelAgency',
+  'Photo Tour': 'TravelAgency', 'Bird Watching': 'TravelAgency', 'Pilgrimage Tour': 'TravelAgency',
+  'Balloon Tour': 'TravelAgency', 'Horse Riding': 'SportsActivityLocation', 'Bike Tour': 'TravelAgency', 'Lake Cruise': 'TravelAgency',
+  'Rafting': 'SportsActivityLocation', 'Helicopter Tour': 'TravelAgency', 'Mountain Climb': 'TravelAgency',
+  'Tourist Info': 'TouristInformationCenter', 'Tourist Car Rental': 'AutoRental', 'Travel Insurance': 'InsuranceAgency',
+  'Visa Service': 'TravelAgency', 'Airport Greet': 'TravelAgency', 'Souvenir Shop': 'Store',
 };
 
 /** LocalBusiness (or a subtype) with the public place details a visitor can already see. */
