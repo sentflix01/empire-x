@@ -121,7 +121,7 @@ function Departures({ businessId, tour, onChange }: { businessId: string; tour: 
       <form onSubmit={add} className="flex flex-wrap items-end gap-2">
         <div className="space-y-1">
           <Label htmlFor={`dep-date-${tour.id}`}>Departure date</Label>
-          <Input id={`dep-date-${tour.id}`} type="date" min={todayDay()} max={addDays(todayDay(), 365)} value={date} onChange={(e) => setDate(e.target.value)} className="h-10" />
+          <Input id={`dep-date-${tour.id}`} type="date" min={first} max={addDays(todayDay(), 365)} value={date} onChange={(e) => setDate(e.target.value)} className="h-10" />
         </div>
         <div className="space-y-1">
           <Label htmlFor={`dep-seats-${tour.id}`}>Seats</Label>

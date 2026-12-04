@@ -10,7 +10,9 @@ import { apiErrorMessage } from '@/lib/apiErrorMessage';
 interface Props {
   order: { id: string; quantity: number; currency?: string; listed_price_text?: string | null; business_id?: string | null;
     /** Room bookings: the per-night price the guest saw, and the stay length. */
-    unit_price?: number | string | null; nights?: number | null };
+    unit_price?: number | string | null; nights?: number | null;
+    /** 'tour' is priced per person, 'rental' per day, 'room' per night. */
+    product_type?: string | null };
   onUpdated: (order: Record<string, unknown>) => void;
 }
 
@@ -18,18 +20,21 @@ interface Props {
  * The seller's answer to a "Request to order": set the unit price (the buyer
  * can then pay) or decline. The listed price from the website is shown for
  * reference only. For a room booking the price is per night and starts at
- * the room's price; the total is price × nights × rooms.
+ * the room's price; the total is price × nights × rooms. A car rental is the
+ * same per day, and a tour seat booking per person (Hospitality review).
  */
 export default function RequestPricing({ order, onUpdated }: Props) {
   const isStay = Number(order.nights) > 0;
-  const [price, setPrice] = useState(isStay && Number(order.unit_price) > 0 ? String(Number(order.unit_price)) : '');
+  const isTour = order.product_type === 'tour';
+  const perUnit = isTour ? 'person' : order.product_type === 'rental' ? 'day' : isStay ? 'night' : null;
+  const [price, setPrice] = useState(perUnit && Number(order.unit_price) > 0 ? String(Number(order.unit_price)) : '');
   const [busy, setBusy] = useState<'price' | 'decline' | null>(null);
   const [needsAccount, setNeedsAccount] = useState(false);
   const unit = Number(price);
   const valid = Number.isFinite(unit) && unit > 0;
   const currency = order.currency ?? 'ETB';
   const multiplier = order.quantity * (isStay ? Number(order.nights) : 1);
-  const unitLabel = isStay ? 'Price per night' : 'Price per item';
+  const unitLabel = perUnit ? `Price per ${perUnit}` : 'Price per item';
 
   const setOrderPrice = async () => {
     if (!valid || busy) return;
@@ -63,7 +68,7 @@ export default function RequestPricing({ order, onUpdated }: Props) {
   return (
     <div className="w-full space-y-2 rounded-xl border border-primary/30 bg-primary-subtle/60 p-3 text-sm">
       <p className="text-foreground">
-        {isStay ? 'Confirm this booking at the price per night, or lower it' : 'Set the price to confirm this request'}{order.listed_price_text ? <> (your website lists <strong>{order.listed_price_text}</strong>)</> : null}.
+        {perUnit ? `Confirm this booking at the price per ${perUnit}, or lower it` : 'Set the price to confirm this request'}{order.listed_price_text ? <> (your website lists <strong>{order.listed_price_text}</strong>)</> : null}.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-1.5">

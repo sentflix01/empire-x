@@ -1463,12 +1463,16 @@ router.get('/:id/receipt', requireAuth, async (req: Request, res: Response) => {
 /** Expires direct orders not confirmed in time and releases their stock. */
 export async function expireStaleDirectOrders(): Promise<number> {
   const { rows } = await pool.query(
-    `UPDATE orders SET status='expired', updated_at=NOW()
-      WHERE payment_provider='direct' AND payment_expires_at < NOW()
-        AND (status IN ('requested','awaiting_payment','payment_reported')
-             -- A booking paid at the visit that was not marked attended or no-show a day after its time (Beauty audit F-004).
-             OR (product_type='appointment' AND status='confirmed' AND deposit_amount IS NULL))
-      RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+    // `prev` keeps the status before the update, so the message can say what was missing.
+    `WITH prev AS (
+       SELECT id, status FROM orders
+        WHERE payment_provider='direct' AND payment_expires_at < NOW()
+          AND (status IN ('requested','awaiting_payment','payment_reported')
+               -- A booking paid at the visit that was not marked attended or no-show a day after its time (Beauty audit F-004).
+               OR (product_type='appointment' AND status='confirmed' AND deposit_amount IS NULL))
+        FOR UPDATE),
+     upd AS (UPDATE orders SET status='expired', updated_at=NOW() WHERE id IN (SELECT id FROM prev) RETURNING ${PUBLIC_ORDER_COLUMNS})
+     SELECT upd.*, prev.status AS prev_status FROM upd JOIN prev USING (id)`,
   );
   if (!rows.length) return 0;
   await releaseOrderInventory(pool as never, rows.map((r) => String(r.id))).catch((err) => logger.error({ err }, 'release stock for expired orders failed'));
@@ -1490,6 +1494,15 @@ export async function expireStaleDirectOrders(): Promise<number> {
       // A menu order not marked paid a few hours after its ready time (Food audit F-002; review 2026-11-29).
       void notifyUser(String(order.seller_id), `Order closed: ${String(order.product_title)}`, 'It was not marked paid within 6 hours of its ready time. If it was collected, you can still find it under closed orders.', '/orders');
       void notifyUser(order.buyer_id as string | null, `Order closed: ${String(order.product_title)}`, 'The business did not confirm this order in time.', '/orders');
+      continue;
+    }
+    if (order.prev_status === 'requested' && ['room', 'rental', 'tour'].includes(String(order.product_type))) {
+      // A room, rental or tour request the business did not answer within its hold (Hospitality review 2026-12-04).
+      const what = order.product_type === 'tour' ? 'seats' : order.product_type === 'rental' ? 'vehicle' : 'room';
+      void notifyUser(String(order.seller_id), `Request closed: ${String(order.product_title)}`, `It was not confirmed within ${ROOM_REQUEST_HOLD_HOURS} hours, so the ${what} ${what === 'seats' ? 'are' : 'is'} free again.`, '/orders');
+      void notifyUser(order.buyer_id as string | null, `Request closed: ${String(order.product_title)}`, 'The business did not confirm in time. Nothing was charged.', '/orders');
+      void emailBuyer(order, `Request closed: ${String(order.product_title)}`,
+        `<p>Your request for ${escapeHtml(order.product_title)} was closed because the business did not confirm it within ${ROOM_REQUEST_HOLD_HOURS} hours. Nothing was charged; you can send a new request.</p>`);
       continue;
     }
     void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');

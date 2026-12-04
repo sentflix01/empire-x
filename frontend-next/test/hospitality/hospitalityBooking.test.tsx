@@ -19,6 +19,7 @@ import ToursSection from '@/components/tours/ToursSection';
 import RoomsSection from '@/components/rooms/RoomsSection';
 import BookingSheet from '@/components/rooms/BookingSheet';
 import CateringSection from '@/components/food/CateringSection';
+import RequestPricing from '@/components/orders/RequestPricing';
 import { parseStartTimes } from '@/components/appointments/AppointmentSetupManager';
 import { riskyPhrases, topicsFor } from '@/lib/contentRules';
 import { guideBySlug } from '@/lib/sellerGuide';
@@ -164,5 +165,20 @@ describe('tourism publish rules (F-008)', () => {
     expect(text).toMatch(/star grade/i);
     expect(text).toMatch(/VAT/);
     expect(text).toMatch(/foreign/i);
+  });
+});
+
+describe('owner confirms a hospitality request (review 2026-12-04)', () => {
+  it('a tour request is priced per person and starts at the tour price', () => {
+    render(<RequestPricing order={{ id: 'o1', quantity: 3, currency: 'ETB', unit_price: '18000', nights: null, product_type: 'tour', listed_price_text: '18,000 ETB per person' }} onUpdated={() => {}} />);
+    expect(screen.getByText(/Confirm this booking at the price per person/)).toBeTruthy();
+    expect((screen.getByPlaceholderText('Price per person (ETB)') as HTMLInputElement).value).toBe('18000');
+    expect(screen.getByText('Total 54,000 ETB')).toBeTruthy();
+  });
+
+  it('a car rental is priced per day, not per night', () => {
+    render(<RequestPricing order={{ id: 'o2', quantity: 1, currency: 'ETB', unit_price: '6500', nights: 3, product_type: 'rental' }} onUpdated={() => {}} />);
+    expect(screen.getByPlaceholderText('Price per day (ETB)')).toBeTruthy();
+    expect(screen.getByText('Total 19,500 ETB')).toBeTruthy();
   });
 });

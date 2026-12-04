@@ -610,10 +610,10 @@ On the direct-order flow (`backend/routes/directOrders.ts`, `backend/lib/menuOrd
 ### Tours, date requests, rentals and fixed start times (Hospitality & Tourism audit 2026-12-04)
 Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/routes/directOrders.ts`, migrate98:
 - `GET /api/businesses/:businessId/tours` (flag `tour_departures`): active tours (`name, description, itinerary, included,
-  not_included, photo_url, days` 1–60, `price_per_person, currency`) with upcoming active departures
+  not_included, photo_url, days` 1–60, `price_per_person, currency`) with active departures from tomorrow on
   `{ id, start_date, seats_left }`; the owner also sees hidden tours, closed and past dates, and seats and booked counts.
 - `POST /tours`, `PUT /tours/:tourId`, `DELETE /tours/:tourId`: owner or admin; a tour with bookings is hidden instead
-  of deleted. `POST /tours/:tourId/departures { start_date, seats 1–500 }` (one per date), `PUT …/departures/:id`
+  of deleted. `POST /tours/:tourId/departures { start_date (tomorrow to 365 days ahead), seats 1–500 }` (one per date), `PUT …/departures/:id`
   (`seats` never below those booked, **422**; `active`), `DELETE …/departures/:id` (closed instead when it has bookings).
 - `POST /api/direct-orders/tour-bookings { departure_id, people 1–50, buyer_*, notes? }`: a `requested` order,
   `product_type: 'tour'`, `tour_departure_id`, `event_date` = the departure date, `guest_count` = people,

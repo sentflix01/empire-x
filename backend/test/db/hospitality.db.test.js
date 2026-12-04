@@ -57,6 +57,8 @@ describe('tours with departure dates (F-002)', () => {
 
     const url = `/api/businesses/${bizId}/tours/${tour.id}/departures`;
     expect((await request(app).post(url).set(auth(owner)).send({ start_date: day(-1), seats: 10 })).status).toBe(422);
+    // Today is too late: travellers book from the day before (review 2026-12-04).
+    expect((await request(app).post(url).set(auth(owner)).send({ start_date: day(0), seats: 10 })).status).toBe(422);
     expect((await request(app).post(url).set(auth(owner)).send({ start_date: day(20), seats: 0 })).status).toBe(422);
     const d = await request(app).post(url).set(auth(owner)).send({ start_date: day(20), seats: 5 });
     expect(d.status).toBe(201);
@@ -95,6 +97,24 @@ describe('tours with departure dates (F-002)', () => {
     await pool.query(`UPDATE orders SET status='cancelled' WHERE tour_departure_id=$1 AND guest_count=2 AND buyer_name='Traveller 1'`, [dep.id]);
     const res = await request(app).get(`/api/businesses/${bizId}/tours`);
     expect(res.body.tours[0].departures[0].seats_left).toBe(3);
+  });
+
+  it('an unanswered request closes after its hold, frees the seats and says so (review 2026-12-04)', async () => {
+    const { expireStaleDirectOrders } = require('../../routes/directOrders');
+    const { rows: [held] } = await pool.query(
+      `UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute'
+        WHERE tour_departure_id=$1 AND status='requested' RETURNING id, product_title`, [dep.id]);
+    expect(await expireStaleDirectOrders()).toBeGreaterThanOrEqual(1);
+    const { rows: [row] } = await pool.query('SELECT status FROM orders WHERE id=$1', [held.id]);
+    expect(row.status).toBe('expired');
+    let notes = [];
+    for (let i = 0; i < 20 && !notes.length; i += 1) { // notifications are sent after the update, without waiting
+      ({ rows: notes } = await pool.query('SELECT title, body FROM notifications WHERE user_id=$1 AND title=$2', [owner.id, `Request closed: ${held.product_title}`]));
+      if (!notes.length) await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(notes[0].body).toMatch(/not confirmed within 48 hours, so the seats are free again/);
+    const res = await request(app).get(`/api/businesses/${bizId}/tours`);
+    expect(res.body.tours[0].departures[0].seats_left).toBe(5);
   });
 
   it('a departure with bookings is closed, not deleted', async () => {

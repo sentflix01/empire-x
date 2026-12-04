@@ -74,21 +74,22 @@ export function departureDate(value: unknown, now = new Date()): string | { erro
   const day = parseDay(value);
   if (!day) return { error: 'Choose the departure date (YYYY-MM-DD)' };
   const first = today(now);
-  if (day < first) return { error: 'The departure date cannot be in the past' };
+  // Travellers book from the day before at the latest (POST /tour-bookings), so today is too late.
+  if (day <= first) return { error: 'The departure date must be tomorrow or later' };
   if (daysBetween(first, day) > MAX_DAYS_AHEAD) return { error: `Departures can be added up to ${MAX_DAYS_AHEAD} days ahead` };
   return day;
 }
 
 export interface DepartureRow { id: string; tour_id: string; start_date: string; seats: number; active: boolean; booked: number; seats_left: number }
 
-/** Departures of the given tours with seats booked and left; `upcoming` keeps today and later only. */
+/** Departures of the given tours with seats booked and left; `upcoming` keeps those a traveller can still book (from tomorrow, as POST /tour-bookings). */
 export async function departuresFor(db: Queryable, tourIds: string[], upcoming: boolean): Promise<DepartureRow[]> {
   if (!tourIds.length) return [];
   const { rows } = await db.query(
     `SELECT d.id, d.tour_id, to_char(d.start_date, 'YYYY-MM-DD') AS start_date, d.seats, d.active,
             COALESCE((SELECT SUM(o.guest_count) FROM orders o WHERE o.tour_departure_id = d.id AND ${HOLDS_ROOMS_SQL}), 0)::int AS booked
        FROM tour_departures d
-      WHERE d.tour_id = ANY($1::uuid[]) ${upcoming ? 'AND d.start_date >= $2::date' : ''}
+      WHERE d.tour_id = ANY($1::uuid[]) ${upcoming ? 'AND d.start_date > $2::date' : ''}
       ORDER BY d.start_date`,
     upcoming ? [tourIds, today()] : [tourIds],
   );

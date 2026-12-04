@@ -14,7 +14,7 @@ import SafeImage from '@/components/ui/SafeImage';
 import { listTours, type Tour } from '@/lib/api/tours';
 import { useAuth } from '@/lib/AuthContext';
 import { fillForWhiteText } from '@/lib/contrast';
-import { formatDay } from '@/lib/roomDates';
+import { formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import TourBookingSheet from './TourBookingSheet';
 
@@ -65,7 +65,8 @@ export default function ToursSection({ sectionIndex, title, description, policy,
         ) : (
           <ul className="grid gap-4">
             {tours.map((tour) => {
-              const next = tour.departures.filter((d) => d.seats_left > 0).slice(0, 4);
+              // The owner's list also holds closed and past dates; show only those a traveller could book.
+              const next = tour.departures.filter((d) => d.seats_left > 0 && d.active !== false && d.start_date > todayDay()).slice(0, 4);
               return (
                 <li key={tour.id} data-testid="tour-card" className="rounded-2xl border border-border/50 bg-card overflow-hidden sm:flex">
                   <div className="relative aspect-[16/9] sm:aspect-auto sm:w-48 shrink-0 bg-secondary/50 flex items-center justify-center">
