@@ -39,7 +39,8 @@
 ---
 
 ### TD-022: Persistent backup storage (R2 or Supabase)
-**Status:** Not started — HIGH priority before real users  
+**Status:** Code fixed 2026-12-04; needs the backup bucket configured on Render  
+**Resolution:** Backups now go to a separate private bucket (`BACKUP_R2_BUCKET_NAME`). The script refuses the public uploads bucket, records local-only dumps as `not_durable` (so the stale-backup alert fires), prunes R2 by retention while keeping the newest 3, verifies the uploaded size, and claims each run so only one instance dumps. The fix described below was unsafe: it would have stored dumps in the public uploads bucket. Remaining step: create the bucket and set the variables (see `docs/operations/BACKUPS.md`).  
 **Problem:** Daily backups run via `pg_dump` inside the Render container and save to `/app/backups/` (local disk). Render free tier has **no persistent disk** — all local files are lost on every redeploy.  
 **Fix:** Configure Cloudflare R2 for backup storage: add `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` to Render env vars. The backup script already supports R2 — no code changes needed.  
 **Impact:** Data loss if database needs recovery after a redeploy.
@@ -63,7 +64,8 @@
 ---
 
 ### TD-026: Rate limiting is per-instance only (in-memory)
-**Status:** Known limitation — acceptable for current single-instance Render deployment  
+**Status:** Fixed 2026-12-04  
+**Resolution:** `backend/lib/rateLimitStore.ts` keeps counts in Redis (INCR + PEXPIRE in one MULTI, no Lua scripts, so no SCRIPT LOAD cost) and falls back to per-instance memory counting when Redis is missing, over quota or failing. `RATE_LIMIT_STORE` picks the scope: `auth` (default: sign-in, sign-up, password, MFA and coupon limiters), `all` (also the global `/api` limiter), or `memory`. The global limiter stays in memory by default to protect the Upstash free-tier quota. Tests: `backend/test/rateLimitStore.test.js`. Still open: limits are per client address, which many users can share behind mobile-carrier NAT.  
 **File:** `backend/index.ts` — `buildRateLimitStore()` function  
 **Problem:** `buildRateLimitStore()` always returns `undefined`, so `express-rate-limit` uses an in-memory store. Per-IP rate limits (login 20/15min, register 20/15min, forgot-password 5/15min, etc.) do NOT aggregate across multiple backend instances. A distributed brute-force attack hitting different instances could bypass the limits. Rate limiting is also entirely disabled in dev (`skip: () => isDev`).  
 **Fix when needed:** Switch to `rate-limit-redis` store using the existing Upstash connection. The `buildRateLimitStore(prefix)` function signature is already abstracted for this — replace `return undefined` with `return new RedisStore({ prefix, sendCommand: (...args) => redis.call(...args) })`. Import and conditional on Redis availability.  

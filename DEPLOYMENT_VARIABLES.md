@@ -146,6 +146,8 @@ Migration 39 adds `users.is_demo` and marks the built-in demo accounts plus exis
 |---|---|---|
 | `BACKUP_RETENTION_DAYS` | `14` | Days to keep pg_dump backups in R2 |
 | `BACKUP_SCHEDULE_ENABLED` | `true` | Set to `true` in production |
+| `BACKUP_R2_BUCKET_NAME` | `nodbusiness-db-backups` | Required for durable backups. A separate **private** bucket, not the public uploads bucket |
+| `BACKUP_R2_ACCESS_KEY_ID` / `BACKUP_R2_SECRET_ACCESS_KEY` | R2 token for the backup bucket only | Optional; default to the `R2_*` keys |
 
 ### Telegram Bot (Optional — DevOps Alerts)
 

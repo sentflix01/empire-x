@@ -75,6 +75,7 @@ Set at: Render → nodbusiness-backend → Environment
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
 | `REDIS_URL` | `rediss://default:TOKEN@stirring-squid-289591.upstash.io:6379` | No* | *Highly recommended. Without Redis: no rate limiting, no JWT revocation, no queues, no Socket.IO scaling. App still works but degraded. |
+| `RATE_LIMIT_STORE` | `auth` | No | Which rate limiters share counts through Redis across instances: `auth` (default: sign-in, sign-up, password, MFA, coupon limiters), `all` (also the global `/api` limiter; one Redis command per API request), `memory` (none). Without Redis every limiter counts per instance. |
 | `REDIS_TLS_REJECT_UNAUTHORIZED` | `true` or `false` | No | Default `false` for Redis lib, `true` for Socket.IO adapter. Upstash uses valid certs — both work. |
 | `UPSTASH_REDIS_REST_URL` | `https://stirring-squid-289591.upstash.io` | No | Upstash REST API URL. Not used by the backend directly (only used if you use Upstash REST client). |
 | `UPSTASH_REDIS_REST_TOKEN` | Token string | No | Not used by backend directly. |
@@ -184,6 +185,10 @@ and monthly interval before checkout.
 |---|---|---|---|
 | `BACKUP_RETENTION_DAYS` | `14` | No | How many daily backups to keep. Default 14. |
 | `BACKUP_SCHEDULE_ENABLED` | `true` | No | Force-enable backup schedule outside production. |
+| `BACKUP_R2_BUCKET_NAME` | `nodbusiness-db-backups` | Yes in production | A **separate private** R2 bucket for database dumps. Must not be `R2_BUCKET_NAME` (the public uploads bucket); the backup refuses it. Without it, dumps stay on local disk and are recorded as `not_durable`. |
+| `BACKUP_R2_ACCESS_KEY_ID` | R2 access key | No | Token limited to the backup bucket. Defaults to `R2_ACCESS_KEY_ID`. |
+| `BACKUP_R2_SECRET_ACCESS_KEY` | R2 secret key | No | Defaults to `R2_SECRET_ACCESS_KEY`. |
+| `BACKUP_R2_ACCOUNT_ID` | Cloudflare account ID | No | Defaults to `R2_ACCOUNT_ID`. |
 
 ### Telegram (Optional)
 

@@ -1,6 +1,6 @@
 # Nodbusiness — Backup Strategy
 
-> **Last updated:** September 22, 2026
+> **Last updated:** December 4, 2026
 > **Database:** Supabase PostgreSQL (project `your-project-ref`)
 > **Backup tool:** pg_dump (built into backend Docker image via `postgresql-client`)
 
@@ -10,7 +10,7 @@
 
 | Type | Method | Frequency | Retention | Storage |
 |---|---|---|---|---|
-| Automated daily backup | `scripts/backup-database.js` | Daily (checked hourly) | 14 days | Supabase R2 or local |
+| Automated daily backup | `scripts/backup-database.js` | Daily (checked hourly) | 14 days (newest 3 always kept) | Private R2 bucket `BACKUP_R2_BUCKET_NAME` (local disk = not durable) |
 | Manual backup | `npm run backup` | On demand | Manual cleanup | Local `backend/backups/` |
 | Supabase managed | Supabase internal snapshots | Continuous (Pro) / Weekly (Free) | 7 days (Pro) | Supabase infrastructure |
 
@@ -30,9 +30,10 @@ startBackupSchedule();  // Checks hourly, runs once per day
 **What it does:**
 1. Runs `pg_dump` against the database
 2. Compresses the output with gzip (`.sql.gz`)
-3. Uploads to Cloudflare R2 if configured, or saves to `backend/backups/` locally
-4. Deletes backups older than `BACKUP_RETENTION_DAYS` (default 14 days)
-5. Records success/failure in `telemetry_events` table
+3. Uploads to a **separate private** Cloudflare R2 bucket (`BACKUP_R2_BUCKET_NAME`) and checks that the stored size matches the dump
+4. Deletes backups older than `BACKUP_RETENTION_DAYS` (default 14 days) in R2 and on local disk, always keeping the newest 3
+5. Records the outcome in `app_settings` (`last_database_backup`: `ok`, `not_durable`, `skipped` or `failed`) and a `backup_completed` telemetry event; the stale-backup alert counts only `ok`
+6. Claims the run in `app_settings` (`database_backup_lock`), so with several backend instances only one dumps at a time
 
 **Schedule:** Runs once per day. Checked hourly — fires when `now() - last_backup > 24h`.
 
@@ -62,18 +63,22 @@ On Render free tier, `pg_dump` is installed via the Dockerfile:
 RUN apk add --no-cache postgresql-client
 ```
 
-**Current backup storage:** Local disk (`/app/backups/`) — these are **lost on every Render redeploy** since Render free tier has no persistent disk.
+**Where backups go (TD-022, fixed 2026-12-04):** a **separate private** R2 bucket. Local disk (`/app/backups/`) is lost on every Render redeploy, so a dump kept only there is recorded as `not_durable` and the stale-backup alert keeps firing.
 
-**Fix:** Configure Cloudflare R2 for persistent backup storage:
-```
-R2_ACCOUNT_ID=your_cloudflare_account_id
-R2_ACCESS_KEY_ID=your_r2_access_key
-R2_SECRET_ACCESS_KEY=your_r2_secret_key
-R2_BUCKET_NAME=nodbusiness-backups
-R2_PUBLIC_URL=https://pub-xxx.r2.dev
-```
+**Never use the uploads bucket.** `R2_BUCKET_NAME` is served publicly through `R2_PUBLIC_URL`, so a dump stored there could be downloaded by anyone who guesses its file name (names are timestamps). The backup refuses to upload when `BACKUP_R2_BUCKET_NAME` equals `R2_BUCKET_NAME`. Before this fix, backups were written to `backups/` in the uploads bucket: if R2 was ever configured, check that bucket for `backups/` objects and delete them.
 
-Until R2 is configured, use **manual backups** for important data preservation.
+**Setup:**
+1. Cloudflare dashboard → R2 → create a bucket, e.g. `nodbusiness-db-backups`. Leave public access **off** (no r2.dev URL, no custom domain).
+2. Create an R2 API token with Object Read & Write on **that bucket only**.
+3. Set on the backend service:
+```
+BACKUP_R2_BUCKET_NAME=nodbusiness-db-backups
+BACKUP_R2_ACCESS_KEY_ID=<token access key>
+BACKUP_R2_SECRET_ACCESS_KEY=<token secret>
+```
+`R2_ACCOUNT_ID` is reused (override with `BACKUP_R2_ACCOUNT_ID`). Without the two `BACKUP_R2_*` keys, the uploads keys are used, which works but gives that key wider reach.
+
+Until a backup bucket is configured, use **manual backups** for important data preservation.
 
 ---
 
@@ -189,8 +194,9 @@ The `pg_dump` backup includes:
 
 Before going live with real users:
 
-- [ ] Configure R2 or Supabase Storage for persistent backup storage (not local disk)
-- [ ] Verify backup script runs successfully: check `telemetry_events` table for `type='backup_completed'`
+- [ ] Create a private R2 backup bucket and set `BACKUP_R2_BUCKET_NAME` (+ a token for that bucket only)
+- [ ] If R2 uploads were ever configured, delete any `backups/` objects from the public uploads bucket
+- [ ] Verify backup script runs successfully: `app_settings` key `last_database_backup` has `status: "ok"` and an `r2:` destination
 - [ ] Test restore from a backup to confirm integrity
 - [ ] Consider upgrading to Supabase Pro for daily automated backups + PITR
 - [ ] Set `BACKUP_RETENTION_DAYS` appropriately (default 14 is fine for dev)

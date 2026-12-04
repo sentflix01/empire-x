@@ -131,6 +131,14 @@ services:
       # - key: R2_PUBLIC_URL
       #   sync: false
       #
+      # Database backups: a separate PRIVATE R2 bucket (never the uploads bucket)
+      # - key: BACKUP_R2_BUCKET_NAME
+      #   value: nodbusiness-db-backups
+      # - key: BACKUP_R2_ACCESS_KEY_ID
+      #   sync: false
+      # - key: BACKUP_R2_SECRET_ACCESS_KEY
+      #   sync: false
+      #
       # Sentry error tracking:
       # - key: SENTRY_DSN
       #   sync: false
