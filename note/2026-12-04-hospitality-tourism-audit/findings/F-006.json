@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-006",
+  "title": "Room booking shows no cancellation, deposit or check-in rules before sending",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/rooms/BookingSheet.tsx"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "Check-in/out times and the cancellation rule are shown next to the price before the guest sends.",
+  "actual": "The summary '2 nights · 1 room · 4,800 ETB' works and the request is stored (requested, 48 h hold) but no cancellation or deposit text appears.",
+  "evidence": [
+    "evidence/run/hotel-book-1440.png"
+  ],
+  "impact": "Disputes about cancelled stays; the 'bookings' guide asks owners to say this.",
+  "fix": "Owner-set check-in, check-out and cancellation text per business, shown in the booking sheet.",
+  "effort": "S",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}

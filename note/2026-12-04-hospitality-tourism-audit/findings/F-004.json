@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-004",
+  "title": "Venues cannot receive a date request with number of guests",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "'Check a date': event date, guests, event type, message; the owner replies with a quote.",
+  "actual": "No date field anywhere; 'Get Quote' and 'Request' cards ask for nothing about the event (the catering request exists for Food only).",
+  "evidence": [
+    "evidence/run/venue-request-1440.png"
+  ],
+  "impact": "Wedding venues sell dates; without a date the first reply is always 'which day?'.",
+  "fix": "Generalise the catering request into an event/date request section for venues.",
+  "effort": "M",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}

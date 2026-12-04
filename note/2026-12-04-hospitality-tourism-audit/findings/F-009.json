@@ -1,0 +1,29 @@
+{
+  "phase": "P2-functional",
+  "kind": "positive",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-009",
+  "title": "Hotel rooms and day-tour bookings already work end to end and fit a phone",
+  "severity": "Info",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "—",
+  "actual": "Room cards 2, '2 nights · 1 room · 4,800 ETB', request stored; day tour for 3 people 4,500 ETB confirmed; 0 page errors and no sideways scroll at 375 px on 5 of 5 sites.",
+  "evidence": [
+    "evidence/run/hotel-375.png",
+    "evidence/run/daytour-375.png"
+  ],
+  "impact": "—",
+  "fix": "Keep; build on rooms and appointments.",
+  "effort": "—",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}

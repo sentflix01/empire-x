@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-005",
+  "title": "Car rental cannot ask for pick-up and return dates or price by day",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "backend/routes/rooms.ts"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "Pick-up and return dates, price per day × days shown, a request the owner confirms.",
+  "actual": "'6,500 ETB per day' opens a one-off request priced by hand with no dates.",
+  "evidence": [
+    "evidence/run/carrental-request-1440.png"
+  ],
+  "impact": "Every rental needs dates; visitors cannot see a total.",
+  "fix": "Reuse the rooms model (units, price per night as per day, date range) as 'rentals by day'.",
+  "effort": "M",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}
