@@ -17,6 +17,9 @@
     "dev": "next dev --port 3002",
     "build": "next build",
     "check:css": "node scripts/check-css-utilities.mjs",
+    "language:export": "node scripts/language/export.mjs",
+    "language:import": "node scripts/language/import.mjs",
+    "language:check": "node scripts/language/import.mjs --check",
     "check:colors": "node scripts/check-color-tokens.mjs",
     "start": "next start",
     "lint": "eslint app components hooks lib store views proxy.ts --no-error-on-unmatched-pattern --max-warnings=-1 && node scripts/check-color-tokens.mjs",
@@ -90,7 +93,6 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "axe-core": "4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
@@ -104,8 +106,10 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.1",
     "autoprefixer": "^10.7.0",
+    "axe-core": "4.14.1",
     "eslint": "^10",
     "eslint-config-next": "16.4.6",
+    "exceljs": "4.4.0",
     "fast-check": "^4.10.3",
     "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.2",
