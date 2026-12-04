@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { reportClientError } from '@/components/GlobalErrorReporter';
+import { captureError } from '@/lib/sentry';
 
 export default function RootError({
   error,
@@ -19,6 +20,7 @@ export default function RootError({
   reset: () => void;
 }) {
   useEffect(() => {
+    captureError(error, { digest: error.digest, boundary: 'RootRouterError' });
     reportClientError({
       message: error.message,
       name: error.name || 'RootRouterError',

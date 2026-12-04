@@ -3,6 +3,7 @@
 import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
 import client, { clearToken, ensureFreshToken, getAccessToken, DEMO_ENDED_EVENT } from '@/lib/api/client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
+import { setSentryUser } from '@/lib/sentry';
 
 /** Where a visitor goes when their Demo practice session has ended. */
 export const DEMO_ENDED_REDIRECT = '/landing?demo=ended';
@@ -128,6 +129,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setAuthChecked(true);
     }
   }, []);
+
+  // Errors are tagged with the signed-in user's id only (no email or name).
+  const userId = user?.id ?? null;
+  useEffect(() => { setSentryUser(userId ? { id: String(userId) } : null); }, [userId]);
 
   useEffect(() => {
     // Public pages must remain usable while a slow refresh endpoint is waking

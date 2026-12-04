@@ -162,7 +162,8 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 ---
 
 ### TD-011: Consolidate Sentry in frontend-next
-**Status:** Not started  
+**Status:** Fixed 2026-12-04; needs `NEXT_PUBLIC_SENTRY_DSN` set on Vercel  
+**Resolution:** `@sentry/nextjs` was not installed, so frontend errors were never sent. It is now installed (pinned 11.15.0) and started from `instrumentation-client.ts` (browser, loaded when idle) and `instrumentation.ts` (server, edge, `onRequestError`). The error pages and `ErrorBoundary` report through `captureError`, and the signed-in user is identified by id only. IP, cookie, body and local-variable collection is off; no Session Replay. See `docs/operations/MONITORING.md` §4.  
 **File:** `frontend-next/lib/sentry.ts`  
 **Problem:** Sentry may not be fully wired into Next.js error boundaries and API routes.  
 **Fix:** Follow the Next.js Sentry SDK setup guide: `sentry.client.config.ts`, `sentry.server.config.ts`, `instrumentation.ts`.  

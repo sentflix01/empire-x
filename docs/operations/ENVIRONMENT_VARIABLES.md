@@ -209,7 +209,14 @@ Set at: Vercel → nodbusiness project → Settings → Environment Variables
 | `NEXT_PUBLIC_APP_URL` | `https://nodbusiness.vercel.app` | Production | ✅ Yes | Public app URL for SEO metadata. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `793690330854-...apps.googleusercontent.com` | All | ✅ Yes | Same active Web client ID as backend; embedded at frontend build time and used to open Google's OAuth flow. |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | `BKe52mPRC_...` | All | No | Web push subscription public key. |
-| `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. |
+| `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Environment name on events; defaults to `NODE_ENV`. |
+| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Share of page loads traced (0–1). Default 0.1 in production, 0 elsewhere. Has no effect unless `SENTRY_ENABLE_TRACING=true` at build time. |
+| `SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Server and edge DSN for the Next.js app; falls back to `NEXT_PUBLIC_SENTRY_DSN`. |
+| `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | `production` / `0.1` | All | No | Server-side overrides of the two variables above; the environment also falls back to `VERCEL_ENV`. |
+| `SENTRY_ENABLE_TRACING` | `true` | Build | No | Keeps performance tracing in the browser bundle (about 20 KB gzipped). Off by default: errors only. |
+| `SENTRY_AUTH_TOKEN` | *(secret)* | Build | No | Uploads source maps at build time, then deletes them from the build. Set only in Vercel; never commit. Needs `SENTRY_ORG` and `SENTRY_PROJECT`. Without it the build skips the upload. |
+| `SENTRY_ORG` / `SENTRY_PROJECT` | `my-org` / `nodbusiness-web` | Build | No | Sentry organisation and project slugs for the source map upload. |
 | `NEXT_PUBLIC_APP_VERSION` | `1.0.0` | All | No | Shown in Sentry releases. |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | `pk_test_...` or `pk_live_...` | All | No | Required when `FF_STRIPE_PAYMENTS=true`. |
 | `NEXT_PUBLIC_CHAPA_PUBLIC_KEY` | `CHAPUBK_...` | All | No | Chapa public key for frontend. |

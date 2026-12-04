@@ -25,7 +25,6 @@ import SplashScreen from '@/components/brand/SplashScreen';
 import NavigationProgress from '@/components/NavigationProgress';
 import DeferredMount from '@/components/DeferredMount';
 import ServiceWorkerRegistrar from '@/components/pwa/ServiceWorkerRegistrar';
-import { initSentry } from '@/lib/sentry';
 // Initialize i18n — must be imported here so it runs before any component renders
 import i18n, { applySavedLanguage } from '@/lib/i18n';
 
@@ -33,9 +32,6 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
   // useState ensures the QueryClient is created once per component instance
   // and not recreated on every render
   const [queryClient] = useState(() => makeQueryClient());
-
-  // Initialize Sentry once on mount (no-ops when DSN is absent)
-  React.useEffect(() => { initSentry(); }, []);
 
   // The saved language is applied after hydration, so the first render matches the server's English.
   React.useEffect(() => { void applySavedLanguage(); }, []);

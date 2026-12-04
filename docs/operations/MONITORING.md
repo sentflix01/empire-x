@@ -107,8 +107,24 @@
 **What Sentry captures:**
 - Unhandled exceptions in Express routes
 - Unhandled Promise rejections
-- TypeScript/JavaScript errors in the Next.js frontend
-- Performance traces (API response times)
+- JavaScript errors in the browser: uncaught errors, rejected promises, the
+  route and root error pages (`app/error.tsx`, `app/global-error.tsx`) and
+  `components/ErrorBoundary.tsx`
+- Errors in Next.js server rendering, route handlers and the proxy
+  (`instrumentation.ts`, `onRequestError`)
+- Performance traces (API response times) on the backend; frontend tracing
+  only when built with `SENTRY_ENABLE_TRACING=true`
+
+**Frontend set-up (TD-011):** `frontend-next/lib/sentry.ts` holds the shared
+options. The browser SDK is loaded after the page is idle
+(`instrumentation-client.ts`), so it adds about 2 KB to the first load; errors
+before that are buffered and sent once it starts. Privacy: the user is
+identified by id only, `sendDefaultPii` is off, and automatic IP address,
+cookie, request-body and local-variable collection is turned off
+(`dataCollection`). Session Replay is not used. In the Sentry project settings
+also turn on **Security & Privacy → Prevent Storing of IP Addresses**.
+Source maps are uploaded only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
+`SENTRY_PROJECT` are set on Vercel, and are removed from the deployed build.
 
 **Alert configuration:** Set up in Sentry → Alerts → Create Alert Rule
 - Recommend: alert on >10 new errors in 1 hour
