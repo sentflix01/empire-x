@@ -1,5 +1,7 @@
 # Nodbusiness — Investor Relations Folder
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** STRICTLY CONFIDENTIAL
 > **Purpose:** All documents related to raising investment for Nodbusiness Technologies.
 > Covers seed funding, equity structure, share sales, term sheets, cap table,

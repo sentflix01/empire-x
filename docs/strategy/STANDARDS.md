@@ -1,5 +1,7 @@
 # Global Standards Reference
 
+> Last reviewed: 2026-12-05
+
 > This document defines the exact standards every feature in Nodbusiness must meet.
 > When in doubt, refer here before implementing anything.
 

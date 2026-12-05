@@ -1,5 +1,7 @@
 # Nodbusiness — Shareholder Agreement Guide
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Purpose:** What to include, what to fight for, and what to avoid
 > in the Shareholders Agreement — the most legally binding investment document.

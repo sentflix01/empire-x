@@ -1,5 +1,7 @@
 # Empty States — Audit
 
+> Last reviewed: 2026-12-05
+
 ## What Is an Empty State?
 
 When a user visits a page that has no data yet — no posts in feed, no products listed, no messages, no orders — they see an empty state. This is one of the highest-impact UX moments in any app. It's an opportunity to guide the user toward their first action, not show them a blank screen.

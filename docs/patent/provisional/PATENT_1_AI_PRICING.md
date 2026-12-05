@@ -1,4 +1,6 @@
 # Provisional Patent Application Draft
+
+> Last reviewed: 2026-12-05
 ## Patent 1: AI Dynamic Template Pricing Method
 
 > **Classification:** CONFIDENTIAL — founder draft; not privileged until prepared with counsel

@@ -1,5 +1,7 @@
 # Error States — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Categories of Errors
 
 ### 1. API / Network Errors

@@ -1,5 +1,7 @@
 # Registration Flow — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Current Flow (as built)
 
 ```text

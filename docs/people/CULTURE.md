@@ -1,5 +1,7 @@
 # Nodbusiness — Culture & Values
 
+> Last reviewed: 2026-12-05
+
 > **Who we are as a company, not just what we build.**
 > Culture is not a poster on the wall. It is the decisions we make
 > when nobody is watching and when it is hard to do the right thing.

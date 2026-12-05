@@ -3,7 +3,7 @@
 > **Single source of truth for incident severity, response SLAs, escalation, and communication.**
 > `RUNBOOKS.md`, `INCIDENT_RESPONSE.md`, `ON_CALL.md`, and `MONITORING.md` must reference this
 > document — never redefine severity locally.
-> Last updated: 2026-08-23
+> Last updated: 2026-12-05
 
 ---
 
