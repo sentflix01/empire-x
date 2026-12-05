@@ -1,5 +1,7 @@
 # Nodbusiness — Prior Art Search
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** CONFIDENTIAL
 > **Purpose:** Document the results of prior art searches for each of the
 > four Nodbusiness patent applications. This is required before filing and

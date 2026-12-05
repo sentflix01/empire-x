@@ -7,7 +7,7 @@
 > **⚠ Target conventions, not what the API does today.** Live paths are unversioned
 > (`/api/products`; the version is negotiated with the `API-Version` header in
 > `backend/index.ts`), errors use the flat `{ "error": "message" }` envelope described in
-> [../STANDARDS.md](../STANDARDS.md), and field casing, enum casing and money units are
+> [STANDARDS.md](STANDARDS.md), and field casing, enum casing and money units are
 > mixed. Apply these rules to new endpoints only after the owner agrees a migration plan;
 > where this page and STANDARDS.md disagree, STANDARDS.md and the code win.
 

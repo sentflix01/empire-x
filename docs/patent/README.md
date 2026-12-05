@@ -1,5 +1,7 @@
 # Nodbusiness — Patent & Intellectual Property Folder
 
+> Last reviewed: 2026-12-05
+
 > **Purpose:** This folder contains every document related to patent strategy,
 > provisional patent drafts, trade secret documentation, and IP protection
 > for the Nodbusiness platform.

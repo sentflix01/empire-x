@@ -1,5 +1,7 @@
 # Nodbusiness — Backend Security
 
+> Last reviewed: 2026-12-05
+
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
 > Last verified against code: 2026-12-05 for rate limiting, middleware order, uploads, the retired wallet, direct orders and subscription webhooks; other sections were last verified 2026-08-23.

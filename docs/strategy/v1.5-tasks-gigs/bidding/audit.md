@@ -2,6 +2,8 @@
 
 # Bidding System — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Backend: `POST /api/tasks/:id/bids` — submit bid
 - Backend: `PUT /api/tasks/:id/bids/:bidId/accept` — accept bid

@@ -1,5 +1,7 @@
 # Nodbusiness — Term Sheet Guide
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Purpose:** Understand every clause in a term sheet before negotiating.
 > A term sheet is a non-binding letter of intent from an investor.

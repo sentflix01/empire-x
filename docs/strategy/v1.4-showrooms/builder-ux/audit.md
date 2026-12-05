@@ -1,5 +1,7 @@
 # Showroom Builder UX — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Route: `/showroom/[id]/edit` or `/showrooms/builder`

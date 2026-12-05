@@ -3,7 +3,7 @@
 > Step-by-step procedures for when things go wrong.
 > The goal is consistent, calm, fast recovery — not heroics.
 > Severity definitions, SLAs, and escalation live in **`operations/SEVERITY_LEVELS.md`** (canonical).
-> Last updated: September 2026
+> Last updated: 2026-12-05
 
 ---
 

@@ -1,5 +1,7 @@
 # Public Showroom Page — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Route
 `/showroom/[slug]` — publicly accessible, no auth required
 

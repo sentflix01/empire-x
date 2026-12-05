@@ -2,7 +2,7 @@
 
 > How we go from 0 to 1 million users globally.
 > Primary launch reference market: Ethiopia and East Africa. Global expansion follows.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 

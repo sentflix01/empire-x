@@ -2,7 +2,7 @@
 
 > How the world's biggest platforms manage their code, teams, and deployments.
 > What Nodbusiness should adopt at each growth stage.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 

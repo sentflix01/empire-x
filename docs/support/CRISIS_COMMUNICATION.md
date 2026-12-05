@@ -1,5 +1,7 @@
 # Nodbusiness — Crisis Communication Playbook
 
+> Last reviewed: 2026-12-05
+
 > **What to say, who says it, and when — when things go wrong.**
 > A platform that communicates badly in a crisis loses more users than the crisis itself caused.
 > The goal: Be transparent, be fast, take responsibility, and show what you're doing about it.

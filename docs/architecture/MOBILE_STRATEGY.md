@@ -2,7 +2,7 @@
 
 > How Nodbusiness reaches mobile users globally — PWA today, native apps in future phases.
 > Reference market: Ethiopia (Android-dominant). Principle applies globally.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 

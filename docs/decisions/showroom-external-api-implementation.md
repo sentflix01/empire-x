@@ -29,7 +29,7 @@
 18. [Task 16 — PBT: SSRF & Encryption](#task-16--pbt-ssrf--encryption)
 19. [Task 17 — PBT: Field Mapper](#task-17--pbt-field-mapper)
 20. [Task 18 — PBT: TTL, Rate Limiter, Ownership, Proxy, Health](#task-18--pbt-ttl-rate-limiter-ownership-proxy-health)
-21. [Known Gap: Database Migration](#known-gap-database-migration)
+21. [Known Gap: Database Migration](#known-gap-database-migration-closed)
 22. [File Map](#file-map)
 
 ---

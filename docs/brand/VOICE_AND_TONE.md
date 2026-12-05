@@ -1,5 +1,7 @@
 # Nodbusiness — Voice & Tone Guide
 
+> Last reviewed: 2026-12-05
+
 > **How Nodbusiness communicates with the world.**
 > Voice is who we are. Tone is how we adapt to the situation.
 > Every word written for or about Nodbusiness follows this guide.

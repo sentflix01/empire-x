@@ -3,7 +3,7 @@
 > **Classification:** STRICTLY CONFIDENTIAL
 > **Purpose:** Documents all share ownership, equity grants, option pools,
 > and the capitalization table (cap table) for Nodbusiness Technologies.
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 

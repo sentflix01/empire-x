@@ -1,5 +1,7 @@
 # Application-Wide Gap Fixes — Spec Decisions
 
+> Last reviewed: 2026-12-05
+
 **Spec location:** `.kiro/specs/gap-fixes/`  
 **Files:** `bugfix.md` · `design.md` · `tasks.md`  
 **Type:** Bugfix spec (13 bugs across 5 categories)

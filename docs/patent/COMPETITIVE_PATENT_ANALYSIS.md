@@ -20,7 +20,7 @@
 >   (B) What you CAN use — prior art, common practice, or expired patents
 >   (C) What is UNIQUELY YOURS — novel innovations worth patenting
 >
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 > **Review With:** USPTO-registered patent attorney before launch
 
 ---

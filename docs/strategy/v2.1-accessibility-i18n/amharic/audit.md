@@ -1,5 +1,7 @@
 # Amharic Translation — Audit
 
+> Last reviewed: 2026-12-05
+
 > **Corrected 2026-12-05:** translations live in single flat files
 > `frontend-next/locales/{en,am,fr,sw}.json`, not per-namespace folders. `am.json` covers
 > about 840 of 2,157 English keys (≈39%, counted 2026-12-05). The folder trees below are the

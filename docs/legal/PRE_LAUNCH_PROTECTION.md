@@ -1,5 +1,7 @@
 # Nodbusiness — Pre-Launch Legal & Technical Protection Document
 
+> Last reviewed: 2026-12-05
+
 > **Purpose:** Before Nodbusiness goes to market, this document covers every legal,
 > technical, and strategic protection measure needed to ensure the platform is
 > protected from competitors, copycats, and legal challenges.

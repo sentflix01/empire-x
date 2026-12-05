@@ -1,5 +1,7 @@
 # Nodbusiness — PR & Communications Strategy
 
+> Last reviewed: 2026-12-05
+
 > **How Nodbusiness tells its story to the world.**
 > From launch press releases to crisis management.
 

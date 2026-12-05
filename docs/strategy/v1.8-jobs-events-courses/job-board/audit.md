@@ -2,6 +2,8 @@
 
 # Job Board — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Backend: `GET /api/jobs`, `POST /api/jobs`, `GET /api/jobs/:id`
 - Applications: `POST /api/jobs/:id/apply`, `GET /api/jobs/:id/applications`

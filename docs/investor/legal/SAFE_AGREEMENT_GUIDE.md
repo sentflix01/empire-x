@@ -1,5 +1,7 @@
 # Nodbusiness — SAFE Agreement Guide
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Purpose:** Understand SAFE notes before signing any with investors.
 > SAFE = Simple Agreement for Future Equity — the most common pre-seed instrument.

@@ -1,5 +1,7 @@
 # Nodbusiness — Engineering Decisions Index
 
+> Last reviewed: 2026-12-05
+
 > This folder documents every design decision made during spec development.
 > Every question that arose, every option considered, and every choice made — recorded here.
 > If you need to understand *why* something was built a certain way, start here.

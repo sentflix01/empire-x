@@ -4,7 +4,7 @@
 > **Purpose:** Single source of truth for every IP filing made by Nodbusiness Technologies.
 > Track filing dates, serial numbers, deadlines, costs, and status in one place.
 > **Owner:** CEO / Legal Counsel
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 

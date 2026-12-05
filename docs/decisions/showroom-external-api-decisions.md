@@ -1,5 +1,7 @@
 # Showroom External API Integration — Spec Decisions
 
+> Last reviewed: 2026-12-05
+
 **Spec location:** `.kiro/specs/showroom-external-api/`  
 **Files:** `requirements.md` · `design.md` · `tasks.md`  
 **Type:** Feature spec (requirements-first)

@@ -1,5 +1,7 @@
 # Nodbusiness — Tax Structure & Corporate Entity Strategy
 
+> Last reviewed: 2026-12-05
+
 > **How Nodbusiness Technologies is structured legally and how it handles tax obligations globally.**
 > This document guides entity setup, cross-border transactions, and tax compliance as the company expands.
 >

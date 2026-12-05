@@ -1,5 +1,7 @@
 # PWA Manifest & Install — Tasks
 
+> Last reviewed: 2026-12-05
+
 > **Status corrected 2026-12-05:** `frontend-next/public/manifest.json`, `public/sw.js`,
 > `public/icons/` and the offline route already exist. The samples below are outdated:
 > use `next/font` (not `@next/font`), put `themeColor` in the `viewport` export (not

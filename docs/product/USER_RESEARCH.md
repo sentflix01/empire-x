@@ -3,7 +3,7 @@
 > Understanding who we are building for — their goals, frustrations, and how Nodbusiness solves their problems.
 > Personas span global markets. Ethiopian personas are preserved as primary reference market examples.
 > Research includes candidate opportunities that are not current launch commitments. Tasks and Jobs below are deferred product concepts; current launch scope is documented in [the roadmap](ROADMAP.md) and [deferred feature record](POST_LAUNCH_FEATURES.md).
-> Last updated: October 2026
+> Last updated: 2026-12-05
 
 ---
 

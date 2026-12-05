@@ -1,5 +1,7 @@
 # Empty States — Tasks
 
+> Last reviewed: 2026-12-05
+
 ## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---

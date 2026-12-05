@@ -13,7 +13,7 @@
 
 > The rules that govern what is and isn't allowed on Nodbusiness.
 > This applies to all users, sellers, and business accounts.
-> **Last updated:** August 2026
+> **Last updated:** 2026-12-05
 
 ---
 
