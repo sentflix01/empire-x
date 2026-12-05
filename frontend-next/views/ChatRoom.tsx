@@ -10,6 +10,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { Trans, useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 import {
   UserCircle, BellOff, Bell, Archive, ArchiveRestore, ShieldOff, Flag, Trash2, LogOut, Users, Radio,
 } from 'lucide-react';
@@ -69,11 +71,12 @@ type Dialog =
   | { kind: 'leave' }
   | { kind: 'block' };
 
+// label is a translation key
 const REPORT_REASONS: Choice[] = [
-  { label: 'Spam or scam', value: 'spam' },
-  { label: 'Harassment or hate', value: 'harassment' },
-  { label: 'Inappropriate content', value: 'inappropriate' },
-  { label: 'Something else', value: 'other' },
+  { label: 'messages.room.reason.spam', value: 'spam' },
+  { label: 'messages.room.reason.harassment', value: 'harassment' },
+  { label: 'messages.room.reason.inappropriate', value: 'inappropriate' },
+  { label: 'messages.room.reason.other', value: 'other' },
 ];
 
 function mergeById(list: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
@@ -83,6 +86,8 @@ function mergeById(list: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] 
 }
 
 function ChatRoom() {
+  const { t } = useTranslation();
+  // Handlers below use tx() so their hook dependencies stay as they were.
   const params = useParams();
   const id = Array.isArray(params?.id) ? params.id[0] : (params?.id as string);
   const router = useRouter();
@@ -169,7 +174,7 @@ function ChatRoom() {
         }))), prev.filter((m) => m.conversation_id === id)));
         markRead();
       } catch (err) {
-        if (!cancelled) setNotFound(apiErrorMessage(err, 'This chat could not be opened.'));
+        if (!cancelled) setNotFound(apiErrorMessage(err, tx('messages.room.openFailed', 'This chat could not be opened.')));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -194,7 +199,7 @@ function ChatRoom() {
       const older: ChatMessage[] = Array.isArray(data) ? data : [];
       setHasOlder(older.length >= PAGE);
       setMessages((prev) => mergeById(prev, older));
-    } catch { toast.error('Could not load earlier messages'); }
+    } catch { toast.error(tx('messages.room.olderFailed', 'Could not load earlier messages')); }
     finally { setLoadingOlder(false); }
   }, [id, messages, loadingOlder]);
 
@@ -265,7 +270,7 @@ function ChatRoom() {
       if (p?.conversation_id !== id) return;
       client.get(`/api/messages/conversations/${id}`)
         .then(({ data }) => { setConversation(data as Conversation); setMembers(Array.isArray(data?.members) ? data.members : []); })
-        .catch(() => { toast.info('You’re no longer in this chat'); router.push('/messages'); });
+        .catch(() => { toast.info(tx('messages.room.removed', 'You’re no longer in this chat')); router.push('/messages'); });
     };
     // Back online (the browser says so, or the live connection reconnects):
     // send what was queued, once each, and fetch anything missed while away.
@@ -327,7 +332,7 @@ function ChatRoom() {
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(CHAT_LIST_REFRESH_EVENT));
     } catch (err) {
       setMessages((prev) => prev.map((m) => (m.id === temp.id ? { ...m, _failed: true } : m)));
-      toast.error(apiErrorMessage(err, 'Message not sent'));
+      toast.error(apiErrorMessage(err, tx('messages.tick.failed', 'Not sent')));
     }
   }, [id]);
 
@@ -335,7 +340,7 @@ function ChatRoom() {
     if (!id) return;
     const temp: ChatMessage = {
       id: `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, conversation_id: id, sender_id: me,
-      sender_name: user?.full_name || 'You', content, type, created_at: new Date().toISOString(), reply_to_id: replyId ?? null, _temp: true,
+      sender_name: user?.full_name || tx('messages.you', 'You'), content, type, created_at: new Date().toISOString(), reply_to_id: replyId ?? null, _temp: true,
     };
     setScrollSignal((n) => n + 1);
     setNewWhileAway(0);
@@ -358,9 +363,9 @@ function ChatRoom() {
   const onPickPhotos = async (files: File[]) => {
     const photos = files.filter((f) => f.type.startsWith('image/'));
     const tooBig = photos.filter((f) => f.size > MAX_PHOTO_BYTES);
-    if (tooBig.length) toast.error(`${tooBig.length === 1 ? 'One photo is' : `${tooBig.length} photos are`} larger than 10 MB and won't be sent`);
+    if (tooBig.length) toast.error(t('messages.room.tooBig', { count: tooBig.length }));
     const ok = photos.filter((f) => f.size <= MAX_PHOTO_BYTES).slice(0, MAX_PHOTOS);
-    if (photos.length > MAX_PHOTOS) toast.info(`Up to ${MAX_PHOTOS} photos at a time`);
+    if (photos.length > MAX_PHOTOS) toast.info(t('messages.room.maxPhotos', { max: MAX_PHOTOS }));
     if (!ok.length) return;
     const replyId = replyTo?.id ?? null;
     setReplyTo(null);
@@ -379,7 +384,7 @@ function ChatRoom() {
       setUploading({ done: i + 1, total: ok.length });
     }
     setUploading(null);
-    if (failed) toast.error(`${failed} photo${failed === 1 ? '' : 's'} couldn't be sent${reason ? `: ${reason}` : ''}`);
+    if (failed) toast.error(`${t('messages.room.photosFailed', { count: failed })}${reason ? `: ${reason}` : ''}`);
   };
 
   const onSaveEdit = async (text: string) => {
@@ -389,7 +394,7 @@ function ChatRoom() {
     try {
       const { data } = await client.put(`/api/messages/${target.id}`, { content: text });
       setMessages((prev) => prev.map((m) => (m.id === target.id ? { ...m, ...(data as ChatMessage), content: text, edited: true } : m)));
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not edit the message')); }
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.editFailed'))); }
   };
 
   // ── Message actions ───────────────────────────────────────────────────────
@@ -401,13 +406,13 @@ function ChatRoom() {
         ? await client.delete(`/api/messages/messages/${msg.id}/reactions`, { data: { emoji } })
         : await client.post(`/api/messages/messages/${msg.id}/reactions`, { emoji });
       setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, reactions: (data as { reactions: MessageReactionMap }).reactions } : m)));
-    } catch (err) { toast.error(apiErrorMessage(err, already ? 'Could not remove the reaction' : 'Could not add the reaction')); }
+    } catch (err) { toast.error(apiErrorMessage(err, already ? t('messages.room.reactRemoveFailed') : t('messages.room.reactAddFailed'))); }
   };
 
   const togglePin = async (msg: ChatMessage) => {
     setActionsFor(null);
     const pinned = pins.includes(msg.id);
-    if (!pinned && pins.length >= MAX_PINS) { toast.info(`You can pin up to ${MAX_PINS} messages. Unpin one first.`); return; }
+    if (!pinned && pins.length >= MAX_PINS) { toast.info(t('messages.room.maxPins', { max: MAX_PINS })); return; }
     try {
       if (pinned) {
         await client.delete(`/api/messages/messages/${msg.id}/pin`);
@@ -416,7 +421,7 @@ function ChatRoom() {
         await client.post(`/api/messages/messages/${msg.id}/pin`);
         setPins((prev) => [msg.id, ...prev.filter((x) => x !== msg.id)]);
       }
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not update the pin')); }
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.pinFailed'))); }
   };
 
   const deleteMessage = async (msg: ChatMessage, scope: 'me' | 'everyone') => {
@@ -424,12 +429,12 @@ function ChatRoom() {
     try {
       await client.delete(scope === 'everyone' ? `/api/messages/${msg.id}` : `/api/messages/${msg.id}/for-me`);
       setMessages((prev) => prev.filter((m) => m.id !== msg.id));
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not delete the message')); }
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.deleteMsgFailed'))); }
   };
 
   const copy = (msg: ChatMessage) => {
     setActionsFor(null);
-    navigator.clipboard?.writeText(msg.content ?? '').then(() => toast.success('Copied')).catch(() => toast.error('Could not copy'));
+    navigator.clipboard?.writeText(msg.content ?? '').then(() => toast.success(t('mfa.copied'))).catch(() => toast.error(t('checkout.copyFailed')));
   };
 
   const forward = async (targetId: string) => {
@@ -438,16 +443,16 @@ function ChatRoom() {
     if (!msg) return;
     try {
       await client.post(`/api/messages/${msg.id}/forward`, { target_conversation_id: targetId });
-      toast.success('Forwarded');
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not forward the message')); }
+      toast.success(t('messages.room.forwarded'));
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.forwardFailed'))); }
   };
 
   const report = async (targetType: 'message' | 'user', targetId: string, reason: string) => {
     setDialog(null);
     try {
       await client.post('/api/moderation/report', { target_type: targetType, target_id: targetId, reason });
-      toast.success('Thanks. We’ll review it.');
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not send the report')); }
+      toast.success(t('messages.room.reported'));
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.reportFailed'))); }
   };
 
   // ── Chat menu ─────────────────────────────────────────────────────────────
@@ -463,15 +468,15 @@ function ChatRoom() {
     try {
       const { data } = await client.put(`/api/messages/conversations/${id}/mute`, { duration });
       setConversation((c) => (c ? { ...c, muted: Boolean(data?.muted) } : c));
-      toast.success(data?.muted ? 'Notifications muted' : 'Notifications on');
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not change notifications')); }
+      toast.success(data?.muted ? t('messages.room.mutedToast') : t('messages.room.unmutedToast'));
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.muteFailed'))); }
   };
   const setArchived = async (archived: boolean) => {
     try {
       await client.put(`/api/messages/conversations/${id}/archive`, { archived });
-      toast.success(archived ? 'Chat archived' : 'Chat moved back to Chats');
+      toast.success(archived ? t('messages.room.archivedToast') : t('messages.room.unarchivedToast'));
       if (archived) leaveToInbox(); else setConversation((c) => (c ? { ...c, archived_at: null } : c));
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not update the chat')); }
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.updateFailed'))); }
   };
   const setBlocked = async (block: boolean) => {
     setDialog(null);
@@ -480,52 +485,52 @@ function ChatRoom() {
       if (block) await client.post(`/api/messages/block/${otherUserId}`);
       else await client.delete(`/api/messages/block/${otherUserId}`);
       setIsBlocked(block);
-      toast.success(block ? 'Blocked. They can’t message you.' : 'Unblocked');
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not update the block')); }
+      toast.success(block ? t('messages.room.blockedToast') : t('messages.room.unblockedToast'));
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.blockFailed'))); }
   };
   const deleteChat = async () => {
     setDialog(null);
     try { await client.delete(`/api/messages/conversations/${id}/for-me`); leaveToInbox(); }
-    catch (err) { toast.error(apiErrorMessage(err, 'Could not delete the chat')); }
+    catch (err) { toast.error(apiErrorMessage(err, t('messages.room.deleteChatFailed'))); }
   };
   const leaveGroup = async () => {
     setDialog(null);
     try { await client.post(`/api/messages/conversations/${id}/leave`); leaveToInbox(); }
-    catch (err) { toast.error(apiErrorMessage(err, 'Could not leave')); }
+    catch (err) { toast.error(apiErrorMessage(err, t('messages.room.leaveFailed'))); }
   };
   const acceptRequest = async () => {
     try {
       await client.post(`/api/messages/conversations/${id}/accept`);
       setConversation((c) => (c ? { ...c, is_request: false } : c));
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not accept the request')); }
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.acceptFailed'))); }
   };
 
   const profileHref = otherUserId ? (customerSide ? `/profile/${otherUserId}?view=business` : `/profile/${otherUserId}`) : null;
   const menu: HeaderMenuItem[] = [
-    ...(isDm && profileHref ? [{ label: customerSide ? 'View business' : 'View profile', icon: <UserCircle className="h-4 w-4" />, onClick: () => router.push(profileHref) }] : []),
+    ...(isDm && profileHref ? [{ label: customerSide ? t('messages.room.viewBusiness') : t('messages.room.viewProfile'), icon: <UserCircle className="h-4 w-4" />, onClick: () => router.push(profileHref) }] : []),
     conversation?.muted
-      ? { label: 'Unmute notifications', icon: <Bell className="h-4 w-4" />, onClick: () => void setMute('off') }
-      : { label: 'Mute notifications', icon: <BellOff className="h-4 w-4" />, onClick: () => setDialog({ kind: 'mute' }) },
+      ? { label: t('messages.unmute'), icon: <Bell className="h-4 w-4" />, onClick: () => void setMute('off') }
+      : { label: t('messages.mute'), icon: <BellOff className="h-4 w-4" />, onClick: () => setDialog({ kind: 'mute' }) },
     conversation?.archived_at
-      ? { label: 'Unarchive', icon: <ArchiveRestore className="h-4 w-4" />, onClick: () => void setArchived(false) }
-      : { label: 'Archive', icon: <Archive className="h-4 w-4" />, onClick: () => void setArchived(true) },
+      ? { label: t('messages.unarchive'), icon: <ArchiveRestore className="h-4 w-4" />, onClick: () => void setArchived(false) }
+      : { label: t('messages.archive'), icon: <Archive className="h-4 w-4" />, onClick: () => void setArchived(true) },
     ...(isDm && otherUserId ? [isBlocked
-      ? { label: 'Unblock', icon: <ShieldOff className="h-4 w-4" />, onClick: () => void setBlocked(false) }
-      : { label: 'Block', icon: <ShieldOff className="h-4 w-4" />, onClick: () => setDialog({ kind: 'block' }), destructive: true }] : []),
-    ...(isDm && otherUserId ? [{ label: 'Report', icon: <Flag className="h-4 w-4" />, onClick: () => setDialog({ kind: 'report-chat' }), destructive: true }] : []),
-    ...(groupLike ? [{ label: isChannel ? 'Channel info' : 'Group info', icon: <Users className="h-4 w-4" />, onClick: () => router.push(`/messages/${id}/members`) }] : []),
-    ...(groupLike ? [{ label: isChannel ? 'Leave channel' : 'Leave group', icon: <LogOut className="h-4 w-4" />, onClick: () => setDialog({ kind: 'leave' }), destructive: true }] : []),
-    { label: 'Delete chat for me', icon: <Trash2 className="h-4 w-4" />, onClick: () => setDialog({ kind: 'delete-chat' }), destructive: true },
+      ? { label: t('messages.room.unblock'), icon: <ShieldOff className="h-4 w-4" />, onClick: () => void setBlocked(false) }
+      : { label: t('common.block'), icon: <ShieldOff className="h-4 w-4" />, onClick: () => setDialog({ kind: 'block' }), destructive: true }] : []),
+    ...(isDm && otherUserId ? [{ label: t('common.report'), icon: <Flag className="h-4 w-4" />, onClick: () => setDialog({ kind: 'report-chat' }), destructive: true }] : []),
+    ...(groupLike ? [{ label: isChannel ? t('messages.room.channelInfo') : t('messages.room.groupInfo'), icon: <Users className="h-4 w-4" />, onClick: () => router.push(`/messages/${id}/members`) }] : []),
+    ...(groupLike ? [{ label: isChannel ? t('messages.room.leaveChannel') : t('messages.room.leaveGroup'), icon: <LogOut className="h-4 w-4" />, onClick: () => setDialog({ kind: 'leave' }), destructive: true }] : []),
+    { label: t('messages.deleteChat'), icon: <Trash2 className="h-4 w-4" />, onClick: () => setDialog({ kind: 'delete-chat' }), destructive: true },
   ];
 
   // ── Display ───────────────────────────────────────────────────────────────
   const title = chatTitle(conversation, me);
   const memberCount = members.length;
   const subtitle = !conversation ? ''
-    : groupLike ? `${memberCount} ${isChannel ? 'subscriber' : 'member'}${memberCount === 1 ? '' : 's'}`
-    : otherTyping ? 'typing…'
-    : customerSide ? 'Business'
-    : conversation.business_id ? `Customer · ${conversation.business_name ?? 'your business'}`
+    : groupLike ? t(isChannel ? 'messages.room.subscribers' : 'messages.room.members', { count: memberCount })
+    : otherTyping ? t('messages.typing')
+    : customerSide ? t('nav.business')
+    : conversation.business_id ? t('messages.room.customerOf', { business: conversation.business_name ?? t('messages.room.yourBusiness') })
     : formatLastSeen(presence);
   const avatar = customerSide ? chatAvatar(conversation)
     : (() => { const a = otherProfile?.avatar_url; return (Array.isArray(a) ? a[0] : a) as string | undefined ?? chatAvatar(conversation); })();
@@ -558,15 +563,17 @@ function ChatRoom() {
   );
 
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
-  const photos = useMemo(() => messages.filter((m) => m.type === 'image' && m.content && !m._temp).map((m) => ({ src: String(m.content), alt: 'Photo' })), [messages]);
+  const photos = useMemo(() => messages.filter((m) => m.type === 'image' && m.content && !m._temp).map((m) => ({ src: String(m.content), alt: t('messages.photo') })), [messages, t]);
   const pinnedList: PinnedPreview[] = pins.map((pid) => {
     const loaded = byId.get(pid);
-    return { id: pid, text: loaded ? pinPreviewText(loaded) : (pinTexts[pid] ?? 'Pinned message') };
+    return { id: pid, text: loaded ? pinPreviewText(loaded) : (pinTexts[pid] ?? t('messages.pinned')) };
   });
+
+  const reasons = REPORT_REASONS.map((r) => ({ ...r, label: t(r.label) }));
 
   const jumpTo = (mid: string) => {
     const el = document.getElementById(`msg-${mid}`);
-    if (!el) { toast.info('Scroll up to load older messages to see this one'); return false; }
+    if (!el) { toast.info(t('messages.room.scrollUp')); return false; }
     el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
     el.classList.add('bg-primary/10');
     setTimeout(() => el.classList.remove('bg-primary/10'), 1600);
@@ -584,8 +591,8 @@ function ChatRoom() {
         showSender={groupLike && !mine && firstOfRun}
         groupAvatar={groupLike && !mine ? (firstOfRun ? 'avatar' : 'space') : null}
         quote={msg.reply_to_id ? {
-          name: quoted ? (String(quoted.sender_id) === String(me) ? 'You' : quoted.sender_name || title) : 'Message',
-          text: quoted ? messagePreview(quoted) : 'Earlier message',
+          name: quoted ? (String(quoted.sender_id) === String(me) ? t('messages.you') : quoted.sender_name || title) : t('messages.room.message'),
+          text: quoted ? messagePreview(quoted) : t('messages.room.earlier'),
         } : null}
         tick={tickFor(msg, me ?? undefined, members)}
         selected={actionsFor?.id === msg.id}
@@ -603,7 +610,7 @@ function ChatRoom() {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
         <p className="text-sm text-muted-foreground">{notFound}</p>
-        <button type="button" onClick={leaveToInbox} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">Back to messages</button>
+        <button type="button" onClick={leaveToInbox} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.room.back')}</button>
       </div>
     );
   }
@@ -622,12 +629,12 @@ function ChatRoom() {
         <PinnedBar pins={pinnedList} onJump={jumpTo} />
 
         {conversation?.is_request && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-border/40 bg-card px-4 py-3" role="region" aria-label="Message request">
-            <p className="min-w-0 flex-1 text-sm"><span className="font-semibold">{title}</span> wants to message you. Accept to move this chat to Chats, or reply.</p>
+          <div className="flex flex-wrap items-center gap-2 border-b border-border/40 bg-card px-4 py-3" role="region" aria-label={t('messages.request')}>
+            <p className="min-w-0 flex-1 text-sm"><Trans i18nKey="messages.room.requestText" values={{ name: title }} components={{ b: <span className="font-semibold" /> }} /></p>
             <div className="flex gap-2">
-              <button type="button" onClick={() => void acceptRequest()} className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Accept</button>
-              {otherUserId && <button type="button" onClick={() => setDialog({ kind: 'block' })} className="h-9 rounded-full border border-border px-4 text-sm font-semibold text-destructive">Block</button>}
-              <button type="button" onClick={() => setDialog({ kind: 'delete-chat' })} className="h-9 rounded-full border border-border px-4 text-sm font-semibold">Delete</button>
+              <button type="button" onClick={() => void acceptRequest()} className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">{t('partners.accept')}</button>
+              {otherUserId && <button type="button" onClick={() => setDialog({ kind: 'block' })} className="h-9 rounded-full border border-border px-4 text-sm font-semibold text-destructive">{t('common.block')}</button>}
+              <button type="button" onClick={() => setDialog({ kind: 'delete-chat' })} className="h-9 rounded-full border border-border px-4 text-sm font-semibold">{t('common.delete')}</button>
             </div>
           </div>
         )}
@@ -646,7 +653,7 @@ function ChatRoom() {
           renderMessage={renderMessage}
           empty={
             <p className="rounded-2xl bg-card px-6 py-3 text-center text-sm text-foreground/80 shadow-sm">
-              {isBlocked ? 'You blocked this person.' : 'No messages yet. Say hello!'}
+              {isBlocked ? t('messages.room.youBlocked') : t('messages.room.sayHello')}
             </p>
           }
         />
@@ -656,7 +663,7 @@ function ChatRoom() {
             key={id}
             ref={composer}
             conversationId={id}
-            replyTo={replyTo ? { name: String(replyTo.sender_id) === String(me) ? 'yourself' : replyTo.sender_name || title, text: messagePreview(replyTo) } : null}
+            replyTo={replyTo ? { name: String(replyTo.sender_id) === String(me) ? t('messages.room.yourself') : replyTo.sender_name || title, text: messagePreview(replyTo) } : null}
             editing={editing ? { text: editing.content ?? '' } : null}
             uploading={uploading}
             extras={conversation?.business_id && conversation.is_business_side
@@ -672,8 +679,8 @@ function ChatRoom() {
         ) : (
           <div className="shrink-0 border-t border-border/30 bg-card px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-sm text-muted-foreground">
             {isBlocked
-              ? <>You blocked this person. <button type="button" onClick={() => void setBlocked(false)} className="font-semibold text-primary underline-offset-2 hover:underline">Unblock</button></>
-              : 'Only admins can post in this channel.'}
+              ? <>{t('messages.room.youBlocked')} <button type="button" onClick={() => void setBlocked(false)} className="font-semibold text-primary underline-offset-2 hover:underline">{t('messages.room.unblock')}</button></>
+              : t('messages.room.adminsOnly')}
           </div>
         )}
       </motion.div>
@@ -697,28 +704,28 @@ function ChatRoom() {
       {forwarding && <ForwardDialog message={forwarding} currentChatId={id} me={me} onForward={(t) => void forward(t)} onClose={() => setForwarding(null)} />}
 
       {dialog?.kind === 'mute' && (
-        <ChoiceDialog title="Mute notifications" description="You’ll still get the messages, without alerts." onClose={() => setDialog(null)} onChoose={(v) => void setMute(v)}
-          choices={[{ label: 'For 8 hours', value: '8h' }, { label: 'For 1 week', value: '1w' }, { label: 'Always', value: 'always' }]} />
+        <ChoiceDialog title={t('messages.mute')} description={t('messages.room.muteText')} onClose={() => setDialog(null)} onChoose={(v) => void setMute(v)}
+          choices={[{ label: t('messages.room.for8h'), value: '8h' }, { label: t('messages.room.for1w'), value: '1w' }, { label: t('messages.room.always'), value: 'always' }]} />
       )}
       {dialog?.kind === 'report-message' && (
-        <ChoiceDialog title="Report this message" description="Tell us what’s wrong. The sender won’t know who reported it." onClose={() => setDialog(null)}
-          choices={REPORT_REASONS} onChoose={(reason) => void report('message', dialog.message.id, reason)} />
+        <ChoiceDialog title={t('messages.room.reportMessage')} description={t('messages.room.reportMessageText')} onClose={() => setDialog(null)}
+          choices={reasons} onChoose={(reason) => void report('message', dialog.message.id, reason)} />
       )}
       {dialog?.kind === 'report-chat' && otherUserId && (
-        <ChoiceDialog title={`Report ${title}`} description="They won’t know who reported them." onClose={() => setDialog(null)}
-          choices={REPORT_REASONS} onChoose={(reason) => void report('user', otherUserId, reason)} />
+        <ChoiceDialog title={t('messages.room.reportUser', { name: title })} description={t('messages.room.reportUserText')} onClose={() => setDialog(null)}
+          choices={reasons} onChoose={(reason) => void report('user', otherUserId, reason)} />
       )}
       {dialog?.kind === 'block' && (
-        <ChoiceDialog title={`Block ${title}?`} description="They won’t be able to message you, and you’ll stop following each other." onClose={() => setDialog(null)}
-          choices={[{ label: 'Block', value: 'block', destructive: true }]} onChoose={() => void setBlocked(true)} />
+        <ChoiceDialog title={t('messages.room.blockTitle', { name: title })} description={t('messages.room.blockText')} onClose={() => setDialog(null)}
+          choices={[{ label: t('common.block'), value: 'block', destructive: true }]} onChoose={() => void setBlocked(true)} />
       )}
       {dialog?.kind === 'delete-chat' && (
-        <ChoiceDialog title="Delete this chat for you?" description="The messages disappear for you only. A new message brings the chat back." onClose={() => setDialog(null)}
-          choices={[{ label: 'Delete chat', value: 'delete', destructive: true }]} onChoose={() => void deleteChat()} />
+        <ChoiceDialog title={t('messages.room.deleteTitle')} description={t('messages.room.deleteText')} onClose={() => setDialog(null)}
+          choices={[{ label: t('messages.room.deleteChat'), value: 'delete', destructive: true }]} onChoose={() => void deleteChat()} />
       )}
       {dialog?.kind === 'leave' && (
-        <ChoiceDialog title={isChannel ? 'Leave this channel?' : 'Leave this group?'} onClose={() => setDialog(null)}
-          choices={[{ label: 'Leave', value: 'leave', destructive: true }]} onChoose={() => void leaveGroup()} />
+        <ChoiceDialog title={isChannel ? t('messages.room.leaveChannelTitle') : t('messages.room.leaveGroupTitle')} onClose={() => setDialog(null)}
+          choices={[{ label: t('messages.room.leave'), value: 'leave', destructive: true }]} onChoose={() => void leaveGroup()} />
       )}
 
       {photoIndex !== null && photos.length > 0 && (

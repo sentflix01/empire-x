@@ -10,6 +10,7 @@ import { connectSocket, getSocket } from "@/lib/socket";
 import { fromNow, fmtLongDate } from "@/lib/date";
 import { isToday, isYesterday, parseISO } from "date-fns";
 import { useTranslation } from "react-i18next";
+import { tx } from '@/lib/tx';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import UserIdentity from '@/components/ui/UserIdentity';
@@ -67,8 +68,8 @@ const OLDER_PAGE = 50;
 function dayHeading(iso: string): string {
   const d = parseISO(iso);
   if (Number.isNaN(d.getTime())) return '';
-  if (isToday(d)) return 'Today';
-  if (isYesterday(d)) return 'Yesterday';
+  if (isToday(d)) return tx('notifications.today', 'Today');
+  if (isYesterday(d)) return tx('notifications.yesterday', 'Yesterday');
   return fmtLongDate(d);
 }
 
@@ -113,7 +114,7 @@ function NotificationsView() {
       setNotifications(notificationRows(data));
       setNoOlder(false);
     } catch (err: any) {
-      toast.error(apiErrorMessage(err, "Failed to load notifications"));
+      toast.error(apiErrorMessage(err, tx('notifications.loadFailed', 'Failed to load notifications')));
     }
     setLoading(false);
   };
@@ -129,7 +130,7 @@ function NotificationsView() {
       // No more when this page came back empty or the server says there's no next page.
       if (rows.length === 0 || (data && !Array.isArray(data) && !data.next_cursor)) setNoOlder(true);
     } catch (err: any) {
-      toast.error(apiErrorMessage(err, "Could not load older notifications"));
+      toast.error(apiErrorMessage(err, tx('notifications.loadOlderFailed', 'Could not load older notifications')));
     }
     setLoadingOlder(false);
   };
@@ -142,7 +143,7 @@ function NotificationsView() {
           prev.map(n => n.id === notif.id ? { ...n, is_read: true } : n)
         );
       } catch (err: any) {
-        toast.error(apiErrorMessage(err, "Failed to mark as read"));
+        toast.error(apiErrorMessage(err, tx('notifications.markReadFailed', 'Failed to mark as read')));
       }
     }
     // Navigate to the action location
@@ -212,10 +213,10 @@ function NotificationsView() {
             <Bell className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <p className="font-bold text-base">Sign in to see notifications</p>
-            <p className="text-sm text-muted-foreground mt-1">Your notifications will appear here.</p>
+            <p className="font-bold text-base">{t('notifications.signInTitle')}</p>
+            <p className="text-sm text-muted-foreground mt-1">{t('notifications.signInText')}</p>
           </div>
-          <a href="/login" className="h-10 px-6 rounded-xl bg-primary text-white font-semibold text-sm flex items-center hover:bg-primary-hover transition-colors">Sign In</a>
+          <a href="/login" className="h-10 px-6 rounded-xl bg-primary text-white font-semibold text-sm flex items-center hover:bg-primary-hover transition-colors">{t('notifications.signIn')}</a>
         </div>
       ) : notifications.length === 0 ? (
         <div className="text-center py-16">
@@ -224,10 +225,10 @@ function NotificationsView() {
           <p className="text-sm text-muted-foreground mt-1">{t('notifications.noNotifications')}</p>
           {!noOlder && (
             <Button size="sm" variant="outline" onClick={() => void loadOlder()} disabled={loadingOlder} className="mt-4 rounded-full text-xs">
-              {loadingOlder ? 'Loading…' : 'Show older'}
+              {loadingOlder ? t('paymentAccounts.loading') : t('notifications.showOlder')}
             </Button>
           )}
-          {noOlder && <p className="mt-4 text-xs text-muted-foreground">No older notifications</p>}
+          {noOlder && <p className="mt-4 text-xs text-muted-foreground">{t('notifications.noOlder')}</p>}
         </div>
       ) : (
         <div className="space-y-1">
@@ -285,7 +286,7 @@ function NotificationsView() {
                 </span>
                 {/* Unread dot */}
                 {!n.is_read && (
-                  <span data-page-guide="notif-unread" className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0" aria-label="Unread" role="img" />
+                  <span data-page-guide="notif-unread" className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0" aria-label={t('notifications.unread')} role="img" />
                 )}
               </button>
                 {/* Delete button — shows on hover or keyboard focus */}
@@ -301,10 +302,10 @@ function NotificationsView() {
           })}
           <div className="flex justify-center pt-4">
             {noOlder ? (
-              <p className="text-xs text-muted-foreground">No older notifications</p>
+              <p className="text-xs text-muted-foreground">{t('notifications.noOlder')}</p>
             ) : (
               <Button size="sm" variant="outline" onClick={() => void loadOlder()} disabled={loadingOlder} className="rounded-full text-xs">
-                {loadingOlder ? 'Loading…' : 'Show older'}
+                {loadingOlder ? t('paymentAccounts.loading') : t('notifications.showOlder')}
               </Button>
             )}
           </div>

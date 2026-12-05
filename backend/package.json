@@ -16,7 +16,8 @@
     "uuid": "$uuid",
     "browserslist": ">=4.25.0",
     "proxy-addr": ">=2.0.8",
-    "fast-copy": ">=4.0.5"
+    "fast-copy": ">=4.0.5",
+    "ws": ">=8.23.1"
   },
   "scripts": {
     "dev": "tsx watch index.ts",

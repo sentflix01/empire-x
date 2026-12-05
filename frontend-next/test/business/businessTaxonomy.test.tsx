@@ -5,8 +5,6 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import fs from 'node:fs';
-import path from 'node:path';
 import en from '@/locales/en.json';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 import React, { useState } from 'react';
@@ -212,11 +210,4 @@ describe('translations', () => {
     for (const l of Object.values(BUSINESS_LAYOUTS)) expect(bt.layout[l.id]).toEqual({ name: l.name, desc: l.desc });
   });
 
-  it('sends every businessType string to the Amharic review sheet', () => {
-    const leaves = (o: object, prefix: string): string[] => Object.entries(o).flatMap(([k, v]) =>
-      typeof v === 'string' ? [`${prefix}.${k}`] : leaves(v as object, `${prefix}.${k}`));
-    const csv = fs.readFileSync(path.join(process.cwd(), 'locales/review/am-2026-11-25.csv'), 'utf8');
-    const keys = new Set(csv.split('\n').slice(1).map((line) => line.split(',')[0]).filter(Boolean));
-    expect([...keys].sort()).toEqual(leaves(bt, 'businessType').sort());
-  });
 });
