@@ -3,7 +3,7 @@
 > Security is part of the design, not an afterthought.
 > This document identifies threats, current mitigations, and remaining work.
 > **Statuses verified against code on 2026-08-23** (post security-hardening pass).
-> Last updated: 2026-11-13
+> Last updated: 2026-12-05
 
 ---
 
@@ -38,7 +38,7 @@
 | Threat | Description | Mitigation | Status |
 |---|---|---|---|
 | Credential brute force | Attacker tries many passwords on `/api/auth/login` | Rate limiting (20 req/15min in production) via `express-rate-limit`; timing-equalized responses (dummy bcrypt compare for unknown emails) | ✅ Done |
-| JWT token theft (XSS) | Malicious script reads `access_token` from localStorage/JS-cookie | Access token is 15-min and still mirrored to localStorage + JS-readable cookie for middleware routing — **residual risk accepted, see remaining work**; refresh token is HttpOnly | ⚠️ Partial |
+| JWT token theft (XSS) | Malicious script reads the access token | Access token (15 min) is held in memory only (`frontend-next/lib/api/client.ts`); the edge middleware routes on a non-secret `nb_auth=1` hint cookie; refresh token is an HttpOnly cookie (TD-014) | ✅ Done |
 | Refresh-token misuse as access token | Stolen 7-day refresh cookie used as Bearer credential | `verifyAccessToken()` rejects any token whose `type` ≠ `access` on every route + socket handshake | ✅ Done |
 | Expired token reuse | Attacker replays an old JWT | Access tokens expire after **15 min** (`auth.ts signAccessToken`); refresh flow rotates and revokes old jti | ✅ Done |
 | Account takeover via reset link | Attacker intercepts password reset email | Reset tokens expire in 1 hour; single-use; stored as SHA-256 hash (DB read does not reveal live links) | ✅ Done |
@@ -47,9 +47,10 @@
 | Google OAuth token replay | Attacker replays a stolen Google ID token | Token verified with Google servers on every login request | ✅ Done |
 | Session fixation | Attacker sets a known session ID | JWT is stateless — no server-side session to fix | ✅ N/A |
 
+| Password-only account takeover | Stolen password used to sign in | Optional TOTP MFA with recovery codes (`/api/auth/mfa/status`, `setup`, `enable`, `disable`, `recovery-codes`; sign-in completes at `POST /api/auth/mfa/verify`); admins can be required to use it (`ADMIN_MFA_REQUIRED`); MFA endpoints rate-limited | ✅ Done |
+
 **Remaining work:**
-- Move the access token fully in-memory (remove localStorage + JS-readable cookie mirror) once middleware gating moves off cookie sniffing — closes the residual XSS-theft window
-- 2FA for high-value accounts (feature flag `two_factor_auth` exists, TOTP not implemented)
+- Encourage MFA for business owners (it is optional for non-admins)
 
 ---
 
@@ -97,12 +98,12 @@
 
 | Threat | Description | Mitigation | Status |
 |---|---|---|---|
-| API flooding | Attacker sends thousands of requests | Global rate limiter (500 req/15min prod, Redis store); Cloudflare WAF planned | ✅ Done |
-| Auth endpoint flooding | Attacker floods login/register | Separate stricter rate limiter (20 req/15min prod) | ✅ Done |
+| API flooding | Attacker sends thousands of requests | Global rate limiter (500 req/15min in production) counted **in memory per instance** unless `RATE_LIMIT_STORE=all`; it resets on each deploy. No WAF in front of the API | ⚠️ Partial |
+| Auth endpoint flooding | Attacker floods login/register | Separate stricter limiters (20 req/15min prod; 10 for login-code and demo). Counts are shared in Redis when `REDIS_URL` is set (`lib/rateLimitStore.ts`, TD-026), otherwise per instance in memory | ✅ Done |
 | Proxy quota bypass | Client rotates fake `X-Forwarded-For` values | Rate-limit key derived from validated `req.ip` (trust-proxy), never raw headers | ✅ Done |
 | SSRF via outbound proxy fetch | Showroom external-source URLs reach internal networks | HTTPS-only; DNS resolution blocks loopback/private/link-local (IPv4 + IPv6 incl. ULA/multicast/NAT64); redirects rejected (`redirect: 'error'`); fail-closed on unknown formats | ✅ Done |
-| Large file upload DoS | Attacker uploads 1GB files repeatedly | `MAX_FILE_SIZE_MB` env var enforced by Multer; MIME type allowlist | ✅ Done |
-| DDoS | Volumetric attack on infrastructure | Cloudflare always-on DDoS (L3/L4/L7, 335+ PoPs); Oracle VM IP hidden behind Cloudflare proxy; Oracle security group restricts 443/80 to Cloudflare IPs only | ✅ Done |
+| Large file upload DoS | Attacker uploads 1GB files repeatedly | `MAX_FILE_SIZE_MB` env var enforced by Multer; MIME type allowlist; content-signature (magic-byte) check returns 415 `MAGIC_BYTE_MISMATCH` | ✅ Done |
+| DDoS | Volumetric attack on infrastructure | Only the providers' built-in edge protection: Render (backend, free plan per `render.yaml`) and Vercel (frontend). The planned Cloudflare + Oracle setup (ADR-015) was never built and is superseded. No dedicated DDoS service or WAF | ❌ Not done |
 | ReDoS (regex DoS) | Crafted input causes catastrophic backtracking | No complex regex on user input | ✅ Done |
 
 ---
@@ -145,10 +146,12 @@
    passwords. Must never be seeded against production; move to env-driven seeding.
 
 ### Medium
-5. **SVG uploads accepted** — stored-XSS vector if served inline from public buckets; sanitize or drop SVG.
-6. **No magic-byte validation on uploads** — MIME + extension are client-controlled strings.
+5. ~~**SVG uploads accepted**~~ — resolved: SVG is not in the upload allowlist (`backend/middleware/upload.ts`).
+6. ~~**No magic-byte validation on uploads**~~ — resolved: content-signature check, 415 `MAGIC_BYTE_MISMATCH`.
 7. **File upload scanning** — malware/CSAM scanning (Cloudflare CSAM scanning or ClamAV).
-8. **2FA** — TOTP via authenticator app; feature flag `two_factor_auth` already defined.
+8. ~~**2FA**~~ — resolved: optional TOTP MFA with recovery codes (`backend/routes/mfa.ts`); admin enforcement via `ADMIN_MFA_REQUIRED`.
+8a. **DDoS / WAF** — the API relies on Render's built-in protection only; decide on an edge proxy/WAF before scale (see row "DDoS").
+8b. **Global rate limit per instance** — the 500/15 min limit is in memory per instance and resets on deploy; set `RATE_LIMIT_STORE=all` with a Redis plan sized for it when running more than one instance.
 9. **DNS-rebinding TOCTOU in SSRF validator** — DNS is validated, then `fetch` re-resolves independently; pin resolved IPs at connect time for full coverage.
 
 ### Low

@@ -54,9 +54,9 @@ perf(feed): rewrite feed query to sort by feed_rank using CTE
 
 Before opening a PR:
 - [ ] Branch is up-to-date with main
-- [ ] `npm test` passes (backend)
-- [ ] `npm run build` passes (frontend-next)
-- [ ] `npm run lint` passes (frontend-next)
+- [ ] Backend (`backend/`): `npm run typecheck` and `npx jest --runInBand` pass; `npm run test:db` against a local Postgres for SQL or migration changes
+- [ ] Frontend (`frontend-next/`): `npm run lint`, `npx tsc --noEmit`, `npm test` (Vitest), `npm run build` and `npm run check:css` pass
+- [ ] E2E (`frontend-next/`): `npx playwright test` for changes to critical flows (CI runs it on every PR)
 - [ ] No secrets or credentials in the diff
 - [ ] Feature has a feature flag if gradual rollout is needed
 - [ ] ADR added if this is a significant architectural change
@@ -214,17 +214,28 @@ router.put('/:id', requireAuth, async (req, res) => {
 
 | Test type | When | Tool |
 |---|---|---|
-| Unit tests | Pure functions, utilities | Jest (or Node's built-in test runner) |
-| API integration tests | Every endpoint | `backend/test/e2e.test.js` |
-| E2E tests | Critical user flows | Playwright (planned — TD-003) |
+| Backend unit and route tests | Every route and library | Jest (`backend/__tests__/`, `npx jest --runInBand`) |
+| Backend database tests | SQL and migrations | Jest against a real Postgres (`npm run test:db`) |
+| Frontend unit and component tests | Components, hooks, utilities | Vitest + Testing Library (`frontend-next/test/`, `npm test`) |
+| E2E tests | Critical user flows | Playwright (`frontend-next/e2e/*.spec.ts`, `npx playwright test`; CI job `e2e`, plus `.github/workflows/e2e-messaging.yml`) |
 
 **Minimum coverage requirement:** Every new API endpoint should have at least one happy-path and one error-path test.
 
 **Running tests:**
+These match the blocking jobs in `.github/workflows/ci.yml`:
+
 ```bash
-cd backend && npm test
-cd frontend-next && npm run lint && npx tsc --noEmit
+# Backend
+cd backend && npx tsc --noEmit && npm run migrate && npm run test:db && npx jest --runInBand --forceExit
+# Frontend
+cd frontend-next && npm run lint && npx tsc --noEmit && npm run typecheck:strict && npm test && npm run build && npm run check:css
+# E2E (needs the local stack running)
+cd frontend-next && npx playwright test
 ```
+
+`npm test` in `backend/` runs only the live-server script `test/e2e.test.js`, which is
+not a CI gate. CI also runs `node scripts/docs-freshness.mjs --changed origin/main`:
+every changed doc must carry a `Last updated:` or `Last reviewed:` date within 31 days.
 
 ---
 

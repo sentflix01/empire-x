@@ -1,5 +1,7 @@
 # Nodbusiness — Pitch Deck Outline
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Format:** 10–12 slides. Clear. Visual. No walls of text.
 > **Rule:** Every slide answers one question an investor is thinking.

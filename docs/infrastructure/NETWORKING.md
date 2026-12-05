@@ -1,8 +1,14 @@
-# Nodbusiness — Networking, Domains & Security
+# Nodbusiness — Networking, Domains & Security (Proposed — not deployed)
 
 > DNS, SSL, load balancing, DDoS protection, and domain strategy.
 > **Last updated:** September 2026
-> **Stack:** Oracle Cloud Johannesburg + Coolify v4 · Cloudflare Pages · Supabase
+> **Status: proposed target architecture — NOT deployed.** This page was
+> written for an Oracle Cloud + Coolify + Cloudflare stack (ADR-015) that was
+> never built and is superseded by ADR-016. Production runs on Render
+> (backend, `*.onrender.com`), Vercel (frontend, `*.vercel.app`) and Supabase,
+> with no custom domain and no Cloudflare proxy. For what runs today, see
+> [DEPLOYMENT.md](../operations/DEPLOYMENT.md) and [CURRENT_STATE.md](CURRENT_STATE.md).
+> Do not follow the steps below for production without a new decision.
 
 ---
 

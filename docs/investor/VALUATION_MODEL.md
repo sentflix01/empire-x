@@ -1,7 +1,7 @@
 # Nodbusiness — Valuation Model
 
 > **Classification:** Confidential
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 

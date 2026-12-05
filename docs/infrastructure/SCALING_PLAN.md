@@ -3,7 +3,7 @@
 > Exactly what changes to infrastructure at each user milestone.
 > Each stage builds on the previous — don't skip stages.
 > **Last updated:** September 2026
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Upstash Redis · Cloudflare R2
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2
 >
 > **Note:** This scaling plan was originally written for Oracle Cloud + Coolify. The current stack is Render + Vercel. References to Oracle VM, Coolify, and Hetzner in later stages describe future migration paths when Render's capacity is exceeded — not the current setup.
 
@@ -43,21 +43,21 @@
 ```
 Priority: 🔴 CRITICAL
 
-[ ] 1. Activate Cloudflare R2 file storage
-        Set in Render env vars: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
-        R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME, R2_PUBLIC_URL
-        Time: 1 hour | Cost: Free (10GB free tier)
+[x] 1. File storage — DONE: Supabase Storage is the primary store
+        (/health → storage: supabase). Check the private receipts bucket
+        (RECEIPTS_SUPABASE_BUCKET). R2 is optional (fallback, backups).
 
-[ ] 2. Register Stripe live keys + webhook
+[ ] 2. Stripe live keys + subscription webhook (USD plans only)
         Set: STRIPE_SECRET_KEY=sk_live_...
-        Register webhook: dashboard.stripe.com → Webhooks → /api/orders/webhook
-        Set: STRIPE_WEBHOOK_SECRET=whsec_...
-        Time: 1 hour | Cost: 2.9% + $0.30/txn
+        Register webhook: dashboard.stripe.com → Webhooks → /api/subscriptions/webhook
+        Set: STRIPE_SUBSCRIPTION_WEBHOOK_SECRET=whsec_...
+        Time: 1 hour | Cost: Stripe fees on plan payments only
+        (orders are paid to sellers directly; no order checkout)
 
 [ ] 3. Set VAPID keys for push notifications
         Run: cd backend && node -e "const wp=require('web-push');const k=wp.generateVAPIDKeys();console.log(JSON.stringify(k))"
         Set in Render: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_EMAIL
-        Set in CF Pages: NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        Set in Vercel: NEXT_PUBLIC_VAPID_PUBLIC_KEY
         Time: 30 minutes | Cost: Free
 
 [ ] 4. Configure Sentry error tracking
@@ -65,11 +65,10 @@ Priority: 🔴 CRITICAL
         Set: SENTRY_DSN (Render) and NEXT_PUBLIC_SENTRY_DSN (Vercel)
         Time: 30 minutes | Cost: Free (5K errors/month)
 
-[ ] 5. Register domain + configure Cloudflare DNS
-        Register: nodbusiness.app (Cloudflare Registrar ~$12/year)
-        Configure: A @ → Oracle VM IP (proxied), CNAME api → Oracle VM IP (proxied)
-        Connect CF Pages custom domain: nodbusiness.app
-        Configure Oracle VM security group: allow 443/80 from Cloudflare IPs only
+[ ] 5. Decide on a custom domain (optional before launch)
+        Today: *.vercel.app (frontend) and *.onrender.com (API)
+        If added: point it at Vercel / Render, update FRONTEND_URL, API_URL,
+        Google OAuth origins and both webhook URLs
         Time: 2 hours | Cost: ~$12/year
 
 [ ] 6. Confirm Render deploy hook is set in GitHub Secrets
@@ -93,18 +92,17 @@ Priority: 🟡 HIGH
         Keep direct URL (port 5432) only in GitHub Secrets for migrations
         Time: 15 minutes | Cost: Included in Supabase
 
-[ ] 9. Set up Uptime Kuma monitoring
-        Set up uptime monitoring (BetterStack free tier or Uptime Kuma)
-        Add monitors: /health, frontend, Supabase status
-        Add alert: Telegram notification on downtime (1-minute checks)
-        Time: 20 minutes | Cost: Free (self-hosted)
+[ ] 9. Uptime monitoring — UptimeRobot on /health (in place, email alerts);
+        add the frontend URL and an alert channel the on-call person watches
+        Time: 20 minutes | Cost: Free
 
 [ ] 10. Configure Chapa live key
         Register business at dashboard.chapa.co
         Set: CHAPA_SECRET_KEY=CHASECK_live_...
-        Register webhook: /api/mewacho/webhook
+        Register webhook: /api/subscriptions/webhook/chapa
+        Set: CHAPA_WEBHOOK_SECRET (same value as in the Chapa dashboard)
         Time: 1–2 hours (may need business documents)
-        Cost: 1.5–2% per transaction
+        Cost: Chapa fees on ETB plan payments only
 
 [ ] 11. Verify Supabase keep-alive workflow is enabled
         GitHub → Actions → Supabase Keep-Alive → confirm enabled
@@ -324,8 +322,8 @@ Infrastructure team (5–10 engineers):
 
 | Decision | Trigger | Timeframe |
 |---|---|---|
-| Activate R2 storage | Before launch | Week 0 |
-| Go live with Stripe | Before first user | Week 0 |
+| Storage (Supabase) | Done | — |
+| Live Stripe/Chapa plan billing | Before first paying business | Week 0 |
 | Enable Upstash Redis | Before 1,000 users | Week 0–1 |
 | BullMQ workers (auto with Redis) | On Redis activation | Week 0–1 |
 | Upgrade Supabase to Pro | DB > 400 MB OR egress > 4 GB | Month 2–4 |

@@ -3,7 +3,14 @@
 > Every significant deployment and milestone recorded here.
 > Used by: DevOps panel, team, investors, and support.
 > Format: newest first. One entry per deploy or milestone.
-> Last updated: August 2026
+> Last updated: 2026-12-05
+>
+> **Status:** per-deploy entries stopped after v1.0.0 (August 2026). The
+> detailed record since then is the Git history, pull requests and
+> [`project-brain/CHANGELOG.md`](../../project-brain/CHANGELOG.md); product
+> decisions are in [`project-brain/DECISIONS.md`](../../project-brain/DECISIONS.md).
+> The summary entry below covers the gap. Add an entry here for each release
+> as part of the release checklist.
 
 ---
 
@@ -42,6 +49,18 @@ When you deploy, add an entry at the top of the DEPLOYED section:
 ---
 
 ## Deployed
+
+---
+
+### Summary — September to early December 2026 (backfilled 2026-12-05)
+**Type:** feat + security + infra
+**Impact:** Nodbusiness became a subscription-only platform where buyers pay sellers directly
+- **Platform model (2026-10-16):** Nodbusiness no longer holds buyer money. Commission is 0%; wallet top-up, debit, refund and order checkout return 410 (`docs/decisions/platform-model-decisions.md`)
+- **Direct orders:** guest or signed-in orders paid straight to the seller's listed accounts; "I've paid" / confirm / reject flow, receipts in private storage, 7-day expiry
+- **Business subscriptions:** Normal / Premium / Pro (ETB 100 / 500 / 1,000; USD $1 / $5 / $10 outside Ethiopia) billed through Chapa (ETB) and Stripe (USD); draft deletion after 3 days, 24 h grace and day-10 deletion after expiry
+- **Security:** optional TOTP two-factor sign-in with recovery codes (required for admins in production), access token held in memory only, upload magic-byte checks, shared Redis rate-limit counts for sensitive endpoints
+- **Commerce:** bookable rooms (room types and blocked dates), business reviews, payment accounts, quick replies
+- **Infra:** Supabase Storage as the primary file store (ADR-017); migrations through `migrate92.js`; docs-freshness CI gate
 
 ---
 

@@ -3,8 +3,8 @@
 > Multi-dimensional audit against international product standards (Meta/Telegram/
 > Amazon-class practices). Every claim is evidence-backed (test runs, code
 > verification, live DB checks) from the August 2026 audit passes.
-> **Overall: production-ready for launch**, with named operator items remaining.
-> Last updated: 2026-08-24
+> **Historical snapshot (2026-08-24).** The grades and counts below were measured in August 2026 and have not been re-run. Since then the platform model changed (2026-10-16: no funds held, no commission, wallet retired) and the codebase grew. Counts on 2026-12-05: 183 backend test files, 140 frontend test files (945 tests), 25 Playwright specs in `frontend-next/e2e/`, migrations up to `migrate92.js`, 392 API operations in `docs/backend/openapi.json`. Treat the verdict "production-ready for launch" as **not current** until this scorecard is re-run; see `DOCS_AUDIT_REPORT.md` for the documentation side.
+> Last updated: 2026-12-05 (status banner only; body from 2026-08-24)
 
 ---
 

@@ -2,7 +2,7 @@
 
 > Layered security at every level: network, application, database, and human.
 > **Last updated:** September 2026
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Cloudflare R2
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage
 
 ---
 
@@ -35,12 +35,12 @@
 ## Security Layers (Defence in Depth)
 
 ```
-Layer 1: Network         — Cloudflare DDoS/WAF/TLS; Render network isolation
+Layer 1: Network         — Render/Vercel edge TLS and isolation (no Cloudflare proxy or WAF yet)
 Layer 2: Authentication  — JWT, ban enforcement, Redis-backed rate limiting
 Layer 3: Authorization   — requireAuth, requireAdmin, ownership checks
 Layer 4: Input           — ALLOWED_TABLES, parameterized SQL, MIME validation
 Layer 5: Data            — TLS in transit everywhere; Supabase encrypts at rest
-Layer 6: Monitoring      — Sentry, Pino structured logs, Uptime Kuma, anomaly detection
+Layer 6: Monitoring      — Sentry, Pino structured logs, UptimeRobot
 Layer 7: Process         — Code review, npm audit in CI, post-mortems
 ```
 
@@ -54,7 +54,7 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 |---|---|---|
 | JWT authentication | `middleware/auth.ts` | Verifies every request has valid token |
 | Ban enforcement | `middleware/auth.ts` | Banned users get 403 immediately |
-| Redis-backed rate limiting | `index.ts` | 500 req/15min general; 20 req/15min auth — shared across restarts |
+| Rate limiting | `index.ts`, `lib/rateLimitStore.ts` | 500 req/15min general (in memory per instance; resets on deploy); 20 req/15min on sign-in, sign-up and MFA, 10 on login-code and demo — shared in Redis when `REDIS_URL` is set, else per instance |
 | ALLOWED_TABLES | `utils/crud.ts` | Prevents SQL injection via dynamic table names |
 | Parameterized SQL | All routes | `$1`, `$2` params in all queries |
 | Input validation | All routes | Required field checks, length limits before DB operations |
@@ -62,14 +62,15 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 | CORS allowlist | `index.ts` | Only configured `FRONTEND_URL` origins allowed |
 | Helmet.js | `index.ts` | CSP, HSTS (1 year), noSniff, frameguard (DENY), referrerPolicy |
 | Content Security Policy | `index.ts` + `next.config.ts` | Blocks unauthorized script sources |
-| HTTPS everywhere | Cloudflare | TLS enforced, HTTP redirected — always-on all plans |
-| File upload validation | `middleware/upload.ts` | MIME type check + 10 MB size limit |
+| HTTPS everywhere | Render and Vercel edges | Both hosts serve HTTPS only on their default domains; HSTS via Helmet |
+| File upload validation | `middleware/upload.ts` | MIME × extension allowlist (no SVG), magic-byte check (415), `MAX_FILE_SIZE_MB` limit |
 | Admin role enforcement | `middleware/auth.ts` | `requireAdmin` on all admin routes |
-| SSRF validator | `middleware/ssrfValidator.js` | Blocks server-side request forgery |
-| Stripe webhook verification | `routes/orders.ts` | `constructEvent()` with `STRIPE_WEBHOOK_SECRET` |
+| SSRF validator | `services/ssrfValidator.ts` | Blocks server-side request forgery |
+| Subscription webhook verification | `routes/subscriptions.ts`, `routes/subscriptionsEtb.ts` | Stripe signature (`STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`); Chapa HMAC-SHA256 (`CHAPA_WEBHOOK_SECRET`) |
 | External API credential encryption | `routes/externalSources.ts` | AES-256-GCM, key from `EXTERNAL_API_ENCRYPTION_KEY` |
-| Cloudflare DDoS protection | Network layer | L3/L4/L7 always-on, automatic, 335+ PoPs |
-| Backend IP hidden | Cloudflare proxy | Render's real IP never directly exposed |
+| Two-factor sign-in (TOTP) | `routes/mfa.ts` | Optional for users, enforceable for admins (`ADMIN_MFA_REQUIRED`) |
+| HttpOnly refresh cookie, in-memory access token | `routes/auth.ts`, `frontend-next/lib/api/client.ts` | Access token never stored in JS-readable storage (TD-014) |
+| Audit log | `lib/auditLogger.ts`, `audit_logs` table | Records admin and money-related actions |
 
 ### ❌ Not Yet Implemented (Prioritized)
 
@@ -77,24 +78,25 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 |---|---|---|---|
 | Sentry error monitoring | 🔴 Critical | 30 min | This week |
 | VAPID keys (push security) | 🔴 Critical | 30 min | This week |
-| Oracle VM security group (CF IP allowlist) | N/A — on Render, no VM to configure |
+| DDoS protection / WAF in front of the API | 🟡 High | 1–2 days | Before marketing launch — today only Render's built-in edge protection; no Cloudflare proxy |
+| Shared global rate limit | 🟢 Medium | 1 hour | Before running >1 instance (`RATE_LIMIT_STORE=all` + Redis) |
 | OWASP dependency audit | 🟡 High | 1 hour | Monthly (CI already has `npm audit --audit-level=high`) |
-| 2FA (TOTP) | 🟡 High | 3 days | Month 2–3 |
-| HttpOnly cookie for JWT | 🟡 High | 2 days | Month 2–3 |
 | Penetration testing | 🟡 High | $5–20K | Before 50K users |
 | CSRF protection | 🟢 Medium | 1 day | Month 2 |
-| Audit logging | 🟢 Medium | Already built (`lib/auditLogger.ts`) — enable | Month 1 |
 
 ---
 
-## Network Security (Render + Cloudflare)
+## Network Security (Render + Vercel)
 
 Render manages network isolation automatically. No VM firewall configuration is required.
-Traffic flows through Cloudflare's proxy for DDoS protection and WAF.
 
-- Cloudflare IPv4/IPv6 ranges are the only external ingress; Render handles the rest
+- **Real ingress today:** clients reach the API directly at its `*.onrender.com`
+  host, and the frontend at `*.vercel.app`. There is **no Cloudflare proxy, WAF
+  or custom domain** in front of either; protection is limited to what Render
+  and Vercel provide at their edges.
 - No SSH or admin port management needed
-- Cloudflare "Under Attack Mode" can be enabled instantly from the dashboard if needed
+- A Cloudflare (or similar) proxy with "Under Attack Mode" is a future option
+  that needs a custom domain first — see `NETWORKING.md` (proposed, not deployed)
 
 ---
 
@@ -180,7 +182,7 @@ function maskEmail(email) {
 
 ## Network Security Configuration
 
-### Cloudflare Free Plan Settings (Enable Immediately)
+### Cloudflare Free Plan Settings (future — only after a custom domain and Cloudflare proxy are added; not in place)
 
 ```
 Security:
@@ -201,7 +203,7 @@ SSL:
   ✅ Minimum TLS Version → 1.2
 ```
 
-### Cloudflare WAF (Upgrade to Pro at $20/month when ready)
+### Cloudflare WAF (future — requires the Cloudflare proxy above)
 
 ```
 Rule 1: Block SQL injection attempts
@@ -264,9 +266,9 @@ const ALLOWED_MIME_TYPES = new Set([
 | A04 Insecure Design | ⚠️ Ongoing | Security reviews in code review checklist |
 | A05 Security Misconfiguration | ⚠️ Partial | Helmet.js done; review Render env vars |
 | A06 Vulnerable Components | ✅ Monitored | `npm audit --audit-level=high` blocks in CI pipeline |
-| A07 Auth Failures | ⚠️ Partial | Redis rate limiting done; HttpOnly cookie pending |
+| A07 Auth Failures | ✅ Mitigated | Rate limiting, optional TOTP MFA, HttpOnly refresh cookie, in-memory access token |
 | A08 Software Integrity | ⚠️ Partial | Dependabot alerts enabled |
-| A09 Logging/Monitoring | ⚠️ Partial | Pino logging done; Sentry needs activation; Uptime Kuma pending |
+| A09 Logging/Monitoring | ⚠️ Partial | Pino logging done; Sentry; UptimeRobot on `/health` |
 | A10 SSRF | ✅ Mitigated | SSRF validator middleware exists |
 
 ---

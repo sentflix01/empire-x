@@ -3,6 +3,11 @@
 Keploy auto-generates API tests by recording real traffic and replaying it.
 No need to write test cases manually — just use the app and Keploy captures everything.
 
+> Last updated: 2026-12-05. The `test:keploy:*` scripts start the backend
+> with `npx tsx index.ts` (the entry point is TypeScript; there is no
+> `index.js`). Keploy itself is not installed in CI, and no recorded test sets
+> are committed: this is an optional local tool, not one of the CI gates.
+
 ## Install Keploy
 
 **macOS / Linux:**

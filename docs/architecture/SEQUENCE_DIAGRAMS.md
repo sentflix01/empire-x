@@ -1,5 +1,7 @@
 # Nodbusiness — Sequence Diagrams
 
+> Last reviewed: 2026-12-05
+
 > This file is the authoritative reference for key request flows.
 
 ---
@@ -100,29 +102,6 @@ Do not build on that flow. Stripe and Chapa are still used for business
 
 ---
 
-## Payment Flow — Mewacho Group Contribution (Stripe)
-
-```
-Member           Frontend         Backend          Stripe          DB
- │                  │                │               │              │
- │─ enter amount ──▶│                │               │              │
- │                  │─POST /api/mewacho/groups/:id/contribute      │
- │                  │                │─ INSERT contribution(pending)│
- │                  │                │─ stripe.checkout.sessions.create
- │                  │                │◀─ { url, id } │              │
- │                  │◀─ { checkout_url }             │              │
- │◀─ redirect ──────│                │               │              │
- │ [user pays on Stripe hosted page] │               │              │
- │                  │  Stripe Webhook → POST /api/mewacho/webhook  │
- │                  │                │─ verify sig ─▶│              │
- │                  │                │─ UPDATE contribution(confirmed)
- │                  │                │─ INSERT activity("Abebe contributed 500 ETB via Stripe")
- │                  │                │─ push notify all members      │
- │◀─ redirect /mewacho/:id?payment=success          │              │
-```
-
----
-
 ## AI Product Description Generation
 
 ```
@@ -130,7 +109,7 @@ Seller           Frontend         Backend          OpenAI/Gemini
  │                  │                │               │
  │─ type title ────▶│                │               │
  │─ click Generate─▶│                │               │
- │                  │─POST /api/ai/generate          │
+ │                  │─POST /api/ai/generate-description
  │                  │                │─ prompt ─────▶│
  │                  │                │◀─ description─│
  │                  │◀─ { text } ────│               │
@@ -141,22 +120,31 @@ Seller           Frontend         Backend          OpenAI/Gemini
 
 ## Return Request Flow
 
+Nodbusiness does not hold or move money, so approving a return records the
+agreed refund; the seller pays the buyer back directly.
+
 ```
-Buyer            Frontend         Backend          Seller           Wallet
- │                  │                │               │               │
- │─ request return─▶│                │               │               │
- │                  │─POST /api/returns              │               │
- │                  │                │─INSERT return_request ───────▶│
- │                  │                │─notify seller ───────────────▶│
- │                  │◀─ 201 ─────────│               │               │
- │                  │                │               │               │
- │                  │                │  Seller reviews               │
- │                  │                │◀─PUT /api/returns/:id {approved}
- │                  │                │─UPDATE return status=approved │
- │                  │                │─POST /api/wallet/refund ─────▶│
- │                  │                │                               │─ credit buyer
- │                  │                │─notify buyer                  │
+Buyer            Frontend         Backend                       Seller
+ │                  │                │                             │
+ │─ request return─▶│                │                             │
+ │                  │─POST /api/returns                            │
+ │                  │                │─INSERT return_requests(pending)
+ │                  │                │─notify seller ─────────────▶│
+ │                  │◀─ 201 ─────────│                             │
+ │                  │                │      Seller reviews         │
+ │                  │                │◀─PUT /api/returns/:id/approve {refund_amount?}
+ │                  │                │   or PUT /api/returns/:id/reject
+ │                  │                │─ transaction: return status,│
+ │                  │                │  order → return_approved    │
+ │                  │                │  (reject keeps order state) │
+ │                  │                │─ notification + push to buyer
+ │                  │                │◀─ { refund_processed: false }
+ │◀─ "Agreed refund … the seller will arrange payment separately" │
+ │◀════════ seller refunds the buyer directly, outside the app ═══│
 ```
+
+Source: `backend/routes/returns.ts` (`resolveReturn`). There is no wallet
+refund step; the wallet refund endpoint returns 410.
 
 ---
 

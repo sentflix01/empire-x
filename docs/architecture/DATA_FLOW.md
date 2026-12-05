@@ -1,7 +1,7 @@
 # Nodbusiness — Data Flow Diagrams
 
 > How data moves through the system for key user journeys.
-> Last updated: 2026-12-05 (order flow); other sections August 2026
+> Last updated: 2026-12-05 (auth, order and search flows); other sections August 2026
 
 ---
 
@@ -31,27 +31,38 @@ User enters email/password
          ▼
 POST /api/auth/login
          │
-         ├─ Hash password with bcrypt.compare()
+         ├─ bcrypt.compare() against the stored hash
          │
-         ├─ Check is_banned = false
+         ├─ Check is_banned = false (and MFA: if enabled, return a short-lived
+         │   mfa token and finish at the MFA verify step)
          │
-         ├─ Generate JWT (RS256, 7d expiry)
-         │   payload: { sub: userId, email, role, jti }
+         ├─ Sign access token: JWT HS256 with JWT_SECRET, 15 min expiry
+         │   payload: { sub: userId, email, role, ... }, jti = uuid
          │
-         ├─ Issue HttpOnly refresh token (planned)
+         ├─ Sign refresh token: JWT HS256, type 'refresh',
+         │   JWT_REFRESH_EXPIRES_IN (default 7d), set as the HttpOnly
+         │   `refresh_token` cookie (Secure; SameSite lax or none)
          │
          └─ Return { access_token, user }
                   │
                   ▼
-         Frontend: storeToken(access_token)
-         → localStorage.setItem('access_token')
-         → document.cookie = 'access_token=...'
+         Frontend (lib/api/client.ts):
+         → access token held in memory only (never localStorage)
+         → sets the non-secret `nb_auth=1` hint cookie for the middleware
                   │
                   ▼
-         useAuth() hook resolves
-         → AuthContext provides { user, isAuthenticated }
-         → AppLayout renders authenticated view
+         On 401 the client calls POST /api/auth/refresh once
+         (the browser sends the refresh cookie) and retries the request.
+         Revoked tokens are checked by jti (Redis when configured,
+         otherwise Postgres) in middleware/auth.ts.
+                  │
+                  ▼
+         AuthContext provides { user, isAuthenticated };
+         the Zustand store keeps the session in sessionStorage.
 ```
+
+Sources: `backend/routes/auth.ts` (token signing ~L135-170, `/refresh`),
+`backend/middleware/auth.ts`, `frontend-next/lib/api/client.ts`.
 
 ---
 
@@ -237,33 +248,36 @@ POST /api/upload (multipart/form-data)
 ## 7. Search Flow
 
 ```
-User types in search box (debounced 300ms)
+User types in search box (debounced)
          │
          ▼
 GET /api/search?q=coffee&type=all&sort=relevance
+   type ∈ all | users | products | showrooms | businesses | posts
+   sort ∈ relevance | recent | distance | price_asc | price_desc
          │
-         ├─ Validate: q.length >= 2
+         ├─ Validate: q.trim().length >= 2 (else 400)
          │
-         ├─ Parse: lat/lon (if provided), validate ranges
+         ├─ Parse lat/lon/radius (optional), price_min/price_max
          │
-         ├─ Parallel DB queries:
-         │   ├─ Users: ILIKE on display_name
-         │   ├─ Products: ILIKE on title/description + optional geo filter
-         │   ├─ Showrooms: ILIKE on title/description
-         │   ├─ Tasks: ILIKE on title
-         │   ├─ Posts: ILIKE on content
-         │   ├─ Jobs: ILIKE on title/company
-         │   └─ Events: ILIKE on title/description
+         ├─ Per requested type:
+         │   ├─ q ≥ 3 chars → Postgres full-text search
+         │   │   (search_vector @@ to_tsquery, ranked by ts_rank; GIN
+         │   │   indexes from migrate32)
+         │   └─ otherwise, or if FTS fails → ILIKE fallback
+         │   Users, products, showrooms (published, not expired),
+         │   businesses, posts; seed filters apply. Signed-out
+         │   guests get public businesses only (no people or posts)
          │
-         ├─ Attach distance_km (Haversine) if coords provided
+         ├─ Attach distance when coordinates are given
          │
-         └─ Return { users: [], products: [], showrooms: [], ... }
+         └─ Return { users, products, showrooms, businesses, posts }
                   │
                   ▼
-         Search.tsx renders results by active tab
-         "All" tab shows all types
-         Individual tabs filter by type
+         The search page renders results by active tab
 ```
+
+Source: `backend/routes/search.ts`. There are no task, job or event
+results; those features do not exist in the code.
 
 ---
 

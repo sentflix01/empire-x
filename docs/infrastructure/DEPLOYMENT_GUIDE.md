@@ -1,7 +1,7 @@
 # Nodbusiness — Complete Deployment Guide
 
 > Follow this guide from top to bottom. Every step is in order.
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Upstash Redis · Cloudflare R2
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2
 > **Last updated:** September 2026
 > **Estimated total time:** 1–2 hours
 
@@ -20,8 +20,8 @@ Internet
               │
         ┌─────┼──────────┐
         ▼     ▼          ▼
-    Supabase  Upstash  Cloudflare R2
-   PostgreSQL  Redis   File storage
+    Supabase           Upstash      Cloudflare R2
+   Postgres+Storage    Redis (opt.) (optional)
 ```
 
 ---
@@ -32,9 +32,9 @@ Internet
 - [ ] Render account — sign up at render.com (free, no card required)
 - [ ] Vercel account — sign up at vercel.com (free, no card required)
 - [ ] Supabase account — sign up at supabase.com (free)
-- [ ] Upstash account — sign up at upstash.com (free, no card)
-- [ ] Cloudflare account — sign up at cloudflare.com (free, for R2 storage)
-- [ ] Resend account — sign up at resend.com (free)
+- [ ] Upstash account — sign up at upstash.com (free, no card) — optional
+- [ ] Cloudflare account — optional (R2 fallback storage / backups)
+- [ ] Email: SMTP account (production uses SMTP) or Resend
 - [ ] Sentry account — sign up at sentry.io (free)
 - [ ] Stripe account — dashboard.stripe.com
 
@@ -151,35 +151,42 @@ Expected output: `Tables created: 50` (or higher)
 
 ---
 
-## PART 4 — Cloudflare R2 File Storage (15 minutes)
+## PART 4 — Supabase Storage (10 minutes)
 
-### Step 4.1 — Create R2 bucket
+Production stores uploads in Supabase Storage (`backend/middleware/upload.ts`
+tries it first; see ADR-017). Use the same Supabase project as the database.
 
-1. Go to https://dash.cloudflare.com → **R2 Object Storage** (left sidebar)
-2. Click **Create bucket**
-3. Name: `nodbusiness-uploads`
-4. Click **Create bucket**
+### Step 4.1 — Create the buckets
 
-### Step 4.2 — Enable public access
+1. Supabase dashboard → **Storage** → **New bucket**
+2. `uploads` — **public** (profile photos, product images)
+3. `payment-receipts` — **private** (direct-order payment receipts, served only through signed URLs)
+4. Optional: `private-documents` — **private** (verification documents)
 
-1. Open `nodbusiness-uploads` bucket → **Settings** tab
-2. Under **Public access** → click **Allow Access**
-3. Copy the **Public bucket URL** → save as `R2_PUBLIC_URL`
+### Step 4.2 — Keys and variables
 
-### Step 4.3 — Create R2 API token
+1. Project Settings → **API** → copy the project URL → `SUPABASE_URL`
+2. Copy a server-side secret key (`sb_secret_…`) → `SUPABASE_STORAGE_KEY` (never expose it to the frontend)
+3. Set `SUPABASE_BUCKET=uploads`, `RECEIPTS_SUPABASE_BUCKET=payment-receipts`
+   (and `PRIVATE_SUPABASE_BUCKET` if you created it)
 
-1. R2 main page → **Manage R2 API Tokens** → **Create API Token**
-2. Token name: `nodbusiness-backend`
-3. Permissions: **Object Read & Write** on `nodbusiness-uploads`
-4. Copy: **Account ID** → `R2_ACCOUNT_ID`, **Access Key ID** → `R2_ACCESS_KEY_ID`, **Secret Access Key** → `R2_SECRET_ACCESS_KEY`
+### Optional — Cloudflare R2
+
+R2 is only a fallback when Supabase Storage is not configured, and a target
+for database backups. To use it, create a bucket and an API token in the
+Cloudflare dashboard and set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` and `R2_PUBLIC_URL`
+(details: [CDN_AND_STORAGE.md](CDN_AND_STORAGE.md)).
 
 ---
 
-## PART 5 — Resend Email (10 minutes)
+## PART 5 — Email (10 minutes)
 
-1. Go to https://resend.com → **Sign up** (free, no card)
-2. Dashboard → **API Keys** → **Create API Key** → name: `nodbusiness`
-3. Copy the key (starts with `re_`) → save as `RESEND_API_KEY`
+Production sends over SMTP. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
+`SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM`. Alternatively use Resend: create
+an API key at resend.com and set `RESEND_API_KEY` (SMTP, if set, becomes its
+fallback). Never put a placeholder key in production: every send would fail.
+Provider order: [ENVIRONMENT_VARIABLES.md § Email](../operations/ENVIRONMENT_VARIABLES.md).
 
 ---
 
@@ -219,7 +226,7 @@ Expected output: `Tables created: 50` (or higher)
 
 ### Step 7.3 — Add environment variables
 
-In Render → your service → **Environment** tab, add all variables from `DEPLOYMENT_VARIABLES.md` Section 2.
+In Render → your service → **Environment** tab, add the backend variables listed in [ENVIRONMENT_VARIABLES.md](../operations/ENVIRONMENT_VARIABLES.md).
 
 **Minimum required to start:**
 ```
@@ -231,6 +238,7 @@ OTP_SALT         = <generate: node -e "console.log(require('crypto').randomBytes
 EXTERNAL_API_ENCRYPTION_KEY = <generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
 FF_STRIPE_PAYMENTS = true
 FF_CHAPA_PAYMENTS  = true
+SUPABASE_URL, SUPABASE_STORAGE_KEY, SUPABASE_BUCKET, RECEIPTS_SUPABASE_BUCKET   (Part 4)
 ```
 
 ### Step 7.4 — Get the Render deploy hook URL
@@ -261,17 +269,26 @@ FF_CHAPA_PAYMENTS  = true
 
 ---
 
-## PART 9 — Stripe Webhooks (10 minutes)
+## PART 9 — Subscription Billing Webhooks (10 minutes)
 
-1. Go to https://dashboard.stripe.com → **Developers** → **Webhooks** → **+ Add endpoint**
-2. Endpoint URL: `https://nodbusiness-backend-9psf.onrender.com/api/orders/webhook`
-3. Events: `checkout.session.completed`, `checkout.session.expired`, `payment_intent.payment_failed`, `charge.refunded`
-4. Click **Add endpoint** → copy signing secret → add to Render: `STRIPE_WEBHOOK_SECRET = whsec_...`
+Stripe and Chapa only bill **business subscriptions**. Orders are paid to the
+seller directly, so there is no order checkout webhook (platform model of
+2026-10-16).
 
-5. Add a second webhook for Mewacho:
-   - URL: `https://nodbusiness-backend-9psf.onrender.com/api/mewacho/webhook`
-   - Event: `checkout.session.completed` only
-   - Copy signing secret → add to Render: `STRIPE_MEWACHO_WEBHOOK_SECRET = whsec_...`
+**Stripe (USD plans)**
+1. https://dashboard.stripe.com → **Developers** → **Webhooks** → **+ Add endpoint**
+2. Endpoint URL: `https://<api-host>/api/subscriptions/webhook`
+3. Events: `checkout.session.completed`, `customer.subscription.updated`,
+   `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`
+4. Copy the signing secret → Render: `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET = whsec_...`
+
+**Chapa (ETB plans)**
+1. Chapa dashboard → **Settings** → **Webhooks**
+2. URL: `https://<api-host>/api/subscriptions/webhook/chapa`
+3. Set a webhook secret there and the same value in Render: `CHAPA_WEBHOOK_SECRET`
+4. Render: `CHAPA_SECRET_KEY` (live key) and `API_URL = https://<api-host>`
+
+`<api-host>` today is the Render host, e.g. `nodbusiness-backend-9psf.onrender.com`.
 
 ---
 

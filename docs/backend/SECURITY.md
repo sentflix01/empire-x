@@ -2,7 +2,7 @@
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
-> **Verified against code on 2026-08-23.** Last updated: 2026-11-12 (sign-in check 503; body limit and text limits)
+> **Verified against code on 2026-08-23.** Last updated: 2026-12-05 (rate limiting, uploads, retired wallet, direct orders, subscription webhooks)
 
 ---
 
@@ -148,15 +148,25 @@ pool.query(`SELECT * FROM users WHERE email = '${email}'`)
 ## Rate Limiting
 
 ```js
-// Global — all /api routes (PRODUCTION ONLY; both limiters are skipped in development)
+// All limiters are skipped in development (NODE_ENV !== 'production')
+// Global — all /api routes
 windowMs: 15 minutes
-max: 500 req        // Redis-backed store via rate-limit-redis
+max: 500 req        // in memory, per instance (shared only with RATE_LIMIT_STORE=all)
 
-// Auth endpoints — stricter
+// Sensitive endpoints — stricter
 windowMs: 15 minutes
-max: 20 req
-Applied to: /api/auth/login, /api/auth/register
+max: 20 req   /api/auth/login, /api/auth/register, /api/auth/mfa, …
+max: 10 req   /api/auth/login-code, /api/auth/demo
+// counts shared in Redis when REDIS_URL is set (lib/rateLimitStore.ts, TD-026);
+// without Redis, or if Redis fails, they count in this instance's memory
 ```
+
+Store selection (`RATE_LIMIT_STORE`): `auth` (default) shares only the
+sensitive limiters; `all` also shares the global limiter; `memory` shares
+nothing. **Consequence:** in-memory counts reset on every deploy and are not
+shared between instances, so with more than one backend instance the
+effective global limit is 500 × instances. See `backend/index.ts` (rate
+limiting block) and `docs/architecture/THREAT_MODEL.md`.
 
 Responses include standard `Ratelimit-*` headers. The public proxy endpoint applies its own
 per-IP+showroom quota keyed on validated `req.ip`.
@@ -166,11 +176,13 @@ per-IP+showroom quota keyed on validated `req.ip`.
 ## File Upload Security
 
 ```
-Allowed types: jpg/png/gif/webp/avif/heic/svg/pdf/mp4/webm/mov (MIME × extension cross-checked)
+Allowed types: jpg/jpeg/jfif/png/gif/webp/avif/heic/heif/pdf/mp4/webm/mov
+               (MIME × extension cross-checked, backend/middleware/upload.ts); SVG is not accepted
+Content check: file signature (magic bytes) must match the type → else 415 MAGIC_BYTE_MISMATCH
 Max file size: MAX_FILE_SIZE_MB env var (default 10MB)
 Filename: server-generated timestamp-random (no user-controlled names)
 Storage priority: Supabase Storage → Cloudflare R2 → local disk (dev)
-Known gaps: SVG is a stored-XSS vector; no magic-byte validation — see THREAT_MODEL remaining work
+Known gaps: no malware/CSAM scanning — see THREAT_MODEL remaining work
 ```
 
 ---
@@ -202,21 +214,40 @@ Other ownership rules worth knowing:
   They deliberately do not use `checkTierLimit`, so an owner can disable a webhook or revoke a leaked key
   even after downgrading below the tier that created it.
 
-Money endpoints are stricter:
-- `POST /api/wallet/topup` — **admin-only in production**
-- `POST /api/wallet/debit`, `/refund` — **admin-only everywhere**
-- All balance mutations flow through `atomicWalletOp` (row-level lock inside a transaction)
+Money endpoints: Nodbusiness no longer collects buyer money (platform model
+of 2026-10-16). `POST /api/wallet/topup`, `/topup/chapa`, `/topup/stripe`,
+`/debit` and `/refund` return **410 `PLATFORM_COLLECTION_RETIRED`**. Only
+`GET /api/wallet/me` and `POST /api/wallet/withdraw` remain for legacy
+balances; withdrawals still go through `atomicWalletOp` (row-level lock
+inside a transaction).
+
+Direct orders (`backend/routes/directOrders.ts`) — buyers pay the seller
+outside the app:
+- Guests act only through an unguessable order-link token
+  (`/link/:token`, `/link/:token/report-payment`), rate-limited.
+- Signed-in buyers can report a payment on their own order (`/:id/report-payment`).
+- Only the **seller** (or admin) can `confirm-payment` → `paid`,
+  `reject-payment` → back to `awaiting_payment`, `set-price` or
+  `decline-request`; a buyer gets 404. Confirmation only moves an order
+  from `awaiting_payment`/`payment_reported` (else 409).
+- Payment receipts: max 5 MB, MIME allowlist (`RECEIPT_MIME_TYPES` in `lib/privateReceipts.ts`),
+  stored privately and served only through short-lived signed URLs. They do **not** get the
+  magic-byte check that `/api/upload` applies (gap).
 
 ---
 
 ## Payment Verification
 
-**Stripe:** webhook signature verified against the raw body (`express.raw()` mounted before
-`express.json()`); events deduplicated by atomic claim on `webhook_events`; wallet credits are
-two-phase (`pending_topup → credit`) inside a transaction.
+Payment providers are used only for **business subscriptions**.
 
-**Chapa:** no webhook — pull-based server-to-server verification of each `tx_ref`; top-up
-crediting claims the pending row transactionally and rejects underpaid amounts.
+**Stripe (USD plans, `backend/routes/subscriptions.ts`):** webhook signature verified against
+the raw body with `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` (`express.raw()` mounted before
+`express.json()`); events deduplicated by an atomic claim on `webhook_events`.
+
+**Chapa (ETB plans, `backend/routes/subscriptionsEtb.ts`):** `POST …/webhook/chapa` requires an
+HMAC-SHA256 signature of the raw body with `CHAPA_WEBHOOK_SECRET` (`x-chapa-signature` or
+`chapa-signature`, constant-time compare; 401 otherwise), and each `tx_ref` is also verified
+server-to-server with Chapa before a plan is activated. The sandbox flow is disabled in production.
 Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 
 ---

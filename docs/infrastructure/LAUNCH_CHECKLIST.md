@@ -3,7 +3,7 @@
 > Every item that must be checked before real users and real money flow through the platform.
 > Work through this list top-to-bottom before announcing public launch.
 > **Last updated:** September 2026
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Upstash Redis · Supabase Storage · Resend
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · SMTP/Resend email
 
 ---
 
@@ -33,127 +33,81 @@
 
 ## 🔴 CRITICAL — Must Complete Before First Real User
 
-### Infrastructure (Oracle Cloud + Coolify)
-- [ ] Oracle Cloud Johannesburg VM provisioned: Ampere A1, 2 OCPU, 12 GB RAM, Ubuntu 22.04
-- [ ] Coolify v4 installed and accessible: `curl -fsSL https://get.coolify.io | bash`
-- [ ] Backend application added in Coolify — GitHub repo connected, Dockerfile auto-detected
-- [ ] All environment variables set in Coolify (see `DEPLOYMENT_VARIABLES.md` Section 2)
-- [ ] Coolify webhook URL and API token copied into GitHub Secrets (`COOLIFY_WEBHOOK_URL`, `COOLIFY_TOKEN`)
-- [ ] Test deploy: push an empty commit → GitHub Actions CI passes → Coolify webhook fires → container healthy
-- [ ] Verify: `curl https://api.yourdomain.com/health` → `{ "status": "ok" }`
+> Rewritten 2026-12-05 for the stack actually in use (Render, Vercel,
+> Supabase). The earlier Oracle Cloud + Coolify + Cloudflare Pages checklist
+> described a stack that was never built (ADR-015, superseded by ADR-016).
+> Nodbusiness never holds buyer money: orders are paid to the seller directly;
+> Stripe and Chapa only bill business subscriptions.
 
-### File Storage (Cloudflare R2)
-- [ ] R2 bucket created: `nodbusiness-uploads` in Cloudflare dashboard
-- [ ] R2 API token created (Object Read & Write on `nodbusiness-uploads`)
-- [ ] Set in Coolify env vars: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`
-- [ ] Enable R2 public access: R2 bucket → Settings → Public Access → Allow → copy URL
-- [ ] Test: Upload a profile photo → verify URL is `pub-xxx.r2.dev/...`
-- [ ] Test: Upload a product image → verify displayed in marketplace
-- [ ] Test: Trigger Coolify redeploy → verify previous uploads still accessible (not on local disk)
+### Infrastructure (Render + Vercel)
+- [ ] Render web service from `render.yaml` (Docker, `backend/Dockerfile`), health check `/health` green
+- [ ] All backend env vars set in the Render dashboard (see `docs/operations/ENVIRONMENT_VARIABLES.md`)
+- [ ] Render plan decided: `free` sleeps after 15 min; Starter for always-on before launch
+- [ ] Vercel project with root `frontend-next`, env vars from `ENVIRONMENT_VARIABLES.md` (frontend section)
+- [ ] GitHub secrets set for `deploy.yml` (`DATABASE_URL`, `RENDER_DEPLOY_HOOK_URL`, `VERCEL_TOKEN`, …) and `JOBS_SECRET` for `scheduled-jobs.yml`
+- [ ] Test deploy: merge to `main` → CI green → `Nodbusiness Deploy` runs migrations, deploys both, health checks pass
 
-### Payments — Stripe
-- [ ] Stripe account verified for live payments
-- [ ] Set `STRIPE_SECRET_KEY=sk_live_...` in Coolify env vars
-- [ ] Register webhook at dashboard.stripe.com → Developers → Webhooks:
-  - Endpoint URL: `https://api.yourdomain.com/api/orders/webhook`
-  - Events: `checkout.session.completed`, `checkout.session.expired`, `payment_intent.payment_failed`, `charge.refunded`
-- [ ] Set `STRIPE_WEBHOOK_SECRET=whsec_...` in Coolify env vars
-- [ ] Test: Place a real order with test card `4242 4242 4242 4242`
-- [ ] Test: Verify order status changes to "paid" after Stripe webhook fires
-- [ ] Test: Verify seller receives push notification for new order
-- [ ] Test: Verify buyer receives order confirmation email
+### File Storage (Supabase Storage)
+- [ ] Supabase Storage bucket for uploads exists; `SUPABASE_API_URL`/`SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_BUCKET` set in Render
+- [ ] Private bucket for payment receipts configured (`lib/privateReceipts.ts`)
+- [ ] `/health` reports storage `supabase`
+- [ ] Test: upload a profile photo and a product image → both display; redeploy → still served (not local disk)
+- [ ] Optional: Cloudflare R2 (`R2_*`) only as fallback or for backups
 
-### Payments — Chapa
-- [ ] Chapa business account approved
-- [ ] Set `CHAPA_SECRET_KEY=CHASECK_live_...` in Coolify env vars
-- [ ] Register webhook at dashboard.chapa.co → Settings → Webhooks:
-  - URL: `https://api.yourdomain.com/api/mewacho/webhook`
-- [ ] Set `API_URL=https://api.yourdomain.com` in Coolify env vars
-- [ ] Test: Place a real order via Telebirr sandbox
-- [ ] Test: Verify payment confirmed in Orders page
+### Subscription billing — Stripe (USD plans)
+- [ ] Stripe account verified for live payments; `STRIPE_SECRET_KEY` set
+- [ ] Webhook endpoint `https://<api-host>/api/subscriptions/webhook` with events
+  `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`,
+  `invoice.paid`, `invoice.payment_failed`
+- [ ] `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` set
+- [ ] Test: subscribe a business with a test card → plan becomes active
+
+### Subscription billing — Chapa (ETB plans)
+- [ ] Chapa business account approved; live `CHAPA_SECRET_KEY` set
+- [ ] Webhook URL `https://<api-host>/api/subscriptions/webhook/chapa`; `CHAPA_WEBHOOK_SECRET` set to the same secret
+- [ ] `API_URL` set to the public backend URL (used for the Chapa callback)
+- [ ] Test: pay an ETB plan → plan becomes active; a tampered webhook gets 401
+
+### Direct orders (buyer pays seller)
+- [ ] Test: seller adds a payment account ("Payment accounts"), publishes a showroom
+- [ ] Test: guest places an order → order link email → "I've paid" → seller confirms → `paid`
+- [ ] Test: seller rejects a reported payment → back to `awaiting_payment`; unpaid order expires after 7 days
 
 ### Error Monitoring (Sentry)
-- [ ] Create Sentry project: Nodbusiness Backend (Node.js)
-- [ ] Create Sentry project: Nodbusiness Frontend (Next.js)
-- [ ] Set `SENTRY_DSN` in Coolify env vars
-- [ ] Set `NEXT_PUBLIC_SENTRY_DSN` in Cloudflare Pages env vars
-- [ ] Trigger a test error → verify it appears in Sentry dashboard
-- [ ] Set up Sentry alert: New error → Telegram message
+- [ ] Sentry projects for backend and frontend; `SENTRY_DSN` (Render) and `NEXT_PUBLIC_SENTRY_DSN` (Vercel)
+- [ ] Trigger a test error → visible in Sentry; alert rule set
 
 ### Authentication Security
-- [ ] `JWT_SECRET` is 64+ random hex characters (not a dictionary word)
-- [ ] `JWT_SECRET` stored only in Coolify env vars (not in code or git)
-- [ ] Verify banned users cannot log in
-- [ ] Verify admin routes reject non-admin users
+- [ ] `JWT_SECRET` is 64+ random hex characters and lives only in Render env vars
+- [ ] `OTP_SALT` set (the server refuses to start in production without it)
+- [ ] Admin accounts use MFA (`ADMIN_MFA_REQUIRED`)
+- [ ] Verify banned users cannot log in; admin routes reject non-admins
 
 ---
 
 ## 🟡 HIGH — Complete Before First 100 Users
 
-### Domain & SSL
-- [ ] Domain registered (e.g. `nodbusiness.app`)
-- [ ] Cloudflare DNS configured:
-  - `A @ → <Oracle VM IP>` (proxied ✅)
-  - `CNAME api → <Oracle VM IP or Coolify domain>` (proxied ✅)
-  - `CNAME www → nodbusiness.pages.dev` (proxied ✅)
-- [ ] Cloudflare SSL mode: **Full (Strict)** — not Flexible
-- [ ] SSL working: `https://nodbusiness.app` → 200 OK
-- [ ] SSL working: `https://api.nodbusiness.app/health` → 200 OK
-- [ ] HTTP redirects to HTTPS (test: `http://nodbusiness.app` → 301)
-- [ ] HSTS header present (check: securityheaders.com) — already set in Helmet.js
-
-### Oracle VM Security — Block Direct IP Access
-- [ ] Oracle Cloud → Networking → Security List → Ingress Rules:
-  - Allow TCP 443 ONLY from Cloudflare IP ranges (prevents bypass attacks)
-  - Allow TCP 80 ONLY from Cloudflare IP ranges
-  - Allow TCP 8000 from your own IP only (Coolify dashboard)
-  - Allow TCP 22 from your own IP only (SSH)
-- [ ] Cloudflare IP ranges: https://www.cloudflare.com/ips/ (update when Cloudflare publishes changes)
-- [ ] Test: Attempt direct HTTPS to Oracle VM IP → should be blocked
+### Domain & TLS
+- [ ] Decide on a custom domain (none is live; current hosts are `*.onrender.com` and `*.vercel.app`)
+- [ ] If added: point it at Vercel/Render, update `FRONTEND_URL`, `API_URL`, Google OAuth origins and webhook URLs
+- [ ] HTTPS only; HSTS header present (Helmet)
 
 ### Email
-- [ ] Resend API key configured in Coolify (`RESEND_API_KEY`)
-- [ ] SPF record added to DNS: `TXT @ v=spf1 include:_spf.resend.com ~all`
-- [ ] DKIM record added (from Resend dashboard → Domains)
-- [ ] DMARC record added: `TXT _dmarc v=DMARC1; p=quarantine; pct=100`
-- [ ] Test: Register with real email → OTP arrives in inbox (not spam)
-- [ ] Test: Place order → confirmation email arrives in inbox
-- [ ] Test: Password reset → email arrives in inbox
+- [ ] Live provider confirmed (`/health` → `services.email`: `smtp` or `resend`, never `console`/`misconfigured`)
+- [ ] With a custom domain: SPF, DKIM and DMARC records for the sending provider
+- [ ] Test: sign-up OTP, password reset and order emails arrive in the inbox
 
 ### Push Notifications
-- [ ] Generate VAPID keys: `cd backend && node -e "const wp=require('web-push');const k=wp.generateVAPIDKeys();console.log(JSON.stringify(k))"`
-- [ ] Set `VAPID_PUBLIC_KEY` in Coolify env vars
-- [ ] Set `VAPID_PRIVATE_KEY` in Coolify env vars
-- [ ] Set `VAPID_EMAIL=mailto:admin@yourdomain.com` in Coolify env vars
-- [ ] Set `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Cloudflare Pages env vars
-- [ ] Test: Enable push notifications in app → allow in browser
-- [ ] Test: Send a message → push notification appears on device
-- [ ] Test: Place an order → seller receives push notification
+- [ ] VAPID keys generated; `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_EMAIL` in Render; `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel
+- [ ] Test: a message and a new order produce push notifications
 
-### Caching (Upstash Redis)
-- [ ] Create Upstash Redis database at upstash.com (free tier)
-- [ ] Set `REDIS_URL=rediss://...` in Coolify env vars
-- [ ] Verify: `curl https://api.yourdomain.com/health` → `"redis": "connected"`
-- [ ] Test: Load feed → second request hits cache (faster response)
+### Redis (optional)
+- [ ] Decide: Upstash `REDIS_URL` for shared rate-limit counts, revocation cache, queues and the Socket.IO adapter — required before running more than one backend instance
+- [ ] If set: `REDIS_TLS_REJECT_UNAUTHORIZED=true`
 
-### Monitoring (Uptime Kuma)
-- [ ] Add Uptime Kuma as a one-click service in Coolify (or deploy the Docker image)
-- [ ] Add monitor: `https://api.yourdomain.com/health` (1-minute interval, HTTP keyword "ok")
-- [ ] Add monitor: `https://nodbusiness.app` (1-minute interval, HTTP 200)
-- [ ] Add monitor: Supabase status URL
-- [ ] Configure alert: Telegram notification on downtime
-- [ ] Test: Temporarily break a route → verify Telegram alert fires within 1 minute
-
-### Supabase Keep-Alive
-- [ ] Confirm `supabase-keepalive.yml` workflow is **enabled** in GitHub Actions → Actions tab
-- [ ] Confirm `DATABASE_URL` secret is set in GitHub (workflow needs it)
-- [ ] Run workflow manually: Actions → Supabase Keep-Alive → Run workflow → confirm it succeeds
-
-### Cloudflare Pages Setup
-- [ ] Cloudflare Pages connected to GitHub repo
-- [ ] Build settings: Root dir = `frontend-next`, Command = `npm run build`, Output = `out`
-- [ ] All frontend env vars set in Cloudflare Pages dashboard (see `DEPLOYMENT_VARIABLES.md` Section 3)
-- [ ] Custom domain configured: `nodbusiness.app` → Cloudflare Pages
+### Monitoring
+- [ ] UptimeRobot monitor on `/health` with email alerts; cron-job.org keep-alive (free plan only)
+- [ ] `supabase-keepalive.yml` enabled with its `DATABASE_URL` secret; run it once manually
 
 ---
 
@@ -165,15 +119,13 @@
 - [ ] Run `EXPLAIN ANALYZE` on 5 most common queries — no seq scans on large tables
 - [ ] Feed load time: < 1 second on 4G connection
 - [ ] Product listing load time: < 800ms
-- [ ] Image load time: < 500ms (Cloudflare R2 CDN serving from edge)
+- [ ] Image load time: < 500ms (Supabase Storage / Next.js image optimisation)
 
 ### Security
 - [ ] Run `npm audit --audit-level=high` in backend → 0 high/critical issues
 - [ ] Run `npm audit --audit-level=high` in frontend → 0 high/critical issues
 - [ ] Check security headers at securityheaders.com → Score B or higher
-- [ ] Enable Cloudflare Bot Fight Mode
-- [ ] Enable Cloudflare Browser Integrity Check
-- [ ] Enable Cloudflare Always HTTPS
+- [ ] Decide on an edge proxy / WAF in front of the API (none today; see THREAT_MODEL "DDoS")
 
 ### Content & Legal
 - [ ] Terms of Service published at `/terms`
@@ -224,7 +176,7 @@
 |---|---|---|
 | All 🔴 Critical items complete | | |
 | All 🟡 High items complete | | |
-| Oracle VM security rules set (Cloudflare IP allowlist) | | |
+| Render plan, env vars and webhooks verified | | |
 | Full end-to-end test passed | | |
 | Load test passed | | |
 | Security review complete | | |
@@ -239,11 +191,11 @@
 ```
 Hour 0–2:   Announce to first 50 users (close network)
 Hour 2–6:   Monitor Sentry for new errors — fix immediately
-Hour 6–12:  Check Coolify container CPU/RAM — normal?
-Hour 12–24: Check payment success rate — target > 90%
+Hour 6–12:  Check Render service CPU/RAM and restarts — normal?
+Hour 12–24: Check direct-order confirmations and subscription payments
 Hour 24–48: Check D1 retention — how many users came back?
 
 Keep team on standby for first 48 hours.
-Have rollback ready: Coolify → Deployments → previous → Redeploy (60 seconds).
-Feature flags in Redis allow instant disable of any feature without redeploy.
+Have rollback ready: Render → Deploys → previous → Rollback; Vercel → Deployments → Promote previous.
+Feature flags: set FF_<NAME>=false in Render (restart) to disable a feature without a code change.
 ```

@@ -58,7 +58,7 @@ Expected times:
 
 **Via deploy hook (curl):**
 ```bash
-curl -X POST "https://api.render.com/deploy/srv-daosiimk1f9s738jl2hg?key=YOUR_KEY"
+curl -X POST "https://api.render.com/deploy/srv-<service-id>?key=<deploy-key>"
 ```
 
 ---

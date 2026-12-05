@@ -59,7 +59,7 @@
 
 | # | Item | Where |
 |---|------|-------|
-| O-11 | API.md covered ~10 of 44 route modules with wrong auth notes on money endpoints — **✅ addressed 2026-08-23**: API.md rewritten as conventions overview; `API_REFERENCE.md` now auto-generates all 255+ endpoints from source (`npm run docs:api`); machine-readable twin at backend/api-catalog.json. Remaining: per-endpoint request/response examples (OpenAPI). | backend/API.md, docs/backend/API_REFERENCE.md |
+| O-11 | API.md covered ~10 of 44 route modules with wrong auth notes on money endpoints. A 2026-08-23 pass marked this addressed, but the 2026-12-05 audit (`DOCS_AUDIT_REPORT.md` DOC-015, DOC-044) found API.md still a 1,200-line endpoint listing covering about 124 of 319 paths. **Reopened 2026-12-05:** API.md now states that `API_REFERENCE.md` / `openapi.json` is the complete endpoint list; reducing API.md to conventions is still open. | backend/API.md |
 | O-12 | ERD missing 11 tables (webhook_events, error_events, conversation_participants, external_* …) | architecture/ERD.md |
 | O-13 | DATA_FLOW JWT section wrong (says RS256/7d/email-role claims; real: HS256/15min/{sub,type,jti}); feed algorithm section stale | architecture/DATA_FLOW.md |
 | O-14 | SEQUENCE_DIAGRAMS: Chapa "(planned)" label + chapa-webhook diagram, returns auto-refund step, PostGIS references | architecture/SEQUENCE_DIAGRAMS.md |

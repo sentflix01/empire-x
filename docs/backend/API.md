@@ -1,9 +1,15 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-11-23
+Last reviewed: 2026-12-05
 
-> Base URL: `http://localhost:3001` (dev) · `https://api.nodbusiness.app` (production)
-> Frontend: `https://nodbusiness.app`
+> **Scope:** this guide explains the main flows with examples. It does not
+> list every endpoint. The complete, generated list is
+> [API_REFERENCE.md](API_REFERENCE.md) (with `docs/backend/openapi.json`, regenerated
+> with `cd backend && npm run docs:api`). When the two differ, the code and
+> the generated reference are right.
+>
+> Base URL: `http://localhost:3001` (dev) · `https://nodbusiness-backend-9psf.onrender.com` (production, Render)
+> Frontend: `https://nodbusiness.vercel.app` (production, Vercel). No custom domain is live yet.
 > All endpoints return JSON. All protected endpoints require `Authorization: Bearer <token>`.
 > Errors follow `{ "error": "message" }` format.
 > An ID in the path that is not a UUID answers `404` (the route is skipped; see `backend/lib/uuidParams.ts`). A request body in a format the API does not read (for example `text/plain`) is treated as empty, so validation answers `400`/`422`, not `500`.
@@ -1091,140 +1097,11 @@ All errors follow this format:
 
 ---
 
-## Mewacho — Group Money Collections
+## Removed: Mewacho group collections
 
-> ምውጮ (Mewacho) is the group money collection module. Groups are like group chats whose primary purpose is pooling money together for a specific goal.
-
-### GET /api/mewacho/groups
-List all groups the current user is a member of. Requires auth.
-
-**Response 200:**
-```json
-[
-  {
-    "id": "uuid",
-    "name": "Sara's Birthday",
-    "purpose": "birthday",
-    "target_amount": "10000.00",
-    "total_collected": "4500.00",
-    "member_count": 12,
-    "my_role": "admin",
-    "status": "active",
-    "invite_code": "ab12cd34ef"
-  }
-]
-```
-
----
-
-### POST /api/mewacho/groups
-Create a new group. Requires auth. Creator is automatically added as admin.
-
-**Request:**
-```json
-{
-  "name": "Office Trip to Hawassa",
-  "description": "Annual office trip collection",
-  "purpose": "trip",
-  "target_amount": 50000,
-  "cover_photo": "https://..."
-}
-```
-**Purpose values:** `birthday` · `charity` · `wedding` · `trip` · `office` · `fundraising` · `general`
-
-**Response 201:** Full group object.
-
----
-
-### GET /api/mewacho/groups/join/:invite_code
-Join a group via invite link. Requires auth. Returns `already_member: true` if already joined.
-
-**Response 200:** `{ "group": { ... }, "already_member": false }`
-
----
-
-### GET /api/mewacho/groups/:id
-Get full group detail. Requires auth (must be a member).
-
-**Response 200:**
-```json
-{
-  "group": { "id": "uuid", "name": "...", "total_collected": "4500.00", ... },
-  "members": [{ "user_id": "uuid", "role": "admin", "display_name": "Abebe", ... }],
-  "contributions": [{ "amount": "500.00", "display_name": "Sara", "status": "confirmed", ... }],
-  "activity": [{ "type": "contribution", "content": "Sara contributed 500 ETB via Stripe", ... }],
-  "withdrawals": [{ "amount": "1000.00", "status": "pending", ... }],
-  "my_role": "admin"
-}
-```
-
----
-
-### POST /api/mewacho/groups/:id/contribute
-Create a Stripe Checkout session to contribute to a group. Requires auth (must be a member).
-
-**Request:**
-```json
-{ "amount": 500, "is_anonymous": false }
-```
-**Response 200:**
-```json
-{ "checkout_url": "https://checkout.stripe.com/...", "session_id": "cs_...", "contribution_id": "uuid" }
-```
-The contribution is recorded as `pending` until the Stripe webhook confirms payment.
-
----
-
-### POST /api/mewacho/groups/:id/message
-Post a chat message in the group feed. Requires auth (must be a member).
-
-**Request:** `{ "content": "Looking forward to the trip!" }`
-**Response 201:** Activity object with `type: "message"`.
-
----
-
-### POST /api/mewacho/groups/:id/withdraw
-Request a withdrawal from the group. Requires auth (must be admin).
-
-Withdrawals over 5,000 ETB or groups with multiple admins require approval from all admins before processing.
-
-**Request:**
-```json
-{
-  "amount": 2000,
-  "destination_type": "bank",
-  "destination_ref": "1000123456789",
-  "note": "Venue deposit"
-}
-```
-**destination_type values:** `bank` · `telebirr` · `cbe`
-
-**Response 201:** Withdrawal object with `status: "pending"` or `"approved"`.
-
----
-
-### PUT /api/mewacho/withdrawals/:wid/approve
-Approve a pending withdrawal. Requires auth (must be admin of the group).
-
-**Response 200:** Updated withdrawal object.
-
----
-
-### PUT /api/mewacho/withdrawals/:wid/reject
-Reject a pending withdrawal. Requires auth (must be admin of the group).
-
-**Response 200:** Updated withdrawal object with `status: "rejected"`.
-
----
-
-### POST /api/mewacho/webhook
-Stripe webhook for contribution payment confirmation. Raw body required (registered before JSON middleware).
-
-**Handled events:** `checkout.session.completed`
-
-On payment confirmation:
-- Contribution status updated to `confirmed`
-- Activity feed entry created: `"Abebe contributed 500 ETB via Stripe"`
-- Push notification sent to all group members
-
-> Set `STRIPE_MEWACHO_WEBHOOK_SECRET` in Render env vars. Create a separate Stripe webhook endpoint pointing to `https://nodbusiness-backend.onrender.com/api/mewacho/webhook` with the `checkout.session.completed` event selected.
+The Mewacho group-contribution API (groups, contributions, withdrawals, a
+Stripe webhook) was removed from the code; `backend/index.ts` mounts no
+`/api/mewacho` route. Collecting money on a group's behalf would contradict
+the 2026-10-16 platform model, under which Nodbusiness never holds funds
+(`docs/decisions/platform-model-decisions.md`). The `mewacho_*` tables are
+still created by `migrate26.js` but are unused (see `docs/architecture/ERD.md`).

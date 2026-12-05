@@ -1,5 +1,7 @@
 # Nodbusiness — Investor FAQ
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Purpose:** Prepared answers to every question investors ask.
 > Know these cold before any investor meeting.

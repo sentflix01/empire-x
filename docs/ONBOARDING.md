@@ -2,7 +2,7 @@
 
 > If five developers joined tomorrow, this is how they'd get productive in a week.
 > Welcome to Nodbusiness. Read this first.
-> Last reviewed: 2026-11-13
+> Last reviewed: 2026-12-05
 
 ---
 
@@ -11,7 +11,7 @@
 1. Read `docs/product/NORTH_STAR.md` — understand *why* Nodbusiness exists and what we're building
 2. Read `docs/README.md` — understand the engineering handbook structure
 3. Set up local dev (see below)
-4. Register a test account, create a product, place an order, create a Mewacho group — experience the product as a user
+4. Register a test account, create a Business profile and a product, publish a showroom, then place an order as a guest and confirm the payment as the seller — experience the product as a user
 
 ---
 
@@ -38,77 +38,64 @@
 ### Prerequisites
 - Node.js 22 LTS
 - Git
-- Access to Supabase project (or local PostgreSQL 15+)
+- Docker with Docker Compose (recommended), or a local PostgreSQL 16
 
-### Quick start with Supabase (recommended — matches production)
+> **Never run migrations, seeds or tests against the shared Supabase project.**
+> The production `DATABASE_URL` points at it (see `operations/DEPLOYMENT.md`).
+> Local work uses a local database. If you need a hosted database, create your
+> own Supabase **development** project and use only its connection string.
+
+### Quick start with Docker Compose (recommended)
 
 ```bash
 # 1. Clone the repo
 git clone https://github.com/sentflix01/empire-x.git
 cd empire-x
 
-# 2. Backend setup
+# 2. Create backend/.env (Compose reads it; Compose's own DATABASE_URL, REDIS_URL
+#    and JWT_SECRET override the template values)
 cp backend/.env.example backend/.env
-# Edit backend/.env — minimum required:
-#   DATABASE_URL=postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require
-#   JWT_SECRET=any-long-random-string-for-local-dev
-#   NODE_ENV=development
 
-# 3. Run migrations against Supabase (keep TLS certificate verification enabled)
-cd backend
-npm install
-node db/migrate-all.js
+# 3. Start Postgres, Redis, backend and frontend
+docker compose up -d
 
-# 4. Provision production admin access through your hosting provider's secure
-#    account procedure. Do not use local development account scripts on Supabase.
+# 4. Create the schema (Compose does not run migrations)
+docker compose exec backend npm run migrate
 
-# 5. Start backend
-npm run dev
-# → http://localhost:3001
-
-# 6. Frontend setup (new terminal)
-cd ../frontend-next
-cp .env.local.example .env.local
-# Set NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
-npm install --legacy-peer-deps
-npm run dev
-# → http://localhost:3002
+# 5. Open the app
+# Frontend: http://localhost:3002
+# Backend:  http://localhost:3001/health
+docker compose logs -f backend    # the sign-up OTP prints here
 ```
 
-### Quick start with local PostgreSQL (alternative)
+### Quick start without Docker (local PostgreSQL)
 
 ```bash
-# Create local database
+# 1. Create a local database
 psql -U postgres -c "CREATE USER nodbusiness WITH PASSWORD 'nodbusiness_dev';"
 psql -U postgres -c "CREATE DATABASE nodbusiness OWNER nodbusiness;"
 
-# Set DATABASE_URL in backend/.env
-DATABASE_URL=postgresql://nodbusiness:nodbusiness_dev@localhost:5432/nodbusiness
+# 2. Backend
+cp backend/.env.example backend/.env
+# Edit backend/.env — minimum required:
+#   DATABASE_URL=postgresql://nodbusiness:nodbusiness_dev@localhost:5432/nodbusiness
+#   JWT_SECRET=any-long-random-string-for-local-dev
+#   NODE_ENV=development
+cd backend
+npm install
+npm run migrate          # node db/migrate-all.js
+npm run dev              # → http://localhost:3001
 
-# Run migrations
-cd backend && npm install && npm run migrate
-```
-
-### Live URLs (production — for reference)
-- Backend: https://nodbusiness-backend-9psf.onrender.com
-- Frontend: https://nodbusiness.vercel.app
-- Health: https://nodbusiness-backend-9psf.onrender.com/health
-```bash
-# 4. Start backend (uses Supabase via DATABASE_URL)
-npm run dev
-# → http://localhost:3001
-
-# 6. Frontend setup (new terminal)
+# 3. Frontend (new terminal)
 cd ../frontend-next
 cp .env.local.example .env.local
 # NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
-npm install
-npm run dev
-# → http://localhost:3002
+npm install --legacy-peer-deps
+npm run dev              # → http://localhost:3002
 
-# 7. Register your first account
+# 4. Register your first account
 # Go to http://localhost:3002/register
-# OTP prints to the backend terminal in yellow (dev mode, no email provider needed)
+# The OTP prints to the backend terminal in yellow (dev mode, no email provider needed)
 ```
 
 > **No OTP in the terminal, or sign-up fails with "We could not send a
@@ -118,14 +105,13 @@ npm run dev
 > the backend stops before printing the code. Remove the line, restart the
 > backend and register again.
 
-### Using Docker Compose (alternative)
+Production admin access is provisioned through the hosting provider's secure
+account procedure; never use local development account scripts on a hosted database.
 
-```bash
-docker compose up
-# Frontend: http://localhost:3002
-# Backend:  http://localhost:3001
-# Health:   http://localhost:3001/health
-```
+### Live URLs (production — for reference)
+- Backend: https://nodbusiness-backend-9psf.onrender.com
+- Frontend: https://nodbusiness.vercel.app
+- Health: https://nodbusiness-backend-9psf.onrender.com/health
 
 ---
 
@@ -133,25 +119,25 @@ docker compose up
 
 | File | What it does |
 |---|---|
-| `backend/index.js` | App entry point — middleware, routes, server startup |
-| `backend/utils/crud.js` | Generic CRUD helpers — used by most route files |
-| `backend/lib/ai.js` | AI abstraction — supports OpenAI/Gemini/Anthropic |
-| `backend/lib/featureFlags.js` | Feature flag system with % rollouts |
-| `backend/lib/queue.js` | BullMQ background jobs with sync fallback |
-| `backend/middleware/auth.js` | JWT auth — `requireAuth`, `optionalAuth`, `requireAdmin` |
-| `backend/routes/mewacho.js` | Mewacho group money collection — all endpoints + Stripe webhook |
-| `backend/utils/mailer.js` | Email sender — Resend / SMTP / console fallback in dev |
+| `backend/index.ts` | App entry point — middleware, route registration, server startup |
+| `backend/utils/crud.ts` | Generic CRUD helpers and the `ALLOWED_TABLES` allow-list |
+| `backend/lib/ai.ts` | AI abstraction — supports OpenAI/Gemini/Anthropic |
+| `backend/lib/featureFlags.ts` | Feature flag system with % rollouts |
+| `backend/lib/queue.ts` | BullMQ background jobs with sync fallback |
+| `backend/middleware/auth.ts` | JWT auth — `requireAuth`, `optionalAuth`, `requireAdmin` |
+| `backend/routes/directOrders.ts` | Orders paid directly to the seller (guest or signed in) |
+| `backend/routes/subscriptions.ts`, `subscriptionsEtb.ts` | Business plan billing (Stripe USD, Chapa ETB) |
+| `backend/utils/mailer.ts` | Email sender — Resend / SMTP / console fallback in dev |
 | `frontend-next/lib/AuthContext.tsx` | Auth state — single source of truth; handles silent refresh; skips refresh on auth pages |
+| `frontend-next/store/index.ts` | Zustand store (auth session persisted to sessionStorage) |
 | `frontend-next/lib/ProfileViewContext.tsx` | Independent Personal/Business mode for feed (`homeFeedMode`) and profile (`profileViewMode`) |
 | `frontend-next/lib/CartContext.tsx` | Cart state — syncs with backend |
 | `frontend-next/lib/api/entities.ts` | Typed API layer for all entities |
 | `frontend-next/lib/api/client.ts` | Axios client — auto-attaches JWT, handles 401 + silent refresh, incognito-safe |
-| `frontend-next/lib/api/mewacho.ts` | Typed Mewacho API client |
 | `frontend-next/lib/googleAuth.ts` | Google Sign-In — pure OAuth2 popup flow (no GIS script, COOP-safe) |
 | `frontend-next/components/layout/AppLayout.tsx` | Main authenticated layout + sidebar nav with Personal/Business pills |
 | `frontend-next/app/(auth)/auth/google/callback/page.tsx` | OAuth2 popup callback — receives id_token, posts to opener via BroadcastChannel |
-| `frontend-next/views/Mewacho.tsx` | Mewacho groups list + create/join modals |
-| `frontend-next/views/MewachoGroup.tsx` | Group detail — feed, ledger, withdrawals, QR invite, PDF export |
+
 
 ---
 
@@ -159,12 +145,12 @@ docker compose up
 
 ### Backend — new API endpoint
 
-1. Create or open `backend/routes/feature.js`
+1. Create or open `backend/routes/feature.ts`
 2. Add the route with `requireAuth`, input validation, ownership check, error handling
-3. Register in `backend/index.js`: `app.use('/api/feature', require('./routes/feature'))`
-4. Add any new tables to a new migration file (`migrate9.js`, etc.)
-5. Add new table names to `ALLOWED_TABLES` in `backend/utils/crud.js`
-6. Document the endpoint in `docs/backend/API.md`
+3. Register it in `backend/index.ts` next to the other routes: `app.use('/api/feature', require('./routes/feature'))`
+4. Add new tables in a new migration: the next free `backend/db/migrateNN.js` (check `ls backend/db`; the runner discovers files in numeric order — never edit an applied migration)
+5. If you use the generic CRUD helpers, add the table to `ALLOWED_TABLES` in `backend/utils/crud.ts`
+6. Regenerate the API reference: `cd backend && npm run docs:api` (updates `docs/backend/API_REFERENCE.md`)
 
 ### Frontend — new page
 
@@ -177,7 +163,7 @@ docker compose up
 ### Feature flag
 
 ```js
-// 1. Add to DEFAULT_FLAGS in backend/lib/featureFlags.js
+// 1. Add to DEFAULT_FLAGS in backend/lib/featureFlags.ts (and document it in docs/product/FEATURE_FLAGS.md)
 my_feature: { enabled: false, rollout: 0, description: 'My new feature' }
 
 // 2. Check in route

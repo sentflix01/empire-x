@@ -1,6 +1,7 @@
 # Nodbusiness — Current Infrastructure State
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05 (re-checked against `render.yaml`, `backend/Dockerfile`, `backend/lib/featureFlags.ts`, `backend/lib/subscriptionPlans.ts` and the live `/health` of 2026-12-04)
+> Values that live only in provider dashboards (live email provider, flag overrides) can change without a commit: trust `/health` and the dashboards over this page.
 > **Status:** Live in production (development/demo phase)
 > **Monthly cost:** $0
 
@@ -24,10 +25,10 @@
 | Frontend | Vercel Hobby | Free | Global CDN | ✅ Live |
 | Backend | Render Web Service | Free | Frankfurt EU Central | ✅ Live |
 | Database | Supabase PostgreSQL | Free | AWS eu-west-1 | ✅ Connected |
-| Redis | Upstash Redis | Free | AWS eu-central-1 (Frankfurt) | ✅ Connected |
+| Redis | Upstash Redis | Free | AWS eu-central-1 (Frankfurt) | Optional — app runs without it |
 | File Storage | Supabase Storage | Free | AWS eu-west-1 | ✅ Ready |
-| Email | Resend | Free (3K/mo) | Global | ✅ Configured |
-| AI | Google Gemini 1.5 Flash | Free | Global | ✅ Configured |
+| Email | SMTP (live per `/health`: `email: smtp`); Resend supported | — | Global | ✅ Configured |
+| AI | Google Gemini (`gemini-flash-latest` by default; Flash-Lite fallback) | Free | Global | ✅ Configured |
 | Auth (Google) | Google Cloud OAuth 2.0 | Free | Global | ✅ Configured |
 | Error Tracking | Sentry | Free | Global | ✅ Configured |
 | Keep-alive | cron-job.org | Free | Global | ✅ Pinging every 1 min |
@@ -41,7 +42,7 @@
 | Field | Value |
 |---|---|
 | Service name | `nodbusiness-backend` |
-| Service ID | `srv-daosiimk1f9s738jl2hg` |
+| Service ID | `srv-<service-id>` (Render dashboard) |
 | Runtime | Docker |
 | Dockerfile | `backend/Dockerfile` |
 | Docker context | `backend/` |
@@ -50,14 +51,14 @@
 | Auto-deploy | On commit to `main` |
 | Deploy hook | Set (used by GitHub Actions) |
 | PORT | 10000 (Render-assigned) |
-| Node.js version | 20 (Alpine Docker image) |
+| Node.js version | 22 (`node:22-alpine`, `backend/Dockerfile`) |
 
 **What's running:**
 - Express HTTP server on port 10000
 - Socket.IO WebSocket server (real-time chat, presence, notifications)
 - BullMQ background workers (email, notifications, webhooks, usage recalc)
-- Scheduled jobs: daily DB backup, weekly showroom digest emails, hourly story cleanup
-- Self-ping every 10 minutes (built into `index.ts`)
+- Scheduled jobs: in-process schedules (direct-order expiry, subscription lifecycle, showroom digests, story cleanup) plus `.github/workflows/scheduled-jobs.yml`, which calls `POST /api/internal/jobs/:name` every 15 minutes (needs `JOBS_SECRET`)
+- Self-ping (built into `index.ts`); external keep-alive below
 
 ---
 
@@ -67,12 +68,12 @@
 |---|---|
 | Project name | `nodbusiness` |
 | Platform | Vercel Hobby |
-| Framework | Next.js 16 (SSR mode) |
+| Framework | Next.js 16.4 (SSR mode) |
 | Repository | `sentflix01/empire-x` → `frontend-next/` |
 | Production branch | `main` |
 | Production URL | https://nodbusiness.vercel.app |
 | Build command | `next build` |
-| Node.js version | 20.x |
+| Node.js version | 22 (CI uses Node 22) |
 
 ---
 
@@ -85,7 +86,7 @@
 | Project URL | https://your-project-ref.supabase.co |
 | Region | AWS eu-west-1 (Ireland) |
 | PostgreSQL version | 15 |
-| Migrations applied | 38 (migrate.js through migrate38.js) |
+| Migrations | `migrate.js` through `migrate92.js`, run in numeric order by `db/migrate-all.js` (ledger table `migration_ledger`) |
 | Storage bucket | `uploads` (public) |
 | Connection (app) | Pooler port 6543 (transaction mode) |
 | Connection (migrations) | Pooler port 6543 |
@@ -100,12 +101,12 @@
 |---|---|
 | Provider | Upstash |
 | Database name | `nodbusiness` |
-| Endpoint | `stirring-squid-289591.upstash.io` |
+| Endpoint | `<db-name>.upstash.io` (Upstash console) |
 | Port | 6379 |
 | Region | AWS eu-central-1 (Frankfurt) |
 | TLS | Enabled (`rediss://`) |
 | Free tier limit | 500K commands/day |
-| Used for | JWT revocation, user cache, rate limiting, BullMQ queues, Socket.IO Redis adapter |
+| Used for (when `REDIS_URL` is set) | JWT revocation (Postgres fallback), user cache, shared counts for sensitive rate limiters (`RATE_LIMIT_STORE`, default `auth`), BullMQ queues, Socket.IO adapter. `render.yaml` leaves `REDIS_URL` commented out; check the Render dashboard |
 
 ---
 
@@ -113,9 +114,8 @@
 
 | Field | Value |
 |---|---|
-| Provider | Resend |
-| Free tier | 3,000 emails/month |
-| From address | `Nodbusiness <onboarding@resend.dev>` |
+| Provider | SMTP in production (`/health` → `services.email: "smtp"`, 2026-12-04). Resend is used instead when `RESEND_API_KEY` is set, with SMTP as fallback (`backend/utils/mailer.ts`) |
+| From address | `EMAIL_FROM` (set in the Render dashboard) |
 | Used for | OTP verification, password reset, order confirmations, weekly digests |
 
 ---
@@ -125,7 +125,7 @@
 | Field | Value |
 |---|---|
 | Provider | Google Gemini |
-| Model | `gemini-1.5-flash` |
+| Model | `gemini-flash-latest` (default; `gemini-1.5-flash` was shut down by Google). `GEMINI_MODEL` overrides; OpenAI/Anthropic selectable with `AI_PROVIDER` |
 | Used for | Product description generation, AI chat assistant |
 
 ---
@@ -134,7 +134,7 @@
 
 | Field | Value |
 |---|---|
-| Google OAuth Client ID | `793690330854-lbngg...apps.googleusercontent.com` |
+| Google OAuth Client ID | `<project-number>-….apps.googleusercontent.com` (Vercel/Render env) |
 | Authorized JS origins | `http://localhost:3002`, `https://nodbusiness.vercel.app` |
 | Authorized redirect URIs | `http://localhost:3002`, `https://nodbusiness-backend-9psf.onrender.com/api/auth/google/callback` |
 | JWT access token TTL | 15 minutes |
@@ -167,7 +167,7 @@ provider's secure procedure.
 ## CI/CD Pipeline
 
 Every push to `main`:
-1. **Nodbusiness CI** — typecheck + 308 tests + lint + build + security audit (~3-4 min)
+1. **Nodbusiness CI** (`ci.yml`) — backend typecheck, migrations, `test:db`, Jest (68 test files); frontend lint, typecheck (incl. strict), build, `check:css`, Vitest (140 test files); Playwright e2e; docs freshness
 2. On CI pass → **Nodbusiness Deploy** fires automatically:
    - Runs DB migrations against Supabase
    - Triggers Render deploy via deploy hook
@@ -187,38 +187,50 @@ Render free tier spins down after 15 min of inactivity. These monitors prevent t
 
 ---
 
-## Subscription Tiers (Business Features)
+## Subscription Plans (Business Features)
 
-| Tier | Price | Key Limits |
+Source of truth: `backend/lib/subscriptionPlans.ts` and
+`docs/decisions/platform-model-decisions.md` (2026-10-16).
+
+| Plan | Price | Notes |
 |---|---|---|
-| Freemium | $0 | 1 showroom, 50 products, 5 sections, 5GB storage |
-| Premium (Pro) | $12/mo | 3 showrooms, 10K products, 25 sections, 50GB storage |
-| Enterprise | $49/mo | Unlimited everything, live GPS, webhooks, API keys |
+| Normal | ETB 100 / month (USD $1 outside Ethiopia) | Entry plan |
+| Premium | ETB 500 / month (USD $5) | Webhooks, API keys, analytics, bulk import |
+| Pro | ETB 1,000 / month (USD $10) | Everything in Premium plus live location tracking |
+| Enterprise | Custom | Negotiated |
+
+There is no free business tier: an unsubscribed draft is deleted after 3
+days, and an expired subscription gets 24 h grace, is hidden, then deleted on
+day 10. Nodbusiness takes 0% commission; buyers pay sellers directly.
 
 ---
 
 ## Feature Flags (Current State)
 
-| Flag | Status | Notes |
+Defaults come from `DEFAULT_FLAGS` in `backend/lib/featureFlags.ts`; an
+`FF_<NAME>` environment variable overrides a default. `render.yaml` sets
+`FF_CHAPA_PAYMENTS=true` and `FF_STRIPE_PAYMENTS=true` (used for plan
+billing only). Selected flags:
+
+| Flag | Default | In production |
 |---|---|---|
-| `chapa_payments` | ✅ ON | Ethiopian payment gateway |
-| `stripe_payments` | ❌ OFF | No Stripe keys configured yet |
-| `ai_description_gen` | ✅ ON | Gemini powered |
-| `ai_chat` | ✅ ON | Gemini powered |
-| `map_clustering` | ✅ ON | |
-| `delivery_tracking` | ✅ ON | |
-| `return_requests` | ✅ ON | |
-| `personalized_feed` | ❌ OFF | Not yet implemented |
-| `video_posts` | ❌ OFF | Not yet implemented |
-| `live_streaming` | ❌ OFF | Not yet implemented |
+| `chapa_payments` | off | **on** (`render.yaml`) |
+| `stripe_payments` | on | **on** (`render.yaml`) |
+| `two_factor_auth` | on | on |
+| `ai_description_gen`, `ai_chat` | on | on |
+| `map_clustering`, `delivery_tracking`, `return_requests` | on | on |
+| `stories` | on | on |
+| `personalized_feed`, `video_posts`, `live_streaming` | off | off (not implemented) |
+
+See `docs/product/FEATURE_FLAGS.md` for the full list.
 
 ---
 
 ## Next Steps (When Ready)
 
-1. **Change admin password** — `admin@nodbusiness.app` default password must be changed before real users
+1. **Admin accounts** — production admin access is provisioned through the hosting provider's secure procedure (no default passwords are kept in the repo)
 2. **Add custom domain** — point `nodbusiness.app` to Vercel when purchased
 3. **Upgrade Render** — Render Starter ($7/mo) for zero cold starts before launch
-4. **Enable Stripe** — add `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` + set `FF_STRIPE_PAYMENTS=true`
-5. **Add Chapa live keys** — replace test key with production key
+4. **Stripe plan billing** — `FF_STRIPE_PAYMENTS` is already `true`; confirm `STRIPE_SECRET_KEY` and `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` are set in Render
+5. **Chapa live keys** — confirm the production `CHAPA_SECRET_KEY` and `CHAPA_WEBHOOK_SECRET`, and register `POST /api/subscriptions/webhook/chapa` in the Chapa dashboard
 6. **Upgrade Vercel** — Vercel Pro ($20/mo) before accepting real commercial payments (Hobby ToS)

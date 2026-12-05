@@ -236,10 +236,10 @@ Runs every 15 minutes (`subscription-lifecycle` job, `scripts/business-subscript
 
 ---
 
-### Live Location (Enterprise)
+### Live Location (Pro)
 
 #### `POST /api/locations/update`
-Auth + Enterprise tier required (`checkTierLimit('live_location_tracking')`).
+Auth + Pro plan required (`checkTierLimit('live_location_tracking')`; `FEATURE_MIN_TIER.live_location_tracking = ['pro']` in `backend/lib/subscriptionPlans.ts`).
 
 Request: `{ "lat": 9.019, "lng": 38.752, "label": "Driver A", "accuracy_m": 10, "heading": 45, "speed_kmh": 30 }`
 

@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---

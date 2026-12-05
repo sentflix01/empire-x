@@ -13,9 +13,9 @@
 | Field | Value |
 |---|---|
 | **Website** | https://dashboard.render.com |
-| **Account email** | empirexapp@gmail.com |
+| **Account email** | (owner account — see the private account register) |
 | **Service name** | `nodbusiness-backend` |
-| **Service ID** | `srv-daosiimk1f9s738jl2hg` |
+| **Service ID** | `srv-<service-id>` (Render dashboard) |
 | **Live URL** | https://nodbusiness-backend-9psf.onrender.com |
 | **Health check** | https://nodbusiness-backend-9psf.onrender.com/health |
 | **Plan** | Free |
@@ -105,7 +105,7 @@
 | **Website** | https://console.upstash.com |
 | **Account** | Personal (same login) |
 | **Database name** | `nodbusiness` |
-| **Endpoint** | `stirring-squid-289591.upstash.io` |
+| **Endpoint** | `<db-name>.upstash.io` (Upstash console) |
 | **Port** | 6379 |
 | **Region** | AWS eu-central-1 (Frankfurt) |
 | **TLS** | Enabled (`rediss://` protocol) |
@@ -157,9 +157,9 @@
 | Field | Value |
 |---|---|
 | **Console** | https://console.cloud.google.com |
-| **Project** | `empirex-502916` |
+| **Project** | `<gcp-project-id>` (Google Cloud console) |
 | **OAuth client name** | `Nodbusiness` |
-| **Client ID** | `793690330854-lbngg...apps.googleusercontent.com` |
+| **Client ID** | `<project-number>-….apps.googleusercontent.com` (Vercel/Render env) |
 | **Plan** | Free |
 
 **Authorized JavaScript origins:**

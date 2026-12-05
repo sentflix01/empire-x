@@ -1,7 +1,7 @@
 # Nodbusiness — API Versioning Strategy
 
 > How we evolve the API without breaking clients.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -96,7 +96,7 @@ Every API change must be documented:
   `orders_pending`, `new_users_today`, `banned_users` fields
 - `GET /api/posts` — adds `following=true` filter
 - `POST /api/orders/checkout/session` — `success_url` now points to `/orders/success`
-- `POST /api/coupons/:id/toggle` — new endpoint to activate/pause coupon
+- `PATCH /api/coupons/:id/toggle` — new endpoint to activate/pause coupon
 
 ### v1.1.0 (July 2026)
 - `parent_id` added to comments (threaded replies)

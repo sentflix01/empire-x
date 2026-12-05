@@ -1,5 +1,7 @@
 # Nodbusiness — Executive Summary (1-Page Investor Brief)
 
+> Last reviewed: 2026-12-05
+
 > This is your one-page summary sent BEFORE the pitch deck.
 > If this doesn't capture interest, they won't open the deck.
 > Keep it to one page. Every word earns its place.

@@ -1,5 +1,7 @@
 # Nodbusiness — Due Diligence Checklist
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Purpose:** Every document an investor will request before closing.
 > Prepare all of these BEFORE you start fundraising so you can close fast.

@@ -98,7 +98,7 @@ ADRs document the *why* behind key architectural choices. Each record captures t
 
 ## ADR-009: Cloudflare R2 for file storage
 
-**Status:** Accepted | **Date:** July 2026
+**Status:** Superseded by ADR-017 (R2 is now the fallback, not the primary store) | **Date:** July 2026
 
 **Context:** Local disk breaks with multiple instances. AWS S3 has egress fees expensive for media-heavy African traffic.
 
@@ -138,7 +138,7 @@ ADRs document the *why* behind key architectural choices. Each record captures t
 
 ## ADR-013: Mewacho group money collection module
 
-**Status:** Accepted | **Date:** September 2026
+**Status:** Removed. The module no longer exists in the code (no `backend/routes/mewacho*`, no `/api/mewacho` mount, no Mewacho views), and pooling money conflicts with the 2026-10-16 decision that Nodbusiness never holds customer funds ([platform-model-decisions.md §1](../decisions/platform-model-decisions.md)). Kept for history. | **Date:** September 2026
 
 **Context:** Ethiopian users needed a way to pool money digitally for collective purposes (birthdays, weddings, trips, charity). The informal practice of group collection via WhatsApp had no transparency, audit trail, or payment integration.
 
@@ -258,3 +258,16 @@ Specific choices:
 - GitHub Actions pipeline: `deploy-backend` fires Render deploy hook, `deploy-frontend` uses Vercel CLI
 - When developer gets funds: upgrade compute if Render free tier becomes limiting
 - All data (Supabase, R2, Upstash) is external — zero migration effort when upgrading compute
+
+---
+
+## ADR-017: Supabase Storage as the primary file store, R2 as fallback
+
+**Status:** Accepted (recorded 2026-12-05 from the implementation; owner to confirm) | **Date:** before November 2026
+
+**Context:** ADR-009 chose Cloudflare R2. The database already runs on Supabase (ADR-015/016), and the deployed backend has Supabase Storage configured. Keeping uploads in the same Supabase project removes one provider and one set of credentials.
+
+**Decision:** `backend/middleware/upload.ts` uses **Supabase Storage first** (`SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_BUCKET`), then Cloudflare R2 if its `R2_*` variables are set, then local disk (development only; not durable on Render). Database backups use a separate private R2 bucket (`docs/operations/BACKUPS.md`).
+
+**Consequences:** Production `/health` reports `storage: supabase`. R2 remains supported as a fallback and for backups. Docs that describe R2 as the primary store are out of date.
+
