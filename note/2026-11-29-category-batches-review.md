@@ -175,5 +175,5 @@ The Hospitality code was reviewed again, and every audit script was re-run in af
 - **Earlier lists:** unchanged (live product grid plan, product limits, property listings, B2B minimums,
   prescriptions, order retention, Premium-only booking, photo consent, alcohol delivery, public profiles, existing
   sites confirming by a date, admins editing content, developer-platform questions, Amharic).
-- **Repository:** GitHub reports 7 moderate dependency alerts on `main`; the fixes are on this branch and arrive
-  with the pull request.
+- **Repository:** GitHub reports 7 moderate dependency alerts on `main`. Dependency fixes made earlier are on this
+  branch only; whether they cover all 7 is to be checked when the pull request is opened.
