@@ -158,7 +158,7 @@ and monthly interval before checkout.
 |---|---|---|---|
 | `VAPID_PUBLIC_KEY` | `BKe52mPRC_...` (base64url, no `=`) | No | VAPID public key for web push. Generate once and keep forever. |
 | `VAPID_PRIVATE_KEY` | `F7tNIcaoas...` | No | Keep secret. Never expose to frontend. |
-| `VAPID_SUBJECT` | `mailto:support@nodbusiness.app` | No | Contact for push services (`routes/push.ts`). Default `mailto:support@nodbusiness.app`. The frontend gets the public key from the backend, so no `NEXT_PUBLIC_` VAPID variable is needed. |
+| `VAPID_SUBJECT` | `mailto:support@nodbusiness.app | No | Contact for push services (`routes/push.ts`). Default `mailto:support@nodbusiness.app. The frontend gets the public key from the backend, so no `NEXT_PUBLIC_` VAPID variable is needed. |
 
 ### Observability
 

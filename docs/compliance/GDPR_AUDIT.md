@@ -48,7 +48,7 @@
 | Processing Activity | Personal Data | Lawful Basis (Art. 6) | Legitimate Interest (if Art. 6.1.f) |
 |---------------------|---------------|----------------------|-------------------------------------|
 | **Account Registration** | Name, email, phone, password hash | 6.1.b (Contract) | — |
-| **Identity Verification** | Gov ID, selfie, liveness | 6.1.c (Legal obligation - AML) | — |
+| **Identity Verification** (optional badge) | Gov ID photo, selfie photo (no liveness, no face matching) | 6.1.a (Consent) — to be confirmed by counsel; there is no AML obligation since the platform holds no funds | — |
 | **Showroom Creation** | Business info, content, images | 6.1.b (Contract) | — |
 | **Order Processing** | Buyer/seller info, address, payment | 6.1.b (Contract) | — |
 | **Payment Processing** | Financial data, transaction history | 6.1.b + 6.1.c | — |
@@ -66,14 +66,14 @@
 
 | Data Type | Collected? | Basis (Art. 9.2) | Safeguards |
 |-----------|------------|------------------|------------|
-| **Biometric (liveness)** | Yes (verification) | 9.2.a (Explicit Consent) | Encrypted, auto-delete post-verification |
+| **Biometric** | No — the verification selfie is reviewed by an admin by eye; no biometric template, liveness or face matching is processed | — | Private bucket, signed links, owner and admins only |
 | **Health** | No | — | — |
 | **Racial/Ethnic** | No | — | — |
 | **Political/Religious** | No | — | — |
 | **Genetic** | No | — | — |
 | **Sexual Orientation** | No | — | — |
 | **Trade Union** | No | — | — |
-| **Criminal Convictions** | No (AML screening only) | 9.2.g (Substantial Public Interest) | Encrypted, access-controlled |
+| **Criminal Convictions** | No (no AML or sanctions screening is performed) | — | — |
 
 ---
 
@@ -183,15 +183,15 @@ can be reported. (Earlier versions showed Q2 2026 averages with no data source.)
 
 | Measure | Implementation | Verification |
 |---------|----------------|--------------|
-| **Encryption at Rest** | AES-256 (DB, R2, backups) | Annual audit |
-| **Encryption in Transit** | TLS 1.3 everywhere | Qualys SSL Labs A+ |
-| **Field-Level Encryption** | AES-256-GCM (PII, credentials) | Code review |
-| **Pseudonymization** | Hashing/tokenization (analytics) | Code review |
-| **Access Control** | RBAC, MFA, least privilege | Quarterly review |
-| **Vulnerability Mgmt** | SAST/DAST/SCA, pen test | CI/CD + Annual |
-| **Incident Response** | Runbooks, PagerDuty, 15-min SEV-1 | Quarterly drill |
-| **Backup/Recovery** | Daily pg_dump to R2, weekly test | Weekly test |
-| **Staff Training** | Annual GDPR + Security | Annual + onboarding |
+| **Encryption at Rest** | Provider-managed (Supabase database and Storage) | Not independently verified |
+| **Encryption in Transit** | HTTPS on Vercel and Render; database TLS with certificate verification | Not tested (no SSL Labs report on file) |
+| **Field-Level Encryption** | AES-256-GCM for external API credentials and TOTP secrets only; other PII is not field-encrypted | Code review |
+| **Pseudonymization** | None in use (no analytics pipeline) | — |
+| **Access Control** | Admin role, optional TOTP MFA (`ADMIN_MFA_REQUIRED` for admins) | No periodic access review yet |
+| **Vulnerability Mgmt** | Dependency audit in CI (fails on high/critical); no SAST/DAST tool, no external pen test | CI |
+| **Incident Response** | Runbooks in `docs/operations/`; alerts by UptimeRobot email and Telegram on deploy failure; no PagerDuty | No drill held yet |
+| **Backup/Recovery** | Daily `pg_dump` to a private R2 bucket **only when** `BACKUP_R2_*` is configured (otherwise `not_durable`); `verify-backup.js` exists, no scheduled restore test | Not yet tested |
+| **Staff Training** | None yet (no staff besides the founder) | Planned |
 
 ---
 

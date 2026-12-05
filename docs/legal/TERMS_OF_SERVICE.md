@@ -89,7 +89,7 @@ table must be corrected. Each subscription covers one Business profile.
 - **ETB plans** are prepaid through Chapa for the number of months you choose; **USD plans** are billed monthly in advance through Stripe and auto-renew unless cancelled
 - **Taxes** added where applicable (VAT, withholding)
 - **After a subscription expires:** the site stays public for 24 hours, is then hidden from everyone but the owner, and is permanently deleted on day 10 unless renewed (the owner is warned on days 3, 7 and 9)
-- **Refunds** per Section 13 (Refund Policy)
+- **Refunds** per the [Refund Policy](REFUND_POLICY.md)
 
 ### 4.3 Upgrades/Downgrades
 - **Upgrades:** Immediate, prorated charge
@@ -97,25 +97,17 @@ table must be corrected. Each subscription covers one Business profile.
 
 ---
 
-## 5. Marketplace (Templates, Widgets, Integrations)
+## 5. Marketplace (Templates, Widgets, Integrations) — not offered
 
-### 5.1 For Developers (Sellers)
-- **Revenue Share:** 70% base, quality-adjusted up to 84% (see PATENT 2)
-- **Quality Score:** Ratings (30%), Accessibility (25%), Performance (25%), Retention (20%)
-- **Payouts:** Monthly, net 30, via Wallet → withdrawal
-- **IP Rights:** You retain ownership; grant Nodbusiness license to distribute
-- **Quality Gates:** Automated + manual review before publish
+> Updated 2026-12-05. Nodbusiness does **not** offer a marketplace for templates,
+> widgets or integrations, a developer revenue share, a quality score or paid
+> featured placement. The earlier text described a planned feature that was never
+> built (and whose payouts relied on the retired wallet). If such a marketplace
+> launches, its terms will be added here after counsel review.
 
-### 5.2 For Businesses (Buyers)
-- **License:** Per-showroom, perpetual for purchased version
-- **Updates:** Minor updates included; major versions may require repurchase
-- **Support:** Developer-defined (documented on listing)
-- **Refunds:** Per Refund Policy (Section 13)
-
-### 5.3 Platform Rights
+### 5.1 Platform rights over Content
 - **Moderation:** We may remove content violating policies
 - **Analytics:** Aggregated usage data used for platform improvement
-- **Featured Placement:** Auction-based, separate from organic ranking
 
 ---
 

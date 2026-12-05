@@ -140,9 +140,9 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ---
 
-## 3. Account Takeover (ATO) Response
+## 4. Account Takeover (ATO) Response
 
-### 3.1 Detection Signals
+### 4.1 Detection Signals
 
 | Signal | Action |
 |--------|--------|
@@ -152,7 +152,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 | **Session Anomaly** | Revoke sessions, force re-auth |
 | **Credential Leak (HIBP)** | Force reset, notify user |
 
-### 3.2 ATO Response Playbook
+### 4.2 ATO Response Playbook
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -167,9 +167,9 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ---
 
-## 3. Fraud & Scam Response
+## 5. Fraud & Scam Response
 
-### 3.1 Payment Fraud
+### 5.1 Payment Fraud
 
 | Step | Action | Owner |
 |------|--------|-------|
@@ -180,7 +180,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 | **Refund** | Between buyer and seller; subscription refunds through Stripe/Chapa only (no wallet credit) | Finance |
 | **Account Action** | Warn / Suspend / Ban | T&S |
 
-### 3.2 Seller Fraud (Non-delivery, Fake Tracking)
+### 5.2 Seller Fraud (Non-delivery, Fake Tracking)
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -192,9 +192,9 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ---
 
-## 3. IP Infringement (DMCA / Trademark)
+## 6. IP Infringement (DMCA / Trademark)
 
-### 3.1 DMCA Process
+### 6.1 DMCA Process
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -206,7 +206,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 | **Restore** | If no lawsuit in 10-14 days | T+14 days |
 | **Repeat Infringer** | 3 strikes → account termination | Automatic |
 
-### 3.2 Trademark/Brand
+### 6.2 Trademark/Brand
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -217,9 +217,9 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ---
 
-## 3. Data Breach / Privacy Incident
+## 7. Data Breach / Privacy Incident
 
-### 3.1 Breach Response (GDPR Art. 33-34 / EDP Art. 26-27)
+### 7.1 Breach Response (GDPR Art. 33-34 / EDP Art. 26-27)
 
 | Phase | Action | Timeline |
 |-------|--------|----------|
@@ -234,9 +234,9 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ---
 
-## 3. Self-Harm / Crisis Response
+## 8. Self-Harm / Crisis Response
 
-### 3.1 Detection & Response
+### 8.1 Detection & Response
 
 | Signal | Action |
 |--------|--------|
@@ -244,7 +244,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 | **Implicit Signals** | "I want to die", "ending it" → Resources + optional check |
 | **Community Report** | Take seriously, prioritize |
 
-### 3.2 Response Protocol
+### 8.2 Response Protocol
 
 ```
 1. IMMEDIATE: Post crisis resources in chat/thread
@@ -271,9 +271,9 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ---
 
-## 4. Law Enforcement & Government Requests
+## 9. Law Enforcement & Government Requests
 
-### 4.1 Request Handling
+### 9.1 Request Handling
 
 | Request Type | Process | Timeline |
 |-------------|---------|----------|
@@ -283,7 +283,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 | **Preservation Request** | Legal validates → preserve 90 days | 24 hours |
 | **Voluntary Request** (no legal process) | Legal reviews → deny/partial | 30 days |
 
-### 4.2 Data Provided
+### 9.2 Data Provided
 
 | Data Type | Standard |
 |-----------|----------|
@@ -293,7 +293,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 | **Logs** | Access, IP, device (with court order) |
 | **Message content** | Messages are not end-to-end encrypted; disclosed only with a warrant or court order |
 
-### 4.3 Transparency
+### 9.3 Transparency
 
 | Report | Frequency | Content |
 |--------|-----------|---------|
@@ -302,9 +302,9 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ---
 
-## 5. User Communication Templates
+## 10. User Communication Templates
 
-### 5.1 Account Action Notification
+### 10.1 Account Action Notification
 
 ```
 Subject: Action Taken on Your Nodbusiness Account
@@ -326,7 +326,7 @@ If you believe this was an error, please let us know.
 — The Nodbusiness Trust & Safety Team
 ```
 
-### 5.2 Content Removal Notification
+### 10.2 Content Removal Notification
 
 ```
 Subject: Content Removed from Nodbusiness
@@ -344,7 +344,7 @@ You can appeal this decision within 30 days at [appeals portal].
 — The Nodbusiness Trust & Safety Team
 ```
 
-### 5.3 Appeal Confirmation
+### 10.3 Appeal Confirmation
 
 ```
 Subject: Appeal Received - Case #[ID]
@@ -365,9 +365,9 @@ We'll notify you of the outcome via email and in-app notification.
 
 ---
 
-## 6. Metrics & Reporting
+## 11. Metrics & Reporting
 
-### 6.1 Operational Metrics (Daily)
+### 11.1 Operational Metrics (Daily)
 
 | Metric | Target |
 |--------|--------|
@@ -378,7 +378,7 @@ We'll notify you of the outcome via email and in-app notification.
 | **Median Response (SEV-1)** | <15 min |
 | **Median Response (SEV-2)** | <1 hour |
 
-### 6.2 Outcome Metrics (Weekly)
+### 11.2 Outcome Metrics (Weekly)
 
 | Metric | Target |
 |--------|--------|
@@ -387,7 +387,7 @@ We'll notify you of the outcome via email and in-app notification.
 | **Appeal Overturn Rate** | <5% |
 | **User Satisfaction (Post-Action)** | >4/5 |
 
-### 6.3 Strategic Metrics (Monthly)
+### 11.3 Strategic Metrics (Monthly)
 
 | Metric | Target |
 |--------|--------|
@@ -399,7 +399,7 @@ We'll notify you of the outcome via email and in-app notification.
 
 ---
 
-## 7. Continuous Improvement
+## 12. Continuous Improvement
 
 | Process | Frequency | Owner |
 |---------|-----------|-------|

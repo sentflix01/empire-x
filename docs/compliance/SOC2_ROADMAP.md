@@ -31,7 +31,7 @@
 |--------|--------|
 | **Standard** | AICPA SOC 2 (Trust Services Criteria) |
 | **Type** | Type II (operating effectiveness over period) |
-| **Scope** | Nodbusiness Platform (API, Frontend, Wallet, Marketplace, DevOps) |
+| **Scope** | Nodbusiness Platform (API, Frontend, Marketplace and direct orders, plan billing, DevOps). The wallet is out of scope: top-up, debit and refund are retired (410) since 2026-10-16 |
 | **Trust Criteria** | Security (CC6.1-CC6.8), Availability (A1.1-A1.3), Confidentiality (C1.1-C1.2), Processing Integrity (PI1.1-PI1.3) |
 | **Audit Period** | 6 months minimum (target: 9 months) |
 | **Auditor** | Big 4 or Top 10 (target: PwC, Deloitte, EY, KPMG) |

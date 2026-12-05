@@ -4,6 +4,12 @@
 > technical, and strategic protection measure needed to ensure the platform is
 > protected from competitors, copycats, and legal challenges.
 >
+> **Reality check (2026-12-05):** several "assets" named here are **not built**: the developer
+> template marketplace and its revenue share, AI template pricing and the quality score do not
+> exist, and the wallet was retired on 2026-10-16 (no new funds are held). They are concepts,
+> not protectable trade secrets or patentable implementations today, and no patent has been
+> filed (`docs/patent/filings/FILING_TRACKER.md`). Treat those sections as plans.
+>
 > **This is not legal advice.** Consult a licensed attorney before filing anything.
 > This document prepares you to have the right conversations with lawyers and
 > make informed decisions.
@@ -131,10 +137,10 @@ and where you are differentiated enough to be protectable.
 No competitor combines ALL of the following:
 1. Social feed (like Facebook/Instagram)
 2. Business showroom builder (like Shopify/Wix)
-3. Developer template marketplace with revenue sharing (like Shopify App Store)
-4. AI-calculated dynamic template pricing
+3. Developer template marketplace with revenue sharing (planned — not built)
+4. AI-calculated dynamic template pricing (concept — not built)
 5. Tasks & gigs (like Fiverr/TaskRabbit)
-6. Integrated wallet + multi-currency payments
+6. Direct buyer-to-seller payments with 0% commission (the integrated wallet was retired 2026-10-16)
 7. Nearby map discovery (like Google Maps for businesses)
 
 This combination is your unique position. Document it. Date it. Protect it.
@@ -154,8 +160,8 @@ Not everything is protectable. Here is what is and is not:
 | Nodbusiness logo (crown design) | Trademark + Copyright | Register + automatic |
 | App UI/UX design (unique screens) | Trade Dress / Design Patent | Register key screens |
 | Source code | Copyright | Automatic + document |
-| AI template pricing algorithm | Trade Secret + Patent | NDA + patent filing |
-| Developer revenue share mechanism | Patent (method patent) | Patent filing |
+| AI template pricing algorithm (concept, not built) | Nothing to protect until built | Revisit when implemented |
+| Developer revenue share mechanism (concept, not built) | Nothing to protect until built | Revisit when implemented |
 | Database schema design | Trade Secret | NDA + access control |
 | Brand identity system | Copyright | Automatic |
 | Domain names | Domain registration | Register all variants |
@@ -190,7 +196,7 @@ Use these International Nice Classification codes:
 |-------|------------|----------------------------|
 | **Class 9** | Software, mobile apps, computer programs | Core app protection |
 | **Class 35** | Business services, advertising, marketplace | Marketplace + business tools |
-| **Class 36** | Financial services, payment processing | Wallet + payments |
+| **Class 36** | Financial services, payment processing | Probably not needed: the platform no longer handles customer payments (counsel to confirm) |
 | **Class 38** | Telecommunications, messaging services | Real-time chat |
 | **Class 42** | Software development, SaaS, cloud services | Platform + developer tools |
 
@@ -505,11 +511,11 @@ reverse engineering, and unauthorized access.
 
 ```
 ✅ Private GitHub repository (already done)
-✅ Proprietary license in every file (see Section 5)
+⬜ Proprietary license header in every file — NOT done: the LICENSE file and `"license": "UNLICENSED"` in package.json exist, but source files carry no header (see Section 5)
 ✅ Environment variables for all secrets (already done)
 ✅ No open-source release of core algorithm code
 ✅ Code obfuscation on frontend (Next.js production build does this automatically)
-✅ Source maps disabled in production (prevents reverse engineering UI logic)
+✅ No public browser source maps in production (Next.js default; Sentry deletes uploaded maps after upload — `frontend-next/next.config.ts`)
 ```
 
 **In next.config.ts, add:**

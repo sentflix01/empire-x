@@ -249,4 +249,4 @@ If a team member is underperforming remotely:
 
 *Owner: CEO (Phase 1), Head of People (Phase 2+)*
 *Review cycle: Annually, or when team structure changes significantly*
-*Remote work questions: people@nodbusiness.com*
+*Remote work questions: the people contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

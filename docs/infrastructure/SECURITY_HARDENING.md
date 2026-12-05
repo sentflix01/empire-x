@@ -349,7 +349,7 @@ Hire a professional penetration testing firm:
 4. Download Render service logs
 5. Preserve evidence → investigate
 6. Notify the data-protection authority within 72 hours and affected users without undue delay
-   (Ethiopia: Personal Data Protection Proclamation No. 1321/2024, Arts. 26–27; GDPR Art. 33–34
+   (Ethiopia: the 2024 personal data protection proclamation — number to be confirmed by counsel; GDPR Art. 33–34
    for EU users) — see compliance/ETHIOPIA_DATA_PROTECTION.md and compliance/DATA_GOVERNANCE.md
 ```
 

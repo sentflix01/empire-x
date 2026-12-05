@@ -2,6 +2,17 @@
 
 > Last reviewed: 2026-12-05
 
+> **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
+> routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
+> resend-OTP and forgot-password 5), account lockout after 5 failed logins for 15 minutes,
+> a common-password blocklist, optional TOTP MFA, email verification, manual seller
+> verification by admins, user reports and admin suspension. **Not built:** CAPTCHA/hCaptcha,
+> proof-of-work, device fingerprinting (FingerprintJS), HaveIBeenPwned checks, phone
+> verification, honeypot fields, progressive lockout tiers, impossible-travel detection, ML
+> models and their serving stack, and sanctions/PEP screening. Wallet KYC and withdrawal
+> gates refer to the retired wallet (2026-10-16). Unchecked boxes and model descriptions
+> below are plans, not controls.
+
 > **How Nodbusiness detects, prevents, and responds to fraud across the marketplace, payments, and identity systems.**
 > Fraud prevention is a revenue protection function as much as a safety one — every dollar of fraud costs the platform trust, money, and regulatory exposure.
 
@@ -164,7 +175,7 @@ Action at 0.8%: Contact Stripe, implement emergency controls
 □ Password breach detection: check against HaveIBeenPwned API on login
 □ Session invalidation: all sessions invalidated on password change
 □ Email confirmation required for: password change, email change, withdrawal request
-□ Rate limit: max 10 login attempts per hour per IP
+✅ Rate limit: 20 login attempts per 15 min per IP (production), plus a 5-failure, 15-minute account lockout
 □ Progressive lockout: 15 min, 1 hour, 24 hours, permanent (with human review)
 ```
 
@@ -302,4 +313,4 @@ Track these metrics weekly:
 
 *Owner: CEO / Head of T&S (Phase 1), Dedicated Fraud team (Phase 2+)*
 *Review cycle: Monthly metrics review; policy updated quarterly*
-*Fraud incidents: fraud@nodbusiness.com*
+*Fraud incidents: the fraud contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

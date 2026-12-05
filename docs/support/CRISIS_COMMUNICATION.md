@@ -123,7 +123,7 @@ Replace [PLACEHOLDERS] with specifics:
 ### Template 3: Resolution Announcement
 > **Status Page:**
 > 
-> "Resolved [TIME UTC]: The issue affecting [feature] has been resolved. All services are now operating normally. If you're still experiencing problems, please [clear your cache / try logging out and back in / contact support at support@nodbusiness.com].
+> "Resolved [TIME UTC]: The issue affecting [feature] has been resolved. All services are now operating normally. If you're still experiencing problems, please [clear your cache / try logging out and back in / contact support at the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)].
 >
 > We apologize for the inconvenience. A full post-mortem will be published within [48 hours / 7 days]."
 
@@ -149,7 +149,7 @@ Replace [PLACEHOLDERS] with specifics:
 > **Our commitment:**
 > We are continuing to investigate and will update you if we learn anything new. We have notified relevant regulatory authorities as required by law.
 >
-> If you have questions, please contact us at security@nodbusiness.com.
+> If you have questions, please contact us at the security contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists).
 >
 > Sincerely,
 > [CEO Name]
@@ -168,7 +168,7 @@ Replace [PLACEHOLDERS] with specifics:
 > - We disagree with the characterization and here is our position: [facts].
 > - We have already addressed this: [what was done].
 > 
-> We're committed to [transparency / the safety of our users / continuous improvement]. For press inquiries: press@nodbusiness.com"
+> We're committed to [transparency / the safety of our users / continuous improvement]. For press inquiries: the press contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)"
 
 ---
 
@@ -191,7 +191,7 @@ Replace [PLACEHOLDERS] with specifics:
 
 | Channel | Use Case | Who Posts | Approval |
 |---------|---------|---------|---------|
-| Status page (status.nodbusiness.com) | All technical incidents | CTO / technical team | Incident Commander |
+| Status page (not deployed yet; planned status.<domain>) | All technical incidents | CTO / technical team | Incident Commander |
 | In-app banner | Incidents affecting active users | Support team | CEO |
 | Email (to affected users) | Data breaches, payment issues, major outages | CEO (from CEO email) | Legal review if breach |
 | Twitter / X | Public incidents; fast acknowledgment | Communications Lead | CEO |
@@ -255,4 +255,4 @@ Every 6 months, run a simulated crisis drill:
 
 *Owner: CEO*
 *Review cycle: Annually, or after any major incident*
-*Crisis contact: ceo@nodbusiness.com | Press: press@nodbusiness.com | Security: security@nodbusiness.com*
+*Crisis contact: the ceo contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) | Press: the press contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) | Security: the security contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

@@ -17,11 +17,11 @@
 
 | Law | Relevance to Nodbusiness |
 |---|---|
-| **Computer Crime Proclamation No. 958/2016** | Governs online fraud, hacking, cyberstalking, unauthorized access |
+| **Computer Crime Proclamation No. 958/2016** (ETHIOPIA_DATA_PROTECTION.md cites No. 1247/2021 for the same area — counsel to confirm which applies) | Governs online fraud, hacking, cyberstalking, unauthorized access |
 | **Mass Media and Freedom of Information Proclamation No. 590/2008** | User-generated content standards, platform liability |
 | **Anti-Terrorism Proclamation No. 652/2009** | Prohibited content; platform must remove terrorist content |
 | **Electronic Signature & E-Commerce Proclamation No. 1067/2018** | Validity of digital contracts, e-commerce obligations |
-| **National Bank of Ethiopia (NBE) Directives** | Payment processing, wallet operations, KYC requirements |
+| **National Bank of Ethiopia (NBE) Directives** | Relevant only if the platform held or moved customer funds; since 2026-10-16 it does not (direct orders; legacy wallet withdrawals only). Counsel to confirm |
 | **Ethiopian Investment Commission** | Business registration for operating in Ethiopia |
 | **Ethiopian Revenue and Customs Authority (ERCA)** | VAT on digital services, income tax on platform revenue |
 | **Ministry of Labor and Social Affairs** | Employment terms if hiring staff |
@@ -63,7 +63,7 @@ Applies when serving users in EU member states.
 ### COPPA (Children's Online Privacy Protection Act)
 - Nodbusiness prohibits users under 18
 - Must not knowingly collect data from minors
-- **Required:** Age gate on registration, parental consent mechanism
+- **Required:** Age gate on registration — **not built** (registration asks for no age or birth date; status checked 2026-12-05). With an 18+ policy no parental-consent flow is needed
 
 ### CCPA (California Consumer Privacy Act)
 - Applies when serving California residents
@@ -74,7 +74,7 @@ Applies when serving users in EU member states.
 - Register a DMCA agent with the US Copyright Office
 - Implement take-down and counter-notice process
 - Safe harbor only applies if we respond promptly to valid notices
-- **Contact:** dmca@nodbusiness.app
+- **Contact:** the dmca contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
 
 ---
 

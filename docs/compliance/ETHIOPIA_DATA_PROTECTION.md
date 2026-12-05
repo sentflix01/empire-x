@@ -35,7 +35,7 @@
 |-----|--------|-----------|
 | **Personal data protection proclamation — number to be confirmed by counsel** (this document cited No. 1309/2024; the November 2026 audit brief cites No. 1321/2024) | Enacted 2024 | Primary data protection law |
 | **Proclamation No. 1156/2019** (Labor) | Enacted | Employee data |
-| **Proclamation No. 1247/2021** (Cybercrime) | Enacted | Security incidents, cybercrime |
+| **Cybercrime law** — LEGAL_COMPLIANCE_CHECKLIST.md cites Computer Crime Proclamation No. 958/2016; this row cited No. 1247/2021. Counsel to confirm | Enacted | Security incidents, cybercrime |
 | **Proclamation No. 1234/2021** (Electronic Transactions) | Enacted | E-contracts, e-signatures |
 | **NBE Directives** | Ongoing | Financial data, payments |
 | **Ethiopian Communications Authority (ECA) Regulations** | Ongoing | Telecom, internet services |
@@ -71,8 +71,8 @@
 | **Identity Verification** (optional badge) | Gov ID photo, selfie photo (no liveness or face matching) | Consent (user requests verification) — legal basis to be confirmed by counsel | — |
 | **Business Onboarding** | Business docs, tax ID, address | Art. 7(1)(b) - Contract | Business ToS |
 | **Order Processing** | Buyer/seller info, address, payment | Art. 7(1)(b) - Contract | Order fulfillment |
-| **Payment Processing** | Financial, transaction | Art. 7(1)(b) + (c) | Contract + NBE directives |
-| **Wallet Operations** | Balance, transactions, KYC | Art. 7(1)(b) + (c) | Contract + NBE |
+| **Plan billing** (business subscriptions via Chapa/Stripe; customer orders are paid directly to sellers) | Billing, transaction reference | Art. 7(1)(b) - Contract | Subscription contract |
+| **Legacy wallet** (read and withdraw only; top-up, debit and refund retired 2026-10-16) | Balance, withdrawal requests | Art. 7(1)(b) - Contract | Existing balances only |
 | **Messaging/Chat** | Messages, contacts | Art. 7(1)(b) - Contract | Platform feature |
 | **Analytics** | Usage, device, behavior | Art. 7(1)(f) - Legitimate Interest | LIA documented |
 | **Marketing** | Contact, preferences | Art. 7(1)(a) - Consent | Opt-in, opt-out anytime |
@@ -94,7 +94,10 @@
 | **Automated Decisions** | Art. 19 | Human review / appeal | 30 days |
 | **Compensation** | Art. 20 | Claims process | Per case |
 
-**DSR Portal:** `https://nodbusiness.app/privacy/requests` (Amharic + English)
+**How users exercise rights today:** signed in, **Privacy & Security** (`/privacy`) offers a
+data export (`GET /api/auth/me/export`, JSON) and account deletion (`DELETE /api/auth/me`,
+which anonymises the account). Other requests go to the legal contact in
+`frontend-next/lib/legalIdentity.ts`. There is no separate DSR portal; the app has an Amharic locale (`frontend-next/locales/am.json`).
 
 ---
 
@@ -182,7 +185,7 @@
 | **Independence** | ⬜ Not evidenced | — |
 | **Resources** | ⬜ Not evidenced | — |
 | **Expertise** | ⬜ Not evidenced | — |
-| **Contact Published** | ⬜ Not evidenced | `dpo@nodbusiness.app` is listed, but the project does not own that domain's mail (`frontend-next/lib/legalIdentity.ts`) |
+| **Contact Published** | ⚠️ Partial | The only published contact is the general `CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts`; no DPO is appointed and no role address exists yet (owner decision) |
 
 **DPO Responsibilities (Art. 28(3)):**
 - Monitor compliance
@@ -335,7 +338,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 ## 14. Contact
 
 **Data Protection Officer:** [Name]  
-**Email:** dpo@nodbusiness.app  
+**Email:** the dpo contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
 **Phone:** +251-XXX-XXXX  
 **Address:** [Addis Ababa, Ethiopia]  
 

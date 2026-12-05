@@ -1,5 +1,16 @@
 # Nodbusiness — Content Moderation Operations
 
+> **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
+> disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
+> email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
+> in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
+> (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
+> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **No appeal route
+> or table exists in the backend**, and the automated detection these documents describe
+> (ML classifiers, hash matching) is not built. Until the owner picks one ladder and one SLA
+> set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
+> are the only commitments that match the product.
+
 > Last reviewed: 2026-12-05
 
 > **How Nodbusiness moderates user-generated content at scale — from automated detection through human review to policy enforcement.**
@@ -212,7 +223,7 @@ No further appeals after second review.
 For users claiming their copyrighted content is on the platform:
 
 ```
-Step 1: Claimant submits takedown notice to legal@nodbusiness.com with:
+Step 1: Claimant submits takedown notice to the legal contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) with:
   → Identification of the copyrighted work
   → Location of the infringing content (URL)
   → Good faith statement
@@ -271,4 +282,4 @@ Track these weekly:
 
 *Owner: CEO / T&S lead (Phase 1), Head of Content Operations (Phase 2+)*
 *Review cycle: Monthly metrics review, policy updated quarterly*
-*Escalations: safety@nodbusiness.com*
+*Escalations: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

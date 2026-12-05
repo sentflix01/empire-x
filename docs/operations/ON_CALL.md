@@ -64,7 +64,7 @@ You will be paged from:
 - **UptimeRobot** — 5-minute checks on `/health`, email alerts (see `MONITORING.md`); cron-job.org pings every minute only to keep the free Render instance awake
 - **Render** — deploy failures and health-check failures (Render dashboard / email)
 - **DevOps Live Error Feed** — `/devops` panel shows real-time errors
-- **User reports** — support@nodbusiness.com, social media
+- **User reports** — the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists), social media
 - **Manual escalation** — teammate or CEO messages you
 
 ---

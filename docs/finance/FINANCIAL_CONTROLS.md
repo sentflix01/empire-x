@@ -130,7 +130,7 @@ decision (not yet set).
 
 ### Vendor Payment Process
 ```
-Step 1: Vendor submits invoice to finance@nodbusiness.com
+Step 1: Vendor submits invoice to the finance contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
 Step 2: Finance team logs invoice in accounting software
 Step 3: Invoice matched against purchase order or approval email
 Step 4: Payment approved per spending authority matrix

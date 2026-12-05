@@ -1,5 +1,16 @@
 # Nodbusiness — Moderation Policy
 
+> **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
+> disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
+> email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
+> in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
+> (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
+> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **No appeal route
+> or table exists in the backend**, and the automated detection these documents describe
+> (ML classifiers, hash matching) is not built. Until the owner picks one ladder and one SLA
+> set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
+> are the only commitments that match the product.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Last Updated:** 2026-12-05

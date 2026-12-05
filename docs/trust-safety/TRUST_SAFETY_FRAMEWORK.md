@@ -270,4 +270,4 @@ All law enforcement requests are logged. Government requests are included in Tra
 
 *Owner: CEO (Phase 1), Head of Trust & Safety (Phase 2+)*
 *Review cycle: Quarterly. Updated after any major incident or policy change.*
-*T&S contact: safety@nodbusiness.com*
+*T&S contact: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

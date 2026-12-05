@@ -174,9 +174,11 @@ These visual trust signals increase conversion rates:
 
 ```tsx
 // On product detail page:
-<div className="flex items-center gap-2 text-xs text-green-600">
+<div className="flex items-center gap-2 text-xs text-muted-foreground">
   <Shield className="w-3.5 h-3.5" />
-  <span>Buyer Protected · Secure Payment · 30-day Returns</span>
+  {/* Only claims the product can keep: no "buyer protection" or "secure payment" —
+      payment goes directly to the seller. Show the seller's own return terms. */}
+  <span>Verified seller · Returns: {seller.returnPolicySummary}</span>
 </div>
 
 // On seller profile:
@@ -187,12 +189,13 @@ These visual trust signals increase conversion rates:
   </span>
 </div>
 
-// In checkout modal:
-<div className="flex items-center gap-2 p-3 rounded-xl bg-green-50 border border-green-200">
-  <Lock className="w-4 h-4 text-green-600" />
-  <p className="text-xs text-green-700">
-    Your payment is secured by Chapa / Stripe. 
-    ETB {amount} will be charged only when you confirm.
+// In the direct-order modal (buyers pay the seller directly — never claim
+// platform payment protection, escrow or guaranteed refunds):
+<div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
+  <Info className="w-4 h-4 text-amber-600" />
+  <p className="text-xs text-amber-700">
+    You pay {sellerName} directly using the details below. Nodbusiness does not
+    hold or refund this payment. Upload your receipt so the seller can confirm it.
   </p>
 </div>
 ```

@@ -48,7 +48,7 @@ We do not aim to close tickets quickly. We aim to resolve problems completely.
 The best support interaction is one the user solves themselves:
 - Help Center / FAQ (Knowledge Base)
 - In-app tooltips and guided walkthroughs
-- Status page (uptime.nodbusiness.com) for platform issues
+- Status page: none deployed yet (no domain). Until one exists, post incident updates in-app and on the official social channels; UptimeRobot monitors `/health` privately
 - Community forum (Phase 2+)
 
 Target: 60–70% of support inquiries resolved at Tier 0 (no agent contact).
@@ -95,7 +95,7 @@ Target: 60–70% of support inquiries resolved at Tier 0 (no agent contact).
 | Channel | Use Case | Hours |
 |---------|---------|-------|
 | In-app chat | Real-time support for active users | Phase 2: 9AM–9PM UTC |
-| Email (support@nodbusiness.com) | All issues; creates ticket | 24/7 (async) |
+| Email (the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)) | All issues; creates ticket | 24/7 (async) |
 | Help Center (self-service) | FAQs, guides, how-tos | Always available |
 | Social media (@nodbusiness) | Public complaints, visibility | Monitored weekdays |
 | Phone | VIP / enterprise only (Phase 3) | Business hours |
@@ -299,4 +299,4 @@ High-value accounts (Business plan subscribers, large merchants) receive:
 
 *Owner: CEO / Support Lead (Phase 1), Head of Customer Success (Phase 2+)*
 *Review cycle: Monthly metrics; policy updated quarterly*
-*Support: support@nodbusiness.com*
+*Support: the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

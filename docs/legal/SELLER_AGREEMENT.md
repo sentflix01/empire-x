@@ -17,7 +17,7 @@ By clicking "Start Selling" or listing your first product, you agree to these te
 ## 2. Seller Eligibility
 
 You may sell on Nodbusiness if:
-- You are 18 or older (or have guardian consent if 16–17 with supervisor)
+- You are 18 or older (canonical age policy: `trust-safety/TRUST_SAFETY_FRAMEWORK.md` §8; there is no minor tier)
 - You have a valid Ethiopian phone number or email address
 - You are selling items you own or have authority to sell
 - Your products comply with the Content Policy and Ethiopian law

@@ -1,5 +1,16 @@
 # Nodbusiness — Content Policy
 
+> **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
+> disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
+> email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
+> in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
+> (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
+> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **No appeal route
+> or table exists in the backend**, and the automated detection these documents describe
+> (ML classifiers, hash matching) is not built. Until the owner picks one ladder and one SLA
+> set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
+> are the only commitments that match the product.
+
 > **Classification:** Confidential — Internal Use Only (Public Summary Published)
 > **Version:** 1.0
 > **Effective Date:** [Date]
@@ -268,7 +279,7 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 - **Material Changes:** 30 days notice via email + dashboard banner
 - **Version History:** Maintained at bottom
-- **Feedback:** policy@nodbusiness.app
+- **Feedback:** the policy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
 
 ---
 
@@ -284,9 +295,9 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 **Nodbusiness Technologies PLC**  
 [Address, Addis Ababa, Ethiopia]  
-**Trust & Safety Email:** trust@nodbusiness.app  
-**Abuse Email:** abuse@nodbusiness.app  
-**Legal:** legal@nodbusiness.app  
+**Trust & Safety Email:** the trust contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
+**Abuse Email:** the abuse contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
+**Legal:** the legal contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
 
 ---
 

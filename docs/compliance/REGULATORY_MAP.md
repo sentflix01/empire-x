@@ -64,7 +64,7 @@ Color-coded risk level: 🟢 Low complexity | 🟡 Medium complexity | 🔴 High
 |--------|------|------|--------|
 | Data Protection | UK GDPR — parallel to EU GDPR post-Brexit | 🔴 | UK ICO registration required if UK users > threshold |
 | Payments | FCA regulation — Stripe is FCA-authorized | 🟢 | Use Stripe |
-| Tax | UK VAT — 20%, register if revenue from UK > £85,000 | 🟡 | Register and charge VAT |
+| Tax | UK VAT — 20%. A business established outside the UK that sells digital services to UK consumers must register from the first sale (no threshold); the £90,000 threshold (since April 2024) applies to UK-established businesses. Confirm with a tax adviser | 🟡 | Register and charge VAT |
 | E-Commerce | Consumer Rights Act 2015 | 🟡 | Standard refund and returns policy |
 | Content | Online Safety Act — illegal content removal obligations | 🟡 | Content moderation systems required |
 
@@ -83,7 +83,7 @@ Color-coded risk level: 🟢 Low complexity | 🟡 Medium complexity | 🔴 High
 | Domain | Rule | Risk | Action |
 |--------|------|------|--------|
 | Data Protection | Federal Decree Law No. 45 of 2021 — UAE data protection law | 🟡 | Privacy policy must cover UAE users |
-| Payments | UAE Central Bank regulation — must use licensed PSP | 🟢 | Use licensed PSP (Stripe is not UAE-licensed; use Telr, PayTabs, or Checkout.com) |
+| Payments | UAE Central Bank regulation — must use licensed PSP | 🟢 | Plan billing only (customers pay sellers directly). Stripe has offered UAE accounts since 2023; confirm the account country and terms before billing UAE businesses |
 | Tax | VAT — 5% on digital services | 🟡 | Register when B2C revenue from UAE > AED 375,000/year |
 | E-Commerce | Consumer Protection Law — 15-day return right | 🟢 | Update returns policy |
 | Content | Strictly regulated — no content offensive to Islam, no gambling, no political dissent | 🔴 | Content moderation critical; violations can cause shutdown |

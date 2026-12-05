@@ -39,7 +39,7 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 |----------|----------|---------|
 | **Account** | Name, email, phone, password hash, business name, registration docs | Account creation, verification, communication |
 | **Profile** | Bio, avatar, location, website, social links, preferences | Profile display, personalization |
-| **Business** | Business name, registration number, address, tax ID, bank details | Verification, payouts, compliance |
+| **Business** | Business name, registration number, address, tax ID, the payment details a seller chooses to show buyers | Verification, showing buyers how to pay the seller directly, compliance |
 | **Content** | Product listings, descriptions, images, posts, messages, reviews | Service delivery, marketplace |
 | **Payments** | Card tokens (via Stripe), bank details, wallet balance, transaction history | Payment processing, wallet, reconciliation |
 | **Communications** | Support tickets, chat with support, feedback | Customer support, improvement |
@@ -59,7 +59,6 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 |--------|------|---------|
 | **Payment Providers** (Chapa, Stripe) | Payment status, reference and payer details for business subscription payments | Subscription billing, reconciliation |
 | **Auth Provider** (Google) | Email, name, profile picture | "Sign in with Google" |
-| **Telecom/ID Verification** | Phone verification status, KYC result | Account verification, trust |
 | **Public Sources** | Business registry data, social profiles | Verification, enrichment |
 
 ---
@@ -71,12 +70,12 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 | **Service Delivery** | Contract | Account, showroom, orders, payments, messaging |
 | **Account Management** | Contract | Authentication, verification, security, support |
 | **Subscription Payments** | Contract + Legal Obligation | Business plan billing, reconciliation, tax. Customer orders are paid to the seller directly; Nodbusiness never holds customer funds |
-| **Marketplace** | Contract | Listing, discovery, purchases, payouts |
+| **Marketplace** | Contract | Listing, discovery and direct orders between buyers and sellers (no payouts: Nodbusiness does not handle order money) |
 | **Communications** | Legitimate Interest / Consent | Transactional, marketing (opt-in), support |
 | **Personalization** | Legitimate Interest / Consent | Recommendations, discovery ranking, feed |
 | **Analytics & Improvement** | Legitimate Interest | Usage analysis, A/B testing, feature development |
 | **Security & Fraud** | Legitimate Interest / Legal Obligation | Fraud detection, abuse prevention, account security |
-| **Compliance** | Legal Obligation | Tax, AML, sanctions, law enforcement requests |
+| **Compliance** | Legal Obligation | Tax and law enforcement requests |
 | **Marketing** | Consent (opt-in) | Email, push, in-app (opt-out anytime) |
 
 ---
@@ -176,7 +175,7 @@ No system is perfectly secure. We do not yet hold security certifications.
 |---------------|------------------|-------|
 | **Account/Profile** | Account lifetime + 90 days | Contract, legitimate interest |
 | **Financial/Transactions** | 7 years | Legal obligation (tax, AML) |
-| **Wallet/Transactions** | 7 years | Legal obligation |
+| **Legacy wallet records** (wallet retired 2026-10-16) | 7 years | Legal obligation |
 | **Messages/Chat** | Account lifetime + 1 year | Contract, legitimate interest |
 | **Audit Logs** | 7 years | Legal obligation, security |
 | **Analytics/Telemetry** | 2 years | Legitimate interest |
@@ -216,11 +215,11 @@ No system is perfectly secure. We do not yet hold security certifications.
 
 | System | Decision | Human Review | Opt-Out |
 |--------|----------|--------------|---------|
-| **Fraud Detection** | Block/challenge transaction | Yes (manual review queue) | N/A (security) |
-| **Discovery Ranking** | Showroom order in feed | N/A (algorithmic) | N/A (core service) |
-| **Template Pricing** | Suggested price | Developer sets final | Developer controls |
-| **Quality Score** | Revenue share % | Appeal process | N/A (contractual) |
-| **Fraud/Abuse** | Account suspension | Yes (appeal within 30d) | N/A (security) |
+| **Discovery Ranking** | Order of posts and showrooms in the feed | N/A (algorithmic) | N/A (core service) |
+| **Rate limits and login lockout** | Temporary block after repeated failed attempts | Contact support | N/A (security) |
+
+Account suspensions are decided by people (admins), not automatically. There is no
+automated fraud scoring, template pricing or quality-score revenue share.
 
 **Right to Human Review:** Available for all significant automated decisions affecting you.
 

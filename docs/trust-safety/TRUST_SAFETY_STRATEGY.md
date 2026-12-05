@@ -4,6 +4,19 @@
 > **Version:** 1.0
 > **Last Updated:** 2026-12-05
 
+> **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
+> routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
+> resend-OTP and forgot-password 5), account lockout after 5 failed logins for 15 minutes,
+> a common-password blocklist, optional TOTP MFA, email verification, manual seller
+> verification by admins, user reports and admin suspension. **Not built:** CAPTCHA/hCaptcha,
+> proof-of-work, device fingerprinting (FingerprintJS), HaveIBeenPwned checks, phone
+> verification, honeypot fields, progressive lockout tiers, impossible-travel detection, ML
+> models and their serving stack, and sanctions/PEP screening. Wallet KYC and withdrawal
+> gates refer to the retired wallet (2026-10-16). Unchecked boxes and model descriptions
+> below are plans, not controls.
+> Identity verification is an optional badge reviewed by an admin by eye (ID photo + selfie;
+> no liveness or face matching), and the platform holds no payouts to suspend: buyers pay
+> sellers directly.
 ---
 
 ## Acronyms

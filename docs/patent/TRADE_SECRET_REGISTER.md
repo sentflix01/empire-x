@@ -85,9 +85,13 @@ that only Nodbusiness possesses after operating the platform.
 
 ## Trade Secret #2 — Developer Revenue Share Quality Score Formula
 
-**Date of Creation:** August 2026
+> ⚠️ **Register integrity correction (2026-12-05):** same problem as TS-1 — there is no
+> template marketplace, revenue share or quality-score module in the codebase. Status:
+> PLANNED. Re-date this entry when the module ships.
+
+**Date of Creation:** Not yet created — PLANNED (previously dated "August 2026")
 **Creator:** Nodbusiness Technologies
-**Location:** Revenue share calculation module (to be built)
+**Location:** None yet (planned revenue share calculation module)
 **Access Level:** Restricted — CEO + Product Lead only
 
 **Description:**
@@ -129,10 +133,13 @@ The four-factor discovery algorithm that ranks showrooms for each user:
 - How the algorithm handles cold-start (new users with no history)
 
 **Why It Is Valuable:**
-The combination of these four factors produces discovery results that are
-more relevant and engaging than any single-factor approach. The specific
-weights were determined through platform data and cannot be replicated without
-the same user behavior dataset.
+The combination of these factors is intended to produce more relevant discovery
+than any single-factor approach. **Correction (2026-12-05):** the current weights
+are hand-set constants in the code (for example the feed score: social boost 30 +
+recency + likes × 0.4 + comments × 0.3, `backend/routes/posts.ts`), not values
+derived from platform data, and they are described in the internal docs. Their
+secrecy depends on the repository staying private; re-assess whether they qualify
+as a trade secret once they are tuned on real data.
 
 **Protection Measures in Place:**
 - [ ] Algorithm weights not logged or exposed in any output

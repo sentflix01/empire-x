@@ -269,5 +269,5 @@ Internal violations of this policy by employees or contractors:
 ---
 
 *This policy is reviewed annually and updated when regulations change.*
-*Questions: compliance@nodbusiness.com*
+*Questions: the compliance contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*
 *Owner: CEO (Phase 1), Chief Compliance Officer (Phase 2+)*

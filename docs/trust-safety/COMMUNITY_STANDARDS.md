@@ -239,8 +239,8 @@ We do not remove content simply because:
 
 If you see a violation:
 - Use the "Report" button on any content, profile, or listing
-- Email us at: safety@nodbusiness.com
-- For urgent child safety issues: safety@nodbusiness.com (flagged as URGENT)
+- Email us at: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
+- For urgent child safety issues: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) (flagged as URGENT)
 
 We investigate every report. We do not tolerate false reporting to harm competitors.
 
@@ -248,4 +248,4 @@ We investigate every report. We do not tolerate false reporting to harm competit
 
 *Nodbusiness Technologies reserves the right to update these standards as the platform evolves.*
 *Your continued use of the platform constitutes acceptance of the current Community Standards.*
-*Questions: safety@nodbusiness.com*
+*Questions: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

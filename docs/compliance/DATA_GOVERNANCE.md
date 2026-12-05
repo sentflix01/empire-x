@@ -112,9 +112,11 @@ User submits signup form
   → Backend validates input (sanitization)
   → Password hashed with bcrypt (12 rounds minimum)
   → User record written to Supabase PostgreSQL
-  → Verification email sent via Resend
-  → Session token created in Redis (TTL 24h)
-  → Analytics event fired (anonymized user ID, no PII)
+  → Verification code emailed (SMTP today; Resend when RESEND_API_KEY is set)
+  → No session until the email code is verified; then a 15-minute access JWT
+    (held in browser memory) and a 7-day HttpOnly refresh cookie. Redis, when
+    configured, holds only token-revocation entries (Postgres is the fallback)
+  → No product-analytics event (no analytics SDK is integrated)
 ```
 
 ### KYC/Identity Verification Flow
@@ -185,7 +187,7 @@ User sends message
 
 ### PDPA / Local Laws
 Each country where Nodbusiness operates may have its own data protection law:
-- Ethiopia: Pending data protection legislation — follow GDPR as best practice
+- Ethiopia: personal data protection proclamation enacted in 2024 (number to be confirmed by counsel; see ETHIOPIA_DATA_PROTECTION.md) — follow it, with GDPR as the best-practice baseline
 - UK: UK GDPR (same as EU GDPR post-Brexit)
 - UAE: DIFC Data Protection Law / Federal Decree Law No. 45 of 2021
 - Nigeria: NDPR (Nigerian Data Protection Regulation)
@@ -197,7 +199,7 @@ Each country where Nodbusiness operates may have its own data protection law:
 When a user requests access, deletion, or export of their data:
 
 ```
-Step 1: Request received via privacy@nodbusiness.com or in-app form
+Step 1: Request received via the privacy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) or in-app form
 Step 2: Identity verified (user must be logged in or verify via email OTP)
 Step 3: Request logged with timestamp and requester ID
 Step 4: Engineering team pulls data export within 10 business days
@@ -249,7 +251,7 @@ Nodbusiness shares data with these processors:
 | Supabase (PostgreSQL) | All structured data | Database hosting | Yes (standard terms) |
 | Vercel | Request logs, session data | Frontend hosting | Yes |
 | Render | Server logs | Backend hosting | Yes (Render standard) |
-| Stripe | Payment data, identity for KYC | Payment processing | Yes (Stripe standard) |
+| Stripe | Business owner's billing details for USD plans (no Stripe Identity / KYC) | Plan billing | Yes (Stripe standard) |
 | Chapa | Payment data (Africa) | Local payment processing | Review required |
 | Resend | Email addresses | Transactional email | Yes |
 | Sentry | Error logs (may include IDs) | Error monitoring | Yes |
@@ -288,4 +290,4 @@ A DPIA is required before launching any feature that:
 
 *Owner: CEO (Phase 1), Data Protection Officer/DPO (Phase 2+)*
 *Review cycle: Annually, or after any major feature launch or data incident*
-*Privacy contact: privacy@nodbusiness.com*
+*Privacy contact: the privacy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*
