@@ -247,7 +247,7 @@
 | Type | Software / Literary Work |
 | Jurisdiction | USA (Copyright.gov) |
 | Registration Date | [TO BE FILED] |
-| Filing Fee | $65 (online single-author work) |
+| Filing Fee | $65 Standard Application (a company work-made-for-hire does not qualify for the Single Application fee; check the current fee) |
 | Status | 🔴 NOT FILED |
 | Notes | Copyright is automatic but registration is required to sue for damages |
 
@@ -264,7 +264,7 @@
 | Registration Body | Ministry of Trade and Regional Integration |
 | Filing Date | [TO BE FILED] |
 | Registration Number | [Assigned at registration] |
-| TIN Number | [Assigned by Ethiopian Revenue Authority] |
+| TIN Number | [Assigned by the Ministry of Revenues] |
 | Status | 🔴 NOT REGISTERED |
 | Estimated Cost | $150–500 |
 
@@ -288,8 +288,8 @@
 
 | NDA-ID | Recipient Name | Role | Date Signed | Covers | Document |
 |--------|---------------|------|------------|--------|---------|
-| NDA-001 | [To be filled] | Founder | [Date] | All trade secrets | /docs/legal/ndas/NDA-001.pdf |
-| NDA-002 | [To be filled] | Engineer | [Date] | TS-1, TS-3 | /docs/legal/ndas/NDA-002.pdf |
+| NDA-001 | [To be filled] | Founder | [Date] | All trade secrets | Stored outside Git (signed NDAs must not be committed) |
+| NDA-002 | [To be filled] | Engineer | [Date] | TS-1, TS-3 | Stored outside Git |
 
 ---
 
@@ -303,8 +303,8 @@
 | Madrid Protocol (TM-005) | $2,000–5,000 | 🔴 Future |
 | 3 Provisional patents (PAT-001, 003, 005) | $6,000–10,000 | 🔴 URGENT |
 | **PAT-007 provisional (builder/external-data binding — FLAGSHIP)** | **$2,000–3,500** | 🔴 **MOST URGENT — feature already public** |
-| 3 Full utility patents (PAT-002, 004, 006) | $30,000–55,000 | 🔴 Future |
-| PCT international application (PAT-007) | $5,000–10,000 | 🔴 Future |
+| Full utility patents (PAT-002, PAT-004, plus utilities for PAT-005 and PAT-007 if pursued) | $30,000–55,000 | 🔴 Future |
+| PCT international application (PAT-006, covering the inventions filed) | $5,000–10,000 | 🔴 Future |
 | Copyright registration (CR-001) | $65 | 🔴 Pending |
 | Ethiopian company (CORP-001) | $500–1,000 | 🔴 Pending |
 | Delaware company (CORP-002) | $500 | 🔴 Future |

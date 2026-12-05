@@ -3,6 +3,10 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Last Updated:** 2026-12-05
+>
+> **Conflicts with [CULTURE.md](CULTURE.md) (owner decision):** core hours (10:00–16:00 vs
+> 10:00–15:00 EAT), 360 reviews (annual vs twice a year) and offsites (annual vs quarterly)
+> differ. Merge the two into one culture document.
 
 ---
 
@@ -72,7 +76,7 @@
 
 ---
 
-## 4. Communication Norms
+## 5. Communication Norms
 
 | Channel | Purpose | Norms |
 |---------|---------|-------|
@@ -91,7 +95,7 @@
 
 ---
 
-## 5. Decision Making
+## 6. Decision Making
 
 | Framework | When to Use | Process |
 |-----------|-------------|---------|
@@ -104,9 +108,9 @@
 
 ---
 
-## 5. Feedback & Growth
+## 7. Feedback & Growth
 
-### 5.1 Feedback Culture
+### 7.1 Feedback Culture
 
 | Principle | Practice |
 |-----------|----------|
@@ -116,7 +120,7 @@
 | **Two-Way** | Ask for feedback as much as give |
 | **Public Praise, Private Critique** | Celebrate wins publicly, coach privately |
 
-### 5.2 Growth Framework
+### 7.2 Growth Framework
 
 | Cycle | Activity |
 |-------|----------|
@@ -128,7 +132,7 @@
 
 ---
 
-## 5. Wellbeing & Balance
+## 8. Wellbeing & Balance
 
 | Benefit | Detail |
 |---------|--------|
@@ -144,7 +148,7 @@
 
 ---
 
-## 5. Diversity, Equity, Inclusion
+## 9. Diversity, Equity, Inclusion
 
 | Commitment | Action |
 |------------|--------|
@@ -157,7 +161,7 @@
 
 ---
 
-## 5. Celebration & Recognition
+## 10. Celebration & Recognition
 
 | Program | Frequency | Criteria |
 |---------|-----------|----------|
@@ -169,7 +173,7 @@
 
 ---
 
-## 5. Social Impact
+## 11. Social Impact
 
 | Initiative | Description |
 |------------|-------------|
@@ -181,7 +185,7 @@
 
 ---
 
-## 6. Our Commitments to Each Other
+## 12. Our Commitments to Each Other
 
 | We Promise | You Can Expect |
 |-----------|----------------|
@@ -194,13 +198,13 @@
 
 ---
 
-## 6. Our Commitment to Africa
+## 13. Our Commitment to Africa
 
 > **We are an African company, built by Africans, for Africans. We pay taxes in Africa. We hire in Africa. We build for African realities — low bandwidth, local languages, local payments, local laws. We don't extract value; we create it here.**
 
 ---
 
-## 6. The Nodbusiness Pledge
+## 14. The Nodbusiness Pledge
 
 > **I will build with integrity. I will ship with pride. I will fail fast, learn faster. I will lift others as I climb. I will put the business first, the team second, myself last. This is how we win.**
 

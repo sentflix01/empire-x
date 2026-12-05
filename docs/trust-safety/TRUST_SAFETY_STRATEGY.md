@@ -227,9 +227,9 @@
 
 ---
 
-## 8. Transparency & Reporting
+## 9. Transparency & Reporting
 
-### 8.1 Transparency Report (Quarterly)
+### 9.1 Transparency Report (Quarterly)
 
 | Metric | Reported |
 |--------|----------|
@@ -240,7 +240,7 @@
 | **Fraud Prevented** | Volume, value, false positive rate |
 | **Response Times** | Median by severity |
 
-### 8.2 Public Resources
+### 9.2 Public Resources
 
 | Resource | URL |
 |----------|-----|
@@ -252,7 +252,7 @@
 
 ---
 
-## 9. Trust & Safety Team Structure
+## 10. Trust & Safety Team Structure
 
 | Phase | Roles | Count |
 |-------|-------|-------|
@@ -260,7 +260,7 @@
 | **Phase 2** | + Analysts (2), ML Engineer (1), Policy Manager (1) | 5.5 |
 | **Phase 3** | + Regional Analysts (4), ML Engineers (2), Investigations Lead (1) | 12.5 |
 
-### 9.1 Key Roles
+### 10.1 Key Roles
 
 | Role | Responsibilities |
 |------|------------------|
@@ -273,7 +273,7 @@
 
 ---
 
-## 10. Budget (Projected)
+## 11. Budget (Projected)
 
 | Category | Year 1 | Year 2 | Year 3 |
 |----------|--------|--------|--------|
@@ -286,7 +286,7 @@
 
 ---
 
-## 10. Key Metrics (Dashboard)
+## 12. Key Metrics (Dashboard)
 
 | Metric | Target | Measurement |
 |--------|--------|-------------|
@@ -302,7 +302,7 @@
 
 ---
 
-## 11. Regulatory Compliance
+## 13. Regulatory Compliance
 
 Status is tracked in one place: [`compliance/LEGAL_COMPLIANCE_CHECKLIST.md`](../compliance/LEGAL_COMPLIANCE_CHECKLIST.md).
 Corrected 2026-12-05: earlier "Compliant" entries had no evidence. No DPO is

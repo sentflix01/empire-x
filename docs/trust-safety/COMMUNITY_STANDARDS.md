@@ -224,7 +224,7 @@ We take the following actions depending on the severity and history of violation
 | Legal referral | CSAM, credible violence threats, financial crimes |
 
 ### Appeals
-If you believe we made a mistake, you can appeal through the in-app process. See our full appeals process in the Trust & Safety Framework document.
+If you believe we made a mistake, you can appeal through the in-app process. See the full appeals process in the [Trust & Safety Framework](TRUST_SAFETY_FRAMEWORK.md#5-appeals-process).
 
 ### What We Don't Remove
 We do not remove content simply because:

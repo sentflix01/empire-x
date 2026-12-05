@@ -1,6 +1,7 @@
 # Nodbusiness — Convertible Note Guide
 
 > **Classification:** Confidential
+> **Last reviewed:** 2026-12-05
 > **Purpose:** Understand convertible notes as an alternative to SAFE.
 > Know when to use a convertible note vs. a SAFE.
 
@@ -140,10 +141,9 @@ Option B: Note repaid at 2× principal (expensive for you)
 
 ## Standard Convertible Note Template
 
-YC provides a convertible note template alongside their SAFE documents:
-**https://www.ycombinator.com/documents**
-
-Also available from:
+Y Combinator publishes SAFEs (https://www.ycombinator.com/documents), not a convertible
+note template. Model documents (links checked 2026-12-05 only for existence of the
+publisher; confirm the current page before use) are available from:
 - NVCA (National Venture Capital Association): nvca.org/model-legal-documents
 - Cooley LLP: cooleygo.com/documents (free model documents)
 - Wilson Sonsini: standarddocuments.wsgr.com

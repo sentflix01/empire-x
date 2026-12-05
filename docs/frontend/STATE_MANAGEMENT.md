@@ -130,6 +130,7 @@ All API data should be fetched with `useQuery` or `useMutation`. Never store API
 // Fetch a list
 const { data: products, isLoading } = useQuery({
   queryKey: ['products', { seller_id: user.id }],
+  // import { entities } from '@/lib/api/entities';
   queryFn: () => entities.Product.filter({ seller_id: user.id }),
   enabled: !!user,
 })

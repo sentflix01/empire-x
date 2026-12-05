@@ -240,9 +240,9 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 
 ---
 
-## 5. Specific Spam Type Defenses
+## 6. Specific Spam Type Defenses
 
-### 5.1 Review Spam
+### 6.1 Review Spam
 
 | Defense | Implementation |
 |---------|----------------|
@@ -253,7 +253,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 | **Reciprocity Check** | A reviews B, B reviews A → flag |
 | **Incentive Detection** | "5 stars for discount" → NLP flag |
 
-### 5.2 Referral Abuse
+### 6.2 Referral Abuse
 
 | Defense | Implementation |
 |---------|----------------|
@@ -263,7 +263,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 | **Quality Gate** | Referred user must complete action (purchase, publish) |
 | **Credit Clawback** | If referred account banned → revoke credits |
 
-### 5.3 Message Spam
+### 6.3 Message Spam
 
 | Defense | Implementation |
 |---------|----------------|
@@ -273,7 +273,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 | **Unsolicited Bulk** | >10 DMs to non-contacts/hour → shadowban |
 | **Report Button** | Every message, one-click |
 
-### 5.4 Account Creation Spam
+### 6.4 Account Creation Spam
 
 | Defense | Implementation |
 |---------|----------------|
@@ -285,9 +285,9 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 
 ---
 
-## 6. Machine Learning Pipeline
+## 7. Machine Learning Pipeline
 
-### 6.1 Model Architecture
+### 7.1 Model Architecture
 
 | Model | Type | Features | Latency | Update |
 |-------|------|----------|---------|--------|
@@ -297,7 +297,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 | **Account Risk Scorer** | LightGBM | Device, IP, email, phone, history | <10ms | Hourly |
 | **Referral Quality** | Graph Neural Net | Referral graph, actions | <50ms | Daily |
 
-### 6.2 Training Pipeline
+### 7.2 Training Pipeline
 
 | Stage | Frequency | Data |
 |-------|-----------|------|
@@ -307,7 +307,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 | **Validation** | Holdout + temporal split | AUC, F1, Precision@Recall |
 | **Deployment** | Canary (5%) → Full | MLflow + Triton |
 
-### 6.3 Model Monitoring
+### 7.3 Model Monitoring
 
 | Metric | Target | Alert |
 |--------|--------|-------|
@@ -319,9 +319,9 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 
 ---
 
-## 6. Operational Playbooks
+## 8. Operational Playbooks
 
-### 6.1 Spam Surge Response
+### 8.1 Spam Surge Response
 
 ```text
 1. DETECT: Alert (spam rate >2x baseline)
@@ -336,7 +336,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 6. POSTMORTEM: Document, share, prevent recurrence
 ```
 
-### 6.2 Referral Abuse Surge
+### 8.2 Referral Abuse Surge
 
 ```text
 1. DETECT: Referral credit spike, new account cluster
@@ -351,9 +351,9 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 
 ---
 
-## 7. Metrics & Monitoring
+## 9. Metrics & Monitoring
 
-### 7.1 Operational Metrics
+### 9.1 Operational Metrics
 
 | Metric | Target | Alert |
 |--------|--------|-------|
@@ -365,7 +365,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 | **False Positive Rate** | <0.1% | >0.5% |
 | **Auto-Action Precision** | >99% | <98% |
 
-### 7.2 Business Impact Metrics
+### 9.2 Business Impact Metrics
 
 | Metric | Target |
 |--------|--------|
@@ -377,7 +377,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 
 ---
 
-## 7. Continuous Improvement
+## 10. Continuous Improvement
 
 | Process | Frequency | Owner |
 |---------|-----------|-------|

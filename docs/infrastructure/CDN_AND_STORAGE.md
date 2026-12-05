@@ -233,7 +233,7 @@ When video posts are built:
 **Option 2: Cloudflare R2 + Manual Transcoding**
 ```text
 - Upload raw video to R2
-- Transcode via ffmpeg on Railway worker
+- Transcode via ffmpeg on a background worker (future; no video transcoding exists today)
 - Store multiple resolutions
 - HLS playlist generation
 - More control, more work, cheaper at scale
@@ -267,7 +267,7 @@ if (file.size > MAX_FILE_SIZE) {
 // Additional security:
 // - Never execute uploaded files (serve from different domain)
 // - Scan for malware (ClamAV integration — future)
-// - Strip EXIF data from images (privacy — removes GPS coordinates)
+// - Strip EXIF data from images (privacy — removes GPS coordinates) — future: not implemented today
 ```
 
 ---

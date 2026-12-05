@@ -3,7 +3,7 @@
 > **Anti-Money Laundering (AML) and Know Your Customer (KYC) policy for the Nodbusiness platform.**
 > Financial crime prevention is a legal obligation, not an option. This policy applies globally to all users, merchants, and money flows on the platform.
 >
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-05 · Owner: the founder · No earlier review is recorded
 >
 > **Implementation status (read first).** Much of this policy describes
 > **target controls that are not built.** What exists in the code today:

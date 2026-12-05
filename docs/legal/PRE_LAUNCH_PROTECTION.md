@@ -718,7 +718,7 @@ Already in `docs/legal/PRIVACY_POLICY.md` — ensure it covers:
 
 | Regulation | Applies When | Key Requirements |
 |-----------|-------------|-----------------|
-| **Ethiopia PDPA** | You collect Ethiopian user data | Registration with EIPA, user rights, data security |
+| **Ethiopia PDPA** | You collect Ethiopian user data | Registration with the data protection regulator named in the proclamation (not EIPA, which handles IP; counsel to confirm), user rights, data security |
 | **GDPR (EU)** | Any EU user accesses your platform | Consent, right to erasure, data portability, DPA |
 | **CCPA (California)** | Any California user | Right to know, right to delete, opt-out of sale |
 | **Kenya DPA** | Any Kenyan user | Registration with ODPC, consent, security |

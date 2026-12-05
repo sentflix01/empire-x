@@ -357,7 +357,7 @@ history (which is good evidence but not as strong as blockchain timestamps).
 ### 🎯 Exact Action
 
 **Step 4.1 — Create a snapshot of your codebase**
-1. Open your project folder: `C:\Users\Administrator\Desktop\app\pro-v1`
+1. Open your local clone of the repository (the folder that contains `backend/` and `frontend-next/`)
 2. Create a ZIP file of the entire project (excluding node_modules and .next)
 3. Name it: `nodbusiness-source-[today's date].zip`
    Example: `nodbusiness-source-2026-08-15.zip`
@@ -376,14 +376,15 @@ Repeat the process for:
 - This `LAUNCH_PREPARATION_GUIDE.md`
 - `GO_TO_MARKET.md`
 - `docs/strategy/README.md`
-- `docs/SOP.md`
+- [docs/SOP.md](../SOP.md)
 - Any written business plan or concept document
 
-**Step 4.4 — Email yourself a backup**
-1. Attach the ZIP file and the certificate PDFs to an email
-2. Send it to yourself AND to a trusted person (family member, lawyer)
-3. Subject line: "Nodbusiness Codebase Timestamp - [Date]"
-4. Do NOT delete this email — ever
+**Step 4.4 — Keep an access-controlled backup**
+1. Encrypt the ZIP (for example a password-protected 7-Zip AES-256 archive) and store it
+   with the certificate PDFs in storage only you and your lawyer can open
+2. Do **not** email the source code to family members: it is a trade secret and sharing it
+   outside people bound by an NDA weakens that protection (see the trade-secret steps in this guide)
+3. Keep the certificate PDFs; they alone prove the hash and date
 
 **Step 4.5 — Your Git history is also evidence**
 Your GitHub repository already contains:
@@ -535,7 +536,7 @@ When you meet the attorney, ask:
 - Your business plan (GO_TO_MARKET.md — print it)
 - Logo files (PNG, high resolution)
 - A clear description of what Nodbusiness does
-- This document (PRE_LAUNCH_PROTECTION.md)
+- [PRE_LAUNCH_PROTECTION.md](../legal/PRE_LAUNCH_PROTECTION.md)
 - List of countries you plan to operate in
 
 **Step 6.4 — After the consultation**
@@ -1364,7 +1365,7 @@ Print this page and check off each item as you complete it:
 □ Set up Google Alerts for "Nodbusiness" and related terms
 □ Create ZIP of codebase, timestamp on OriginStamp.com
 □ Download and save OriginStamp certificate PDF
-□ Email timestamped ZIP to yourself and one trusted person
+□ Store the encrypted, timestamped ZIP in access-controlled storage (not email)
 □ Add © 2026 Nodbusiness Technologies to website footer
 □ Add proprietary license to LICENSE file in repository
 ```

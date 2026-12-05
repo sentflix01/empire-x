@@ -285,4 +285,4 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 ## Security Roadmap
 
 Live register: `docs/architecture/THREAT_MODEL.md § Remaining Security Work`
-(highest items: in-memory-only access token, TLS certificate validation, audit logging).
+(highest items: Redis TLS verification default, audit-log coverage, CSRF Origin check).

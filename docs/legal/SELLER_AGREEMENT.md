@@ -132,7 +132,7 @@ You may not:
 ## 11. Tax Obligations
 
 You are responsible for:
-- Declaring income from Nodbusiness sales to the Ethiopian Revenue and Customs Authority (ERCA)
+- Declaring income from Nodbusiness sales to the Ministry of Revenues (which replaced ERCA in 2018; counsel to confirm)
 - Collecting and remitting VAT if your annual sales exceed the VAT registration threshold
 - Nodbusiness will provide transaction records on request for tax reporting
 

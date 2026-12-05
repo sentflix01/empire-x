@@ -219,6 +219,13 @@ Pure synchronous function. Checks a single IP string against all blocked ranges:
 | Link-local | 169.254.0.0/16 | `(num >>> 16) === 43518` |
 | IPv6 loopback | `::1` | string equality |
 | IPv6 full loopback | `0:0:0:0:0:0:0:1` | string equality |
+| "This network" | 0.0.0.0/8 | `(num >>> 24) === 0` |
+| Carrier-grade NAT | 100.64.0.0/10 | `(num >>> 22) === 401` |
+| IPv6 unspecified | `::` | all hextets zero |
+| IPv6 unique-local | fc00::/7 | first hextet `fc00`–`fdff` |
+| IPv6 link-local | fe80::/10 | first hextet `fe80`–`febf` |
+| IPv6 multicast | ff00::/8 | first byte `ff` |
+| NAT64 | 64:ff9b::/96 | treated as blocked |
 | IPv4-mapped IPv6 | `::ffff:10.x.x.x` etc. | strips `::ffff:` prefix, recurses |
 | Hostname alias | `"localhost"` | string equality (case-insensitive) |
 
@@ -439,6 +446,8 @@ try {
 
 **Step 11 — Cache result**
 ```js
+// ttl_seconds has CHECK (ttl_seconds >= 1), so the stored value is always used (Decision 6.2);
+// the 300 s fallback only guards rows read before the constraint existed.
 const ttl = source.ttl_seconds >= 1 ? source.ttl_seconds : 300;
 await redis.setex(cacheKey, ttl, JSON.stringify(result));
 ```

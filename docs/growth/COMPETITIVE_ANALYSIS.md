@@ -93,7 +93,7 @@ Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
 |---|---|---|
 | Visual-first content | No commerce for Ethiopian SMBs | Marketplace + showrooms |
 | Short-form video | No local payment checkout | Chapa in checkout |
-| Creator economy | Revenue goes to creators, not platform | Platform commission model |
+| Creator economy | Revenue goes to creators, not platform | Creators keep 100% (0% commission since 2026-10-16) |
 | Stories feature | ✅ We have stories | Extend to business stories |
 | Explore/discover | ✅ We have Explore page | Add personalized algorithm |
 
@@ -122,7 +122,7 @@ Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
 ### Telebirr (Ethio Telecom)
 | Strength | Their Gap | Our Opportunity |
 |---|---|---|
-| 30M+ Ethiopian users | No social layer | Social + marketplace |
+| 30M+ Ethiopian users (undated; Telebirr reported 50M+ in 2025, needs verification) | No social layer | Social + marketplace |
 | Mobile money market leader | Not a marketplace | Nodbusiness marketplace |
 | Government-backed trust | Rigid, slow innovation | Agile, developer-friendly |
 | USSD support | Web/app experience is dated | Modern mobile-first UI |
@@ -146,7 +146,7 @@ Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
 - Payment infrastructure players — potential partners, not competitors
 - Nodbusiness can use their APIs for future payment expansion
 
-### Ama Platform (Ethiopia, emerging)
+### Ama Platform (Ethiopia, emerging — existence and claims need verification)
 - Local social/commerce hybrid
 - Smaller engineering team, less comprehensive
 - Nodbusiness has more features, better UX, more payment options

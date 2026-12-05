@@ -94,8 +94,9 @@ showroom appears there instantly. Updates automatically.
 
 ## Step 5 — CORS & Security
 
-- [ ] Backend: add `X-Frame-Options: ALLOWALL` header for embed routes only
-  (or use `Content-Security-Policy: frame-ancestors *`)
+- [ ] Embed routes only: remove `X-Frame-Options` and set
+  `Content-Security-Policy: frame-ancestors <allowed origins>` (or `*` for a public widget).
+  Do not use `X-Frame-Options: ALLOWALL`: it is not a valid value and browsers ignore it
 - [ ] All other routes keep `X-Frame-Options: DENY` (clickjacking protection)
 - [ ] Embed route must be read-only — no forms that submit, no auth flows
 - [ ] Rate limit embed views (prevents scraping)

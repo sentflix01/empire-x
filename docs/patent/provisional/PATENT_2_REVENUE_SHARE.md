@@ -1,7 +1,7 @@
 # Provisional Patent Application Draft
 
 > Last reviewed: 2026-12-05
-# Patent 2: Developer Revenue Share Quality-Adjustment System
+## Patent 2: Developer Revenue Share Quality-Adjustment System
 
 > **Classification:** CONFIDENTIAL — Attorney-Client Privileged
 > **Status:** DRAFT — To be reviewed and filed by patent attorney

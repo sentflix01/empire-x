@@ -171,7 +171,7 @@ Build a control register first, then count from it.
 
 ---
 
-## 6. Gap Remediation Tracker
+## 7. Gap Remediation Tracker
 
 | Gap | Criterion | Status | Target Date | Owner | Blocker |
 |-----|-----------|--------|-------------|-------|---------|
@@ -184,7 +184,7 @@ Build a control register first, then count from it.
 
 ---
 
-## 7. Budget Estimate
+## 8. Budget Estimate
 
 | Category | Year 1 | Year 2 |
 |----------|--------|--------|
@@ -197,7 +197,7 @@ Build a control register first, then count from it.
 
 ---
 
-## 7. Success Criteria
+## 9. Success Criteria
 
 | Metric | Target |
 |--------|--------|

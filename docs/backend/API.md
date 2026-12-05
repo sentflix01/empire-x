@@ -520,7 +520,7 @@ A business is `public` (default) or `private`, set with `visibility` on
 
 **Private businesses.** For a signed-out request:
 - Direct reads return `401 { code: "SIGN_IN_REQUIRED" }`: site by slug or id, business, product, checkout-info and `POST /api/direct-orders`.
-- Lists and other surfaces simply leave them out: showrooms, businesses, products, reviews, variants, search, maps, live location, trending and the sitemap.
+- Lists and other surfaces leave them out: showrooms, businesses, products, reviews, variants, search, maps, live location, trending and the sitemap.
 - Link previews return `404`.
 
 Signed-in users, owners and admins see private businesses as usual.
@@ -1110,7 +1110,7 @@ optional when reading.
 | 413 | File too large |
 | 429 | Rate limited |
 | 500 | Server error — check Sentry |
-| 503 | Service unavailable — Stripe/AI not configured, or `AUTH_UNAVAILABLE`: the server could not check the token's account (for example the database is unreachable). The session is still valid; retry later and do not sign the person out. Sent by `requireAuth` and by `optionalAuth` when a token was sent. |
+| 503 | Service unavailable — an optional provider (for example AI or plan billing) is not configured, or `AUTH_UNAVAILABLE`: the server could not check the token's account (for example the database is unreachable). The session is still valid; retry later and do not sign the person out. Sent by `requireAuth` and by `optionalAuth` when a token was sent. |
 
 ---
 

@@ -109,7 +109,7 @@ No new credits are added.
 
 | Region | Specifics |
 |--------|-----------|
-| **Ethiopia** | Consumer Protection Proclamation No. 677/2010; 14-day cooling-off for distance contracts |
+| **Ethiopia** | Trade Competition and Consumer Protection Proclamation No. 813/2013 (replaced No. 677/2010); whether a 14-day cooling-off applies to distance contracts needs counsel confirmation |
 | **Kenya** | Consumer Protection Act 2012; 7-day return for defective goods |
 | **Nigeria** | FCCPA 2018; 30-day return for defective goods |
 | **Ghana** | Consumer Protection Act 2022; 14-day cooling-off |

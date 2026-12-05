@@ -85,7 +85,7 @@ Priority: 🟡 HIGH
 [ ] 7. Enable Upstash Redis
         Create at upstash.com → copy rediss:// URL
         Set: REDIS_URL in Render environment variables
-        Activates: BullMQ queues, feed cache, rate-limit store, feature flags
+        Activates: BullMQ queues, feed cache, shared counts for the sign-in/MFA/coupon rate limiters (`RATE_LIMIT_STORE=auth`), feature flags
         Time: 20 minutes | Cost: Free (500K cmd/month)
 
 [ ] 8. Enable Supabase Supavisor pooling

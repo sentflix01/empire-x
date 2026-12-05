@@ -1,4 +1,4 @@
-# Nodbusiness — Regulatory Compliance Guide
+# Nodbusiness — Legal Compliance Checklist (compliance status register)
 
 > This document maps the platform's legal obligations by jurisdiction and feature area.
 > **Last updated:** 2026-12-05
@@ -8,6 +8,7 @@
 > `SOC2_ROADMAP.md`, `PCI_SAQ_A_EVIDENCE.md`) describe requirements and
 > evidence, and must link here for status. When they disagree, this page and
 > the evidence it links win. "Not evidenced" means no record is in the repo.
+> [REGULATORY_MAP.md](REGULATORY_MAP.md) lists which laws apply where; this page tracks status against them.
 
 ---
 

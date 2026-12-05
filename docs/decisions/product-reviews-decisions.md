@@ -2,6 +2,8 @@
 
 > Last reviewed: 2026-12-05
 
+**Status: Historical (pre-Next.js migration).** Written when the frontend used Vite and React Router with no test runner. Today the frontend is Next.js with Vitest (`frontend-next/vitest.config.mts`); paths, props and tooling below are as they were then.
+
 **Spec location:** `.kiro/specs/product-reviews/`  
 **Files:** `bugfix.md` · `design.md` · `tasks.md`  
 **Type:** Bugfix spec

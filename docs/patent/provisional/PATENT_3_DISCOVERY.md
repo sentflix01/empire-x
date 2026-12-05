@@ -1,7 +1,7 @@
 # Provisional Patent Application Draft
 
 > Last reviewed: 2026-12-05
-# Patent 3: Social-Commerce Showroom Discovery Method
+## Patent 3: Social-Commerce Showroom Discovery Method
 
 > **Classification:** CONFIDENTIAL — Attorney-Client Privileged
 > **Status:** DRAFT — To be reviewed and filed by patent attorney

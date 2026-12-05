@@ -1,8 +1,8 @@
 # Nodbusiness — Cookie Policy
 
-> **Classification:** Confidential — Internal Use Only (Public when published)
+> **Classification:** Public policy (draft until published)
 > **Version:** 1.0
-> **Effective Date:** October 2026
+> **Effective Date:** to be set on publication (owner action; the earlier "October 2026" was never confirmed)
 > **Last Updated:** 2026-12-05 (cookie list rebuilt from the code)
 
 ---

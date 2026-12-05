@@ -57,7 +57,7 @@ Top-level pages: `README.md` (you are here), `ONBOARDING.md`, `ENGINEERING_STAND
 
 ## The Five Operating Systems of Nodbusiness
 
-Nodbusiness is not just an app — it is five operating systems working together.
+Nodbusiness is five operating systems working together.
 
 ### 1. Product OS — How ideas become features
 

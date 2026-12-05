@@ -170,7 +170,7 @@ migrate();
 | `IF NOT EXISTS` on all migrations | Idempotent — safe to re-run |
 | Deletes | Hard delete by default. Users are the exception: account deletion anonymises the row and sets `users.deleted_at` (`migrate54.js`, `backend/lib/accountData.ts`); queries exclude `deleted_at IS NOT NULL` |
 | Parameterized queries only | SQL injection prevention |
-| ALLOWED_TABLES allowlist | `crud.js` validates table names |
+| ALLOWED_TABLES allowlist | `backend/utils/crud.ts` validates table names |
 
 ---
 

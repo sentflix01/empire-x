@@ -11,7 +11,7 @@
 
 ### TD-001: HttpOnly cookie refresh tokens
 **Status:** ✅ Done (July 2026)
-**Files changed:** `backend/routes/auth.js`, `backend/middleware/auth.js`, `backend/index.js`, `frontend-next/api/client.ts`
+**Files changed:** `backend/routes/auth.js`, `backend/middleware/auth.js`, `backend/index.js` (all now `.ts`), `frontend-next/api/client.ts`
 **What was done:**
 - Access token shortened to 15 min, stored in memory only (not localStorage)
 - Refresh token (7 days) set as HttpOnly cookie by backend on every login/refresh
@@ -25,7 +25,7 @@
 
 ### TD-002: Wallet topup should be internal-only in production
 **Status:** ✅ Done (July 2026)
-**File:** `backend/routes/wallet.js`
+**File:** `backend/routes/wallet.js` (now `wallet.ts`)
 **What was done:** `POST /api/wallet/topup` now requires `requireAdmin` middleware. Direct topup is admin-only; user topups flow exclusively through Chapa (`/topup/chapa` → webhook verify).
 **Superseded 2026-10-16:** all wallet top-ups (admin, Chapa and Stripe) are retired and return 410 `PLATFORM_COLLECTION_RETIRED` (`backend/routes/wallet.ts`); the platform holds no customer funds.
 
@@ -92,7 +92,7 @@
 
 ### TD-005: JWT revocation blocklist
 **Status:** ✅ Done (July 2026)
-**Files changed:** `backend/routes/auth.js`, `backend/middleware/auth.js`
+**Files changed:** `backend/routes/auth.js`, `backend/middleware/auth.js` (now `.ts`)
 **What was done:**
 - All JWTs now include a `jti` (JWT ID) claim
 - Revoked JTIs stored in Redis as `revoked:{jti}` with TTL matching token expiry
@@ -189,7 +189,7 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 
 ### TD-013: CSP headers
 **Status:** ✅ Done (July 2026)
-**Files changed:** `backend/index.js`, `frontend-next/next.config.ts`
+**Files changed:** `backend/index.js` (now `index.ts`), `frontend-next/next.config.ts`
 **What was done:**
 - Backend (API-only): strict CSP in production — `default-src 'none'`, allows only `connect-src 'self'`
 - Frontend (Next.js): full CSP with `script-src`, `img-src`, `connect-src`, `frame-src` for Stripe. Since 6 Nov 2026 (audit F-016) `script-src` uses a per-request nonce with `'strict-dynamic'` and no `'unsafe-inline'` (it was allowed in production before); `unsafe-eval` only in dev for HMR. Set in `frontend-next/proxy.ts` via `lib/csp.ts`.

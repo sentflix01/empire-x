@@ -1,7 +1,7 @@
 # Nodbusiness — Accessibility Standards
 
 > Making Nodbusiness usable by everyone, including users with disabilities and users on low-end devices.
-> Standard: WCAG 2.1 Level AA
+> Standard: WCAG 2.2 Level AA (as used by the a11y-audit skill, `.claude/skills/a11y-audit/SKILL.md`)
 > Last updated: 2026-11-12
 
 ---
@@ -52,7 +52,7 @@
 
 ---
 
-## WCAG 2.1 Requirements — Level AA
+## WCAG 2.2 Requirements — Level AA (2.1 criteria plus the 2.2 additions)
 
 ### 1. Perceivable
 
@@ -146,10 +146,10 @@ Minimum 44×44px for all tap targets on mobile:
 
 #### Language Declaration
 ```html
-<!-- ✅ Set in layout.tsx -->
+<!-- The server renders <html lang="en"> (app/layout.tsx). On the client,
+     frontend-next/lib/i18n.ts sets document.documentElement.lang to the chosen
+     language (for example "am") whenever it changes. -->
 <html lang="en">
-<!-- Or dynamically for Amharic: -->
-<html lang="am">
 ```
 
 #### Error Messages
@@ -226,7 +226,8 @@ import Image from 'next/image';
 ### Reduce JavaScript Bundle
 ```bash
 # Analyse bundle
-cd frontend-next && npx @next/bundle-analyzer
+# @next/bundle-analyzer is a next.config plugin, not a CLI: add it to next.config.ts, then
+cd frontend-next && ANALYZE=true npm run build
 ```
 
 Target: < 150KB initial JS bundle.

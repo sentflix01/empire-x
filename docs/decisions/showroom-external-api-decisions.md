@@ -547,11 +547,13 @@ back to the previously cached data` when the data update after a fresh fetch fai
 
 ### Decision T.1 — Which HTTP library for outbound fetch?
 
-**Options:** `node-fetch`, `axios`, Node 18+ built-in `fetch`
+**Options:** `node-fetch`, `axios`, Node's built-in `fetch` (the runtime is Node 22)
 
 **Decision:** `node-fetch` or built-in `fetch` (the task spec allows either). The existing
 backend uses `axios` for internal calls — using the same for outbound proxy requests would
 also be acceptable. The key requirement is a configurable 10-second timeout.
+
+**As built:** Node's built-in `fetch` with `redirect: 'error'` and an `AbortSignal` timeout (`backend/services/proxyGateway.ts`).
 
 ---
 

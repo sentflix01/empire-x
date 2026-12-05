@@ -128,9 +128,9 @@
 
 ---
 
-## 6. Hiring Process & SLA
+## 4. Hiring Process & SLA
 
-### 6.1 Time-to-Hire Targets
+### 4.1 Time-to-Hire Targets
 
 | Stage | Duration | Owner |
 |-------|----------|-------|
@@ -145,7 +145,7 @@
 
 **Target:** 45 days from req approval to start
 
-### 6.2 Source Mix Targets
+### 4.2 Source Mix Targets
 
 | Source | Target % | Channels |
 |--------|----------|----------|
@@ -158,7 +158,7 @@
 
 ---
 
-## 6. Diversity & Inclusion Targets
+## 5. Diversity & Inclusion Targets
 
 | Metric | Current | Target (Year 1) | Target (Year 3) |
 |--------|---------|-----------------|-----------------|
@@ -189,7 +189,7 @@
 
 ---
 
-## 6. Budget Summary
+## 7. Budget Summary
 
 | Period | New Hires | Salary Budget | Equity Budget | Recruiting | Total |
 |--------|-----------|---------------|---------------|------------|-------|

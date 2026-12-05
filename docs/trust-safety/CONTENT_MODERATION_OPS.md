@@ -1,5 +1,7 @@
 # Nodbusiness — Content Moderation Operations
 
+> Last reviewed: 2026-12-05 · Owner: Trust & Safety lead (the founder until one is hired)
+
 > **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
 > disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
 > email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;

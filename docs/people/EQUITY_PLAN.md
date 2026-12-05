@@ -87,9 +87,9 @@
 
 ---
 
-## 4. Grant Guidelines
+## 5. Grant Guidelines
 
-### 3.1 Initial Grants (Fully Diluted %)
+### 5.1 Initial Grants (Fully Diluted %)
 
 | Role/Event | Grant Range | Vesting | Cliff |
 |------------|-------------|---------|-------|
@@ -103,7 +103,7 @@
 | **Advisors** | 0.1-0.25% | 2 years | Monthly |
 | **Board Members** | 0.25-0.5% | 3 years | Monthly |
 
-### 3.2 Grant Sizing Formula
+### 5.2 Grant Sizing Formula
 
 ```text
 Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multiplier
@@ -117,9 +117,9 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 5. Vesting & Exercise
+## 6. Vesting & Exercise
 
-### 4.1 Standard Vesting
+### 6.1 Standard Vesting
 
 | Schedule | Detail |
 |---------|---------|
@@ -128,7 +128,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 | **Board Members** | 3 years, monthly vest, no cliff |
 | **Refresh/Promotion** | 4 years, no cliff |
 
-### 4.2 Acceleration Triggers
+### 6.2 Acceleration Triggers
 
 | Trigger | Single | Double |
 |---------|--------|--------|
@@ -142,7 +142,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 **Single Trigger:** Vesting accelerates on trigger event
 **Double Trigger:** Requires both CoC + termination within 12 months
 
-### 4.3 Exercise Mechanics
+### 6.3 Exercise Mechanics
 
 | Provision | Detail |
 |-----------|--------|
@@ -155,7 +155,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 5. Equity Mechanics by Jurisdiction
+## 7. Equity Mechanics by Jurisdiction
 
 | Jurisdiction | Instrument | Tax at Grant | Tax at Vest | Tax at Exercise | Tax at Sale |
 |--------------|------------|--------------|-------------|-----------------|-------------|
@@ -170,9 +170,9 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 6. Equity Pool Management
+## 8. Equity Pool Management
 
-### 6.1 Pool Top-Up Schedule
+### 8.1 Pool Top-Up Schedule
 
 | Event | Top-Up | Approval |
 |-------|--------|----------|
@@ -182,7 +182,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 | **Promotion Pool** | 1% FD | Comp Committee |
 | **Acquisition/Pool** | As needed | Board |
 
-### 5.1 Pool Recapture
+### 8.2 Pool Recapture
 
 | Event | Shares Returned |
 |-------|-----------------|
@@ -193,9 +193,9 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 6. Liquidity Programs
+## 9. Liquidity Programs
 
-### 6.1 Tender Offers
+### 9.1 Tender Offers
 
 | Timing | Eligibility | Size | Price |
 |--------|-------------|------|-------|
@@ -203,7 +203,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 | **Pre-IPO** | All vested | Up to 25% | Preferred price |
 | **Acquisition** | All | Per deal terms | Per deal terms |
 
-### 6.2 Secondary Sales
+### 9.2 Secondary Sales
 
 | Restriction | Detail |
 |-------------|--------|
@@ -214,9 +214,9 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 6. Administration
+## 10. Administration
 
-### 6.1 Plan Administrator
+### 10.1 Plan Administrator
 
 | Role | Responsibility |
 |-------|----------------|
@@ -226,7 +226,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 | **People Ops** | Administration, tracking, communications |
 | **Carta/Pulley** | Platform (cap table, grants, exercises) |
 
-### 6.2 Required Approvals
+### 10.2 Required Approvals
 
 | Action | Approval Required |
 |--------|-------------------|
@@ -239,7 +239,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 7. Compliance & Reporting
+## 11. Compliance & Reporting
 
 | Filing | Frequency | Deadline | Owner |
 |--------|-----------|----------|-------|
@@ -253,9 +253,9 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 7. Tax Considerations
+## 12. Tax Considerations
 
-### 7.1 Ethiopia
+### 12.1 Ethiopia
 
 | Aspect | Treatment |
 |--------|-----------|
@@ -265,7 +265,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 | **Withholding** | Employer withholds at the Schedule A rate (needs verification by Ethiopian tax counsel) |
 | **Social Security** | Not applicable to equity gains |
 
-### 7.2 US (Employees)
+### 12.2 US (Employees)
 
 | Event | ISO | NSO | RSU |
 |-------|-----|-----|-----|
@@ -275,7 +275,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 | **Sale (Qualifying)** | LTCG | LTCG | LTCG |
 | **Sale (Disqualifying)** | Ordinary Income | Ordinary Income | Ordinary Income |
 
-### 7.3 83(b) Election
+### 12.3 83(b) Election
 
 | Election | Deadline | Benefit |
 |----------|----------|---------|
@@ -286,7 +286,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 8. Communication & Education
+## 13. Communication & Education
 
 | Program | Frequency | Audience |
 |---------|-----------|----------|
@@ -298,7 +298,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 ---
 
-## 8. Plan Amendments
+## 14. Plan Amendments
 
 | Amendment Type | Approval |
 |----------------|----------|

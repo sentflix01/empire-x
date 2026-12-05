@@ -220,8 +220,8 @@ Document EXACTLY:
   → Vesting start date (usually employment start or closing date)
   → Vesting schedule: 4 years, 25% cliff at 12 months, then monthly
   → Acceleration:
-    Single trigger: All vests on acquisition → PREFERRED for founders
-    Double trigger: All vests on acquisition + if fired → investors prefer this
+    Single trigger: All vests on acquisition → best for founders, rarely accepted by investors
+    Double trigger: All vests on acquisition + if fired → market standard; investors prefer this
 
   → Strike price: How much company pays to repurchase unvested shares
     on departure? Usually: original price paid (very low for founders)
@@ -259,7 +259,7 @@ FIGHT HARD FOR:
   2. Broad-based anti-dilution (not full ratchet)
   3. 1× non-participating liquidation preference
   4. Reasonable reserved matters (high thresholds for operational items)
-  5. Double trigger acceleration on acquisition
+  5. At least double-trigger acceleration on acquisition (single trigger if you can get it)
 
 NEGOTIATE BUT ACCEPT MARKET STANDARD:
   6. ROFR and co-sale rights

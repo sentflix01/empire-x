@@ -1,7 +1,8 @@
 # Nodbusiness — Fundraising Strategy
 
 > **Classification:** Confidential
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+> Investor programmes change often: check each one's current terms before applying.
 
 ---
 
@@ -92,7 +93,7 @@ Small venture capital funds specifically focused on African startups:
 **4. Accelerator Programs (Get $ + Mentorship)**
 Apply to accelerators that provide funding + support:
 ```text
-→ Y Combinator (yc.com): $500K for ~7% equity. World's best. Apply.
+→ Y Combinator (ycombinator.com): standard deal is $125K for 7% plus a $375K uncapped SAFE with MFN (check current terms). Apply.
 → Techstars Africa: $120K for 6% equity
 → Google for Startups Africa: Non-dilutive support + credits
 → AWS Startups (aws.amazon.com/startups): Credits, not equity
@@ -133,7 +134,7 @@ After hitting Phase 1 targets:
 → TLcom Capital (London/Lagos): Series A but does large seeds
 → Norrsken Impact Accelerator: $100K–$500K
 → Flat6Labs (Cairo): $30K–$70K, accelerator model
-→ 500 Startups Africa: Batch program + follow-on
+→ 500 Global (formerly 500 Startups): check whether it has an active Africa programme
 → Ingressive Capital: $100K–$500K, West/East Africa
 → Launch Africa Ventures: $50K–$300K
 → Africa Netpreneur Prize (Jack Ma Foundation): Competition-based
@@ -148,7 +149,7 @@ This qualifies for impact investment:
 → Mastercard Foundation: mastercardfdn.org
 → IFC (World Bank Group): ifc.org
 → African Development Bank (AfDB): afdb.org
-→ USAID Development Innovation Ventures: usaid.gov/div
+→ Development Innovation Ventures (formerly at USAID; USAID was largely dismantled in 2025 — verify where DIV now sits)
 ```
 
 **Government Grants (Ethiopia):**
@@ -198,7 +199,7 @@ Series A requires institutional VCs with Africa experience:
 → Development Partners International: dpi-llp.com
 → International investors interested in Africa:
    - Andreessen Horowitz (a16z) — watches Africa
-   - Sequoia Capital India/Southeast Asia — expanding to Africa
+   - Peak XV Partners (formerly Sequoia Capital India/Southeast Asia, renamed 2023) — check Africa activity
    - Tiger Global — aggressive emerging market investor
 ```
 
@@ -225,7 +226,7 @@ How to get warm intros:
   → Apply to accelerators (YC, Techstars) — they make intros
   → Attend startup events (AfriLabs, Demo Africa, Seedstars)
   → Build relationships with advisors who know investors
-  → Join AngelList: angel.co — direct investor access
+  → Join AngelList: angellist.com — direct investor access
   → Use LinkedIn mutual connections
 ```
 

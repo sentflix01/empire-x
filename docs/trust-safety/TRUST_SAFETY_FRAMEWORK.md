@@ -115,7 +115,7 @@ Behavioral signals:
   → Anomalous activity detection (unusual login, IP mismatch, device fingerprint)
 
 Transaction signals:
-  → See fraud_prevention.md for full transaction monitoring rules
+  → See [FRAUD_PREVENTION.md](FRAUD_PREVENTION.md) for the monitoring rules
   → Chargebacks > 1% of GMV → automated account review trigger
 ```
 
@@ -168,7 +168,8 @@ Level 3 — Temporary Ban:
 
 Level 4 — Permanent Ban:
   Account terminated. Data held per legal retention policy.
-  Email and IP blocked from re-registration.
+  Account marked banned (`users.is_banned`); the same email cannot register again
+  because emails are unique. IP addresses are not blocked today.
   Used for: CSAM, terrorism, financial fraud, repeated severe violations
 
 Level 5 — Legal Escalation:

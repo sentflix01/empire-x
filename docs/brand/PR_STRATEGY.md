@@ -178,7 +178,7 @@ Tone: Transparent, factual, no excuses, clear ETA for resolution
 ```text
 Examples: Data breach, security vulnerability, major fraud event, legal action
 Response time: Within 30 minutes for internal, 2 hours for external statement
-Communication: Press statement + user notification + regulatory notification (if GDPR applies)
+Communication: Press statement + user notification + regulatory notification under GDPR and Ethiopia's personal data protection proclamation where they apply (timelines: see `compliance/ETHIOPIA_DATA_PROTECTION.md` and `compliance/GDPR_AUDIT.md`; counsel to confirm)
 Do: Engage legal counsel immediately, notify affected users, be transparent
 Do not: Deny, minimize, deflect, or go silent
 ```

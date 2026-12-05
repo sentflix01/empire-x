@@ -113,6 +113,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 function MyOrders() {
   const { data: orders, isLoading } = useQuery({
     queryKey: ['orders'],
+    // import { entities } from '@/lib/api/entities';
     queryFn: () => entities.Order.filter({ buyer_id: user.id }),
   })
   if (isLoading) return <Skeleton />

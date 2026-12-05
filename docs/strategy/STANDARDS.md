@@ -116,7 +116,7 @@
 |------|----------|
 | TypeScript | 0 errors, no `any` except for 3rd-party types |
 | Components | Single responsibility — one job per component |
-| File size | Max 300 lines per file — split if larger |
+| File size | Aim for at most 300 lines per new file and split larger ones; existing files over the limit (41 today) are split when they are next changed. Not enforced by lint |
 | Naming | PascalCase components, camelCase functions, UPPER_CASE constants |
 | Imports | No circular imports, barrel exports from `index.ts` |
 | Comments | Explain WHY, not WHAT. Code explains what. |

@@ -1,6 +1,6 @@
 # Nodbusiness — Data Governance Framework
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-05 · Version 1.1 · Owner: the founder (data protection lead until a DPO is appointed)
 
 > **How data flows, who owns it, how it is protected, and how long it is kept.**
 > Data governance is the foundation of user trust, regulatory compliance, and platform integrity.

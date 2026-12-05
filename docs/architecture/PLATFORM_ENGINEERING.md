@@ -3,6 +3,12 @@
 > How the world's biggest platforms manage their code, teams, and deployments.
 > What Nodbusiness should adopt at each growth stage.
 > Last updated: 2026-12-05
+>
+> **Background reading, not a plan.** Most of this page describes other companies; the
+> figures about them are unsourced and dated (for example, "deploy every 11.7 seconds" is a
+> 2011 Amazon figure) and need sources before reuse. Nodbusiness's own scaling plan is
+> [../strategy/SCALING_STRATEGY.md](../strategy/SCALING_STRATEGY.md) and
+> [../infrastructure/SCALING_PLAN.md](../infrastructure/SCALING_PLAN.md).
 
 ---
 
@@ -92,7 +98,7 @@ we use the tools LinkedIn invented — we don't need to reinvent them.
 
 ### Amazon / AWS
 
-**Scale:** 1.5M+ employees, deploy to production every **11.7 seconds**
+**Scale:** 1.5M+ employees, deploy to production every **11.7 seconds** (2011 figure, unsourced)
 
 **How they manage it:**
 
@@ -118,7 +124,7 @@ No team needs another team's permission to ship.
 
 ### Alibaba
 
-**Scale:** 250,000+ engineers, serves 1.3 billion consumers in China
+**Scale:** 250,000+ engineers (unsourced), serves 1.3 billion consumers in China
 
 **How they manage it:**
 
@@ -174,7 +180,7 @@ Never deploy directly to 100% of traffic. Always:
 - Gradually shift more traffic
 - Roll back instantly if errors spike
 
-**Nodbusiness equivalent:** Render provides this with health checks + zero-downtime rolling deploys.
+**Nodbusiness equivalent:** Render runs a health check before switching traffic to a new deploy. Whether the free instance gives zero-downtime deploys needs verification on the current plan (free instances also sleep when idle).
 
 ### 3. Experimentation Culture (Universal)
 
@@ -224,7 +230,7 @@ Every service has:
 - Code review (GitHub PRs)
 
 🔲 Add immediately:
-- On-call rotation (even if it's just 1 person)
+- On-call rotation (even with one person)
 - Status page (`status.nodbusiness.app`)
 - Basic analytics (PostHog — free tier, self-hosted)
 

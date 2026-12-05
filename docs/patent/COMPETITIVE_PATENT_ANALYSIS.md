@@ -1,5 +1,5 @@
 # Nodbusiness — Competitive Patent Analysis
-# What You Can Own vs. What Already Belongs to Competitors
+## What You Can Own vs. What Already Belongs to Competitors
 
 > **Classification:** STRICTLY CONFIDENTIAL — founder research, not legal advice. Not
 > privileged: no attorney has prepared or reviewed it (see the disclaimer at the end).

@@ -61,7 +61,7 @@ Add Oromo and Tigrinya — the 2nd and 3rd most-spoken languages in Ethiopia.
 
 1. Copy `frontend-next/locales/en.json` to `frontend-next/locales/om.json`
 2. Translate all values (keep keys in English)
-3. Add `om` to the language switcher in `AppLayout.tsx`
+3. Add `om` to the language switcher in `frontend-next/components/layout/AppLayout.tsx` and enable it in `frontend-next/lib/i18n.ts`
 4. Add `om` to the i18n configuration in `frontend-next/lib/i18n.ts`
 5. Test RTL if adding Arabic (requires `dir="rtl"` on `<html>`)
 
@@ -116,9 +116,9 @@ For diaspora users: English is sufficient, but currency display in USD/EUR is va
 ## Currency Localisation
 
 ### Current
-- All prices stored in **ETB** in the database
-- Display is always ETB
-- Stripe charges in USD (with ETB → USD conversion at ~0.008 rate)
+- Product prices are stored in `products.price NUMERIC(12,2)` with `products.currency TEXT DEFAULT 'ETB'` (`backend/db/migrate.js`)
+- Display is ETB
+- Stripe bills plans in fixed USD prices (`backend/lib/subscriptionPlans.ts`); no ETB → USD conversion happens
 
 ### Planned
 - Display prices in user's local currency (USD/EUR/GBP) as a reference
@@ -145,6 +145,7 @@ function formatPrice(etbAmount: number, displayCurrency: 'ETB' | 'USD' | 'EUR') 
 
 ```typescript
 // Ethiopian calendar conversion (future feature)
+// Sketch: 'ethiopian-calendar-date-converter' is not installed; add a vetted package first.
 import { toEthiopian } from 'ethiopian-calendar-date-converter';
 const ethDate = toEthiopian(new Date()); // { year: 2016, month: 12, day: 5 }
 ```

@@ -143,7 +143,7 @@ Our service providers (§4.2) run servers in the European Union and the United S
 
 ---
 
-## 6. Children's Privacy
+## 7. Children's Privacy
 
 - **No one under 18** may create an Account
 - We **do not knowingly collect** data from children
@@ -151,7 +151,7 @@ Our service providers (§4.2) run servers in the European Union and the United S
 
 ---
 
-## 7. Data Security
+## 8. Data Security
 
 We protect your data with these measures (corrected 2026-12-05 to list only
 measures that are in place; draft pending counsel review):
@@ -169,7 +169,7 @@ No system is perfectly secure. We do not yet hold security certifications.
 
 ---
 
-## 8. Data Retention
+## 9. Data Retention
 
 | Data Category | Retention Period | Basis |
 |---------------|------------------|-------|
@@ -187,9 +187,9 @@ No system is perfectly secure. We do not yet hold security certifications.
 
 ---
 
-## 9. Cookies & Tracking
+## 10. Cookies & Tracking
 
-### 9.1 Cookie Categories
+### 10.1 Cookie Categories
 
 | Category | Purpose | Consent | Examples |
 |----------|---------|---------|----------|
@@ -198,20 +198,20 @@ No system is perfectly secure. We do not yet hold security certifications.
 | **Analytics** | Usage, performance, funnels | Yes (opt-in) | `_ga`, `_gid`, custom events |
 | **Marketing** | Attribution, retargeting, personalization | Yes (opt-in) | `_fbp`, `_gcl_au`, custom |
 
-### 9.2 Cookie Management
+### 10.2 Cookie Management
 - **Banner:** First visit, granular toggles per category
 - **Settings:** Dashboard → Privacy → Cookies (change anytime)
 - **Reject All:** Only essential cookies set
 - **Duration:** Essential = session/1yr; Others = 13 months max
 
-### 9.3 Third-Party Cookies
+### 10.3 Third-Party Cookies
 - **Stripe/Chapa:** Payment flow only (essential)
 - **Google/Google Maps:** Maps embed (preferences consent)
 - **Social Platforms:** Share buttons (marketing consent)
 
 ---
 
-## 10. Automated Decision Making
+## 11. Automated Decision Making
 
 | System | Decision | Human Review | Opt-Out |
 |--------|----------|--------------|---------|
@@ -225,7 +225,9 @@ automated fraud scoring, template pricing or quality-score revenue share.
 
 ---
 
-## 11. Data Protection Officer
+## 12. Data Protection Officer
+
+> **Before publishing:** fill in or remove the DPO name and phone placeholders below (owner action; no DPO is appointed yet).
 
 **DPO:** [Name]  
 **Email:** nodbusinesses@gmail.com  
@@ -235,7 +237,7 @@ automated fraud scoring, template pricing or quality-score revenue share.
 
 ---
 
-## 12. Complaints & Supervisory Authority
+## 13. Complaints & Supervisory Authority
 
 **Internal:** nodbusinesses@gmail.com (30-day response)
 
@@ -248,7 +250,7 @@ automated fraud scoring, template pricing or quality-score revenue share.
 
 ---
 
-## 13. Changes to This Policy
+## 14. Changes to This Policy
 
 - **Material changes:** 30 days notice via email + dashboard banner
 - **Non-material:** Posted to this page with version/date
@@ -257,7 +259,7 @@ automated fraud scoring, template pricing or quality-score revenue share.
 
 ---
 
-## 14. Contact
+## 15. Contact
 
 **Nodbusiness**  
 Addis Ababa, Ethiopia  

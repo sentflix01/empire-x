@@ -22,7 +22,7 @@
 | VAPID | Voluntary Application Server Identification — Web Push keys |
 | LCP | Largest Contentful Paint — Core Web Vital |
 | CLS | Cumulative Layout Shift — Core Web Vital |
-| FID | First Input Delay — Core Web Vital |
+| INP | Interaction to Next Paint — Core Web Vital (replaced FID in March 2024) |
 | WebAuthn | Web Authentication — browser biometric auth standard |
 
 ---
@@ -65,7 +65,7 @@ Nodbusiness is currently a **PWA** — a web app that behaves like a native app 
 npm install -g @bubblewrap/cli
 
 # Initialize TWA project
-bubblewrap init --manifest https://nodbusiness.app/manifest.json
+bubblewrap init --manifest https://nodbusiness.vercel.app/manifest.json   # use the production domain once one is chosen
 
 # Build APK
 bubblewrap build
@@ -142,8 +142,12 @@ Ethiopian iPhone market share: ~15% and growing. Worth the investment at scale.
 
 ### Migration to FCM/APNs (When React Native is built)
 
+Illustrative sketch only. Today `push_subscriptions` stores Web Push subscriptions
+(`endpoint`, `p256dh`, `auth`; `backend/db/migrate2.js`); native device tokens would need a
+new table or columns, so the `token, platform` query below does not run against today's schema.
+
 ```javascript
-// backend/routes/push.js
+// backend/routes/push.ts (sketch)
 // Current: web-push VAPID
 // Future: firebase-admin for FCM
 
@@ -220,7 +224,7 @@ style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
 - Showroom Studio (business builder)
 - Chat room
 - Order management
-- Wallet with Chapa/Stripe
+- Direct order with seller payment details
 
 ### Ratings Strategy
 - Prompt for rating after: first completed order, 5th session, first message sent

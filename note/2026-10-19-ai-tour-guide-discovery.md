@@ -1,7 +1,7 @@
 # Nodbusiness AI Tour Guide: Discovery and Master Prompt
 
 **Discovery date:** 19 October 2026
-**Repository:** `C:\Users\Administrator\Desktop\app\pro-v1`
+**Repository:** the local clone
 **Scope:** Static code and maintained-document review for an in-app, end-user tour guide. Runtime configuration, production feature flags, database content, and deployed behavior were not available for verification.
 
 ## A. Stack profile

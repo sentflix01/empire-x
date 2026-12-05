@@ -41,7 +41,7 @@ wasting $10,000–50,000 on an application that will be rejected.
 
 Search these databases:
 - **Google Patents:** patents.google.com (free, comprehensive)
-- **USPTO Patent Full-Text:** patft.uspto.gov (free, US patents)
+- **USPTO Patent Public Search:** ppubs.uspto.gov (free; replaced PatFT in 2022)
 - **Espacenet (EPO):** worldwide.espacenet.com (free, international)
 - **WIPO PatentScope:** patentscope.wipo.int (free, PCT applications)
 
@@ -109,7 +109,7 @@ platform adjusts within it based on quality and demand.
 ### Known Products (Non-Patent Prior Art)
 | Platform | Revenue Model | Difference from P2 |
 |----------|--------------|-------------------|
-| Apple App Store | Fixed 70% / 85% (>$1M) split | Quality score does NOT change the percentage |
+| Apple App Store | Fixed 70% / 85% split (85% for Small Business Program developers earning under $1M, and for subscriptions after year one) | Quality score does NOT change the percentage |
 | Google Play Store | Fixed 70% split | No quality adjustment |
 | Shopify App Store | Fixed 80% developer | No quality adjustment |
 | Epic Games Store | Fixed 88% developer | No quality adjustment |
@@ -143,8 +143,8 @@ No known platform adjusts revenue share based on template/product quality metric
 
 | Patent / Publication | Assignee | Filed | Key Claims | Distinguishes from P3? |
 |---------------------|----------|-------|-----------|----------------------|
-| US10,867,119 (Facebook) | Meta Platforms | 2018 | Social content ranking | Social only, no proximity or category taxonomy |
-| US9,483,557 (Google) | Google LLC | 2013 | Local search ranking | Geographic only, no social graph integration |
+| [US10,867,119](https://patents.google.com/patent/US10867119B1) (Facebook; title and assignee need verification) | Meta Platforms | 2018 | Social content ranking | Social only, no proximity or category taxonomy |
+| [US9,483,557](https://patents.google.com/patent/US9483557B2) (Google; title and assignee need verification) | Google LLC | 2013 | Local search ranking | Geographic only, no social graph integration |
 | [Search and fill in] | | | | |
 
 ### Known Products (Non-Patent Prior Art)
@@ -193,7 +193,7 @@ and the trending velocity signal. Avoid broad claims about "social + location."
 | US9747258B2 | Wix.com | 2014/granted | Layout signatures; semantically-similar visually-diverse alternative layouts over Wix's own component system | Yes — internal data only; no external endpoints, no credential vault, no security gateway |
 | US11874813B2 | Wix.com | granted | Visual design system: semantic analysis of business info to generate/match layouts | Same scope limitation (platform-internal components) |
 | US10685080B2 | Wix.com | granted | Questionnaire-driven AI site generation from business-industry data | Generation flow, not tenant-registered live external data binding |
-| US12596558B2 | (enterprise SaaS) | 2026-granted priority era | No-code tenant UI pages binding components to fields of a schema in the platform's own multi-tenant datastore | Yes — binding target is platform datastore; no external HTTP sources, no SSRF gateway/quota/health records |
+| [US12596558B2](https://patents.google.com/patent/US12596558B2) (needs verification) | (enterprise SaaS) | 2026-granted priority era | No-code tenant UI pages binding components to fields of a schema in the platform's own multi-tenant datastore | Yes — binding target is platform datastore; no external HTTP sources, no SSRF gateway/quota/health records |
 | US20110161991A1 | (HP) | 2011 pub. | Developer-configured controller aggregating multiple API responses into page templates | Developer-coded, not tenant no-code; no encrypted per-tenant credentials, no private-range blocklist/redirect rejection, no per-section quota/cache/health telemetry |
 | US11853271B2 | Salesforce-scale vendor | granted | Declarative source→target object field mapping for data ingestion | Data-lake ingestion model, not visual page sections rendered live through a secured egress gateway |
 

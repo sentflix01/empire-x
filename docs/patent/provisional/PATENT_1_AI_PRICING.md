@@ -1,12 +1,17 @@
 # Provisional Patent Application Draft
-# Patent 1: AI Dynamic Template Pricing Method
+## Patent 1: AI Dynamic Template Pricing Method
 
-> **Classification:** CONFIDENTIAL — Attorney-Client Privileged
+> **Classification:** CONFIDENTIAL — founder draft; not privileged until prepared with counsel
 > **Status:** DRAFT — To be reviewed and filed by patent attorney
-> **Priority:** CRITICAL — File before public launch
+> **Priority:** Low until built (the product is already public; see `docs/patent/README.md` for the deadline rule)
 > **Inventor(s):** [Founder Full Legal Name], [City, Country]
-> **Assignee:** Nodbusiness Technologies PLC
-> **Date of Conception:** August 2026
+> **Assignee:** [Registered entity name — not yet incorporated; counsel to confirm]
+> **Date of Conception:** August 2026 (idea only; not built)
+>
+> **⚠ Concept — not reduced to practice (2026-12-05).** No template marketplace or pricing
+> engine exists in `backend/`. **Eligibility risk:** the claims recite a pricing method from
+> weighted signals without a specific technical improvement, which is a high risk under 35
+> U.S.C. §101 (Alice). Counsel should assess eligibility before any money is spent on filing.
 
 ---
 

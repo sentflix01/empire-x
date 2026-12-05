@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-05 (§1, §4, §6, §7, §8.2, §10 and the dashboard corrected to evidenced facts only); other content from August 2026
+> **Last Updated:** 2026-12-05 (several sections and the dashboard corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026
 >
 > **This is a gap assessment, not an audit result.** No external or internal audit has been carried out. Earlier versions reported measured DSR response times, completed DPIAs, signed DPAs with ten vendors (five of them unused) and an appointed EU representative, none of which is evidenced in the repository. Statuses below show only what can be verified; "Not evidenced" means the owner must supply proof or do the work.
 
@@ -195,7 +195,7 @@ can be reported. (Earlier versions showed Q2 2026 averages with no data source.)
 
 ---
 
-## 9. Breach Notification (Art. 33-34)
+## 10. Breach Notification (Art. 33-34)
 
 | Scenario | Authority (72h) | Data Subjects (Without Delay) |
 |----------|-----------------|-------------------------------|
@@ -208,14 +208,14 @@ can be reported. (Earlier versions showed Q2 2026 averages with no data source.)
 
 ---
 
-## 10. Vendor Management (Art. 28)
+## 11. Vendor Management (Art. 28)
 
 No signed DPA, SCC or audit-rights record exists in the repository for any vendor.
 See §7 for the vendor list. Owner action: record each vendor's DPA with its date.
 
 ---
 
-## 10. Compliance Dashboard
+## 12. Compliance Dashboard
 
 | Metric | Target | Current | Status |
 |--------|--------|---------|--------|
@@ -231,7 +231,7 @@ See §7 for the vendor list. Owner action: record each vendor's DPA with its dat
 
 ---
 
-## 11. Action Items (Open)
+## 13. Action Items (Open)
 
 | Item | Owner | Target | Status |
 |------|-------|--------|--------|

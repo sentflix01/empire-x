@@ -212,7 +212,7 @@
 
 ---
 
-## 6. Cap Table (Projected)
+## 7. Cap Table (Projected)
 
 > **Illustrative only, arithmetic does not close.** The columns as written sum to
 > 92%, 92%, 96.5% and 94%, not 100%. No company is registered yet, so there is no
@@ -230,7 +230,7 @@
 
 ---
 
-## 7. Key Financial Risks & Mitigations
+## 8. Key Financial Risks & Mitigations
 
 | Risk | Probability | Impact | Mitigation |
 |------|-------------|--------|------------|
@@ -243,7 +243,7 @@
 
 ---
 
-## 8. Financial Controls
+## 9. Financial Controls
 
 | Control | Frequency | Owner |
 |---------|-----------|-------|
@@ -258,7 +258,7 @@
 
 ---
 
-## 9. Banking & Treasury
+## 10. Banking & Treasury
 
 | Account | Purpose | Institution |
 |---------|---------|-------------|
@@ -272,7 +272,7 @@
 
 ---
 
-## 10. Key Metrics Dashboard (Weekly Review)
+## 11. Key Metrics Dashboard (Weekly Review)
 
 | Metric | Green | Yellow | Red |
 |--------|-------|--------|-----|

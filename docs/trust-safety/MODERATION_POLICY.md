@@ -145,7 +145,7 @@ Applies to all UGC on the Platform:
 | **Broadcasts** | Business-to-customer; same as posts |
 | **File Sharing** | Max `MAX_FILE_SIZE_MB` (default 10 MB); type and signature validation; no malware scan yet |
 
-### 3.4 Reviews & Ratings
+### 3.5 Reviews & Ratings
 
 | Violation | Action |
 |-----------|--------|
@@ -204,13 +204,13 @@ AUTO-CLASSIFY (AI confidence >95%)
 
 ---
 
-## 4. Appeals Process
+## 5. Appeals Process
 
-### 4.1 Appeal Eligibility
+### 5.1 Appeal Eligibility
 - **Eligible:** Content removal, account suspension, feature restriction
 - **Not Eligible:** Automated spam filter, obvious CSAM/terrorism
 
-### 4.2 Appeal Process
+### 5.2 Appeal Process
 
 ```text
 USER SUBMITS APPEAL (Portal/Email)
@@ -226,7 +226,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
        └── OVERTURNED → RESTORE CONTENT + NOTIFY
 ```
 
-### 4.3 Appeal Outcomes
+### 5.3 Appeal Outcomes
 
 | Outcome | User Notification | Internal Action |
 |---------|-------------------|-----------------|
@@ -236,7 +236,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 5. Enforcement Actions
+## 6. Enforcement Actions
 
 | Action | Trigger | Duration | Appeal |
 |--------|---------|----------|--------|
@@ -250,9 +250,9 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 5. Special Categories
+## 7. Special Categories
 
-### 5.1 CSAM (Child Sexual Abuse Material)
+### 7.1 CSAM (Child Sexual Abuse Material)
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -262,7 +262,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 | **Account** | Permanent ban, device/IP block | Immediate |
 | **Preserve** | Hash, metadata, logs (legal hold) | 90 days minimum |
 
-### 5.2 Terrorism/Extremism
+### 7.2 Terrorism/Extremism
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -274,9 +274,9 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 5. Transparency & Reporting
+## 8. Transparency & Reporting
 
-### 5.1 Transparency Report (Quarterly)
+### 8.1 Transparency Report (Quarterly)
 
 | Metric | Reported |
 |--------|----------|
@@ -287,7 +287,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 | **Fraud Prevented** | Volume, value, false positive rate |
 | **Response Times** | Median by severity |
 
-### 5.2 Public Resources
+### 8.2 Public Resources
 
 | Resource | URL |
 |----------|-----|
@@ -299,7 +299,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 6. Moderator Wellbeing
+## 9. Moderator Wellbeing
 
 | Support | Detail |
 |---------|--------|
@@ -312,7 +312,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 7. Training & Quality
+## 10. Training & Quality
 
 | Program | Frequency | Audience |
 |---------|-----------|----------|
@@ -325,7 +325,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 6. Quality Metrics
+## 11. Quality Metrics
 
 | Metric | Target | Measurement |
 |--------|--------|-------------|

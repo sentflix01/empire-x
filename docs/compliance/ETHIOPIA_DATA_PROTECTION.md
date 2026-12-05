@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-05 (§6.2, §7–10 and §12 corrected to evidenced facts only); other content from August 2026
+> **Last Updated:** 2026-12-05 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026
 
 ---
 
@@ -226,7 +226,7 @@ DETECT → TRIAGE (15 min) → CONTAIN → ASSESS RISK
 
 ---
 
-## 9. Data Protection Impact Assessment Register
+## 10. Data Protection Impact Assessment Register
 
 No DPIA has been completed or recorded. (An earlier version listed DPIA-001 to
 DPIA-004, dated August 2026, with no underlying documents; that list was removed
@@ -234,7 +234,7 @@ on 2026-12-05.)
 
 ---
 
-## 10. Data Processing Agreements (Art. 29)
+## 11. Data Processing Agreements (Art. 29)
 
 > **Corrected 2026-12-05.** Earlier versions listed ten DPAs as signed, including
 > five vendors the product does not use (Neon, Railway, Flutterwave, SendGrid,
@@ -258,7 +258,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 
 ---
 
-## 11. Records of Processing Activities (ROPA - Art. 30)
+## 12. Records of Processing Activities (ROPA - Art. 30)
 
 | Processing | Controller/Processor | Categories | Recipients | Retention | Security |
 |------------|---------------------|------------|------------|-----------|----------|
@@ -272,7 +272,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 | **Telemetry / errors** | Controller | Usage, device, errors | Sentry | No retention job (gap) | Access control |
 ---
 
-## 12. Security Measures (Art. 22)
+## 13. Security Measures (Art. 22)
 
 | Measure | Implementation | Standard |
 |---------|----------------|----------|
@@ -287,7 +287,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 
 ---
 
-## 12. Compliance Status Dashboard
+## 14. Compliance Status Dashboard
 
 > **Corrected 2026-12-05.** Statuses now reflect only evidence in the repository.
 > "Not evidenced" means no record exists here; the item may still be done, and the
@@ -308,7 +308,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 
 ---
 
-## 13. Penalties (EDP Art. 31-32)
+## 15. Penalties (EDP Art. 31-32)
 
 | Violation | Administrative Fine | Criminal Penalty |
 |-----------|---------------------|------------------|
@@ -322,7 +322,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 
 ---
 
-## 13. Compliance Roadmap
+## 16. Compliance Roadmap
 
 | Milestone | Target | Status |
 |-----------|--------|--------|
@@ -335,7 +335,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 
 ---
 
-## 14. Contact
+## 17. Contact
 
 **Data Protection Officer:** [Name]  
 **Email:** the dpo contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
