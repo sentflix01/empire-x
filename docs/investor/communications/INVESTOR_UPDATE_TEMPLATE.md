@@ -190,7 +190,7 @@ Runway remaining:     14 months (at current burn)
 Try the latest build: nodbusiness.app
 Feedback welcome — reply directly to this email.
 
-Sintayehu
+[Founder Name]
 Founder, Nodbusiness Technologies
 +251 9XX XXX XXX
 ```
