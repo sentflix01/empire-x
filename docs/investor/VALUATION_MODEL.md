@@ -104,8 +104,8 @@ No revenue → narrative valuation
 
 Justification:
   ✓ Fully built platform (saves 18+ months of development time)
-  ✓ 3 provisional patents filed (protectable IP)
-  ✓ Registered company + trademarks
+  ✗ Patents: none filed yet; 4 provisional applications planned (FILING_TRACKER.md)
+  ✗ Company registration and trademarks: pending, not yet filed
   ✓ Demonstrated market: Shopify $7B+ market, Wix $15B+ market
   ✓ Telegram model applied to commerce = validated concept
   ✓ Global addressable market (not just Ethiopia)

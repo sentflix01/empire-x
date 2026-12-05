@@ -254,7 +254,7 @@ Q: What happens if a large competitor (Shopify/Meta) copies you?
 A: They would need to: (1) add a social feed to their commerce tool
    OR (2) add commerce to their social platform.
    Both are architecture changes requiring years. We'll have network effects
-   and a data moat before either happens. We also have 3 patents pending.
+   and a data moat before either happens. Patent applications are planned but not yet filed.
 ```
 
 ### About Financials
@@ -272,7 +272,7 @@ Q: Why this valuation?
 A: Comparable seed rounds in African SaaS: $2M–$8M pre-money.
    We are at the lower end because we have no revenue yet.
    But: We have a fully built platform (saves 18+ months dev time = $300K+ value)
-   + 3 patents pending + trademark filed. $4M is conservative.
+   (patents and trademark not yet filed). $4M is conservative.
 ```
 
 ---

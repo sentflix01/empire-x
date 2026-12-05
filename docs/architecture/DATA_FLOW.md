@@ -1,7 +1,7 @@
 # Nodbusiness — Data Flow Diagrams
 
 > How data moves through the system for key user journeys.
-> Last updated: August 2026
+> Last updated: 2026-12-05 (order flow); other sections August 2026
 
 ---
 
@@ -55,43 +55,49 @@ POST /api/auth/login
 
 ---
 
-## 2. Order Payment Flow (Stripe)
+## 2. Order Flow: Pay the Seller Directly
+
+NodBusiness never holds customer funds and takes no commission (decision
+2026-10-16, [platform-model-decisions.md §1–2](../decisions/platform-model-decisions.md)).
+Code: `backend/routes/directOrders.ts` (`/api/direct-orders`).
 
 ```
-Buyer clicks "Pay with Card"
+Buyer (guest or signed in) clicks "Buy"
          │
-         ▼
-PurchaseModal / Cart.tsx
+GET /api/direct-orders/checkout-info?product_id=…
+         └─ Returns the business details and the seller's own payment
+            accounts (business_payment_accounts); no platform account
          │
-POST /api/orders/checkout/session
-         │
-         ├─ Load products from DB (prices NEVER from client)
-         ├─ Validate stock
-         ├─ Validate coupon (if any)
-         ├─ Create pending order(s) in DB
-         ├─ Create Stripe Checkout Session
-         └─ Return { url: stripe_checkout_url }
+POST /api/direct-orders            (rate-limited per IP for guests)
+         ├─ Load product from DB (prices NEVER from client)
+         ├─ INSERT order: status = 'awaiting_payment', payment_provider = 'direct',
+         │  payment_expires_at = now + 7 days
+         ├─ reserveOrderInventory() in the same transaction
+         └─ Return { order, access_token, order_url }
+            (guest link token; only its SHA-256 hash is stored)
                   │
                   ▼
-         window.location.href = stripe_url
-         → User on Stripe hosted checkout
-         → User enters card details
-         → Stripe processes payment
+         Buyer pays the seller outside NodBusiness
+         (bank transfer, mobile money, cash)
                   │
                   ▼
-         Stripe redirect: /orders/success?session_id=xxx
+POST /api/direct-orders/link/:token/report-payment   (guest)
+POST /api/direct-orders/:id/report-payment           (signed in)
+         ├─ Optional reference + receipt (stored privately)
+         ├─ UPDATE orders SET status = 'payment_reported'
+         └─ In-app notification + socket event to the seller
                   │
                   ▼
-         Stripe sends webhook POST /api/orders/webhook
-         → constructEvent() verifies signature
-         → handleStripeEvent() processes:
-              ├─ UPDATE orders SET status = 'paid'
-              ├─ UPDATE products SET stock -= quantity
-              ├─ collectCommission()
-              ├─ sendOrderConfirmation() to buyer
-              ├─ emitNotification() to seller
-              └─ sendPushToUser() to buyer + seller
+Seller: POST /api/direct-orders/:id/confirm-payment → status = 'paid'
+        POST /api/direct-orders/:id/reject-payment  → back to 'awaiting_payment'
+         │
+Unconfirmed orders expire after 7 days ('expired'); reserved stock is released.
 ```
+
+> **Retired:** the Stripe/Chapa order checkout (`POST /api/orders/checkout/session`,
+> `/checkout/chapa`) and its webhook-driven `collectCommission()` step return
+> **410 Gone** through `backend/middleware/platformCollectionRetired.ts`.
+> Stripe and Chapa remain only for business subscriptions.
 
 ---
 

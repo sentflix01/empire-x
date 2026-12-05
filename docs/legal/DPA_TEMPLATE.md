@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Legal Document
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05 (sub-processor list in §5.1 corrected)
 
 ---
 
@@ -100,16 +100,21 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 
 | Sub-processor | Purpose | Location | Safeguards |
 |---------------|---------|----------|------------|
-| **Neon** | PostgreSQL database | EU/US | DPA, SCCs, SOC2, ISO27001 |
-| **Upstash** | Redis (cache, sessions, queues) | EU/US | DPA, SCCs, SOC2 |
-| **Cloudflare** | R2 storage, CDN, WAF, DNS | Global | DPA, SCCs, SOC2, ISO27001 |
-| **Vercel** | Frontend hosting, edge functions | Global | DPA, SCCs, SOC2 |
-| **Railway** | Backend hosting | US/EU | DPA, SCCs, SOC2 |
-| **Stripe** | Payment processing (cards) | US/EU | DPA, PCI DSS, SCCs |
-| **Chapa** | Payment processing (ETB) | Ethiopia | DPA, local compliance |
-| **Flutterwave** | Payment processing (KES/NGN/GHS) | Kenya/Nigeria/Ghana/US | DPA, local compliance, SCCs |
-| **SendGrid** | Transactional email | US/EU | DPA, SCCs, SOC2 |
-| **Firebase (FCM)** | Push notifications | US | DPA, SCCs, Google Cloud terms |
+| **Supabase** | PostgreSQL database and file storage | EU (AWS eu-west-1) | To confirm: DPA signed? |
+| **Render** | Backend API hosting | To confirm | To confirm |
+| **Vercel** | Frontend hosting | To confirm | To confirm |
+| **Cloudflare** | Network in front of the API (IP addresses, requests) | Global | To confirm |
+| **Upstash** | Redis cache, when enabled | To confirm | To confirm |
+| **Chapa** | Business subscription payments (ETB) | Ethiopia | To confirm |
+| **Stripe** | Business subscription payments (USD, cards) | US/EU | To confirm; PCI DSS handled by Stripe |
+| **Google (Gmail SMTP)** | Transactional email; Resend if configured | To confirm | To confirm |
+| **Google (Gemini)**; OpenAI or Anthropic if switched | AI assistant and AI-written descriptions | To confirm | To confirm |
+| **Sentry** | Error monitoring | To confirm | To confirm |
+
+> This list mirrors the in-app privacy notice (`frontend-next/views/ServiceAgreement.tsx`,
+> "3. Data Sharing") as of 2026-12-05. "To confirm" means no signed DPA, region or
+> certification is recorded in the repository; the owner must fill these in from the
+> vendor contracts before this template is sent to a customer.
 
 ### 5.2 New Sub-processors
 - **Notice:** 30 days written notice before engagement

@@ -225,10 +225,17 @@ AUTO-CLASSIFY (ML + Rules)
 
 ```
 1. IMMEDIATE: Post crisis resources in chat/thread
-   - Ethiopia: 988 (Suicide Prevention), 911 (Emergency)
+   - Ethiopia: Police 991, Ambulance 907 (Addis Ababa), Fire 939.
+     Ethiopia has no national suicide-prevention line on record here; give
+     findahelpline.com (country: Ethiopia) for crisis support.
+     (988 is the US crisis line and does not work in Ethiopia.)
    - Kenya: 1199, 116 (Childline)
    - Nigeria: 0800-720-720 (Lagos), 112
    - International: findahelpline.com
+
+   ⚠️ Verified 2026-12-05 against UK FCDO and Australian Smartraveller
+   advice for Ethiopia only. T&S must re-check every number above
+   before each publication and at least every 6 months.
 
 2. WELLNESS CHECK: If imminent risk + location known
    - Contact local emergency services

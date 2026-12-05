@@ -55,14 +55,14 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 4: The Moats (4 Patents Filed)
+## Slide 4: The Moats (4 Patent Applications Planned)
 
 | Patent | What It Protects | Status |
 |--------|------------------|--------|
-| **PATENT 1** | AI Dynamic Template Pricing (demand + quality + competition) | Provisional filed |
-| **PATENT 2** | Quality-Adjusted Revenue Share (70% → 84% for quality) | Provisional filed |
-| **PATENT 3** | 4-Factor Discovery (social + geo + category + trending) | Provisional filed |
-| **PATENT 4** | External Data Gateway (ERP/POS live binding + security) | Provisional filed |
+| **PATENT 1** | AI Dynamic Template Pricing (demand + quality + competition) | Not filed (planned) |
+| **PATENT 2** | Quality-Adjusted Revenue Share (70% → 84% for quality) | Not filed (planned) |
+| **PATENT 3** | 4-Factor Discovery (social + geo + category + trending) | Not filed (planned) |
+| **PATENT 4** | External Data Gateway (ERP/POS live binding + security) | Not filed (planned) |
 
 **Combined:** Only platform with live ERP/POS binding + AI pricing + quality-adjusted economics + social-commerce discovery
 
@@ -86,8 +86,8 @@ Seed Round • $500K • $4M Cap SAFE
 |--------|---------|------------|
 | **Platform** | 45+ features, 40 routes, 297 backend tests, 103 frontend tests | Production-ready |
 | **TypeScript** | 100% backend, 0 `@ts-nocheck`, 0 lint errors | Code quality |
-| **Patents** | 4 provisionals filed | IP protection |
-| **Legal** | PLC registered (Ethiopia), trademark filed (ET/US/EU) | Entity ready |
+| **Patents** | 4 applications planned, none filed (FILING_TRACKER.md) | IP protection in progress |
+| **Legal** | Company registration pending; trademarks not yet filed | Entity in progress |
 | **Security** | OWASP mitigated, SOC2-ready, audit logging | Enterprise-grade |
 
 ---

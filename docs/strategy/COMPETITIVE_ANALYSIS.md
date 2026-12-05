@@ -148,10 +148,10 @@
 
 | Moat | Nodbusiness | Shopify | Wix | Instagram | WhatsApp | Local Paycos |
 |------|-------------|---------|-----|-----------|----------|--------------|
-| **Patent 4: External Data Gateway** | ✅ **EXCLUSIVE** | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Patent 1: AI Dynamic Pricing** | ✅ **EXCLUSIVE** | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Patent 2: Quality-Adjusted Rev Share** | ✅ **EXCLUSIVE** | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **Patent 3: 4-Factor Discovery** | ✅ **EXCLUSIVE** | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Patent 4: External Data Gateway** (application planned, not filed) | ✅ Built | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Patent 1: AI Dynamic Pricing** (application planned, not filed) | 🔴 Not built | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Patent 2: Quality-Adjusted Rev Share** (application planned, not filed) | 🔴 Not built | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Patent 3: 4-Factor Discovery** (application planned, not filed) | 🔴 Not built | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Social + Commerce Unified** | ✅ Native | ❌ Apps | ❌ Apps | ✅ Native | ✅ Chat only | ❌ |
 | **Local Payments (ETB/KES/NGN)** | ✅ Native | ❌ | ❌ | ❌ | ❌ | ✅ Native |
 | **COD + Wallet Escrow** | ✅ Native | ❌ | ❌ | ❌ | ❌ | Partial |
@@ -178,7 +178,7 @@
 
 ### 4.4 For Investors (One-Liner)
 
-> **"Shopify + Instagram + Stripe for Africa — with 4 patented moats and a business-led viral loop where every showroom brings 50+ customers organically."**
+> **"Shopify + Instagram + Stripe for Africa — with 4 planned patent applications and a business-led viral loop where every showroom brings 50+ customers organically."**
 
 ---
 
@@ -203,7 +203,7 @@
 | **WhatsApp adds checkout + website** | Medium (24+ mo) | We're the destination; WhatsApp is the channel. Deep integration. |
 | **Flutterwave/Paystack build full builder** | Medium | They're payment-first; we're business-OS-first. Patents protect. |
 | **Meta launches African Shops + M-Pesa** | Low-Medium | Data ownership + independence + open ecosystem = differentiation |
-| **Local copycat (well-funded)** | Medium | Patents (4 filed), network effects, speed, community, brand |
+| **Local copycat (well-funded)** | Medium | Patents (4 planned, not yet filed), network effects, speed, community, brand |
 | **Wix/Squarespace add African payments** | Low | They're website-first; we're commerce+social-first. Different DNA. |
 
 ---

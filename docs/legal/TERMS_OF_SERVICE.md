@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05 (Sections 2 and 4.1–4.2 aligned with `backend/lib/subscriptionPlans.ts` and the 2026-10-16 platform model; other sections still need the same review, and counsel must approve before publication)
 
 ---
 
@@ -42,7 +42,7 @@ By creating an account, accessing the Platform, or using any services, you agree
 | **"Content"** | Text, images, data, code, templates, widgets, integrations you submit |
 | **"Marketplace"** | The template, widget, and integration marketplace within the Platform |
 | **"Services"** | All features: showroom builder, commerce, messaging, payments, marketplace |
-| **"Subscription"** | Paid plan (Starter, Pro, Business, Enterprise) |
+| **"Subscription"** | Paid plan for a Business profile (Normal, Premium, Pro, or Enterprise on custom terms); see Section 4.1 |
 | **"Wallet"** | Your digital wallet for receiving, holding, withdrawing funds |
 
 ---
@@ -72,19 +72,24 @@ By creating an account, accessing the Platform, or using any services, you agree
 
 ### 4.1 Plans
 
-Canonical prices are the ones the product charges (`backend/lib/subscriptionPlans.ts`; owner decision 2026-10-15).
+Canonical prices are the ones the product charges (`backend/lib/subscriptionPlans.ts`;
+owner decisions 2026-10-15 and 2026-10-16, `docs/decisions/platform-model-decisions.md` §3).
+If this table and the product ever differ, the price shown at checkout applies, and this
+table must be corrected. Each subscription covers one Business profile.
 
-| Plan | Monthly | Key Limits |
-|------|---------|------------|
-| **Free** | $0 | 1 showroom, 50 products, 5 builder sections, 5 GB storage |
-| **Pro** | $12 (650 ETB) | 3 showrooms, 10,000 products, 25 builder sections, 50 GB storage, inventory catalog, bookings, external API data sources, bulk import, full analytics |
-| **Enterprise** | $49 (2,700 ETB) | Unlimited showrooms, products and sections, 500 GB storage, everything in Pro, live location tracking, outbound webhooks, business API keys |
+| Plan | Monthly (ETB) | Monthly (USD, businesses outside Ethiopia only) | Key Limits |
+|------|---------------|---------------|------------|
+| **Draft (no plan)** | Free | Free | Build and save one draft site (1 showroom, 5 sections, 50 products, 5 GB). Publishing requires a paid plan; an unpublished draft is deleted after 3 days |
+| **Normal** | ETB 100 | $1 | Business website publishing, 1 showroom, up to 5 sections, up to 50 products, 5 GB storage |
+| **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, external API data sources, bulk CSV import, full analytics |
+| **Pro** | ETB 1,000 | $10 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, outbound webhooks, business API keys, custom domain, white-label option, priority support |
+| **Enterprise** | Custom terms | Custom terms | Contact sales |
 
 ### 4.2 Billing Terms
-- **Monthly billing** in advance, auto-renew unless cancelled
-- **Prices in USD** (local currency options where available)
+- **Billing currency:** ETB. USD prices apply only to businesses billed outside Ethiopia
+- **ETB plans** are prepaid through Chapa for the number of months you choose; **USD plans** are billed monthly in advance through Stripe and auto-renew unless cancelled
 - **Taxes** added where applicable (VAT, withholding)
-- **Failed payments** → 7-day grace → downgrade to Free
+- **After a subscription expires:** the site stays public for 24 hours, is then hidden from everyone but the owner, and is permanently deleted on day 10 unless renewed (the owner is warned on days 3, 7 and 9)
 - **Refunds** per Section 13 (Refund Policy)
 
 ### 4.3 Upgrades/Downgrades

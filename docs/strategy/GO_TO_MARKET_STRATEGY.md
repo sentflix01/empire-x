@@ -135,10 +135,10 @@ Every business that publishes a showroom brings their existing customers (WhatsA
 | Objective | Metric | Status |
 |-----------|--------|--------|
 | Product ready | 45+ features, 297 tests pass | ✅ |
-| Patents filed | 4 provisionals | ✅ |
+| Patents filed | 4 provisionals planned, none filed | 🔴 |
 | Team hired | 3 engineers, 1 designer | ✅ |
-| Legal entity | Nodbusiness Technologies PLC | ✅ |
-| Trademark | Ethiopia filed, US/EU pending | ✅ |
+| Legal entity | Registration pending | 🔴 |
+| Trademark | Not yet filed (Ethiopia, then US/EU) | 🔴 |
 
 ### Phase 1: Product-Led Growth (Months 3–12) — **"10K MAU, 500 Paid"**
 
@@ -368,7 +368,7 @@ Every business that publishes a showroom brings their existing customers (WhatsA
 | **Low Viral Coefficient** | Medium | High | Optimize share flow, improve incentives, test copy |
 | **High Churn (Free → Paid)** | High | High | Usage-based triggers, value demonstration, onboarding |
 | **Payment Failures (Local)** | High | High | Multiple gateways, COD fallback, wallet escrow |
-| **Competitor Copy** | High | Medium | Patents (4 filed), speed, network effects, brand |
+| **Competitor Copy** | High | Medium | Patents (4 planned, not yet filed), speed, network effects, brand |
 | **Regulatory (Data/Payments)** | Medium | High | Local counsel, compliance roadmap, SOC2 |
 | **Talent Retention** | Medium | High | Equity, mission, culture, competitive comp |
 

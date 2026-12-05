@@ -62,9 +62,9 @@ Nodbusiness is a three-in-one platform:
 ### Traction
 
 - Platform fully built: 45+ features, 252 backend tests passing, 0 TypeScript errors
-- 3 provisional patents filed (AI pricing, revenue share system, discovery algorithm)
-- Trademark filed in Ethiopia; USA + EU pending
-- Registered company: Nodbusiness Technologies PLC
+- Patent applications planned, none filed yet (see `docs/patent/filings/FILING_TRACKER.md`)
+- Trademark: not yet filed (Ethiopia first, then USA and EU)
+- Company registration: pending ("Business registration pending" in the product)
 
 ---
 

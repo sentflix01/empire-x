@@ -3,8 +3,17 @@
 > Step-by-step response procedures for common incidents.
 > The goal is consistent, calm, fast recovery — not heroics.
 > When something goes wrong, open this document first.
-> **Last updated:** September 2026
-> **Stack:** Oracle Cloud Johannesburg + Coolify v4 · Cloudflare Pages · Supabase
+> **Last updated:** 2026-12-05 (rewritten for the deployed stack)
+> **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase (PostgreSQL + Storage) ·
+> Upstash Redis (optional) · UptimeRobot + Sentry + Render/Vercel logs
+> (see [DEPLOYMENT.md](DEPLOYMENT.md) and [MONITORING.md](MONITORING.md))
+
+> An earlier version of this file was written for an Oracle Cloud + Coolify +
+> Cloudflare Pages + R2 plan that was never deployed. Those steps were removed.
+
+In the commands below, `$API_URL` is the production backend URL on Render
+(Render → backend service → URL; also in [DEPLOYMENT.md](DEPLOYMENT.md#health-check)).
+There is no `api.nodbusiness.app` host.
 
 ---
 
@@ -24,7 +33,6 @@
 | CDN | Content Delivery Network |
 | CPU | Central Processing Unit |
 | RAM | Random Access Memory |
-| VM | Virtual Machine |
 
 ---
 
@@ -38,119 +46,104 @@
 
 ## Runbook 1: Backend is Down
 
-**Symptoms:** API returns 502/503/000, health check fails, frontend shows network errors
+**Symptoms:** API returns 502/503 or times out, `/health` fails, UptimeRobot alert, frontend shows network errors
 
 **Step 1 — Verify the problem**
 ```bash
-curl https://api.nodbusiness.app/health
-# Expected: { "status": "ok" }
-# Actual:   Connection refused / 502 / timeout
+curl -sS "$API_URL/health"
+# Expected: {"status":"ok", ... "services":{"database":"connected", ...}}
 ```
+A first request after idle can take ~30–60 s on the Render free plan (cold start).
+If it then answers, check that the cron-job.org keep-alive is still running (MONITORING.md §1).
 
-**Step 2 — Check Coolify dashboard**
-- Open your Coolify instance → **nodbusiness-backend** application
-- Check **Deployments** tab — is the latest deploy green or failed?
-- Check **Logs** tab — look for crash errors or OOM messages
+**Step 2 — Check Render**
+- Render → backend service → **Events / Deploys**: is the latest deploy live or failed?
+- Render → **Logs**: look for crash errors, `Missing required env vars`, or out-of-memory
+- https://status.render.com for a provider incident
 
 **Step 3 — Common causes and fixes**
 
 | Cause | How to identify | Fix |
 |---|---|---|
-| Bad deploy (syntax error) | Logs show `SyntaxError` or `Cannot find module` | Coolify → Deployments → Rollback to previous (~60 sec) |
-| Database connection refused | Logs show `ECONNREFUSED` or `PG connection failed` | Check Supabase status (status.supabase.com); check `DATABASE_URL` env var |
-| OOM (out of memory) | Logs show `JavaScript heap out of memory` | Coolify → Container metrics → verify RAM; check for memory leak; consider Hetzner upgrade |
-| Environment variable missing | Logs show `Missing required env vars` | Coolify → Environment Variables → add missing var → redeploy |
-| Coolify container not starting | Health check never passes | Coolify → Logs → check why `wget /health` fails; check PORT env var is not set |
+| Bad deploy | Logs show `SyntaxError`, `Cannot find module`, or the deploy failed | Roll back (Step 4) |
+| Database connection refused | Logs show `ECONNREFUSED` or connection errors; `/health` database not `connected` | Runbook 2 |
+| Out of memory | Logs show `JavaScript heap out of memory` or Render restarts the instance | Roll back if new; otherwise investigate the leak; consider a larger Render instance |
+| Environment variable missing | Logs show `Missing required env vars` | Render → Environment → add it → save (triggers a redeploy) |
+| Render incident | status.render.com shows an incident | Wait; post a status update (Step 5) |
 
-**Step 4 — Rollback if needed**
+**Step 4 — Roll back**
 ```
-Coolify → Application → Deployments → find last working deploy → Redeploy
-Takes ~60 seconds (uses cached Docker image — no rebuild needed)
+Render → backend service → Deploys → last known-good deploy → three-dot menu → Redeploy (~60 s)
+or: git revert <bad commit> && git push origin main   (re-runs the full pipeline)
 ```
+The deploy workflow only sends a Telegram alert when the post-deploy health check fails
+(`.github/workflows/deploy.yml`); it does **not** roll back automatically.
 
-**Step 5 — Oracle VM down (worst case)**
-```bash
-# If the entire Oracle VM is unreachable:
-# 1. Provision Hetzner CAX11 (€4.29/month) — https://hetzner.com
-# 2. SSH in: ssh root@<hetzner-ip>
-# 3. Install Coolify: curl -fsSL https://get.coolify.io | bash
-# 4. Add backend app (same GitHub repo, same env vars from DEPLOYMENT_VARIABLES.md)
-# 5. Update Cloudflare DNS: A api → <hetzner-ip>  (TTL 60s → propagates in <1 min)
-# Total time: ~25-30 minutes. Zero data loss (Supabase, R2, Upstash are all external)
-```
+**Step 5 — Notify users if SEV-1 (> 5 min outage)**
+- Post a status update in the Telegram channel
 
-**Step 6 — Notify users if P0 (>5 min outage)**
-- Post status update via Telegram channel or Uptime Kuma public status page
-
-**Step 7 — Post-incident**
-- Write incident report (template at end of this file)
-- Add checklist item to tech debt doc if a code change is needed
+**Step 6 — Post-incident**
+- Write an incident report (template at the end of this file)
+- Add a TECHNICAL_DEBT.md item if a code change is needed
 
 ---
 
 ## Runbook 2: Database (Supabase) is Down
 
-**Symptoms:** Every API call returns 500, logs show `database connection` errors
+**Symptoms:** Most API calls return 500; logs show database connection errors; `/health` database not `connected`
 
 **Step 1 — Check Supabase status**
-- Visit https://status.supabase.com
-- If there's an incident → wait and monitor (usually resolves within 30 min)
+- https://status.supabase.com — if there is an incident, monitor it
 
-**Step 2 — Check if the free project paused**
-- Visit https://supabase.com → your project
-- If it shows "Project paused" → click Resume (takes 10-30 seconds)
-- **Prevention:** `supabase-keepalive.yml` cron runs every 5 days to prevent this
+**Step 2 — Check whether the free project paused**
+- Supabase dashboard → project. If it shows "Paused", click **Restore/Resume**
+- **Prevention:** `.github/workflows/supabase-keepalive.yml` pings the project on a schedule
 
-**Step 3 — Verify connection string**
-- Coolify → env vars → `DATABASE_URL`
-- Must include `?sslmode=require`
-- App uses Supavisor pooler (port 6543) for live traffic — check it's the pooler URL
-- Test: `psql "$DATABASE_URL" -c "SELECT 1"`
+**Step 3 — Verify the connection string**
+- Render → Environment → `DATABASE_URL`: the Supavisor pooler URL (port 6543) with `?sslmode=require`
+- Test from a trusted machine: `psql "$DATABASE_URL" -c "SELECT 1"`
 
 **Step 4 — Check connection count**
-- Supabase → Dashboard → Database → "Active connections" widget
-- If near the limit → the Supavisor pooler should handle this automatically
-- Nano compute (free tier) has a connection limit of ~20 direct connections
+- Supabase → Database → connections; the pooler should absorb spikes
 
-**Step 5 — Restore from backup (if data corruption)**
-```
-Supabase → Project → Database → Backups → Point in time restore
-Select timestamp before the incident
-Supabase creates a restored branch — verify data, then switch DATABASE_URL
-```
+**Step 5 — Restore (data loss or corruption)**
+- Follow [BACKUPS.md](BACKUPS.md): the daily `pg_dump` in the private R2 backup bucket,
+  or Supabase-managed backups where the plan includes them. Restore into a new
+  project first, verify, then switch `DATABASE_URL`.
 
 ---
 
-## Runbook 3: Payments are Failing
+## Runbook 3: Subscription Payments are Failing
 
-**Symptoms:** Users report payment errors; Stripe dashboard shows failed sessions
+Customer orders do **not** go through a payment provider (buyers pay sellers directly,
+`/api/direct-orders`). Only business **subscription** payments use Chapa (ETB) or Stripe (USD).
+See [PAYMENT_INTEGRATION.md](../backend/PAYMENT_INTEGRATION.md).
 
-**Step 1 — Check Stripe dashboard**
-- https://dashboard.stripe.com → Payments → look for errors
+**Symptoms:** Owners report plan payments failing or a paid plan not activating
 
-**Step 2 — Verify environment variables in Coolify**
+**Step 1 — Identify the provider**
+- ETB → Chapa dashboard; USD → Stripe dashboard → Payments / Webhooks
+
+**Step 2 — Verify environment variables (Render → Environment)**
 ```
-STRIPE_SECRET_KEY — must start with sk_test_ (dev) or sk_live_ (prod)
-STRIPE_WEBHOOK_SECRET — must match the webhook endpoint in Stripe dashboard
+CHAPA_SECRET_KEY, CHAPA_WEBHOOK_SECRET   — Chapa counts as unconfigured without the webhook secret
+STRIPE_SECRET_KEY, STRIPE_SUBSCRIPTION_WEBHOOK_SECRET, plan price IDs
 ```
 
-**Step 3 — Test the webhook**
-- Stripe Dashboard → Developers → Webhooks → your endpoint (`https://api.nodbusiness.app/api/orders/webhook`)
-- Click "Send test webhook" → `checkout.session.completed`
-- Check Coolify container logs for the incoming request
+**Step 3 — Check the webhooks**
+- Chapa dashboard webhook → `$API_URL/api/subscriptions/webhook/chapa`
+- Stripe webhook endpoint → `$API_URL/api/subscriptions/webhook`
+- Check Render logs for incoming webhook requests and signature errors
 
-**Step 4 — Check order status**
-- Orders stuck in `pending` after payment = webhook not received or signature mismatch
-- Manually check in Supabase SQL editor: `SELECT id, status, stripe_session_id FROM orders ORDER BY created_at DESC LIMIT 10`
+**Step 4 — Check the records**
+- Supabase SQL editor: recent rows in the subscription payment tables and `business_subscriptions`
+- Owners can see payment status in Billing history (`GET /api/subscriptions/payments`)
 
-**Step 5 — Disable Stripe temporarily (fast path — no redeploy)**
-```bash
-# Set feature flag in Upstash Redis:
-redis-cli -u "$REDIS_URL" SET ff:stripe_payments \
-  '{"enabled":false,"rollout":0,"description":"temporarily disabled"}' EX 3600
-# Effect: Stripe checkout returns 503; Chapa still works; COD still works
-# To restore: redis-cli -u "$REDIS_URL" DEL ff:stripe_payments
-```
+**Step 5 — Disable Stripe subscription checkout temporarily**
+- With Redis enabled (no redeploy):
+  `redis-cli -u "$REDIS_URL" SET ff:stripe_payments '{"enabled":false,"rollout":0}' EX 3600`
+  (remove with `DEL ff:stripe_payments`)
+- Without Redis: set `FF_STRIPE_PAYMENTS=false` in Render → Environment (redeploys)
 
 ---
 
@@ -158,176 +151,138 @@ redis-cli -u "$REDIS_URL" SET ff:stripe_payments \
 
 **Symptoms:** Sentry alert fires; many errors of the same type in a short window
 
-**Step 1 — Open Sentry**
-- https://sentry.io → Nodbusiness project → Issues tab
-- Sort by "First Seen" (new errors) or "Events" (volume)
+**Step 1 — Open Sentry** → Nodbusiness project → Issues; sort by First Seen or Events
 
-**Step 2 — Identify the error**
-- Click the error → see full stack trace
-- Note: which endpoint? Which line? What was the request?
+**Step 2 — Identify the error** → stack trace, endpoint, release
 
 **Step 3 — Common errors and fixes**
 
 | Error | Cause | Fix |
 |---|---|---|
-| `Cannot read properties of null` | `updateRecord` returned null, not checked | Add null guard (`if (!updated) return 404`) |
-| `Invalid table name` | `crud.ts` `validateTable` rejected a table | Add missing table to `ALLOWED_TABLES` |
-| `JWT expired` | User's token is old | Expected — client should refresh. Check if redirect to /login works |
-| `ECONNREFUSED` | Database or Redis unreachable | See Runbook 2 or Runbook 6 |
-| `Webhook signature invalid` | Wrong `STRIPE_WEBHOOK_SECRET` | Update env var in Coolify → redeploy |
+| `Cannot read properties of null` | A query result was not checked | Add a null guard and return 404 |
+| `Invalid table name` | `utils/crud.ts` rejected a table | Add the table to `ALLOWED_TABLES` if intended |
+| `JWT expired` | Old access token | Expected; the client refreshes. Check the refresh flow works |
+| `ECONNREFUSED` | Database or Redis unreachable | Runbook 2 or Runbook 6 |
+| Webhook signature invalid | Wrong `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` or `CHAPA_WEBHOOK_SECRET` | Fix the env var in Render |
 
-**Step 4 — Deploy a fix**
+**Step 4 — Ship a fix**
 ```
-Fix code → push to main → CI runs → Coolify webhook deploys → verify in Sentry
+Fix → PR → CI → merge to main → deploy workflow → verify in Sentry
 ```
+If the error started with a deploy, roll back first (Runbook 1, Step 4).
 
 ---
 
-## Runbook 5: Frontend is Down (Cloudflare Pages)
+## Runbook 5: Frontend is Down (Vercel)
 
-**Symptoms:** App shows blank page, 404, or build error
+**Symptoms:** Blank page, 404/500 on every route, or a failed build
 
-**Step 1 — Check Cloudflare Pages dashboard**
-- https://dash.cloudflare.com → Pages → nodbusiness
-- **Deployments** tab → is the latest deploy green?
-- Click the failed deployment → **View build log** for errors
+**Step 1 — Check Vercel** → project → **Deployments**: is the production deployment "Ready"? Open the build log of a failed one. Also https://www.vercel-status.com
 
 **Step 2 — Common build failures**
 
 | Error | Fix |
 |---|---|
-| `Module not found` | A dependency is missing from `package.json` — `npm ci` locally first |
-| `TypeScript error` | Fix the type error and push again |
-| `Environment variable not defined` | Add missing `NEXT_PUBLIC_` var in CF Pages → Settings → Env vars |
-| Build output dir wrong | Confirm output directory is `out` in CF Pages settings |
+| `Module not found` | Dependency missing from `frontend-next/package.json`; run `npm ci && npm run build` locally |
+| TypeScript error | Fix and push |
+| Missing `NEXT_PUBLIC_*` variable | Vercel → Settings → Environment Variables, then **redeploy** (they are baked in at build time) |
+| API calls fail with CORS | `NEXT_PUBLIC_API_BASE_URL` wrong, or the backend `FRONTEND_URL` list lacks the domain |
 
-**Step 3 — Rollback**
+**Step 3 — Roll back**
 ```
-Cloudflare → Pages → nodbusiness → Deployments
-→ Find last successful deploy → three-dot menu → "Rollback to this deployment"
-Takes ~30 seconds
+Vercel → Deployments → last good deployment → three-dot menu → Promote to Production (~10 s)
 ```
 
 **Step 4 — Verify**
 ```bash
-curl https://nodbusiness.app
-# Expected: 200 OK or 307 redirect
+curl -I https://<production-domain>
+# Expected: 200 or 307
 ```
 
 ---
 
 ## Runbook 6: Redis (Upstash) is Down / Limit Hit
 
-**Symptoms:** Feature flags defaulting to hardcoded values; BullMQ jobs not processing; rate limiting using in-memory fallback
+Redis is optional. **Symptoms:** `/health` redis not `connected`; feature-flag changes made in Redis not taking effect
 
-**Step 1 — Check Upstash dashboard**
-- https://console.upstash.com → your Redis instance
-- Is it connected? Has the monthly command limit been hit?
+**Step 1 — Check Upstash** → database active? Monthly command limit reached?
 
-**Step 2 — Impact assessment**
+**Step 2 — Impact** (the app falls back to a no-op client, `backend/lib/redis.ts`)
+- Feature flags fall back to `FF_*` env vars and code defaults
+- Queue producers are off by default; jobs run in-process
+- Rate limiting is always in-memory per instance (`backend/index.ts`), so it is unaffected
+- Token revocation falls back to Postgres
 
-The app is designed to work without Redis (`lib/redis.ts` no-op fallback):
-- Feature flags fall back to env vars + hardcoded defaults ✅
-- BullMQ jobs run synchronously in-process (emails/notifications work, slightly slower) ✅
-- Socket.IO still works (single instance) ✅
-- Rate limiting falls back to in-memory per-instance ✅
+**Conclusion:** Redis down is SEV-3 — degraded, not broken.
 
-**Conclusion:** Redis down is SEV-3 — degraded but not broken.
+**Step 3 — Limit hit:** the code switches to the no-op client and retries later; upgrade the plan or wait for the reset
 
-**Step 3 — Fix command limit hit (free tier)**
-```
-The code handles "max requests limit exceeded" automatically — switches to no-op stub
-for the remainder of the month. Upgrade to Upstash PAYG ($0.20/100K) to restore Redis.
-Or wait until the monthly counter resets.
-```
-
-**Step 4 — Fix connection error**
-```
-1. Check REDIS_URL in Coolify starts with rediss:// (TLS required for Upstash)
-2. Check Upstash dashboard shows the database as active
-3. Coolify → redeploy to reinitialize Redis connection
-```
+**Step 4 — Connection error:** `REDIS_URL` must start with `rediss://`; check the Upstash database is active; redeploy on Render
 
 ---
 
 ## Runbook 7: File Uploads Not Working
 
-**Symptoms:** Images don't upload; products/profiles show broken images
+**Symptoms:** Images do not upload; products or profiles show broken images; `/health` storage is `local`
 
-**Step 1 — Check R2 configuration in Coolify**
+**Step 1 — Check storage configuration (Render → Environment)**
 ```
-R2_ACCOUNT_ID — set?
-R2_ACCESS_KEY_ID — set?
-R2_SECRET_ACCESS_KEY — set?
-R2_BUCKET_NAME — set to: nodbusiness-uploads
-R2_PUBLIC_URL — set to: https://pub-xxx.r2.dev
+SUPABASE_URL (or SUPABASE_API_URL), SUPABASE_STORAGE_KEY, SUPABASE_BUCKET   — primary
+R2_* variables                                                              — fallback only
 ```
+`backend/middleware/upload.ts` uses Supabase Storage first, then R2, then local disk
+(local disk is not durable on Render).
 
-**Step 2 — Check Cloudflare R2 dashboard**
-- https://dash.cloudflare.com → R2 → nodbusiness-uploads bucket
-- Is public access enabled? Is the bucket accessible?
+**Step 2 — Check Supabase** → Storage → the bucket exists and the policy allows uploads with the service key
 
-**Step 3 — Test manually**
+**Step 3 — Test**
 ```bash
-curl -X POST https://api.nodbusiness.app/api/upload \
-  -H "Authorization: Bearer <token>" \
-  -F "file=@test.jpg"
-# Expected: { "url": "https://pub-xxx.r2.dev/..." }
-# If you get a /uploads/ local path: R2 vars not set in Coolify
+curl -X POST "$API_URL/api/upload" -H "Authorization: Bearer <token>" -F "file=@test.jpg"
+# A returned /uploads/ path means no cloud storage is configured
 ```
 
 ---
 
 ## Runbook 8: Emails Not Sending
 
-**Symptoms:** Users not receiving OTP emails; password reset links not arriving
+**Symptoms:** Users do not receive sign-up codes or password-reset links; sign-up returns 503 `OTP_DELIVERY_FAILED`
 
-**Step 1 — Check Coolify container logs**
-- Look for: `OTP email failed`, `Resend error`, `SMTP error`
+**Step 1 — Which provider is active?** `/health` → `services.email`: `resend` when `RESEND_API_KEY` is set, `smtp` when all SMTP variables are set, `misconfigured` when only some are, `console` when none (no email is sent)
 
-**Step 2 — Verify Resend configuration**
-- Coolify → env vars: `RESEND_API_KEY` starts with `re_`?
-- Visit https://resend.com/emails — do recent sends appear?
-- Check bounce/spam rate in Resend dashboard
+**Step 2 — Check Render logs** for `OTP email delivery failed`, `Resend error`, SMTP errors
 
-**Step 3 — Check daily cap (free tier)**
-- Resend free tier: 100 emails/day, 3,000/month
-- If hitting 100/day: users cannot receive OTPs
-- Fix: upgrade to Resend $20/month plan, or switch to Brevo (300/day free)
+**Step 3 — SMTP (Gmail)**: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (an app password) all set; Gmail daily sending limits not exceeded
 
-**Step 4 — Test manually**
-```bash
-curl -X POST https://api.resend.com/emails \
-  -H "Authorization: Bearer $RESEND_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"from":"noreply@nodbusiness.app","to":"you@email.com","subject":"Test","html":"<p>Test</p>"}'
-```
+**Step 4 — Resend (if used)**: the key is valid; https://resend.com/emails shows recent sends; plan limits not exceeded.
+If Resend fails and SMTP is fully configured, the mailer falls back to SMTP (`backend/utils/mailer.ts`).
+
+**Step 5 — Test** by registering a test account and watching the Render logs
 
 ---
 
 ## Post-Incident Template
 
-After every P0 or P1, write a brief report:
+After every SEV-1 or SEV-2, write a brief report:
 
 ```markdown
 ## Incident Report — [Date]
 
-**Severity:** P0 / P1 / P2
+**Severity:** SEV-1 / SEV-2 / SEV-3
 **Duration:** X minutes
 **Users affected:** estimated N users
 
 **Timeline:**
-- HH:MM — Issue first noticed (Uptime Kuma alert or user report)
+- HH:MM — Issue first noticed (UptimeRobot alert, Sentry alert or user report)
 - HH:MM — Investigation started
 - HH:MM — Root cause identified
-- HH:MM — Fix deployed (Coolify rollback / code fix / DNS update)
+- HH:MM — Fix deployed (Render/Vercel rollback / code fix / env var change)
 - HH:MM — Confirmed resolved
 
 **Root cause:**
 [What went wrong?]
 
 **Fix:**
-[What was changed? Coolify rollback? Code fix? DNS update? Env var change?]
+[What was changed? Render/Vercel rollback? Code fix? Env var change?]
 
 **Prevention:**
 [What will we do to prevent this happening again?]

@@ -3,7 +3,7 @@
 > Everything a seller needs to know to succeed on Nodbusiness.
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
-> Last updated: August 2026
+> Last updated: 2026-12-05 (Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -101,26 +101,27 @@ Answer these questions:
 
 ## Accepting Payment
 
-Nodbusiness supports multiple payment methods. Available methods depend on your country and buyer's location.
+**Buyers pay you directly. Nodbusiness never holds your customers' money and takes
+no commission on your sales** (decided 2026-10-16). You pay only your plan's
+subscription fee.
 
-| Method | How | Best for |
-|--------|-----|---------|
-| **Card (Stripe)** | Buyer pays with debit/credit card or digital wallet | International buyers, diaspora customers |
-| **Mobile Money** | Buyer pays via local mobile payment app | Local buyers (M-Pesa, Telebirr, MTN Mobile Money, etc.) |
-| **Cash on Delivery (COD)** | Buyer pays when they receive the item | Local delivery, buyers who don't have digital payment |
-| **Wallet** | Buyer pays from their Nodbusiness wallet balance | Repeat customers |
+### Set up how you get paid
+1. Open your Business profile and go to **Payment accounts**.
+2. Add each account buyers can pay into: bank account, mobile money (for example
+   Telebirr or CBE Birr in Ethiopia), with the account name, number and any instructions.
+3. Switch on **Show to buyers** for the accounts you want displayed at checkout.
 
-**Reference (Ethiopia):** Chapa supports Telebirr, CBE Birr, M-Pesa, and all major Ethiopian bank transfers.
+You can also accept cash on delivery or pickup; agree it with the buyer in chat.
 
 ### When do you get paid?
-- Card/Mobile Money: Payment arrives in your Nodbusiness wallet within 24–48 hours of order confirmation
-- COD: You collect payment on delivery — then mark the order "Completed" in the app
-- Platform commission is automatically deducted when you mark an order "Completed"
+- The buyer pays straight into your account, outside Nodbusiness, so the money
+  arrives as fast as your bank or mobile-money provider moves it.
+- The buyer can tap **"I've paid"** and attach a reference or receipt.
+- **Check that the money arrived, then confirm the payment** in the order. Only you
+  can mark an order paid. If nothing arrived, choose **"Not received"**.
+- Orders you do not confirm within 7 days expire automatically.
 
-### How to withdraw your earnings
-1. Go to Wallet → Withdraw
-2. Enter the amount and your bank account or mobile money details
-3. Withdrawal is processed within 1–3 business days
+There is no Nodbusiness wallet, payout or withdrawal step for order money.
 
 ---
 
@@ -130,10 +131,14 @@ Nodbusiness supports multiple payment methods. Available methods depend on your 
 
 | Status | Meaning | Your action |
 |--------|---------|------------|
-| **Pending** | Order placed, payment not yet confirmed | Wait for payment, or contact buyer |
-| **Paid** | Payment confirmed | Start preparing the order → Mark "Processing" |
-| **Processing** | You are preparing/shipping | Update delivery tracking, ship item |
-| **Completed** | Delivered and confirmed | No action needed — commission collected |
+| **Requested** | Buyer asked for an item or service without a fixed price | Set the price, or decline |
+| **Awaiting payment** | Order placed; buyer has not reported paying yet | Wait, or message the buyer |
+| **Payment reported** | Buyer says they paid | Check your account, then confirm payment or mark "Not received" |
+| **Paid** | You confirmed the money arrived | Start preparing the order → "Processing" |
+| **Processing** | You are preparing the order | Ship it → "Shipped" |
+| **Shipped / Delivered** | On its way / handed over | Delivery confirmation completes the order |
+| **Completed** | Done | No action needed (no commission is charged) |
+| **Expired** | Not confirmed within 7 days | No action needed |
 | **Cancelled** | Order cancelled | No action needed |
 
 ### Delivery Tracking
@@ -231,23 +236,16 @@ For the full list: see `docs/legal/CONTENT_POLICY.md` and `docs/trust-safety/COM
 
 ---
 
-## Commission Structure
-
-Commission is charged as a percentage of the order total when an order is marked "Completed." You only pay commission on completed sales — never on listings or pending orders.
+## Fees
 
 | Item | Rate |
 |------|------|
-| **Platform commission** | **Flat 3%** of the total paid amount (after discounts, before delivery) |
-| Payment processing | Charged by Stripe/Chapa, not by Nodbusiness |
+| **Commission on sales** | **None (0%)** |
+| **Subscription** | Your plan fee: Normal ETB 100, Premium ETB 500, Pro ETB 1,000 per month; Enterprise on custom terms (`backend/lib/subscriptionPlans.ts`) |
+| Payment processing | Whatever your own bank or mobile-money provider charges you; Nodbusiness charges nothing |
 
-> Tiered commission rates may be introduced in the future. If they are, this page and the
-> Seller Agreement will be updated before any change takes effect — you will always see the
-> exact rate at the time of sale.
-
-**Payouts:** After an order completes, net proceeds (order total minus 3%) are settled to your
-Nodbusiness wallet, from which you can request withdrawal to your bank ("Wallet → Withdraw",
-processed within 1–3 business days). During the launch period settlement is initiated by
-Nodbusiness after completion rather than automatically at payment time.
+The 3% commission and wallet payouts described in older versions of this handbook
+were removed on 2026-10-16 and do not apply.
 
 ---
 

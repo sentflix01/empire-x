@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05 (sub-processors in §2.3 and §4.2 aligned with the in-app notice, `frontend-next/views/ServiceAgreement.tsx`); counsel review required before publication
 
 ---
 
@@ -57,8 +57,8 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 | Source | Data | Purpose |
 |--------|------|---------|
-| **Payment Providers** (Stripe, Chapa, Flutterwave) | Payment status, token, limited buyer info | Payment processing, reconciliation |
-| **Auth Providers** (Google, Apple) | Email, name, profile picture | Social login |
+| **Payment Providers** (Chapa, Stripe) | Payment status, reference and payer details for business subscription payments | Subscription billing, reconciliation |
+| **Auth Provider** (Google) | Email, name, profile picture | "Sign in with Google" |
 | **Telecom/ID Verification** | Phone verification status, KYC result | Account verification, trust |
 | **Public Sources** | Business registry data, social profiles | Verification, enrichment |
 
@@ -70,7 +70,7 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 |---------|-------------------|---------|
 | **Service Delivery** | Contract | Account, showroom, orders, payments, messaging |
 | **Account Management** | Contract | Authentication, verification, security, support |
-| **Payments & Wallet** | Contract + Legal Obligation | Processing, reconciliation, AML/KYC, tax |
+| **Subscription Payments** | Contract + Legal Obligation | Business plan billing, reconciliation, tax. Customer orders are paid to the seller directly; Nodbusiness never holds customer funds |
 | **Marketplace** | Contract | Listing, discovery, purchases, payouts |
 | **Communications** | Legitimate Interest / Consent | Transactional, marketing (opt-in), support |
 | **Personalization** | Legitimate Interest / Consent | Recommendations, discovery ranking, feed |
@@ -89,10 +89,14 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 | Recipient | Purpose | Safeguards |
 |-----------|---------|------------|
-| **Payment Processors** (Stripe, Chapa, Flutterwave, M-Pesa) | Payment processing | DPA, PCI DSS, encryption |
-| **Cloud Providers** (Neon, Upstash, Cloudflare, Vercel, Railway) | Hosting, infrastructure | DPA, SOC2, encryption |
-| **Communication** (SendGrid, Firebase FCM) | Email, push notifications | DPA, encryption |
-| **Analytics** (Metabase, Grafana, custom) | Product analytics | Aggregated/anonymized where possible |
+| **Hosting & database** (Supabase: database and file storage; Render: API; Vercel: website; Cloudflare: network in front of the API; Upstash: Redis cache, when enabled) | Hosting, infrastructure | DPA (owner to confirm per vendor), encryption in transit and at rest |
+| **Plan payments** (Chapa, Stripe) | Business subscription payments; card details never reach Nodbusiness | DPA (owner to confirm), PCI DSS handled by the provider |
+| **Sellers you order from** | Your name, phone, email and delivery address, so they can confirm and deliver your order. You pay the seller directly | Seller terms |
+| **Email** (Google Gmail SMTP; Resend if configured) | Sign-in codes, receipts and order emails | DPA (owner to confirm), encryption in transit |
+| **Push notifications** (your browser's Web Push service) | Notification content and a device push endpoint | Encrypted Web Push payloads |
+| **AI providers** (Google Gemini; OpenAI or Anthropic if the provider is switched) | Text you send to the AI assistant or AI description tools | DPA (owner to confirm) |
+| **Maps and lookups** (OpenStreetMap tile servers; Open Food Facts) | IP address and map area viewed; scanned barcode only | No personal data sent to Open Food Facts |
+| **Error monitoring** (Sentry) | Technical error details | DPA (owner to confirm), data scrubbing |
 | **Legal/Regulatory** | Law enforcement, courts, regulators | Legal process, data minimization |
 | **Professional Advisors** | Legal, accounting, audit | Confidentiality agreements |
 | **Business Partners** (with consent) | Integrations, co-marketing | DPA, your control |
@@ -109,6 +113,8 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 ---
 
 ## 5. International Transfers
+
+Our service providers (§4.2) run servers in the European Union and the United States, so data of users in Ethiopia is transferred outside Ethiopia. The production database is documented as hosted in the EU (Supabase on AWS eu-west-1, Ireland; confirm in the Supabase dashboard). The transfer mechanisms below must be confirmed by counsel for each provider.
 
 | Destination | Mechanism | Countries |
 |-------------|-----------|-----------|

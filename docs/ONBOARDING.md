@@ -108,8 +108,15 @@ npm run dev
 
 # 7. Register your first account
 # Go to http://localhost:3002/register
-# OTP prints to the backend terminal in yellow (dev mode — no email provider needed)
+# OTP prints to the backend terminal in yellow (dev mode, no email provider needed)
 ```
+
+> **No OTP in the terminal, or sign-up fails with "We could not send a
+> verification email" (503 `OTP_DELIVERY_FAILED`)?** Check `backend/.env`:
+> `RESEND_API_KEY` and the `SMTP_*` variables must be unset (or real) for local
+> work. A placeholder key such as `re_xxxx…` makes Resend reject the send, and
+> the backend stops before printing the code. Remove the line, restart the
+> backend and register again.
 
 ### Using Docker Compose (alternative)
 

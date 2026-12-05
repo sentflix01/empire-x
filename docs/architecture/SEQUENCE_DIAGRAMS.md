@@ -53,26 +53,50 @@ User             Frontend/AuthContext    axios interceptor    Backend
 
 ---
 
-## Payment Flow — Stripe Checkout (Orders)
+## Order Flow — Pay the Seller Directly (current)
+
+Since 2026-10-16 NodBusiness never holds customer funds and takes no commission
+([platform-model-decisions.md §1–2](../decisions/platform-model-decisions.md)).
+The buyer pays the seller outside NodBusiness; only the seller can mark an
+order paid. Routes: `backend/routes/directOrders.ts` (mounted at
+`/api/direct-orders`).
 
 ```
-User             Frontend         Backend          Stripe          DB
- │                  │                │               │              │
- │─ click Buy ─────▶│                │               │              │
- │                  │─POST /checkout/session         │              │
- │                  │                │─ validate ───▶│              │
- │                  │                │─ INSERT order (status=pending)
- │                  │                │─ create session ────────────▶│
- │                  │                │◀─ { url } ────│              │
- │                  │◀─ { url } ─────│               │              │
- │◀─ redirect ──────│                │               │              │
- │ [user pays on Stripe hosted page] │               │              │
- │                  │  Stripe Webhook → POST /api/orders/webhook   │
- │                  │                │─ verify sig ─▶│              │
- │                  │                │─ UPDATE order status=paid ──▶│
- │                  │                │─ notify buyer + seller        │
- │◀─ redirect success ──────────────│               │              │
+Buyer (guest or signed in)  Frontend          Backend                      DB / Email
+ │                            │                 │                             │
+ │─ open product, click Buy ─▶│                 │                             │
+ │                            │─GET /api/direct-orders/checkout-info          │
+ │                            │◀─ seller payment accounts, business details ─│
+ │─ name, phone, email ──────▶│                 │                             │
+ │                            │─POST /api/direct-orders ─▶ INSERT order      │
+ │                            │                 │  status=awaiting_payment ─▶│
+ │                            │                 │  (guest: private link token,│
+ │                            │                 │   only its SHA-256 stored)  │
+ │                            │◀─ order + private order link ─│               │
+ │ [buyer pays the seller outside NodBusiness: bank transfer, mobile money]   │
+ │─ "I've paid" (+ optional receipt)            │                             │
+ │                            │─POST /api/direct-orders/link/:token/report-payment
+ │                            │   (signed in: /api/direct-orders/:id/report-payment)
+ │                            │                 │─ status=payment_reported ──▶│
+ │                            │                 │─ notify seller (in-app + socket)
+Seller                        │                 │                             │
+ │─ confirm ─────────────────▶│─POST /api/direct-orders/:id/confirm-payment   │
+ │                            │                 │─ status=paid ──────────────▶│
+ │   or "not received" ──────▶│─POST /api/direct-orders/:id/reject-payment    │
+ │                            │                 │─ status=awaiting_payment ──▶│
 ```
+
+> Orders with no confirmation expire after 7 days (`expired`). Requests for
+> items without a catalogue price start as `requested` and the seller sets the
+> price (`POST /:id/set-price`) before `awaiting_payment`.
+
+### Retired: Stripe/Chapa order checkout
+
+`POST /api/orders/checkout/session` (Stripe) and `POST /api/orders/checkout/chapa`
+now return **410 Gone** (`PLATFORM_COLLECTION_RETIRED`) through
+`backend/middleware/platformCollectionRetired.ts` (`backend/routes/orders.ts:336, 684`).
+Do not build on that flow. Stripe and Chapa are still used for business
+**subscriptions** (see [PAYMENT_INTEGRATION.md](../backend/PAYMENT_INTEGRATION.md)).
 
 ---
 

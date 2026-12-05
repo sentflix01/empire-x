@@ -341,8 +341,8 @@ We'd rather move fast."
 Evidence:
 → Comparable Africa SaaS seed: $2M–$8M pre-money (we're at $[X]M)
 → Fully built platform = $300,000+ in development saved
-→ 3 patents pending = protectable IP
-→ Trademark filed = brand protected
+→ Patent applications planned (none filed yet), so IP protection is not yet in place
+→ Trademark not yet filed
 → This is discounted for pre-revenue stage, which is appropriate
 
 We're not asking to be valued like a Series A company.

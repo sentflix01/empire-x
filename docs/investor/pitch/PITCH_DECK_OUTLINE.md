@@ -178,8 +178,9 @@ Content:
   Pre-launch (current):
     → "Fully built platform with 28 migrations, 252 backend tests"
     → "X people on waitlist" (build this before pitching)
-    → "3 provisional patents filed"
-    → "Trademark filed in [country]"
+    → "[N] provisional patents filed": say this only once FILING_TRACKER.md
+      shows them filed; today none are
+    → "Trademark filed in [country]": same rule; today none is filed
     → "LOIs from [X] businesses interested in paying"
 
   After Phase 1 launch:

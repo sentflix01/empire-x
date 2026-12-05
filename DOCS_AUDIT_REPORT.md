@@ -10,6 +10,8 @@
 
 ## 1. Executive summary
 
+> **Follow-up, 2026-12-05:** all 14 Critical findings (DOC-001 to DOC-014) were fixed on branch `claude/sweet-volta-a7tv90` in the commit after this report, by correcting the docs (and blanking the placeholder `RESEND_API_KEY` in `backend/.env.example`). The legal and compliance edits (DOC-005 to DOC-007 and DOC-009 to DOC-011) still need counsel review before publication; the Ethiopian emergency numbers (DOC-014) must be re-checked by T&S. The High, Medium and Low findings below are still open. The rest of this report is unchanged and describes `main` at d120409.
+
 **Verdict: not release-ready.** Overall quality score **39/100**: the mean of the 12 criterion scores below (×10). The docs are extensive and the generated API spec is exact, but the most-used hand-written docs describe a system that no longer exists. Since the 2026-10-16 platform-model change (no funds held, 0% commission, direct orders), payment, legal, seller and architecture docs were not updated; the ops runbooks describe an Oracle/Coolify/Cloudflare stack that was never deployed.
 
 **Top 5 risks**
