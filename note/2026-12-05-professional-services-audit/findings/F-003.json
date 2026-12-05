@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "defect",
+  "id": "F-003",
+  "title": "Consultation booking works but cannot say how to meet and gives no confidentiality note",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/appointments/*",
+    "backend/routes/directOrders.ts"
+  ],
+  "expected": "The client chooses in person, phone or video; the form says not to send confidential details before the firm agrees to act.",
+  "actual": "45-minute consultation booked and confirmed (1,500 ETB, 10 times a day), but nothing about how to meet and no confidentiality line.",
+  "evidence": [
+    "evidence/run/law-book-1440.png"
+  ],
+  "impact": "Clients send case details through a booking note before any engagement or conflict check.",
+  "fix": "Meeting choice on the service (in person, phone, video) and a 'before you send' note for legal and financial types.",
+  "effort": "S"
+}

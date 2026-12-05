@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "defect",
+  "id": "F-008",
+  "title": "No rules for licensed professions; 'we win every case' and '100% success rate' pass without a warning",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/contentRules.ts",
+    "backend/lib/contentRules.ts",
+    "frontend-next/lib/sellerGuide.ts"
+  ],
+  "expected": "A 'Licensed professional services' topic (advocates, accountants, insurance, investment advice, immigration, notary help) with a guide page; warnings on outcome promises.",
+  "actual": "Topics for a law firm: responsibility, claims, team, bookings. 'Visa approval guaranteed' and 'Guaranteed returns' are caught (word 'guaranteed'); 'We win every case' and '100% success rate' are not.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Misleading outcome claims are the main advertising risk for lawyers, immigration helpers and advisers.",
+  "fix": "Topic, guide page, and warnings for outcome promises.",
+  "effort": "S"
+}
