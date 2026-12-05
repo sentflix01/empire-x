@@ -58,7 +58,7 @@
 Content:
   • Company name: Nodbusiness
   • Tagline: "The Global Superapp — Social. Commerce. Services."
-  • Logo (crown icon)
+  • Logo (globe with connected briefcase nodes — brand/BRAND_BOOK.md)
   • Founder name
   • Contact: [email]
   • Date
@@ -286,7 +286,7 @@ Content:
     • Logos of notable companies/schools
 
   Key credibility signals:
-    → Technical founder who built the platform (252 tests, 28 migrations)
+    → Technical founder who built the platform (quote current test and migration counts from the repo; 91 migration files on 2026-12-05)
     → Industry experience in tech / business
     → Relevant network in target market
 

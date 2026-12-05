@@ -66,7 +66,7 @@ Enabling       — We give people tools, not limitations.
 ### Primary Logo
 - Mark: a globe ringed by eight connected business "briefcase" nodes (businesses connected worldwide).
 - **Colours (2026-11-08, owner decision):** white mark on brand blue `#2563eb`: blue disc or tile, white ring, lines and boxes, blue slots in the boxes. On light backgrounds the wordmark's globe is drawn in blue and the letters stay ink `#0a0a0a`; on dark backgrounds use the white wordmark. See `COLOR_SYSTEM.md`.
-- File: `frontend-next/public/brand/nodbusiness-logo.svg`
+- File: `frontend-next/public/brand/nodbusiness-logo-v3.svg` (white version `nodbusiness-logo-white-v3.svg`; icon-only `nodbusiness-icon-v3.svg`)
 
 ### Logo Variations
 ```
@@ -123,6 +123,8 @@ No decorative accent colour and no gradients in the app; gold is no longer a bra
 ---
 
 ## 4. Typography
+
+> **Superseded for fonts and radius (2026-12-05):** see [TYPOGRAPHY.md](TYPOGRAPHY.md), which records what `frontend-next/app/globals.css` ships (Inter body, Georgia `.font-display`, 14px base radius). The table below is the earlier design intent.
 
 ### Type Scale
 
@@ -199,6 +201,8 @@ in `frontend-next/public/brand/`.
 ```
 
 ### Border Radius
+
+> Actual values: [TYPOGRAPHY.md](TYPOGRAPHY.md) (`rounded-sm` 10px, `rounded-md` 12px, `rounded-lg` 14px).
 ```
 2px   (rounded-sm)   — Small tags, chips
 6px   (rounded-md)   — Inputs, buttons

@@ -2,6 +2,14 @@
 
 > **How Nodbusiness Technologies is structured legally and how it handles tax obligations globally.**
 > This document guides entity setup, cross-border transactions, and tax compliance as the company expands.
+>
+> **⚠ Open decision (flagged 2026-12-05):** this page puts the ESOP in a future Delaware
+> holding company, while `people/EQUITY_PLAN.md` says the plan is administered by
+> "Nodbusiness Technologies PLC (Ethiopia)". The legal entity today is "Nodbusiness",
+> registration pending (`frontend-next/lib/legalIdentity.ts`). **Owner action:** decide which
+> entity issues equity, record it in `project-brain/DECISIONS.md`, then align both pages.
+> Tax rates below were corrected on 2026-12-05 from general knowledge and still **need
+> confirmation by a tax adviser** before any filing.
 
 ---
 
@@ -91,9 +99,9 @@ Annual franchise tax:            ~$400–$200,000 (based on share structure — 
 ### 3.2 UK LTD
 ```
 Corporation tax:                 25% (2023+) on UK profits
-VAT:                             20% (register when revenue > £85,000)
+VAT:                             20% (UK-established: register above £90,000 since April 2024; an overseas business selling digital services to UK consumers registers from the first sale)
 PAYE:                            Employer payroll tax for UK employees
-R&D tax relief:                  Up to 33% credit on qualifying R&D costs
+R&D tax relief:                  Merged R&D expenditure credit (20%) since April 2024; R&D-intensive SMEs may use the enhanced (ERIS) scheme instead
 ```
 
 ### 3.3 Singapore PTE LTD
@@ -109,8 +117,8 @@ Singapore is highly recommended for the APAC (Asia-Pacific) entity.
 ### 3.4 Irish LTD (EU)
 ```
 Corporate income tax:            12.5% on trading income
-R&D credit:                      25% credit (cash refundable)
-IP box regime:                   6.25% rate on qualifying IP income
+R&D credit:                      30% credit (cash refundable; rate raised from 25% in 2024)
+IP box regime:                   Knowledge Development Box: 10% on qualifying IP income (since October 2023)
 VAT:                             23% standard (must register for EU VAT)
 ```
 
@@ -165,8 +173,8 @@ Digital services (SaaS) are taxable where the customer is located in most jurisd
 
 | Region | Rule |
 |--------|------|
-| European Union (EU) | VAT MOSS — register in one EU country, file centrally |
-| United Kingdom | Register for UK VAT once revenue > £85,000 |
+| European Union (EU) | VAT One-Stop Shop (OSS; non-Union scheme for non-EU sellers) — replaced MOSS in July 2021 |
+| United Kingdom | Overseas sellers of digital services to UK consumers: register from the first sale. UK-established businesses: above £90,000 |
 | Australia | Register for GST if revenue from AU customers > AUD 75,000 |
 | Canada | Register for GST/HST if revenue from CA customers > CAD 30,000 |
 | India | Register for GST if B2C digital services delivered in India |
@@ -181,7 +189,7 @@ Digital services (SaaS) are taxable where the customer is located in most jurisd
 ### 6.1 ESOP (Employee Stock Ownership Plan) Tax Treatment
 | Country | Employee tax event | Rate |
 |---------|------------------|------|
-| USA | At exercise (ISOs may defer) | Capital gains rate |
+| USA | NSOs: at exercise, the spread is ordinary income. ISOs: no regular tax at exercise (AMT may apply); capital-gains rate only on a qualifying sale | Ordinary income (NSO) / capital gains (qualifying ISO sale) |
 | UK | At grant / exercise / sale depending on scheme | EMI scheme: favorable |
 | Ethiopia | At vesting or exercise | Local income tax rate |
 
@@ -201,8 +209,8 @@ Nodbusiness's engineering work likely qualifies for R&D tax credits in multiple 
 
 | Country | Credit | Notes |
 |---------|--------|-------|
-| UK | 33% of qualifying R&D costs (SME scheme) | Apply retroactively up to 2 years |
-| Ireland | 25% of R&D expenditure | Cash refundable |
+| UK | Merged scheme since April 2024 (20% expenditure credit; ERIS for R&D-intensive SMEs) | Claim within 2 years of the accounting period end |
+| Ireland | 30% of R&D expenditure (since 2024) | Cash refundable |
 | USA | 20% federal credit on qualifying R&D | Requires Form 6765 |
 | Singapore | 250% deduction on qualifying R&D | Enhanced by government schemes |
 | Canada | SR&ED (Scientific Research & Experimental Development) — 35% for CCPCs | Very generous |
@@ -233,7 +241,7 @@ Priority 1 (Before first investor):
   □ Transfer IP from founder to Delaware entity
   □ Issue founder shares with 4-year vesting + 1-year cliff
   □ File 83(b) election within 30 days of share issuance (US founders)
-  □ Open US business bank account (Mercury or SVB)
+  □ Open US business bank account (for example Mercury; SVB is now part of First Citizens)
 
 Priority 2 (Post-seed, $500K+ raised):
   □ Register for VAT/GST in relevant markets

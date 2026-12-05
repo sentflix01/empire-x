@@ -199,7 +199,7 @@ Nodbusiness Data Room/
 - [ ] Developer Agreement (for marketplace — even if not live yet)
 - [ ] Seller Agreement
 - [ ] Any existing customer contracts (signed)
-- [ ] Proof of compliance: GDPR data deletion capability, cookie consent
+- [ ] Proof of compliance: GDPR data export and deletion (`GET /api/auth/me/export`, `DELETE /api/auth/me`); no cookie banner is needed while only essential cookies are set (`legal/COOKIE_POLICY.md`)
 - [ ] List of any pending litigation or disputes (even small ones)
 
 ### Previous Financing
@@ -231,18 +231,19 @@ A: Small business owner with 1–50 employees, selling physical goods or service
 Q: What is your unfair advantage?
 A: Three-layer answer:
    1. We are the only platform combining social + showroom + commerce in one
-   2. AI-priced template marketplace (patented method) — novel and defensible
-   3. We built this — fully functional platform with 252 tests and 0 TS errors
+   2. Direct buyer-to-seller payments with 0% commission — no platform fees on sales
+   3. We built this — a working platform with backend, frontend and Playwright test
+      suites run in CI (quote current counts from the repo, not from this file)
 
 Q: How defensible is this?
 A: Network effects: Each business brings customers. Each customer discovers businesses.
-   Data moat: AI pricing improves with more transaction data.
-   Patents: 3 provisional applications filed.
-   Developer ecosystem: 50+ developers will be invested in our success by Phase 2.
+   Data moat: discovery ranking can improve with engagement data (not tuned yet).
+   Patents: none filed (FILING_TRACKER.md); four concepts are drafted.
+   (Do not claim a template marketplace or developer ecosystem: neither exists.)
 
 Q: What's the biggest technical risk?
 A: Scale — we're on Render + Vercel + Supabase which is sufficient for early stage but may need upgrading at 100K+ users.
-   Mitigation: Architecture is cloud-agnostic. All data is external (Supabase, R2, Upstash) so we can migrate compute (Render → AWS/GCP) with zero data loss.
+   Mitigation: Architecture is cloud-agnostic. All data is in external services (Supabase database and Storage; Upstash Redis when configured) so we can migrate compute (Render → AWS/GCP) with zero data loss.
 ```
 
 ### About the Team
@@ -301,7 +302,9 @@ A: Comparable seed rounds in African SaaS: $2M–$8M pre-money.
 ```
 1. Use numbered folders (01_, 02_) so files appear in logical order
 2. Name files clearly: "Cap_Table_Nodbusiness_2026-08-15.xlsx" not "final.xlsx"
-3. Use Google Drive with "Anyone with link can view" (not edit)
+3. Share with named people only (Google Drive "Restricted" + each investor's email, view-only,
+   with an access expiry and download/print disabled) or use a data-room tool. Never use
+   "Anyone with the link": a forwarded link reaches people who never signed the NDA
 4. Send the data room link ONLY after NDA is signed
 5. Track who accesses what (Google Drive tracks views)
 6. Remove access immediately if deal falls through

@@ -62,8 +62,14 @@ How it converts:
     → SAFE investor gets 2× more shares than seed investors for the same money
     → This rewards the early risk the SAFE investor took
 
-Formula:
+Formula (simplified, PRE-money style — for intuition only):
   SAFE shares = Investment Amount / (Cap / Total Shares at conversion)
+
+IMPORTANT: the current YC SAFE templates are POST-money SAFEs (since 2018).
+With a post-money SAFE the investor's ownership right before the priced round is
+  ownership = Investment / Post-money valuation cap
+  e.g. $50,000 / $2,000,000 = 2.5%, and every later SAFE dilutes the founders,
+  not the earlier SAFE holders. Use the post-money math when you model real terms.
   Example:
     $50,000 / ($2,000,000 / 10,000,000 shares) = 250,000 shares
     vs seed investor: $50,000 / ($4,000,000 / 10,000,000) = 125,000 shares
@@ -171,19 +177,21 @@ Scenario:
 
   Conversion calculations:
     → Angel A conversion price: $1,500,000 / 10,000,000 = $0.15/share
-       Angel A shares: $75,000 / $0.15 = 500,000 shares = 4.76% pre-money
+       Angel A shares: $75,000 / $0.15 = 500,000 shares = 3.72% post-seed
     
     → Angel B conversion price: $0.15/share  
-       Angel B shares: $50,000 / $0.15 = 333,333 shares = 3.17%
+       Angel B shares: $50,000 / $0.15 = 333,333 shares = 2.48%
     
     → Friend conversion price: $2,000,000 / 10,000,000 = $0.20/share
-       Friend shares: $25,000 / $0.20 = 125,000 shares = 1.19%
+       Friend shares: $25,000 / $0.20 = 125,000 shares = 0.93%
     
-    → Seed investors: $1,000,000 / $0.40 = 2,500,000 shares = 23.8%
+    → Seed investors: $1,000,000 / $0.40 = 2,500,000 shares = 18.58%
 
   Post-seed cap table:
-    Founder: 10,000,000 / (10M + 500K + 333K + 125K + 2,500K new) = 73.3%
-    → Note: This doesn't include option pool dilution
+    Founder: 10,000,000 / 13,458,333 total (10M + 500K + 333,333 + 125K + 2.5M) = 74.3%
+    → Note: simplified pre-money illustration. It ignores the option pool and the
+      fact that in a real round the seed price is set on a fully diluted base that
+      already includes the converting SAFEs; with post-money SAFEs the founder ends lower.
 ```
 
 ---
@@ -212,8 +220,10 @@ Four versions available:
 3. Valuation Cap and discount
 4. MFN, no valuation cap, no discount
 
-**These are attorney-drafted, battle-tested documents. Use them.**
-**Cost: Free. No modification needed for standard terms.**
+**These are attorney-drafted documents — for a Delaware C-corporation.** Nodbusiness is not
+a Delaware corporation (the entity is unregistered/pending; the docs disagree on Ethiopian PLC
+vs a future Delaware Inc. — see finance/TAX_STRUCTURE.md). A YC SAFE may not work for an
+Ethiopian PLC without local adaptation: have counsel confirm the instrument before use.
 
 ---
 
@@ -226,7 +236,8 @@ Step 3: Both parties sign electronically (DocuSign free tier works)
 Step 4: Investor wires money to your business bank account
 Step 5: Update your cap table with the SAFE entry
 Step 6: Send investor a signed copy + receipt of funds
-Step 7: Update FILING_TRACKER.md with investment details
+Step 7: Record the investment in the cap table and the company's investment register
+        (not in patent/filings/FILING_TRACKER.md, which tracks patents)
 
 Total time: 1–3 days (vs 30–90 days for a priced round)
 Total cost: $0 (using YC templates) + DocuSign ($0 on free tier)

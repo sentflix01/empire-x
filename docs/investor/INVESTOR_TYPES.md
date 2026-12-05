@@ -160,11 +160,16 @@ In exchange for: 5–15% equity
 
 ### Top Programs to Apply To (Priority Order)
 
+> **Unverified as of 2026-12-05:** programme terms and availability change often. Check each
+> programme's own site before applying. In particular, confirm YC's current standard deal
+> (it has been $125K for 7% plus a $375K MFN SAFE in recent batches, not "$500K for 7%"),
+> and whether USAID DIV and the Google Black Founders Fund Africa are still running.
+
 **Tier 1 — Global (Hardest, Most Valuable)**
 ```
 Y Combinator (YC)
   Website: ycombinator.com/apply
-  Investment: $500,000 for ~7% equity
+  Investment: check the current standard deal on ycombinator.com (see note above)
   Apply: 2× per year (January and July cohorts)
   Acceptance rate: ~2%
   Why apply: YC alumni have raised $600B+ combined. Network is unmatched.
@@ -351,7 +356,6 @@ Norrsken Impact Accelerator
 ```
 Nodbusiness creates measurable social impact:
   → Democratizes business presence for SMBs with no digital access
-  → Creates jobs and income for template developers (gig economy)
   → Enables digital commerce for small sellers with direct, commission-free payments (no wallet)
   → Serves markets traditionally excluded from global commerce platforms
   → SDGs aligned: SDG 8 (Decent Work), SDG 9 (Industry/Innovation), SDG 10 (Reduced Inequalities)

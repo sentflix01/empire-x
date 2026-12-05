@@ -181,7 +181,7 @@ Short. Specific. Reassuring.
 When writing about Nodbusiness (press releases, legal, external docs):
 ```
 ✅ "Nodbusiness is a global platform for businesses and communities."
-✅ "Nodbusiness Technologies PLC" (full legal name in formal contexts)
+✅ The legal name exactly as in `frontend-next/lib/legalIdentity.ts` (`LEGAL_NAME`, currently "Nodbusiness"; registration pending). Do not write "PLC", "Inc." or "Technologies" until the company is registered under that name
 ❌ "The Nodbusiness platform" (drop "the" — it's a proper noun)
 ❌ "Our Nodbusiness" (redundant)
 ```

@@ -95,7 +95,7 @@ SUBHEADLINE: One sentence expanding on the headline.
 to [do what] for the first time / more easily than ever before.
 
 "[Quote from founder that captures the mission emotionally]" said
-[Name], Founder & CEO of Nodbusiness Technologies.
+[Name], Founder & CEO of [LEGAL_NAME from legalIdentity.ts].
 
 [Paragraph: Problem being solved — 2-3 sentences with specific data]
 
@@ -107,11 +107,11 @@ to [do what] for the first time / more easily than ever before.
 
 [Closing quote from another stakeholder — advisor, partner, or beta user]
 
-About Nodbusiness Technologies:
+About [LEGAL_NAME]:
 Nodbusiness is the global superapp connecting businesses and customers through
 showrooms, a social feed, a marketplace, messaging, and task services.
 Founded in [year], Nodbusiness serves [X] businesses in [Y countries].
-Learn more at nodbusiness.app.
+Learn more at [the production URL — currently nodbusiness.vercel.app; use a custom domain only once the project owns it].
 
 Media Contact:
 [Name]
@@ -200,7 +200,7 @@ We will provide an update by [specific time].
 For questions: [contact email]
 
 [Founder name]
-CEO, Nodbusiness Technologies
+CEO, [LEGAL_NAME]
 ```
 
 ---

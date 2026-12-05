@@ -75,7 +75,8 @@ For SaaS and platform businesses, investors apply a multiple to Annual Recurring
 ```
 Valuation = ARR × Revenue Multiple
 
-Revenue multiples by stage (2024–2026 market):
+Revenue multiples by stage (unsourced rule-of-thumb ranges; cite a dated source
+before showing these to investors):
   Pre-revenue startup:     0× (no revenue, valued on potential)
   Early revenue ($0-10K MRR): 10× – 30× ARR
   Traction ($10K-100K MRR): 15× – 40× ARR
@@ -91,7 +92,11 @@ Nodbusiness projections:
 
 ### Method 2 — Comparable Transactions (comps)
 
-Look at what similar companies sold for or raised at:
+Look at what similar companies sold for or raised at.
+
+> **Unverified:** the figures below are unsourced and undated. Confirm each against a
+> dated public source (for example Crunchbase or the company's announcement) and add
+> the source and year before using them.
 
 | Company | Type | Stage | Raise Amount | Valuation |
 |---------|------|-------|-------------|-----------|
@@ -136,8 +141,8 @@ Equity sold:             5% – 20%
 ### Seed Round (After 1,000 MAU)
 
 ```
-Milestones needed:
-  → 10,000 registered users
+Milestones needed (owner to pick one milestone set; README.md says 1,000 MAU):
+  → 1,000 MAU (README.md) — earlier drafts said 10,000 registered users
   → 500 published showrooms
   → Waitlist of businesses wanting paid access (demand validation)
   → OR early MRR ($1,000–$5,000)
@@ -206,8 +211,9 @@ LTV:CAC Ratio (investors want > 3:1):
   At $696 LTV and $100 CAC: LTV:CAC = 7:1 (still strong)
 
 Gross Margin (investors want 60–80% for SaaS):
-  Revenue per customer: $29/month
-  Hosting cost per customer: ~$2/month (Neon, Railway, Vercel)
+  Revenue per customer: $29/month  ← retired price; live plans are ETB 100/500/1,000 (USD $1/$5/$10)
+  Hosting cost per customer: ~$2/month (Supabase, Render, Vercel)
+  → Recompute with live prices before use: at USD $5 average, $3 of cost is a 40% margin
   Support cost per customer: ~$1/month
   Gross margin: ($29 - $3) / $29 = 89.7% (excellent)
   
@@ -223,6 +229,9 @@ Monthly Churn (investors want < 5% for SaaS):
 ```
 Starting:
   Founder:  100%
+
+(Illustration only. EQUITY_AND_CAP_TABLE.md uses $1M pre-money for the same round;
+use one set of real terms once they exist.)
 
 After Pre-Seed ($100K at $500K pre-money valuation):
   Founder:   83.3%

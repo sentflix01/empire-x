@@ -97,8 +97,9 @@ Example impact:
 Definition: In a sale or shutdown, investors get paid before common shareholders.
 
 Standard (acceptable): 1× non-participating
-  → Investor gets back their $1M investment first
-  → Remaining proceeds split pro-rata among all shareholders (including investor)
+  → Investor chooses EITHER their $1M back first OR converting to common
+    and taking their pro-rata share — whichever is larger, never both
+  → If they take the $1M, the rest goes to the other shareholders
 
 Aggressive (resist): 1× participating preferred
   → Investor gets back $1M first
@@ -114,7 +115,7 @@ Example ($3M exit, 20% investor):
   No preference:        Investor: $600K | Founder: $2,400,000
   1× non-participating: Investor: $1,000,000 | Founder: $2,000,000
   1× participating:     Investor: $1,400,000 | Founder: $1,600,000
-  2× participating:     Investor: $2,400,000 | Founder: $600,000
+  2× participating:     Investor: $2,200,000 ($2M + 20% of the remaining $1M) | Founder: $800,000
 
 → ACCEPT: 1× non-participating
 → RESIST: 1× participating
@@ -211,7 +212,9 @@ Standard:
 Acceleration clause:
   Single trigger: Vesting accelerates on acquisition (all shares vest immediately)
   Double trigger: Vesting accelerates only if acquired AND founder is terminated
-  → Push for DOUBLE trigger acceleration. More common and fairer.
+  → Single trigger is better for founders; double trigger is the market norm
+    investors accept. Ask for at least double trigger (consistent with
+    SHAREHOLDER_AGREEMENT.md); never accept no acceleration at all.
 
 Why investors require this:
   They're investing in YOU staying. If you leave Day 1 with 100% of shares,
@@ -328,8 +331,8 @@ Step 5: Use standard market terms as your anchor:
         "The YC standard is 1× non-participating — can we use that?"
 
 Step 6: Get competitive tension if possible:
-        "We have another interested investor at [date]" — real or not, it helps.
-        (Only say this if TRUE — lying destroys trust forever)
+        Mention other interested investors ONLY if it is true. Never invent
+        competing interest: it is misleading, can be checked, and destroys trust.
 
 Step 7: Close quickly once terms are agreed.
         Deals die during delays. Sign within 2 weeks of agreeing terms.

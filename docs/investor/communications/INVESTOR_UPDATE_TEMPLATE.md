@@ -143,10 +143,14 @@ Founder, Nodbusiness Technologies
 
 ---
 
-## Real Example (Month 3 Post-Launch)
+## Fictional Example (illustration only — NOT a real update)
+
+> Every number, date and event in this example is invented to show the format.
+> Nodbusiness has not reached these figures, received this coverage or filed any
+> patent (see `docs/patent/filings/FILING_TRACKER.md`). Never send or quote it as real.
 
 ```
-Subject: Nodbusiness Update — October 2026 | 4,200 MAU (+31%)
+Subject: Nodbusiness Update — [Month YYYY] | [N] MAU ([+X]%)
 
 Hi everyone,
 
@@ -164,7 +168,7 @@ Runway remaining:     14 months (at current burn)
 • Fixed mobile layout issues on 6 pages (375px breakpoint — all clean now)
 • First media coverage: Disrupt Africa featured Nodbusiness in their weekly newsletter
 • Onboarded 3 content creators in Addis Ababa as Beta Pioneers (500–12K followers each)
-• Filed provisional patent for AI pricing algorithm at USPTO (Pat. App. pending)
+• [Example milestone — e.g. "Signed first enterprise pilot"]
 
 ⚠️ WHAT'S NOT WORKING
 • User retention: 40% of registered users are not returning after 7 days

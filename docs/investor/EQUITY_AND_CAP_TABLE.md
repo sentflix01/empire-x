@@ -148,11 +148,12 @@ New shares to issue: 8,889,000 × ($100K/$1M) = 888,900 new shares
 
 | Shareholder | Shares | % Ownership | Share Class |
 |-------------|--------|------------|-------------|
-| Founder | 8,000,000 | 80.9% | Common |
-| Option Pool | 889,000 | 9.0% | Reserved |
-| Pre-Seed Investors | 888,900 | 9.0% | Preferred A |
-| Friends & Family | 111,100 | 1.1% | Preferred A |
-| **Total** | **9,889,000** | **100%** | |
+| Founder | 8,000,000 | 81.8% | Common |
+| Option Pool | 889,000 | 9.1% | Reserved |
+| Pre-Seed Investors (incl. any friends & family in the same $100K) | 888,900 | 9.1% | Preferred A |
+| **Total** | **9,777,900** | **100%** | |
+
+Check: $100K / $1.1M post-money = 9.09%, and 888,900 / 9,777,900 = 9.09%.
 
 ---
 
@@ -163,17 +164,18 @@ Pre-money valuation: $4,000,000
 Investment: $1,000,000
 Post-money: $5,000,000
 Equity sold: 20%
-New shares: existing_shares / 0.80 × 0.20 = ~2,472,250 new preferred shares
-(Also create new option pool top-up to maintain ~10%)
+New shares: 9,777,900 / 0.80 × 0.20 = 2,444,475 new preferred shares
+(An option-pool top-up is usually taken from the pre-money; it is left out here
+to keep the arithmetic visible — it would lower every existing holder further.)
 ```
 
 | Shareholder | Shares | % Ownership | Share Class |
 |-------------|--------|------------|-------------|
-| Founder | 8,000,000 | 60.5% | Common |
-| Option Pool | 1,300,000 | 9.8% | Reserved |
-| Pre-Seed Investors | 1,000,000 | 7.6% | Preferred A |
-| Seed Investors | 2,900,000 | 22.1% | Preferred B |
-| **Total** | **13,200,000** | **100%** | |
+| Founder | 8,000,000 | 65.5% | Common |
+| Option Pool | 889,000 | 7.3% | Reserved |
+| Pre-Seed Investors | 888,900 | 7.3% | Preferred A |
+| Seed Investors | 2,444,475 | 20.0% | Preferred B |
+| **Total** | **12,222,375** | **100%** | |
 
 ---
 
@@ -181,18 +183,18 @@ New shares: existing_shares / 0.80 × 0.20 = ~2,472,250 new preferred shares
 
 ```
 Equity sold: 25%
-Founder post-Series A: ~45–50%
+New shares: 12,222,375 / 0.75 × 0.25 = 4,074,125
+Founder post-Series A: ~49% (before any pool top-up)
 ```
 
 | Shareholder | Shares | % Ownership | Share Class |
 |-------------|--------|------------|-------------|
-| Founder | 8,000,000 | 45.2% | Common |
-| Employees (granted) | 800,000 | 4.5% | Common (via options) |
-| Option Pool (remaining) | 600,000 | 3.4% | Reserved |
-| Pre-Seed Investors | 1,000,000 | 5.7% | Preferred A |
-| Seed Investors | 2,900,000 | 16.4% | Preferred B |
-| Series A Investors | 4,400,000 | 24.9% | Preferred C |
-| **Total** | **17,700,000** | **100%** | |
+| Founder | 8,000,000 | 49.1% | Common |
+| Option Pool (granted + ungranted) | 889,000 | 5.5% | Reserved / options |
+| Pre-Seed Investors | 888,900 | 5.5% | Preferred A |
+| Seed Investors | 2,444,475 | 15.0% | Preferred B |
+| Series A Investors | 4,074,125 | 25.0% | Preferred C |
+| **Total** | **16,296,500** | **100%** | |
 
 ---
 
@@ -269,18 +271,20 @@ When the company is acquired, who gets paid first?
 Scenario: Company acquired for $3,000,000
 (Less than the $4,000,000 seed round valuation — a "down exit")
 
-With 1× non-participating liquidation preference (investor-friendly but fair):
-  Seed investors (invested $1M): Get back $1,000,000 first (1× their money)
-  Remaining: $3M - $1M = $2M splits among common shareholders pro-rata
-  Founder (65% common): Gets $1,300,000
-  Total to founder: $1,300,000
+(Uses the post-seed table above: seed holds 20%; the founder holds 8,000,000 of the
+9,777,900 non-seed shares = 81.8%. Pre-seed preference is ignored for simplicity.)
+
+With 1× non-participating liquidation preference (standard):
+  Seed investors take the larger of $1,000,000 (1×) or converting (20% × $3M = $600K)
+    → they take $1,000,000
+  Remaining $2,000,000 goes to the other holders pro-rata
+  Founder (81.8% of the rest): ≈ $1,636,000
 
 With 2× participating liquidation preference (very investor-friendly):
-  Seed investors (invested $1M): Get back $2,000,000 first (2× their money)
-  THEN also participate in remaining: 20% of $1M = $200,000
-  Remaining: $3M - $2M = $1M splits among common shareholders
-  Founder (65% common): Gets $650,000
-  Total to founder: $650,000 (50% less)
+  Seed investors take $2,000,000 first (2× their money)
+  THEN 20% of the remaining $1,000,000 = $200,000 → $2,200,000 in total
+  Remaining $800,000 goes to the other holders
+  Founder (81.8% of the rest): ≈ $654,500 (60% less)
 
 → NEVER accept participating preferred with >1× liquidation preference.
 → STANDARD is 1× non-participating. Push for this.

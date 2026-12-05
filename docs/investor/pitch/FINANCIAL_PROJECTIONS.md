@@ -50,7 +50,7 @@
 ```
 Growth rate (users):     Month 1-6: 15% MoM / Month 7-18: 20% MoM / Year 2+: 15% MoM
 Paid conversion rate:    5% of MAU (businesses) convert to paid (industry avg: 2–8%)
-Average revenue/user:    $35/month blended (mix of Starter/Pro/Business plans)
+Average revenue/user:    $35/month blended (retired Starter/Pro/Business plans; live plans are USD $1/$5/$10 or ETB 100/500/1,000 — and M7 below implies $29, not $35)
 Template marketplace:    Launches Month 13, contributes 15% of total revenue by Month 18
 Featured placement:      Launches Month 13, contributes 10% of total revenue by Month 18
 Churn rate:              3% monthly (industry avg for SMB SaaS: 2–5%)
@@ -78,7 +78,7 @@ Sales & marketing:       25% of revenue (Phase 2) / 0% (Phase 1, organic only)
 | M12   | 13,000 | 260    | $7,540  | $0        | $0          | $7,540   | $90,480       |
 | **Q4 Total** | | | | | | | **$90,480** |
 
-*Phase 1 is free — monetization begins Month 7 after 10,000 MAU milestone*
+*Phase 1 is free — monetization begins Month 7 (the table shows 5,000 MAU at M7, not the 10,000 MAU milestone this line used to state; fix in the rebuild)*
 
 ---
 
@@ -136,7 +136,7 @@ Sales & marketing:       25% of revenue (Phase 2) / 0% (Phase 1, organic only)
 ### Runway Calculation
 
 ```
-Seed raise: $1,000,000
+Seed raise: $1,000,000  (the Ask in DECK.md is $500,000 — use one amount in the rebuild)
 Monthly burn: $12,600 (Year 1)
 Runway: $1,000,000 / $12,600 = 79 months (6.6 years)
 
