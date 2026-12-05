@@ -35,7 +35,7 @@ language shows a mix of that language and English.
 | Language | Status | Coverage |
 |---|---|---|
 | English (en) | ✅ Complete (source) | 100% — 2,157 keys |
-| Amharic (am) | 🟡 Partial | ~39% — 840 of 2,157 keys |
+| Amharic (am) | 🟡 Partial | ~26% approved — 610 of 2,377 keys (drafts for the rest are in `language/amharic.xlsx`) |
 | Swahili (sw) | 🟡 Stub | ~13% — 278 keys (marked as stub in `lib/i18n.ts`) |
 | French (fr) | 🟡 Stub | ~13% — 278 keys (marked as stub in `lib/i18n.ts`) |
 | Oromo (om) | ❌ Missing | 0% |

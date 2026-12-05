@@ -89,18 +89,18 @@ Each file is one flat-namespace JSON object with nested keys (for example `nav.h
 
 ### Translation Process
 ```
-Developer adds English string with key
+Developer adds the English string to locales/en.json
     ↓
-Translation key added to en/*.json
+npm run language:export   (same pull request; updates language/<language>.xlsx)
     ↓
-Other locale files marked with NEEDS_TRANSLATION comment
+Translator fills in the workbook row and marks it Approved
     ↓
-Translator fills in the translation
+npm run language:import   (loads Approved rows into locales/<code>.json;
+                           rejects rows whose {{placeholders}} or tags differ)
     ↓
-PR reviewed for translation accuracy
-    ↓
-Merged and deployed
+PR reviewed; CI test languageWorkbooks.test.ts keeps workbooks and locales in step
 ```
+Guide: `language/README.md`; decision: `project-brain/DECISIONS.md` (2026-12-04).
 
 ---
 
@@ -168,7 +168,8 @@ Amharic support specifics:
 NEXT_PUBLIC_DEFAULT_LOCALE=am npm run dev
 
 # Check for missing translation keys
-# No missing-key check script exists yet; compare key sets by hand or add one (not built)
+# Check that locale files match the approved rows in language/*.xlsx
+npm run language:check
 ```
 
 **Manual testing checklist:**

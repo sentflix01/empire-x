@@ -4,7 +4,7 @@
 
 > **Corrected 2026-12-05:** translations live in single flat files
 > `frontend-next/locales/{en,am,fr,sw}.json`, not per-namespace folders. `am.json` covers
-> about 840 of 2,157 English keys (≈39%, counted 2026-12-05). The folder trees below are the
+> about 610 of 2,377 English keys with approved Amharic (≈26%, counted 2026-12-05); drafts for the rest are in `language/amharic.xlsx`. The folder trees below are the
 > August 2026 plan, not the repository layout.
 
 ## Current State
