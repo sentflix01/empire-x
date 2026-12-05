@@ -107,34 +107,34 @@ The method comprises:
 The composite quality score Q for template T is computed from:
 
 **1.1 User Satisfaction Score (USS)**
-```
+```text
 USS = average_user_rating / 5.0
 Measured over: trailing 30-day period
 Weight: 40%
 ```
 
 **1.2 Accessibility Compliance Score (ACS)**
-```
+```text
 ACS = WCAG_2.1_AA_compliance_percentage / 100
 Measured by: automated accessibility testing on each template
 Weight: 25%
 ```
 
 **1.3 Performance Score (PS)**
-```
+```text
 PS = (100 - page_load_time_ms / max_acceptable_load_time_ms)
 Measured by: automated Lighthouse performance audit
 Weight: 20%
 ```
 
 **1.4 Retention Score (RS)**
-```
+```text
 RS = (active_users_after_30_days / total_installs_in_period)
 Weight: 15%
 ```
 
 **Composite Score:**
-```
+```text
 Q = (0.40 × USS) + (0.25 × ACS) + (0.20 × PS) + (0.15 × RS)
 Q ranges from 0.0 to 1.0
 ```
@@ -153,7 +153,7 @@ Q ranges from 0.0 to 1.0
 ### 3. Revenue Attribution
 
 For each billing period:
-```
+```text
 template_revenue(T) = sum of subscription fees from businesses using template T
                       × (days_used / days_in_period)
 

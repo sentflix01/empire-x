@@ -56,7 +56,7 @@ apply, take the higher one.
 
 ## Escalation chain
 
-```
+```text
 On-call engineer ──(15 min no progress, SEV-1/2)──▶ CEO
                     (data breach suspected) ──────▶ CEO + legal review of notification duties
                     (payment provider issue) ─────▶ Stripe / Chapa support + status page check first

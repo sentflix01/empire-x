@@ -105,7 +105,7 @@
 
 ### 3.2 Grant Sizing Formula
 
-```
+```text
 Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multiplier
 ```
 

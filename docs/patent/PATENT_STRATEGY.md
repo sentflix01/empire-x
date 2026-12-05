@@ -152,7 +152,7 @@ A provisional patent application:
 - Does NOT require claims (just a description)
 - Easier and faster to draft than a full application
 
-```
+```text
 Cost estimate for 3 provisionals (with attorney):
   → Attorney drafting: $1,500–3,000 each
   → USPTO fees: $320 each (micro entity rate)
@@ -174,7 +174,7 @@ Within 12 months of the provisional filing:
 - Claims define the exact scope of your protection
 - Requires a registered patent attorney (USPTO requires this)
 
-```
+```text
 Cost estimate for 3 full utility patents:
   → Attorney: $8,000–15,000 each
   → USPTO fees: $1,600–3,000 each
@@ -247,7 +247,7 @@ Search these databases quarterly for new filings in your space:
 
 ## 7. Timeline and Milestones
 
-```
+```text
 TODAY:
   □ Timestamp codebase on OriginStamp (establishes creation date)
   □ Document all three inventions in this folder (in /provisional/)

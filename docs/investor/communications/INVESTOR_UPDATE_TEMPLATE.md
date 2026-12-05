@@ -47,7 +47,7 @@
 
 ## Why Monthly Updates Matter
 
-```
+```text
 Most founders SKIP investor updates. This is a huge mistake.
 
 Investors who receive regular updates:
@@ -68,7 +68,7 @@ Investors who DON'T receive updates:
 
 ## The Update Structure (Keep It Under 500 Words)
 
-```
+```text
 Subject line: Nodbusiness Update — [Month Year] | [One key metric]
 
 Example: "Nodbusiness Update — August 2026 | 2,847 MAU (+18%)"
@@ -83,7 +83,7 @@ Why this subject line works:
 
 ## Email Template
 
-```
+```text
 Subject: Nodbusiness Update — [Month] [Year] | [Key metric]
 
 Hi [First name or "Everyone"],
@@ -149,7 +149,7 @@ Founder, Nodbusiness Technologies
 > Nodbusiness has not reached these figures, received this coverage or filed any
 > patent (see `docs/patent/filings/FILING_TRACKER.md`). Never send or quote it as real.
 
-```
+```text
 Subject: Nodbusiness Update — [Month YYYY] | [N] MAU ([+X]%)
 
 Hi everyone,
@@ -236,7 +236,7 @@ Build a simple spreadsheet. Update it the 1st of every month.
 
 ## Investor Communication Rules
 
-```
+```text
 1. Send every month — even if numbers are bad
    → "We had a tough month — here's what happened and what we're doing"
    → This builds MORE trust than only updating when things are good

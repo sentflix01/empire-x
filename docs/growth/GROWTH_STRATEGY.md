@@ -28,7 +28,7 @@
 
 ## The Growth Flywheel
 
-```
+```text
 More sellers → More products → More buyers
 More buyers → More orders → More seller income
 More seller income → More sellers recommend Nodbusiness
@@ -119,7 +119,7 @@ Before going broad, go deep in specific verticals where trust and demand exist:
 
 **Primary expansion sequence:**
 
-```
+```text
 Phase 2a: Depth in launch market
   → Expand to secondary cities (outside capital)
   → Reference: Dire Dawa, Hawassa, Mekelle, Gondar, Bahir Dar (Ethiopia)

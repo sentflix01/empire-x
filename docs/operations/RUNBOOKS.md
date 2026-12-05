@@ -72,7 +72,7 @@ If it then answers, check that the cron-job.org keep-alive is still running (MON
 | Render incident | status.render.com shows an incident | Wait; post a status update (Step 5) |
 
 **Step 4 — Roll back**
-```
+```text
 Render → backend service → Deploys → last known-good deploy → three-dot menu → Redeploy (~60 s)
 or: git revert <bad commit> && git push origin main   (re-runs the full pipeline)
 ```
@@ -125,7 +125,7 @@ See [PAYMENT_INTEGRATION.md](../backend/PAYMENT_INTEGRATION.md).
 - ETB → Chapa dashboard; USD → Stripe dashboard → Payments / Webhooks
 
 **Step 2 — Verify environment variables (Render → Environment)**
-```
+```text
 CHAPA_SECRET_KEY, CHAPA_WEBHOOK_SECRET   — Chapa counts as unconfigured without the webhook secret
 STRIPE_SECRET_KEY, STRIPE_SUBSCRIPTION_WEBHOOK_SECRET, plan price IDs
 ```
@@ -166,7 +166,7 @@ STRIPE_SECRET_KEY, STRIPE_SUBSCRIPTION_WEBHOOK_SECRET, plan price IDs
 | Webhook signature invalid | Wrong `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` or `CHAPA_WEBHOOK_SECRET` | Fix the env var in Render |
 
 **Step 4 — Ship a fix**
-```
+```text
 Fix → PR → CI → merge to main → deploy workflow → verify in Sentry
 ```
 If the error started with a deploy, roll back first (Runbook 1, Step 4).
@@ -189,7 +189,7 @@ If the error started with a deploy, roll back first (Runbook 1, Step 4).
 | API calls fail with CORS | `NEXT_PUBLIC_API_BASE_URL` wrong, or the backend `FRONTEND_URL` list lacks the domain |
 
 **Step 3 — Roll back**
-```
+```text
 Vercel → Deployments → last good deployment → three-dot menu → Promote to Production (~10 s)
 ```
 
@@ -226,7 +226,7 @@ Redis is optional. **Symptoms:** `/health` redis not `connected`; feature-flag c
 **Symptoms:** Images do not upload; products or profiles show broken images; `/health` storage is `local`
 
 **Step 1 — Check storage configuration (Render → Environment)**
-```
+```text
 SUPABASE_URL (or SUPABASE_API_URL), SUPABASE_STORAGE_KEY, SUPABASE_BUCKET   — primary
 R2_* variables                                                              — fallback only
 ```

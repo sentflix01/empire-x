@@ -134,7 +134,7 @@ The entry point when creating a new showroom. Three steps:
 
 ### Step 1: Find Your Business Category
 
-```
+```text
 [Search box: "What kind of business do you have?"]
 [Type: "coffee" → shows Restaurant category highlighted]
 
@@ -149,7 +149,7 @@ OR browse all 20 categories as visual cards:
 
 ### Step 2: Choose Your Business Subcategory
 
-```
+```text
 You selected: Food & Dining
 [Restaurant] [Café] [Bakery] [Catering] [Bar] [Food Truck] [Other]
 ```
@@ -160,7 +160,7 @@ You selected: Food & Dining
 
 ### Step 3: Name Your Business
 
-```
+```text
 Business name: [____________]
 Your tagline:  [____________] (optional)
 Primary color: [○ Blue] [○ Gold] [○ Green] [○ Purple] [○ Red] [Custom]

@@ -32,7 +32,7 @@
 
 **Goal:** Make what's already built production-safe before a single real user pays.
 
-```
+```text
 Week 1: Infrastructure Setup (already done)
   ✅ Render backend service connected to GitHub (auto-deploys on push to main)
   ✅ Vercel frontend connected to GitHub (auto-deploys on push to main)
@@ -90,7 +90,7 @@ Week 4: Beta Testing
 
 **Goal:** First 500 real users. Learn. Fix. Learn more.
 
-```
+```text
 Month 1: Launch
   - Public registration opens
   - Monitor: Render service health (free tier spins down after 15 min — upgrade
@@ -126,7 +126,7 @@ Infrastructure changes this period:
 
 **Goal:** Reach product-market fit signal (users coming back without prompting).
 
-```
+```text
 Month 3–4:
   - Launch referral programme campaign
   - Add funnels (buyer journey, seller onboarding) in the chosen analytics tool
@@ -155,7 +155,7 @@ Month 5–6:
 
 **Goal:** Consistent week-over-week growth. Revenue covers infrastructure.
 
-```
+```text
 Month 6–7:
   - Scale Render to multiple instances or upgrade to larger instance
   - Add Socket.IO Redis adapter before running multiple instances
@@ -185,7 +185,7 @@ Month 11–12:
 
 **Goal:** Build for 10x current scale.
 
-```
+```text
 Q1 (Month 13–15):
   - Hire full-time backend engineer + part-time DevOps
   - Deploy Meilisearch on Hetzner VM (replaces PostgreSQL ILIKE at scale)
@@ -214,7 +214,7 @@ Q4 (Month 22–24):
 
 ## Year 3+: Enterprise (200,000 → 1,000,000+ users)
 
-```
+```text
 Infrastructure team: 5–10 SRE engineers
 Tools: AWS/GCP, Kubernetes, Terraform
 Compliance: SOC 2 Type II, ISO 27001

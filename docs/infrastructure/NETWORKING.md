@@ -61,7 +61,7 @@
 
 ## DNS Architecture (Cloudflare)
 
-```
+```text
 nodbusiness.app (Cloudflare authoritative DNS)
 │
 ├── A     @          → <Oracle VM public IP>    TTL: auto    Proxy: ✅
@@ -91,7 +91,7 @@ nodbusiness.app (Cloudflare authoritative DNS)
 ### Frontend Custom Domain (Vercel)
 
 The frontend is on Vercel, so the custom domain is added there:
-```
+```text
 Vercel → Project → Settings → Domains → Add: nodbusiness.app
 Then create the DNS records Vercel shows (A/CNAME) at the DNS provider.
 With Cloudflare DNS, keep those records "DNS only" unless Vercel's guide says otherwise.
@@ -115,7 +115,7 @@ With Cloudflare DNS, keep those records "DNS only" unless Vercel's guide says ot
 
 ### Cloudflare SSL Mode: Full (Strict) — Required
 
-```
+```text
 Cloudflare → SSL/TLS → Overview → Full (Strict)
 
 DO NOT use "Flexible" mode:
@@ -139,7 +139,7 @@ hsts: { maxAge: 31536000, includeSubDomains: true }
 
 ### TLS Minimum Version
 
-```
+```text
 Cloudflare → SSL/TLS → Edge Certificates → Minimum TLS Version → TLS 1.2
 TLS 1.0 and 1.1 are deprecated.
 TLS 1.3 is enabled by default and used when the client supports it.
@@ -151,7 +151,7 @@ TLS 1.3 is enabled by default and used when the client supports it.
 
 ### Free Plan Settings (Enable Immediately)
 
-```
+```text
 Security:
   ✅ DDoS Protection — always on (L3/L4/L7 — cannot be disabled)
   ✅ Bot Fight Mode → ON
@@ -179,7 +179,7 @@ SSL:
 
 **Block all direct HTTP/HTTPS to the Oracle VM — only Cloudflare IPs allowed:**
 
-```
+```text
 Oracle Cloud → Networking → Virtual Cloud Networks → Security Lists → Ingress Rules
 
 ALLOW TCP 443 from: (Cloudflare IPv4 ranges — get current from cloudflare.com/ips-v4)
@@ -204,7 +204,7 @@ Upgrade when:
 
 ### Cloudflare WAF Rules (Pro plan — future)
 
-```
+```text
 Rule 1: Block SQL injection attempts
   Expression: http.request.uri contains "' OR" OR http.request.uri contains "UNION SELECT"
   Action: Block
@@ -229,7 +229,7 @@ Rule 4: Allow Stripe webhooks from Stripe IPs only
 
 ### Single Instance (Now)
 
-```
+```text
 <project>.vercel.app      → Vercel (frontend, automatic edge)
 <service>.onrender.com    → Render (single Docker container, Frankfurt)
 (no custom domain, no Cloudflare proxy today)
@@ -237,7 +237,7 @@ Rule 4: Allow Stripe webhooks from Stripe IPs only
 
 ### Multi-Instance (Stage 2: 50K+ users)
 
-```
+```text
 api.nodbusiness.app → Cloudflare Load Balancer ($5/month)
                         ├── Oracle VM Johannesburg (primary)
                         ├── Hetzner CAX21 Falkenstein (secondary)
@@ -269,7 +269,7 @@ io.adapter(createAdapter(pubClient, subClient));
 
 ### Allowed Traffic (Current Stack)
 
-```
+```text
 Internet → Cloudflare:
   ✅ HTTPS (port 443) from anywhere
   ✅ HTTP (port 80) from anywhere — Cloudflare redirects to HTTPS
@@ -292,7 +292,7 @@ Oracle VM → External:
 
 ### Blocked Traffic
 
-```
+```text
 ❌ Direct HTTPS/HTTP to Oracle VM IP (blocked by security group — Cloudflare IPs only)
 ❌ Direct database access from internet (Supabase only accessible via TLS from backend)
 ❌ SSH from non-allowlisted IPs (Oracle security group)

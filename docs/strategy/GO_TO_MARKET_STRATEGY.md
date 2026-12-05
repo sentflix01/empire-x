@@ -47,7 +47,7 @@
 
 Every business that publishes a showroom brings their existing customers (WhatsApp contacts, Instagram followers, walk-ins) onto the platform. **The business IS the acquisition channel.**
 
-```
+```text
 1 Business publishes showroom
         │
         ▼

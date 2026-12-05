@@ -116,7 +116,7 @@ Target: 60–70% of support inquiries resolved at Tier 0 (no agent contact).
 > **subscriptions** (Chapa ETB, Stripe USD).
 
 **Scenario: Buyer says they paid but the order is still "awaiting payment"**
-```
+```text
 Investigation steps:
   1. Admin panel: order status (awaiting_payment / payment_reported / paid)
   2. Did the buyer press "I've paid" and upload a receipt?
@@ -133,7 +133,7 @@ Never promise a refund from Nodbusiness for an order.
 ```
 
 **Scenario: Buyer wants a refund for an order**
-```
+```text
   → Ask the buyer to request a return on the order; the seller approves
     (with the agreed amount) or rejects
   → The seller pays the refund directly to the buyer
@@ -141,7 +141,7 @@ Never promise a refund from Nodbusiness for an order.
 ```
 
 **Scenario: Business charged for a plan that did not activate**
-```
+```text
   1. Find the payment: subscription_payments (Chapa) or Stripe dashboard
   2. Check the webhook was received (webhook_events, backend logs)
   3. If paid but inactive → escalate to engineering to re-sync the plan
@@ -150,7 +150,7 @@ Never promise a refund from Nodbusiness for an order.
 
 ### 5.2 Account Issues
 **Scenario: User locked out of account**
-```
+```text
 Verification required: Email + phone OTP
 If MFA lost: Identity verification + 24-hour cooling period before account restored
 If account suspended: Explain reason, inform of appeal process
@@ -159,7 +159,7 @@ If account hacked: Follow account takeover protocol (see FRAUD_PREVENTION.md)
 
 ### 5.3 Seller Issues
 **Scenario: Seller says a buyer has not paid**
-```
+```text
   → Payments go straight to the seller's listed accounts; there are no payouts
   → Seller keeps the order in "awaiting payment", rejects a false report,
     or cancels; unpaid orders expire after 7 days
@@ -167,7 +167,7 @@ If account hacked: Follow account takeover protocol (see FRAUD_PREVENTION.md)
 ```
 
 **Scenario: Seller with a legacy wallet balance**
-```
+```text
   → Top-ups are retired; the seller can withdraw the balance (Wallet → Withdraw)
   → Escalate to Finance if a withdrawal shows as sent but not received
 ```
@@ -206,7 +206,7 @@ The Knowledge Base (KB) is the first line of support. It must be:
 - **Findable** — searchable, well-categorized
 
 ### KB Structure
-```
+```text
 Getting Started
   → Creating an account
   → Setting up your profile
@@ -245,7 +245,7 @@ Technical Help
 ```
 
 ### KB Update Protocol
-```
+```text
 Product ships a change → Support lead notified within 24 hours
 Support lead updates KB article → Published within 48 hours of product change
 Article reviewed for accuracy → Every 6 months

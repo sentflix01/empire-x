@@ -42,7 +42,7 @@
 
 ## 2. The Developer Flywheel
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │  1. BUILD                                                       │
 │  • Templates (showrooms, sections, themes)                     │
@@ -173,7 +173,7 @@
 
 ### 4.1 Onboarding Flow
 
-```
+```text
 SIGN UP → VERIFY EMAIL → CREATE APP → GET API KEYS → SANDBOX → PUBLISH
    │           │           │            │           │           │
    ▼           ▼           ▼            ▼           ▼           ▼
@@ -219,7 +219,7 @@ TOTAL: <10 minutes to first API call
 
 ### 5.2 Quality-Adjusted Revenue Share (PATENT 2)
 
-```
+```text
 Base Share: 70%
 Quality Multiplier = f(ratings, accessibility, performance, retention)
 
@@ -242,7 +242,7 @@ Range: 56% (low quality) → 84% (perfect quality)
 
 ### 5.1 Template Review Pipeline
 
-```
+```text
 SUBMIT → AUTOMATED CHECKS → MANUAL REVIEW → APPROVE/REJECT
    │              │                │              │
    ▼              ▼                ▼              ▼

@@ -50,7 +50,7 @@ A company's valuation is the agreed-upon price of the entire company at a specif
 When you raise investment, you negotiate this number. It determines how much equity
 you give away for the money you receive.
 
-```
+```text
 Basic formula:
   Post-money valuation = Pre-money valuation + Investment amount
   Equity sold (%) = Investment amount / Post-money valuation
@@ -72,7 +72,7 @@ There are three main methods investors use:
 
 For SaaS and platform businesses, investors apply a multiple to Annual Recurring Revenue (ARR):
 
-```
+```text
 Valuation = ARR × Revenue Multiple
 
 Revenue multiples by stage (unsourced rule-of-thumb ranges; cite a dated source
@@ -120,7 +120,7 @@ Not typically used at seed stage — too much uncertainty.
 
 ### Pre-Seed (Today)
 
-```
+```text
 Basis: Team quality + market size + product completion
 No revenue → narrative valuation
 
@@ -140,7 +140,7 @@ Equity sold:             5% – 20%
 
 ### Seed Round (After 1,000 MAU)
 
-```
+```text
 Milestones needed (owner to pick one milestone set; README.md says 1,000 MAU):
   → 1,000 MAU (README.md) — earlier drafts said 10,000 registered users
   → 500 published showrooms
@@ -154,7 +154,7 @@ Equity sold:         15% – 25%
 
 ### Series A (After $25K MRR)
 
-```
+```text
 Milestones needed:
   → $25,000+ MRR ($300,000 ARR)
   → 500+ paying customers
@@ -172,7 +172,7 @@ Equity sold:         15% – 25%
 
 Investors always ask: "How big is the market?"
 
-```
+```text
 TAM (Total Addressable Market) — global
   Small business website builder market:    $2.4B (2025)
   Online marketplace platform market:       $8.7B (2025)
@@ -194,7 +194,7 @@ SOM (Serviceable Obtainable Market) — what you can capture in 5 years
 
 ## 5. Unit Economics (What Investors Look For)
 
-```
+```text
 Customer Acquisition Cost (CAC):
   Marketing spend per new paying customer
   Target: < $30 per paying business (organic/referral model)
@@ -226,7 +226,7 @@ Monthly Churn (investors want < 5% for SaaS):
 
 ## 6. Dilution Table — Founder Ownership Over Time
 
-```
+```text
 Starting:
   Founder:  100%
 
@@ -261,7 +261,7 @@ After Employee Option Pool (10% reserved for team):
 
 ## 7. How to Increase Valuation Before Fundraising
 
-```
+```text
 Each of these adds $500K–$2M to your valuation argument:
 
 1. File provisional patents      → "Patent Pending" adds defensibility

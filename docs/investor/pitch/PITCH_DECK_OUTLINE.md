@@ -54,7 +54,7 @@
 
 **Question investor is thinking:** "What is this company?"
 
-```
+```text
 Content:
   • Company name: Nodbusiness
   • Tagline: "The Global Superapp — Social. Commerce. Services."
@@ -76,7 +76,7 @@ Design notes:
 
 **Question investor is thinking:** "Is this a real, painful problem?"
 
-```
+```text
 Content:
   • Headline: "Small businesses worldwide are invisible online"
 
@@ -98,7 +98,7 @@ Key message: The problem is real, large, and painful.
 
 **Question investor is thinking:** "Does this solution actually solve it?"
 
-```
+```text
 Content:
   • Headline: "Nodbusiness — Professional business presence in 10 minutes"
 
@@ -119,7 +119,7 @@ Key message: Simple to build. Easy to discover. Complete for users.
 
 **Question investor is thinking:** "Does this actually work?"
 
-```
+```text
 Content:
   • 3–4 key screenshots showing the product in action:
     1. Showroom builder (business view — creating a professional page)
@@ -138,7 +138,7 @@ Key message: This is real, it's built, and it works.
 
 **Question investor is thinking:** "Is this market big enough to matter?"
 
-```
+```text
 Content:
   • TAM: $24B — Global SMB website builder + marketplace platform market
   • SAM: $1.2B — Africa + diaspora digital tools addressable market
@@ -160,7 +160,7 @@ Key message: Massive market, fast growing, underserved by incumbents.
 
 **Question investor is thinking:** "How does this make money?"
 
-```
+```text
 Content:
   Headline: "Simple subscriptions; sellers keep 100% of their sales"
 
@@ -187,7 +187,7 @@ Key message: One live revenue stream; others are roadmap.
 
 **Question investor is thinking:** "Is anyone actually using this?"
 
-```
+```text
 Content:
   • Show your best numbers. Be honest about stage.
 
@@ -216,7 +216,7 @@ Key message: Early but moving fast. Here's the evidence.
 
 **Question investor is thinking:** "Why won't Shopify or Wix just copy this?"
 
-```
+```text
 Content:
   Headline: "Existing solutions don't serve this market"
 
@@ -244,7 +244,7 @@ Key message: We're not competing — we're creating a new category.
 
 **Question investor is thinking:** "How will you get users and customers?"
 
-```
+```text
 Content:
   Headline: "Phase 1: Network effect engine"
 
@@ -276,7 +276,7 @@ Key message: Organic growth in Phase 1. Paid acquisition scales in Phase 2.
 
 **Question investor is thinking:** "Can this team execute?"
 
-```
+```text
 Content:
   Headline: "The team that built and will scale Nodbusiness"
 
@@ -306,7 +306,7 @@ Key message: Right team for this market. Execution already proven.
 
 **Question investor is thinking:** "Do they understand their numbers?"
 
-```
+```text
 Content:
   3-year forecast (simple table):
 
@@ -334,7 +334,7 @@ Key message: Conservative projections, strong unit economics, clear path to $1M 
 
 **Question investor is thinking:** "What do they want from me?"
 
-```
+```text
 Content:
   Headline: "Raising $[X] to reach [milestone]"
 
@@ -364,7 +364,7 @@ Key message: Specific amount. Clear milestones. Ready to execute.
 
 ## Pitch Deck Design Rules
 
-```
+```text
 ✅ Maximum 12 slides (most investors spend < 3 minutes on a deck)
 ✅ One key message per slide
 ✅ Large visuals, minimal text (< 30 words per slide)

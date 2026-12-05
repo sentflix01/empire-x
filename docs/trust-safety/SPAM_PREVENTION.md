@@ -58,7 +58,7 @@
 
 ## 2. Multi-Layer Defense Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │ LAYER 1: PREVENTION (At Source)                                 │
 ├─────────────────────────────────────────────────────────────────┤
@@ -323,7 +323,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 
 ### 6.1 Spam Surge Response
 
-```
+```text
 1. DETECT: Alert (spam rate >2x baseline)
 2. TRIAGE: Identify vector (accounts, content, channel)
 3. MITIGATE:
@@ -338,7 +338,7 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 
 ### 6.2 Referral Abuse Surge
 
-```
+```text
 1. DETECT: Referral credit spike, new account cluster
 2. ANALYZE: Referral graph, device/IP clusters, action patterns
 3. MITIGATE:

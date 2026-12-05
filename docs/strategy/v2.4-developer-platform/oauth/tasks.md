@@ -65,7 +65,7 @@ This is exactly how "Login with Google" / "Login with Apple" works.
 
 - [ ] Create `backend/routes/oauth.ts`:
 
-  ```
+  ```text
   GET  /oauth/authorize
     Params: client_id, redirect_uri, scope, state, response_type=code
     Shows: Nodbusiness consent screen ("App X wants access to your profile")

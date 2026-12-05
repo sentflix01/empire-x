@@ -14,7 +14,7 @@
 
 ## Dashboard Layout (Global Standard)
 
-```
+```text
 ┌─────────────────────────────┐
 │   💰 Your Balance           │  ← Card with gradient bg
 │   ETB 12,500.00             │  ← Large balance display

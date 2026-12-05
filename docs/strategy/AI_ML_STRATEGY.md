@@ -46,7 +46,7 @@
 - **Competition Signals:** Category density, price dispersion, substitute availability, feature overlap
 
 **Model:** Gradient Boosting (XGBoost) with multi-objective optimization:
-```
+```text
 Price = f(Demand, Quality, Competition) to argmax Revenue
 Subject to: Price >= floor, Price <= ceiling, Fairness constraints
 ```
@@ -82,7 +82,7 @@ Subject to: Price >= floor, Price <= ceiling, Fairness constraints
 > no-funds-held model. The owner must pick one design before any filing.
 
 **Formula:**
-```
+```text
 Quality Score = 0.30 * Rating_Norm + 0.25 * Accessibility_Norm + 0.25 * Performance_Norm + 0.20 * Retention_Norm
 
 Final Revenue Share = Base Share * (0.8 + 0.4 * Quality_Score)
@@ -194,7 +194,7 @@ Base Share = 70%
 
 ### 4.1 Pipeline Architecture
 
-```
+```text
 FEATURE STORE -> TRAINING PIPELINE -> REGISTRY (MLflow) -> SERVING (Triton/FastAPI)
      |                |                   |                  |
      v                v                   v                  v

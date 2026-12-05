@@ -258,7 +258,7 @@ The table below shows global patterns with Ethiopia as the reference launch mark
 
 ### Seller Journey: First Sale (30-minute path)
 
-```
+```text
 Discovers Nodbusiness via referral link / social media / workshop
     ↓
 Registers (email or phone + OTP)
@@ -286,7 +286,7 @@ Seller tells others: "It's like having a real shop online"
 
 ### Buyer Journey: Purchase Flow
 
-```
+```text
 Opens Nodbusiness → browses Marketplace or Feed
     ↓
 Finds product → views photos, description, seller profile, reviews

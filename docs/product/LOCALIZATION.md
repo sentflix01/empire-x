@@ -67,7 +67,7 @@ Nodbusiness displays prices in the user's preferred currency where possible.
 
 ### File Structure
 All translation strings live in `frontend-next/locales/`:
-```
+```text
 locales/
   en.json   ← English (complete; the fallback)
   am.json   ← Amharic (partial)
@@ -88,7 +88,7 @@ Each file is one flat-namespace JSON object with nested keys (for example `nav.h
 4. If Amharic or other locale string is not yet translated, it falls back to English automatically
 
 ### Translation Process
-```
+```text
 Developer adds the English string to locales/en.json
     ↓
 npm run language:export   (same pull request; updates language/<language>.xlsx)

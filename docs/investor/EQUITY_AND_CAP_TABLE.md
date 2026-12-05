@@ -76,7 +76,7 @@ Investors will inspect this document in detail before investing. It must be:
 
 ### At Incorporation (Today)
 
-```
+```text
 Total authorized shares: 10,000,000
 Issued and outstanding: 8,000,000 (reserve 2M for future issuances)
 
@@ -93,7 +93,7 @@ If solo founder:
 Even as a founder, implement a 4-year vesting schedule on your own shares.
 This protects investors (and you) if a co-founder leaves early.
 
-```
+```text
 Standard founder vesting:
   Total shares: 7,000,000
   Vesting period: 4 years
@@ -124,7 +124,7 @@ Create a 10% option pool before raising any money.
 Why before? Investors require a pool, and creating it after dilutes THEM.
 Creating it before dilutes only the founders.
 
-```
+```text
 New shares issued for pool: 889,000
 (To create 10% post-creation: 8,000,000 / 0.90 - 8,000,000 = 889,000)
 ```
@@ -139,7 +139,7 @@ New shares issued for pool: 889,000
 
 ### After Pre-Seed Round ($100K at $1M pre-money)
 
-```
+```text
 Pre-money valuation: $1,000,000
 Investment: $100,000
 Post-money: $1,100,000
@@ -159,7 +159,7 @@ Check: $100K / $1.1M post-money = 9.09%, and 888,900 / 9,777,900 = 9.09%.
 
 ### After Seed Round ($1M at $4M pre-money)
 
-```
+```text
 Pre-money valuation: $4,000,000
 Investment: $1,000,000
 Post-money: $5,000,000
@@ -181,7 +181,7 @@ to keep the arithmetic visible — it would lower every existing holder further.
 
 ### After Series A ($4M at $12M pre-money)
 
-```
+```text
 Equity sold: 25%
 New shares: 12,222,375 / 0.75 × 0.25 = 4,074,125
 Founder post-Series A: ~49% (before any pool top-up)
@@ -203,7 +203,7 @@ Founder post-Series A: ~49% (before any pool top-up)
 SAFE (Simple Agreement for Future Equity) is the most common pre-seed instrument.
 It is NOT equity yet — it is a promise to convert to equity in the future.
 
-```
+```text
 How it works:
   1. Investor gives you $50,000 now
   2. No shares are issued yet
@@ -240,7 +240,7 @@ Example SAFE conversion:
 
 ## 6. Employee Stock Options (ESOP) — How to Grant
 
-```
+```text
 Standard option grant process:
 
 1. Board approves the option pool (done at incorporation)
@@ -267,7 +267,7 @@ Be honest with employees about this.
 
 When the company is acquired, who gets paid first?
 
-```
+```text
 Scenario: Company acquired for $3,000,000
 (Less than the $4,000,000 seed round valuation — a "down exit")
 

@@ -30,7 +30,7 @@
 - **User reports** — Telegram/WhatsApp from users
 
 ### Step 2: Communicate (< 10 min)
-```
+```text
 Post to team Telegram ("Nodbusiness Incidents"):
 "🔴 SEV-1 INCIDENT — [service] is down as of [time].
 Investigating. Will update in 30 min."
@@ -90,7 +90,7 @@ WHERE state = 'idle'
 - Expected recovery: push to `main` → Render auto-deploys in ~3–5 minutes
 
 ### Step 5: Resolve & Document
-```
+```text
 Post to team Telegram:
 "✅ SEV-1 RESOLVED — [service] restored at [time].
 Root cause: [cause].

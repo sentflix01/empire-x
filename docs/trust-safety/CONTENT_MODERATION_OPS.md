@@ -66,7 +66,7 @@
 
 Planned design — would run before content is stored or displayed:
 
-```
+```text
 Image content:
   → PhotoDNA / Microsoft Azure Content Moderator → CSAM detection
   → ML nudity/adult content classifier (confidence threshold: 95% for auto-block)
@@ -94,7 +94,7 @@ Link content:
 ### Layer 2 — User Reporting (asynchronous, within SLA)
 Any user can report any content:
 
-```
+```text
 Report flow:
   1. User taps "Report" on post/profile/listing/message
   2. User selects reason from list
@@ -124,7 +124,7 @@ Moderators review:
 
 When reviewing a piece of content, the moderator answers:
 
-```
+```text
 Decision Tree:
 1. Does this content violate any rule in the Community Standards?
    YES → proceed to step 2
@@ -175,7 +175,7 @@ Decision Tree:
 - Regular training refreshes (monthly)
 
 ### Moderator Guidelines
-```
+```text
 Every moderator must:
   □ Complete full training before reviewing live content
   □ Pass certification on Community Standards
@@ -198,7 +198,7 @@ Content moderators are exposed to harmful content. Required protections:
 
 ## 5. Content Appeals Process
 
-```
+```text
 User receives enforcement action (content removed / account restricted)
   ↓
 User can appeal within 30 days via in-app form
@@ -222,7 +222,7 @@ No further appeals after second review.
 
 For users claiming their copyrighted content is on the platform:
 
-```
+```text
 Step 1: Claimant submits takedown notice to the legal contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) with:
   → Identification of the copyrighted work
   → Location of the infringing content (URL)

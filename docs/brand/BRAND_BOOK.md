@@ -28,7 +28,7 @@
 ### Name
 **Nodbusiness** — one word, no spaces, no hyphens.
 
-```
+```text
 ✅ Nodbusiness
 ✅ NODBUSINESS (in all-caps contexts only)
 ❌ NodeBusiness
@@ -51,7 +51,7 @@ a way to reach customers, and a community to grow with — regardless of their
 size, location, or technical ability.
 
 ### Brand Personality
-```
+```text
 Ambitious      — We think big. Global from day one.
 Warm           — We care about the people behind every business.
 Direct         — We say what we mean, simply and clearly.
@@ -69,7 +69,7 @@ Enabling       — We give people tools, not limitations.
 - File: `frontend-next/public/brand/nodbusiness-logo-v3.svg` (white version `nodbusiness-logo-white-v3.svg`; icon-only `nodbusiness-icon-v3.svg`)
 
 ### Logo Variations
-```
+```yaml
 Icon:        Mark on a blue tile/disc — favicon, app icon, avatar, small spaces
 Wordmark:    "N" + globe + "dbusiness" — headers, marketing
 White:       Wordmark for dark backgrounds
@@ -81,7 +81,7 @@ Minimum clear space around logo = height of one briefcase node of the mark on al
 Never place text, icons, or images inside the clear space.
 
 ### Logo Don'ts
-```
+```text
 ❌ Rotate the logo
 ❌ Stretch or distort the logo
 ❌ Change the logo colours (white on brand blue; see `COLOR_SYSTEM.md`)
@@ -91,7 +91,7 @@ Never place text, icons, or images inside the clear space.
 ```
 
 ### Logo files (all in `frontend-next/public/`)
-```
+```text
 brand/nodbusiness-icon-v3.svg                ← Icon (vector master, drawn by scripts/brand/build-logo.mjs)
 brand/nodbusiness-icon-on-blue-v3.svg        ← Icon with a white ring, for blue backgrounds
 brand/nodbusiness-icon-small-v3.svg          ← 24 px and below (also -on-blue-small)
@@ -145,7 +145,7 @@ font-family-mono: 'Fira Code', 'JetBrains Mono', 'Cascadia Code', monospace;
 ```
 
 ### Typography Rules
-```
+```text
 ✅ Minimum body font size: 14px
 ✅ Minimum input font size: 16px (prevents iOS zoom on focus)
 ✅ Line height for body: 1.5–1.625 (leading-relaxed in Tailwind)
@@ -162,7 +162,7 @@ font-family-mono: 'Fira Code', 'JetBrains Mono', 'Cascadia Code', monospace;
 ### Icon Library
 **Lucide React** — the only icon library used across all Nodbusiness products.
 
-```
+```text
 Why Lucide:
   → Consistent stroke weight (2px)
   → Clean, minimal, internationally recognizable
@@ -189,7 +189,7 @@ in `frontend-next/public/brand/`.
 ## 6. Spacing & Layout
 
 ### Spacing Scale (Tailwind)
-```
+```text
 4px   (gap-1)  — Between icon and label
 8px   (gap-2)  — Tight element groups
 12px  (gap-3)  — Related list items
@@ -203,7 +203,7 @@ in `frontend-next/public/brand/`.
 ### Border Radius
 
 > Actual values: [TYPOGRAPHY.md](TYPOGRAPHY.md) (`rounded-sm` 10px, `rounded-md` 12px, `rounded-lg` 14px).
-```
+```text
 2px   (rounded-sm)   — Small tags, chips
 6px   (rounded-md)   — Inputs, buttons
 8px   (rounded-lg)   — Small cards
@@ -213,7 +213,7 @@ in `frontend-next/public/brand/`.
 ```
 
 ### Elevation (Shadows)
-```
+```text
 shadow-sm   — Cards in a flat context
 shadow-md   — Elevated cards, dropdowns
 shadow-lg   — Modals, sheets
@@ -225,7 +225,7 @@ shadow-xl   — Hero elements, feature spotlights
 ## 7. Photography & Imagery Style
 
 ### Do Use
-```
+```text
 ✅ Real people — not stock-photo-perfect models
 ✅ Diverse representations — all ethnicities, ages, body types
 ✅ Business contexts — people working, creating, building
@@ -235,7 +235,7 @@ shadow-xl   — Hero elements, feature spotlights
 ```
 
 ### Do Not Use
-```
+```text
 ❌ Generic stock photography with obvious staged setups
 ❌ Images that represent only one culture or geography
 ❌ Overly polished, unrealistic lifestyle imagery
@@ -254,7 +254,7 @@ background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.6) 100%);
 ## 8. Motion & Animation
 
 ### Principles
-```
+```text
 Purposeful — Animation should guide attention, not distract
 Swift      — Transitions: 150–300ms (never over 500ms for UI)
 Natural    — Use ease-in-out curves, not linear
@@ -285,7 +285,7 @@ transition: opacity 300ms ease-in;
 ## 9. Accessibility in Brand
 
 All brand materials must meet **WCAG 2.1 AA** minimum:
-```
+```text
 Text contrast ratio:       4.5:1 minimum (body text)
 Large text contrast ratio: 3:1 minimum (headings 18px+)
 Focus indicators:          Visible on all interactive elements
@@ -293,7 +293,7 @@ Alt text:                  Required on all brand images
 ```
 
 ### Color Contrast Check
-```
+```text
 White (#fff) on Blue (#2563eb):    5.17:1 ✅ AA   (measured 2026-11-07; was listed as 5.9:1)
 Blue (#2563eb) on page (#f7f7f7):  4.82:1 ✅ AA
 White (#fff) on Violet (#7c3aed):  5.70:1 ✅ AA

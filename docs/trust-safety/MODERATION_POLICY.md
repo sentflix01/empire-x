@@ -170,7 +170,7 @@ Applies to all UGC on the Platform:
 
 ### 4.2 Decision Flow
 
-```
+```text
 CONTENT DETECTED
        │
        ▼
@@ -212,7 +212,7 @@ AUTO-CLASSIFY (AI confidence >95%)
 
 ### 4.2 Appeal Process
 
-```
+```text
 USER SUBMITS APPEAL (Portal/Email)
        │
        ▼

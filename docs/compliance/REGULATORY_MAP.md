@@ -195,7 +195,7 @@ Color-coded risk level: 🟢 Low complexity | 🟡 Medium complexity | 🔴 High
 Phase the compliance work in order of market entry:
 
 ### Launch Phase (global online, no employees)
-```
+```text
 Priority 1 (do now):
   □ GDPR compliance (largest user base, highest fines)
   □ Stripe terms compliance (payment partner requirements)
@@ -217,7 +217,7 @@ Priority 3 (before Series A):
 
 ### Expansion Phase (employees in-country)
 Before hiring any local employee:
-```
+```text
   □ Legal entity registered in that country
   □ Local employment law reviewed
   □ Local payroll/HR system set up

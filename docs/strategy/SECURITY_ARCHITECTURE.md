@@ -183,7 +183,7 @@ Content-Security-Policy:
 
 ### 6.2 Gateway Architecture
 
-```
+```text
 Tenant Request
      │
      ▼
@@ -351,7 +351,7 @@ Tenant Request
 
 ### 10.2 Incident Flow
 
-```
+```text
 DETECT (Alert / User Report / Manual)
     │
     ▼
@@ -410,7 +410,7 @@ ACTION ITEMS (Tickets + Owner + Due Date)
 
 ## 13. Security Checklist (Per Release)
 
-```
+```text
 PRE-RELEASE SECURITY GATE
 ────────────────────────────────────────
 ☐ All PRs: CI green (npm audit, gitleaks, tests); Dependabot alerts triaged

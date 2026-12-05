@@ -27,7 +27,7 @@ All data lives in **external managed services** — not on the Render server. Th
 
 **Recovery steps:**
 
-```
+```text
 1. Check Render dashboard
    → https://dashboard.render.com → nodbusiness-backend → Events
    → Look for crash logs or OOM (out of memory)
@@ -60,7 +60,7 @@ All data lives in **external managed services** — not on the Render server. Th
 
 **Recovery steps:**
 
-```
+```text
 1. Check Vercel deployment status
    → https://vercel.com → nodbusiness → Deployments
    → Look for failed deployment
@@ -86,7 +86,7 @@ All data lives in **external managed services** — not on the Render server. Th
 
 Free tier projects pause after 1 week of no activity.
 
-```
+```text
 1. Go to https://supabase.com → your project
 2. Click "Restore project" button
 3. Wait 2-3 minutes for project to resume
@@ -97,7 +97,7 @@ Prevention: `supabase-keepalive.yml` GitHub Actions workflow runs every 5 days (
 
 **Sub-scenario B: Wrong DATABASE_URL**
 
-```
+```text
 1. Go to Supabase → Settings → Database → Connection string
 2. Select "Transaction mode" (pooler, port 6543)
 3. Copy the URL and replace [YOUR-PASSWORD] with your actual password
@@ -108,7 +108,7 @@ Prevention: `supabase-keepalive.yml` GitHub Actions workflow runs every 5 days (
 **Sub-scenario C: Database data loss (unlikely — Supabase manages durability)**
 
 Supabase Pro includes Point-in-Time Recovery. On free tier:
-```
+```text
 1. Go to Supabase → Storage → Backups (if any)
 2. Or restore from backup file in backend/backups/ (if local backup ran)
 3. Re-run migrations: node db/migrate-all.js
@@ -130,7 +130,7 @@ Supabase Pro includes Point-in-Time Recovery. On free tier:
 
 **Recovery steps:**
 
-```
+```text
 Option A — Wait for daily reset
    → Upstash free tier resets at midnight UTC (500K/day limit)
    → No action needed
@@ -160,7 +160,7 @@ fallback (`backend/utils/mailer.ts`). Check `/health` first to know which one is
 
 **Recovery steps:**
 
-```
+```text
 1. SMTP (current): check the mail provider's status and the SMTP_* credentials
    in Render; app passwords are often revoked after a password change
 2. Resend (if configured): check https://status.resend.com. If quota exceeded (3K/month limit):
@@ -181,7 +181,7 @@ fallback (`backend/utils/mailer.ts`). Check `/health` first to know which one is
 
 **Recovery steps:**
 
-```
+```text
 1. Check Supabase Storage bucket
    → supabase.com → your project → Storage
    → Verify "uploads" bucket exists and is public
@@ -209,7 +209,7 @@ fallback (`backend/utils/mailer.ts`). Check `/health` first to know which one is
 
 **Recovery steps:**
 
-```
+```text
 1. Check OAuth client in Google Cloud Console
    → console.cloud.google.com → APIs → Credentials → your client
 
@@ -239,7 +239,7 @@ If everything is broken and needs to be rebuilt from scratch:
 
 **Time estimate: ~30 minutes**
 
-```
+```text
 Step 1 (5 min): Create new Render service
    → dashboard.render.com → New → Web Service
    → Connect sentflix01/empire-x

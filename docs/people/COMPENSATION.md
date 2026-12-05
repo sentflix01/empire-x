@@ -29,7 +29,7 @@
 
 ## 1. Compensation Philosophy
 
-```
+```text
 Principle 1: Pay market rate — we do not underpay and expect loyalty
 Principle 2: Equity for everyone — every full-time employee gets meaningful equity
 Principle 3: Transparent bands — no salary secrets within the team
@@ -60,14 +60,14 @@ Remote hires based in EU/US: market rate for their geography.
 ## 3. Equity Structure
 
 ### Option Pool (ESOP)
-```
+```text
 Phase 1: 10% option pool
 Phase 2: Top up to 15% before seed round
 Phase 3: Top up to 18% before Series A
 ```
 
 ### Vesting Schedule (Standard)
-```
+```text
 Duration: 4 years
 Cliff: 1 year (25% vests after 12 months)
 After cliff: Monthly vesting (1/36th per month for 36 months)
@@ -93,7 +93,7 @@ Total: 100% vested at 4 years
 
 ## 4. Option Exercise
 
-```
+```text
 Strike price: Fair Market Value (FMV) at time of grant
   → Early stage (pre-revenue): typically $0.001–$0.01/share
   → Post-seed: set by 409A valuation (US) or equivalent
@@ -115,7 +115,7 @@ and many top companies use extended windows.
 ## 5. Benefits
 
 ### All Employees
-```
+```text
 → 20 days paid leave per year
 → All national public holidays
 → 3 months paid parental leave (all genders)
@@ -125,7 +125,7 @@ and many top companies use extended windows.
 ```
 
 ### Additional for Senior+ and C-Suite
-```
+```text
 → Additional equity refresh grants every 2 years
 → Conference attendance budget: $2,000/year
 → Executive coaching: $3,000/year
@@ -135,7 +135,7 @@ and many top companies use extended windows.
 
 ## 6. Pay Equity Process
 
-```
+```text
 Annual process (every January):
   1. HR/Ops pulls all salaries anonymized by level
   2. Compare across gender, nationality, location (for same-location hires)

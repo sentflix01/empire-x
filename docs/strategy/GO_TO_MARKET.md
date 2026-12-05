@@ -100,7 +100,7 @@ This scarcity creates desire. People want what they cannot freely have.
 
 ### Phase 1 Growth Mechanics
 
-```
+```text
 1. Referral Program
    Every user gets a referral code.
    Refer 3 users → unlock early access to new features.
@@ -156,7 +156,7 @@ professional, unique showrooms.
 **Pricing:** fixed plan prices from `backend/lib/subscriptionPlans.ts`
 (the earlier AI-adjusted ~$19/$49/$99 design was not built and is retired).
 
-```
+```text
 No free business tier: an unsubscribed draft showroom is deleted after 3 days.
 
 Normal  — ETB 100/month (USD $1)    Entry plan
@@ -175,7 +175,7 @@ This is exactly how Telegram Mini Apps and the Shopify App Store work.
 
 **How it works:**
 
-```
+```text
 Developer creates a template
     ↓
 Submits for review (quality check: mobile, accessibility, brand)
@@ -241,7 +241,7 @@ Businesses can pay to appear:
 
 This is low-friction revenue — businesses already on the platform, spending extra for visibility.
 
-```
+```text
 Category Featured (monthly): $29/month
 City-wide Featured (monthly): $99/month
 Feed Promoted Post (per post): $9–$49 (AI-priced by estimated reach)
@@ -324,7 +324,7 @@ who built great templates in Phase 2 now have a massive new distribution channel
 
 ## Revenue Model Summary
 
-```
+```text
 Phase 1 Revenue: $0 (investment phase)
     Free forever for early users — build the network
 
@@ -344,7 +344,7 @@ Phase 3 Revenue: Scale subscriptions across markets
 
 What makes Nodbusiness's position defensible long-term:
 
-```
+```text
 1. Network Effect
    More businesses → more users → more value → more businesses
    Each phase multiplies this effect.
@@ -394,7 +394,7 @@ Do NOT move to the next phase until these are met:
 
 ## Affiliate & Referral Engine (All Phases)
 
-```
+```text
 User refers a new user:
   → Both get 20 points ($0.20 value)
 

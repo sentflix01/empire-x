@@ -10,7 +10,7 @@
 
 ## What you will have at the end
 
-```
+```text
 Internet
     │
     ├── Vercel (Next.js frontend)
@@ -47,7 +47,7 @@ Generate each value with the command shown, save it in a password manager **befo
 
 > **Security note (2026-10-15):** earlier versions of this guide and of `DEPLOYMENT_VARIABLES.md` published concrete values for these secrets. They remain in git history. If any of them was ever used in an environment, rotate it (new JWT_SECRET signs everyone out; a new EXTERNAL_API_ENCRYPTION_KEY requires re-entering stored external-API credentials; new VAPID keys require users to re-enable push).
 
-```
+```bash
 JWT_SECRET=<generate: node -e "console.log(require('crypto').randomBytes(64).toString('hex'))">
 
 EXTERNAL_API_ENCRYPTION_KEY=<generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
@@ -86,11 +86,11 @@ VAPID_EMAIL=mailto:admin@yourdomain.com
 **URL A — Direct connection (for migrations and pg_dump):**
 - Toggle Connection pooling to **OFF**
 - Copy the URI — it looks like:
-  ```
+  ```text
   postgresql://postgres:[YOUR_PASSWORD]@db.XXXXXXXX.supabase.co:5432/postgres?sslmode=require
   ```
 - Add `&channel_binding=require` to the end:
-  ```
+  ```text
   postgresql://postgres:[YOUR_PASSWORD]@db.XXXXXXXX.supabase.co:5432/postgres?sslmode=require&channel_binding=require
   ```
 - **Label this: `DATABASE_DIRECT_URL`** — save in password manager
@@ -99,7 +99,7 @@ VAPID_EMAIL=mailto:admin@yourdomain.com
 - Toggle Connection pooling to **ON**
 - Select **Transaction** mode
 - Copy the URI — it looks like:
-  ```
+  ```text
   postgresql://postgres.XXXXXXXX:[YOUR_PASSWORD]@aws-0-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require
   ```
 - **Label this: `DATABASE_URL`** — save in password manager
@@ -145,7 +145,7 @@ Expected output: `Tables created: 50` (or higher)
 2. Click **Connect** tab
 3. Under **ioredis** section, copy the connection URL — it starts with `rediss://`
 4. It looks like:
-   ```
+   ```text
    rediss://default:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX@eu1-XXXXX.upstash.io:6380
    ```
 5. **Label this: `REDIS_URL`** — save in password manager
@@ -229,7 +229,7 @@ Provider order: [ENVIRONMENT_VARIABLES.md § Email](../operations/ENVIRONMENT_VA
 In Render → your service → **Environment** tab, add the backend variables listed in [ENVIRONMENT_VARIABLES.md](../operations/ENVIRONMENT_VARIABLES.md).
 
 **Minimum required to start:**
-```
+```text
 NODE_ENV         = production
 DATABASE_URL     = <Supabase pooler URL, port 6543>
 JWT_SECRET       = <generate: node -e "console.log(require('crypto').randomBytes(64).toString('hex'))">
@@ -255,12 +255,12 @@ SUPABASE_URL, SUPABASE_STORAGE_KEY, SUPABASE_BUCKET, RECEIPTS_SUPABASE_BUCKET   
 2. **APIs & Services** → **Credentials** → **+ Create Credentials** → **OAuth 2.0 Client IDs**
 3. Application type: **Web application**, Name: `Nodbusiness Dev`
 4. **Authorized JavaScript origins:**
-   ```
+   ```text
    https://nodbusiness.vercel.app
    http://localhost:3002
    ```
 5. **Authorized redirect URIs:**
-   ```
+   ```text
    https://nodbusiness.vercel.app/auth/google/callback
    http://localhost:3002/auth/google/callback
    ```
@@ -312,7 +312,7 @@ Go to https://vercel.com → **Sign up** → **Continue with GitHub**
 
 ### Step 10.3 — Add environment variables
 
-```
+```text
 NEXT_PUBLIC_API_BASE_URL         = https://nodbusiness-backend-9psf.onrender.com
 NEXT_PUBLIC_APP_URL              = https://nodbusiness.vercel.app
 NEXT_PUBLIC_GOOGLE_CLIENT_ID     = <same as backend GOOGLE_CLIENT_ID>
@@ -375,7 +375,7 @@ Work through this flow to confirm everything works:
 Placeholders only. Keep the real values in a password manager or the provider
 dashboards; never write them, or parts of them, into this file.
 
-```
+```text
 RENDER_BACKEND_URL       = https://<backend-host>.onrender.com
 VERCEL_FRONTEND_URL      = https://nodbusiness.vercel.app
 DATABASE_DIRECT_URL      = postgresql://postgres:[PASS]@db.XXX.supabase.co:5432/postgres?sslmode=require
@@ -413,7 +413,7 @@ VERCEL_TOKEN             =
 | CORS error | `FRONTEND_URL` mismatch | Ensure Render `FRONTEND_URL` exactly matches Vercel URL |
 | Vercel build fails | Missing `NEXT_PUBLIC_*` var | Add missing var in Vercel → Settings → Environment Variables |
 | Supabase pauses | 7 days inactivity | `supabase-keepalive.yml` cron handles this automatically |
-   ```
+   ```text
    https://pub-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX.r2.dev
    ```
 5. **Label this: `R2_PUBLIC_URL`** — save in password manager

@@ -31,7 +31,7 @@
 
 ## 1. Competitive Landscape Map
 
-```
+```text
                            HIGH SOCIAL
                                   ▲
                                   │

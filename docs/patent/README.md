@@ -28,7 +28,7 @@
 
 ## Folder Structure
 
-```
+```text
 docs/patent/
 │
 ├── README.md                          ← This file. Overview and index.

@@ -45,21 +45,21 @@
 ## 1. Recommended Corporate Structure
 
 ### Phase 1 (Pre-seed / Bootstrap)
-```
+```text
 Nodbusiness Technologies [Country of Incorporation]
   └── Operating Entity (single company)
       All revenue, IP, employees in one entity
 ```
 
 ### Phase 2 (Post-seed / Series A)
-```
+```text
 Nodbusiness Technologies Inc. (Delaware, USA)  ← Holding Company + IP Owner
   └── Nodbusiness Technologies Ltd. (UK or Singapore)  ← EMEA/APAC Operating Company
   └── Nodbusiness Technologies PLC (Ethiopia or home country)  ← Africa/MENA Operations
 ```
 
 ### Phase 3 (Global expansion)
-```
+```text
 Nodbusiness Technologies Inc. (Delaware)  ← Global HQ + IP holder
   └── EU Entity (Ireland or Estonia) ← EU data compliance, VAT registration
   └── Asia-Pacific Entity (Singapore)  ← APAC hub, favorable tax rates
@@ -88,7 +88,7 @@ Delaware is the global standard for tech startups because:
 ## 3. Tax Obligations by Entity Type
 
 ### 3.1 Delaware C-Corp (USA)
-```
+```text
 Federal corporate income tax:    21% on US-sourced profits
 State tax (Delaware):            0% on income from outside Delaware
 Payroll taxes:                   Required if US employees on payroll
@@ -99,7 +99,7 @@ Annual franchise tax:            ~$400–$200,000 (based on share structure — 
 **Key rule:** A Delaware holding company with no US employees and no US revenue may owe minimal US tax. Work with a US CPA to confirm.
 
 ### 3.2 UK LTD
-```
+```text
 Corporation tax:                 25% (2023+) on UK profits
 VAT:                             20% (UK-established: register above £90,000 since April 2024; an overseas business selling digital services to UK consumers registers from the first sale)
 PAYE:                            Employer payroll tax for UK employees
@@ -107,7 +107,7 @@ R&D tax relief:                  Merged R&D expenditure credit (20%) since April
 ```
 
 ### 3.3 Singapore PTE LTD
-```
+```text
 Corporate income tax:            17% headline rate
 Effective rate (startup):        ~8–13% after startup exemptions
 GST:                             9% (register when revenue > SGD 1M)
@@ -117,7 +117,7 @@ No withholding tax on dividends: Dividends to holding company tax-free
 Singapore is highly recommended for the APAC (Asia-Pacific) entity.
 
 ### 3.4 Irish LTD (EU)
-```
+```text
 Corporate income tax:            12.5% on trading income
 R&D credit:                      30% credit (cash refundable; rate raised from 25% in 2024)
 IP box regime:                   Knowledge Development Box: 10% on qualifying IP income (since October 2023)
@@ -125,7 +125,7 @@ VAT:                             23% standard (must register for EU VAT)
 ```
 
 ### 3.5 Dubai DIFC / Freezone
-```
+```text
 Corporate income tax:            0% (freezone companies with qualifying income)
 VAT:                             5% (UAE standard)
 No personal income tax:          0% for employees
@@ -237,7 +237,7 @@ Nodbusiness's engineering work likely qualifies for R&D tax credits in multiple 
 
 ## 9. Immediate Actions
 
-```
+```text
 Priority 1 (Before first investor):
   □ Incorporate Delaware C-Corp
   □ Transfer IP from founder to Delaware entity

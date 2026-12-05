@@ -88,7 +88,7 @@ This window works for:
 Team members choose their own schedule outside core hours.
 
 ### Expected Availability
-```
+```text
 Engineers:     Core hours + flexible (own schedule for deep work)
 Support:       Rotating schedule covering time zones (separate rota)
 CEO/Management: Core hours + async response within 4 hours generally
@@ -160,7 +160,7 @@ CEO/Management: Core hours + async response within 4 hours generally
 ## 6. Equipment and Home Office
 
 ### Provided by Nodbusiness
-```
+```text
 Engineer:        Laptop (up to $2,000 for MacBook Pro or equivalent)
 All team:        Headset / earbuds for video calls (up to $100)
 All team:        Webcam if laptop camera is inadequate (up to $80)
@@ -184,7 +184,7 @@ Setup allowance: One-time $500 for desk, chair, or home office setup
 
 All team members must:
 
-```
+```text
 □ Use a Nodbusiness-provided or approved device for work (no personal devices for code access)
 □ Enable full disk encryption on their work machine
 □ Use MFA (Multi-Factor Authentication) on all company accounts

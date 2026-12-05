@@ -69,7 +69,7 @@
 
 ### 2.2 Incident Flow
 
-```
+```text
 1. DETECT (Alert / User Report / Manual Discovery)
     • Sentry alert / UptimeRobot email / Telegram deploy alert / User report / Manual
     
@@ -109,7 +109,7 @@
 ### 2.3 Communication Templates
 
 **Internal (Slack #incidents):**
-```
+```text
 SEV-1: Payment processing down
 Incident Commander: @sre-lead
 Scribe: @backend-dev
@@ -120,7 +120,7 @@ Next update: 14:45 UTC
 ```
 
 **Customer (In-app banner + Status Page):**
-```
+```text
 We're experiencing issues with payments. Our team is investigating.
 Some transactions may fail. We'll update here every 15 minutes.
 Status page: status.nodbusiness.app
@@ -150,7 +150,7 @@ Status page: status.nodbusiness.app
 
 ### 3.3 Escalation Path
 
-```
+```text
 SEV-1: On-call (15 min) → SRE Lead (30 min) → Founder (1 hour) → Legal (if data breach)
 SEV-2: On-call (1 hour) → SRE Lead (2 hours) → Backend Lead (4 hours)
 SEV-3: On-call (4 hours) → Team lead (next business day)
@@ -162,7 +162,7 @@ SEV-3: On-call (4 hours) → Team lead (next business day)
 
 ### 4.1 Pre-Deploy Checklist
 
-```
+```text
 PRE-DEPLOY GATE
 ☐ All PRs: CI green (tsc, eslint, jest, vitest, playwright)
 ☐ No new HIGH/CRITICAL CVEs (`npm audit --audit-level=high` in CI)
@@ -176,7 +176,7 @@ PRE-DEPLOY GATE
 
 ### 4.2 Deploy Process
 
-```
+```text
 1. Merge to main → CI runs (blocking)
 2. CI green → workflow_run triggers deploy
 3. Render deploy hook (BE) + Vercel CLI deploy (FE)

@@ -44,7 +44,7 @@ startBackupSchedule();  // Checks hourly, runs once per day
 `pg_dump` cannot use the Supabase transaction pooler (port 6543). It requires a **direct connection** (port 5432). The backup script automatically converts pooler URLs to direct connections.
 
 **Automatic conversion (in `stripPgbouncerParam`):**
-```
+```text
 postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres
               ↓ automatically converted to ↓
 postgresql://postgres:PASS@db.your-project-ref.supabase.co:5432/postgres
@@ -71,7 +71,7 @@ RUN apk add --no-cache postgresql-client
 1. Cloudflare dashboard → R2 → create a bucket, e.g. `nodbusiness-db-backups`. Leave public access **off** (no r2.dev URL, no custom domain).
 2. Create an R2 API token with Object Read & Write on **that bucket only**.
 3. Set on the backend service:
-```
+```bash
 BACKUP_R2_BUCKET_NAME=nodbusiness-db-backups
 BACKUP_R2_ACCESS_KEY_ID=<token access key>
 BACKUP_R2_SECRET_ACCESS_KEY=<token secret>
@@ -164,7 +164,7 @@ npm run backup:verify
 ## Backup Files in Repository
 
 The `backend/backups/` directory contains some historical backup files:
-```
+```text
 backend/backups/
   nodbusiness-2026-08-23-06-36-26.sql.gz
   nodbusiness-2026-08-23-06-37-35.sql.gz

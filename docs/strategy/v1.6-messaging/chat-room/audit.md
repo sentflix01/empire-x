@@ -11,7 +11,7 @@
 
 ## Chat Room Layout (Global Standard — WhatsApp/iMessage Pattern)
 
-```
+```text
 ┌─────────────────────────────┐
 │  ← Back | [Avatar] Name     │  ← Header (sticky)
 │          Online / Last seen │

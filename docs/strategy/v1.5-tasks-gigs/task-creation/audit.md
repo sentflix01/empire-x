@@ -14,7 +14,7 @@
 
 Reducing friction is critical for task creation. A single long form is intimidating. A 4-step wizard feels manageable.
 
-```
+```text
 Step 1: What do you need?
   → Task type chips (Delivery, Grocery, Moving, Cleaning, Handyman, Tutoring, Other)
   → Title input: "Describe the task in one sentence"

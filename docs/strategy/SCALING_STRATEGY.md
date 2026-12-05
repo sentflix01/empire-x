@@ -173,7 +173,7 @@ CREATE INDEX idx_orders_showroom ON orders (showroom_id, created_at DESC);
 
 ### 4.1 Multi-Layer Cache Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │ REQUEST                                                         │
 └─────────────────────────────┬───────────────────────────────────┘
@@ -228,7 +228,7 @@ CREATE INDEX idx_orders_showroom ON orders (showroom_id, created_at DESC);
 
 ### 4.3 Cache Key Design
 
-```
+```yaml
 Pattern: {domain}:{entity}:{id}:{version}:{params_hash}
 
 Examples:
@@ -247,7 +247,7 @@ Examples:
 
 ### 5.1 Current Architecture
 
-```
+```text
 ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
 │  Worker 1   │────▶│  Redis      │◀───▶│  Worker 2   │
 │  (Socket)   │ Pub/Sub   │  Pub/Sub    │  (Socket)   │
@@ -346,7 +346,7 @@ Examples:
 
 ### 6.1 API Workers
 
-```
+```text
 workers = ceil( (peak_QPS * avg_latency_ms / 1000) / (cpu_cores * 0.7) )
 
 Example: 5,000 QPS * 0.150s / (2 * 0.7) = 536 → 54 workers (2 CPU each)
@@ -354,7 +354,7 @@ Example: 5,000 QPS * 0.150s / (2 * 0.7) = 536 → 54 workers (2 CPU each)
 
 ### 6.2 PostgreSQL Connections
 
-```
+```text
 max_connections = workers * pool_size_per_worker + 50 (admin)
 
 Example: 54 workers * 20 + 50 = 1,130 → PgBouncer pool_mode=transaction
@@ -362,7 +362,7 @@ Example: 54 workers * 20 + 50 = 1,130 → PgBouncer pool_mode=transaction
 
 ### 6.3 Redis Memory
 
-```
+```text
 memory_GB = (active_sessions * 2KB) + (cache_entries * 1KB) + (rate_limit * 500B) + 2GB buffer
 
 Example: 200K sessions * 2KB = 400MB + 10M cache * 1KB = 10GB + 2GB = 12.5GB

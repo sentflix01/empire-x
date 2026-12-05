@@ -34,7 +34,7 @@
 
 ## The Investment Ecosystem Map
 
-```
+```text
 Stage         → Who Invests             → Typical Check Size   → Equity
 ──────────────────────────────────────────────────────────────────────────
 Idea          → Friends & Family        → $5K–$50K             → 1–10%
@@ -55,7 +55,7 @@ IPO/Exit      → Public markets / PE   → $100M+               → Varies
 People who know and trust you personally. They invest in YOU, not the business.
 
 ### How to Approach
-```
+```text
 1. Have a clear, honest conversation about the risk:
    "I need $20,000 to build my company. There is a real chance I lose this money.
     Please only invest what you can afford to never see again."
@@ -76,7 +76,7 @@ People who know and trust you personally. They invest in YOU, not the business.
 ```
 
 ### Pros / Cons
-```
+```yaml
 Pros: Fast, low scrutiny, supportive
 Cons: Damages relationships if company fails, they expect updates
 ```
@@ -108,7 +108,7 @@ Examples: Serial entrepreneurs who exited for $10M+
 ### Where to Find Angels
 
 **Online Platforms:**
-```
+```text
 → AngelList (angel.co) — largest startup investor platform globally
 → Republic (republic.co) — also allows crowdfunding
 → SeedInvest (seedinvest.com) — regulated equity crowdfunding
@@ -117,7 +117,7 @@ Examples: Serial entrepreneurs who exited for $10M+
 ```
 
 **African-Focused Angel Networks:**
-```
+```text
 → Cairo Angels: cairoangels.com (Egypt, but invests pan-Africa)
 → Lagos Angel Network: lagosangels.com
 → Nairobi Business Angels: nbangels.co.ke
@@ -127,7 +127,7 @@ Examples: Serial entrepreneurs who exited for $10M+
 ```
 
 **Events to Meet Angels:**
-```
+```text
 → AfriLabs Summit: africalabs.net
 → Demo Africa: demo-africa.com
 → Seedstars World Competition: seedstars.com
@@ -137,7 +137,7 @@ Examples: Serial entrepreneurs who exited for $10M+
 ```
 
 ### Angel Investor Pitch Tips
-```
+```text
 → Lead with the problem and your credibility (why YOU)
 → Show the product working — angels invest in real things
 → Know your numbers cold: CAC, LTV, MRR, growth rate
@@ -166,7 +166,7 @@ In exchange for: 5–15% equity
 > and whether USAID DIV and the Google Black Founders Fund Africa are still running.
 
 **Tier 1 — Global (Hardest, Most Valuable)**
-```
+```text
 Y Combinator (YC)
   Website: ycombinator.com/apply
   Investment: check the current standard deal on ycombinator.com (see note above)
@@ -184,7 +184,7 @@ Techstars
 ```
 
 **Tier 2 — Africa-Focused**
-```
+```text
 Founders Factory Africa
   Website: foundersfactoryafrica.com
   Investment: Up to $250,000
@@ -216,7 +216,7 @@ ALX Ventures (Part of ALX Africa)
 ```
 
 **Tier 3 — Non-Dilutive (Get Support Without Giving Equity)**
-```
+```text
 Google for Startups Africa
   Website: startup.google.com/programs
   Gives: Google Cloud credits ($100K+), mentorship, connections
@@ -239,7 +239,7 @@ Stripe Atlas
 ```
 
 ### Accelerator Application Tips
-```
+```text
 The video pitch (for YC):
   → 2 minutes maximum
   → Three things in the video: What you do, why you, traction/progress
@@ -268,7 +268,7 @@ such as pension funds, family offices, and endowments. They invest in startups
 in exchange for equity and expect a return of 10× or more within 7–10 years.
 
 ### How VCs Think
-```
+```text
 VCs need one portfolio company to return the entire fund:
   Fund size: $50M
   Goal: Return 3× = $150M
@@ -285,7 +285,7 @@ What this means for you:
 
 ### African Seed VCs to Target
 
-```
+```text
 Launch Africa Ventures
   Website: launchafrica.vc
   Focus: Pan-African tech startups
@@ -328,7 +328,7 @@ Norrsken Impact Accelerator
 ```
 
 ### How to Approach VCs
-```
+```text
 1. Never cold email — aim for warm introductions
    → Ask your angels to introduce you to VCs they know
    → Ask accelerator program managers for referrals
@@ -353,7 +353,7 @@ Norrsken Impact Accelerator
 ## Type 5 — Impact Investors & Grants
 
 ### Why Nodbusiness Qualifies for Impact Investment
-```
+```text
 Nodbusiness creates measurable social impact:
   → Democratizes business presence for SMBs with no digital access
   → Enables digital commerce for small sellers with direct, commission-free payments (no wallet)
@@ -362,7 +362,7 @@ Nodbusiness creates measurable social impact:
 ```
 
 ### Impact Investors to Target
-```
+```text
 Omidyar Network
   Website: omidyar.com
   Focus: Technology + social impact, emerging markets
@@ -394,7 +394,7 @@ USAID Development Innovation Ventures (DIV)
 ```
 
 ### Non-Dilutive Grants (Keep 100% of Your Company)
-```
+```text
 African Development Bank (AfDB)
   Website: afdb.org
   Programs: Various SME support programs
@@ -430,7 +430,7 @@ Seedstars Competition
 
 ## The Right Investor for Each Stage (Summary)
 
-```
+```text
 TODAY (pre-revenue):
   → Friends & Family SAFE ($5K–$50K each)
   → Apply to YC, Techstars, Flat6Labs, MEST

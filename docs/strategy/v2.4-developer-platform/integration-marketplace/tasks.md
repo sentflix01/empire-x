@@ -114,7 +114,7 @@ Business intelligence tools:
 ## Step 3 — Integration Routes
 
 - [ ] Add to `backend/routes/developer.js`:
-  ```
+  ```http
   GET  /api/integrations              — public: list all approved integrations
   GET  /api/integrations/:slug        — public: single integration detail
   POST /api/integrations              — submit new integration (developer)

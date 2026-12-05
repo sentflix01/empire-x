@@ -28,7 +28,7 @@
 
 ## Authentication Flow
 
-```
+```text
 Request arrives
     │
     ▼
@@ -79,7 +79,7 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 
 ## Middleware Stack (actual order in `index.ts`)
 
-```
+```text
 1.  Sentry init (error capture)
 2.  compression + etag/Vary caching headers
 3.  realMode filter (dev seed-data hiding)
@@ -103,7 +103,7 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 Production additionally enforces a **strict CSP** (`default-src 'none'; script-src 'none'; …`)
 because the API serves JSON only — pages are served by Vercel (Next.js) with their own CSP.
 
-```
+```yaml
 x-powered-by: removed (no Express fingerprint)
 X-Frame-Options: DENY
 Strict-Transport-Security: 1 year (production only)
@@ -189,7 +189,7 @@ per-IP+showroom quota keyed on validated `req.ip`.
 
 ## File Upload Security
 
-```
+```text
 Allowed types: jpg/jpeg/jfif/png/gif/webp/avif/heic/heif/pdf/mp4/webm/mov
                (MIME × extension cross-checked, backend/middleware/upload.ts); SVG is not accepted
 Content check: file signature (magic bytes) must match the type → else 415 MAGIC_BYTE_MISMATCH

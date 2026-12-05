@@ -36,7 +36,7 @@ only if an investor specifically requires it or for a bridge round.
 
 ## How a Convertible Note Works
 
-```
+```text
 Step 1: Investor gives you $100,000 as a LOAN
 Step 2: The loan accrues interest at 6% annually
 Step 3: The loan has a maturity date of 18 months
@@ -57,7 +57,7 @@ Step 5: If you DON'T raise a priced round by maturity:
 The amount invested ($100,000).
 
 ### Interest Rate
-```
+```text
 Typical: 5–8% annually (simple interest, not compound)
 Example: $100,000 at 6% for 18 months = $9,000 interest
 Total converts: $109,000 worth of equity at conversion
@@ -66,7 +66,7 @@ Total converts: $109,000 worth of equity at conversion
 ```
 
 ### Maturity Date
-```
+```text
 When the note must be repaid or converted.
 Typical: 18–24 months from closing
 
@@ -80,7 +80,7 @@ What happens at maturity if no priced round:
 ```
 
 ### Valuation Cap
-```
+```text
 Same concept as SAFE — maximum valuation at which the note converts.
 Example: $2,000,000 cap
 At conversion (seed round at $5M valuation):
@@ -89,14 +89,14 @@ At conversion (seed round at $5M valuation):
 ```
 
 ### Discount Rate
-```
+```text
 Same as SAFE — note converts at a discount to the seed round price.
 Typical: 15–20% discount
 Example: Seed price $0.50/share, 20% discount → note converts at $0.40/share
 ```
 
 ### Change of Control
-```
+```text
 If the company is acquired before the note converts:
 Option A: Note converts at cap before acquisition (most common)
 Option B: Note repaid at 2× principal (expensive for you)
@@ -107,7 +107,7 @@ Option B: Note repaid at 2× principal (expensive for you)
 
 ## When Convertible Notes Are Better Than SAFEs
 
-```
+```text
 1. Investor is located in a jurisdiction where SAFEs are not recognized
    (Some non-US investors prefer familiar debt instruments)
 
@@ -125,7 +125,7 @@ Option B: Note repaid at 2× principal (expensive for you)
 
 ## Convertible Note Red Flags
 
-```
+```text
 🚩 Maturity date shorter than 12 months (creates rushed fundraising)
 🚩 Interest rate above 10% (expensive debt)
 🚩 No automatic conversion clause at maturity

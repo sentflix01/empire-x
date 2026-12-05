@@ -76,7 +76,7 @@
 
 If you launch without legal protection, any of the following can happen:
 
-```
+```text
 SCENARIO 1: Name theft
 A competitor registers "Nodbusiness" as a trademark before you.
 You cannot use your own name commercially. You must rebrand — losing all
@@ -135,7 +135,7 @@ and where you are differentiated enough to be protectable.
 
 ### The Competitive Gap (your protectable position)
 
-```
+```text
 No competitor combines ALL of the following:
 1. Social feed (like Facebook/Instagram)
 2. Business showroom builder (like Shopify/Wix)
@@ -225,7 +225,7 @@ Use these International Nice Classification codes:
 
 The Madrid Protocol lets you file **one application that covers 130+ countries** through WIPO.
 
-```
+```yaml
 Cost:  ~$1,000–3,000 (basic application)
 Time:  12–18 months
 Value: Covers Ethiopia + USA + EU + Africa + Asia in one filing
@@ -234,7 +234,7 @@ Recommended: File this after your home country trademark is established.
 
 ### How to File (Step by Step)
 
-```
+```text
 Step 1: Conduct a trademark search
   → Search USPTO TESS database (free): tmsearch.uspto.gov
   → Search WIPO Global Brand Database (free): branddb.wipo.int
@@ -273,7 +273,7 @@ But registration makes it enforceable and adds legal weight.
 
 ### What You Already Own (No Filing Needed)
 
-```
+```text
 ✅ Source code (all of it, from the moment it was written)
 ✅ UI/UX designs and screens
 ✅ All documentation, strategy documents
@@ -287,13 +287,13 @@ But registration makes it enforceable and adds legal weight.
 
 **Step 1: Copyright Notice**
 Add to every file, website, and document:
-```
+```text
 © 2026 Nodbusiness Technologies. All rights reserved.
 ```
 
 **Step 2: Create a Copyright Registry**
 Keep a timestamped record of when you created each major asset:
-```
+```text
 Option A: Register with a national copyright office
   → Ethiopia: Ethiopian Copyright and Neighboring Rights Directorate (CNRD)
   → USA: copyright.gov (online registration: $65–85)
@@ -326,7 +326,7 @@ This is accepted as evidence in most jurisdictions.
 **Step 4: Protect Against Open Source Misclassification**
 Your code is proprietary. Make sure your license file says so:
 
-```
+```text
 # LICENSE
 
 Copyright (c) 2026 Nodbusiness Technologies
@@ -351,7 +351,7 @@ Here is an honest assessment of what is patentable in Nodbusiness.
 ### What Is Worth Patenting
 
 **Patent 1: AI Dynamic Template Pricing Method**
-```
+```ts
 Technical claim:
 "A method for dynamically pricing digital business templates comprising:
 collecting demand signals (view count, install rate, retention rate);
@@ -366,7 +366,7 @@ demand, quality, and competition simultaneously. This is new.
 ```
 
 **Patent 2: Developer Revenue Share Calculation for Template Marketplace**
-```
+```text
 Technical claim:
 "A system for distributing revenue in a template marketplace comprising:
 tracking template installations per business account;
@@ -380,7 +380,7 @@ Quality-score-adjusted revenue sharing is novel.
 ```
 
 **Patent 3: Combined Social-Commerce Showroom Discovery Method**
-```
+```ts
 Technical claim:
 "A method for discovering business showrooms combining:
 social graph signals (follows, engagement);
@@ -395,7 +395,7 @@ trending into a single showroom discovery algorithm.
 
 ### Realistic Patent Assessment
 
-```
+```text
 Cost per patent (USA):
   → Provisional patent application: $1,500–3,000 (buys you 12 months)
   → Full utility patent: $8,000–15,000 (with attorney)
@@ -416,7 +416,7 @@ Alternative: Trade Secret Protection (free, immediate)
 
 ### Recommended Patent Strategy
 
-```
+```text
 Phase 1 (NOW — before launch):
   → File provisional patent applications for Patents 1, 2, 3 ($4,500–9,000 total)
   → Provisional gives you "Patent Pending" status immediately
@@ -445,7 +445,7 @@ Any investor cannot invest. Any bank account is personal.
 ### Options
 
 **Option A: Register in Ethiopia (Recommended for Phase 1)**
-```
+```text
 Entity type:  Private Limited Company (PLC)
 Authority:    Ethiopian Investment Commission (EIC)
               Ministry of Trade and Regional Integration
@@ -465,7 +465,7 @@ Benefits:
 ```
 
 **Option B: Register in USA (for international investors)**
-```
+```text
 Entity type:  Delaware C-Corporation
 Authority:    Delaware Division of Corporations
 Cost:         $100–300 + registered agent ($50–200/year)
@@ -482,7 +482,7 @@ Benefits:
 ```
 
 **Option C: Register in Both (Recommended for Phase 2)**
-```
+```text
 Ethiopian PLC → for local operations, Chapa/bank, local employees
 Delaware Corp → for international investment, Stripe, global contracts
 Link them: Delaware corp owns or partners with Ethiopian PLC
@@ -490,7 +490,7 @@ Link them: Delaware corp owns or partners with Ethiopian PLC
 
 ### What Registration Enables
 
-```
+```text
 ✅ Open a business bank account (separate from personal funds)
 ✅ Sign contracts with vendors, developers, employees
 ✅ Accept investment (angel, VC)
@@ -511,7 +511,7 @@ reverse engineering, and unauthorized access.
 
 ### 8.1 Code Protection
 
-```
+```text
 ✅ Private GitHub repository (already done)
 ⬜ Proprietary license header in every file — NOT done: the LICENSE file and `"license": "UNLICENSED"` in package.json exist, but source files carry no header (see Section 5)
 ✅ Environment variables for all secrets (already done)
@@ -530,7 +530,7 @@ const nextConfig = {
 
 ### 8.2 API Protection
 
-```
+```text
 ✅ Rate limiting (already implemented)
 ✅ Authentication on all routes (already implemented)
 ✅ API key system (planned in v2.4 strategy)
@@ -546,7 +546,7 @@ Add:
 ### 8.3 Algorithm Protection
 
 The AI pricing algorithm is your most valuable technical asset:
-```
+```text
 ✅ Store algorithm in backend only (never expose to frontend)
 ✅ Limit access to source: only 1–2 engineers see this code
 ✅ Document it as a trade secret in your NDA
@@ -556,7 +556,7 @@ The AI pricing algorithm is your most valuable technical asset:
 
 ### 8.4 Data Protection
 
-```
+```text
 ✅ User data stored in private Supabase PostgreSQL instance
 ✅ Encryption at rest (database level)
 ✅ Encryption in transit (HTTPS/TLS everywhere)
@@ -576,7 +576,7 @@ Add:
 
 ### Domain Names to Register NOW
 
-```
+```text
 Primary:
   nodbusiness.com         ← Most important. Register immediately.
   nodbusiness.app         ← Already referenced in code
@@ -604,7 +604,7 @@ Register via: Cloudflare Registrar (cheapest, no markup)
 
 Register these handles immediately, even if you don't use them yet:
 
-```
+```text
 @nodbusiness on: Twitter/X, Instagram, TikTok, LinkedIn, Facebook,
               YouTube, Telegram, WhatsApp Business, Pinterest,
               Reddit (r/nodbusiness), Discord, Threads
@@ -618,7 +618,7 @@ Priority: CRITICAL — do this today
 
 ### App Store Registration
 
-```
+```text
 Apple App Store: Register developer account ($99/year)
   → Create account: developer.apple.com
   → Reserve app name "Nodbusiness" as soon as possible
@@ -643,7 +643,7 @@ or accept any money from users.
 
 Everyone who touches your code must sign this before starting work:
 
-```
+```text
 Required clauses:
 1. INTELLECTUAL PROPERTY ASSIGNMENT
    "All work created in connection with Nodbusiness is owned by Nodbusiness Technologies.
@@ -670,7 +670,7 @@ Required clauses:
 Your ToS in `docs/legal/TERMS_OF_SERVICE.md` is the contract between
 you and every user. It must include:
 
-```
+```text
 ✅ Limitation of liability clause (protects you from user lawsuits)
 ✅ Dispute resolution (arbitration clause reduces litigation)
 ✅ Governing law (which country's laws apply)
@@ -685,7 +685,7 @@ you and every user. It must include:
 
 When Phase 2 launches, every template developer must sign:
 
-```
+```text
 Required clauses:
 1. Revenue share terms (70/30 split, when paid, how calculated)
 2. Content standards (templates must meet quality gate)
@@ -699,7 +699,7 @@ Required clauses:
 
 Already in `docs/legal/PRIVACY_POLICY.md` — ensure it covers:
 
-```
+```text
 ✅ What data you collect (email, profile, posts, payment data)
 ✅ Why you collect it (service delivery, security, analytics)
 ✅ How long you keep it (retention periods)
@@ -727,7 +727,7 @@ Already in `docs/legal/PRIVACY_POLICY.md` — ensure it covers:
 
 ### Minimum Compliance Steps (Before Launch)
 
-```
+```text
 Step 1: Privacy Policy (already in docs/legal/PRIVACY_POLICY.md)
   → Review and update for GDPR compliance
   → Add explicit data retention periods
@@ -762,7 +762,7 @@ Beyond legal protection, these strategic moves protect market position.
 
 ### 12.1 First-Mover Documentation
 
-```
+```text
 CRITICAL: Document everything with timestamps NOW.
 
 Create a timestamped record of:
@@ -783,7 +783,7 @@ How:
 
 ### 12.2 Network Effect as Defense
 
-```
+```text
 The strongest defense against competition is a network that is hard to replicate:
 
 Phase 1: Get 10,000 users before any competitor even knows you exist.
@@ -800,7 +800,7 @@ Phase 3: Get 50,000 published showrooms.
 
 ### 12.3 Technical Moats
 
-```
+```text
 1. Data moat: Your AI pricing model improves with more data.
    Competitors starting later have worse pricing accuracy.
 
@@ -816,7 +816,7 @@ Phase 3: Get 50,000 published showrooms.
 
 ### 12.4 Monitoring Competitors
 
-```
+```text
 Set up alerts immediately:
 
 Google Alerts:
@@ -844,7 +844,7 @@ Do these in order. Some can be done today for free. Some require budget.
 
 ### This Week (Cost: $0–50)
 
-```
+```text
 Day 1 — TODAY:
 □ Register all social media handles: @nodbusiness on all platforms
 □ Register nodbusiness.com on Cloudflare Registrar ($10/year)
@@ -869,7 +869,7 @@ Day 4-5:
 
 ### This Month (Cost: $200–500)
 
-```
+```text
 □ Consult a trademark attorney in Ethiopia (1-hour consultation: ~$100–200)
 □ File trademark application for "Nodbusiness" at EIPA (~$100–200)
 □ Register the company as a PLC in Ethiopia (~$150–500)
@@ -882,7 +882,7 @@ Day 4-5:
 
 ### Before Phase 2 Launch (Cost: $1,000–5,000)
 
-```
+```text
 □ File trademark in USA via USPTO ($250–350 × 5 classes = $1,250–1,750)
 □ File trademark in EU via EUIPO (€850 × 5 classes = ~$4,500)
 □ File provisional patent application for AI pricing algorithm ($1,500–3,000)
@@ -895,7 +895,7 @@ Day 4-5:
 
 ### Before Phase 3 Launch (Cost: $10,000–30,000+)
 
-```
+```text
 □ File full utility patents (if provisional filed — must do within 12 months)
 □ File Madrid Protocol international trademark application (~$2,000–5,000)
 □ Register trademarks in Kenya, Nigeria, UAE

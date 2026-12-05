@@ -46,7 +46,7 @@ The SHA is the document you live with for years. It governs:
 ## 1. Share Purchase Agreement (SPA) — Key Clauses
 
 ### Representations and Warranties
-```
+```text
 The founder makes statements ("warranties") that are true:
   → "The cap table is accurate and complete"
   → "There is no undisclosed litigation"
@@ -64,7 +64,7 @@ How to protect yourself:
 ```
 
 ### Warranty Caps and Survival
-```
+```text
 Negotiate a cap on your warranty liability:
   Standard: Liability capped at investment amount
   What investors want: Unlimited liability for fundamental warranties
@@ -84,7 +84,7 @@ Example negotiation:
 ## 2. Shareholders Agreement — Key Clauses
 
 ### Board Composition and Voting
-```
+```text
 Document EXACTLY:
   → Number of board seats
   → Who appoints each seat
@@ -104,7 +104,7 @@ Standard structure for seed round:
 ```
 
 ### Reserved Matters (Investor Veto Rights)
-```
+```text
 These are decisions that require investor approval regardless of board vote.
 
 Standard reserved matters (ACCEPT):
@@ -132,7 +132,7 @@ Refuse:
 ```
 
 ### Transfer Restrictions
-```
+```text
 ROFR (Right of First Refusal):
   → If you want to sell shares, company has right to buy them first
   → Then investors have right to buy at the same price
@@ -151,7 +151,7 @@ Permitted transfers (NEGOTIATE these into the SHA):
 ```
 
 ### Drag-Along Rights
-```
+```text
 Definition: If X% of shareholders agree to sell the company, ALL shareholders
 must sell too (at the same price).
 
@@ -166,7 +166,7 @@ Negotiate:
 ```
 
 ### Tag-Along Rights (Co-Sale)
-```
+```text
 Definition: If a founder sells shares to a third party, investors can
 sell their shares too at the same price and terms.
 
@@ -175,7 +175,7 @@ sell their shares too at the same price and terms.
 ```
 
 ### Non-Compete and Non-Solicitation
-```
+```text
 Non-compete: Founder cannot start a competing business for X period
 Standard: 12–24 months after leaving the company
 Jurisdiction matters: In many countries (including Ethiopia), non-competes
@@ -192,7 +192,7 @@ Negotiate:
 ```
 
 ### Good Leaver / Bad Leaver
-```
+```text
 If a founder leaves the company:
 
 Good Leaver (keeps more shares):
@@ -215,7 +215,7 @@ Negotiate:
 ```
 
 ### Founder Vesting
-```
+```text
 Document EXACTLY:
   → Vesting start date (usually employment start or closing date)
   → Vesting schedule: 4 years, 25% cliff at 12 months, then monthly
@@ -230,13 +230,13 @@ Document EXACTLY:
 ```
 
 ### Anti-Dilution (Repeat from Term Sheet)
-```
+```text
 Standard: Broad-based weighted average
 → Same as term sheet — confirm it's implemented correctly in the SHA
 ```
 
 ### Information Rights
-```
+```text
 The SHA formalizes what you agreed in the term sheet:
   → Quarterly management accounts (within 30 days of quarter end)
   → Annual audited financial statements (within 90 days of year end)
@@ -253,7 +253,7 @@ Right to inspect:
 
 ## 3. SHA Negotiation Priority Matrix
 
-```
+```text
 FIGHT HARD FOR:
   1. Board control — never give investors majority board votes
   2. Broad-based anti-dilution (not full ratchet)
@@ -280,7 +280,7 @@ ACCEPT WITHOUT FIGHTING:
 
 ## 4. Closing Process
 
-```
+```text
 Step 1: Term sheet signed (Day 0)
 Step 2: Data room opened to investors (Day 1-2)
 Step 3: Legal counsel engaged by both sides (Day 1-3)

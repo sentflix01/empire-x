@@ -50,7 +50,7 @@ Search these databases:
 ## Patent 1 — AI Dynamic Template Pricing Method
 
 ### Search Terms Used
-```
+```text
 "template pricing algorithm"
 "dynamic pricing marketplace templates"
 "demand-based pricing digital goods"
@@ -91,7 +91,7 @@ platform adjusts within it based on quality and demand.
 ## Patent 2 — Developer Revenue Share Quality-Adjustment System
 
 ### Search Terms Used
-```
+```text
 "revenue share quality score developer"
 "dynamic revenue split marketplace"
 "quality-adjusted revenue distribution"
@@ -131,7 +131,7 @@ No known platform adjusts revenue share based on template/product quality metric
 ## Patent 3 — Social-Commerce Showroom Discovery Method
 
 ### Search Terms Used
-```
+```text
 "business discovery social graph proximity"
 "unified discovery score social commerce"
 "showroom ranking algorithm social signals"
@@ -178,7 +178,7 @@ and the trending velocity signal. Avoid broad claims about "social + location."
 > Added 2026-08-23 with **actual search results** (web research; formal attorney search still required).
 
 ### Search Terms Used
-```
+```text
 "no-code UI creation multi-tenant extensible data schema"
 "website builder external API data binding section"
 "visual design system layout signature semantic composition" (Wix)

@@ -208,7 +208,7 @@ which anonymises the account). Other requests go to the legal contact in
 
 ### 9.2 Breach Response Process
 
-```
+```text
 DETECT → TRIAGE (15 min) → CONTAIN → ASSESS RISK
     │
     ├── HIGH RISK → NOTIFY DPA (72h) + DATA SUBJECTS (without delay)

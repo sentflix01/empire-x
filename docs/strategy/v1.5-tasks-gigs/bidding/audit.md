@@ -12,14 +12,14 @@
 ## Bid Flow (Global Standard)
 
 ### Bidder's Journey
-```
+```text
 Browse task board → Open task detail → Read requirements
 → Tap "Place a Bid" → Enter amount + message → Submit
 → Wait for requester response → Notification on accept/reject
 ```
 
 ### Requester's Journey
-```
+```text
 Post task → Receive bid notifications
 → Open task detail → See all bids sorted by amount/rating
 → Review bidder profile → Accept best bid

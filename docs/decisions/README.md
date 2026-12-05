@@ -44,7 +44,7 @@
 
 Each decision entry follows this structure:
 
-```
+```text
 Decision X.Y — Short title
   Question:    What was being decided
   Context:     Which requirement or AC raised it

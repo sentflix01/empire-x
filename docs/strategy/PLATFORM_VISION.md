@@ -48,7 +48,7 @@ Africa and beyond.
 
 ## The Platform Layers
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  LAYER 4: ECOSYSTEM                                          │
 │  Developer marketplace · Partner program · Certified apps   │
@@ -108,7 +108,7 @@ What needs to be built so any developer can build on Nodbusiness.
 reference; extend the existing routes rather than adding `/api/developer/*`.
 
 **Original proposal:**
-```
+```text
 POST /api/developer/keys        → create API key
 GET  /api/developer/keys        → list keys
 DELETE /api/developer/keys/:id  → revoke key
@@ -128,7 +128,7 @@ Rate limiting per key:
 Any website can add a "Continue with Nodbusiness" button.
 
 **Flow:**
-```
+```text
 1. Developer registers their app at nodbusiness.app/developers
 2. Gets client_id + client_secret
 3. User clicks "Login with Nodbusiness" on their site
@@ -160,7 +160,7 @@ Facebook page, or WhatsApp link. Nodbusiness gets distribution everywhere.
 
 Businesses and developers subscribe to events:
 
-```
+```http
 POST /api/developer/webhooks
 {
   "url": "https://my-erp.com/webhook",
@@ -179,7 +179,7 @@ When an event fires on Nodbusiness, we POST to their URL instantly.
 
 A dedicated section of the admin/settings area:
 
-```
+```text
 /developers
   → My Apps (list of registered apps)
   → API Keys (create, revoke, view usage)
@@ -201,7 +201,7 @@ What makes Nodbusiness essential infrastructure for any business, not just a soc
 
 Original proposal: any external website could accept payment via a customer's Nodbusiness wallet:
 
-```
+```http
 POST /api/payments/charge
 {
   "amount": 500,
@@ -220,7 +220,7 @@ This is how M-Pesa became infrastructure — by opening the payment API.
 
 Send push notifications to Nodbusiness users from external systems:
 
-```
+```http
 POST /api/notifications/send
 {
   "user_id": "uuid",
@@ -237,7 +237,7 @@ They receive it in the Nodbusiness notification center.
 
 Other platforms verify that a Nodbusiness user is a real, verified human:
 
-```
+```text
 GET /api/verify/:user_id
 → { verified: true, badge: "verified", member_since: "2026-01" }
 ```
@@ -257,7 +257,7 @@ How Nodbusiness becomes self-sustaining through the developer community.
 
 A public directory of apps and integrations built on Nodbusiness:
 
-```
+```text
 /integrations
   → Shopify Sync         — import your Shopify products to Nodbusiness
   → QuickBooks Connect   — sync orders to accounting
@@ -287,7 +287,7 @@ Developers who drive transactions earn a percentage:
 
 ## The Flywheel
 
-```
+```text
 More users → More valuable platform
      ↑                    ↓
 More developers  ←  More developer tools

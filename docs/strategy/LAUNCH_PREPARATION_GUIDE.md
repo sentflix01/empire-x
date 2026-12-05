@@ -95,7 +95,7 @@ Open each website and create an account. Use the same email for all:
 
 Register in this exact order (most important first):
 
-```
+```text
 1. Instagram
    → Go to: instagram.com
    → Click "Sign Up"
@@ -217,14 +217,14 @@ Why Cloudflare:
 **Step 2.3 — Register these domains in order of priority**
 
 **Priority 1 — Register TODAY:**
-```
+```text
 nodbusiness.com       ← Most important. This is your primary domain.
 nodbusiness.app       ← Already referenced in the code. Register this too.
 nodbusiness.io        ← Tech/startup image. Popular with developers.
 ```
 
 **Priority 2 — Register this week:**
-```
+```text
 nodbusiness.net       ← Defensive registration
 nodbusiness.org       ← Defensive registration
 nodbusiness.co        ← Popular alternative TLD
@@ -233,7 +233,7 @@ getnodbusiness.com    ← Alternative brand domain if .com issues
 ```
 
 **Priority 3 — Country domains (register before entering those markets):**
-```
+```text
 nodbusiness.et        ← Ethiopia (.et domain — register at ethiotelecom or through a local agent)
 nodbusiness.ke        ← Kenya
 nodbusiness.ng        ← Nigeria
@@ -294,7 +294,7 @@ Without alerts, you find out weeks later — too late to respond.
 3. Create the following alerts one by one:
 
 **Alert 1: Your brand name**
-```
+```text
 Query: "Nodbusiness"
 Frequency: As-it-happens
 Sources: Automatic
@@ -305,25 +305,25 @@ Deliver to: your@email.com
 ```
 
 **Alert 2: Your concept**
-```
+```yaml
 Query: "showroom builder marketplace developer revenue share"
 Frequency: Once a day
 ```
 
 **Alert 3: Competitor moves**
-```
+```yaml
 Query: "Shopify template marketplace" OR "Wix developer marketplace"
 Frequency: Once a week
 ```
 
 **Alert 4: Trademark monitoring**
-```
+```yaml
 Query: "nodbusiness" site:trademark*
 Frequency: As-it-happens
 ```
 
 **Alert 5: Your technology space**
-```
+```yaml
 Query: "AI template pricing" OR "dynamic website template pricing"
 Frequency: Once a week
 ```
@@ -423,7 +423,7 @@ did not know it was protected. The notice removes any ambiguity.
 **Step 5.1 — Add to the website footer**
 
 In `frontend-next/app/layout.tsx` or your footer component, ensure this appears:
-```
+```text
 © 2026 Nodbusiness Technologies. All rights reserved.
 ```
 
@@ -444,7 +444,7 @@ The most critical files are: `index.ts`, `seed.js`, key components, and the AI m
 **Step 5.3 — Create a LICENSE file**
 
 Replace or update the LICENSE file in the project root:
-```
+```text
 PROPRIETARY AND CONFIDENTIAL
 
 Copyright (c) 2026 Nodbusiness Technologies. All Rights Reserved.
@@ -462,7 +462,7 @@ For licensing inquiries: legal@nodbusiness.app
 
 **Step 5.4 — Update the README**
 Ensure the README.md has at the bottom:
-```
+```text
 ---
 © 2026 Nodbusiness Technologies. Proprietary software. All rights reserved.
 ```
@@ -512,7 +512,7 @@ Search methods:
 **Step 6.2 — Prepare questions for the consultation**
 When you meet the attorney, ask:
 
-```
+```text
 1. "I want to trademark the name 'Nodbusiness' and the logo. What classes
    should I file in for a social media and marketplace platform?"
 
@@ -581,7 +581,7 @@ Make a list of:
 **Step 7.2 — Get an NDA template**
 Your attorney will provide a customized one. In the meantime, use this structure:
 
-```
+```text
 NON-DISCLOSURE AGREEMENT
 
 This Non-Disclosure Agreement ("Agreement") is entered into as of
@@ -741,7 +741,7 @@ You need a registered company to:
 A PLC (Private Limited Company) is the standard business structure in Ethiopia.
 
 **Required documents:**
-```
+```text
 1. Memorandum of Association
    → Defines: company name, purpose, shareholders, share capital
    → Drafted by your attorney (~$200–500)
@@ -769,7 +769,7 @@ A PLC (Private Limited Company) is the standard business structure in Ethiopia.
 ```
 
 **Registration process:**
-```
+```text
 Step 1: Have attorney draft Memorandum + Articles of Association
 Step 2: Get all documents notarized
 Step 3: Open a temporary bank account (some banks require company docs first — ask your attorney for the chicken-and-egg solution they use in practice)
@@ -799,7 +799,7 @@ Delaware is the standard for US-based and global startups because:
 - Strong shareholder protections
 
 **How to register Delaware C-Corp:**
-```
+```text
 Step 1: Go to: https://stripe.com/atlas OR https://clerky.com
         (Both handle the full Delaware C-Corp setup for ~$500)
         OR go directly to Delaware at: corp.delaware.gov ($109 filing fee)
@@ -858,7 +858,7 @@ a competitor can establish a stronger priority date.
 
 Your attorney will handle the filing, but you need to provide:
 
-```
+```text
 1. Applicant name and address
    → "Nodbusiness Technologies PLC" (your registered company)
    → Registered office address in Ethiopia
@@ -935,7 +935,7 @@ You need this to:
 ### 🎯 Exact Action
 
 **For Ethiopia (after PLC registration):**
-```
+```text
 Banks that serve technology startups well:
 1. Commercial Bank of Ethiopia (CBE) — largest, most accessible
 2. Awash Bank — good for business accounts
@@ -958,7 +958,7 @@ Steps:
 ```
 
 **For international (after any company registration):**
-```
+```text
 Recommended for receiving Stripe payments internationally:
 1. Mercury Bank (mercury.com) — free, built for startups
    → Requires US bank account (Delaware C-Corp helps)
@@ -1009,7 +1009,7 @@ and regulators asking questions.
 In the Account Settings page, add a button: "Download My Data"
 
 When clicked, it should generate and download a JSON or CSV containing:
-```
+```text
 - Profile information (name, email, bio, avatar URL)
 - All posts the user created
 - All orders (as buyer and seller)
@@ -1036,7 +1036,7 @@ In Account Settings, add a "Delete Account" button with:
 
 **Step 12.3 — Cookie Consent Banner**
 Required by GDPR for EU users. On first visit, show:
-```
+```text
 "We use cookies to provide our service and improve your experience.
  By using Nodbusiness, you agree to our [Privacy Policy] and [Cookie Policy].
  [Accept All] [Manage Preferences] [Reject Non-Essential]"
@@ -1089,7 +1089,7 @@ Using your Ethiopian priority date (Paris Convention), you can file within
 ### 🎯 Exact Action
 
 **Option A: File yourself at USPTO.gov (cheapest)**
-```
+```text
 1. Go to: https://tmsearch.uspto.gov
 2. Search "Nodbusiness" to confirm no conflicts
 3. If clear, go to: https://www.uspto.gov/trademarks/apply
@@ -1109,7 +1109,7 @@ Your attorney can help with the exact descriptions.
 ```
 
 **Option B: Use a trademark attorney (recommended for first-time filers)**
-```
+```text
 Attorney handles everything. You provide:
 → Company information
 → Logo files
@@ -1121,7 +1121,7 @@ Worth it for your first international filing.
 ```
 
 **What happens after filing:**
-```
+```text
 1. USPTO examiner reviews application (3–4 months)
 2. If approved: published in Official Gazette for 30 days (opposition period)
 3. If no opposition: registration issues in ~10 months total
@@ -1173,7 +1173,7 @@ The patent folder lists 4 candidate inventions (none filed; see
 
 For each of the 3 inventions, write a description in plain language:
 
-```
+```text
 Patent 1: AI Dynamic Template Pricing
 
 Problem it solves:
@@ -1265,7 +1265,7 @@ Your existing legal docs in `docs/legal/`:
 4. Create: `DEVELOPER_AGREEMENT.md` — for Phase 2 template marketplace
 
 **Step 15.2 — Key clauses attorney must verify**
-```
+```text
 Terms of Service:
 → Limitation of liability clause (caps your liability)
 → Indemnification clause (users protect you from third-party claims)
@@ -1316,7 +1316,7 @@ A trademark only has value if you enforce it. If you allow others to use
 ### 🎯 Exact Action
 
 **Set up monitoring:**
-```
+```text
 1. Google Alerts for "Nodbusiness" (already done in Step 3)
 2. Social media monitoring: check monthly for @nodbusiness impersonators
 3. App store monitoring: search "Nodbusiness" in App Store and Play Store monthly
@@ -1327,7 +1327,7 @@ A trademark only has value if you enforce it. If you allow others to use
 ```
 
 **When you find a potential infringer:**
-```
+```text
 Step 1: Document everything (screenshot with URL and date)
 Step 2: Check if it is a genuine trademark conflict or coincidence
 Step 3: Send a cease-and-desist letter (your attorney drafts this)
@@ -1336,7 +1336,7 @@ Step 5: If continued: consult attorney for legal action
 ```
 
 **Trademark renewal:**
-```
+```text
 Ethiopian trademark: renew every 7 years
 US trademark: file maintenance documents at 5–6 years and 9–10 years, then renew every 10 years
 Keep calendar reminders for all renewal dates
@@ -1357,7 +1357,7 @@ Response to infringement: 1–2 weeks
 Print this page and check off each item as you complete it:
 
 ### 🔴 TODAY
-```
+```text
 □ Register @nodbusiness on all social media platforms
 □ Register nodbusiness.com on Cloudflare Registrar
 □ Register nodbusiness.app and nodbusiness.io on Cloudflare
@@ -1370,7 +1370,7 @@ Print this page and check off each item as you complete it:
 ```
 
 ### 🟡 THIS WEEK
-```
+```text
 □ Find IP attorney in Addis Ababa (Google, ask contacts, LinkedIn)
 □ Schedule 1-hour consultation with attorney
 □ Prepare questions list for attorney consultation (use Step 6)
@@ -1384,7 +1384,7 @@ Print this page and check off each item as you complete it:
 ```
 
 ### 🟢 THIS MONTH
-```
+```text
 □ Complete 1-hour attorney consultation
 □ Engage attorney for trademark and company registration
 □ Register Nodbusiness Technologies PLC in Ethiopia
@@ -1403,7 +1403,7 @@ Print this page and check off each item as you complete it:
 ```
 
 ### 🔵 BEFORE PHASE 2 (Before Charging Money)
-```
+```text
 □ File trademark at USPTO (within 6 months of EIPA filing for priority)
 □ File trademark at EUIPO (within 6 months of EIPA filing)
 OR

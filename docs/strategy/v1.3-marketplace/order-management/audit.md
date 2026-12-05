@@ -6,7 +6,7 @@
 
 ## Order States & Transitions
 
-```
+```text
 pending → paid → processing → completed
                             ↘ cancelled
        → payment_failed

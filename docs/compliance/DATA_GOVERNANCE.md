@@ -106,7 +106,7 @@ Highest sensitivity — legal, financial, and identity data:
 ## 3. Data Flow Map
 
 ### User Registration Flow
-```
+```text
 User submits signup form
   → HTTPS (TLS) in transit
   → Backend validates input (sanitization)
@@ -120,7 +120,7 @@ User submits signup form
 ```
 
 ### KYC/Identity Verification Flow
-```
+```text
 User submits ID document
   → Encrypted upload over HTTPS
   → POST /api/verification/documents (photo or PDF, size-limited)
@@ -133,7 +133,7 @@ User submits ID document
 ```
 
 ### Payment Flow
-```
+```text
 Orders (direct payment, since 2026-10-16)
   → Buyer pays the seller outside Nodbusiness, using the payment accounts
     the seller lists (bank / mobile money details are stored and shown to buyers)
@@ -148,7 +148,7 @@ Business subscriptions
 ```
 
 ### Message/Chat Flow
-```
+```text
 User sends message
   → WebSocket (Socket.IO) connection
   → Message stored in DB: sender ID, conversation ID, content (plain text in the
@@ -198,7 +198,7 @@ Each country where Nodbusiness operates may have its own data protection law:
 
 When a user requests access, deletion, or export of their data:
 
-```
+```text
 Step 1: Request received via the privacy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) or in-app form
 Step 2: Identity verified (user must be logged in or verify via email OTP)
 Step 3: Request logged with timestamp and requester ID
@@ -222,7 +222,7 @@ Step 7: Confirmation sent to user within 30 days of original request
 | Low | Single user data misrouted, no malicious actor | 48 hours, user notified directly |
 
 ### Immediate Response Steps
-```
+```text
 Hour 1:
   □ Identify scope (what data, how many users, how long)
   □ Contain the breach (revoke compromised tokens, close vulnerability)

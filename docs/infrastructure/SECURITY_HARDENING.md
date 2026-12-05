@@ -35,7 +35,7 @@
 
 ## Security Layers (Defence in Depth)
 
-```
+```text
 Layer 1: Network         — Render/Vercel edge TLS and isolation (no Cloudflare proxy or WAF yet)
 Layer 2: Authentication  — JWT, ban enforcement, Redis-backed rate limiting
 Layer 3: Authorization   — requireAuth, requireAdmin, ownership checks
@@ -186,7 +186,7 @@ function maskEmail(email) {
 
 ### Cloudflare Free Plan Settings (future — only after a custom domain and Cloudflare proxy are added; not in place)
 
-```
+```text
 Security:
   ✅ DDoS Protection — always on (cannot be disabled)
   ✅ Bot Fight Mode → ON
@@ -207,7 +207,7 @@ SSL:
 
 ### Cloudflare WAF (future — requires the Cloudflare proxy above)
 
-```
+```text
 Rule 1: Block SQL injection attempts
   Expression: http.request.uri contains "' OR" OR http.request.uri contains "UNION SELECT"
   Action: Block
@@ -230,7 +230,7 @@ Rule 4: Allow Stripe webhook IPs only for /api/orders/webhook
 
 ## Render Security Settings
 
-```
+```text
 # In Render → your service → Settings:
 ✅ Environment variables set (not committed to Git)
 ✅ Auto-deploy on push to main enabled
@@ -342,7 +342,7 @@ Hire a professional penetration testing firm:
 ## Incident Response
 
 ### Critical (Active breach)
-```
+```text
 1. Rotate JWT_SECRET in Render → all sessions invalidated (< 3 min)
 2. Change Supabase database password → update DATABASE_URL in Render
 3. Block abusive traffic at the hosts (Render/Vercel); there is no Cloudflare proxy today
@@ -355,7 +355,7 @@ Hire a professional penetration testing firm:
 
 ### Responsible Disclosure Policy
 
-```
+```text
 # Add to https://nodbusiness.app/.well-known/security.txt
 
 Contact: security@nodbusiness.app

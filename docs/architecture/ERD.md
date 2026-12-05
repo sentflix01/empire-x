@@ -10,7 +10,9 @@
 
 ## Core Relationships
 
-```
+Text version: the diagram below is ASCII art. The same relationships are listed in plain text under [Key Cardinalities](#key-cardinalities), and every table under [Complete Table Inventory](#complete-table-inventory).
+
+```text
 users (1)
   │
   │ 1:1  user_profiles          display_name, bio, avatar, location

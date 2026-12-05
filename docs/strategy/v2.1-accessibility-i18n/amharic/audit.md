@@ -52,7 +52,7 @@ These are the strings users see most often:
 - Try again → እንደገና ሞክር
 
 ## Translation File Structure
-```
+```text
 frontend-next/locales/
   en/
     common.json      ← buttons, labels, states

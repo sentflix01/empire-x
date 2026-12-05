@@ -72,14 +72,14 @@ You will be paged from:
 ## 4. Response Playbook
 
 ### Step 1: Acknowledge (within response SLA)
-```
+```text
 - Open the alert
 - Post in #incidents channel: "I'm on it — investigating"
 - Check: is this actually happening? (Check Sentry, /health endpoint, try the app yourself)
 ```
 
 ### Step 2: Assess Scope
-```
+```text
 - How many users affected?
 - Which feature/endpoint is failing?
 - When did it start? (Sentry first-seen timestamp)
@@ -88,7 +88,7 @@ You will be paged from:
 ```
 
 ### Step 3: Communicate
-```
+```text
 P0/P1: Update status page within 15 minutes
 P0/P1: Notify CEO immediately (call if no response in 5 min)
 P2: Post update in #engineering within 1 hour
@@ -96,7 +96,7 @@ All: Keep status page updated every 30 min during active incident
 ```
 
 ### Step 4: Resolve
-```
+```text
 Option A: Roll back (if caused by a recent deploy)
   → Backend: Render → service → Deploys → select previous → Redeploy (~2 min)
   → Frontend: Vercel → Project → Deployments → Rollback (~1 min)
@@ -113,7 +113,7 @@ Option C: Disable feature
 ```
 
 ### Step 5: Post-Incident
-```
+```text
 - Post "resolved" on status page
 - Write incident summary in #incidents within 24h
 - Schedule post-mortem within 72h for P0/P1

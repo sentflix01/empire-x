@@ -30,7 +30,7 @@
 
 Nodbusiness competes at three levels simultaneously:
 
-```
+```text
 Layer 1: Global super-apps (WeChat, Line, Grab, Gojek)
 Layer 2: Vertical leaders (Facebook/Instagram, LinkedIn, Shopify, WhatsApp)  
 Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
@@ -155,7 +155,7 @@ Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
 
 ## Nodbusiness's Unique Position
 
-```
+```text
 The only platform that combines:
 
 [Social networking (Facebook-like)]

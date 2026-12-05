@@ -31,7 +31,7 @@ Every response includes an `API-Version: 1` header.
 ## Versioning Strategy: URL Path Versioning
 
 When breaking changes are needed, introduce a new version:
-```
+```text
 /api/v1/products  ← new version
 /api/products     ← legacy (maintained for backward compatibility)
 ```

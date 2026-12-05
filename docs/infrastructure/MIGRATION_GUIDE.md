@@ -27,7 +27,7 @@
 ## 1. Migration File Conventions
 
 ### File Naming
-```
+```text
 backend/db/migrate.js        ← Core schema (initial)
 backend/db/migrate2.js       ← Second migration
 backend/db/migrate3.js       ← Third migration
@@ -147,7 +147,7 @@ DATABASE_URL="postgresql://postgres.REF:[PASS]@db.REF.supabase.co:5432/postgres?
 
 Before running a migration in production:
 
-```
+```text
 Pre-migration:
 □ Migration is idempotent (safe to run twice)
 □ Migration tested locally on a fresh database
@@ -209,7 +209,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_orders_status ON orders(status);
 ```
 
 ### Renaming a Column (requires 3-step deploy)
-```
+```text
 Step 1: Add new column (deploy)
 Step 2: Write to both old and new column (deploy)
 Step 3: Switch reads to new column (deploy)
@@ -243,7 +243,7 @@ Supabase Point-In-Time Recovery (PITR) is a paid add-on; the free plan has none,
 so on the current plan restore from the latest pg_dump instead
 (`backend/scripts/verify-backup.js` checks a dump). With PITR enabled:
 
-```
+```text
 1. Open https://supabase.com → your project
 2. Click Database → Backups → Point in time restore
 3. Select: [timestamp before the migration ran]

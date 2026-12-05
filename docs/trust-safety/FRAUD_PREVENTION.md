@@ -68,7 +68,7 @@ Understanding the likelihood and impact of each fraud type:
 **What it is:** Fraudsters use stolen card lists and test tiny charges ($0.01–$1.00) on platforms to validate which cards are live.
 
 **Prevention:**
-```
+```text
 □ Rate limit payment attempts: max 3 failed cards per account per hour
 □ Max 5 payment attempts per 10 minutes per IP address
 □ CAPTCHA after 2 failed payment attempts
@@ -80,7 +80,7 @@ Understanding the likelihood and impact of each fraud type:
 **What it is:** Fraudsters use stolen payment cards to purchase goods/services.
 
 **Prevention:**
-```
+```text
 □ Stripe Radar ML (Machine Learning) fraud scoring on every transaction
 □ 3DS (3D Secure) required on transactions over $100 (adds extra authentication step)
 □ AVS (Address Verification System) check enabled
@@ -92,7 +92,7 @@ Understanding the likelihood and impact of each fraud type:
 ```
 
 ### High-Risk Transaction Signals (auto-hold for review)
-```
+```text
 □ New account (< 7 days old) + first purchase > $200
 □ Same IP used by > 3 different cards in 24 hours
 □ Shipping address changed after payment
@@ -115,7 +115,7 @@ Nodbusiness never holds buyer money (decision 2026-10-16): buyers pay sellers
 directly, so payout holds and fund releases are **not possible**. Seller risk
 is managed with information and account actions instead:
 
-```
+```text
 Available today:
   → Business subscription required to publish (paid through Chapa/Stripe)
   → Optional identity verification badge (manual admin review)
@@ -130,7 +130,7 @@ Planned:
 ```
 
 **Listing Fraud Detection:**
-```
+```text
 □ Image reverse-search to detect stolen product photos
 □ Price anomaly detection (same product listed at 80% below market average → flag)
 □ Duplicate listing detection (same seller, same product listed multiple times)
@@ -141,7 +141,7 @@ Planned:
 ### Buyer Fraud (chargeback abuse)
 
 **Buyer fraud with direct payments** (rewritten 2026-12-05):
-```
+```text
 Main risk: a buyer claims to have paid ("I've paid", fake receipt).
 Prevention:
   □ An order becomes "paid" only when the SELLER confirms the money arrived
@@ -153,7 +153,7 @@ chargebacks are handled with Stripe/Chapa evidence as usual.
 ```
 
 **Chargeback Rate Monitoring:**
-```
+```text
 Target: < 0.5% of GMV (Stripe will review accounts at 0.8%+, close at 1%)
 Alert threshold: 0.4% — triggers internal review
 Action at 0.6%: Increase review holds, tighten new seller controls
@@ -168,7 +168,7 @@ Action at 0.8%: Contact Stripe, implement emergency controls
 **What it is:** A fraudster gains access to a legitimate user's account.
 
 **Prevention:**
-```
+```text
 □ MFA (Multi-Factor Authentication) available (encourage, eventually require for sellers)
 □ Login anomaly detection: new device + new location → OTP (One-Time Password) challenge
 □ Impossible travel detection: login from two countries within 2 hours → lock + verify
@@ -180,7 +180,7 @@ Action at 0.8%: Contact Stripe, implement emergency controls
 ```
 
 **Response to Confirmed ATO:**
-```
+```text
 Step 1: Lock account immediately
 Step 2: Invalidate all active sessions and API tokens
 Step 3: Send email to account's registered email with verification link
@@ -191,7 +191,7 @@ Step 7: User re-verifies identity before account restored
 ```
 
 ### Fake Account Creation
-```
+```text
 □ Email verification required before any action
 □ Phone number verification required before selling
 □ Device fingerprinting to detect same device registering multiple accounts
@@ -202,7 +202,7 @@ Step 7: User re-verifies identity before account restored
 ```
 
 ### Multi-Accounting
-```
+```text
 Indicators:
   → Same device ID used by multiple accounts
   → Same bank account linked to multiple seller accounts
@@ -219,7 +219,7 @@ Policy:
 ## 5. Review Fraud Prevention
 
 ### Fake Review Detection
-```
+```text
 Signals of fake reviews:
   □ Reviewer has never purchased from the seller
   □ Reviewer account < 7 days old
@@ -238,7 +238,7 @@ Actions:
 ### Review Bombing
 **What it is:** A coordinated campaign to give a seller/business many negative reviews quickly.
 
-```
+```yaml
 Detection: > 5 negative reviews in 24 hours from accounts with no prior interaction with seller
 Action: Auto-suspend new reviews, manually review all flagged reviews
 Outcome: Remove coordinated fake negatives; keep legitimate negatives
@@ -248,7 +248,7 @@ Outcome: Remove coordinated fake negatives; keep legitimate negatives
 
 ## 6. Promotional / Coupon Fraud
 
-```
+```text
 Coupon abuse prevention:
   □ One coupon per email address per promotion
   □ One coupon per payment method per promotion
@@ -268,7 +268,7 @@ Referral fraud prevention:
 ## 7. Fraud Response Playbook
 
 ### When Fraud Is Detected
-```
+```text
 Minute 0–5:
   → Automated system flags or blocks transaction/account
   → Ticket created in fraud queue

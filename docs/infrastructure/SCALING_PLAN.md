@@ -41,7 +41,7 @@
 
 ### Must do before first real user
 
-```
+```text
 Priority: 🔴 CRITICAL
 
 [x] 1. File storage — DONE: Supabase Storage is the primary store
@@ -79,7 +79,7 @@ Priority: 🔴 CRITICAL
 
 ### Should do before first 1,000 users
 
-```
+```text
 Priority: 🟡 HIGH
 
 [ ] 7. Enable Upstash Redis
@@ -119,7 +119,7 @@ Priority: 🟡 HIGH
 
 ### Database
 
-```
+```text
 [ ] Upgrade Supabase to Pro ($25/month) when:
     - Database size > 400 MB (approaching 500 MB free limit)
     - Egress > 4 GB/month (approaching 5 GB free limit)
@@ -140,7 +140,7 @@ Priority: 🟡 HIGH
 
 ### Backend (Render)
 
-```
+```text
 [ ] Monitor Render service memory and CPU
     Threshold: p95 response > 500ms sustained → upgrade Render plan
 
@@ -156,7 +156,7 @@ Priority: 🟡 HIGH
 
 ### Upstash Redis
 
-```
+```text
 [ ] Monitor Upstash command count (Upstash dashboard → Daily usage)
     Threshold: > 400K/month → upgrade to Pay-As-You-Go ($0.20/100K)
     The code falls back to no-op stub gracefully when limit hit —
@@ -169,7 +169,7 @@ Priority: 🟡 HIGH
 
 ### Frontend (Vercel)
 
-```
+```text
 [ ] Watch Vercel Hobby usage (bandwidth, function invocations) in the Vercel dashboard
 [ ] Move to Vercel Pro ($20/month) before commercial use (Hobby terms)
 [ ] Optional: Vercel Web Analytics or Speed Insights
@@ -183,7 +183,7 @@ Priority: 🟡 HIGH
 
 ### Backend — Adding a Second Instance
 
-```
+```text
 [ ] Provision Hetzner CAX21 (€8/month, 4 vCPU ARM, 8 GB RAM) — for scale beyond Render
     Deploy backend to Hetzner (same GitHub repo, same env vars)
 
@@ -201,7 +201,7 @@ Priority: 🟡 HIGH
 
 ### Database (Supabase → Read Replicas)
 
-```
+```ts
 [ ] Enable Supabase read replicas (Pro plan feature)
     Primary: writes (INSERT/UPDATE/DELETE)
     Replica: reads (SELECT for feed, products, profiles)
@@ -218,7 +218,7 @@ Priority: 🟡 HIGH
 
 ### Search
 
-```
+```text
 [ ] Evaluate replacing PostgreSQL ILIKE with Meilisearch
     Trigger: Search p95 > 500ms
 
@@ -232,7 +232,7 @@ Priority: 🟡 HIGH
 
 ### Redis (Upstash → Paid)
 
-```
+```text
 [ ] Switch to Upstash Pay-As-You-Go when command count consistently > 450K/month
     Same connection URL — just billing changes
     Cost: ~$9–30/month depending on volume
@@ -249,7 +249,7 @@ Priority: 🟡 HIGH
 
 ### Multi-Region Consideration
 
-```
+```text
 [ ] Add Hetzner CAX31 in Helsinki (EU) for diaspora users
     Ethiopian diaspora in Europe: Germany, Sweden, UK, Norway
     Add to Cloudflare Load Balancer with geo-routing rules
@@ -264,7 +264,7 @@ Priority: 🟡 HIGH
 
 ### Database Evolution
 
-```
+```text
 [ ] If Supabase Pro/Scale is insufficient or too costly:
     Consider migrating to self-hosted PostgreSQL on a dedicated VM
     Or: AWS RDS at this scale (more control, better pricing at volume)
@@ -275,7 +275,7 @@ Priority: 🟡 HIGH
 
 ### Observability Upgrade
 
-```
+```text
 [ ] Add Grafana Cloud (free tier: 10K series, 50GB logs, 14-day retention)
     Or: self-host Prometheus + Grafana stack on Hetzner
     
@@ -289,7 +289,7 @@ Priority: 🟡 HIGH
 
 **Hire dedicated SRE team. Key changes:**
 
-```
+```text
 Infrastructure team (5–10 engineers):
 ├── Migrate backend from Render to AWS ECS (Fargate)
 │   Better pricing at volume, SLA guarantees, VPC networking

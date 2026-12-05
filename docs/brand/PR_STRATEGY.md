@@ -24,7 +24,7 @@
 ## 1. PR Objectives by Phase
 
 ### Phase 1 — Build Awareness
-```
+```yaml
 Goal: 1,000 people know Nodbusiness exists before launch
 Channels: Tech blogs, startup communities, social media
 Message: "The global superapp is coming — join the waitlist"
@@ -32,7 +32,7 @@ Target: Ethiopian tech community, African tech press, diaspora networks
 ```
 
 ### Phase 2 — Establish Authority
-```
+```yaml
 Goal: Nodbusiness is recognized as the leading business platform in East Africa
 Channels: Business press, partnerships, awards
 Message: "X businesses earning on Nodbusiness. Join them."
@@ -40,7 +40,7 @@ Target: Business press, investors, enterprise clients
 ```
 
 ### Phase 3 — Global Story
-```
+```yaml
 Goal: Nodbusiness is mentioned alongside Telegram, Shopify, WeChat as a platform
 Channels: International tech press, conference speaking, research citations
 Message: "The platform that democratized business for the next billion"
@@ -52,7 +52,7 @@ Target: International VCs, global tech press, policy makers
 ## 2. Key Media Targets
 
 ### African Tech Press (Priority 1)
-```
+```text
 → TechCabal (Lagos): techcabal.com — largest African tech publication
 → Disrupt Africa: disrupt-africa.com — startup-focused
 → IT News Africa: itnewsafrica.com
@@ -63,7 +63,7 @@ Target: International VCs, global tech press, policy makers
 ```
 
 ### International Tech Press (Priority 2)
-```
+```text
 → TechCrunch: techcrunch.com — file via techcrunch.com/tips
 → Rest of World: restofworld.org — specifically covers global tech, Africa
 → MIT Technology Review: technologyreview.com
@@ -73,7 +73,7 @@ Target: International VCs, global tech press, policy makers
 ```
 
 ### Podcasts & Media (Priority 3)
-```
+```text
 → How I Built This (Guy Raz): NPR podcast on startup stories
 → Acquired: acquiredfm.com — company deep-dives
 → African Tech Roundup: podcast for African tech
@@ -86,7 +86,7 @@ Target: International VCs, global tech press, policy makers
 ## 3. Press Release Templates
 
 ### Launch Press Release Structure
-```
+```text
 FOR IMMEDIATE RELEASE
 
 HEADLINE: [Company] Launches [Product] to [Solve Problem] for [Market]
@@ -127,7 +127,7 @@ Media Contact:
 
 ### Founder Content Plan
 The founder (CEO) should publish regularly on:
-```
+```text
 LinkedIn: Weekly — business insights, startup lessons, market analysis
 Twitter/X: Daily — product updates, opinions, engagement
 Medium/Substack: Monthly — deep-dive essays on platform, Africa tech, entrepreneurship
@@ -140,7 +140,7 @@ Topic categories:
 ```
 
 ### Conference Speaking
-```
+```text
 Priority events to speak at:
   → Seedstars Africa Summit
   → Demo Africa
@@ -159,7 +159,7 @@ Priority events to speak at:
 ### Severity Levels
 
 **Level 1 — Minor (Internal + Affected Users)**
-```
+```text
 Examples: Brief downtime, delayed payments, minor data display error
 Response time: Within 4 hours
 Communication: Status page update + in-app notification
@@ -167,7 +167,7 @@ Do not: Escalate to press, do not post on social media
 ```
 
 **Level 2 — Significant (All Users)**
-```
+```text
 Examples: Extended downtime (>2 hours), payment processing failure, data sync issue
 Response time: Within 1 hour
 Communication: Status page + email to all users + social media post
@@ -175,7 +175,7 @@ Tone: Transparent, factual, no excuses, clear ETA for resolution
 ```
 
 **Level 3 — Crisis (External Impact)**
-```
+```text
 Examples: Data breach, security vulnerability, major fraud event, legal action
 Response time: Within 30 minutes for internal, 2 hours for external statement
 Communication: Press statement + user notification + regulatory notification (if GDPR applies)
@@ -184,7 +184,7 @@ Do not: Deny, minimize, deflect, or go silent
 ```
 
 ### Crisis Statement Template
-```
+```text
 [Date, Time]
 
 We are aware of [specific issue] affecting [who is affected].
@@ -210,7 +210,7 @@ CEO, [LEGAL_NAME]
 ## 6. Social Media Strategy
 
 ### Platform Priority
-```
+```text
 1. LinkedIn — B2B, investors, business owners, professional credibility
 2. Twitter/X — Tech community, real-time updates, developer audience
 3. Instagram — Visual brand, showroom success stories, community
@@ -220,7 +220,7 @@ CEO, [LEGAL_NAME]
 ```
 
 ### Content Calendar Framework
-```
+```yaml
 Monday:    Product update or feature highlight
 Tuesday:   User/business success story
 Wednesday: Industry insight or opinion
@@ -231,7 +231,7 @@ Sunday:    Off or repost user content
 ```
 
 ### Response Time SLAs
-```
+```text
 Direct mentions: 2 hours during business hours
 DMs: 4 hours during business hours
 Comments on posts: 24 hours

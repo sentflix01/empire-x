@@ -86,7 +86,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Business content in social feed | Instagram (US20170109786) | 🟡 MONITOR | Instagram filed on business posts in social context. Distinguish: your businesses ARE users, not advertisers. |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ Default to chronological feed in Phase 1 (prior art — not patentable by anyone)
 ✅ Document your feed as "discovery of businesses the user follows"
    NOT "algorithmic content ranking based on engagement signals"
@@ -109,7 +109,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Story analytics | Meta | 🟢 SAFE | Providing analytics to creators/businesses on story views is prior art. |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ Your hexagonal story design is visually distinct from Instagram's circular stories
    — this matters for design patent / trade dress differentiation
 ✅ Stories that link directly to a business showroom are novel context
@@ -131,7 +131,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Post linked to product listing | Pinterest (US9600557) | 🟡 MONITOR | Pinterest patented "shoppable posts" with product links. Distinguish: your posts are organic user content, not paid product pins. |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ All basic posting functionality is prior art — safe to implement
 ✅ "Business post" that links to a showroom product is meaningfully different from
    Pinterest's shoppable posts (Pinterest = paid/curated pins; yours = organic content)
@@ -154,7 +154,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Template selection interface | Prior art | 🟢 SAFE | Template selection UX is prior art from CMS systems (WordPress themes 2004+). |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ DO NOT implement free-placement drag-and-drop (risk of Wix patent infringement)
 ✅ DO implement section-based building: user adds pre-defined sections (hero, about,
    menu, contact) and edits WITHIN each section
@@ -181,7 +181,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | **Dynamic AI-priced templates** | **No known patent** | 🔵 **YOURS** | **Pricing templates dynamically based on demand + quality + competition: NOVEL. File Patent 1 immediately.** |
 
 **Nodbusiness approach:**
-```
+```text
 ✅ Basic template system: prior art, fully safe
 ✅ Category-specific templates: prior art, fully safe
 ✅ Template marketplace: prior art, fully safe
@@ -203,7 +203,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Mobile preview toggle | Multiple platforms | 🟢 SAFE | Common feature, prior art. |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ All live preview functionality is safe to implement
 ✅ Auto-save with 2-second debounce is a common pattern — safe
 ```
@@ -240,7 +240,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Price drop alerts on wishlist | Prior art (multiple e-commerce platforms) | 🟢 SAFE | Price alerts are well-established prior art. |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ All standard marketplace features are safe to implement
 ✅ Product variants: keep your implementation simple and distinct from Shopify's
    complex multi-dimensional inventory system
@@ -263,7 +263,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Multi-seller cart | Amazon (US8655753) | 🟡 MONITOR | Amazon has patents on multi-seller checkout flows. Distinguish: your flow creates separate orders per seller, not a unified Amazon-style cart. |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ All standard checkout functionality is safe
 ✅ Multi-seller cart: implement as separate orders per seller
    (distinct from Amazon's single checkout for multiple third-party sellers)
@@ -302,7 +302,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Task location on map | TaskRabbit | 🟡 MONITOR | TaskRabbit specifically patented "location-based task discovery." Distinguish: your map shows tasks in a discovery feed context, with social + category signals, not pure geolocation matching. |
 
 **Nodbusiness approach:**
-```
+```text
 ✅ Basic task posting and bidding: prior art — safe
 ✅ For escrow: use Stripe's payment hold capability (you're using Stripe's patent-covered tech as a licensed customer, not implementing your own)
 🟡 For map-based task display: ensure your implementation emphasizes the SOCIAL + CATEGORY context, not just proximity matching (which is TaskRabbit's claim territory)
@@ -332,7 +332,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Block users in messaging | Prior art | 🟢 SAFE | |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ All standard messaging features are completely safe — deep prior art
 ✅ Real-time via Socket.IO is an implementation choice, not a patentable method
 ✅ If implementing E2E encryption: use Signal Protocol (open-source, widely licensed)
@@ -356,7 +356,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Search ranking algorithm | Google (multiple) | 🟡 MONITOR | Google's PageRank and many ranking algorithms are patented. Distinguish: you are not using web links — your ranking uses platform-specific signals. |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ Basic platform search: safe (you're not Google — you search your own data)
 ✅ Google's patents are specific to web-scale link analysis (PageRank)
    — your search ranking uses engagement data within your platform, which is distinct
@@ -388,7 +388,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | **Trending velocity (rate of change, not volume)** | **No known patent** | 🔵 **YOURS** | **Your specific use of rate-of-change (velocity) vs. absolute engagement for trending is novel. Part of Patent 3.** |
 
 **Nodbusiness approach:**
-```
+```text
 🔴 Personalized recommendations: Delay or distinguish carefully from Netflix/Meta claims
    → Use terminology: "discovery based on your network and location" not "personalized recommendations"
    → The four-factor combination (Patent 3) distinguishes you architecturally
@@ -419,7 +419,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Developer dashboard | Prior art (Stripe, Twilio) | 🟢 SAFE | |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ All developer platform features are safe — all prior art or open standards
 ✅ None require patent concern
 ```
@@ -454,7 +454,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | AI chatbot / assistant | Multiple (Google, Microsoft, Meta) | 🟡 MONITOR | You are using third-party models (OpenAI/Gemini) via API — you don't infringe the underlying model patents. |
 
 **Nodbusiness approach — SAFE:**
-```
+```text
 ✅ Using AI APIs (OpenAI, Gemini, Anthropic): SAFE — you are a licensed customer
 ✅ You are NOT creating a new AI model — you are applying existing models to your context
 ✅ The specific APPLICATION of AI to showroom/template context may be novel
@@ -490,7 +490,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 | Referral points / loyalty points | Prior art | 🟢 SAFE | Points/loyalty programs are prior art. |
 
 **Nodbusiness approach:**
-```
+```text
 🟡 Wallet: position as "platform balance for in-app purchases"
    NOT as "digital financial service" — this distinction matters legally
    and may determine whether you need financial regulation compliance too
@@ -561,7 +561,7 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 
 ## ACTION PLAN — Patent Protection Sequence
 
-```
+```text
 BEFORE LAUNCH (CRITICAL — Do these before any public demo):
 
 Week 1:

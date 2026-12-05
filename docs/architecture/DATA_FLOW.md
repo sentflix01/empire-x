@@ -25,7 +25,7 @@
 
 ## 1. Authentication Flow
 
-```
+```text
 User enters email/password
          │
          ▼
@@ -68,11 +68,11 @@ Sources: `backend/routes/auth.ts` (token signing ~L135-170, `/refresh`),
 
 ## 2. Order Flow: Pay the Seller Directly
 
-NodBusiness never holds customer funds and takes no commission (decision
+Nodbusiness never holds customer funds and takes no commission (decision
 2026-10-16, [platform-model-decisions.md §1–2](../decisions/platform-model-decisions.md)).
 Code: `backend/routes/directOrders.ts` (`/api/direct-orders`).
 
-```
+```text
 Buyer (guest or signed in) clicks "Buy"
          │
 GET /api/direct-orders/checkout-info?product_id=…
@@ -88,7 +88,7 @@ POST /api/direct-orders            (rate-limited per IP for guests)
             (guest link token; only its SHA-256 hash is stored)
                   │
                   ▼
-         Buyer pays the seller outside NodBusiness
+         Buyer pays the seller outside Nodbusiness
          (bank transfer, mobile money, cash)
                   │
                   ▼
@@ -114,7 +114,7 @@ Unconfirmed orders expire after 7 days ('expired'); reserved stock is released.
 
 ## 3. Real-Time Message Flow
 
-```
+```text
 User A types message in ChatRoom.tsx
          │
          ▼
@@ -154,7 +154,7 @@ POST /api/messages/conversations/:convId/messages
 
 Source: `backend/routes/posts.ts` (`GET /api/posts?feed=true`).
 
-```
+```text
 User opens Home page
          │
 GET /api/posts?feed=true&limit=15            (no cursor on the first page)
@@ -189,7 +189,7 @@ cursor so posts are not skipped or repeated.
 
 ## 5. Notification Delivery Flow
 
-```
+```text
 Any server-side event (message, like, comment, order)
          │
          ├─ INSERT INTO notifications
@@ -224,7 +224,7 @@ Any server-side event (message, like, comment, order)
 
 Source: `backend/middleware/upload.ts`, `backend/routes/upload.ts`.
 
-```
+```text
 User selects a file in an upload component
          │
          ▼
@@ -257,7 +257,7 @@ disk.
 
 ## 7. Search Flow
 
-```
+```text
 User types in search box (debounced)
          │
          ▼
@@ -293,7 +293,7 @@ results; those features do not exist in the code.
 
 ## 8. Socket.IO Room Architecture
 
-```
+```text
 Connection established:
 ├─ JWT verified in socket middleware
 ├─ socket.join(`user:${userId}`)    ← personal room (notifications)

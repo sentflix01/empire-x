@@ -108,7 +108,7 @@ Every user and business is assigned a risk tier:
 
 ### KYC Tier 1 (Standard Seller)
 Required before processing any payment:
-```
+```text
 □ Full legal name (as on government ID)
 □ Date of birth (DOB)
 □ Country of residence
@@ -119,7 +119,7 @@ Required before processing any payment:
 
 ### KYC Tier 2 (Elevated Seller / Monthly GMV > $1,000)
 Additional requirements:
-```
+```text
 □ Government-issued photo ID (passport, national ID, or driver's license)
 □ Proof of address (utility bill or bank statement < 3 months old)
 □ Selfie with ID (liveness check)
@@ -128,7 +128,7 @@ Additional requirements:
 
 ### KYB (Know Your Business — for registered businesses)
 For sellers operating as registered businesses:
-```
+```text
 □ Business registration certificate
 □ Business address (verified)
 □ Beneficial owner declaration (who owns > 25% of the business)
@@ -138,7 +138,7 @@ For sellers operating as registered businesses:
 
 ### EDD (Enhanced Due Diligence — High Risk / PEP)
 Additional to all Tier 2 requirements:
-```
+```text
 □ Source of funds declaration
 □ Source of wealth declaration
 □ Business purpose statement
@@ -187,7 +187,7 @@ Planned flags (none of these runs today):
 | Funds received and immediately withdrawn | Flagged as potential layering |
 
 ### Manual Review Process
-```
+```text
 Step 1: Transaction flagged → ticket created in compliance queue
 Step 2: Compliance officer reviews within 24 hours (48 hours for low-risk flags)
 Step 3: Outcome: Clear (resume), Request info from user, or Suspend + SAR

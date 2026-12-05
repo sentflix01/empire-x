@@ -115,7 +115,7 @@ The system comprises:
 **2.1 Demand Signals**
 The system continuously monitors the following demand signals for each template T:
 
-```
+```text
 view_count(T, t)         = number of unique views in time window t
 install_rate(T, t)       = installs / views in time window t
 retention_rate(T, t)     = percentage of users still using T after 30 days
@@ -124,7 +124,7 @@ retention_rate(T, t)     = percentage of users still using T after 30 days
 **2.2 Quality Signals**
 The system evaluates each template against objective quality criteria:
 
-```
+```text
 user_rating(T)           = average star rating from verified users (1.0–5.0)
 accessibility_score(T)   = automated WCAG compliance score (0.0–1.0)
 performance_score(T)     = page load speed score (0.0–1.0)
@@ -133,7 +133,7 @@ performance_score(T)     = page load speed score (0.0–1.0)
 **2.3 Competition Density**
 The system measures category competitiveness:
 
-```
+```text
 category_density(C)      = count of active business accounts in category C
                            during the current pricing period
 ```
@@ -142,7 +142,7 @@ category_density(C)      = count of active business accounts in category C
 
 The pricing engine computes a price multiplier M for template T in category C:
 
-```
+```text
 demand_score    = (w1 × normalized_view_count) +
                   (w2 × install_rate) +
                   (w3 × retention_rate)
@@ -163,7 +163,7 @@ platform's baseline pricing coefficient.
 
 The final displayed price P for template T is:
 
-```
+```text
 P = clamp(developer_base_price × M, developer_min_price, developer_max_price)
 ```
 

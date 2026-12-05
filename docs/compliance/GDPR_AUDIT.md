@@ -147,7 +147,7 @@ Transfer mechanisms are unconfirmed until the owner records each vendor's DPA/SC
 
 ### 8.1 DSR Workflow
 
-```
+```text
 1. REQUEST RECEIVED (Portal/Email)
        │
        ▼

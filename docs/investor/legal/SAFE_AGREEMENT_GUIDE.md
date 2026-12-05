@@ -35,7 +35,7 @@ Just: "I give you $50,000 now. When you raise a seed round, I get shares."
 
 ## Why Use SAFE Instead of Equity?
 
-```
+```text
 Problem with giving equity directly at pre-seed:
   → You need to agree on a company valuation
   → At pre-seed, you have no revenue → hard to justify any valuation
@@ -54,7 +54,7 @@ SAFE solves this:
 
 ### Type 1 — SAFE with Valuation Cap (Most Common)
 
-```
+```text
 Investor gives: $50,000
 Cap: $2,000,000 (the maximum valuation at which the SAFE converts)
 
@@ -84,7 +84,7 @@ With a post-money SAFE the investor's ownership right before the priced round is
 
 ### Type 2 — SAFE with Discount (Less Common)
 
-```
+```text
 Investor gives: $50,000
 Discount: 20%
 
@@ -100,7 +100,7 @@ How it converts:
 
 ### Type 3 — SAFE with Cap + Discount (Best for investor, risky for founder)
 
-```
+```text
 Investor gets BOTH the cap benefit AND the discount.
 At conversion, they choose whichever gives them MORE shares.
 → Founders: try to avoid this. Use cap only.
@@ -110,7 +110,7 @@ At conversion, they choose whichever gives them MORE shares.
 
 ### Type 4 — MFN SAFE (Most Favored Nation)
 
-```
+```text
 No cap. No discount.
 BUT: If you give better terms to any future SAFE investor,
 the MFN holder automatically gets those same better terms.
@@ -125,7 +125,7 @@ Risk: Creates automatic obligations to future investors.
 
 ### Valuation Cap — Set It Right
 
-```
+```text
 Too low cap: You give away too much equity to early investors
 Too high cap: SAFE investors feel they're getting no discount → won't invest
 
@@ -141,7 +141,7 @@ Nodbusiness recommendation:
 
 ### Pro-Rata Rights
 
-```
+```text
 Definition: The right for SAFE investors to maintain their ownership %
 in future rounds by investing again.
 
@@ -156,7 +156,7 @@ enough to keep their 5% (not get diluted down to 3%).
 
 ### Information Rights
 
-```
+```text
 Definition: Investors receive monthly or quarterly financial updates.
 Standard: Quarterly financial reports to SAFE investors.
 → You should do monthly investor updates anyway (see INVESTOR_UPDATE_TEMPLATE.md)
@@ -166,7 +166,7 @@ Standard: Quarterly financial reports to SAFE investors.
 
 ## SAFE Conversion Example — Step by Step
 
-```
+```text
 Scenario:
   You raise $150,000 via SAFE notes before seed:
     → Angel A: $75,000 at $1.5M cap
@@ -200,7 +200,7 @@ Scenario:
 
 ## SAFE Red Flags (What to Refuse)
 
-```
+```text
 ❌ SAFE with no cap and no discount (investor gets free ride with no benefit for early risk)
 ❌ SAFE converting into debt if no priced round within X months (creates liability)
 ❌ SAFE with liquidation preference (SAFEs should NOT have preferences)
@@ -231,7 +231,7 @@ Ethiopian PLC without local adaptation: have counsel confirm the instrument befo
 
 ## Process to Close a SAFE Investment
 
-```
+```text
 Step 1: Investor agrees to invest (verbal or email confirmation)
 Step 2: Fill in SAFE template with: investor name, amount, cap/discount
 Step 3: Both parties sign electronically (DocuSign free tier works)

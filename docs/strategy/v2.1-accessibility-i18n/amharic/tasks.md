@@ -21,7 +21,7 @@
 ## Step 2 — Organize Translation Files
 
 - [ ] Ensure namespace structure is consistent:
-  ```
+  ```text
   locales/
     en/
       common.json     ← shared: buttons, labels, status messages

@@ -35,7 +35,7 @@ Token expired, unauthorized, banned account.
 ## Target: Error State Standards
 
 ### API Error Pattern
-```
+```text
 [Error Icon]
 [Clear Title]         ← "Couldn't load your feed"
 [Human Description]   ← "Check your connection and try again."

@@ -8,24 +8,24 @@
 
 ---
 
-## 1. What NodBusiness is
+## 1. What Nodbusiness is
 
-NodBusiness is a storefront and connection platform between business owners and customers. **It never holds customer funds.** Its only revenue is business-owner subscriptions; it takes nothing from customer purchases.
+Nodbusiness is a storefront and connection platform between business owners and customers. **It never holds customer funds.** Its only revenue is business-owner subscriptions; it takes nothing from customer purchases.
 
 | Consequence | Code change |
 |---|---|
 | No platform commission on orders | Remove the 3% commission charged at payment and at completion (`commissions` writes in `routes/orders.ts`, `routes/commission.ts`). Keep historical rows for accounting. |
-| No money in NodBusiness accounts | Internal payments use provider flows that settle to the **seller's own account** (e.g. Stripe Connect connected accounts, Chapa sub-accounts). Checkout must never charge into a platform-owned account. |
+| No money in Nodbusiness accounts | Internal payments use provider flows that settle to the **seller's own account** (e.g. Stripe Connect connected accounts, Chapa sub-accounts). Checkout must never charge into a platform-owned account. |
 | No user wallet holding money | Remove top-up, withdrawal and commission debits. Before switching off, pay out or zero any real balances in production. A non-cash points ledger (referral points) may remain. |
-| Creator partnerships | `profile_owner_commissions` and payouts are **recorded and reported only**; the business owner and the profile owner settle directly. NodBusiness does not transfer these amounts. |
+| Creator partnerships | `profile_owner_commissions` and payouts are **recorded and reported only**; the business owner and the profile owner settle directly. Nodbusiness does not transfer these amounts. |
 
 ## 2. Customer purchase flow
 
 - Anyone can open a business's public site from its QR code or link and view products and services **without signing in**, unless the owner made the business **private** (§7.5). A private business asks the visitor to sign in first.
 - Choosing **Buy** or **Request service** opens a checkout/contact view with the seller's business details, address details and payment instructions.
 - The seller offers one or both payment options, and controls which options and account details are shown:
-  1. **Pay the seller directly**: the seller's own payment account details are shown; the customer pays outside NodBusiness (bank transfer, mobile money).
-  2. **Pay through an integrated provider**: a supported provider or gateway processes the payment and settles to the seller. NodBusiness never holds the funds.
+  1. **Pay the seller directly**: the seller's own payment account details are shown; the customer pays outside Nodbusiness (bank transfer, mobile money).
+  2. **Pay through an integrated provider**: a supported provider or gateway processes the payment and settles to the seller. Nodbusiness never holds the funds.
 
 ### 2.1 Guest checkout
 

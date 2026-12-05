@@ -46,7 +46,7 @@
 
 ## 1. System Context Diagram
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────────┐
 │                              EXTERNAL SYSTEMS                                    │
 ├─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬───────────┤
@@ -102,7 +102,7 @@
 
 ### 2.1 Module Structure
 
-```
+```text
 backend/
 ├── index.ts                    # App entry, middleware chain, route registration
 ├── socket.ts                   # Socket.IO server, Redis adapter, namespaces
@@ -152,7 +152,7 @@ backend/
 
 ### 2.2 Request Flow (Authenticated API Call)
 
-```
+```text
 Client Request
      │
      ▼
@@ -205,7 +205,7 @@ Client Request
 
 ### 3.1 Route Structure
 
-```
+```text
 frontend-next/app/
 ├── (app)/                    # Authenticated routes
 │   ├── layout.tsx            # AppLayout + Providers
@@ -247,7 +247,7 @@ frontend-next/app/
 
 ### 3.3 Component Architecture
 
-```
+```text
 components/
 ├── ui/                       # 30+ primitives (Button, Input, Dialog, etc.)
 ├── layout/                   # AppLayout, Header, Sidebar, Footer
@@ -329,7 +329,7 @@ components/
 
 ### 5.2 Auth Flow
 
-```
+```text
 ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
 │   LOGIN     │────▶│  ISSUE JWT  │────▶│  SET COOKIE │
 │  (email/    │     │  (access:   │     │  (HttpOnly, │
@@ -411,7 +411,7 @@ components/
 
 ### 7.2 CI/CD Pipeline
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  GITHUB ACTIONS                                             │
 ├─────────────────────────────────────────────────────────────┤

@@ -63,7 +63,7 @@ multiple language examples, interactive playground.
 ## Step 2 — Developer Docs Site
 
 - [ ] Create `frontend-next/app/developers/docs/` — static doc pages:
-  ```
+  ```text
   /developers/docs
     /getting-started      — create an API key, first request
     /authentication       — JWT vs API key, OAuth
@@ -107,7 +107,7 @@ The most important page in the entire docs:
 
   ## 3. You're in
   You just fetched the Nodbusiness feed. Now explore what you can build.
-  ```
+  ```text
 
 ---
 
@@ -150,7 +150,7 @@ curl -X POST https://nodbusiness.app/api/products \
   "created_at": "2026-08-13T10:00:00Z"
 }
 \`\`\`
-```
+```text
 
 ---
 

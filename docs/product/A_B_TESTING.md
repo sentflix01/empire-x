@@ -85,7 +85,7 @@ function getVariant(userId, experimentName, variants = ['control', 'treatment'])
 
 ## 3. Experiment Lifecycle
 
-```
+```text
 1. HYPOTHESIS
    "Showing estimated delivery date on the product page will increase
    add-to-cart rate by at least 5%."

@@ -47,7 +47,7 @@
 
 ## Assumptions
 
-```
+```text
 Growth rate (users):     Month 1-6: 15% MoM / Month 7-18: 20% MoM / Year 2+: 15% MoM
 Paid conversion rate:    5% of MAU (businesses) convert to paid (industry avg: 2–8%)
 Average revenue/user:    $35/month blended (retired Starter/Pro/Business plans; live plans are USD $1/$5/$10 or ETB 100/500/1,000 — and M7 below implies $29, not $35)
@@ -135,7 +135,7 @@ Sales & marketing:       25% of revenue (Phase 2) / 0% (Phase 1, organic only)
 
 ### Runway Calculation
 
-```
+```text
 Seed raise: $1,000,000  (the Ask in DECK.md is $500,000 — use one amount in the rebuild)
 Monthly burn: $12,600 (Year 1)
 Runway: $1,000,000 / $12,600 = 79 months (6.6 years)
@@ -169,7 +169,7 @@ At that point, company is nearly cash-flow positive from revenue
 ## Scenario Analysis
 
 ### Conservative Scenario (50% of base case)
-```
+```text
 Year 3 ARR: $1.8M
 Users: 90,000 MAU
 Paying businesses: 3,250
@@ -177,14 +177,14 @@ Still positive — strong unit economics buffer against slow growth
 ```
 
 ### Base Case (above projections)
-```
+```text
 Year 3 ARR: $3.66M
 Series A at 18 months: YES
 Path to $10M ARR by Year 5: ACHIEVABLE
 ```
 
 ### Optimistic Scenario (if viral growth kicks in)
-```
+```text
 Year 3 ARR: $7M+
 Users: 350,000 MAU
 Paying businesses: 13,000
@@ -195,7 +195,7 @@ Template marketplace becomes dominant revenue driver
 
 ## Path to Profitability
 
-```
+```text
 Month 7:  First revenue ($1,450 MRR)
 Month 18: $25,000 MRR — Series A trigger
 Month 24: $70,500 MRR — Approaching break-even

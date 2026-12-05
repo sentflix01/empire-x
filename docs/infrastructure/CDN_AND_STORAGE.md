@@ -38,7 +38,7 @@ Only if **neither** Supabase nor R2 is configured does a hosted backend fall
 back to local disk. Payment receipts use a separate private store
 (`lib/privateReceipts.ts`) served through short-lived signed URLs.
 
-```
+```text
 User uploads file
         │
         ▼
@@ -64,7 +64,7 @@ The rest of this page (R2 activation, Cloudflare caching rules) describes the
 ## Optional: Activating Cloudflare R2
 
 ### Step 1: Create R2 bucket
-```
+```text
 1. Go to: dash.cloudflare.com
 2. R2 → Create bucket → Name: "nodbusiness-uploads"
 3. R2 → Manage R2 API Tokens → Create Token
@@ -84,7 +84,7 @@ R2_PUBLIC_URL=https://pub-xxxx.r2.dev  # from R2 bucket Settings → Public URL
 ```
 
 ### Step 3: Enable public access
-```
+```text
 R2 Console → nodbusiness-uploads → Settings → Public Access → Allow Access
 Copy the public URL: https://pub-xxxx.r2.dev
 Set as R2_PUBLIC_URL
@@ -105,7 +105,7 @@ curl -X POST https://api.yourdomain.com/api/upload \
 
 ## File Organization in R2
 
-```
+```text
 nodbusiness-uploads/
 ├── avatars/          ← User profile photos
 │   └── {userId}/avatar.jpg
@@ -184,7 +184,7 @@ await s3Client.send(new PutObjectCommand({
 
 **Apply to R2 bucket via Cloudflare Transform Rules (optional — R2 already serves fast):**
 
-```
+```text
 # Cache product images for 1 year (content-hashed filenames)
 Rule: URI path matches /uploads/products/*
 Action: Cache TTL = 31536000 (1 year)
@@ -222,7 +222,7 @@ R2 has **zero egress fees** — the biggest advantage at scale.
 When video posts are built:
 
 **Option 1: Cloudflare Stream ($5/1,000 min stored + $1/1,000 min delivered)**
-```
+```text
 - Automatic transcoding (1080p → 720p → 480p → 360p)
 - Adaptive bitrate streaming (HLS)
 - Thumbnail generation
@@ -231,7 +231,7 @@ When video posts are built:
 ```
 
 **Option 2: Cloudflare R2 + Manual Transcoding**
-```
+```text
 - Upload raw video to R2
 - Transcode via ffmpeg on Railway worker
 - Store multiple resolutions

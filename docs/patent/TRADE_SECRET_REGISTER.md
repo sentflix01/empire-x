@@ -218,7 +218,7 @@ into global business classifications and is not replicable from public data alon
 
 Perform this review annually to maintain trade secret status:
 
-```
+```text
 □ Review NDA list — has everyone with access signed? (no NDA register exists yet; `docs/legal/ndas/` was never created — keep signed NDAs outside Git)
 □ Review access controls — does only the right people have access?
 □ Review code repository access logs

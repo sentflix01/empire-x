@@ -54,7 +54,7 @@ It comes from people who bet on YOU and the idea, not the metrics.
 **1. Friends & Family**
 People who know and trust you personally.
 They invest in you, not the business metrics.
-```
+```text
 Typical amount: $5,000–$50,000 per person
 Equity to offer: 1%–5% per investor
 Structure: SAFE note (see SAFE_AGREEMENT_GUIDE.md)
@@ -65,7 +65,7 @@ Risk: Damages relationships if company fails
 **2. Angel Investors (Ethiopia & Diaspora)**
 High-net-worth individuals who invest their own money.
 Ethiopian diaspora angels are ideal — they understand the market.
-```
+```text
 Where to find them:
   → Ethiopian diaspora business networks (USA, Europe, Middle East)
   → LinkedIn: search "angel investor Ethiopia" or "startup investor Africa"
@@ -79,7 +79,7 @@ Structure: SAFE note or convertible note
 
 **3. African-Focused Micro-VCs**
 Small venture capital funds specifically focused on African startups:
-```
+```text
 → Founders Factory Africa: foundersfactoryafrica.com
 → Kepple Africa Ventures: kepple-africa.com
 → Ventures Platform: venturesplatform.com (Nigeria-based)
@@ -91,7 +91,7 @@ Small venture capital funds specifically focused on African startups:
 
 **4. Accelerator Programs (Get $ + Mentorship)**
 Apply to accelerators that provide funding + support:
-```
+```text
 → Y Combinator (yc.com): $500K for ~7% equity. World's best. Apply.
 → Techstars Africa: $120K for 6% equity
 → Google for Startups Africa: Non-dilutive support + credits
@@ -102,7 +102,7 @@ Apply to accelerators that provide funding + support:
 ```
 
 ### Pre-Seed Target Allocation
-```
+```text
 Amount to raise: $100,000
 Use of funds:
   Legal & IP protection (patents, trademark, company): $15,000
@@ -128,7 +128,7 @@ After hitting Phase 1 targets:
 ### Who to Approach
 
 **Seed-Stage VCs focused on Africa / Emerging Markets:**
-```
+```text
 → Partech Africa (Paris/Dakar): $200K–$2M checks
 → TLcom Capital (London/Lagos): Series A but does large seeds
 → Norrsken Impact Accelerator: $100K–$500K
@@ -142,7 +142,7 @@ After hitting Phase 1 targets:
 **Impact Investment Funds (relevant for Nodbusiness):**
 Nodbusiness creates economic opportunity for small businesses in developing markets.
 This qualifies for impact investment:
-```
+```text
 → Acumen Fund: acumen.org
 → Omidyar Network: omidyar.com
 → Mastercard Foundation: mastercardfdn.org
@@ -152,7 +152,7 @@ This qualifies for impact investment:
 ```
 
 **Government Grants (Ethiopia):**
-```
+```text
 → Ethiopian ICT Park (ICTP): ictp.et — grants for tech startups
 → Ministry of Innovation and Technology: mint.gov.et
 → UNIDO Ethiopia: un.org/en/ethiopia — SME support programs
@@ -160,7 +160,7 @@ This qualifies for impact investment:
 ```
 
 ### Seed Round Structure
-```
+```text
 Amount to raise: $1,000,000
 Valuation: $4,000,000 pre-money ($5,000,000 post-money)
 Equity sold: 20% ($1M / $5M post)
@@ -190,7 +190,7 @@ After hitting Phase 2 targets:
 
 ### Who to Approach
 Series A requires institutional VCs with Africa experience:
-```
+```text
 → Helios Investment Partners: heliosinvestment.com
 → Novastar Ventures: novastarventures.com
 → EchoVC Partners: echovc.com
@@ -215,7 +215,7 @@ Before approaching anyone:
 - [ ] Data room (shared folder with all due diligence materials)
 
 ### Step 2 — Warm introductions beat cold emails
-```
+```text
 Success rate comparison:
   Cold email to investor:          < 1% response rate
   Introduction from founder they funded: 40–60% response rate
@@ -231,7 +231,7 @@ How to get warm intros:
 
 ### Step 3 — The 3-email rule
 If you must cold email:
-```
+```text
 Email 1: Subject line: "[Company] — [One sentence traction metric]"
   Body: 3 sentences maximum.
   Sentence 1: What you do and for whom.
@@ -245,7 +245,7 @@ Example:
 ```
 
 ### Step 4 — Investor meeting protocol
-```
+```text
 First meeting:  Understand their thesis, tell your story, do NOT ask for money yet
 Second meeting: Deep dive on product, market, team
 Third meeting:  Commercial terms discussion
@@ -256,7 +256,7 @@ Term sheet:     Negotiate, sign, close
 
 ## 6. What to Say No To
 
-```
+```text
 ❌ Never give away >25% in a single round — you need room for future rounds
 ❌ Never accept investor board control (majority board seats)
 ❌ Never accept full ratchet anti-dilution (use broad-based weighted average)

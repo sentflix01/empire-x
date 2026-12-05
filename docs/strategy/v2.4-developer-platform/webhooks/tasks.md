@@ -53,7 +53,7 @@ Use cases:
 
 ## Step 2 — Supported Event Types
 
-```
+```text
 order.created         order.paid          order.completed
 order.cancelled       order.refunded      order.status_changed
 
@@ -120,7 +120,7 @@ Add `emitWebhookEvent()` calls at key points in existing routes:
 ## Step 5 — Webhook Management Routes
 
 - [ ] Add to `backend/routes/developer.js`:
-  ```
+  ```http
   GET    /api/developer/webhooks          — list subscriptions
   POST   /api/developer/webhooks          — create subscription
   PUT    /api/developer/webhooks/:id      — update URL / events

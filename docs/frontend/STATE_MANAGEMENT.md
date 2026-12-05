@@ -23,7 +23,7 @@
 
 ## State Layers
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │  URL State              next/navigation useSearchParams         │
 │  (filters, search, tab)                                         │

@@ -55,37 +55,37 @@ Top-level pages: `README.md` (you are here), `ONBOARDING.md`, `ENGINEERING_STAND
 | [`support/`](support/) | Customer support framework and macros | 2 |
 | [`trust-safety/`](trust-safety/) | Moderation, abuse reporting, safety policies | 10 |
 
-## The Five Operating Systems of Empire X
+## The Five Operating Systems of Nodbusiness
 
 Nodbusiness is not just an app — it is five operating systems working together.
 
 ### 1. Product OS — How ideas become features
 
-```
+```text
 Idea → Research → PRD → Design → Development → Testing → Deployment → Analytics → Improvement
 ```
 
 ### 2. Engineering OS — How code moves to production
 
-```
+```text
 Task → Code → Pull Request → Code Review → Tests → Deployment → Monitoring → Feedback
 ```
 
 ### 3. Business OS — How money flows
 
-```
+```text
 User → Purchase → Payment → Revenue → Taxes → Profit → Reinvestment
 ```
 
 ### 4. People OS — How teammates become productive
 
-```
+```text
 Hire → Onboard (this handbook) → First task → Code review → Ownership → Leadership
 ```
 
 ### 5. Learning OS — How the company improves
 
-```
+```text
 Metrics → Problems → Experiments → Results → Knowledge → Better decisions
 ```
 

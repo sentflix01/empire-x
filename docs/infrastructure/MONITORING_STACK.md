@@ -14,7 +14,7 @@
 
 ## The Four Pillars of Observability
 
-```
+```text
 1. METRICS    — Numbers over time (response time, error rate, user count)
 2. LOGS       — Events with context (what happened, when, with what data)
 3. TRACES     — Request paths (which service, which function, how long each step)
@@ -66,7 +66,7 @@ docker run -d --name uptime-kuma \
 
 **Alert channel: Telegram (already configured via `TELEGRAM_BOT_TOKEN`)**
 
-```
+```text
 Uptime Kuma → Settings → Notifications → Add Notification
 Type: Telegram
 Bot Token: <your TELEGRAM_BOT_TOKEN>
@@ -101,7 +101,7 @@ Chat ID: <your TELEGRAM_CHAT_ID>
 ### 3. Coolify Built-In Metrics
 
 Coolify provides real-time container metrics at no extra cost:
-```
+```text
 Coolify Dashboard → Application → Metrics
   ├── CPU usage (%)
   ├── Memory usage (MB / GB)
@@ -214,7 +214,7 @@ Sentry.init({
 
 **Key funnels to set up:**
 
-```
+```text
 Buyer funnel:
   Landing → Register → Browse Marketplace → Product View → Add to Cart → Checkout → Order Placed
 
@@ -231,7 +231,7 @@ Engagement funnel:
 
 ### Option A: Grafana Cloud (Recommended — free tier available)
 
-```
+```text
 Grafana Cloud free tier:
 ├── 10K series of metrics
 ├── 50GB logs
@@ -315,7 +315,7 @@ await sendTelegramReport(report);
 ## Key Dashboards to Build
 
 ### Daily Health Dashboard (check every morning)
-```
+```text
 ├── Coolify container: CPU, RAM, restart count
 ├── Uptime Kuma: all monitors green?
 ├── Current error rate (last 1 hour) — Sentry
@@ -328,7 +328,7 @@ await sendTelegramReport(report);
 ```
 
 ### Incident Dashboard (available during incidents)
-```
+```text
 ├── Error rate by endpoint (last 30 min) — Sentry
 ├── Slow query log (last 30 min) — Supabase → Query Performance
 ├── Coolify container CPU/RAM (real-time)

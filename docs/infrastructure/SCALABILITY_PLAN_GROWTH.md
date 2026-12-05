@@ -11,7 +11,7 @@
 
 ## Current Architecture (0–10K users)
 
-```
+```text
 [User Browser / PWA]
         │
         ▼
@@ -114,7 +114,7 @@ Redis is already integrated in `lib/redis.ts`. Adding `REDIS_URL` activates:
 
 ### Database Scaling
 
-```
+```ts
 Supabase read replicas (Pro/Scale feature):
   Primary (writes):        INSERT/UPDATE/DELETE
   Replica 1 (reads):       feed, products, profiles
@@ -127,7 +127,7 @@ const writePool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 ### Horizontal Backend Scaling
 
-```
+```text
 3–5 instances across Render + Hetzner (multiple locations; an Africa-region
 host is still to be chosen — the Oracle Johannesburg plan was never built)
 
@@ -159,7 +159,7 @@ All instances share:
 
 Current monolith is correct until ~500K users. At that point, extract high-load services:
 
-```
+```text
 nodbusiness-monolith (today)
 ├── feed-service (high read volume — extract first)
 ├── notification-service (high write volume, fan-out)
@@ -174,7 +174,7 @@ nodbusiness-monolith (today)
 
 PostgreSQL `ILIKE` doesn't scale past ~1M rows in a high-traffic environment. Switch to Meilisearch (self-hosted on a Hetzner VM at this scale):
 
-```
+```text
 Meilisearch advantages:
 - Self-hosted on existing Hetzner VM — $0 extra cost
 - Indexes: products, users, showrooms, tasks, posts
@@ -184,7 +184,7 @@ Meilisearch advantages:
 
 ### Infrastructure at 1M+ Users
 
-```
+```text
 Migrate from Render + Hetzner to AWS/GCP:
   - AWS ECS Fargate (auto-scaling containers)
   - AWS RDS Aurora PostgreSQL (multi-AZ, global replicas)

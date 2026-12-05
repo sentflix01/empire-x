@@ -26,7 +26,7 @@
 
 ## Folder Structure
 
-```
+```text
 docs/investor/
 │
 ├── README.md                          ← This file. Overview and index.

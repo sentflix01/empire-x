@@ -32,7 +32,7 @@
 
 ## Current State
 
-```
+```text
 Single PostgreSQL instance (Supabase)
 ├── All reads + writes on one node
 ├── 91 migration files (migrate.js … migrate92.js; no migrate52.js)

@@ -45,7 +45,7 @@ The Showroom External API Integration lets Business Owners connect a live REST A
 
 **Architecture layers:**
 
-```
+```text
 Next.js Frontend (BuilderForm, ExternalDataSourcePanel, FieldMapperPanel, DataSourceStatusPanel)
         ↓ HTTPS
 Express Backend (Node.js)
@@ -278,7 +278,7 @@ Per-IP, per-section rate limiting with Redis primary and automatic in-memory fal
 
 ### Redis key schema
 
-```
+```text
 ratelimit:{ip}:{showroomId}:{sectionKey}
   Type: String (counter)
   TTL:  60 seconds

@@ -117,7 +117,7 @@ plan price IDs read in `backend/lib/subscriptionPlans.ts`.
 
 #### Architecture
 
-```
+```text
 Frontend → POST /api/orders/checkout/session
                     ↓
          Stripe Hosted Checkout
@@ -242,7 +242,7 @@ Use any future expiry date, any 3-digit CVC, any ZIP code.
 Chapa confirmation is **pull-based**: the backend verifies each transaction server-to-server.
 There is no Chapa webhook endpoint — do not register one and do not call one.
 
-```
+```text
 Frontend → POST /api/orders/checkout/chapa
                     ↓
          Chapa Hosted Checkout (or sandbox page in dev)
@@ -298,7 +298,7 @@ const tx_ref = `empx-wallet-${req.user.id.slice(0, 8)}-${Date.now()}`;
 The verify URL is passed per-transaction as `callback_url` during initialize — no dashboard
 webhook registration exists or is needed:
 
-```
+```text
 callback_url = `${API_URL}/api/orders/chapa/verify/${tx_ref}`
 return_url   = `${FRONTEND_URL}/orders/success?tx_ref=${tx_ref}&provider=chapa`
 ```

@@ -100,7 +100,7 @@
 
 ### 3.1 Triage (Automated + Human)
 
-```
+```text
 REPORT RECEIVED
        │
        ▼
@@ -246,7 +246,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ### 8.2 Response Protocol
 
-```
+```text
 1. IMMEDIATE: Post crisis resources in chat/thread
    - Ethiopia: Police 991, Ambulance 907 (Addis Ababa), Fire 939.
      Ethiopia has no national suicide-prevention line on record here; give
@@ -306,7 +306,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 
 ### 10.1 Account Action Notification
 
-```
+```text
 Subject: Action Taken on Your Nodbusiness Account
 
 Hi [Name],
@@ -328,7 +328,7 @@ If you believe this was an error, please let us know.
 
 ### 10.2 Content Removal Notification
 
-```
+```text
 Subject: Content Removed from Nodbusiness
 
 Hi [Name],
@@ -346,7 +346,7 @@ You can appeal this decision within 30 days at [appeals portal].
 
 ### 10.3 Appeal Confirmation
 
-```
+```text
 Subject: Appeal Received - Case #[ID]
 
 Hi [Name],

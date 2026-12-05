@@ -81,7 +81,7 @@ These boundaries protect the core identity:
 
 ## The Vision at Scale
 
-```
+```text
 2026 — Nodbusiness launches globally
         Core: guided showroom builder, merchant profiles, product/service discovery, orders
 
@@ -115,7 +115,7 @@ These boundaries protect the core identity:
 
 ## Input Metrics (Levers)
 
-```
+```text
                     Weekly Transacting Pairs
                            /          \
               Seller Activity      Buyer Activity

@@ -189,7 +189,7 @@
 
 ## Post-Launch (First 48 Hours)
 
-```
+```text
 Hour 0–2:   Announce to first 50 users (close network)
 Hour 2–6:   Monitor Sentry for new errors — fix immediately
 Hour 6–12:  Check Render service CPU/RAM and restarts — normal?

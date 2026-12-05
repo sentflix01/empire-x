@@ -91,7 +91,7 @@ cd frontend-next && npm audit --audit-level=high
 
 ## Current Infrastructure Stack (checked 2026-12-05)
 
-```
+```text
 ┌───────────────────────────────────────────────────────────────┐
 │                         USERS                                 │
 │             Browser / PWA / Android                           │

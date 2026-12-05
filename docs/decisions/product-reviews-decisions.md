@@ -18,7 +18,7 @@ frontend page never calls it, never holds review state, and never renders a revi
 Users see a completely blank reviews area even when the database contains reviews.
 
 **Bug Condition (formal):**
-```
+```text
 isBugCondition(pageRender) =
   reviewsApiExists(pageRender.productId)          // backend route is live
   AND noApiCallMadeTo("/api/reviews/product/" + pageRender.productId)

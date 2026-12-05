@@ -66,7 +66,7 @@ folder (Google Drive or Dropbox) organized clearly.
 
 ## How to Organize Your Data Room
 
-```
+```text
 Nodbusiness Data Room/
 │
 ├── 01_Company/
@@ -213,7 +213,7 @@ Nodbusiness Data Room/
 ## Common Due Diligence Questions Investors Ask
 
 ### About the Market
-```
+```text
 Q: How did you calculate your TAM?
 A: Cite sources. Use bottom-up analysis. "X million businesses × $Y average spend."
 
@@ -227,7 +227,7 @@ A: Small business owner with 1–50 employees, selling physical goods or service
 ```
 
 ### About the Product
-```
+```text
 Q: What is your unfair advantage?
 A: Three-layer answer:
    1. We are the only platform combining social + showroom + commerce in one
@@ -247,7 +247,7 @@ A: Scale — we're on Render + Vercel + Supabase which is sufficient for early s
 ```
 
 ### About the Team
-```
+```text
 Q: Why are you the right person to build this?
 A: Be specific. What experience, connections, or knowledge do you have that
    another founder would not? Don't be generic.
@@ -261,7 +261,7 @@ A: [Honest answer about team history]
 ```
 
 ### About the Business Model
-```
+```text
 Q: What is your CAC?
 A: Currently $0 (organic only). Business-led growth — each business brings customers.
    Phase 2 paid CAC target: $30/business based on comparable platforms.
@@ -278,7 +278,7 @@ A: They would need to: (1) add a social feed to their commerce tool
 ```
 
 ### About Financials
-```
+```text
 Q: How long does $1M last you?
 A: 46 months at our current burn ($21,500/month at full team).
    At Month 18 we should hit $25K MRR — approaching break-even.
@@ -299,7 +299,7 @@ A: Comparable seed rounds in African SaaS: $2M–$8M pre-money.
 
 ## Data Room Tips
 
-```
+```text
 1. Use numbered folders (01_, 02_) so files appear in logical order
 2. Name files clearly: "Cap_Table_Nodbusiness_2026-08-15.xlsx" not "final.xlsx"
 3. Share with named people only (Google Drive "Restricted" + each investor's email, view-only,

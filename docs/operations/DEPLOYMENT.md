@@ -9,7 +9,7 @@
 
 Every push to `main` triggers the full deploy pipeline automatically:
 
-```
+```text
 Merge a PR into main
     │
     ▼

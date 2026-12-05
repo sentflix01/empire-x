@@ -66,7 +66,7 @@ Not every incident requires a crisis communication response. This playbook activ
 ## 3. The 4 Phases of Crisis Response
 
 ### Phase 1: Detect (0–15 minutes)
-```
+```text
 → Someone identifies an incident
 → Alert Incident Commander (CEO/CTO) immediately
 → Create a private incident channel (Slack, WhatsApp, or Signal)
@@ -76,7 +76,7 @@ Not every incident requires a crisis communication response. This playbook activ
 ```
 
 ### Phase 2: Contain (15 minutes – 2 hours)
-```
+```text
 → Technical Lead works to contain the problem (isolate, patch, roll back)
 → Incident Commander posts first public update (see templates below)
 → Support team prepared with initial response scripts
@@ -85,7 +85,7 @@ Not every incident requires a crisis communication response. This playbook activ
 ```
 
 ### Phase 3: Communicate (ongoing during incident)
-```
+```text
 → Status page updated every 30 minutes during active incident
 → Social media posts every 30–60 minutes if incident is public
 → Email to affected users: within 2 hours of confirmed impact
@@ -94,7 +94,7 @@ Not every incident requires a crisis communication response. This playbook activ
 ```
 
 ### Phase 4: Recover and Learn (after resolution)
-```
+```text
 → Post "all clear" message across all channels
 → Full post-mortem within 72 hours (internal) and 7 days (public if warranted)
 → Compensation / goodwill offered if users suffered real loss
@@ -207,7 +207,7 @@ Replace [PLACEHOLDERS] with specifics:
 
 Within 72 hours of any major incident, conduct a blameless post-mortem:
 
-```
+```text
 Post-Mortem Template:
   Incident date and duration:
   Summary (2 sentences):

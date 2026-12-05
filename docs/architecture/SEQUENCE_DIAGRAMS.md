@@ -8,7 +8,7 @@
 
 ## Auth Flow — Register → OTP → Login
 
-```
+```text
 User             Frontend         Backend          DB / Email
  │                  │                │               │
  │─ fill form ─────▶│                │               │
@@ -37,7 +37,7 @@ two-factor sign-in is on, returns `{ access_token }` and sets the refresh cookie
 
 ## Auth Flow — Session Restore on Page Load
 
-```
+```text
 User          Frontend (lib/AuthContext.tsx)      api/client.ts         Backend
  │                  │                                  │                   │
  │─ page load ─────▶│                                  │                   │
@@ -73,7 +73,7 @@ from `GET /api/auth/me`.
 
 ## Auth Flow — Password Login with Two-Factor (MFA)
 
-```
+```text
 User            Frontend                  Backend (routes/auth.ts)       DB
  │                 │                           │                          │
  │─ email+pw ─────▶│─ POST /api/auth/login ───▶│                          │
@@ -101,7 +101,7 @@ which issues the session. Five wrong codes lock the challenge for 15 minutes.
 
 ## Auth Flow — Email Sign-in Code (passwordless)
 
-```
+```text
 User            Frontend                  Backend                     Email
  │─ email ────────▶│─ POST /api/auth/login-code { email } ─▶│             │
  │                 │                        │─ store one-time code ─────▶│ send code
@@ -119,7 +119,7 @@ session is issued. Both routes share the 10-per-15-minutes limiter.
 
 ## Auth Flow — Google Sign-in
 
-```
+```text
 User            Frontend (Google Identity)     Backend                  Google
  │─ click ────────▶│─ get ID token ───────────────────────────────────────▶│
  │                 │◀─ id_token ───────────────────────────────────────────│
@@ -138,7 +138,7 @@ one is created.
 
 ## Auth Flow — Demo Mode
 
-```
+```text
 User            Frontend                  Backend
  │─ Try demo ─────▶│─ POST /api/auth/demo ─▶│
  │                 │                        │─ real refresh session? → 409 REAL_SESSION_MUST_LOG_OUT
@@ -155,13 +155,13 @@ sessions never mix.
 
 ## Order Flow — Pay the Seller Directly (current)
 
-Since 2026-10-16 NodBusiness never holds customer funds and takes no commission
+Since 2026-10-16 Nodbusiness never holds customer funds and takes no commission
 ([platform-model-decisions.md §1–2](../decisions/platform-model-decisions.md)).
-The buyer pays the seller outside NodBusiness; only the seller can mark an
+The buyer pays the seller outside Nodbusiness; only the seller can mark an
 order paid. Routes: `backend/routes/directOrders.ts` (mounted at
 `/api/direct-orders`).
 
-```
+```text
 Buyer (guest or signed in)  Frontend          Backend                      DB / Email
  │                            │                 │                             │
  │─ open product, click Buy ─▶│                 │                             │
@@ -173,7 +173,7 @@ Buyer (guest or signed in)  Frontend          Backend                      DB / 
  │                            │                 │  (guest: private link token,│
  │                            │                 │   only its SHA-256 stored)  │
  │                            │◀─ order + private order link ─│               │
- │ [buyer pays the seller outside NodBusiness: bank transfer, mobile money]   │
+ │ [buyer pays the seller outside Nodbusiness: bank transfer, mobile money]   │
  │─ "I've paid" (+ optional receipt)            │                             │
  │                            │─POST /api/direct-orders/link/:token/report-payment
  │                            │   (signed in: /api/direct-orders/:id/report-payment)
@@ -202,7 +202,7 @@ Do not build on that flow. Stripe and Chapa are still used for business
 
 ## Subscription Checkout — ETB via Chapa
 
-```
+```text
 Owner           Frontend              Backend (routes/subscriptionsEtb.ts)       Chapa
  │─ choose plan ─▶│─ POST /api/subscriptions/checkout ─▶│                          │
  │                │                     │─ create pending payment, tx_ref "nbsub-…"
@@ -228,7 +228,7 @@ through this flow.
 
 ## Subscription Checkout — USD via Stripe
 
-```
+```text
 Owner           Frontend              Backend (routes/subscriptions.ts)          Stripe
  │─ choose plan ─▶│─ POST /api/subscriptions/create ───▶│                          │
  │                │                     │─ requires FF stripe_payments           │
@@ -247,7 +247,7 @@ checked (400 `Invalid signature`) before the subscription changes.
 
 ## Real-time Chat (Socket.IO)
 
-```
+```text
 Sender          Backend (REST)                    socket.ts              Recipient
  │─ connect (handshake.auth token) ──────────────────▶│ join user:<id>     │
  │─ join_conversation(id) ───────────────────────────▶│ member? join conv:<id>
@@ -269,7 +269,7 @@ with live tracking use `join_business_tracking`.
 
 ## AI Product Description Generation
 
-```
+```text
 Seller           Frontend         Backend          AI provider
  │                  │                │               │
  │─ type title ────▶│                │               │
@@ -293,7 +293,7 @@ Anthropic selectable), then returns `{ description }`.
 Nodbusiness does not hold or move money, so approving a return records the
 agreed refund; the seller pays the buyer back directly.
 
-```
+```text
 Buyer            Frontend         Backend                       Seller
  │                  │                │                             │
  │─ request return─▶│                │                             │
@@ -325,7 +325,7 @@ refund step; the wallet refund endpoint returns 410.
 
 ## Nearby Map Search
 
-```
+```text
 User             Frontend         Backend (routes/maps.ts)   PostgreSQL
  │                  │                │                          │
  │─ open Nearby ───▶│                │                          │

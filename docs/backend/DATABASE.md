@@ -209,7 +209,7 @@ WHERE state = 'active';
 
 Supabase uses Supavisor for connection pooling. Two connection strings are available:
 
-```
+```bash
 # Pooler URL — for the live application (Render env var DATABASE_URL)
 # Transaction mode, port 6543 — efficient connection reuse
 postgresql://postgres.REF:[PASS]@aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require

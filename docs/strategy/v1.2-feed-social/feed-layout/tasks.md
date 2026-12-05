@@ -9,7 +9,7 @@
 ## Step 1 — Backend: Cursor-Based Pagination
 
 - [ ] Update `GET /api/posts` to support cursor pagination
-  ```
+  ```http
   GET /api/posts?limit=20&cursor=2026-08-01T10:00:00Z
   ```
   - `cursor` = `created_at` of the last post from previous page (ISO string)

@@ -44,7 +44,7 @@ Always have a lawyer review a term sheet before signing.
 
 ## The 3 Categories of Term Sheet Clauses
 
-```
+```text
 1. Economics clauses — who gets what money
 2. Control clauses — who makes decisions
 3. Protective clauses — what investors can block
@@ -58,7 +58,7 @@ Experienced founders say: **control clauses matter more than economics.**
 ## 1. Economics Clauses
 
 ### Pre-Money Valuation
-```
+```text
 Definition: What the company is worth before the investment.
 
 Example:
@@ -75,7 +75,7 @@ Negotiation tips:
 ```
 
 ### Option Pool
-```
+```text
 Definition: Unissued shares reserved for future employees.
 
 Common investor demand: "We require a 15% option pool BEFORE the round closes."
@@ -95,7 +95,7 @@ Example impact:
 ```
 
 ### Liquidation Preference
-```
+```text
 Definition: In a sale or shutdown, investors get paid before common shareholders.
 
 Standard (acceptable): 1× non-participating
@@ -125,7 +125,7 @@ Example ($3M exit, 20% investor):
 ```
 
 ### Anti-Dilution Protection
-```
+```text
 Definition: Protects investors if you raise your next round at a LOWER
 valuation than this round (a "down round").
 
@@ -148,7 +148,7 @@ Types:
 ```
 
 ### Dividends
-```
+```text
 Most startup term sheets include: "Non-cumulative dividends at 8% annually,
 payable when and if declared by the Board."
 
@@ -166,7 +166,7 @@ It's a legacy clause that almost never matters.
 ## 2. Control Clauses
 
 ### Board Composition
-```
+```text
 This is the most important clause in the entire term sheet.
 The Board of Directors controls the company. They can fire the CEO (you).
 
@@ -189,7 +189,7 @@ Example good structure:
 ```
 
 ### Voting Rights
-```
+```text
 Standard: Preferred shares vote as if converted to common.
   → Investor with 20% preferred = 20% of votes
   → Founders maintain voting control as long as they own >50%
@@ -202,7 +202,7 @@ Protective provisions (standard — see section 3 below)
 ```
 
 ### Founder Vesting (Reverse Vesting)
-```
+```text
 Investors REQUIRE founders to have vesting on their shares.
 
 Standard:
@@ -228,7 +228,7 @@ Why investors require this:
 ## 3. Protective Clauses
 
 ### Protective Provisions (Investor Veto Rights)
-```
+```text
 Investors require your consent before doing certain things.
 Standard protective provisions (accept these — they're reasonable):
 
@@ -255,7 +255,7 @@ Refuse:
 ```
 
 ### Right of First Refusal (ROFR)
-```
+```text
 Definition: If a founder wants to sell their shares, investors have the right
 to buy those shares at the same price before anyone else can.
 
@@ -264,7 +264,7 @@ to buy those shares at the same price before anyone else can.
 ```
 
 ### Co-Sale Rights (Tag-Along)
-```
+```text
 Definition: If a founder sells shares, investors can sell their shares too
 at the same price and terms.
 
@@ -272,7 +272,7 @@ at the same price and terms.
 ```
 
 ### Drag-Along Rights
-```
+```text
 Definition: If the majority of shareholders approve an acquisition,
 ALL shareholders must sell (even if some object).
 
@@ -281,7 +281,7 @@ ALL shareholders must sell (even if some object).
 ```
 
 ### No-Shop Clause
-```
+```text
 Definition: After signing the term sheet, you cannot negotiate with other
 investors for typically 30–60 days while this deal closes.
 
@@ -295,7 +295,7 @@ investors for typically 30–60 days while this deal closes.
 
 ## 4. Information Rights
 
-```
+```text
 Standard (accept):
   → Annual financial statements (audited if >$1M revenue)
   → Quarterly management accounts
@@ -316,7 +316,7 @@ Refuse:
 
 ## 5. Term Sheet Negotiation Strategy
 
-```
+```text
 Step 1: Read every word. Understand every clause.
         If you don't understand something, ask your attorney.
 
@@ -344,7 +344,7 @@ Step 7: Close quickly once terms are agreed.
 
 ## Red Flags in a Term Sheet — Walk Away
 
-```
+```text
 🚩 Valuation >50% below market comparable
 🚩 Participating preferred >1× (especially 2× or 3×)
 🚩 Board control goes to investors at seed stage
@@ -360,7 +360,7 @@ Step 7: Close quickly once terms are agreed.
 
 ## Sample Term Sheet Structure (What You'll Receive)
 
-```
+```text
 TERM SHEET
 Nodbusiness Technologies PLC
 Series Seed Preferred Stock

@@ -152,7 +152,7 @@ Despite different tools, all four companies share the same engineering practices
 
 Every company tests features on a small % of users before full rollout.
 
-```
+```text
 Facebook GateKeeper:    1% → 5% → 10% → 50% → 100%
 LinkedIn LiX:           A/B test with statistical significance
 Amazon AppConfig:       0.1% canary → staged → full

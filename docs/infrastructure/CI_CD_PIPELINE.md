@@ -9,7 +9,7 @@
 
 ## Pipeline Overview
 
-```
+```text
 Push to main branch
         │
         ▼
@@ -90,7 +90,7 @@ Steps:
 - `npm run build` — Next.js build (blocking)
 
 Build env vars used in CI:
-```
+```yaml
 NEXT_PUBLIC_API_BASE_URL: https://example-ci-build.nodbusiness.app
 NEXT_PUBLIC_APP_URL: https://example-ci-build.pages.dev
 NEXT_PUBLIC_GOOGLE_CLIENT_ID: ci-placeholder-google-client-id

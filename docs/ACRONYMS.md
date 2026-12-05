@@ -49,6 +49,7 @@
 | CTA | Call to Action | UX/Marketing — button or link prompting user to take a specific action |
 | CTO | Chief Technology Officer | Business — technology leader |
 | CTMS | Category Taxonomy Match Score | Patent — Nodbusiness's discovery signal (Patent 3) |
+| CSAM | Child Sexual Abuse Material | Trust & Safety — illegal content that must be removed and reported |
 
 ## D
 
@@ -61,6 +62,8 @@
 | DNS | Domain Name System | Infrastructure — translates domain names to IP addresses |
 | DPA | Data Processing Agreement | Legal — contract required by GDPR with vendors who process user data |
 | DPI | Dots Per Inch | Design — image resolution measurement |
+| DPIA | Data Protection Impact Assessment | Privacy — risk assessment required by GDPR Art. 35 for high-risk processing |
+| DSAR | Data Subject Access Request | Privacy — a person asking for a copy of their personal data |
 
 ## E
 
@@ -129,6 +132,7 @@
 | KES | Kenyan Shilling | Finance — official currency of Kenya |
 | KPI | Key Performance Indicator | Business — measurable value tracking business goal progress |
 | KIPI | Kenya Industrial Property Institute | Legal — Kenyan trademark and patent office |
+| KYC | Know Your Customer | Compliance — verifying a customer's identity |
 
 ## L
 
@@ -148,6 +152,7 @@
 | MoM | Month over Month | Metrics — comparing a metric to the previous month |
 | MoTRI | Ministry of Trade and Regional Integration | Legal — Ethiopian government ministry for business registration |
 | MRR | Monthly Recurring Revenue | Finance — total subscription revenue in a single month |
+| MFA | Multi-Factor Authentication | Security — sign-in with a second factor (TOTP or recovery code here) |
 
 ## N
 
@@ -166,6 +171,7 @@
 | OG | Open Graph | SEO/Marketing — meta tags that control link previews on social media |
 | OOM | Out of Memory | Engineering — server error when RAM is exhausted |
 | OTP | One-Time Password | Security — single-use code for authentication (e.g., email verification code) |
+| OAuth | Open Authorization | Security — delegated sign-in standard (Google sign-in) |
 
 ## P
 
@@ -178,6 +184,8 @@
 | PRD | Product Requirements Document | Product — document defining what a feature should do |
 | PSA | Public Service Announcement | Content — general information notice |
 | PWA | Progressive Web App | Technology — web app installable on a device like a native app |
+| PCI DSS | Payment Card Industry Data Security Standard | Compliance — rules for handling card data |
+| PITR | Point-In-Time Recovery | Database — restoring a database to a chosen moment |
 
 ## R
 
@@ -188,6 +196,7 @@
 | RPO | Recovery Point Objective | Operations — maximum acceptable data loss in a disaster |
 | RTO | Recovery Time Objective | Operations — maximum acceptable downtime in a disaster |
 | REST | Representational State Transfer | Engineering — standard architecture for web APIs |
+| ROPA | Record of Processing Activities | Privacy — GDPR Art. 30 register of processing |
 
 ## S
 
@@ -207,6 +216,10 @@
 | SQL | Structured Query Language | Engineering — language for database queries |
 | SSL | Secure Sockets Layer | Security — older name for TLS encryption protocol |
 | SSRF | Server-Side Request Forgery | Security — attack where server makes unauthorized requests |
+| SAQ | Self-Assessment Questionnaire | Compliance — PCI DSS self-assessment form |
+| SCC | Standard Contractual Clauses | Privacy — EU contract terms for transfers outside the EEA |
+| SLO | Service Level Objective | Operations — an internal reliability target |
+| SSR | Server-Side Rendering | Frontend — HTML rendered on the server (Next.js) |
 
 ## T
 
@@ -220,6 +233,7 @@
 | TTL | Time to Live | Engineering — duration a cache entry remains valid |
 | TTFB | Time to First Byte | Performance — time from request to first byte of response |
 | TVS | Trending Velocity Score | Patent — Nodbusiness's novel discovery signal (Patent 3) |
+| TIA | Transfer Impact Assessment | Privacy — assessment that accompanies SCC transfers |
 
 ## U
 
@@ -262,8 +276,8 @@
    Write `API (Application Programming Interface)` the first time it appears.
    After that, `API` alone is fine within the same document.
 
-2. **List all acronyms at the top of each document** under an `## Acronyms` section
-   — only include acronyms that actually appear in that document.
+2. **Long documents may list their acronyms at the top** under an `## Acronyms` section
+   (recommended, not required; most docs rely on this master list instead).
 
 3. **Update this master list** when a new acronym is introduced anywhere in the project.
 

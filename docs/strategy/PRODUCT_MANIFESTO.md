@@ -58,7 +58,7 @@ Every business has a unique **digital fingerprint** — their story, catalog, lo
 
 ## 3. The Three-Layer Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  LAYER 3: INTELLIGENCE (AI + Data + Network Effects)       │
 │  • AI Pricing Engine (Patent 1)                            │
@@ -111,7 +111,7 @@ Every business has a unique **digital fingerprint** — their story, catalog, lo
 
 ### For the Business Owner (The "Maker")
 
-```
+```text
 Discover Nodbusiness
        │
        ▼
@@ -145,7 +145,7 @@ Discover Nodbusiness
 
 ### For the Customer (The "Discoverer")
 
-```
+```text
 Open App / Visit Showroom URL
        │
        ▼
@@ -171,7 +171,7 @@ Open App / Visit Showroom URL
 
 ## 6. Strategic Positioning Map
 
-```
+```text
                     HIGH SOCIAL
                            ▲
                            │
@@ -217,7 +217,7 @@ Open App / Visit Showroom URL
 
 ## 8. The Flywheel (How We Compound)
 
-```
+```text
 ┌─────────────────────┐
 │  MORE BUSINESSES    │
 │  publish showrooms  │

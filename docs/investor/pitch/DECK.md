@@ -25,7 +25,7 @@
 
 ## Slide 1: Title
 
-```
+```text
 NODBUSINESS
 The Operating System for African Small Business
 
@@ -57,7 +57,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 **Nodbusiness = Showroom Builder + Social Discovery + Unified Commerce**
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  SHOWROOM BUILDER          SOCIAL DISCOVERY        COMMERCE │
 │  • 10-min setup            • Social feed     • Direct pay  │
@@ -87,7 +87,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ## Slide 5: Product Demo (Screenshots)
 
-```
+```text
 [SCREENSHOT: Showroom Builder - Drag & drop sections]
 [SCREENSHOT: Live ERP data binding - PATENT 4]
 [SCREENSHOT: Social feed + nearby map discovery]
@@ -163,7 +163,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ## Slide 10: Competitive Landscape
 
-```
+```text
                     HIGH SOCIAL
                            ▲
                            │
@@ -250,7 +250,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ## Slide 15: Contact
 
-```
+```text
 [Founder Name] — CEO & Founder
 [email@nodbusiness.app] | [Phone] | [LinkedIn]
 nodbusiness.app

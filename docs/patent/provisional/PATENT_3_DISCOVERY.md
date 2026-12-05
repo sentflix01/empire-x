@@ -119,7 +119,7 @@ showrooms in discovery feeds, map views, and search results.
 
 For user U and showroom S:
 
-```
+```text
 direct_follow_score      = 1.0 if U follows S's owner, else 0
 mutual_connection_score  = count(U's follows who follow S's owner) / total_follows(U)
 engagement_propagation   = weighted sum of U's network's interactions with S
@@ -133,7 +133,7 @@ SGA(U, S) = w_direct × direct_follow_score
 
 **1.2 Geographic Proximity Score**
 
-```
+```text
 distance(U, S)      = Haversine distance in km between U's location and S's location
 proximity_score(U,S) = max(0, 1 - (distance(U,S) / max_radius_km))^decay_exponent
 
@@ -143,7 +143,7 @@ For users with unknown location:
 
 **1.3 Category Taxonomy Match Score**
 
-```
+```text
 user_category_profile(U) = vector of category interest weights derived from:
   - User's past engagement (views, purchases, follows per category)
   - User's profile-declared business interests
@@ -157,7 +157,7 @@ CTMS(U, S) = cosine_similarity(user_category_profile(U), showroom_category_vecto
 
 **1.4 Trending Velocity Score**
 
-```
+```text
 engagement_t(S)    = total engagement on S in time window t
 engagement_t-1(S)  = total engagement on S in previous window t-1
 
@@ -172,7 +172,7 @@ TVS(U, S) = α × regional_velocity(S) + β × network_velocity(U, S)
 
 ### 2. Unified Discovery Score
 
-```
+```text
 D(U, S) = w1 × SGA(U, S)
          + w2 × GPS_score(U, S)
          + w3 × CTMS(U, S)
@@ -208,7 +208,7 @@ with no user-initiated search.
 ### 4. Cold Start Handling
 
 For new users with no social graph or engagement history:
-```
+```text
 SGA(U, S)  = 0 (no connections yet)
 CTMS(U, S) = uniform distribution across categories (until first interactions)
 TVS(U, S)  = global trending velocity (not personalized)

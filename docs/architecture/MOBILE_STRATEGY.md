@@ -92,7 +92,7 @@ bubblewrap build
 
 ### Architecture for React Native
 
-```
+```text
 Shared Code (TypeScript)
 ├── /api/         ← Already exists, reuse as-is
 ├── /lib/         ← Auth, socket, push — reuse

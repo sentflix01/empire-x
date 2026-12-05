@@ -76,7 +76,7 @@ brings their existing users with them. Every developer who builds on Nodbusiness
 creates a reason for more users to join.
 
 This is the Telegram flywheel:
-```
+```text
 Great product → developers build on it → more features exist →
 more users come → more developers come → platform becomes essential
 ```

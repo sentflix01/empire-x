@@ -18,7 +18,7 @@
 
 ---
 
-```
+```text
 # [YYYY-MM-DD] <One-line incident title>
 
 **Severity:** SEV-_  ·  **Duration:** _h _m (detection → mitigation)  ·  **Author:** @handle

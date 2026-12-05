@@ -414,7 +414,7 @@ Update order status. Requires auth (buyer, seller, or admin).
 Order responses never include the private-link token hash or the receipt storage key; they include `has_receipt` instead.
 
 ### POST /api/orders/checkout/session, POST /api/orders/checkout/chapa
-**Retired: `410 PLATFORM_COLLECTION_RETIRED`.** NodBusiness never collects buyer money
+**Retired: `410 PLATFORM_COLLECTION_RETIRED`.** Nodbusiness never collects buyer money
 ([platform model decisions](../decisions/platform-model-decisions.md)). Buyers pay the seller
 directly; see Direct orders.
 

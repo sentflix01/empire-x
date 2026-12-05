@@ -33,7 +33,7 @@ sellers directly, Nodbusiness never holds customer funds, and commission is
 **0%** (`backend/routes/commission.ts` reports `rate: 0`). Off-platform payment
 between buyer and seller is the model, not leakage.
 
-```
+```text
 Revenue Streams:
 ├── 1. Transaction Commission — RETIRED (0% since 2026-10-16)
 ├── 2. Business Subscriptions — LIVE

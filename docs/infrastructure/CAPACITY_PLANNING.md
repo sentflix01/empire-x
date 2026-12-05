@@ -46,7 +46,7 @@
 
 ## Render Free Tier Capacity (Current)
 
-```
+```text
 Memory: 512 MB RAM
 CPU: 0.1 CPU (shared)
 Network: Unlimited inbound, limited outbound
@@ -66,7 +66,7 @@ Scale-up trigger: p95 response time > 500ms sustained → upgrade Render plan
 
 ### API Server (Render)
 
-```
+```text
 Requests/day:    300 × 50 = 15,000/day
 Requests/second: ~0.5 req/sec at peak
 Memory used:     ~250 MB backend process
@@ -77,7 +77,7 @@ Memory used:     ~250 MB backend process
 
 ### Database (Supabase)
 
-```
+```text
 Row counts (estimated):
   users:         1,000
   posts:         5,000
@@ -93,7 +93,7 @@ Egress: ~500 MB/month — well within 5 GB free
 
 ### Storage (Supabase Storage)
 
-```
+```text
 Profile photos:   1,000 × 50 KB = 50 MB
 Product images:   2,000 × 3 × 150 KB = 900 MB
 Post images:      1,000 × 250 KB = 250 MB
@@ -105,7 +105,7 @@ Supabase Pro upgrade (100 GB included) or move media to R2 (10 GB free)
 
 ### Upstash Redis
 
-```
+```text
 Commands/day:
   BullMQ (email/notif/webhook):  ~500 jobs × 10 cmds = 5,000
   Rate limit checks (sensitive auth limiters only; the global limiter counts in memory unless RATE_LIMIT_STORE=all):
@@ -123,7 +123,7 @@ Commands/day:
 
 ### Cost
 
-```
+```text
 Oracle VM:    $0 → replaced by Render free tier
 Render:       $0 (free tier)
 CF Pages:     $0 → replaced by Vercel free tier
@@ -145,7 +145,7 @@ Total:        ~$1.50–2.50/month
 
 ### API Server
 
-```
+```text
 Requests/day:    150,000/day
 Requests/second: ~5 req/sec at peak
 Memory used:     ~350–450 MB backend process
@@ -156,7 +156,7 @@ Memory used:     ~350–450 MB backend process
 
 ### Database (Supabase)
 
-```
+```text
 Row counts:
   Total rows: ~635,000
 Database size: ~400–480 MB  ← approaching 500 MB free limit
@@ -168,7 +168,7 @@ Egress: ~3–5 GB/month       ← approaching 5 GB free limit
 
 ### Storage
 
-```
+```text
 Total uploads: ~22 GB
 R2 paid: 22 GB × $0.015 = $0.33/month (trivial)
 Egress: FREE on R2 (zero egress fees)
@@ -176,7 +176,7 @@ Egress: FREE on R2 (zero egress fees)
 
 ### Upstash Redis
 
-```
+```text
 Commands/month: ~10–15M
 Upstash PAYG:  ~$20–30/month at $0.20/100K
 Or: Upstash Fixed $10/month plan
@@ -184,7 +184,7 @@ Or: Upstash Fixed $10/month plan
 
 ### Cost
 
-```
+```text
 Oracle VM:          $0 → Render
 Render:             $7–25
 CF Pages:           $0 → Vercel
@@ -206,7 +206,7 @@ Total:              ~$75–100/month
 
 ### API Server
 
-```
+```text
 Requests/second: ~25 req/sec at peak
 Memory needed:   ~500–700 MB
 
@@ -217,7 +217,7 @@ Memory needed:   ~500–700 MB
 
 ### Background Jobs (BullMQ)
 
-```
+```text
 Jobs/day:
   Order confirmation emails:    500
   Push notifications:           30,000
@@ -231,7 +231,7 @@ Jobs/day:
 
 ### Storage
 
-```
+```text
 Total uploads: ~120 GB
 R2: 120 × $0.015 = $1.80/month
 Egress: $0 (R2 zero egress) vs AWS S3 equivalent: ~$675/month
@@ -239,7 +239,7 @@ Egress: $0 (R2 zero egress) vs AWS S3 equivalent: ~$675/month
 
 ### Cost
 
-```
+```text
 Oracle VM:              $0 → replaced by Render
 Render Standard:        $25
 CF Load Balancer:       $5 (optional, if multiple instances)
@@ -262,7 +262,7 @@ Total:                  ~$205–235/month
 
 ### API Server
 
-```
+```text
 Requests/second: ~100 req/sec at peak
 → Multiple Render instances (Pro plan) or migrate to a dedicated VPS (Hetzner CAX21 €8/month each)
 → Socket.IO Redis adapter (Upstash handles pub/sub)
@@ -272,7 +272,7 @@ Requests/second: ~100 req/sec at peak
 
 ### Database
 
-```
+```text
 Total rows: ~30,000,000
 Database size: ~20–30 GB
 Connections: ~150–200 concurrent
@@ -284,7 +284,7 @@ Connections: ~150–200 concurrent
 
 ### Search
 
-```
+```text
 PostgreSQL ILIKE too slow at this scale for product search
 → Deploy Meilisearch on a Hetzner VM
 → BullMQ job syncs writes → index updates < 1 minute
@@ -293,7 +293,7 @@ PostgreSQL ILIKE too slow at this scale for product search
 
 ### Cost
 
-```
+```text
 Render (multiple instances): $50–100
 CF Load Balancer:       $5
 Vercel:                 $0
@@ -313,7 +313,7 @@ Total:                   ~$1,060–1,110/month
 
 **DAU:** ~300,000 | **Peak concurrent:** ~50,000
 
-```
+```text
 At this scale, migrate from Render to AWS:
   - AWS ECS (Fargate): 10–20 containers, auto-scaling — ~$1,500/month
   - AWS RDS Aurora PostgreSQL: multi-AZ, read replicas — ~$2,000/month

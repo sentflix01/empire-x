@@ -41,7 +41,7 @@
 
 ### 2.1 Seed target (template — 21 roles)
 
-```
+```text
 CEO / Founder
 ├── CTO / Engineering Lead (1)
 │   ├── Backend Engineers (4)
@@ -66,7 +66,7 @@ CEO / Founder
 
 ### 2.2 Phase 2 Target (Series A — 33 People)
 
-```
+```text
 CEO
 ├── CTO
 │   ├── Engineering Manager (Backend) (1)

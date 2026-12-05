@@ -6,7 +6,7 @@ When a user visits a page that has no data yet — no posts in feed, no products
 
 ## Global Standard Empty State Structure
 
-```
+```text
 [Illustration or Icon]
 [Primary Message]        ← What is empty, in plain language
 [Secondary Message]      ← Why it might be empty + what to do

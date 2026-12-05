@@ -226,7 +226,7 @@ Features:
 
 ## Metrics Endpoint (Admin Only)
 
-```
+```http
 GET /metrics
 Authorization: Bearer <admin-token>
 ```

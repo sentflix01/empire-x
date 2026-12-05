@@ -1,6 +1,7 @@
 # Nodbusiness — Engineering Standards
 
 > Last reviewed: 2026-12-05
+> Owner: engineering lead (the founder until one is hired)
 
 > Rules every developer follows. Consistency reduces friction, bugs, and arguments.
 > Update this document via ADR when standards change — don't edit silently.
@@ -11,7 +12,7 @@
 
 ### Branching Strategy
 
-```
+```text
 main                    ← production-ready code, auto-deploys
   └── develop           ← integration branch (optional, for larger teams)
        ├── feat/nearby-map
@@ -32,7 +33,7 @@ main                    ← production-ready code, auto-deploys
 
 Follow [Conventional Commits](https://www.conventionalcommits.org):
 
-```
+```text
 <type>(<scope>): <short summary>
 
 [optional body]
@@ -43,10 +44,10 @@ Follow [Conventional Commits](https://www.conventionalcommits.org):
 **Types:** `feat` · `fix` · `chore` · `refactor` · `docs` · `test` · `perf` · `ci`
 
 **Examples:**
-```
+```text
 feat(direct-orders): add receipt upload route
 fix(profiles): remove duplicate PUT /me/upsert handler
-chore(deps): update next.js to 15.2.1
+chore(deps): update next to 16.4.6
 docs(adr): add ADR-012 for ALLOWED_TABLES
 refactor(crud): add validateTable guard to all CRUD functions
 perf(feed): rewrite feed query to sort by feed_rank using CTE

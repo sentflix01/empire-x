@@ -78,7 +78,7 @@
 
 These seven rules override everything else. No exceptions.
 
-```
+```text
 1. NEVER ship broken code.         Every change must pass TypeScript check + build before commit.
 2. NEVER hardcode secrets.         All keys, passwords, tokens live in .env only.
 3. NEVER use 'any' in TypeScript.  Every type must be explicit.
@@ -199,7 +199,7 @@ router.post('/api/products', async (req, res) => {
 | ENV variables | UPPER_SNAKE | `DATABASE_URL`, `JWT_SECRET` |
 
 ### 3.4 File Organization
-```
+```text
 // Every component file follows this order:
 // 1. 'use client' directive (if needed)
 // 2. Imports (React first, then external libs, then internal)
@@ -271,7 +271,7 @@ export default function ProductCard({ productId, onAddToCart }: ProductCardProps
 ```
 
 ### 4.2 State Management Rules
-```
+```text
 Local state (useState):     Component-specific UI state (open/closed, form values)
 Server state (TanStack):    All API data — NEVER useEffect + useState for fetches
 Global state (Zustand):     Auth, cart, notifications, bookmarks — cross-component
@@ -325,7 +325,7 @@ const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm(
 ```
 
 ### 4.5 Styling Rules
-```
+```text
 ✅ Use Tailwind utility classes only
 ✅ Use CSS variables for colors: text-foreground, bg-card, border-border
 ✅ Use design tokens: rounded-xl (cards), rounded-full (pills/avatars)
@@ -406,7 +406,7 @@ await pool.query(`SELECT * FROM users WHERE email = '${email}'`);
 ```
 
 ### 5.3 Module Pattern & Pool Rules (learned from dev-mode incident)
-```
+```ts
 ✅ TypeScript files that are imported by other TS code write ESM only:
      export default X;
      export function helper() { ... }
@@ -427,7 +427,7 @@ await pool.query(`SELECT * FROM users WHERE email = '${email}'`);
    They are only consumed via require() from routes that mount them.
 ```
 
-### 5.3 Ownership Checks
+### 5.4 Ownership Checks
 Every mutating route (PUT, DELETE) must verify ownership:
 ```javascript
 // ✅ Always check ownership before mutation
@@ -438,7 +438,7 @@ if (existing.rows[0].owner_id !== req.user.id && req.user.role !== 'admin') {
 }
 ```
 
-### 5.4 Logging Rules
+### 5.5 Logging Rules
 ```javascript
 // Use structured logging — NEVER console.log in production code
 logger.info({ userId: req.user.id, action: 'created_product' }, 'Product created');
@@ -447,7 +447,7 @@ logger.warn({ flag: 'chapa_payments' }, 'Feature flag disabled');
 logger.debug({ query: sql, params }, 'DB query executed'); // dev only
 ```
 
-### 5.5 Response Format
+### 5.6 Response Format
 ```javascript
 // Success responses
 res.status(200).json(data);                    // GET list or single
@@ -517,7 +517,7 @@ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
 ## 7. UI/UX Standards
 
 ### 7.1 Every Page Must Have
-```
+```text
 ✅ Skeleton loader while data loads (not a spinner)
 ✅ Empty state with icon + message + CTA when list is empty
 ✅ Error state with message + retry button when API fails
@@ -529,7 +529,7 @@ user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
 ```
 
 ### 7.2 Empty State Template
-```
+```text
 Every empty state must have:
 1. An icon (from Lucide, 48px)
 2. A clear title: "No products yet"
@@ -538,7 +538,7 @@ Every empty state must have:
 ```
 
 ### 7.3 Loading State Template
-```
+```text
 Loading states use skeleton components, not spinners:
 - SkeletonCard     → for product/showroom/course cards
 - SkeletonPostCard → for feed posts
@@ -548,7 +548,7 @@ Show 3–8 skeleton items matching the real content shape.
 ```
 
 ### 7.4 Interaction Feedback
-```
+```text
 Every user action must provide feedback:
 - Click button: loading spinner while pending
 - Success: toast.success('Product listed!')
@@ -557,7 +557,7 @@ Every user action must provide feedback:
 ```
 
 ### 7.5 Copy/Text Standards
-```
+```text
 ✅ Friendly, direct, global language
 ✅ Verbs in CTAs: "List a Product", "Send Message", "Post Task"
 ✅ Human error messages: "Couldn't load feed" not "Error 503"
@@ -572,7 +572,7 @@ Every user action must provide feedback:
 ## 8. Security Standards
 
 ### 8.1 Authentication
-```
+```text
 ✅ All mutating routes require requireAuth middleware
 ✅ Admin routes additionally require requireAdmin middleware
 ✅ Ownership checks on every PUT/DELETE (is this the owner?)
@@ -582,7 +582,7 @@ Every user action must provide feedback:
 ```
 
 ### 8.2 Input Security
-```
+```text
 ✅ Parameterized SQL queries (no string interpolation)
 ✅ File uploads: validate MIME type + size limit (10MB)
 ✅ Trim and sanitize all text input server-side
@@ -594,7 +594,7 @@ Every user action must provide feedback:
 ```
 
 ### 8.3 Environment Variables
-```
+```text
 ✅ All secrets in .env (never in code)
 ✅ .env is gitignored (NEVER commit .env)
 ✅ .env.example documents all required vars without real values
@@ -667,7 +667,7 @@ cd frontend-next && npm run test:e2e    # Playwright e2e pass
 ## 10. Git & Version Control
 
 ### 10.1 Branch Naming
-```
+```text
 feat/[description]        → new feature:    feat/product-search-filters
 fix/[description]         → bug fix:        fix/cart-quantity-update
 docs/[description]        → docs only:      docs/update-api-reference
@@ -676,7 +676,7 @@ chore/[description]       → tooling/config: chore/update-dependencies
 ```
 
 ### 10.2 Commit Message Format
-```
+```text
 type(scope): short summary (max 72 chars) — Conventional Commits, as in ENGINEERING_STANDARDS.md
 
 [optional body — what changed and why, not how]
@@ -693,7 +693,7 @@ docs: add API reference for /api/products endpoints
 ```
 
 ### 10.3 Pull Request Rules
-```
+```text
 ✅ Branch from main, merge to main
 ✅ PR title follows commit message format
 ✅ PR description explains WHAT changed and WHY
@@ -706,7 +706,7 @@ docs: add API reference for /api/products endpoints
 ```
 
 ### 10.4 What Not To Commit
-```
+```text
 ❌ .env files (secrets)
 ❌ node_modules/
 ❌ .next/ build output
@@ -723,7 +723,7 @@ docs: add API reference for /api/products endpoints
 
 Follow this exact sequence for every new feature:
 
-```
+```text
 Step 1: READ
   → docs/strategy/vX.X-[feature]/README.md
   → docs/strategy/vX.X-[feature]/[section]/audit.md
@@ -776,7 +776,7 @@ Step 8: UPDATE STRATEGY
 
 ## 12. Bug Fix Workflow
 
-```
+```text
 Step 1: REPRODUCE
   → Can you reproduce the bug reliably? If not, get more info.
   → Write down exact steps to reproduce.
@@ -809,7 +809,7 @@ Step 6: COMMIT
 ## 13. Documentation Standards
 
 ### 13.1 Strategy Docs (docs/strategy/)
-```
+```text
 Every feature section has two files:
   audit.md   → current state vs. target state (what needs to change)
   tasks.md   → step-by-step implementation checklist
@@ -821,7 +821,7 @@ Task format:
 ```
 
 ### 13.2 Code Comments
-```
+```text
 When to comment:
   ✅ Complex business logic ("commission is collected after 48h hold period")
   ✅ Non-obvious optimizations ("cache key includes user ID for personalization")
@@ -867,7 +867,7 @@ Create a new product listing.
 ## 14. Deployment Standards
 
 ### 14.1 Before Deploying
-```
+```text
 ✅ All tests pass (npm test)
 ✅ TypeScript errors: 0 (npx tsc --noEmit)
 ✅ Lint errors: 0 (npm run lint)
@@ -878,17 +878,19 @@ Create a new product listing.
 ```
 
 ### 14.2 Deployment Process
-```
+```text
 1. Push to main branch
 2. GitHub Actions runs CI (lint, typecheck, tests, build)
 3. On CI success: Render deploy hook triggers backend; Vercel CLI deploys frontend
-4. Verify health: GET https://nodbusiness-backend-9psf.onrender.com/health → { status: "ok" }
+4. Verify health: GET https://nodbusiness-backend-9psf.onrender.com/health → 200 with
+   { status: "ok", timestamp, version, services: { database, redis, ai, email, storage } };
+   503 with status "degraded" when the database is unreachable
 5. Smoke test: log in, create a post, check feed
 6. Monitor Sentry for 30 minutes after deployment
 ```
 
 ### 14.3 Rollback
-```
+```text
 If something breaks after deployment:
 
 Option A — Render dashboard (fastest, no code change needed):
@@ -910,7 +912,7 @@ Option C — Git revert (triggers full CI + deploy pipeline):
 ## 15. Performance Standards
 
 ### 15.1 Core Web Vitals Targets
-```
+```text
 LCP (Largest Contentful Paint):  < 2.5s  (measured on mobile, slow 4G)
 INP (Interaction to Next Paint):  < 200ms
 CLS (Cumulative Layout Shift):    < 0.1
@@ -918,7 +920,7 @@ TTFB (Time to First Byte):        < 800ms
 ```
 
 ### 15.2 Frontend Performance Rules
-```
+```text
 ✅ All images use Next.js <Image> component
 ✅ Above-fold images have priority prop
 ✅ Images have explicit width + height (prevents CLS)
@@ -926,12 +928,12 @@ TTFB (Time to First Byte):        < 800ms
 ✅ Every list item component wrapped in React.memo
 ✅ Infinite scroll uses useInfiniteQuery (cursor-based)
 ✅ No page bundle > 200KB gzipped
-❌ Never import entire library: import _ from 'lodash'
-✅ Always use: import { debounce } from 'lodash/debounce'
+❌ Never import a whole utility library for one function
+✅ Import only the function you need (lodash is not a frontend dependency; write a small helper instead)
 ```
 
 ### 15.3 Backend Performance Rules
-```
+```text
 ✅ All frequently-queried columns have indexes
 ✅ API responses include Cache-Control headers where appropriate
 ✅ Heavy computations offloaded to BullMQ queue

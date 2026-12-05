@@ -30,7 +30,7 @@
 
 ## Checkout Flow (Global Standard — 3 steps max)
 
-```
+```text
 Step 1: Review Cart
   → item list + quantities + coupon field + total
 

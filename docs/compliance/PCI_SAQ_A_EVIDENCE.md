@@ -66,7 +66,7 @@
 
 ## 2. Cardholder Data Flow
 
-```
+```text
 CUSTOMER BROWSER
        │
        ▼
