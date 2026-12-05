@@ -54,6 +54,9 @@ jobs:
       - name: Sync Production encyclopedia
         run: node scripts/production-docs-sync.cjs
 
+      - name: Regenerate docs freshness report
+        run: node scripts/docs-freshness.mjs
+
       - name: Commit updated docs
         id: commit
         run: |

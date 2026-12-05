@@ -1,7 +1,7 @@
 # Platform model: money, billing, guest access and Demo
 
 **Decided:** 2026-10-15 and 2026-10-16 by the product owner (@Sent).
-**Status:** Accepted. Implementation pending; each section lists what changes in the code.
+**Status:** Accepted. Implemented for money and billing as of 2026-12-05 (wallet top-up/debit/refund return 410 `PLATFORM_COLLECTION_RETIRED`, commission is 0%, direct orders at `/api/direct-orders`, plans in `backend/lib/subscriptionPlans.ts`); check each section against the code before relying on it.
 **Supersedes:** the 3% platform commission, the user wallet holding real money, the `$12 / $49` plan table shipped in PR #104, the Day-3 owner lockout, and the 2026-10-15 decision "Demo storefronts showcase supported flows without simulating external integrations" (see §8).
 
 ---

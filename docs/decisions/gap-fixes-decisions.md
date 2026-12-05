@@ -3,6 +3,9 @@
 **Spec location:** `.kiro/specs/gap-fixes/`  
 **Files:** `bugfix.md` · `design.md` · `tasks.md`  
 **Type:** Bugfix spec (13 bugs across 5 categories)
+**Status:** Historical — superseded in part by `platform-model-decisions.md` §1 (2026-10-16): the wallet decisions below (W.1 debit/refund, and keeping `/topup` and `/withdraw` unchanged) no longer apply; those routes return 410 `PLATFORM_COLLECTION_RETIRED` except `GET /me` and `POST /withdraw`.  
+**Date:** recorded before 2026-11-23 (added to `docs/` on 2026-11-23)  
+**Note:** file names such as `profiles.js`, `products.js`, `reviews.js`, `returns.js` and the Vite frontend on port 5173 refer to the pre-TypeScript codebase; today these are `backend/routes/*.ts` and `frontend-next/` on port 3002.
 
 ---
 

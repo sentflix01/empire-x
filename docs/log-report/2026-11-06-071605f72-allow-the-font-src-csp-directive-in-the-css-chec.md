@@ -12,8 +12,6 @@ CI/CD work implementing: **allow the font-src CSP directive in the CSS check; li
   Tailwind class and failed the frontend job
 - gitleaks prints each finding (rule, file, line, commit) with the value
   redacted, so report-only results can be reviewed
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

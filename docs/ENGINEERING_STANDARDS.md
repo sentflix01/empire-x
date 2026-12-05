@@ -16,7 +16,7 @@ main                    ← production-ready code, auto-deploys
   └── develop           ← integration branch (optional, for larger teams)
        ├── feat/nearby-map
        ├── feat/chapa-payments
-       ├── fix/wallet-null-check
+       ├── fix/direct-order-null-check
        └── chore/update-dependencies
 ```
 
@@ -44,7 +44,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org):
 
 **Examples:**
 ```
-feat(wallet): add debit and refund routes
+feat(direct-orders): add receipt upload route
 fix(profiles): remove duplicate PUT /me/upsert handler
 chore(deps): update next.js to 15.2.1
 docs(adr): add ADR-012 for ALLOWED_TABLES
@@ -88,19 +88,19 @@ PR description explains: what changed, why, how to test.
 
 | Thing | Convention | Example |
 |---|---|---|
-| Files | camelCase | `featureFlags.js`, `crud.js` |
+| Files | camelCase | `featureFlags.ts`, `crud.ts` |
 | Route files | plural nouns | `products.js`, `orders.js` |
 | Functions | camelCase | `getOrCreateWallet()` |
 | Constants | UPPER_SNAKE | `LOW_STOCK_THRESHOLD`, `ALLOWED_TABLES` |
 | SQL columns | snake_case | `seller_id`, `created_at` |
-| API routes | kebab-case | `/api/price-alerts`, `/api/read-all` |
+| API routes | kebab-case | `/api/price-alerts`, `/api/direct-orders` |
 
 ### Frontend (Next.js / TypeScript)
 
 | Thing | Convention | Example |
 |---|---|---|
 | Component files | PascalCase | `ProductCard.tsx` |
-| Hook files | camelCase, `use-` prefix | `use-debounce.ts` |
+| Hook files | camelCase `useX` | `useCollapse.ts` (`use-debounce.ts` and `use-mobile.tsx` are kept from the shadcn/ui generator; do not add new kebab-case hooks) |
 | Context files | PascalCase + Context | `AuthContext.tsx` |
 | Utility files | camelCase | `generateInvoice.ts` |
 | CSS classes | Tailwind only | No custom CSS |
@@ -121,7 +121,7 @@ styling across the site from July to October 2026.
   them to `@theme` in the same change.
 - `npm run check:css` (run after `npm run build`, and blocking in CI) fails when the source
   uses a theme or plugin utility that the build did not generate. Fix the token or the typo.
-  Add to `ALLOWED` in `scripts/cssUtilityCheck.mjs` only for strings that are not classes,
+  Add to `ALLOWED` in `frontend-next/scripts/check-css-utilities.mjs` only for strings that are not classes,
   with a reason.
 
 ---
@@ -132,38 +132,48 @@ Every endpoint must have:
 
 1. **Authentication** — `requireAuth` or explicit public justification
 2. **Input validation** — check required fields, validate types and lengths
-3. **Error handling** — try/catch, return consistent `{ error: "message" }` format
+3. **Error handling** — try/catch; return errors through `backend/lib/apiError.ts`, which sends `{ error, code }` (plus `request_id` when present, and `fields` for 422 validation errors)
 4. **Ownership check** — mutations verify the user owns the resource (or is admin)
 5. **HTTP status codes** — 200 (ok), 201 (created), 400 (bad request), 401 (unauth), 403 (forbidden), 404 (not found), 500 (server error)
 
-```js
-// ✅ Good endpoint pattern
-router.put('/:id', requireAuth, async (req, res) => {
+```ts
+// ✅ Good endpoint pattern (backend/routes/*.ts)
+import { Router, Request, Response } from 'express';
+import { requireAuth } from '../middleware/auth';
+import { getRecord, updateRecord } from '../utils/crud';
+import * as apiError from '../lib/apiError';
+import logger from '../lib/logger';
+
+const router = Router();
+
+router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     // 1. Validate input
-    const { title } = req.body;
-    if (!title) return res.status(400).json({ error: 'title is required' });
+    const { title } = req.body as { title?: string };
+    if (!title) return apiError.validationError(res, 'title is required', [{ field: 'title', message: 'Required' }]);
 
     // 2. Check resource exists
     const existing = await getRecord('products', req.params.id);
-    if (!existing) return res.status(404).json({ error: 'Product not found' });
+    if (!existing) return apiError.notFound(res, 'Product not found');
 
     // 3. Check ownership
-    if (existing.seller_id !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({ error: 'Forbidden' });
+    if (existing.seller_id !== req.user!.id && req.user!.role !== 'admin') {
+      return apiError.forbidden(res);
     }
 
     // 4. Perform operation
-    const updated = await updateRecord('products', req.params.id, req.body);
-    if (!updated) return res.status(404).json({ error: 'Product not found' });
+    const updated = await updateRecord('products', req.params.id, { title });
+    if (!updated) return apiError.notFound(res, 'Product not found');
 
     // 5. Return result
-    res.json(updated);
+    return res.json(updated);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to update product' });
+    logger.error({ err: (err as Error).message, route: 'PUT /api/products/:id' }, 'Failed to update product');
+    return apiError.serverError(res, 'Failed to update product');
   }
 });
+
+module.exports = router; // routes are mounted with require() in backend/index.ts
 ```
 
 ---
@@ -172,10 +182,10 @@ router.put('/:id', requireAuth, async (req, res) => {
 
 | Rule | Enforcement |
 |---|---|
-| UUID primary keys | All tables — `gen_random_uuid()` |
+| UUID primary keys | Default — `gen_random_uuid()`; `BIGSERIAL` is allowed for append-only log tables (e.g. `migrate36.js`, `migrate70.js`, `migrate72.js`) |
 | Timestamps on all tables | `created_at` always; `updated_at` on mutable tables |
 | Parameterized queries | Never string-concatenate SQL with user input |
-| ALLOWED_TABLES validation | `crud.js` — validated before every query |
+| ALLOWED_TABLES validation | `backend/utils/crud.ts` — validated before every query |
 | Migrations are idempotent | Always use `IF NOT EXISTS` |
 | No hardcoded IDs in migrations | Use SELECT to find related records |
 | Backwards-compatible migrations | Add columns, don't drop them mid-flight |
@@ -205,7 +215,7 @@ router.put('/:id', requireAuth, async (req, res) => {
 | Parameterized SQL | All DB queries |
 | Ownership check before mutation | All PUT/DELETE routes |
 | `requireAuth` on all protected routes | All non-public routes |
-| `requireAdmin` on admin operations | Admin routes + wallet debit |
+| `requireAdmin` on admin operations | Admin routes |
 | No secrets in code | Environment variables only |
 | No `console.log` of request bodies | Logging standards |
 | File uploads: MIME + size validation | Upload middleware |
@@ -245,9 +255,9 @@ every changed doc must carry a `Last updated:` or `Last reviewed:` date within 3
 
 Use Pino (structured JSON logs) on the backend. Never use `console.log` in production code.
 
-```js
+```ts
 // ✅ Use Pino
-const logger = require('./lib/logger');
+import logger from '../lib/logger';
 logger.info({ userId: req.user.id, orderId: order.id }, 'Order created');
 logger.error({ err: err.message, route: '/api/products' }, 'Failed to create product');
 
@@ -268,15 +278,15 @@ console.log('Order created:', order);
 
 Every new feature that's not a bug fix should be behind a feature flag:
 
-1. Add the flag to `DEFAULT_FLAGS` in `backend/lib/featureFlags.js`
+1. Add the flag to `DEFAULT_FLAGS` in `backend/lib/featureFlags.ts`
 2. Check the flag in the route or component
 3. Default to `false` (disabled) for new features
 4. Enable gradually: 1% → 10% → 50% → 100%
 5. Remove the flag check once the feature is fully rolled out
 
-```js
+```ts
 // Backend
-const { isEnabled } = require('../lib/featureFlags');
+import { isEnabled } from '../lib/featureFlags';
 if (await isEnabled('chapa_payments', req.user.id)) {
   // chapa payment logic
 }

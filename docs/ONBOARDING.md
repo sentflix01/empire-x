@@ -36,9 +36,17 @@
 ## Local Development Setup
 
 ### Prerequisites
-- Node.js 22 LTS
-- Git
-- Docker with Docker Compose (recommended), or a local PostgreSQL 16
+
+| Tool | Version | Needed for | Check |
+|---|---|---|---|
+| Node.js | 22 LTS (backend `engines.node >=22.12`) | Backend and frontend | `node -v` |
+| Git | any recent | Cloning | `git --version` |
+| Docker + Docker Compose v2 | Docker 24+ (recommended path) | Postgres 16, Redis, both apps | `docker compose version` |
+| PostgreSQL 16 + `psql` | only without Docker | Local database | `psql --version` |
+| Redis 7 | optional | Shared rate-limit counters, BullMQ, Socket.IO adapter; the app runs without it | `redis-cli ping` |
+
+Rough time: Docker path about 15 minutes on first run (image pulls and
+`npm install`); local-Postgres path about 20 minutes.
 
 > **Never run migrations, seeds or tests against the shared Supabase project.**
 > The production `DATABASE_URL` points at it (see `operations/DEPLOYMENT.md`).
@@ -90,7 +98,7 @@ npm run dev              # → http://localhost:3001
 cd ../frontend-next
 cp .env.local.example .env.local
 # NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
-npm install --legacy-peer-deps
+npm install              # frontend-next/.npmrc already sets legacy-peer-deps=true
 npm run dev              # → http://localhost:3002
 
 # 4. Register your first account
@@ -162,7 +170,7 @@ account procedure; never use local development account scripts on a hosted datab
 
 ### Feature flag
 
-```js
+```ts
 // 1. Add to DEFAULT_FLAGS in backend/lib/featureFlags.ts (and document it in docs/product/FEATURE_FLAGS.md)
 my_feature: { enabled: false, rollout: 0, description: 'My new feature' }
 
@@ -172,6 +180,19 @@ if (await isEnabled('my_feature', req.user.id)) { ... }
 // 3. Enable for yourself in .env
 FF_MY_FEATURE=true
 ```
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Sign-up returns 503 `OTP_DELIVERY_FAILED`, no OTP in the terminal | Placeholder `RESEND_API_KEY` or `SMTP_*` in `backend/.env` | Remove those lines, restart the backend |
+| Backend exits with `ECONNREFUSED 127.0.0.1:5432` | Postgres not running or wrong `DATABASE_URL` | `docker compose up -d postgres`, or start your local Postgres |
+| `relation "users" does not exist` | Migrations not run | `npm run migrate` (or `docker compose exec backend npm run migrate`) |
+| Frontend shows network errors on every call | `NEXT_PUBLIC_API_BASE_URL` wrong, or backend not on :3001 | Check `frontend-next/.env.local` and `curl localhost:3001/health` |
+| Port 3001 or 3002 already in use | An old dev server is still running | Stop it (`lsof -i :3001`) and restart |
+| `npm test` in `backend/` fails with connection errors | It is the live-server smoke test | Start the backend first, or run `npm run test:unit` |
 
 ---
 
@@ -192,16 +213,21 @@ FF_MY_FEATURE=true
 
 ```bash
 # Backend
-npm run dev          # Start with nodemon (auto-restart)
+npm run dev          # Start with tsx watch (auto-restart)
 npm run migrate      # Run all migrations
-npm run seed         # Seed test data
-npm test             # Run backend tests
+npm run seed         # Seed test data (local database only)
+npm run typecheck    # TypeScript check
+npm run test:unit    # Jest unit tests (no server or database needed)
+npm run test:db      # Jest DB tests — needs DATABASE_URL pointing at a LOCAL database
+npm test             # Smoke e2e (test/e2e.test.js) — needs the backend already running on :3001
 
 # Frontend
 npm run dev          # Start Next.js dev server (port 3002)
 npm run build        # Build for production
 npm run lint         # Run ESLint
 npx tsc --noEmit     # TypeScript type check
+npm test             # Vitest unit tests
+npm run test:e2e     # Playwright (needs the local stack running)
 
 # Database (direct)
 psql $DATABASE_URL   # Connect to database

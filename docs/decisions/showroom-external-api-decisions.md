@@ -3,6 +3,8 @@
 **Spec location:** `.kiro/specs/showroom-external-api/`  
 **Files:** `requirements.md` · `design.md` · `tasks.md`  
 **Type:** Feature spec (requirements-first)
+**Status:** Accepted and implemented; Decision 2.3 updated 2026-12-05  
+**Date:** recorded before 2026-11-23 (added to `docs/` on 2026-11-23)
 
 ---
 
@@ -169,10 +171,26 @@ localhost), should the system reject URLs for other security reasons?
 
 **Rationale:** Expanding scope without explicit requirements introduces hidden behavior and
 makes the validator harder to test comprehensively. Additional checks can be added in a
-future requirement. The current set covers all standard SSRF attack vectors.
+future requirement. (The original claim that this set "covers all standard SSRF attack vectors" was wrong; see the update below.)
 
-**Impact:** The `ssrfValidator.js` service implements exactly the listed blocked ranges and
-nothing more.
+**Impact (original):** the validator was to implement exactly the listed ranges.
+
+**Update 2026-12-05 — superseded in practice.** `backend/services/ssrfValidator.ts`
+blocks more than the listed ranges, and that is the behaviour to keep:
+
+- IPv4: 0.0.0.0/8, 10/8, 172.16/12, 192.168/16, 127/8, 169.254/16 (includes the
+  cloud metadata address 169.254.169.254), and CGNAT 100.64/10. The CGNAT check
+  was broken until 2026-12-05 (100.64.0.1 passed); it is fixed and covered by
+  `backend/test/ssrfValidator.test.js`.
+- IPv6: ::, ::1, fc00::/7, fe80::/10, ff00::/8, NAT64 64:ff9b::/96, and
+  IPv4-mapped addresses checked as IPv4.
+- Unparseable addresses fail closed; HTTPS only; redirects are refused
+  (`redirect: 'error'` in `proxyGateway.ts`).
+
+**Known gap — DNS rebinding:** `validateUrl` resolves the hostname, then
+`fetch` resolves it again, so a hostile DNS server could answer differently the
+second time. The fix is to connect to the validated IP (a custom lookup or
+agent). Tracked in `docs/operations/TECHNICAL_DEBT.md`.
 
 ---
 

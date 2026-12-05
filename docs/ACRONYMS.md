@@ -57,7 +57,7 @@
 | DAU | Daily Active Users | Metrics — number of unique users who use the app each day |
 | DB | Database | Engineering — structured data storage system |
 | DCF | Discounted Cash Flow | Finance — valuation method projecting future cash flows |
-| DDos | Distributed Denial of Service | Security — cyberattack flooding a server with requests |
+| DDoS | Distributed Denial of Service | Security — cyberattack flooding a server with requests |
 | DNS | Domain Name System | Infrastructure — translates domain names to IP addresses |
 | DPA | Data Processing Agreement | Legal — contract required by GDPR with vendors who process user data |
 | DPI | Dots Per Inch | Design — image resolution measurement |
@@ -72,8 +72,7 @@
 | EIPO | Ethiopian Intellectual Property Office | Legal — alternate name for EIPA |
 | ERP | Enterprise Resource Planning | Business — integrated business management software |
 | ERD | Entity Relationship Diagram | Engineering — diagram showing database table relationships |
-| ETB | Ethiopian Birr | Finance — official currency of Ethiopia |
-| ETB | Ethiopian Birr | Finance — ISO currency code for the Ethiopian Birr |
+| ETB | Ethiopian Birr | Finance — official currency of Ethiopia (ISO 4217 code) |
 | EU | European Union | Geography/Legal — 27-country political and economic union |
 | EUIPO | European Union Intellectual Property Office | Legal — EU trademark registration body |
 
@@ -91,7 +90,7 @@
 |---------|-----------|---------|
 | GDPR | General Data Protection Regulation | Legal — European Union data privacy law |
 | GMV | Gross Merchandise Value | Finance — total value of goods sold through a platform |
-| GPS | Geographic Positioning System | Technology — satellite-based location system |
+| GPS | Global Positioning System | Technology — satellite-based location system |
 | GCP | Google Cloud Platform | Infrastructure — Google's cloud computing platform |
 
 ## H

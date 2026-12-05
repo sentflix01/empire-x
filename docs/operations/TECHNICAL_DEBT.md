@@ -153,6 +153,13 @@
 **Impact:** Security fixes for the runtime; unblocks the two upgrades.
 ---
 
+### TD-030: External-data gateway re-resolves DNS after SSRF validation
+**Status:** Open (found by the 2026-12-05 docs audit, DOC-222).
+**Problem:** `validateUrl` (`backend/services/ssrfValidator.ts`) resolves the source hostname and checks every address, then `proxyGateway.ts` calls `fetch(url)`, which resolves the name again. A hostile DNS server with a short TTL can return a public address for the check and a private one for the fetch (DNS rebinding).
+**Fix:** Connect to the validated address: pass an undici `Agent` with a `connect.lookup` that returns the addresses `validateUrl` approved (keeping SNI and the Host header), and add a test with a stubbed resolver that changes answers between calls.
+**Impact:** SSRF into private ranges is possible for an attacker who controls a registered source's DNS. Redirects are already refused.
+---
+
 ## Low Priority
 
 ### TD-010: ~~Remove `frontend/` (Vite)~~ ✅ DONE

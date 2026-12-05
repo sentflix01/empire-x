@@ -11,8 +11,6 @@ Bugfix work implementing: **name the email verification code field (F-035)**
 Screen readers announced the sign-up code input as an unnamed text box.
 Give it the name "Verification code" and keep the one-time-code autofill
 and numeric keyboard.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

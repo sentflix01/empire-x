@@ -8,8 +8,6 @@ Bugfix work implementing: **cart stock and labels, Amharic plurals, sitemap, log
 
 ## 2. Why does it exist?
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7jx2zWMquHQ9545ewD
 
 ## 3. What was done?
 

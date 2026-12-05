@@ -12,8 +12,6 @@ A product with no business was created but hidden from every viewer except
 its seller. Refuse it with 422 BUSINESS_REQUIRED (admins too), including new
 items in a scan batch, which now also take the seller's only business. The
 product form says to create a business first and links to it.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

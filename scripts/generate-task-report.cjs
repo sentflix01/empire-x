@@ -70,7 +70,12 @@ function commitStats(hash) {
 
 function buildReport(c, st) {
   const type = typeOf(c.subject);
-  const body = git('show', '-s', '--format=%b', c.hash).trim();
+  // Drop git trailers (session links, co-author lines): they are private
+  // account artifacts or noise, not task rationale.
+  const TRAILER = /^(Claude-Session|Co-Authored-By|Signed-off-by|Change-Id):/i;
+  const body = git('show', '-s', '--format=%b', c.hash)
+    .split('\n').filter(l => !TRAILER.test(l.trim()) && !/claude\.ai\/code\/session_/.test(l))
+    .join('\n').trim();
   const lines = [];
   lines.push(`# ${c.subject.replace(/^[a-z]+(\([^)]*\))?:\s*/i, '')}`);
   lines.push('');

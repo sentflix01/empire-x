@@ -1,6 +1,8 @@
 # Production — The Codebase Encyclopedia
 
-> Every source file in the running Nodbusiness app explained in plain language.
+> Source files of the running Nodbusiness app explained in plain language. Coverage
+> is not complete: at the 2026-12-05 audit, 133 of 634 non-test source files had no
+> page of their own (some are covered by grouped pages).
 > Read this folder top-to-bottom and you understand the entire product without
 > opening a single line of code.
 
@@ -19,7 +21,8 @@ Every document answers the same four questions, in this order:
   wrappers, numbered migrations) is grouped into a single doc with a table.
 - Route endpoint tables are generated from backend/api-catalog.json and can be
   refreshed with `npm run docs:api`.
-- All claims verified against source during the August 2026 audit passes.
+- Pages were verified against source during the August 2026 audit passes; later
+  code changes reach this folder only when the docs-sync branch is merged.
 
 ## Navigation
 Start at INDEX.md for the full map.

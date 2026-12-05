@@ -67,7 +67,7 @@ Decision X.Y — Short title
 
 ### Caching & Rate Limiting
 - Minimum TTL is **1 second** (enforced at DB level); UI enforces a minimum of 1 minute
-- Rate limiter falls back to **in-memory counters** when Redis is unavailable — it never bypasses rate limiting
+- The external-data proxy's rate limiter (`backend/services/rateLimiter.ts`) uses Redis when available and falls back to **in-memory counters** — it never bypasses rate limiting. (The app-wide limiters are separate: the global limiter is in-memory per instance; sensitive limiters share counts through Redis when `REDIS_URL` is set — see `backend/lib/rateLimitStore.ts`.)
 
 ### Frontend Auth
 - `AuthProvider` **wraps** `CartProvider` so cart fetches always fire after auth resolves

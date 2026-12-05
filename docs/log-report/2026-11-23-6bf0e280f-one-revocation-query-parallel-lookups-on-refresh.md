@@ -8,8 +8,6 @@ Performance work implementing: **one revocation query; parallel lookups on refre
 
 ## 2. Why does it exist?
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7jx2zWMquHQ9545ewD
 
 ## 3. What was done?
 

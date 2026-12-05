@@ -1,6 +1,12 @@
 # Nodbusiness — Standard Operating Procedure (SOP)
 
-> **Version:** 1.1 | **Status:** Active | **Last Updated:** October 3, 2026
+> **Precedence (2026-12-05):** this SOP overlaps
+> [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md) on git, naming, API, database,
+> security, testing and logging. Where they differ, **ENGINEERING_STANDARDS.md
+> wins** — it is the page `CONTRIBUTING.md` and `AGENTS.md` point to. Merging the
+> two into one page is tracked as DOC-146 in `DOCS_AUDIT_REPORT.md`.
+
+> **Version:** 1.2 | **Status:** Active | **Last Updated:** 2026-12-05
 >
 > This document governs every single decision, change, and addition made to the
 > Nodbusiness platform — from a one-line bug fix to a full feature version. Nothing
@@ -140,7 +146,8 @@ async function saveProfile(data: Partial<UserProfile>): Promise<void> {
     await client.put('/api/profiles/me', data);
     toast.success('Profile saved');
   } catch (error) {
-    const message = getErrorMessage((error as any)?.status);
+    const status = (error as { status?: number } | null)?.status;
+    const message = getErrorMessage(status);
     toast.error(message);
   }
 }
@@ -275,6 +282,8 @@ Form state (React Hook Form): All forms — never manage form state manually
 For any mutation that changes something the user can see:
 ```typescript
 // ✅ Always use optimistic updates for likes, follows, cart, saves
+type Post = { id: string; isLiked: boolean; likeCount: number };
+
 const { mutate: toggleLike } = useMutation({
   mutationFn: (postId: string) => client.post(`/api/posts/${postId}/like`),
   onMutate: async (postId) => {
@@ -283,7 +292,7 @@ const { mutate: toggleLike } = useMutation({
     // Snapshot previous value
     const prev = queryClient.getQueryData(['post', postId]);
     // Optimistically update
-    queryClient.setQueryData(['post', postId], (old: any) => ({
+    queryClient.setQueryData<Post>(['post', postId], (old) => old && ({
       ...old, isLiked: !old.isLiked, likeCount: old.likeCount + (old.isLiked ? -1 : 1),
     }));
     return { prev };
@@ -335,38 +344,45 @@ Border radius: rounded-sm(2px) rounded-md(6px) rounded-lg(8px) rounded-xl(12px) 
 
 ### 5.1 Route Structure
 Every route file follows this pattern:
-```javascript
-const router = require('express').Router();
-const pool   = require('../db/pool');
-const { requireAuth, requireAdmin } = require('../middleware/auth');
-const logger = require('../lib/logger');
-const apiError = require('../lib/apiError');
+```typescript
+// backend/routes/items.ts — same pattern as backend/routes/directOrders.ts
+import { Router } from 'express';
+import type { Request, Response } from 'express';
+import pool from '../db/pool';
+import logger from '../lib/logger';
+import * as apiError from '../lib/apiError';
+import { requireAuth } from '../middleware/auth';
+
+const router = Router();
 
 // ── List ─────────────────────────────────────────────────────────────────────
-router.get('/', requireAuth, async (req, res) => {
+router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { limit = 20, offset = 0 } = req.query;
-    // ... query
-    res.json(rows);
+    const limit = Math.min(Number(req.query.limit) || 20, 100);
+    const offset = Number(req.query.offset) || 0;
+    const { rows } = await pool.query('SELECT * FROM items ORDER BY created_at DESC LIMIT $1 OFFSET $2', [limit, offset]);
+    return res.json(rows);
   } catch (err) {
-    logger.error({ err: err.message }, 'Failed to list items');
+    logger.error({ err: (err as Error).message }, 'Failed to list items');
     return apiError.serverError(res, 'Failed to fetch items');
   }
 });
 
 // ── Create ────────────────────────────────────────────────────────────────────
-router.post('/', requireAuth, async (req, res) => {
-  const { title, description } = req.body;
-  if (!title?.trim()) return apiError.validationError(res, 'title is required');
+router.post('/', requireAuth, async (req: Request, res: Response) => {
+  const title = String(req.body?.title ?? '').trim();
+  if (!title) return apiError.validationError(res, 'title is required');
   try {
     // ... insert
-    res.status(201).json(row);
+    return res.status(201).json({ title });
   } catch (err) {
-    logger.error({ err: err.message }, 'Failed to create item');
+    logger.error({ err: (err as Error).message }, 'Failed to create item');
     return apiError.serverError(res, 'Failed to create item');
   }
 });
 
+// Routes use ESM imports and are exported CJS-style (see 5.3): they are only
+// consumed with require() from backend/index.ts.
 module.exports = router;
 ```
 
@@ -484,7 +500,7 @@ const { rows } = await pool.query(
 ### 6.3 Schema Standards
 ```sql
 -- Every table must have:
-id         UUID PRIMARY KEY DEFAULT gen_random_uuid()   -- never integer IDs
+id         UUID PRIMARY KEY DEFAULT gen_random_uuid()   -- default; BIGSERIAL only for append-only logs
 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()           -- for mutable tables
 
@@ -640,10 +656,10 @@ cd frontend-next && npm run build       # successful build
 
 # Backend:
 cd backend && npx tsc --noEmit          # 0 TypeScript errors
-cd backend && npm run test:unit         # Jest pass (49 suites / 404 tests)
+cd backend && npm run test:unit         # Jest unit tests pass
 
 # Full-stack when touching request/auth/payment flows:
-cd frontend-next && npm run test:e2e    # Playwright 49 tests
+cd frontend-next && npm run test:e2e    # Playwright e2e pass
 ```
 
 ---
@@ -661,13 +677,13 @@ chore/[description]       → tooling/config: chore/update-dependencies
 
 ### 10.2 Commit Message Format
 ```
-type: short description (max 72 chars)
+type(scope): short summary (max 72 chars) — Conventional Commits, as in ENGINEERING_STANDARDS.md
 
 [optional body — what changed and why, not how]
 
 [optional footer — breaking changes, issue refs]
 
-Types: feat, fix, docs, style, refactor, test, chore, perf
+Types: feat, fix, chore, refactor, docs, test, perf, ci
 
 Examples:
 feat: add price drop alerts for wishlisted products
@@ -721,7 +737,7 @@ Step 2: PLAN
   → Estimate effort (small: <2h, medium: 2-8h, large: >8h)
 
 Step 3: BRANCH
-  → git checkout -b feature/[name]
+  → git checkout -b feat/[name]
 
 Step 4: BACKEND FIRST
   → Write migration if schema changes needed
@@ -749,7 +765,7 @@ Step 6: VERIFY
 Step 7: COMMIT + PUSH
   → git add [specific files]
   → git commit -m "feat: [description]"
-  → git push -u origin feature/[name]
+  → git push -u origin feat/[name]
 
 Step 8: UPDATE STRATEGY
   → Mark completed tasks in docs/strategy/[section]/tasks.md
@@ -885,7 +901,7 @@ Option C — Git revert (triggers full CI + deploy pipeline):
   1. Revert the commit: git revert [commit-hash]
   2. Push the revert commit to main
   3. Render + Vercel auto-deploys the revert
-```
+
 4. Investigate the issue before re-deploying
 ```
 

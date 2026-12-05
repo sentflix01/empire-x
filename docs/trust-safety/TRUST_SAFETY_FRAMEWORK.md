@@ -132,7 +132,7 @@ Report categories:
   → Other (free text)
 
 SLA on user reports:
-  → Critical (CSAM, violence threat): 1 hour
+  → Critical (CSAM, violence threat): 15 minutes
   → High (hate speech, fraud): 4 hours
   → Medium (spam, fake reviews): 24 hours
   → Low (general): 72 hours

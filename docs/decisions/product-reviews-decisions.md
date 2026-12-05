@@ -3,6 +3,9 @@
 **Spec location:** `.kiro/specs/product-reviews/`  
 **Files:** `bugfix.md` · `design.md` · `tasks.md`  
 **Type:** Bugfix spec
+**Status:** Accepted and implemented (`backend/routes/reviews.ts`)  
+**Date:** recorded before 2026-11-23 (added to `docs/` on 2026-11-23)  
+**Note:** endpoints named only in rejected options (`GET /api/reviews/my-review/:productId`, `PATCH /api/reviews/:id`) were never built. Real routes: `GET /api/reviews`, `GET /api/reviews/product/:productId`, `POST /api/reviews` (upsert), `DELETE /api/reviews/:id`.
 
 ---
 
@@ -102,7 +105,7 @@ from the list returned by `GET /api/reviews/product/:productId`?
 **Options Considered:**
 | Option | Description |
 |--------|-------------|
-| A — Dedicated `GET /api/reviews/my-review/:productId` endpoint | Adds a new API call per page load |
+| A — Dedicated `GET /api/reviews/my-review/:productId` endpoint (rejected; not built) | Adds a new API call per page load |
 | **B — Filter the existing list by `reviewer_id === currentUser.id`** ✅ | No extra API call; uses data already fetched |
 
 **Decision Made:** Option B.
@@ -124,7 +127,7 @@ to update, or always `POST /api/reviews` (which uses an upsert pattern)?
 **Options Considered:**
 | Option | Description |
 |--------|-------------|
-| A — PATCH for updates, POST for creates | Semantically RESTful |
+| A — PATCH for updates, POST for creates (rejected; no PATCH route exists) | Semantically RESTful |
 | **B — Always POST (upsert)** ✅ | Matches backend behavior: `ON CONFLICT DO UPDATE`; simpler frontend logic |
 
 **Decision Made:** Option B.

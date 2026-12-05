@@ -11,8 +11,6 @@ Bugfix work implementing: **admin-only version board; minimal coupon validation 
 - GET /api/devops/versions requires an admin
 - POST /api/coupons/validate returns { valid, code, discount } instead of
   the seller's coupon row, limited to 30 per 15 minutes per IP
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 
