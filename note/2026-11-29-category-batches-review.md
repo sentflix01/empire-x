@@ -138,3 +138,42 @@ Fifth batch, same method. Record: `note/2026-12-04-hospitality-tourism-audit/` (
 - **Checks:** backend unit 127 suites / 1,052 tests, DB 64 / 522; frontend 146 files / 1,803 tests, build and
   `check:css` pass. After-run: 5 of 5 sites published, 0 page errors, no sideways scroll.
 - **Left for the owner:** a lawyer's review of the tourism guide; checking the NBE and Ministry of Tourism links.
+
+## Fourth review, after Hospitality & Tourism (5 Dec 2026)
+
+The Hospitality code was reviewed again, and every audit script was re-run in after mode.
+
+**Fixed** (`57e3120`):
+
+| Area | Problem | Fix | Test |
+|---|---|---|---|
+| Confirming a request | A tour request showed an empty "Price per item" box; a car rental said "per night" | Priced per person (tours) and per day (rentals), starting from the listed price, with the total shown | `frontend-next/test/hospitality/hospitalityBooking.test.tsx` |
+| Requests not answered | A room, rental or tour request closed after 48 hours said "no price within 7 days" | "Not confirmed within 48 hours, so the seats are free again"; the traveller is told nothing was charged | `backend/test/db/hospitality.db.test.js` |
+| Departure dates | Visitors saw a departure leaving today, but booking it was refused; owners could add one for today | Departures are listed and added from tomorrow, the same rule as booking | same |
+| Owner's own site | Closed and past dates appeared as "next dates" | Only bookable dates are shown | — |
+
+**Fresh runs** (after mode; results compared check by check with the committed evidence):
+
+| Script | Checks | Result |
+|---|---|---|
+| Business & Commerce | 83 | as expected; the delivery fee now shows on the checkout too. One-shop cart checkout confirmed by `cart-shop-check.mjs` |
+| Health & Medical | 71 | as expected; the date and time picker now opens on all five sites (recorded as missing before) |
+| Beauty & Personal Care | 110 | identical |
+| Food & Beverage | 73 | identical |
+| Hospitality & Tourism | 107 | identical |
+| Publish check | 31 | 0 failed, 0 page errors |
+
+**Checks:** backend `tsc`, 127 unit suites / 1,052 tests, 64 DB suites / 523 tests; frontend lint, `tsc`, 146 files /
+1,805 tests, production build and `check:css` pass.
+
+**Left for the owner** (decisions, not bugs):
+- **Legal:** a lawyer's review of all guide pages (health, cosmetics, alcohol, tourism and the rest).
+- **Links:** the NBE and Ministry of Tourism links on the tourism page; both sites were still unreachable from
+  this environment, so they need checking by hand.
+- **Hospitality:** deposits or online payment for tours; child and group prices; whether travellers may cancel a
+  tour or room request themselves (today they ask the business, as for rooms).
+- **Earlier lists:** unchanged (live product grid plan, product limits, property listings, B2B minimums,
+  prescriptions, order retention, Premium-only booking, photo consent, alcohol delivery, public profiles, existing
+  sites confirming by a date, admins editing content, developer-platform questions, Amharic).
+- **Repository:** GitHub reports 7 moderate dependency alerts on `main`; the fixes are on this branch and arrive
+  with the pull request.
