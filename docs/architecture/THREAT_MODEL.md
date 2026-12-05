@@ -49,7 +49,7 @@
 | Password-only account takeover | Stolen password used to sign in | Optional TOTP MFA with recovery codes (`/api/auth/mfa/status`, `setup`, `enable`, `disable`, `recovery-codes`; sign-in completes at `POST /api/auth/mfa/verify`); admins can be required to use it (`ADMIN_MFA_REQUIRED`); MFA endpoints rate-limited | ✅ Done |
 | MFA recovery-code abuse | Attacker guesses or reuses a recovery code | Codes stored as HMAC-SHA256 digests, each usable once (`backend/lib/mfa.ts` `checkSecondFactor`); the `mfa_token` challenge lasts 5 min; 5 wrong codes lock the challenge for 15 min | ✅ Done |
 | Demo session reaching real data | A demo visitor reads or writes real accounts | Demo tokens carry `demo: true` and run against a separate schema (`DEMO_DB_SCHEMA`, `backend/db/pool.ts`); `POST /api/auth/demo` refuses while a real refresh cookie exists (409 `REAL_SESSION_MUST_LOG_OUT`) | ✅ Done |
-| CSRF on cookie-authenticated routes | A third-party page posts to the API with the user's cookies | Only `/api/auth/*` reads a cookie (`refresh_token`, path `/api/auth`); every other state-changing route needs the `Authorization: Bearer` header, which a cross-site form cannot set, and CORS blocks reading the refresh response. There is **no CSRF token or Origin check**, and the cookie is `SameSite=None` in production, so a cross-site POST can still rotate or clear the session (`/refresh`, `/logout`) | ⚠️ Partial |
+| CSRF on cookie-authenticated routes | A third-party page posts to the API with the user's cookies | Only `/api/auth/*` reads a cookie (`refresh_token`, path `/api/auth`); every other state-changing route needs the `Authorization: Bearer` header, which a cross-site form cannot set, and CORS blocks reading the refresh response. The cookie is `SameSite=None` in production, so the routes that act on it (`/refresh`, `/logout`, `/logout-all`, `/demo`) accept only configured origins: a request with a foreign `Origin` gets 403 `ORIGIN_NOT_ALLOWED` (`requireTrustedOrigin` in `backend/lib/corsOrigins.ts`, applied in `backend/index.ts`; guarded by `test/integration/cookieRouteOrigins.test.js`). Requests with no `Origin` header (non-browser clients) pass; there is no CSRF token | ✅ Done |
 
 **Remaining work:**
 - Encourage MFA for business owners (it is optional for non-admins)
@@ -144,18 +144,17 @@
 1. ~~**Access token still mirrored to localStorage + JS-readable cookie**~~ — **resolved by
    TD-014** (noted 2026-11-07, audit F-008): the access token lives in memory only and the edge
    proxy routes on a non-secret `nb_auth=1` hint cookie (`frontend-next/lib/api/client.ts`).
-2. **Redis TLS verification off by default** — the database now verifies certificates
-   (`rejectUnauthorized: true`, optional CA file, `db/pool.ts`), and so does the Socket.IO Redis
-   adapter (`socket.ts`). The main Redis client (`lib/redis.ts`) still skips verification
-   unless `REDIS_TLS_REJECT_UNAUTHORIZED=true`. Recommendation: make verification the default
-   there too (code change, not yet made).
+2. ~~**Redis TLS verification off by default**~~ — resolved 2026-12-05: the database
+   (`db/pool.ts`), the main Redis client (`lib/redis.ts`) and the Socket.IO adapter (`socket.ts`)
+   all verify certificates. Redis uses the shared `redisTlsOptions` helper and turns
+   verification off only when `REDIS_TLS_REJECT_UNAUTHORIZED=false` (test: `test/redisTls.test.js`).
 3. **Audit logging** — an `audit_logs` table exists (migrate36) and `lib/auditLogger.ts` writes to
    it from `routes/orders.ts` and `routes/wallet.ts` only; admin, subscription and direct-order
    actions are not covered and the table is not append-only. Tracked as TD-012.
 4. ~~**Seed credentials tracked in git**~~ — resolved: `backend/db/dev-credentials.json` no longer
    exists; local accounts take passwords from environment variables.
-4a. **No CSRF token / Origin check on `/api/auth` cookie routes** — see the CSRF row; consider an
-   Origin allowlist check on `/refresh` and `/logout`.
+4a. ~~**No Origin check on `/api/auth` cookie routes**~~ — wrong in the 2026-12-05 edit of this
+   page: the check already existed (see the CSRF row).
 
 ### Medium
 5. ~~**SVG uploads accepted**~~ — resolved: SVG is not in the upload allowlist (`backend/middleware/upload.ts`).

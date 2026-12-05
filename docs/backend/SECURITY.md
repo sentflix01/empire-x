@@ -285,4 +285,4 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 ## Security Roadmap
 
 Live register: `docs/architecture/THREAT_MODEL.md § Remaining Security Work`
-(highest items: Redis TLS verification default, audit-log coverage, CSRF Origin check).
+(highest items: audit-log coverage, DNS-rebinding protection in the SSRF validator).

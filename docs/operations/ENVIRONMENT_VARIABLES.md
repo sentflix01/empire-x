@@ -87,7 +87,7 @@ checked 2026-12-04). Check `/health` rather than this page for the live value.
 |---|---|---|---|
 | `REDIS_URL` | `rediss://default:TOKEN@<your-db>.upstash.io:6379` | No* | *Optional. Without Redis the app still works: rate limiters count in memory per instance; token revocation falls back to Postgres (`auth_security_state`, migrate60); BullMQ jobs run synchronously in-process; Socket.IO has no cross-instance adapter; feature-flag overrides and the user cache are per instance. |
 | `RATE_LIMIT_STORE` | `auth` | No | Which rate limiters share counts through Redis across instances: `auth` (default: sign-in, sign-up, password, MFA, coupon limiters), `all` (also the global `/api` limiter; one Redis command per API request), `memory` (none). Without Redis every limiter counts per instance. |
-| `REDIS_TLS_REJECT_UNAUTHORIZED` | `true` or `false` | No | For `rediss://` URLs in `lib/redis.ts`, certificate verification is **on only when this is exactly `true`** (unset = not verified). **Production: set it to `true`.** Leaving it unset encrypts traffic but does not authenticate the server, so a network attacker could impersonate Redis. Upstash has valid certificates. The Socket.IO adapter (`socket.ts`) verifies unless this is `false`. |
+| `REDIS_TLS_REJECT_UNAUTHORIZED` | `false` (or unset) | No | For `rediss://` URLs, the main Redis client and the Socket.IO adapter verify the server certificate unless this is exactly `false` (`redisTlsOptions` in `lib/redis.ts`). Leave it unset in production: Upstash has valid certificates. Set `false` only for a server with a self-signed certificate you cannot replace. |
 
 ### File Storage
 

@@ -78,13 +78,13 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 | Control | Priority | Effort | When |
 |---|---|---|---|
 | Confirm VAPID keys are set in Render (push is disabled without them) | 🟡 High | 15 min | Before launch |
-| Redis TLS certificate verification on by default (`lib/redis.ts`) | 🟡 High | 1 hour | Before relying on Redis in production |
+| ~~Redis TLS certificate verification on by default (`lib/redis.ts`)~~ | ✅ Done 2026-12-05 | — | — |
 | Malware scanning of uploads | 🟢 Medium | 1–2 days | Before public uploads at scale |
 | DDoS protection / WAF in front of the API | 🟡 High | 1–2 days | Before marketing launch — today only Render's built-in edge protection; no Cloudflare proxy |
 | Shared global rate limit | 🟢 Medium | 1 hour | Before running >1 instance (`RATE_LIMIT_STORE=all` + Redis) |
 | OWASP dependency audit | 🟡 High | 1 hour | Monthly (CI already has `npm audit --audit-level=high`) |
 | Penetration testing | 🟡 High | $5–20K | Before 50K users |
-| CSRF: Origin check on the cookie routes `/api/auth/refresh` and `/logout` (other routes need a Bearer header) | 🟢 Medium | 1 day | Month 2 |
+| ~~CSRF: Origin check on the cookie routes~~ | ✅ Already in place (`requireTrustedOrigin`, `backend/index.ts`) | — | — |
 
 ---
 

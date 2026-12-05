@@ -104,7 +104,7 @@
 
 ### Redis (optional)
 - [ ] Decide: Upstash `REDIS_URL` for shared rate-limit counts, revocation cache, queues and the Socket.IO adapter — required before running more than one backend instance
-- [ ] If set: `REDIS_TLS_REJECT_UNAUTHORIZED=true`
+- [ ] If set: leave `REDIS_TLS_REJECT_UNAUTHORIZED` unset (certificates are verified by default; `false` turns verification off)
 
 ### Monitoring
 - [ ] UptimeRobot monitor on `/health` with email alerts; cron-job.org keep-alive (free plan only)
