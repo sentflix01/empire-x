@@ -1,7 +1,24 @@
 # Nodbusiness — Valuation Model
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > **Classification:** Confidential
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -33,7 +50,7 @@ A company's valuation is the agreed-upon price of the entire company at a specif
 When you raise investment, you negotiate this number. It determines how much equity
 you give away for the money you receive.
 
-```
+```text
 Basic formula:
   Post-money valuation = Pre-money valuation + Investment amount
   Equity sold (%) = Investment amount / Post-money valuation
@@ -55,10 +72,11 @@ There are three main methods investors use:
 
 For SaaS and platform businesses, investors apply a multiple to Annual Recurring Revenue (ARR):
 
-```
+```text
 Valuation = ARR × Revenue Multiple
 
-Revenue multiples by stage (2024–2026 market):
+Revenue multiples by stage (unsourced rule-of-thumb ranges; cite a dated source
+before showing these to investors):
   Pre-revenue startup:     0× (no revenue, valued on potential)
   Early revenue ($0-10K MRR): 10× – 30× ARR
   Traction ($10K-100K MRR): 15× – 40× ARR
@@ -74,7 +92,11 @@ Nodbusiness projections:
 
 ### Method 2 — Comparable Transactions (comps)
 
-Look at what similar companies sold for or raised at:
+Look at what similar companies sold for or raised at.
+
+> **Unverified:** the figures below are unsourced and undated. Confirm each against a
+> dated public source (for example Crunchbase or the company's announcement) and add
+> the source and year before using them.
 
 | Company | Type | Stage | Raise Amount | Valuation |
 |---------|------|-------|-------------|-----------|
@@ -98,14 +120,14 @@ Not typically used at seed stage — too much uncertainty.
 
 ### Pre-Seed (Today)
 
-```
+```text
 Basis: Team quality + market size + product completion
 No revenue → narrative valuation
 
 Justification:
   ✓ Fully built platform (saves 18+ months of development time)
-  ✓ 3 provisional patents filed (protectable IP)
-  ✓ Registered company + trademarks
+  ✗ Patents: none filed yet; 4 provisional applications planned (FILING_TRACKER.md)
+  ✗ Company registration and trademarks: pending, not yet filed
   ✓ Demonstrated market: Shopify $7B+ market, Wix $15B+ market
   ✓ Telegram model applied to commerce = validated concept
   ✓ Global addressable market (not just Ethiopia)
@@ -118,9 +140,9 @@ Equity sold:             5% – 20%
 
 ### Seed Round (After 1,000 MAU)
 
-```
-Milestones needed:
-  → 10,000 registered users
+```text
+Milestones needed (owner to pick one milestone set; README.md says 1,000 MAU):
+  → 1,000 MAU (README.md) — earlier drafts said 10,000 registered users
   → 500 published showrooms
   → Waitlist of businesses wanting paid access (demand validation)
   → OR early MRR ($1,000–$5,000)
@@ -132,7 +154,7 @@ Equity sold:         15% – 25%
 
 ### Series A (After $25K MRR)
 
-```
+```text
 Milestones needed:
   → $25,000+ MRR ($300,000 ARR)
   → 500+ paying customers
@@ -150,7 +172,7 @@ Equity sold:         15% – 25%
 
 Investors always ask: "How big is the market?"
 
-```
+```text
 TAM (Total Addressable Market) — global
   Small business website builder market:    $2.4B (2025)
   Online marketplace platform market:       $8.7B (2025)
@@ -172,7 +194,7 @@ SOM (Serviceable Obtainable Market) — what you can capture in 5 years
 
 ## 5. Unit Economics (What Investors Look For)
 
-```
+```text
 Customer Acquisition Cost (CAC):
   Marketing spend per new paying customer
   Target: < $30 per paying business (organic/referral model)
@@ -189,8 +211,9 @@ LTV:CAC Ratio (investors want > 3:1):
   At $696 LTV and $100 CAC: LTV:CAC = 7:1 (still strong)
 
 Gross Margin (investors want 60–80% for SaaS):
-  Revenue per customer: $29/month
-  Hosting cost per customer: ~$2/month (Neon, Railway, Vercel)
+  Revenue per customer: $29/month  ← retired price; live plans are ETB 100/500/1,000 (USD $1/$5/$10)
+  Hosting cost per customer: ~$2/month (Supabase, Render, Vercel)
+  → Recompute with live prices before use: at USD $5 average, $3 of cost is a 40% margin
   Support cost per customer: ~$1/month
   Gross margin: ($29 - $3) / $29 = 89.7% (excellent)
   
@@ -203,9 +226,12 @@ Monthly Churn (investors want < 5% for SaaS):
 
 ## 6. Dilution Table — Founder Ownership Over Time
 
-```
+```text
 Starting:
   Founder:  100%
+
+(Illustration only. EQUITY_AND_CAP_TABLE.md uses $1M pre-money for the same round;
+use one set of real terms once they exist.)
 
 After Pre-Seed ($100K at $500K pre-money valuation):
   Founder:   83.3%
@@ -235,7 +261,7 @@ After Employee Option Pool (10% reserved for team):
 
 ## 7. How to Increase Valuation Before Fundraising
 
-```
+```text
 Each of these adds $500K–$2M to your valuation argument:
 
 1. File provisional patents      → "Patent Pending" adds defensibility

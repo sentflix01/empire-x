@@ -2,7 +2,7 @@
 
 > How Nodbusiness expands from the reference market (Ethiopia) to the rest of Africa and globally.
 > Ethiopian context preserved as a reference — all principles apply globally.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -27,16 +27,27 @@
 ---
 ## Current State
 
+Measured 2026-12-05: translated leaf keys in `frontend-next/locales/<lang>.json`
+that also exist in `en.json` (2,157 leaf keys). Missing keys fall back to
+English (`fallbackLng`, `frontend-next/lib/i18n.ts`), so a partly translated
+language shows a mix of that language and English.
+
 | Language | Status | Coverage |
 |---|---|---|
-| English (en) | ✅ Complete | 100% — all UI strings |
-| Amharic (am) | ✅ Complete | 100% — all UI strings |
+| English (en) | ✅ Complete (source) | 100% — 2,157 keys |
+| Amharic (am) | 🟡 Partial | ~26% approved — 610 of 2,377 keys (drafts for the rest are in `language/amharic.xlsx`) |
+| Swahili (sw) | 🟡 Stub | ~13% — 278 keys (marked as stub in `lib/i18n.ts`) |
+| French (fr) | 🟡 Stub | ~13% — 278 keys (marked as stub in `lib/i18n.ts`) |
 | Oromo (om) | ❌ Missing | 0% |
 | Tigrinya (ti) | ❌ Missing | 0% |
 | Somali (so) | ❌ Missing | 0% |
-| Swahili (sw) | ❌ Missing | 0% |
 | Arabic (ar) | ❌ Missing | 0% |
-| French (fr) | ❌ Missing | 0% |
+
+Re-measure after locale changes (no CI check enforces this table yet):
+
+```bash
+python3 -c "import json,glob;f=lambda d,p='':{k2:v2 for k,v in d.items() for k2,v2 in (f(v,p+k+'.').items() if isinstance(v,dict) else [(p+k,v)])};en=f(json.load(open('frontend-next/locales/en.json')));[print(x,sum(k in en for k in f(json.load(open(x))))) for x in sorted(glob.glob('frontend-next/locales/*.json'))]"
+```
 
 **Tech:** `react-i18next` + JSON locale files in `frontend-next/locales/`
 
@@ -50,7 +61,7 @@ Add Oromo and Tigrinya — the 2nd and 3rd most-spoken languages in Ethiopia.
 
 1. Copy `frontend-next/locales/en.json` to `frontend-next/locales/om.json`
 2. Translate all values (keep keys in English)
-3. Add `om` to the language switcher in `AppLayout.tsx`
+3. Add `om` to the language switcher in `frontend-next/components/layout/AppLayout.tsx` and enable it in `frontend-next/lib/i18n.ts`
 4. Add `om` to the i18n configuration in `frontend-next/lib/i18n.ts`
 5. Test RTL if adding Arabic (requires `dir="rtl"` on `<html>`)
 
@@ -105,9 +116,9 @@ For diaspora users: English is sufficient, but currency display in USD/EUR is va
 ## Currency Localisation
 
 ### Current
-- All prices stored in **ETB** in the database
-- Display is always ETB
-- Stripe charges in USD (with ETB → USD conversion at ~0.008 rate)
+- Product prices are stored in `products.price NUMERIC(12,2)` with `products.currency TEXT DEFAULT 'ETB'` (`backend/db/migrate.js`)
+- Display is ETB
+- Stripe bills plans in fixed USD prices (`backend/lib/subscriptionPlans.ts`); no ETB → USD conversion happens
 
 ### Planned
 - Display prices in user's local currency (USD/EUR/GBP) as a reference
@@ -134,6 +145,7 @@ function formatPrice(etbAmount: number, displayCurrency: 'ETB' | 'USD' | 'EUR') 
 
 ```typescript
 // Ethiopian calendar conversion (future feature)
+// Sketch: 'ethiopian-calendar-date-converter' is not installed; add a vetted package first.
 import { toEthiopian } from 'ethiopian-calendar-date-converter';
 const ethDate = toEthiopian(new Date()); // { year: 2016, month: 12, day: 5 }
 ```

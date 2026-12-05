@@ -1,5 +1,24 @@
 # Nodbusiness — Monthly Investor Update Template
 
+> Last reviewed: 2026-12-05
+
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > **Classification:** Confidential
 > **Purpose:** Send this to all investors and key advisors every month.
 > Consistent updates build trust, keep investors engaged, and often lead
@@ -28,7 +47,7 @@
 
 ## Why Monthly Updates Matter
 
-```
+```text
 Most founders SKIP investor updates. This is a huge mistake.
 
 Investors who receive regular updates:
@@ -49,7 +68,7 @@ Investors who DON'T receive updates:
 
 ## The Update Structure (Keep It Under 500 Words)
 
-```
+```text
 Subject line: Nodbusiness Update — [Month Year] | [One key metric]
 
 Example: "Nodbusiness Update — August 2026 | 2,847 MAU (+18%)"
@@ -64,7 +83,7 @@ Why this subject line works:
 
 ## Email Template
 
-```
+```text
 Subject: Nodbusiness Update — [Month] [Year] | [Key metric]
 
 Hi [First name or "Everyone"],
@@ -124,10 +143,14 @@ Founder, Nodbusiness Technologies
 
 ---
 
-## Real Example (Month 3 Post-Launch)
+## Fictional Example (illustration only — NOT a real update)
 
-```
-Subject: Nodbusiness Update — October 2026 | 4,200 MAU (+31%)
+> Every number, date and event in this example is invented to show the format.
+> Nodbusiness has not reached these figures, received this coverage or filed any
+> patent (see `docs/patent/filings/FILING_TRACKER.md`). Never send or quote it as real.
+
+```text
+Subject: Nodbusiness Update — [Month YYYY] | [N] MAU ([+X]%)
 
 Hi everyone,
 
@@ -145,7 +168,7 @@ Runway remaining:     14 months (at current burn)
 • Fixed mobile layout issues on 6 pages (375px breakpoint — all clean now)
 • First media coverage: Disrupt Africa featured Nodbusiness in their weekly newsletter
 • Onboarded 3 content creators in Addis Ababa as Beta Pioneers (500–12K followers each)
-• Filed provisional patent for AI pricing algorithm at USPTO (Pat. App. pending)
+• [Example milestone — e.g. "Signed first enterprise pilot"]
 
 ⚠️ WHAT'S NOT WORKING
 • User retention: 40% of registered users are not returning after 7 days
@@ -158,7 +181,7 @@ Runway remaining:     14 months (at current burn)
 🎯 NEXT MONTH'S GOALS
 • 6,000 MAU (43% growth target)
 • 250 published showrooms
-• Launch Starter plan ($19/mo) to first 100 waitlist businesses
+• Onboard the first 100 waitlist businesses onto the Normal plan (ETB 100/mo)
 • Fix the D7 retention problem (target: improve from 40% to 55%)
 
 🙏 WHERE I NEED HELP
@@ -171,7 +194,7 @@ Runway remaining:     14 months (at current burn)
 Try the latest build: nodbusiness.app
 Feedback welcome — reply directly to this email.
 
-Sintayehu
+[Founder Name]
 Founder, Nodbusiness Technologies
 +251 9XX XXX XXX
 ```
@@ -213,7 +236,7 @@ Build a simple spreadsheet. Update it the 1st of every month.
 
 ## Investor Communication Rules
 
-```
+```text
 1. Send every month — even if numbers are bad
    → "We had a tough month — here's what happened and what we're doing"
    → This builds MORE trust than only updating when things are good

@@ -1,10 +1,15 @@
 # Nodbusiness — Compensation Bands
 
+> **Not policy yet — conflicting sources (2026-12-05).** `COMPENSATION.md` and
+> `COMPENSATION_BANDS.md` disagree on pay bands, option pool, learning budget and
+> parental leave (audit finding DOC-098). Neither is authoritative until the owner
+> picks one and archives the other. Do not quote either to a candidate.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Effective:** August 2026
 > **Review Cycle:** Semi-Annual (Feb/Aug)
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -35,7 +40,9 @@
 
 ## 2. Base Salary Bands (Addis Ababa Base, Annual USD)
 
-### 4.1 Engineering
+### 2.1 Engineering
+
+> **Known error (owner to fix):** in engineering, product and design, and ML/security the L6 band is lower than L5 (for example L5 $72K–$96K, L6 $60K–$84K). Decide the intended L6 range and correct all four tables.
 
 | Level | Title | Min | Mid | Max | YOE | Equity % (Seed) |
 |-------|-------|-----|-----|-----|-----|-----------------|
@@ -45,7 +52,7 @@
 | **L4** | Staff Engineer | $54,000 | $63,000 | $72,000 | 7-10 | 0.75-1.25% |
 | **L5** | Principal Engineer | $72,000 | $84,000 | $96,000 | 10+ | 1.25-2.0% |
 
-### 4.2 Engineering Management
+### 2.2 Engineering Management
 
 | Level | Title | Min | Mid | Max | Reports | Equity % |
 |-------|-------|-----|-----|-----|---------|----------|
@@ -53,7 +60,7 @@
 | **L7** | Director of Engineering | $84,000 | $108,000 | $132,000 | 15-30 | 2.0-4.0% |
 | **L8** | VP Engineering | $120,000 | $150,000 | $180,000 | 50+ | 5-10% |
 
-### 4.3 Product & Design
+### 2.3 Product & Design
 
 | Level | Title | Min | Mid | Max | Equity % |
 |-------|-------|-----|-----|-----|----------|
@@ -64,7 +71,7 @@
 | **L6** | Group PM / Design Director | $60,000 | $72,000 | $84,000 | 1.0-1.5% |
 | **L7** | VP Product / VP Design | $84,000 | $108,000 | $132,000 | 2.0-4.0% |
 
-### 4.4 Growth, Marketing, BD, Operations
+### 2.4 Growth, Marketing, BD, Operations
 
 | Level | Title | Min | Mid | Max | Equity % |
 |-------|-------|-----|-----|-----|----------|
@@ -75,7 +82,7 @@
 | **L6** | Director | $60,000 | $72,000 | $84,000 | 1.0-1.5% |
 | **L7** | VP | $84,000 | $108,000 | $132,000 | 2.0-4.0% |
 
-### 4.5 Support, Admin, Finance, Legal, People
+### 2.5 Support, Admin, Finance, Legal, People
 
 | Level | Title | Min | Mid | Max | Equity % |
 |-------|-------|-----|-----|-----|----------|
@@ -85,7 +92,7 @@
 | **L4** | Head / Lead | $48,000 | $57,000 | $66,000 | 0.50-0.75% |
 | **L5** | Director | $60,000 | $72,000 | $84,000 | 0.75-1.0% |
 
-### 4.6 Data, ML, Security
+### 2.6 Data, ML, Security
 
 | Level | Title | Min | Mid | Max | Equity % |
 |-------|-------|-----|-----|-----|----------|
@@ -94,7 +101,7 @@
 | **L5** | Lead ML / Lead Security | $72,000 | $84,000 | $96,000 | 1.25-2.0% |
 | **L6** | Director ML / Security | $60,000 | $72,000 | $84,000 | 1.5-2.5% |
 
-### 4.7 Executive / C-Level
+### 2.7 Executive / C-Level
 
 | Title | Min | Mid | Max | Equity % |
 |-------|-----|-----|-----|----------|
@@ -106,7 +113,7 @@
 
 ---
 
-## 2. Location Multipliers
+## 3. Location Multipliers
 
 | Location | Multiplier | Notes |
 |----------|------------|-------|
@@ -126,7 +133,7 @@
 
 ---
 
-## 3. Total Compensation Structure
+## 4. Total Compensation Structure
 
 | Component | Seed (Pre-Series A) | Series A | Series B | Public/Post-IPO |
 |-----------|---------------------|----------|----------|-----------------|
@@ -137,9 +144,9 @@
 
 ---
 
-## 3. Equity Grant Guidelines
+## 5. Equity Grant Guidelines
 
-### 3.1 Initial Grants (Fully Diluted %)
+### 5.1 Initial Grants (Fully Diluted %)
 
 | Event/Role | Grant Range | Vesting |
 |------------|-------------|---------|
@@ -151,11 +158,11 @@
 | **Promotion** | 25-50% of level delta | 4yr, no cliff |
 | **Advisors** | 0.1-0.25% | 2yr, monthly vest |
 
-### 3.2 Equity Mechanics
+### 5.2 Equity Mechanics
 
 | Provision | Detail |
 |-----------|--------|
-| **Instrument** | ISO (Ethiopia/US), RSU (US/EU), Phantom (other) |
+| **Instrument** | Phantom (Ethiopia/other), ISO only via a US entity, RSU (US/EU) — draft, counsel to confirm |
 | **Vesting** | 4 years, 1-year cliff, monthly thereafter |
 | **Exercise Window** | 90 days post-termination (extendable to 10yr for 5+ yr tenure) |
 | **Early Exercise** | Allowed (83b election supported) |
@@ -164,7 +171,7 @@
 
 ---
 
-## 4. Benefits (All Locations)
+## 6. Benefits (All Locations)
 
 | Benefit | Detail |
 |---------|--------|
@@ -180,14 +187,14 @@
 
 ---
 
-## 4. Annual Review Cycle
+## 7. Annual Review Cycle
 
 | Cycle | Timeline | Components |
 |-------|----------|------------|
 | **H1** | Jan-Jun | OKR setting (Jan), Mid-year review (Jun) |
 | **H2** | Jul-Dec | OKR setting (Jul), Annual review (Dec) |
 
-### 4.1 Review Outcomes
+### 7.1 Review Outcomes
 
 | Outcome | Base Adjustment | Equity Refresh |
 |---------|-----------------|----------------|
@@ -200,7 +207,7 @@
 
 ---
 
-## 5. Compa-Ratio Management
+## 8. Compa-Ratio Management
 
 | Metric | Target | Action if Outside |
 |--------|--------|-------------------|
@@ -210,7 +217,7 @@
 
 ---
 
-## 5. Promotion Criteria
+## 9. Promotion Criteria
 
 | From → To | Min Tenure | Requirements |
 |-----------|------------|--------------|
@@ -223,7 +230,7 @@
 
 ---
 
-## 6. Compliance & Governance
+## 10. Compliance & Governance
 
 | Control | Frequency | Owner |
 |---------|-----------|-------|

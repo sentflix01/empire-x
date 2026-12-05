@@ -1,7 +1,7 @@
 # Nodbusiness — Data Flow Diagrams
 
 > How data moves through the system for key user journeys.
-> Last updated: August 2026
+> Last updated: 2026-12-05 (auth, order and search flows); other sections August 2026
 
 ---
 
@@ -25,79 +25,96 @@
 
 ## 1. Authentication Flow
 
-```
+```text
 User enters email/password
          │
          ▼
 POST /api/auth/login
          │
-         ├─ Hash password with bcrypt.compare()
+         ├─ bcrypt.compare() against the stored hash
          │
-         ├─ Check is_banned = false
+         ├─ Check is_banned = false (and MFA: if enabled, return a short-lived
+         │   mfa token and finish at the MFA verify step)
          │
-         ├─ Generate JWT (RS256, 7d expiry)
-         │   payload: { sub: userId, email, role, jti }
+         ├─ Sign access token: JWT HS256 with JWT_SECRET, 15 min expiry
+         │   payload: { sub: userId, email, role, ... }, jti = uuid
          │
-         ├─ Issue HttpOnly refresh token (planned)
+         ├─ Sign refresh token: JWT HS256, type 'refresh',
+         │   JWT_REFRESH_EXPIRES_IN (default 7d), set as the HttpOnly
+         │   `refresh_token` cookie (Secure; SameSite lax or none)
          │
          └─ Return { access_token, user }
                   │
                   ▼
-         Frontend: storeToken(access_token)
-         → localStorage.setItem('access_token')
-         → document.cookie = 'access_token=...'
+         Frontend (lib/api/client.ts):
+         → access token held in memory only (never localStorage)
+         → sets the non-secret `nb_auth=1` hint cookie for the middleware
                   │
                   ▼
-         useAuth() hook resolves
-         → AuthContext provides { user, isAuthenticated }
-         → AppLayout renders authenticated view
+         On 401 the client calls POST /api/auth/refresh once
+         (the browser sends the refresh cookie) and retries the request.
+         Revoked tokens are checked by jti (Redis when configured,
+         otherwise Postgres) in middleware/auth.ts.
+                  │
+                  ▼
+         AuthContext provides { user, isAuthenticated };
+         the Zustand store keeps the session in sessionStorage.
 ```
+
+Sources: `backend/routes/auth.ts` (token signing ~L135-170, `/refresh`),
+`backend/middleware/auth.ts`, `frontend-next/lib/api/client.ts`.
 
 ---
 
-## 2. Order Payment Flow (Stripe)
+## 2. Order Flow: Pay the Seller Directly
 
+Nodbusiness never holds customer funds and takes no commission (decision
+2026-10-16, [platform-model-decisions.md §1–2](../decisions/platform-model-decisions.md)).
+Code: `backend/routes/directOrders.ts` (`/api/direct-orders`).
+
+```text
+Buyer (guest or signed in) clicks "Buy"
+         │
+GET /api/direct-orders/checkout-info?product_id=…
+         └─ Returns the business details and the seller's own payment
+            accounts (business_payment_accounts); no platform account
+         │
+POST /api/direct-orders            (rate-limited per IP for guests)
+         ├─ Load product from DB (prices NEVER from client)
+         ├─ INSERT order: status = 'awaiting_payment', payment_provider = 'direct',
+         │  payment_expires_at = now + 7 days
+         ├─ reserveOrderInventory() in the same transaction
+         └─ Return { order, access_token, order_url }
+            (guest link token; only its SHA-256 hash is stored)
+                  │
+                  ▼
+         Buyer pays the seller outside Nodbusiness
+         (bank transfer, mobile money, cash)
+                  │
+                  ▼
+POST /api/direct-orders/link/:token/report-payment   (guest)
+POST /api/direct-orders/:id/report-payment           (signed in)
+         ├─ Optional reference + receipt (stored privately)
+         ├─ UPDATE orders SET status = 'payment_reported'
+         └─ In-app notification + socket event to the seller
+                  │
+                  ▼
+Seller: POST /api/direct-orders/:id/confirm-payment → status = 'paid'
+        POST /api/direct-orders/:id/reject-payment  → back to 'awaiting_payment'
+         │
+Unconfirmed orders expire after 7 days ('expired'); reserved stock is released.
 ```
-Buyer clicks "Pay with Card"
-         │
-         ▼
-PurchaseModal / Cart.tsx
-         │
-POST /api/orders/checkout/session
-         │
-         ├─ Load products from DB (prices NEVER from client)
-         ├─ Validate stock
-         ├─ Validate coupon (if any)
-         ├─ Create pending order(s) in DB
-         ├─ Create Stripe Checkout Session
-         └─ Return { url: stripe_checkout_url }
-                  │
-                  ▼
-         window.location.href = stripe_url
-         → User on Stripe hosted checkout
-         → User enters card details
-         → Stripe processes payment
-                  │
-                  ▼
-         Stripe redirect: /orders/success?session_id=xxx
-                  │
-                  ▼
-         Stripe sends webhook POST /api/orders/webhook
-         → constructEvent() verifies signature
-         → handleStripeEvent() processes:
-              ├─ UPDATE orders SET status = 'paid'
-              ├─ UPDATE products SET stock -= quantity
-              ├─ collectCommission()
-              ├─ sendOrderConfirmation() to buyer
-              ├─ emitNotification() to seller
-              └─ sendPushToUser() to buyer + seller
-```
+
+> **Retired:** the Stripe/Chapa order checkout (`POST /api/orders/checkout/session`,
+> `/checkout/chapa`) and its webhook-driven `collectCommission()` step return
+> **410 Gone** through `backend/middleware/platformCollectionRetired.ts`.
+> Stripe and Chapa remain only for business subscriptions.
 
 ---
 
 ## 3. Real-Time Message Flow
 
-```
+```text
 User A types message in ChatRoom.tsx
          │
          ▼
@@ -135,43 +152,44 @@ POST /api/messages/conversations/:convId/messages
 
 ## 4. Feed Loading Flow
 
-```
+Source: `backend/routes/posts.ts` (`GET /api/posts?feed=true`).
+
+```text
 User opens Home page
          │
-         ▼
-loadPosts(reset=true) called
+GET /api/posts?feed=true&limit=15            (no cursor on the first page)
          │
-GET /api/posts?feed=true&limit=15&offset=0
-         │
-         ├─ CTE query:
-         │   - 50% recent posts (< 3 days)
-         │   - 30% popular posts (like_count > 5)
-         │   - 20% random posts
-         │   - DISTINCT ON (id) deduplication
-         │   - ORDER BY feed_rank ASC, created_at DESC
-         │
-         └─ Return 15 posts
+         ├─ Snapshot time = now; only posts created before it are scored
+         ├─ Score each post:
+         │     social_boost      30 if the author is someone you follow
+         │   + recency_score     168 − hours since posting (floor 0)
+         │   + engagement_score  like_count × 0.4 + comment_count × 0.3
+         ├─ Hide blocked/muted authors and "not interested" posts
+         └─ ORDER BY score DESC, created_at DESC, id DESC  LIMIT 15
                   │
                   ▼
-         setPosts(data)
-         setLoading(false)
-         → PostCard renders for each post
+         { posts: [...], next_cursor: "<snapshot ISO>|15" }  (null on the last page)
                   │
-         (user scrolls to sentinel)
+         (user scrolls to sentinel) → IntersectionObserver → loadMore()
                   │
-                  ▼
-IntersectionObserver fires → loadMore()
+GET /api/posts?feed=true&limit=15&cursor=<snapshot ISO>|15
          │
-GET /api/posts?feed=true&limit=15&offset=15
-         │
-         └─ Append to posts (dedup by id)
+         └─ Same snapshot, next 15 → append (dedup by id)
 ```
+
+Other lists (`feed` not set, e.g. a profile's posts) use a time-ordered keyset
+cursor (`cursor` = the last `created_at`). `GET /api/feed/businesses` is a
+separate business-discovery feed in `backend/routes/feed.ts`.
+
+**Text description:** the home feed ranks posts by follow boost + recency +
+engagement against a fixed snapshot time, and pages with a `snapshot|offset`
+cursor so posts are not skipped or repeated.
 
 ---
 
 ## 5. Notification Delivery Flow
 
-```
+```text
 Any server-side event (message, like, comment, order)
          │
          ├─ INSERT INTO notifications
@@ -204,66 +222,78 @@ Any server-side event (message, like, comment, order)
 
 ## 6. File Upload Flow
 
-```
-User selects image in upload component
+Source: `backend/middleware/upload.ts`, `backend/routes/upload.ts`.
+
+```text
+User selects a file in an upload component
          │
          ▼
 POST /api/upload (multipart/form-data)
          │
-         ├─ Validate MIME type (image/jpeg, image/png, etc.)
-         ├─ Validate size (< 10MB)
+         ├─ Multer: extension + MIME allowlist (JPEG, PNG, GIF, WebP, AVIF, HEIC,
+         │  PDF, MP4, WebM, MOV; no SVG); size limit MAX_FILE_SIZE_MB (default 10)
+         ├─ Magic-byte check of the first bytes → 415 MAGIC_BYTE_MISMATCH if the
+         │  content does not match the declared type
          │
-         ├─ If R2_BUCKET_NAME configured:
-         │   Upload to Cloudflare R2
-         │   Return { url: 'https://pub-xxx.r2.dev/path' }
-         │
-         └─ If no R2:
-             Save to local disk /uploads/
-             Return { url: '/uploads/filename.jpg' }
+         ├─ 1. Supabase Storage configured (SUPABASE_URL, SUPABASE_STORAGE_KEY,
+         │     SUPABASE_BUCKET)?  → upload, return its public URL   ← production
+         ├─ 2. else Cloudflare R2 configured (R2_*)?  → upload to R2
+         └─ 3. else local disk /uploads/ (development only; not durable on Render)
                   │
                   ▼
-         Frontend stores URL in form state
-         URL saved to DB on form submit
+         Response: { url } — Cache-Control: public, max-age=31536000
+         Frontend stores the URL; it is saved to the DB on form submit
 ```
+
+Demo sessions upload to a separate private bucket (`DEMO_SUPABASE_BUCKET`).
+Direct-order payment receipts are private files served through short-lived
+signed links, not through this public flow.
+
+**Text description:** uploads are type- and content-checked, then stored in the
+first configured provider in the order Supabase Storage, Cloudflare R2, local
+disk.
 
 ---
 
 ## 7. Search Flow
 
-```
-User types in search box (debounced 300ms)
+```text
+User types in search box (debounced)
          │
          ▼
 GET /api/search?q=coffee&type=all&sort=relevance
+   type ∈ all | users | products | showrooms | businesses | posts
+   sort ∈ relevance | recent | distance | price_asc | price_desc
          │
-         ├─ Validate: q.length >= 2
+         ├─ Validate: q.trim().length >= 2 (else 400)
          │
-         ├─ Parse: lat/lon (if provided), validate ranges
+         ├─ Parse lat/lon/radius (optional), price_min/price_max
          │
-         ├─ Parallel DB queries:
-         │   ├─ Users: ILIKE on display_name
-         │   ├─ Products: ILIKE on title/description + optional geo filter
-         │   ├─ Showrooms: ILIKE on title/description
-         │   ├─ Tasks: ILIKE on title
-         │   ├─ Posts: ILIKE on content
-         │   ├─ Jobs: ILIKE on title/company
-         │   └─ Events: ILIKE on title/description
+         ├─ Per requested type:
+         │   ├─ q ≥ 3 chars → Postgres full-text search
+         │   │   (search_vector @@ to_tsquery, ranked by ts_rank; GIN
+         │   │   indexes from migrate32)
+         │   └─ otherwise, or if FTS fails → ILIKE fallback
+         │   Users, products, showrooms (published, not expired),
+         │   businesses, posts; seed filters apply. Signed-out
+         │   guests get public businesses only (no people or posts)
          │
-         ├─ Attach distance_km (Haversine) if coords provided
+         ├─ Attach distance when coordinates are given
          │
-         └─ Return { users: [], products: [], showrooms: [], ... }
+         └─ Return { users, products, showrooms, businesses, posts }
                   │
                   ▼
-         Search.tsx renders results by active tab
-         "All" tab shows all types
-         Individual tabs filter by type
+         The search page renders results by active tab
 ```
+
+Source: `backend/routes/search.ts`. There are no task, job or event
+results; those features do not exist in the code.
 
 ---
 
 ## 8. Socket.IO Room Architecture
 
-```
+```text
 Connection established:
 ├─ JWT verified in socket middleware
 ├─ socket.join(`user:${userId}`)    ← personal room (notifications)

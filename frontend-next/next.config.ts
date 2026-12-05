@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { BRAND_RENAMES } from "./lib/brandAssets";
 
 const nextConfig: NextConfig = {
@@ -103,4 +104,29 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry (TD-011): uploads source maps so production stack traces show the
+// original code, then deletes them from the build so they are not served.
+// Uploading needs SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT at build
+// time; without them the build still succeeds and simply skips the upload.
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  telemetry: false,
+  widenClientFileUpload: true,
+  // Errors only by default: removing tracing, debug logging and the unused
+  // Session Replay code keeps the script every page loads small on slow
+  // mobile networks. SENTRY_ENABLE_TRACING=true brings performance tracing back.
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeTracing: process.env.SENTRY_ENABLE_TRACING !== "true",
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+    excludeReplayWorker: true,
+  },
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN,
+    deleteSourcemapsAfterUpload: true,
+  },
+});

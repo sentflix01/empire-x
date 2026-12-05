@@ -4,7 +4,7 @@
 > **Purpose:** Single source of truth for every IP filing made by Nodbusiness Technologies.
 > Track filing dates, serial numbers, deadlines, costs, and status in one place.
 > **Owner:** CEO / Legal Counsel
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -36,8 +36,8 @@
 
 | Deadline | Event | Current Status | Action Required |
 |----------|-------|---------------|-----------------|
-| Before public launch | File all 3 provisional patents | 🔴 NOT DONE | URGENT — engage attorney |
-| +12 months from EIPA trademark filing | File USA + EU trademarks (Paris Convention priority) | 🔴 Waiting for EIPA filing | File EIPA first |
+| Before public launch (passed: the product is public) | File provisional patents (4 drafts; see patent/README.md for the current deadline rule) | 🔴 NOT DONE | URGENT — engage attorney |
+| +6 months from EIPA trademark filing | File USA + EU trademarks (Paris Convention priority; counsel to confirm Ethiopia's Paris Convention status) | 🔴 Waiting for EIPA filing | File EIPA first |
 | +12 months from provisional patent filing | File full utility patent or PCT application | 🔴 Waiting for provisional | File provisional first |
 | +30 months from provisional patent filing | National phase entry for PCT countries | 🔴 Future | After provisional filed |
 | Year 5–6 from US registration | USPTO maintenance filing (Section 8 declaration) | 🔴 Future | After registration |
@@ -66,11 +66,11 @@
 
 ---
 
-### TM-002 — Nodbusiness Crown Logo (Design Mark, Ethiopia)
+### TM-002 — Nodbusiness Globe Logo (Design Mark, Ethiopia)
 
 | Field | Value |
 |-------|-------|
-| Mark | Nodbusiness crown logo (design mark) |
+| Mark | Nodbusiness globe logo, v3 (design mark; `frontend-next/public/brand/nodbusiness-logo-v3.svg`; the crown mark was replaced, see BRAND_BOOK) |
 | Classes | 9, 35, 42 |
 | Jurisdiction | Ethiopia (EIPA) |
 | Filing Date | [TO BE FILED — same day as TM-001] |
@@ -106,7 +106,7 @@
 | Classes | 9, 35, 36, 38, 42 |
 | Jurisdiction | European Union (EUIPO) |
 | Filing Date | [Within 6 months of TM-001 filing date] |
-| Filing Fee | €850 × 5 classes = €4,250 |
+| Filing Fee | €850 for the first class, €50 for the second, €150 for each further class (about €1,350 for 5; check the current EUIPO fees) |
 | Status | 🔴 NOT FILED |
 | Coverage | All 27 EU member states |
 | Notes | Covers entire EU in one filing. High value. |
@@ -124,7 +124,7 @@
 | Filing Date | [After TM-001 is registered] |
 | Estimated Cost | $2,000–5,000 (depends on countries selected) |
 | Status | 🔴 NOT FILED |
-| Notes | Cannot file until Ethiopian base mark is registered (not just filed) |
+| Notes | The Madrid Protocol allows a basic **application**, not only a registration. Counsel must first confirm whether Ethiopia is a Madrid member; if not, a Madrid filing needs a base mark in a member country |
 
 ---
 
@@ -247,7 +247,7 @@
 | Type | Software / Literary Work |
 | Jurisdiction | USA (Copyright.gov) |
 | Registration Date | [TO BE FILED] |
-| Filing Fee | $65 (online single-author work) |
+| Filing Fee | $65 Standard Application (a company work-made-for-hire does not qualify for the Single Application fee; check the current fee) |
 | Status | 🔴 NOT FILED |
 | Notes | Copyright is automatic but registration is required to sue for damages |
 
@@ -264,7 +264,7 @@
 | Registration Body | Ministry of Trade and Regional Integration |
 | Filing Date | [TO BE FILED] |
 | Registration Number | [Assigned at registration] |
-| TIN Number | [Assigned by Ethiopian Revenue Authority] |
+| TIN Number | [Assigned by the Ministry of Revenues] |
 | Status | 🔴 NOT REGISTERED |
 | Estimated Cost | $150–500 |
 
@@ -288,8 +288,8 @@
 
 | NDA-ID | Recipient Name | Role | Date Signed | Covers | Document |
 |--------|---------------|------|------------|--------|---------|
-| NDA-001 | [To be filled] | Founder | [Date] | All trade secrets | /docs/legal/ndas/NDA-001.pdf |
-| NDA-002 | [To be filled] | Engineer | [Date] | TS-1, TS-3 | /docs/legal/ndas/NDA-002.pdf |
+| NDA-001 | [To be filled] | Founder | [Date] | All trade secrets | Stored outside Git (signed NDAs must not be committed) |
+| NDA-002 | [To be filled] | Engineer | [Date] | TS-1, TS-3 | Stored outside Git |
 
 ---
 
@@ -303,8 +303,8 @@
 | Madrid Protocol (TM-005) | $2,000–5,000 | 🔴 Future |
 | 3 Provisional patents (PAT-001, 003, 005) | $6,000–10,000 | 🔴 URGENT |
 | **PAT-007 provisional (builder/external-data binding — FLAGSHIP)** | **$2,000–3,500** | 🔴 **MOST URGENT — feature already public** |
-| 3 Full utility patents (PAT-002, 004, 006) | $30,000–55,000 | 🔴 Future |
-| PCT international application (PAT-007) | $5,000–10,000 | 🔴 Future |
+| Full utility patents (PAT-002, PAT-004, plus utilities for PAT-005 and PAT-007 if pursued) | $30,000–55,000 | 🔴 Future |
+| PCT international application (PAT-006, covering the inventions filed) | $5,000–10,000 | 🔴 Future |
 | Copyright registration (CR-001) | $65 | 🔴 Pending |
 | Ethiopian company (CORP-001) | $500–1,000 | 🔴 Pending |
 | Delaware company (CORP-002) | $500 | 🔴 Future |

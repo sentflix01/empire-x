@@ -1,6 +1,8 @@
 # OAuth 2.0 "Login with Nodbusiness" — Tasks
 
-## Status: 🔴 Not Started
+> Last reviewed: 2026-12-05
+
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---
 
@@ -63,7 +65,7 @@ This is exactly how "Login with Google" / "Login with Apple" works.
 
 - [ ] Create `backend/routes/oauth.ts`:
 
-  ```
+  ```text
   GET  /oauth/authorize
     Params: client_id, redirect_uri, scope, state, response_type=code
     Shows: Nodbusiness consent screen ("App X wants access to your profile")

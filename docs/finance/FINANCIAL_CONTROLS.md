@@ -1,5 +1,22 @@
 # Nodbusiness — Financial Controls & Internal Audit Framework
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > **The internal control system that keeps Nodbusiness's money safe, accountable, and audit-ready.**
 > Every financial process has a control. Every control has an owner. Every deviation is escalated.
 
@@ -47,7 +64,7 @@ All purchases must follow the approval chain below. No exceptions.
 ## 2. Bank Account Controls
 
 ### Account Structure
-```
+```text
 Account 1: Operating Account (day-to-day spending)
   → Holds 2–3 months of operating expenses max
   → Used for payroll, contractor payments, subscriptions
@@ -83,7 +100,7 @@ Account 3: Reserve Account (restricted)
 ## 3. Revenue Recognition Controls
 
 ### Subscription Revenue
-```
+```text
 Step 1: Customer subscribes → Stripe/Chapa creates subscription record
 Step 2: Payment processes → Stripe webhook fires → backend records payment
 Step 3: At month end: count active subscriptions × plan price = recognized MRR
@@ -92,19 +109,19 @@ Step 5: Discrepancy > $50: investigate and resolve before closing books
 ```
 
 ### Template Marketplace Revenue
-```
-Developer earns revenue → platform takes 30% commission → 70% paid to developer
-Recognition: Commission recognized at time of successful transaction
-Dispute window: 7 days after transaction (hold 30% in escrow)
-Payout schedule: Weekly batch payouts to developers
-```
+
+Not applicable: there is no template marketplace and Nodbusiness holds no
+customer or developer funds (no escrow, no payouts). Add controls here only if
+a marketplace is approved and built.
 
 ### Refunds
-```
+```text
 All refunds require CEO or customer support manager approval
 Refunds > $500 require CEO approval
 All refunds logged with reason code for monthly refund rate analysis
-Target: Refund rate < 2% of GMV
+Scope: subscription charges only. Order payments go buyer → seller directly,
+so Nodbusiness cannot refund them. Subscription refund terms are an owner
+decision (not yet set).
 ```
 
 ---
@@ -112,8 +129,8 @@ Target: Refund rate < 2% of GMV
 ## 4. Accounts Payable Controls
 
 ### Vendor Payment Process
-```
-Step 1: Vendor submits invoice to finance@nodbusiness.com
+```text
+Step 1: Vendor submits invoice to the finance contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
 Step 2: Finance team logs invoice in accounting software
 Step 3: Invoice matched against purchase order or approval email
 Step 4: Payment approved per spending authority matrix
@@ -149,7 +166,7 @@ Step 7: Bank statement reconciliation confirms payment posted
 - After 30 days failed: account suspended
 
 ### Manual Invoicing (enterprise customers)
-```
+```text
 Payment terms: NET-30 standard, NET-15 preferred
 Invoice due date tracking: automated reminders at 7, 14, 30 days
 Overdue > 30 days: CEO notified, account access suspended until paid
@@ -161,7 +178,7 @@ Overdue > 60 days: Referred to collections process
 ## 6. Payroll Controls
 
 ### Payroll Process
-```
+```text
 Step 1: HR confirms headcount and any salary changes by 20th of month
 Step 2: CEO approves payroll summary before processing
 Step 3: Payroll processed via approved payroll provider
@@ -181,7 +198,7 @@ Step 6: Payroll journal entry posted in accounting software
 ## 7. Equity and Cap Table Controls
 
 ### ESOP (Employee Stock Ownership Plan) Administration
-```
+```text
 Cap table tool: Carta (recommended) or Pulley
 All share issuances require board approval (written resolution)
 ESOP grants documented within 30 days of grant date
@@ -190,7 +207,7 @@ Exercise window: 90 days after termination (standard); review per SHA
 ```
 
 ### Investor Share Administration
-```
+```text
 All share issuances require:
   □ Board resolution
   □ Signed subscription agreement
@@ -231,7 +248,7 @@ All share issuances require:
 ## 9. Financial Reporting Controls
 
 ### Monthly Close Process
-```
+```text
 By 5th of following month:
   □ All invoices entered and approved
   □ Bank accounts reconciled
@@ -246,7 +263,7 @@ By 10th of following month:
 ```
 
 ### Quarterly Review
-```
+```text
   □ P&L reviewed with board
   □ Cash runway recalculated
   □ Projections updated for next 12 months
@@ -254,7 +271,7 @@ By 10th of following month:
 ```
 
 ### Annual Audit
-```
+```text
 Phase 1 (< $1M ARR): Internal review by CEO + external bookkeeper
 Phase 2 ($1M–$5M ARR): Reviewed financial statements by CPA firm
 Phase 3 (Series A+): Full audit by Big 4 or reputable CPA firm
@@ -299,4 +316,4 @@ Phase 3 (Series A+): Full audit by Big 4 or reputable CPA firm
 
 *Maintained by: CEO (Phase 1), CFO (Phase 2+)*
 *Review cycle: Quarterly, or after any financial incident*
-*Last reviewed: August 2026 — spending authority table in §1 supersedes FINANCIAL_MODEL §6*
+*Last reviewed: 2026-12-05 — spending authority table in §1 supersedes the spending-authority rules in FINANCIAL_MODEL.md*

@@ -2,7 +2,8 @@
 
 **Spec:** `.kiro/specs/showroom-external-api/`
 **Status:** All 18 tasks completed
-**Last updated:** 2025
+**Last updated:** 2026-12-05 (paths updated to TypeScript; Known Gap closed)
+**History:** written during the 2026 build; the original "2025" date was wrong
 
 ---
 
@@ -28,7 +29,7 @@
 18. [Task 16 — PBT: SSRF & Encryption](#task-16--pbt-ssrf--encryption)
 19. [Task 17 — PBT: Field Mapper](#task-17--pbt-field-mapper)
 20. [Task 18 — PBT: TTL, Rate Limiter, Ownership, Proxy, Health](#task-18--pbt-ttl-rate-limiter-ownership-proxy-health)
-21. [Known Gap: Database Migration](#known-gap-database-migration)
+21. [Known Gap: Database Migration](#known-gap-database-migration-closed)
 22. [File Map](#file-map)
 
 ---
@@ -44,7 +45,7 @@ The Showroom External API Integration lets Business Owners connect a live REST A
 
 **Architecture layers:**
 
-```
+```text
 Next.js Frontend (BuilderForm, ExternalDataSourcePanel, FieldMapperPanel, DataSourceStatusPanel)
         ↓ HTTPS
 Express Backend (Node.js)
@@ -84,7 +85,7 @@ Tasks were executed in dependency waves:
 
 ## Task 1 — Database Migration
 
-**File:** `backend/db/migrate9.js` *(conflict — see Known Gap)*
+**File:** `backend/db/migrate10.js` (moved from `migrate9.js`, which the Chapa migration had taken)
 **Requirements:** 1.7, 10.5
 **Design refs:** Data Models → PostgreSQL Tables
 
@@ -153,9 +154,9 @@ CREATE INDEX idx_health_showroom_section
 
 ## Task 2 — Credential Encryption Service
 
-**File:** `backend/services/credentialEncryption.js`
+**File:** `backend/services/credentialEncryption.ts`
 **Requirements:** 1.6
-**Design refs:** Components → credentialEncryption.js, Property 3
+**Design refs:** Components → credentialEncryption.ts, Property 3
 
 ### What was implemented
 
@@ -197,9 +198,9 @@ The `{ iv, authTag, ciphertext }` object is `JSON.stringify`'d and stored in the
 
 ## Task 3 — SSRF Validator Service
 
-**File:** `backend/services/ssrfValidator.js`
+**File:** `backend/services/ssrfValidator.ts`
 **Requirements:** 1.3, 1.4, 2.1, 2.2, 2.3, 2.5
-**Design refs:** Components → ssrfValidator.js, Properties 1, 2
+**Design refs:** Components → ssrfValidator.ts, Properties 1, 2
 
 ### What was implemented
 
@@ -218,6 +219,13 @@ Pure synchronous function. Checks a single IP string against all blocked ranges:
 | Link-local | 169.254.0.0/16 | `(num >>> 16) === 43518` |
 | IPv6 loopback | `::1` | string equality |
 | IPv6 full loopback | `0:0:0:0:0:0:0:1` | string equality |
+| "This network" | 0.0.0.0/8 | `(num >>> 24) === 0` |
+| Carrier-grade NAT | 100.64.0.0/10 | `(num >>> 22) === 401` |
+| IPv6 unspecified | `::` | all hextets zero |
+| IPv6 unique-local | fc00::/7 | first hextet `fc00`–`fdff` |
+| IPv6 link-local | fe80::/10 | first hextet `fe80`–`febf` |
+| IPv6 multicast | ff00::/8 | first byte `ff` |
+| NAT64 | 64:ff9b::/96 | treated as blocked |
 | IPv4-mapped IPv6 | `::ffff:10.x.x.x` etc. | strips `::ffff:` prefix, recurses |
 | Hostname alias | `"localhost"` | string equality (case-insensitive) |
 
@@ -246,9 +254,9 @@ Async. **Never throws.** Executes these steps in order:
 
 ## Task 4 — Rate Limiter Service
 
-**File:** `backend/services/rateLimiter.js`
+**File:** `backend/services/rateLimiter.ts`
 **Requirements:** 5.1, 5.2, 5.3, 5.4
-**Design refs:** Components → rateLimiter.js, Property 12
+**Design refs:** Components → rateLimiter.ts, Property 12
 
 ### What was implemented
 
@@ -277,7 +285,7 @@ Per-IP, per-section rate limiting with Redis primary and automatic in-memory fal
 
 ### Redis key schema
 
-```
+```text
 ratelimit:{ip}:{showroomId}:{sectionKey}
   Type: String (counter)
   TTL:  60 seconds
@@ -288,9 +296,9 @@ ratelimit:{ip}:{showroomId}:{sectionKey}
 
 ## Task 5 — Proxy Gateway Core
 
-**File:** `backend/services/proxyGateway.js` (pure utility functions)
+**File:** `backend/services/proxyGateway.ts` (pure utility functions)
 **Requirements:** 3.5, 3.6, 3.8, 4.6, 4.7, 4.10, 4.11, 4.12, 7.1, 7.2, 11.1, 11.3
-**Design refs:** Components → proxyGateway.js, Properties 5, 6, 8, 9, 16
+**Design refs:** Components → proxyGateway.ts, Properties 5, 6, 8, 9, 16
 
 ### `resolveDotPath(obj, path)`
 
@@ -350,7 +358,7 @@ Inserts a row into `external_health_records`. **Never throws** — errors are ca
 
 ## Task 6 — Proxy Gateway fetchSection
 
-**File:** `backend/services/proxyGateway.js` (orchestration function)
+**File:** `backend/services/proxyGateway.ts` (orchestration function)
 **Requirements:** 4.1–4.12, 5.5, 6.3, 7.3, 10.2, 11.4, 11.5
 **Design refs:** Request Flows, Properties 10, 15, 16
 
@@ -438,6 +446,8 @@ try {
 
 **Step 11 — Cache result**
 ```js
+// ttl_seconds has CHECK (ttl_seconds >= 1), so the stored value is always used (Decision 6.2);
+// the 300 s fallback only guards rows read before the constraint existed.
 const ttl = source.ttl_seconds >= 1 ? source.ttl_seconds : 300;
 await redis.setex(cacheKey, ttl, JSON.stringify(result));
 ```
@@ -464,10 +474,10 @@ return result;
 
 ## Task 7 — External Sources Route
 
-**File:** `backend/routes/externalSources.js`
+**File:** `backend/routes/externalSources.ts`
 **Mounted at:** `/api/showrooms/:showroomId/external-sources`
 **Requirements:** 1.1–1.8, 3.3, 3.4, 3.7, 6.2, 6.4, 8.5, 9.1–9.5, 10.1, 10.5–10.7
-**Design refs:** Components → externalSources.js, Error Handling tables
+**Design refs:** Components → externalSources.ts, Error Handling tables
 
 ### Middleware applied to all routes
 
@@ -539,21 +549,26 @@ app.use('/api/showrooms/:showroomId/external-sources', require('./routes/externa
 
 ## Task 8 — Proxy Route
 
-**File:** `backend/routes/proxy.js`
+**File:** `backend/routes/proxy.ts`
 **Requirements:** 4.1, 4.8, 4.9, 5.2, 9.1, 9.4
-**Design refs:** Components → proxy.js, Error Handling → Proxy Gateway Errors
+**Design refs:** Components → proxy.ts, Error Handling → Proxy Gateway Errors
 
 ### `GET /api/proxy/:showroomId/:sectionKey`
 
 Public endpoint — **no auth middleware**.
 
 **IP detection:**
-```js
-const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim()
-           || req.ip
-           || '0.0.0.0';
+```ts
+// Rate-limit key MUST come from req.ip (Express applies `trust proxy` and
+// validates the socket peer). Trusting a raw x-forwarded-for header lets
+// clients rotate fake values to bypass the quota entirely.
+const ip = req.ip ?? '0.0.0.0';
 ```
-Respects `X-Forwarded-For` for proxied/load-balanced environments.
+`backend/index.ts` sets `app.set('trust proxy', 1)` (one hop: the Render
+proxy), so `req.ip` is the real client address. Do **not** read the first
+`X-Forwarded-For` value directly: clients can spoof it to bypass the
+1-request-per-minute limit. (The original design did exactly that; it was fixed
+in `backend/routes/proxy.ts`.)
 
 **Response mapping:**
 
@@ -871,7 +886,7 @@ Uses `jest.mock('dns', ...)` to intercept `dns.promises.lookup` — no real netw
 
 **Requirements:** 3.5, 3.6, 3.8, 11.1, 11.3
 
-Tests `resolveDotPath` and `applyMappings` exported from `proxyGateway.js`.
+Tests `resolveDotPath` and `applyMappings` exported from `proxyGateway.ts`.
 
 **`resolveDotPath` tests:**
 
@@ -1149,57 +1164,41 @@ fc.property(fc.record({ success: fc.constant(false), ... }), record => {
 
 ---
 
-## Known Gap: Database Migration
+## Known Gap: Database Migration (closed)
 
-The three new tables are **not yet in the database**. This is the only thing blocking a live test of the feature.
+Resolved: `backend/db/migrate10.js` creates the three tables and indexes, the
+migration runner (`backend/db/migrate-all.js`, which runs every `migrate*.js`
+in numeric order) applies it, and `backend/.env.example` documents
+`EXTERNAL_API_ENCRYPTION_KEY` (64 hex characters = 32 bytes for AES-256-GCM).
 
-### Problem
-
-`migrate9.js` was already occupied by the Chapa payment migration (adds `chapa_tx_ref` to orders). The spec task 1 was marked complete, but the migration content does not match what the external API feature needs.
-
-### Fix required
-
-1. Create `backend/db/migrate10.js` with the SQL from Task 1 above (three tables + indexes)
-2. Register it in `backend/db/migrate-all.js`:
-   ```js
-   const { migrate: migrate10 } = require('./migrate10');
-   // add to the sequential execution list
-   ```
-3. Add to `backend/.env.example`:
-   ```
-   EXTERNAL_API_ENCRYPTION_KEY=  # 64 hex chars = 32 bytes for AES-256-GCM
-   ```
-4. Update `backend/index.ts` `checkEnv()` to warn in dev (not error) if the key is absent
-
-### Generate a key
+Generate a key:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 ---
-
 ## File Map
 
 ### Backend — New files
 
 | File | Purpose |
 |------|---------|
-| `backend/db/migrate10.js` | ⚠️ Needs to be created — three new DB tables |
-| `backend/services/credentialEncryption.js` | AES-256-GCM encrypt/decrypt |
-| `backend/services/ssrfValidator.js` | URL validation + IP blocking |
-| `backend/services/rateLimiter.js` | Per-IP rate limiting with Redis fallback |
-| `backend/services/proxyGateway.js` | Core proxy logic + fetchSection orchestration |
-| `backend/routes/externalSources.js` | All authenticated CRUD routes |
-| `backend/routes/proxy.js` | Public proxy endpoint |
+| `backend/db/migrate10.js` | Three DB tables (created) |
+| `backend/services/credentialEncryption.ts` | AES-256-GCM encrypt/decrypt |
+| `backend/services/ssrfValidator.ts` | URL validation + IP blocking |
+| `backend/services/rateLimiter.ts` | Per-IP rate limiting with Redis fallback |
+| `backend/services/proxyGateway.ts` | Core proxy logic + fetchSection orchestration |
+| `backend/routes/externalSources.ts` | All authenticated CRUD routes |
+| `backend/routes/proxy.ts` | Public proxy endpoint |
 
 ### Backend — Modified files
 
 | File | Change |
 |------|--------|
 | `backend/index.ts` | Two new `app.use()` registrations |
-| `backend/db/migrate-all.js` | ⚠️ Needs migrate10 registration |
-| `backend/.env.example` | ⚠️ Needs `EXTERNAL_API_ENCRYPTION_KEY` |
+| `backend/db/migrate-all.js` | Runs migrate10 in numeric order (done) |
+| `backend/.env.example` | `EXTERNAL_API_ENCRYPTION_KEY` (done) |
 
 ### Frontend — New files
 

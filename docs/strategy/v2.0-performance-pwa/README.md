@@ -1,5 +1,7 @@
 # v2.0 — Performance & PWA
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Speed & Installability
 > **Goal:** Nodbusiness loads fast on any connection, scores green on Core Web Vitals, and can be installed on Android and iOS as a native-feeling app.
 
@@ -18,11 +20,11 @@ PWA gives users an app icon on their home screen, offline access, and push notif
 | Section | File |
 |---------|------|
 | Core Web Vitals | [audit.md](./core-web-vitals/audit.md) · [tasks.md](./core-web-vitals/tasks.md) |
-| Image optimization | [audit.md](./image-optimization/audit.md) · [tasks.md](./image-optimization/tasks.md) |
-| Code splitting & bundles | [audit.md](./code-splitting/audit.md) · [tasks.md](./code-splitting/tasks.md) |
+| Image optimization | audit.md (not written) · tasks.md (not written) |
+| Code splitting & bundles | audit.md (not written) · tasks.md (not written) |
 | PWA manifest & install | [audit.md](./pwa-manifest/audit.md) · [tasks.md](./pwa-manifest/tasks.md) |
-| Service worker & offline | [audit.md](./service-worker/audit.md) · [tasks.md](./service-worker/tasks.md) |
-| API response caching | [audit.md](./api-caching/audit.md) · [tasks.md](./api-caching/tasks.md) |
+| Service worker & offline | audit.md (not written) · tasks.md (not written) |
+| API response caching | audit.md (not written) · tasks.md (not written) |
 
 ---
 

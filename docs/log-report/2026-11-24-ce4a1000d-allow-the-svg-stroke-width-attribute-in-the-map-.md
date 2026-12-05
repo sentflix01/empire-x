@@ -10,8 +10,6 @@ Maintenance work implementing: **allow the SVG stroke-width attribute in the map
 
 check:css read stroke-width="1" in lib/leafletAssets.ts as a Tailwind
 utility. It is an SVG attribute; listed in ALLOWED like font-src.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7jx2zWMquHQ9545ewD
 
 ## 3. What was done?
 

@@ -2,8 +2,21 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
+> **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
+> routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
+> resend-OTP and forgot-password 5), account lockout after 5 failed logins for 15 minutes,
+> a common-password blocklist, optional TOTP MFA, email verification, manual seller
+> verification by admins, user reports and admin suspension. **Not built:** CAPTCHA/hCaptcha,
+> proof-of-work, device fingerprinting (FingerprintJS), HaveIBeenPwned checks, phone
+> verification, honeypot fields, progressive lockout tiers, impossible-travel detection, ML
+> models and their serving stack, and sanctions/PEP screening. Wallet KYC and withdrawal
+> gates refer to the retired wallet (2026-10-16). Unchecked boxes and model descriptions
+> below are plans, not controls.
+> Identity verification is an optional badge reviewed by an admin by eye (ID photo + selfie;
+> no liveness or face matching), and the platform holds no payouts to suspend: buyers pay
+> sellers directly.
 ---
 
 ## Acronyms
@@ -214,9 +227,9 @@
 
 ---
 
-## 8. Transparency & Reporting
+## 9. Transparency & Reporting
 
-### 8.1 Transparency Report (Quarterly)
+### 9.1 Transparency Report (Quarterly)
 
 | Metric | Reported |
 |--------|----------|
@@ -227,7 +240,7 @@
 | **Fraud Prevented** | Volume, value, false positive rate |
 | **Response Times** | Median by severity |
 
-### 8.2 Public Resources
+### 9.2 Public Resources
 
 | Resource | URL |
 |----------|-----|
@@ -239,7 +252,7 @@
 
 ---
 
-## 9. Trust & Safety Team Structure
+## 10. Trust & Safety Team Structure
 
 | Phase | Roles | Count |
 |-------|-------|-------|
@@ -247,7 +260,7 @@
 | **Phase 2** | + Analysts (2), ML Engineer (1), Policy Manager (1) | 5.5 |
 | **Phase 3** | + Regional Analysts (4), ML Engineers (2), Investigations Lead (1) | 12.5 |
 
-### 9.1 Key Roles
+### 10.1 Key Roles
 
 | Role | Responsibilities |
 |------|------------------|
@@ -260,7 +273,7 @@
 
 ---
 
-## 10. Budget (Projected)
+## 11. Budget (Projected)
 
 | Category | Year 1 | Year 2 | Year 3 |
 |----------|--------|--------|--------|
@@ -273,7 +286,7 @@
 
 ---
 
-## 10. Key Metrics (Dashboard)
+## 12. Key Metrics (Dashboard)
 
 | Metric | Target | Measurement |
 |--------|--------|-------------|
@@ -289,18 +302,22 @@
 
 ---
 
-## 11. Regulatory Compliance
+## 13. Regulatory Compliance
+
+Status is tracked in one place: [`compliance/LEGAL_COMPLIANCE_CHECKLIST.md`](../compliance/LEGAL_COMPLIANCE_CHECKLIST.md).
+Corrected 2026-12-05: earlier "Compliant" entries had no evidence. No DPO is
+recorded, and there is no consent banner, technical age gate or sanctions
+screening.
 
 | Regulation | Status | Owner |
 |------------|--------|-------|
-| **Ethiopia Data Protection** | Compliant | DPO |
-| **Kenya Data Protection Act** | Compliant | DPO |
-| **Nigeria NDPR** | Compliant | DPO |
-| **GDPR (EU users)** | Compliant | DPO |
-| **PCI DSS SAQ-A** | Compliant (Stripe/Chapa) | Security |
-| **AML/KYC (Local)** | Compliant | T&S + Finance |
-| **Consumer Protection** | Compliant | Legal + T&S |
-
+| **Ethiopia Data Protection** | In progress — not assessed by counsel | Founder |
+| **Kenya Data Protection Act** | Not assessed | Founder |
+| **Nigeria NDPR** | Not assessed | Founder |
+| **GDPR (EU users)** | Gap assessment only (`compliance/GDPR_AUDIT.md`) | Founder |
+| **PCI DSS SAQ-A** | Not assessed (subscription checkout only; card data stays with Stripe/Chapa) | Security |
+| **AML/KYC (Local)** | Not assessed; scope for the non-custodial model to be confirmed by counsel | Founder |
+| **Consumer Protection** | Not assessed | Legal |
 ---
 
 *Confidential. For Nodbusiness Technologies internal use only.*

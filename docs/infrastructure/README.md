@@ -1,8 +1,9 @@
 # Nodbusiness — Infrastructure Documentation
 
 > Everything about how Nodbusiness runs, scales, costs, and stays alive.
-> **Last updated:** September 2026
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Upstash Redis · Cloudflare R2 · Resend
+> **Last updated:** 2026-12-05
+> **Status:** Index. Each page states whether it is current or a plan/proposal.
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2 · SMTP/Resend email
 
 ---
 
@@ -19,10 +20,10 @@
 | `TIMELINE.md` | Month-by-month infrastructure roadmap | Planning ahead |
 | `CAPACITY_PLANNING.md` | Exact numbers: req/sec, DB size, storage at each scale | Engineering decisions |
 | `DATABASE_STRATEGY.md` | Supabase evolution: single → replicas → sharding | Database planning |
-| `CDN_AND_STORAGE.md` | Cloudflare R2 setup, image optimization, video strategy | File storage |
-| `NETWORKING.md` | Domains, DNS, SSL, Cloudflare proxy setup | Domain setup |
+| `CDN_AND_STORAGE.md` | Supabase Storage (primary), optional R2, image optimization | File storage |
+| `NETWORKING.md` | **Proposed** (not deployed): domains, DNS, Cloudflare proxy | Future domain setup |
 | `SECURITY_HARDENING.md` | Security at every layer — OWASP, pen testing | Security review |
-| `MONITORING_STACK.md` | Sentry, Pino, PostHog, alerts, dashboards | Observability setup |
+| `MONITORING_STACK.md` | **Proposed** (not deployed) monitoring stack; current: `../operations/MONITORING.md` | Future observability |
 | `DISASTER_RECOVERY.md` | Backup, failover, RTO/RPO, contingency playbook | Incident response |
 | `MIGRATION_GUIDE.md` | Safe database migration procedures | DB schema changes |
 | `SCALABILITY_PLAN_GROWTH.md` | Architecture diagrams at each scale | System design |
@@ -33,11 +34,11 @@
 ## Infrastructure Philosophy
 
 1. **Free first, pay when metrics demand it** — The entire stack runs at $0 (except domain ~$1.50/month)
-2. **Data is external, compute is disposable** — Supabase, R2, and Upstash are all external; the Render service can be swapped in minutes
+2. **Data is external, compute is disposable** — Supabase (database and storage) and Upstash are external; the Render service can be swapped in minutes
 3. **Automate everything** — Every deploy is triggered by GitHub Actions; every alert fires to Telegram automatically
-4. **Africa-first latency** — Render backend + Cloudflare CDN for static assets
+4. **Africa-first latency** — Render (Frankfurt) backend + Vercel's CDN for the frontend; an Africa-region edge is a future option
 5. **Security by default** — TLS everywhere, parameterized SQL, Helmet.js headers
-6. **No vendor lock-in** — All data is external (Supabase, R2, Upstash); migrating compute takes 30 minutes
+6. **No vendor lock-in** — All data is external (Supabase, Upstash, optional R2); migrating compute takes 30 minutes
 
 ---
 
@@ -45,35 +46,25 @@
 
 ### Pre-Launch (This Week) 🔴
 
+Full list: [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md). Variables:
+[../operations/ENVIRONMENT_VARIABLES.md](../operations/ENVIRONMENT_VARIABLES.md).
+
 ```bash
-# 1. Activate Cloudflare R2 — files lost on Render redeploy without this!
-# Set in Render environment variables:
-R2_ACCOUNT_ID=...
-R2_ACCESS_KEY_ID=...
-R2_SECRET_ACCESS_KEY=...
-R2_BUCKET_NAME=nodbusiness-uploads
-R2_PUBLIC_URL=https://pub-xxx.r2.dev
+# 1. Storage — Supabase Storage is already the primary store (check /health → storage: supabase)
+#    R2_* is optional (fallback and backup bucket only)
 
-# 2. Configure Sentry
-SENTRY_DSN=https://xxx@o123.ingest.sentry.io/456
-NEXT_PUBLIC_SENTRY_DSN=https://xxx@o123.ingest.sentry.io/789  # CF Pages
+# 2. Sentry: SENTRY_DSN (Render), NEXT_PUBLIC_SENTRY_DSN (Vercel)
 
-# 4. Set VAPID keys for push notifications
-VAPID_PUBLIC_KEY=BN...
-VAPID_PRIVATE_KEY=...
-VAPID_EMAIL=mailto:admin@nodbusiness.app
+# 3. Push: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_EMAIL (Render); NEXT_PUBLIC_VAPID_PUBLIC_KEY (Vercel)
 
-# 5. Set GitHub Secrets
-COOLIFY_WEBHOOK_URL=https://your-coolify-instance.com/api/v1/deploy?...
-COOLIFY_TOKEN=...
-DATABASE_URL=postgresql://...  # Supabase direct connection (port 5432)
-BACKEND_URL=https://api.nodbusiness.app
-FRONTEND_URL=https://nodbusiness.app
+# 4. GitHub secrets for deploy.yml / scheduled-jobs.yml:
+#    DATABASE_URL, RENDER_DEPLOY_HOOK_URL, VERCEL_TOKEN, BACKEND_URL, FRONTEND_URL, JOBS_SECRET
 
-# 6. Register domain + Cloudflare DNS
-# 7. Register Stripe live webhook
-# 8. Register Chapa live key
-# 9. Oracle VM security group: allow 443/80 from Cloudflare IPs only
+# 5. Subscription billing webhooks:
+#    Stripe → https://<api-host>/api/subscriptions/webhook (STRIPE_SUBSCRIPTION_WEBHOOK_SECRET)
+#    Chapa  → https://<api-host>/api/subscriptions/webhook/chapa (CHAPA_WEBHOOK_SECRET)
+
+# 6. Decide: Render Starter (no sleep), custom domain, edge proxy/WAF
 ```
 
 ### Monthly (Ongoing) 🟡
@@ -87,7 +78,7 @@ cd frontend-next && npm audit --audit-level=high
 -- SELECT query, calls, mean_exec_time FROM pg_stat_statements ORDER BY mean_exec_time DESC LIMIT 10
 
 # Cost review
-# Check: Supabase dashboard (storage/egress), Upstash dashboard (commands), R2 dashboard (storage)
+# Check: Supabase dashboard (database, storage, egress), Upstash dashboard (commands), R2 if used
 
 # Database size check
 -- SELECT pg_size_pretty(pg_database_size(current_database())) AS db_size;
@@ -98,58 +89,35 @@ cd frontend-next && npm audit --audit-level=high
 
 ---
 
-## Current Infrastructure Stack (September 2026)
+## Current Infrastructure Stack (checked 2026-12-05)
 
-```
+```text
 ┌───────────────────────────────────────────────────────────────┐
 │                         USERS                                 │
 │             Browser / PWA / Android                           │
-└─────────────────────┬─────────────────────────────────────────┘
-                      │ HTTPS
-                      ▼
-┌───────────────────────────────────────────────────────────────┐
-│                      CLOUDFLARE                               │
-│   DNS + CDN + DDoS (L3/L4/L7) + SSL — 335+ PoPs globally    │
-│   Nearest PoP to Ethiopia: Nairobi, Kenya                     │
-└───────────┬───────────────────────────────────────────────────┘
-            │
-            ├──────────────────────────────┐
-            │                              │
-            ▼                              ▼
+└───────────┬───────────────────────────────┬───────────────────┘
+            │ HTTPS                         │ HTTPS
+            ▼                               ▼
 ┌───────────────────────┐    ┌─────────────────────────────────┐
-│   CLOUDFLARE PAGES    │    │   ORACLE CLOUD JOHANNESBURG      │
-│   Next.js 16 (SPA)    │    │   ARM A1 — 2 OCPU / 12 GB RAM   │
-│   335+ PoPs globally  │    │   Always Free ($0)               │
-│   No commercial       │    │                                  │
-│   restriction         │    │   ┌─────────────────────────┐   │
-│   Unlimited bandwidth │    │   │     Coolify v4          │   │
-│   $0/month            │    │   │  zero-downtime deploys  │   │
-└───────────────────────┘    │   │  via HEALTHCHECK        │   │
-                             │   └───────────┬─────────────┘   │
-                             │               │                  │
-                             │   ┌───────────▼─────────────┐   │
-                             │   │  Node.js + Express      │   │
-                             │   │  Socket.IO · BullMQ     │   │
-                             │   │  46 routes · Port 10000 │   │
-                             │   └─────────────────────────┘   │
-                             │                                  │
-                             │   ┌─────────────────────────┐   │
-                             │   │     Uptime Kuma          │   │
-                             │   │  1-min checks · Telegram │   │
-                             │   └─────────────────────────┘   │
-                             └─────────────────────────────────┘
-                                           │
-                         ┌─────────────────┼──────────────────┐
-                         ▼                 ▼                  ▼
-              ┌───────────────┐  ┌──────────────┐  ┌──────────────────┐
-              │   SUPABASE    │  │   UPSTASH    │  │ CLOUDFLARE R2    │
-              │  PostgreSQL   │  │    Redis     │  │  File Storage    │
-              │  Free Tier    │  │  500K/month  │  │  10 GB + free    │
-              │  500 MB / 5GB │  │  TLS always  │  │  egress          │
-              │  keep-alive ✅ │  │  on (rediss) │  │  $0/month        │
-              └───────────────┘  └──────────────┘  └──────────────────┘
+│   VERCEL (Hobby)      │    │   RENDER (web service, Docker)   │
+│   Next.js 16          │───▶│   plan: free (sleeps at 15 min)  │
+│   nodbusiness         │    │   Frankfurt                      │
+│   .vercel.app         │    │   Node 22 · Express · Socket.IO  │
+│   proxies /api        │    │   57 /api route modules          │
+└───────────────────────┘    └───────────────┬─────────────────┘
+                                             │
+             ┌───────────────────────────────┼──────────────────┐
+             ▼                               ▼                  ▼
+   ┌──────────────────┐            ┌──────────────┐   ┌──────────────────┐
+   │    SUPABASE      │            │   UPSTASH    │   │  CLOUDFLARE R2   │
+   │  Postgres        │            │   Redis      │   │  optional:       │
+   │  (eu-west-1)     │            │  (optional)  │   │  upload fallback │
+   │  + Storage       │            │              │   │  + backup bucket │
+   │  (primary files) │            │              │   │                  │
+   └──────────────────┘            └──────────────┘   └──────────────────┘
 
-Monthly cost: ~$1.50 (domain only)
+Monitoring: Sentry · UptimeRobot · cron-job.org keep-alive · GitHub Actions
+No Cloudflare proxy, Oracle VM or Coolify: that design (ADR-015) was never built.
 ```
 
 ---

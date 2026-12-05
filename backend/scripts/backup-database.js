@@ -3,11 +3,15 @@
  *
  * What it does:
  *   1. Dumps DATABASE_URL with pg_dump (custom-format ? gzip).
- *   2. Uploads to Cloudflare R2 when configured, otherwise stores locally under
- *      backend/backups/ (dev fallback ? NOT durable enough for production).
- *   3. Enforces retention: keeps the newest BACKUP_RETENTION_DAYS days (default 14).
+ *   2. Uploads to a PRIVATE Cloudflare R2 bucket (BACKUP_R2_BUCKET_NAME), never
+ *      the public uploads bucket. Without one, the dump stays on local disk and
+ *      the run is recorded as 'not_durable' (TD-022).
+ *   3. Enforces retention in R2 and locally: deletes backups older than
+ *      BACKUP_RETENTION_DAYS (default 14), always keeping the newest 3.
  *   4. Records the outcome in app_settings key 'last_database_backup' so the
  *      monitoring/alerting layer can page when backups go stale.
+ *   5. Claims the run in app_settings ('database_backup_lock') so only one
+ *      backend instance dumps at a time.
  *
  * Schedule: startBackupSchedule() runs once per day (checked hourly), mirroring
  * the cleanupStories convention. Enable outside production with
@@ -119,9 +123,89 @@ function isSkippableNetworkError(err) {
   );
 }
 
-function hasR2() {
-  return !!(process.env.R2_ACCOUNT_ID && process.env.R2_ACCESS_KEY_ID &&
-            process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET_NAME);
+/**
+ * Where durable backups go: a PRIVATE R2 bucket of their own (TD-022).
+ * Never the uploads bucket: that one is served publicly through R2_PUBLIC_URL,
+ * so a dump stored there could be downloaded by anyone who guesses its name.
+ * Credentials default to the uploads ones; a key limited to the backup bucket
+ * (BACKUP_R2_ACCESS_KEY_ID / BACKUP_R2_SECRET_ACCESS_KEY) is better.
+ */
+function backupTarget(env = process.env) {
+  const bucket = (env.BACKUP_R2_BUCKET_NAME || '').trim();
+  const accountId = env.BACKUP_R2_ACCOUNT_ID || env.R2_ACCOUNT_ID;
+  const accessKeyId = env.BACKUP_R2_ACCESS_KEY_ID || env.R2_ACCESS_KEY_ID;
+  const secretAccessKey = env.BACKUP_R2_SECRET_ACCESS_KEY || env.R2_SECRET_ACCESS_KEY;
+  if (!bucket) return { ok: false, reason: 'no_backup_bucket' };
+  if (env.R2_BUCKET_NAME && bucket === env.R2_BUCKET_NAME.trim()) {
+    return { ok: false, reason: 'backup_bucket_is_public_uploads_bucket' };
+  }
+  if (!accountId || !accessKeyId || !secretAccessKey) return { ok: false, reason: 'no_backup_credentials' };
+  return { ok: true, bucket, accountId, accessKeyId, secretAccessKey };
+}
+
+function r2Client(target) {
+  const { S3Client } = require('@aws-sdk/client-s3');
+  return new S3Client({
+    region: 'auto',
+    endpoint: `https://${target.accountId}.r2.cloudflarestorage.com`,
+    credentials: { accessKeyId: target.accessKeyId, secretAccessKey: target.secretAccessKey },
+  });
+}
+
+const BACKUP_PREFIX = 'backups/';
+const KEEP_NEWEST = 3; // never prune below this many, whatever their age
+
+/** Old backups to delete: past retention, but always keeping the newest few. */
+function selectExpired(objects, retentionDays = RETENTION_DAYS, now = Date.now()) {
+  const cutoff = now - retentionDays * 24 * 60 * 60 * 1000;
+  return objects
+    .filter((o) => o.Key && /^backups\/nodbusiness-.*\.sql\.gz$/.test(o.Key))
+    .sort((a, b) => new Date(b.LastModified).getTime() - new Date(a.LastModified).getTime())
+    .slice(KEEP_NEWEST)
+    .filter((o) => new Date(o.LastModified).getTime() < cutoff)
+    .map((o) => o.Key);
+}
+
+async function pruneR2(target, client = r2Client(target)) {
+  const { ListObjectsV2Command, DeleteObjectsCommand } = require('@aws-sdk/client-s3');
+  const objects = [];
+  let token;
+  do {
+    const page = await client.send(new ListObjectsV2Command({ Bucket: target.bucket, Prefix: BACKUP_PREFIX, ContinuationToken: token }));
+    objects.push(...(page.Contents ?? []));
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  const expired = selectExpired(objects);
+  for (let i = 0; i < expired.length; i += 1000) {
+    await client.send(new DeleteObjectsCommand({
+      Bucket: target.bucket,
+      Delete: { Objects: expired.slice(i, i + 1000).map((Key) => ({ Key })), Quiet: true },
+    }));
+  }
+  return expired.length;
+}
+
+/**
+ * Only one instance runs a backup at a time. The claim is a row in app_settings,
+ * so it also works through the transaction pooler; a claim older than two hours
+ * (a crashed run) can be taken over.
+ */
+async function claimBackupRun(token) {
+  const { rows } = await pool.query(
+    `INSERT INTO app_settings (key, value) VALUES ('database_backup_lock', $1)
+     ON CONFLICT (key) DO UPDATE SET value = $1, updated_at = NOW()
+       WHERE app_settings.updated_at < NOW() - INTERVAL '2 hours'
+     RETURNING key`,
+    [JSON.stringify({ token, at: new Date().toISOString() })],
+  );
+  return rows.length === 1;
+}
+
+function releaseBackupRun(token) {
+  return pool.query(
+    `DELETE FROM app_settings WHERE key = 'database_backup_lock' AND value->>'token' = $1`,
+    [token],
+  ).catch((err) => logger.warn({ err: err.message }, 'backup: could not release run claim'));
 }
 
 function recordOutcome(status, extra = {}) {
@@ -134,27 +218,20 @@ function recordOutcome(status, extra = {}) {
   ).catch((err) => logger.warn({ err: err.message }, 'backup: could not record outcome'));
 }
 
-async function uploadToR2(filePath, key) {
-  const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
-  const client = new S3Client({
-    region: 'auto',
-    endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-    credentials: {
-      accessKeyId: process.env.R2_ACCESS_KEY_ID,
-      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-    },
-  });
-  const body = fs.createReadStream(filePath);
+async function uploadToR2(target, filePath, key, client = r2Client(target)) {
+  const { PutObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
+  const size = fs.statSync(filePath).size;
   await client.send(new PutObjectCommand({
-    Bucket: process.env.R2_BUCKET_NAME,
+    Bucket: target.bucket,
     Key: key,
-    Body: body,
+    Body: fs.createReadStream(filePath),
+    ContentLength: size,
     ContentType: 'application/gzip',
   }));
-  // Verify the object really landed (size > 0) before declaring success.
-  const { HeadObjectCommand } = require('@aws-sdk/client-s3');
-  const head = await client.send(new HeadObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: key }));
+  // Verify the whole object landed before declaring success.
+  const head = await client.send(new HeadObjectCommand({ Bucket: target.bucket, Key: key }));
   if (!head.ContentLength) throw new Error('R2 object empty after upload');
+  if (head.ContentLength !== size) throw new Error(`R2 object size ${head.ContentLength} != local ${size}`);
   return head.ContentLength;
 }
 
@@ -174,7 +251,7 @@ async function pruneLocal() {
   return removed;
 }
 
-async function runBackup() {
+async function dumpAndStore() {
   const startedAt = Date.now();
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
   const baseName = `nodbusiness-${stamp}.sql`;
@@ -245,23 +322,61 @@ async function runBackup() {
   if (size === 0) throw new Error('Backup file is empty');
 
   // ?? Store ???????????????????????????????????????????????????????????????????
-  let destination;
-  if (hasR2()) {
-    const key = `backups/${path.basename(gzPath)}`;
-    const uploaded = await uploadToR2(gzPath, key);
-    fs.unlinkSync(gzPath); // durable copy exists remotely ? drop local temp
-    destination = `r2:${key} (${uploaded} bytes)`;
-  } else {
-    destination = `local:${gzPath} (${size} bytes)`;
-    logger.warn('backup: R2 not configured ? backup kept on local disk only (NOT durable)');
+  const target = backupTarget();
+  if (!target.ok) {
+    // A dump on the container's own disk disappears on the next deploy, so it
+    // does not count as a backup: record it as not durable, which keeps the
+    // stale-backup alert (lib/alerts.ts) firing until a backup bucket is set.
+    const destination = `local:${gzPath} (${size} bytes)`;
+    const level = process.env.NODE_ENV === 'production' ? 'error' : 'warn';
+    logger[level]({ reason: target.reason, destination },
+      target.reason === 'backup_bucket_is_public_uploads_bucket'
+        ? 'backup: BACKUP_R2_BUCKET_NAME is the public uploads bucket; refusing to upload. Use a separate private bucket.'
+        : 'backup: no private backup bucket configured; dump kept on local disk only (NOT durable)');
+    await pruneLocal();
+    await recordOutcome('not_durable', { reason: target.reason, destination });
+    return { ok: false, reason: target.reason, destination };
   }
 
-  const pruned = await pruneLocal();
+  const key = `${BACKUP_PREFIX}${path.basename(gzPath)}`;
+  const client = r2Client(target);
+  const uploaded = await uploadToR2(target, gzPath, key, client);
+  fs.unlinkSync(gzPath); // the durable copy exists remotely; drop the local temp
+  const destination = `r2:${target.bucket}/${key} (${uploaded} bytes)`;
+
+  let pruned = 0;
+  try {
+    pruned = await pruneR2(target, client);
+  } catch (err) {
+    // Retention is housekeeping: a failure here must not mark the backup failed.
+    logger.warn({ err: err.message }, 'backup: could not prune old backups in R2');
+  }
+  pruned += await pruneLocal();
   const durationMs = Date.now() - startedAt;
   logger.info({ destination, durationMs, pruned }, 'backup: completed');
   await recordOutcome('ok', { destination, durationMs });
   if(recordEvent)recordEvent('backup_completed',{destination,durationMs});
   return { ok: true, destination, durationMs };
+}
+
+async function runBackup() {
+  const token = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  let claimed = true;
+  try {
+    claimed = await claimBackupRun(token);
+  } catch (err) {
+    // No settings table (fresh dev database): run without the claim.
+    logger.warn({ err: err.message }, 'backup: could not claim the run; continuing');
+  }
+  if (!claimed) {
+    logger.info('backup: another instance is already running a backup; skipping');
+    return { ok: false, reason: 'already_running' };
+  }
+  try {
+    return await dumpAndStore();
+  } finally {
+    await releaseBackupRun(token);
+  }
 }
 
 async function backupDue() {
@@ -306,7 +421,7 @@ function startBackupSchedule() {
   logger.info('backup: daily schedule active (retention %s days)', RETENTION_DAYS);
 }
 
-module.exports = { runBackup, startBackupSchedule, stripPgbouncerParam };
+module.exports = { runBackup, startBackupSchedule, stripPgbouncerParam, backupTarget, selectExpired, pruneR2, uploadToR2 };
 
 // CLI entry point
 if (require.main === module) {

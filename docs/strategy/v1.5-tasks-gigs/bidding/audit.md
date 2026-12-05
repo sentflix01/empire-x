@@ -2,7 +2,9 @@
 
 # Bidding System — Audit
 
-## Current Architecture
+> Last reviewed: 2026-12-05
+
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Backend: `POST /api/tasks/:id/bids` — submit bid
 - Backend: `PUT /api/tasks/:id/bids/:bidId/accept` — accept bid
 - Schema: `task_bids` table — `bid_amount`, `message`, `status` (pending/accepted/rejected)
@@ -10,14 +12,14 @@
 ## Bid Flow (Global Standard)
 
 ### Bidder's Journey
-```
+```text
 Browse task board → Open task detail → Read requirements
 → Tap "Place a Bid" → Enter amount + message → Submit
 → Wait for requester response → Notification on accept/reject
 ```
 
 ### Requester's Journey
-```
+```text
 Post task → Receive bid notifications
 → Open task detail → See all bids sorted by amount/rating
 → Review bidder profile → Accept best bid

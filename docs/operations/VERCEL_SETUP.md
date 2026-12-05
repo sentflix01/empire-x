@@ -1,6 +1,6 @@
 # Nodbusiness — Vercel Setup Guide
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05
 > **Current live URL:** https://nodbusiness.vercel.app
 > **Project:** `nodbusiness` on Vercel Hobby (free)
 
@@ -11,14 +11,14 @@
 | Field | Value |
 |---|---|
 | Project name | `nodbusiness` |
-| Account | sentflix01 (GitHub login) |
+| Account | The owner's Vercel account (see the Vercel dashboard; not recorded here) |
 | Plan | Hobby (Free) |
 | Repository | `sentflix01/empire-x` |
 | Root directory | `frontend-next` |
 | Framework | Next.js 16 (SSR — not static export) |
 | Production URL | https://nodbusiness.vercel.app |
 | Branch | `main` |
-| Node.js version | 20.x |
+| Node.js version | 22.x (project decision 2026-11-13; confirm in Vercel → Settings → General → Node.js Version) |
 
 ---
 
@@ -29,11 +29,11 @@
 | `NEXT_PUBLIC_API_BASE_URL` | Production | `https://nodbusiness-backend-9psf.onrender.com` |
 | `NEXT_PUBLIC_APP_URL` | Production | `https://nodbusiness.vercel.app` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | All | Google OAuth client ID |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | All | Web push VAPID public key |
 | `NEXT_PUBLIC_SENTRY_DSN` | All | Sentry frontend DSN |
-| `NEXT_PUBLIC_APP_VERSION` | All | `1.0.0` |
-| `NEXT_PUBLIC_CHAPA_PUBLIC_KEY` | All | Chapa public key |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | All | Stripe publishable key (Stripe off — `FF_STRIPE_PAYMENTS=false`) |
+
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_APP_VERSION`, `NEXT_PUBLIC_CHAPA_PUBLIC_KEY` and
+`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` were listed here before, but no frontend code reads them
+(the push key comes from the backend). **Owner action:** remove them from the Vercel project.
 
 ---
 
@@ -41,7 +41,7 @@
 
 **Automatic:** Vercel is connected to GitHub. Every push to `main` that changes files in `frontend-next/` triggers a deploy via Vercel CLI in the GitHub Actions deploy workflow.
 
-**Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-sentflixs-projects.vercel.app`.
+**Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`.
 
 **Deployment trigger in CI:**
 ```yaml
@@ -59,8 +59,8 @@ Every deployment gets 3 URLs — all are normal Vercel behavior:
 | URL | What it is |
 |---|---|
 | `nodbusiness.vercel.app` | Permanent production URL — always use this |
-| `nodbusiness-git-main-sentflixs-projects.vercel.app` | Auto-generated branch URL — follows latest main |
-| `nodbusiness-HASH-sentflixs-projects.vercel.app` | Unique URL for a specific deployment — frozen in time |
+| `nodbusiness-git-main-<team-slug>.vercel.app` | Auto-generated branch URL — follows latest main |
+| `nodbusiness-HASH-<team-slug>.vercel.app` | Unique URL for a specific deployment — frozen in time |
 
 Only `nodbusiness.vercel.app` matters for users.
 

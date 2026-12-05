@@ -2,7 +2,12 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+>
+> **Corrections (2026-12-05):** the `orders` table has no `showroom_id` column today, so the
+> "sharding ready" example below is a proposal, not the current schema. `wallets`,
+> `wallet_transactions` and `commissions` belong to the model retired on 2026-10-16. Storage
+> is Supabase-first (R2 is optional), Redis is optional, and there is no Oracle deployment.
 
 ---
 
@@ -124,7 +129,7 @@ Every architectural decision must satisfy: *"Does this work at 100x current load
 
 ## 3. Database Scaling Deep Dive
 
-### 3.1 Current Schema — Sharding Ready
+### 3.1 Proposed Schema for Sharding (not current)
 
 All core tables include `showroom_id` or `user_id` as natural partition keys:
 
@@ -168,7 +173,7 @@ CREATE INDEX idx_orders_showroom ON orders (showroom_id, created_at DESC);
 
 ### 4.1 Multi-Layer Cache Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │ REQUEST                                                         │
 └─────────────────────────────┬───────────────────────────────────┘
@@ -223,7 +228,7 @@ CREATE INDEX idx_orders_showroom ON orders (showroom_id, created_at DESC);
 
 ### 4.3 Cache Key Design
 
-```
+```yaml
 Pattern: {domain}:{entity}:{id}:{version}:{params_hash}
 
 Examples:
@@ -242,7 +247,7 @@ Examples:
 
 ### 5.1 Current Architecture
 
-```
+```text
 ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
 │  Worker 1   │────▶│  Redis      │◀───▶│  Worker 2   │
 │  (Socket)   │ Pub/Sub   │  Pub/Sub    │  (Socket)   │
@@ -294,7 +299,7 @@ Examples:
 | Metric | Target | Technique |
 |--------|--------|-----------|
 | **LCP** | <1.5s | `next/image` priority, font preload, critical CSS inline |
-| **FID** | <50ms | Code splitting, `useTransition`, web workers for heavy calc |
+| **INP** | <200ms (INP replaced FID in March 2024) | Code splitting, `useTransition`, web workers for heavy calc |
 | **CLS** | <0.1 | Aspect ratio boxes, font `size-adjust`, skeleton loading |
 | **Bundle Size** | <200KB gz | Tree-shaking, dynamic imports, `next/dynamic` for heavy features |
 
@@ -326,12 +331,12 @@ Examples:
 
 | Lever | Savings | Effort |
 |-------|---------|--------|
-| **Reserved Instances** (Oracle/Supabase) | 30–40% | Low (commit 1yr) |
+| **Reserved Instances** (Supabase; Oracle never deployed) | 30–40% | Low (commit 1yr) |
 | **Spot/Preemptible** (workers) | 60–70% | Medium (graceful shutdown) |
-| **R2 vs S3** | 80% egress savings | Done |
-| **Upstash pay-per-request** | 50% vs provisioned | Done |
+| **R2 vs S3** | 80% egress savings | Optional (Supabase Storage is the default) |
+| **Upstash pay-per-request** | 50% vs provisioned | Optional (`REDIS_URL` not set in `render.yaml`) |
 | **Vercel vs Lambda** | 10x cheaper for middleware | Done |
-| **Image compression (AVIF)** | 50% bandwidth | Done |
+| **Image compression (AVIF)** | 50% bandwidth | Needs verification |
 | **Query optimization** | 30% DB CPU | Ongoing |
 | **Cache hit rate >90%** | 50% DB load | Ongoing |
 
@@ -341,7 +346,7 @@ Examples:
 
 ### 6.1 API Workers
 
-```
+```text
 workers = ceil( (peak_QPS * avg_latency_ms / 1000) / (cpu_cores * 0.7) )
 
 Example: 5,000 QPS * 0.150s / (2 * 0.7) = 536 → 54 workers (2 CPU each)
@@ -349,7 +354,7 @@ Example: 5,000 QPS * 0.150s / (2 * 0.7) = 536 → 54 workers (2 CPU each)
 
 ### 6.2 PostgreSQL Connections
 
-```
+```text
 max_connections = workers * pool_size_per_worker + 50 (admin)
 
 Example: 54 workers * 20 + 50 = 1,130 → PgBouncer pool_mode=transaction
@@ -357,7 +362,7 @@ Example: 54 workers * 20 + 50 = 1,130 → PgBouncer pool_mode=transaction
 
 ### 6.3 Redis Memory
 
-```
+```text
 memory_GB = (active_sessions * 2KB) + (cache_entries * 1KB) + (rate_limit * 500B) + 2GB buffer
 
 Example: 200K sessions * 2KB = 400MB + 10M cache * 1KB = 10GB + 2GB = 12.5GB

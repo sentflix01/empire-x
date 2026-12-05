@@ -8,8 +8,6 @@ Documentation work implementing: **describe the route visibility policy (F-036)*
 
 ## 2. Why does it exist?
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

@@ -2,8 +2,18 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05 (rate-limit table quoted from the code)
 
+> **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
+> routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
+> resend-OTP and forgot-password 5), account lockout after 5 failed logins for 15 minutes,
+> a common-password blocklist, optional TOTP MFA, email verification, manual seller
+> verification by admins, user reports and admin suspension. **Not built:** CAPTCHA/hCaptcha,
+> proof-of-work, device fingerprinting (FingerprintJS), HaveIBeenPwned checks, phone
+> verification, honeypot fields, progressive lockout tiers, impossible-travel detection, ML
+> models and their serving stack, and sanctions/PEP screening. Wallet KYC and withdrawal
+> gates refer to the retired wallet (2026-10-16). Unchecked boxes and model descriptions
+> below are plans, not controls.
 ---
 
 ## Acronyms
@@ -48,7 +58,7 @@
 
 ## 2. Multi-Layer Defense Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │ LAYER 1: PREVENTION (At Source)                                 │
 ├─────────────────────────────────────────────────────────────────┤
@@ -99,19 +109,30 @@
 
 ### 3.2 Rate Limiting
 
-| Endpoint | Limit | Window | Action |
-|----------|-------|--------|--------|
-| **Auth (Login/Register)** | 5 attempts | 15 min | Lock 30 min |
-| **Password Reset** | 3 requests | 1 hour | Lock 1 hour |
-| **API (General)** | 100 req/min | 1 minute | 429 + retry-after |
-| **API (Write)** | 20 req/min | 1 minute | 429 + retry-after |
-| **Post Creation** | 10/hour | 1 hour | Queue + review |
-| **Message Send** | 30/min | 1 minute | Queue + warn |
-| **Review Submit** | 5/hour | 1 hour | Queue + review |
-| **Referral Generate** | 10/day | 1 day | Block |
-| **Search** | 30/sec | 1 second | 429 |
+Values quoted from the code on 2026-12-05 (`backend/index.ts` rate-limit
+block and per-route limiters). All `backend/index.ts` limiters are off in
+development. Responses are 429 with standard `RateLimit-*` headers.
 
-**Tiered Limits:** Higher limits for verified businesses, developers, long-standing users.
+| Endpoint | Limit | Window | Key | Source |
+|----------|-------|--------|-----|--------|
+| All `/api` routes | 500 | 15 min | IP | `index.ts` |
+| Login / register / Google sign-in | 20 each | 15 min | IP | `index.ts` |
+| Failed password logins | 5 failures → account locked 15 min | 15 min | Email | `routes/auth.ts` (`LOCKOUT_THRESHOLD`) |
+| Login code, demo, verify OTP | 10 | 15 min | IP | `index.ts` |
+| Resend OTP, forgot password | 5 | 15 min | IP | `index.ts` |
+| Reset / change password | 10 | 15 min | IP | `index.ts` |
+| Token refresh | 60 | 15 min | IP | `index.ts` |
+| MFA | 20 (plus a per-person lock) | 15 min | IP | `index.ts`, `routes/auth.ts` |
+| Coupon validation | 30 | 15 min | IP | `index.ts` |
+| Message send / start chat | 30 / 20 | 1 min | User | `routes/messages.ts` |
+| Message reactions, saves / pins, message search | 60 / 30 / 30 | 1 min | User | `routes/messages.ts` |
+| Business review submit | 10 | 1 hour | User | `routes/businessReviews.ts` |
+| Guest direct orders / order-link actions | 10 / 20 | 15 min | IP | `routes/directOrders.ts` |
+
+Not implemented: limits on post creation, product reviews, referrals, global
+search, and queue-for-review actions. **Tiered limits** (below) are planned.
+
+**Tiered Limits (planned):** Higher limits for verified businesses, developers, long-standing users.
 
 ### 3.3 Identity Verification Gates
 
@@ -219,9 +240,9 @@
 
 ---
 
-## 5. Specific Spam Type Defenses
+## 6. Specific Spam Type Defenses
 
-### 5.1 Review Spam
+### 6.1 Review Spam
 
 | Defense | Implementation |
 |---------|----------------|
@@ -232,7 +253,7 @@
 | **Reciprocity Check** | A reviews B, B reviews A → flag |
 | **Incentive Detection** | "5 stars for discount" → NLP flag |
 
-### 5.2 Referral Abuse
+### 6.2 Referral Abuse
 
 | Defense | Implementation |
 |---------|----------------|
@@ -242,7 +263,7 @@
 | **Quality Gate** | Referred user must complete action (purchase, publish) |
 | **Credit Clawback** | If referred account banned → revoke credits |
 
-### 5.3 Message Spam
+### 6.3 Message Spam
 
 | Defense | Implementation |
 |---------|----------------|
@@ -252,7 +273,7 @@
 | **Unsolicited Bulk** | >10 DMs to non-contacts/hour → shadowban |
 | **Report Button** | Every message, one-click |
 
-### 5.4 Account Creation Spam
+### 6.4 Account Creation Spam
 
 | Defense | Implementation |
 |---------|----------------|
@@ -264,9 +285,9 @@
 
 ---
 
-## 6. Machine Learning Pipeline
+## 7. Machine Learning Pipeline
 
-### 6.1 Model Architecture
+### 7.1 Model Architecture
 
 | Model | Type | Features | Latency | Update |
 |-------|------|----------|---------|--------|
@@ -276,7 +297,7 @@
 | **Account Risk Scorer** | LightGBM | Device, IP, email, phone, history | <10ms | Hourly |
 | **Referral Quality** | Graph Neural Net | Referral graph, actions | <50ms | Daily |
 
-### 6.2 Training Pipeline
+### 7.2 Training Pipeline
 
 | Stage | Frequency | Data |
 |-------|-----------|------|
@@ -286,7 +307,7 @@
 | **Validation** | Holdout + temporal split | AUC, F1, Precision@Recall |
 | **Deployment** | Canary (5%) → Full | MLflow + Triton |
 
-### 6.3 Model Monitoring
+### 7.3 Model Monitoring
 
 | Metric | Target | Alert |
 |--------|--------|-------|
@@ -298,11 +319,11 @@
 
 ---
 
-## 6. Operational Playbooks
+## 8. Operational Playbooks
 
-### 6.1 Spam Surge Response
+### 8.1 Spam Surge Response
 
-```
+```text
 1. DETECT: Alert (spam rate >2x baseline)
 2. TRIAGE: Identify vector (accounts, content, channel)
 3. MITIGATE:
@@ -315,9 +336,9 @@
 6. POSTMORTEM: Document, share, prevent recurrence
 ```
 
-### 6.2 Referral Abuse Surge
+### 8.2 Referral Abuse Surge
 
-```
+```text
 1. DETECT: Referral credit spike, new account cluster
 2. ANALYZE: Referral graph, device/IP clusters, action patterns
 3. MITIGATE:
@@ -330,9 +351,9 @@
 
 ---
 
-## 7. Metrics & Monitoring
+## 9. Metrics & Monitoring
 
-### 7.1 Operational Metrics
+### 9.1 Operational Metrics
 
 | Metric | Target | Alert |
 |--------|--------|-------|
@@ -344,7 +365,7 @@
 | **False Positive Rate** | <0.1% | >0.5% |
 | **Auto-Action Precision** | >99% | <98% |
 
-### 7.2 Business Impact Metrics
+### 9.2 Business Impact Metrics
 
 | Metric | Target |
 |--------|--------|
@@ -356,7 +377,7 @@
 
 ---
 
-## 7. Continuous Improvement
+## 10. Continuous Improvement
 
 | Process | Frequency | Owner |
 |---------|-----------|-------|

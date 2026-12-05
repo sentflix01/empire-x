@@ -1,5 +1,7 @@
 # Nodbusiness — Regulatory Map
 
+> Last reviewed: 2026-12-05
+
 > **Country-by-country regulatory requirements for operating Nodbusiness as a global platform.**
 > Before entering any new market, review this document and consult local legal counsel.
 
@@ -62,7 +64,7 @@ Color-coded risk level: 🟢 Low complexity | 🟡 Medium complexity | 🔴 High
 |--------|------|------|--------|
 | Data Protection | UK GDPR — parallel to EU GDPR post-Brexit | 🔴 | UK ICO registration required if UK users > threshold |
 | Payments | FCA regulation — Stripe is FCA-authorized | 🟢 | Use Stripe |
-| Tax | UK VAT — 20%, register if revenue from UK > £85,000 | 🟡 | Register and charge VAT |
+| Tax | UK VAT — 20%. A business established outside the UK that sells digital services to UK consumers must register from the first sale (no threshold); the £90,000 threshold (since April 2024) applies to UK-established businesses. Confirm with a tax adviser | 🟡 | Register and charge VAT |
 | E-Commerce | Consumer Rights Act 2015 | 🟡 | Standard refund and returns policy |
 | Content | Online Safety Act — illegal content removal obligations | 🟡 | Content moderation systems required |
 
@@ -81,7 +83,7 @@ Color-coded risk level: 🟢 Low complexity | 🟡 Medium complexity | 🔴 High
 | Domain | Rule | Risk | Action |
 |--------|------|------|--------|
 | Data Protection | Federal Decree Law No. 45 of 2021 — UAE data protection law | 🟡 | Privacy policy must cover UAE users |
-| Payments | UAE Central Bank regulation — must use licensed PSP | 🟢 | Use licensed PSP (Stripe is not UAE-licensed; use Telr, PayTabs, or Checkout.com) |
+| Payments | UAE Central Bank regulation — must use licensed PSP | 🟢 | Plan billing only (customers pay sellers directly). Stripe has offered UAE accounts since 2023; confirm the account country and terms before billing UAE businesses |
 | Tax | VAT — 5% on digital services | 🟡 | Register when B2C revenue from UAE > AED 375,000/year |
 | E-Commerce | Consumer Protection Law — 15-day return right | 🟢 | Update returns policy |
 | Content | Strictly regulated — no content offensive to Islam, no gambling, no political dissent | 🔴 | Content moderation critical; violations can cause shutdown |
@@ -106,8 +108,8 @@ Color-coded risk level: 🟢 Low complexity | 🟡 Medium complexity | 🔴 High
 ### 🇪🇹 Ethiopia
 | Domain | Rule | Risk | Action |
 |--------|------|------|--------|
-| Data Protection | No comprehensive data protection law yet — follow GDPR as best practice | 🟢 | Internal policy driven |
-| Payments | NBE (National Bank of Ethiopia) regulates payments; Chapa, Telebirr are licensed | 🟡 | Use Chapa for ETB transactions |
+| Data Protection | Personal data protection proclamation enacted in 2024 (number to be confirmed by counsel — see `ETHIOPIA_DATA_PROTECTION.md` §1.1). Home market: primary data-protection law | 🔴 | Comply with the proclamation (lawful basis, data-subject rights, breach notification, registration/DPO duties as counsel confirms); status in `LEGAL_COMPLIANCE_CHECKLIST.md` |
+| Payments | NBE (National Bank of Ethiopia) regulates payments; Chapa, Telebirr are licensed. Nodbusiness holds no buyer funds since 2026-10-16 (direct payments to sellers) | 🟡 | Chapa for ETB subscription payments; counsel to confirm no licence is needed for the non-custodial model |
 | Tax | Corporate income tax 30%; VAT 15% | 🟡 | Register local entity, file monthly VAT |
 | Foreign Exchange | Strict forex controls — USD in/out is restricted | 🔴 | Consult local legal counsel before cross-border transfers |
 | Content | Government censorship risk — internet shutdowns have occurred | 🔴 | Have manual content review + rapid response plan |
@@ -193,7 +195,7 @@ Color-coded risk level: 🟢 Low complexity | 🟡 Medium complexity | 🔴 High
 Phase the compliance work in order of market entry:
 
 ### Launch Phase (global online, no employees)
-```
+```text
 Priority 1 (do now):
   □ GDPR compliance (largest user base, highest fines)
   □ Stripe terms compliance (payment partner requirements)
@@ -215,7 +217,7 @@ Priority 3 (before Series A):
 
 ### Expansion Phase (employees in-country)
 Before hiring any local employee:
-```
+```text
   □ Legal entity registered in that country
   □ Local employment law reviewed
   □ Local payroll/HR system set up

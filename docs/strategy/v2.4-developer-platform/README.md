@@ -1,5 +1,15 @@
 # v2.4 — Developer Platform
 
+> Last reviewed: 2026-12-05
+>
+> **Partly built:** business API keys and webhooks already ship under
+> `/api/business-api-keys` and `/api/business-webhooks` (plan-gated; `backend/index.ts`).
+> Keys are stored as SHA-256 hashes with an 8-character prefix. No route yet authenticates a
+> request with an API key. The tasks below predate this: do not create new
+> `/api/developer/keys` or `/api/developer/webhooks` routes, use the next free migration
+> number at build time (migrate30–33 are taken), drop any wallet scope or wallet payout
+> (wallet retired 2026-10-16), and use the plan prices in `backend/lib/subscriptionPlans.ts`.
+
 > **Theme:** Open Infrastructure
 > **Goal:** Any developer anywhere in the world can build on Nodbusiness in under
 > 30 minutes. Nodbusiness becomes a platform, not just an app.
@@ -21,13 +31,13 @@
 
 | Section | File |
 |---------|------|
-| API Key System | [audit.md](./api-keys/audit.md) · [tasks.md](./api-keys/tasks.md) |
-| Webhook System | [audit.md](./webhooks/audit.md) · [tasks.md](./webhooks/tasks.md) |
-| OAuth 2.0 (Login with Nodbusiness) | [audit.md](./oauth/audit.md) · [tasks.md](./oauth/tasks.md) |
-| Embed Widget | [audit.md](./embed-widget/audit.md) · [tasks.md](./embed-widget/tasks.md) |
-| Developer Dashboard | [audit.md](./dev-dashboard/audit.md) · [tasks.md](./dev-dashboard/tasks.md) |
-| API Documentation | [audit.md](./api-docs/audit.md) · [tasks.md](./api-docs/tasks.md) |
-| Integration Marketplace | [audit.md](./integration-marketplace/audit.md) · [tasks.md](./integration-marketplace/tasks.md) |
+| API Key System | audit.md (not written) · [tasks.md](./api-keys/tasks.md) |
+| Webhook System | audit.md (not written) · [tasks.md](./webhooks/tasks.md) |
+| OAuth 2.0 (Login with Nodbusiness) | audit.md (not written) · [tasks.md](./oauth/tasks.md) |
+| Embed Widget | audit.md (not written) · [tasks.md](./embed-widget/tasks.md) |
+| Developer Dashboard | audit.md (not written) · [tasks.md](./dev-dashboard/tasks.md) |
+| API Documentation | audit.md (not written) · [tasks.md](./api-docs/tasks.md) |
+| Integration Marketplace | audit.md (not written) · [tasks.md](./integration-marketplace/tasks.md) |
 
 ---
 
@@ -66,7 +76,7 @@ brings their existing users with them. Every developer who builds on Nodbusiness
 creates a reason for more users to join.
 
 This is the Telegram flywheel:
-```
+```text
 Great product → developers build on it → more features exist →
 more users come → more developers come → platform becomes essential
 ```

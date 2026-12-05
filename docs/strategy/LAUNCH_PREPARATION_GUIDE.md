@@ -7,6 +7,11 @@
 >
 > **Who this is for:** The founder (you). No prior legal or business knowledge needed.
 >
+> **Last reviewed:** 2026-12-05. **Fees and legal rules change:** check the official USPTO,
+> WIPO and Ethiopian registry fee schedules before paying; every legal step here needs
+> counsel review. The platform model changed on 2026-10-16 (0% commission, buyers pay
+> sellers directly, no wallet, no developer payouts); steps that assume otherwise are marked.
+>
 > **Time to complete everything:** 4–8 weeks working part-time alongside development.
 >
 > **Total estimated cost:** $750–1,600 for Phase 1 minimum protection.
@@ -57,7 +62,7 @@ Steps are organized by urgency:
 
 ---
 
-# PART 1: TODAY (Free or Near-Free Actions)
+## PART 1: TODAY (Free or Near-Free Actions)
 
 ---
 
@@ -90,7 +95,7 @@ Open each website and create an account. Use the same email for all:
 
 Register in this exact order (most important first):
 
-```
+```text
 1. Instagram
    → Go to: instagram.com
    → Click "Sign Up"
@@ -212,14 +217,14 @@ Why Cloudflare:
 **Step 2.3 — Register these domains in order of priority**
 
 **Priority 1 — Register TODAY:**
-```
+```text
 nodbusiness.com       ← Most important. This is your primary domain.
 nodbusiness.app       ← Already referenced in the code. Register this too.
 nodbusiness.io        ← Tech/startup image. Popular with developers.
 ```
 
 **Priority 2 — Register this week:**
-```
+```text
 nodbusiness.net       ← Defensive registration
 nodbusiness.org       ← Defensive registration
 nodbusiness.co        ← Popular alternative TLD
@@ -228,7 +233,7 @@ getnodbusiness.com    ← Alternative brand domain if .com issues
 ```
 
 **Priority 3 — Country domains (register before entering those markets):**
-```
+```text
 nodbusiness.et        ← Ethiopia (.et domain — register at ethiotelecom or through a local agent)
 nodbusiness.ke        ← Kenya
 nodbusiness.ng        ← Nigeria
@@ -289,7 +294,7 @@ Without alerts, you find out weeks later — too late to respond.
 3. Create the following alerts one by one:
 
 **Alert 1: Your brand name**
-```
+```text
 Query: "Nodbusiness"
 Frequency: As-it-happens
 Sources: Automatic
@@ -300,25 +305,25 @@ Deliver to: your@email.com
 ```
 
 **Alert 2: Your concept**
-```
+```yaml
 Query: "showroom builder marketplace developer revenue share"
 Frequency: Once a day
 ```
 
 **Alert 3: Competitor moves**
-```
+```yaml
 Query: "Shopify template marketplace" OR "Wix developer marketplace"
 Frequency: Once a week
 ```
 
 **Alert 4: Trademark monitoring**
-```
+```yaml
 Query: "nodbusiness" site:trademark*
 Frequency: As-it-happens
 ```
 
 **Alert 5: Your technology space**
-```
+```yaml
 Query: "AI template pricing" OR "dynamic website template pricing"
 Frequency: Once a week
 ```
@@ -352,7 +357,7 @@ history (which is good evidence but not as strong as blockchain timestamps).
 ### 🎯 Exact Action
 
 **Step 4.1 — Create a snapshot of your codebase**
-1. Open your project folder: `C:\Users\Administrator\Desktop\app\pro-v1`
+1. Open your local clone of the repository (the folder that contains `backend/` and `frontend-next/`)
 2. Create a ZIP file of the entire project (excluding node_modules and .next)
 3. Name it: `nodbusiness-source-[today's date].zip`
    Example: `nodbusiness-source-2026-08-15.zip`
@@ -371,14 +376,15 @@ Repeat the process for:
 - This `LAUNCH_PREPARATION_GUIDE.md`
 - `GO_TO_MARKET.md`
 - `docs/strategy/README.md`
-- `docs/SOP.md`
+- [docs/SOP.md](../SOP.md)
 - Any written business plan or concept document
 
-**Step 4.4 — Email yourself a backup**
-1. Attach the ZIP file and the certificate PDFs to an email
-2. Send it to yourself AND to a trusted person (family member, lawyer)
-3. Subject line: "Nodbusiness Codebase Timestamp - [Date]"
-4. Do NOT delete this email — ever
+**Step 4.4 — Keep an access-controlled backup**
+1. Encrypt the ZIP (for example a password-protected 7-Zip AES-256 archive) and store it
+   with the certificate PDFs in storage only you and your lawyer can open
+2. Do **not** email the source code to family members: it is a trade secret and sharing it
+   outside people bound by an NDA weakens that protection (see the trade-secret steps in this guide)
+3. Keep the certificate PDFs; they alone prove the hash and date
 
 **Step 4.5 — Your Git history is also evidence**
 Your GitHub repository already contains:
@@ -418,7 +424,7 @@ did not know it was protected. The notice removes any ambiguity.
 **Step 5.1 — Add to the website footer**
 
 In `frontend-next/app/layout.tsx` or your footer component, ensure this appears:
-```
+```text
 © 2026 Nodbusiness Technologies. All rights reserved.
 ```
 
@@ -439,7 +445,7 @@ The most critical files are: `index.ts`, `seed.js`, key components, and the AI m
 **Step 5.3 — Create a LICENSE file**
 
 Replace or update the LICENSE file in the project root:
-```
+```text
 PROPRIETARY AND CONFIDENTIAL
 
 Copyright (c) 2026 Nodbusiness Technologies. All Rights Reserved.
@@ -457,7 +463,7 @@ For licensing inquiries: legal@nodbusiness.app
 
 **Step 5.4 — Update the README**
 Ensure the README.md has at the bottom:
-```
+```text
 ---
 © 2026 Nodbusiness Technologies. Proprietary software. All rights reserved.
 ```
@@ -473,7 +479,7 @@ The copyright notice appears on the live website footer, in the LICENSE file, an
 
 ---
 
-# PART 2: THIS WEEK
+## PART 2: THIS WEEK
 
 ---
 
@@ -507,7 +513,7 @@ Search methods:
 **Step 6.2 — Prepare questions for the consultation**
 When you meet the attorney, ask:
 
-```
+```text
 1. "I want to trademark the name 'Nodbusiness' and the logo. What classes
    should I file in for a social media and marketplace platform?"
 
@@ -530,7 +536,7 @@ When you meet the attorney, ask:
 - Your business plan (GO_TO_MARKET.md — print it)
 - Logo files (PNG, high resolution)
 - A clear description of what Nodbusiness does
-- This document (PRE_LAUNCH_PROTECTION.md)
+- [PRE_LAUNCH_PROTECTION.md](../legal/PRE_LAUNCH_PROTECTION.md)
 - List of countries you plan to operate in
 
 **Step 6.4 — After the consultation**
@@ -576,7 +582,7 @@ Make a list of:
 **Step 7.2 — Get an NDA template**
 Your attorney will provide a customized one. In the meantime, use this structure:
 
-```
+```text
 NON-DISCLOSURE AGREEMENT
 
 This Non-Disclosure Agreement ("Agreement") is entered into as of
@@ -708,7 +714,7 @@ You have developer accounts on both platforms and a draft app listing named "Nod
 
 ---
 
-# PART 3: THIS MONTH
+## PART 3: THIS MONTH
 
 ---
 
@@ -736,7 +742,7 @@ You need a registered company to:
 A PLC (Private Limited Company) is the standard business structure in Ethiopia.
 
 **Required documents:**
-```
+```text
 1. Memorandum of Association
    → Defines: company name, purpose, shareholders, share capital
    → Drafted by your attorney (~$200–500)
@@ -746,8 +752,8 @@ A PLC (Private Limited Company) is the standard business structure in Ethiopia.
    → Drafted by your attorney
 
 3. Shareholder list
-   → At minimum: you + one other person (can be a family member)
-   → You can own 99% and they own 1%
+   → The 2021 Commercial Code allows a one-member PLC (needs verification by counsel);
+     a second shareholder is not required
 
 4. Director information
    → Name, ID/passport, address of all directors
@@ -764,7 +770,7 @@ A PLC (Private Limited Company) is the standard business structure in Ethiopia.
 ```
 
 **Registration process:**
-```
+```text
 Step 1: Have attorney draft Memorandum + Articles of Association
 Step 2: Get all documents notarized
 Step 3: Open a temporary bank account (some banks require company docs first — ask your attorney for the chicken-and-egg solution they use in practice)
@@ -794,7 +800,7 @@ Delaware is the standard for US-based and global startups because:
 - Strong shareholder protections
 
 **How to register Delaware C-Corp:**
-```
+```text
 Step 1: Go to: https://stripe.com/atlas OR https://clerky.com
         (Both handle the full Delaware C-Corp setup for ~$500)
         OR go directly to Delaware at: corp.delaware.gov ($109 filing fee)
@@ -853,7 +859,7 @@ a competitor can establish a stronger priority date.
 
 Your attorney will handle the filing, but you need to provide:
 
-```
+```text
 1. Applicant name and address
    → "Nodbusiness Technologies PLC" (your registered company)
    → Registered office address in Ethiopia
@@ -866,7 +872,7 @@ Your attorney will handle the filing, but you need to provide:
 3. Classes to file in (Nice Classification):
    → Class 9:  Computer software, mobile applications
    → Class 35: Business management, advertising, marketplace services
-   → Class 36: Financial transaction services, payment processing
+   → Class 36 (financial/payment services): probably not needed now that the platform holds no funds; ask counsel
    → Class 38: Telecommunications, online messaging services
    → Class 42: Software as a Service (SaaS), cloud computing
 
@@ -930,7 +936,7 @@ You need this to:
 ### 🎯 Exact Action
 
 **For Ethiopia (after PLC registration):**
-```
+```text
 Banks that serve technology startups well:
 1. Commercial Bank of Ethiopia (CBE) — largest, most accessible
 2. Awash Bank — good for business accounts
@@ -953,7 +959,7 @@ Steps:
 ```
 
 **For international (after any company registration):**
-```
+```text
 Recommended for receiving Stripe payments internationally:
 1. Mercury Bank (mercury.com) — free, built for startups
    → Requires US bank account (Delaware C-Corp helps)
@@ -1004,7 +1010,7 @@ and regulators asking questions.
 In the Account Settings page, add a button: "Download My Data"
 
 When clicked, it should generate and download a JSON or CSV containing:
-```
+```text
 - Profile information (name, email, bio, avatar URL)
 - All posts the user created
 - All orders (as buyer and seller)
@@ -1031,7 +1037,7 @@ In Account Settings, add a "Delete Account" button with:
 
 **Step 12.3 — Cookie Consent Banner**
 Required by GDPR for EU users. On first visit, show:
-```
+```text
 "We use cookies to provide our service and improve your experience.
  By using Nodbusiness, you agree to our [Privacy Policy] and [Cookie Policy].
  [Accept All] [Manage Preferences] [Reject Non-Essential]"
@@ -1047,7 +1053,7 @@ Your Privacy Policy at `docs/legal/PRIVACY_POLICY.md` must clearly state:
 - Who it is shared with (Stripe, Supabase, Sentry)
 - How to request deletion
 - Contact: privacy@nodbusiness.app
-- Last updated date
+- The date the policy was last updated
 
 ### 💰 Cost
 Development time (internal): ~1–2 days
@@ -1062,7 +1068,7 @@ Users can download their data and delete their account from the settings page, a
 
 ---
 
-# PART 4: BEFORE PHASE 2 (Before Charging Any Money)
+## PART 4: BEFORE PHASE 2 (Before Charging Any Money)
 
 ---
 
@@ -1084,11 +1090,11 @@ Using your Ethiopian priority date (Paris Convention), you can file within
 ### 🎯 Exact Action
 
 **Option A: File yourself at USPTO.gov (cheapest)**
-```
+```text
 1. Go to: https://tmsearch.uspto.gov
 2. Search "Nodbusiness" to confirm no conflicts
 3. If clear, go to: https://www.uspto.gov/trademarks/apply
-4. Use TEAS Plus form ($250 per class × 5 classes = $1,250 total)
+4. Use the USPTO base application (TEAS Plus/Standard were replaced in January 2025; about $350 per class, check the current fee schedule)
 5. Complete the application:
    → Applicant: Nodbusiness Technologies Inc. (Delaware Corp) or Nodbusiness Technologies PLC
    → Mark: NODBUSINESS (word mark) — do the logo separately
@@ -1104,7 +1110,7 @@ Your attorney can help with the exact descriptions.
 ```
 
 **Option B: Use a trademark attorney (recommended for first-time filers)**
-```
+```text
 Attorney handles everything. You provide:
 → Company information
 → Logo files
@@ -1116,7 +1122,7 @@ Worth it for your first international filing.
 ```
 
 **What happens after filing:**
-```
+```text
 1. USPTO examiner reviews application (3–4 months)
 2. If approved: published in Official Gazette for 30 days (opposition period)
 3. If no opposition: registration issues in ~10 months total
@@ -1125,7 +1131,7 @@ Worth it for your first international filing.
 ```
 
 ### 💰 Cost
-USPTO fees: $250 × 5 classes = $1,250
+USPTO fees: about $350 × 5 classes = $1,750 (check the current fee schedule)
 Attorney: $500–1,500 (optional but recommended)
 **Total: $1,250–2,750**
 
@@ -1147,18 +1153,20 @@ A provisional patent application is a 12-month "placeholder" that:
 3. Costs much less than a full patent
 4. Gives you 12 months to decide if you want to file the full patent
 
-It is NOT a granted patent. But "Patent Pending" means competitors cannot
-copy your method and patent it themselves.
+It is NOT a granted patent and gives no right to stop anyone copying. It only
+secures your filing date, which can defeat a later application for the same idea.
 
 ### ⚠️ Why before Phase 2?
 The moment Nodbusiness launches publicly with your AI pricing algorithm,
 competitors can see it, analyze it, and file their own patent before you.
 Filing a provisional before launch protects you.
 
-You have identified 3 patentable inventions:
-1. AI Dynamic Template Pricing Method
-2. Developer Revenue Share Quality-Adjustment System
-3. Combined Social-Commerce Showroom Discovery Method
+The patent folder lists 4 candidate inventions (none filed; see
+`docs/patent/filings/FILING_TRACKER.md`). Only Patent 4 (section data binding) is built:
+1. AI Dynamic Template Pricing Method (not built)
+2. Developer Revenue Share Quality-Adjustment System (not built; conflicts with the no-funds-held model)
+3. Combined Social-Commerce Showroom Discovery Method (not built as described)
+4. Showroom Section Data Binding (built)
 
 ### 🎯 Exact Action
 
@@ -1166,7 +1174,7 @@ You have identified 3 patentable inventions:
 
 For each of the 3 inventions, write a description in plain language:
 
-```
+```text
 Patent 1: AI Dynamic Template Pricing
 
 Problem it solves:
@@ -1200,7 +1208,7 @@ Your patent attorney will:
 1. Review your invention descriptions
 2. Draft the provisional patent specification
 3. File with USPTO (if targeting USA) at uspto.gov
-4. Pay the filing fee ($320 small entity / $160 micro entity)
+4. Pay the provisional filing fee (2025 schedule: about $325 large / $130 small / $65 micro entity; check the current schedule)
 5. You receive a provisional application number
 
 **Note:** Provisional patent applications are ONLY valid for 12 months.
@@ -1216,7 +1224,7 @@ Even with a patent application pending, protect the algorithm as a trade secret:
 
 ### 💰 Cost
 Attorney fees for 3 provisional applications: $3,000–6,000
-USPTO fees: ~$480 (3 × $160 micro entity)
+USPTO fees: check the current provisional fee schedule (micro entity was about $65 per application in 2025)
 **Total: $3,500–6,500**
 
 ### ⏱️ Time
@@ -1224,7 +1232,7 @@ Drafting: 2–4 weeks
 Filing: 1 day after drafting complete
 
 ### ✅ Done when
-You have provisional patent application numbers from USPTO for all 3 inventions and you can legally say "Patent Pending" on your platform.
+You have provisional patent application numbers from USPTO for each invention you chose to file and you can legally say "Patent Pending" on your platform.
 
 ---
 
@@ -1258,7 +1266,7 @@ Your existing legal docs in `docs/legal/`:
 4. Create: `DEVELOPER_AGREEMENT.md` — for Phase 2 template marketplace
 
 **Step 15.2 — Key clauses attorney must verify**
-```
+```text
 Terms of Service:
 → Limitation of liability clause (caps your liability)
 → Indemnification clause (users protect you from third-party claims)
@@ -1268,7 +1276,7 @@ Terms of Service:
 → Right to modify terms with notice
 
 Developer Agreement (Phase 2):
-→ Revenue split clearly defined (70% developer / 30% Nodbusiness)
+→ Revenue split: not applicable today (no template marketplace; the platform holds no funds)
 → Payment timing (monthly, net 30)
 → Nodbusiness's right to remove templates
 → Developer's IP ownership of templates they create
@@ -1296,7 +1304,7 @@ All 4 legal documents have been reviewed by an attorney, updated based on their 
 
 ---
 
-# PART 5: ONGOING
+## PART 5: ONGOING
 
 ---
 
@@ -1309,7 +1317,7 @@ A trademark only has value if you enforce it. If you allow others to use
 ### 🎯 Exact Action
 
 **Set up monitoring:**
-```
+```text
 1. Google Alerts for "Nodbusiness" (already done in Step 3)
 2. Social media monitoring: check monthly for @nodbusiness impersonators
 3. App store monitoring: search "Nodbusiness" in App Store and Play Store monthly
@@ -1320,7 +1328,7 @@ A trademark only has value if you enforce it. If you allow others to use
 ```
 
 **When you find a potential infringer:**
-```
+```text
 Step 1: Document everything (screenshot with URL and date)
 Step 2: Check if it is a genuine trademark conflict or coincidence
 Step 3: Send a cease-and-desist letter (your attorney drafts this)
@@ -1329,7 +1337,7 @@ Step 5: If continued: consult attorney for legal action
 ```
 
 **Trademark renewal:**
-```
+```text
 Ethiopian trademark: renew every 7 years
 US trademark: file maintenance documents at 5–6 years and 9–10 years, then renew every 10 years
 Keep calendar reminders for all renewal dates
@@ -1350,20 +1358,20 @@ Response to infringement: 1–2 weeks
 Print this page and check off each item as you complete it:
 
 ### 🔴 TODAY
-```
+```text
 □ Register @nodbusiness on all social media platforms
 □ Register nodbusiness.com on Cloudflare Registrar
 □ Register nodbusiness.app and nodbusiness.io on Cloudflare
 □ Set up Google Alerts for "Nodbusiness" and related terms
 □ Create ZIP of codebase, timestamp on OriginStamp.com
 □ Download and save OriginStamp certificate PDF
-□ Email timestamped ZIP to yourself and one trusted person
+□ Store the encrypted, timestamped ZIP in access-controlled storage (not email)
 □ Add © 2026 Nodbusiness Technologies to website footer
 □ Add proprietary license to LICENSE file in repository
 ```
 
 ### 🟡 THIS WEEK
-```
+```text
 □ Find IP attorney in Addis Ababa (Google, ask contacts, LinkedIn)
 □ Schedule 1-hour consultation with attorney
 □ Prepare questions list for attorney consultation (use Step 6)
@@ -1377,7 +1385,7 @@ Print this page and check off each item as you complete it:
 ```
 
 ### 🟢 THIS MONTH
-```
+```text
 □ Complete 1-hour attorney consultation
 □ Engage attorney for trademark and company registration
 □ Register Nodbusiness Technologies PLC in Ethiopia
@@ -1396,7 +1404,7 @@ Print this page and check off each item as you complete it:
 ```
 
 ### 🔵 BEFORE PHASE 2 (Before Charging Money)
-```
+```text
 □ File trademark at USPTO (within 6 months of EIPA filing for priority)
 □ File trademark at EUIPO (within 6 months of EIPA filing)
 OR

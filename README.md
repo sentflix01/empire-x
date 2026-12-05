@@ -6,7 +6,7 @@ A guided digital storefront and ordering platform that helps local merchants bui
 
 ## Project Structure
 
-```
+```text
 nodbusiness/
 ├── frontend-next/   Next.js 16 + TypeScript + TailwindCSS
 ├── backend/         Node.js + Express + PostgreSQL
@@ -134,7 +134,7 @@ Every push to GitHub runs tests, linting, and TypeScript checks via `.github/wor
 
 ## Health Check
 
-```
+```http
 GET http://localhost:3001/health
 ```
 

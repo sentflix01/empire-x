@@ -7,6 +7,7 @@
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { reportClientError } from '@/components/GlobalErrorReporter';
+import { captureError } from '@/lib/sentry';
 
 export default function GlobalError({
   error,
@@ -16,6 +17,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
+    captureError(error, { digest: error.digest, boundary: 'GlobalError' });
     reportClientError({
       message: error.message,
       name: error.name || 'GlobalError',

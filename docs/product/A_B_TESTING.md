@@ -2,7 +2,12 @@
 
 > How Nodbusiness runs controlled experiments to make data-driven product decisions.
 > Every significant UI or feature change should be measured before a full rollout.
-> Last updated: August 2026
+> Last updated: 2026-12-05
+>
+> **⚠ Not built yet.** There is no `backend/lib/experiments.ts`, no `useExperiment` hook, no
+> `feature_flags` table and no PostHog or Mixpanel install. Flags live in code and Redis
+> (`backend/lib/featureFlags.ts`; see [FEATURE_FLAGS.md](FEATURE_FLAGS.md)). The code below is a
+> design for a future experiment service, not something you can run today.
 
 ---
 
@@ -80,7 +85,7 @@ function getVariant(userId, experimentName, variants = ['control', 'treatment'])
 
 ## 3. Experiment Lifecycle
 
-```
+```text
 1. HYPOTHESIS
    "Showing estimated delivery date on the product page will increase
    add-to-cart rate by at least 5%."

@@ -1,7 +1,7 @@
 # Nodbusiness — Frontend State Management
 
 > How state is managed in `frontend-next/`. Read this before adding new state.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -23,7 +23,7 @@
 
 ## State Layers
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │  URL State              next/navigation useSearchParams         │
 │  (filters, search, tab)                                         │
@@ -32,8 +32,9 @@
 │  (products, posts,      Fetched from backend API               │
 │   orders, profiles)     Cached, revalidated automatically       │
 ├─────────────────────────────────────────────────────────────────┤
-│  Global Client State    React Context                           │
-│  (auth user, cart)      AuthContext, CartContext                │
+│  Global Client State    React Context + Zustand store           │
+│  (auth user, cart,      AuthContext (auth truth); CartContext   │
+│   bookmarks)            wraps the Zustand cart slice            │
 ├─────────────────────────────────────────────────────────────────┤
 │  Local UI State         useState / useReducer                   │
 │  (modal open, form      Keep it in the component               │
@@ -41,7 +42,38 @@
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+**In words:** state lives in four layers. URL state (filters, search, tab) is
+read with `useSearchParams`. Server data (products, posts, orders, profiles) is
+fetched and cached by TanStack Query. App-wide client state uses React Context
+plus one Zustand store: `AuthContext` is the source of truth for the signed-in
+user, and `CartContext` wraps the Zustand cart slice. Short-lived UI state
+(open modals, form values) stays in the component with `useState`/`useReducer`.
+
 ---
+
+
+## The Zustand store (`frontend-next/store/`)
+
+The app also has one Zustand store, `useAppStore` in `store/index.ts`, built
+from five slices: `authSlice`, `cartSlice`, `feedSlice`,
+`notificationsSlice` and `bookmarksSlice`.
+
+| Slice | Used by | Notes |
+|---|---|---|
+| cart | `lib/CartContext.tsx` (the `useCart()` API reads it through selectors) | Components use `useCart()`, not the store directly |
+| bookmarks | `components/ui/BookmarkButton.tsx`, `views/Bookmarks.tsx`, `AppLayout.tsx` (hydrates once) | Saved IDs for instant toggle state |
+| auth | **Nothing in the app** reads it | Persisted to `sessionStorage` under `nodbusiness-auth` (`user`, `isAuthenticated`) |
+| feed, notifications | Not used by current screens | Transient, not persisted |
+
+**Where auth truth lives:** `lib/AuthContext.tsx` (`useAuth()`), which loads
+the user from the API and handles the silent refresh. The access token lives
+only in memory in `lib/api/client.ts`. Do not read the user from the store's
+auth slice: it is not kept in sync with `AuthContext`. Removing the unused
+auth, feed and notifications slices (and the `sessionStorage` copy of the
+user) is tracked as an open owner decision in `DOCS_AUDIT_REPORT.md` (DOC-067).
+
+When to use the store: shared client state that many unrelated components
+toggle (cart lines, bookmark IDs). Server data still belongs in TanStack Query.
 
 ## Auth State (`AuthContext`)
 
@@ -98,6 +130,7 @@ All API data should be fetched with `useQuery` or `useMutation`. Never store API
 // Fetch a list
 const { data: products, isLoading } = useQuery({
   queryKey: ['products', { seller_id: user.id }],
+  // import { entities } from '@/lib/api/entities';
   queryFn: () => entities.Product.filter({ seller_id: user.id }),
   enabled: !!user,
 })
@@ -188,5 +221,5 @@ const [allProducts, setAllProducts] = useState([])
 // Put this in TanStack Query, not context
 
 // ❌ Don't use Redux for this project
-// TanStack Query + Context is sufficient and much simpler
+// TanStack Query + Context (+ the existing Zustand store) is enough
 ```

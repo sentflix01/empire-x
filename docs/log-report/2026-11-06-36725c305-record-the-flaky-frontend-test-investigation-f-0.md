@@ -12,8 +12,6 @@ No cause found: eight full runs passed, alone and under load, and a 60 ms
 wait limit did not break any test, so slow async waits are ruled out. Keep
 TD-025 open with what was checked and what to capture next time; no
 automatic retries.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

@@ -24,7 +24,7 @@
 4. Copy the URI — ends with `?sslmode=require`
 
 **Format:**
-```
+```text
 postgresql://postgres.[REF]:[PASSWORD]@db.[REF].supabase.co:5432/postgres?sslmode=require&channel_binding=require
 ```
 
@@ -40,7 +40,7 @@ postgresql://postgres.[REF]:[PASSWORD]@db.[REF].supabase.co:5432/postgres?sslmod
 3. Click **Settings** tab
 4. Scroll to **Deploy Hook** section
 5. Copy the URL — looks like:
-   ```
+   ```text
    https://api.render.com/deploy/srv-XXXXXXXXXXXX?key=YYYYYYYYYYYY
    ```
 
@@ -67,7 +67,7 @@ postgresql://postgres.[REF]:[PASSWORD]@db.[REF].supabase.co:5432/postgres?sslmod
 3. Copy the public URL shown at the top
 
 **Example value:**
-```
+```text
 https://nodbusiness-backend-9psf.onrender.com
 ```
 
@@ -83,7 +83,7 @@ https://nodbusiness-backend-9psf.onrender.com
 3. Copy your primary domain
 
 **Example value:**
-```
+```text
 https://nodbusiness.vercel.app
 ```
 

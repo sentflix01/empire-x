@@ -1,5 +1,12 @@
 # Amharic Translation — Audit
 
+> Last reviewed: 2026-12-05
+
+> **Corrected 2026-12-05:** translations live in single flat files
+> `frontend-next/locales/{en,am,fr,sw}.json`, not per-namespace folders. `am.json` covers
+> about 610 of 2,377 English keys with approved Amharic (≈26%, counted 2026-12-05); drafts for the rest are in `language/amharic.xlsx`. The folder trees below are the
+> August 2026 plan, not the repository layout.
+
 ## Current State
 
 - i18next installed and configured ✅
@@ -45,19 +52,19 @@ These are the strings users see most often:
 - Try again → እንደገና ሞክር
 
 ## Translation File Structure
-```
+```text
 frontend-next/locales/
   en/
     common.json      ← buttons, labels, states
     feed.json        ← feed-specific strings
     marketplace.json ← marketplace strings
-    auth.tson        ← login/register strings
+    auth.json        ← login/register strings
     ...
   am/
     common.json      ← Amharic equivalents
     feed.json
     marketplace.json
-    auth.tson
+    auth.json
     ...
 ```
 

@@ -12,8 +12,6 @@ gitleaks' generic-api-key rule read "password_hash=EXCLUDED.password_hash"
 (an upsert of the bcrypt column in two audit scripts, whose passwords are
 random at run time) as a secret. .gitleaks.toml keeps the default rules and
 allows only that exact SQL pattern.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

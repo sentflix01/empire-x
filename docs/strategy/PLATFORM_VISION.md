@@ -1,5 +1,7 @@
 # Nodbusiness — Platform Vision
 
+> Last reviewed: 2026-12-05
+
 > **"We build the infrastructure. The world builds the value."**
 >
 > Nodbusiness is not an app. It is a platform.
@@ -46,7 +48,7 @@ Africa and beyond.
 
 ## The Platform Layers
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  LAYER 4: ECOSYSTEM                                          │
 │  Developer marketplace · Partner program · Certified apps   │
@@ -61,7 +63,7 @@ Africa and beyond.
 ├─────────────────────────────────────────────────────────────┤
 │  LAYER 1: CORE PRODUCT (built)                               │
 │  Social feed · Marketplace · Messaging · Tasks               │
-│  Showrooms · Wallet · Jobs · Events · Courses · Maps         │
+│  Showrooms · Direct orders · Jobs · Events · Courses · Maps  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -78,7 +80,7 @@ The foundation is built. This is the hook that brings users onto the platform.
 | Real-time messaging | ✅ Built |
 | Tasks & gigs | ✅ Built |
 | Business showrooms | ✅ Built |
-| Wallet + payments | ✅ Built |
+| Wallet + payments | Retired 2026-10-16 (wallet, top-up and commission removed); direct orders + Chapa/Stripe plan billing are built |
 | Jobs, events, courses | ✅ Built |
 | Nearby map | ✅ Built |
 | AI assistant | ✅ Built |
@@ -99,8 +101,14 @@ What needs to be built so any developer can build on Nodbusiness.
 - Write on behalf of a user (with their OAuth permission)
 - Automate business workflows (post products, update orders, etc.)
 
-**What to build:**
-```
+**Already built (Premium plan and above):** business API keys at
+`GET/POST/DELETE /api/business-api-keys` and webhooks at
+`/api/business-webhooks` (`backend/routes/businessApiKeys.ts`,
+`businessWebhooks.ts`). The design below is the original proposal, kept for
+reference; extend the existing routes rather than adding `/api/developer/*`.
+
+**Original proposal:**
+```text
 POST /api/developer/keys        → create API key
 GET  /api/developer/keys        → list keys
 DELETE /api/developer/keys/:id  → revoke key
@@ -120,7 +128,7 @@ Rate limiting per key:
 Any website can add a "Continue with Nodbusiness" button.
 
 **Flow:**
-```
+```text
 1. Developer registers their app at nodbusiness.app/developers
 2. Gets client_id + client_secret
 3. User clicks "Login with Nodbusiness" on their site
@@ -152,7 +160,7 @@ Facebook page, or WhatsApp link. Nodbusiness gets distribution everywhere.
 
 Businesses and developers subscribe to events:
 
-```
+```http
 POST /api/developer/webhooks
 {
   "url": "https://my-erp.com/webhook",
@@ -171,7 +179,7 @@ When an event fires on Nodbusiness, we POST to their URL instantly.
 
 A dedicated section of the admin/settings area:
 
-```
+```text
 /developers
   → My Apps (list of registered apps)
   → API Keys (create, revoke, view usage)
@@ -186,11 +194,14 @@ A dedicated section of the admin/settings area:
 
 What makes Nodbusiness essential infrastructure for any business, not just a social app.
 
-### 3.1 Nodbusiness Payments API
+### 3.1 Nodbusiness Payments API (REJECTED — wallet retired 2026-10-16)
 
-Any external website can accept payment via a customer's Nodbusiness wallet:
+> Nodbusiness holds no customer funds, so a wallet-based payments API is not on
+> the roadmap. Reviving it would need a new owner decision and licensing review.
 
-```
+Original proposal: any external website could accept payment via a customer's Nodbusiness wallet:
+
+```http
 POST /api/payments/charge
 {
   "amount": 500,
@@ -209,7 +220,7 @@ This is how M-Pesa became infrastructure — by opening the payment API.
 
 Send push notifications to Nodbusiness users from external systems:
 
-```
+```http
 POST /api/notifications/send
 {
   "user_id": "uuid",
@@ -226,7 +237,7 @@ They receive it in the Nodbusiness notification center.
 
 Other platforms verify that a Nodbusiness user is a real, verified human:
 
-```
+```text
 GET /api/verify/:user_id
 → { verified: true, badge: "verified", member_since: "2026-01" }
 ```
@@ -246,7 +257,7 @@ How Nodbusiness becomes self-sustaining through the developer community.
 
 A public directory of apps and integrations built on Nodbusiness:
 
-```
+```text
 /integrations
   → Shopify Sync         — import your Shopify products to Nodbusiness
   → QuickBooks Connect   — sync orders to accounting
@@ -276,7 +287,7 @@ Developers who drive transactions earn a percentage:
 
 ## The Flywheel
 
-```
+```text
 More users → More valuable platform
      ↑                    ↓
 More developers  ←  More developer tools
@@ -293,7 +304,7 @@ And exactly how Stripe went from a payment library to financial infrastructure.
 
 ## Immediate Next Steps (Priority Order)
 
-1. **Public API documentation** — document all 42 existing routes in OpenAPI format
+1. **Public API documentation** — publish the generated `docs/backend/openapi.json` (392 operations) for the routes meant to be public
 2. **API key system** — add `api_keys` table + middleware to accept bearer keys
 3. **Webhook system** — `webhook_subscriptions` table + event emitter
 4. **Developer dashboard** — frontend page for key/webhook management

@@ -3,6 +3,11 @@
 Keploy auto-generates API tests by recording real traffic and replaying it.
 No need to write test cases manually — just use the app and Keploy captures everything.
 
+> Last updated: 2026-12-05. The `test:keploy:*` scripts start the backend
+> with `npx tsx index.ts` (the entry point is TypeScript; there is no
+> `index.js`). Keploy itself is not installed in CI, and no recorded test sets
+> are committed: this is an optional local tool, not one of the CI gates.
+
 ## Install Keploy
 
 **macOS / Linux:**
@@ -59,7 +64,7 @@ The following fields are ignored in comparisons (they change on every request):
 | High | `POST /api/auth/register` | Core signup flow |
 | High | `POST /api/auth/login` | Core login flow |
 | High | `GET /api/posts` | Feed |
-| High | `POST /api/orders` | Payment flow |
+| High | `POST /api/direct-orders` | Direct order (buyer pays the seller; platform checkout is retired) |
 | Medium | `GET /api/suggestions/people` | Friend suggestions |
 | Medium | `GET /api/businesses` | Business discovery |
 | Low | `GET /api/trending` | Cached, less critical |
@@ -74,6 +79,8 @@ Add to `.github/workflows/ci.yml`:
     cd backend
     npm run test:keploy:test
   env:
-    DATABASE_URL: ${{ secrets.DATABASE_URL }}
-    JWT_SECRET: ${{ secrets.JWT_SECRET }}
+    # A dedicated, disposable test database: NEVER the production DATABASE_URL secret,
+    # or the replay would write recorded traffic into production.
+    DATABASE_URL: ${{ secrets.KEPLOY_TEST_DATABASE_URL }}
+    JWT_SECRET: ${{ secrets.KEPLOY_TEST_JWT_SECRET }}  # test-only value, never the production secret
 ```

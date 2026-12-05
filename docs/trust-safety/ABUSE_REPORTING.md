@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -23,17 +23,40 @@
 
 ---
 
+## 0. What Exists Today (read first)
+
+> Added 2026-12-05. Much of this document is the **target** design. The
+> implemented reporting flow is:
+>
+> 1. A signed-in user reports a user, post, product, comment, message or
+>    business review: `POST /api/moderation/report` (`backend/routes/moderation.ts`),
+>    from the report actions in the app (for example `lib/socialApi.ts`, `views/ChatRoom.tsx`).
+> 2. The report is stored in the `reports` table (one per reporter and target).
+> 3. An admin reviews the queue (`GET /api/moderation/reports`) and sets a
+>    status and resolution note (`PUT /api/moderation/reports/:id`); account
+>    bans and content removal are done from the admin tools.
+>
+> **Not implemented:** automatic classification or auto-action, PhotoDNA/PDQ
+> or any CSAM hash matching, CAPTCHA, breached-password (HIBP) checks, a SIEM,
+> a Safety Center site, a phone line, an NCMEC API integration and end-to-end
+> message encryption. NCMEC and law-enforcement reports are made **manually**.
+> Nodbusiness does not hold order funds, so it cannot freeze, refund or
+> release order payments; it can warn, suspend or ban accounts.
+>
+> **Contact:** every channel below goes to the one monitored inbox,
+> **nodbusinesses@gmail.com** (`frontend-next/lib/legalIdentity.ts`), until
+> a company domain exists. Addresses on `nodbusiness.app` do not work: the
+> project does not own that domain.
+
 ## 1. Reporting Channels
 
 ### 1.1 User-Facing Channels
 
 | Channel | Access | Use Case | SLA (Ack) |
 |---------|--------|----------|-----------|
-| **In-App Report Button** | Every content item, profile, message | Content, user, message abuse | Instant (auto-ack) |
-| **Safety Center** | `safety.nodbusiness.app` | Detailed reports, attachments | 1 hour |
-| **Email** | `abuse@nodbusiness.app` | Complex reports, legal, LE | 4 hours |
-| **In-App Chat** | Support widget | Urgent, real-time help | 15 min (business hrs) |
-| **Phone (Emergency)** | +251-XXX-XXXX | Imminent harm, CSAM | Immediate |
+| **In-App Report** | Users, posts, products, comments, messages, business reviews | Content, user, message abuse | Stored immediately; reviewed by an admin |
+| **Email** | nodbusinesses@gmail.com (subject "Abuse report") | Complex reports, legal, law enforcement | Target: 1 business day |
+| **Emergency** | Local emergency services (Ethiopia: police 991) | Imminent harm | Immediate — then email us |
 
 ### 1.2 Internal Channels
 
@@ -48,10 +71,10 @@
 
 | Source | Contact | Integration |
 |---------|---------|-------------|
-| **Law Enforcement** | `legal@nodbusiness.app` + portal | Manual + API |
-| **NCMEC** | Cybertipline API | Automated |
-| **Industry Partners** | `trust@nodbusiness.app` | Email + API |
-| **Government/Regulators** | `legal@nodbusiness.app` | Manual + portal |
+| **Law Enforcement** | nodbusinesses@gmail.com | Manual |
+| **NCMEC** | CyberTipline web form (report.cybertip.org) | Manual (no API integration) |
+| **Industry Partners** | nodbusinesses@gmail.com | Email |
+| **Government/Regulators** | nodbusinesses@gmail.com | Manual |
 
 ---
 
@@ -77,14 +100,14 @@
 
 ### 3.1 Triage (Automated + Human)
 
-```
+```text
 REPORT RECEIVED
        │
        ▼
 AUTO-ENRICH (User context, history, content hash, risk score)
        │
        ▼
-AUTO-CLASSIFY (ML + Rules)
+AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin queue
        │
        ├── AUTO-ACTION (High confidence, clear policy)
        │
@@ -117,9 +140,9 @@ AUTO-CLASSIFY (ML + Rules)
 
 ---
 
-## 3. Account Takeover (ATO) Response
+## 4. Account Takeover (ATO) Response
 
-### 3.1 Detection Signals
+### 4.1 Detection Signals
 
 | Signal | Action |
 |--------|--------|
@@ -129,7 +152,7 @@ AUTO-CLASSIFY (ML + Rules)
 | **Session Anomaly** | Revoke sessions, force re-auth |
 | **Credential Leak (HIBP)** | Force reset, notify user |
 
-### 3.2 ATO Response Playbook
+### 4.2 ATO Response Playbook
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -144,20 +167,20 @@ AUTO-CLASSIFY (ML + Rules)
 
 ---
 
-## 3. Fraud & Scam Response
+## 5. Fraud & Scam Response
 
-### 3.1 Payment Fraud
+### 5.1 Payment Fraud
 
 | Step | Action | Owner |
 |------|--------|-------|
-| **Detect** | Stripe/Chapa webhook, ML scoring, user report | T&S + Fraud |
-| **Freeze** | Hold funds, suspend payout | Fraud Team |
+| **Detect** | User report (ML scoring planned) | T&S + Fraud |
+| **Freeze** | Suspend the account (Nodbusiness holds no order funds to freeze) | Fraud Team |
 | **Investigate** | Velocity, geo, device, BIN, email domain | Fraud Analyst |
 | **Decide** | Refund / Release / Escalate | Fraud Lead |
-| **Refund** | Auto (Stripe/Chapa) + Wallet credit | Finance |
+| **Refund** | Between buyer and seller; subscription refunds through Stripe/Chapa only (no wallet credit) | Finance |
 | **Account Action** | Warn / Suspend / Ban | T&S |
 
-### 3.2 Seller Fraud (Non-delivery, Fake Tracking)
+### 5.2 Seller Fraud (Non-delivery, Fake Tracking)
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -169,9 +192,9 @@ AUTO-CLASSIFY (ML + Rules)
 
 ---
 
-## 3. IP Infringement (DMCA / Trademark)
+## 6. IP Infringement (DMCA / Trademark)
 
-### 3.1 DMCA Process
+### 6.1 DMCA Process
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -183,7 +206,7 @@ AUTO-CLASSIFY (ML + Rules)
 | **Restore** | If no lawsuit in 10-14 days | T+14 days |
 | **Repeat Infringer** | 3 strikes → account termination | Automatic |
 
-### 3.2 Trademark/Brand
+### 6.2 Trademark/Brand
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -194,9 +217,9 @@ AUTO-CLASSIFY (ML + Rules)
 
 ---
 
-## 3. Data Breach / Privacy Incident
+## 7. Data Breach / Privacy Incident
 
-### 3.1 Breach Response (GDPR Art. 33-34 / EDP Art. 26-27)
+### 7.1 Breach Response (GDPR Art. 33-34 / EDP Art. 26-27)
 
 | Phase | Action | Timeline |
 |-------|--------|----------|
@@ -211,9 +234,9 @@ AUTO-CLASSIFY (ML + Rules)
 
 ---
 
-## 3. Self-Harm / Crisis Response
+## 8. Self-Harm / Crisis Response
 
-### 3.1 Detection & Response
+### 8.1 Detection & Response
 
 | Signal | Action |
 |--------|--------|
@@ -221,14 +244,21 @@ AUTO-CLASSIFY (ML + Rules)
 | **Implicit Signals** | "I want to die", "ending it" → Resources + optional check |
 | **Community Report** | Take seriously, prioritize |
 
-### 3.2 Response Protocol
+### 8.2 Response Protocol
 
-```
+```text
 1. IMMEDIATE: Post crisis resources in chat/thread
-   - Ethiopia: 988 (Suicide Prevention), 911 (Emergency)
+   - Ethiopia: Police 991, Ambulance 907 (Addis Ababa), Fire 939.
+     Ethiopia has no national suicide-prevention line on record here; give
+     findahelpline.com (country: Ethiopia) for crisis support.
+     (988 is the US crisis line and does not work in Ethiopia.)
    - Kenya: 1199, 116 (Childline)
    - Nigeria: 0800-720-720 (Lagos), 112
    - International: findahelpline.com
+
+   ⚠️ Verified 2026-12-05 against UK FCDO and Australian Smartraveller
+   advice for Ethiopia only. T&S must re-check every number above
+   before each publication and at least every 6 months.
 
 2. WELLNESS CHECK: If imminent risk + location known
    - Contact local emergency services
@@ -241,9 +271,9 @@ AUTO-CLASSIFY (ML + Rules)
 
 ---
 
-## 4. Law Enforcement & Government Requests
+## 9. Law Enforcement & Government Requests
 
-### 4.1 Request Handling
+### 9.1 Request Handling
 
 | Request Type | Process | Timeline |
 |-------------|---------|----------|
@@ -253,17 +283,17 @@ AUTO-CLASSIFY (ML + Rules)
 | **Preservation Request** | Legal validates → preserve 90 days | 24 hours |
 | **Voluntary Request** (no legal process) | Legal reviews → deny/partial | 30 days |
 
-### 4.2 Data Provided
+### 9.2 Data Provided
 
 | Data Type | Standard |
 |-----------|----------|
 | **Subscriber Info** | Name, email, phone, IP, signup date |
-| **Transaction Data** | Orders, payments, wallet (with court order) |
+| **Transaction Data** | Orders, subscription payments, legacy wallet records (with court order) |
 | **Content** | Messages, posts (with warrant) |
 | **Logs** | Access, IP, device (with court order) |
-| **Encryption Keys** | Never (we don't have them for E2E) |
+| **Message content** | Messages are not end-to-end encrypted; disclosed only with a warrant or court order |
 
-### 4.3 Transparency
+### 9.3 Transparency
 
 | Report | Frequency | Content |
 |--------|-----------|---------|
@@ -272,11 +302,11 @@ AUTO-CLASSIFY (ML + Rules)
 
 ---
 
-## 5. User Communication Templates
+## 10. User Communication Templates
 
-### 5.1 Account Action Notification
+### 10.1 Account Action Notification
 
-```
+```text
 Subject: Action Taken on Your Nodbusiness Account
 
 Hi [Name],
@@ -296,9 +326,9 @@ If you believe this was an error, please let us know.
 — The Nodbusiness Trust & Safety Team
 ```
 
-### 5.2 Content Removal Notification
+### 10.2 Content Removal Notification
 
-```
+```text
 Subject: Content Removed from Nodbusiness
 
 Hi [Name],
@@ -314,9 +344,9 @@ You can appeal this decision within 30 days at [appeals portal].
 — The Nodbusiness Trust & Safety Team
 ```
 
-### 5.3 Appeal Confirmation
+### 10.3 Appeal Confirmation
 
-```
+```text
 Subject: Appeal Received - Case #[ID]
 
 Hi [Name],
@@ -335,9 +365,9 @@ We'll notify you of the outcome via email and in-app notification.
 
 ---
 
-## 6. Metrics & Reporting
+## 11. Metrics & Reporting
 
-### 6.1 Operational Metrics (Daily)
+### 11.1 Operational Metrics (Daily)
 
 | Metric | Target |
 |--------|--------|
@@ -348,7 +378,7 @@ We'll notify you of the outcome via email and in-app notification.
 | **Median Response (SEV-1)** | <15 min |
 | **Median Response (SEV-2)** | <1 hour |
 
-### 6.2 Outcome Metrics (Weekly)
+### 11.2 Outcome Metrics (Weekly)
 
 | Metric | Target |
 |--------|--------|
@@ -357,7 +387,7 @@ We'll notify you of the outcome via email and in-app notification.
 | **Appeal Overturn Rate** | <5% |
 | **User Satisfaction (Post-Action)** | >4/5 |
 
-### 6.3 Strategic Metrics (Monthly)
+### 11.3 Strategic Metrics (Monthly)
 
 | Metric | Target |
 |--------|--------|
@@ -369,7 +399,7 @@ We'll notify you of the outcome via email and in-app notification.
 
 ---
 
-## 7. Continuous Improvement
+## 12. Continuous Improvement
 
 | Process | Frequency | Owner |
 |---------|-----------|-------|

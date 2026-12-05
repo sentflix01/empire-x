@@ -2,7 +2,13 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+
+> **⚠ Planning template, not a record of the current team (2026-12-05).** Names are
+> `[Name]` placeholders and headcounts, dates and budgets are illustrative targets.
+> The repository shows a founder-led project with no recorded employees; do not
+> present these figures to investors as fact. Canonical equity numbers:
+> [EQUITY_PLAN.md](EQUITY_PLAN.md) and [../investor/EQUITY_AND_CAP_TABLE.md](../investor/EQUITY_AND_CAP_TABLE.md).
 
 ---
 
@@ -33,9 +39,9 @@
 
 ## 2. Organizational Structure
 
-### 2.1 Current (Seed — 21 People)
+### 2.1 Seed target (template — 21 roles)
 
-```
+```text
 CEO / Founder
 ├── CTO / Engineering Lead (1)
 │   ├── Backend Engineers (4)
@@ -60,7 +66,7 @@ CEO / Founder
 
 ### 2.2 Phase 2 Target (Series A — 33 People)
 
-```
+```text
 CEO
 ├── CTO
 │   ├── Engineering Manager (Backend) (1)
@@ -191,6 +197,10 @@ Add: **VP Engineering, VP Sales, VP Data/AI, VP Partnerships, Regional GMs (KE, 
 ## 5. Equity Plan
 
 ### 5.1 ESOP Pool
+
+> These illustrative rows do not sum to 100% (pre-seed and seed 92%, Series A 95%,
+> Series B 86%) and use a 10% seed pool, while [EQUITY_PLAN.md](EQUITY_PLAN.md) §2 sets
+> 15% at seed. EQUITY_PLAN and EQUITY_AND_CAP_TABLE are canonical; rebuild this table from them.
 
 | Phase | Pool Size | Allocation |
 |-------|-----------|------------|

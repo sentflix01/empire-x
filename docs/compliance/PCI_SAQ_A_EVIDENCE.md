@@ -4,6 +4,31 @@
 > **Version:** 1.0
 > **Assessment Date:** August 2026
 > **Next Review:** February 2027
+> **Last updated:** 2026-12-05
+>
+> **Status: NOT ASSESSED.** No SAQ-A has been completed or signed. Status
+> lives in [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md).
+>
+> **Scope changed on 2026-10-16.** Order card checkout is retired: buyers pay
+> sellers directly, outside Nodbusiness. Card payments now happen only for
+> **business subscriptions**, on Stripe-hosted Checkout (USD) and Chapa's
+> hosted checkout (ETB); card data never reaches Nodbusiness servers. The
+> assessment must be redone for that scope.
+>
+> **Section 3 is a template of target controls, not evidence.** Many rows
+> name tools that are not in use (AWS/Railway security groups, VPC subnets,
+> Cloudflare WAF, Trivy, WebAuthn, Loki, Grafana, PagerDuty, pgAudit, a status
+> page, KnowBe4, canary deploys). Controls that do exist today:
+>
+> | Control | Evidence |
+> |---|---|
+> | Card data handled only by Stripe/Chapa hosted pages | `backend/routes/subscriptions.ts`, `backend/routes/subscriptionsEtb.ts` (redirect to provider checkout) |
+> | Signed webhooks | Stripe signature (`STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`); Chapa HMAC (`CHAPA_WEBHOOK_SECRET`, `lib/chapaClient.ts`) |
+> | HTTPS and security headers | Render/Vercel HTTPS; Helmet in `backend/index.ts` |
+> | Admin MFA (TOTP only) | `backend/routes/mfa.ts`, `ADMIN_MFA_REQUIRED` |
+> | Audit log | `audit_logs` table, `backend/lib/auditLogger.ts` |
+> | Dependency monitoring | `.github/dependabot.yml`; `npm audit` and tests in `.github/workflows/ci.yml` |
+> | Incident runbooks | `docs/operations/RUNBOOKS.md` |
 
 ---
 
@@ -41,7 +66,7 @@
 
 ## 2. Cardholder Data Flow
 
-```
+```text
 CUSTOMER BROWSER
        │
        ▼
@@ -61,7 +86,7 @@ ORDER CREATED (order_id, amount, status, payment_method_type)
 
 ---
 
-## 3. SAQ-A Requirements Evidence
+## 3. SAQ-A Requirements Evidence (template — target controls, not evidence; see the status table at the top)
 
 ### Requirement 1: Install and maintain network security controls
 
@@ -173,7 +198,7 @@ ORDER CREATED (order_id, amount, status, payment_method_type)
 
 | Sub-Req | Requirement | Implementation | Evidence |
 |---------|-------------|----------------|----------|
-| **12.1** | Policy established | Security Policy, Data Policy, Incident Response | `docs/security/` |
+| **12.1** | Policy established | Security Policy, Data Policy, Incident Response | To be written (no `docs/security/` folder); incident runbooks: `docs/operations/RUNBOOKS.md` |
 | **12.2** | Annual review | Annual (Security + Legal) | Calendar, Git history |
 | **12.2.1** | Risk assessment | Annual | Risk register |
 | **12.3** | Policy dissemination | Onboarding, Notion, annual ack | HRIS, Notion |
@@ -203,7 +228,7 @@ ORDER CREATED (order_id, amount, status, payment_method_type)
 **Assessment Period:** [Start Date] to [End Date]  
 **Assessment Date:** [Date]  
 
-**Compliance Status:** ✅ **COMPLIANT**
+**Compliance Status:** ⬜ **NOT ASSESSED** (no assessment period, assessor or signature)
 
 **Qualified Security Assessor (Self-Assessment):**  
 Name: [Security Lead Name]  
@@ -221,22 +246,18 @@ Date: _________________________
 
 ## 5. Supporting Documentation Index
 
-| Document | Location | Last Updated |
-|----------|----------|--------------|
-| **Network Diagram** | `docs/infrastructure/NETWORK_DIAGRAM.md` | 2026-08 |
-| **Data Flow Diagram** | `docs/architecture/DATA_FLOW.md` | 2026-08 |
-| **Risk Assessment** | `docs/security/RISK_ASSESSMENT.md` | 2026-08 |
-| **Incident Response Plan** | `docs/strategy/OPERATIONAL_EXCELLENCE.md` | 2026-08 |
-| **Security Policy** | `docs/security/SECURITY_POLICY.md` | 2026-08 |
-| **Encryption Policy** | `docs/security/ENCRYPTION_POLICY.md` | 2026-08 |
-| **Access Control Policy** | `docs/security/ACCESS_CONTROL_POLICY.md` | 2026-08 |
-| **Vendor Register** | `docs/security/VENDOR_REGISTER.md` | 2026-08 |
-| **Pen Test Report** | `docs/security/PEN_TEST_2026.md` | 2026-08 |
-| **Vulnerability Scan Reports** | `docs/security/SCANS/` | Weekly |
-| **Audit Log Sample** | `docs/security/AUDIT_LOG_SAMPLE.json` | 2026-08 |
-| **Backup Verification Log** | `scripts/verify-backup.js` output | Weekly |
-| **Employee Security Training Records** | HRIS | 2026-08 |
-| **Background Check Policy** | `docs/people/BACKGROUND_CHECK_POLICY.md` | 2026-08 |
+Only documents that exist are listed. Everything else is **to be written**.
+
+| Document | Location | Status |
+|----------|----------|--------|
+| Data flow | `docs/architecture/DATA_FLOW.md` | Exists |
+| Threat model | `docs/architecture/THREAT_MODEL.md` | Exists |
+| Infrastructure description | `docs/infrastructure/CURRENT_STATE.md` | Exists (no separate network diagram) |
+| Incident response | `docs/operations/RUNBOOKS.md`, `docs/strategy/OPERATIONAL_EXCELLENCE.md` | Exists |
+| Backup verification | `backend/scripts/verify-backup.js` (manual run; no log kept) | Script exists |
+| Security policy, encryption policy, access control policy, vendor register, risk assessment | — | To be written |
+| Penetration test report, vulnerability scan reports | — | Not done |
+| Training records, background-check policy | — | Not in place |
 
 ---
 

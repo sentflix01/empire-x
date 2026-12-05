@@ -2,7 +2,8 @@
 
 > How to safely create, run, and roll back database migrations.
 > Every schema change goes through this process — no direct ALTER TABLE in production.
-> Last updated: 2026-11-14
+> Last updated: 2026-12-05
+> **Status:** Current — database migration procedure.
 
 ---
 
@@ -26,7 +27,7 @@
 ## 1. Migration File Conventions
 
 ### File Naming
-```
+```text
 backend/db/migrate.js        ← Core schema (initial)
 backend/db/migrate2.js       ← Second migration
 backend/db/migrate3.js       ← Third migration
@@ -124,16 +125,16 @@ psql $DATABASE_URL -c "\dt"
 psql $DATABASE_URL -c "\d table_name"
 ```
 
-### Production (Coolify + Supabase)
+### Production (Render + Supabase)
 ```bash
 # Option 1: Via GitHub Actions (automatic on every deploy to main)
 # migrations run automatically in the 'migrate' job of deploy.yml
 # Uses DATABASE_URL secret (direct connection, port 5432 — NOT the pooler)
 
 # Option 2: Connect directly to Supabase via psql (direct connection)
-psql "$DATABASE_DIRECT_URL" -f migration.sql
-# Note: use the direct connection URL (port 5432), not the Supavisor pooler (port 6543)
-# DDL statements (ALTER TABLE, CREATE INDEX) do not work through the pooler
+psql "<direct 5432 URL>" -f migration.sql
+# Note: use the direct connection URL (port 5432), not the Supavisor transaction pooler (port 6543):
+# migrate-all.js relies on a session-level advisory lock
 
 # Option 3: Run from your local machine against production
 DATABASE_URL="postgresql://postgres.REF:[PASS]@db.REF.supabase.co:5432/postgres?sslmode=require&channel_binding=require" \
@@ -146,18 +147,19 @@ DATABASE_URL="postgresql://postgres.REF:[PASS]@db.REF.supabase.co:5432/postgres?
 
 Before running a migration in production:
 
-```
+```text
 Pre-migration:
 □ Migration is idempotent (safe to run twice)
 □ Migration tested locally on a fresh database
-□ Supabase PITR backup confirmed (check Supabase console → Database → Backups)
+□ Fresh backup confirmed: the free plan has no PITR, so take a pg_dump first
+  (`node backend/scripts/backup-database.js`) or check the last durable backup
 □ Migration takes less than 30 seconds (else use zero-downtime pattern)
 □ No breaking changes to active API endpoints
 □ Code that depends on new columns is deployed AFTER migration runs
 □ Using direct connection URL (port 5432), NOT the Supavisor pooler (port 6543)
 
 During migration:
-□ Monitor Coolify container logs for errors
+□ Watch the deploy.yml migrate job and the Render service logs for errors
 □ Verify with psql that schema looks correct after
 
 Post-migration:
@@ -207,7 +209,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_orders_status ON orders(status);
 ```
 
 ### Renaming a Column (requires 3-step deploy)
-```
+```text
 Step 1: Add new column (deploy)
 Step 2: Write to both old and new column (deploy)
 Step 3: Switch reads to new column (deploy)
@@ -237,16 +239,18 @@ Step 4: Remove old column (deploy)
 
 ## 7. Rollback Procedures
 
-Supabase supports Point-In-Time Recovery (PITR):
+Supabase Point-In-Time Recovery (PITR) is a paid add-on; the free plan has none,
+so on the current plan restore from the latest pg_dump instead
+(`backend/scripts/verify-backup.js` checks a dump). With PITR enabled:
 
-```
+```text
 1. Open https://supabase.com → your project
 2. Click Database → Backups → Point in time restore
 3. Select: [timestamp before the migration ran]
 4. Supabase creates a new branch/project with data restored to that point
 5. Test the restored data to confirm it is intact
-6. If good: update DATABASE_URL in Coolify env vars to point to the restored instance
-7. Trigger Coolify redeploy
+6. If good: update DATABASE_URL in the Render dashboard (Environment) to point to the restored instance
+7. Render redeploys on save (or use Manual Deploy → Deploy latest commit)
 8. After verification: promote the branch to replace main
 ```
 

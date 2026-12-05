@@ -2,7 +2,11 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+>
+> **Conflicts with [CULTURE.md](CULTURE.md) (owner decision):** core hours (10:00–16:00 vs
+> 10:00–15:00 EAT), 360 reviews (annual vs twice a year) and offsites (annual vs quarterly)
+> differ. Merge the two into one culture document.
 
 ---
 
@@ -35,8 +39,8 @@
 | Value | We Believe | We Practice |
 |-------|------------|-------------|
 | **Ownership** | Business owns their data, customers, brand — not the platform | Export anytime. No lock-in. GDPR/CCPA by default. |
-| **Accessibility** | Works on any device, any network, any language | PWA-first. Amharic + English + RTL. Low-bandwidth mode. |
-| **Trust** | Transparent pricing, data ownership, local payments, no lock-in | 3% flat commission. Chapa/M-Pesa/Telebirr/COD. Audit logs. |
+| **Accessibility** | Works on any device, any network, any language | PWA-first. English, Amharic, French and Swahili locales (`frontend-next/locales/`); no right-to-left locale yet. Low-bandwidth mode. |
+| **Trust** | Transparent pricing, data ownership, local payments, no lock-in | 0% commission; buyers pay sellers directly (bank transfer, Telebirr, COD); plans billed via Chapa or Stripe. Audit logs. |
 | **Community** | Social by default — discovery, chat, referrals, reviews built-in | Feed, follows, reviews, referrals. Business-led viral loop. |
 | **Excellence** | Quality-adjusted economics reward the best builders and businesses | AI pricing, quality-adjusted rev share, 4-factor discovery. |
 
@@ -72,7 +76,7 @@
 
 ---
 
-## 4. Communication Norms
+## 5. Communication Norms
 
 | Channel | Purpose | Norms |
 |---------|---------|-------|
@@ -91,7 +95,7 @@
 
 ---
 
-## 5. Decision Making
+## 6. Decision Making
 
 | Framework | When to Use | Process |
 |-----------|-------------|---------|
@@ -104,9 +108,9 @@
 
 ---
 
-## 5. Feedback & Growth
+## 7. Feedback & Growth
 
-### 5.1 Feedback Culture
+### 7.1 Feedback Culture
 
 | Principle | Practice |
 |-----------|----------|
@@ -116,7 +120,7 @@
 | **Two-Way** | Ask for feedback as much as give |
 | **Public Praise, Private Critique** | Celebrate wins publicly, coach privately |
 
-### 5.2 Growth Framework
+### 7.2 Growth Framework
 
 | Cycle | Activity |
 |-------|----------|
@@ -128,7 +132,7 @@
 
 ---
 
-## 5. Wellbeing & Balance
+## 8. Wellbeing & Balance
 
 | Benefit | Detail |
 |---------|--------|
@@ -144,7 +148,7 @@
 
 ---
 
-## 5. Diversity, Equity, Inclusion
+## 9. Diversity, Equity, Inclusion
 
 | Commitment | Action |
 |------------|--------|
@@ -152,12 +156,12 @@
 | **Pay Equity** | Annual audit, published bands, no negotiation |
 | **Promotion Equity** | Transparent criteria, calibration sessions |
 | **ERGs** | Women in Tech, Parents, LGBTQ+, Neurodiverse |
-| **Accessibility** | WCAG 2.1 AA minimum, Amharic + English + RTL |
+| **Accessibility** | WCAG 2.2 AA target; English, Amharic, French, Swahili (no RTL locale yet) |
 | **Pay Transparency** | Published bands, no negotiation, annual equity audit |
 
 ---
 
-## 5. Celebration & Recognition
+## 10. Celebration & Recognition
 
 | Program | Frequency | Criteria |
 |---------|-----------|----------|
@@ -169,7 +173,7 @@
 
 ---
 
-## 5. Social Impact
+## 11. Social Impact
 
 | Initiative | Description |
 |------------|-------------|
@@ -177,11 +181,11 @@
 | **Developer Scholarships** | 10 full scholarships/yr (ALX, Gebeya, Moringa) |
 | **Women in Tech** | 50% women in engineering by 2028, mentorship program |
 | **Youth Programs** | Coding bootcamps in Addis, Nairobi, Lagos |
-| **Open Source** | Core platform components open-sourced annually |
+| **Open Source** | Not planned today: the platform is proprietary ([LICENSE](../../LICENSE)); any open-source release needs an owner decision |
 
 ---
 
-## 6. Our Commitments to Each Other
+## 12. Our Commitments to Each Other
 
 | We Promise | You Can Expect |
 |-----------|----------------|
@@ -194,13 +198,13 @@
 
 ---
 
-## 6. Our Commitment to Africa
+## 13. Our Commitment to Africa
 
 > **We are an African company, built by Africans, for Africans. We pay taxes in Africa. We hire in Africa. We build for African realities — low bandwidth, local languages, local payments, local laws. We don't extract value; we create it here.**
 
 ---
 
-## 6. The Nodbusiness Pledge
+## 14. The Nodbusiness Pledge
 
 > **I will build with integrity. I will ship with pride. I will fail fast, learn faster. I will lift others as I climb. I will put the business first, the team second, myself last. This is how we win.**
 

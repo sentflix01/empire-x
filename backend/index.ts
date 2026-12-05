@@ -34,6 +34,7 @@ import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from './lib/rateLimitStore';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import path from 'path';
@@ -244,21 +245,15 @@ for (const path of ['/api/auth/refresh', '/api/auth/logout', '/api/auth/logout-a
   app.use(path, requireTrustedOrigin(isTrustedOrigin));
 }
 
-// ── In-memory rate limiting ───────────────────────────────────────────────────
+// ── Rate limiting ─────────────────────────────────────────────────────────────
+// Sensitive limiters keep their counts in Redis so they hold across instances
+// (TD-026); RATE_LIMIT_STORE picks which ones (lib/rateLimitStore.ts). Without
+// Redis every limiter counts in this process's memory, as before.
 const isDev = process.env.NODE_ENV !== 'production';
 
-function buildRateLimitStore(_prefix: string): unknown {
-  // Always use in-memory store — Redis-backed rate limiting fires SCRIPT LOAD
-  // on every store instance creation, burning ~50+ Redis commands at startup
-  // for 10 limiters. On Upstash free tier (500K/month) this is unacceptable.
-  // In-memory is correct for single-instance deployments (Render free tier).
-  return undefined;
-}
+const rlOpts = (max: number, prefix: string, kind: 'global' | 'sensitive' = 'sensitive') => ({ windowMs: 15 * 60 * 1000, max, skip: () => isDev, store: buildRateLimitStore(prefix, kind), message: { error: 'Too many requests, try again later' }, standardHeaders: true, legacyHeaders: false });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const rlOpts = (max: number, prefix: string) => ({ windowMs: 15 * 60 * 1000, max, skip: () => isDev, store: buildRateLimitStore(prefix) as any, message: { error: 'Too many requests, try again later' }, standardHeaders: true, legacyHeaders: false });
-
-app.use('/api/', rateLimit(rlOpts(500, 'rl:global:')));
+app.use('/api/', rateLimit(rlOpts(500, 'rl:global:', 'global')));
 app.use('/api/auth/login',            rateLimit(rlOpts(20,  'rl:login:')));
 app.use('/api/auth/login-code',       rateLimit(rlOpts(10,  'rl:login-code:')));
 app.use('/api/auth/register',         rateLimit(rlOpts(20,  'rl:register:')));

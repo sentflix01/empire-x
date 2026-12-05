@@ -15,7 +15,7 @@ import type { Server as HttpServer } from 'http';
 import type { Socket, Server as IOServer } from 'socket.io';
 import pool, { runWithDatabaseEnvironment, type DatabaseContext } from './db/pool';
 import logger from './lib/logger';
-import { getRedis } from './lib/redis';
+import { getRedis, redisTlsOptions } from './lib/redis';
 import { verifyAccessToken } from './middleware/auth';
 import { DEMO_SESSION_COOKIE, resolveDemoSession } from './middleware/demoEnvironment';
 import type { Redis as RedisClient } from 'ioredis';
@@ -231,8 +231,7 @@ export function initSocket(httpServer: HttpServer, corsOrigin: string | string[]
       try {
       const { createAdapter } = require('@socket.io/redis-adapter') as typeof import('@socket.io/redis-adapter');
       const IORedis = require('ioredis') as typeof import('ioredis').default;
-      const isTls = (process.env.REDIS_URL ?? '').startsWith('rediss://');
-      const tlsOpts = isTls ? { tls: { rejectUnauthorized: process.env.REDIS_TLS_REJECT_UNAUTHORIZED === 'false' ? false : true } } : {};
+      const tlsOpts = redisTlsOptions(process.env.REDIS_URL);
       // @ts-expect-error — IORedis constructor overload
       const pubClient = new IORedis(process.env.REDIS_URL, {
         maxRetriesPerRequest: 3,

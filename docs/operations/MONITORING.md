@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---
@@ -107,8 +107,24 @@
 **What Sentry captures:**
 - Unhandled exceptions in Express routes
 - Unhandled Promise rejections
-- TypeScript/JavaScript errors in the Next.js frontend
-- Performance traces (API response times)
+- JavaScript errors in the browser: uncaught errors, rejected promises, the
+  route and root error pages (`app/error.tsx`, `app/global-error.tsx`) and
+  `components/ErrorBoundary.tsx`
+- Errors in Next.js server rendering, route handlers and the proxy
+  (`instrumentation.ts`, `onRequestError`)
+- Performance traces (API response times) on the backend; frontend tracing
+  only when built with `SENTRY_ENABLE_TRACING=true`
+
+**Frontend set-up (TD-011):** `frontend-next/lib/sentry.ts` holds the shared
+options. The browser SDK is loaded after the page is idle
+(`instrumentation-client.ts`), so it adds about 2 KB to the first load; errors
+before that are buffered and sent once it starts. Privacy: the user is
+identified by id only, `sendDefaultPii` is off, and automatic IP address,
+cookie, request-body and local-variable collection is turned off
+(`dataCollection`). Session Replay is not used. In the Sentry project settings
+also turn on **Security & Privacy → Prevent Storing of IP Addresses**.
+Source maps are uploaded only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
+`SENTRY_PROJECT` are set on Vercel, and are removed from the deployed build.
 
 **Alert configuration:** Set up in Sentry → Alerts → Create Alert Rule
 - Recommend: alert on >10 new errors in 1 hour
@@ -149,7 +165,7 @@
 | Log message | Meaning | Action |
 |---|---|---|
 | `Redis connected` | Redis working | Good ✅ |
-| `Redis quota exceeded` | Upstash 500K/day limit hit | Reset Upstash stats or wait for midnight UTC reset |
+| `Redis quota exceeded` | Upstash free quota used up (500K commands/month per the code comments; confirm in the console) | Upgrade to pay-as-you-go or wait for the reset |
 | `ioredis unavailable — using no-op stub` | REDIS_URL wrong or Redis down | Check REDIS_URL env var |
 | `☁️ Supabase Storage bucket "uploads" ready` | Storage working | Good ✅ |
 | `backup: FAILED` | pg_dump failed | Check BACKUP_DATABASE_URL (needs direct connection, not pooler) |
@@ -210,7 +226,7 @@ Features:
 
 ## Metrics Endpoint (Admin Only)
 
-```
+```http
 GET /metrics
 Authorization: Bearer <admin-token>
 ```
@@ -243,4 +259,4 @@ Set these up before real users arrive:
 
 - **No structured log aggregation yet** — logs live in Render's built-in log viewer (7 day retention on free tier). When ready for production, add Render Log Drain → Papertrail or Logtail.
 - **No APM yet** — Sentry performance monitoring is configured but not fully instrumented. Add `@sentry/profiling-node` for production APM.
-- **Upstash free tier quota** — at 500K commands/day, a busy day can hit the limit. The app degrades gracefully (falls back to in-memory) but Redis features are lost. Monitor the Upstash dashboard and upgrade if needed.
+- **Upstash free tier quota** — when Redis stops answering, BullMQ jobs run in-process, the sensitive auth rate limiters fall back to per-instance memory counts (the global limiter already counts in memory), token revocation falls back to Postgres (`auth_security_state`) and the Socket.IO adapter stops sharing rooms across instances. Monitor the Upstash dashboard and upgrade if needed.

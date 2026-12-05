@@ -1,5 +1,7 @@
 # Nodbusiness — Trust & Safety Framework
 
+> Last reviewed: 2026-12-05
+
 > **The platform-wide system for keeping Nodbusiness safe, fair, and trustworthy.**
 > Trust is Nodbusiness's most valuable product. Without it, the marketplace fails, the community disappears, and the platform dies. This framework is not optional — it is foundational.
 
@@ -91,11 +93,14 @@ We do NOT apply a zero-tolerance, instant-ban approach to everything. Different 
 ## 3. Detection Systems
 
 ### 3.1 Automated Detection (Layer 1)
-These systems run without human intervention:
+Planned automated systems (not implemented — see the status note):
 
-```
+> **Status (2026-12-05): planned — not implemented.** No CSAM hash matching (PhotoDNA/PDQ), image/nudity classifier, malware scan, keyword blocklist, NLP classifier or URL-safety check exists in the code. Uploads are checked only for type (MIME × extension), file signature and size (`backend/middleware/upload.ts`). Today moderation relies on **user reports and admin review** (`backend/routes/moderation.ts`). CSAM reports to NCMEC/law enforcement are made manually. Gap recorded in `docs/architecture/THREAT_MODEL.md` (file upload scanning).
+
+
+```text
 Image scanning:
-  → All uploaded images scanned by PhotoDNA (Microsoft) or equivalent for CSAM
+  → (Planned) uploaded images scanned by PhotoDNA (Microsoft) or equivalent for CSAM
   → Adult content classifier (ML model) for policy violations
   → Trademark/brand logo detection (reduce counterfeit risk)
 
@@ -110,14 +115,14 @@ Behavioral signals:
   → Anomalous activity detection (unusual login, IP mismatch, device fingerprint)
 
 Transaction signals:
-  → See fraud_prevention.md for full transaction monitoring rules
+  → See [FRAUD_PREVENTION.md](FRAUD_PREVENTION.md) for the monitoring rules
   → Chargebacks > 1% of GMV → automated account review trigger
 ```
 
 ### 3.2 User Reporting (Layer 2)
 Every piece of content, every user profile, and every transaction has a report button.
 
-```
+```text
 Report categories:
   → Spam
   → Harassment / hate speech
@@ -127,7 +132,7 @@ Report categories:
   → Other (free text)
 
 SLA on user reports:
-  → Critical (CSAM, violence threat): 1 hour
+  → Critical (CSAM, violence threat): 15 minutes
   → High (hate speech, fraud): 4 hours
   → Medium (spam, fake reviews): 24 hours
   → Low (general): 72 hours
@@ -145,7 +150,7 @@ Trained moderators review:
 ## 4. Enforcement Actions
 
 ### Action Ladder (Progressive)
-```
+```text
 Level 1 — Warning:
   Content removed. User receives in-app notification explaining the rule violated.
   No account restriction.
@@ -163,7 +168,8 @@ Level 3 — Temporary Ban:
 
 Level 4 — Permanent Ban:
   Account terminated. Data held per legal retention policy.
-  Email and IP blocked from re-registration.
+  Account marked banned (`users.is_banned`); the same email cannot register again
+  because emails are unique. IP addresses are not blocked today.
   Used for: CSAM, terrorism, financial fraud, repeated severe violations
 
 Level 5 — Legal Escalation:
@@ -183,7 +189,7 @@ Every user who receives an enforcement action has the right to appeal, except fo
 - Cases where legal authorities have been notified
 
 ### Appeal Flow
-```
+```text
 Step 1: User submits appeal in-app (explain why decision was wrong)
 Step 2: Appeal reviewed by a different moderator (not the original reviewer)
 Step 3: Decision within:
@@ -265,4 +271,4 @@ All law enforcement requests are logged. Government requests are included in Tra
 
 *Owner: CEO (Phase 1), Head of Trust & Safety (Phase 2+)*
 *Review cycle: Quarterly. Updated after any major incident or policy change.*
-*T&S contact: safety@nodbusiness.com*
+*T&S contact: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

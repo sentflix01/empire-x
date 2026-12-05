@@ -3,7 +3,7 @@
 > Step-by-step procedures for when things go wrong.
 > The goal is consistent, calm, fast recovery — not heroics.
 > Severity definitions, SLAs, and escalation live in **`operations/SEVERITY_LEVELS.md`** (canonical).
-> Last updated: September 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -30,7 +30,7 @@
 - **User reports** — Telegram/WhatsApp from users
 
 ### Step 2: Communicate (< 10 min)
-```
+```text
 Post to team Telegram ("Nodbusiness Incidents"):
 "🔴 SEV-1 INCIDENT — [service] is down as of [time].
 Investigating. Will update in 30 min."
@@ -85,12 +85,12 @@ WHERE state = 'idle'
 ```
 
 **If Render service is unreachable (worst case):**
-- See DISASTER_RECOVERY.md — redeploy from GitHub, all data is in external services (Supabase, R2, Upstash)
-- Zero data loss — all storage is external
+- See DISASTER_RECOVERY.md — redeploy from GitHub, all data is in external services (Supabase database and Storage; Upstash Redis when configured)
+- No data loss from losing the instance — all durable storage is external
 - Expected recovery: push to `main` → Render auto-deploys in ~3–5 minutes
 
 ### Step 5: Resolve & Document
-```
+```text
 Post to team Telegram:
 "✅ SEV-1 RESOLVED — [service] restored at [time].
 Root cause: [cause].

@@ -1,4 +1,8 @@
+> **RETIRED (2026-10-16):** Do not build this version. Nodbusiness no longer holds customer funds: wallet top-ups, debits, refunds and platform order checkout return 410, commission is 0%, and buyers pay sellers directly. Only `GET /api/wallet/me` and withdrawals of legacy balances remain. Holding customer funds would need a payment-institution licence. See `docs/decisions/platform-model-decisions.md` and `project-brain/DECISIONS.md` (2026-10-16). Kept as historical planning material only.
+
 # v1.9 — Wallet & Payments
+
+> Last reviewed: 2026-12-05
 
 > **Theme:** Money Flow
 > **Goal:** Every financial transaction on Nodbusiness is fast, transparent, and trustworthy. Users always know their balance, where money came from, and where it went.
@@ -10,14 +14,14 @@
 | Section | File |
 |---------|------|
 | Wallet dashboard | [audit.md](./wallet-dashboard/audit.md) · [tasks.md](./wallet-dashboard/tasks.md) |
-| Top-up flow | [audit.md](./top-up/audit.md) · [tasks.md](./top-up/tasks.md) |
-| Withdrawal flow | [audit.md](./withdrawal/audit.md) · [tasks.md](./withdrawal/tasks.md) |
-| Transaction history | [audit.md](./transaction-history/audit.md) · [tasks.md](./transaction-history/tasks.md) |
-| Stripe integration | [audit.md](./stripe/audit.md) · [tasks.md](./stripe/tasks.md) |
-| Chapa integration | [audit.md](./chapa/audit.md) · [tasks.md](./chapa/tasks.md) |
-| Commission system | [audit.md](./commission/audit.md) · [tasks.md](./commission/tasks.md) |
-| Referral & points | [audit.md](./referral-points/audit.md) · [tasks.md](./referral-points/tasks.md) |
-| Invoice generation | [audit.md](./invoices/audit.md) · [tasks.md](./invoices/tasks.md) |
+| Top-up flow | audit.md (not written) · tasks.md (not written) |
+| Withdrawal flow | audit.md (not written) · tasks.md (not written) |
+| Transaction history | audit.md (not written) · tasks.md (not written) |
+| Stripe integration | audit.md (not written) · tasks.md (not written) |
+| Chapa integration | audit.md (not written) · tasks.md (not written) |
+| Commission system | audit.md (not written) · tasks.md (not written) |
+| Referral & points | audit.md (not written) · tasks.md (not written) |
+| Invoice generation | audit.md (not written) · tasks.md (not written) |
 
 ---
 

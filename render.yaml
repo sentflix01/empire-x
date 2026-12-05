@@ -131,6 +131,14 @@ services:
       # - key: R2_PUBLIC_URL
       #   sync: false
       #
+      # Database backups: a separate PRIVATE R2 bucket (never the uploads bucket)
+      # - key: BACKUP_R2_BUCKET_NAME
+      #   value: nodbusiness-db-backups
+      # - key: BACKUP_R2_ACCESS_KEY_ID
+      #   sync: false
+      # - key: BACKUP_R2_SECRET_ACCESS_KEY
+      #   sync: false
+      #
       # Sentry error tracking:
       # - key: SENTRY_DSN
       #   sync: false
@@ -140,13 +148,12 @@ services:
       #   sync: false
       # - key: VAPID_PRIVATE_KEY
       #   sync: false
-      # - key: VAPID_EMAIL
-      #   value: mailto:admin@nodbusiness.app
+      # - key: VAPID_SUBJECT   # routes/push.ts reads VAPID_SUBJECT (default mailto:support@nodbusiness.app)
+      #   value: mailto:support@nodbusiness.app
       #
-      # Telegram alerts:
+      # Telegram per-user notifications (routes/telegram.ts). Deploy-failure alerts use the
+      # TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID GitHub secrets in deploy.yml, not these.
       # - key: TELEGRAM_BOT_TOKEN
-      #   sync: false
-      # - key: TELEGRAM_CHAT_ID
       #   sync: false
       #
       # External API encryption:

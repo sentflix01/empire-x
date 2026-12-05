@@ -1,7 +1,7 @@
 # Nodbusiness — Accessibility Standards
 
 > Making Nodbusiness usable by everyone, including users with disabilities and users on low-end devices.
-> Standard: WCAG 2.1 Level AA
+> Standard: WCAG 2.2 Level AA (as used by the a11y-audit skill, `.claude/skills/a11y-audit/SKILL.md`)
 > Last updated: 2026-11-12
 
 ---
@@ -52,7 +52,7 @@
 
 ---
 
-## WCAG 2.1 Requirements — Level AA
+## WCAG 2.2 Requirements — Level AA (2.1 criteria plus the 2.2 additions)
 
 ### 1. Perceivable
 
@@ -92,11 +92,17 @@ All `<img>` and `<Image>` components must have meaningful `alt` text:
 All interactive elements must be reachable and operable via keyboard:
 
 ```tsx
-// ✅ Required on all interactive custom components
-<button
-  onClick={handleClick}
-  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClick(); }}
+// ✅ Prefer a native <button>: it is focusable and fires onClick on Enter and Space by itself.
+<button type="button" onClick={handleClick}>…</button>
+
+// Only when a non-button element must act as a button, add the role, focus and keys:
+<div
+  role="button"
   tabIndex={0}
+  onClick={handleClick}
+  onKeyDown={(e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick(); }
+  }}
 >
 ```
 
@@ -140,10 +146,10 @@ Minimum 44×44px for all tap targets on mobile:
 
 #### Language Declaration
 ```html
-<!-- ✅ Set in layout.tsx -->
+<!-- The server renders <html lang="en"> (app/layout.tsx). On the client,
+     frontend-next/lib/i18n.ts sets document.documentElement.lang to the chosen
+     language (for example "am") whenever it changes. -->
 <html lang="en">
-<!-- Or dynamically for Amharic: -->
-<html lang="am">
 ```
 
 #### Error Messages
@@ -220,7 +226,8 @@ import Image from 'next/image';
 ### Reduce JavaScript Bundle
 ```bash
 # Analyse bundle
-cd frontend-next && npx @next/bundle-analyzer
+# @next/bundle-analyzer is a next.config plugin, not a CLI: add it to next.config.ts, then
+cd frontend-next && ANALYZE=true npm run build
 ```
 
 Target: < 150KB initial JS bundle.
@@ -251,9 +258,9 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 
 ### Automated (every sprint)
 ```bash
-# axe-core integration
-npm install --save-dev @axe-core/react
-# Add to _app.tsx in development only
+# axe-core is already a dev dependency of frontend-next (App Router; there is no _app.tsx).
+# Run it through Playwright against the local stack, as described in
+# .claude/skills/a11y-audit/SKILL.md
 ```
 
 ### Manual (every major release)

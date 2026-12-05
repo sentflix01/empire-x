@@ -2,7 +2,7 @@
 
 > **The rules that govern what is allowed on the Nodbusiness platform.**
 > These standards apply to all users, businesses, and developers on the platform, in every country where Nodbusiness operates.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -224,7 +224,7 @@ We take the following actions depending on the severity and history of violation
 | Legal referral | CSAM, credible violence threats, financial crimes |
 
 ### Appeals
-If you believe we made a mistake, you can appeal through the in-app process. See our full appeals process in the Trust & Safety Framework document.
+If you believe we made a mistake, you can appeal through the in-app process. See the full appeals process in the [Trust & Safety Framework](TRUST_SAFETY_FRAMEWORK.md#5-appeals-process).
 
 ### What We Don't Remove
 We do not remove content simply because:
@@ -239,8 +239,8 @@ We do not remove content simply because:
 
 If you see a violation:
 - Use the "Report" button on any content, profile, or listing
-- Email us at: safety@nodbusiness.com
-- For urgent child safety issues: safety@nodbusiness.com (flagged as URGENT)
+- Email us at: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
+- For urgent child safety issues: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) (flagged as URGENT)
 
 We investigate every report. We do not tolerate false reporting to harm competitors.
 
@@ -248,4 +248,4 @@ We investigate every report. We do not tolerate false reporting to harm competit
 
 *Nodbusiness Technologies reserves the right to update these standards as the platform evolves.*
 *Your continued use of the platform constitutes acceptance of the current Community Standards.*
-*Questions: safety@nodbusiness.com*
+*Questions: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

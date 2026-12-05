@@ -1,15 +1,16 @@
 # Nodbusiness — Complete Deployment Guide
 
 > Follow this guide from top to bottom. Every step is in order.
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Upstash Redis · Cloudflare R2
-> **Last updated:** September 2026
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2
+> **Last updated:** 2026-12-05
+> **Status:** Current — how to stand up the Render + Vercel + Supabase stack.
 > **Estimated total time:** 1–2 hours
 
 ---
 
 ## What you will have at the end
 
-```
+```text
 Internet
     │
     ├── Vercel (Next.js frontend)
@@ -20,8 +21,8 @@ Internet
               │
         ┌─────┼──────────┐
         ▼     ▼          ▼
-    Supabase  Upstash  Cloudflare R2
-   PostgreSQL  Redis   File storage
+    Supabase           Upstash      Cloudflare R2
+   Postgres+Storage    Redis (opt.) (optional)
 ```
 
 ---
@@ -32,9 +33,9 @@ Internet
 - [ ] Render account — sign up at render.com (free, no card required)
 - [ ] Vercel account — sign up at vercel.com (free, no card required)
 - [ ] Supabase account — sign up at supabase.com (free)
-- [ ] Upstash account — sign up at upstash.com (free, no card)
-- [ ] Cloudflare account — sign up at cloudflare.com (free, for R2 storage)
-- [ ] Resend account — sign up at resend.com (free)
+- [ ] Upstash account — sign up at upstash.com (free, no card) — optional
+- [ ] Cloudflare account — optional (R2 fallback storage / backups)
+- [ ] Email: SMTP account (production uses SMTP) or Resend
 - [ ] Sentry account — sign up at sentry.io (free)
 - [ ] Stripe account — dashboard.stripe.com
 
@@ -46,7 +47,7 @@ Generate each value with the command shown, save it in a password manager **befo
 
 > **Security note (2026-10-15):** earlier versions of this guide and of `DEPLOYMENT_VARIABLES.md` published concrete values for these secrets. They remain in git history. If any of them was ever used in an environment, rotate it (new JWT_SECRET signs everyone out; a new EXTERNAL_API_ENCRYPTION_KEY requires re-entering stored external-API credentials; new VAPID keys require users to re-enable push).
 
-```
+```bash
 JWT_SECRET=<generate: node -e "console.log(require('crypto').randomBytes(64).toString('hex'))">
 
 EXTERNAL_API_ENCRYPTION_KEY=<generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
@@ -85,11 +86,11 @@ VAPID_EMAIL=mailto:admin@yourdomain.com
 **URL A — Direct connection (for migrations and pg_dump):**
 - Toggle Connection pooling to **OFF**
 - Copy the URI — it looks like:
-  ```
+  ```text
   postgresql://postgres:[YOUR_PASSWORD]@db.XXXXXXXX.supabase.co:5432/postgres?sslmode=require
   ```
 - Add `&channel_binding=require` to the end:
-  ```
+  ```text
   postgresql://postgres:[YOUR_PASSWORD]@db.XXXXXXXX.supabase.co:5432/postgres?sslmode=require&channel_binding=require
   ```
 - **Label this: `DATABASE_DIRECT_URL`** — save in password manager
@@ -98,7 +99,7 @@ VAPID_EMAIL=mailto:admin@yourdomain.com
 - Toggle Connection pooling to **ON**
 - Select **Transaction** mode
 - Copy the URI — it looks like:
-  ```
+  ```text
   postgresql://postgres.XXXXXXXX:[YOUR_PASSWORD]@aws-0-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require
   ```
 - **Label this: `DATABASE_URL`** — save in password manager
@@ -144,42 +145,49 @@ Expected output: `Tables created: 50` (or higher)
 2. Click **Connect** tab
 3. Under **ioredis** section, copy the connection URL — it starts with `rediss://`
 4. It looks like:
-   ```
+   ```text
    rediss://default:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX@eu1-XXXXX.upstash.io:6380
    ```
 5. **Label this: `REDIS_URL`** — save in password manager
 
 ---
 
-## PART 4 — Cloudflare R2 File Storage (15 minutes)
+## PART 4 — Supabase Storage (10 minutes)
 
-### Step 4.1 — Create R2 bucket
+Production stores uploads in Supabase Storage (`backend/middleware/upload.ts`
+tries it first; see ADR-017). Use the same Supabase project as the database.
 
-1. Go to https://dash.cloudflare.com → **R2 Object Storage** (left sidebar)
-2. Click **Create bucket**
-3. Name: `nodbusiness-uploads`
-4. Click **Create bucket**
+### Step 4.1 — Create the buckets
 
-### Step 4.2 — Enable public access
+1. Supabase dashboard → **Storage** → **New bucket**
+2. `uploads` — **public** (profile photos, product images)
+3. `payment-receipts` — **private** (direct-order payment receipts, served only through signed URLs)
+4. Optional: `private-documents` — **private** (verification documents)
 
-1. Open `nodbusiness-uploads` bucket → **Settings** tab
-2. Under **Public access** → click **Allow Access**
-3. Copy the **Public bucket URL** → save as `R2_PUBLIC_URL`
+### Step 4.2 — Keys and variables
 
-### Step 4.3 — Create R2 API token
+1. Project Settings → **API** → copy the project URL → `SUPABASE_URL`
+2. Copy a server-side secret key (`sb_secret_…`) → `SUPABASE_STORAGE_KEY` (never expose it to the frontend)
+3. Set `SUPABASE_BUCKET=uploads`, `RECEIPTS_SUPABASE_BUCKET=payment-receipts`
+   (and `PRIVATE_SUPABASE_BUCKET` if you created it)
 
-1. R2 main page → **Manage R2 API Tokens** → **Create API Token**
-2. Token name: `nodbusiness-backend`
-3. Permissions: **Object Read & Write** on `nodbusiness-uploads`
-4. Copy: **Account ID** → `R2_ACCOUNT_ID`, **Access Key ID** → `R2_ACCESS_KEY_ID`, **Secret Access Key** → `R2_SECRET_ACCESS_KEY`
+### Optional — Cloudflare R2
+
+R2 is only a fallback when Supabase Storage is not configured, and a target
+for database backups. To use it, create a bucket and an API token in the
+Cloudflare dashboard and set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` and `R2_PUBLIC_URL`
+(details: [CDN_AND_STORAGE.md](CDN_AND_STORAGE.md)).
 
 ---
 
-## PART 5 — Resend Email (10 minutes)
+## PART 5 — Email (10 minutes)
 
-1. Go to https://resend.com → **Sign up** (free, no card)
-2. Dashboard → **API Keys** → **Create API Key** → name: `nodbusiness`
-3. Copy the key (starts with `re_`) → save as `RESEND_API_KEY`
+Production sends over SMTP. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
+`SMTP_USER`, `SMTP_PASS` and `EMAIL_FROM`. Alternatively use Resend: create
+an API key at resend.com and set `RESEND_API_KEY` (SMTP, if set, becomes its
+fallback). Never put a placeholder key in production: every send would fail.
+Provider order: [ENVIRONMENT_VARIABLES.md § Email](../operations/ENVIRONMENT_VARIABLES.md).
 
 ---
 
@@ -209,9 +217,8 @@ Expected output: `Tables created: 50` (or higher)
 |---|---|
 | **Name** | `nodbusiness-backend` |
 | **Root directory** | `backend` |
-| **Environment** | `Node` |
-| **Build command** | `npm ci && npm run build` |
-| **Start command** | `node dist/index.js` |
+| **Runtime** | `Docker` (as in `render.yaml`: `dockerfilePath: ./backend/Dockerfile`, `dockerContext: ./backend`) |
+| **Build / start** | Defined by `backend/Dockerfile` (it runs `npm run build` and starts `node dist/index.js`) |
 | **Instance type** | Free |
 
 4. Click **Create Web Service**
@@ -219,10 +226,10 @@ Expected output: `Tables created: 50` (or higher)
 
 ### Step 7.3 — Add environment variables
 
-In Render → your service → **Environment** tab, add all variables from `DEPLOYMENT_VARIABLES.md` Section 2.
+In Render → your service → **Environment** tab, add the backend variables listed in [ENVIRONMENT_VARIABLES.md](../operations/ENVIRONMENT_VARIABLES.md).
 
 **Minimum required to start:**
-```
+```text
 NODE_ENV         = production
 DATABASE_URL     = <Supabase pooler URL, port 6543>
 JWT_SECRET       = <generate: node -e "console.log(require('crypto').randomBytes(64).toString('hex'))">
@@ -231,6 +238,7 @@ OTP_SALT         = <generate: node -e "console.log(require('crypto').randomBytes
 EXTERNAL_API_ENCRYPTION_KEY = <generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
 FF_STRIPE_PAYMENTS = true
 FF_CHAPA_PAYMENTS  = true
+SUPABASE_URL, SUPABASE_STORAGE_KEY, SUPABASE_BUCKET, RECEIPTS_SUPABASE_BUCKET   (Part 4)
 ```
 
 ### Step 7.4 — Get the Render deploy hook URL
@@ -247,12 +255,12 @@ FF_CHAPA_PAYMENTS  = true
 2. **APIs & Services** → **Credentials** → **+ Create Credentials** → **OAuth 2.0 Client IDs**
 3. Application type: **Web application**, Name: `Nodbusiness Dev`
 4. **Authorized JavaScript origins:**
-   ```
+   ```text
    https://nodbusiness.vercel.app
    http://localhost:3002
    ```
 5. **Authorized redirect URIs:**
-   ```
+   ```text
    https://nodbusiness.vercel.app/auth/google/callback
    http://localhost:3002/auth/google/callback
    ```
@@ -261,17 +269,26 @@ FF_CHAPA_PAYMENTS  = true
 
 ---
 
-## PART 9 — Stripe Webhooks (10 minutes)
+## PART 9 — Subscription Billing Webhooks (10 minutes)
 
-1. Go to https://dashboard.stripe.com → **Developers** → **Webhooks** → **+ Add endpoint**
-2. Endpoint URL: `https://nodbusiness-backend-9psf.onrender.com/api/orders/webhook`
-3. Events: `checkout.session.completed`, `checkout.session.expired`, `payment_intent.payment_failed`, `charge.refunded`
-4. Click **Add endpoint** → copy signing secret → add to Render: `STRIPE_WEBHOOK_SECRET = whsec_...`
+Stripe and Chapa only bill **business subscriptions**. Orders are paid to the
+seller directly, so there is no order checkout webhook (platform model of
+2026-10-16).
 
-5. Add a second webhook for Mewacho:
-   - URL: `https://nodbusiness-backend-9psf.onrender.com/api/mewacho/webhook`
-   - Event: `checkout.session.completed` only
-   - Copy signing secret → add to Render: `STRIPE_MEWACHO_WEBHOOK_SECRET = whsec_...`
+**Stripe (USD plans)**
+1. https://dashboard.stripe.com → **Developers** → **Webhooks** → **+ Add endpoint**
+2. Endpoint URL: `https://<api-host>/api/subscriptions/webhook`
+3. Events: `checkout.session.completed`, `customer.subscription.updated`,
+   `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`
+4. Copy the signing secret → Render: `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET = whsec_...`
+
+**Chapa (ETB plans)**
+1. Chapa dashboard → **Settings** → **Webhooks**
+2. URL: `https://<api-host>/api/subscriptions/webhook/chapa`
+3. Set a webhook secret there and the same value in Render: `CHAPA_WEBHOOK_SECRET`
+4. Render: `CHAPA_SECRET_KEY` (live key) and `API_URL = https://<api-host>`
+
+`<api-host>` today is the Render host, e.g. `nodbusiness-backend-9psf.onrender.com`.
 
 ---
 
@@ -295,7 +312,7 @@ Go to https://vercel.com → **Sign up** → **Continue with GitHub**
 
 ### Step 10.3 — Add environment variables
 
-```
+```text
 NEXT_PUBLIC_API_BASE_URL         = https://nodbusiness-backend-9psf.onrender.com
 NEXT_PUBLIC_APP_URL              = https://nodbusiness.vercel.app
 NEXT_PUBLIC_GOOGLE_CLIENT_ID     = <same as backend GOOGLE_CLIENT_ID>
@@ -322,7 +339,7 @@ Go to: **GitHub → repo → Settings → Secrets and variables → Actions → 
 | `DATABASE_URL` | Supabase direct URI (port 5432) — for migrations |
 | `RENDER_DEPLOY_HOOK_URL` | From Part 7.4 |
 | `VERCEL_TOKEN` | From Part 10.4 |
-| `BACKEND_URL` | `https://nodbusiness-backend-9psf.onrender.com` |
+| `BACKEND_URL` | `https://<backend-host>` (the Render service URL) |
 | `FRONTEND_URL` | `https://nodbusiness.vercel.app` |
 | `TELEGRAM_BOT_TOKEN` | Optional |
 | `TELEGRAM_CHAT_ID` | Optional |
@@ -349,22 +366,25 @@ Work through this flow to confirm everything works:
 4. Create a post → appears in feed
 5. Upload a profile photo → URL should be `pub-xxx.r2.dev/...` (not `/uploads/`)
 6. Send a chat message → real-time delivery via Socket.IO
-7. Place a test order with Stripe card `4242 4242 4242 4242`
+7. Place a direct order (buyer pays the seller; order checkout through Stripe/Chapa is retired), and test a USD plan purchase in Stripe test mode with card `4242 4242 4242 4242`
 
 ---
 
 ## Quick Reference — All Your Values
 
-```
-RENDER_BACKEND_URL       = https://nodbusiness-backend-9psf.onrender.com
+Placeholders only. Keep the real values in a password manager or the provider
+dashboards; never write them, or parts of them, into this file.
+
+```text
+RENDER_BACKEND_URL       = https://<backend-host>.onrender.com
 VERCEL_FRONTEND_URL      = https://nodbusiness.vercel.app
 DATABASE_DIRECT_URL      = postgresql://postgres:[PASS]@db.XXX.supabase.co:5432/postgres?sslmode=require
 DATABASE_URL             = postgresql://postgres.XXX:[PASS]@aws-0-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require
-JWT_SECRET               = ab675f38...975c1
-EXTERNAL_API_ENCRYPTION_KEY = 2bbd4f62...d5cf4
-OTP_SALT                 = 22d2b7e8...0f59
-VAPID_PUBLIC_KEY         = BM8ikr0z...1SE
-VAPID_PRIVATE_KEY        = oCgwCPXk...0pA
+JWT_SECRET               = <generated: openssl rand -hex 32>
+EXTERNAL_API_ENCRYPTION_KEY = <generated: openssl rand -hex 32>
+OTP_SALT                 = <generated: openssl rand -hex 32>
+VAPID_PUBLIC_KEY         = <from: npx web-push generate-vapid-keys>
+VAPID_PRIVATE_KEY        = <from: npx web-push generate-vapid-keys>
 REDIS_URL                = rediss://...
 R2_ACCOUNT_ID            =
 R2_ACCESS_KEY_ID         =
@@ -393,7 +413,7 @@ VERCEL_TOKEN             =
 | CORS error | `FRONTEND_URL` mismatch | Ensure Render `FRONTEND_URL` exactly matches Vercel URL |
 | Vercel build fails | Missing `NEXT_PUBLIC_*` var | Add missing var in Vercel → Settings → Environment Variables |
 | Supabase pauses | 7 days inactivity | `supabase-keepalive.yml` cron handles this automatically |
-   ```
+   ```text
    https://pub-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX.r2.dev
    ```
 5. **Label this: `R2_PUBLIC_URL`** — save in password manager

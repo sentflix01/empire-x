@@ -1,8 +1,10 @@
 # Nodbusiness — Backend Security
 
+> Last reviewed: 2026-12-05
+
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
-> **Verified against code on 2026-08-23.** Last updated: 2026-11-12 (sign-in check 503; body limit and text limits)
+> Last verified against code: 2026-12-05 for rate limiting, middleware order, uploads, the retired wallet, direct orders and subscription webhooks; other sections were last verified 2026-08-23.
 
 ---
 
@@ -26,7 +28,7 @@
 
 ## Authentication Flow
 
-```
+```text
 Request arrives
     │
     ▼
@@ -41,6 +43,13 @@ requireAuth middleware
     │       └── 401 if deleted · 403 if banned · 503 AUTH_UNAVAILABLE if the lookup fails
     └── attach req.user = { id, email, role, is_banned } → next()
 ```
+
+**In words:** `requireAuth` takes the Bearer token from the `Authorization`
+header and verifies it; only tokens of type `access` are accepted, so a refresh
+token can never be used as a Bearer credential. It then checks whether the token
+or all of the user's tokens were revoked (Redis first, Postgres as fallback),
+loads the user from a short cache (401 if deleted, 403 if banned) and attaches
+`req.user` before calling the route.
 
 401 is reserved for problems with the token or account (`UNAUTHORIZED`, `INVALID_TOKEN`,
 `TOKEN_EXPIRED`, `TOKEN_REVOKED`, `USER_NOT_FOUND`). Any other error while authenticating
@@ -70,7 +79,7 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 
 ## Middleware Stack (actual order in `index.ts`)
 
-```
+```text
 1.  Sentry init (error capture)
 2.  compression + etag/Vary caching headers
 3.  realMode filter (dev seed-data hiding)
@@ -79,11 +88,11 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 6.  helmet() — security headers incl. strict CSP in production
 7.  removeHeader('Server')
 8.  cors() — origin allowlist (wildcard-subdomain support), credentials enabled
-9.  global rate limiter on /api/ + stricter auth limiter (both SKIPPED entirely in development)
-10. express.raw() on /api/orders/webhook (Stripe needs raw body)
+9.  global rate limiter on /api/ + per-route limiters for auth, MFA and coupon checks (all SKIPPED in development; see Rate Limiting)
+10. express.raw() on /api/orders/webhook and /api/subscriptions/webhook (signature checks need the raw body)
 11. express.json() / express.urlencoded() (2mb), then text-length limits per field (422 TEXT_TOO_LONG; lib/textLimits.ts, audit F-058)
 12. static /uploads
-13. routes (44 modules) → admin-only /metrics
+13. routes (57 route modules in backend/index.ts; re-count with `grep -c "require('./routes" backend/index.ts`) → admin-only /metrics
 14. Sentry error handler → errorMiddleware → 404 catch-all
 ```
 
@@ -92,9 +101,9 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 ## Helmet Security Headers
 
 Production additionally enforces a **strict CSP** (`default-src 'none'; script-src 'none'; …`)
-because the API serves JSON only — pages live on Cloudflare Pages with their own CSP.
+because the API serves JSON only — pages are served by Vercel (Next.js) with their own CSP.
 
-```
+```yaml
 x-powered-by: removed (no Express fingerprint)
 X-Frame-Options: DENY
 Strict-Transport-Security: 1 year (production only)
@@ -148,15 +157,30 @@ pool.query(`SELECT * FROM users WHERE email = '${email}'`)
 ## Rate Limiting
 
 ```js
-// Global — all /api routes (PRODUCTION ONLY; both limiters are skipped in development)
+// All limiters are skipped in development (NODE_ENV !== 'production')
+// Global — all /api routes
 windowMs: 15 minutes
-max: 500 req        // Redis-backed store via rate-limit-redis
+max: 500 req        // in memory, per instance (shared only with RATE_LIMIT_STORE=all)
 
-// Auth endpoints — stricter
+// Sensitive endpoints — stricter
 windowMs: 15 minutes
-max: 20 req
-Applied to: /api/auth/login, /api/auth/register
+// per IP, 15-minute window (backend/index.ts)
+max: 60 req   /api/auth/refresh
+max: 30 req   /api/coupons/validate
+max: 20 req   /api/auth/login, /api/auth/register, /api/auth/google, /api/auth/mfa
+max: 10 req   /api/auth/login-code, /api/auth/demo, /api/auth/verify-otp,
+              /api/auth/reset-password, /api/auth/change-password
+max:  5 req   /api/auth/resend-otp, /api/auth/forgot-password
+// counts shared in Redis when REDIS_URL is set (lib/rateLimitStore.ts, TD-026);
+// without Redis, or if Redis fails, they count in this instance's memory
 ```
+
+Store selection (`RATE_LIMIT_STORE`): `auth` (default) shares only the
+sensitive limiters; `all` also shares the global limiter; `memory` shares
+nothing. **Consequence:** in-memory counts reset on every deploy and are not
+shared between instances, so with more than one backend instance the
+effective global limit is 500 × instances. See `backend/index.ts` (rate
+limiting block) and `docs/architecture/THREAT_MODEL.md`.
 
 Responses include standard `Ratelimit-*` headers. The public proxy endpoint applies its own
 per-IP+showroom quota keyed on validated `req.ip`.
@@ -165,12 +189,14 @@ per-IP+showroom quota keyed on validated `req.ip`.
 
 ## File Upload Security
 
-```
-Allowed types: jpg/png/gif/webp/avif/heic/svg/pdf/mp4/webm/mov (MIME × extension cross-checked)
+```text
+Allowed types: jpg/jpeg/jfif/png/gif/webp/avif/heic/heif/pdf/mp4/webm/mov
+               (MIME × extension cross-checked, backend/middleware/upload.ts); SVG is not accepted
+Content check: file signature (magic bytes) must match the type → else 415 MAGIC_BYTE_MISMATCH
 Max file size: MAX_FILE_SIZE_MB env var (default 10MB)
 Filename: server-generated timestamp-random (no user-controlled names)
 Storage priority: Supabase Storage → Cloudflare R2 → local disk (dev)
-Known gaps: SVG is a stored-XSS vector; no magic-byte validation — see THREAT_MODEL remaining work
+Known gaps: no malware/CSAM scanning — see THREAT_MODEL remaining work
 ```
 
 ---
@@ -202,21 +228,40 @@ Other ownership rules worth knowing:
   They deliberately do not use `checkTierLimit`, so an owner can disable a webhook or revoke a leaked key
   even after downgrading below the tier that created it.
 
-Money endpoints are stricter:
-- `POST /api/wallet/topup` — **admin-only in production**
-- `POST /api/wallet/debit`, `/refund` — **admin-only everywhere**
-- All balance mutations flow through `atomicWalletOp` (row-level lock inside a transaction)
+Money endpoints: Nodbusiness no longer collects buyer money (platform model
+of 2026-10-16). `POST /api/wallet/topup`, `/topup/chapa`, `/topup/stripe`,
+`/debit` and `/refund` return **410 `PLATFORM_COLLECTION_RETIRED`**. Only
+`GET /api/wallet/me` and `POST /api/wallet/withdraw` remain for legacy
+balances; withdrawals still go through `atomicWalletOp` (row-level lock
+inside a transaction).
+
+Direct orders (`backend/routes/directOrders.ts`) — buyers pay the seller
+outside the app:
+- Guests act only through an unguessable order-link token
+  (`/link/:token`, `/link/:token/report-payment`), rate-limited.
+- Signed-in buyers can report a payment on their own order (`/:id/report-payment`).
+- Only the **seller** (or admin) can `confirm-payment` → `paid`,
+  `reject-payment` → back to `awaiting_payment`, `set-price` or
+  `decline-request`; a buyer gets 404. Confirmation only moves an order
+  from `awaiting_payment`/`payment_reported` (else 409).
+- Payment receipts: max 5 MB, MIME allowlist (`RECEIPT_MIME_TYPES` in `lib/privateReceipts.ts`),
+  stored privately and served only through short-lived signed URLs. They do **not** get the
+  magic-byte check that `/api/upload` applies (gap).
 
 ---
 
 ## Payment Verification
 
-**Stripe:** webhook signature verified against the raw body (`express.raw()` mounted before
-`express.json()`); events deduplicated by atomic claim on `webhook_events`; wallet credits are
-two-phase (`pending_topup → credit`) inside a transaction.
+Payment providers are used only for **business subscriptions**.
 
-**Chapa:** no webhook — pull-based server-to-server verification of each `tx_ref`; top-up
-crediting claims the pending row transactionally and rejects underpaid amounts.
+**Stripe (USD plans, `backend/routes/subscriptions.ts`):** webhook signature verified against
+the raw body with `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` (`express.raw()` mounted before
+`express.json()`); events deduplicated by an atomic claim on `webhook_events`.
+
+**Chapa (ETB plans, `backend/routes/subscriptionsEtb.ts`):** `POST …/webhook/chapa` requires an
+HMAC-SHA256 signature of the raw body with `CHAPA_WEBHOOK_SECRET` (`x-chapa-signature` or
+`chapa-signature`, constant-time compare; 401 otherwise), and each `tx_ref` is also verified
+server-to-server with Chapa before a plan is activated. The sandbox flow is disabled in production.
 Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 
 ---
@@ -233,12 +278,11 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 | `NEXT_PUBLIC_*` | Vercel env vars | Server-only code |
 
 `.env` is gitignored; `.env.example` contains placeholders only.
-⚠️ Known debt: `backend/db/dev-credentials.json` (dev seed passwords) is currently tracked —
-never seed it into production; tracked in TECHNICAL_DEBT.
+`backend/db/dev-credentials.json` is no longer in Git (checked 2026-12-05 with `git ls-files`). Local seed passwords come from environment variables; never seed a hosted database.
 
 ---
 
 ## Security Roadmap
 
 Live register: `docs/architecture/THREAT_MODEL.md § Remaining Security Work`
-(highest items: in-memory-only access token, TLS certificate validation, audit logging).
+(highest items: audit-log coverage, DNS-rebinding protection in the SSRF validator).

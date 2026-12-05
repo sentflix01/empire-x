@@ -1,14 +1,20 @@
-# Nodbusiness — Monitoring Stack
+# Nodbusiness — Monitoring Stack (Proposed — not deployed)
 
 > Full observability: metrics, logs, traces, alerts — at every scale.
-> **Last updated:** September 2026
-> **Stack:** Oracle Cloud Johannesburg + Coolify v4 · Cloudflare Pages · Supabase · Uptime Kuma
+> **Last updated:** 2026-12-05
+> **Status: proposed target architecture — NOT deployed.** This page was
+> written for an Oracle Cloud + Coolify + Cloudflare stack (ADR-015) that was
+> never built and is superseded by ADR-016. Production runs on Render
+> (backend, `*.onrender.com`), Vercel (frontend, `*.vercel.app`) and Supabase,
+> with no custom domain and no Cloudflare proxy. For what runs today, see
+> [MONITORING.md](../operations/MONITORING.md) and [CURRENT_STATE.md](CURRENT_STATE.md).
+> Do not follow the steps below for production without a new decision.
 
 ---
 
 ## The Four Pillars of Observability
 
-```
+```text
 1. METRICS    — Numbers over time (response time, error rate, user count)
 2. LOGS       — Events with context (what happened, when, with what data)
 3. TRACES     — Request paths (which service, which function, how long each step)
@@ -17,16 +23,18 @@
 
 ---
 
-## Current Monitoring Setup
+## Current Monitoring Setup (production today)
 
 | Pillar | Tool | Status | Coverage |
 |---|---|---|---|
-| Metrics | Coolify built-in | ✅ Active | CPU, RAM, network — container level |
-| Logs | Pino → Coolify log viewer | ✅ Active | All backend events, structured JSON |
-| Traces | Sentry (needs DSN) | ❌ Not configured | Nothing yet |
-| Uptime / Alerts | Uptime Kuma (self-hosted) | ⚠️ Needs setup | Add monitors after Coolify install |
+| Metrics | Render dashboard | ✅ Active | CPU, RAM per service |
+| Logs | Pino → Render log stream | ✅ Active | All backend events, structured JSON (short retention on the free plan) |
+| Errors | Sentry | ✅ Configured per CURRENT_STATE.md (`SENTRY_DSN`) | Exceptions; check the DSN is set in Render and Vercel |
+| Uptime / Alerts | UptimeRobot (5 min, email) + cron-job.org keep-alive | ✅ Active | `/health` only |
 
-**Gap:** Sentry DSN not yet set. No alert fires on downtime. Fix both before launch.
+The sections below describe the **proposed** self-hosted stack (Uptime Kuma,
+Coolify metrics) and are not deployed. See [operations/MONITORING.md](../operations/MONITORING.md)
+for the current procedures.
 
 ---
 
@@ -58,7 +66,7 @@ docker run -d --name uptime-kuma \
 
 **Alert channel: Telegram (already configured via `TELEGRAM_BOT_TOKEN`)**
 
-```
+```text
 Uptime Kuma → Settings → Notifications → Add Notification
 Type: Telegram
 Bot Token: <your TELEGRAM_BOT_TOKEN>
@@ -74,8 +82,8 @@ Chat ID: <your TELEGRAM_CHAT_ID>
 # Create project: Nodbusiness Backend (Node.js)
 # Create project: Nodbusiness Frontend (Next.js)
 # Set DSNs:
-#   SENTRY_DSN → Coolify env vars
-#   NEXT_PUBLIC_SENTRY_DSN → Cloudflare Pages env vars
+#   SENTRY_DSN → Render environment variables
+#   NEXT_PUBLIC_SENTRY_DSN → Vercel environment variables
 ```
 
 **What Sentry captures automatically (already integrated in `lib/sentry.ts`):**
@@ -93,7 +101,7 @@ Chat ID: <your TELEGRAM_CHAT_ID>
 ### 3. Coolify Built-In Metrics
 
 Coolify provides real-time container metrics at no extra cost:
-```
+```text
 Coolify Dashboard → Application → Metrics
   ├── CPU usage (%)
   ├── Memory usage (MB / GB)
@@ -206,7 +214,7 @@ Sentry.init({
 
 **Key funnels to set up:**
 
-```
+```text
 Buyer funnel:
   Landing → Register → Browse Marketplace → Product View → Add to Cart → Checkout → Order Placed
 
@@ -223,7 +231,7 @@ Engagement funnel:
 
 ### Option A: Grafana Cloud (Recommended — free tier available)
 
-```
+```text
 Grafana Cloud free tier:
 ├── 10K series of metrics
 ├── 50GB logs
@@ -307,7 +315,7 @@ await sendTelegramReport(report);
 ## Key Dashboards to Build
 
 ### Daily Health Dashboard (check every morning)
-```
+```text
 ├── Coolify container: CPU, RAM, restart count
 ├── Uptime Kuma: all monitors green?
 ├── Current error rate (last 1 hour) — Sentry
@@ -320,7 +328,7 @@ await sendTelegramReport(report);
 ```
 
 ### Incident Dashboard (available during incidents)
-```
+```text
 ├── Error rate by endpoint (last 30 min) — Sentry
 ├── Slow query log (last 30 min) — Supabase → Query Performance
 ├── Coolify container CPU/RAM (real-time)

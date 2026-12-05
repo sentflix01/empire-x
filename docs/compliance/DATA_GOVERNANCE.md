@@ -1,5 +1,7 @@
 # Nodbusiness — Data Governance Framework
 
+> Last reviewed: 2026-12-05 · Version 1.1 · Owner: the founder (data protection lead until a DPO is appointed)
+
 > **How data flows, who owns it, how it is protected, and how long it is kept.**
 > Data governance is the foundation of user trust, regulatory compliance, and platform integrity.
 
@@ -89,11 +91,11 @@ Highest sensitivity — legal, financial, and identity data:
 | User passwords | Tier 3 | Supabase DB (bcrypt hash only) | Until account deletion |
 | Showroom / product data | Tier 1–2 | Supabase DB | Until deleted by user |
 | Orders and transactions | Tier 3 | Supabase DB | 7 years (legal/tax requirement) |
-| KYC documents | Tier 4 | S3 encrypted bucket | 5 years after account closure |
-| Chat messages | Tier 2 | Supabase DB + Redis cache | 2 years (then archived/deleted) |
-| File uploads (images) | Tier 2 | S3 / CDN | Until deleted by user |
-| Analytics events | Tier 3 (aggregated) | Analytics DB | 2 years |
-| Session tokens | Tier 3 | Redis (TTL 24h) | Auto-expiry |
+| Verification documents (selfie, ID) | Tier 4 | Private Supabase Storage bucket (provider encryption at rest; links valid 5 minutes, owner and admins only) | Until the account is deleted (owner decision 2026-11-06) |
+| Chat messages | Tier 2 | Supabase DB (no application-level encryption) | Until deleted by the sender or an admin — **no automatic retention limit is implemented** (gap: define a period and a deletion job) |
+| File uploads (images) | Tier 2 | Supabase Storage (public bucket) | Until deleted by user |
+| Telemetry events | Tier 3 | Supabase DB (`telemetry_events`) | No retention job implemented (gap) |
+| Session tokens | Tier 3 | Stateless JWTs: access token 15 min (memory), refresh cookie 7 days; revocation entries in Redis or Postgres | Auto-expiry |
 | Error logs | Tier 3 | Sentry | 90 days |
 | Server logs | Tier 3 | Render container logs | 30 days |
 | Payment tokens | Tier 4 | Stripe (never in Nodbusiness DB) | Managed by Stripe |
@@ -104,46 +106,56 @@ Highest sensitivity — legal, financial, and identity data:
 ## 3. Data Flow Map
 
 ### User Registration Flow
-```
+```text
 User submits signup form
   → HTTPS (TLS) in transit
   → Backend validates input (sanitization)
   → Password hashed with bcrypt (12 rounds minimum)
   → User record written to Supabase PostgreSQL
-  → Verification email sent via Resend
-  → Session token created in Redis (TTL 24h)
-  → Analytics event fired (anonymized user ID, no PII)
+  → Verification code emailed (SMTP today; Resend when RESEND_API_KEY is set)
+  → No session until the email code is verified; then a 15-minute access JWT
+    (held in browser memory) and a 7-day HttpOnly refresh cookie. Redis, when
+    configured, holds only token-revocation entries (Postgres is the fallback)
+  → No product-analytics event (no analytics SDK is integrated)
 ```
 
 ### KYC/Identity Verification Flow
-```
+```text
 User submits ID document
   → Encrypted upload over HTTPS
-  → Document stored in S3 encrypted bucket (server-side AES-256 encryption)
-  → Third-party KYC provider API called (Stripe Identity / Onfido)
-  → Verification result stored (pass/fail + reason) in DB
-  → Document accessible only to compliance officer
-  → Document never stored in main application DB
+  → POST /api/verification/documents (photo or PDF, size-limited)
+  → Stored in a private Supabase Storage bucket (provider encryption at rest)
+  → DB keeps only a private reference ("private:verification/<user>/<file>"),
+    never a public URL
+  → No third-party KYC provider: an admin reviews the files through
+    5-minute signed links and approves or rejects (PUT /api/verification/:id/approve|reject)
+  → Owner and admins only can open the files (backend/routes/verification.ts)
 ```
 
 ### Payment Flow
-```
-User initiates payment
-  → Payment details go directly to Stripe/Chapa (never touch Nodbusiness servers)
-  → Stripe returns payment intent ID
-  → Backend stores: order ID, payment intent ID, amount, currency, status
-  → Card numbers, CVV, bank details: NEVER stored by Nodbusiness
-  → Webhook from Stripe confirms success → order status updated
+```text
+Orders (direct payment, since 2026-10-16)
+  → Buyer pays the seller outside Nodbusiness, using the payment accounts
+    the seller lists (bank / mobile money details are stored and shown to buyers)
+  → Buyer may upload a receipt → private bucket, signed links to buyer and seller only
+  → Seller confirms or rejects → order status updated
+
+Business subscriptions
+  → Card / Chapa details go directly to Stripe or Chapa
+  → Backend stores: plan, amount, currency, provider reference, status
+  → Card numbers and CVV: NEVER stored by Nodbusiness
+  → Signed webhook confirms payment → subscription activated
 ```
 
 ### Message/Chat Flow
-```
+```text
 User sends message
   → WebSocket (Socket.IO) connection
-  → Message stored in DB: sender ID, recipient ID, content (encrypted at rest)
+  → Message stored in DB: sender ID, conversation ID, content (plain text in the
+    database; disk-level encryption by the provider only)
   → Real-time delivery via WebSocket
   → Push notification sent (device token used, message content in notification only if user opts in)
-  → Message history retained for 2 years, then deleted
+  → Message history kept until deleted (no retention job yet — see the table above)
 ```
 
 ---
@@ -175,7 +187,7 @@ User sends message
 
 ### PDPA / Local Laws
 Each country where Nodbusiness operates may have its own data protection law:
-- Ethiopia: Pending data protection legislation — follow GDPR as best practice
+- Ethiopia: personal data protection proclamation enacted in 2024 (number to be confirmed by counsel; see ETHIOPIA_DATA_PROTECTION.md) — follow it, with GDPR as the best-practice baseline
 - UK: UK GDPR (same as EU GDPR post-Brexit)
 - UAE: DIFC Data Protection Law / Federal Decree Law No. 45 of 2021
 - Nigeria: NDPR (Nigerian Data Protection Regulation)
@@ -186,8 +198,8 @@ Each country where Nodbusiness operates may have its own data protection law:
 
 When a user requests access, deletion, or export of their data:
 
-```
-Step 1: Request received via privacy@nodbusiness.com or in-app form
+```text
+Step 1: Request received via the privacy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) or in-app form
 Step 2: Identity verified (user must be logged in or verify via email OTP)
 Step 3: Request logged with timestamp and requester ID
 Step 4: Engineering team pulls data export within 10 business days
@@ -210,7 +222,7 @@ Step 7: Confirmation sent to user within 30 days of original request
 | Low | Single user data misrouted, no malicious actor | 48 hours, user notified directly |
 
 ### Immediate Response Steps
-```
+```text
 Hour 1:
   □ Identify scope (what data, how many users, how long)
   □ Contain the breach (revoke compromised tokens, close vulnerability)
@@ -237,14 +249,14 @@ Nodbusiness shares data with these processors:
 | Processor | Data Shared | Purpose | DPA in Place |
 |-----------|------------|---------|-------------|
 | Supabase (PostgreSQL) | All structured data | Database hosting | Yes (standard terms) |
-| Cloudflare Pages / Vercel | Request logs, session data | Frontend hosting | Yes |
+| Vercel | Request logs, session data | Frontend hosting | Yes |
 | Render | Server logs | Backend hosting | Yes (Render standard) |
-| Stripe | Payment data, identity for KYC | Payment processing | Yes (Stripe standard) |
+| Stripe | Business owner's billing details for USD plans (no Stripe Identity / KYC) | Plan billing | Yes (Stripe standard) |
 | Chapa | Payment data (Africa) | Local payment processing | Review required |
 | Resend | Email addresses | Transactional email | Yes |
 | Sentry | Error logs (may include IDs) | Error monitoring | Yes |
 | OpenAI / Gemini | User query content | AI features | Review required; no PII in prompts |
-| Redis (Upstash) | Session tokens, queue data | Caching + queues | Yes |
+| Redis (Upstash, optional) | Token revocation entries, cache, queue data | Caching + queues | Yes |
 
 **Rule:** Never send PII to a third party without a signed DPA (Data Processing Agreement).
 
@@ -278,4 +290,4 @@ A DPIA is required before launching any feature that:
 
 *Owner: CEO (Phase 1), Data Protection Officer/DPO (Phase 2+)*
 *Review cycle: Annually, or after any major feature launch or data incident*
-*Privacy contact: privacy@nodbusiness.com*
+*Privacy contact: the privacy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

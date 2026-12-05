@@ -52,6 +52,7 @@ Changing an `FF_*` env var in Render triggers a redeploy — it is *not* the fas
 | Flag | Default | Description |
 |------|---------|-------------|
 | `ai_description_gen` | ✅ on (100%) | AI product description generator |
+| `stories` | ✅ on (100%) | Stories (24-hour posts). Off: lists return empty, story actions answer 503, the bar hides; nothing is deleted (`FF_STORIES`) |
 | `ai_chat` | ✅ on (100%) | AI chat assistant |
 | `page_guided_tours` | ❌ off | Opens the page guide by itself on a first visit (never on sign-in, register or password pages). The **Page guide** button works either way. Default off: owner decision 6 Nov 2026 (audit F-031) |
 

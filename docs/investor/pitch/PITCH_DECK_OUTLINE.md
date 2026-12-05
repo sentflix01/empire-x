@@ -1,5 +1,24 @@
 # Nodbusiness — Pitch Deck Outline
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Format:** 10–12 slides. Clear. Visual. No walls of text.
 > **Rule:** Every slide answers one question an investor is thinking.
@@ -35,11 +54,11 @@
 
 **Question investor is thinking:** "What is this company?"
 
-```
+```text
 Content:
   • Company name: Nodbusiness
   • Tagline: "The Global Superapp — Social. Commerce. Services."
-  • Logo (crown icon)
+  • Logo (globe with connected briefcase nodes — brand/BRAND_BOOK.md)
   • Founder name
   • Contact: [email]
   • Date
@@ -57,7 +76,7 @@ Design notes:
 
 **Question investor is thinking:** "Is this a real, painful problem?"
 
-```
+```text
 Content:
   • Headline: "Small businesses worldwide are invisible online"
 
@@ -79,7 +98,7 @@ Key message: The problem is real, large, and painful.
 
 **Question investor is thinking:** "Does this solution actually solve it?"
 
-```
+```text
 Content:
   • Headline: "Nodbusiness — Professional business presence in 10 minutes"
 
@@ -100,7 +119,7 @@ Key message: Simple to build. Easy to discover. Complete for users.
 
 **Question investor is thinking:** "Does this actually work?"
 
-```
+```text
 Content:
   • 3–4 key screenshots showing the product in action:
     1. Showroom builder (business view — creating a professional page)
@@ -119,7 +138,7 @@ Key message: This is real, it's built, and it works.
 
 **Question investor is thinking:** "Is this market big enough to matter?"
 
-```
+```text
 Content:
   • TAM: $24B — Global SMB website builder + marketplace platform market
   • SAM: $1.2B — Africa + diaspora digital tools addressable market
@@ -141,28 +160,25 @@ Key message: Massive market, fast growing, underserved by incumbents.
 
 **Question investor is thinking:** "How does this make money?"
 
-```
+```text
 Content:
-  Headline: "Three revenue streams, all proven in market"
+  Headline: "Simple subscriptions; sellers keep 100% of their sales"
 
-  Stream 1: Subscriptions
-    • Free tier (viral growth engine)
-    • Starter: $19/month
-    • Pro: $49/month  
-    • Business: $99/month
+  Live today: Subscriptions (backend/lib/subscriptionPlans.ts)
+    • No free business tier (unsubscribed drafts are deleted after 3 days)
+    • Normal: ETB 100/month (USD $1 outside Ethiopia)
+    • Premium: ETB 500/month (USD $5)
+    • Pro: ETB 1,000/month (USD $10)
+    • Enterprise: custom
+    • 0% commission: buyers pay sellers directly
 
-  Stream 2: Template Marketplace (Phase 2)
-    • Developers build templates, earn 70% revenue share
-    • Nodbusiness earns 30% of all template revenue
-    • AI-priced: high-demand templates earn more
+  Concepts, not built (label them as roadmap if shown at all):
+    • Template marketplace
+    • Featured placement
 
-  Stream 3: Featured Placement (Phase 2)
-    • Businesses pay for visibility in discovery feed and map
-    • $29–$99/month
+  Visual: Plan table
 
-  Visual: Clean revenue model table or icons for each stream
-
-Key message: Multiple revenue streams, proven SaaS model.
+Key message: One live revenue stream; others are roadmap.
 ```
 
 ---
@@ -171,15 +187,16 @@ Key message: Multiple revenue streams, proven SaaS model.
 
 **Question investor is thinking:** "Is anyone actually using this?"
 
-```
+```text
 Content:
   • Show your best numbers. Be honest about stage.
 
   Pre-launch (current):
-    → "Fully built platform with 28 migrations, 252 backend tests"
+    → "Live demo platform: 92 migrations, 66 backend and 140 frontend test files in CI" (re-count before pitching)
     → "X people on waitlist" (build this before pitching)
-    → "3 provisional patents filed"
-    → "Trademark filed in [country]"
+    → "[N] provisional patents filed": say this only once FILING_TRACKER.md
+      shows them filed; today none are
+    → "Trademark filed in [country]": same rule; today none is filed
     → "LOIs from [X] businesses interested in paying"
 
   After Phase 1 launch:
@@ -199,7 +216,7 @@ Key message: Early but moving fast. Here's the evidence.
 
 **Question investor is thinking:** "Why won't Shopify or Wix just copy this?"
 
-```
+```text
 Content:
   Headline: "Existing solutions don't serve this market"
 
@@ -213,10 +230,10 @@ Content:
     Top-right (high social, high commerce): NODBUSINESS ← only one here
 
   Key differentiators:
-    ✓ The only platform combining social + commerce + showroom builder + tasks
-    ✓ AI-priced template marketplace (patented method)
-    ✓ Built for emerging markets (local payments, local language)
-    ✓ Developer marketplace creates self-sustaining ecosystem
+    ✓ Combines social discovery + direct-order commerce + showroom builder
+    ✓ Built for emerging markets (direct local payment, Amharic UI in progress)
+    ✓ 0% commission: sellers keep their revenue
+    (Template marketplace and patents: concepts only; do not claim them)
 
 Key message: We're not competing — we're creating a new category.
 ```
@@ -227,7 +244,7 @@ Key message: We're not competing — we're creating a new category.
 
 **Question investor is thinking:** "How will you get users and customers?"
 
-```
+```text
 Content:
   Headline: "Phase 1: Network effect engine"
 
@@ -259,7 +276,7 @@ Key message: Organic growth in Phase 1. Paid acquisition scales in Phase 2.
 
 **Question investor is thinking:** "Can this team execute?"
 
-```
+```text
 Content:
   Headline: "The team that built and will scale Nodbusiness"
 
@@ -269,7 +286,7 @@ Content:
     • Logos of notable companies/schools
 
   Key credibility signals:
-    → Technical founder who built the platform (252 tests, 28 migrations)
+    → Technical founder who built the platform (quote current test and migration counts from the repo; 91 migration files on 2026-12-05)
     → Industry experience in tech / business
     → Relevant network in target market
 
@@ -289,7 +306,7 @@ Key message: Right team for this market. Execution already proven.
 
 **Question investor is thinking:** "Do they understand their numbers?"
 
-```
+```text
 Content:
   3-year forecast (simple table):
 
@@ -317,7 +334,7 @@ Key message: Conservative projections, strong unit economics, clear path to $1M 
 
 **Question investor is thinking:** "What do they want from me?"
 
-```
+```text
 Content:
   Headline: "Raising $[X] to reach [milestone]"
 
@@ -337,7 +354,7 @@ Content:
     ✓ 10,000 MAU
     ✓ 500 paid businesses
     ✓ $25,000 MRR
-    ✓ Phase 2 developer marketplace launched
+    ✓ Phase 2 roadmap item chosen (developer marketplace is a concept, not built)
     ✓ Series A ready in 18 months
 
 Key message: Specific amount. Clear milestones. Ready to execute.
@@ -347,7 +364,7 @@ Key message: Specific amount. Clear milestones. Ready to execute.
 
 ## Pitch Deck Design Rules
 
-```
+```text
 ✅ Maximum 12 slides (most investors spend < 3 minutes on a deck)
 ✅ One key message per slide
 ✅ Large visuals, minimal text (< 30 words per slide)

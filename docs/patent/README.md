@@ -1,5 +1,7 @@
 # Nodbusiness — Patent & Intellectual Property Folder
 
+> Last reviewed: 2026-12-05
+
 > **Purpose:** This folder contains every document related to patent strategy,
 > provisional patent drafts, trade secret documentation, and IP protection
 > for the Nodbusiness platform.
@@ -26,7 +28,7 @@
 
 ## Folder Structure
 
-```
+```text
 docs/patent/
 │
 ├── README.md                          ← This file. Overview and index.
@@ -38,7 +40,11 @@ docs/patent/
 ├── provisional/
 │   ├── PATENT_1_AI_PRICING.md         ← Provisional: AI Dynamic Template Pricing
 │   ├── PATENT_2_REVENUE_SHARE.md      ← Provisional: Developer Revenue Share System
-│   └── PATENT_3_DISCOVERY.md         ← Provisional: Social-Commerce Discovery Method
+│   ├── PATENT_3_DISCOVERY.md          ← Provisional: Social-Commerce Discovery Method
+│   └── PATENT_4_SECTION_DATA_BINDING.md ← Provisional: Section Data Binding (the only built invention)
+│
+├── FILING_PACKAGE.md                  ← What to hand the attorney
+├── COMPETITIVE_PATENT_ANALYSIS.md     ← Founder research on competitor patents (not FTO)
 │
 ├── prior_art/
 │   └── PRIOR_ART_SEARCH.md           ← Competitor patent search results
@@ -70,7 +76,7 @@ docs/patent/
 |-------|------|-------|
 | Codebase timestamp (OriginStamp) | TBD | Do this TODAY |
 | Ethiopian trademark filing (EIPA) | TBD | Establishes priority date |
-| Provisional patent filing deadline | Within 12 months of public launch | Critical |
+| Provisional patent filing deadline | US: within the 12-month grace period after the first public disclosure; most other countries: before any public disclosure (absolute novelty). The product is already public, so ask counsel now | Critical |
 | Full utility patent deadline | Within 12 months of provisional | Critical |
 
 ---

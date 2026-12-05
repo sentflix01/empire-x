@@ -2,7 +2,7 @@
 
 > The contractual relationship between Nodbusiness and sellers on the platform.
 > **Status:** Internal draft — requires legal review before publication.
-> **Last updated:** August 2026
+> **Last updated:** 2026-12-05 (Sections 6, 7, 8 and 9 aligned with the 2026-10-16 direct-payment model; the in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. Counsel must review before this draft is published.)
 
 ---
 
@@ -17,7 +17,7 @@ By clicking "Start Selling" or listing your first product, you agree to these te
 ## 2. Seller Eligibility
 
 You may sell on Nodbusiness if:
-- You are 18 or older (or have guardian consent if 16–17 with supervisor)
+- You are 18 or older (canonical age policy: `trust-safety/TRUST_SAFETY_FRAMEWORK.md` §8; there is no minor tier)
 - You have a valid Ethiopian phone number or email address
 - You are selling items you own or have authority to sell
 - Your products comply with the Content Policy and Ethiopian law
@@ -64,37 +64,28 @@ When a buyer places an order, you must:
 
 ## 6. Commission & Fees
 
+> **Changed 2026-10-16** ([platform-model-decisions.md §1](../decisions/platform-model-decisions.md)):
+> the 3% commission and wallet settlement in earlier drafts no longer apply.
+
 | Item | Rate |
 |---|---|
-| **Platform commission** | **Flat 3%** of the total paid order amount |
-| Tiered / subscription discounts | Not currently offered; if introduced they will be published here and in the Seller Handbook before taking effect |
-| Payment processing | Charged by the payment provider (Stripe/Chapa), not by Nodbusiness |
-
-**When commission is collected:**
-- Automatically deducted from your wallet when you mark an order "Completed"
-- Commission is calculated on the **total paid amount** (after discounts, before delivery)
-- For payment failures: no commission charged on failed orders
-- If your wallet balance is insufficient at completion time, the commission is recorded as owed and collected from future balance
+| **Platform commission on orders** | **None (0%).** Nodbusiness takes nothing from customer purchases |
+| **Subscription** | Your Business profile's plan fee (Normal, Premium, Pro or Enterprise), per the Terms of Service Section 4 |
+| Payment processing | Charged by whichever bank, mobile-money or payment provider you use to receive money, not by Nodbusiness |
 
 ---
 
 ## 7. Payments & Payouts
 
-> ⚠️ **Status disclosure (2026-08):** automatic crediting of net proceeds to seller wallets is
-> under development. Until it ships, funds for completed orders are held by the platform and
-> settlement is initiated by Nodbusiness after order completion — no fixed payout SLA is
-> offered during the launch period.
+**Nodbusiness never holds customer funds.** Buyers pay you directly, outside Nodbusiness.
 
 **How you receive payment:**
-1. Buyer pays via Chapa, Stripe, or COD
-2. Order is marked "Completed" and verified
-3. Net proceeds (order total minus 3% commission) are settled to your Nodbusiness wallet by Nodbusiness
-4. You withdraw to your bank account via "Wallet → Withdraw" — requests are reviewed and processed within 1–3 business days
+1. You add your own payment accounts (bank, mobile money) to your Business profile; buyers see them at checkout
+2. The buyer pays you directly and may report the payment with a reference and receipt
+3. You confirm in Nodbusiness that the money arrived; only you can mark an order paid
+4. Orders you do not confirm within 7 days expire
 
-**Platform may hold payment when:**
-- A buyer has opened a dispute
-- Fraud investigation is in progress
-- Your account has unresolved violations
+There are no Nodbusiness payouts, wallet credits or withdrawal steps for order money.
 
 ---
 
@@ -108,7 +99,7 @@ When a buyer places an order, you must:
 **Platform's role:**
 - When a buyer opens a return request, you have 3 days to respond
 - If no response, admin may automatically approve refund
-- Approved refunds are deducted from your wallet balance
+- You refund the buyer directly, through the same channel the buyer paid you; Nodbusiness does not move refund money
 
 **Your protection:**
 - You may reject unreasonable return requests with explanation
@@ -122,7 +113,7 @@ When a buyer places an order, you must:
 You may not:
 - List the same product multiple times to inflate search results
 - Use fake reviews or pay for reviews
-- Accept payment outside the platform to avoid commission (platform ban)
+- Mark an order paid before you have received the money, or ask a buyer to pay an account that is not listed on your Business profile
 - Share buyer personal data with third parties
 - Post competitor links or redirect buyers to other platforms
 - Create multiple seller accounts
@@ -141,7 +132,7 @@ You may not:
 ## 11. Tax Obligations
 
 You are responsible for:
-- Declaring income from Nodbusiness sales to the Ethiopian Revenue and Customs Authority (ERCA)
+- Declaring income from Nodbusiness sales to the Ministry of Revenues (which replaced ERCA in 2018; counsel to confirm)
 - Collecting and remitting VAT if your annual sales exceed the VAT registration threshold
 - Nodbusiness will provide transaction records on request for tax reporting
 

@@ -1,5 +1,7 @@
 # Error States — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Categories of Errors
 
 ### 1. API / Network Errors
@@ -35,7 +37,7 @@ Token expired, unauthorized, banned account.
 ## Target: Error State Standards
 
 ### API Error Pattern
-```
+```text
 [Error Icon]
 [Clear Title]         ← "Couldn't load your feed"
 [Human Description]   ← "Check your connection and try again."

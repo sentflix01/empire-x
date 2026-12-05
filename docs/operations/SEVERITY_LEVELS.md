@@ -3,7 +3,7 @@
 > **Single source of truth for incident severity, response SLAs, escalation, and communication.**
 > `RUNBOOKS.md`, `INCIDENT_RESPONSE.md`, `ON_CALL.md`, and `MONITORING.md` must reference this
 > document — never redefine severity locally.
-> Last updated: 2026-08-23
+> Last updated: 2026-12-05
 
 ---
 
@@ -56,7 +56,7 @@ apply, take the higher one.
 
 ## Escalation chain
 
-```
+```text
 On-call engineer ──(15 min no progress, SEV-1/2)──▶ CEO
                     (data breach suspected) ──────▶ CEO + legal review of notification duties
                     (payment provider issue) ─────▶ Stripe / Chapa support + status page check first

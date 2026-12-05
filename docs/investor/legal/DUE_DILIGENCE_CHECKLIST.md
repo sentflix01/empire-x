@@ -1,5 +1,24 @@
 # Nodbusiness — Due Diligence Checklist
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Purpose:** Every document an investor will request before closing.
 > Prepare all of these BEFORE you start fundraising so you can close fast.
@@ -47,7 +66,7 @@ folder (Google Drive or Dropbox) organized clearly.
 
 ## How to Organize Your Data Room
 
-```
+```text
 Nodbusiness Data Room/
 │
 ├── 01_Company/
@@ -180,7 +199,7 @@ Nodbusiness Data Room/
 - [ ] Developer Agreement (for marketplace — even if not live yet)
 - [ ] Seller Agreement
 - [ ] Any existing customer contracts (signed)
-- [ ] Proof of compliance: GDPR data deletion capability, cookie consent
+- [ ] Proof of compliance: GDPR data export and deletion (`GET /api/auth/me/export`, `DELETE /api/auth/me`); no cookie banner is needed while only essential cookies are set (`legal/COOKIE_POLICY.md`)
 - [ ] List of any pending litigation or disputes (even small ones)
 
 ### Previous Financing
@@ -194,7 +213,7 @@ Nodbusiness Data Room/
 ## Common Due Diligence Questions Investors Ask
 
 ### About the Market
-```
+```text
 Q: How did you calculate your TAM?
 A: Cite sources. Use bottom-up analysis. "X million businesses × $Y average spend."
 
@@ -208,26 +227,27 @@ A: Small business owner with 1–50 employees, selling physical goods or service
 ```
 
 ### About the Product
-```
+```text
 Q: What is your unfair advantage?
 A: Three-layer answer:
    1. We are the only platform combining social + showroom + commerce in one
-   2. AI-priced template marketplace (patented method) — novel and defensible
-   3. We built this — fully functional platform with 252 tests and 0 TS errors
+   2. Direct buyer-to-seller payments with 0% commission — no platform fees on sales
+   3. We built this — a working platform with backend, frontend and Playwright test
+      suites run in CI (quote current counts from the repo, not from this file)
 
 Q: How defensible is this?
 A: Network effects: Each business brings customers. Each customer discovers businesses.
-   Data moat: AI pricing improves with more transaction data.
-   Patents: 3 provisional applications filed.
-   Developer ecosystem: 50+ developers will be invested in our success by Phase 2.
+   Data moat: discovery ranking can improve with engagement data (not tuned yet).
+   Patents: none filed (FILING_TRACKER.md); four concepts are drafted.
+   (Do not claim a template marketplace or developer ecosystem: neither exists.)
 
 Q: What's the biggest technical risk?
 A: Scale — we're on Render + Vercel + Supabase which is sufficient for early stage but may need upgrading at 100K+ users.
-   Mitigation: Architecture is cloud-agnostic. All data is external (Supabase, R2, Upstash) so we can migrate compute (Render → AWS/GCP) with zero data loss.
+   Mitigation: Architecture is cloud-agnostic. All data is in external services (Supabase database and Storage; Upstash Redis when configured) so we can migrate compute (Render → AWS/GCP) with zero data loss.
 ```
 
 ### About the Team
-```
+```text
 Q: Why are you the right person to build this?
 A: Be specific. What experience, connections, or knowledge do you have that
    another founder would not? Don't be generic.
@@ -241,7 +261,7 @@ A: [Honest answer about team history]
 ```
 
 ### About the Business Model
-```
+```text
 Q: What is your CAC?
 A: Currently $0 (organic only). Business-led growth — each business brings customers.
    Phase 2 paid CAC target: $30/business based on comparable platforms.
@@ -254,11 +274,11 @@ Q: What happens if a large competitor (Shopify/Meta) copies you?
 A: They would need to: (1) add a social feed to their commerce tool
    OR (2) add commerce to their social platform.
    Both are architecture changes requiring years. We'll have network effects
-   and a data moat before either happens. We also have 3 patents pending.
+   and a data moat before either happens. Patent applications are planned but not yet filed.
 ```
 
 ### About Financials
-```
+```text
 Q: How long does $1M last you?
 A: 46 months at our current burn ($21,500/month at full team).
    At Month 18 we should hit $25K MRR — approaching break-even.
@@ -272,17 +292,19 @@ Q: Why this valuation?
 A: Comparable seed rounds in African SaaS: $2M–$8M pre-money.
    We are at the lower end because we have no revenue yet.
    But: We have a fully built platform (saves 18+ months dev time = $300K+ value)
-   + 3 patents pending + trademark filed. $4M is conservative.
+   (patents and trademark not yet filed). $4M is conservative.
 ```
 
 ---
 
 ## Data Room Tips
 
-```
+```text
 1. Use numbered folders (01_, 02_) so files appear in logical order
 2. Name files clearly: "Cap_Table_Nodbusiness_2026-08-15.xlsx" not "final.xlsx"
-3. Use Google Drive with "Anyone with link can view" (not edit)
+3. Share with named people only (Google Drive "Restricted" + each investor's email, view-only,
+   with an access expiry and download/print disabled) or use a data-room tool. Never use
+   "Anyone with the link": a forwarded link reaches people who never signed the NDA
 4. Send the data room link ONLY after NDA is signed
 5. Track who accesses what (Google Drive tracks views)
 6. Remove access immediately if deal falls through

@@ -41,24 +41,28 @@ Every component should satisfy all of these:
 
 ## File Structure
 
-```
-components/
-├── layout/
-│   └── AppLayout.tsx        ← Main authenticated layout (sidebar, header, socket)
-├── feed/                    ← Post cards, feed list
-├── product/                 ← Product cards, product form
-├── profile/                 ← Profile header, avatar, ticker
-├── showroom/                ← Showroom builder, section editor
-├── checkout/                ← Cart, checkout form, order summary
-├── messaging/               ← Conversation list, message bubbles
-├── map/                     ← Leaflet map wrapper, pin clusters, ProfilePeek
-├── tasks/                   ← Task cards, bid form, task calendar
-├── analytics/               ← Charts, stats cards
-├── promo/                   ← PromoVideo (loops), PromoGuide (full guide): wordless how-it-works clips (lib/promoAssets.ts)
-├── settings/                ← Profile edit, password change
-├── ui/                      ← shadcn/ui components (Button, Input, Dialog…)
-└── [SharedComponents].tsx   ← AiAssistant, PushPermissionBanner, ProtectedRoute
-```
+Grouping rule: one folder per feature area; `ui/` holds shadcn/ui primitives;
+app-wide pieces sit at the top level. Folders as of 2026-12-05 (re-list with
+`ls frontend-next/components`):
+
+| Folder | Holds |
+|---|---|
+| `layout/` | `AppLayout.tsx` (sidebar, header, socket) and navigation |
+| `feed/`, `suggestions/`, `friends/` | Posts, stories, feed lists, follow suggestions, friends |
+| `product/`, `products/`, `marketplace/` | Product forms, barcode scanner, marketplace product cards |
+| `checkout/`, `orders/`, `rooms/` | Cart and checkout, request pricing and business rating prompts, room booking |
+| `business/`, `showroom/`, `subscription/` | Business type picker, showroom builder/sections, tier gates and upgrade prompts |
+| `profile/`, `settings/`, `auth/` | Profile header/avatar/ticker, settings, MFA challenge and sign-in prompts |
+| `messaging/` | Conversations and message bubbles |
+| `map/` | Leaflet map, clusters, ProfilePeek |
+| `analytics/`, `devops/` | Seller charts and stats; DevOps Ops Copilot |
+| `ai/` | AI assistant markdown rendering |
+| `landing/`, `brand/`, `promo/`, `seo/` | Landing page and demo button, logo and brand videos, promo videos and guide (`lib/promoAssets.ts`), JSON-LD |
+| `i18n/`, `pwa/` | Language picker; service-worker registration |
+| `ui/` | shadcn/ui components (Button, Input, Dialog…) |
+| top level | `AiAssistant`, `ProtectedRoute`, `PushPermissionBanner`, `ErrorBoundary`, `PageGuide`, … |
+
+There is no `tasks/` folder (tasks and gigs are not built).
 
 ---
 
@@ -93,9 +97,15 @@ Never put server data in React context. Use TanStack Query for anything fetched 
 
 ```tsx
 // In a Server Component — preferred for initial page data
-async function ProductPage({ params }) {
-  const product = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/products/${params.id}`)
-  return <ProductDetail product={product} />
+// Next.js 16: params is a Promise
+import { notFound } from 'next/navigation';
+
+export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/products/${id}`);
+  if (!res.ok) notFound();
+  const product = await res.json();
+  return <ProductDetail product={product} />;
 }
 
 // In a Client Component — for dynamic/user-specific data
@@ -103,6 +113,7 @@ async function ProductPage({ params }) {
 function MyOrders() {
   const { data: orders, isLoading } = useQuery({
     queryKey: ['orders'],
+    // import { entities } from '@/lib/api/entities';
     queryFn: () => entities.Order.filter({ buyer_id: user.id }),
   })
   if (isLoading) return <Skeleton />
@@ -118,7 +129,7 @@ function MyOrders() {
 |---|---|---|
 | Component files | PascalCase | `ProductCard.tsx` |
 | Page files | `page.tsx` (App Router) | `app/(app)/marketplace/page.tsx` |
-| Hook files | camelCase prefixed `use-` | `use-debounce.ts` |
+| Hook files | camelCase `useX` | `useCollapse.ts` (`use-debounce.ts`, `use-mobile.tsx` are shadcn/ui generator output; don't add new kebab-case hooks) |
 | Context files | PascalCase + Context suffix | `AuthContext.tsx` |
 | Utility files | camelCase | `generateInvoice.ts` |
 | CSS classes | Tailwind utilities only | No custom CSS unless truly necessary |

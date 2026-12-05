@@ -1,12 +1,14 @@
 # Order Management — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Routes
 - Buyer: `/orders` (list) + `/orders/[id]` (detail)
 - Seller: within analytics or orders tab
 
 ## Order States & Transitions
 
-```
+```text
 pending → paid → processing → completed
                             ↘ cancelled
        → payment_failed

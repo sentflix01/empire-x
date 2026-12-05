@@ -1,8 +1,10 @@
 # Nodbusiness — Prior Art Search
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** CONFIDENTIAL
 > **Purpose:** Document the results of prior art searches for each of the
-> three Nodbusiness patent applications. This is required before filing and
+> four Nodbusiness patent applications. This is required before filing and
 > helps the patent attorney write stronger, differentiated claims.
 > **Status:** IN PROGRESS — Complete with attorney before filing
 
@@ -39,7 +41,7 @@ wasting $10,000–50,000 on an application that will be rejected.
 
 Search these databases:
 - **Google Patents:** patents.google.com (free, comprehensive)
-- **USPTO Patent Full-Text:** patft.uspto.gov (free, US patents)
+- **USPTO Patent Public Search:** ppubs.uspto.gov (free; replaced PatFT in 2022)
 - **Espacenet (EPO):** worldwide.espacenet.com (free, international)
 - **WIPO PatentScope:** patentscope.wipo.int (free, PCT applications)
 
@@ -48,7 +50,7 @@ Search these databases:
 ## Patent 1 — AI Dynamic Template Pricing Method
 
 ### Search Terms Used
-```
+```text
 "template pricing algorithm"
 "dynamic pricing marketplace templates"
 "demand-based pricing digital goods"
@@ -82,14 +84,14 @@ for products (Amazon), airline tickets, and hotel rooms, but not for
 marketplace templates where the developer defines a price range and the
 platform adjusts within it based on quality and demand.
 
-**Risk level:** LOW — Proceed with provisional filing.
+**Risk level:** UNKNOWN — the patent search table above is still a placeholder; rate after the search.
 
 ---
 
 ## Patent 2 — Developer Revenue Share Quality-Adjustment System
 
 ### Search Terms Used
-```
+```text
 "revenue share quality score developer"
 "dynamic revenue split marketplace"
 "quality-adjusted revenue distribution"
@@ -107,7 +109,7 @@ platform adjusts within it based on quality and demand.
 ### Known Products (Non-Patent Prior Art)
 | Platform | Revenue Model | Difference from P2 |
 |----------|--------------|-------------------|
-| Apple App Store | Fixed 70% / 85% (>$1M) split | Quality score does NOT change the percentage |
+| Apple App Store | Fixed 70% / 85% split (85% for Small Business Program developers earning under $1M, and for subscriptions after year one) | Quality score does NOT change the percentage |
 | Google Play Store | Fixed 70% split | No quality adjustment |
 | Shopify App Store | Fixed 80% developer | No quality adjustment |
 | Epic Games Store | Fixed 88% developer | No quality adjustment |
@@ -122,14 +124,14 @@ All known platforms use either:
 No known platform adjusts revenue share based on template/product quality metrics
 (ratings, accessibility, performance). This appears genuinely novel.
 
-**Risk level:** LOW — Proceed with provisional filing.
+**Risk level:** UNKNOWN — the patent search table above is still a placeholder; rate after the search.
 
 ---
 
 ## Patent 3 — Social-Commerce Showroom Discovery Method
 
 ### Search Terms Used
-```
+```text
 "business discovery social graph proximity"
 "unified discovery score social commerce"
 "showroom ranking algorithm social signals"
@@ -141,8 +143,8 @@ No known platform adjusts revenue share based on template/product quality metric
 
 | Patent / Publication | Assignee | Filed | Key Claims | Distinguishes from P3? |
 |---------------------|----------|-------|-----------|----------------------|
-| US10,867,119 (Facebook) | Meta Platforms | 2018 | Social content ranking | Social only, no proximity or category taxonomy |
-| US9,483,557 (Google) | Google LLC | 2013 | Local search ranking | Geographic only, no social graph integration |
+| [US10,867,119](https://patents.google.com/patent/US10867119B1) (Facebook; title and assignee need verification) | Meta Platforms | 2018 | Social content ranking | Social only, no proximity or category taxonomy |
+| [US9,483,557](https://patents.google.com/patent/US9483557B2) (Google; title and assignee need verification) | Google LLC | 2013 | Local search ranking | Geographic only, no social graph integration |
 | [Search and fill in] | | | | |
 
 ### Known Products (Non-Patent Prior Art)
@@ -176,7 +178,7 @@ and the trending velocity signal. Avoid broad claims about "social + location."
 > Added 2026-08-23 with **actual search results** (web research; formal attorney search still required).
 
 ### Search Terms Used
-```
+```text
 "no-code UI creation multi-tenant extensible data schema"
 "website builder external API data binding section"
 "visual design system layout signature semantic composition" (Wix)
@@ -191,7 +193,7 @@ and the trending velocity signal. Avoid broad claims about "social + location."
 | US9747258B2 | Wix.com | 2014/granted | Layout signatures; semantically-similar visually-diverse alternative layouts over Wix's own component system | Yes — internal data only; no external endpoints, no credential vault, no security gateway |
 | US11874813B2 | Wix.com | granted | Visual design system: semantic analysis of business info to generate/match layouts | Same scope limitation (platform-internal components) |
 | US10685080B2 | Wix.com | granted | Questionnaire-driven AI site generation from business-industry data | Generation flow, not tenant-registered live external data binding |
-| US12596558B2 | (enterprise SaaS) | 2026-granted priority era | No-code tenant UI pages binding components to fields of a schema in the platform's own multi-tenant datastore | Yes — binding target is platform datastore; no external HTTP sources, no SSRF gateway/quota/health records |
+| [US12596558B2](https://patents.google.com/patent/US12596558B2) (needs verification) | (enterprise SaaS) | 2026-granted priority era | No-code tenant UI pages binding components to fields of a schema in the platform's own multi-tenant datastore | Yes — binding target is platform datastore; no external HTTP sources, no SSRF gateway/quota/health records |
 | US20110161991A1 | (HP) | 2011 pub. | Developer-configured controller aggregating multiple API responses into page templates | Developer-coded, not tenant no-code; no encrypted per-tenant credentials, no private-range blocklist/redirect rejection, no per-section quota/cache/health telemetry |
 | US11853271B2 | Salesforce-scale vendor | granted | Declarative source→target object field mapping for data ingestion | Data-lake ingestion model, not visual page sections rendered live through a secured egress gateway |
 
@@ -216,7 +218,7 @@ on the gateway+vault+telemetry pipeline rather than on "building pages without c
 
 ## Next Steps for Prior Art Search
 
-- [ ] Complete Google Patents search for each of the three inventions
+- [ ] Complete Google Patents search for each of the four inventions
 - [ ] Fill in the search results tables above
 - [ ] Share this document with patent attorney before drafting claims
 - [ ] Attorney will conduct professional prior art search (PATRIX, Derwent)

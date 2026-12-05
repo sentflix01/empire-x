@@ -1,7 +1,7 @@
 # Nodbusiness — API Versioning Strategy
 
 > How we evolve the API without breaking clients.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -31,7 +31,7 @@ Every response includes an `API-Version: 1` header.
 ## Versioning Strategy: URL Path Versioning
 
 When breaking changes are needed, introduce a new version:
-```
+```text
 /api/v1/products  ← new version
 /api/products     ← legacy (maintained for backward compatibility)
 ```
@@ -55,11 +55,12 @@ Do NOT version for:
 
 ## Versioning in Code
 
-```javascript
-// backend/middleware/apiVersion.ts
-// Current: sets API-Version header on all responses
+Today `backend/middleware/apiVersion.ts` only sets the `API-Version: 1` header
+on every response; there is no `/api/v2`.
 
-// Future: route-level versioning
+```ts
+// Illustrative only — these modules do not exist yet.
+// backend/index.ts, if a v2 is ever introduced:
 app.use('/api/v2', require('./routes/v2'));
 app.use('/api', require('./routes/v1')); // legacy
 ```
@@ -83,6 +84,26 @@ Every API change must be documented:
 ```markdown
 ## API Changelog
 
+The `API-Version` header stays `1`; these entries track additive changes and
+retirements within v1. For the full current list, see
+`docs/backend/API_REFERENCE.md` / `openapi.json` (generated).
+
+### v1.3.0 (October–December 2026)
+**New endpoints:**
+- `/api/auth/mfa/status`, `/setup`, `/enable`, `/disable`, `/recovery-codes` — TOTP MFA
+- `GET /api/auth/me/export`, `DELETE /api/auth/me` — data export and account deletion (anonymises)
+- `/api/direct-orders/*` — direct orders paid to the seller: create, report payment (receipt upload), seller `confirm-payment` / `reject-payment`, payment links by token, private receipts
+- `/api/subscriptions/quote`, `/checkout`, `/webhook/chapa`, `/payments/*` — ETB plan billing through Chapa (USD stays on Stripe)
+- `/api/business-api-keys`, `/api/business-webhooks` — business API keys and outgoing webhooks (Premium and above)
+- `POST /api/moderation/report`; admin `GET` / `PUT /api/moderation/reports`
+
+**Retired (now return 410 `PLATFORM_COLLECTION_RETIRED`):**
+- `POST /api/orders/checkout/session`, `POST /api/orders/checkout/chapa` — buyers pay sellers directly
+- Wallet top-up, debit, refund and top-up confirmation routes (`GET /api/wallet/me` and `POST /api/wallet/withdraw` remain)
+
+**Changed:**
+- Commission routes report `rate: 0` (no commission is collected)
+
 ### v1.2.0 (August 2026)
 **New endpoints:**
 - `GET /api/orders/session/:sessionId` — fetch orders by Stripe session
@@ -96,7 +117,7 @@ Every API change must be documented:
   `orders_pending`, `new_users_today`, `banned_users` fields
 - `GET /api/posts` — adds `following=true` filter
 - `POST /api/orders/checkout/session` — `success_url` now points to `/orders/success`
-- `POST /api/coupons/:id/toggle` — new endpoint to activate/pause coupon
+- `PATCH /api/coupons/:id/toggle` — new endpoint to activate/pause coupon
 
 ### v1.1.0 (July 2026)
 - `parent_id` added to comments (threaded replies)

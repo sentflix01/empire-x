@@ -1,5 +1,18 @@
 # Nodbusiness — Fraud Prevention Playbook
 
+> Last reviewed: 2026-12-05
+
+> **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
+> routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
+> resend-OTP and forgot-password 5), account lockout after 5 failed logins for 15 minutes,
+> a common-password blocklist, optional TOTP MFA, email verification, manual seller
+> verification by admins, user reports and admin suspension. **Not built:** CAPTCHA/hCaptcha,
+> proof-of-work, device fingerprinting (FingerprintJS), HaveIBeenPwned checks, phone
+> verification, honeypot fields, progressive lockout tiers, impossible-travel detection, ML
+> models and their serving stack, and sanctions/PEP screening. Wallet KYC and withdrawal
+> gates refer to the retired wallet (2026-10-16). Unchecked boxes and model descriptions
+> below are plans, not controls.
+
 > **How Nodbusiness detects, prevents, and responds to fraud across the marketplace, payments, and identity systems.**
 > Fraud prevention is a revenue protection function as much as a safety one — every dollar of fraud costs the platform trust, money, and regulatory exposure.
 
@@ -55,7 +68,7 @@ Understanding the likelihood and impact of each fraud type:
 **What it is:** Fraudsters use stolen card lists and test tiny charges ($0.01–$1.00) on platforms to validate which cards are live.
 
 **Prevention:**
-```
+```text
 □ Rate limit payment attempts: max 3 failed cards per account per hour
 □ Max 5 payment attempts per 10 minutes per IP address
 □ CAPTCHA after 2 failed payment attempts
@@ -67,7 +80,7 @@ Understanding the likelihood and impact of each fraud type:
 **What it is:** Fraudsters use stolen payment cards to purchase goods/services.
 
 **Prevention:**
-```
+```text
 □ Stripe Radar ML (Machine Learning) fraud scoring on every transaction
 □ 3DS (3D Secure) required on transactions over $100 (adds extra authentication step)
 □ AVS (Address Verification System) check enabled
@@ -79,7 +92,7 @@ Understanding the likelihood and impact of each fraud type:
 ```
 
 ### High-Risk Transaction Signals (auto-hold for review)
-```
+```text
 □ New account (< 7 days old) + first purchase > $200
 □ Same IP used by > 3 different cards in 24 hours
 □ Shipping address changed after payment
@@ -96,27 +109,28 @@ Understanding the likelihood and impact of each fraud type:
 
 ### Seller Fraud (non-delivery, fake goods)
 
-**New Seller Controls:**
-```
-Phase 1 — Probationary (first 30 days or < 10 orders):
-  → Payouts held for 7 days after delivery confirmation
-  → Maximum order value capped at $500
-  → Cannot use "featured" listings
-  → Manually reviewed if any dispute filed
+**New Seller Controls** (rewritten 2026-12-05 for the non-custodial model):
 
-Phase 2 — Standard (10–100 completed orders, < 1% dispute rate):
-  → Standard 3-day payout hold
-  → No order value cap
-  → Eligible for featured listings
+Nodbusiness never holds buyer money (decision 2026-10-16): buyers pay sellers
+directly, so payout holds and fund releases are **not possible**. Seller risk
+is managed with information and account actions instead:
 
-Phase 3 — Trusted (100+ orders, < 0.5% dispute rate, verified identity):
-  → 1-day payout hold
-  → Priority listing in search
-  → Verified badge
+```text
+Available today:
+  → Business subscription required to publish (paid through Chapa/Stripe)
+  → Optional identity verification badge (manual admin review)
+  → Buyer reviews tied to completed orders (business_reviews)
+  → Payment receipts uploaded by buyers; the seller must confirm payment
+  → Reports by buyers → admin review → warn, suspend or ban
+
+Planned:
+  → Show seller age, order count and review score on checkout
+  → Flag new sellers with many reported or unconfirmed orders for review
+  → Limit visibility of new, unverified sellers in discovery
 ```
 
 **Listing Fraud Detection:**
-```
+```text
 □ Image reverse-search to detect stolen product photos
 □ Price anomaly detection (same product listed at 80% below market average → flag)
 □ Duplicate listing detection (same seller, same product listed multiple times)
@@ -126,22 +140,20 @@ Phase 3 — Trusted (100+ orders, < 0.5% dispute rate, verified identity):
 
 ### Buyer Fraud (chargeback abuse)
 
-**Friendly Fraud (buyer receives goods but files chargeback):**
-```
+**Buyer fraud with direct payments** (rewritten 2026-12-05):
+```text
+Main risk: a buyer claims to have paid ("I've paid", fake receipt).
 Prevention:
-  □ Delivery confirmation required before funds released to seller
-  □ Photo confirmation on delivery (for high-value items)
-  □ Dispute window: buyer has 7 days after delivery to raise issue
-  □ After 7 days, funds auto-release to seller — harder for chargeback to succeed
-
-Response to chargeback:
-  □ Gather evidence: order record, delivery confirmation, communication history
-  □ Submit evidence to Stripe within dispute window (typically 7 days)
-  □ If buyer wins chargebacks > 3 times: account suspended pending review
+  □ An order becomes "paid" only when the SELLER confirms the money arrived
+  □ Sellers can reject a reported payment (order returns to awaiting payment)
+  □ Unpaid orders expire after 7 days
+  □ Sellers report buyers who send fake receipts → admin review, ban
+Chargebacks: none on orders (no card payments to Nodbusiness). Subscription
+chargebacks are handled with Stripe/Chapa evidence as usual.
 ```
 
 **Chargeback Rate Monitoring:**
-```
+```text
 Target: < 0.5% of GMV (Stripe will review accounts at 0.8%+, close at 1%)
 Alert threshold: 0.4% — triggers internal review
 Action at 0.6%: Increase review holds, tighten new seller controls
@@ -156,30 +168,30 @@ Action at 0.8%: Contact Stripe, implement emergency controls
 **What it is:** A fraudster gains access to a legitimate user's account.
 
 **Prevention:**
-```
+```text
 □ MFA (Multi-Factor Authentication) available (encourage, eventually require for sellers)
 □ Login anomaly detection: new device + new location → OTP (One-Time Password) challenge
 □ Impossible travel detection: login from two countries within 2 hours → lock + verify
 □ Password breach detection: check against HaveIBeenPwned API on login
 □ Session invalidation: all sessions invalidated on password change
 □ Email confirmation required for: password change, email change, withdrawal request
-□ Rate limit: max 10 login attempts per hour per IP
+✅ Rate limit: 20 login attempts per 15 min per IP (production), plus a 5-failure, 15-minute account lockout
 □ Progressive lockout: 15 min, 1 hour, 24 hours, permanent (with human review)
 ```
 
 **Response to Confirmed ATO:**
-```
+```text
 Step 1: Lock account immediately
 Step 2: Invalidate all active sessions and API tokens
 Step 3: Send email to account's registered email with verification link
-Step 4: Hold any pending payouts for 72 hours
+Step 4: Unpublish the account's showrooms and pause new orders (no funds are held)
 Step 5: Internal review of all transactions since estimated takeover time
-Step 6: If transactions were fraudulent: initiate refunds, notify affected parties
+Step 6: If orders were fraudulent: notify affected buyers and sellers so they can settle refunds directly
 Step 7: User re-verifies identity before account restored
 ```
 
 ### Fake Account Creation
-```
+```text
 □ Email verification required before any action
 □ Phone number verification required before selling
 □ Device fingerprinting to detect same device registering multiple accounts
@@ -190,7 +202,7 @@ Step 7: User re-verifies identity before account restored
 ```
 
 ### Multi-Accounting
-```
+```text
 Indicators:
   → Same device ID used by multiple accounts
   → Same bank account linked to multiple seller accounts
@@ -207,7 +219,7 @@ Policy:
 ## 5. Review Fraud Prevention
 
 ### Fake Review Detection
-```
+```text
 Signals of fake reviews:
   □ Reviewer has never purchased from the seller
   □ Reviewer account < 7 days old
@@ -226,7 +238,7 @@ Actions:
 ### Review Bombing
 **What it is:** A coordinated campaign to give a seller/business many negative reviews quickly.
 
-```
+```yaml
 Detection: > 5 negative reviews in 24 hours from accounts with no prior interaction with seller
 Action: Auto-suspend new reviews, manually review all flagged reviews
 Outcome: Remove coordinated fake negatives; keep legitimate negatives
@@ -236,7 +248,7 @@ Outcome: Remove coordinated fake negatives; keep legitimate negatives
 
 ## 6. Promotional / Coupon Fraud
 
-```
+```text
 Coupon abuse prevention:
   □ One coupon per email address per promotion
   □ One coupon per payment method per promotion
@@ -256,7 +268,7 @@ Referral fraud prevention:
 ## 7. Fraud Response Playbook
 
 ### When Fraud Is Detected
-```
+```text
 Minute 0–5:
   → Automated system flags or blocks transaction/account
   → Ticket created in fraud queue
@@ -301,4 +313,4 @@ Track these metrics weekly:
 
 *Owner: CEO / Head of T&S (Phase 1), Dedicated Fraud team (Phase 2+)*
 *Review cycle: Monthly metrics review; policy updated quarterly*
-*Fraud incidents: fraud@nodbusiness.com*
+*Fraud incidents: the fraud contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

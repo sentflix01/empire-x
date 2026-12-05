@@ -1,7 +1,13 @@
 # Nodbusiness — Patent Strategy
 
 > **Classification:** Confidential — Internal Use Only
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+>
+> **⚠ Internal conflict, owner to resolve with counsel:** the Phase 1 timeline below files
+> three provisionals with Patent 1 "most critical", while §2.5 says to file Patents 4 and 3
+> first and keep the unbuilt Patents 1–2 undisclosed. §4 says to file before any investor
+> pitch, but the deck already presents these inventions; nothing is filed. Follow §2.5 and
+> hold investor disclosure of unfiled inventions until counsel advises.
 
 ---
 
@@ -146,7 +152,7 @@ A provisional patent application:
 - Does NOT require claims (just a description)
 - Easier and faster to draft than a full application
 
-```
+```text
 Cost estimate for 3 provisionals (with attorney):
   → Attorney drafting: $1,500–3,000 each
   → USPTO fees: $320 each (micro entity rate)
@@ -168,7 +174,7 @@ Within 12 months of the provisional filing:
 - Claims define the exact scope of your protection
 - Requires a registered patent attorney (USPTO requires this)
 
-```
+```text
 Cost estimate for 3 full utility patents:
   → Attorney: $8,000–15,000 each
   → USPTO fees: $1,600–3,000 each
@@ -241,7 +247,7 @@ Search these databases quarterly for new filings in your space:
 
 ## 7. Timeline and Milestones
 
-```
+```text
 TODAY:
   □ Timestamp codebase on OriginStamp (establishes creation date)
   □ Document all three inventions in this folder (in /provisional/)

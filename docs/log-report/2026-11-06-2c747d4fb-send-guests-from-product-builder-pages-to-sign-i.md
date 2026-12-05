@@ -11,8 +11,6 @@ Bugfix work implementing: **send guests from product builder pages to sign-in (F
 The public /products/ prefix also matched /products/create, /products/edit
 and /products/scan. List them as auth-only; product detail pages stay
 public.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

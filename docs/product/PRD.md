@@ -156,9 +156,38 @@ Stripe requires international cards. Most Ethiopian users pay with Telebirr, CBE
 
 ### Technical Notes
 - Chapa API: https://developer.chapa.co
-- Route already scaffolded in `backend/routes/orders.js` (`POST /api/orders/checkout/chapa`)
+- Route already scaffolded in `backend/routes/orders.ts` (`POST /api/orders/checkout/chapa`, now retired: 410 `PLATFORM_COLLECTION_RETIRED`)
 - Feature flag: `chapa_payments`
 - New env vars: `CHAPA_SECRET_KEY`
+
+---
+
+## PRD-005: Business Analytics Dashboard (Planned)
+
+**Status:** Draft  
+**Target phase:** Phase 2
+
+### Problem
+Business owners have no visibility into how their showroom and products are performing. They can't make data-driven decisions.
+
+### Goals
+- Sellers can see their revenue, order volume, and product views in one dashboard
+- Dashboard data is < 1 hour delayed
+
+### Non-Goals
+- Cohort analysis
+- Funnel visualization (Phase 3)
+- Export to CSV in Phase 1
+
+### User Stories
+- As a seller, I want to see my monthly revenue and order count, so I can track my business growth
+- As a seller, I want to see which products get the most views, so I know what to promote
+
+### Technical Notes
+- New page: `/analytics`
+- Queries: aggregate from `orders`, `products` (view_count), `showrooms` (view_count)
+- Charts: Recharts (already installed)
+- Consider caching aggregate queries in Redis (invalidate on new order)
 
 ---
 
@@ -195,30 +224,3 @@ Ethiopians regularly collect money together for birthdays, weddings, trips, and 
 - Define a measurable pilot goal and safety/reconciliation criteria before approving a future phase.
 
 ---
-
-## PRD-005: Business Analytics Dashboard (Planned)
-
-**Status:** Draft  
-**Target phase:** Phase 2
-
-### Problem
-Business owners have no visibility into how their showroom and products are performing. They can't make data-driven decisions.
-
-### Goals
-- Sellers can see their revenue, order volume, and product views in one dashboard
-- Dashboard data is < 1 hour delayed
-
-### Non-Goals
-- Cohort analysis
-- Funnel visualization (Phase 3)
-- Export to CSV in Phase 1
-
-### User Stories
-- As a seller, I want to see my monthly revenue and order count, so I can track my business growth
-- As a seller, I want to see which products get the most views, so I know what to promote
-
-### Technical Notes
-- New page: `/analytics`
-- Queries: aggregate from `orders`, `products` (view_count), `showrooms` (view_count)
-- Charts: Recharts (already installed)
-- Consider caching aggregate queries in Redis (invalidate on new order)

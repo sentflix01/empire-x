@@ -2,7 +2,7 @@
 
 > How we go from 0 to 1 million users globally.
 > Primary launch reference market: Ethiopia and East Africa. Global expansion follows.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## The Growth Flywheel
 
-```
+```text
 More sellers → More products → More buyers
 More buyers → More orders → More seller income
 More seller income → More sellers recommend Nodbusiness
@@ -83,7 +83,7 @@ Every growth strategy below serves this flywheel. Sellers bring their own custom
 **Seller acquisition tactics:**
 1. **Free workshops** — "Build your online store in 30 minutes" at co-working spaces and business districts
 2. **Messaging app migration** — Show sellers how to move their product catalogs from WhatsApp/Telegram to Nodbusiness
-3. **First 3 months free** — No commission on first sales during onboarding period
+3. ~~**First 3 months free** — no commission on first sales~~ Removed 2026-12-05: commission is 0% for everyone (decision 2026-10-16), so this is not an incentive. Any replacement onboarding offer is an owner decision.
 4. **Success stories** — Feature one successful seller per week on social media
 5. **Seller referrals** — Sellers who refer other sellers earn bonus points
 
@@ -119,7 +119,7 @@ Before going broad, go deep in specific verticals where trust and demand exist:
 
 **Primary expansion sequence:**
 
-```
+```text
 Phase 2a: Depth in launch market
   → Expand to secondary cities (outside capital)
   → Reference: Dire Dawa, Hawassa, Mekelle, Gondar, Bahir Dar (Ethiopia)
@@ -176,7 +176,7 @@ Before entering any new country, verify:
 
 ## Referral Program Details
 
-**Current implementation:** `backend/routes/referral.js` + `Referral.tsx`
+**Current implementation:** `backend/routes/referral.ts` + `Referral.tsx`
 
 **Mechanics:**
 - Referrer earns **50 points** when referral registers + completes onboarding
@@ -197,13 +197,15 @@ Before entering any new country, verify:
 
 ### Growth Metrics by Phase
 
+Targets match the phase goals above (Phase 1: 10,000 MAU and 500 active sellers; Phase 2: 100,000 MAU; Phase 3: 500,000 MAU). DAU follows from the DAU/MAU row. Rows marked "Owner to set" had figures that contradicted the phase goals.
+
 | Metric | Phase 0 Target | Phase 1 Target (Month 12) | Phase 2 Target (Month 24) |
 |--------|--------------|--------------------------|--------------------------|
-| MAU | 1,000 | 50,000 | 500,000 |
-| DAU | 300 | 15,000 | 150,000 |
+| MAU | 1,000 | 10,000 | 100,000 |
+| DAU | 300 | 3,500 | 40,000 |
 | DAU/MAU | 30% | 35% | 40% |
-| Active sellers | 50 | 2,000 | 20,000 |
-| Monthly GMV | $5K | $200K | $5M |
+| Active sellers | 50 | 500 | Owner to set |
+| Monthly GMV (paid seller-direct; not platform revenue) | $5K | Owner to set | Owner to set |
 | Messages sent/day | 500 | 20,000 | 500,000 |
 | D7 retention | 20% | 35% | 45% |
 | D30 retention | 10% | 20% | 30% |

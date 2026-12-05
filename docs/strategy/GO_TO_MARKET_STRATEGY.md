@@ -1,8 +1,16 @@
 # Nodbusiness — Go-to-Market Strategy (Zero to 1M Businesses)
 
+> **SUPERSEDED — do not use for pricing or sales (2026-12-05).** This file duplicates
+> [GO_TO_MARKET.md](GO_TO_MARKET.md), which is canonical. Its Free/$19/$49/$99 tiers,
+> 3% commission, 1% wallet fee, M-Pesa rail and wallet escrow are all retired or never
+> built: live plans are Normal ETB 100 / Premium ETB 500 / Pro ETB 1,000 (USD $1/$5/$10),
+> 0% commission, no wallet, no M-Pesa (`backend/lib/subscriptionPlans.ts`,
+> `docs/decisions/platform-model-decisions.md`). Deleting this file after merging
+> anything unique into GO_TO_MARKET.md is an owner decision.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -39,7 +47,7 @@
 
 Every business that publishes a showroom brings their existing customers (WhatsApp contacts, Instagram followers, walk-ins) onto the platform. **The business IS the acquisition channel.**
 
-```
+```text
 1 Business publishes showroom
         │
         ▼
@@ -135,10 +143,10 @@ Every business that publishes a showroom brings their existing customers (WhatsA
 | Objective | Metric | Status |
 |-----------|--------|--------|
 | Product ready | 45+ features, 297 tests pass | ✅ |
-| Patents filed | 4 provisionals | ✅ |
+| Patents filed | 4 provisionals planned, none filed | 🔴 |
 | Team hired | 3 engineers, 1 designer | ✅ |
-| Legal entity | Nodbusiness Technologies PLC | ✅ |
-| Trademark | Ethiopia filed, US/EU pending | ✅ |
+| Legal entity | Registration pending | 🔴 |
+| Trademark | Not yet filed (Ethiopia, then US/EU) | 🔴 |
 
 ### Phase 1: Product-Led Growth (Months 3–12) — **"10K MAU, 500 Paid"**
 
@@ -368,7 +376,7 @@ Every business that publishes a showroom brings their existing customers (WhatsA
 | **Low Viral Coefficient** | Medium | High | Optimize share flow, improve incentives, test copy |
 | **High Churn (Free → Paid)** | High | High | Usage-based triggers, value demonstration, onboarding |
 | **Payment Failures (Local)** | High | High | Multiple gateways, COD fallback, wallet escrow |
-| **Competitor Copy** | High | Medium | Patents (4 filed), speed, network effects, brand |
+| **Competitor Copy** | High | Medium | Patents (4 planned, not yet filed), speed, network effects, brand |
 | **Regulatory (Data/Payments)** | Medium | High | Local counsel, compliance roadmap, SOC2 |
 | **Talent Retention** | Medium | High | Equity, mission, culture, competitive comp |
 

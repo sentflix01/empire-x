@@ -1,6 +1,7 @@
 # Nodbusiness — Cost Breakdown
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05
+> **Status:** Current costs for the live stack, plus planned upgrades.
 > **Current monthly cost: $0**
 
 ---
@@ -12,12 +13,12 @@
 | Backend hosting | Render | Free | $0 | 750h/mo, 0.1 CPU, 512MB RAM, sleeps after 15 min |
 | Frontend hosting | Vercel | Hobby | $0 | 100GB bandwidth, unlimited deploys |
 | Database | Supabase | Free | $0 | 500MB DB, 1GB storage, 2 projects |
-| Redis | Upstash | Free | $0 | 500K commands/day, 256MB storage |
+| Redis | Upstash | Free | $0 | 500K commands/month, 256MB storage (confirm in the Upstash console) |
 | Email | Resend | Free | $0 | 3,000 emails/month, 100/day |
 | AI | Google Gemini | Free | $0 | Generous free tier (rate limited) |
 | Google OAuth | Google Cloud | Free | $0 | Unlimited |
 | Error tracking | Sentry | Free | $0 | 5K errors/month |
-| CI/CD | GitHub Actions | Free | $0 | Public repository = unlimited |
+| CI/CD | GitHub Actions | Free | $0 within quota | Private repository: 2,000 minutes/month. CI, deploy, docs-sync, e2e and the 15-minute scheduled-jobs workflow all count against it |
 | Keep-alive | cron-job.org | Free | $0 | Unlimited jobs |
 | Uptime monitor | UptimeRobot | Free | $0 | 50 monitors, 5 min interval |
 | **TOTAL** | | | **$0/mo** | |
@@ -96,10 +97,10 @@ When the app grows, these are the first services that will need upgrading:
 ## Cost Optimization Notes
 
 - **Render free tier cold starts** are mitigated by cron-job.org pings (free). The $7/mo Starter upgrade buys always-on — worth it when real users arrive.
-- **Upstash 500K/day limit** resets at midnight UTC. If the app hits this limit regularly, consider switching to Redis with a fixed monthly cost instead of pay-as-you-go.
-- **Supabase free tier** pauses after 1 week of no DB queries. The `supabase-keepalive.yml` GitHub Actions workflow pings it every 6 hours to prevent this.
+- **Upstash free quota** (500K commands/month per the code comments; confirm in the console). If the app hits this limit regularly, consider switching to Redis with a fixed monthly cost instead of pay-as-you-go.
+- **Supabase free tier** pauses after 1 week of no DB queries. The `supabase-keepalive.yml` GitHub Actions workflow pings it every 5 days (`0 8 */5 * *`) to prevent this.
 - **Vercel Hobby** is permanently free for non-commercial projects. The $20/mo Pro upgrade is only triggered by commercial use (real payments). Beta testing and demos are fine on Hobby.
-- **GitHub Actions** is free for public repositories. If the repo is made private, the free tier allows 2,000 minutes/month — the current CI pipeline uses ~6 min/push, giving ~333 free pushes/month.
+- **GitHub Actions**: the repository is private, so the free tier is 2,000 minutes/month. `scheduled-jobs.yml` alone runs every 15 minutes (~2,900 runs/month; at the 1-minute billing minimum that is ~2,900 minutes, above the free quota on its own). **Owner action:** check Settings → Billing → Actions usage and decide whether to lower that schedule or budget for paid minutes. The `$0` total holds only within the quota.
 
 ---
 

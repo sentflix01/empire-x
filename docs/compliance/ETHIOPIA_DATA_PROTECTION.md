@@ -1,9 +1,11 @@
 # Nodbusiness — Ethiopia Data Protection Compliance
 
+> **Status register:** the single source for compliance status is [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md). If this page disagrees with it, the register wins.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 6 November 2026 (status only; content from August 2026)
+> **Last Updated:** 2026-12-05 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026
 
 ---
 
@@ -33,7 +35,7 @@
 |-----|--------|-----------|
 | **Personal data protection proclamation — number to be confirmed by counsel** (this document cited No. 1309/2024; the November 2026 audit brief cites No. 1321/2024) | Enacted 2024 | Primary data protection law |
 | **Proclamation No. 1156/2019** (Labor) | Enacted | Employee data |
-| **Proclamation No. 1247/2021** (Cybercrime) | Enacted | Security incidents, cybercrime |
+| **Cybercrime law** — LEGAL_COMPLIANCE_CHECKLIST.md cites Computer Crime Proclamation No. 958/2016; this row cited No. 1247/2021. Counsel to confirm | Enacted | Security incidents, cybercrime |
 | **Proclamation No. 1234/2021** (Electronic Transactions) | Enacted | E-contracts, e-signatures |
 | **NBE Directives** | Ongoing | Financial data, payments |
 | **Ethiopian Communications Authority (ECA) Regulations** | Ongoing | Telecom, internet services |
@@ -57,7 +59,7 @@
 |------|----------------|-------|
 | **Primary** | **Data Controller** | Determines purposes/means for Platform data |
 | **Secondary** | **Data Processor** | Processes on behalf of Business users (their customers) |
-| **Sub-processor User** | Engages Sub-processors | Neon, Upstash, Cloudflare, Stripe, Chapa, etc. |
+| **Sub-processor User** | Engages Sub-processors | Supabase, Render, Vercel, Cloudflare, Chapa, Stripe, etc. (§10) |
 
 ---
 
@@ -66,11 +68,11 @@
 | Processing Activity | Personal Data | Lawful Basis (EDP Art. 7) | Detail |
 |---------------------|---------------|---------------------------|--------|
 | **User Registration** | Name, email, phone, password | Art. 7(1)(b) - Contract | ToS acceptance |
-| **Identity Verification** | Gov ID, biometric (liveness) | Art. 7(1)(c) - Legal obligation (AML) | NBE directives |
+| **Identity Verification** (optional badge) | Gov ID photo, selfie photo (no liveness or face matching) | Consent (user requests verification) — legal basis to be confirmed by counsel | — |
 | **Business Onboarding** | Business docs, tax ID, address | Art. 7(1)(b) - Contract | Business ToS |
 | **Order Processing** | Buyer/seller info, address, payment | Art. 7(1)(b) - Contract | Order fulfillment |
-| **Payment Processing** | Financial, transaction | Art. 7(1)(b) + (c) | Contract + NBE directives |
-| **Wallet Operations** | Balance, transactions, KYC | Art. 7(1)(b) + (c) | Contract + NBE |
+| **Plan billing** (business subscriptions via Chapa/Stripe; customer orders are paid directly to sellers) | Billing, transaction reference | Art. 7(1)(b) - Contract | Subscription contract |
+| **Legacy wallet** (read and withdraw only; top-up, debit and refund retired 2026-10-16) | Balance, withdrawal requests | Art. 7(1)(b) - Contract | Existing balances only |
 | **Messaging/Chat** | Messages, contacts | Art. 7(1)(b) - Contract | Platform feature |
 | **Analytics** | Usage, device, behavior | Art. 7(1)(f) - Legitimate Interest | LIA documented |
 | **Marketing** | Contact, preferences | Art. 7(1)(a) - Consent | Opt-in, opt-out anytime |
@@ -92,7 +94,10 @@
 | **Automated Decisions** | Art. 19 | Human review / appeal | 30 days |
 | **Compensation** | Art. 20 | Claims process | Per case |
 
-**DSR Portal:** `https://nodbusiness.app/privacy/requests` (Amharic + English)
+**How users exercise rights today:** signed in, **Privacy & Security** (`/privacy`) offers a
+data export (`GET /api/auth/me/export`, JSON) and account deletion (`DELETE /api/auth/me`,
+which anonymises the account). Other requests go to the legal contact in
+`frontend-next/lib/legalIdentity.ts`. There is no separate DSR portal; the app has an Amharic locale (`frontend-next/locales/am.json`).
 
 ---
 
@@ -100,13 +105,13 @@
 
 | Data Type | Collected? | Legal Basis | Safeguards |
 |-----------|------------|-------------|------------|
-| **Biometric (liveness)** | Yes | Explicit Consent (Art. 7(1)(a)) | AES-256-GCM, auto-delete post-verification |
+| **Biometric** | No biometric processing: a selfie photo is uploaded for manual admin review only (no liveness, no face templates). Counsel to confirm whether a selfie counts as biometric data | Explicit consent if it does | Private bucket, 5-minute signed links, owner and admins only; kept until account deletion (no auto-delete after review — gap) |
 | **Health** | No | — | — |
 | **Racial/Ethnic** | No | — | — |
 | **Political/Religious** | No | — | — |
 | **Genetic** | No | — | — |
 | **Sexual Orientation** | No | — | — |
-| **Criminal Records** | AML screening only | Art. 7(1)(c) | Encrypted, access-controlled, audit logged |
+| **Criminal Records** | No (no AML or sanctions screening is implemented) | — | — |
 
 ---
 
@@ -126,14 +131,21 @@
 
 ### 6.2 Current Data Locations
 
+> **Corrected 2026-12-05.** An earlier version said Ethiopian users' data was stored
+> in Ethiopia ("Neon Addis") with backups in Addis. That was never true. No data is
+> stored in Ethiopia today, so the localization rule in §6.1 is **not met by storage
+> location**, and reliance on an exception (consent, contract) has not been assessed.
+> **Action:** counsel to assess the legal basis for transferring Ethiopian users'
+> data to the EU/US before launch.
+
 | Data Category | Primary Location | Backup | Legal Basis |
 |---------------|------------------|--------|-------------|
-| **User Accounts (Ethiopia users)** | Ethiopia (Neon Addis) | R2 (Addis) | Localization + Consent |
-| **User Accounts (Non-Ethiopia)** | EU (Neon Frankfurt) / US | R2 (Multi-region) | SCCs + Consent |
-| **Payments (Chapa)** | Ethiopia | Ethiopia | Local processor |
-| **Payments (Flutterwave/Stripe)** | Kenya/Nigeria/US/EU | Multi-region | SCCs + Consent |
-| **Analytics** | EU (ClickHouse) | EU | SCCs + Legitimate Interest |
-| **Backups** | R2 (Addis + EU) | Cross-region | Consent + SCCs |
+| **User accounts and app data (all users)** | Supabase PostgreSQL, EU (AWS eu-west-1, per the documented connection host) | Supabase backups; `backend/scripts/verify-backup.js` checks them | Unassessed (counsel) |
+| **Uploaded files** | Supabase Storage (same project); Cloudflare R2 only as a fallback when configured | Provider-managed | Unassessed (counsel) |
+| **Subscription payments (Chapa)** | Chapa, Ethiopia | Chapa | Contract |
+| **Subscription payments (Stripe, businesses outside Ethiopia)** | Stripe, US/EU | Stripe | Contract |
+| **Customer order payments** | Not processed: buyers pay sellers directly | — | — |
+| **Error data** | Sentry (region to confirm) | — | Legitimate interest (to confirm) |
 
 ### 6.3 Cross-Border Transfer Mechanisms
 
@@ -147,28 +159,33 @@
 
 ## 7. Data Protection Impact Assessment (DPIA - Art. 23)
 
-| Processing | High Risk? | DPIA Status | Key Mitigations |
-|------------|------------|-------------|-----------------|
-| **Biometric Verification** | Yes | ✅ Completed | Explicit consent, auto-delete, encryption |
-| **AI Profiling (Pricing/Discovery)** | Yes | ✅ Completed | Transparency, opt-out, human review |
-| **Fraud Scoring (Automated)** | Yes | ✅ Completed | Human review, appeal, data minimization |
-| **Large-Scale Monitoring** | Yes | ✅ Completed | Purpose limitation, retention limits |
-| **Cross-Border Transfers** | Yes | ✅ Completed | SCCs, supplementary measures |
-| **Wallet/Financial Data** | Yes | ✅ Completed | Field-level encryption, audit logs |
+> **Corrected 2026-12-05.** Earlier versions marked six DPIAs "Completed". No DPIA
+> document exists in the repository, so every status below is "Not evidenced"
+> until the DPIA itself is written and linked.
 
-**DPIA Register:** `docs/compliance/DPIA_REGISTER.md`
+| Processing | High Risk? | DPIA Status | Key Mitigations (planned) |
+|------------|------------|-------------|-----------------|
+| **Identity verification documents** | Yes | ⬜ Not evidenced | Explicit consent, private storage, deletion on request |
+| **AI features (assistant, descriptions, discovery)** | To assess | ⬜ Not evidenced | Transparency, human review |
+| **Fraud and abuse controls** | To assess | ⬜ Not evidenced | Human review, appeal, data minimization |
+| **Cross-border transfers (Ethiopia → EU/US)** | Yes | ⬜ Not evidenced | Counsel assessment, transfer mechanism |
+
+**DPIA Register:** not yet created.
 
 ---
 
 ## 8. Data Protection Officer (Art. 28)
 
+> **Corrected 2026-12-05.** Earlier versions showed a DPO as appointed and certified
+> while the name was a placeholder. No appointment is recorded in the repository.
+
 | Requirement | Status | Detail |
 |-------------|--------|--------|
-| **DPO Appointed** | ✅ | [Name], dpo@nodbusiness.app |
-| **Independence** | ✅ | Reports to Board, no conflict |
-| **Resources** | ✅ | Budget, team, tools |
-| **Expertise** | ✅ | Certified (CIPP/E, CIPM) |
-| **Contact Published** | ✅ | Privacy Policy, website, DSR portal |
+| **DPO Appointed** | ⬜ Not evidenced | Owner to confirm; no name recorded |
+| **Independence** | ⬜ Not evidenced | — |
+| **Resources** | ⬜ Not evidenced | — |
+| **Expertise** | ⬜ Not evidenced | — |
+| **Contact Published** | ⚠️ Partial | The only published contact is the general `CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts`; no DPO is appointed and no role address exists yet (owner decision) |
 
 **DPO Responsibilities (Art. 28(3)):**
 - Monitor compliance
@@ -191,7 +208,7 @@
 
 ### 9.2 Breach Response Process
 
-```
+```text
 DETECT → TRIAGE (15 min) → CONTAIN → ASSESS RISK
     │
     ├── HIGH RISK → NOTIFY DPA (72h) + DATA SUBJECTS (without delay)
@@ -209,84 +226,89 @@ DETECT → TRIAGE (15 min) → CONTAIN → ASSESS RISK
 
 ---
 
-## 9. Data Protection Impact Assessment Register
+## 10. Data Protection Impact Assessment Register
 
-| DPIA ID | Processing | Date Completed | Risk Level | Review Date |
-|---------|------------|----------------|------------|-------------|
-| DPIA-001 | Biometric Verification | 2026-08-15 | High | 2027-08-15 |
-| DPIA-002 | AI Pricing/Discovery | 2026-08-20 | High | 2027-08-20 |
-| DPIA-003 | Fraud Scoring | 2026-08-22 | High | 2027-08-22 |
-| DPIA-004 | Cross-Border Transfers | 2026-08-24 | High | 2027-08-24 |
+No DPIA has been completed or recorded. (An earlier version listed DPIA-001 to
+DPIA-004, dated August 2026, with no underlying documents; that list was removed
+on 2026-12-05.)
 
 ---
 
-## 10. Data Processing Agreements (Art. 29)
+## 11. Data Processing Agreements (Art. 29)
 
-| Processor | DPA Status | Key Terms | Last Review |
-|-----------|------------|-----------|-------------|
-| **Neon** | ✅ Signed | SCCs, audit rights, deletion | 2026-06 |
-| **Upstash** | ✅ Signed | SCCs, audit rights | 2026-06 |
-| **Cloudflare** | ✅ Signed | SCCs, audit rights | 2026-06 |
-| **Vercel** | ✅ Signed | SCCs, audit rights | 2026-06 |
-| **Railway** | ✅ Signed | SCCs, audit rights | 2026-06 |
-| **Stripe** | ✅ Signed | PCI DSS, SCCs | 2026-06 |
-| **Chapa** | ✅ Signed | Local law, audit rights | 2026-06 |
-| **Flutterwave** | ✅ Signed | SCCs, local compliance | 2026-06 |
-| **SendGrid** | ✅ Signed | SCCs | 2026-06 |
-| **Firebase** | ✅ Signed | SCCs | 2026-06 |
+> **Corrected 2026-12-05.** Earlier versions listed ten DPAs as signed, including
+> five vendors the product does not use (Neon, Railway, Flutterwave, SendGrid,
+> Firebase). No signed DPA is recorded in the repository. The list below is the
+> actual vendor set from the in-app privacy notice
+> (`frontend-next/views/ServiceAgreement.tsx`).
 
-**All DPAs include:** Purpose limitation, security measures, breach notification, Sub-processor management, audit rights, deletion/return on termination.
+| Processor | DPA Status | Notes |
+|-----------|------------|-------|
+| **Supabase** | ⬜ Not evidenced | Database and file storage |
+| **Render** | ⬜ Not evidenced | API hosting |
+| **Vercel** | ⬜ Not evidenced | Website hosting |
+| **Cloudflare** | ⬜ Not evidenced | R2 storage (fallback uploads, backups) when used; no proxy in front of the API |
+| **Upstash** | ⬜ Not evidenced | Redis, when enabled |
+| **Chapa** | ⬜ Not evidenced | Subscription payments (ETB) |
+| **Stripe** | ⬜ Not evidenced | Subscription payments (USD) |
+| **Google (Gmail SMTP, Gemini, Sign-in)** | ⬜ Not evidenced | Email, AI, sign-in |
+| **Sentry** | ⬜ Not evidenced | Error monitoring |
+
+Owner action: record each vendor's DPA (click-through or signed) with its date.
 
 ---
 
-## 11. Records of Processing Activities (ROPA - Art. 30)
+## 12. Records of Processing Activities (ROPA - Art. 30)
 
 | Processing | Controller/Processor | Categories | Recipients | Retention | Security |
 |------------|---------------------|------------|------------|-----------|----------|
-| **User Accounts** | Controller | Identity, contact, auth | Sub-processors | Account + 90d | Encryption, MFA |
-| **Payments** | Controller | Financial, transaction | Stripe, Chapa, Flutterwave | 7 years | Tokenization |
-| **Wallet** | Controller | Financial, KYC | Sub-processors | 7 years | Field-level AES-256-GCM |
-| **Marketplace** | Controller | Business, products | Developers, buyers | Account + 1yr | Encryption |
-| **Messaging** | Controller | Messages, contacts | Sub-processors | Account + 1yr | Encryption |
-| **Analytics** | Controller | Usage, device, behavior | Analytics processors | 2 years | Pseudonymization |
-| **Fraud/Security** | Controller | Device, IP, behavior | Security processors | 2 years | Encryption |
-
+| **User Accounts** | Controller | Identity, contact, auth | Sub-processors (hosting, email) | Until deletion; deletion anonymises immediately (`lib/accountData.ts`) | bcrypt passwords, optional TOTP MFA, TLS |
+| **Subscription payments** | Controller | Business, plan, payment reference | Stripe, Chapa | To be set with counsel (tax records) | Card data stays with Stripe/Chapa |
+| **Direct orders** | Controller | Buyer contact, delivery address, payment receipts | The seller | Order data kept; buyer identifiers removed on account deletion | Receipts in a private bucket, signed links |
+| **Legacy wallet** | Controller | Balances, withdrawal requests | — | To be set with counsel | Row locks, audit log (top-ups retired) |
+| **Identity verification** | Controller | ID photo, selfie | Admins | Until account deletion | Private bucket, 5-minute links |
+| **Marketplace** | Controller | Business, products | Public, buyers | Until deleted by the user | Access control |
+| **Messaging** | Controller | Messages, contacts | Conversation members | Until deleted (no retention job) | TLS; provider disk encryption |
+| **Telemetry / errors** | Controller | Usage, device, errors | Sentry | No retention job (gap) | Access control |
 ---
 
-## 12. Security Measures (Art. 22)
+## 13. Security Measures (Art. 22)
 
 | Measure | Implementation | Standard |
 |---------|----------------|----------|
-| **Encryption at Rest** | AES-256 (DB, R2, backups) | AES-256 |
-| **Encryption in Transit** | TLS 1.3 everywhere | TLS 1.3 |
-| **Field-Level Encryption** | AES-256-GCM (PII, credentials) | AES-256-GCM |
-| **Access Control** | RBAC, MFA, least privilege | RBAC + MFA |
-| **Vulnerability Mgmt** | SAST/DAST/SCA, pen test | Annual + CI/CD |
-| **Incident Response** | Runbooks, 15-min SEV-1 | Quarterly drill |
-| **Backup/Recovery** | Daily pg_dump, weekly test | RPO < 24h, RTO < 4h |
-| **Staff Training** | Annual + onboarding | Annual |
+| **Encryption at Rest** | Provider disk encryption (Supabase database and storage; R2 if used) | Provider default |
+| **Encryption in Transit** | HTTPS on Render and Vercel; TLS with certificate verification to Postgres | TLS 1.2+ |
+| **Field-Level Encryption** | AES-256-GCM for external-API credentials (`EXTERNAL_API_ENCRYPTION_KEY`) and MFA secrets only; other personal data is not field-encrypted | AES-256-GCM |
+| **Access Control** | Roles (user/admin), ownership checks, optional TOTP MFA (required for admins in production) | RBAC + MFA |
+| **Vulnerability Mgmt** | Dependabot and `npm audit` in CI; no SAST/DAST job and no pen test yet | — |
+| **Incident Response** | Runbooks (`docs/operations/RUNBOOKS.md`); no drills recorded | — |
+| **Backup/Recovery** | Supabase backups plus the backup script (`npm run backup`); restore tests manual (`scripts/verify-backup.js`), none recorded | Targets not yet validated |
+| **Staff Training** | Not evidenced | — |
 
 ---
 
-## 12. Compliance Status Dashboard
+## 14. Compliance Status Dashboard
+
+> **Corrected 2026-12-05.** Statuses now reflect only evidence in the repository.
+> "Not evidenced" means no record exists here; the item may still be done, and the
+> owner should link the evidence when it is.
 
 | Requirement | Status | Evidence | Owner |
 |-------------|--------|----------|-------|
-| **DPO Appointed** | ✅ | Appointment letter | Founder |
-| **Registration with DPA** | 🟡 In progress | Application submitted | Legal |
-| **ROPA Maintained** | ✅ | `docs/compliance/ROPA.md` | DPO |
-| **DPIAs Completed** | ✅ | 4 DPIAs | DPO |
-| **DPA with Processors** | ✅ | 10/10 signed | Legal |
-| **Cross-Border SCCs** | ✅ | 10/10 | Legal |
-| **DSR Process** | ✅ | Automated + manual | DPO |
-| **Breach Response Plan** | ✅ | `runbooks/` | Security |
-| **Staff Training** | 🟡 95% | HRIS records | HR |
-| **DPIA Register** | ✅ | 4 completed | DPO |
-| **Annual Audit** | 🟡 Planned | Q4 2026 | DPO |
+| **DPO Appointed** | ⬜ Not evidenced | — | Founder |
+| **Registration with DPA** | ⬜ Not evidenced | — | Legal |
+| **ROPA Maintained** | 🟡 Draft only | §11 of this document (no separate ROPA file) | Founder |
+| **DPIAs Completed** | ⬜ Not evidenced | — | Founder |
+| **DPA with Processors** | ⬜ Not evidenced | §10 | Legal |
+| **Cross-Border Transfer Basis** | 🔴 Gap | §6.2: data is stored outside Ethiopia | Legal |
+| **DSR Process** | 🟡 Partial | Self-service export `GET /api/auth/me/export` and deletion `DELETE /api/auth/me` (`backend/routes/auth.ts`); no request log | Founder |
+| **Breach Response Plan** | 🟡 Partial | §9 of this document; `docs/operations/RUNBOOKS.md` | Security |
+| **Staff Training** | ⬜ Not evidenced | — | Founder |
+| **Annual Audit** | ⬜ Not scheduled | — | Founder |
 
 ---
 
-## 13. Penalties (EDP Art. 31-32)
+## 15. Penalties (EDP Art. 31-32)
 
 | Violation | Administrative Fine | Criminal Penalty |
 |-----------|---------------------|------------------|
@@ -300,23 +322,23 @@ DETECT → TRIAGE (15 min) → CONTAIN → ASSESS RISK
 
 ---
 
-## 13. Compliance Roadmap
+## 16. Compliance Roadmap
 
 | Milestone | Target | Status |
 |-----------|--------|--------|
-| **DPA Registration** | 2026-09 | 🟡 Application submitted |
+| **DPA Registration** | 2026-09 | ⬜ Not evidenced (no application recorded) |
 | **DPA Audit** | 2026-12 | 🟡 Preparing |
-| **Annual Staff Training** | 2026-09 | 🟡 95% complete |
-| **Annual DPIA Review** | 2026-08 | ✅ Complete |
+| **Annual Staff Training** | 2026-09 | ⬜ Not evidenced |
+| **Annual DPIA Review** | 2026-08 | ⬜ Not done (no DPIA exists, §9) |
 | **Annual DPA Audit** | 2026-12 | 🟡 Planning |
 | **DPA Certification** | 2027-06 | 🟡 Target |
 
 ---
 
-## 14. Contact
+## 17. Contact
 
 **Data Protection Officer:** [Name]  
-**Email:** dpo@nodbusiness.app  
+**Email:** the dpo contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
 **Phone:** +251-XXX-XXXX  
 **Address:** [Addis Ababa, Ethiopia]  
 

@@ -2,7 +2,7 @@
 
 > How Nodbusiness makes money — today, next year, and at scale.
 > Reference market: Ethiopia (ETB). Global revenue model applies to all markets.
-> Last updated: August 2026
+> Last updated: 2026-12-05 (rewritten around subscriptions after the 2026-10-16 platform-model decision)
 
 ---
 
@@ -27,14 +27,18 @@
 
 ## Revenue Model Overview
 
-Nodbusiness uses a **multi-stream revenue model** — no single dependency.
+Since **2026-10-16** (`docs/decisions/platform-model-decisions.md`),
+Nodbusiness earns money from **business subscriptions only**. Buyers pay
+sellers directly, Nodbusiness never holds customer funds, and commission is
+**0%** (`backend/routes/commission.ts` reports `rate: 0`). Off-platform payment
+between buyer and seller is the model, not leakage.
 
-```
+```text
 Revenue Streams:
-├── 1. Transaction Commission (live)
-├── 2. Premium Business Subscriptions (planned)
+├── 1. Transaction Commission — RETIRED (0% since 2026-10-16)
+├── 2. Business Subscriptions — LIVE
 ├── 3. Promoted Posts / Ads (planned)
-├── 4. Wallet Float Income (future)
+├── 4. Wallet Float Income — REJECTED (no customer funds are held)
 ├── 5. Featured Listings (planned)
 ├── 6. Creator Fund / Revenue Share (future)
 └── 7. API / White-label (future)
@@ -42,52 +46,38 @@ Revenue Streams:
 
 ---
 
-## Stream 1: Transaction Commission (LIVE)
+## Stream 1: Transaction Commission (RETIRED)
 
-**What:** A percentage of every completed order goes to the platform.
-
-**Current implementation:**
-- `commission.ts` route collects commission on order completion
-- Commission is collected from **seller's wallet** automatically
-- Rate is configurable via admin
-
-**Industry benchmarks:**
-| Platform | Rate |
-|---|---|
-| Amazon | 8–15% |
-| Etsy | 6.5% |
-| Jumia | 5–15% |
-| Fiverr | 20% |
-| Nodbusiness (recommended) | 5–8% (start low to acquire sellers) |
-
-**Projection:**
-- 1,000 orders/month × ETB 500 avg order × 6% = **ETB 30,000/month**
-- 10,000 orders/month × ETB 500 avg × 6% = **ETB 300,000/month**
-
-**Action:** Keep commission rate low (5%) during launch to attract sellers. Raise to 7–8% after market share is established.
+Retired on 2026-10-16. The platform takes no commission on orders and does
+not collect payments from buyers or seller wallets. Reintroducing commission
+would mean collecting money again, which the decision rules out (it would
+need a payment-institution licence). Do not plan revenue on it.
 
 ---
 
-## Stream 2: Premium Business Subscriptions (PLANNED)
+## Stream 2: Business Subscriptions (LIVE)
 
-**What:** Monthly/annual subscription for power seller features.
+**What:** A business must hold a paid plan to publish its profile and showroom.
 
-**Tier structure:**
+Prices come from `backend/lib/subscriptionPlans.ts` and the platform-model
+decision. USD prices apply only to businesses outside Ethiopia.
 
-Prices match what the product charges (`backend/lib/subscriptionPlans.ts`; owner decision 2026-10-15).
-
-| Tier | Price (ETB/month) | Features |
+| Plan | Price / month | Main limits and features |
 |---|---|---|
-| **Free** | 0 | 50 products, 1 showroom, 5 builder sections |
-| **Pro** | 650 ($12) | 10,000 products, 3 showrooms, full analytics, bookings, external API data sources |
-| **Enterprise** | 2,700 ($49) | Unlimited showrooms and products, live location, outbound webhooks, business API keys |
+| **Normal** | ETB 100 (USD $1) | 1 showroom, 50 products, 5 builder sections |
+| **Premium** | ETB 500 (USD $5) | 3 showrooms, 10,000 products, 25 sections; analytics, webhooks, API keys, bulk import |
+| **Pro** | ETB 1,000 (USD $10) | Unlimited showrooms and products; everything in Premium plus live location tracking |
+| **Enterprise** | Custom | Negotiated |
 
-**Projection:**
-- 500 Pro subscribers × ETB 650 = **ETB 325,000/month**
-- 100 Enterprise × ETB 2,700 = **ETB 270,000/month**
-- Combined: **ETB 595,000/month** recurring
+Rules: an unsubscribed draft is deleted after 3 days; after a plan expires
+there is a 24-hour grace period, then the business is hidden and deleted on
+day 10.
 
-**Implementation:** Stripe Subscriptions (`subscription_tier` field on businesses).
+**Illustrative arithmetic** (not a forecast): 500 Premium + 100 Pro
+businesses = 500 × 500 + 100 × 1,000 = **ETB 350,000/month**.
+
+**Implementation:** Chapa (ETB, `backend/routes/subscriptionsEtb.ts`) and
+Stripe Subscriptions (USD, `backend/routes/subscriptions.ts`).
 
 ---
 
@@ -116,19 +106,11 @@ Prices match what the product charges (`backend/lib/subscriptionPlans.ts`; owner
 
 ---
 
-## Stream 4: Wallet Float Income (FUTURE)
+## Stream 4: Wallet Float Income (REJECTED)
 
-**What:** Interest earned on the combined balance held in user wallets.
-
-**How it works:**
-- ETB held in the platform wallet pool is invested in short-term NBE-approved instruments
-- Return: ~8–12% annual (Ethiopian t-bill rates)
-- Users earn no interest — the platform earns it on the float
-
-**Requirements:** NBE payment institution license, legal counsel, fiduciary controls.
-
-**Projection (at scale):**
-- ETB 50 million in combined wallet balances × 10% annual = **ETB 5 million/year**
+Rejected. Earning interest on user balances requires holding customer funds,
+which the 2026-10-16 decision ended (and which would need an NBE licence).
+The wallet accepts no new money; only legacy balances can be withdrawn.
 
 ---
 
@@ -174,11 +156,10 @@ Prices match what the product charges (`backend/lib/subscriptionPlans.ts`; owner
 
 | Stream | Today | 6 months | 1 year |
 |---|---|---|---|
-| Commission | ETB 0 (dev) | ETB 30K/mo | ETB 150K/mo |
 | Subscriptions | ETB 0 | ETB 50K/mo | ETB 250K/mo |
 | Ads | ETB 0 | ETB 0 | ETB 100K/mo |
 | Featured listings | ETB 0 | ETB 20K/mo | ETB 45K/mo |
-| **Total** | **ETB 0** | **~ETB 100K/mo** | **~ETB 545K/mo** |
+| **Total** | **ETB 0** | **~ETB 70K/mo** | **~ETB 395K/mo** |
 
 ---
 
@@ -189,11 +170,10 @@ Prices match what the product charges (`backend/lib/subscriptionPlans.ts`; owner
 - Our referral system already awards 50 points to referrers + 20 points to new users
 
 **Lifetime Value (LTV) target:**
-- Average seller: ETB 5,000/year in commission + potential subscription
+- Average business: ETB 1,200–12,000/year in subscription fees (ETB 100–1,000 per month), no commission
 - LTV/CAC ratio target: 10:1
 
 **Gross margin:**
-- Commission: ~95% (payment processing fees ~5%)
 - Subscriptions: ~85% (Stripe fees ~15%)
 - Ads: ~90%
 
@@ -203,15 +183,15 @@ Prices match what the product charges (`backend/lib/subscriptionPlans.ts`; owner
 
 | Provider | Fee | Used for |
 |---|---|---|
-| Stripe | 2.9% + $0.30 per transaction | International cards, wallets |
-| Chapa | 1.5–2% | Ethiopian banks, Telebirr |
-| Our commission on ETB 500 order: | ETB 30 (6%) minus ~ETB 8 fees = **ETB 22 net** | |
+| Stripe | 2.9% + $0.30 per payment | USD subscription payments |
+| Chapa | 1.5–2% | ETB subscription payments (banks, Telebirr) |
+| Example: Premium plan ETB 500 | minus ~ETB 10 Chapa fee = **~ETB 490 net** | |
 
 ---
 
-## Anti-Revenue-Leakage Rules
+## Revenue Integrity Rules
 
-1. **Never allow buyers and sellers to trade off-platform** — enforce through platform terms
-2. **Commission is collected at order completion, not payment** — can't be bypassed by COD
-3. **Stripe webhook idempotency** — duplicate events never double-collect commission
-4. **All prices stored in ETB** — no currency confusion in commission calculation
+1. **Plans gate publishing** — a business without an active plan is not shown (draft deletion after 3 days; hidden after the 24-hour grace period)
+2. **Webhook idempotency** — Stripe and Chapa events are claimed once in `webhook_events`, so a payment never activates a plan twice
+3. **Signed webhooks** — Stripe signature and Chapa HMAC are verified before a plan changes
+4. **Buyer–seller payments stay direct** — the platform never asks buyers to pay Nodbusiness for an order

@@ -1,9 +1,13 @@
-# Nodbusiness — Patent Filing Package (Attorney-Ready)
+# Nodbusiness — Patent Filing Package (Draft)
+
+> Last reviewed: 2026-12-05
 
 > **Classification:** CONFIDENTIAL — ATTORNEY WORK PRODUCT
 > **Version:** 1.0
 > **Prepared:** August 2026
-> **Status:** Ready for attorney review and USPTO provisional filing
+> **Status:** DRAFT — not attorney-reviewed, nothing filed (`docs/patent/filings/FILING_TRACKER.md`).
+> The package documents listed below do not exist yet; Patents 1–3 are concepts with no implementation;
+> the assignee entity is not yet registered. Do not send to counsel or the USPTO as-is.
 
 ---
 
@@ -32,16 +36,16 @@
 
 | Document | Purpose | Status |
 |----------|---------|--------|
-| **COVER_LETTER.md** | Attorney engagement letter | Ready |
-| **INVENTION_DISCLOSURE_1.md** | PATENT 1: AI Dynamic Template Pricing | Ready |
-| **INVENTION_DISCLOSURE_2.md** | PATENT 2: Quality-Adjusted Revenue Share | Ready |
-| **INVENTION_DISCLOSURE_3.md** | PATENT 3: Four-Factor Discovery | Ready |
-| **INVENTION_DISCLOSURE_4.md** | PATENT 4: External Data Gateway | Ready |
-| **PRIOR_ART_SEARCH.md** | Comprehensive prior art analysis | Ready |
-| **CLAIMS_STRATEGY.md** | Claim drafting strategy per patent | Ready |
-| **DRAWINGS_INDEX.md** | Drawing descriptions for each patent | Ready |
-| **FILING_CHECKLIST.md** | Pre-filing verification checklist | Ready |
-| **MICRO_ENTITY_CERT.md** | Micro entity status certification | Ready |
+| **COVER_LETTER.md** | Attorney engagement letter | Not written |
+| **INVENTION_DISCLOSURE_1.md** | PATENT 1: AI Dynamic Template Pricing | Not written |
+| **INVENTION_DISCLOSURE_2.md** | PATENT 2: Quality-Adjusted Revenue Share | Not written |
+| **INVENTION_DISCLOSURE_3.md** | PATENT 3: Four-Factor Discovery | Not written |
+| **INVENTION_DISCLOSURE_4.md** | PATENT 4: External Data Gateway | Not written |
+| **PRIOR_ART_SEARCH.md** | Comprehensive prior art analysis | Not written |
+| **CLAIMS_STRATEGY.md** | Claim drafting strategy per patent | Not written |
+| **DRAWINGS_INDEX.md** | Drawing descriptions for each patent | Not written |
+| **FILING_CHECKLIST.md** | Pre-filing verification checklist | Not written |
+| **MICRO_ENTITY_CERT.md** | Micro entity status certification | Not written |
 
 ---
 
@@ -61,9 +65,9 @@
 ## Invention Ownership
 
 - **Inventor(s):** [Founder Name], [Co-founder Name(s)]
-- **Assignee:** Nodbusiness Technologies PLC (Ethiopia PLC, Registration No. [TBD])
-- **Employment Agreement:** IP assignment clauses executed
-- **NDA:** All developers/contractors under NDA
+- **Assignee:** to be confirmed — no entity is registered yet (`frontend-next/lib/legalIdentity.ts`: "Business registration pending")
+- **Employment Agreement:** IP assignment clauses — not verified; confirm signed copies exist before engaging counsel
+- **NDA:** not verified; confirm signed copies exist
 
 ---
 
@@ -72,7 +76,7 @@
 - **Gross Income:** < $200,000 (prior calendar year)
 - **Patent Applications:** < 4 previously filed
 - **Assignment:** Not assigned to non-micro entity
-- **Certification:** Ready for USPTO SB/15A
+- **Certification:** to be prepared with counsel (USPTO SB/15A)
 
 ---
 
@@ -94,7 +98,7 @@
 
 | Item | Cost (Micro Entity) |
 |------|---------------------|
-| **USPTO Filing Fees (4 × $320)** | $1,280 |
+| **USPTO Filing Fees (4 provisionals)** | Check the current USPTO fee schedule (2025: about $65 micro / $130 small / $325 large entity each) |
 | **Attorney Drafting (4 × $2,500)** | $10,000 |
 | **Drawings (4 × $500)** | $2,000 |
 | **Prior Art Search (attorney)** | $1,500 |
@@ -108,12 +112,14 @@
 
 | Patent | Code Location | Test Coverage |
 |--------|---------------|---------------|
-| **PATENT 1** | `backend/services/aiPricing.ts`, `backend/routes/templates.ts` | `test/aiPricing.test.js` (property-based) |
-| **PATENT 2** | `backend/services/qualityScore.ts`, `backend/routes/marketplace.ts` | `test/qualityScore.test.js` |
-| **PATENT 3** | `backend/services/discoveryRanking.ts`, `backend/routes/suggestions.ts` | `test/discoveryRanking.test.js` |
-| **PATENT 4** | `backend/routes/externalSources.ts`, `backend/services/proxyGateway.ts`, `backend/services/credentialEncryption.ts`, `backend/services/ssrfValidator.ts`, `backend/services/rateLimiter.ts` | `test/proxyResilience.test.js`, `test/fieldMapper.test.js`, `test/credentialEncryption.test.js` |
+| **PATENT 1** | None — concept only (no implementation) | None |
+| **PATENT 2** | None — concept only (no implementation) | None |
+| **PATENT 3** | None — concept only; discovery ranking is not implemented as described | None |
+| **PATENT 4** | `backend/routes/externalSources.ts`, `backend/services/proxyGateway.ts`, `backend/services/credentialEncryption.ts`, `backend/services/ssrfValidator.ts`, `backend/services/rateLimiter.ts` | `backend/test/proxyResilience.test.js`, `proxyGateway.pbt.test.js`, `fieldMapper.test.js`, `fieldMapper.pbt.test.js`, `credentialEncryption.test.js`, `ssrfValidator.test.js`, `ssrf.pbt.test.js` |
 
-**All tests passing:** 297 backend + 103 frontend + 9 E2E
+Only Patent 4 has reduction-to-practice evidence in the repository. Counsel
+should confirm whether Patents 1–3 can be filed at all without an
+implementation or a fully enabling written description.
 
 ---
 
@@ -134,7 +140,7 @@
 2. **Confirm** micro entity eligibility
 3. **Draft claims** per CLAIMS_STRATEGY.md
 4. **Prepare drawings** per DRAWINGS_INDEX.md
-5. **File provisionals** via EFS-Web
+5. **File provisionals** via USPTO Patent Center (EFS-Web was retired in 2023)
 6. **Provide filing receipts** with application numbers
 7. **Calendar:** 12-month conversion deadline, PCT decision at 10 months
 

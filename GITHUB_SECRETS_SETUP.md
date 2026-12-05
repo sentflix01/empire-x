@@ -43,7 +43,7 @@ If you previously had these secrets configured, remove them:
 
 ## 📋 Quick Reference Table for Copy-Paste
 
-```
+```text
 Slot | Secret Name              | Your Value
 -----|--------------------------|---------------------
 1    | DATABASE_URL             | [Supabase direct connection URI]
@@ -80,7 +80,7 @@ Slot | Secret Name              | Your Value
 4. Copy the URI — it ends with `?sslmode=require`
 
 **Format:**
-```
+```text
 postgresql://postgres:[YOUR_PASSWORD]@db.[YOUR_PROJECT_REF].supabase.co:5432/postgres?sslmode=require
 ```
 
@@ -98,7 +98,7 @@ postgresql://postgres:[YOUR_PASSWORD]@db.[YOUR_PROJECT_REF].supabase.co:5432/pos
 3. Go to **Settings** tab
 4. Scroll to **Deploy Hook** section
 5. Copy the URL — looks like:
-   ```
+   ```text
    https://api.render.com/deploy/srv-XXXXXXXXXXXX?key=YYYYYYYYYYYY
    ```
 
@@ -130,7 +130,7 @@ postgresql://postgres:[YOUR_PASSWORD]@db.[YOUR_PROJECT_REF].supabase.co:5432/pos
 3. Copy the URL shown at the top (e.g. `https://nodbusiness-backend-9psf.onrender.com`)
 
 **Example:**
-```
+```text
 https://nodbusiness-backend-9psf.onrender.com
 ```
 
@@ -148,7 +148,7 @@ https://nodbusiness-backend-9psf.onrender.com
 3. Copy your primary deployment URL
 
 **Example:**
-```
+```text
 https://nodbusiness.vercel.app
 ```
 

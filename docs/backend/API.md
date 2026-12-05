@@ -1,11 +1,17 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-11-23
+Last reviewed: 2026-12-05
 
-> Base URL: `http://localhost:3001` (dev) · `https://api.nodbusiness.app` (production)
-> Frontend: `https://nodbusiness.app`
+> **Scope:** this guide explains the main flows with examples. It does not
+> list every endpoint. The complete, generated list is
+> [API_REFERENCE.md](API_REFERENCE.md) (with `docs/backend/openapi.json`, regenerated
+> with `cd backend && npm run docs:api`). When the two differ, the code and
+> the generated reference are right.
+>
+> Base URL: `http://localhost:3001` (dev) · `https://nodbusiness-backend-9psf.onrender.com` (production, Render)
+> Frontend: `https://nodbusiness.vercel.app` (production, Vercel). No custom domain is live yet.
 > All endpoints return JSON. All protected endpoints require `Authorization: Bearer <token>`.
-> Errors follow `{ "error": "message" }` format.
+> Errors follow `{ "error": "message", "code": "CODE" }` (see [Error Responses](#error-responses)); `code` may be missing on older routes.
 > An ID in the path that is not a UUID answers `404` (the route is skipped; see `backend/lib/uuidParams.ts`). A request body in a format the API does not read (for example `text/plain`) is treated as empty, so validation answers `400`/`422`, not `500`.
 > **Text limits** (audit F-058, `backend/lib/textLimits.ts`): JSON bodies are at most 2 MB, and every text field has a maximum length — product `title` 200, `description` 5,000, post/comment `content` 5,000, `business_name` 100, website `sections` 200,000, any other text 10,000 characters. Longer text answers `422 { "code": "TEXT_TOO_LONG", "field", "max", "error" }` before the route runs; a larger body answers `413`.
 
@@ -408,7 +414,7 @@ Update order status. Requires auth (buyer, seller, or admin).
 Order responses never include the private-link token hash or the receipt storage key; they include `has_receipt` instead.
 
 ### POST /api/orders/checkout/session, POST /api/orders/checkout/chapa
-**Retired: `410 PLATFORM_COLLECTION_RETIRED`.** NodBusiness never collects buyer money
+**Retired: `410 PLATFORM_COLLECTION_RETIRED`.** Nodbusiness never collects buyer money
 ([platform model decisions](../decisions/platform-model-decisions.md)). Buyers pay the seller
 directly; see Direct orders.
 
@@ -514,7 +520,7 @@ A business is `public` (default) or `private`, set with `visibility` on
 
 **Private businesses.** For a signed-out request:
 - Direct reads return `401 { code: "SIGN_IN_REQUIRED" }`: site by slug or id, business, product, checkout-info and `POST /api/direct-orders`.
-- Lists and other surfaces simply leave them out: showrooms, businesses, products, reviews, variants, search, maps, live location, trending and the sitemap.
+- Lists and other surfaces leave them out: showrooms, businesses, products, reviews, variants, search, maps, live location, trending and the sitemap.
 - Link previews return `404`.
 
 Signed-in users, owners and admins see private businesses as usual.
@@ -1033,7 +1039,7 @@ Mark one notification as read. Requires auth.
 Upload a file (image). Requires auth.
 
 **Request:** `multipart/form-data` with `file` field
-**Response:** `{ "url": "https://pub-xxx.r2.dev/filename.jpg" }`
+**Response:** `{ "url": "https://<storage-host>/<bucket>/<key>.jpg" }` — the host depends on the active storage provider (Supabase Storage in production; R2 or `/uploads/...` locally). A file whose bytes do not match its type gets `415 { error, code: "MAGIC_BYTE_MISMATCH" }`
 **Limits:** `MAX_FILE_SIZE_MB` (default 10MB); images, videos, PDFs only
 
 ### POST /api/upload/multiple
@@ -1061,21 +1067,35 @@ Public health check.
   "services": {
     "database": "connected",
     "redis": "connected",
-    "ai": "openai",
-    "email": "resend",
-    "storage": "r2"
+    "ai": "gemini",
+    "email": "smtp",
+    "storage": "supabase"
   }
 }
 ```
+
+Possible values (`backend/index.ts`): `database` `connected` | `error`;
+`redis` `connected` | `not configured` | the client status; `ai` the provider
+name (`gemini`, `openai`, `anthropic`) or `not configured`; `email` `resend` |
+`smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`.
+
+When the database query fails the endpoint answers **503** with
+`"status": "degraded"` and `"database": "error"`, so uptime monitors alert.
 
 ---
 
 ## Error Responses
 
-All errors follow this format:
+Errors built with the shared helper (`backend/lib/apiError.ts`) have this shape:
 ```json
-{ "error": "Human-readable error message" }
+{ "error": "Human-readable error message", "code": "MACHINE_READABLE_CODE", "request_id": "…" }
 ```
+`code` is stable and safe to branch on (for example `VALIDATION_ERROR`,
+`NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PLATFORM_COLLECTION_RETIRED`,
+`MAGIC_BYTE_MISMATCH`, `OTP_DELIVERY_FAILED`); `request_id` appears when the
+request has one; 422 validation errors add `fields: [{ field, message }]`.
+Some older routes still answer with `{ "error" }` only, so treat `code` as
+optional when reading.
 
 | Status | Meaning |
 |---|---|
@@ -1084,147 +1104,21 @@ All errors follow this format:
 | 403 | Forbidden — authenticated but not authorized |
 | 404 | Not found |
 | 409 | Conflict — duplicate (e.g., email already registered) |
+| 410 | Gone — retired route (`PLATFORM_COLLECTION_RETIRED`: wallet top-up, platform checkout) |
+| 415 | Unsupported media — file content does not match its type |
+| 422 | Validation error — `fields` lists each problem |
 | 413 | File too large |
 | 429 | Rate limited |
 | 500 | Server error — check Sentry |
-| 503 | Service unavailable — Stripe/AI not configured, or `AUTH_UNAVAILABLE`: the server could not check the token's account (for example the database is unreachable). The session is still valid; retry later and do not sign the person out. Sent by `requireAuth` and by `optionalAuth` when a token was sent. |
+| 503 | Service unavailable — an optional provider (for example AI or plan billing) is not configured, or `AUTH_UNAVAILABLE`: the server could not check the token's account (for example the database is unreachable). The session is still valid; retry later and do not sign the person out. Sent by `requireAuth` and by `optionalAuth` when a token was sent. |
 
 ---
 
-## Mewacho — Group Money Collections
+## Removed: Mewacho group collections
 
-> ምውጮ (Mewacho) is the group money collection module. Groups are like group chats whose primary purpose is pooling money together for a specific goal.
-
-### GET /api/mewacho/groups
-List all groups the current user is a member of. Requires auth.
-
-**Response 200:**
-```json
-[
-  {
-    "id": "uuid",
-    "name": "Sara's Birthday",
-    "purpose": "birthday",
-    "target_amount": "10000.00",
-    "total_collected": "4500.00",
-    "member_count": 12,
-    "my_role": "admin",
-    "status": "active",
-    "invite_code": "ab12cd34ef"
-  }
-]
-```
-
----
-
-### POST /api/mewacho/groups
-Create a new group. Requires auth. Creator is automatically added as admin.
-
-**Request:**
-```json
-{
-  "name": "Office Trip to Hawassa",
-  "description": "Annual office trip collection",
-  "purpose": "trip",
-  "target_amount": 50000,
-  "cover_photo": "https://..."
-}
-```
-**Purpose values:** `birthday` · `charity` · `wedding` · `trip` · `office` · `fundraising` · `general`
-
-**Response 201:** Full group object.
-
----
-
-### GET /api/mewacho/groups/join/:invite_code
-Join a group via invite link. Requires auth. Returns `already_member: true` if already joined.
-
-**Response 200:** `{ "group": { ... }, "already_member": false }`
-
----
-
-### GET /api/mewacho/groups/:id
-Get full group detail. Requires auth (must be a member).
-
-**Response 200:**
-```json
-{
-  "group": { "id": "uuid", "name": "...", "total_collected": "4500.00", ... },
-  "members": [{ "user_id": "uuid", "role": "admin", "display_name": "Abebe", ... }],
-  "contributions": [{ "amount": "500.00", "display_name": "Sara", "status": "confirmed", ... }],
-  "activity": [{ "type": "contribution", "content": "Sara contributed 500 ETB via Stripe", ... }],
-  "withdrawals": [{ "amount": "1000.00", "status": "pending", ... }],
-  "my_role": "admin"
-}
-```
-
----
-
-### POST /api/mewacho/groups/:id/contribute
-Create a Stripe Checkout session to contribute to a group. Requires auth (must be a member).
-
-**Request:**
-```json
-{ "amount": 500, "is_anonymous": false }
-```
-**Response 200:**
-```json
-{ "checkout_url": "https://checkout.stripe.com/...", "session_id": "cs_...", "contribution_id": "uuid" }
-```
-The contribution is recorded as `pending` until the Stripe webhook confirms payment.
-
----
-
-### POST /api/mewacho/groups/:id/message
-Post a chat message in the group feed. Requires auth (must be a member).
-
-**Request:** `{ "content": "Looking forward to the trip!" }`
-**Response 201:** Activity object with `type: "message"`.
-
----
-
-### POST /api/mewacho/groups/:id/withdraw
-Request a withdrawal from the group. Requires auth (must be admin).
-
-Withdrawals over 5,000 ETB or groups with multiple admins require approval from all admins before processing.
-
-**Request:**
-```json
-{
-  "amount": 2000,
-  "destination_type": "bank",
-  "destination_ref": "1000123456789",
-  "note": "Venue deposit"
-}
-```
-**destination_type values:** `bank` · `telebirr` · `cbe`
-
-**Response 201:** Withdrawal object with `status: "pending"` or `"approved"`.
-
----
-
-### PUT /api/mewacho/withdrawals/:wid/approve
-Approve a pending withdrawal. Requires auth (must be admin of the group).
-
-**Response 200:** Updated withdrawal object.
-
----
-
-### PUT /api/mewacho/withdrawals/:wid/reject
-Reject a pending withdrawal. Requires auth (must be admin of the group).
-
-**Response 200:** Updated withdrawal object with `status: "rejected"`.
-
----
-
-### POST /api/mewacho/webhook
-Stripe webhook for contribution payment confirmation. Raw body required (registered before JSON middleware).
-
-**Handled events:** `checkout.session.completed`
-
-On payment confirmation:
-- Contribution status updated to `confirmed`
-- Activity feed entry created: `"Abebe contributed 500 ETB via Stripe"`
-- Push notification sent to all group members
-
-> Set `STRIPE_MEWACHO_WEBHOOK_SECRET` in Render env vars. Create a separate Stripe webhook endpoint pointing to `https://nodbusiness-backend.onrender.com/api/mewacho/webhook` with the `checkout.session.completed` event selected.
+The Mewacho group-contribution API (groups, contributions, withdrawals, a
+Stripe webhook) was removed from the code; `backend/index.ts` mounts no
+`/api/mewacho` route. Collecting money on a group's behalf would contradict
+the 2026-10-16 platform model, under which Nodbusiness never holds funds
+(`docs/decisions/platform-model-decisions.md`). The `mewacho_*` tables are
+still created by `migrate26.js` but are unused (see `docs/architecture/ERD.md`).

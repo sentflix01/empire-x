@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05 (sub-processors in §2.3 and §4.2 aligned with the in-app notice, `frontend-next/views/ServiceAgreement.tsx`); counsel review required before publication
 
 ---
 
@@ -39,7 +39,7 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 |----------|----------|---------|
 | **Account** | Name, email, phone, password hash, business name, registration docs | Account creation, verification, communication |
 | **Profile** | Bio, avatar, location, website, social links, preferences | Profile display, personalization |
-| **Business** | Business name, registration number, address, tax ID, bank details | Verification, payouts, compliance |
+| **Business** | Business name, registration number, address, tax ID, the payment details a seller chooses to show buyers | Verification, showing buyers how to pay the seller directly, compliance |
 | **Content** | Product listings, descriptions, images, posts, messages, reviews | Service delivery, marketplace |
 | **Payments** | Card tokens (via Stripe), bank details, wallet balance, transaction history | Payment processing, wallet, reconciliation |
 | **Communications** | Support tickets, chat with support, feedback | Customer support, improvement |
@@ -57,9 +57,8 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 | Source | Data | Purpose |
 |--------|------|---------|
-| **Payment Providers** (Stripe, Chapa, Flutterwave) | Payment status, token, limited buyer info | Payment processing, reconciliation |
-| **Auth Providers** (Google, Apple) | Email, name, profile picture | Social login |
-| **Telecom/ID Verification** | Phone verification status, KYC result | Account verification, trust |
+| **Payment Providers** (Chapa, Stripe) | Payment status, reference and payer details for business subscription payments | Subscription billing, reconciliation |
+| **Auth Provider** (Google) | Email, name, profile picture | "Sign in with Google" |
 | **Public Sources** | Business registry data, social profiles | Verification, enrichment |
 
 ---
@@ -70,13 +69,13 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 |---------|-------------------|---------|
 | **Service Delivery** | Contract | Account, showroom, orders, payments, messaging |
 | **Account Management** | Contract | Authentication, verification, security, support |
-| **Payments & Wallet** | Contract + Legal Obligation | Processing, reconciliation, AML/KYC, tax |
-| **Marketplace** | Contract | Listing, discovery, purchases, payouts |
+| **Subscription Payments** | Contract + Legal Obligation | Business plan billing, reconciliation, tax. Customer orders are paid to the seller directly; Nodbusiness never holds customer funds |
+| **Marketplace** | Contract | Listing, discovery and direct orders between buyers and sellers (no payouts: Nodbusiness does not handle order money) |
 | **Communications** | Legitimate Interest / Consent | Transactional, marketing (opt-in), support |
 | **Personalization** | Legitimate Interest / Consent | Recommendations, discovery ranking, feed |
 | **Analytics & Improvement** | Legitimate Interest | Usage analysis, A/B testing, feature development |
 | **Security & Fraud** | Legitimate Interest / Legal Obligation | Fraud detection, abuse prevention, account security |
-| **Compliance** | Legal Obligation | Tax, AML, sanctions, law enforcement requests |
+| **Compliance** | Legal Obligation | Tax and law enforcement requests |
 | **Marketing** | Consent (opt-in) | Email, push, in-app (opt-out anytime) |
 
 ---
@@ -89,10 +88,14 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 | Recipient | Purpose | Safeguards |
 |-----------|---------|------------|
-| **Payment Processors** (Stripe, Chapa, Flutterwave, M-Pesa) | Payment processing | DPA, PCI DSS, encryption |
-| **Cloud Providers** (Neon, Upstash, Cloudflare, Vercel, Railway) | Hosting, infrastructure | DPA, SOC2, encryption |
-| **Communication** (SendGrid, Firebase FCM) | Email, push notifications | DPA, encryption |
-| **Analytics** (Metabase, Grafana, custom) | Product analytics | Aggregated/anonymized where possible |
+| **Hosting & database** (Supabase: database and file storage; Render: API; Vercel: website; Cloudflare: network in front of the API; Upstash: Redis cache, when enabled) | Hosting, infrastructure | DPA (owner to confirm per vendor), encryption in transit and at rest |
+| **Plan payments** (Chapa, Stripe) | Business subscription payments; card details never reach Nodbusiness | DPA (owner to confirm), PCI DSS handled by the provider |
+| **Sellers you order from** | Your name, phone, email and delivery address, so they can confirm and deliver your order. You pay the seller directly | Seller terms |
+| **Email** (Google Gmail SMTP; Resend if configured) | Sign-in codes, receipts and order emails | DPA (owner to confirm), encryption in transit |
+| **Push notifications** (your browser's Web Push service) | Notification content and a device push endpoint | Encrypted Web Push payloads |
+| **AI providers** (Google Gemini; OpenAI or Anthropic if the provider is switched) | Text you send to the AI assistant or AI description tools | DPA (owner to confirm) |
+| **Maps and lookups** (OpenStreetMap tile servers; Open Food Facts) | IP address and map area viewed; scanned barcode only | No personal data sent to Open Food Facts |
+| **Error monitoring** (Sentry) | Technical error details | DPA (owner to confirm), data scrubbing |
 | **Legal/Regulatory** | Law enforcement, courts, regulators | Legal process, data minimization |
 | **Professional Advisors** | Legal, accounting, audit | Confidentiality agreements |
 | **Business Partners** (with consent) | Integrations, co-marketing | DPA, your control |
@@ -109,6 +112,8 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 ---
 
 ## 5. International Transfers
+
+Our service providers (§4.2) run servers in the European Union and the United States, so data of users in Ethiopia is transferred outside Ethiopia. The production database is documented as hosted in the EU (Supabase on AWS eu-west-1, Ireland; confirm in the Supabase dashboard). The transfer mechanisms below must be confirmed by counsel for each provider.
 
 | Destination | Mechanism | Countries |
 |-------------|-----------|-----------|
@@ -138,7 +143,7 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 ---
 
-## 6. Children's Privacy
+## 7. Children's Privacy
 
 - **No one under 18** may create an Account
 - We **do not knowingly collect** data from children
@@ -146,28 +151,31 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 ---
 
-## 7. Data Security
+## 8. Data Security
+
+We protect your data with these measures (corrected 2026-12-05 to list only
+measures that are in place; draft pending counsel review):
 
 | Measure | Implementation |
 |---------|----------------|
-| **Encryption in Transit** | TLS 1.2+ everywhere, HSTS, mTLS (services) |
-| **Encryption at Rest** | AES-256 (DB, object store, backups) |
-| **Field-Level Encryption** | AES-256-GCM for PII, credentials, financial |
-| **Access Controls** | RBAC, least privilege, MFA, audit logs |
-| **Network Security** | Private subnets, WAF, DDoS, private endpoints |
-| **Vulnerability Management** | SAST/DAST/SCA in CI, annual pen test |
-| **Incident Response** | 15-min SEV-1 response, 72h breach notification |
-| **Certifications** | SOC2 Type II (target Phase 2), ISO 27001 (target Phase 3) |
+| **Encryption in Transit** | HTTPS everywhere, HSTS |
+| **Encryption at Rest** | Our hosting providers encrypt stored data on disk; API credentials you give us and two-factor secrets are additionally encrypted with AES-256-GCM |
+| **Access Controls** | Role-based access, ownership checks, optional two-factor sign-in (required for our admins), audit log of admin actions |
+| **Private files** | Identity documents and payment receipts are kept in private storage and shown only through short-lived links |
+| **Vulnerability Management** | Automated dependency checks and tests on every change |
+| **Incident Response** | Written incident runbooks; we will notify you and the authorities of a personal-data breach as the law requires |
+
+No system is perfectly secure. We do not yet hold security certifications.
 
 ---
 
-## 8. Data Retention
+## 9. Data Retention
 
 | Data Category | Retention Period | Basis |
 |---------------|------------------|-------|
 | **Account/Profile** | Account lifetime + 90 days | Contract, legitimate interest |
 | **Financial/Transactions** | 7 years | Legal obligation (tax, AML) |
-| **Wallet/Transactions** | 7 years | Legal obligation |
+| **Legacy wallet records** (wallet retired 2026-10-16) | 7 years | Legal obligation |
 | **Messages/Chat** | Account lifetime + 1 year | Contract, legitimate interest |
 | **Audit Logs** | 7 years | Legal obligation, security |
 | **Analytics/Telemetry** | 2 years | Legitimate interest |
@@ -179,9 +187,9 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 ---
 
-## 9. Cookies & Tracking
+## 10. Cookies & Tracking
 
-### 9.1 Cookie Categories
+### 10.1 Cookie Categories
 
 | Category | Purpose | Consent | Examples |
 |----------|---------|---------|----------|
@@ -190,34 +198,36 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 | **Analytics** | Usage, performance, funnels | Yes (opt-in) | `_ga`, `_gid`, custom events |
 | **Marketing** | Attribution, retargeting, personalization | Yes (opt-in) | `_fbp`, `_gcl_au`, custom |
 
-### 9.2 Cookie Management
+### 10.2 Cookie Management
 - **Banner:** First visit, granular toggles per category
 - **Settings:** Dashboard → Privacy → Cookies (change anytime)
 - **Reject All:** Only essential cookies set
 - **Duration:** Essential = session/1yr; Others = 13 months max
 
-### 9.3 Third-Party Cookies
+### 10.3 Third-Party Cookies
 - **Stripe/Chapa:** Payment flow only (essential)
 - **Google/Google Maps:** Maps embed (preferences consent)
 - **Social Platforms:** Share buttons (marketing consent)
 
 ---
 
-## 10. Automated Decision Making
+## 11. Automated Decision Making
 
 | System | Decision | Human Review | Opt-Out |
 |--------|----------|--------------|---------|
-| **Fraud Detection** | Block/challenge transaction | Yes (manual review queue) | N/A (security) |
-| **Discovery Ranking** | Showroom order in feed | N/A (algorithmic) | N/A (core service) |
-| **Template Pricing** | Suggested price | Developer sets final | Developer controls |
-| **Quality Score** | Revenue share % | Appeal process | N/A (contractual) |
-| **Fraud/Abuse** | Account suspension | Yes (appeal within 30d) | N/A (security) |
+| **Discovery Ranking** | Order of posts and showrooms in the feed | N/A (algorithmic) | N/A (core service) |
+| **Rate limits and login lockout** | Temporary block after repeated failed attempts | Contact support | N/A (security) |
+
+Account suspensions are decided by people (admins), not automatically. There is no
+automated fraud scoring, template pricing or quality-score revenue share.
 
 **Right to Human Review:** Available for all significant automated decisions affecting you.
 
 ---
 
-## 11. Data Protection Officer
+## 12. Data Protection Officer
+
+> **Before publishing:** fill in or remove the DPO name and phone placeholders below (owner action; no DPO is appointed yet).
 
 **DPO:** [Name]  
 **Email:** nodbusinesses@gmail.com  
@@ -227,7 +237,7 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 ---
 
-## 12. Complaints & Supervisory Authority
+## 13. Complaints & Supervisory Authority
 
 **Internal:** nodbusinesses@gmail.com (30-day response)
 
@@ -240,7 +250,7 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 ---
 
-## 13. Changes to This Policy
+## 14. Changes to This Policy
 
 - **Material changes:** 30 days notice via email + dashboard banner
 - **Non-material:** Posted to this page with version/date
@@ -249,7 +259,7 @@ This Privacy Policy explains how Nodbusiness ("Nodbusiness," "we," "us," "our") 
 
 ---
 
-## 14. Contact
+## 15. Contact
 
 **Nodbusiness**  
 Addis Ababa, Ethiopia  

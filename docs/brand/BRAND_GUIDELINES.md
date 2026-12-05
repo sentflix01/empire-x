@@ -90,6 +90,8 @@ None in the app: solid fills only (`COLOR_SYSTEM.md`, rule 4).
 
 ## 2.4 Typography
 
+> **Superseded for fonts and radius (2026-12-05):** see [TYPOGRAPHY.md](TYPOGRAPHY.md), which records what `frontend-next/app/globals.css` ships (Inter body, Georgia `.font-display`, 14px base radius). The table below is the earlier design intent.
+
 ### Font Stack
 
 | Role | Font | Fallback | Weights |
@@ -130,7 +132,7 @@ None in the app: solid fills only (`COLOR_SYSTEM.md`, rule 4).
 | **Fill** | None (outline only) — except brand mark |
 | **Color** | `currentColor` (inherits text color) |
 
-**Custom Icons:** `NodbusinessMark`, `AmberPulse`, `ShieldCheck`, `WalletCoin`, `ShowroomGrid`
+**Custom Icons:** none exist yet (the earlier list — `NodbusinessMark`, `AmberPulse`, `WalletCoin`, `ShowroomGrid` — was never built; `ShieldCheck` is a Lucide icon). The brand mark lives in `frontend-next/public/brand/`
 
 ---
 
@@ -154,6 +156,8 @@ None in the app: solid fills only (`COLOR_SYSTEM.md`, rule 4).
 
 ### Border Radius
 
+> Actual values: [TYPOGRAPHY.md](TYPOGRAPHY.md) (`rounded-sm` 10px, `rounded-md` 12px, `rounded-lg` 14px).
+
 | Token | Value | Usage |
 |-------|-------|-------|
 | **radius-none** | 0 | Sharp |
@@ -172,7 +176,7 @@ None in the app: solid fills only (`COLOR_SYSTEM.md`, rule 4).
 | **shadow-md** | `0 4px 6px -1px rgb(0 0 0 / 0.1)` | Cards, dropdowns |
 | **shadow-lg** | `0 10px 15px -3px rgb(0 0 0 / 0.1)` | Modals, sheets |
 | **shadow-xl** | `0 20px 25px -5px rgb(0 0 0 / 0.1)` | Sheets, drawers |
-| **shadow-glow** | `0 0 20px rgb(245 158 11 / 0.3)` | Primary buttons hover |
+| **shadow-glow** | Retired: amber glow conflicts with "no gradients; gold is no longer a brand colour". Use the standard shadows | — |
 
 ---
 
@@ -210,7 +214,7 @@ None in the app: solid fills only (`COLOR_SYSTEM.md`, rule 4).
 | **Error** | Helpful, not blaming | "Something went wrong. Here's how to fix it." |
 | **Success** | Celebratory, specific | "🎉 Your showroom is live! 47 views in the first hour." |
 | **Support** | Empathetic, actionable | "I understand this is frustrating. Let me fix it." |
-| **Marketing** | Inspiring, proof-led | "Join 5,000+ Ethiopian businesses selling online." |
+| **Marketing** | Inspiring, proof-led | "Join [verified number] Ethiopian businesses selling online." — only with a real, current figure |
 | **Legal/Compliance** | Clear, precise, accessible | "We process your data per our Privacy Policy." |
 
 ### 3.3 Writing Rules
@@ -268,7 +272,7 @@ None in the app: solid fills only (`COLOR_SYSTEM.md`, rule 4).
 |----------|------------|----------|
 | **Twitter/X** | 1200x675 | Hero + logo + tagline |
 | **LinkedIn** | 1200x627 | Case study + metric |
-| **Instagram Feed** | 1080x1080 | Quote + brand gradient |
+| **Instagram Feed** | 1080x1080 | Quote on solid brand blue `#2563eb` (no gradients) |
 | **Instagram Story** | 1080x1920 | Poll/quiz + CTA |
 | **YouTube Thumbnail** | 1280x720 | Bold text + metric + face |
 
@@ -298,15 +302,17 @@ None in the app: solid fills only (`COLOR_SYSTEM.md`, rule 4).
 
 ## 6. Asset Library
 
-| Asset | Location | Format |
+What exists today (`frontend-next/public/brand/`, 8 files): the logo and white logo
+(`nodbusiness-logo-v3.svg`, `nodbusiness-logo-white-v3.svg`), four icon variants
+(`nodbusiness-icon*-v3.svg`) and two intro videos. Favicons and app icons are served by the
+Next.js app. There are **no** social or email templates, illustrations, custom icon set or
+font files yet.
+
+| Asset | Planned location | Format |
 |-------|----------|--------|
-| **Logos** | `/brand/logos/` | SVG, PNG (1x, 2x, 3x) |
-| **Favicons** | `/brand/favicons/` | ICO, PNG (16, 32, 48, 192, 512) |
-| **Social Templates** | `/brand/templates/social/` | Figma, PSD |
-| **Email Templates** | `/brand/templates/email/` | MJML, HTML |
-| **Illustrations** | `/brand/illustrations/` | SVG |
-| **Icon Set** | `/brand/icons/` | SVG, React components |
-| **Font Files** | `/brand/fonts/` | WOFF2, variable |
+| **Social Templates** | `/brand/templates/social/` (planned) | Figma |
+| **Email Templates** | `/brand/templates/email/` (planned) | MJML, HTML |
+| **Illustrations** | `/brand/illustrations/` (planned) | SVG |
 
 ---
 

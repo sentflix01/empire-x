@@ -1,5 +1,24 @@
 # Nodbusiness — Financial Projections (3-Year Model)
 
+> Last reviewed: 2026-12-05
+
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > **Classification:** Confidential
 > **Note:** These are projections, not guarantees. Based on comparable
 > African SaaS/marketplace companies at similar stages.
@@ -28,10 +47,10 @@
 
 ## Assumptions
 
-```
+```text
 Growth rate (users):     Month 1-6: 15% MoM / Month 7-18: 20% MoM / Year 2+: 15% MoM
 Paid conversion rate:    5% of MAU (businesses) convert to paid (industry avg: 2–8%)
-Average revenue/user:    $35/month blended (mix of Starter/Pro/Business plans)
+Average revenue/user:    $35/month blended (retired Starter/Pro/Business plans; live plans are USD $1/$5/$10 or ETB 100/500/1,000 — and M7 below implies $29, not $35)
 Template marketplace:    Launches Month 13, contributes 15% of total revenue by Month 18
 Featured placement:      Launches Month 13, contributes 10% of total revenue by Month 18
 Churn rate:              3% monthly (industry avg for SMB SaaS: 2–5%)
@@ -59,7 +78,7 @@ Sales & marketing:       25% of revenue (Phase 2) / 0% (Phase 1, organic only)
 | M12   | 13,000 | 260    | $7,540  | $0        | $0          | $7,540   | $90,480       |
 | **Q4 Total** | | | | | | | **$90,480** |
 
-*Phase 1 is free — monetization begins Month 7 after 10,000 MAU milestone*
+*Phase 1 is free — monetization begins Month 7 (the table shows 5,000 MAU at M7, not the 10,000 MAU milestone this line used to state; fix in the rebuild)*
 
 ---
 
@@ -108,7 +127,7 @@ Sales & marketing:       25% of revenue (Phase 2) / 0% (Phase 1, organic only)
 |----------|-------------|-------------|
 | Engineering (2 devs × $3,500/mo) | $7,000 | $84,000 |
 | Product & Design (1 person × $2,500) | $2,500 | $30,000 |
-| Infrastructure (Railway + Neon + Vercel) | $400 | $4,800 |
+| Infrastructure (Render + Supabase + Vercel; $0 today on free plans, ~$400 assumed after paid upgrades — reconcile with FINANCIAL_MODEL's $24K/yr) | $400 | $4,800 |
 | Marketing tools (analytics, email) | $200 | $2,400 |
 | Legal & admin | $500 | $6,000 |
 | Founder salary | $2,000 | $24,000 |
@@ -116,8 +135,8 @@ Sales & marketing:       25% of revenue (Phase 2) / 0% (Phase 1, organic only)
 
 ### Runway Calculation
 
-```
-Seed raise: $1,000,000
+```text
+Seed raise: $1,000,000  (the Ask in DECK.md is $500,000 — use one amount in the rebuild)
 Monthly burn: $12,600 (Year 1)
 Runway: $1,000,000 / $12,600 = 79 months (6.6 years)
 
@@ -150,7 +169,7 @@ At that point, company is nearly cash-flow positive from revenue
 ## Scenario Analysis
 
 ### Conservative Scenario (50% of base case)
-```
+```text
 Year 3 ARR: $1.8M
 Users: 90,000 MAU
 Paying businesses: 3,250
@@ -158,14 +177,14 @@ Still positive — strong unit economics buffer against slow growth
 ```
 
 ### Base Case (above projections)
-```
+```text
 Year 3 ARR: $3.66M
 Series A at 18 months: YES
 Path to $10M ARR by Year 5: ACHIEVABLE
 ```
 
 ### Optimistic Scenario (if viral growth kicks in)
-```
+```text
 Year 3 ARR: $7M+
 Users: 350,000 MAU
 Paying businesses: 13,000
@@ -176,7 +195,7 @@ Template marketplace becomes dominant revenue driver
 
 ## Path to Profitability
 
-```
+```text
 Month 7:  First revenue ($1,450 MRR)
 Month 18: $25,000 MRR — Series A trigger
 Month 24: $70,500 MRR — Approaching break-even

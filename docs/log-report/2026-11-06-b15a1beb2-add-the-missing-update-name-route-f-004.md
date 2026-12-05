@@ -11,8 +11,6 @@ Bugfix work implementing: **add the missing update-name route (F-004)**
 The account settings form called PUT /api/auth/update-name, which did not
 exist, and swallowed the error, so name changes silently did nothing.
 Add the route (validated, cache cleared) and surface errors in the form.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

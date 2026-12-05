@@ -1,5 +1,7 @@
 # v3.0 — Scale & Growth
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Expansion
 > **Goal:** Nodbusiness scales from Ethiopia to East Africa and beyond. The technical architecture handles 10× user growth without rewrite. New revenue streams are live. A native mobile app is available on the App Store and Play Store.
 
@@ -9,13 +11,13 @@
 
 | Section | File |
 |---------|------|
-| React Native mobile app | [audit.md](./mobile-app/audit.md) · [tasks.md](./mobile-app/tasks.md) |
-| Multi-country expansion | [audit.md](./multi-country/audit.md) · [tasks.md](./multi-country/tasks.md) |
-| Monetization features | [audit.md](./monetization/audit.md) · [tasks.md](./monetization/tasks.md) |
-| Partner & external APIs | [audit.md](./partner-apis/audit.md) · [tasks.md](./partner-apis/tasks.md) |
-| Microservices migration | [audit.md](./microservices/audit.md) · [tasks.md](./microservices/tasks.md) |
-| Community groups | [audit.md](./community-groups/audit.md) · [tasks.md](./community-groups/tasks.md) |
-| Live streaming | [audit.md](./live-streaming/audit.md) · [tasks.md](./live-streaming/tasks.md) |
+| React Native mobile app | audit.md (not written) · tasks.md (not written) |
+| Multi-country expansion | audit.md (not written) · tasks.md (not written) |
+| Monetization features | audit.md (not written) · tasks.md (not written) |
+| Partner & external APIs | audit.md (not written) · tasks.md (not written) |
+| Microservices migration | audit.md (not written) · tasks.md (not written) |
+| Community groups | audit.md (not written) · tasks.md (not written) |
+| Live streaming | audit.md (not written) · tasks.md (not written) |
 
 ---
 
@@ -29,10 +31,10 @@
 - [ ] Native camera, photo library, location permissions
 
 **Multi-Country**
-- [ ] Kenyan Shilling (KES) + M-Pesa payment gateway
+- [ ] Kenyan Shilling (KES) + M-Pesa (for plan billing only; buyers pay sellers directly)
 - [ ] Nigerian Naira (NGN) + Paystack integration
 - [ ] Ugandan Shilling (UGX) + MTN Mobile Money
-- [ ] Multi-currency wallet (hold ETB + KES + USD)
+- [ ] ~~Multi-currency wallet~~ (dropped: the wallet was retired on 2026-10-16 and the platform holds no funds)
 - [ ] Localized content per country
 
 **Monetization**

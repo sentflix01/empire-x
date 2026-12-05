@@ -1,6 +1,8 @@
 # Webhook System — Tasks
 
-## Status: 🔴 Not Started
+> Last reviewed: 2026-12-05
+
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---
 
@@ -51,7 +53,7 @@ Use cases:
 
 ## Step 2 — Supported Event Types
 
-```
+```text
 order.created         order.paid          order.completed
 order.cancelled       order.refunded      order.status_changed
 
@@ -118,7 +120,7 @@ Add `emitWebhookEvent()` calls at key points in existing routes:
 ## Step 5 — Webhook Management Routes
 
 - [ ] Add to `backend/routes/developer.js`:
-  ```
+  ```http
   GET    /api/developer/webhooks          — list subscriptions
   POST   /api/developer/webhooks          — create subscription
   PUT    /api/developer/webhooks/:id      — update URL / events

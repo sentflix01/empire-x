@@ -1,5 +1,8 @@
 # Backend — Subscription Tiers API Reference
 
+> Last reviewed: 2026-12-05
+> Owner: backend lead (the founder until one is hired)
+
 > Covers the subscription lifecycle, tier enforcement, and all related endpoints.
 > See also: `docs/decisions/subscription-tiers-decisions.md`
 
@@ -115,6 +118,12 @@ Request: `{ "plan": "normal_monthly" | "premium_monthly" | "pro_monthly", "curre
 Response: `{ "checkout_url": "https://checkout.stripe.com/...", "session_id": "cs_..." }`
 
 Business owner is redirected to `checkout_url`. On completion, Stripe fires a webhook that activates the tier.
+
+**Which endpoint handles which currency:** `/create` is the **Stripe (USD)**
+path. ETB plans are paid through Chapa with `POST /api/subscriptions/checkout`
+(see "Prepaid ETB through Chapa" below). `/create` with ETB only works if a
+Stripe ETB price is configured (`STRIPE_PRICE_<TIER>_MONTHLY_ETB`); without it
+the call answers 503 and the app uses the Chapa path instead.
 For backward compatibility, an omitted currency is treated as `ETB`; any
 provided currency other than `ETB` or `USD` is rejected. Stripe Price currency,
 amount, and monthly interval are validated against the selected plan before
@@ -184,7 +193,7 @@ Demo sessions get `403 DEMO_PAYMENTS_UNAVAILABLE` on all owner endpoints.
 ```bash
 CHAPA_SECRET_KEY=CHASECK_TEST-...    # live: CHASECK-...; "SANDBOX" = fake checkout outside production
 CHAPA_WEBHOOK_SECRET=...             # Chapa dashboard → Settings → Webhooks → secret hash
-API_URL=https://nodbusiness-backend-9psf.onrender.com   # callback and sandbox URLs
+API_URL=https://<your-backend-host>   # callback and sandbox URLs
 ```
 
 **Owner screens** (frontend): the plan page (`/business/subscription`) opens a prepay panel with the server's quote (`components/business/ChapaCheckoutPanel.tsx`), lists **Billing history** with receipts, shows "Paid until" and **Renew** for prepaid plans (no Cancel: nothing renews automatically). Chapa returns the owner to `/business/subscription/return?tx_ref=…` (only `tx_ref`: Chapa HTML-escapes `&` in the return URL, so the page takes the business from the status response). The page polls the status endpoint ("Checking your payment…") and links the receipt (`/business/subscription/receipt/:id`, with PDF download) and the newly published website.
@@ -236,10 +245,10 @@ Runs every 15 minutes (`subscription-lifecycle` job, `scripts/business-subscript
 
 ---
 
-### Live Location (Enterprise)
+### Live Location (Pro)
 
 #### `POST /api/locations/update`
-Auth + Enterprise tier required (`checkTierLimit('live_location_tracking')`).
+Auth + Pro plan required (`checkTierLimit('live_location_tracking')`; `FEATURE_MIN_TIER.live_location_tracking = ['pro']` in `backend/lib/subscriptionPlans.ts`).
 
 Request: `{ "lat": 9.019, "lng": 38.752, "label": "Driver A", "accuracy_m": 10, "heading": 45, "speed_kmh": 30 }`
 

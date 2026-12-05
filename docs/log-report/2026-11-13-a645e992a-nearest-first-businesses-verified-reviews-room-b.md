@@ -9,8 +9,6 @@ Maintenance work implementing: **Nearest-first businesses, verified reviews, roo
 ## 2. Why does it exist?
 
 Business location pin with a privacy fix; server-built Business feed (nearest first, Friend/Following tags, viewer-chosen distance); businesses in search; verified-customer business reviews (migrate89); rooms with an availability calendar and 48-hour holds (migrate90); promo videos; paid-plan rule for guests; frontend API client moved to lib/api so Vercel stays under its function limit.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mx71XSa1CHG7bLVaa
 
 ## 3. What was done?
 

@@ -1,5 +1,7 @@
 # Nodbusiness — Term Sheet Guide
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Purpose:** Understand every clause in a term sheet before negotiating.
 > A term sheet is a non-binding letter of intent from an investor.
@@ -42,7 +44,7 @@ Always have a lawyer review a term sheet before signing.
 
 ## The 3 Categories of Term Sheet Clauses
 
-```
+```text
 1. Economics clauses — who gets what money
 2. Control clauses — who makes decisions
 3. Protective clauses — what investors can block
@@ -56,7 +58,7 @@ Experienced founders say: **control clauses matter more than economics.**
 ## 1. Economics Clauses
 
 ### Pre-Money Valuation
-```
+```text
 Definition: What the company is worth before the investment.
 
 Example:
@@ -73,7 +75,7 @@ Negotiation tips:
 ```
 
 ### Option Pool
-```
+```text
 Definition: Unissued shares reserved for future employees.
 
 Common investor demand: "We require a 15% option pool BEFORE the round closes."
@@ -93,12 +95,13 @@ Example impact:
 ```
 
 ### Liquidation Preference
-```
+```text
 Definition: In a sale or shutdown, investors get paid before common shareholders.
 
 Standard (acceptable): 1× non-participating
-  → Investor gets back their $1M investment first
-  → Remaining proceeds split pro-rata among all shareholders (including investor)
+  → Investor chooses EITHER their $1M back first OR converting to common
+    and taking their pro-rata share — whichever is larger, never both
+  → If they take the $1M, the rest goes to the other shareholders
 
 Aggressive (resist): 1× participating preferred
   → Investor gets back $1M first
@@ -114,7 +117,7 @@ Example ($3M exit, 20% investor):
   No preference:        Investor: $600K | Founder: $2,400,000
   1× non-participating: Investor: $1,000,000 | Founder: $2,000,000
   1× participating:     Investor: $1,400,000 | Founder: $1,600,000
-  2× participating:     Investor: $2,400,000 | Founder: $600,000
+  2× participating:     Investor: $2,200,000 ($2M + 20% of the remaining $1M) | Founder: $800,000
 
 → ACCEPT: 1× non-participating
 → RESIST: 1× participating
@@ -122,7 +125,7 @@ Example ($3M exit, 20% investor):
 ```
 
 ### Anti-Dilution Protection
-```
+```text
 Definition: Protects investors if you raise your next round at a LOWER
 valuation than this round (a "down round").
 
@@ -145,7 +148,7 @@ Types:
 ```
 
 ### Dividends
-```
+```text
 Most startup term sheets include: "Non-cumulative dividends at 8% annually,
 payable when and if declared by the Board."
 
@@ -163,7 +166,7 @@ It's a legacy clause that almost never matters.
 ## 2. Control Clauses
 
 ### Board Composition
-```
+```text
 This is the most important clause in the entire term sheet.
 The Board of Directors controls the company. They can fire the CEO (you).
 
@@ -186,7 +189,7 @@ Example good structure:
 ```
 
 ### Voting Rights
-```
+```text
 Standard: Preferred shares vote as if converted to common.
   → Investor with 20% preferred = 20% of votes
   → Founders maintain voting control as long as they own >50%
@@ -199,7 +202,7 @@ Protective provisions (standard — see section 3 below)
 ```
 
 ### Founder Vesting (Reverse Vesting)
-```
+```text
 Investors REQUIRE founders to have vesting on their shares.
 
 Standard:
@@ -211,7 +214,9 @@ Standard:
 Acceleration clause:
   Single trigger: Vesting accelerates on acquisition (all shares vest immediately)
   Double trigger: Vesting accelerates only if acquired AND founder is terminated
-  → Push for DOUBLE trigger acceleration. More common and fairer.
+  → Single trigger is better for founders; double trigger is the market norm
+    investors accept. Ask for at least double trigger (consistent with
+    SHAREHOLDER_AGREEMENT.md); never accept no acceleration at all.
 
 Why investors require this:
   They're investing in YOU staying. If you leave Day 1 with 100% of shares,
@@ -223,7 +228,7 @@ Why investors require this:
 ## 3. Protective Clauses
 
 ### Protective Provisions (Investor Veto Rights)
-```
+```text
 Investors require your consent before doing certain things.
 Standard protective provisions (accept these — they're reasonable):
 
@@ -250,7 +255,7 @@ Refuse:
 ```
 
 ### Right of First Refusal (ROFR)
-```
+```text
 Definition: If a founder wants to sell their shares, investors have the right
 to buy those shares at the same price before anyone else can.
 
@@ -259,7 +264,7 @@ to buy those shares at the same price before anyone else can.
 ```
 
 ### Co-Sale Rights (Tag-Along)
-```
+```text
 Definition: If a founder sells shares, investors can sell their shares too
 at the same price and terms.
 
@@ -267,7 +272,7 @@ at the same price and terms.
 ```
 
 ### Drag-Along Rights
-```
+```text
 Definition: If the majority of shareholders approve an acquisition,
 ALL shareholders must sell (even if some object).
 
@@ -276,7 +281,7 @@ ALL shareholders must sell (even if some object).
 ```
 
 ### No-Shop Clause
-```
+```text
 Definition: After signing the term sheet, you cannot negotiate with other
 investors for typically 30–60 days while this deal closes.
 
@@ -290,7 +295,7 @@ investors for typically 30–60 days while this deal closes.
 
 ## 4. Information Rights
 
-```
+```text
 Standard (accept):
   → Annual financial statements (audited if >$1M revenue)
   → Quarterly management accounts
@@ -311,7 +316,7 @@ Refuse:
 
 ## 5. Term Sheet Negotiation Strategy
 
-```
+```text
 Step 1: Read every word. Understand every clause.
         If you don't understand something, ask your attorney.
 
@@ -328,8 +333,8 @@ Step 5: Use standard market terms as your anchor:
         "The YC standard is 1× non-participating — can we use that?"
 
 Step 6: Get competitive tension if possible:
-        "We have another interested investor at [date]" — real or not, it helps.
-        (Only say this if TRUE — lying destroys trust forever)
+        Mention other interested investors ONLY if it is true. Never invent
+        competing interest: it is misleading, can be checked, and destroys trust.
 
 Step 7: Close quickly once terms are agreed.
         Deals die during delays. Sign within 2 weeks of agreeing terms.
@@ -339,7 +344,7 @@ Step 7: Close quickly once terms are agreed.
 
 ## Red Flags in a Term Sheet — Walk Away
 
-```
+```text
 🚩 Valuation >50% below market comparable
 🚩 Participating preferred >1× (especially 2× or 3×)
 🚩 Board control goes to investors at seed stage
@@ -355,7 +360,7 @@ Step 7: Close quickly once terms are agreed.
 
 ## Sample Term Sheet Structure (What You'll Receive)
 
-```
+```text
 TERM SHEET
 Nodbusiness Technologies PLC
 Series Seed Preferred Stock

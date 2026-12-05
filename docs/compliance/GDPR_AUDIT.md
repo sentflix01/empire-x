@@ -1,9 +1,13 @@
-# Nodbusiness — GDPR Compliance Audit
+# Nodbusiness — GDPR Gap Assessment
+
+> **Status register:** the single source for compliance status is [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md). If this page disagrees with it, the register wins.
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 6 November 2026 (status only; content from August 2026)
+> **Last Updated:** 2026-12-05 (several sections and the dashboard corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026
+>
+> **This is a gap assessment, not an audit result.** No external or internal audit has been carried out. Earlier versions reported measured DSR response times, completed DPIAs, signed DPAs with ten vendors (five of them unused) and an appointed EU representative, none of which is evidenced in the repository. Statuses below show only what can be verified; "Not evidenced" means the owner must supply proof or do the work.
 
 ---
 
@@ -33,7 +37,7 @@
 | **Establishment in EU** | No | HQ in Ethiopia |
 | **Targeting EU Residents** | Yes | Diaspora customers, EU businesses |
 | **Monitoring Behavior** | Yes | Analytics, tracking (with consent) |
-| **Article 27 Representative** | Required | Appointed: [EU Rep Name], [Address] |
+| **Article 27 Representative** | Required | ⬜ Not evidenced: no representative is recorded |
 
 **Conclusion:** GDPR applies (Article 3.2). Full compliance required.
 
@@ -44,7 +48,7 @@
 | Processing Activity | Personal Data | Lawful Basis (Art. 6) | Legitimate Interest (if Art. 6.1.f) |
 |---------------------|---------------|----------------------|-------------------------------------|
 | **Account Registration** | Name, email, phone, password hash | 6.1.b (Contract) | — |
-| **Identity Verification** | Gov ID, selfie, liveness | 6.1.c (Legal obligation - AML) | — |
+| **Identity Verification** (optional badge) | Gov ID photo, selfie photo (no liveness, no face matching) | 6.1.a (Consent) — to be confirmed by counsel; there is no AML obligation since the platform holds no funds | — |
 | **Showroom Creation** | Business info, content, images | 6.1.b (Contract) | — |
 | **Order Processing** | Buyer/seller info, address, payment | 6.1.b (Contract) | — |
 | **Payment Processing** | Financial data, transaction history | 6.1.b + 6.1.c | — |
@@ -62,30 +66,30 @@
 
 | Data Type | Collected? | Basis (Art. 9.2) | Safeguards |
 |-----------|------------|------------------|------------|
-| **Biometric (liveness)** | Yes (verification) | 9.2.a (Explicit Consent) | Encrypted, auto-delete post-verification |
+| **Biometric** | No — the verification selfie is reviewed by an admin by eye; no biometric template, liveness or face matching is processed | — | Private bucket, signed links, owner and admins only |
 | **Health** | No | — | — |
 | **Racial/Ethnic** | No | — | — |
 | **Political/Religious** | No | — | — |
 | **Genetic** | No | — | — |
 | **Sexual Orientation** | No | — | — |
 | **Trade Union** | No | — | — |
-| **Criminal Convictions** | No (AML screening only) | 9.2.g (Substantial Public Interest) | Encrypted, access-controlled |
+| **Criminal Convictions** | No (no AML or sanctions screening is performed) | — | — |
 
 ---
 
 ## 4. Data Subject Rights Implementation
 
-| Right (Art.) | Implementation | API/Interface | SLA |
+| Right (Art.) | Implementation (verified in code) | API/Interface | SLA |
 |--------------|----------------|---------------|-----|
-| **Access (15)** | Dashboard export + email | `GET /api/v1/user/export` | 30 days |
-| **Rectification (16)** | Profile edit + API | `PATCH /api/v1/user/profile` | 10 days |
-| **Erasure (17)** | Anonymize (retain legal) | `DELETE /api/v1/user/account` | 30 days |
-| **Restriction (18)** | Privacy flags | `PATCH /api/v1/user/privacy` | 10 days |
-| **Portability (20)** | JSON export | `GET /api/v1/user/export?format=json` | 30 days |
-| **Objection (21)** | Opt-out flags | Privacy settings | Immediate |
-| **Automated Decision (22)** | Human review available | Appeal process | 30 days |
+| **Access (15)** | Self-service JSON export | `GET /api/auth/me/export` (`backend/routes/auth.ts`) | Immediate (self-service) |
+| **Rectification (16)** | Profile edit in the app | `PUT /api/profiles/me/upsert` and settings pages | Immediate (self-service) |
+| **Erasure (17)** | Account deletion: personal data anonymised immediately (`backend/lib/accountData.ts`); order rows kept without buyer identifiers | `DELETE /api/auth/me` (`backend/routes/auth.ts`) | Immediate request; see account-deletion decisions |
+| **Restriction (18)** | ⬜ No dedicated mechanism | Manual, by email | 30 days (statutory) |
+| **Portability (20)** | Same JSON export as Access | `GET /api/auth/me/export` | Immediate (self-service) |
+| **Objection (21)** | ⬜ No marketing opt-out setting found in the code | Manual, by email | 30 days (statutory) |
+| **Automated Decision (22)** | ⬜ Not assessed | — | — |
 
-**DSR Portal:** `https://nodbusiness.app/privacy/requests` (authenticated)
+**DSR Portal:** none; requests other than export and deletion are handled manually.
 
 ---
 
@@ -94,8 +98,8 @@
 | Processing Activity | Controller/Processor | Categories | Recipients | Transfers | Retention | Security |
 |---------------------|---------------------|------------|------------|-----------|-----------|----------|
 | **User Accounts** | Controller | Identity, contact, auth | Sub-processors (Auth) | SCCs (US) | Account + 90d | Encryption, MFA |
-| **Payments** | Controller | Financial, transaction | Stripe, Chapa, Flutterwave | SCCs/adequacy | 7 years | Encryption, tokenization |
-| **Wallet** | Controller | Financial, KYC | Sub-processors | SCCs/adequacy | 7 years | Field-level encryption |
+| **Subscription payments** | Controller | Financial, transaction | Stripe, Chapa | Unconfirmed | 7 years | Provider tokenization |
+| **Wallet (retired 2026-10-16; legacy balances only)** | Controller | Financial | — | — | To be set with counsel | Row locks, audit log (no field-level encryption) |
 | **Marketplace** | Controller | Business, products, reviews | Developers, buyers | SCCs | Account + 1yr | Encryption, access control |
 | **Messaging** | Controller | Messages, contacts | Sub-processors (Socket) | SCCs | Account + 1yr | Encryption |
 | **Analytics** | Controller | Usage, device, behavior | Analytics processors | SCCs | 2 years | Pseudonymization |
@@ -106,36 +110,36 @@
 
 ## 6. Data Protection Impact Assessments (DPIA - Art. 35)
 
-| Processing | High Risk? | DPIA Status | Key Mitigations |
-|------------|------------|-------------|-----------------|
-| **Biometric Verification** | Yes | ✅ Completed | Explicit consent, auto-delete, encryption |
-| **AI Profiling (Pricing/Discovery)** | Yes | ✅ Completed | Transparency, opt-out, human review |
-| **Fraud Scoring (Automated)** | Yes | ✅ Completed | Human review, appeal, data minimization |
-| **Large-Scale Monitoring** | Yes | ✅ Completed | Purpose limitation, retention limits |
-| **Cross-Border Transfers** | Yes | ✅ Completed | SCCs, supplementary measures |
-| **Wallet/Financial Data** | Yes | ✅ Completed | Field-level encryption, audit logs |
-| **Biometric (Future)** | Yes | 🟡 Planned | Consent, encryption, deletion |
+No DPIA document exists in the repository (`docs/compliance/DPIA_TEMPLATE.md`,
+cited by earlier versions, does not exist).
 
-**DPIA Template:** `docs/compliance/DPIA_TEMPLATE.md`
+| Processing | High Risk? | DPIA Status |
+|------------|------------|-------------|
+| **Identity verification documents** | Yes | ⬜ Not evidenced |
+| **AI features (assistant, descriptions, discovery)** | To assess | ⬜ Not evidenced |
+| **Fraud and abuse controls** | To assess | ⬜ Not evidenced |
+| **Cross-border transfers** | Yes | ⬜ Not evidenced |
 
 ---
 
 ## 7. International Transfers (Chapter V)
 
-| Transfer | Mechanism | Supplementary Measures | Review Date |
-|------------|-----------|------------------------|-------------|
-| **Neon (PostgreSQL) - EU/US** | SCCs (2021/914) | Encryption, access controls, no bulk access | Annual |
-| **Upstash (Redis) - EU/US** | SCCs | Encryption, access controls | Annual |
-| **Cloudflare (R2/CDN) - Global** | SCCs + Adequacy (partial) | Encryption, edge processing | Annual |
-| **Vercel (Frontend) - Global** | SCCs | Encryption, edge functions | Annual |
-| **Railway (Backend) - US/EU** | SCCs | Encryption, private networking | Annual |
-| **Stripe - US/EU** | SCCs + Adequacy | PCI DSS, tokenization | Annual |
-| **Chapa - Ethiopia** | Local adequacy | Local law compliance | Annual |
-| **Flutterwave - Kenya/Nigeria** | SCCs + Local | Local compliance, encryption | Annual |
-| **SendGrid - US/EU** | SCCs | Encryption, suppression lists | Annual |
-| **Firebase - US** | SCCs | Encryption, FCM tokens | Annual |
+Actual vendors, from the in-app privacy notice (`frontend-next/views/ServiceAgreement.tsx`).
+Transfer mechanisms are unconfirmed until the owner records each vendor's DPA/SCCs.
 
-**Transfer Impact Assessments (TIA):** Completed for all high-risk transfers.
+| Vendor | Use | Mechanism |
+|------------|-----------|-----------|
+| **Supabase** (EU, AWS eu-west-1 per the documented host) | Database, file storage | ⬜ Not evidenced |
+| **Render** | API hosting | ⬜ Not evidenced |
+| **Vercel** | Website hosting | ⬜ Not evidenced |
+| **Cloudflare** | Network in front of the API | ⬜ Not evidenced |
+| **Upstash** | Redis, when enabled | ⬜ Not evidenced |
+| **Stripe** | USD subscription payments | ⬜ Not evidenced |
+| **Chapa** (Ethiopia) | ETB subscription payments | ⬜ Not evidenced |
+| **Google** (Gmail SMTP, Gemini, Sign-in) | Email, AI, sign-in | ⬜ Not evidenced |
+| **Sentry** | Error monitoring | ⬜ Not evidenced |
+
+**Transfer Impact Assessments (TIA):** not started.
 
 ---
 
@@ -143,7 +147,7 @@
 
 ### 8.1 DSR Workflow
 
-```
+```text
 1. REQUEST RECEIVED (Portal/Email)
        │
        ▼
@@ -170,14 +174,8 @@
 
 ### 8.2 SLA Compliance
 
-| Right | Target | Current Avg | Breach Count (Q2 2026) |
-|-------|--------|-------------|------------------------|
-| **Access** | 30 days | 8 days | 0 |
-| **Rectification** | 10 days | 3 days | 0 |
-| **Erasure** | 30 days | 12 days | 0 |
-| **Portability** | 30 days | 10 days | 0 |
-| **Objection** | Immediate | Instant | 0 |
-| **Restriction** | 10 days | 4 days | 0 |
+Not measured. There is no DSR request log, so no response times or breach counts
+can be reported. (Earlier versions showed Q2 2026 averages with no data source.)
 
 ---
 
@@ -185,19 +183,19 @@
 
 | Measure | Implementation | Verification |
 |---------|----------------|--------------|
-| **Encryption at Rest** | AES-256 (DB, R2, backups) | Annual audit |
-| **Encryption in Transit** | TLS 1.3 everywhere | Qualys SSL Labs A+ |
-| **Field-Level Encryption** | AES-256-GCM (PII, credentials) | Code review |
-| **Pseudonymization** | Hashing/tokenization (analytics) | Code review |
-| **Access Control** | RBAC, MFA, least privilege | Quarterly review |
-| **Vulnerability Mgmt** | SAST/DAST/SCA, pen test | CI/CD + Annual |
-| **Incident Response** | Runbooks, PagerDuty, 15-min SEV-1 | Quarterly drill |
-| **Backup/Recovery** | Daily pg_dump to R2, weekly test | Weekly test |
-| **Staff Training** | Annual GDPR + Security | Annual + onboarding |
+| **Encryption at Rest** | Provider-managed (Supabase database and Storage) | Not independently verified |
+| **Encryption in Transit** | HTTPS on Vercel and Render; database TLS with certificate verification | Not tested (no SSL Labs report on file) |
+| **Field-Level Encryption** | AES-256-GCM for external API credentials and TOTP secrets only; other PII is not field-encrypted | Code review |
+| **Pseudonymization** | None in use (no analytics pipeline) | — |
+| **Access Control** | Admin role, optional TOTP MFA (`ADMIN_MFA_REQUIRED` for admins) | No periodic access review yet |
+| **Vulnerability Mgmt** | Dependency audit in CI (fails on high/critical); no SAST/DAST tool, no external pen test | CI |
+| **Incident Response** | Runbooks in `docs/operations/`; alerts by UptimeRobot email and Telegram on deploy failure; no PagerDuty | No drill held yet |
+| **Backup/Recovery** | Daily `pg_dump` to a private R2 bucket **only when** `BACKUP_R2_*` is configured (otherwise `not_durable`); `verify-backup.js` exists, no scheduled restore test | Not yet tested |
+| **Staff Training** | None yet (no staff besides the founder) | Planned |
 
 ---
 
-## 9. Breach Notification (Art. 33-34)
+## 10. Breach Notification (Art. 33-34)
 
 | Scenario | Authority (72h) | Data Subjects (Without Delay) |
 |----------|-----------------|-------------------------------|
@@ -210,48 +208,36 @@
 
 ---
 
-## 10. Vendor Management (Art. 28)
+## 11. Vendor Management (Art. 28)
 
-| Processor | DPA Signed | SCCs | Audit Rights | Last Review |
-|-----------|------------|------|--------------|-------------|
-| **Neon** | ✅ | ✅ | ✅ | 2026-06 |
-| **Upstash** | ✅ | ✅ | ✅ | 2026-06 |
-| **Cloudflare** | ✅ | ✅ | ✅ | 2026-06 |
-| **Vercel** | ✅ | ✅ | ✅ | 2026-06 |
-| **Railway** | ✅ | ✅ | ✅ | 2026-06 |
-| **Stripe** | ✅ | ✅ | ✅ | 2026-06 |
-| **Chapa** | ✅ | N/A (local) | ✅ | 2026-06 |
-| **Flutterwave** | ✅ | ✅ | ✅ | 2026-06 |
-| **SendGrid** | ✅ | ✅ | ✅ | 2026-06 |
-| **Firebase** | ✅ | ✅ | ✅ | 2026-06 |
-
-**Annual Review Cycle:** Q2 each year
+No signed DPA, SCC or audit-rights record exists in the repository for any vendor.
+See §7 for the vendor list. Owner action: record each vendor's DPA with its date.
 
 ---
 
-## 10. Compliance Dashboard
+## 12. Compliance Dashboard
 
 | Metric | Target | Current | Status |
 |--------|--------|---------|--------|
-| **DSR Response Time** | <30 days | 8 days avg | ✅ |
-| **DPIA Coverage** | 100% high-risk | 100% | ✅ |
-| **ROPA Current** | Quarterly review | Current | ✅ |
-| **DPA Coverage** | 100% processors | 100% | ✅ |
-| **SCC Coverage** | 100% transfers | 100% | ✅ |
-| **Staff Training** | 100% annual | 95% | 🟡 |
-| **DPIA Reviews** | Annual | On schedule | ✅ |
-| **Breach Response** | <72h | 0 breaches | ✅ |
-| **DPO Independence** | Yes | Independent | ✅ |
+| **DSR Response Time** | <30 days | Not measured | ⬜ |
+| **DPIA Coverage** | 100% high-risk | 0 recorded | 🔴 |
+| **ROPA Current** | Quarterly review | Draft in §5 | 🟡 |
+| **DPA Coverage** | 100% processors | 0 recorded | ⬜ |
+| **SCC Coverage** | 100% transfers | 0 recorded | ⬜ |
+| **Staff Training** | 100% annual | Not recorded | ⬜ |
+| **Breach Response** | <72h | Process in §9; no drill recorded | 🟡 |
+| **DPO** | Appointed if required | Not recorded | ⬜ |
+| **Art. 27 EU Representative** | Appointed | Not recorded | 🔴 |
 
 ---
 
-## 11. Action Items (Open)
+## 13. Action Items (Open)
 
 | Item | Owner | Target | Status |
 |------|-------|--------|--------|
-| **Annual Staff Training Completion** | HR | 2026-09 | 🟡 95% |
+| **Annual Staff Training Completion** | HR | 2026-09 | ⬜ Not recorded |
 | **DPIA for New AI Features** | ML Lead | Per feature | 🟡 Ongoing |
-| **EU Representative Contract Renewal** | Legal | 2026-11 | 🟡 |
+| **Appoint an Art. 27 EU Representative** | Legal | Before EU launch | ⬜ Not started |
 | **Annual Vendor DPA Review** | Security | 2026-09 | 🟡 |
 | **Annual Pen Test** | Security | 2026-10 | 🟡 |
 

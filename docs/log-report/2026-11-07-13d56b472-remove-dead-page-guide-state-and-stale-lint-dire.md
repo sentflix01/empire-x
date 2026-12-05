@@ -11,8 +11,6 @@ Maintenance work implementing: **remove dead page-guide state and stale lint dir
 The page guide's "enabled" state stopped being read when the launcher began
 to always show (F-031). Three eslint-disable comments no longer suppressed
 anything. The frontend lint now reports no warnings.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

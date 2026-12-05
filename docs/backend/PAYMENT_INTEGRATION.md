@@ -1,14 +1,15 @@
 # Nodbusiness — Payment Integration Guide
 
-> Complete technical reference for Stripe and Chapa payment integrations.
-> Reference market: Ethiopia (Chapa/ETB). Global default: Stripe/USD.
-> Last updated: August 2026
+> Technical reference for how money moves in Nodbusiness.
+> Reference market: Ethiopia (Chapa/ETB). Businesses outside Ethiopia: Stripe/USD.
+> Last updated: 2026-12-05
 
-> **Changed 2026-10-16** ([platform model decisions](../decisions/platform-model-decisions.md)):
-> order checkout through Stripe or Chapa and wallet top-ups are retired and return
-> `410 PLATFORM_COLLECTION_RETIRED`. Buyers pay sellers directly through `/api/direct-orders`
-> (see [API.md](API.md#direct-orders-pay-the-seller-directly)). Stripe and Chapa remain for
-> business subscriptions only.
+> **Platform model (decided 2026-10-16,
+> [platform-model-decisions.md](../decisions/platform-model-decisions.md)):**
+> Nodbusiness **never holds customer funds** and takes **no commission**. Its only
+> revenue is business-owner subscriptions. Customer orders are paid to the seller
+> directly. Order checkout through Stripe or Chapa and wallet top-ups are retired
+> and return `410 PLATFORM_COLLECTION_RETIRED`.
 
 ---
 
@@ -35,23 +36,88 @@
 
 ---
 
-## Overview
+## Overview: what is live
 
-Nodbusiness supports two payment providers:
-
-| Provider | Currency | Use case | Status |
+| Money flow | Provider | Code | Status |
 |---|---|---|---|
-| **Stripe** | USD (ETB→USD conversion) | International cards, digital wallets | ✅ Live |
-| **Chapa** | ETB native | Telebirr, CBE Birr, M-Pesa, all Ethiopian banks | ✅ Live |
-| **COD** | ETB (cash) | Cash on delivery fallback | ✅ Live |
+| Business subscription, ETB (prepaid) | Chapa | `backend/routes/subscriptionsEtb.ts`, `backend/lib/subscriptionPayments.ts`, `backend/lib/chapaClient.ts` | ✅ Live |
+| Business subscription, USD (businesses outside Ethiopia) | Stripe | `backend/routes/subscriptions.ts`, `backend/lib/subscriptionPlans.ts` | ✅ Live |
+| Customer order | None: buyer pays the seller directly; seller confirms | `backend/routes/directOrders.ts` | ✅ Live |
+| Customer order checkout through Stripe / Chapa | Stripe, Chapa | `backend/routes/orders.ts:336, 684` | ⛔ Retired (410) |
+| Wallet top-up, debit, refund | Stripe, Chapa | `backend/routes/wallet.ts` | ⛔ Retired (410); only withdrawal of an existing balance remains |
+| Cash on delivery as a platform payment method | — | — | ⛔ Replaced by direct orders (the seller may still accept cash) |
+
+Plan prices and limits are defined only in `backend/lib/subscriptionPlans.ts`;
+see [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md) for the full subscription API.
 
 ---
 
-## Stripe Integration
+## Customer orders: pay the seller directly
 
-### Architecture
+The buyer sees the seller's own payment accounts, pays outside Nodbusiness, and
+reports the payment; only the seller can mark the order paid. Unconfirmed orders
+expire after 7 days. Endpoints are documented in
+[API.md](API.md#direct-orders-pay-the-seller-directly) and the flow is drawn in
+[SEQUENCE_DIAGRAMS.md](../architecture/SEQUENCE_DIAGRAMS.md#order-flow--pay-the-seller-directly-current).
+No payment provider and no webhook are involved.
 
-```
+---
+
+## Subscriptions: Chapa (ETB)
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/subscriptions/quote` | Price for a plan and number of months (owner) |
+| `POST /api/subscriptions/checkout` | Start a Chapa checkout (owner) |
+| `POST /api/subscriptions/webhook/chapa` | Chapa webhook; signature checked with `CHAPA_WEBHOOK_SECRET` (raw body, `backend/index.ts:273`) |
+| `GET /api/subscriptions/chapa/callback` | Chapa `callback_url` |
+| `GET /api/subscriptions/payments`, `/payments/:ref/status`, `/payments/:id/receipt` | Billing history, status polling, receipt data (owner) |
+| `GET /api/subscriptions/chapa/sandbox`, `POST /chapa/sandbox/pay` | Fake checkout for local work; never available in production |
+
+Environment: `CHAPA_SECRET_KEY` (`CHASECK_TEST-…`, `CHASECK-…`, or `SANDBOX`
+outside production) and `CHAPA_WEBHOOK_SECRET` (required for a real key; Chapa is
+treated as unconfigured without it). Going live: register
+`<API_URL>/api/subscriptions/webhook/chapa` in the Chapa dashboard and set the
+same secret hash as `CHAPA_WEBHOOK_SECRET`.
+
+## Subscriptions: Stripe (USD)
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/subscriptions/plans` | Public plan listing |
+| `GET /api/subscriptions/my` | Caller's current subscription |
+| `POST /api/subscriptions/create` | Stripe Checkout Session for an upgrade |
+| `POST /api/subscriptions/cancel` | Cancel at period end |
+| `POST /api/subscriptions/webhook` | Stripe subscription webhook (raw body); events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`; idempotent through `webhook_events` |
+
+Environment: `STRIPE_SECRET_KEY`, `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`, and the
+plan price IDs read in `backend/lib/subscriptionPlans.ts`.
+
+## Testing subscription payments locally
+
+- **Chapa:** set `CHAPA_SECRET_KEY=SANDBOX` in `backend/.env`, start a paid plan
+  checkout, and confirm on the local sandbox page. No real money moves.
+- **Stripe:** set `STRIPE_SECRET_KEY=sk_test_…`, run
+  `stripe listen --forward-to localhost:3001/api/subscriptions/webhook`, put the
+  printed signing secret in `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`, and pay with test
+  card `4242 4242 4242 4242`.
+
+---
+
+## Archive: retired order checkout and wallet flows
+
+> ⛔ **Do not use.** Everything below describes the order checkout and wallet
+> flows that ran before 2026-10-16. Those routes now return
+> `410 PLATFORM_COLLECTION_RETIRED` (`backend/middleware/platformCollectionRetired.ts`).
+> Do not register their webhooks or callbacks, and do not follow the "Going Live"
+> or "Testing" steps below. The material is kept only to explain historical
+> orders, commissions and wallet rows in the database.
+
+### Stripe Integration
+
+#### Architecture
+
+```text
 Frontend → POST /api/orders/checkout/session
                     ↓
          Stripe Hosted Checkout
@@ -65,15 +131,15 @@ Frontend → POST /api/orders/checkout/session
          markStripeOrdersPaid() → updates DB
 ```
 
-### Key Files
-- `backend/routes/orders.js` — checkout session + webhook handler
+#### Key Files
+- `backend/routes/orders.ts` — checkout session (retired, 410) + webhook handler
 - `backend/routes/wallet.ts` — wallet top-up via Stripe
 - `frontend-next/views/Cart.tsx` — cart checkout flow
 - `frontend-next/components/checkout/PurchaseModal.tsx` — single product checkout
 - `frontend-next/app/(app)/orders/success/page.tsx` — post-payment confirmation page
 - `frontend-next/app/(app)/orders/cancel/page.tsx` — cancelled payment page
 
-### Creating a Checkout Session
+#### Creating a Checkout Session
 
 ```javascript
 // POST /api/orders/checkout/session
@@ -95,7 +161,7 @@ const sessionParams = {
 
 **Important:** `{CHECKOUT_SESSION_ID}` is a Stripe template variable — Stripe replaces it with the actual session ID on redirect.
 
-### Webhook Events Handled
+#### Webhook Events Handled
 
 | Event | Action |
 |---|---|
@@ -105,7 +171,7 @@ const sessionParams = {
 | `payment_intent.payment_failed` | Mark orders as `payment_failed` |
 | `charge.refunded` | Mark orders refunded, reverse commission, notify |
 
-### Webhook Security
+#### Webhook Security
 
 ```javascript
 // The raw body must be preserved for signature verification
@@ -120,7 +186,7 @@ const event = stripe.webhooks.constructEvent(
 );
 ```
 
-### Webhook Idempotency
+#### Webhook Idempotency
 
 ```javascript
 // Every processed event is recorded to prevent double-processing
@@ -130,7 +196,7 @@ await pool.query(
 );
 ```
 
-### Currency Handling
+#### Currency Handling
 
 ```javascript
 // ETB is not supported by all Stripe accounts
@@ -147,7 +213,7 @@ try {
 // ETB 1,000 → USD 8.00
 ```
 
-### Stripe Test Cards
+#### Stripe Test Cards
 
 | Card | Result |
 |---|---|
@@ -158,7 +224,7 @@ try {
 
 Use any future expiry date, any 3-digit CVC, any ZIP code.
 
-### Going Live Checklist
+#### Going Live Checklist
 
 - [ ] Switch `STRIPE_SECRET_KEY` to `sk_live_...`
 - [ ] Register webhook endpoint at dashboard.stripe.com → Webhooks
@@ -169,14 +235,14 @@ Use any future expiry date, any 3-digit CVC, any ZIP code.
 
 ---
 
-## Chapa Integration
+### Chapa Integration
 
-### Architecture (pull-based verification — no webhook)
+#### Architecture (pull-based verification — no webhook)
 
 Chapa confirmation is **pull-based**: the backend verifies each transaction server-to-server.
 There is no Chapa webhook endpoint — do not register one and do not call one.
 
-```
+```text
 Frontend → POST /api/orders/checkout/chapa
                     ↓
          Chapa Hosted Checkout (or sandbox page in dev)
@@ -191,7 +257,7 @@ Frontend → POST /api/orders/checkout/chapa
          /orders/success?tx_ref=…&provider=chapa
 ```
 
-### Key Endpoints
+#### Key Endpoints
 
 | Endpoint | Purpose |
 |---|---|
@@ -206,7 +272,7 @@ Frontend → POST /api/orders/checkout/chapa
 > which now exists as a DB-only read — confirmation still arrives server-side via the verify
 > callback, so polling never duplicates upstream verification calls.
 
-### Sandbox Mode
+#### Sandbox Mode
 
 ```bash
 # Set in backend/.env for local development:
@@ -215,7 +281,7 @@ CHAPA_SECRET_KEY=SANDBOX
 
 With `SANDBOX` as the key, Chapa calls are intercepted and a local sandbox page is shown instead of the real Chapa checkout. No real money moves. Sandbox pages are hard-disabled in production regardless of configuration.
 
-### Transaction Reference Format
+#### Transaction Reference Format
 
 ```javascript
 // Order payments  (backend/routes/orders.ts)
@@ -227,17 +293,17 @@ const tx_ref = `empx-wallet-${req.user.id.slice(0, 8)}-${Date.now()}`;
 
 > Note: unifying these prefixes is cosmetic debt (TD-016); both are unique per user+timestamp.
 
-### Callback Registration
+#### Callback Registration
 
 The verify URL is passed per-transaction as `callback_url` during initialize — no dashboard
 webhook registration exists or is needed:
 
-```
+```text
 callback_url = `${API_URL}/api/orders/chapa/verify/${tx_ref}`
 return_url   = `${FRONTEND_URL}/orders/success?tx_ref=${tx_ref}&provider=chapa`
 ```
 
-### Concurrency & amount safety
+#### Concurrency & amount safety
 
 - The wallet top-up verify claims the `pending_topup` row inside a transaction, so two
   simultaneous callbacks can never double-credit; the credited amount is the server-recorded
@@ -246,7 +312,7 @@ return_url   = `${FRONTEND_URL}/orders/success?tx_ref=${tx_ref}&provider=chapa`
 
 ---
 
-## Wallet Top-up via Stripe
+### Wallet Top-up via Stripe
 
 ```javascript
 // POST /api/wallet/topup/stripe
@@ -270,7 +336,7 @@ const sessionParams = {
 };
 ```
 
-### Wallet Refund Flow (charge.refunded)
+#### Wallet Refund Flow (charge.refunded)
 
 ```javascript
 // When a wallet top-up is refunded via Stripe:
@@ -287,9 +353,9 @@ if (charge.metadata?.purpose === 'wallet_topup' || charge.metadata?.wallet_id) {
 
 ---
 
-## Payment Error Handling
+### Payment Error Handling
 
-### Stripe 503 (not configured)
+#### Stripe 503 (not configured)
 ```javascript
 // Cart.tsx falls back to COD when Stripe returns 503:
 if (err?.status && err.status !== 503) {
@@ -299,7 +365,7 @@ if (err?.status && err.status !== 503) {
 // 503 = Stripe not set up → fall through to COD gracefully
 ```
 
-### Partial Cart Failure
+#### Partial Cart Failure
 ```javascript
 // If some items fail, remove already-ordered items from cart:
 if (placed > 0) {
@@ -311,7 +377,7 @@ if (placed > 0) {
 }
 ```
 
-### Stripe Session Rollback
+#### Stripe Session Rollback
 ```javascript
 // If session creation fails, mark orders as payment_failed
 if (createdOrderIds.length) {
@@ -325,15 +391,15 @@ if (createdOrderIds.length) {
 
 ---
 
-## Testing Payments Locally
+### Testing Payments Locally
 
-### Stripe
+#### Stripe
 1. Set `STRIPE_SECRET_KEY=sk_test_...` in backend/.env
 2. Run `stripe listen --forward-to localhost:3001/api/orders/webhook` (Stripe CLI)
 3. Use test cards from the table above
 4. Webhook events are forwarded to your local server
 
-### Chapa
+#### Chapa
 1. Set `CHAPA_SECRET_KEY=SANDBOX` in backend/.env
 2. Clicking "Pay with Chapa" opens the local sandbox page at `localhost:3001/api/orders/chapa/sandbox`
 3. Click "Confirm Payment" to simulate successful payment

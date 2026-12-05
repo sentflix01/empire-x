@@ -1,5 +1,7 @@
 # Nodbusiness — On-Call Guide
 
+> Last reviewed: 2026-12-05
+
 > Who is responsible when something breaks, how to respond, and what to do at every severity level.
 > This is the first document you read when your phone alerts at 3AM.
 
@@ -31,7 +33,7 @@
 ### Phase 2 (Post-seed, 3+ engineers)
 - Weekly rotation — engineer covers Sunday–Saturday
 - Handoff on Sunday at 10:00 UTC via async message
-- Rotation managed via PagerDuty or similar
+- Rotation tool to be chosen (no paging service such as PagerDuty is configured today)
 
 ### Phase 3 (Scale)
 - Follow-the-sun rotation (3 timezones)
@@ -59,9 +61,10 @@
 
 You will be paged from:
 - **Sentry** — uncaught errors in backend or frontend
-- **Uptime monitoring** (Uptime Kuma — self-hosted on Oracle VM, 1-min checks)
+- **UptimeRobot** — 5-minute checks on `/health`, email alerts (see `MONITORING.md`); cron-job.org pings every minute only to keep the free Render instance awake
+- **Render** — deploy failures and health-check failures (Render dashboard / email)
 - **DevOps Live Error Feed** — `/devops` panel shows real-time errors
-- **User reports** — support@nodbusiness.com, social media
+- **User reports** — the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists), social media
 - **Manual escalation** — teammate or CEO messages you
 
 ---
@@ -69,14 +72,14 @@ You will be paged from:
 ## 4. Response Playbook
 
 ### Step 1: Acknowledge (within response SLA)
-```
+```text
 - Open the alert
 - Post in #incidents channel: "I'm on it — investigating"
 - Check: is this actually happening? (Check Sentry, /health endpoint, try the app yourself)
 ```
 
 ### Step 2: Assess Scope
-```
+```text
 - How many users affected?
 - Which feature/endpoint is failing?
 - When did it start? (Sentry first-seen timestamp)
@@ -85,7 +88,7 @@ You will be paged from:
 ```
 
 ### Step 3: Communicate
-```
+```text
 P0/P1: Update status page within 15 minutes
 P0/P1: Notify CEO immediately (call if no response in 5 min)
 P2: Post update in #engineering within 1 hour
@@ -93,7 +96,7 @@ All: Keep status page updated every 30 min during active incident
 ```
 
 ### Step 4: Resolve
-```
+```text
 Option A: Roll back (if caused by a recent deploy)
   → Backend: Render → service → Deploys → select previous → Redeploy (~2 min)
   → Frontend: Vercel → Project → Deployments → Rollback (~1 min)
@@ -110,7 +113,7 @@ Option C: Disable feature
 ```
 
 ### Step 5: Post-Incident
-```
+```text
 - Post "resolved" on status page
 - Write incident summary in #incidents within 24h
 - Schedule post-mortem within 72h for P0/P1
@@ -123,7 +126,8 @@ Option C: Disable feature
 
 ### Check backend health
 ```bash
-curl https://api.nodbusiness.app/health
+curl https://nodbusiness-backend-9psf.onrender.com/health
+# services.email should be smtp or resend; storage should be supabase
 ```
 
 ### View recent errors
@@ -137,10 +141,11 @@ Or: `psql "$DATABASE_URL" -c "SELECT 1"`
 Upstash → console.upstash.com → your database → CLI
 
 ### Roll back backend
-Render → service → Deploys → Select previous → Redeploy
+Render → nodbusiness-backend → Deploys → select the previous deploy → Rollback
+(A rollback does not undo database migrations: migrations must stay backward-compatible.)
 
 ### Roll back frontend
-Cloudflare → Pages → nodbusiness → Deployments → Select previous → Rollback
+Vercel → nodbusiness → Deployments → select the previous production deployment → Promote to Production (Instant Rollback)
 
 ---
 
@@ -149,12 +154,12 @@ Cloudflare → Pages → nodbusiness → Deployments → Select previous → Rol
 | Scenario | Who to call |
 |---------|------------|
 | Database unreachable | CTO → Supabase status (status.supabase.com) |
-| Payment system down | CTO → Stripe/Chapa status page |
+| Subscription billing down | CTO → Stripe/Chapa status page (orders are paid to sellers directly and keep working) |
 | Security incident / breach | CEO + Legal counsel immediately |
 | All API calls 500 | CTO → check Render service logs |
 | High fraud rate detected | CEO → freeze affected accounts |
 | Media escalation | CEO → PR response |
-| Oracle VM unreachable | CTO → provision Hetzner CAX11 (see DISASTER_RECOVERY.md Scenario 2) |
+| Render or Vercel outage | CTO → status.render.com / vercel-status.com; follow DISASTER_RECOVERY.md |
 
 ---
 

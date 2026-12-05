@@ -1,9 +1,20 @@
 # Nodbusiness — Content Policy
 
+> **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
+> disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
+> email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
+> in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
+> (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
+> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **No appeal route
+> or table exists in the backend**, and the automated detection these documents describe
+> (ML classifiers, hash matching) is not built. Until the owner picks one ladder and one SLA
+> set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
+> are the only commitments that match the product.
+
 > **Classification:** Confidential — Internal Use Only (Public Summary Published)
 > **Version:** 1.0
 > **Effective Date:** [Date]
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -61,11 +72,11 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 | Category | Handling |
 |----------|----------|
-| **Adult/Sexual** (Consensual) | Age-gate (18+), blur, not in discovery |
+| **Adult/Sexual** (Consensual) | Not allowed in discovery; accounts are 18+ by the Terms (no technical age gate yet) |
 | **Graphic Medical/Gore** (Educational) | Blur, warning label, opt-in |
 | **Political Content** | Label, reduce during elections, no targeting |
 | **Controversial/Sensitive** | Label "Sensitive", user opt-in |
-| **Alcohol/Tobacco/Gambling** | Age-gate (18+/21+), geo-restrict |
+| **Alcohol/Tobacco/Gambling** | Must follow local law; age gate and geo-restriction planned (not implemented) |
 | **Medical Claims** | Unverified labeled "Unverified", link to source |
 
 ### 2.4 Allowed with Conditions
@@ -108,18 +119,18 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 | Content Type | Policy |
 |--------------|--------|
 | **Text Posts** | General prohibited content rules |
-| **Images/Videos** | Visual policy + CSAM scanning (PhotoDNA/PDQ) |
-| **Links** | No phishing, malware, illegal sites (Safe Browsing) |
+| **Images/Videos** | Visual policy; CSAM scanning planned (not implemented) — enforced through reports and admin review |
+| **Links** | No phishing, malware, illegal sites (automated checking planned) |
 | **Mentions/Hashtags** | No coordinated harassment/brigading |
 
 ### 3.4 Messages (Chat)
 
 | Type | Policy |
 |------|--------|
-| **Private DMs** | E2E encrypted; no proactive scanning; user reports only |
+| **Private DMs** | Not end-to-end encrypted (encrypted in transit; stored on our database provider); no proactive scanning; user reports only |
 | **Group Chats** | Same as posts; admin moderation tools |
 | **Broadcasts** | Business-to-customer; same as posts |
-| **File Sharing** | Max 50MB; type validation; malware scan |
+| **File Sharing** | Max `MAX_FILE_SIZE_MB` (default 10 MB); type and signature validation; no malware scan yet |
 
 ### 3.5 Reviews & Ratings
 
@@ -268,7 +279,7 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 - **Material Changes:** 30 days notice via email + dashboard banner
 - **Version History:** Maintained at bottom
-- **Feedback:** policy@nodbusiness.app
+- **Feedback:** the policy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
 
 ---
 
@@ -284,9 +295,9 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 **Nodbusiness Technologies PLC**  
 [Address, Addis Ababa, Ethiopia]  
-**Trust & Safety Email:** trust@nodbusiness.app  
-**Abuse Email:** abuse@nodbusiness.app  
-**Legal:** legal@nodbusiness.app  
+**Trust & Safety Email:** the trust contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
+**Abuse Email:** the abuse contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
+**Legal:** the legal contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
 
 ---
 

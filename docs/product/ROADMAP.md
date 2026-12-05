@@ -1,7 +1,14 @@
 # Nodbusiness — Product Roadmap
 
 > Launch roadmap for the local merchant showroom and order workflow. Profile-owner partnership rules are in [PROFILE_OWNER_PARTNERSHIPS.md](PROFILE_OWNER_PARTNERSHIPS.md); deferred feature plans are in [POST_LAUNCH_FEATURES.md](POST_LAUNCH_FEATURES.md).
-> Last updated: September 2026
+> Last updated: 2026-12-05
+>
+> **Status corrections (2026-12-05):** the wallet and Stripe order/top-up payments were
+> retired on 2026-10-16 (0% commission, direct orders). Several items below marked open are
+> built: product variants (`routes/variants.ts`), returns (`returns.ts`), delivery tracking
+> (`delivery.ts`), coupons, referrals, wishlists, 2FA (`mfa.ts`), the backend TypeScript
+> migration, and business API keys and webhooks (`businessApiKeys.ts`, `businessWebhooks.ts`).
+> Chapa is live for plan billing only. Check UI completeness before announcing any of them.
 
 ---
 
@@ -19,12 +26,12 @@
 - [x] Social feed (posts, images, likes, comments)
 - [x] Stories (24hr)
 - [x] Marketplace (list, buy, sell products)
-- [x] Stripe payments (orders + wallet topup)
+- [x] Stripe payments (orders + wallet topup) — *retired 2026-10-16; Stripe now bills USD plans only*
 - [x] Showroom Studio (27 templates)
 - [x] Real-time chat (DM + groups)
 - [x] Nearby map (products, businesses)
 - [x] Push notifications + in-app notifications
-- [x] Wallet (balance, topup, withdraw)
+- [x] Wallet (balance, topup, withdraw) — *retired 2026-10-16 (only read and withdraw remain)*
 - [x] Basic admin panel
 - [x] AI product description generator
 - [x] Google OAuth (popup flow — no GIS script, COOP-safe, works in incognito)
@@ -73,7 +80,8 @@
 ### Engineering
 - [ ] Redis + BullMQ activated (`REDIS_URL` configured in production)
 - [ ] Better Uptime monitoring
-- [ ] Cloudflare Web Analytics enabled (free, edge-based, no JS perf impact)- [ ] Playwright E2E tests for critical flows (TD-003)
+- [ ] Cloudflare Web Analytics enabled (free, edge-based, no JS perf impact)
+- [x] Playwright E2E tests for critical flows (TD-003)
 
 ---
 
@@ -87,12 +95,12 @@
 - [ ] Live streaming (feature flag: `live_streaming`)
 - [ ] Video posts (feature flag: `video_posts`)
 - [ ] Personalized feed algorithm (feature flag: `personalized_feed`)
-- [ ] 2FA authentication
+- [x] 2FA authentication (TOTP + recovery codes, `routes/mfa.ts`)
 - [ ] Virtual gifts
 - [ ] Promoted posts / ads system
 
 ### Engineering
-- [ ] TypeScript migration (backend) — TD-004
+- [x] TypeScript migration (backend) — TD-004
 - [ ] Prisma ORM — TD-008
 - [ ] Meilisearch for full-text search
 - [ ] Read replicas (Supabase Pro plan)

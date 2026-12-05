@@ -4,14 +4,12 @@
 > Legal documents (`legal/SELLER_AGREEMENT.md`, `legal/TERMS_OF_SERVICE.md`), product docs
 > (`product/SELLER_HANDBOOK.md`, `product/NORTH_STAR.md`), and finance docs must match this
 > page. Where any document disagrees with this one, this one wins until an ADR changes it.
-> Last updated: 2026-08-23 · Owner: Engineering + Finance
+> Last updated: 2026-12-05 · Owner: Engineering + Finance
 
-> **Superseded in part (2026-10-16)** by
-> [platform model decisions](../decisions/platform-model-decisions.md): NodBusiness never holds
-> buyer money. Buyers pay sellers directly, revenue is subscriptions only, no sales commission is
-> collected (partnership commissions are recorded only), and the wallet is withdraw-only for
-> existing balances. Where this page describes platform checkout, commission collection, top-ups
-> or seller payouts from platform funds, the decision record wins.
+> **Rewritten 2026-12-05** to the platform model decided on 2026-10-16
+> ([platform-model-decisions.md](../decisions/platform-model-decisions.md)): Nodbusiness never
+> holds buyer money, buyers pay sellers directly, revenue is business subscriptions only, and no
+> sales commission is collected.
 
 ---
 
@@ -30,53 +28,50 @@
 
 | Concern | Decision |
 |---------|----------|
-| **Ledger currency** | **ETB only.** Every `total_price`, wallet balance, commission, and top-up is stored and settled in ETB. |
-| **Stripe charging** | Stripe cannot settle ETB on most accounts, so checkout charges are **converted USD = ETB × `STRIPE_ETB_TO_USD_RATE`** (env, default `0.008`). A "Rounding adjustment" line item absorbs sub-cent drift so the charged amount exactly matches the ETB order total at the configured rate. |
-| **Chapa** | Native ETB. No conversion. Primary rail for Ethiopian cards/telebirr. |
-| **Display** | Buyers see ETB everywhere today. Multi-currency display is a roadmap item behind localization work — it never changes the stored amount. |
+| **Billing currency** | **ETB.** Subscription prices are ETB 100 / 500 / 1,000 per month (`backend/lib/subscriptionPlans.ts`). |
+| **USD** | $1 / $5 / $10 equivalents exist only for billing businesses outside Ethiopia (Stripe). |
+| **Order prices** | Sellers price products in ETB; the buyer pays the seller directly, so Nodbusiness converts nothing. |
+| **Display** | Buyers see ETB. Multi-currency display is a roadmap item; it never changes a stored amount. |
 
-**Status:** implemented exactly as described in `backend/routes/orders.ts` and
-`backend/routes/wallet.ts`. Any PR touching money must keep this invariant: *one ledger currency,
-conversion only at the Stripe charge boundary.*
+`STRIPE_ETB_TO_USD_RATE` is read only by the retired order-checkout and wallet top-up code
+(`backend/routes/orders.ts`, `backend/routes/wallet.ts`); it has no effect on live flows.
 
 ## 2. Platform commission (decision)
 
 | Parameter | Value |
 |-----------|-------|
-| Rate | **Flat 3% of order total**, applied when an order is marked `completed` |
-| Config | `COMMISSION_RATE` env var (decimal, e.g. `0.03`) — change requires Finance sign-off |
-| Collection | Debited from the **seller's in-app wallet** atomically at completion (`backend/routes/commission.ts`); if the balance is insufficient the commission is recorded unpaid and retried on next attempt |
-| Tiered rates (6/5/4%) | **Planned, not active.** Do not publish tier tables until shipped here first. |
+| Rate | **0% — no commission on customer purchases.** `GET /api/commission/my-commissions` reports `rate: 0` (`backend/routes/commission.ts`). |
+| Config | None. No code reads `COMMISSION_RATE`. |
+| Historical rows | `commissions` rows written before 2026-10-16 are kept for accounting only. |
+| Creator partnerships | `profile_owner_commissions` are **recorded and reported only**; the business owner and the profile owner settle directly. Nodbusiness transfers nothing. |
 
-## 3. Seller payouts (current reality — do not overpromise)
+## 3. Seller payments (current reality)
 
 | Step | Status |
 |------|--------|
-| Buyer pays → platform receives funds | ✅ Live (Stripe / Chapa) |
-| Order marked paid, stock decremented, commission recorded | ✅ Live |
-| **Automatic credit of net proceeds to seller wallet** | ❌ Not built — roadmap |
-| Withdrawals to bank | ⚠️ Exists as an admin-reviewed request flow (`POST /api/wallet/withdraw`); no automated payout rail yet |
-| Payout holds / new-seller limits / trust tiers | ❌ Planned (`trust-safety/FRAUD_PREVENTION.md`) |
+| Buyer pays the seller directly (bank, mobile money, cash) | ✅ Live (`/api/direct-orders`) |
+| Buyer reports payment; seller confirms; order becomes `paid` | ✅ Live |
+| Platform checkout through Stripe / Chapa | ⛔ Retired (410) |
+| Platform payouts to sellers | ⛔ None — Nodbusiness never receives order money |
 
-> **Contract rule:** no public-facing document may promise a payout timeframe (e.g.
-> "within 48 hours") until the automatic credit step ships. Until then, seller agreements must
-> describe payouts as "processed by Nodbusiness after order completion" without a hard SLA.
+> **Contract rule:** no public-facing document may say that Nodbusiness collects, holds or
+> pays out order money, or charges a sales commission.
 
 ## 4. Wallet rules
 
-- Single-currency ETB balances (`wallets.balance`).
-- All balance movements go through `atomicWalletOp` (SELECT … FOR UPDATE inside a transaction) — no direct balance writes elsewhere.
-- Production restrictions: self-service top-up is admin-only in production; debits/refunds admin-only.
-- Chapa/Stripe top-ups use a two-phase `pending_topup → credit` claim that is concurrency-safe.
+- Top-up, debit, refund and provider top-ups are **retired** (410 `PLATFORM_COLLECTION_RETIRED`).
+- Existing balances can still be read (`GET /api/wallet/me`) and withdrawn (`POST /api/wallet/withdraw`, an admin-reviewed request).
+- Before the wallet is removed entirely, real production balances must be paid out or zeroed (decision §1).
+- A non-cash points ledger (referral points) may remain.
 
 ## 5. Compliance hooks that depend on this page
 
 - AML thresholds are denominated in **ETB**; any future sanctions/KYC vendor integration must convert using the same rate config, not hardcoded USD figures. See `compliance/AML_KYC_POLICY.md`.
-- Financial reporting treats gross volume (GMV), commission revenue, and refunds separately; definitions live in `finance/FINANCIAL_MODEL.md`.
+- Financial reporting counts subscription revenue only; seller GMV is not Nodbusiness revenue. Definitions live in `finance/FINANCIAL_MODEL.md`.
 
 ## 6. Change process
 
 Changing anything in §1–§4 requires:
 1. An ADR in `architecture/ADR.md`,
 2. A code PR with migration-safe defaults,
-3. Same-day updates to: SELLER_AGREEMENT §6–7, SELLER_HANDBOOK fees section, NORTH_STAR take-rate metric, FINANCIAL_MODEL revenue lines.
+3. Same-day updates to: SELLER_AGREEMENT §6–7, SELLER_HANDBOOK fees section, NORTH_STAR revenue metric, FINANCIAL_MODEL revenue lines, TERMS_OF_SERVICE §4.

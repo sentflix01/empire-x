@@ -1,5 +1,7 @@
 # Nodbusiness — Engineering Decisions Index
 
+> Last reviewed: 2026-12-05
+
 > This folder documents every design decision made during spec development.
 > Every question that arose, every option considered, and every choice made — recorded here.
 > If you need to understand *why* something was built a certain way, start here.
@@ -34,6 +36,7 @@
 | [product-reviews-decisions.md](./product-reviews-decisions.md) | Product Reviews Bugfix | Bugfix spec | 10 decisions covering component design, state management, testing approach |
 | [gap-fixes-decisions.md](./gap-fixes-decisions.md) | Application-Wide Gap Fixes | Bugfix spec | 13 decisions covering migration bugs, route bugs, CORS, auth, wallet |
 | [account-deletion-decisions.md](./account-deletion-decisions.md) | Account Deletion and Data Export | Owner decision (2026-10-15) | Anonymize instead of delete, keep financial records, guards, export contents |
+| [subscription-tiers-decisions.md](./subscription-tiers-decisions.md) | Subscription tiers | Engineering decisions | Tier gating mechanism (`checkTierLimit`); plan names and prices superseded by the platform model |
 | [platform-model-decisions.md](./platform-model-decisions.md) | Platform model | Owner decisions (2026-10-15/16) | Never hold funds, subscription-only revenue, guest checkout, external-payment confirmation, ETB plans, expiry policy, guest/QR access, Demo content |
 
 ---
@@ -42,7 +45,7 @@
 
 Each decision entry follows this structure:
 
-```
+```text
 Decision X.Y — Short title
   Question:    What was being decided
   Context:     Which requirement or AC raised it
@@ -67,7 +70,7 @@ Decision X.Y — Short title
 
 ### Caching & Rate Limiting
 - Minimum TTL is **1 second** (enforced at DB level); UI enforces a minimum of 1 minute
-- Rate limiter falls back to **in-memory counters** when Redis is unavailable — it never bypasses rate limiting
+- The external-data proxy's rate limiter (`backend/services/rateLimiter.ts`) uses Redis when available and falls back to **in-memory counters** — it never bypasses rate limiting. (The app-wide limiters are separate: the global limiter is in-memory per instance; sensitive limiters share counts through Redis when `REDIS_URL` is set — see `backend/lib/rateLimitStore.ts`.)
 
 ### Frontend Auth
 - `AuthProvider` **wraps** `CartProvider` so cart fetches always fire after auth resolves

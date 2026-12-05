@@ -1,5 +1,7 @@
 # Documentation Audit Register — 2026-08-23
 
+> Last reviewed: 2026-12-05
+
 > Full-audit of `docs/` (170+ files) against world-class engineering-org practice
 > (Google SRE, Stripe API docs, Meta/Telegram/Amazon product ops) and against the actual code.
 > **This file tracks remediation status.** Items are P0 (wrong/dangerous info) → P3 (polish).
@@ -42,37 +44,37 @@
 
 ### P1 — contradictions that remain open (need owner decisions)
 
-| # | Item | Where |
-|---|------|-------|
-| O-1 | Growth numbers conflict internally & across docs (10K vs 50K MAU same phase; $5M/mo vs $10M/yr GMV). Needs one numbers sheet. | growth/GROWTH_STRATEGY, strategy/GO_TO_MARKET, product/NORTH_STAR |
-| O-2 | Subscription pricing: 299/999 ETB vs $19/$49/$99 tiers. Pick one model pre-launch. | growth/MONETIZATION, strategy/GO_TO_MARKET |
-| O-3 | CSAM SLA: T&S Framework 1h vs Moderation Ops 15min. Adopt **15 min** (stricter) everywhere. | trust-safety/* |
-| O-4 | Contact domain split-brain (.app vs .com across ~12 docs). Decide canonical domain once registered; sweep. | legal/, compliance/, support/ |
-| O-5 | Core hours conflict (10–16 EAT vs 10–14 UTC ≈ 13–17 EAT) and setup allowance ($500 vs $1000). | people/CULTURE vs REMOTE_WORK; COMPENSATION |
-| O-6 | Dispute/refund thresholds (<2% vs <5%; refunds <3% revenue vs <5% orders). Harmonize. | NORTH_STAR, FRAUD_PREVENTION, CUSTOMER_SUPPORT_FRAMEWORK |
-| O-7 | Transparency report cadence (semi-annual vs annual) + no template. Create template, pick cadence. | trust-safety/TRUST_SAFETY_FRAMEWORK, SAFETY_TRUST_PRODUCT |
-| O-8 | DESIGN_SYSTEM drift vs code (`--ex-gold` #D4AF37 vs #f59e0b; Playfair vs Georgia; radius rules vs button.tsx). Update tokens or code — one PR each way. | product/DESIGN_SYSTEM, strategy/STANDARDS, globals.css |
-| O-9 | i18n doc describes namespaced locales; reality is flat single-namespace. LOCALIZATION rewrite + one language roadmap. | product/LOCALIZATION, growth/INTERNATIONALISATION |
-| O-10 | Entity identity unresolved for contracts (Delaware Inc vs Ethiopian PLC signs ToS?). Resolve before publishing ToS/Seller Agreement. | legal/TERMS_OF_SERVICE §10, finance/TAX_STRUCTURE |
+| # | Item | Where | Owner | Status (2026-12-05) |
+|---|------|-------|-------|---------------------|
+| O-1 | Growth numbers conflict internally & across docs (10K vs 50K MAU same phase; $5M/mo vs $10M/yr GMV). Needs one numbers sheet. | growth/GROWTH_STRATEGY, strategy/GO_TO_MARKET, product/NORTH_STAR | Unassigned | Open — GROWTH_STRATEGY made self-consistent 2026-12-05; a cross-doc numbers sheet is still needed |
+| O-2 | Subscription pricing: 299/999 ETB vs $19/$49/$99 tiers. Pick one model pre-launch. | growth/MONETIZATION, strategy/GO_TO_MARKET | Unassigned | Resolved — platform-model decision 2026-10-16 (Normal/Premium/Pro ETB 100/500/1,000); docs aligned 2026-12-05 |
+| O-3 | CSAM SLA: T&S Framework 1h vs Moderation Ops 15min. Adopt **15 min** (stricter) everywhere. | trust-safety/* | Unassigned | Resolved 2026-12-05 — TRUST_SAFETY_FRAMEWORK now says 15 min |
+| O-4 | Contact domain split-brain (.app vs .com across ~12 docs). Decide canonical domain once registered; sweep. | legal/, compliance/, support/ | Unassigned | Open — owner decision |
+| O-5 | Core hours conflict (10–16 EAT vs 10–14 UTC ≈ 13–17 EAT) and setup allowance ($500 vs $1000). | people/CULTURE vs REMOTE_WORK; COMPENSATION | Unassigned | Open — not re-checked |
+| O-6 | Dispute/refund thresholds (<2% vs <5%; refunds <3% revenue vs <5% orders). Harmonize. | NORTH_STAR, FRAUD_PREVENTION, CUSTOMER_SUPPORT_FRAMEWORK | Unassigned | Open — not re-checked |
+| O-7 | Transparency report cadence (semi-annual vs annual) + no template. Create template, pick cadence. | trust-safety/TRUST_SAFETY_FRAMEWORK, SAFETY_TRUST_PRODUCT | Unassigned | Open — not re-checked |
+| O-8 | DESIGN_SYSTEM drift vs code (`--ex-gold` #D4AF37 vs #f59e0b; Playfair vs Georgia; radius rules vs button.tsx). Update tokens or code — one PR each way. | product/DESIGN_SYSTEM, strategy/STANDARDS, globals.css | Unassigned | Open — not re-checked |
+| O-9 | i18n doc describes namespaced locales; reality is flat single-namespace. LOCALIZATION rewrite + one language roadmap. | product/LOCALIZATION, growth/INTERNATIONALISATION | Unassigned | Partly — INTERNATIONALISATION updated 2026-12-05; LOCALIZATION not re-checked |
+| O-10 | Entity identity unresolved for contracts (Delaware Inc vs Ethiopian PLC signs ToS?). Resolve before publishing ToS/Seller Agreement. | legal/TERMS_OF_SERVICE §10, finance/TAX_STRUCTURE | Unassigned | Open — owner and counsel |
 
 ### P2 — documentation debt (rewrite/update when touched next)
 
-| # | Item | Where |
-|---|------|-------|
-| O-11 | API.md covered ~10 of 44 route modules with wrong auth notes on money endpoints — **✅ addressed 2026-08-23**: API.md rewritten as conventions overview; `API_REFERENCE.md` now auto-generates all 255+ endpoints from source (`npm run docs:api`); machine-readable twin at backend/api-catalog.json. Remaining: per-endpoint request/response examples (OpenAPI). | backend/API.md, docs/backend/API_REFERENCE.md |
-| O-12 | ERD missing 11 tables (webhook_events, error_events, conversation_participants, external_* …) | architecture/ERD.md |
-| O-13 | DATA_FLOW JWT section wrong (says RS256/7d/email-role claims; real: HS256/15min/{sub,type,jti}); feed algorithm section stale | architecture/DATA_FLOW.md |
-| O-14 | SEQUENCE_DIAGRAMS: Chapa "(planned)" label + chapa-webhook diagram, returns auto-refund step, PostGIS references | architecture/SEQUENCE_DIAGRAMS.md |
-| O-15 | C4 route count (35→44), Supabase-first storage, missing middleware layers | architecture/C4.md |
-| O-16 | STATE_MANAGEMENT omits live Zustand layer ("don't use Redux" framing contradicts store/index.ts) | frontend/STATE_MANAGEMENT.md |
-| O-17 | MONITORING_STACK Sentry v7 APIs on a v10 SDK sample; duplicate monitoring content across 3 folders — consolidate | infrastructure/ + operations/ + best-practice/ |
-| O-18 | SCALING_PLAN vs SCALABILITY_PLAN_GROWTH ~70% overlap with different numbers — merge into one staged plan | infrastructure/ |
-| O-19 | BACKUPS: no automated backup exists yet despite RTO/RPO table; implement dump-to-R2 job + restore verification before trusting DR doc — **✅ implemented 2026-08-23** (scripts/backup-database.js + verify-backup.js, TD-020). Remaining operator steps: configure R2 in prod, ensure postgresql-client in the Railway image, schedule weekly verify. | operations/BACKUPS.md, infrastructure/DISASTER_RECOVERY.md |
-| O-20 | KEPLOY instructions target non-existent `node index.js` entrypoint | operations/KEPLOY.md |
-| O-21 | Load-test scripts referenced but absent (`scripts/load-test-*.js`) — write them or drop claims | CAPACITY_PLANNING, SCALABILITY_PLAN_GROWTH |
-| O-22 | A_B_TESTING references non-existent experiments lib/hook; no analytics SDK installed — either build assignment infra or reframe as design-only | product/A_B_TESTING.md |
-| O-23 | Cookie Policy stale (claims localStorage 7d JWT, HttpOnly "planned") — contradicts shipped refresh-cookie architecture; also discloses neither FX conversion nor analytics cookies honestly | legal/COOKIE_POLICY.md |
-| O-24 | Verification route ↔ migrate13 schema mismatch breaks KYC badge flow at runtime (code bug surfaced by docs audit — see TECHNICAL_DEBT) | backend/routes/verification.ts |
+| # | Item | Where | Owner | Status (2026-12-05) |
+|---|------|-------|-------|---------------------|
+| O-11 | API.md covered ~10 of 44 route modules with wrong auth notes on money endpoints. A 2026-08-23 pass marked this addressed, but the 2026-12-05 audit (`DOCS_AUDIT_REPORT.md` DOC-015, DOC-044) found API.md still a 1,200-line endpoint listing covering about 124 of 319 paths. **Reopened 2026-12-05:** API.md now states that `API_REFERENCE.md` / `openapi.json` is the complete endpoint list; reducing API.md to conventions is still open. | backend/API.md | Unassigned | Reopened 2026-12-05 (see item) |
+| O-12 | ERD missing 11 tables (webhook_events, error_events, conversation_participants, external_* …) | architecture/ERD.md | Unassigned | Resolved 2026-12-05 — ERD lists all 97 tables (the gap had grown to 49) |
+| O-13 | DATA_FLOW JWT section wrong (says RS256/7d/email-role claims; real: HS256/15min/{sub,type,jti}); feed algorithm section stale | architecture/DATA_FLOW.md | Unassigned | Resolved — DATA_FLOW shows HS256, 15 min |
+| O-14 | SEQUENCE_DIAGRAMS: Chapa "(planned)" label + chapa-webhook diagram, returns auto-refund step, PostGIS references | architecture/SEQUENCE_DIAGRAMS.md | Unassigned | Resolved 2026-12-05 — no "(planned)" Chapa labels remain |
+| O-15 | C4 route count (35→44), Supabase-first storage, missing middleware layers | architecture/C4.md | Unassigned | Resolved 2026-12-05 — C4 shows 57 route modules |
+| O-16 | STATE_MANAGEMENT omits live Zustand layer ("don't use Redux" framing contradicts store/index.ts) | frontend/STATE_MANAGEMENT.md | Unassigned | Resolved 2026-12-05 — STATE_MANAGEMENT documents the Zustand store |
+| O-17 | MONITORING_STACK Sentry v7 APIs on a v10 SDK sample; duplicate monitoring content across 3 folders — consolidate | infrastructure/ + operations/ + best-practice/ | Unassigned | Open — not re-checked |
+| O-18 | SCALING_PLAN vs SCALABILITY_PLAN_GROWTH ~70% overlap with different numbers — merge into one staged plan | infrastructure/ | Unassigned | Open — both files still exist |
+| O-19 | BACKUPS: no automated backup exists yet despite RTO/RPO table; implement dump-to-R2 job + restore verification before trusting DR doc — **✅ implemented 2026-08-23** (scripts/backup-database.js + verify-backup.js, TD-020). Remaining operator steps: configure R2 in prod, ensure postgresql-client in the Render Docker image, schedule weekly verify. | operations/BACKUPS.md, infrastructure/DISASTER_RECOVERY.md | Unassigned | Open — operator steps remain |
+| O-20 | KEPLOY instructions target non-existent `node index.js` entrypoint | operations/KEPLOY.md | Unassigned | Resolved — KEPLOY uses `npx tsx index.ts` |
+| O-21 | Load-test scripts referenced but absent (`scripts/load-test-*.js`) — write them or drop claims | CAPACITY_PLANNING, SCALABILITY_PLAN_GROWTH | Unassigned | Open — no load-test scripts exist |
+| O-22 | A_B_TESTING references non-existent experiments lib/hook; no analytics SDK installed — either build assignment infra or reframe as design-only | product/A_B_TESTING.md | Unassigned | Open — `backend/lib/experiments.ts` does not exist |
+| O-23 | Cookie Policy stale (claims localStorage 7d JWT, HttpOnly "planned") — contradicts shipped refresh-cookie architecture; also discloses neither FX conversion nor analytics cookies honestly | legal/COOKIE_POLICY.md | Unassigned | Resolved 2026-12-05 — COOKIE_POLICY lists the HttpOnly refresh cookie (counsel review pending) |
+| O-24 | Verification route ↔ migrate13 schema mismatch breaks KYC badge flow at runtime (code bug surfaced by docs audit — see TECHNICAL_DEBT) | backend/routes/verification.ts | Unassigned | Open — not re-checked |
 
 ### P3 — polish
 
