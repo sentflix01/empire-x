@@ -1,5 +1,7 @@
 # v2.0 — Performance & PWA
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Speed & Installability
 > **Goal:** Nodbusiness loads fast on any connection, scores green on Core Web Vitals, and can be installed on Android and iOS as a native-feeling app.
 

@@ -1,5 +1,7 @@
 # Nodbusiness — Investor Types Guide
 
+> Last reviewed: 2026-12-05
+
 > **Classification:** Confidential
 > **Purpose:** Know exactly who to approach, when, and how for each stage.
 

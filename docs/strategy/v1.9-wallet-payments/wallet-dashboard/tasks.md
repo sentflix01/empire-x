@@ -2,6 +2,8 @@
 
 # Wallet Dashboard — Tasks
 
+> Last reviewed: 2026-12-05
+
 ## Status: 🔴 Not Started
 
 ---

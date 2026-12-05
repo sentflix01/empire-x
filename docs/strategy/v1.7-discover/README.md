@@ -1,5 +1,7 @@
 # v1.7 — Discover
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Content Discovery
 > **Goal:** Users can find anything — people, products, businesses, tasks, jobs — in under 10 seconds. The explore and search experience surfaces the right content at the right time.
 

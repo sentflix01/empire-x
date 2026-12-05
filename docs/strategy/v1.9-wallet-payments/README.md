@@ -2,6 +2,8 @@
 
 # v1.9 — Wallet & Payments
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Money Flow
 > **Goal:** Every financial transaction on Nodbusiness is fast, transparent, and trustworthy. Users always know their balance, where money came from, and where it went.
 

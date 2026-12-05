@@ -2,6 +2,8 @@
 
 # Wallet Dashboard — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Current Architecture
 
 - Route: `/wallet`

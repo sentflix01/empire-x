@@ -2,7 +2,7 @@
 
 > Every feature, every technical decision, every product choice should align with this document.
 > If a proposed feature does not fit here, it probably does not belong in Nodbusiness.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 

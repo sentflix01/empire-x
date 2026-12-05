@@ -2,6 +2,8 @@
 
 # v1.8 — Jobs, Events & Courses
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Community Value
 > **Goal:** Nodbusiness is where Ethiopian professionals find work, attend events, and grow their skills. These three sections turn the app from a social platform into a career and community platform.
 

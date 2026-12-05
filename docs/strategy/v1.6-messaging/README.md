@@ -1,5 +1,7 @@
 # v1.6 — Messaging
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Real-time Communication
 > **Goal:** Messaging on Nodbusiness feels as fast and reliable as WhatsApp. Every message delivers instantly, presence is accurate, and the UI handles all message states cleanly.
 

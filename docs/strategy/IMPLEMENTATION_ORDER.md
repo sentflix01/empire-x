@@ -1,5 +1,7 @@
 # Implementation Order
 
+> Last reviewed: 2026-12-05
+
 > This document tells you exactly what to work on next, in what order, and why.
 > Follow this sequence. Skipping versions creates technical debt that multiplies.
 

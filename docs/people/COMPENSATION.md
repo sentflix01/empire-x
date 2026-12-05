@@ -1,5 +1,7 @@
 # Nodbusiness — Compensation & Equity Policy
 
+> Last reviewed: 2026-12-05
+
 > **Not policy yet — conflicting sources (2026-12-05).** `COMPENSATION.md` and
 > `COMPENSATION_BANDS.md` disagree on pay bands, option pool, learning budget and
 > parental leave (audit finding DOC-098). Neither is authoritative until the owner

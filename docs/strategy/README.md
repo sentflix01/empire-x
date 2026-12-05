@@ -94,4 +94,4 @@ Every improvement in this strategy is measured against:
 
 ---
 
-*Last updated: August 2026*
+*Last updated: 2026-12-05*

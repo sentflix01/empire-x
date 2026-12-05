@@ -1,5 +1,7 @@
 # v1.3 — Marketplace
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Commerce
 > **Goal:** Buying and selling on Nodbusiness feels as smooth and trustworthy as any global e-commerce platform. Every step of the commerce flow — browse, detail, cart, checkout, order tracking — is polished and professional.
 

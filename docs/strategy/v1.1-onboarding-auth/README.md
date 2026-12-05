@@ -1,5 +1,7 @@
 # v1.1 — Onboarding & Auth
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** First Impression
 > **Goal:** A new user registers, verifies, sets up their profile, and completes their first meaningful action — all within 3 minutes, with zero confusion.
 

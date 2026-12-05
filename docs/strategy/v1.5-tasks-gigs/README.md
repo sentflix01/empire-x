@@ -2,6 +2,8 @@
 
 # v1.5 — Tasks & Gigs
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Service Economy
 > **Goal:** Posting a task and finding someone to complete it is as fast and intuitive as ordering food delivery. The task board is the go-to place for everyday errands and professional gigs in Addis Ababa.
 

@@ -1,5 +1,7 @@
 # Nodbusiness — Monthly Investor Update Template
 
+> Last reviewed: 2026-12-05
+
 > **⚠ Model correction (2026-12-05) — read before using any figure here.**
 > Current facts: revenue is **business subscriptions only** — Normal ETB 100,
 > Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for

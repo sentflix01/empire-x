@@ -1,5 +1,7 @@
 # v2.2 — Admin & Analytics
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Platform Health
 > **Goal:** The admin panel gives operators full visibility and control over the platform. Sellers have rich analytics to grow their business. The platform self-regulates through efficient moderation tools.
 

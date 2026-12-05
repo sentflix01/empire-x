@@ -1,5 +1,7 @@
 # v2.1 — Accessibility & Internationalization
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Inclusion
 > **Goal:** Nodbusiness is usable by everyone — people with visual impairments, motor disabilities, and those who prefer Amharic over English. WCAG 2.1 Level AA compliance and full Amharic translation.
 

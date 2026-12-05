@@ -1,5 +1,7 @@
 # v2.4 — Developer Platform
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Open Infrastructure
 > **Goal:** Any developer anywhere in the world can build on Nodbusiness in under
 > 30 minutes. Nodbusiness becomes a platform, not just an app.

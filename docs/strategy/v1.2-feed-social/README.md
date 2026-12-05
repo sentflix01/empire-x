@@ -1,5 +1,7 @@
 # v1.2 — Feed & Social
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Core Loop
 > **Goal:** The social feed is engaging, fast, and encourages daily return. Every social action (like, comment, share, follow) feels responsive and satisfying.
 

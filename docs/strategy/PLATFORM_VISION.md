@@ -1,5 +1,7 @@
 # Nodbusiness — Platform Vision
 
+> Last reviewed: 2026-12-05
+
 > **"We build the infrastructure. The world builds the value."**
 >
 > Nodbusiness is not an app. It is a platform.
