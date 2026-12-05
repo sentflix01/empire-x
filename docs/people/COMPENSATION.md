@@ -1,5 +1,10 @@
 # Nodbusiness — Compensation & Equity Policy
 
+> **Not policy yet — conflicting sources (2026-12-05).** `COMPENSATION.md` and
+> `COMPENSATION_BANDS.md` disagree on pay bands, option pool, learning budget and
+> parental leave (audit finding DOC-098). Neither is authoritative until the owner
+> picks one and archives the other. Do not quote either to a candidate.
+
 > **How we pay people fairly and create shared ownership.**
 > Compensation is one of the clearest signals of what a company values.
 

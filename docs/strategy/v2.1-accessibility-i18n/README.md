@@ -15,12 +15,12 @@ Ethiopia has 120+ million people. Amharic is the working language of business an
 
 | Section | File |
 |---------|------|
-| WCAG 2.1 AA audit | [audit.md](./wcag-audit/audit.md) · [tasks.md](./wcag-audit/tasks.md) |
-| Keyboard navigation | [audit.md](./keyboard-nav/audit.md) · [tasks.md](./keyboard-nav/tasks.md) |
-| Screen reader support | [audit.md](./screen-reader/audit.md) · [tasks.md](./screen-reader/tasks.md) |
-| Color contrast | [audit.md](./color-contrast/audit.md) · [tasks.md](./color-contrast/tasks.md) |
+| WCAG 2.1 AA audit | audit.md (not written) · tasks.md (not written) |
+| Keyboard navigation | audit.md (not written) · tasks.md (not written) |
+| Screen reader support | audit.md (not written) · tasks.md (not written) |
+| Color contrast | audit.md (not written) · tasks.md (not written) |
 | Amharic translation | [audit.md](./amharic/audit.md) · [tasks.md](./amharic/tasks.md) |
-| Language switcher | [audit.md](./language-switcher/audit.md) · [tasks.md](./language-switcher/tasks.md) |
+| Language switcher | audit.md (not written) · tasks.md (not written) |
 
 ---
 

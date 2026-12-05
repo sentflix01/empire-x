@@ -350,7 +350,7 @@ Norrsken Impact Accelerator
 Nodbusiness creates measurable social impact:
   → Democratizes business presence for SMBs with no digital access
   → Creates jobs and income for template developers (gig economy)
-  → Enables financial inclusion through integrated wallet + payments
+  → Enables digital commerce for small sellers with direct, commission-free payments (no wallet)
   → Serves markets traditionally excluded from global commerce platforms
   → SDGs aligned: SDG 8 (Decent Work), SDG 9 (Industry/Innovation), SDG 10 (Reduced Inequalities)
 ```

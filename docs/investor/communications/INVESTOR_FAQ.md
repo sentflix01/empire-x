@@ -1,5 +1,22 @@
 # Nodbusiness — Investor FAQ
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > Last reviewed: 2026-12-05
 
 > **Classification:** Confidential
@@ -41,7 +58,7 @@ SAM: $1.2B for Africa + diaspora, growing at 28% CAGR.
 SOM: $12M ARR is our 5-year capture target — 1% of SAM.
 
 The more compelling number: 400 million SMBs globally have no digital presence.
-We are the first platform that makes it free and easy to have one.
+We make it affordable and easy to have one: plans start at ETB 100/month.
 ```
 
 **Q: Why Africa? Why not start in a bigger market?**
@@ -65,17 +82,18 @@ then full global expansion via developer marketplace (Phase 3).
 ```
 Four moats:
 
-1. Local payment integration: Telebirr, CBE Birr, M-Pesa — these take
-   18+ months to integrate properly. We did it. Shopify hasn't.
+1. Local payments fit: buyers pay sellers directly with the methods they
+   already use (bank transfer, Telebirr, cash), and businesses pay us in ETB
+   through Chapa. No M-Pesa integration exists yet (Kenya is a later market).
 
 2. Local trust and culture: Businesses trust a platform built by and for
    their market. A US company entering needs years to build this trust.
 
-3. Network effects already in motion: 500 showrooms creates a discovery
-   network. A new entrant starts at zero.
+3. Network effects (goal): every published showroom adds to a discovery
+   network. Target: 500 showrooms — state current numbers only from live data.
 
 4. Price point: We can price for the market. A US company with US cost
-   structures cannot profitably serve $19/month African customers.
+   structures cannot profitably serve ETB 100–1,000/month (USD $1–$10) customers.
 ```
 
 ---
@@ -115,8 +133,8 @@ Five differences:
 4. Mobile-first: Built for phone-only users (no laptop required to build or use).
    Traditional builders assume a laptop.
 
-5. Integrated tasks + gigs: Users can post tasks and hire from the same platform
-   where they buy products and follow businesses. No other platform does this.
+5. (Roadmap, deferred) Tasks and gigs are not built; see
+   `docs/product/POST_LAUNCH_FEATURES.md`.
 ```
 
 **Q: Why won't Facebook or Instagram just add this feature?**
@@ -137,7 +155,7 @@ They might. This is a real risk. Our response:
    A local platform has less regulatory overhead.
 
 The real question is: can we build a strong enough moat before they copy?
-We believe yes — 3 patents, developer ecosystem, local payment integration.
+We believe yes — local fit, network effects and the direct-payment model. No patents are filed yet (`docs/patent/filings/FILING_TRACKER.md`).
 ```
 
 ---
@@ -166,9 +184,8 @@ before we've even launched the paid tier.
 High switching cost architecture:
 1. All customer relationships live on Nodbusiness (followers, order history, reviews)
 2. Published showroom URL is indexed by search engines — losing it hurts SEO
-3. Developer templates earn revenue monthly — template developers create
-   ongoing value that incentivizes staying subscribed
-4. Integrated payments: switching means rebuilding payment integration
+3. (Roadmap) A template ecosystem could add switching cost; it is not built
+4. Order history, payment accounts and receipts all live in the business profile
 5. Customer base: their customers are used to finding them on Nodbusiness
 
 Our target churn: <3% monthly (industry average for SMB SaaS: 2–5%)
@@ -215,10 +232,9 @@ Copycats are evidence of market validation — not a threat.
 
 What protects us:
 1. Network effects: First platform to 10,000 users wins. That's our focus.
-2. Patents: 3 provisional applications for our core innovations.
-3. Developer ecosystem: 50+ template developers will be invested in our
-   success. They don't switch — their revenue switches too.
-4. Data moat: Our AI pricing improves with more data. A copycat starts cold.
+2. Patents: none filed yet; filing is planned (`docs/patent/filings/FILING_TRACKER.md`).
+3. (Roadmap) Developer ecosystem — not built.
+4. Data moat: discovery and search improve with more businesses and orders.
 
 We welcome competition. It means the market is real.
 ```

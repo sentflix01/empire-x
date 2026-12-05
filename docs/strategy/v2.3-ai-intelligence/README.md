@@ -9,12 +9,12 @@
 
 | Section | File |
 |---------|------|
-| AI assistant | [audit.md](./ai-assistant/audit.md) · [tasks.md](./ai-assistant/tasks.md) |
-| AI product descriptions | [audit.md](./ai-descriptions/audit.md) · [tasks.md](./ai-descriptions/tasks.md) |
-| Feed relevance ranking | [audit.md](./feed-ranking/audit.md) · [tasks.md](./feed-ranking/tasks.md) |
-| Smart search | [audit.md](./smart-search/audit.md) · [tasks.md](./smart-search/tasks.md) |
-| Content moderation AI | [audit.md](./moderation-ai/audit.md) · [tasks.md](./moderation-ai/tasks.md) |
-| Business insights AI | [audit.md](./business-insights/audit.md) · [tasks.md](./business-insights/tasks.md) |
+| AI assistant | audit.md (not written) · tasks.md (not written) |
+| AI product descriptions | audit.md (not written) · tasks.md (not written) |
+| Feed relevance ranking | audit.md (not written) · tasks.md (not written) |
+| Smart search | audit.md (not written) · tasks.md (not written) |
+| Content moderation AI | audit.md (not written) · tasks.md (not written) |
+| Business insights AI | audit.md (not written) · tasks.md (not written) |
 
 ---
 

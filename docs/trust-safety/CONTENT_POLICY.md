@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public Summary Published)
 > **Version:** 1.0
 > **Effective Date:** [Date]
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 

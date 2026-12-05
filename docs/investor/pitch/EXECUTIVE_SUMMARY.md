@@ -1,5 +1,22 @@
 # Nodbusiness — Executive Summary (1-Page Investor Brief)
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > Last reviewed: 2026-12-05
 
 > This is your one-page summary sent BEFORE the pitch deck.
@@ -49,21 +66,21 @@ discovery, local payments, or community features that emerging market businesses
 Nodbusiness is a three-in-one platform:
 - **Showroom Builder** — Build a professional business website in 10 minutes, no code required
 - **Social Feed** — Customers discover businesses through a social feed, nearby map, and search
-- **Commerce Layer** — Sell products, accept payments (Stripe + local gateways), manage orders
+- **Commerce Layer** — List products and take direct orders; buyers pay the seller directly (bank transfer, Telebirr, COD) and upload a receipt the seller confirms. Nodbusiness holds no customer funds
 
 ---
 
 ### Business Model
 
-- **Subscriptions:** Free → Starter ($19/mo) → Pro ($49/mo) → Business ($99/mo)
-- **Template Marketplace:** Developers build templates, earn 70% revenue share (AI-priced)
-- **Featured Placement:** Businesses pay for premium discovery visibility
+- **Subscriptions (live, the only revenue stream):** Normal ETB 100 / Premium ETB 500 / Pro ETB 1,000 per month (USD $1/$5/$10 outside Ethiopia); Enterprise custom. Billed through Chapa or Stripe
+- **Commission:** 0% on orders
+- **Template marketplace and featured placement:** concepts only, not built
 
 ---
 
 ### Traction
 
-- Platform fully built: 45+ features, 252 backend tests passing, 0 TypeScript errors
+- Platform live as a demo on free hosting: 73 API route mounts, 66 backend and 140 frontend test files run in CI (repo counts, 2026-12-05); no paying customers yet
 - Patent applications planned, none filed yet (see `docs/patent/filings/FILING_TRACKER.md`)
 - Trademark: not yet filed (Ethiopia first, then USA and EU)
 - Company registration: pending ("Business registration pending" in the product)
@@ -81,7 +98,7 @@ Nodbusiness is a three-in-one platform:
 ### Why Now
 
 - Mobile internet adoption in Africa growing at 20% annually
-- Digital payments infrastructure matured (M-Pesa, Telebirr, Flutterwave)
+- Mobile payments widely used (Telebirr, bank apps), so buyers can pay sellers directly
 - First-mover window: no platform combines social + commerce + showroom in one
 
 ---
@@ -92,7 +109,7 @@ Phase 1: Business-led organic growth — every published showroom brings the
 business's customers onto the platform. Target: 10,000 MAU and 500 showrooms
 before monetization.
 
-Phase 2: Launch paid plans + developer template marketplace. Target: $25,000 MRR.
+Phase 2: Grow paid subscriptions (paid plans are already live). A developer template marketplace is a concept, not built. Target MRR: pending the owner's financial-model rebuild.
 
 ---
 

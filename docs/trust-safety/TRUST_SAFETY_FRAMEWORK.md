@@ -1,5 +1,7 @@
 # Nodbusiness — Trust & Safety Framework
 
+> Last reviewed: 2026-12-05
+
 > **The platform-wide system for keeping Nodbusiness safe, fair, and trustworthy.**
 > Trust is Nodbusiness's most valuable product. Without it, the marketplace fails, the community disappears, and the platform dies. This framework is not optional — it is foundational.
 

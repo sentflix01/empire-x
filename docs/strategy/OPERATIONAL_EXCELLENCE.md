@@ -1,5 +1,14 @@
 # Nodbusiness — Operational Excellence (Runbook)
 
+> **Not the incident runbook (2026-12-05).** For a live incident use
+> [docs/operations/RUNBOOKS.md](../operations/RUNBOOKS.md),
+> [INCIDENT_RESPONSE.md](../operations/INCIDENT_RESPONSE.md) and
+> [MONITORING.md](../operations/MONITORING.md). This page is an operating-model
+> target. The deployed stack is Render (one free instance, Frankfurt), Vercel,
+> Supabase, optional Upstash Redis, Sentry, UptimeRobot and Telegram deploy alerts.
+> There is **no PagerDuty, no Grafana, no secondary region and no automatic
+> rollback**; email is SMTP/Resend and push is web-push (VAPID).
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Last Updated:** August 2026
@@ -40,8 +49,8 @@
 | **Database** | Connection Pool Usage | <70% | PgBouncer stats |
 | **Redis** | Hit Rate | >90% | INFO stats |
 | **CDN** | Cache Hit Rate | >95% | Cloudflare analytics |
-| **Email** | Delivery Rate | >99% | SendGrid / Firebase |
-| **Push** | Delivery Rate | >98% | Firebase Console |
+| **Email** | Delivery Rate | >99% | SMTP provider / Resend dashboard |
+| **Push** | Delivery Rate | >98% | web-push (VAPID); no delivery dashboard yet |
 | **Backup** | Success Rate | 100% daily | `backup_status` in app_settings |
 | **Restore Test** | Success Rate | 100% weekly | `scripts/verify-backup.js` |
 
@@ -62,7 +71,7 @@
 
 ```
 1. DETECT (Alert / User Report / Manual Discovery)
-    • PagerDuty / Grafana Alert / User Report / Manual
+    • Sentry alert / UptimeRobot email / Telegram deploy alert / User report / Manual
     
 2. TRIAGE (Slack #incidents)
     • Assign SEV level
@@ -135,7 +144,7 @@ Status page: status.nodbusiness.app
 | Requirement | Detail |
 |-------------|--------|
 | **Availability** | 10 min response (SEV-1), 30 min (SEV-2) |
-| **Tools** | Laptop, phone, PagerDuty, Slack, VPN |
+| **Tools** | Laptop, phone, Sentry, UptimeRobot, Telegram, Render/Vercel/Supabase dashboards |
 | **Handoff** | 30 min overlap, update #oncall-handoff |
 | **Compensation** | $500/week + $100/incident (SEV-1/2) |
 
@@ -156,7 +165,7 @@ SEV-3: On-call (4 hours) → Team lead (next business day)
 ```
 PRE-DEPLOY GATE
 ☐ All PRs: CI green (tsc, eslint, jest, vitest, playwright)
-☐ No new HIGH/CRITICAL CVEs (Dependabot + Trivy)
+☐ No new HIGH/CRITICAL CVEs (`npm audit --audit-level=high` in CI)
 ☐ DB migrations reviewed (backward compatible?)
 ☐ Feature flags for risky changes = OFF by default
 ☐ Rollback plan documented (migration down + deploy prev)
@@ -177,7 +186,7 @@ PRE-DEPLOY GATE
    • Redis connectivity
    • Critical endpoint smoke test
 5. Health check passes → Deploy complete
-6. Health check fails → Auto-rollback + Telegram alert
+6. Health check fails → Telegram alert; rollback is manual
 7. Post-deploy: Monitor #deployments for 30 min
 ```
 
@@ -185,7 +194,7 @@ PRE-DEPLOY GATE
 
 | Scenario | Action | Time |
 |----------|--------|------|
-| Auto-rollback (health check fail) | Render rollback (BE) / Vercel rollback (FE) | <2 min |
+| Health check fail (not automatic) | Manual Render rollback (BE) / Vercel rollback (FE) after the Telegram alert | <5 min target |
 | Manual rollback (bug detected) | `git revert` + push OR Render "Rollback" button | <5 min |
 | DB migration issue | `migrate-down` + deploy previous | <15 min |
 | Full rollback (catastrophic) | DNS failover to previous + DB restore | <30 min |
@@ -229,21 +238,27 @@ PRE-DEPLOY GATE
 
 ## 6. Monitoring & Alerting
 
-### 6.1 Critical Alerts (PagerDuty)
+### 6.1 Critical Alerts (target design — not configured)
+
+Today alerts come from Sentry, UptimeRobot and Telegram only. The procedures
+live in [RUNBOOKS.md](../operations/RUNBOOKS.md); the `runbooks/*.md` files
+below were never written.
 
 | Alert | Condition | Severity | Runbook |
 |-------|-----------|----------|---------|
-| API Down | Health endpoint 5xx > 5/min | SEV-1 | `runbooks/api-down.md` |
-| High Error Rate | 5xx > 1% for 5min | SEV-1 | `runbooks/high-errors.md` |
-| High Latency | P99 > 500ms for 10min | SEV-2 | `runbooks/high-latency.md` |
-| DB Connections > 80% | PgBouncer pool > 80% | SEV-2 | `runbooks/db-connections.md` |
-| Redis Memory > 85% | Upstash memory > 85% | SEV-2 | `runbooks/redis-memory.md` |
-| Socket Disconnects > 10% | >10% clients disconnect/min | SEV-2 | `runbooks/socket-issues.md` |
-| Webhook Queue > 1000 | BullMQ waiting > 1000 | SEV-2 | `runbooks/webhook-backlog.md` |
-| Backup Failed | `backup_status != success` | SEV-2 | `runbooks/backup-failed.md` |
-| SSL Cert < 30 Days | Cert expiry < 30 days | SEV-3 | `runbooks/ssl-expiry.md` |
+| API Down | Health endpoint 5xx > 5/min | SEV-1 | RUNBOOKS.md (or none yet) |
+| High Error Rate | 5xx > 1% for 5min | SEV-1 | RUNBOOKS.md (or none yet) |
+| High Latency | P99 > 500ms for 10min | SEV-2 | RUNBOOKS.md (or none yet) |
+| DB Connections > 80% | PgBouncer pool > 80% | SEV-2 | RUNBOOKS.md (or none yet) |
+| Redis Memory > 85% | Upstash memory > 85% | SEV-2 | RUNBOOKS.md (or none yet) |
+| Socket Disconnects > 10% | >10% clients disconnect/min | SEV-2 | RUNBOOKS.md (or none yet) |
+| Webhook Queue > 1000 | BullMQ waiting > 1000 | SEV-2 | RUNBOOKS.md (or none yet) |
+| Backup Failed | `backup_status != success` | SEV-2 | RUNBOOKS.md (or none yet) |
+| SSL Cert < 30 Days | Cert expiry < 30 days | SEV-3 | RUNBOOKS.md (or none yet) |
 
-### 6.2 Dashboards (Grafana)
+### 6.2 Dashboards (target design — Grafana is not deployed)
+
+Today: Render metrics, Supabase reports, Sentry, and the in-app DevOps console.
 
 | Dashboard | Key Panels | Refresh |
 |-----------|------------|---------|
@@ -263,11 +278,11 @@ PRE-DEPLOY GATE
 
 | Check | Tool | Frequency |
 |-------|------|-----------|
-| Dependency Scan | Dependabot + Trivy | Daily (CI) |
-| Secrets Scan | TruffleHog | Daily (CI) |
+| Dependency Scan | `npm audit --audit-level=high` (both packages) | Every CI run |
+| Secrets Scan | gitleaks over new commits | Every CI run |
 | WAF Logs Review | Cloudflare | Daily |
 | Failed Auth Review | Auth logs | Daily |
-| Rate Limit Hits | Redis / Grafana | Daily |
+| Rate Limit Hits | Application logs (no dashboard) | Ad hoc |
 | Audit Log Review | `audit_logs` table | Daily |
 
 ### 7.2 Incident-Specific Security
@@ -297,9 +312,9 @@ PRE-DEPLOY GATE
 
 | Data | Frequency | Retention | Location | Verification |
 |------|-----------|-----------|----------|--------------|
-| PostgreSQL | Daily (2 AM UTC) | 30 days | Cloudflare R2 | Weekly restore test |
+| PostgreSQL | Daily (`backend/scripts/backup-database.js`, checked hourly) | 14 days (newest 3 kept) | Private R2 bucket if configured, else non-durable local disk | `backend/scripts/verify-backup.js`; see [BACKUPS.md](../operations/BACKUPS.md) |
 | Redis | N/A (ephemeral) | N/A | N/A | N/A |
-| Object Store (R2) | Versioning enabled | Infinite | R2 (multi-region) | N/A |
+| File storage (Supabase Storage) | Provider-managed | Provider default | Supabase (eu-west-1) | Not tested |
 | Code | Git (GitHub) | Infinite | GitHub + mirrors | N/A |
 | Config/Secrets | 1Password / Render + Vercel env | Infinite | Encrypted | Quarterly audit |
 
@@ -308,10 +323,10 @@ PRE-DEPLOY GATE
 | Scenario | RPO | RTO | Procedure |
 |----------|-----|-----|-----------|
 | Single Table Corruption | <1 hour | <30 min | `pg_restore -t table` from latest backup |
-| Full DB Loss | <24 hours | <4 hours | `pg_restore` from R2 → verify → cutover |
-| Region Outage | <5 min | <15 min | DNS failover → Render secondary region |
+| Full DB Loss | <24 hours | <4 hours | Restore from the latest backup ([BACKUPS.md](../operations/BACKUPS.md)) → verify → cutover |
+| Region Outage | Up to the last backup | Hours (manual redeploy) | No secondary region exists; redeploy in another Render region and restore from backup |
 | Ransomware | 24 hours | <4 hours | Isolate → restore from clean backup → rotate all secrets |
-| Accidental DROP | 0 (PITR) | <30 min | Supabase PITR to pre-DROP timestamp |
+| Accidental DROP | Up to the last backup (PITR needs a paid Supabase plan) | <4 hours | Restore from the latest backup |
 
 ### 8.3 DR Testing Schedule
 
@@ -388,27 +403,16 @@ PRE-DEPLOY GATE
 
 ## 12. Runbook Index
 
-| Runbook | Location | Last Updated |
-|---------|----------|--------------|
-| API Down | `runbooks/api-down.md` | 2026-08-24 |
-| High Error Rate | `runbooks/high-errors.md` | 2026-08-24 |
-| High Latency | `runbooks/high-latency.md` | 2026-08-24 |
-| DB Connections | `runbooks/db-connections.md` | 2026-08-24 |
-| Redis Memory | `runbooks/redis-memory.md` | 2026-08-24 |
-| Socket Issues | `runbooks/socket-issues.md` | 2026-08-24 |
-| Webhook Backlog | `runbooks/webhook-backlog.md` | 2026-08-24 |
-| Backup Failed | `runbooks/backup-failed.md` | 2026-08-24 |
-| SSL Expiry | `runbooks/ssl-expiry.md` | 2026-08-24 |
-| Credential Leak | `runbooks/credential-leak.md` | 2026-08-24 |
-| SQL Injection | `runbooks/sql-injection.md` | 2026-08-24 |
-| Brute Force | `runbooks/brute-force.md` | 2026-08-24 |
-| DB Migration Failure | `runbooks/migration-failure.md` | 2026-08-24 |
-| Region Failover | `runbooks/region-failover.md` | 2026-08-24 |
-| Ransomware | `runbooks/ransomware.md` | 2026-08-24 |
+The individual `runbooks/*.md` files planned here were never written. Use
+[docs/operations/RUNBOOKS.md](../operations/RUNBOOKS.md), which covers: backend
+down, database down, subscription payments failing, high error rate, frontend
+down, Redis down, file uploads, and email. Scenarios with no runbook yet:
+credential leak, SQL injection, brute force, migration failure, region failover,
+ransomware, SSL expiry, webhook backlog.
 
 ---
 
-*This runbook is the operational bible. Review monthly. Update after every incident. Every engineer must know the SEV-1 flow by heart.*
+*This page is an operating-model target, not the incident runbook. For incidents use [RUNBOOKS.md](../operations/RUNBOOKS.md).*
 
 ---
 

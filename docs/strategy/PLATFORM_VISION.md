@@ -61,7 +61,7 @@ Africa and beyond.
 ├─────────────────────────────────────────────────────────────┤
 │  LAYER 1: CORE PRODUCT (built)                               │
 │  Social feed · Marketplace · Messaging · Tasks               │
-│  Showrooms · Wallet · Jobs · Events · Courses · Maps         │
+│  Showrooms · Direct orders · Jobs · Events · Courses · Maps  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -78,7 +78,7 @@ The foundation is built. This is the hook that brings users onto the platform.
 | Real-time messaging | ✅ Built |
 | Tasks & gigs | ✅ Built |
 | Business showrooms | ✅ Built |
-| Wallet + payments | ✅ Built |
+| Wallet + payments | Retired 2026-10-16 (wallet, top-up and commission removed); direct orders + Chapa/Stripe plan billing are built |
 | Jobs, events, courses | ✅ Built |
 | Nearby map | ✅ Built |
 | AI assistant | ✅ Built |
@@ -99,7 +99,13 @@ What needs to be built so any developer can build on Nodbusiness.
 - Write on behalf of a user (with their OAuth permission)
 - Automate business workflows (post products, update orders, etc.)
 
-**What to build:**
+**Already built (Premium plan and above):** business API keys at
+`GET/POST/DELETE /api/business-api-keys` and webhooks at
+`/api/business-webhooks` (`backend/routes/businessApiKeys.ts`,
+`businessWebhooks.ts`). The design below is the original proposal, kept for
+reference; extend the existing routes rather than adding `/api/developer/*`.
+
+**Original proposal:**
 ```
 POST /api/developer/keys        → create API key
 GET  /api/developer/keys        → list keys
@@ -186,9 +192,12 @@ A dedicated section of the admin/settings area:
 
 What makes Nodbusiness essential infrastructure for any business, not just a social app.
 
-### 3.1 Nodbusiness Payments API
+### 3.1 Nodbusiness Payments API (REJECTED — wallet retired 2026-10-16)
 
-Any external website can accept payment via a customer's Nodbusiness wallet:
+> Nodbusiness holds no customer funds, so a wallet-based payments API is not on
+> the roadmap. Reviving it would need a new owner decision and licensing review.
+
+Original proposal: any external website could accept payment via a customer's Nodbusiness wallet:
 
 ```
 POST /api/payments/charge
@@ -293,7 +302,7 @@ And exactly how Stripe went from a payment library to financial infrastructure.
 
 ## Immediate Next Steps (Priority Order)
 
-1. **Public API documentation** — document all 42 existing routes in OpenAPI format
+1. **Public API documentation** — publish the generated `docs/backend/openapi.json` (392 operations) for the routes meant to be public
 2. **API key system** — add `api_keys` table + middleware to accept bearer keys
 3. **Webhook system** — `webhook_subscriptions` table + event emitter
 4. **Developer dashboard** — frontend page for key/webhook management

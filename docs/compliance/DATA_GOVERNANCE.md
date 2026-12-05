@@ -1,5 +1,7 @@
 # Nodbusiness — Data Governance Framework
 
+> Last reviewed: 2026-12-05
+
 > **How data flows, who owns it, how it is protected, and how long it is kept.**
 > Data governance is the foundation of user trust, regulatory compliance, and platform integrity.
 

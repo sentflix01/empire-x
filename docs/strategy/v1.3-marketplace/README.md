@@ -11,13 +11,13 @@
 |---------|------|
 | Product listing page | [audit.md](./product-listing/audit.md) · [tasks.md](./product-listing/tasks.md) |
 | Product detail page | [audit.md](./product-detail/audit.md) · [tasks.md](./product-detail/tasks.md) |
-| Search & filters | [audit.md](./search-filters/audit.md) · [tasks.md](./search-filters/tasks.md) |
+| Search & filters | audit.md (not written) · tasks.md (not written) |
 | Cart & checkout | [audit.md](./cart-checkout/audit.md) · [tasks.md](./cart-checkout/tasks.md) |
 | Order management | [audit.md](./order-management/audit.md) · [tasks.md](./order-management/tasks.md) |
-| Seller dashboard | [audit.md](./seller-dashboard/audit.md) · [tasks.md](./seller-dashboard/tasks.md) |
-| Reviews & ratings | [audit.md](./reviews-ratings/audit.md) · [tasks.md](./reviews-ratings/tasks.md) |
-| Wishlists & price alerts | [audit.md](./wishlists-alerts/audit.md) · [tasks.md](./wishlists-alerts/tasks.md) |
-| Returns & refunds | [audit.md](./returns-refunds/audit.md) · [tasks.md](./returns-refunds/tasks.md) |
+| Seller dashboard | audit.md (not written) · tasks.md (not written) |
+| Reviews & ratings | audit.md (not written) · tasks.md (not written) |
+| Wishlists & price alerts | audit.md (not written) · tasks.md (not written) |
+| Returns & refunds | audit.md (not written) · tasks.md (not written) |
 
 ---
 

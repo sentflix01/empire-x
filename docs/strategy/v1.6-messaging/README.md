@@ -9,13 +9,13 @@
 
 | Section | File |
 |---------|------|
-| Conversation list | [audit.md](./conversation-list/audit.md) · [tasks.md](./conversation-list/tasks.md) |
+| Conversation list | audit.md (not written) · tasks.md (not written) |
 | Chat room UX | [audit.md](./chat-room/audit.md) · [tasks.md](./chat-room/tasks.md) |
-| Message states | [audit.md](./message-states/audit.md) · [tasks.md](./message-states/tasks.md) |
-| Group chats & channels | [audit.md](./groups-channels/audit.md) · [tasks.md](./groups-channels/tasks.md) |
-| Media & file sharing | [audit.md](./media-sharing/audit.md) · [tasks.md](./media-sharing/tasks.md) |
-| Presence & typing | [audit.md](./presence-typing/audit.md) · [tasks.md](./presence-typing/tasks.md) |
-| Message actions | [audit.md](./message-actions/audit.md) · [tasks.md](./message-actions/tasks.md) |
+| Message states | audit.md (not written) · tasks.md (not written) |
+| Group chats & channels | audit.md (not written) · tasks.md (not written) |
+| Media & file sharing | audit.md (not written) · tasks.md (not written) |
+| Presence & typing | audit.md (not written) · tasks.md (not written) |
+| Message actions | audit.md (not written) · tasks.md (not written) |
 
 ---
 

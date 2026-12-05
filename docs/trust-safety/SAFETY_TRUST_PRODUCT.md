@@ -1,7 +1,7 @@
 # Nodbusiness — Safety, Trust & Platform Integrity
 
 > How Nodbusiness keeps users safe, builds trust, and prevents abuse at scale.
-> **Last updated:** August 2026
+> **Last updated:** 2026-12-05
 
 ---
 

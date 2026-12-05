@@ -90,7 +90,7 @@ v1.5 Tasks:
 □ Task board with filters
 □ Task creation 4-step flow with map pin location
 □ Bid submission and acceptance flow
-□ Task completion + wallet payment release
+□ Task completion flow (payment is arranged directly between the parties; no wallet)
 ```
 
 **Estimated time:** 10–14 days  
@@ -141,15 +141,11 @@ v1.8 Jobs / Events / Courses:
 □ Course detail with lesson player
 □ Progress tracking per enrolled course
 
-v1.9 Wallet & Payments:
+v1.9 Wallet & Payments: RETIRED (decision 2026-10-16)
 ─────────────────────────────────────────────────────
-□ Balance visible in nav at all times
-□ Transaction history with filter
-□ Top-up via Stripe (tested end-to-end)
-□ Top-up via Chapa (Telebirr/CBE)
-□ Withdrawal flow with status tracking
-□ Referral points redeemable at checkout
-□ PDF invoice for every completed order
+The wallet top-up, transaction history, commission and platform-held payments
+were removed. Remaining payment work is plan billing (Chapa/Stripe) and the
+direct-order flow (`/api/direct-orders`). See docs/strategy/v1.9-wallet-payments/.
 ```
 
 **Estimated time:** 8–10 days  
@@ -242,7 +238,7 @@ product-market fit is proven and the developer platform is live.
 v3.0 Scale & Growth:
 ─────────────────────────────────────────────────────
 □ React Native mobile app (Expo)
-□ Multi-currency wallet (KES, NGN)
+□ Multi-currency plan pricing (KES, NGN) — wallet retired
 □ Promoted posts system
 □ Subscription tiers
 □ Community groups feature
@@ -257,21 +253,21 @@ v3.0 Scale & Growth:
 
 | Version | Status | Started | Completed |
 |---------|--------|---------|-----------|
-| v1.0 — Foundation | 🔴 Not Started | — | — |
-| v1.1 — Onboarding | 🔴 Not Started | — | — |
-| v1.2 — Feed & Social | 🔴 Not Started | — | — |
-| v1.3 — Marketplace | 🔴 Not Started | — | — |
-| v1.4 — Showrooms | 🔴 Not Started | — | — |
-| v1.5 — Tasks | 🔴 Not Started | — | — |
-| v1.6 — Messaging | 🔴 Not Started | — | — |
-| v1.7 — Discover | 🔴 Not Started | — | — |
-| v1.8 — Jobs/Events/Courses | 🔴 Not Started | — | — |
-| v1.9 — Wallet & Payments | 🔴 Not Started | — | — |
-| v2.0 — Performance & PWA | 🔴 Not Started | — | — |
-| v2.1 — Accessibility & i18n | 🔴 Not Started | — | — |
-| v2.2 — Admin & Analytics | 🔴 Not Started | — | — |
-| v2.3 — AI & Intelligence | 🔴 Not Started | — | — |
-| v2.4 — Developer Platform | 🔴 Not Started | — | — |
-| v3.0 — Scale & Growth | 🔴 Not Started | — | — |
+| v1.0 — Foundation | Not tracked | — | — |
+| v1.1 — Onboarding | Not tracked | — | — |
+| v1.2 — Feed & Social | Not tracked | — | — |
+| v1.3 — Marketplace | Not tracked | — | — |
+| v1.4 — Showrooms | Not tracked | — | — |
+| v1.5 — Tasks | Not tracked | — | — |
+| v1.6 — Messaging | Not tracked | — | — |
+| v1.7 — Discover | Not tracked | — | — |
+| v1.8 — Jobs/Events/Courses | Not tracked | — | — |
+| v1.9 — Wallet & Payments | Retired (2026-10-16) | — | — |
+| v2.0 — Performance & PWA | Not tracked | — | — |
+| v2.1 — Accessibility & i18n | Not tracked | — | — |
+| v2.2 — Admin & Analytics | Not tracked | — | — |
+| v2.3 — AI & Intelligence | Not tracked | — | — |
+| v2.4 — Developer Platform | Not tracked | — | — |
+| v3.0 — Scale & Growth | Not tracked | — | — |
 
-Update this table as you complete each version.
+Status is not tracked here; check the code. Update this table only with evidence (a merged PR or commit).

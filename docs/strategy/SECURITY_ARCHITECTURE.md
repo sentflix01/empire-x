@@ -53,18 +53,21 @@
 
 | Threat | Likelihood | Impact | Mitigations |
 |--------|------------|--------|-------------|
-| **Spoofing** | Medium | High | JWT (RS256), HttpOnly cookies, mTLS service-to-service |
+| **Spoofing** | Medium | High | JWT (HS256, 15-min access token in memory), HttpOnly refresh cookie, optional TOTP MFA; single service, so no service-to-service mTLS |
 | **Tampering** | Medium | High | CSP, SRI, signed webhooks, audit logs |
 | **Repudiation** | Low | Medium | Immutable audit logs, signed events |
 | **Information Disclosure** | Medium | High | Encryption at rest/in transit, field-level PII encryption, CSP |
-| **Denial of Service** | High | Medium | Cloudflare WAF, rate limits, auto-scaling, circuit breakers |
+| **Denial of Service** | High | Medium | Rate limits (global in-memory per instance; sensitive routes shared via Redis when `REDIS_URL` is set), circuit breakers on the external-data gateway. No WAF or auto-scaling today (one Render free instance) |
 | **Elevation of Privilege** | Medium | Critical | RBAC, feature flags, code review, least privilege |
 
 ---
 
 ## 3. Network Security
 
-### 3.1 Perimeter
+### 3.1 Perimeter (target — not deployed)
+
+> No Cloudflare proxy or WAF sits in front of the app today. Render and Vercel
+> provide their platform-level DDoS protection only.
 
 | Control | Implementation |
 |---------|----------------|
@@ -148,8 +151,8 @@ Content-Security-Policy:
 
 | Layer | Tool | Rules |
 |-------|------|-------|
-| **API** | Zod schemas | Strict, no extra fields, transform + refine |
-| **Frontend** | React Hook Form + Zod | Client-side mirror of API schemas |
+| **API** | Hand-written checks in route handlers (no schema library; Zod is not a dependency) | Validate type, length and enums per field |
+| **Frontend** | React Hook Form (no Zod) | Client-side checks; the backend is authoritative |
 | **Database** | CHECK constraints | NOT NULL, ranges, enums, foreign keys |
 | **Upload** | Multer + magic-byte | Allowlist: JPEG, PNG, WebP, PDF (NO SVG) |
 
@@ -306,10 +309,10 @@ Tenant Request
 
 | Control | Tool | Frequency |
 |---------|------|-----------|
-| **SCA** | `npm audit` + GitHub Dependabot | Every PR + daily |
-| **License Check** | `license-checker` | CI |
+| **SCA** | `npm audit --audit-level=high` (CI gate) + GitHub Dependabot | Every CI run + Dependabot schedule |
+| **License Check** | Not in CI (target: `license-checker`) | — |
 | **Outdated** | `npm outdated` | Weekly |
-| **SBOM** | `@cyclonedx/bom` | Every release |
+| **SBOM** | Not produced (target: CycloneDX) | — |
 | **Signed Commits** | GPG + GitHub vigilant mode | Always |
 
 ### 9.2 Container Security
@@ -317,21 +320,21 @@ Tenant Request
 | Control | Implementation |
 |---------|----------------|
 | **Base Image** | `node:22-alpine` (minimal) |
-| **Non-root** | `USER node` |
-| **Read-only FS** | `readonlyRootFilesystem: true` |
-| **Dropped Capabilities** | `ALL` except `NET_BIND_SERVICE` |
+| **Non-root** | `USER expressjs` (`backend/Dockerfile`) |
+| **Read-only FS** | Not set (Render does not expose it) |
+| **Dropped Capabilities** | Not configurable on Render |
 | **Seccomp** | Default profile |
-| **Image Scan** | Trivy (CI) + Cosign verify |
+| **Image Scan** | Not in CI (target: Trivy) |
 
 ### 9.3 CI/CD Security
 
 | Gate | Tool |
 |------|------|
-| **SAST** | CodeQL (GitHub Advanced Security) |
-| **DAST** | OWASP ZAP (staging) |
-| **Secrets Scan** | TruffleHog + GitHub Secret Scanning |
+| **SAST** | Not in CI (target: CodeQL) |
+| **DAST** | Not run (no staging environment) |
+| **Secrets Scan** | gitleaks over new commits (CI) |
 | **Dependency Review** | Dependabot PR reviews |
-| **License Compliance** | FOSSA / `license-checker` |
+| **License Compliance** | Not in CI |
 
 ---
 
@@ -384,10 +387,10 @@ ACTION ITEMS (Tickets + Owner + Due Date)
 |----------|--------|--------|
 | **SOC 2 Type II** | Phase 2 (100K MAU) | Planning |
 | **ISO 27001** | Phase 3 (500K MAU) | Planning |
-| **PCI DSS SAQ-A** | Launch (Stripe/Chapa) | ✅ Compliant |
-| **GDPR** | Launch (EU users) | ✅ Implemented |
-| **CCPA** | Launch (CA users) | ✅ Implemented |
-| **Ethiopia Data Protection** | Launch | ✅ Local counsel |
+| **PCI DSS SAQ-A** | Launch (Stripe/Chapa hosted checkout for plans) | Not assessed (no SAQ completed) |
+| **GDPR** | Launch (EU users) | Not assessed — export/delete exist; sub-processor list, DPAs and transfer assessment pending |
+| **CCPA** | Launch (CA users) | Not assessed |
+| **Ethiopia Data Protection** | Launch | Not assessed — no counsel engaged; company not yet registered |
 
 ---
 
@@ -395,10 +398,10 @@ ACTION ITEMS (Tickets + Owner + Due Date)
 
 | Test | Tool | Frequency |
 |------|------|-----------|
-| **SAST** | CodeQL | Every PR + daily |
-| **DAST** | OWASP ZAP | Weekly (staging) |
-| **Dependency Scan** | Dependabot + Trivy | Every PR + daily |
-| **Secrets Scan** | TruffleHog | Every PR + daily |
+| **SAST** | CodeQL (target, not in CI) | — |
+| **DAST** | OWASP ZAP (target; no staging) | — |
+| **Dependency Scan** | `npm audit` + Dependabot | Every CI run |
+| **Secrets Scan** | gitleaks | Every CI run |
 | **Penetration Test** | External firm | Annual (post-Series A) |
 | **Bug Bounty** | HackerOne / Intigriti | Post-Series A |
 | **Red Team** | Internal + external | Semi-annual (Phase 3) |
@@ -410,13 +413,13 @@ ACTION ITEMS (Tickets + Owner + Due Date)
 ```
 PRE-RELEASE SECURITY GATE
 ────────────────────────────────────────
-☐ All PRs: CodeQL + Dependabot + Trivy pass
+☐ All PRs: CI green (npm audit, gitleaks, tests); Dependabot alerts triaged
 ☐ No new HIGH/CRITICAL CVEs in dependencies
-☐ No secrets in code (TruffleHog clean)
+☐ No secrets in code (gitleaks clean)
 ☐ CSP headers verified (staging)
 ☐ Auth flows tested (login, refresh, reset, OTP)
 ☐ RBAC tested (admin, owner, member, customer)
-☐ Wallet atomic ops tested (concurrency)
+☐ Direct-order state changes tested (confirm/reject/expiry) — wallet retired
 ☐ PATENT 4 gateway tested (SSRF, redirect, quota, cache)
 ☐ CSP headers verified (production)
 ☐ WAF rules updated for new endpoints

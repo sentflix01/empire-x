@@ -18,12 +18,12 @@ This loop is the engine of every successful social app. Everything in this versi
 | Section | File |
 |---------|------|
 | Feed layout & performance | [audit.md](./feed-layout/audit.md) · [tasks.md](./feed-layout/tasks.md) |
-| Post composer | [audit.md](./post-composer/audit.md) · [tasks.md](./post-composer/tasks.md) |
-| Post interactions (like, comment, share, save) | [audit.md](./post-interactions/audit.md) · [tasks.md](./post-interactions/tasks.md) |
-| Stories | [audit.md](./stories/audit.md) · [tasks.md](./stories/tasks.md) |
-| Hashtags & trending | [audit.md](./hashtags-trending/audit.md) · [tasks.md](./hashtags-trending/tasks.md) |
-| Follow system | [audit.md](./follow-system/audit.md) · [tasks.md](./follow-system/tasks.md) |
-| Polls | [audit.md](./polls/audit.md) · [tasks.md](./polls/tasks.md) |
+| Post composer | audit.md (not written) · tasks.md (not written) |
+| Post interactions (like, comment, share, save) | audit.md (not written) · tasks.md (not written) |
+| Stories | audit.md (not written) · tasks.md (not written) |
+| Hashtags & trending | audit.md (not written) · tasks.md (not written) |
+| Follow system | audit.md (not written) · tasks.md (not written) |
+| Polls | audit.md (not written) · tasks.md (not written) |
 
 ---
 

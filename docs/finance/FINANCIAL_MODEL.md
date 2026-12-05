@@ -1,5 +1,22 @@
 # Nodbusiness — Finance Strategy & Model
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Last Updated:** August 2026
@@ -40,12 +57,12 @@
 
 | Stream | Model | Year 1 | Year 2 | Year 3 |
 |--------|-------|--------|--------|--------|
-| **Subscriptions** | Tiered: Free / $12 Pro / $49 Enterprise (canonical since 2026-10-15; the ARR figures still assume the earlier Free/$19/$49/$99/Custom mix and need recomputing) | $180K | $1.2M | $3.6M |
-| **Template Marketplace** | 30% cut (quality-adjusted 70-84% to dev) | $0 | $150K | $1.1M |
-| **Featured Placement** | Vickrey auction (5% platform fee) | $0 | $60K | $300K |
-| **Transaction Fees** | 1-3% (Stripe/Chapa/COD/Wallet) | $50K | $600K | $2.5M |
-| **Developer Subscriptions** | $29/$99/mo (Pro/Enterprise) | $0 | $36K | $240K |
-| **Total ARR** | | **$230K** | **$2.05M** | **$7.7M** |
+| **Subscriptions** (live) | Normal ETB 100 / Premium ETB 500 / Pro ETB 1,000 per month (USD $1/$5/$10 outside Ethiopia); Enterprise custom (`backend/lib/subscriptionPlans.ts`, decision 2026-10-16) | Pending rebuild | Pending rebuild | Pending rebuild |
+| **Template Marketplace** | Not built (concept) | — | — | — |
+| **Featured Placement** | Not built (concept) | — | — | — |
+| **Transaction Fees** | Retired: 0% commission, no customer funds held | — | — | — |
+| **Developer Subscriptions** | Not built (concept) | — | — | — |
+| **Total ARR** | | **Pending owner rebuild** | | |
 
 ### 2.2 Revenue Quality Metrics
 
@@ -65,12 +82,12 @@
 
 | Metric | Value | Calculation |
 |--------|-------|-------------|
-| **Avg Plan** | $49/mo (outdated) | Based on the retired Starter/Pro/Business/Enterprise mix; with the live plans ($12 Pro, $49 Enterprise) the average must be recomputed from a real paying-customer mix |
-| **Marketplace Attach** | 30% | 30% of businesses buy ≥1 template |
-| **Avg Marketplace Spend** | $120/yr | 4 templates × $30 avg |
-| **Transaction Fees** | $200/yr | $50K GMV × 0.4% blended rate |
-| **Total ARPU** | **$788/yr** | $588 sub + $120 marketplace + $80 fees |
-| **LTV (3-yr, 90% retention)** | **$2,127** | ARPU × (1 / (1 - retention)) × margin |
+| **Avg Plan** | Pending | Recompute from a real paying-customer mix across Normal/Premium/Pro (ETB 100/500/1,000) |
+| **Marketplace Attach** | — | Not applicable: no marketplace built |
+| **Avg Marketplace Spend** | — | Not applicable |
+| **Transaction Fees** | $0 | 0% commission |
+| **Total ARPU** | **Pending** | Subscription revenue only |
+| **LTV (3-yr, 90% retention)** | **Pending** | ARPU × (1 / (1 - retention)) × margin, once ARPU is measured |
 
 ### 3.2 Acquisition Costs
 
@@ -80,9 +97,9 @@
 | **Referral Program** | $15 | 20% | $15 credit each side |
 | **Content/SEO** | $30 | 15% | Long-tail, compounding |
 | **Paid Social** | $45 | 5% | Lookalike from purchasers |
-| **Blended CAC** | **$12** | | Weighted average |
+| **Blended CAC** | **$9.75** | | Weighted average of the rows above (0.6×0 + 0.2×15 + 0.15×30 + 0.05×45); assumptions unvalidated |
 
-**LTV:CAC = 177:1** — exceptional capital efficiency
+**LTV:CAC:** pending — LTV cannot be computed until ARPU is measured on the live plans.
 
 ---
 
@@ -127,6 +144,12 @@
 ## 5. Financial Projections
 
 ### 5.1 P&L Projection (Annual)
+
+> **Pending rebuild.** These figures assume the retired $19/$49/$99 prices plus
+> marketplace, featured-placement and transaction-fee revenue that do not exist
+> (0% commission, decision 2026-10-16). Do not share them until the owner rebuilds
+> the model from the live plans. The infrastructure line ($24K in Year 1) also
+> conflicts with FINANCIAL_PROJECTIONS.md (~$400/month; $0 today on free plans).
 
 | Line Item | Year 1 | Year 2 | Year 3 |
 |-----------|--------|--------|--------|
@@ -191,6 +214,10 @@
 
 ## 6. Cap Table (Projected)
 
+> **Illustrative only, arithmetic does not close.** The columns as written sum to
+> 92%, 92%, 96.5% and 94%, not 100%. No company is registered yet, so there is no
+> cap table; the owner must rebuild this with counsel.
+
 | Holder | Pre-Seed | Post-Seed | Series A | Series B |
 |--------|----------|-----------|----------|----------|
 | **Founders** | 80% | 68% | 51% | 38% |
@@ -199,7 +226,7 @@
 | **Series A** | — | — | 20% | 15% |
 | **Series B** | — | — | — | 18% |
 | **Advisors** | 2% | 2% | 1.5% | 1% |
-| **Total** | 100% | 100% | 100% | 100% |
+| **Total (actual sum)** | 92% | 92% | 96.5% | 94% |
 
 ---
 
@@ -208,11 +235,11 @@
 | Risk | Probability | Impact | Mitigation |
 |------|-------------|--------|------------|
 | **Slower adoption** | Medium | High | Organic-first GTM, low fixed costs, flexible hiring |
-| **Payment failures** | High | Medium | Multi-gateway, COD fallback, wallet escrow |
+| **Payment failures** | High | Medium | Plan billing via Chapa or Stripe; orders are paid seller-direct with receipt confirmation (no wallet or escrow) |
 | **Regulatory changes** | Medium | High | Local counsel, compliance roadmap, SOC2 |
 | **Competition (Shopify/WhatsApp)** | High | Medium | Patents, network effects, local-first |
 | **Talent retention** | High | High | Equity, mission, compute budget, culture |
-| **Currency volatility (ETB)** | High | Medium | Multi-currency wallet, USD hedging, local pricing |
+| **Currency volatility (ETB)** | High | Medium | Separate ETB and USD plan prices, USD hedging |
 
 ---
 
@@ -239,7 +266,6 @@
 | **Operating (ETB)** | Local payroll, vendors | [Ethiopian Bank] |
 | **Revenue (USD)** | Stripe, Flutterwave settlements | [Bank] |
 | **Revenue (ETB)** | Chapa, Telebirr settlements | [Ethiopian Bank] |
-| **Wallet Reserves** | Customer balances (segregated) | [Bank - Trust] |
 | **Treasury (Reserves)** | 6-month runway buffer | Money Market / T-Bills |
 
 **Signing Authority:** Dual (Founder + Finance Lead) for >$10K

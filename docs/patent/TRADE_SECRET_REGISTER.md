@@ -178,6 +178,13 @@ the same platform for the same duration. It is a compounding data moat.
 **Location:** `frontend-next/lib/showroomTemplates.ts`, `frontend-next/lib/builderSections.ts`, `frontend-next/lib/businessTaxonomy.ts`, `frontend-next/lib/businessLayouts.ts`
 **Access Level:** Internal engineering team (read), CEO (full access)
 
+> **Secrecy not currently met (2026-12-05).** These modules are imported by
+> `"use client"` components (`components/business/BusinessTypePicker.tsx`,
+> `SubcategoryChips.tsx`, `components/showroom/BuilderForm.tsx`), so Next.js ships
+> them in the public JavaScript bundle any visitor can download. **Owner/counsel
+> decision:** remove TS-5 from this register, or move the mapping server-side
+> before claiming it as a trade secret.
+
 **Description:**
 The proprietary mapping system that:
 - Groups 300 business types into 10 categories and 49 subcategories, with search keywords
@@ -195,7 +202,7 @@ into global business classifications and is not replicable from public data alon
 
 **Protection Measures:**
 - [ ] Code in private repository (proprietary license)
-- [ ] Not exposed via any public API endpoint
+- [ ] Not exposed via any public API endpoint — **fails today**: shipped in the client bundle (see note above)
 - [ ] Copyright notice on all source files
 
 ---

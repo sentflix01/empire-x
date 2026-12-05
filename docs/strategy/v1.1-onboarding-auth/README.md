@@ -16,10 +16,10 @@ The onboarding flow is the single highest-leverage UX investment. Apps that guid
 | Section | File |
 |---------|------|
 | Registration flow | [audit.md](./registration/audit.md) · [tasks.md](./registration/tasks.md) |
-| OTP verification UX | [audit.md](./otp-verification/audit.md) · [tasks.md](./otp-verification/tasks.md) |
-| Progressive onboarding | [audit.md](./progressive-onboarding/audit.md) · [tasks.md](./progressive-onboarding/tasks.md) |
-| Profile setup | [audit.md](./profile-setup/audit.md) · [tasks.md](./profile-setup/tasks.md) |
-| Login & session UX | [audit.md](./login-session/audit.md) · [tasks.md](./login-session/tasks.md) |
+| OTP verification UX | audit.md (not written) · tasks.md (not written) |
+| Progressive onboarding | audit.md (not written) · tasks.md (not written) |
+| Profile setup | audit.md (not written) · tasks.md (not written) |
+| Login & session UX | audit.md (not written) · tasks.md (not written) |
 
 ---
 

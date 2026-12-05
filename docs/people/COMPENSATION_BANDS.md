@@ -1,5 +1,10 @@
 # Nodbusiness — Compensation Bands
 
+> **Not policy yet — conflicting sources (2026-12-05).** `COMPENSATION.md` and
+> `COMPENSATION_BANDS.md` disagree on pay bands, option pool, learning budget and
+> parental leave (audit finding DOC-098). Neither is authoritative until the owner
+> picks one and archives the other. Do not quote either to a candidate.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Effective:** August 2026
@@ -155,7 +160,7 @@
 
 | Provision | Detail |
 |-----------|--------|
-| **Instrument** | ISO (Ethiopia/US), RSU (US/EU), Phantom (other) |
+| **Instrument** | Phantom (Ethiopia/other), ISO only via a US entity, RSU (US/EU) — draft, counsel to confirm |
 | **Vesting** | 4 years, 1-year cliff, monthly thereafter |
 | **Exercise Window** | 90 days post-termination (extendable to 10yr for 5+ yr tenure) |
 | **Early Exercise** | Allowed (83b election supported) |

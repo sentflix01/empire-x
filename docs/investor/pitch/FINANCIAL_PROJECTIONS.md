@@ -1,5 +1,22 @@
 # Nodbusiness — Financial Projections (3-Year Model)
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > **Classification:** Confidential
 > **Note:** These are projections, not guarantees. Based on comparable
 > African SaaS/marketplace companies at similar stages.
@@ -108,7 +125,7 @@ Sales & marketing:       25% of revenue (Phase 2) / 0% (Phase 1, organic only)
 |----------|-------------|-------------|
 | Engineering (2 devs × $3,500/mo) | $7,000 | $84,000 |
 | Product & Design (1 person × $2,500) | $2,500 | $30,000 |
-| Infrastructure (Railway + Neon + Vercel) | $400 | $4,800 |
+| Infrastructure (Render + Supabase + Vercel; $0 today on free plans, ~$400 assumed after paid upgrades — reconcile with FINANCIAL_MODEL's $24K/yr) | $400 | $4,800 |
 | Marketing tools (analytics, email) | $200 | $2,400 |
 | Legal & admin | $500 | $6,000 |
 | Founder salary | $2,000 | $24,000 |

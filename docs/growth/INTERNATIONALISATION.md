@@ -2,7 +2,7 @@
 
 > How Nodbusiness expands from the reference market (Ethiopia) to the rest of Africa and globally.
 > Ethiopian context preserved as a reference — all principles apply globally.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -27,16 +27,27 @@
 ---
 ## Current State
 
+Measured 2026-12-05: translated leaf keys in `frontend-next/locales/<lang>.json`
+that also exist in `en.json` (2,157 leaf keys). Missing keys fall back to
+English (`fallbackLng`, `frontend-next/lib/i18n.ts`), so a partly translated
+language shows a mix of that language and English.
+
 | Language | Status | Coverage |
 |---|---|---|
-| English (en) | ✅ Complete | 100% — all UI strings |
-| Amharic (am) | ✅ Complete | 100% — all UI strings |
+| English (en) | ✅ Complete (source) | 100% — 2,157 keys |
+| Amharic (am) | 🟡 Partial | ~39% — 840 of 2,157 keys |
+| Swahili (sw) | 🟡 Stub | ~13% — 278 keys (marked as stub in `lib/i18n.ts`) |
+| French (fr) | 🟡 Stub | ~13% — 278 keys (marked as stub in `lib/i18n.ts`) |
 | Oromo (om) | ❌ Missing | 0% |
 | Tigrinya (ti) | ❌ Missing | 0% |
 | Somali (so) | ❌ Missing | 0% |
-| Swahili (sw) | ❌ Missing | 0% |
 | Arabic (ar) | ❌ Missing | 0% |
-| French (fr) | ❌ Missing | 0% |
+
+Re-measure after locale changes (no CI check enforces this table yet):
+
+```bash
+python3 -c "import json,glob;f=lambda d,p='':{k2:v2 for k,v in d.items() for k2,v2 in (f(v,p+k+'.').items() if isinstance(v,dict) else [(p+k,v)])};en=f(json.load(open('frontend-next/locales/en.json')));[print(x,sum(k in en for k in f(json.load(open(x))))) for x in sorted(glob.glob('frontend-next/locales/*.json'))]"
+```
 
 **Tech:** `react-i18next` + JSON locale files in `frontend-next/locales/`
 

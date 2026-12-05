@@ -1,5 +1,13 @@
 # Nodbusiness — Go-to-Market Strategy (Zero to 1M Businesses)
 
+> **SUPERSEDED — do not use for pricing or sales (2026-12-05).** This file duplicates
+> [GO_TO_MARKET.md](GO_TO_MARKET.md), which is canonical. Its Free/$19/$49/$99 tiers,
+> 3% commission, 1% wallet fee, M-Pesa rail and wallet escrow are all retired or never
+> built: live plans are Normal ETB 100 / Premium ETB 500 / Pro ETB 1,000 (USD $1/$5/$10),
+> 0% commission, no wallet, no M-Pesa (`backend/lib/subscriptionPlans.ts`,
+> `docs/decisions/platform-model-decisions.md`). Deleting this file after merging
+> anything unique into GO_TO_MARKET.md is an owner decision.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Last Updated:** 2026-12-05

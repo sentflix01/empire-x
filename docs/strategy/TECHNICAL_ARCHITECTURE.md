@@ -1,5 +1,12 @@
 # Nodbusiness — Technical Architecture (Deep Dive)
 
+> **Correction (2026-12-05).** Parts of this deep dive describe a design, not the
+> deployed system. Current facts: the wallet, top-up and commission collection are
+> retired (2026-10-16; wallet routes return 410 `PLATFORM_COLLECTION_RETIRED`,
+> commission is 0%); email is SMTP or Resend (`backend/utils/mailer.ts`); push is
+> web-push/VAPID; there is no M-Pesa, Redux, Zod, Loki, OpenTelemetry or Grafana;
+> rollback is manual. The current architecture lives in `docs/architecture/`.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Last Updated:** 2026-11-13
@@ -43,8 +50,8 @@
 ┌─────────────────────────────────────────────────────────────────────────────────┐
 │                              EXTERNAL SYSTEMS                                    │
 ├─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬───────────┤
-│  Stripe     │   Chapa     │   M-Pesa    │  Telebirr   │  Firebase   │  SendGrid │
-│  (Cards)    │  (ETB)      │  (KES)      │  (ETB)      │  (Push)     │  (Email)  │
+│  Stripe     │   Chapa     │   Gemini    │  Supabase   │  web-push   │ SMTP/     │
+│  (Plans,USD)│ (Plans,ETB) │   (AI)      │  (DB/Files) │  (VAPID)    │ Resend    │
 └──────┬──────┴──────┬──────┴──────┬──────┴──────┬──────┴──────┬──────┴─────┬────┘
        │             │             │             │             │            │
        ▼             ▼             ▼             ▼             ▼            ▼
@@ -57,7 +64,7 @@
 ┌─────────────────────────────────────────────────────────────────────────────────┐
 │                          NEXT.JS FRONTEND (Vercel)                             │
 │  • App Router (RSC + Client Components)  • Middleware (auth, i18n, CSP)        │
-│  • TanStack Query (server state)  • Redux Toolkit (client state)               │
+│  • TanStack Query (server state)  • Zustand (client state)                    │
 │  • Socket.IO client  • next/image (AVIF/WebP)  • PWA (Workbox)                 │
 └─────────────────────────────────────┬───────────────────────────────────────────┘
                                       │
@@ -77,14 +84,14 @@
 ┌─────────────────────────────────────────────────────────────────────────────────┐
 │                              DATA LAYER                                          │
 ├──────────────────┬──────────────────┬──────────────────┬────────────────────────┤
-│  PostgreSQL 17   │   Redis 7        │   Object Store   │   Search (Future)      │
+│  PostgreSQL 15/16│   Redis 7        │   Object Store   │   Search (Future)      │
 │  (Primary)       │   (Cache/Socket) │   (R2 / S3)      │   (Meilisearch/Typesense)│
 │                  │                  │                  │                        │
 │  • Users         │  • Session       │  • Images        │  • Full-text           │
 │  • Showrooms     │  • Pub/Sub       │  • Documents     │  • Faceted             │
 │  • Products      │  • Rate Limit    │  • Backups       │  • Geo                 │
 │  • Orders        │  • Cache         │  • Exports       │  • Autocomplete        │
-│  • Wallet        │  • Socket State  │                  │                        │
+│  • Direct orders │  • Socket State  │                  │                        │
 │  • Audit Logs    │                  │                  │                        │
 └──────────────────┴──────────────────┴──────────────────┴────────────────────────┘
 ```
@@ -101,16 +108,16 @@ backend/
 ├── socket.ts                   # Socket.IO server, Redis adapter, namespaces
 ├── db/
 │   ├── pool.ts                 # pg.Pool with Supabase/Supavisor config, SSL
-│   ├── migrate*.js             # 36 migrations (schema + seed + indexes)
+│   ├── migrate*.js             # migrate.js … migrate92.js (93 files)
 │   └── migrate-all.js          # Migration runner
 ├── routes/                     # 48 route files (~44 registered route groups)
 │   ├── auth.ts                 # Auth: register, login, OTP, refresh, password reset
-│   ├── wallet.ts               # Wallet: balance, topup (Stripe/Chapa), withdraw, debit, refund
+│   ├── wallet.ts               # Retired: GET /me + POST /withdraw remain; topup/debit/refund return 410
 │   ├── orders.ts               # Orders: CRUD, checkout (Chapa/Stripe/COD), webhooks
 │   ├── products.ts             # Products: CRUD, variants, search, filters
 │   ├── showrooms.ts            # Showrooms: CRUD, sections, templates, publish
 │   ├── externalSources.ts      # PATENT 4: source registration, field mappings
-│   ├── commission.ts           # Commission collection + quality-adjusted share
+│   ├── commission.ts           # Read-only, rate 0 (no commission collected)
 │   ├── devops.ts               # Health, telemetry, copilot, error feed, scorecard
 │   ├── admin.ts                # Admin: users, flags, verification, platform metrics
 │   └── ... (38 more)
@@ -134,7 +141,7 @@ backend/
 │   ├── proxyGateway.ts         # PATENT 4: SSRF-safe fetch, quota, cache, health
 │   ├── ssrfValidator.ts        # DNS resolve + IPv4/IPv6 private blocklist
 │   └── ...
-├── test/                       # 24 suites / 299 tests
+├── test/                       # Jest suites (66 test files in backend, 2026-12-05)
 │   ├── integration/            # API contract tests
 │   ├── __tests__/              # Unit tests (auditLogger, etc.)
 │   └── helpers/                # Mock pools, test utilities
@@ -161,11 +168,11 @@ Client Request
 ┌─────────────────────────────────────┐
 │ Route Handler                       │
 ├─────────────────────────────────────┤
-• Validate input (Zod/JSON schema)    │
+• Validate input (hand-written checks)│
 • Feature flag check (isEnabled)      │
 • RBAC check (role, ownership)        │
 • Business logic                      │
-• atomicWalletOp (SELECT FOR UPDATE)  │
+• DB transaction where needed         │
 • auditLog() fire-and-forget          │
 • telemetry.recordEvent()             │
      │
@@ -184,7 +191,7 @@ Client Request
 
 | Pattern | Implementation | Where |
 |---------|---------------|-------|
-| **Atomic Wallet Ops** | `SELECT FOR UPDATE` + single transaction | `wallet.ts::atomicWalletOp` |
+| **Atomic Wallet Ops** | Retired with the wallet (2026-10-16) | — |
 | **Idempotent Webhooks** | `UPDATE ... WHERE type='pending' RETURNING` | `orders.ts` Stripe/Chapa verify |
 | **Feature Flags** | Env → Redis → Defaults (20 flags) | `lib/featureFlags.ts` |
 | **Rate Limiting** | Redis INCR fixed window, fail-open | `lib/rateLimiter.ts` |
@@ -205,7 +212,7 @@ frontend-next/app/
 │   ├── page.tsx              # Home feed
 │   ├── explore/              # Discover (map, search, categories)
 │   ├── marketplace/          # Product browsing
-│   ├── wallet/               # Wallet dashboard + topup
+│   ├── wallet/               # Retired wallet view (balance/withdraw only)
 │   ├── orders/               # Order history + details
 │   ├── messages/             # Real-time chat
 │   ├── showroom/             # Builder wizard + public view
@@ -233,9 +240,9 @@ frontend-next/app/
 | Layer | Tool | Scope |
 |-------|------|-------|
 | **Server State** | TanStack Query v5 | API cache, mutations, invalidation |
-| **Client State** | Redux Toolkit | Auth, cart, bookmarks, feed, notifications |
+| **Client State** | Zustand + React context | Cart, UI state (auth token held in memory in `lib/api/client.ts`) |
 | **Real-time** | Socket.IO client | Presence, typing, messages, notifications |
-| **Forms** | React Hook Form + Zod | Validation, submission |
+| **Forms** | React Hook Form (no Zod) | Validation, submission |
 | **i18n** | react-i18next | Amharic + English (RTL ready) |
 
 ### 3.3 Component Architecture
@@ -277,8 +284,8 @@ components/
 | Table | Purpose | Key Indexes |
 |-------|---------|-------------|
 | `users` | Core identity, roles, verification | `idx_users_email`, `idx_users_referral` |
-| `wallets` | Balance per user | `idx_wallets_user` |
-| `wallet_transactions` | Immutable ledger | `idx_wtx_wallet`, `idx_wtx_ref` |
+| `wallets` | Legacy balances (wallet retired) | `idx_wallets_user` |
+| `wallet_transactions` | Legacy ledger (no new top-ups) | `idx_wtx_wallet`, `idx_wtx_ref` |
 | `audit_logs` | Financial audit trail | `idx_audit_actor`, `idx_audit_action`, `idx_audit_entity`, `idx_audit_time` |
 | `showrooms` | Business sites | `idx_showrooms_owner`, `idx_showrooms_slug` |
 | `sections` | Composable page sections | `idx_sections_showroom`, `idx_sections_type` |
@@ -286,7 +293,7 @@ components/
 | `external_data_sources` | PATENT 4: tenant-registered endpoints | `idx_eds_user`, `idx_eds_showroom` |
 | `products` | Catalog items | `idx_products_seller`, `idx_products_status_cat` |
 | `orders` | Commerce transactions | `idx_orders_buyer`, `idx_orders_seller`, `idx_orders_status` |
-| `commissions` | Platform revenue | `idx_comm_seller`, `idx_comm_order` |
+| `commissions` | Legacy (commission is 0%) | `idx_comm_seller`, `idx_comm_order` |
 | `messages` | Real-time chat | `idx_msg_conv`, `idx_msg_user` |
 | `conversations` | Chat threads | `idx_conv_user1`, `idx_conv_user2` |
 | `notifications` | In-app + push | `idx_notif_user`, `idx_notif_read` |
@@ -315,7 +322,7 @@ components/
 |-------|----------|
 | **Network** | Private subnets, security groups, Cloudflare WAF, geo-blocking |
 | **Transport** | TLS 1.3 everywhere, HSTS, mTLS for service-to-service |
-| **Application** | CSP (strict), JWT in HttpOnly cookie, CSRF via SameSite, input validation (Zod) |
+| **Application** | CSP (strict), 15-min access JWT held in memory + HttpOnly refresh cookie (path `/api/auth`), CSRF via SameSite, hand-written input validation |
 | **Data** | AES-256-GCM at rest (credentials), field-level encryption (PII), parameterized queries |
 | **Runtime** | Non-root containers, read-only FS, dropped capabilities, seccomp profile |
 | **Supply Chain** | Dependabot, npm audit, SBOM, signed images |
@@ -363,9 +370,9 @@ components/
 
 | Pillar | Implementation |
 |--------|----------------|
-| **Metrics** | Prometheus-format `/metrics` (custom + Node.js), Grafana dashboards |
-| **Logs** | Structured JSON (Pino), correlation IDs, Loki aggregation |
-| **Traces** | OpenTelemetry (Node.js auto-instrumentation), Jaeger |
+| **Metrics** | Admin-only `GET /metrics` returning DB pool counts as JSON; no Prometheus or Grafana |
+| **Logs** | Structured JSON (Pino) to Render logs; no Loki |
+| **Traces** | Sentry performance only; no OpenTelemetry/Jaeger |
 
 ### 6.2 DevOps Console (Built-In)
 
@@ -382,7 +389,7 @@ components/
 
 | Service | SLO | Measurement |
 |---------|-----|-------------|
-| API p99 latency | <200ms | Histogram (Prometheus) |
+| API p99 latency | <200ms | Sentry performance (no Prometheus) |
 | API error rate | <0.1% | Counter (5xx / total) |
 | Socket delivery | >99.9% | Acknowledged / sent |
 | Webhook processing | <5s p99 | Histogram |
@@ -437,7 +444,7 @@ components/
 
 | Trigger | Action |
 |---------|--------|
-| Health check fails post-deploy | Render rollback (BE) / Vercel rollback (FE) |
+| Health check fails post-deploy | Telegram alert → manual Render rollback (BE) / Vercel rollback (FE) |
 | Error rate > 1% for 5min | Alert → manual rollback |
 | Database migration failure | `migrate-down` + deploy previous |
 | Critical security issue | Immediate revert + patch |
@@ -497,8 +504,8 @@ components/
 | Redis (Upstash) | $50/mo | $300/mo | Pay-per-request |
 | CDN/Edge (Vercel) | $0/mo | $20/mo | Vercel Pro for production |
 | Object Storage (R2) | $10/mo | $150/mo | Images + backups |
-| Email (SendGrid) | $30/mo | $200/mo | Transactional + marketing |
-| Push (Firebase) | Free | $50/mo | FCM |
+| Email (SMTP / Resend) | Free tier | Provider pricing | Transactional |
+| Push (web-push) | Free | Free | VAPID, no third-party push service |
 | Monitoring | $50/mo | $300/mo | Grafana Cloud / Datadog |
 | **Total** | **~$460/mo** | **~$4,000/mo** | <5% of revenue at scale |
 

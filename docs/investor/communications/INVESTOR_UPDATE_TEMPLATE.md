@@ -1,5 +1,22 @@
 # Nodbusiness — Monthly Investor Update Template
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > **Classification:** Confidential
 > **Purpose:** Send this to all investors and key advisors every month.
 > Consistent updates build trust, keep investors engaged, and often lead
@@ -158,7 +175,7 @@ Runway remaining:     14 months (at current burn)
 🎯 NEXT MONTH'S GOALS
 • 6,000 MAU (43% growth target)
 • 250 published showrooms
-• Launch Starter plan ($19/mo) to first 100 waitlist businesses
+• Onboard the first 100 waitlist businesses onto the Normal plan (ETB 100/mo)
 • Fix the D7 retention problem (target: improve from 40% to 55%)
 
 🙏 WHERE I NEED HELP

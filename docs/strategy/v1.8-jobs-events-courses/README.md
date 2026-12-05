@@ -12,12 +12,12 @@
 | Section | File |
 |---------|------|
 | Job board | [audit.md](./job-board/audit.md) · [tasks.md](./job-board/tasks.md) |
-| Job detail & application | [audit.md](./job-application/audit.md) · [tasks.md](./job-application/tasks.md) |
-| Events listing & detail | [audit.md](./events/audit.md) · [tasks.md](./events/tasks.md) |
-| Event creation | [audit.md](./event-creation/audit.md) · [tasks.md](./event-creation/tasks.md) |
+| Job detail & application | audit.md (not written) · tasks.md (not written) |
+| Events listing & detail | audit.md (not written) · tasks.md (not written) |
+| Event creation | audit.md (not written) · tasks.md (not written) |
 | Course listing & detail | [audit.md](./courses/audit.md) · [tasks.md](./courses/tasks.md) |
-| Course creation & lessons | [audit.md](./course-creation/audit.md) · [tasks.md](./course-creation/tasks.md) |
-| Enrollment & progress | [audit.md](./enrollment-progress/audit.md) · [tasks.md](./enrollment-progress/tasks.md) |
+| Course creation & lessons | audit.md (not written) · tasks.md (not written) |
+| Enrollment & progress | audit.md (not written) · tasks.md (not written) |
 
 ---
 

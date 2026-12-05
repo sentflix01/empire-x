@@ -1,5 +1,7 @@
 # Nodbusiness — Content Moderation Operations
 
+> Last reviewed: 2026-12-05
+
 > **How Nodbusiness moderates user-generated content at scale — from automated detection through human review to policy enforcement.**
 > Moderation protects the community, satisfies legal obligations, and maintains advertiser/partner confidence.
 

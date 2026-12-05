@@ -21,13 +21,13 @@
 
 | Section | File |
 |---------|------|
-| API Key System | [audit.md](./api-keys/audit.md) · [tasks.md](./api-keys/tasks.md) |
-| Webhook System | [audit.md](./webhooks/audit.md) · [tasks.md](./webhooks/tasks.md) |
-| OAuth 2.0 (Login with Nodbusiness) | [audit.md](./oauth/audit.md) · [tasks.md](./oauth/tasks.md) |
-| Embed Widget | [audit.md](./embed-widget/audit.md) · [tasks.md](./embed-widget/tasks.md) |
-| Developer Dashboard | [audit.md](./dev-dashboard/audit.md) · [tasks.md](./dev-dashboard/tasks.md) |
-| API Documentation | [audit.md](./api-docs/audit.md) · [tasks.md](./api-docs/tasks.md) |
-| Integration Marketplace | [audit.md](./integration-marketplace/audit.md) · [tasks.md](./integration-marketplace/tasks.md) |
+| API Key System | audit.md (not written) · [tasks.md](./api-keys/tasks.md) |
+| Webhook System | audit.md (not written) · [tasks.md](./webhooks/tasks.md) |
+| OAuth 2.0 (Login with Nodbusiness) | audit.md (not written) · [tasks.md](./oauth/tasks.md) |
+| Embed Widget | audit.md (not written) · [tasks.md](./embed-widget/tasks.md) |
+| Developer Dashboard | audit.md (not written) · [tasks.md](./dev-dashboard/tasks.md) |
+| API Documentation | audit.md (not written) · [tasks.md](./api-docs/tasks.md) |
+| Integration Marketplace | audit.md (not written) · [tasks.md](./integration-marketplace/tasks.md) |
 
 ---
 

@@ -1,5 +1,12 @@
 # Nodbusiness — Equity Plan
 
+> **DRAFT TEMPLATE — not adopted (2026-12-05).** No company is registered yet
+> (`frontend-next/lib/legalIdentity.ts`: "Business registration pending"), so there is
+> no board, no plan and no shares. The entity and plan names below are placeholders.
+> ISOs are a US tax instrument that only a US-taxed issuer can grant; they are not
+> available from an Ethiopian company. Counsel must review before this is shown to
+> anyone. See also the conflict note in `COMPENSATION.md` (DOC-098).
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Effective:** August 2026
@@ -27,8 +34,8 @@
 
 | Element | Detail |
 |---------|--------|
-| **Plan Name** | Nodbusiness Technologies PLC 2024 Equity Incentive Plan |
-| **Entity** | Nodbusiness Technologies PLC (Ethiopia PLC) |
+| **Plan Name** | [Placeholder — pending incorporation] Equity Incentive Plan |
+| **Entity** | Not yet registered (pending incorporation; jurisdiction to be decided with counsel) |
 | **Plan Administrator** | Board of Directors (delegated to Compensation Committee) |
 | **Effective Date** | [Date of Board Adoption] |
 | **Expiration** | 10 years from effective date |
@@ -70,13 +77,13 @@
 
 | Award Type | Jurisdiction | Tax Treatment | Use Case |
 |------------|--------------|---------------|----------|
-| **ISO** | US/Ethiopia (qualified) | Tax-deferred, AMT risk | US/Ethiopia employees |
+| **ISO** | US only (requires a US-taxed issuer) | Tax-deferred, AMT risk | US employees of a US entity |
 | **NSO** | All | Ordinary income at exercise | All employees, contractors |
 | **RSU** | US/EU | Ordinary income at vest | US/EU employees, late-stage |
 | **Phantom Stock** | Ethiopia, others | Cash bonus at liquidity | Ethiopia, Africa, others |
 | **SAR** | All | Cash at exercise | Alternative to options |
 
-**Default:** Phantom Stock for Ethiopia/Africa; ISO/NSO for US/Ethiopia dual; RSU for US/EU late-stage.
+**Default (draft, counsel to confirm):** Phantom Stock for Ethiopia/Africa; ISO/NSO only if a US parent entity exists; RSU for US/EU late-stage.
 
 ---
 

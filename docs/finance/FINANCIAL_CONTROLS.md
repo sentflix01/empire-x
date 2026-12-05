@@ -1,5 +1,22 @@
 # Nodbusiness — Financial Controls & Internal Audit Framework
 
+> **⚠ Model correction (2026-12-05) — read before using any figure here.**
+> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
+> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
+> customer funds** and the **wallet is retired** (decision 2026-10-16,
+> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
+> integration** (Telebirr/CBE Birr are reached only through Chapa, for
+> subscriptions), **no template marketplace or featured-placement auction**,
+> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
+> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
+> and the ARR/LTV figures derived from them come from the retired model. The
+> investor and finance documents also disagree with each other (Year-1 ARR of
+> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
+> single source of truth and regenerate these tables from it before sending
+> this document to anyone. Figures below are kept only as history.
+
 > **The internal control system that keeps Nodbusiness's money safe, accountable, and audit-ready.**
 > Every financial process has a control. Every control has an owner. Every deviation is escalated.
 
@@ -92,19 +109,19 @@ Step 5: Discrepancy > $50: investigate and resolve before closing books
 ```
 
 ### Template Marketplace Revenue
-```
-Developer earns revenue → platform takes 30% commission → 70% paid to developer
-Recognition: Commission recognized at time of successful transaction
-Dispute window: 7 days after transaction (hold 30% in escrow)
-Payout schedule: Weekly batch payouts to developers
-```
+
+Not applicable: there is no template marketplace and Nodbusiness holds no
+customer or developer funds (no escrow, no payouts). Add controls here only if
+a marketplace is approved and built.
 
 ### Refunds
 ```
 All refunds require CEO or customer support manager approval
 Refunds > $500 require CEO approval
 All refunds logged with reason code for monthly refund rate analysis
-Target: Refund rate < 2% of GMV
+Scope: subscription charges only. Order payments go buyer → seller directly,
+so Nodbusiness cannot refund them. Subscription refund terms are an owner
+decision (not yet set).
 ```
 
 ---

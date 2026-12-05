@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Target:** Type II Audit by Month 18 (Series A)
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 

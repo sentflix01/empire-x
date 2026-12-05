@@ -9,13 +9,13 @@
 
 | Section | File |
 |---------|------|
-| React Native mobile app | [audit.md](./mobile-app/audit.md) · [tasks.md](./mobile-app/tasks.md) |
-| Multi-country expansion | [audit.md](./multi-country/audit.md) · [tasks.md](./multi-country/tasks.md) |
-| Monetization features | [audit.md](./monetization/audit.md) · [tasks.md](./monetization/tasks.md) |
-| Partner & external APIs | [audit.md](./partner-apis/audit.md) · [tasks.md](./partner-apis/tasks.md) |
-| Microservices migration | [audit.md](./microservices/audit.md) · [tasks.md](./microservices/tasks.md) |
-| Community groups | [audit.md](./community-groups/audit.md) · [tasks.md](./community-groups/tasks.md) |
-| Live streaming | [audit.md](./live-streaming/audit.md) · [tasks.md](./live-streaming/tasks.md) |
+| React Native mobile app | audit.md (not written) · tasks.md (not written) |
+| Multi-country expansion | audit.md (not written) · tasks.md (not written) |
+| Monetization features | audit.md (not written) · tasks.md (not written) |
+| Partner & external APIs | audit.md (not written) · tasks.md (not written) |
+| Microservices migration | audit.md (not written) · tasks.md (not written) |
+| Community groups | audit.md (not written) · tasks.md (not written) |
+| Live streaming | audit.md (not written) · tasks.md (not written) |
 
 ---
 
