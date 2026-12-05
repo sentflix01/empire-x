@@ -2,7 +2,14 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+>
+> **⚠ Concept only.** No template, widget or integration marketplace exists, and no
+> `@nodbusiness/sdk`, Go or Dart SDK is published. The developer revenue shares (56–84%)
+> and cash incentives assume the platform collects and pays out money, which conflicts with
+> the 2026-10-16 no-funds-held model and would need payout licensing in each market.
+> Business API keys and webhooks already ship (`/api/business-api-keys`,
+> `/api/business-webhooks`, plan-gated).
 
 ---
 
@@ -226,7 +233,7 @@ Range: 56% (low quality) → 84% (perfect quality)
 |--------|--------|-------------|
 | **User Rating** | 30% | 1–5 stars, Bayesian average |
 | **Accessibility** | 25% | axe-core score (WCAG 2.1 AA) |
-| **Performance** | 25% | LCP, FID, CLS (Core Web Vitals) |
+| **Performance** | 25% | LCP, INP, CLS (Core Web Vitals) |
 | **Retention** | 20% | 30-day active install rate |
 
 ---
@@ -255,7 +262,7 @@ SUBMIT → AUTOMATED CHECKS → MANUAL REVIEW → APPROVE/REJECT
 | **Tests** | `vitest run` | 100% pass, >80% coverage |
 | **Bundle Size** | `next build` | <200KB gz (template) |
 | **Accessibility** | `axe-core` | 0 violations (AA) |
-| **Performance** | Lighthouse CI | LCP<1.5s, FID<50ms, CLS<0.1 |
+| **Performance** | Lighthouse CI | LCP<1.5s, INP<200ms, CLS<0.1 |
 | **Security** | `npm audit` + Snyk | 0 HIGH/CRITICAL |
 | **Dependencies** | `license-checker` | OSI-approved only |
 

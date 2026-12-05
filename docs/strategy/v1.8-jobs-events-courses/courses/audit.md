@@ -2,7 +2,7 @@
 
 # Courses — Audit
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Backend: `GET /api/courses`, `POST /api/courses`, `GET /api/courses/:id`
 - Lessons: `GET /api/courses/:id/lessons`
 - Enrollment: `POST /api/courses/:id/enroll`

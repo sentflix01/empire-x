@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -35,8 +35,8 @@
 | Value | We Believe | We Practice |
 |-------|------------|-------------|
 | **Ownership** | Business owns their data, customers, brand — not the platform | Export anytime. No lock-in. GDPR/CCPA by default. |
-| **Accessibility** | Works on any device, any network, any language | PWA-first. Amharic + English + RTL. Low-bandwidth mode. |
-| **Trust** | Transparent pricing, data ownership, local payments, no lock-in | 3% flat commission. Chapa/M-Pesa/Telebirr/COD. Audit logs. |
+| **Accessibility** | Works on any device, any network, any language | PWA-first. English, Amharic, French and Swahili locales (`frontend-next/locales/`); no right-to-left locale yet. Low-bandwidth mode. |
+| **Trust** | Transparent pricing, data ownership, local payments, no lock-in | 0% commission; buyers pay sellers directly (bank transfer, Telebirr, COD); plans billed via Chapa or Stripe. Audit logs. |
 | **Community** | Social by default — discovery, chat, referrals, reviews built-in | Feed, follows, reviews, referrals. Business-led viral loop. |
 | **Excellence** | Quality-adjusted economics reward the best builders and businesses | AI pricing, quality-adjusted rev share, 4-factor discovery. |
 
@@ -152,7 +152,7 @@
 | **Pay Equity** | Annual audit, published bands, no negotiation |
 | **Promotion Equity** | Transparent criteria, calibration sessions |
 | **ERGs** | Women in Tech, Parents, LGBTQ+, Neurodiverse |
-| **Accessibility** | WCAG 2.1 AA minimum, Amharic + English + RTL |
+| **Accessibility** | WCAG 2.2 AA target; English, Amharic, French, Swahili (no RTL locale yet) |
 | **Pay Transparency** | Published bands, no negotiation, annual equity audit |
 
 ---
@@ -177,7 +177,7 @@
 | **Developer Scholarships** | 10 full scholarships/yr (ALX, Gebeya, Moringa) |
 | **Women in Tech** | 50% women in engineering by 2028, mentorship program |
 | **Youth Programs** | Coding bootcamps in Addis, Nairobi, Lagos |
-| **Open Source** | Core platform components open-sourced annually |
+| **Open Source** | Not planned today: the platform is proprietary ([LICENSE](../../LICENSE)); any open-source release needs an owner decision |
 
 ---
 

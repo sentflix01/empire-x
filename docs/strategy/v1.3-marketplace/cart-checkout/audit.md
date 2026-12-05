@@ -1,6 +1,6 @@
 # Cart & Checkout — Audit
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Cart stored in DB (`cart_items` table) — persists across devices ✅
 - Backend: `GET/POST/PUT/DELETE /api/cart`

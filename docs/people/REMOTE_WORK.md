@@ -2,6 +2,13 @@
 
 > **How Nodbusiness operates as a distributed, globally-minded team — and how remote work is done right.**
 > Remote is not a compromise. It is a competitive advantage — when done with the right systems, culture, and discipline.
+>
+> **Last reviewed:** 2026-12-05
+> **⚠ Conflicts with other people docs (owner decision needed):** core hours here are
+> 10:00–14:00 UTC (13:00–17:00 EAT) but [CULTURE.md](CULTURE.md) says 10:00–16:00 EAT;
+> the setup allowance is $500 here but $1,000 in [COMPENSATION.md](COMPENSATION.md); the
+> co-working and internet amounts also differ. Pick one set of values and update all three.
+> Labour-law and tax lines are marked for counsel review.
 
 ---
 
@@ -47,7 +54,7 @@ We operate as a global platform for global users. Our team should reflect and un
 ### Eligible Work Locations
 Team members can work from:
 - Their home country (primary location)
-- Any country on our approved list for up to 90 days/year (without tax implications)
+- Any country on our approved list for up to 90 days/year (tax and immigration effects depend on the country; check before travelling)
 - Co-working spaces (approved for reimbursement up to $200/month)
 
 ### Legal Constraints
@@ -169,7 +176,7 @@ Setup allowance: One-time $500 for desk, chair, or home office setup
 
 ### Equipment Return
 - All company-provided equipment must be returned within 30 days of employment ending
-- Damage beyond normal wear: deducted from final paycheck (with notice and appeal option)
+- Damage beyond normal wear: handled under the employment contract; any wage deduction must comply with Ethiopia's Labour Proclamation No. 1156/2019 (counsel to confirm)
 
 ---
 

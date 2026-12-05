@@ -98,7 +98,7 @@
 
 | Item | Cost (Micro Entity) |
 |------|---------------------|
-| **USPTO Filing Fees (4 × $320)** | $1,280 |
+| **USPTO Filing Fees (4 provisionals)** | Check the current USPTO fee schedule (2025: about $65 micro / $130 small / $325 large entity each) |
 | **Attorney Drafting (4 × $2,500)** | $10,000 |
 | **Drawings (4 × $500)** | $2,000 |
 | **Prior Art Search (attorney)** | $1,500 |
@@ -140,7 +140,7 @@ implementation or a fully enabling written description.
 2. **Confirm** micro entity eligibility
 3. **Draft claims** per CLAIMS_STRATEGY.md
 4. **Prepare drawings** per DRAWINGS_INDEX.md
-5. **File provisionals** via EFS-Web
+5. **File provisionals** via USPTO Patent Center (EFS-Web was retired in 2023)
 6. **Provide filing receipts** with application numbers
 7. **Calendar:** 12-month conversion deadline, PCT decision at 10 months
 

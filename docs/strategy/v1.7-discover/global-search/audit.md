@@ -1,6 +1,6 @@
 # Global Search — Audit
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Backend: `GET /api/search?q=xxx` — full-text PostgreSQL search
 - Returns: `{ users[], products[], showrooms[], posts[] }`

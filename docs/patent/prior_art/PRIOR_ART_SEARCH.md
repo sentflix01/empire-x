@@ -2,7 +2,7 @@
 
 > **Classification:** CONFIDENTIAL
 > **Purpose:** Document the results of prior art searches for each of the
-> three Nodbusiness patent applications. This is required before filing and
+> four Nodbusiness patent applications. This is required before filing and
 > helps the patent attorney write stronger, differentiated claims.
 > **Status:** IN PROGRESS — Complete with attorney before filing
 
@@ -82,7 +82,7 @@ for products (Amazon), airline tickets, and hotel rooms, but not for
 marketplace templates where the developer defines a price range and the
 platform adjusts within it based on quality and demand.
 
-**Risk level:** LOW — Proceed with provisional filing.
+**Risk level:** UNKNOWN — the patent search table above is still a placeholder; rate after the search.
 
 ---
 
@@ -122,7 +122,7 @@ All known platforms use either:
 No known platform adjusts revenue share based on template/product quality metrics
 (ratings, accessibility, performance). This appears genuinely novel.
 
-**Risk level:** LOW — Proceed with provisional filing.
+**Risk level:** UNKNOWN — the patent search table above is still a placeholder; rate after the search.
 
 ---
 
@@ -216,7 +216,7 @@ on the gateway+vault+telemetry pipeline rather than on "building pages without c
 
 ## Next Steps for Prior Art Search
 
-- [ ] Complete Google Patents search for each of the three inventions
+- [ ] Complete Google Patents search for each of the four inventions
 - [ ] Fill in the search results tables above
 - [ ] Share this document with patent attorney before drafting claims
 - [ ] Attorney will conduct professional prior art search (PATRIX, Derwent)

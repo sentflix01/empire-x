@@ -1,6 +1,6 @@
 # Showroom Builder UX — Audit
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Route: `/showroom/[id]/edit` or `/showrooms/builder`
 - Backend: `PUT /api/showrooms/:id { sections, title, ... }`

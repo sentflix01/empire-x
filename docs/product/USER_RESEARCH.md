@@ -30,9 +30,9 @@ The table below shows global patterns with Ethiopia as the reference launch mark
 
 | Fact | Global Context | Reference Market (Ethiopia) |
 |------|---------------|---------------------------|
-| Mobile internet penetration: growing fast | Mobile-first everywhere | ~35% penetration, growing rapidly |
+| Mobile internet penetration: growing fast | Mobile-first everywhere | ~35% penetration, growing rapidly (unsourced; needs verification) |
 | Connection speed: variable | Optimize for 3G/4G users | 5–15 Mbps average 4G |
-| Primary social/messaging platform | Varies by region | Telegram (~60% of connected users) |
+| Primary social/messaging platform | Varies by region | Telegram (~60% of connected users; unsourced, needs verification) |
 | Business communication platform | WhatsApp or local equivalent | WhatsApp + phone calls |
 | Smartphone penetration: growing | Design for entry-level Android | ~28% penetration, growing fast |
 | Transaction size: micro/small business | Average order $5–$200 in emerging markets | ETB 200–2,000 (~$1.50–$15 USD) |
@@ -149,10 +149,10 @@ The table below shows global patterns with Ethiopia as the reference launch mark
 - Multi-currency pricing display (USD + local currency)
 - Marketplace → browse verified sellers globally
 - Social feed → stay connected to home community and culture
-- Wallet → send funds to family who sell on the platform
+- ~~Wallet → send funds to family~~ (wallet retired 2026-10-16; buyers pay sellers directly)
 - Trust signals (verified badge, reviews, order protection)
 
-**Feature priorities:** Marketplace, Feed, English interface, Multi-currency display, Wallet, Verified sellers
+**Feature priorities:** Marketplace, Feed, English interface, Multi-currency display, Verified sellers
 
 ---
 
@@ -279,7 +279,7 @@ Buyer places order → seller gets push notification
     ↓
 Seller marks "Processing" → ships → marks "Completed"
     ↓
-Commission deducted automatically
+No commission (0%); the seller keeps the full amount
     ↓
 Seller tells others: "It's like having a real shop online"
 ```
@@ -293,11 +293,11 @@ Finds product → views photos, description, seller profile, reviews
     ↓
 Messages seller via Chat (optional)
     ↓
-Taps "Buy Now" → PurchaseModal opens
+Taps "Buy Now" → direct-order form opens
     ↓
 Fills delivery address → selects payment method
     ↓
-Pays (card / mobile money / wallet)
+Pays the seller directly (bank transfer, Telebirr, COD) and uploads a receipt; the seller confirms
     ↓
 Order confirmed → notification to buyer + seller
     ↓
@@ -316,7 +316,7 @@ Item delivered → buyer leaves review
 |--------|-----------|------|
 | In-app feedback widget | Always on | Capture frustrations in the moment |
 | User interviews (sellers) | Monthly | Understand seller pain points deeply |
-| Analytics (PostHog / Mixpanel) | Daily review | See where users drop off |
+| Analytics (none installed yet; PostHog or Mixpanel proposed) | Daily review once installed | See where users drop off |
 | App Store reviews | Weekly | Surface recurring issues |
 | NPS survey | Quarterly | Measure overall satisfaction |
 | Usability testing | Before major features | Catch UX problems before they ship |

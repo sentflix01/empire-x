@@ -4,7 +4,7 @@
 
 > Last reviewed: 2026-12-05
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Route: `/wallet`
 - Backend: `GET /api/wallet/me` → `{ balance, currency, transactions[] }`

@@ -132,7 +132,8 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 | Trigger | Single | Double |
 |---------|--------|--------|
-| **Change of Control** | ✅ | ✅ (Founders/Executives) |
+| **Change of Control alone** | ❌ (no single-trigger by default) | — |
+| **Change of Control + termination within 12 months** | — | ✅ (Founders/Executives) |
 | **Involuntary Termination (w/o Cause)** | ✅ (12 months) | ✅ (12 months) |
 | **Termination for Cause** | ❌ | ❌ |
 | **Voluntary Resignation** | ❌ | ❌ |
@@ -244,7 +245,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 |--------|-----------|----------|-------|
 | **Form D (US)** | Per financing | 15 days post-close | Legal |
 | **409A Valuation** | Annual + material events | Annual | CFO + 409A Provider |
-| **Rule 701 (US)** | Annual | $10M limit | Legal |
+| **Rule 701 (US)** | Rolling 12 months | Cap: greater of $1M, 15% of assets, or 15% of the class; extra disclosure above $10M | Legal (counsel to confirm) |
 | **Ethiopia Securities** | Per grant | As required | Legal |
 | **Annual Report (Ethiopia)** | Annual | Fiscal year end | Finance |
 | **Option Exercise Reports** | Per exercise | Real-time | Carta/Pulley |
@@ -260,8 +261,8 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 |--------|-----------|
 | **Grant** | No tax |
 | **Vest** | No tax (phantom) |
-| **Exercise/Liquidity** | Ordinary income (Schedule C) |
-| **Withholding** | Employer withholds 30% (Schedule C) |
+| **Exercise/Liquidity** | Likely employment income (Schedule A, progressive rates up to 35%) — counsel to confirm |
+| **Withholding** | Employer withholds at the Schedule A rate (needs verification by Ethiopian tax counsel) |
 | **Social Security** | Not applicable to equity gains |
 
 ### 7.2 US (Employees)
@@ -278,7 +279,7 @@ Grant % = Base % × Location Multiplier × Role Multiplier × Seniority Multipli
 
 | Election | Deadline | Benefit |
 |----------|----------|---------|
-| **Early Exercise** | 30 days from grant | Start capital gains clock, avoid ordinary income at vest |
+| **Early Exercise** | 30 days from the exercise (transfer of shares), not from grant | Start capital gains clock, avoid ordinary income at vest |
 | **RSU** | Not applicable | N/A |
 
 **Recommendation:** Encourage early exercise + 83(b) for all early employees.

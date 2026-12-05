@@ -1,6 +1,6 @@
 # Showroom Section Types — Tasks
 
-## Status: 🔴 Not Started
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ## The Build Plan
 

@@ -1,6 +1,14 @@
 # v2.4 — Developer Platform
 
 > Last reviewed: 2026-12-05
+>
+> **Partly built:** business API keys and webhooks already ship under
+> `/api/business-api-keys` and `/api/business-webhooks` (plan-gated; `backend/index.ts`).
+> Keys are stored as SHA-256 hashes with an 8-character prefix. No route yet authenticates a
+> request with an API key. The tasks below predate this: do not create new
+> `/api/developer/keys` or `/api/developer/webhooks` routes, use the next free migration
+> number at build time (migrate30–33 are taken), drop any wallet scope or wallet payout
+> (wallet retired 2026-10-16), and use the plan prices in `backend/lib/subscriptionPlans.ts`.
 
 > **Theme:** Open Infrastructure
 > **Goal:** Any developer anywhere in the world can build on Nodbusiness in under

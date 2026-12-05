@@ -36,8 +36,8 @@
 
 | Deadline | Event | Current Status | Action Required |
 |----------|-------|---------------|-----------------|
-| Before public launch | File all 3 provisional patents | 🔴 NOT DONE | URGENT — engage attorney |
-| +12 months from EIPA trademark filing | File USA + EU trademarks (Paris Convention priority) | 🔴 Waiting for EIPA filing | File EIPA first |
+| Before public launch (passed: the product is public) | File provisional patents (4 drafts; see patent/README.md for the current deadline rule) | 🔴 NOT DONE | URGENT — engage attorney |
+| +6 months from EIPA trademark filing | File USA + EU trademarks (Paris Convention priority; counsel to confirm Ethiopia's Paris Convention status) | 🔴 Waiting for EIPA filing | File EIPA first |
 | +12 months from provisional patent filing | File full utility patent or PCT application | 🔴 Waiting for provisional | File provisional first |
 | +30 months from provisional patent filing | National phase entry for PCT countries | 🔴 Future | After provisional filed |
 | Year 5–6 from US registration | USPTO maintenance filing (Section 8 declaration) | 🔴 Future | After registration |
@@ -66,11 +66,11 @@
 
 ---
 
-### TM-002 — Nodbusiness Crown Logo (Design Mark, Ethiopia)
+### TM-002 — Nodbusiness Globe Logo (Design Mark, Ethiopia)
 
 | Field | Value |
 |-------|-------|
-| Mark | Nodbusiness crown logo (design mark) |
+| Mark | Nodbusiness globe logo, v3 (design mark; `frontend-next/public/brand/nodbusiness-logo-v3.svg`; the crown mark was replaced, see BRAND_BOOK) |
 | Classes | 9, 35, 42 |
 | Jurisdiction | Ethiopia (EIPA) |
 | Filing Date | [TO BE FILED — same day as TM-001] |
@@ -106,7 +106,7 @@
 | Classes | 9, 35, 36, 38, 42 |
 | Jurisdiction | European Union (EUIPO) |
 | Filing Date | [Within 6 months of TM-001 filing date] |
-| Filing Fee | €850 × 5 classes = €4,250 |
+| Filing Fee | €850 for the first class, €50 for the second, €150 for each further class (about €1,350 for 5; check the current EUIPO fees) |
 | Status | 🔴 NOT FILED |
 | Coverage | All 27 EU member states |
 | Notes | Covers entire EU in one filing. High value. |
@@ -124,7 +124,7 @@
 | Filing Date | [After TM-001 is registered] |
 | Estimated Cost | $2,000–5,000 (depends on countries selected) |
 | Status | 🔴 NOT FILED |
-| Notes | Cannot file until Ethiopian base mark is registered (not just filed) |
+| Notes | The Madrid Protocol allows a basic **application**, not only a registration. Counsel must first confirm whether Ethiopia is a Madrid member; if not, a Madrid filing needs a base mark in a member country |
 
 ---
 

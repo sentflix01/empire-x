@@ -31,10 +31,10 @@
 - [ ] Native camera, photo library, location permissions
 
 **Multi-Country**
-- [ ] Kenyan Shilling (KES) + M-Pesa payment gateway
+- [ ] Kenyan Shilling (KES) + M-Pesa (for plan billing only; buyers pay sellers directly)
 - [ ] Nigerian Naira (NGN) + Paystack integration
 - [ ] Ugandan Shilling (UGX) + MTN Mobile Money
-- [ ] Multi-currency wallet (hold ETB + KES + USD)
+- [ ] ~~Multi-currency wallet~~ (dropped: the wallet was retired on 2026-10-16 and the platform holds no funds)
 - [ ] Localized content per country
 
 **Monetization**

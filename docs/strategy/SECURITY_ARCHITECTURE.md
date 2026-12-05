@@ -270,9 +270,9 @@ Tenant Request
 
 | Right | Implementation |
 |-------|----------------|
-| **Access** | `/api/user/export` — JSON + PDF |
+| **Access** | `GET /api/auth/me/export` — JSON |
 | **Rectification** | Profile edit + admin override |
-| **Erasure** | `/api/user/delete` — anonymize (retain audit logs) |
+| **Erasure** | `DELETE /api/auth/me` — delete/anonymize (retain audit logs) |
 | **Portability** | JSON export (machine-readable) |
 | **Restriction** | Feature flag `gdpr_restrict` → disable processing |
 | **Objection** | Opt-out flags (marketing, analytics) |

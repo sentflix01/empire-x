@@ -55,6 +55,6 @@
 
 ## Dependencies
 
-- Backend: ai.js abstraction layer (exists, supports OpenAI/Gemini/Anthropic)
+- Backend: `backend/lib/ai.ts` abstraction layer (exists, supports OpenAI/Gemini/Anthropic)
 - Backend: feed ranking endpoint (feature-flagged, needs implementation)
 - Frontend: AI chat component (exists), needs session memory

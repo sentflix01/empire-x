@@ -2,7 +2,7 @@
 
 # Task Creation Flow — Audit
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Route: modal or page for task creation
 - Backend: `POST /api/tasks`
 - Required fields: `task_type`, `title`, `offered_payment`, `currency`

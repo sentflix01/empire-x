@@ -2,7 +2,7 @@
 
 # Job Board — Audit
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Backend: `GET /api/jobs`, `POST /api/jobs`, `GET /api/jobs/:id`
 - Applications: `POST /api/jobs/:id/apply`, `GET /api/jobs/:id/applications`
 - Schema: `jobs` table — title, description, job_type, salary_min/max, location, is_remote, status

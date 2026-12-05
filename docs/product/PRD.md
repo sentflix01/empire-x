@@ -156,7 +156,7 @@ Stripe requires international cards. Most Ethiopian users pay with Telebirr, CBE
 
 ### Technical Notes
 - Chapa API: https://developer.chapa.co
-- Route already scaffolded in `backend/routes/orders.js` (`POST /api/orders/checkout/chapa`)
+- Route already scaffolded in `backend/routes/orders.ts` (`POST /api/orders/checkout/chapa`, now retired: 410 `PLATFORM_COLLECTION_RETIRED`)
 - Feature flag: `chapa_payments`
 - New env vars: `CHAPA_SECRET_KEY`
 

@@ -2,7 +2,7 @@
 
 > How Nodbusiness supports multiple languages, currencies, and regional contexts.
 > i18n (internationalization) is built into the platform from day one — not retrofitted later.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -69,26 +69,20 @@ Nodbusiness displays prices in the user's preferred currency where possible.
 All translation strings live in `frontend-next/locales/`:
 ```
 locales/
-  en/
-    common.json        ← buttons, navigation, general UI
-    auth.tson          ← login, register, OTP screens
-    marketplace.json   ← product listing, cart, orders
-    showroom.json      ← showroom builder, templates
-    feed.json          ← post, comment, story
-    wallet.tson        ← balance, topup, withdraw
-    errors.json        ← all error messages
-  am/
-    common.json        ← Amharic translations
-    ...
+  en.json   ← English (complete; the fallback)
+  am.json   ← Amharic (partial)
+  fr.json   ← French
+  sw.json   ← Swahili
 ```
+Each file is one flat-namespace JSON object with nested keys (for example `nav.home`).
 
 ### Adding a New Translation
 
-1. Add English string to the appropriate `en/*.json` file
+1. Add the English string to `locales/en.json`
 2. Add translation key to all active locale files
 3. Use the `t()` function from `i18next` in the component:
    ```typescript
-   const { t } = useTranslation('marketplace');
+   const { t } = useTranslation();   // react-i18next, no namespace argument
    <p>{t('product.add_to_cart')}</p>
    ```
 4. If Amharic or other locale string is not yet translated, it falls back to English automatically
@@ -124,14 +118,13 @@ const date = new Intl.DateTimeFormat(userLocale, {
 const price = new Intl.NumberFormat(userLocale, {
   style: 'currency',
   currency: userCurrency,
-}).format(product.price_usd * exchangeRate);
+}).format(product.price);   // stored ETB amount; no conversion (see §2)
 ```
 
 **Key rules:**
 - All dates stored in UTC in the database
 - All dates displayed in the user's local timezone
-- All prices stored in USD (base currency) in the database
-- Prices displayed in the user's preferred currency, converted on the fly
+- Prices are stored and settled in ETB (see the currency section above); there is no USD base price or `price_usd` column
 
 ---
 
@@ -175,7 +168,7 @@ Amharic support specifics:
 NEXT_PUBLIC_DEFAULT_LOCALE=am npm run dev
 
 # Check for missing translation keys
-npm run i18n:check  # (script to add to package.json)
+# No missing-key check script exists yet; compare key sets by hand or add one (not built)
 ```
 
 **Manual testing checklist:**

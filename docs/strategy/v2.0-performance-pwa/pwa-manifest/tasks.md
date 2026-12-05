@@ -1,6 +1,12 @@
 # PWA Manifest & Install — Tasks
 
-## Status: 🔴 Not Started
+> **Status corrected 2026-12-05:** `frontend-next/public/manifest.json`, `public/sw.js`,
+> `public/icons/` and the offline route already exist. The samples below are outdated:
+> use `next/font` (not `@next/font`), put `themeColor` in the `viewport` export (not
+> `metadata`), do not add `next-pwa` (unmaintained, not compatible with the Next 16 App
+> Router build), and do not rely on Lighthouse's PWA category (removed in Lighthouse 12).
+
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---
 

@@ -73,8 +73,13 @@ Subject to: Price >= floor, Price <= ceiling, Fairness constraints
 |--------|--------|-------------|--------|
 | **User Rating** | 30% | Bayesian average (min 5 reviews) | `reviews` table |
 | **Accessibility** | 25% | axe-core score (WCAG 2.1 AA) | CI/CD + periodic audit |
-| **Performance** | 25% | Core Web Vitals (LCP, FID, CLS) | RUM + Lighthouse CI |
+| **Performance** | 25% | Core Web Vitals (LCP, INP, CLS; INP replaced FID in March 2024) | RUM + Lighthouse CI |
 | **Retention** | 20% | 30-day active install rate | `template_installs` + `telemetry_events` |
+
+> **Conflicts with the Patent 2 draft:** [PATENT_2_REVENUE_SHARE.md](../patent/provisional/PATENT_2_REVENUE_SHARE.md)
+> uses weights 40/25/20/15 and fixed 60–80% tiers. Neither is built (no template
+> marketplace exists) and a developer payout would conflict with the 2026-10-16
+> no-funds-held model. The owner must pick one design before any filing.
 
 **Formula:**
 ```
@@ -229,10 +234,10 @@ Online + offline   hyperopt          Prod)              monitoring
 
 ### 4.1 Compute Requirements
 
-| Workload | Current | Year 1 | Year 3 |
+| Workload | Current (actual: none — no ML models; only LLM API calls) | Year 1 (target) | Year 3 (target) |
 |----------|---------|--------|--------|
-| **Training (GPU-hours/mo)** | 50 | 200 | 2000 |
-| **Serving (GPU-hours/mo)** | 10 | 100 | 1000 |
+| **Training (GPU-hours/mo)** | 0 | 200 | 2000 |
+| **Serving (GPU-hours/mo)** | 0 | 100 | 1000 |
 | **Feature Store (Redis)** | 2 GB | 20 GB | 200 GB |
 | **Model Registry (S3)** | 10 GB | 100 GB | 1 TB |
 | **Experiment Tracking** | 5 GB | 50 GB | 500 GB |

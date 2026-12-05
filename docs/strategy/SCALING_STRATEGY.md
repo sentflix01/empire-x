@@ -2,7 +2,12 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+>
+> **Corrections (2026-12-05):** the `orders` table has no `showroom_id` column today, so the
+> "sharding ready" example below is a proposal, not the current schema. `wallets`,
+> `wallet_transactions` and `commissions` belong to the model retired on 2026-10-16. Storage
+> is Supabase-first (R2 is optional), Redis is optional, and there is no Oracle deployment.
 
 ---
 
@@ -124,7 +129,7 @@ Every architectural decision must satisfy: *"Does this work at 100x current load
 
 ## 3. Database Scaling Deep Dive
 
-### 3.1 Current Schema — Sharding Ready
+### 3.1 Proposed Schema for Sharding (not current)
 
 All core tables include `showroom_id` or `user_id` as natural partition keys:
 
@@ -294,7 +299,7 @@ Examples:
 | Metric | Target | Technique |
 |--------|--------|-----------|
 | **LCP** | <1.5s | `next/image` priority, font preload, critical CSS inline |
-| **FID** | <50ms | Code splitting, `useTransition`, web workers for heavy calc |
+| **INP** | <200ms (INP replaced FID in March 2024) | Code splitting, `useTransition`, web workers for heavy calc |
 | **CLS** | <0.1 | Aspect ratio boxes, font `size-adjust`, skeleton loading |
 | **Bundle Size** | <200KB gz | Tree-shaking, dynamic imports, `next/dynamic` for heavy features |
 
@@ -326,12 +331,12 @@ Examples:
 
 | Lever | Savings | Effort |
 |-------|---------|--------|
-| **Reserved Instances** (Oracle/Supabase) | 30–40% | Low (commit 1yr) |
+| **Reserved Instances** (Supabase; Oracle never deployed) | 30–40% | Low (commit 1yr) |
 | **Spot/Preemptible** (workers) | 60–70% | Medium (graceful shutdown) |
-| **R2 vs S3** | 80% egress savings | Done |
-| **Upstash pay-per-request** | 50% vs provisioned | Done |
+| **R2 vs S3** | 80% egress savings | Optional (Supabase Storage is the default) |
+| **Upstash pay-per-request** | 50% vs provisioned | Optional (`REDIS_URL` not set in `render.yaml`) |
 | **Vercel vs Lambda** | 10x cheaper for middleware | Done |
-| **Image compression (AVIF)** | 50% bandwidth | Done |
+| **Image compression (AVIF)** | 50% bandwidth | Needs verification |
 | **Query optimization** | 30% DB CPU | Ongoing |
 | **Cache hit rate >90%** | 50% DB load | Ongoing |
 

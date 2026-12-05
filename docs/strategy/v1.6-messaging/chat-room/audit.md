@@ -1,6 +1,6 @@
 # Chat Room UX — Audit
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Route: `/messages/[id]`
 - Backend: Socket.IO events: `new_message`, `message_edited`, `message_deleted`, `typing_updated`, `presence_updated`

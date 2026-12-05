@@ -3,6 +3,7 @@
 > Everything a seller needs to know to succeed on Nodbusiness.
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
+> Last reviewed: 2026-12-05. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
 > Last updated: 2026-12-05 (Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
@@ -34,7 +35,7 @@ Nodbusiness is the global superapp for business. In 30 minutes, you can have:
 ## Getting Started: Your First 30 Minutes
 
 ### 1. Create your account (5 minutes)
-1. Go to nodbusiness.app → Register
+1. Go to https://nodbusiness.vercel.app → Register
 2. Enter your email or phone number
 3. Enter the 6-digit OTP code sent to you
 4. Choose "Business Account" on the next screen
@@ -252,8 +253,8 @@ were removed on 2026-10-16 and do not apply.
 ## Getting Help
 
 - **In-app chat:** Message the Nodbusiness Support account from any page
-- **Email:** sellers@nodbusiness.app
-- **Help Center:** nodbusiness.app/help (coming soon)
+- **Email:** the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a seller address exists)
+- **Help Center:** not built yet
 - **Community:** Join the Seller Community group in-app for tips from experienced sellers
 - **Workshops:** Free monthly seller onboarding workshops — register in-app
 

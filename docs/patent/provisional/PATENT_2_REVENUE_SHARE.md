@@ -5,7 +5,10 @@
 > **Status:** DRAFT — To be reviewed and filed by patent attorney
 > **Priority:** HIGH — File before public launch
 > **Inventor(s):** [Founder Full Legal Name], [City, Country]
-> **Assignee:** Nodbusiness Technologies PLC
+> **Assignee:** [Registered entity name — not yet incorporated; counsel to confirm]
+>
+> **⚠ Concept — not reduced to practice (2026-12-05).** It also assumes the platform collects revenue and pays developers, which conflicts with the 2026-10-16 no-funds-held model; re-check before paying for a filing. Nothing in `backend/` implements this
+> method (no quality score, revenue share, developer payout or combined discovery score).
 > **Date of Conception:** August 2026
 
 ---

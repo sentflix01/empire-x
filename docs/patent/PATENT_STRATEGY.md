@@ -1,7 +1,13 @@
 # Nodbusiness — Patent Strategy
 
 > **Classification:** Confidential — Internal Use Only
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+>
+> **⚠ Internal conflict, owner to resolve with counsel:** the Phase 1 timeline below files
+> three provisionals with Patent 1 "most critical", while §2.5 says to file Patents 4 and 3
+> first and keep the unbuilt Patents 1–2 undisclosed. §4 says to file before any investor
+> pitch, but the deck already presents these inventions; nothing is filed. Follow §2.5 and
+> hold investor disclosure of unfiled inventions until counsel advises.
 
 ---
 

@@ -1,6 +1,12 @@
 # v1.3 — Marketplace
 
 > Last reviewed: 2026-12-05
+>
+> **⚠ Retired flow:** the cart-checkout tasks build on `POST /api/orders/checkout/session`
+> (Stripe) and `/checkout/chapa` with "Pay with Card / Wallet". Since 2026-10-16 both return
+> 410 `PLATFORM_COLLECTION_RETIRED` (`backend/middleware/platformCollectionRetired.ts`);
+> buyers pay sellers directly through `/api/direct-orders`. Do not rebuild the old checkout.
+> State management: the frontend uses Redux Toolkit (see TECHNICAL_ARCHITECTURE.md), not a Zustand cartSlice.
 
 > **Theme:** Commerce
 > **Goal:** Buying and selling on Nodbusiness feels as smooth and trustworthy as any global e-commerce platform. Every step of the commerce flow — browse, detail, cart, checkout, order tracking — is polished and professional.

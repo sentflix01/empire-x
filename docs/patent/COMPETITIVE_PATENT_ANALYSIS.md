@@ -1,7 +1,19 @@
 # Nodbusiness — Competitive Patent Analysis
 # What You Can Own vs. What Already Belongs to Competitors
 
-> **Classification:** STRICTLY CONFIDENTIAL — Attorney-Client Privileged
+> **Classification:** STRICTLY CONFIDENTIAL — founder research, not legal advice. Not
+> privileged: no attorney has prepared or reviewed it (see the disclaimer at the end).
+>
+> **⚠ Read first (2026-12-05):** (1) "🟢 SAFE" below means "prior art likely exists"; prior
+> art can invalidate a patent but is **not** freedom-to-operate clearance against patents
+> still in force, and no FTO search has been done. Read it as "likely low risk — FTO not
+> performed". (2) The ~30 competitor patent numbers are cited without titles or links and
+> need verification. (3) Since 2026-10-16 there is no wallet, commission, escrow or template
+> marketplace, so wallet, commission and escrow rows no longer apply, and Patents 1–2
+> describe features that are not built. (4) Nothing is filed (`filings/FILING_TRACKER.md`)
+> although the product is already public; "before launch" deadlines below have passed, so
+> ask counsel what can still be filed. Patent 4 (section data binding) is the only built
+> invention and is not covered in this analysis.
 > **Purpose:** Detailed comparison of Nodbusiness's features against competitor
 > patent portfolios to identify:
 >   (A) What you CANNOT use freely — risk of infringement
@@ -267,9 +279,9 @@ Each feature of Nodbusiness is analyzed across 6 direct competitors:
 |--------|-----------------|-----------|----------|
 | Integrating Stripe for payments | Stripe holds payment processing patents | 🟡 MONITOR | You are a CUSTOMER of Stripe, not reimplementing Stripe. This is safe. |
 | ETB / local currency handling | Not patented (currency conversion is math) | 🟢 SAFE | |
-| Wallet / stored balance | PayPal (multiple patents) | 🟡 MONITOR | PayPal has broad wallet patents. Distinguish: your wallet is a feature of a marketplace platform, not a standalone payment service. |
+| Wallet / stored balance (retired 2026-10-16) | PayPal (multiple patents) | ⚪ N/A | PayPal has broad wallet patents. Distinguish: your wallet is a feature of a marketplace platform, not a standalone payment service. |
 | QR-code payment flow | Multiple (WeChat, Alipay) | 🟡 MONITOR | QR payment flows are widely patented in Asia. Distinguish: you are using third-party Chapa's QR — you don't implement the QR payment yourself. |
-| Commission deduction on sale | Prior art | 🟢 SAFE | Platform commission models (eBay, Amazon) are prior art. |
+| Commission deduction on sale (retired: 0% commission) | Prior art | ⚪ N/A | Platform commission models (eBay, Amazon) are prior art. |
 | **Revenue share adjusted by quality score** | **No known patent** | 🔵 **YOURS** | **Patent 2 — UNIQUELY YOURS. No marketplace adjusts revenue share % based on quality metrics. File immediately.** |
 
 ---

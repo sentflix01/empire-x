@@ -7,6 +7,11 @@
 >
 > **Who this is for:** The founder (you). No prior legal or business knowledge needed.
 >
+> **Last reviewed:** 2026-12-05. **Fees and legal rules change:** check the official USPTO,
+> WIPO and Ethiopian registry fee schedules before paying; every legal step here needs
+> counsel review. The platform model changed on 2026-10-16 (0% commission, buyers pay
+> sellers directly, no wallet, no developer payouts); steps that assume otherwise are marked.
+>
 > **Time to complete everything:** 4–8 weeks working part-time alongside development.
 >
 > **Total estimated cost:** $750–1,600 for Phase 1 minimum protection.
@@ -57,7 +62,7 @@ Steps are organized by urgency:
 
 ---
 
-# PART 1: TODAY (Free or Near-Free Actions)
+## PART 1: TODAY (Free or Near-Free Actions)
 
 ---
 
@@ -473,7 +478,7 @@ The copyright notice appears on the live website footer, in the LICENSE file, an
 
 ---
 
-# PART 2: THIS WEEK
+## PART 2: THIS WEEK
 
 ---
 
@@ -708,7 +713,7 @@ You have developer accounts on both platforms and a draft app listing named "Nod
 
 ---
 
-# PART 3: THIS MONTH
+## PART 3: THIS MONTH
 
 ---
 
@@ -746,8 +751,8 @@ A PLC (Private Limited Company) is the standard business structure in Ethiopia.
    → Drafted by your attorney
 
 3. Shareholder list
-   → At minimum: you + one other person (can be a family member)
-   → You can own 99% and they own 1%
+   → The 2021 Commercial Code allows a one-member PLC (needs verification by counsel);
+     a second shareholder is not required
 
 4. Director information
    → Name, ID/passport, address of all directors
@@ -866,7 +871,7 @@ Your attorney will handle the filing, but you need to provide:
 3. Classes to file in (Nice Classification):
    → Class 9:  Computer software, mobile applications
    → Class 35: Business management, advertising, marketplace services
-   → Class 36: Financial transaction services, payment processing
+   → Class 36 (financial/payment services): probably not needed now that the platform holds no funds; ask counsel
    → Class 38: Telecommunications, online messaging services
    → Class 42: Software as a Service (SaaS), cloud computing
 
@@ -1047,7 +1052,7 @@ Your Privacy Policy at `docs/legal/PRIVACY_POLICY.md` must clearly state:
 - Who it is shared with (Stripe, Supabase, Sentry)
 - How to request deletion
 - Contact: privacy@nodbusiness.app
-- Last updated date
+- The date the policy was last updated
 
 ### 💰 Cost
 Development time (internal): ~1–2 days
@@ -1062,7 +1067,7 @@ Users can download their data and delete their account from the settings page, a
 
 ---
 
-# PART 4: BEFORE PHASE 2 (Before Charging Any Money)
+## PART 4: BEFORE PHASE 2 (Before Charging Any Money)
 
 ---
 
@@ -1088,7 +1093,7 @@ Using your Ethiopian priority date (Paris Convention), you can file within
 1. Go to: https://tmsearch.uspto.gov
 2. Search "Nodbusiness" to confirm no conflicts
 3. If clear, go to: https://www.uspto.gov/trademarks/apply
-4. Use TEAS Plus form ($250 per class × 5 classes = $1,250 total)
+4. Use the USPTO base application (TEAS Plus/Standard were replaced in January 2025; about $350 per class, check the current fee schedule)
 5. Complete the application:
    → Applicant: Nodbusiness Technologies Inc. (Delaware Corp) or Nodbusiness Technologies PLC
    → Mark: NODBUSINESS (word mark) — do the logo separately
@@ -1125,7 +1130,7 @@ Worth it for your first international filing.
 ```
 
 ### 💰 Cost
-USPTO fees: $250 × 5 classes = $1,250
+USPTO fees: about $350 × 5 classes = $1,750 (check the current fee schedule)
 Attorney: $500–1,500 (optional but recommended)
 **Total: $1,250–2,750**
 
@@ -1147,18 +1152,20 @@ A provisional patent application is a 12-month "placeholder" that:
 3. Costs much less than a full patent
 4. Gives you 12 months to decide if you want to file the full patent
 
-It is NOT a granted patent. But "Patent Pending" means competitors cannot
-copy your method and patent it themselves.
+It is NOT a granted patent and gives no right to stop anyone copying. It only
+secures your filing date, which can defeat a later application for the same idea.
 
 ### ⚠️ Why before Phase 2?
 The moment Nodbusiness launches publicly with your AI pricing algorithm,
 competitors can see it, analyze it, and file their own patent before you.
 Filing a provisional before launch protects you.
 
-You have identified 3 patentable inventions:
-1. AI Dynamic Template Pricing Method
-2. Developer Revenue Share Quality-Adjustment System
-3. Combined Social-Commerce Showroom Discovery Method
+The patent folder lists 4 candidate inventions (none filed; see
+`docs/patent/filings/FILING_TRACKER.md`). Only Patent 4 (section data binding) is built:
+1. AI Dynamic Template Pricing Method (not built)
+2. Developer Revenue Share Quality-Adjustment System (not built; conflicts with the no-funds-held model)
+3. Combined Social-Commerce Showroom Discovery Method (not built as described)
+4. Showroom Section Data Binding (built)
 
 ### 🎯 Exact Action
 
@@ -1200,7 +1207,7 @@ Your patent attorney will:
 1. Review your invention descriptions
 2. Draft the provisional patent specification
 3. File with USPTO (if targeting USA) at uspto.gov
-4. Pay the filing fee ($320 small entity / $160 micro entity)
+4. Pay the provisional filing fee (2025 schedule: about $325 large / $130 small / $65 micro entity; check the current schedule)
 5. You receive a provisional application number
 
 **Note:** Provisional patent applications are ONLY valid for 12 months.
@@ -1216,7 +1223,7 @@ Even with a patent application pending, protect the algorithm as a trade secret:
 
 ### 💰 Cost
 Attorney fees for 3 provisional applications: $3,000–6,000
-USPTO fees: ~$480 (3 × $160 micro entity)
+USPTO fees: check the current provisional fee schedule (micro entity was about $65 per application in 2025)
 **Total: $3,500–6,500**
 
 ### ⏱️ Time
@@ -1224,7 +1231,7 @@ Drafting: 2–4 weeks
 Filing: 1 day after drafting complete
 
 ### ✅ Done when
-You have provisional patent application numbers from USPTO for all 3 inventions and you can legally say "Patent Pending" on your platform.
+You have provisional patent application numbers from USPTO for each invention you chose to file and you can legally say "Patent Pending" on your platform.
 
 ---
 
@@ -1268,7 +1275,7 @@ Terms of Service:
 → Right to modify terms with notice
 
 Developer Agreement (Phase 2):
-→ Revenue split clearly defined (70% developer / 30% Nodbusiness)
+→ Revenue split: not applicable today (no template marketplace; the platform holds no funds)
 → Payment timing (monthly, net 30)
 → Nodbusiness's right to remove templates
 → Developer's IP ownership of templates they create
@@ -1296,7 +1303,7 @@ All 4 legal documents have been reviewed by an attorney, updated based on their 
 
 ---
 
-# PART 5: ONGOING
+## PART 5: ONGOING
 
 ---
 

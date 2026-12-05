@@ -2,7 +2,8 @@
 
 > Understanding who we are up against, what they do well, and where Nodbusiness wins.
 > Reference market: Ethiopia + East Africa. Global competitive lens applied throughout.
-> Last updated: August 2026
+> Last updated: 2026-12-05
+> **Duplicate topic:** [../strategy/COMPETITIVE_ANALYSIS.md](../strategy/COMPETITIVE_ANALYSIS.md) is the canonical, more recently reviewed version. Owner action: merge anything unique here into it and leave this file as a pointer.
 
 ---
 

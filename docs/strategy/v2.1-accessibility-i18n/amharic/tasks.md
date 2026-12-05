@@ -1,6 +1,6 @@
 # Amharic Translation — Tasks
 
-## Status: 🔴 Not Started
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---
 
@@ -23,7 +23,7 @@
   locales/
     en/
       common.json     ← shared: buttons, labels, status messages
-      auth.tson       ← login, register, OTP
+      auth.json       ← login, register, OTP
       feed.json       ← feed, posts, stories
       marketplace.json← products, cart, checkout, orders
       tasks.json      ← tasks, bids
@@ -31,7 +31,7 @@
       profile.json    ← profile, settings
       showrooms.json  ← builder, public page
       discover.json   ← search, explore, nearby
-      wallet.tson     ← wallet, payments
+      wallet.json     ← wallet, payments
       jobs.json       ← jobs, applications
       events.json     ← events, tickets
       courses.json    ← courses, lessons
@@ -51,7 +51,7 @@
 
 ---
 
-## Step 4 — Translate auth.tson
+## Step 4 — Translate auth.json
 
 - [ ] "Create your account", "Sign in", "Verify your email", "Enter the 6-digit code"
 - [ ] All error messages: "Email already taken", "Wrong OTP code", "Password too weak"

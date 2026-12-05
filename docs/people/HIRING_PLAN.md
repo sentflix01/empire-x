@@ -3,7 +3,13 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Period:** August 2026 – August 2027
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+
+> **⚠ Planning template, not a record of the current team (2026-12-05).** Names are
+> `[Name]` placeholders and headcounts, dates and budgets are illustrative targets.
+> The repository shows a founder-led project with no recorded employees; do not
+> present these figures to investors as fact. Canonical equity numbers:
+> [EQUITY_PLAN.md](EQUITY_PLAN.md) and [../investor/EQUITY_AND_CAP_TABLE.md](../investor/EQUITY_AND_CAP_TABLE.md).
 
 ---
 
@@ -30,9 +36,14 @@
 
 ## 1. Hiring Targets by Phase
 
+> **Known inconsistency (owner to rebuild from one headcount model):** this summary
+> gives Phase 1 as +12 → 33 and Phase 2 as +19 → 52, but the monthly table hires 21 in
+> Phase 1 (ending at 42) and reaches 62 by the end of Phase 2; Phase 1 costs $1.5M here
+> but $990K in the budget table (§ budget, whose row total was corrected from $1.02M).
+
 | Phase | Period | Starting HC | Net New HC | Ending HC | Budget |
 |-------|--------|-------------|------------|-----------|--------|
-| **Seed (Current)** | Aug 2024 – Aug 2026 | 0 | 21 | 21 | $982K |
+| **Seed (template; not actual)** | Aug 2024 – Aug 2026 | 0 | 21 | 21 | $982K |
 | **Phase 1 (Seed Extension)** | Sep 2026 – Feb 2027 | 21 | +12 | 33 | $1.5M |
 | **Phase 2 (Series A)** | Mar 2027 – Aug 2027 | 33 | +19 | 52 | $3.7M |
 | **Phase 3 (Series B)** | Sep 2027 – Aug 2028 | 52 | +30 | 82 | $7.2M |
@@ -182,7 +193,7 @@
 
 | Period | New Hires | Salary Budget | Equity Budget | Recruiting | Total |
 |--------|-----------|---------------|---------------|------------|-------|
-| **Phase 1 (6 mo)** | 21 | $720K | $150K | $120K | $1.02M |
+| **Phase 1 (6 mo)** | 21 | $720K | $150K | $120K | $990K |
 | **Phase 2 (6 mo)** | 19 | $950K | $200K | $100K | $1.25M |
 | **Phase 3 (12 mo)** | 30 | $1.8M | $400K | $200K | $2.5M |
 | **Total Year 1-2** | 40 | $1.67M | $350K | $220K | $2.24M |

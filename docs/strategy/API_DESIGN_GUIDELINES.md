@@ -2,7 +2,14 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+>
+> **⚠ Target conventions, not what the API does today.** Live paths are unversioned
+> (`/api/products`; the version is negotiated with the `API-Version` header in
+> `backend/index.ts`), errors use the flat `{ "error": "message" }` envelope described in
+> [../STANDARDS.md](../STANDARDS.md), and field casing, enum casing and money units are
+> mixed. Apply these rules to new endpoints only after the owner agrees a migration plan;
+> where this page and STANDARDS.md disagree, STANDARDS.md and the code win.
 
 ---
 
@@ -471,7 +478,7 @@ try {
 
 ### 13.1 Spec Location
 
-- **Source:** `docs/api/openapi.yaml` (single source of truth)
+- **Source:** `docs/backend/openapi.json` (generated)
 - **Generated:** `https://api.nodbusiness.app/docs` (Scalar/Redoc)
 - **SDK Generation:** `openapi-typescript-codegen` → `@nodbusiness/sdk`
 
@@ -509,7 +516,7 @@ test('GET /api/v1/products returns paginated list', async () => {
 
 - **Request:** Zod schema validation in middleware
 - **Response:** Auto-generated from OpenAPI → TypeScript types
-- **CI:** `npm run test:contract` on every PR
+- **CI:** no contract-test script exists yet (planned)
 
 ---
 

@@ -92,11 +92,17 @@ All `<img>` and `<Image>` components must have meaningful `alt` text:
 All interactive elements must be reachable and operable via keyboard:
 
 ```tsx
-// ✅ Required on all interactive custom components
-<button
-  onClick={handleClick}
-  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClick(); }}
+// ✅ Prefer a native <button>: it is focusable and fires onClick on Enter and Space by itself.
+<button type="button" onClick={handleClick}>…</button>
+
+// Only when a non-button element must act as a button, add the role, focus and keys:
+<div
+  role="button"
   tabIndex={0}
+  onClick={handleClick}
+  onKeyDown={(e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick(); }
+  }}
 >
 ```
 
@@ -251,9 +257,9 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 
 ### Automated (every sprint)
 ```bash
-# axe-core integration
-npm install --save-dev @axe-core/react
-# Add to _app.tsx in development only
+# axe-core is already a dev dependency of frontend-next (App Router; there is no _app.tsx).
+# Run it through Playwright against the local stack, as described in
+# .claude/skills/a11y-audit/SKILL.md
 ```
 
 ### Manual (every major release)

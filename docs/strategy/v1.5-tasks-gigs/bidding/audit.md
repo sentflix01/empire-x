@@ -2,7 +2,7 @@
 
 # Bidding System — Audit
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Backend: `POST /api/tasks/:id/bids` — submit bid
 - Backend: `PUT /api/tasks/:id/bids/:bidId/accept` — accept bid
 - Schema: `task_bids` table — `bid_amount`, `message`, `status` (pending/accepted/rejected)
