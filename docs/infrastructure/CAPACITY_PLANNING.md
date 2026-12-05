@@ -1,8 +1,9 @@
 # Nodbusiness — Capacity Planning
 
 > How much infrastructure we need at each user count, and when to add more.
-> **Last updated:** September 2026
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Upstash Redis · Cloudflare R2
+> **Last updated:** 2026-12-05
+> **Status:** Planning model (estimates, not measurements). Current state: [CURRENT_STATE.md](CURRENT_STATE.md).
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase (database + Storage) · Upstash Redis (optional) · Cloudflare R2 only as an optional fallback/backup target
 
 ---
 
@@ -90,7 +91,7 @@ Supabase free tier (500 MB): ✅ Fine for 6+ months at this rate
 Egress: ~500 MB/month — well within 5 GB free
 ```
 
-### Storage (Cloudflare R2)
+### Storage (Supabase Storage)
 
 ```
 Profile photos:   1,000 × 50 KB = 50 MB
@@ -98,7 +99,8 @@ Product images:   2,000 × 3 × 150 KB = 900 MB
 Post images:      1,000 × 250 KB = 250 MB
 Total: ~1.2 GB
 
-R2 free tier (10 GB): ✅ Fine
+Supabase Storage free tier (1 GB): ⚠️ Exceeded at this scale — plan the
+Supabase Pro upgrade (100 GB included) or move media to R2 (10 GB free)
 ```
 
 ### Upstash Redis
@@ -106,7 +108,8 @@ R2 free tier (10 GB): ✅ Fine
 ```
 Commands/day:
   BullMQ (email/notif/webhook):  ~500 jobs × 10 cmds = 5,000
-  Rate limit checks:             ~15,000 req × 2 = 30,000
+  Rate limit checks (sensitive auth limiters only; the global limiter counts in memory unless RATE_LIMIT_STORE=all):
+                                 ~1,000 req × 2 = 2,000
   Cache gets/sets:               ~5,000
   Feature flag reads:            ~2,000
   Total: ~42,000 commands/day = ~1.3M/month
@@ -218,7 +221,6 @@ Memory needed:   ~500–700 MB
 Jobs/day:
   Order confirmation emails:    500
   Push notifications:           30,000
-  Commission collection:        500
   Cache warm:                   288
   Webhook deliveries:           1,000
 
@@ -322,9 +324,10 @@ At this scale, migrate from Render to AWS:
 
 Total cost: ~$15,000–40,000/month
 
-Revenue (100K orders/month × ETB 1,500 × 3% + 10K subs × ETB 299):
-→ ETB 4.5M + ETB 3M = ETB 7.5M/month ≈ $60,000/month
-→ Infrastructure is ~25–65% of revenue — must optimize before this stage
+Revenue: subscriptions only (0% commission since 2026-10-16). For example,
+10K paying businesses at an average of ETB 500/month = ETB 5M/month. Convert
+at the current rate; the owner's financial model is the source of truth.
+→ Compare infrastructure cost with that figure before this stage
 ```
 
 ---
@@ -338,10 +341,10 @@ Revenue (100K orders/month × ETB 1,500 × 3% + 10K subs × ETB 299):
 | Supabase DB size | > 400 MB | Plan upgrade to Pro |
 | Supabase egress | > 4 GB/month | Plan upgrade to Pro |
 | Upstash commands | > 400K/month | Switch to PAYG or Fixed plan |
-| R2 storage | > 8 GB free | Confirm storage costs (trivial: $0.015/GB) |
+| Supabase Storage | > 800 MB (free tier 1 GB) | Upgrade to Supabase Pro or move media to R2 |
 | API p95 latency | > 1,000ms | Performance audit |
 | Backend error rate | > 1% | Engineering incident |
-| Resend daily emails | > 80/day | Monitor daily cap (100/day) |
+| Email sends | > 80% of the provider's daily cap | Check the live provider in `/health` (`smtp` today; Resend free tier is 100/day) |
 
 ---
 
@@ -349,17 +352,14 @@ Revenue (100K orders/month × ETB 1,500 × 3% + 10K subs × ETB 299):
 
 Before every major launch milestone:
 
+The repository has one load test today: a dependency-free Node script for the
+**local** stack (`note/2026-11-05-international-audit/scripts/load-test.mjs`).
+Never point it at production. The k6 scripts for feed, direct orders and
+messaging are **not written yet**.
+
 ```bash
-# Install k6: https://k6.io/docs/get-started/installation/
-
-# Test 1: Feed load (most common action)
-k6 run --vus 100 --duration 5m scripts/load-test-feed.js
-
-# Test 2: Concurrent checkout (payment critical path)
-k6 run --vus 20 --duration 2m scripts/load-test-checkout.js
-
-# Test 3: Message storm (WebSocket stress)
-k6 run --vus 500 --duration 10m scripts/load-test-messages.js
+# Local stack only (see the local-stack skill)
+node note/2026-11-05-international-audit/scripts/load-test.mjs 15
 
 # Acceptance criteria:
 # - Error rate < 0.5%

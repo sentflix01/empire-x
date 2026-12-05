@@ -1,6 +1,7 @@
 # Nodbusiness — Cloud Providers
 
 > **Last updated:** 2026-12-05
+> **Status:** Current — provider register for production; dashboards are the source of truth for live values.
 > **Stack decision:** ADR-016 — Render + Vercel (zero-cost dev stack)
 > **Monthly cost:** $0
 
@@ -72,15 +73,15 @@
 | **Project URL** | https://your-project-ref.supabase.co |
 | **API URL** | https://your-project-ref.supabase.co |
 | **Region** | AWS eu-west-1 (Ireland) |
-| **PostgreSQL version** | 15 |
+| **PostgreSQL version** | Supabase-managed (check the Supabase dashboard; local Docker and CI use 16) |
 | **Plan** | Free |
-| **Migrations applied** | 38 (migrate.js → migrate38.js) |
+| **Migrations applied** | 91 files (`migrate.js`, `migrate2.js` … `migrate92.js`; there is no `migrate52.js`), run by `db/migrate-all.js` |
 
 **Connection strings:**
 | Purpose | URL format | Port |
 |---|---|---|
 | App (live server) | `postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require` | 6543 |
-| Migrations (CI) | Same pooler URL (port 6543) | 6543 |
+| Migrations (CI) | GitHub secret `DATABASE_URL`, which must be a session connection (direct `db.<ref>.supabase.co:5432` or the pooler's session mode on 5432): `db/migrate-all.js` holds a session-level `pg_advisory_lock`, which the 6543 transaction pooler does not keep. **Owner action:** confirm the GitHub `DATABASE_URL` secret uses port 5432 | 5432 |
 | Backups (`pg_dump`) | `postgresql://postgres:PASS@db.your-project-ref.supabase.co:5432/postgres?sslmode=require` | 5432 |
 
 **Storage:**
@@ -114,7 +115,7 @@
 **Used for:**
 - JWT token revocation (per-token and per-user)
 - User auth cache (60s TTL)
-- Rate limiting (Redis-backed in production)
+- Shared counts for the sensitive auth rate limiters (`RATE_LIMIT_STORE`, default `auth`); the global limiter counts in memory per instance
 - BullMQ job queues (email, notifications, webhooks, usage recalc)
 - Socket.IO Redis adapter (multi-instance pub/sub)
 - Feature flag overrides
@@ -133,7 +134,7 @@
 |---|---|
 | **Website** | https://resend.com |
 | **Plan** | Free |
-| **From address** | `Nodbusiness <onboarding@resend.dev>` |
+| **From address** | `EMAIL_FROM` (set in Render). Production sends over SMTP today (`/health` → `email: smtp`); Resend is used when `RESEND_API_KEY` is set |
 | **API key** | Configured in Render env vars (`RESEND_API_KEY`) |
 
 **Used for:**
@@ -192,7 +193,7 @@
 | Field | Value |
 |---|---|
 | **Console** | https://ai.google.dev |
-| **Model** | `gemini-1.5-flash` |
+| **Model** | `gemini-flash-latest` by default (`GEMINI_MODEL` overrides; `gemini-1.5-flash` was shut down) |
 | **API key** | Configured in Render env vars (`GEMINI_API_KEY`) |
 | **Plan** | Free tier |
 
@@ -207,7 +208,7 @@
 | **Repository** | https://github.com/sentflix01/empire-x |
 | **CI workflow** | `.github/workflows/ci.yml` |
 | **Deploy workflow** | `.github/workflows/deploy.yml` |
-| **Plan** | Free (public repo) |
+| **Plan** | Free (private repository: 2,000 Actions minutes/month) |
 
 ---
 
@@ -255,12 +256,12 @@
 | Render | $0 | 750h/mo | Cold starts unacceptable → $7/mo |
 | Vercel | $0 | 100GB bandwidth | Commercial use → $20/mo |
 | Supabase | $0 | 500MB DB, 1GB storage | Data growth → $25/mo |
-| Upstash | $0 | 500K cmd/day | High traffic → $0.2/100K |
+| Upstash | $0 | 500K commands/month (confirm in the Upstash console) | High traffic → $0.2/100K |
 | Resend | $0 | 3K emails/mo | Volume → $20/mo |
 | Google OAuth | $0 | Unlimited | Never |
 | Sentry | $0 | 5K errors/mo | Volume → $26/mo |
 | Gemini AI | $0 | Generous free tier | Volume → pay-as-you-go |
-| GitHub Actions | $0 | Public repo | Private repo → $4/mo |
+| GitHub Actions | $0 | 2,000 min/month (private repo) | Over quota → per-minute billing or a paid plan |
 | cron-job.org | $0 | Unlimited | Never |
 | UptimeRobot | $0 | 50 monitors | Never (for this scale) |
 | **TOTAL** | **$0/mo** | | |

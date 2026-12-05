@@ -1,8 +1,9 @@
 # Nodbusiness — Scalability Architecture
 
 > How the system handles growth from 100 to 10 million users.
-> **Last updated:** September 2026
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Upstash Redis · Cloudflare R2
+> **Last updated:** 2026-12-05
+> **Status:** Stage 1 describes production today; later stages are plans.
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase (database + Storage) · optional Upstash Redis · Cloudflare R2 only as an optional fallback/backup
 >
 > **Note:** This plan was originally written for Oracle Cloud + Coolify. The current compute stack is Render + Vercel. References to Oracle VM, Coolify, and Hetzner describe migration paths for later scale stages — not the current setup.
 
@@ -14,7 +15,7 @@
 [User Browser / PWA]
         │
         ▼
-[Cloudflare — DNS + CDN + DDoS (335+ PoPs)]
+[Vercel edge (frontend) / Render (API) — no Cloudflare in front today]
         │
    ┌────┴────┐
    │         │
@@ -31,21 +32,21 @@
           ┌─────────┼─────────┐
           │         │         │
           ▼         ▼         ▼
-   [Supabase]  [Upstash]  [Cloudflare R2]
-   [PostgreSQL] [Redis  ]  [File uploads ]
-   [Free tier ] [500K/mo]  [10 GB free   ]
+   [Supabase   ] [Upstash ] [Supabase Storage]
+   [PostgreSQL ] [Redis   ] [File uploads    ]
+   [Free tier  ] [optional] [1 GB free       ]
 ```
 
 **What works at this scale:**
 - Render handles ~500–2,000 DAU comfortably on free/starter tier
 - Render provides zero-downtime deploys with health checks
-- Cloudflare's Nairobi PoP serves static assets to Ethiopia in ~20ms
+- Vercel's edge network serves static assets (nearest PoPs to Ethiopia are outside the country; measure before quoting latency)
 - Supabase free tier is sufficient for months at low user counts
-- Upstash Redis activates BullMQ, rate limiting, caching, feature flags
-- R2 zero-egress means file serving is free regardless of downloads
+- Upstash Redis (when `REDIS_URL` is set) activates BullMQ, shared counts for the sensitive auth rate limiters, caching and the Socket.IO adapter
 
 **Bottlenecks to watch:**
-- Oracle VM single instance — no horizontal scaling yet
+- Single Render instance — no horizontal scaling yet
+- Supabase Storage free tier (1 GB) fills with product and post images
 - Supabase 500 MB storage limit approaches at ~10K MAU
 - Upstash 500K commands/month approached at ~300–500 DAU sustained
 
@@ -64,9 +65,11 @@ R2_BUCKET_NAME=nodbusiness-uploads
 R2_PUBLIC_URL=https://pub-xxx.r2.dev
 ```
 
-`@aws-sdk/client-s3` is already installed. The upload middleware detects R2 env vars automatically.
+`@aws-sdk/client-s3` is already installed. The upload middleware uses Supabase Storage first
+and R2 only when Supabase Storage is not configured, then local disk.
 
-**Result:** Uploads persist across Render deploys. Images served from Cloudflare CDN globally.
+**Result (only if R2 becomes the primary store):** zero-egress image serving from Cloudflare's CDN.
+Today uploads already persist across deploys because they go to Supabase Storage.
 
 ### Step 2: Activate Upstash Redis (Immediate — required before launch)
 
@@ -77,7 +80,7 @@ REDIS_URL=rediss://default:token@host.upstash.io:6380
 
 Redis is already integrated in `lib/redis.ts`. Adding `REDIS_URL` activates:
 - BullMQ queues (email, notifications, webhook delivery, AI jobs, usage recalc)
-- Redis-backed rate limiting (shared across restarts)
+- Shared counts for the sensitive auth rate limiters (`RATE_LIMIT_STORE`, default `auth`; `all` also shares the global limiter)
 - Feed cache (5 min TTL)
 - Trending cache (5 min TTL)
 - Feature flag Redis overrides
@@ -87,28 +90,19 @@ Redis is already integrated in `lib/redis.ts`. Adding `REDIS_URL` activates:
 
 ### Step 3: Add Second VM for Horizontal Scaling (Month 4–8)
 
-**Trigger:** Oracle VM CPU > 60% sustained for 30 minutes
+**Trigger:** Render instance CPU > 60% sustained for 30 minutes on the largest sensible plan
 
 ```bash
 # Provision Hetzner CAX21 (€8/month — 4 vCPU ARM, 8 GB RAM) for scale beyond Render
 # Deploy backend to Hetzner (same GitHub repo, same env vars)
 ```
 
-**Required with multiple instances — Socket.IO Redis adapter:**
-
-```javascript
-// backend/socket.ts — add before io.listen():
-const { createAdapter } = require('@socket.io/redis-adapter');
-const { createClient } = require('redis');
-const pubClient = createClient({ url: process.env.REDIS_URL });
-const subClient = pubClient.duplicate();
-await Promise.all([pubClient.connect(), subClient.connect()]);
-io.adapter(createAdapter(pubClient, subClient));
-// Uses Upstash — no additional service needed
-```
+**Required with multiple instances — Socket.IO Redis adapter:** already live code in
+`backend/socket.ts` (`@socket.io/redis-adapter` + `ioredis`). It attaches automatically when
+`REDIS_URL` is set on every instance; nothing to add. Also set `RATE_LIMIT_STORE=all`.
 
 **Add Cloudflare Load Balancer ($5/month):**
-- Oracle VM Johannesburg (primary)
+- Render (primary)
 - Hetzner Falkenstein (secondary)
 - Health check: `GET /health` every 30 seconds
 
@@ -134,26 +128,27 @@ const writePool = new Pool({ connectionString: process.env.DATABASE_URL });
 ### Horizontal Backend Scaling
 
 ```
-3–5 VM instances across Oracle Johannesburg + Hetzner (multiple locations)
+3–5 instances across Render + Hetzner (multiple locations; an Africa-region
+host is still to be chosen — the Oracle Johannesburg plan was never built)
 
-Cloudflare Geographic Load Balancer:
-  Africa traffic    → Oracle VM Johannesburg
+Geographic load balancer (for example Cloudflare, not in place today):
+  Africa traffic    → Africa-region instance (to be chosen)
   Europe traffic    → Hetzner Finland/Germany
-  Default           → Oracle VM Johannesburg
+  Default           → Render (Frankfurt)
 
 All instances share:
   - Upstash Redis (queues, cache, pub/sub)
   - Supabase (all DB writes go to primary, reads to replica)
-  - Cloudflare R2 (all file ops go to same bucket)
+  - One object store (Supabase Storage today; R2 if media moves there)
 ```
 
 ### CDN Strategy
 
 | Asset type | CDN | Config |
 |---|---|---|
-| Static JS/CSS | Cloudflare Pages edge (automatic) | Already live |
-| User uploads (images) | Cloudflare R2 + CDN | Active with R2 env vars |
-| API responses (read) | Cloudflare Cache API | Add `Cache-Control` headers to read endpoints |
+| Static JS/CSS | Vercel edge (automatic) | Already live |
+| User uploads (images) | Supabase Storage CDN | Already live; R2 + Cloudflare CDN is an option at scale |
+| API responses (read) | A CDN in front of the API (none today) | Add `Cache-Control` headers to read endpoints first |
 | Video (future) | Cloudflare Stream | When video posts feature flag enabled |
 
 ---
@@ -168,7 +163,7 @@ Current monolith is correct until ~500K users. At that point, extract high-load 
 nodbusiness-monolith (today)
 ├── feed-service (high read volume — extract first)
 ├── notification-service (high write volume, fan-out)
-├── search-service (CPU-intensive — Meilisearch already external)
+├── search-service (CPU-intensive — would move to Meilisearch; not integrated today)
 ├── payment-service (critical path, isolated)
 └── chat-service (stateful, WebSocket-heavy)
 ```
@@ -183,14 +178,14 @@ PostgreSQL `ILIKE` doesn't scale past ~1M rows in a high-traffic environment. Sw
 Meilisearch advantages:
 - Self-hosted on existing Hetzner VM — $0 extra cost
 - Indexes: products, users, showrooms, tasks, posts
-- BullMQ sync job after every write (already wired in lib/queue.ts)
+- BullMQ sync job after every write (to be built; there is no Meilisearch code today)
 - Response time: < 50ms vs 500ms+ PostgreSQL ILIKE at scale
 ```
 
 ### Infrastructure at 1M+ Users
 
 ```
-Migrate from Coolify + Hetzner to AWS/GCP:
+Migrate from Render + Hetzner to AWS/GCP:
   - AWS ECS Fargate (auto-scaling containers)
   - AWS RDS Aurora PostgreSQL (multi-AZ, global replicas)
   - AWS ElastiCache Redis (Cluster mode)
@@ -213,8 +208,8 @@ Migrate from Coolify + Hetzner to AWS/GCP:
 | Search results | < 500ms | < 300ms | < 100ms (Meilisearch) |
 
 **Target latency for Ethiopia specifically:**
-- Static assets (CF Pages → Nairobi PoP): < 30ms
-- API calls (Oracle VM Johannesburg): < 120ms
+- Static assets (Vercel edge): target < 50ms — not yet measured from Ethiopia
+- API calls (Render, Frankfurt): target < 200ms — not yet measured from Ethiopia
 - WebSocket connect: < 200ms
 
 ---
@@ -240,8 +235,8 @@ k6 run --vus 200 --duration 10m scripts/load-test-messages.js
 
 | Scenario | RTO | RPO | Solution |
 |---|---|---|---|
-| Single container crash (Coolify restart) | < 2 min | 0 | Docker auto-restart + HEALTHCHECK |
-| Oracle VM failure | < 30 min | 0 | Provision Hetzner + update Cloudflare DNS |
+| Single container crash (Render restart) | < 2 min | 0 | Render restarts on failed `/health` checks |
+| Render region outage | < 30 min (plan) | 0 | Deploy the Docker image to another host (for example Hetzner) and repoint `NEXT_PUBLIC_API_BASE_URL` / DNS |
 | Supabase outage | < 30 min | 0 (cache covers reads) | Wait for Supabase + cached data fallback |
 | Full data corruption | < 4 hours | < 24 hours | Restore from daily pg_dump on R2 |
 | Accidental large deletion | < 2 hours | < 6 hours | Supabase PITR (7-day window on free) |

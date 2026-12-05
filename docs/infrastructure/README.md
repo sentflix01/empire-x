@@ -2,6 +2,7 @@
 
 > Everything about how Nodbusiness runs, scales, costs, and stays alive.
 > **Last updated:** 2026-12-05
+> **Status:** Index. Each page states whether it is current or a plan/proposal.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2 · SMTP/Resend email
 
 ---

@@ -1,8 +1,14 @@
 # Nodbusiness — Disaster Recovery
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05
+> **Status:** Current procedures for the live stack; RPO depends on the backup settings below.
 > **RTO target:** < 30 minutes for full recovery
-> **RPO target:** < 24 hours (daily backups) — zero data loss for DB (Supabase manages durability)
+> **RPO target:** < 24 hours — **only if** the daily backup job is on and durable:
+> `BACKUP_SCHEDULE_ENABLED=true` plus the private R2 bucket (`BACKUP_R2_BUCKET_NAME`,
+> `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY`). These are commented out in
+> `render.yaml`; without them a dump stays on the instance disk and is recorded as
+> `not_durable` (`backend/scripts/backup-database.js`, TD-022). Check the Render dashboard.
+> The Supabase free plan has no point-in-time recovery.
 
 ---
 
@@ -87,7 +93,7 @@ Free tier projects pause after 1 week of no activity.
 4. Verify: curl /health shows "database": "connected"
 ```
 
-Prevention: `supabase-keepalive.yml` GitHub Actions workflow runs every 6 hours.
+Prevention: `supabase-keepalive.yml` GitHub Actions workflow runs every 5 days (`0 8 */5 * *`), and the backend's own traffic keeps the project active.
 
 **Sub-scenario B: Wrong DATABASE_URL**
 
@@ -142,7 +148,11 @@ Option C — Flush the database (resets quota immediately)
 
 ---
 
-## Scenario 5 — Email Service Down (Resend)
+## Scenario 5 — Email Service Down (SMTP or Resend)
+
+Production sends over **SMTP** today (`/health` → `services.email: "smtp"`).
+Resend is used instead only when `RESEND_API_KEY` is set, with SMTP as the
+fallback (`backend/utils/mailer.ts`). Check `/health` first to know which one is live.
 
 **Symptoms:** OTP emails not delivered. Users can't register or log in.
 
@@ -151,16 +161,16 @@ Option C — Flush the database (resets quota immediately)
 **Recovery steps:**
 
 ```
-1. Check Resend status: https://status.resend.com
-2. If quota exceeded (3K/month limit):
+1. SMTP (current): check the mail provider's status and the SMTP_* credentials
+   in Render; app passwords are often revoked after a password change
+2. Resend (if configured): check https://status.resend.com. If quota exceeded (3K/month limit):
    → Wait until next month reset
    → Or upgrade to Resend Pro
 3. If API key revoked:
    → resend.com → API Keys → Create new key
    → Render → Environment → RESEND_API_KEY → update → redeploy
-4. Fallback: configure SMTP (Gmail) as backup
-   → Add SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS to Render env vars
-   → Remove RESEND_API_KEY (SMTP is used when Resend key is absent)
+4. Switch provider: with SMTP down, add RESEND_API_KEY (Resend takes priority);
+   with Resend down, remove RESEND_API_KEY so SMTP is used
 ```
 
 ---
@@ -238,7 +248,7 @@ Step 1 (5 min): Create new Render service
 
 Step 2 (5 min): Run migrations
    → Local: cd backend && node db/migrate-all.js (keep TLS certificate verification enabled)
-   → Creates all 38 tables
+   → Applies all 91 migration files in order (ledger table `migration_ledger`)
 
 Step 3: Provision admin account securely
    → Use the hosting provider's secure procedure; do not run local dev bootstrap on hosted data.
@@ -263,7 +273,7 @@ Step 8 (2 min): Set up keep-alive
 
 Step 9 (2 min): Verify
    → curl /health → all services connected
-   → Log in as admin@nodbusiness.app
+   → Log in with the admin account provisioned in Step 3 and open the admin dashboard
 ```
 
 ---

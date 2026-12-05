@@ -1,8 +1,10 @@
 # Nodbusiness — Infrastructure Timeline
 
 > Month-by-month infrastructure roadmap aligned with product and user growth.
-> **Last updated:** September 2026
-> **Stack:** Render (backend) · Vercel (frontend) · Supabase · Upstash Redis · Cloudflare R2
+> **Last updated:** 2026-12-05
+> **Status:** Plan. The "End of Month 0" list is the **target**, not the current state; see
+> the status column below and [CURRENT_STATE.md](CURRENT_STATE.md) for what is live.
+> **Stack:** Render (backend) · Vercel (frontend) · Supabase (database + Storage) · optional Upstash Redis · R2 only as an optional fallback/backup
 
 ---
 
@@ -39,16 +41,16 @@ Week 1: Infrastructure Setup (already done)
   ✅ Deploy pipeline working: push → CI → Render webhook → health check
 
   Remaining:
-  Day 1:    Configure Cloudflare R2 bucket — set all R2_* env vars in Render
-            Test: upload a file → verify R2 URL returned (not local disk)
-  Day 2:    Set up Uptime Kuma or Better Uptime monitoring
+  Day 1:    Confirm Supabase Storage uploads (done: /health → storage: supabase);
+            optionally set BACKUP_R2_* for durable database backups
+  Day 2:    UptimeRobot + cron-job.org monitoring (done)
 
 Week 2: Payments, Push, Monitoring
-  Day 1:    Register Stripe live account + webhook endpoint (Render URL)
-  Day 2:    Register Chapa business account + live key
+  Day 1:    Register Stripe live account + subscription webhook endpoint (USD plans only)
+  Day 2:    Register Chapa business account + live key (ETB plans only; customer orders are paid directly to sellers)
   Day 3:    Generate + set VAPID keys — test push notification on real device
   Day 4:    Configure Sentry (backend + frontend DSNs) — trigger test error
-  Day 5:    Confirm Telegram alerts work for deploy failures
+  Day 5:    Confirm deploy-failure alerts reach the owner (GitHub Actions email; `deploy.yml` also posts to Telegram when the `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` secrets are set)
 
 Week 3: Redis, Domain, Security
   Day 1:    Create Upstash Redis (free tier) → set REDIS_URL in Render env vars
@@ -60,22 +62,25 @@ Week 3: Redis, Domain, Security
 
 Week 4: Beta Testing
   Days 1–5: Internal beta with 10–20 real users
-             Monitor: Sentry errors, Render service health, payment success rate
-             Monitor: Upstash command count, Supabase egress, R2 storage
+             Monitor: Sentry errors, Render service health, plan payment success rate
+             Monitor: Upstash command count, Supabase egress and Storage size
              Fix: any issues before public launch
 ```
 
-**End of Month 0 infrastructure state:**
-- ✅ Render (backend) + Vercel (frontend) deployed from GitHub
-- ✅ Cloudflare R2 (file storage — no more local disk loss)
-- ✅ Stripe live (card payments)
-- ✅ Chapa live (ETB payments)
-- ✅ Sentry (error tracking)
-- ✅ Push notifications working
-- ✅ Upstash Redis active (queues + cache)
-- ✅ Custom domain with SSL
-- ✅ Monitoring with alerts
-- ✅ Supabase keep-alive cron active
+**End of Month 0 — target vs status on 2026-12-05** (status from CURRENT_STATE.md and `/health` of 2026-12-04):
+
+| Target | Status |
+|---|---|
+| Render (backend) + Vercel (frontend) deployed from GitHub | ✅ Done |
+| Durable file storage | ✅ Done — Supabase Storage (not R2) |
+| Stripe live (USD plan billing) | ⏳ Not verified — confirm live keys in Render |
+| Chapa live (ETB plan billing) | ⏳ Not verified — confirm live keys and the webhook in Chapa |
+| Sentry (error tracking) | ✅ Configured |
+| Push notifications | ⏳ Confirm VAPID keys |
+| Upstash Redis (queues + cache) | ⏳ Optional; `REDIS_URL` is not in `render.yaml` — check Render |
+| Custom domain with SSL | ❌ Not done — runs on `*.vercel.app` / `*.onrender.com` |
+| Monitoring with alerts | ✅ UptimeRobot email alerts |
+| Supabase keep-alive cron | ✅ Active (every 5 days) |
 
 **Monthly cost at end of Month 0: ~$0–5 (Render free tier + domain)**
 
@@ -97,7 +102,7 @@ Month 1: Launch
 
 Month 2: Iterate
   - Fix top 5 user-reported issues
-  - Add PostHog analytics (free: 1M events/month cloud tier)
+  - Choose and add product analytics (PostHog was proposed; no analytics SDK is integrated today)
   - Monitor: Supabase approaching 100 MB → no action yet
   - Metric target: 250 users, 30 orders
 
@@ -124,7 +129,7 @@ Infrastructure changes this period:
 ```
 Month 3–4:
   - Launch referral programme campaign
-  - Add PostHog funnels (buyer journey, seller onboarding)
+  - Add funnels (buyer journey, seller onboarding) in the chosen analytics tool
   - Infrastructure: BullMQ workers confirmed active via Upstash
   - Database: first slow-query audit via Supabase Query Performance panel
   - Monitor: Supabase storage and egress approaching limits

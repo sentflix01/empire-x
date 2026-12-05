@@ -39,11 +39,11 @@
 
 ## Domain Strategy
 
-### Primary Domains (Register Now)
+### Primary Domains (proposed — not registered yet; the app runs on `*.vercel.app` and `*.onrender.com`)
 
 | Domain | Purpose | Points to |
 |---|---|---|
-| `nodbusiness.app` | Main user-facing app | Cloudflare Pages |
+| `nodbusiness.app` | Main user-facing app | Vercel (custom domain) |
 | `api.nodbusiness.app` | Backend API | Oracle VM via Cloudflare proxy |
 | `status.nodbusiness.app` | Status page (Uptime Kuma) | Oracle VM (Uptime Kuma on Coolify) |
 | `cdn.nodbusiness.app` | R2 CDN custom domain | Cloudflare R2 bucket |
@@ -88,13 +88,13 @@ nodbusiness.app (Cloudflare authoritative DNS)
 └── TXT   _dmarc     → v=DMARC1; p=quarantine; rua=mailto:dmarc@nodbusiness.app; pct=100
 ```
 
-### Cloudflare Pages Custom Domain
+### Frontend Custom Domain (Vercel)
 
-For the frontend, add the custom domain directly in Cloudflare Pages:
+The frontend is on Vercel, so the custom domain is added there:
 ```
-Cloudflare → Pages → nodbusiness → Custom domains → Add domain
-Enter: nodbusiness.app
-Cloudflare Pages automatically creates the DNS record.
+Vercel → Project → Settings → Domains → Add: nodbusiness.app
+Then create the DNS records Vercel shows (A/CNAME) at the DNS provider.
+With Cloudflare DNS, keep those records "DNS only" unless Vercel's guide says otherwise.
 ```
 
 ### DNS TTL Strategy
@@ -102,7 +102,7 @@ Cloudflare Pages automatically creates the DNS record.
 | Record type | TTL | Reason |
 |---|---|---|
 | API endpoint (Oracle VM IP) | 60 seconds | Fast cutover if migrating to Hetzner |
-| Frontend (Cloudflare Pages) | Auto (CF managed) | Cloudflare updates automatically |
+| Frontend (Vercel) | As Vercel instructs | Vercel manages the edge |
 | Status page | 300 seconds | Rarely changes |
 | CDN (R2) | 300 seconds | R2 URL rarely changes |
 | Email (MX/TXT) | 3600 seconds | Email records are stable |
@@ -230,8 +230,9 @@ Rule 4: Allow Stripe webhooks from Stripe IPs only
 ### Single Instance (Now)
 
 ```
-nodbusiness.app    → Cloudflare Pages (automatic edge — 335+ PoPs)
-api.nodbusiness.app → Oracle VM (single Coolify container, Johannesburg)
+<project>.vercel.app      → Vercel (frontend, automatic edge)
+<service>.onrender.com    → Render (single Docker container, Frankfurt)
+(no custom domain, no Cloudflare proxy today)
 ```
 
 ### Multi-Instance (Stage 2: 50K+ users)

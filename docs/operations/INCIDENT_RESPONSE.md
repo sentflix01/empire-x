@@ -85,8 +85,8 @@ WHERE state = 'idle'
 ```
 
 **If Render service is unreachable (worst case):**
-- See DISASTER_RECOVERY.md — redeploy from GitHub, all data is in external services (Supabase, R2, Upstash)
-- Zero data loss — all storage is external
+- See DISASTER_RECOVERY.md — redeploy from GitHub, all data is in external services (Supabase database and Storage; Upstash Redis when configured)
+- No data loss from losing the instance — all durable storage is external
 - Expected recovery: push to `main` → Render auto-deploys in ~3–5 minutes
 
 ### Step 5: Resolve & Document

@@ -3,6 +3,7 @@
 > Every item that must be checked before real users and real money flow through the platform.
 > Work through this list top-to-bottom before announcing public launch.
 > **Last updated:** 2026-12-05
+> **Status:** Checklist for the live stack (items are open until ticked).
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · SMTP/Resend email
 
 ---

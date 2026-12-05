@@ -247,7 +247,7 @@ Nodbusiness shares data with these processors:
 | Processor | Data Shared | Purpose | DPA in Place |
 |-----------|------------|---------|-------------|
 | Supabase (PostgreSQL) | All structured data | Database hosting | Yes (standard terms) |
-| Cloudflare Pages / Vercel | Request logs, session data | Frontend hosting | Yes |
+| Vercel | Request logs, session data | Frontend hosting | Yes |
 | Render | Server logs | Backend hosting | Yes (Render standard) |
 | Stripe | Payment data, identity for KYC | Payment processing | Yes (Stripe standard) |
 | Chapa | Payment data (Africa) | Local payment processing | Review required |

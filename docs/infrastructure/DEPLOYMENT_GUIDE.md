@@ -3,6 +3,7 @@
 > Follow this guide from top to bottom. Every step is in order.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2
 > **Last updated:** 2026-12-05
+> **Status:** Current — how to stand up the Render + Vercel + Supabase stack.
 > **Estimated total time:** 1–2 hours
 
 ---
@@ -216,9 +217,8 @@ Provider order: [ENVIRONMENT_VARIABLES.md § Email](../operations/ENVIRONMENT_VA
 |---|---|
 | **Name** | `nodbusiness-backend` |
 | **Root directory** | `backend` |
-| **Environment** | `Node` |
-| **Build command** | `npm ci && npm run build` |
-| **Start command** | `node dist/index.js` |
+| **Runtime** | `Docker` (as in `render.yaml`: `dockerfilePath: ./backend/Dockerfile`, `dockerContext: ./backend`) |
+| **Build / start** | Defined by `backend/Dockerfile` (it runs `npm run build` and starts `node dist/index.js`) |
 | **Instance type** | Free |
 
 4. Click **Create Web Service**
@@ -339,7 +339,7 @@ Go to: **GitHub → repo → Settings → Secrets and variables → Actions → 
 | `DATABASE_URL` | Supabase direct URI (port 5432) — for migrations |
 | `RENDER_DEPLOY_HOOK_URL` | From Part 7.4 |
 | `VERCEL_TOKEN` | From Part 10.4 |
-| `BACKEND_URL` | `https://nodbusiness-backend-9psf.onrender.com` |
+| `BACKEND_URL` | `https://<backend-host>` (the Render service URL) |
 | `FRONTEND_URL` | `https://nodbusiness.vercel.app` |
 | `TELEGRAM_BOT_TOKEN` | Optional |
 | `TELEGRAM_CHAT_ID` | Optional |
@@ -366,22 +366,25 @@ Work through this flow to confirm everything works:
 4. Create a post → appears in feed
 5. Upload a profile photo → URL should be `pub-xxx.r2.dev/...` (not `/uploads/`)
 6. Send a chat message → real-time delivery via Socket.IO
-7. Place a test order with Stripe card `4242 4242 4242 4242`
+7. Place a direct order (buyer pays the seller; order checkout through Stripe/Chapa is retired), and test a USD plan purchase in Stripe test mode with card `4242 4242 4242 4242`
 
 ---
 
 ## Quick Reference — All Your Values
 
+Placeholders only. Keep the real values in a password manager or the provider
+dashboards; never write them, or parts of them, into this file.
+
 ```
-RENDER_BACKEND_URL       = https://nodbusiness-backend-9psf.onrender.com
+RENDER_BACKEND_URL       = https://<backend-host>.onrender.com
 VERCEL_FRONTEND_URL      = https://nodbusiness.vercel.app
 DATABASE_DIRECT_URL      = postgresql://postgres:[PASS]@db.XXX.supabase.co:5432/postgres?sslmode=require
 DATABASE_URL             = postgresql://postgres.XXX:[PASS]@aws-0-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require
-JWT_SECRET               = ab675f38...975c1
-EXTERNAL_API_ENCRYPTION_KEY = 2bbd4f62...d5cf4
-OTP_SALT                 = 22d2b7e8...0f59
-VAPID_PUBLIC_KEY         = BM8ikr0z...1SE
-VAPID_PRIVATE_KEY        = oCgwCPXk...0pA
+JWT_SECRET               = <generated: openssl rand -hex 32>
+EXTERNAL_API_ENCRYPTION_KEY = <generated: openssl rand -hex 32>
+OTP_SALT                 = <generated: openssl rand -hex 32>
+VAPID_PUBLIC_KEY         = <from: npx web-push generate-vapid-keys>
+VAPID_PRIVATE_KEY        = <from: npx web-push generate-vapid-keys>
 REDIS_URL                = rediss://...
 R2_ACCOUNT_ID            =
 R2_ACCESS_KEY_ID         =

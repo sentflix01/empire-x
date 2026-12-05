@@ -27,6 +27,7 @@
 **Status:** ✅ Done (July 2026)
 **File:** `backend/routes/wallet.js`
 **What was done:** `POST /api/wallet/topup` now requires `requireAdmin` middleware. Direct topup is admin-only; user topups flow exclusively through Chapa (`/topup/chapa` → webhook verify).
+**Superseded 2026-10-16:** all wallet top-ups (admin, Chapa and Stripe) are retired and return 410 `PLATFORM_COLLECTION_RETIRED` (`backend/routes/wallet.ts`); the platform holds no customer funds.
 
 ---
 
@@ -47,17 +48,17 @@
 
 ---
 
-### TD-023: Upstash Redis daily quota (500K/day)
-**Status:** Monitoring — not critical yet  
-**Problem:** Upstash free tier has a 500K commands/day limit. At launch with active users, this limit can be hit, degrading rate limiting, JWT revocation, and BullMQ queues. The app handles this gracefully (falls back to in-memory) but Redis features are lost.  
+### TD-023: Upstash Redis free quota
+**Status:** Monitoring — not critical yet (re-checked 2026-12-05)  
+**Problem:** The Upstash free tier is 500K commands **per month** (the code comments in `backend/index.ts` assume this; confirm the current limit in the Upstash console). When the quota runs out, Redis-backed features degrade: BullMQ jobs run in-process, the sensitive auth rate limiters count per instance, the user cache is per instance and the Socket.IO adapter stops sharing rooms. **Token revocation keeps working** — it falls back to Postgres (`auth_security_state`, migrate60).  
 **Fix:** Upgrade to Upstash pay-as-you-go ($0.20/100K commands) or switch to a fixed-cost Redis at scale.  
-**Impact:** Rate limiting becomes per-instance (not global), JWT revocation disabled, queues run synchronously.
+**Impact:** Only matters with more than one instance or heavy queue use; a single instance runs correctly without Redis.
 
 ---
 
 ### TD-024: Admin password change
-**Status:** Not done — must fix before real users  
-**Status:** The repository scripts no longer assign or print default admin credentials. `create-admin.js` now creates accounts only on a local development database with explicit unique passwords and refuses to change existing accounts.
+**Status:** Code side done; one deployment action remains (below).  
+**What was done:** The repository scripts no longer assign or print default admin credentials. `create-admin.js` now creates accounts only on a local development database with explicit unique passwords and refuses to change existing accounts.
 
 **Deployment action:** Provision or reset a production admin through the hosting provider's secure database/authentication procedure. Never run local development account bootstrap scripts against hosted databases.
 

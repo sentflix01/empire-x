@@ -1,8 +1,9 @@
 # Nodbusiness — Database Strategy
 
 > How the database evolves from a single instance to a globally distributed system.
-> **Last updated:** September 2026
-> **Provider:** Supabase (PostgreSQL 16) — free tier with Supavisor pooler
+> **Last updated:** 2026-12-05
+> **Status:** "Current State" and "Connection URL Strategy" describe production today; Stage 2+ sections are plans.
+> **Provider:** Supabase (managed PostgreSQL; check the version in the dashboard — local Docker and CI use 16) — free tier with Supavisor pooler
 
 ---
 
@@ -32,13 +33,14 @@
 ## Current State
 
 ```
-Single PostgreSQL 16 instance (Supabase)
+Single PostgreSQL instance (Supabase)
 ├── All reads + writes on one node
-├── 28+ migrations applied
+├── 91 migration files (migrate.js … migrate92.js; no migrate52.js)
 ├── 50+ tables
 ├── Supavisor connection pooler (built-in, free)
-│   ├── App connection:       port 6543 (transaction mode)
-│   └── Migrations / pg_dump: port 5432 (direct)
+│   ├── App connection: port 6543 (transaction mode)
+│   ├── CI migrations: port 5432 session connection (GitHub secret DATABASE_URL)
+│   └── pg_dump backups: BACKUP_DATABASE_URL if set (use the direct 5432 URL), else DATABASE_URL
 ├── Free tier: 500 MB storage, 5 GB/month egress
 └── Keep-alive: backend pings every 4 min + GitHub Actions cron every 5 days
 ```
@@ -52,8 +54,8 @@ Supabase provides two connection strings. Use the correct one for each context:
 | Context | URL Type | Port | Notes |
 |---|---|---|---|
 | **Live application** (Render env var `DATABASE_URL`) | Supavisor pooler | **6543** | Transaction mode — efficient connection reuse |
-| **Migrations** (`db/migrate-all.js`) | Direct connection | **5432** | DDL requires direct — pooler blocks schema changes |
-| **pg_dump backups** (`scripts/backup-database.js`) | Direct connection | **5432** | Backup tools require direct connection |
+| **Migrations** (`db/migrate-all.js`, `deploy.yml`) | `DATABASE_URL` set to a session connection (direct `db.<ref>.supabase.co:5432` or the pooler's session mode on 5432): `db/migrate-all.js` holds a session-level `pg_advisory_lock`, which the 6543 transaction pooler does not keep. **Owner action:** confirm the GitHub `DATABASE_URL` secret uses port 5432 | **5432** | No code reads `DATABASE_DIRECT_URL`; pass the 5432 URL as `DATABASE_URL` when running migrations |
+| **pg_dump backups** (`scripts/backup-database.js`) | `BACKUP_DATABASE_URL`, falling back to `DATABASE_URL` | **5432** recommended | The script rewrites a Supabase pooler URL to the direct `db.<ref>.supabase.co:5432` host itself |
 
 Both URLs available at: **Supabase → Project Settings → Database → Connection string**
 
@@ -61,31 +63,18 @@ Both URLs available at: **Supabase → Project Settings → Database → Connect
 # Application (pooler) — add ?pgbouncer=true for prepared statements compatibility
 DATABASE_URL=postgresql://postgres.REF:[PASS]@aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require
 
-# Migrations + backups (direct)
-DATABASE_DIRECT_URL=postgresql://postgres.REF:[PASS]@db.REF.supabase.co:5432/postgres?sslmode=require&channel_binding=require
+# Backups (direct) — read by scripts/backup-database.js
+BACKUP_DATABASE_URL=postgresql://postgres.REF:[PASS]@db.REF.supabase.co:5432/postgres?sslmode=require&channel_binding=require
 ```
 
 ---
 
 ## Migration History
 
-| Migration | What it adds |
-|---|---|
-| `migrate.js` | Core tables: users, user_profiles, posts, businesses, showrooms, products, orders, tasks, conversations, messages, notifications, follows, likes, comments |
-| `migrate2.js` | Social + commerce: stories, reviews, saves, reports, blocks, wallets, events, jobs, courses, loyalty_points, push_subscriptions, referrals |
-| `migrate3.js` | Features: hashtags, polls, coupons, Telegram columns, lat/lng location, commissions |
-| `migrate4.js` | Shopping: cart_items, wishlists |
-| `migrate5.js` | Advanced commerce: product_variants, return_requests, delivery_updates, price_alerts |
-| `migrate6.js–11.js` | Post types, profile fixes, performance indexes, Chapa, showroom external APIs |
-| `migrate12.js–19.js` | Feature additions |
-| `migrate20.js` | Stripe: webhook_events, stripe_payment_intent_id, payment_failed status |
-| `migrate21.js–23.js` | More features |
-| `migrate24.js` | Repair comment_count on posts |
-| `migrate25.js` | Backfill users.full_name from profiles |
-| `migrate26.js` | Chat performance indexes (GIN on conversations, messages) |
-| `migrate27.js` | parent_id on comments (threaded replies) |
-| `migrate28.js` | is_banned, ban_reason, banned_at on users |
-| Future | Subscription tiers, business webhooks, API keys, Mewacho tables |
+The full, per-file table lives in [backend/DATABASE.md](../backend/DATABASE.md#migration-files)
+(91 files; subscription tiers, business webhooks and API keys have shipped).
+Rather than keep a second copy here, read that table or the header comment of
+each `backend/db/migrateN.js`.
 
 ---
 

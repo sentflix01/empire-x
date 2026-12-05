@@ -2,6 +2,7 @@
 
 > Layered security at every level: network, application, database, and human.
 > **Last updated:** 2026-12-05
+> **Status:** Current controls plus a prioritised list of open work.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage
 
 ---
@@ -70,19 +71,20 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 | External API credential encryption | `routes/externalSources.ts` | AES-256-GCM, key from `EXTERNAL_API_ENCRYPTION_KEY` |
 | Two-factor sign-in (TOTP) | `routes/mfa.ts` | Optional for users, enforceable for admins (`ADMIN_MFA_REQUIRED`) |
 | HttpOnly refresh cookie, in-memory access token | `routes/auth.ts`, `frontend-next/lib/api/client.ts` | Access token never stored in JS-readable storage (TD-014) |
-| Audit log | `lib/auditLogger.ts`, `audit_logs` table | Records admin and money-related actions |
+| Audit log (partial) | `lib/auditLogger.ts`, `audit_logs` table | Written from `routes/orders.ts` and `routes/wallet.ts` only; admin, subscription and direct-order actions not yet covered (TD-012) |
 
 ### ❌ Not Yet Implemented (Prioritized)
 
 | Control | Priority | Effort | When |
 |---|---|---|---|
-| Sentry error monitoring | 🔴 Critical | 30 min | This week |
-| VAPID keys (push security) | 🔴 Critical | 30 min | This week |
+| Confirm VAPID keys are set in Render (push is disabled without them) | 🟡 High | 15 min | Before launch |
+| Redis TLS certificate verification on by default (`lib/redis.ts`) | 🟡 High | 1 hour | Before relying on Redis in production |
+| Malware scanning of uploads | 🟢 Medium | 1–2 days | Before public uploads at scale |
 | DDoS protection / WAF in front of the API | 🟡 High | 1–2 days | Before marketing launch — today only Render's built-in edge protection; no Cloudflare proxy |
 | Shared global rate limit | 🟢 Medium | 1 hour | Before running >1 instance (`RATE_LIMIT_STORE=all` + Redis) |
 | OWASP dependency audit | 🟡 High | 1 hour | Monthly (CI already has `npm audit --audit-level=high`) |
 | Penetration testing | 🟡 High | $5–20K | Before 50K users |
-| CSRF protection | 🟢 Medium | 1 day | Month 2 |
+| CSRF: Origin check on the cookie routes `/api/auth/refresh` and `/logout` (other routes need a Bearer header) | 🟢 Medium | 1 day | Month 2 |
 
 ---
 
@@ -120,10 +122,10 @@ Render manages network isolation automatically. No VM firewall configuration is 
 // bcrypt with cost factor 12 — already implemented in routes/auth.ts
 const hash = await bcrypt.hash(password, 12);
 
-// Minimum requirements enforced on both frontend + backend:
-// - 8+ characters
-// - At least one uppercase letter
-// - At least one number
+// Policy (backend/lib/passwordPolicy.ts), checked on the backend:
+// - 8 to 128 characters
+// - not one of ~18,000 common passwords (data/common-passwords.txt)
+// - no uppercase/number composition rules (NIST SP 800-63B style)
 ```
 
 ---
@@ -243,14 +245,11 @@ Rule 4: Allow Stripe webhook IPs only for /api/orders/webhook
 ```javascript
 // Current validation in middleware/upload.ts:
 
-const ALLOWED_MIME_TYPES = new Set([
-  'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif',
-  'video/mp4', 'video/webm',
-]);
-
-// Validates MIME from actual content (not just extension)
-// Sharp strips EXIF data (removes GPS coordinates from photos)
-// Files stored on R2, NOT served from the backend's filesystem
+// backend/middleware/upload.ts — extension + MIME allowlist:
+// JPEG, PNG, GIF, WebP, AVIF, HEIC, PDF, MP4, WebM, MOV (no SVG)
+// Content signature (magic bytes) must match, else 415 MAGIC_BYTE_MISMATCH
+// MAX_FILE_SIZE_MB (default 10)
+// Files go to Supabase Storage (R2, then local disk, only as fallbacks)
 // No executable files can be uploaded (no .php, .js, .sh, etc.)
 ```
 
@@ -318,7 +317,7 @@ Pages render per request so each response gets its own nonce (audit F-016, 6 Nov
 
 ```bash
 # OWASP ZAP automated scan:
-docker run -t owasp/zap2docker-stable zap-baseline.py \
+docker run -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
   -t https://api.yourdomain.com \
   -r zap-report.html
 ```
@@ -346,10 +345,12 @@ Hire a professional penetration testing firm:
 ```
 1. Rotate JWT_SECRET in Render → all sessions invalidated (< 3 min)
 2. Change Supabase database password → update DATABASE_URL in Render
-3. Enable Cloudflare Under Attack Mode
+3. Block abusive traffic at the hosts (Render/Vercel); there is no Cloudflare proxy today
 4. Download Render service logs
 5. Preserve evidence → investigate
-6. Notify affected users + INSA within 72 hours (GDPR/local requirement)
+6. Notify the data-protection authority within 72 hours and affected users without undue delay
+   (Ethiopia: Personal Data Protection Proclamation No. 1321/2024, Arts. 26–27; GDPR Art. 33–34
+   for EU users) — see compliance/ETHIOPIA_DATA_PROTECTION.md and compliance/DATA_GOVERNANCE.md
 ```
 
 ### Responsible Disclosure Policy

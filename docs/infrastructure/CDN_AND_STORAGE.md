@@ -2,6 +2,7 @@
 
 > How user uploads are stored, served, and optimized across the globe.
 > Last updated: 2026-12-05
+> **Status:** Current — describes production storage (Supabase Storage first; R2 and local disk as fallbacks).
 
 ---
 

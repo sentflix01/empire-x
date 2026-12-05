@@ -3,6 +3,7 @@
 > Exactly what changes to infrastructure at each user milestone.
 > Each stage builds on the previous — don't skip stages.
 > **Last updated:** 2026-12-05
+> **Status:** Plan. Stage 1 matches production; later stages are proposals.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2
 >
 > **Note:** This scaling plan was originally written for Oracle Cloud + Coolify. The current stack is Render + Vercel. References to Oracle VM, Coolify, and Hetzner in later stages describe future migration paths when Render's capacity is exceeded — not the current setup.
@@ -137,7 +138,7 @@ Priority: 🟡 HIGH
     ORDER BY seq_scan DESC;
 ```
 
-### Backend (Oracle VM)
+### Backend (Render)
 
 ```
 [ ] Monitor Render service memory and CPU
@@ -148,7 +149,8 @@ Priority: 🟡 HIGH
     If Redis is configured and workers are not starting, check REDIS_URL TLS format
 
 [ ] Tune rate limiting if legitimate users are being blocked
-    Current: 500 req/15min general, 20 req/15min auth
+    Current: 500 req/15min general (in memory per instance), 20 req/15min login/register/google/mfa,
+    10 for login-code, demo, OTP and password routes (shared in Redis when REDIS_URL is set)
     Monitor: Render logs for HTTP 429 responses
 ```
 
@@ -165,22 +167,19 @@ Priority: 🟡 HIGH
     Cost: ~$0.20/100K over the 500K free baseline
 ```
 
-### Frontend (Cloudflare Pages)
+### Frontend (Vercel)
 
 ```
-[ ] No action needed — Cloudflare Pages scales automatically
-    Unlimited bandwidth, 335+ PoPs, Nairobi PoP for Ethiopia
-    
-[ ] Add Cloudflare Web Analytics (free)
-    Cloudflare → Analytics → Web Analytics → Add site
-    No JavaScript performance impact (edge-based analytics)
+[ ] Watch Vercel Hobby usage (bandwidth, function invocations) in the Vercel dashboard
+[ ] Move to Vercel Pro ($20/month) before commercial use (Hobby terms)
+[ ] Optional: Vercel Web Analytics or Speed Insights
 ```
 
 ---
 
 ## Stage 2 → Stage 3: Growth (10,000 → 100,000 users)
 
-**Trigger:** Oracle VM CPU > 60% sustained OR Supabase approaching compute limits
+**Trigger:** Render instance CPU > 60% or memory > 80% sustained on the largest sensible plan, OR Supabase approaching compute limits
 
 ### Backend — Adding a Second Instance
 
@@ -188,20 +187,14 @@ Priority: 🟡 HIGH
 [ ] Provision Hetzner CAX21 (€8/month, 4 vCPU ARM, 8 GB RAM) — for scale beyond Render
     Deploy backend to Hetzner (same GitHub repo, same env vars)
 
-[ ] Configure Socket.IO Redis adapter (REQUIRED before running 2+ instances)
-    backend/socket.ts — already has the commented pattern:
-
-    const { createAdapter } = require('@socket.io/redis-adapter');
-    const { createClient } = require('redis');
-    const pubClient = createClient({ url: process.env.REDIS_URL });
-    const subClient = pubClient.duplicate();
-    await Promise.all([pubClient.connect(), subClient.connect()]);
-    io.adapter(createAdapter(pubClient, subClient));
-
-    Uses Upstash Redis — no additional service needed
+[ ] Make sure REDIS_URL is set on every instance (REQUIRED before running 2+ instances)
+    The Socket.IO Redis adapter is already live code (backend/socket.ts, @socket.io/redis-adapter
+    + ioredis); it attaches automatically when REDIS_URL is set and logs
+    "Socket.IO Redis adapter attached — multi-instance scaling enabled".
+    Also set RATE_LIMIT_STORE=all so the global limiter is shared.
 
 [ ] Set up Cloudflare Load Balancer ($5/month)
-    Routes: api.nodbusiness.app → Oracle VM (primary) + Hetzner (secondary)
+    Routes: api.nodbusiness.app → Render (primary) + Hetzner (secondary)
     Health check: GET /health every 30 seconds
     Failover: automatic if primary returns non-200 3× in a row
 ```
@@ -262,9 +255,9 @@ Priority: 🟡 HIGH
     Add to Cloudflare Load Balancer with geo-routing rules
 
 [ ] Add Cloudflare Load Balancer Geographic Routing ($5/month)
-    Africa region → Oracle VM Johannesburg
+    Africa region → the Africa-nearest instance (to be chosen; Oracle Johannesburg was never built)
     Europe region → Hetzner Helsinki
-    Default → Oracle VM Johannesburg
+    Default → Render (Frankfurt)
     
 [ ] Supabase: add EU read replica for European instances
 ```

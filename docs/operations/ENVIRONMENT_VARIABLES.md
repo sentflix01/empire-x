@@ -25,7 +25,6 @@ Set at: Render → nodbusiness-backend → Environment
 | `DATABASE_URL` | `postgresql://postgres.REF:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require` | ✅ Yes | Supabase **pooler** URL (port 6543, transaction mode). App will not start without this. |
 | `BACKUP_DATABASE_URL` | Same pooler URL | No | Used by backup script for `pg_dump`. Script converts pooler → direct automatically. |
 | `DB_POOL_MAX` | `5` | No | Max DB connections in pool. Default 5. |
-| `DB_POOL_MIN` | `0` | No | Min idle connections. Default 0. |
 | `DB_CONNECTION_TIMEOUT_MS` | `15000` | No | Connection timeout in ms. Default 15000. |
 | `DB_SSL_CA_FILE` | `certs/prod-ca-2021.crt` locally; `/app/certs/prod-ca-2021.crt` on Render | Yes for Supabase | Supabase root CA is included in the backend image and used to verify the database certificate and hostname. |
 | `BACKUP_FORCE_IPV4` | `true` | No | Forces IPv4 for backup connections. Required on Render free tier. |
@@ -43,7 +42,6 @@ Set at: Render → nodbusiness-backend → Environment
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
 | `GOOGLE_CLIENT_ID` | `<project-number>-...apps.googleusercontent.com` | ✅ Yes (production) | Must be the active Web application OAuth client ID and exactly match `NEXT_PUBLIC_GOOGLE_CLIENT_ID`. |
-| `GOOGLE_CLIENT_SECRET` | `GOCSPX-...` | No | Not used by this backend for token verification — only Client ID needed. |
 
 ### CORS / Frontend
 
@@ -71,7 +69,7 @@ checked 2026-12-04). Check `/health` rather than this page for the live value.
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
 | `RESEND_API_KEY` | `re_...` | No* | *One of Resend or SMTP is required in production. A placeholder value makes every send fail. |
-| `EMAIL_FROM` | `Nodbusiness <onboarding@resend.dev>` | No | Sender address. Change to `noreply@nodbusiness.app` when custom domain is added. |
+| `EMAIL_FROM` | `Nodbusiness <no-reply@your-domain>` | No | Sender address; must be allowed by the live provider (SMTP account or a Resend-verified domain). |
 
 #### SMTP (live provider in production)
 
@@ -89,9 +87,7 @@ checked 2026-12-04). Check `/health` rather than this page for the live value.
 |---|---|---|---|
 | `REDIS_URL` | `rediss://default:TOKEN@<your-db>.upstash.io:6379` | No* | *Optional. Without Redis the app still works: rate limiters count in memory per instance; token revocation falls back to Postgres (`auth_security_state`, migrate60); BullMQ jobs run synchronously in-process; Socket.IO has no cross-instance adapter; feature-flag overrides and the user cache are per instance. |
 | `RATE_LIMIT_STORE` | `auth` | No | Which rate limiters share counts through Redis across instances: `auth` (default: sign-in, sign-up, password, MFA, coupon limiters), `all` (also the global `/api` limiter; one Redis command per API request), `memory` (none). Without Redis every limiter counts per instance. |
-| `REDIS_TLS_REJECT_UNAUTHORIZED` | `true` or `false` | No | For `rediss://` URLs in `lib/redis.ts`, certificate verification is **on only when this is exactly `true`** (unset = not verified). Set it to `true` for Upstash, which has valid certificates. |
-| `UPSTASH_REDIS_REST_URL` | `https://<your-db>.upstash.io` | No | Upstash REST API URL. Not used by the backend directly (only used if you use Upstash REST client). |
-| `UPSTASH_REDIS_REST_TOKEN` | Token string | No | Not used by backend directly. |
+| `REDIS_TLS_REJECT_UNAUTHORIZED` | `true` or `false` | No | For `rediss://` URLs in `lib/redis.ts`, certificate verification is **on only when this is exactly `true`** (unset = not verified). **Production: set it to `true`.** Leaving it unset encrypts traffic but does not authenticate the server, so a network attacker could impersonate Redis. Upstash has valid certificates. The Socket.IO adapter (`socket.ts`) verifies unless this is `false`. |
 
 ### File Storage
 
@@ -99,7 +95,6 @@ checked 2026-12-04). Check `/health` rather than this page for the live value.
 |---|---|---|---|
 | `SUPABASE_URL` | `https://your-project-ref.supabase.co` | ✅ Yes* | *Required for cloud storage. App **exits with process.exit(1)** in production if neither Supabase nor R2 is configured. |
 | `SUPABASE_API_URL` | Same as `SUPABASE_URL` | No | Alias. |
-| `STORAGE_SUPABASE_URL` | Same as `SUPABASE_URL` | No | Another alias used internally. |
 | `SUPABASE_STORAGE_KEY` | `sb_secret_...` (recommended) or legacy `eyJ...` service_role JWT | ✅ Yes* | Use a server-only Secret API key from Supabase → Settings → API Keys. The backend supports the new `sb_secret_...` format and legacy service_role JWT during migration. Never use the publishable/anon key here. |
 | `SUPABASE_BUCKET` | `uploads` | ✅ Yes* | Storage bucket name. Auto-created at startup if missing. |
 | `DEMO_SUPABASE_URL` | `https://<demo-project-ref>.supabase.co` | Required when Demo is enabled | Supabase project URL for the separate Demo Storage project. Must differ from the Real project's URL. |
@@ -139,19 +134,18 @@ checked 2026-12-04). Check `/health` rather than this page for the live value.
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `CHAPA_SECRET_KEY` | `CHASECK_test_...` or `CHASECK_live_...` | No | Ethiopian payment gateway. Feature flag `FF_CHAPA_PAYMENTS=true`. |
-| `STRIPE_SECRET_KEY` | `sk_test_...` or `sk_live_...` | No | Currently set to `FF_STRIPE_PAYMENTS=false`. Add key when ready. |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_...` | No | Required to verify Stripe webhook signatures. |
+| `CHAPA_SECRET_KEY` | `CHASECK_test_...` or `CHASECK_live_...` | No | ETB **plan billing** only (`/api/subscriptions/checkout`). Customer orders are paid directly to sellers. Flag `FF_CHAPA_PAYMENTS=true`. |
+| `STRIPE_SECRET_KEY` | `sk_test_...` or `sk_live_...` | No | USD **plan billing** only (`/api/subscriptions/create`). `render.yaml` sets `FF_STRIPE_PAYMENTS=true`; without a key USD plans show as unavailable. |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_...` | No | **Retired use:** read only by the order-checkout webhook in `routes/orders.ts`; order checkout returns 410 since 2026-10-16. Not needed for plan billing. |
 | `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` | `whsec_...` | No | Separate signing secret for subscription lifecycle events. |
-| `STRIPE_CURRENCY` | `usd` | No | Default `usd`. Set `etb` for Ethiopian Birr (falls back to USD if rejected). |
-| `STRIPE_ETB_TO_USD_RATE` | `0.008` | No | ETB to USD conversion rate for display. |
+| `STRIPE_CURRENCY` | `usd` | No | **Retired use:** read only by the retired order-checkout and wallet top-up code (`routes/orders.ts`, `routes/wallet.ts`). |
+| `STRIPE_ETB_TO_USD_RATE` | `0.008` | No | **Retired use:** same retired code paths as `STRIPE_CURRENCY`. |
 | `STRIPE_PRICE_NORMAL_MONTHLY_ETB` | `price_...` | No | Monthly recurring Price for Normal (ETB 100). |
 | `STRIPE_PRICE_NORMAL_MONTHLY_USD` | `price_...` | No | Monthly recurring Price for Normal (USD $1). |
 | `STRIPE_PRICE_PREMIUM_MONTHLY_ETB` | `price_...` | No | Monthly recurring Price for Premium (ETB 500). |
 | `STRIPE_PRICE_PREMIUM_MONTHLY_USD` | `price_...` | No | Monthly recurring Price for Premium (USD $5). |
 | `STRIPE_PRICE_PRO_MONTHLY_ETB` | `price_...` | No | Monthly recurring Price for Pro (ETB 1,000). |
 | `STRIPE_PRICE_PRO_MONTHLY_USD` | `price_...` | No | Monthly recurring Price for Pro (USD $10). |
-| `COMMISSION_RATE` | e.g. `0.05` | No | Platform commission rate (decimal). |
 
 Subscription billing uses the six currency-specific Price IDs above; it does
 not convert between currencies or fall back to the legacy unscoped subscription
@@ -164,7 +158,7 @@ and monthly interval before checkout.
 |---|---|---|---|
 | `VAPID_PUBLIC_KEY` | `BKe52mPRC_...` (base64url, no `=`) | No | VAPID public key for web push. Generate once and keep forever. |
 | `VAPID_PRIVATE_KEY` | `F7tNIcaoas...` | No | Keep secret. Never expose to frontend. |
-| `VAPID_EMAIL` | `mailto:admin@empirex.app` | No | Contact email for push service providers. |
+| `VAPID_SUBJECT` | `mailto:support@nodbusiness.app` | No | Contact for push services (`routes/push.ts`). Default `mailto:support@nodbusiness.app`. The frontend gets the public key from the backend, so no `NEXT_PUBLIC_` VAPID variable is needed. |
 
 ### Observability
 
@@ -207,8 +201,8 @@ and monthly interval before checkout.
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | For deploy failure alerts and admin notifications. |
-| `TELEGRAM_CHAT_ID` | Numeric ID | No | Your Telegram chat ID. |
+| `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | Backend: Telegram bot for per-user notifications (`routes/telegram.ts`; chat IDs are stored per user in `users.telegram_chat_id`). Also a **GitHub secret** for deploy-failure alerts in `deploy.yml`. |
+| `TELEGRAM_CHAT_ID` | Numeric ID | No | **GitHub secret only** (deploy-failure alerts in `deploy.yml`); the backend does not read it. |
 
 ---
 
@@ -252,7 +246,6 @@ Set at: Vercel → nodbusiness project → Settings → Environment Variables
 | `NEXT_PUBLIC_API_BASE_URL` | `https://nodbusiness-backend-9psf.onrender.com` | All | ✅ Yes | Backend API URL. Baked into JS bundle at build time. Must redeploy after changing. |
 | `NEXT_PUBLIC_APP_URL` | `https://nodbusiness.vercel.app` | Production | ✅ Yes | Public app URL for SEO metadata. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<project-number>-...apps.googleusercontent.com` | All | ✅ Yes | Same active Web client ID as backend; embedded at frontend build time and used to open Google's OAuth flow. |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | `BKe52mPRC_...` | All | No | Web push subscription public key. |
 | `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Environment name on events; defaults to `NODE_ENV`. |
 | `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Share of page loads traced (0–1). Default 0.1 in production, 0 elsewhere. Has no effect unless `SENTRY_ENABLE_TRACING=true` at build time. |
@@ -261,9 +254,6 @@ Set at: Vercel → nodbusiness project → Settings → Environment Variables
 | `SENTRY_ENABLE_TRACING` | `true` | Build | No | Keeps performance tracing in the browser bundle (about 20 KB gzipped). Off by default: errors only. |
 | `SENTRY_AUTH_TOKEN` | *(secret)* | Build | No | Uploads source maps at build time, then deletes them from the build. Set only in Vercel; never commit. Needs `SENTRY_ORG` and `SENTRY_PROJECT`. Without it the build skips the upload. |
 | `SENTRY_ORG` / `SENTRY_PROJECT` | `my-org` / `nodbusiness-web` | Build | No | Sentry organisation and project slugs for the source map upload. |
-| `NEXT_PUBLIC_APP_VERSION` | `1.0.0` | All | No | Shown in Sentry releases. |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | `pk_test_...` or `pk_live_...` | All | No | Required when `FF_STRIPE_PAYMENTS=true`. |
-| `NEXT_PUBLIC_CHAPA_PUBLIC_KEY` | `CHAPUBK_...` | All | No | Chapa public key for frontend. |
 
 ---
 
@@ -324,3 +314,16 @@ For feature flags, priority order is:
 - Configure the OAuth Web client with each exact frontend origin under **Authorized JavaScript origins** and each callback URL (`<origin>/auth/google/callback`) under **Authorized redirect URIs**. A Google `401 invalid_client` / “OAuth client was not found” means the submitted client ID is not an active OAuth client; origins alone cannot repair a missing or deleted client.
 - Local `.env.local` and Vercel's `NEXT_PUBLIC_GOOGLE_CLIENT_ID` must use the same active client ID as the backend's `GOOGLE_CLIENT_ID`. Restart the local Next.js server or rebuild/redeploy Vercel after changing the frontend value.
 - Rotating `JWT_SECRET` instantly invalidates ALL active sessions for all users.
+
+---
+
+## Removed: variables no code reads (2026-12-05)
+
+These were documented earlier but nothing in `backend/`, `frontend-next/` or the
+workflows reads them, so setting them has no effect. Remove them from Render and
+Vercel if present: `DB_POOL_MIN`, `GOOGLE_CLIENT_SECRET`, `UPSTASH_REDIS_REST_URL`,
+`UPSTASH_REDIS_REST_TOKEN`, `STORAGE_SUPABASE_URL`, `COMMISSION_RATE`,
+`VAPID_EMAIL` (the code reads `VAPID_SUBJECT`),
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_APP_VERSION`,
+`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (CI sets a placeholder; no code reads it) and
+`NEXT_PUBLIC_CHAPA_PUBLIC_KEY`.

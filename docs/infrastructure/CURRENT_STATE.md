@@ -89,7 +89,7 @@
 | Migrations | `migrate.js` through `migrate92.js`, run in numeric order by `db/migrate-all.js` (ledger table `migration_ledger`) |
 | Storage bucket | `uploads` (public) |
 | Connection (app) | Pooler port 6543 (transaction mode) |
-| Connection (migrations) | Pooler port 6543 |
+| Connection (migrations) | Must be a port-5432 session connection (`migrate-all.js` uses a session advisory lock); confirm the GitHub `DATABASE_URL` secret |
 | SSL | Required (`sslmode=require`) |
 | IPv4 | `BACKUP_FORCE_IPV4=true` + `dns.setDefaultResultOrder('ipv4first')` in pool.ts |
 

@@ -23,16 +23,18 @@
 
 ---
 
-## Current Monitoring Setup
+## Current Monitoring Setup (production today)
 
 | Pillar | Tool | Status | Coverage |
 |---|---|---|---|
-| Metrics | Coolify built-in | ✅ Active | CPU, RAM, network — container level |
-| Logs | Pino → Coolify log viewer | ✅ Active | All backend events, structured JSON |
-| Traces | Sentry (needs DSN) | ❌ Not configured | Nothing yet |
-| Uptime / Alerts | Uptime Kuma (self-hosted) | ⚠️ Needs setup | Add monitors after Coolify install |
+| Metrics | Render dashboard | ✅ Active | CPU, RAM per service |
+| Logs | Pino → Render log stream | ✅ Active | All backend events, structured JSON (short retention on the free plan) |
+| Errors | Sentry | ✅ Configured per CURRENT_STATE.md (`SENTRY_DSN`) | Exceptions; check the DSN is set in Render and Vercel |
+| Uptime / Alerts | UptimeRobot (5 min, email) + cron-job.org keep-alive | ✅ Active | `/health` only |
 
-**Gap:** Sentry DSN not yet set. No alert fires on downtime. Fix both before launch.
+The sections below describe the **proposed** self-hosted stack (Uptime Kuma,
+Coolify metrics) and are not deployed. See [operations/MONITORING.md](../operations/MONITORING.md)
+for the current procedures.
 
 ---
 
@@ -80,8 +82,8 @@ Chat ID: <your TELEGRAM_CHAT_ID>
 # Create project: Nodbusiness Backend (Node.js)
 # Create project: Nodbusiness Frontend (Next.js)
 # Set DSNs:
-#   SENTRY_DSN → Coolify env vars
-#   NEXT_PUBLIC_SENTRY_DSN → Cloudflare Pages env vars
+#   SENTRY_DSN → Render environment variables
+#   NEXT_PUBLIC_SENTRY_DSN → Vercel environment variables
 ```
 
 **What Sentry captures automatically (already integrated in `lib/sentry.ts`):**

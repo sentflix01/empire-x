@@ -165,7 +165,7 @@ Source maps are uploaded only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
 | Log message | Meaning | Action |
 |---|---|---|
 | `Redis connected` | Redis working | Good ✅ |
-| `Redis quota exceeded` | Upstash 500K/day limit hit | Reset Upstash stats or wait for midnight UTC reset |
+| `Redis quota exceeded` | Upstash free quota used up (500K commands/month per the code comments; confirm in the console) | Upgrade to pay-as-you-go or wait for the reset |
 | `ioredis unavailable — using no-op stub` | REDIS_URL wrong or Redis down | Check REDIS_URL env var |
 | `☁️ Supabase Storage bucket "uploads" ready` | Storage working | Good ✅ |
 | `backup: FAILED` | pg_dump failed | Check BACKUP_DATABASE_URL (needs direct connection, not pooler) |
@@ -259,4 +259,4 @@ Set these up before real users arrive:
 
 - **No structured log aggregation yet** — logs live in Render's built-in log viewer (7 day retention on free tier). When ready for production, add Render Log Drain → Papertrail or Logtail.
 - **No APM yet** — Sentry performance monitoring is configured but not fully instrumented. Add `@sentry/profiling-node` for production APM.
-- **Upstash free tier quota** — at 500K commands/day, a busy day can hit the limit. The app degrades gracefully (falls back to in-memory) but Redis features are lost. Monitor the Upstash dashboard and upgrade if needed.
+- **Upstash free tier quota** — when Redis stops answering, BullMQ jobs run in-process, the sensitive auth rate limiters fall back to per-instance memory counts (the global limiter already counts in memory), token revocation falls back to Postgres (`auth_security_state`) and the Socket.IO adapter stops sharing rooms across instances. Monitor the Upstash dashboard and upgrade if needed.

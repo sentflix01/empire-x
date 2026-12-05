@@ -10,34 +10,43 @@
 Every push to `main` triggers the full deploy pipeline automatically:
 
 ```
-Push to main
+Merge a PR into main
     │
     ▼
-GitHub Actions: Nodbusiness CI
-    ├── Typecheck (tsc --noEmit)
-    ├── Tests (308 unit + integration tests)
-    ├── Lint (ESLint)
-    ├── Build (next build)
-    └── Security audit (npm audit --audit-level=high)
+GitHub Actions: Nodbusiness CI (ci.yml)
+    ├── Backend: typecheck, migrations + test:db, Jest
+    ├── Frontend: lint, typecheck, build, check:css, Vitest
+    ├── Playwright e2e
+    ├── Docs freshness
+    └── Security audit (fails on high/critical advisories)
     │
     ▼ (only if CI passes)
-GitHub Actions: Nodbusiness Deploy
-    ├── Run DB migrations → Supabase
-    ├── Deploy backend → Render (via deploy hook)
-    ├── Deploy frontend → Vercel (only if frontend-next/ changed)
-    └── Health check (GET /health + frontend URL)
+    ├── Nodbusiness Deploy (deploy.yml)
+    │     ├── Run DB migrations → Supabase
+    │     ├── Deploy backend → Render (via deploy hook)
+    │     ├── Deploy frontend → Vercel (only if frontend-next/ changed)
+    │     └── Health check (GET /health + frontend URL)
+    └── Docs sync (docs-sync.yml) — regenerates generated docs
 ```
+
+Other workflows: `scheduled-jobs.yml` (every 15 min, calls the backend's internal job
+endpoint), `supabase-keepalive.yml` (every 5 days), `e2e-messaging.yml` (PRs touching chat),
+`db-migrate-to-supabase.yml` (manual). Details: [CI_CD_PIPELINE.md](../infrastructure/CI_CD_PIPELINE.md).
 
 ---
 
 ## Automatic Deploy (Normal Flow)
 
-**You don't need to do anything.** Just push to `main`:
+Work on a branch and open a pull request; `main` changes only through merged PRs
+(see [CONTRIBUTING.md](../../CONTRIBUTING.md)). Stage files by name so an untracked `.env`
+can never be committed:
 
 ```bash
-git add .
-git commit -m "your commit message"
-git push origin main
+git switch -c feat/short-description
+git add path/to/changed-file.ts path/to/other-file.md
+git commit -m "feat: describe the change"
+git push -u origin feat/short-description
+# open a PR; the deploy starts when it is merged into main
 ```
 
 Watch progress: `https://github.com/sentflix01/empire-x/actions`
@@ -188,8 +197,14 @@ In Google Cloud Console → your OAuth 2.0 client:
 
 ### Step 7 — Keep-alive
 
-- cron-job.org: ping `/health` every 1 minute
-- UptimeRobot: monitor `/health` every 5 minutes
+Render's free plan sleeps after 15 minutes without inbound requests.
+
+- **Supported mechanism:** an external ping of `/health` more often than every
+  15 minutes. Production uses cron-job.org (every 1 minute; every 5–10 minutes is enough).
+- **Monitoring, not keep-alive:** UptimeRobot checks `/health` every 5 minutes and emails on downtime.
+- **Not to rely on:** the backend's own self-ping (`index.ts`, every 10 minutes) reaches the public
+  URL only when `API_URL` or `BACKEND_URL` is set, and `scheduled-jobs.yml` runs every 15 minutes,
+  which is not quite often enough on its own and is often delayed by GitHub.
 
 ---
 
@@ -223,14 +238,15 @@ Expected response:
     "database": "connected",
     "redis": "connected",
     "ai": "gemini",
-    "email": "resend",
+    "email": "smtp",
     "storage": "supabase"
   }
 }
 ```
 
 If `database` is not `connected` — check `DATABASE_URL` in Render env vars.
-If `redis` is not `connected` — check `REDIS_URL` (may be Upstash daily quota exceeded).
+If `redis` is not `connected` — check `REDIS_URL` (Redis is optional; the Upstash quota may be used up).
+If `email` is `misconfigured` — check the SMTP_* variables (or `RESEND_API_KEY`).
 If `storage` is `local` — Supabase storage vars are missing or wrong.
 
 ---
@@ -239,11 +255,11 @@ If `storage` is `local` — Supabase storage vars are missing or wrong.
 
 Before every production deploy to real users:
 
-- [ ] All tests passing (`npx jest --runInBand --forceExit`)
-- [ ] TypeScript clean (`npx tsc --noEmit`)
-- [ ] No high/critical npm vulnerabilities (`npm audit --audit-level=high`)
+- [ ] The PR passed every CI gate in [CONTRIBUTING.md](../../CONTRIBUTING.md): backend typecheck,
+      Jest and `test:db`; frontend lint, typecheck, Vitest, build and `check:css`; Playwright e2e
+- [ ] No high/critical npm vulnerabilities (CI "Security audit" job)
 - [ ] Health check returns `status: ok` after deploy
 - [ ] No errors in Render logs for first 2 minutes after deploy
-- [ ] Admin password changed from default
-- [ ] Feature flags set correctly (Stripe off until keys added)
+- [ ] Admin accounts provisioned with unique passwords (no default passwords exist)
+- [ ] Feature flags set correctly (`stripe_payments` / `chapa_payments` only with live keys set)
 - [ ] Google OAuth redirect URIs match the live URLs

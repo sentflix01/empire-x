@@ -1,6 +1,7 @@
 # Nodbusiness — CI/CD Pipeline
 
 > **Last updated:** November 27, 2026
+> **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
 
@@ -44,12 +45,13 @@ Push to main branch
 
 | Secret | Used by | Value |
 |---|---|---|
-| `DATABASE_URL` | `deploy.yml` migrate job | Supabase pooler URL (port 6543) |
+| `DATABASE_URL` | `deploy.yml` migrate job | Supabase session connection on port 5432 (direct or session pooler), not the 6543 transaction pooler: `migrate-all.js` holds a session advisory lock |
 | `DEMO_DATABASE_URL` | `deploy.yml` migrate job (Demo step) | Demo Supabase project Postgres URI, same value as on Render. Missing → Demo migrations skipped with a notice |
 | `RENDER_DEPLOY_HOOK_URL` | `deploy.yml` deploy-backend job | `https://api.render.com/deploy/srv-...?key=...` |
 | `VERCEL_TOKEN` | `deploy.yml` deploy-frontend job | Vercel personal access token |
-| `BACKEND_URL` | `deploy.yml` healthcheck job | `https://nodbusiness-backend-9psf.onrender.com` |
-| `FRONTEND_URL` | `deploy.yml` healthcheck job | `https://nodbusiness.vercel.app` |
+| `BACKEND_URL` | `deploy.yml` healthcheck job | `https://<backend-host>` (the Render service URL) |
+| `FRONTEND_URL` | `deploy.yml` healthcheck job | `https://<frontend-host>` (the Vercel production URL) |
+| `JOBS_SECRET` | `scheduled-jobs.yml` | Same 32+ character value as `JOBS_SECRET` on the backend |
 
 Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 
@@ -179,12 +181,27 @@ Useful for emergency migration runs outside the normal deploy cycle.
 ### Supabase Keep-Alive
 File: `.github/workflows/supabase-keepalive.yml`
 
-Runs every 6 hours via cron. Pings Supabase with `SELECT 1` to prevent the free tier project from pausing due to inactivity (Supabase pauses free projects after 1 week of no queries).
+Runs every 5 days (`0 8 */5 * *`) and on manual dispatch. Pings Supabase with `SELECT 1` to prevent the free tier project from pausing due to inactivity (Supabase pauses free projects after 1 week of no queries).
 
 ### Nodbusiness Docs Sync
 File: `.github/workflows/docs-sync.yml`
 
-Automatically keeps documentation in sync. Runs on doc changes.
+Runs after every completed "Nodbusiness CI" run on `main` (`workflow_run`). Regenerates the
+generated docs (API reference, docs freshness report) and commits them when they changed.
+
+### Scheduled Jobs
+File: `.github/workflows/scheduled-jobs.yml`
+
+Runs every 15 minutes (and on manual dispatch). Calls `POST /api/internal/jobs/:name` on the
+backend (direct-order expiry, subscription lifecycle and other jobs). Needs the `JOBS_SECRET`
+and `BACKEND_URL` secrets. Because the repository is private, each run counts against the
+2,000 free Actions minutes per month (see COST_BREAKDOWN.md).
+
+### E2E Messaging
+File: `.github/workflows/e2e-messaging.yml`
+
+Runs the Playwright messaging spec on pull requests to `main` that touch the chat views,
+`components/messaging/**`, `lib/messaging.ts`, `lib/socket.ts` or the spec itself, and on manual dispatch.
 
 ---
 
