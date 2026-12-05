@@ -47,8 +47,11 @@
 
 ## 2. Three-Layer Moderation Model
 
-### Layer 1 — Pre-Upload Filtering (automated, milliseconds)
-Runs before content is ever stored or displayed:
+### Layer 1 — Pre-Upload Filtering (planned — not implemented)
+
+> **Status (2026-12-05): planned — not implemented.** No CSAM hash matching (PhotoDNA/PDQ), image/nudity classifier, malware scan, keyword blocklist, NLP classifier or URL-safety check exists in the code. Uploads are checked only for type (MIME × extension), file signature and size (`backend/middleware/upload.ts`). Today moderation relies on **user reports and admin review** (`backend/routes/moderation.ts`). CSAM reports to NCMEC/law enforcement are made manually. Gap recorded in `docs/architecture/THREAT_MODEL.md` (file upload scanning).
+
+Planned design — would run before content is stored or displayed:
 
 ```
 Image content:
@@ -142,7 +145,7 @@ Decision Tree:
 
 ### Phase 1 (0–50,000 users): Founder-led
 - CEO or designated team member handles escalated reports
-- Automated Layer 1 handles most volume
+- User reports and admin review handle all volume (automated Layer 1 is not built)
 - Target: < 10 manual reviews per day
 - Tool: Simple internal admin panel in the Admin dashboard
 
@@ -249,7 +252,7 @@ Track these weekly:
 
 ---
 
-## 8. Tooling Requirements
+## 8. Tooling Requirements (none of the automated tools below is integrated yet)
 
 | Function | Tool / Approach |
 |---------|----------------|

@@ -291,16 +291,20 @@
 
 ## 11. Regulatory Compliance
 
+Status is tracked in one place: [`compliance/LEGAL_COMPLIANCE_CHECKLIST.md`](../compliance/LEGAL_COMPLIANCE_CHECKLIST.md).
+Corrected 2026-12-05: earlier "Compliant" entries had no evidence. No DPO is
+recorded, and there is no consent banner, technical age gate or sanctions
+screening.
+
 | Regulation | Status | Owner |
 |------------|--------|-------|
-| **Ethiopia Data Protection** | Compliant | DPO |
-| **Kenya Data Protection Act** | Compliant | DPO |
-| **Nigeria NDPR** | Compliant | DPO |
-| **GDPR (EU users)** | Compliant | DPO |
-| **PCI DSS SAQ-A** | Compliant (Stripe/Chapa) | Security |
-| **AML/KYC (Local)** | Compliant | T&S + Finance |
-| **Consumer Protection** | Compliant | Legal + T&S |
-
+| **Ethiopia Data Protection** | In progress — not assessed by counsel | Founder |
+| **Kenya Data Protection Act** | Not assessed | Founder |
+| **Nigeria NDPR** | Not assessed | Founder |
+| **GDPR (EU users)** | Gap assessment only (`compliance/GDPR_AUDIT.md`) | Founder |
+| **PCI DSS SAQ-A** | Not assessed (subscription checkout only; card data stays with Stripe/Chapa) | Security |
+| **AML/KYC (Local)** | Not assessed; scope for the non-custodial model to be confirmed by counsel | Founder |
+| **Consumer Protection** | Not assessed | Legal |
 ---
 
 *Confidential. For Nodbusiness Technologies internal use only.*

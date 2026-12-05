@@ -1,5 +1,7 @@
 # Nodbusiness — Ethiopia Data Protection Compliance
 
+> **Status register:** the single source for compliance status is [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md). If this page disagrees with it, the register wins.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
@@ -66,7 +68,7 @@
 | Processing Activity | Personal Data | Lawful Basis (EDP Art. 7) | Detail |
 |---------------------|---------------|---------------------------|--------|
 | **User Registration** | Name, email, phone, password | Art. 7(1)(b) - Contract | ToS acceptance |
-| **Identity Verification** | Gov ID, biometric (liveness) | Art. 7(1)(c) - Legal obligation (AML) | NBE directives |
+| **Identity Verification** (optional badge) | Gov ID photo, selfie photo (no liveness or face matching) | Consent (user requests verification) — legal basis to be confirmed by counsel | — |
 | **Business Onboarding** | Business docs, tax ID, address | Art. 7(1)(b) - Contract | Business ToS |
 | **Order Processing** | Buyer/seller info, address, payment | Art. 7(1)(b) - Contract | Order fulfillment |
 | **Payment Processing** | Financial, transaction | Art. 7(1)(b) + (c) | Contract + NBE directives |
@@ -100,13 +102,13 @@
 
 | Data Type | Collected? | Legal Basis | Safeguards |
 |-----------|------------|-------------|------------|
-| **Biometric (liveness)** | Yes | Explicit Consent (Art. 7(1)(a)) | AES-256-GCM, auto-delete post-verification |
+| **Biometric** | No biometric processing: a selfie photo is uploaded for manual admin review only (no liveness, no face templates). Counsel to confirm whether a selfie counts as biometric data | Explicit consent if it does | Private bucket, 5-minute signed links, owner and admins only; kept until account deletion (no auto-delete after review — gap) |
 | **Health** | No | — | — |
 | **Racial/Ethnic** | No | — | — |
 | **Political/Religious** | No | — | — |
 | **Genetic** | No | — | — |
 | **Sexual Orientation** | No | — | — |
-| **Criminal Records** | AML screening only | Art. 7(1)(c) | Encrypted, access-controlled, audit logged |
+| **Criminal Records** | No (no AML or sanctions screening is implemented) | — | — |
 
 ---
 
@@ -242,7 +244,7 @@ on 2026-12-05.)
 | **Supabase** | ⬜ Not evidenced | Database and file storage |
 | **Render** | ⬜ Not evidenced | API hosting |
 | **Vercel** | ⬜ Not evidenced | Website hosting |
-| **Cloudflare** | ⬜ Not evidenced | Network in front of the API |
+| **Cloudflare** | ⬜ Not evidenced | R2 storage (fallback uploads, backups) when used; no proxy in front of the API |
 | **Upstash** | ⬜ Not evidenced | Redis, when enabled |
 | **Chapa** | ⬜ Not evidenced | Subscription payments (ETB) |
 | **Stripe** | ⬜ Not evidenced | Subscription payments (USD) |
@@ -257,28 +259,28 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 
 | Processing | Controller/Processor | Categories | Recipients | Retention | Security |
 |------------|---------------------|------------|------------|-----------|----------|
-| **User Accounts** | Controller | Identity, contact, auth | Sub-processors | Account + 90d | Encryption, MFA |
-| **Payments** | Controller | Financial, transaction | Stripe, Chapa, Flutterwave | 7 years | Tokenization |
-| **Wallet** | Controller | Financial, KYC | Sub-processors | 7 years | Field-level AES-256-GCM |
-| **Marketplace** | Controller | Business, products | Developers, buyers | Account + 1yr | Encryption |
-| **Messaging** | Controller | Messages, contacts | Sub-processors | Account + 1yr | Encryption |
-| **Analytics** | Controller | Usage, device, behavior | Analytics processors | 2 years | Pseudonymization |
-| **Fraud/Security** | Controller | Device, IP, behavior | Security processors | 2 years | Encryption |
-
+| **User Accounts** | Controller | Identity, contact, auth | Sub-processors (hosting, email) | Until deletion; deletion anonymises immediately (`lib/accountData.ts`) | bcrypt passwords, optional TOTP MFA, TLS |
+| **Subscription payments** | Controller | Business, plan, payment reference | Stripe, Chapa | To be set with counsel (tax records) | Card data stays with Stripe/Chapa |
+| **Direct orders** | Controller | Buyer contact, delivery address, payment receipts | The seller | Order data kept; buyer identifiers removed on account deletion | Receipts in a private bucket, signed links |
+| **Legacy wallet** | Controller | Balances, withdrawal requests | — | To be set with counsel | Row locks, audit log (top-ups retired) |
+| **Identity verification** | Controller | ID photo, selfie | Admins | Until account deletion | Private bucket, 5-minute links |
+| **Marketplace** | Controller | Business, products | Public, buyers | Until deleted by the user | Access control |
+| **Messaging** | Controller | Messages, contacts | Conversation members | Until deleted (no retention job) | TLS; provider disk encryption |
+| **Telemetry / errors** | Controller | Usage, device, errors | Sentry | No retention job (gap) | Access control |
 ---
 
 ## 12. Security Measures (Art. 22)
 
 | Measure | Implementation | Standard |
 |---------|----------------|----------|
-| **Encryption at Rest** | AES-256 (DB, R2, backups) | AES-256 |
-| **Encryption in Transit** | TLS 1.3 everywhere | TLS 1.3 |
-| **Field-Level Encryption** | AES-256-GCM (PII, credentials) | AES-256-GCM |
-| **Access Control** | RBAC, MFA, least privilege | RBAC + MFA |
-| **Vulnerability Mgmt** | SAST/DAST/SCA, pen test | Annual + CI/CD |
-| **Incident Response** | Runbooks, 15-min SEV-1 | Quarterly drill |
-| **Backup/Recovery** | Daily pg_dump, weekly test | RPO < 24h, RTO < 4h |
-| **Staff Training** | Annual + onboarding | Annual |
+| **Encryption at Rest** | Provider disk encryption (Supabase database and storage; R2 if used) | Provider default |
+| **Encryption in Transit** | HTTPS on Render and Vercel; TLS with certificate verification to Postgres | TLS 1.2+ |
+| **Field-Level Encryption** | AES-256-GCM for external-API credentials (`EXTERNAL_API_ENCRYPTION_KEY`) and MFA secrets only; other personal data is not field-encrypted | AES-256-GCM |
+| **Access Control** | Roles (user/admin), ownership checks, optional TOTP MFA (required for admins in production) | RBAC + MFA |
+| **Vulnerability Mgmt** | Dependabot and `npm audit` in CI; no SAST/DAST job and no pen test yet | — |
+| **Incident Response** | Runbooks (`docs/operations/RUNBOOKS.md`); no drills recorded | — |
+| **Backup/Recovery** | Supabase backups plus the backup script (`npm run backup`); restore tests manual (`scripts/verify-backup.js`), none recorded | Targets not yet validated |
+| **Staff Training** | Not evidenced | — |
 
 ---
 

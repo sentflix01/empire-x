@@ -1,5 +1,7 @@
 # Nodbusiness — Fraud Prevention Playbook
 
+> Last reviewed: 2026-12-05
+
 > **How Nodbusiness detects, prevents, and responds to fraud across the marketplace, payments, and identity systems.**
 > Fraud prevention is a revenue protection function as much as a safety one — every dollar of fraud costs the platform trust, money, and regulatory exposure.
 
@@ -96,23 +98,24 @@ Understanding the likelihood and impact of each fraud type:
 
 ### Seller Fraud (non-delivery, fake goods)
 
-**New Seller Controls:**
+**New Seller Controls** (rewritten 2026-12-05 for the non-custodial model):
+
+Nodbusiness never holds buyer money (decision 2026-10-16): buyers pay sellers
+directly, so payout holds and fund releases are **not possible**. Seller risk
+is managed with information and account actions instead:
+
 ```
-Phase 1 — Probationary (first 30 days or < 10 orders):
-  → Payouts held for 7 days after delivery confirmation
-  → Maximum order value capped at $500
-  → Cannot use "featured" listings
-  → Manually reviewed if any dispute filed
+Available today:
+  → Business subscription required to publish (paid through Chapa/Stripe)
+  → Optional identity verification badge (manual admin review)
+  → Buyer reviews tied to completed orders (business_reviews)
+  → Payment receipts uploaded by buyers; the seller must confirm payment
+  → Reports by buyers → admin review → warn, suspend or ban
 
-Phase 2 — Standard (10–100 completed orders, < 1% dispute rate):
-  → Standard 3-day payout hold
-  → No order value cap
-  → Eligible for featured listings
-
-Phase 3 — Trusted (100+ orders, < 0.5% dispute rate, verified identity):
-  → 1-day payout hold
-  → Priority listing in search
-  → Verified badge
+Planned:
+  → Show seller age, order count and review score on checkout
+  → Flag new sellers with many reported or unconfirmed orders for review
+  → Limit visibility of new, unverified sellers in discovery
 ```
 
 **Listing Fraud Detection:**
@@ -126,18 +129,16 @@ Phase 3 — Trusted (100+ orders, < 0.5% dispute rate, verified identity):
 
 ### Buyer Fraud (chargeback abuse)
 
-**Friendly Fraud (buyer receives goods but files chargeback):**
+**Buyer fraud with direct payments** (rewritten 2026-12-05):
 ```
+Main risk: a buyer claims to have paid ("I've paid", fake receipt).
 Prevention:
-  □ Delivery confirmation required before funds released to seller
-  □ Photo confirmation on delivery (for high-value items)
-  □ Dispute window: buyer has 7 days after delivery to raise issue
-  □ After 7 days, funds auto-release to seller — harder for chargeback to succeed
-
-Response to chargeback:
-  □ Gather evidence: order record, delivery confirmation, communication history
-  □ Submit evidence to Stripe within dispute window (typically 7 days)
-  □ If buyer wins chargebacks > 3 times: account suspended pending review
+  □ An order becomes "paid" only when the SELLER confirms the money arrived
+  □ Sellers can reject a reported payment (order returns to awaiting payment)
+  □ Unpaid orders expire after 7 days
+  □ Sellers report buyers who send fake receipts → admin review, ban
+Chargebacks: none on orders (no card payments to Nodbusiness). Subscription
+chargebacks are handled with Stripe/Chapa evidence as usual.
 ```
 
 **Chargeback Rate Monitoring:**
@@ -172,9 +173,9 @@ Action at 0.8%: Contact Stripe, implement emergency controls
 Step 1: Lock account immediately
 Step 2: Invalidate all active sessions and API tokens
 Step 3: Send email to account's registered email with verification link
-Step 4: Hold any pending payouts for 72 hours
+Step 4: Unpublish the account's showrooms and pause new orders (no funds are held)
 Step 5: Internal review of all transactions since estimated takeover time
-Step 6: If transactions were fraudulent: initiate refunds, notify affected parties
+Step 6: If orders were fraudulent: notify affected buyers and sellers so they can settle refunds directly
 Step 7: User re-verifies identity before account restored
 ```
 

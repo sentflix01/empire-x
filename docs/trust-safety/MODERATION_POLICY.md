@@ -121,8 +121,8 @@ Applies to all UGC on the Platform:
 | Content Type | Policy |
 |--------------|--------|
 | **Text Posts** | Same as general prohibited content |
-| **Images/Videos** | Visual policy + CSAM scanning (PhotoDNA/PDQ) |
-| **Links** | No phishing, malware, illegal sites (Safe Browsing API) |
+| **Images/Videos** | Visual policy; CSAM scanning planned (not implemented) |
+| **Links** | No phishing, malware, illegal sites (automated checking planned) |
 | **Mentions/Hashtags** | No coordinated harassment/brigading |
 
 ### 3.4 Messages (Chat)
@@ -132,7 +132,7 @@ Applies to all UGC on the Platform:
 | **Private DMs** | Encrypted; no proactive scanning; user reports only |
 | **Group Chats** | Same as posts; admin moderation tools |
 | **Broadcasts** | Business-to-customer; same as posts |
-| **File Sharing** | Max 50MB; type validation; malware scan |
+| **File Sharing** | Max `MAX_FILE_SIZE_MB` (default 10 MB); type and signature validation; no malware scan yet |
 
 ### 3.4 Reviews & Ratings
 
@@ -151,10 +151,10 @@ Applies to all UGC on the Platform:
 
 | Source | Method | Coverage |
 |--------|--------|----------|
-| **AI/ML Classifiers** | Text, image, video, link analysis | 95%+ of content |
-| **Hash Matching** | CSAM (PhotoDNA), copyright (Content ID) | Known illegal content |
+| **AI/ML Classifiers** | Planned — not implemented | — |
+| **Hash Matching** | Planned — not implemented (CSAM via PhotoDNA/PDQ, copyright) | — |
 | **User Reports** | In-app reporting, prioritized queue | User-flagged |
-| **Proactive Detection** | Pattern analysis, network analysis | Emerging threats |
+| **Proactive Detection** | Planned — not implemented | — |
 | **Trusted Flagger** | Verified orgs (NGOs, law enforcement) | Priority queue |
 
 ### 4.2 Decision Flow
@@ -245,8 +245,8 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 | Step | Action | Timeline |
 |------|--------|----------|
-| **Detect** | PhotoDNA/PDQ hash match | Immediate |
-| **Remove** | Permanent deletion | <1 minute |
+| **Detect** | User report or admin discovery (hash matching planned, not implemented) | On report |
+| **Remove** | Hide from all users immediately; **do not delete** the evidence while the legal hold applies | <1 hour of discovery |
 | **Report** | NCMEC (US), Interpol, local LE | <24 hours |
 | **Account** | Permanent ban, device/IP block | Immediate |
 | **Preserve** | Hash, metadata, logs (legal hold) | 90 days minimum |

@@ -1,5 +1,7 @@
 # Nodbusiness — GDPR Gap Assessment
 
+> **Status register:** the single source for compliance status is [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md). If this page disagrees with it, the register wins.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
@@ -81,7 +83,7 @@
 |--------------|----------------|---------------|-----|
 | **Access (15)** | Self-service JSON export | `GET /api/auth/me/export` (`backend/routes/auth.ts`) | Immediate (self-service) |
 | **Rectification (16)** | Profile edit in the app | `PUT /api/profiles/me/upsert` and settings pages | Immediate (self-service) |
-| **Erasure (17)** | Account deletion (soft delete, then cleanup) | `DELETE /api/auth/me` (`backend/routes/auth.ts`) | Immediate request; see account-deletion decisions |
+| **Erasure (17)** | Account deletion: personal data anonymised immediately (`backend/lib/accountData.ts`); order rows kept without buyer identifiers | `DELETE /api/auth/me` (`backend/routes/auth.ts`) | Immediate request; see account-deletion decisions |
 | **Restriction (18)** | ⬜ No dedicated mechanism | Manual, by email | 30 days (statutory) |
 | **Portability (20)** | Same JSON export as Access | `GET /api/auth/me/export` | Immediate (self-service) |
 | **Objection (21)** | ⬜ No marketing opt-out setting found in the code | Manual, by email | 30 days (statutory) |
@@ -97,7 +99,7 @@
 |---------------------|---------------------|------------|------------|-----------|-----------|----------|
 | **User Accounts** | Controller | Identity, contact, auth | Sub-processors (Auth) | SCCs (US) | Account + 90d | Encryption, MFA |
 | **Subscription payments** | Controller | Financial, transaction | Stripe, Chapa | Unconfirmed | 7 years | Provider tokenization |
-| **Wallet (retired 2026-10-16; legacy balances only)** | Controller | Financial | — | — | 7 years | Field-level encryption |
+| **Wallet (retired 2026-10-16; legacy balances only)** | Controller | Financial | — | — | To be set with counsel | Row locks, audit log (no field-level encryption) |
 | **Marketplace** | Controller | Business, products, reviews | Developers, buyers | SCCs | Account + 1yr | Encryption, access control |
 | **Messaging** | Controller | Messages, contacts | Sub-processors (Socket) | SCCs | Account + 1yr | Encryption |
 | **Analytics** | Controller | Usage, device, behavior | Analytics processors | SCCs | 2 years | Pseudonymization |

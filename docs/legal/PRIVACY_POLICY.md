@@ -154,16 +154,19 @@ Our service providers (§4.2) run servers in the European Union and the United S
 
 ## 7. Data Security
 
+We protect your data with these measures (corrected 2026-12-05 to list only
+measures that are in place; draft pending counsel review):
+
 | Measure | Implementation |
 |---------|----------------|
-| **Encryption in Transit** | TLS 1.2+ everywhere, HSTS, mTLS (services) |
-| **Encryption at Rest** | AES-256 (DB, object store, backups) |
-| **Field-Level Encryption** | AES-256-GCM for PII, credentials, financial |
-| **Access Controls** | RBAC, least privilege, MFA, audit logs |
-| **Network Security** | Private subnets, WAF, DDoS, private endpoints |
-| **Vulnerability Management** | SAST/DAST/SCA in CI, annual pen test |
-| **Incident Response** | 15-min SEV-1 response, 72h breach notification |
-| **Certifications** | SOC2 Type II (target Phase 2), ISO 27001 (target Phase 3) |
+| **Encryption in Transit** | HTTPS everywhere, HSTS |
+| **Encryption at Rest** | Our hosting providers encrypt stored data on disk; API credentials you give us and two-factor secrets are additionally encrypted with AES-256-GCM |
+| **Access Controls** | Role-based access, ownership checks, optional two-factor sign-in (required for our admins), audit log of admin actions |
+| **Private files** | Identity documents and payment receipts are kept in private storage and shown only through short-lived links |
+| **Vulnerability Management** | Automated dependency checks and tests on every change |
+| **Incident Response** | Written incident runbooks; we will notify you and the authorities of a personal-data breach as the law requires |
+
+No system is perfectly secure. We do not yet hold security certifications.
 
 ---
 

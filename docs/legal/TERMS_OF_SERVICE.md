@@ -40,10 +40,9 @@ By creating an account, accessing the Platform, or using any services, you agree
 | **"Business"** | The entity you represent or operate through the Platform |
 | **"Customer"** | End users who discover, browse, or purchase from your Business |
 | **"Content"** | Text, images, data, code, templates, widgets, integrations you submit |
-| **"Marketplace"** | The template, widget, and integration marketplace within the Platform |
-| **"Services"** | All features: showroom builder, commerce, messaging, payments, marketplace |
+| **"Services"** | All features: business profiles, showroom builder, product listings and orders, messaging, social features |
 | **"Subscription"** | Paid plan for a Business profile (Normal, Premium, Pro, or Enterprise on custom terms); see Section 4.1 |
-| **"Wallet"** | Your digital wallet for receiving, holding, withdrawing funds |
+| **"Wallet"** | A retired balance feature: legacy balances can be withdrawn; it no longer receives or holds new funds (Section 6.3) |
 
 ---
 
@@ -120,28 +119,30 @@ table must be corrected. Each subscription covers one Business profile.
 
 ---
 
-## 6. Payments & Wallet
+## 6. Payments
 
-### 6.1 Supported Methods
-- **Global:** Stripe (cards, wallets, local methods)
-- **Ethiopia:** Chapa (Telebirr, CBE, BOA, Dashen, etc.)
-- **Kenya:** M-Pesa (via Flutterwave/Chapa)
-- **Nigeria/Ghana:** Flutterwave, Paystack
-- **Cash on Delivery (COD):** Platform-facilitated, 3% commission
-- **Wallet:** Internal ledger, multi-currency (ETB, USD, KES, NGN, GHS)
+> Rewritten 2026-12-05 for the platform model of 2026-10-16. Draft — counsel must approve before publication.
 
-### 6.2 Wallet Terms
-- **Not a bank account** — no interest, no deposit insurance
-- **Balances:** Held in segregated accounts per regulatory requirements
-- **Withdrawals:** 1-3 business days, KYC/AML checks apply
-- **Limits:** Configurable per jurisdiction and risk tier
-- **Disputes:** Handled per payment provider rules + our dispute process
+### 6.1 Orders: buyers pay sellers directly
+- Buyers pay the seller directly, using the payment details the seller lists
+  (for example bank transfer or mobile money) or cash, as agreed with the seller.
+- **Nodbusiness does not receive, hold, transfer or refund order payments**,
+  and is not a party to the sale. The seller confirms receipt in the app.
+- Nodbusiness charges **no commission** on orders.
+- Returns and refunds are agreed and paid between buyer and seller (see the
+  Refund Policy).
 
-### 6.3 Commission
-- **Platform Commission:** 3% flat on COD orders
-- **Marketplace Commission:** 30% base (quality-adjusted for templates)
-- **Featured Placement:** 5% auction fee
-- **Integration Installs:** 15% platform share
+### 6.2 Business subscriptions
+- Business plans are paid to Nodbusiness through **Chapa** (ETB) or
+  **Stripe** (USD, for businesses outside Ethiopia). Card and account details
+  are handled by those providers; Nodbusiness does not store card numbers.
+- Plans, prices and expiry rules: Section 4.1.
+
+### 6.3 Legacy wallet balances
+- The wallet no longer accepts top-ups or credits (since 2026-10-16).
+- Existing balances can be withdrawn to a bank or mobile-money account;
+  withdrawals may require identity checks.
+- The wallet is not a bank account and earns no interest.
 
 ---
 
@@ -208,7 +209,7 @@ table must be corrected. Each subscription covers one Business profile.
 |-----------|-----------|
 | **Account/Profile** | Account lifetime + 90 days |
 | **Financial/Transactions** | 7 years (legal) |
-| **Messages/Chat** | Account lifetime + 1 year |
+| **Messages/Chat** | Until deleted by the sender or an admin |
 | **Analytics/Logs** | 2 years |
 | **Backups** | 30 days rolling |
 
@@ -216,18 +217,16 @@ table must be corrected. Each subscription covers one Business profile.
 
 ## 10. Service Levels & Availability
 
-### 10.1 Targets
-| Plan | Uptime SLA | Support SLA |
-|------|------------|-------------|
-| **Free** | Best effort | Community (48h) |
-| **Starter** | 99.5% | Email 48h |
-| **Pro** | 99.9% | Priority email 24h |
-| **Business** | 99.95% | Phone + Slack 4h |
-| **Enterprise** | 99.99% | Dedicated CSM, custom |
+### 10.1 Availability
+The Services are provided on a **best-effort basis**. We do not offer an
+uptime guarantee or service credits on any plan. (The platform currently runs
+on a single hosted instance without redundancy; an SLA may be offered later in
+a separate written agreement, for example for Enterprise customers.)
 
-### 10.2 Credits
-- **Below SLA:** Pro-rata service credits (max 1 month fees)
-- **Exclusions:** Scheduled maintenance, force majeure, your actions
+| Plan | Support |
+|------|---------|
+| All plans | Email support, best effort |
+| Enterprise | As agreed in the Enterprise contract |
 
 ### 10.3 Maintenance
 - **Scheduled:** Sundays 02:00-04:00 UTC (advance notice)

@@ -2,6 +2,28 @@
 
 > **Anti-Money Laundering (AML) and Know Your Customer (KYC) policy for the Nodbusiness platform.**
 > Financial crime prevention is a legal obligation, not an option. This policy applies globally to all users, merchants, and money flows on the platform.
+>
+> Last reviewed: 2026-12-05
+>
+> **Implementation status (read first).** Much of this policy describes
+> **target controls that are not built.** What exists in the code today:
+>
+> | Control | Status | Evidence |
+> |---|---|---|
+> | Identity verification | ✅ Manual: the user uploads a selfie and an ID document; an admin approves or rejects. No liveness check, no automated document check, no third-party KYC provider | `backend/routes/verification.ts` (`/documents`, `/request`, admin `/:id/approve`, `/:id/reject`); private storage, short-lived links (`lib/privateFiles.ts`) |
+> | Sanctions / PEP screening | ❌ Not implemented | No screening code in `backend/` |
+> | Automated transaction monitoring | ❌ Not implemented | No monitoring code; admins can ban accounts manually |
+> | Audit trail | ✅ `audit_logs` table for admin and money-related actions | `lib/auditLogger.ts` |
+> | Record keeping | ⚠️ Partial: verification documents are kept until the account is deleted (owner decision 2026-11-06) | `verification.ts` header |
+>
+> **Scope changed on 2026-10-16.** Nodbusiness no longer collects or holds
+> buyer money (`docs/decisions/platform-model-decisions.md`): buyers pay
+> sellers directly, wallet top-ups return 410 and only withdrawals of legacy
+> balances remain. Money moving through Nodbusiness is limited to business
+> **subscription payments** (Chapa, Stripe) and **legacy wallet withdrawals**.
+> Which AML/KYC duties still apply to this non-custodial model needs
+> **verification by counsel**; until then, treat sections 3–10 as a target
+> design, not as a description of current controls.
 
 ---
 
@@ -37,8 +59,10 @@
 This policy applies to:
 - All users who handle money on the platform (sellers, service providers, withdrawal requesters)
 - All marketplace transactions above defined thresholds
-- All wallet top-ups and withdrawals
-- All businesses (showrooms) accepting payments through Nodbusiness
+- Withdrawals of legacy wallet balances (top-ups retired 2026-10-16)
+- Business subscription payments (Chapa, Stripe)
+- Businesses listing payment accounts that buyers pay directly (payments
+  do not pass through Nodbusiness; scope to be confirmed by counsel)
 - All employees and contractors handling financial data
 
 This policy does NOT apply to:
@@ -125,7 +149,7 @@ Additional to all Tier 2 requirements:
 
 ---
 
-## 5. Sanctions Screening
+## 5. Sanctions Screening (target — not implemented)
 
 Every user, at signup and before every large transaction, is screened against:
 
@@ -139,17 +163,17 @@ Every user, at signup and before every large transaction, is screened against:
 
 **Process:**
 1. User submits name, DOB, and country at signup
-2. System auto-screens against all lists in real time
+2. (Planned) system screens against all lists
 3. Match found → account flagged for manual review
 4. Confirmed match → account blocked, Stripe notified, SAR (Suspicious Activity Report) filed if required
 5. False positive confirmed → manual override by compliance officer, documented
 
 ---
 
-## 6. Transaction Monitoring
+## 6. Transaction Monitoring (target — not implemented)
 
 ### Automated Flags
-The platform automatically flags the following for review:
+Planned flags (none of these runs today):
 
 | Pattern | Action |
 |---------|--------|
@@ -224,14 +248,14 @@ All KYC data is stored encrypted, access-controlled, and compliant with GDPR (Ge
 
 ## 10. Third-Party KYC Vendors
 
-Rather than building identity verification from scratch, Nodbusiness uses third-party providers:
+Today identity verification is a manual admin review (see the status table above). Candidate providers:
 
 | Provider | Function | Status |
 |----------|---------|--------|
-| Stripe Identity | KYC for Stripe Connect sellers | Active |
+| Stripe Identity | KYC for Stripe Connect sellers | Not used (no Stripe Connect; sellers are paid directly) |
 | Jumio / Onfido / Persona | ID document + liveness check | Evaluate for Phase 2 |
 | ComplyAdvantage | Sanctions + PEP screening | Evaluate for Phase 2 |
-| Chapa (local) | Local KYC for ETB transactions | Active (Africa) |
+| Chapa (local) | Merchant onboarding of Nodbusiness itself for ETB subscription payments | Chapa's own KYC on our merchant account; no per-user KYC through Chapa |
 
 ---
 

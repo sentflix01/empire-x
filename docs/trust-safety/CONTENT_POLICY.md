@@ -61,11 +61,11 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 | Category | Handling |
 |----------|----------|
-| **Adult/Sexual** (Consensual) | Age-gate (18+), blur, not in discovery |
+| **Adult/Sexual** (Consensual) | Not allowed in discovery; accounts are 18+ by the Terms (no technical age gate yet) |
 | **Graphic Medical/Gore** (Educational) | Blur, warning label, opt-in |
 | **Political Content** | Label, reduce during elections, no targeting |
 | **Controversial/Sensitive** | Label "Sensitive", user opt-in |
-| **Alcohol/Tobacco/Gambling** | Age-gate (18+/21+), geo-restrict |
+| **Alcohol/Tobacco/Gambling** | Must follow local law; age gate and geo-restriction planned (not implemented) |
 | **Medical Claims** | Unverified labeled "Unverified", link to source |
 
 ### 2.4 Allowed with Conditions
@@ -108,18 +108,18 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 | Content Type | Policy |
 |--------------|--------|
 | **Text Posts** | General prohibited content rules |
-| **Images/Videos** | Visual policy + CSAM scanning (PhotoDNA/PDQ) |
-| **Links** | No phishing, malware, illegal sites (Safe Browsing) |
+| **Images/Videos** | Visual policy; CSAM scanning planned (not implemented) — enforced through reports and admin review |
+| **Links** | No phishing, malware, illegal sites (automated checking planned) |
 | **Mentions/Hashtags** | No coordinated harassment/brigading |
 
 ### 3.4 Messages (Chat)
 
 | Type | Policy |
 |------|--------|
-| **Private DMs** | E2E encrypted; no proactive scanning; user reports only |
+| **Private DMs** | Not end-to-end encrypted (encrypted in transit; stored on our database provider); no proactive scanning; user reports only |
 | **Group Chats** | Same as posts; admin moderation tools |
 | **Broadcasts** | Business-to-customer; same as posts |
-| **File Sharing** | Max 50MB; type validation; malware scan |
+| **File Sharing** | Max `MAX_FILE_SIZE_MB` (default 10 MB); type and signature validation; no malware scan yet |
 
 ### 3.5 Reviews & Ratings
 

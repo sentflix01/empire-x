@@ -89,11 +89,11 @@ Highest sensitivity — legal, financial, and identity data:
 | User passwords | Tier 3 | Supabase DB (bcrypt hash only) | Until account deletion |
 | Showroom / product data | Tier 1–2 | Supabase DB | Until deleted by user |
 | Orders and transactions | Tier 3 | Supabase DB | 7 years (legal/tax requirement) |
-| KYC documents | Tier 4 | S3 encrypted bucket | 5 years after account closure |
-| Chat messages | Tier 2 | Supabase DB + Redis cache | 2 years (then archived/deleted) |
-| File uploads (images) | Tier 2 | S3 / CDN | Until deleted by user |
-| Analytics events | Tier 3 (aggregated) | Analytics DB | 2 years |
-| Session tokens | Tier 3 | Redis (TTL 24h) | Auto-expiry |
+| Verification documents (selfie, ID) | Tier 4 | Private Supabase Storage bucket (provider encryption at rest; links valid 5 minutes, owner and admins only) | Until the account is deleted (owner decision 2026-11-06) |
+| Chat messages | Tier 2 | Supabase DB (no application-level encryption) | Until deleted by the sender or an admin — **no automatic retention limit is implemented** (gap: define a period and a deletion job) |
+| File uploads (images) | Tier 2 | Supabase Storage (public bucket) | Until deleted by user |
+| Telemetry events | Tier 3 | Supabase DB (`telemetry_events`) | No retention job implemented (gap) |
+| Session tokens | Tier 3 | Stateless JWTs: access token 15 min (memory), refresh cookie 7 days; revocation entries in Redis or Postgres | Auto-expiry |
 | Error logs | Tier 3 | Sentry | 90 days |
 | Server logs | Tier 3 | Render container logs | 30 days |
 | Payment tokens | Tier 4 | Stripe (never in Nodbusiness DB) | Managed by Stripe |
@@ -119,31 +119,39 @@ User submits signup form
 ```
 User submits ID document
   → Encrypted upload over HTTPS
-  → Document stored in S3 encrypted bucket (server-side AES-256 encryption)
-  → Third-party KYC provider API called (Stripe Identity / Onfido)
-  → Verification result stored (pass/fail + reason) in DB
-  → Document accessible only to compliance officer
-  → Document never stored in main application DB
+  → POST /api/verification/documents (photo or PDF, size-limited)
+  → Stored in a private Supabase Storage bucket (provider encryption at rest)
+  → DB keeps only a private reference ("private:verification/<user>/<file>"),
+    never a public URL
+  → No third-party KYC provider: an admin reviews the files through
+    5-minute signed links and approves or rejects (PUT /api/verification/:id/approve|reject)
+  → Owner and admins only can open the files (backend/routes/verification.ts)
 ```
 
 ### Payment Flow
 ```
-User initiates payment
-  → Payment details go directly to Stripe/Chapa (never touch Nodbusiness servers)
-  → Stripe returns payment intent ID
-  → Backend stores: order ID, payment intent ID, amount, currency, status
-  → Card numbers, CVV, bank details: NEVER stored by Nodbusiness
-  → Webhook from Stripe confirms success → order status updated
+Orders (direct payment, since 2026-10-16)
+  → Buyer pays the seller outside Nodbusiness, using the payment accounts
+    the seller lists (bank / mobile money details are stored and shown to buyers)
+  → Buyer may upload a receipt → private bucket, signed links to buyer and seller only
+  → Seller confirms or rejects → order status updated
+
+Business subscriptions
+  → Card / Chapa details go directly to Stripe or Chapa
+  → Backend stores: plan, amount, currency, provider reference, status
+  → Card numbers and CVV: NEVER stored by Nodbusiness
+  → Signed webhook confirms payment → subscription activated
 ```
 
 ### Message/Chat Flow
 ```
 User sends message
   → WebSocket (Socket.IO) connection
-  → Message stored in DB: sender ID, recipient ID, content (encrypted at rest)
+  → Message stored in DB: sender ID, conversation ID, content (plain text in the
+    database; disk-level encryption by the provider only)
   → Real-time delivery via WebSocket
   → Push notification sent (device token used, message content in notification only if user opts in)
-  → Message history retained for 2 years, then deleted
+  → Message history kept until deleted (no retention job yet — see the table above)
 ```
 
 ---
@@ -244,7 +252,7 @@ Nodbusiness shares data with these processors:
 | Resend | Email addresses | Transactional email | Yes |
 | Sentry | Error logs (may include IDs) | Error monitoring | Yes |
 | OpenAI / Gemini | User query content | AI features | Review required; no PII in prompts |
-| Redis (Upstash) | Session tokens, queue data | Caching + queues | Yes |
+| Redis (Upstash, optional) | Token revocation entries, cache, queue data | Caching + queues | Yes |
 
 **Rule:** Never send PII to a third party without a signed DPA (Data Processing Agreement).
 

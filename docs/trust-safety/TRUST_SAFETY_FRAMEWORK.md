@@ -91,11 +91,14 @@ We do NOT apply a zero-tolerance, instant-ban approach to everything. Different 
 ## 3. Detection Systems
 
 ### 3.1 Automated Detection (Layer 1)
-These systems run without human intervention:
+Planned automated systems (not implemented — see the status note):
+
+> **Status (2026-12-05): planned — not implemented.** No CSAM hash matching (PhotoDNA/PDQ), image/nudity classifier, malware scan, keyword blocklist, NLP classifier or URL-safety check exists in the code. Uploads are checked only for type (MIME × extension), file signature and size (`backend/middleware/upload.ts`). Today moderation relies on **user reports and admin review** (`backend/routes/moderation.ts`). CSAM reports to NCMEC/law enforcement are made manually. Gap recorded in `docs/architecture/THREAT_MODEL.md` (file upload scanning).
+
 
 ```
 Image scanning:
-  → All uploaded images scanned by PhotoDNA (Microsoft) or equivalent for CSAM
+  → (Planned) uploaded images scanned by PhotoDNA (Microsoft) or equivalent for CSAM
   → Adult content classifier (ML model) for policy violations
   → Trademark/brand logo detection (reduce counterfeit risk)
 

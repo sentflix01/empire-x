@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05 (rate-limit table quoted from the code)
 
 ---
 
@@ -99,19 +99,30 @@
 
 ### 3.2 Rate Limiting
 
-| Endpoint | Limit | Window | Action |
-|----------|-------|--------|--------|
-| **Auth (Login/Register)** | 5 attempts | 15 min | Lock 30 min |
-| **Password Reset** | 3 requests | 1 hour | Lock 1 hour |
-| **API (General)** | 100 req/min | 1 minute | 429 + retry-after |
-| **API (Write)** | 20 req/min | 1 minute | 429 + retry-after |
-| **Post Creation** | 10/hour | 1 hour | Queue + review |
-| **Message Send** | 30/min | 1 minute | Queue + warn |
-| **Review Submit** | 5/hour | 1 hour | Queue + review |
-| **Referral Generate** | 10/day | 1 day | Block |
-| **Search** | 30/sec | 1 second | 429 |
+Values quoted from the code on 2026-12-05 (`backend/index.ts` rate-limit
+block and per-route limiters). All `backend/index.ts` limiters are off in
+development. Responses are 429 with standard `RateLimit-*` headers.
 
-**Tiered Limits:** Higher limits for verified businesses, developers, long-standing users.
+| Endpoint | Limit | Window | Key | Source |
+|----------|-------|--------|-----|--------|
+| All `/api` routes | 500 | 15 min | IP | `index.ts` |
+| Login / register / Google sign-in | 20 each | 15 min | IP | `index.ts` |
+| Failed password logins | 5 failures → account locked 15 min | 15 min | Email | `routes/auth.ts` (`LOCKOUT_THRESHOLD`) |
+| Login code, demo, verify OTP | 10 | 15 min | IP | `index.ts` |
+| Resend OTP, forgot password | 5 | 15 min | IP | `index.ts` |
+| Reset / change password | 10 | 15 min | IP | `index.ts` |
+| Token refresh | 60 | 15 min | IP | `index.ts` |
+| MFA | 20 (plus a per-person lock) | 15 min | IP | `index.ts`, `routes/auth.ts` |
+| Coupon validation | 30 | 15 min | IP | `index.ts` |
+| Message send / start chat | 30 / 20 | 1 min | User | `routes/messages.ts` |
+| Message reactions, saves / pins, message search | 60 / 30 / 30 | 1 min | User | `routes/messages.ts` |
+| Business review submit | 10 | 1 hour | User | `routes/businessReviews.ts` |
+| Guest direct orders / order-link actions | 10 / 20 | 15 min | IP | `routes/directOrders.ts` |
+
+Not implemented: limits on post creation, product reviews, referrals, global
+search, and queue-for-review actions. **Tiered limits** (below) are planned.
+
+**Tiered Limits (planned):** Higher limits for verified businesses, developers, long-standing users.
 
 ### 3.3 Identity Verification Gates
 

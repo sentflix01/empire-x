@@ -23,17 +23,40 @@
 
 ---
 
+## 0. What Exists Today (read first)
+
+> Added 2026-12-05. Much of this document is the **target** design. The
+> implemented reporting flow is:
+>
+> 1. A signed-in user reports a user, post, product, comment, message or
+>    business review: `POST /api/moderation/report` (`backend/routes/moderation.ts`),
+>    from the report actions in the app (for example `lib/socialApi.ts`, `views/ChatRoom.tsx`).
+> 2. The report is stored in the `reports` table (one per reporter and target).
+> 3. An admin reviews the queue (`GET /api/moderation/reports`) and sets a
+>    status and resolution note (`PUT /api/moderation/reports/:id`); account
+>    bans and content removal are done from the admin tools.
+>
+> **Not implemented:** automatic classification or auto-action, PhotoDNA/PDQ
+> or any CSAM hash matching, CAPTCHA, breached-password (HIBP) checks, a SIEM,
+> a Safety Center site, a phone line, an NCMEC API integration and end-to-end
+> message encryption. NCMEC and law-enforcement reports are made **manually**.
+> Nodbusiness does not hold order funds, so it cannot freeze, refund or
+> release order payments; it can warn, suspend or ban accounts.
+>
+> **Contact:** every channel below goes to the one monitored inbox,
+> **nodbusinesses@gmail.com** (`frontend-next/lib/legalIdentity.ts`), until
+> a company domain exists. Addresses on `nodbusiness.app` do not work: the
+> project does not own that domain.
+
 ## 1. Reporting Channels
 
 ### 1.1 User-Facing Channels
 
 | Channel | Access | Use Case | SLA (Ack) |
 |---------|--------|----------|-----------|
-| **In-App Report Button** | Every content item, profile, message | Content, user, message abuse | Instant (auto-ack) |
-| **Safety Center** | `safety.nodbusiness.app` | Detailed reports, attachments | 1 hour |
-| **Email** | `abuse@nodbusiness.app` | Complex reports, legal, LE | 4 hours |
-| **In-App Chat** | Support widget | Urgent, real-time help | 15 min (business hrs) |
-| **Phone (Emergency)** | +251-XXX-XXXX | Imminent harm, CSAM | Immediate |
+| **In-App Report** | Users, posts, products, comments, messages, business reviews | Content, user, message abuse | Stored immediately; reviewed by an admin |
+| **Email** | nodbusinesses@gmail.com (subject "Abuse report") | Complex reports, legal, law enforcement | Target: 1 business day |
+| **Emergency** | Local emergency services (Ethiopia: police 991) | Imminent harm | Immediate — then email us |
 
 ### 1.2 Internal Channels
 
@@ -48,10 +71,10 @@
 
 | Source | Contact | Integration |
 |---------|---------|-------------|
-| **Law Enforcement** | `legal@nodbusiness.app` + portal | Manual + API |
-| **NCMEC** | Cybertipline API | Automated |
-| **Industry Partners** | `trust@nodbusiness.app` | Email + API |
-| **Government/Regulators** | `legal@nodbusiness.app` | Manual + portal |
+| **Law Enforcement** | nodbusinesses@gmail.com | Manual |
+| **NCMEC** | CyberTipline web form (report.cybertip.org) | Manual (no API integration) |
+| **Industry Partners** | nodbusinesses@gmail.com | Email |
+| **Government/Regulators** | nodbusinesses@gmail.com | Manual |
 
 ---
 
@@ -84,7 +107,7 @@ REPORT RECEIVED
 AUTO-ENRICH (User context, history, content hash, risk score)
        │
        ▼
-AUTO-CLASSIFY (ML + Rules)
+AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin queue
        │
        ├── AUTO-ACTION (High confidence, clear policy)
        │
@@ -150,11 +173,11 @@ AUTO-CLASSIFY (ML + Rules)
 
 | Step | Action | Owner |
 |------|--------|-------|
-| **Detect** | Stripe/Chapa webhook, ML scoring, user report | T&S + Fraud |
-| **Freeze** | Hold funds, suspend payout | Fraud Team |
+| **Detect** | User report (ML scoring planned) | T&S + Fraud |
+| **Freeze** | Suspend the account (Nodbusiness holds no order funds to freeze) | Fraud Team |
 | **Investigate** | Velocity, geo, device, BIN, email domain | Fraud Analyst |
 | **Decide** | Refund / Release / Escalate | Fraud Lead |
-| **Refund** | Auto (Stripe/Chapa) + Wallet credit | Finance |
+| **Refund** | Between buyer and seller; subscription refunds through Stripe/Chapa only (no wallet credit) | Finance |
 | **Account Action** | Warn / Suspend / Ban | T&S |
 
 ### 3.2 Seller Fraud (Non-delivery, Fake Tracking)
@@ -265,10 +288,10 @@ AUTO-CLASSIFY (ML + Rules)
 | Data Type | Standard |
 |-----------|----------|
 | **Subscriber Info** | Name, email, phone, IP, signup date |
-| **Transaction Data** | Orders, payments, wallet (with court order) |
+| **Transaction Data** | Orders, subscription payments, legacy wallet records (with court order) |
 | **Content** | Messages, posts (with warrant) |
 | **Logs** | Access, IP, device (with court order) |
-| **Encryption Keys** | Never (we don't have them for E2E) |
+| **Message content** | Messages are not end-to-end encrypted; disclosed only with a warrant or court order |
 
 ### 4.3 Transparency
 
