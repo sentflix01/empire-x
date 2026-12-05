@@ -108,7 +108,7 @@ backend/
 ├── socket.ts                   # Socket.IO server, Redis adapter, namespaces
 ├── db/
 │   ├── pool.ts                 # pg.Pool with Supabase/Supavisor config, SSL
-│   ├── migrate*.js             # migrate.js … migrate92.js (93 files)
+│   ├── migrate*.js             # migrate.js … migrate92.js (91 files; no migrate52)
 │   └── migrate-all.js          # Migration runner
 ├── routes/                     # 48 route files (~44 registered route groups)
 │   ├── auth.ts                 # Auth: register, login, OTP, refresh, password reset

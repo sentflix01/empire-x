@@ -2,8 +2,8 @@
 
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
-> Current migration count: **90** (`migrate.js` to `migrate91.js`)
-> Last updated: 2026-11-14
+> Current migrations: **91** numbered files (`migrate.js`, then `migrate2.js` to `migrate92.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
+> Last updated: 2026-12-05
 
 ---
 
@@ -51,11 +51,34 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate23.js` | Friends / suggestions support |
 | `migrate24.js` | `comment_count` recomputed on posts |
 | `migrate25.js` | `full_name` backfilled for existing users |
-| `migrate26.js` | **Mewacho tables**: `mewacho_groups`, `mewacho_members`, `mewacho_contributions`, `mewacho_withdrawals`, `mewacho_activity` |
+| `migrate26.js` | **Mewacho tables (legacy — feature removed; tables kept)**: `mewacho_groups`, `mewacho_members`, `mewacho_contributions`, `mewacho_withdrawals`, `mewacho_activity` |
+| `migrate27.js` | Add parent_id to comments table for threaded replies. |
+| `migrate28.js` | Add is_banned + ban_reason to users table. |
+| `migrate29.js` | app_settings table General-purpose key-value store for platform-wide settings. |
+| `migrate30.js` | Error Events table for DevOps live error feed |
+| `migrate31.js` | conversation_participants junction table |
+| `migrate32.js` | Full-text search vectors + performance indexes |
+| `migrate33.js` | Scalability indexes: FK columns + high-traffic query paths |
+| `migrate34.js` | Telemetry events table (DevOps observability upgrade) |
+| `migrate35.js` | Fix verification_requests schema drift (BUG: runtime 500s) |
+| `migrate36.js` | `audit_logs` table (BIGSERIAL id; append-only audit trail) |
+| `migrate37.js` | Business Subscription Tiers |
+| `migrate38.js` | story_reactions and story_comments tables |
+| `migrate39.js` | mark built-in demo accounts independently from generated seed content. |
+| `migrate40.js` | `users.onboarding_mode` (demo/real) and the `demo_sessions` table |
+| `migrate41.js` | allow the order states already used by order and return routes. |
+| `migrate42.js` | durable product inventory reservations for open orders. |
+| `migrate43.js` | columns used by the product inventory and bulk import routes. |
 | `migrate44.js` | Demo showroom expiry timestamp and index |
 | `migrate45.js` | Profile-owner partnerships, eligible product snapshots, commission ledger, and partnership attribution columns on orders |
 | `migrate46.js` | Canonical account ownership link for isolated Demo workspace identities |
 | `migrate47.js` | Explicit eligible subtotal on orders, profile commission adjustment ledger, and manual payout history/items |
+| `migrate48.js` | Mark short-lived visitor-created Demo sessions for account cleanup. |
+| `migrate49.js` | Business subscription lifecycle, showroom ownership, and expiry notices. |
+| `migrate50.js` | Idempotent email ledger for the three-day unpaid website-draft lifecycle. |
+| `migrate51.js` | Persist the billing currency for each business subscription. |
+| `migrate53.js` | Restore the real platform admin account. |
+| `migrate54.js` | Mark accounts deleted through "Delete my account". |
 | `migrate55.js` | `posts.link_url` and `posts.showroom_id` (one announcement post per published showroom) |
 | `migrate56.js` | `business_payment_accounts`; `public_contact_fields` on businesses and profiles; `businesses.pickup_address` |
 | `migrate57.js` | Direct-payment orders: nullable `buyer_id` for guests, private-link token hash, payment report/confirm/expiry columns, receipt key, and the `awaiting_payment`, `payment_reported` and `expired` statuses |
@@ -66,9 +89,34 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate62.js` | Extends the legacy websites' free (`trialing`) period from 30 days to six months after their Business profile was created (owner decision 2026-10-17); end dates only move later; one in-app notice per owner |
 | `migrate63.js` | `subscription_payments` (provider-neutral prepaid ETB payments: provider_ref unique, kind new/renewal/upgrade, months, amount, status pending/paid/failed/expired, period, receipt_number from `subscription_receipt_seq`, optional draft_id) and `business_subscriptions.billing_provider` |
 | `migrate64.js` | Request to order: `orders.listed_price_text` and the `requested` status (a website item without a catalogue product; the seller sets the price, then it continues as a direct order) |
+| `migrate65.js` | Keep the provider's checkout page for an unfinished payment. |
+| `migrate66.js` | Email sign-ups from a website's Newsletter section. |
+| `migrate67.js` | People-first interactions on posts and comments. |
+| `migrate68.js` | Scan to add products. - barcode_lookups: 30-day cache of open product database answers (Open Food |
+| `migrate69.js` | Messages: read state, requests, mute, archive, delete for me. |
+| `migrate70.js` | Message Reactions (1) Adds a denormalized `reactions` JSONB cache column to messages. |
+| `migrate71.js` | Message Search (full-text + trigram) |
+| `migrate72.js` | Server-side pin & save for messages. |
+| `migrate73.js` | `messages.metadata` JSONB (product and order-update message cards) |
+| `migrate74.js` | Feed Spotlight columns for showrooms. |
+| `migrate75.js` | Rebuilds the `showrooms.spotlight_mode` CHECK constraint (`single`, `carousel`, `off`) |
+| `migrate76.js` | Patch spotlight_mode on existing seed showrooms |
+| `migrate77.js` | Attach unlinked products to their seller's business. |
+| `migrate78.js` | Repair Feed Spotlight section lists that aren't JSON arrays. |
+| `migrate79.js` | Take automated-test listings off the marketplace (audit DATA-03). |
+| `migrate80.js` | Fill in the author's name and picture on posts that have none. |
+| `migrate81.js` | Messages: the business inbox. |
+| `migrate82.js` | Reactions can be any single emoji (messaging M4). |
+| `migrate83.js` | Backfill feed_ticker sections from profile ticker_text/ticker_type |
+| `migrate84.js` | Set spotlight carousel mode on demo/seed showrooms. |
+| `migrate85.js` | Force-refresh spotlight tabs on ALL demo/seed showrooms. |
+| `migrate86.js` | two-factor sign-in (audit F-017). |
+| `migrate87.js` | coupons.updated_at (audit F-051). |
+| `migrate88.js` | index saves by target. Business Analytics counts how many people saved each of a seller's products |
 | `migrate89.js` | `business_reviews` (business, reviewer, order, rating 1–5, comment ≤ 1000, status visible/hidden, one per reviewer per business), `businesses.average_rating` and `review_count` (recalculated from visible reviews), and `business_review` as a report target |
 | `migrate90.js` | Rooms: `room_types` (business, name, price per night, max guests, number of identical rooms, active), `room_blocks` (nights an owner closed), and the `orders` stay columns `room_type_id`, `check_in`, `check_out`, `nights`, `guests`, `rooms` with `orders_stay_check` and an index for availability |
 | `migrate91.js` | Removes owner-written testimonials sections and rating claims ("4.8 Customer rating") from `showrooms.sections`, `businesses.business_sections` and `user_profiles.business_sections`; idempotent, invalid JSON left as is (decision "Reviews are platform-owned and mandatory on every website") |
+| `migrate92.js` | Business type picker: main category, subcategory and type. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -78,7 +126,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrate9.js` (increment the number)
+1. Create `backend/db/migrateN.js` with the next free number (currently `migrate93.js`; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
@@ -93,9 +141,9 @@ async function migrate() {
   try {
     console.log('Running migration 9...');
     await client.query(schema);
-    console.log('✅ Migration 9 complete.');
+    console.log('✅ Migration N complete.');
   } catch (err) {
-    console.error('❌ Migration 9 failed:', err.message);
+    console.error('❌ Migration N failed:', err.message);
     process.exit(1);
   } finally {
     client.release();
@@ -114,13 +162,13 @@ migrate();
 
 | Rule | Why |
 |---|---|
-| UUID primary keys | Unguessable, globally unique, no sequence contention |
+| UUID primary keys (default) | Unguessable, globally unique, no sequence contention. Exceptions: append-only log tables use `BIGSERIAL` (`audit_logs` in `migrate36.js`, and tables in `migrate70.js`, `migrate72.js`) |
 | `created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()` | All tables — audit trail |
 | `updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()` | Mutable tables — change tracking |
 | `ON DELETE CASCADE` | Child records follow parent deletion |
 | `ON DELETE SET NULL` | Optional FK references become null |
 | `IF NOT EXISTS` on all migrations | Idempotent — safe to re-run |
-| No soft deletes | Hard delete; `reports` table handles abuse tracking |
+| Deletes | Hard delete by default. Users are the exception: account deletion anonymises the row and sets `users.deleted_at` (`migrate54.js`, `backend/lib/accountData.ts`); queries exclude `deleted_at IS NOT NULL` |
 | Parameterized queries only | SQL injection prevention |
 | ALLOWED_TABLES allowlist | `crud.js` validates table names |
 

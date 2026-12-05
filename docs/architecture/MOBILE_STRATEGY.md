@@ -181,12 +181,16 @@ async function sendPushToUser(userId, title, body, url) {
 - Current violations: some icon-only buttons are 32×32 — fix in accessibility audit
 
 ### Bottom Navigation (Mobile)
-Current mobile bottom bar tabs:
-1. More (menu)
-2. Explore
-3. **Messages** (with unread badge) ← added August 2026
-4. Friends
-5. Home
+Current phone bottom bar (`navigation_v2` flag, on by default since the
+2026-11-26 navigation redesign; `frontend-next/components/layout/AppLayout.tsx`):
+1. More (menu; shows the Messages unread count)
+2. Businesses
+3. Friends
+4. Marketplace
+5. Settings
+
+Messages moved to the sidebar and the More menu. With `navigation_v2` off, the
+earlier bar (More, Explore, Messages, Friends, Home) returns.
 
 ### Swipe Gestures (Planned)
 - Swipe right on a chat to reply

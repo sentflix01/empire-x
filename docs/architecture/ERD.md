@@ -269,4 +269,4 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | Unique constraints | Enforce business rules (e.g., `UNIQUE(user_id, product_id)` on wishlists) |
 | Denormalized counters | `like_count`, `follower_count`, `review_count` updated in-place for read performance |
 | Geo columns | `latitude NUMERIC(10,7)`, `longitude NUMERIC(10,7)` — no PostGIS dependency yet |
-| No soft deletes | Records are hard-deleted; `reports` table handles abuse tracking |
+| Deletes | Most records are hard-deleted. **Exception — users:** account deletion anonymises the row and sets `users.deleted_at` (`migrate54.js`, `backend/lib/accountData.ts`); queries filter `deleted_at IS NULL`. The `reports` table handles abuse tracking |

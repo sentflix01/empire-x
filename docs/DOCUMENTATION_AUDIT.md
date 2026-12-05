@@ -65,7 +65,7 @@
 | O-12 | ERD missing 11 tables (webhook_events, error_events, conversation_participants, external_* …) | architecture/ERD.md | Unassigned | Resolved 2026-12-05 — ERD lists all 97 tables (the gap had grown to 49) |
 | O-13 | DATA_FLOW JWT section wrong (says RS256/7d/email-role claims; real: HS256/15min/{sub,type,jti}); feed algorithm section stale | architecture/DATA_FLOW.md | Unassigned | Resolved — DATA_FLOW shows HS256, 15 min |
 | O-14 | SEQUENCE_DIAGRAMS: Chapa "(planned)" label + chapa-webhook diagram, returns auto-refund step, PostGIS references | architecture/SEQUENCE_DIAGRAMS.md | Unassigned | Resolved 2026-12-05 — no "(planned)" Chapa labels remain |
-| O-15 | C4 route count (35→44), Supabase-first storage, missing middleware layers | architecture/C4.md | Unassigned | Resolved 2026-12-05 — C4 shows 73 route mounts |
+| O-15 | C4 route count (35→44), Supabase-first storage, missing middleware layers | architecture/C4.md | Unassigned | Resolved 2026-12-05 — C4 shows 57 route modules |
 | O-16 | STATE_MANAGEMENT omits live Zustand layer ("don't use Redux" framing contradicts store/index.ts) | frontend/STATE_MANAGEMENT.md | Unassigned | Resolved 2026-12-05 — STATE_MANAGEMENT documents the Zustand store |
 | O-17 | MONITORING_STACK Sentry v7 APIs on a v10 SDK sample; duplicate monitoring content across 3 folders — consolidate | infrastructure/ + operations/ + best-practice/ | Unassigned | Open — not re-checked |
 | O-18 | SCALING_PLAN vs SCALABILITY_PLAN_GROWTH ~70% overlap with different numbers — merge into one staged plan | infrastructure/ | Unassigned | Open — both files still exist |

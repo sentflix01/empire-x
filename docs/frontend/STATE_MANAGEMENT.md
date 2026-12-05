@@ -42,6 +42,13 @@
 └─────────────────────────────────────────────────────────────────┘
 ```
 
+**In words:** state lives in four layers. URL state (filters, search, tab) is
+read with `useSearchParams`. Server data (products, posts, orders, profiles) is
+fetched and cached by TanStack Query. App-wide client state uses React Context
+plus one Zustand store: `AuthContext` is the source of truth for the signed-in
+user, and `CartContext` wraps the Zustand cart slice. Short-lived UI state
+(open modals, form values) stays in the component with `useState`/`useReducer`.
+
 ---
 
 

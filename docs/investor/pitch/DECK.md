@@ -101,7 +101,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 | Metric | Current | Validation |
 |--------|---------|------------|
-| **Platform** | 73 API route mounts; 66 backend and 140 frontend test files, plus Playwright e2e (counts from the repo, 2026-12-05) | Live demo on free hosting; no paying customers yet |
+| **Platform** | 57 API route modules; 66 backend and 140 frontend test files, plus Playwright e2e (counts from the repo, 2026-12-05) | Live demo on free hosting; no paying customers yet |
 | **TypeScript** | 100% backend, 0 `@ts-nocheck`, 0 lint errors | Code quality |
 | **Patents** | 4 applications planned, none filed (FILING_TRACKER.md) | IP protection in progress |
 | **Legal** | Company registration pending; trademarks not yet filed | Entity in progress |

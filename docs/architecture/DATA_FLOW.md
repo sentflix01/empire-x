@@ -152,37 +152,38 @@ POST /api/messages/conversations/:convId/messages
 
 ## 4. Feed Loading Flow
 
+Source: `backend/routes/posts.ts` (`GET /api/posts?feed=true`).
+
 ```
 User opens Home page
          │
-         ▼
-loadPosts(reset=true) called
+GET /api/posts?feed=true&limit=15            (no cursor on the first page)
          │
-GET /api/posts?feed=true&limit=15&offset=0
-         │
-         ├─ CTE query:
-         │   - 50% recent posts (< 3 days)
-         │   - 30% popular posts (like_count > 5)
-         │   - 20% random posts
-         │   - DISTINCT ON (id) deduplication
-         │   - ORDER BY feed_rank ASC, created_at DESC
-         │
-         └─ Return 15 posts
+         ├─ Snapshot time = now; only posts created before it are scored
+         ├─ Score each post:
+         │     social_boost      30 if the author is someone you follow
+         │   + recency_score     168 − hours since posting (floor 0)
+         │   + engagement_score  like_count × 0.4 + comment_count × 0.3
+         ├─ Hide blocked/muted authors and "not interested" posts
+         └─ ORDER BY score DESC, created_at DESC, id DESC  LIMIT 15
                   │
                   ▼
-         setPosts(data)
-         setLoading(false)
-         → PostCard renders for each post
+         { posts: [...], next_cursor: "<snapshot ISO>|15" }  (null on the last page)
                   │
-         (user scrolls to sentinel)
+         (user scrolls to sentinel) → IntersectionObserver → loadMore()
                   │
-                  ▼
-IntersectionObserver fires → loadMore()
+GET /api/posts?feed=true&limit=15&cursor=<snapshot ISO>|15
          │
-GET /api/posts?feed=true&limit=15&offset=15
-         │
-         └─ Append to posts (dedup by id)
+         └─ Same snapshot, next 15 → append (dedup by id)
 ```
+
+Other lists (`feed` not set, e.g. a profile's posts) use a time-ordered keyset
+cursor (`cursor` = the last `created_at`). `GET /api/feed/businesses` is a
+separate business-discovery feed in `backend/routes/feed.ts`.
+
+**Text description:** the home feed ranks posts by follow boost + recency +
+engagement against a fixed snapshot time, and pages with a `snapshot|offset`
+cursor so posts are not skipped or repeated.
 
 ---
 
@@ -221,27 +222,36 @@ Any server-side event (message, like, comment, order)
 
 ## 6. File Upload Flow
 
+Source: `backend/middleware/upload.ts`, `backend/routes/upload.ts`.
+
 ```
-User selects image in upload component
+User selects a file in an upload component
          │
          ▼
 POST /api/upload (multipart/form-data)
          │
-         ├─ Validate MIME type (image/jpeg, image/png, etc.)
-         ├─ Validate size (< 10MB)
+         ├─ Multer: extension + MIME allowlist (JPEG, PNG, GIF, WebP, AVIF, HEIC,
+         │  PDF, MP4, WebM, MOV; no SVG); size limit MAX_FILE_SIZE_MB (default 10)
+         ├─ Magic-byte check of the first bytes → 415 MAGIC_BYTE_MISMATCH if the
+         │  content does not match the declared type
          │
-         ├─ If R2_BUCKET_NAME configured:
-         │   Upload to Cloudflare R2
-         │   Return { url: 'https://pub-xxx.r2.dev/path' }
-         │
-         └─ If no R2:
-             Save to local disk /uploads/
-             Return { url: '/uploads/filename.jpg' }
+         ├─ 1. Supabase Storage configured (SUPABASE_URL, SUPABASE_STORAGE_KEY,
+         │     SUPABASE_BUCKET)?  → upload, return its public URL   ← production
+         ├─ 2. else Cloudflare R2 configured (R2_*)?  → upload to R2
+         └─ 3. else local disk /uploads/ (development only; not durable on Render)
                   │
                   ▼
-         Frontend stores URL in form state
-         URL saved to DB on form submit
+         Response: { url } — Cache-Control: public, max-age=31536000
+         Frontend stores the URL; it is saved to the DB on form submit
 ```
+
+Demo sessions upload to a separate private bucket (`DEMO_SUPABASE_BUCKET`).
+Direct-order payment receipts are private files served through short-lived
+signed links, not through this public flow.
+
+**Text description:** uploads are type- and content-checked, then stored in the
+first configured provider in the order Supabase Storage, Cloudflare R2, local
+disk.
 
 ---
 

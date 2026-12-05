@@ -102,7 +102,7 @@ cd frontend-next && npm audit --audit-level=high
 │   Next.js 16          │───▶│   plan: free (sleeps at 15 min)  │
 │   nodbusiness         │    │   Frankfurt                      │
 │   .vercel.app         │    │   Node 22 · Express · Socket.IO  │
-│   proxies /api        │    │   73 /api route mounts           │
+│   proxies /api        │    │   57 /api route modules          │
 └───────────────────────┘    └───────────────┬─────────────────┘
                                              │
              ┌───────────────────────────────┼──────────────────┐

@@ -4,6 +4,32 @@
 
 ADRs document the *why* behind key architectural choices. Each record captures the context, the options considered, the decision made, and its consequences.
 
+**Which log is canonical:** this file holds architecture decisions (ADRs).
+Product and platform decisions live in [`docs/decisions/`](../decisions/README.md)
+(for example `platform-model-decisions.md`, 2026-10-16). Cross-cutting working
+agreements and open questions live in `project-brain/DECISIONS.md`. When they
+conflict, the most recent dated decision wins; record the supersession in both.
+
+| ADR | Title | Status |
+|---|---|---|
+| [ADR-001](#adr-001-nextjs-app-router-as-primary-frontend) | Next.js App Router as primary frontend | Accepted |
+| [ADR-002](#adr-002-modular-monolith-over-microservices) | Modular monolith over microservices | Accepted |
+| [ADR-003](#adr-003-raw-parameterized-sql-over-orm) | Raw parameterized SQL over ORM | Accepted |
+| [ADR-004](#adr-004-jwt-in-localstorage-with-cookie-sync) | JWT in localStorage with cookie sync | Superseded by TD-001 |
+| [ADR-005](#adr-005-multi-origin-cors-via-comma-separated-frontendurl) | Multi-origin CORS via comma-separated FRONTEND_URL | Accepted |
+| [ADR-006](#adr-006-ai-provider-abstraction-layer) | AI provider abstraction layer | Accepted |
+| [ADR-007](#adr-007-feature-flags-with-percentage-rollouts) | Feature flags with percentage rollouts | Accepted |
+| [ADR-008](#adr-008-bullmq-queue-with-synchronous-fallback) | BullMQ queue with synchronous fallback | Accepted |
+| [ADR-009](#adr-009-cloudflare-r2-for-file-storage) | Cloudflare R2 for file storage | Superseded by ADR-017 |
+| [ADR-010](#adr-010-socketio-for-real-time-self-hosted) | Socket.IO for real-time (self-hosted) | Accepted |
+| [ADR-011](#adr-011-postgresql-as-the-only-database) | PostgreSQL as the only database | Accepted |
+| [ADR-012](#adr-012-allowedtables-allowlist-in-crudts) | ALLOWED_TABLES allowlist in crud.ts | Accepted |
+| [ADR-013](#adr-013-mewacho-group-money-collection-module) | Mewacho group money collection module | Removed |
+| [ADR-014](#adr-014-auth-logout-loop-fix--authchecked-must-not-be-set-until-refresh-round-trip-completes) | Auth logout loop fix — authChecked must not be set until refresh round-trip completes | Accepted |
+| [ADR-015](#adr-015-infrastructure-proposal--oracle-cloud-johannesburg--coolify-v4--cloudflare-pages) | Infrastructure proposal — Oracle Cloud Johannesburg + Coolify v4 + Cloudflare Pages | Superseded by ADR-016 |
+| [ADR-016](#adr-016-development-stack-migration--render-backend--vercel-frontend) | Development stack migration — Render (backend) + Vercel (frontend) | Accepted |
+| [ADR-017](#adr-017-supabase-storage-as-the-primary-file-store-r2-as-fallback) | Supabase Storage as the primary file store, R2 as fallback | Accepted |
+
 ---
 
 ## ADR-001: Next.js App Router as primary frontend
@@ -34,13 +60,13 @@ ADRs document the *why* behind key architectural choices. Each record captures t
 
 ## ADR-003: Raw parameterized SQL over ORM
 
-**Status:** Accepted (revisit at TypeScript migration) | **Date:** July 2026
+**Status:** Accepted — revisited 2026-12-05: the backend is TypeScript and still uses raw SQL; no ORM adopted | **Date:** July 2026
 
 **Context:** Prisma/Drizzle add type safety but require a build step and schema maintenance. Speed of iteration matters more at MVP.
 
-**Decision:** Raw SQL with `backend/utils/crud.js` helpers. `ALLOWED_TABLES` Set prevents injection via dynamic table names.
+**Decision:** Raw SQL with `backend/utils/crud.ts` helpers. `ALLOWED_TABLES` Set prevents injection via dynamic table names.
 
-**Future:** Adopt Prisma when backend migrates to TypeScript.
+**Revisit outcome (2026-12-05):** the TypeScript migration happened without an ORM; `backend/package.json` has no Prisma or Drizzle. Staying on raw parameterized SQL is the current decision. A future ORM adoption needs a new ADR.
 
 ---
 
@@ -60,7 +86,7 @@ ADRs document the *why* behind key architectural choices. Each record captures t
 
 **Status:** Accepted | **Date:** July 2026
 
-**Context:** The app now uses a single active Next.js frontend on port 3000, but deployments may still need multiple allowed origins for local development, Vercel preview deployments, staging, and production domains.
+**Context:** The app now uses a single active Next.js frontend on port 3002 in development (`next dev --port 3002`), but deployments may still need multiple allowed origins for local development, Vercel preview deployments, staging, and production domains.
 
 **Decision:** Parse `FRONTEND_URL` as a comma-separated list. In development, local frontend origins are added automatically for compatibility with older local setups.
 
@@ -72,9 +98,9 @@ ADRs document the *why* behind key architectural choices. Each record captures t
 
 **Context:** AI provider pricing and capabilities change frequently. Vendor lock-in is risky.
 
-**Decision:** All AI calls via `backend/lib/ai.js`. Switch provider by changing `AI_PROVIDER` env var — no code changes.
+**Decision:** All AI calls via `backend/lib/ai.ts`. Switch provider by changing `AI_PROVIDER` env var — no code changes.
 
-**Future:** Add fallback chain: OpenAI → Gemini → Anthropic → Local LLM.
+**Update (2026-12-05):** a single fallback is implemented: `AI_FALLBACK_PROVIDER` names a backup provider used when the primary fails and the backup has a key (`backend/lib/ai.ts`). A longer chain or a local LLM is not built.
 
 ---
 
@@ -84,7 +110,7 @@ ADRs document the *why* behind key architectural choices. Each record captures t
 
 **Context:** Releasing features to all users at once risks outages. Staged rollout catches issues early.
 
-**Decision:** `backend/lib/featureFlags.js` — env var override (instant) > Redis override (real-time) > hardcoded defaults. Percentage rollout uses deterministic user ID hash.
+**Decision:** `backend/lib/featureFlags.ts` — env var override (instant) > Redis override (real-time) > hardcoded defaults. Percentage rollout uses deterministic user ID hash.
 
 ---
 
@@ -128,13 +154,13 @@ ADRs document the *why* behind key architectural choices. Each record captures t
 
 ---
 
-## ADR-012: ALLOWED_TABLES allowlist in crud.js
+## ADR-012: ALLOWED_TABLES allowlist in crud.ts
 
 **Status:** Accepted | **Date:** July 2026
 
 **Context:** Raw SQL with dynamic table names is a SQL injection vector if table names ever come from user input.
 
-**Decision:** Add `ALLOWED_TABLES` Set to `crud.js`. Every CRUD function validates the table name before executing SQL. Unknown tables throw `Error('Invalid table name: ...')`.
+**Decision:** Add `ALLOWED_TABLES` Set to `crud.ts` (`backend/utils/crud.ts`). Every CRUD function validates the table name before executing SQL. Unknown tables throw `Error('Invalid table name: ...')`.
 
 ---
 
@@ -154,30 +180,13 @@ ADRs document the *why* behind key architectural choices. Each record captures t
 
 ## ADR-014: Auth logout loop fix — authChecked must not be set until refresh round-trip completes
 
-**Status:** Accepted | **Date:** September 2026
+**Status:** Accepted, amended — the `localStorage` token it mentions no longer exists: since TD-014 the access token lives only in memory (`frontend-next/lib/api/client.ts`), so on page load the app always tries `POST /api/auth/refresh` with the HttpOnly cookie. The `authChecked` rule below still applies | **Date:** September 2026
 
 **Context:** On page load with an expired access token, `AuthContext.checkUserAuth()` called `GET /api/auth/me`, got a 401, set `authChecked = true` in the `finally` block, then `AppLayout` saw `authChecked && !isAuthenticated` and redirected to `/login` — all before the axios interceptor had a chance to call `POST /api/auth/refresh` and retry `/me`.
 
 **Decision:** Remove the early-return when `localStorage` token is missing (no token = definitely logged out, early return is correct). For the expired-token case: `authChecked` is only set to `true` inside the `finally` block of the `await client.get('/api/auth/me')` call, which now covers the full interceptor chain (original request + refresh + retry). The interceptor no longer force-redirects to `/login` — `AuthContext` and `AppLayout` handle that after `authChecked` is confirmed.
 
 **Consequences:** Silent token refresh works correctly on page load. No more logout loop for users with a valid refresh cookie but an expired access token.
-
-When making a significant architectural decision, add a new ADR here following this template:
-
-```markdown
-## ADR-NNN: [Short title]
-
-**Status:** Proposed | Accepted | Deprecated | Superseded by ADR-NNN
-**Date:** Month Year
-
-**Context:** [What problem are we solving? Why does this decision matter?]
-
-**Options:** [List the alternatives you considered]
-
-**Decision:** [What did you decide?]
-
-**Consequences:** [What are the trade-offs? What gets better? What gets harder?]
-```
 
 ---
 
@@ -273,3 +282,23 @@ Specific choices:
 
 **Consequences:** Production `/health` reports `storage: supabase`. R2 remains supported as a fallback and for backups. Docs that describe R2 as the primary store are out of date.
 
+---
+
+## Template
+
+When making a significant architectural decision, add a new ADR above this section, numbered after the last one, following this template:
+
+```markdown
+## ADR-NNN: [Short title]
+
+**Status:** Proposed | Accepted | Deprecated | Superseded by ADR-NNN
+**Date:** Month Year
+
+**Context:** [What problem are we solving? Why does this decision matter?]
+
+**Options:** [List the alternatives you considered]
+
+**Decision:** [What did you decide?]
+
+**Consequences:** [What are the trade-offs? What gets better? What gets harder?]
+```

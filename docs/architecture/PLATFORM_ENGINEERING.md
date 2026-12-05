@@ -195,8 +195,8 @@ Every request is traced. Every error is captured. Every metric is dashboarded.
 | Error tracking | Scuba | Internal | CloudWatch | **Sentry** |
 | Log aggregation | ODS | Kafka | CloudWatch Logs | **Pino → Render logs** |
 | Metrics | ODS | Pinot | CloudWatch Metrics | **Render metrics** |
-| Distributed tracing | Internal | OpenTelemetry | X-Ray | **Sentry traces** |
-| Alerts | Internal | PagerDuty | CloudWatch Alarms | **Uptime Kuma + Telegram** |
+| Distributed tracing | Internal | OpenTelemetry | X-Ray | **Sentry performance** (backend; frontend once `NEXT_PUBLIC_SENTRY_DSN` is set on Vercel) |
+| Alerts | Internal | PagerDuty | CloudWatch Alarms | **UptimeRobot email + Sentry + Telegram deploy alerts** (keep-alive via cron-job.org) |
 
 ### 5. On-Call Culture (Universal)
 
@@ -217,7 +217,7 @@ Every service has:
 ### Now (0–10K users): Culture and Process
 ✅ Already done:
 - Feature flags (`featureFlags.ts`)
-- Error tracking (Sentry)
+- Error tracking (Sentry: backend live; frontend SDK installed 2026-12-04, active once `NEXT_PUBLIC_SENTRY_DSN` is set on Vercel — TD-011)
 - Structured logging (Pino)
 - Incident runbooks
 - Git workflow with conventional commits
@@ -231,7 +231,7 @@ Every service has:
 ### Month 3–6 (10K–50K users): Tooling
 - Redis caching (activate — already built)
 - BullMQ background jobs (activate — already built)
-- Cloudflare R2 (activate — already built)
+- Cloudflare R2 (already supported as a fallback store and for backups; Supabase Storage is primary — ADR-017)
 - A/B testing framework (PostHog feature flags)
 - Basic dashboard for North Star metrics
 
@@ -246,7 +246,7 @@ Every service has:
 - Microservice extraction (start with notification-service and search-service)
 - Elasticsearch/Meilisearch for search
 - Redis Cluster for cache
-- Multiple Hetzner VM regions (Johannesburg + EU + Africa when available)
+- A second hosting region (provider and region to be chosen; Hetzner has no African region, so an African location needs another provider)
 - Dedicated security audit
 
 ---
@@ -260,10 +260,10 @@ Every service has:
 | Feature flags | GateKeeper | LiX | AppConfig | **featureFlags.ts** |
 | Error tracking | Scuba | Internal | CloudWatch | **Sentry** |
 | Logging | ODS | Kafka+Pinot | CloudWatch | **Pino** |
-| Database | Custom | MySQL+Espresso | DynamoDB+RDS | **PostgreSQL (Neon)** |
+| Database | Custom | MySQL+Espresso | DynamoDB+RDS | **PostgreSQL (Supabase)** |
 | Cache | Memcached/TAO | Voldemort | ElastiCache | **Redis (Upstash)** |
 | Message queue | Scribe | Kafka | SQS | **BullMQ** |
-| File storage | Haystack | Internal | S3 | **Cloudflare R2** |
+| File storage | Haystack | Internal | S3 | **Supabase Storage** (R2 fallback) |
 | Frontend | React (they built it) | React | React/Next.js | **Next.js** |
 | Payments | None (no commerce) | None | Amazon Pay | **Stripe + Chapa** |
 | Real-time | Custom WS | Custom WS | AWS IoT | **Socket.IO** |

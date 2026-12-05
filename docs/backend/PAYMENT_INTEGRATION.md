@@ -132,7 +132,7 @@ Frontend → POST /api/orders/checkout/session
 ```
 
 #### Key Files
-- `backend/routes/orders.js` — checkout session + webhook handler
+- `backend/routes/orders.ts` — checkout session (retired, 410) + webhook handler
 - `backend/routes/wallet.ts` — wallet top-up via Stripe
 - `frontend-next/views/Cart.tsx` — cart checkout flow
 - `frontend-next/components/checkout/PurchaseModal.tsx` — single product checkout

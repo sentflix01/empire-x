@@ -179,9 +179,9 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 ---
 
 ### TD-012: Audit logging for financial transactions
-**Status:** Not started  
-**Problem:** No append-only audit trail for wallet transactions, commission collections, or refunds.  
-**Fix:** Create an `audit_logs` table. INSERT a row on every wallet operation with: user, action, amount, before/after balance, timestamp, IP.  
+**Status:** Partial (re-checked 2026-12-05)  
+**Problem:** The `audit_logs` table exists (`backend/db/migrate36.js`) and `backend/lib/auditLogger.ts` writes to it, but only from `routes/orders.ts` and `routes/wallet.ts`. Admin actions, subscription payments and direct-order payment confirmations are not logged there, and the table is not append-only (no trigger or role preventing UPDATE/DELETE). Wallet and commission flows are retired since 2026-10-16.  
+**Fix:** Call `auditLog()` from admin, subscription and direct-order confirmation routes; revoke UPDATE/DELETE on `audit_logs` for the application role.  
 **Impact:** Compliance, fraud investigation.
 
 ---

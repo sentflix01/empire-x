@@ -80,7 +80,7 @@ Nodbusiness is a three-in-one platform:
 
 ### Traction
 
-- Platform live as a demo on free hosting: 73 API route mounts, 66 backend and 140 frontend test files run in CI (repo counts, 2026-12-05); no paying customers yet
+- Platform live as a demo on free hosting: 57 API route modules, 66 backend and 140 frontend test files run in CI (repo counts, 2026-12-05); no paying customers yet
 - Patent applications planned, none filed yet (see `docs/patent/filings/FILING_TRACKER.md`)
 - Trademark: not yet filed (Ethiopia first, then USA and EU)
 - Company registration: pending ("Business registration pending" in the product)

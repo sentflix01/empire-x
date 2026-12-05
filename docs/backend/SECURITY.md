@@ -2,7 +2,7 @@
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
-> **Verified against code on 2026-08-23.** Last updated: 2026-12-05 (rate limiting, uploads, retired wallet, direct orders, subscription webhooks)
+> Last verified against code: 2026-12-05 for rate limiting, middleware order, uploads, the retired wallet, direct orders and subscription webhooks; other sections were last verified 2026-08-23.
 
 ---
 
@@ -42,6 +42,13 @@ requireAuth middleware
     └── attach req.user = { id, email, role, is_banned } → next()
 ```
 
+**In words:** `requireAuth` takes the Bearer token from the `Authorization`
+header and verifies it; only tokens of type `access` are accepted, so a refresh
+token can never be used as a Bearer credential. It then checks whether the token
+or all of the user's tokens were revoked (Redis first, Postgres as fallback),
+loads the user from a short cache (401 if deleted, 403 if banned) and attaches
+`req.user` before calling the route.
+
 401 is reserved for problems with the token or account (`UNAUTHORIZED`, `INVALID_TOKEN`,
 `TOKEN_EXPIRED`, `TOKEN_REVOKED`, `USER_NOT_FOUND`). Any other error while authenticating
 (database out of connections or unreachable) is logged and answered `503 AUTH_UNAVAILABLE`, so a
@@ -79,11 +86,11 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 6.  helmet() — security headers incl. strict CSP in production
 7.  removeHeader('Server')
 8.  cors() — origin allowlist (wildcard-subdomain support), credentials enabled
-9.  global rate limiter on /api/ + stricter auth limiter (both SKIPPED entirely in development)
-10. express.raw() on /api/orders/webhook (Stripe needs raw body)
+9.  global rate limiter on /api/ + per-route limiters for auth, MFA and coupon checks (all SKIPPED in development; see Rate Limiting)
+10. express.raw() on /api/orders/webhook and /api/subscriptions/webhook (signature checks need the raw body)
 11. express.json() / express.urlencoded() (2mb), then text-length limits per field (422 TEXT_TOO_LONG; lib/textLimits.ts, audit F-058)
 12. static /uploads
-13. routes (44 modules) → admin-only /metrics
+13. routes (57 route modules in backend/index.ts; re-count with `grep -c "require('./routes" backend/index.ts`) → admin-only /metrics
 14. Sentry error handler → errorMiddleware → 404 catch-all
 ```
 
@@ -92,7 +99,7 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 ## Helmet Security Headers
 
 Production additionally enforces a **strict CSP** (`default-src 'none'; script-src 'none'; …`)
-because the API serves JSON only — pages live on Cloudflare Pages with their own CSP.
+because the API serves JSON only — pages are served by Vercel (Next.js) with their own CSP.
 
 ```
 x-powered-by: removed (no Express fingerprint)
@@ -155,8 +162,13 @@ max: 500 req        // in memory, per instance (shared only with RATE_LIMIT_STOR
 
 // Sensitive endpoints — stricter
 windowMs: 15 minutes
-max: 20 req   /api/auth/login, /api/auth/register, /api/auth/mfa, …
-max: 10 req   /api/auth/login-code, /api/auth/demo
+// per IP, 15-minute window (backend/index.ts)
+max: 60 req   /api/auth/refresh
+max: 30 req   /api/coupons/validate
+max: 20 req   /api/auth/login, /api/auth/register, /api/auth/google, /api/auth/mfa
+max: 10 req   /api/auth/login-code, /api/auth/demo, /api/auth/verify-otp,
+              /api/auth/reset-password, /api/auth/change-password
+max:  5 req   /api/auth/resend-otp, /api/auth/forgot-password
 // counts shared in Redis when REDIS_URL is set (lib/rateLimitStore.ts, TD-026);
 // without Redis, or if Redis fails, they count in this instance's memory
 ```
@@ -264,8 +276,7 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 | `NEXT_PUBLIC_*` | Vercel env vars | Server-only code |
 
 `.env` is gitignored; `.env.example` contains placeholders only.
-⚠️ Known debt: `backend/db/dev-credentials.json` (dev seed passwords) is currently tracked —
-never seed it into production; tracked in TECHNICAL_DEBT.
+`backend/db/dev-credentials.json` is no longer in Git (checked 2026-12-05 with `git ls-files`). Local seed passwords come from environment variables; never seed a hosted database.
 
 ---
 

@@ -11,7 +11,7 @@ Last reviewed: 2026-12-05
 > Base URL: `http://localhost:3001` (dev) · `https://nodbusiness-backend-9psf.onrender.com` (production, Render)
 > Frontend: `https://nodbusiness.vercel.app` (production, Vercel). No custom domain is live yet.
 > All endpoints return JSON. All protected endpoints require `Authorization: Bearer <token>`.
-> Errors follow `{ "error": "message" }` format.
+> Errors follow `{ "error": "message", "code": "CODE" }` (see [Error Responses](#error-responses)); `code` may be missing on older routes.
 > An ID in the path that is not a UUID answers `404` (the route is skipped; see `backend/lib/uuidParams.ts`). A request body in a format the API does not read (for example `text/plain`) is treated as empty, so validation answers `400`/`422`, not `500`.
 > **Text limits** (audit F-058, `backend/lib/textLimits.ts`): JSON bodies are at most 2 MB, and every text field has a maximum length — product `title` 200, `description` 5,000, post/comment `content` 5,000, `business_name` 100, website `sections` 200,000, any other text 10,000 characters. Longer text answers `422 { "code": "TEXT_TOO_LONG", "field", "max", "error" }` before the route runs; a larger body answers `413`.
 
@@ -1039,7 +1039,7 @@ Mark one notification as read. Requires auth.
 Upload a file (image). Requires auth.
 
 **Request:** `multipart/form-data` with `file` field
-**Response:** `{ "url": "https://pub-xxx.r2.dev/filename.jpg" }`
+**Response:** `{ "url": "https://<storage-host>/<bucket>/<key>.jpg" }` — the host depends on the active storage provider (Supabase Storage in production; R2 or `/uploads/...` locally). A file whose bytes do not match its type gets `415 { error, code: "MAGIC_BYTE_MISMATCH" }`
 **Limits:** `MAX_FILE_SIZE_MB` (default 10MB); images, videos, PDFs only
 
 ### POST /api/upload/multiple
@@ -1067,21 +1067,35 @@ Public health check.
   "services": {
     "database": "connected",
     "redis": "connected",
-    "ai": "openai",
-    "email": "resend",
-    "storage": "r2"
+    "ai": "gemini",
+    "email": "smtp",
+    "storage": "supabase"
   }
 }
 ```
+
+Possible values (`backend/index.ts`): `database` `connected` | `error`;
+`redis` `connected` | `not configured` | the client status; `ai` the provider
+name (`gemini`, `openai`, `anthropic`) or `not configured`; `email` `resend` |
+`smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`.
+
+When the database query fails the endpoint answers **503** with
+`"status": "degraded"` and `"database": "error"`, so uptime monitors alert.
 
 ---
 
 ## Error Responses
 
-All errors follow this format:
+Errors built with the shared helper (`backend/lib/apiError.ts`) have this shape:
 ```json
-{ "error": "Human-readable error message" }
+{ "error": "Human-readable error message", "code": "MACHINE_READABLE_CODE", "request_id": "…" }
 ```
+`code` is stable and safe to branch on (for example `VALIDATION_ERROR`,
+`NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PLATFORM_COLLECTION_RETIRED`,
+`MAGIC_BYTE_MISMATCH`, `OTP_DELIVERY_FAILED`); `request_id` appears when the
+request has one; 422 validation errors add `fields: [{ field, message }]`.
+Some older routes still answer with `{ "error" }` only, so treat `code` as
+optional when reading.
 
 | Status | Meaning |
 |---|---|
@@ -1090,6 +1104,9 @@ All errors follow this format:
 | 403 | Forbidden — authenticated but not authorized |
 | 404 | Not found |
 | 409 | Conflict — duplicate (e.g., email already registered) |
+| 410 | Gone — retired route (`PLATFORM_COLLECTION_RETIRED`: wallet top-up, platform checkout) |
+| 415 | Unsupported media — file content does not match its type |
+| 422 | Validation error — `fields` lists each problem |
 | 413 | File too large |
 | 429 | Rate limited |
 | 500 | Server error — check Sentry |
