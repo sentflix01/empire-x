@@ -40,7 +40,9 @@ import { checkDate, freeSlots, freeStaffSlots, staffForService, UTC_OFFSET, type
 
 const router = Router({ mergeParams: true });
 
-const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours, is_free, start_times';
+/** How a consultation can take place (migrate99). */
+export const MEETING_MODES = ['in_person', 'phone', 'video'] as const;
+const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours, is_free, start_times, meeting_modes';
 const MAX_STAFF = 30;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -124,6 +126,16 @@ function serviceFields(body: Record<string, unknown>, partial: boolean): Record<
       const times = [...new Set(body.start_times.map((t) => String(t).trim()))];
       if (times.some((t) => !TIME_RE.test(t))) return { error: 'Start times must look like 09:00' };
       out.start_times = times.sort();
+    }
+  }
+  if (body.meeting_modes !== undefined) {
+    // How a consultation can take place (Professional Services audit F-003); empty = not asked.
+    if (body.meeting_modes === null || (Array.isArray(body.meeting_modes) && body.meeting_modes.length === 0)) out.meeting_modes = null;
+    else {
+      if (!Array.isArray(body.meeting_modes)) return { error: 'Choose in person, phone or video' };
+      const modes = MEETING_MODES.filter((m) => (body.meeting_modes as unknown[]).includes(m));
+      if (modes.length !== new Set(body.meeting_modes as unknown[]).size) return { error: 'Choose in person, phone or video' };
+      out.meeting_modes = modes;
     }
   }
   const price = out.price as number | null | undefined;

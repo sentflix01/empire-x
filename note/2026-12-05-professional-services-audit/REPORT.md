@@ -27,8 +27,7 @@ Professional services sell **time and expertise**: a first consultation, a quote
 - **Templates:** all 30 types start from one generic sample ("Starter Offer / Best Value / Premium Package"; Premium
   adds "500+ customers served"), including Funeral Services (F-001).
 - **Search data:** every site is `LocalBusiness` (F-007).
-- **Rules:** nothing for licensed professions; "We win every case" and "100% success rate" pass without a warning
-  (F-008). Licences have no number field (F-009).
+- **Rules:** nothing for licensed professions; "We win every case" passes without a warning (F-008). Licences have no number field (F-009).
 
 ## 2. How real professional sites work (the bar)
 
@@ -92,3 +91,14 @@ Professional services sell **time and expertise**: a first consultation, a quote
 3. **Confidentiality:** show "don't send confidential details yet" on legal and financial enquiries (recommended)?
 4. **Batch:** which of starter content and search data, meeting choice, package buttons, date requests for
    planners, the licensed-professions topic and the licence number field go in?
+
+## 7. Owner decisions (5 Dec 2026)
+
+1. **Quote requests:** a guest quote request (what you need, budget range, deadline, contact). It lands in Orders as a
+   request the owner prices, like catering requests; the client then pays or the request is declined.
+2. **Job applications:** "Apply" with name, phone, email, a short note and an optional link. No CV upload, so no CVs
+   are stored on the platform.
+3. **Confidentiality:** a "don't send confidential details yet" note on booking and quote forms for legal and
+   financial types.
+4. **Also in this batch:** starter content and search data; meeting choice and package buttons; "Check a date" for
+   planners and a licence-number field; the licensed-professions topic with outcome-promise warnings.

@@ -36,6 +36,8 @@ export interface ServiceRow {
   price: string | number | null; currency: string; capacity: number; active: boolean;
   /** Fixed start times ('09:00') of a day tour or activity (Hospitality audit F-003); empty = every step. */
   start_times?: string[] | null;
+  /** In person, phone or video (Professional Services audit F-003); empty = not asked. */
+  meeting_modes?: string[] | null;
 }
 
 /**

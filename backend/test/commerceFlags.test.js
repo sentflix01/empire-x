@@ -36,6 +36,10 @@ const ROUTES = {
   'fixed-start-times': 'fixed_start_times',
   'date-requests': 'date_requests',
   'rentals-by-day': 'rentals_by_day',
+  'professional-starter-content': 'professional_starter_content',
+  'quote-requests': 'quote_requests',
+  'job-applications': 'job_applications',
+  'meeting-modes': 'meeting_modes',
   'appointment-reminders': 'appointment_reminders',
 };
 

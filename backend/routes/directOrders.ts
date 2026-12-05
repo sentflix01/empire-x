@@ -141,7 +141,7 @@ const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, 
   payment_confirmed_at, payment_expires_at, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
   room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
   subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
-  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count, tour_departure_id,
+  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count, tour_departure_id, meeting_mode, budget_text, to_char(needed_by, 'YYYY-MM-DD') AS needed_by,
   (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name,
   gift_offer_id, gift_recipient_name`;
 
@@ -1068,6 +1068,144 @@ function dateRequestHandler(kind: 'catering' | 'event') {
 router.post('/catering', guestLimiter, optionalAuth, dateRequestHandler('catering'));
 router.post('/event-request', guestLimiter, optionalAuth, dateRequestHandler('event'));
 
+// ── Quote requests and job applications (Professional Services audit F-002, F-005) ──
+
+export const BUDGET_RANGES = ['Under 10,000 ETB', '10,000 – 50,000 ETB', '50,000 – 200,000 ETB', 'Over 200,000 ETB', 'Not sure yet'] as const;
+/** Applications that get no answer close after this many days. */
+export const APPLICATION_OPEN_DAYS = 30;
+
+type SiteRow = { owner_id: string; business_id: string | null; sections: unknown };
+/** A published website and its sections, or null; refuses the owner and hidden businesses. */
+async function publishedSite(req: Request, res: Response, showroomId: string, missing: string): Promise<{ site: SiteRow; sections: Array<Record<string, unknown>> } | null> {
+  const { rows } = await pool.query<SiteRow>(`SELECT owner_id, business_id, sections FROM showrooms WHERE id=$1 AND status='published'`, [showroomId]);
+  const site = rows[0];
+  if (!site) { apiError.notFound(res, missing); return null; }
+  const raw = typeof site.sections === 'string' ? (() => { try { return JSON.parse(site.sections as string); } catch { return []; } })() : site.sections;
+  const sections = Array.isArray(raw) ? raw.filter((x) => x && typeof x === 'object') as Array<Record<string, unknown>> : [];
+  if (req.user?.id && req.user.id === site.owner_id) { apiError.validationError(res, 'You cannot send a request to your own business'); return null; }
+  if (site.business_id) {
+    const access = await getBusinessSubscriptionAccess(site.business_id);
+    if (rejectViewGate(res, businessViewGate(access, req), 'This business is not available')) return null;
+  }
+  return { site, sections };
+}
+
+/**
+ * POST /quote-request — a visitor (no account needed) asks for a quote: what they
+ * need, an optional budget range and deadline. A `requested` order the owner
+ * prices with set-price, like a catering request.
+ */
+router.post('/quote-request', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
+  const service = text(body.service, 120);
+  const details = text(body.details, 2000);
+  const budget = body.budget === undefined || body.budget === null || body.budget === ''
+    ? null : (BUDGET_RANGES as readonly string[]).find((b) => b === body.budget) ?? undefined;
+  const neededBy = body.needed_by === undefined || body.needed_by === null || body.needed_by === '' ? null
+    : typeof body.needed_by === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.needed_by) ? body.needed_by : undefined;
+  if (!showroomId) { apiError.validationError(res, 'Send the request from a website'); return; }
+  if (!service) { apiError.validationError(res, 'Say which service you need'); return; }
+  if (!details) { apiError.validationError(res, 'Describe what you need'); return; }
+  if (budget === undefined) { apiError.validationError(res, 'Choose a budget range from the list'); return; }
+  if (neededBy === undefined) { apiError.validationError(res, 'Choose a valid date'); return; }
+  if (neededBy) {
+    const today = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
+    const latest = new Date(Date.now() + 3 * 3_600_000 + 730 * 86_400_000).toISOString().slice(0, 10);
+    if (neededBy < today || neededBy > latest) { apiError.validationError(res, 'Choose a date from today up to two years ahead'); return; }
+  }
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  try {
+    if (!(await isEnabled('quote_requests', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Quote requests are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const found = await publishedSite(req, res, showroomId, 'This website is not available');
+    if (!found) return;
+    const { site } = found;
+    const title = `Quote: ${service}`;
+    const token = crypto.randomBytes(32).toString('base64url');
+    const { rows } = await pool.query(
+      `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
+                           budget_text, needed_by)
+       VALUES ($1,$2,$3,$4,'quote',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13)
+       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [site.owner_id, site.business_id, showroomId, title, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
+        details, hashToken(token), PAYMENT_WINDOW_DAYS, budget, neededBy],
+    );
+    const order = rows[0] as Record<string, unknown>;
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
+    const by = neededBy ? new Date(`${neededBy}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' }) : null;
+    const extra = [budget ? `budget ${budget}` : null, by ? `needed by ${by}` : null].filter(Boolean).join(', ');
+    void notifyUser(site.owner_id, `Quote request: ${service}`, `${contact.buyerName} asks for a quote${extra ? ` (${extra})` : ''}. Set the price to reply.`, '/orders');
+    void emailUser(site.owner_id, `Quote request: ${service}`,
+      `<p>${escapeHtml(contact.buyerName)} asks for a quote for <strong>${escapeHtml(service)}</strong>${extra ? ` (${escapeHtml(extra)})` : ''}:</p><p>${escapeHtml(details)}</p><p>Set the price in your Orders to reply, or decline.</p>`);
+    void emailBuyer(order, `Your quote request: ${service}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The business will reply with a price. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your request</a></p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'quote request failed');
+    apiError.serverError(res, 'Could not send the request');
+  }
+});
+
+/**
+ * POST /job-application — a job seeker applies for a job listed in the site's
+ * "We're hiring" section: name, contact, a short note and an optional link.
+ * No file upload: no CVs are stored (owner decision 5 Dec 2026). An application
+ * has no price; the owner answers outside the platform or declines it, and it
+ * closes after APPLICATION_OPEN_DAYS.
+ */
+router.post('/job-application', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
+  const jobTitle = text(body.job_title, 120);
+  const note = body.note === undefined ? null : text(body.note, 1000);
+  const rawLink = text(body.link, 300);
+  let linkUrl: string | null = null;
+  if (rawLink) {
+    try { const u = new URL(rawLink); if (u.protocol !== 'https:') throw new Error('not https'); linkUrl = u.toString(); } catch { apiError.validationError(res, 'The link must start with https://'); return; }
+  }
+  if (!showroomId) { apiError.validationError(res, 'Apply from the website'); return; }
+  if (!jobTitle) { apiError.validationError(res, 'Choose the job'); return; }
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  try {
+    if (!(await isEnabled('job_applications', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Applications are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const found = await publishedSite(req, res, showroomId, 'This website is not available');
+    if (!found) return;
+    const { site, sections } = found;
+    const jobs = sections.filter((x) => x.type === 'job_openings').flatMap((x) => (Array.isArray(x.jobs) ? x.jobs as Array<{ title?: unknown }> : []));
+    const job = jobs.find((j) => typeof j?.title === 'string' && j.title.trim().toLowerCase() === jobTitle.toLowerCase());
+    if (!job) { apiError.notFound(res, 'This job is no longer listed'); return; }
+    const title = `Application: ${String(job.title).trim()}`;
+    const notes = [note, linkUrl ? `Link: ${linkUrl}` : null].filter(Boolean).join('\n') || null;
+    const token = crypto.randomBytes(32).toString('base64url');
+    const { rows } = await pool.query(
+      `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at)
+       VALUES ($1,$2,$3,$4,'application',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11))
+       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [site.owner_id, site.business_id, showroomId, title, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
+        notes, hashToken(token), APPLICATION_OPEN_DAYS],
+    );
+    const order = rows[0] as Record<string, unknown>;
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
+    void notifyUser(site.owner_id, `New application: ${String(job.title).trim()}`, `${contact.buyerName} applied. Contact them directly, or decline in Orders.`, '/orders');
+    void emailUser(site.owner_id, `New application: ${String(job.title).trim()}`,
+      `<p>${escapeHtml(contact.buyerName)} applied for <strong>${escapeHtml(String(job.title).trim())}</strong>.</p>${notes ? `<p>${escapeHtml(notes)}</p>` : ''}<p>Their contact details are in your Orders. Applications close after ${APPLICATION_OPEN_DAYS} days.</p>`);
+    void emailBuyer(order, `Application sent: ${String(job.title).trim()}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your application was sent; the business will contact you if it goes further.</p><p><a href="${escapeHtml(link)}">View your application</a></p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'job application failed');
+    apiError.serverError(res, 'Could not send the application');
+  }
+});
+
 // ── Gift cards and packages (Beauty & Personal Care audit F-005) ─────────────
 
 /** Emails the gift code: the only place the plain code is ever shown. */
@@ -1202,7 +1340,7 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     }
     const { rows: services } = await pool.query<ServiceRow & { owner_id: string; business_name: string }>(
       `SELECT s.id, s.business_id, s.name, s.duration_minutes, s.buffer_minutes, s.price, s.currency, s.capacity, s.active,
-              s.deposit_amount, s.deposit_hold_hours, s.is_free, s.start_times, b.owner_id, b.business_name
+              s.deposit_amount, s.deposit_hold_hours, s.is_free, s.start_times, s.meeting_modes, b.owner_id, b.business_name
          FROM appointment_services s JOIN businesses b ON b.id = s.business_id WHERE s.id=$1`,
       [serviceId],
     );
@@ -1215,8 +1353,12 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const date = new Date(startsAt.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
     const occupiedEnd = new Date(startsAt.getTime() + (service.duration_minutes + service.buffer_minutes) * 60_000);
     const price = service.price === null ? null : Number(service.price);
-    const [staffOn, depositsOn, fixedOn] = await Promise.all([isEnabled('appointment_staff', req.user?.id ?? null), isEnabled('appointment_deposits', req.user?.id ?? null), isEnabled('fixed_start_times', req.user?.id ?? null)]);
+    const [staffOn, depositsOn, fixedOn, modesOn] = await Promise.all([isEnabled('appointment_staff', req.user?.id ?? null), isEnabled('appointment_deposits', req.user?.id ?? null), isEnabled('fixed_start_times', req.user?.id ?? null), isEnabled('meeting_modes', req.user?.id ?? null)]);
     if (!fixedOn) service.start_times = null;
+    // In person, phone or video (Professional Services audit F-003): asked only when the service offers a choice.
+    const modes = modesOn ? (service.meeting_modes ?? []) : [];
+    const meetingMode = modes.length ? (modes.find((m) => m === body.meeting_mode) ?? null) : null;
+    if (modes.length && !meetingMode) { apiError.validationError(res, 'Choose how you would like to meet'); return; }
     const terms = bookingTerms(price, service.deposit_amount === null ? null : Number(service.deposit_amount) * party, service.deposit_hold_hours ?? 3, startsAt, depositsOn, new Date(), !!service.is_free);
     const token = crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();
@@ -1261,13 +1403,13 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
       const { rows } = await client.query(
         `INSERT INTO orders (seller_id, business_id, product_title, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider,
-                             access_token_hash, payment_expires_at, appointment_service_id, starts_at, ends_at, party_size, staff_id, deposit_amount)
-         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$4,$19,$20)
+                             access_token_hash, payment_expires_at, appointment_service_id, starts_at, ends_at, party_size, staff_id, deposit_amount, meeting_mode)
+         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$4,$19,$20,$21)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [service.owner_id, service.business_id, `${service.name} · ${when}`, party, price, price === null ? 0 : Math.round(price * party * 100) / 100,
           service.currency ?? 'ETB', req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes,
           terms.status, hashToken(token), terms.expiresAt,
-          service.id, startsAt, occupiedEnd, staffId, terms.deposit],
+          service.id, startsAt, occupiedEnd, staffId, terms.deposit, meetingMode],
       );
       order = rows[0] as Record<string, unknown>;
       orderId = String(order.id);
@@ -1373,6 +1515,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
   try {
     const access = await orderForUser(req);
     if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
+    if (access.order.product_type === 'application') { res.status(409).json({ error: 'A job application has no price. Contact the applicant, or decline.' }); return; }
     const unitPrice = Number(req.body?.unit_price);
     if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 10_000_000) { apiError.validationError(res, 'Enter a price greater than 0'); return; }
     // A priced booking keeps the booking rules (review 2026-11-29): with deposits on it is confirmed and paid at
@@ -1429,6 +1572,12 @@ router.post('/:id/decline-request', requireAuth, async (req: Request, res: Respo
     if (!rows.length) { res.status(409).json({ error: 'Only a request can be declined' }); return; }
     const order = rows[0] as Record<string, unknown>;
     res.json({ order: publicOrder(order) });
+    if (order.product_type === 'application') {
+      // A job application (Professional Services audit F-005): no price, so no "nothing was charged".
+      void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: not taken forward`, 'Thank you for applying. The business will not take your application further.', '/orders');
+      void emailBuyer(order, `${String(order.product_title)}: not taken forward`, `<p>Thank you for applying. The business will not take your ${escapeHtml(String(order.product_title).toLowerCase())} further.</p>`);
+      return;
+    }
     void notifyUser(order.buyer_id as string | null, `Request declined: ${String(order.product_title)}`, 'The seller cannot take this request.', '/orders');
     void emailBuyer(order, `Request declined: ${String(order.product_title)}`, `<p>The seller cannot take your request for ${escapeHtml(order.product_title)}. Nothing was charged.</p>`);
   } catch { apiError.serverError(res, 'Could not decline the request'); }
@@ -1494,6 +1643,11 @@ export async function expireStaleDirectOrders(): Promise<number> {
       // A menu order not marked paid a few hours after its ready time (Food audit F-002; review 2026-11-29).
       void notifyUser(String(order.seller_id), `Order closed: ${String(order.product_title)}`, 'It was not marked paid within 6 hours of its ready time. If it was collected, you can still find it under closed orders.', '/orders');
       void notifyUser(order.buyer_id as string | null, `Order closed: ${String(order.product_title)}`, 'The business did not confirm this order in time.', '/orders');
+      continue;
+    }
+    if (order.product_type === 'application') {
+      // An application nobody answered closes quietly after APPLICATION_OPEN_DAYS (Professional Services audit F-005).
+      void notifyUser(String(order.seller_id), `Application closed: ${String(order.product_title)}`, `It got no answer within ${APPLICATION_OPEN_DAYS} days.`, '/orders');
       continue;
     }
     if (order.prev_status === 'requested' && ['room', 'rental', 'tour'].includes(String(order.product_type))) {

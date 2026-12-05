@@ -82,6 +82,10 @@ const DEFAULT_FLAGS = {
   fixed_start_times: { enabled: true, rollout: 100, description: 'A day tour or activity can start only at the owner\'s fixed times, e.g. 09:00 and 14:00 (Hospitality F-003). Off: a start every step as before' },
   date_requests: { enabled: true, rollout: 100, description: 'The "Check a date" section sends a venue or event request with the date, guests and event type, priced by the owner (Hospitality F-004). Off: the section shows nothing' },
   rentals_by_day: { enabled: true, rollout: 100, description: 'Car rentals list vehicles with a price per day; visitors choose pick-up and return dates with no double-booking (Hospitality F-005). Off: vehicles cannot be added or booked' },
+  professional_starter_content: { enabled: true, rollout: 100, description: 'Studio starts each Professional Services type on its own sections: services and fees, licences, consultation or quote request, past work; calm wording for funeral services (Professional F-001). Off: the older shared sample' },
+  quote_requests: { enabled: true, rollout: 100, description: 'Visitors, signed in or not, request a quote with what they need, a budget range and a deadline; the owner prices it in Orders (Professional F-002). Off: the older message form for signed-in visitors' },
+  job_applications: { enabled: true, rollout: 100, description: 'Job cards have Apply: name, contact, a short note and an optional link, no CV upload (Professional F-005). Off: "Contact us to apply"' },
+  meeting_modes: { enabled: true, rollout: 100, description: 'A bookable service may offer in person, phone or video; the client chooses when booking (Professional F-003). Off: not asked' },
   appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
 } as const satisfies Record<string, FlagDefinition>;
 

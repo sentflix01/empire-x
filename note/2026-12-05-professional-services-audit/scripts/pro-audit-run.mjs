@@ -184,9 +184,13 @@ try {
     const title = `${sections[0].title} ${tag}`;
     sections[0].title = title;
     if (site.key === 'law') {
-      const chk = await api(owner, 'POST', `/api/businesses/${bizId}/publish-check`, { sections: [...sections, { type: 'about', aboutText: RISKY.join(' ') }] });
-      const found = (chk.body.phrases || []).map((p) => p.phrase);
-      for (const r of RISKY) note(site.key, `wording warning for "${r}"`, found.some((f) => r.toLowerCase().includes(String(f).toLowerCase())), found.join(' | '));
+      // One phrase at a time: a rule reports its first match in a text only.
+      for (const r of RISKY) {
+        const one = await api(owner, 'POST', `/api/businesses/${bizId}/publish-check`, { sections: [...sections.slice(0, 1), { type: 'about', aboutText: r }] });
+        const found = (one.body.phrases || []).map((p) => `${p.phrase} (${p.topic})`);
+        note(site.key, `wording warning for "${r}"`, found.length > 0, found.join(' | '));
+      }
+      const chk = await api(owner, 'POST', `/api/businesses/${bizId}/publish-check`, { sections });
       note(site.key, 'publish topics for a law firm', (chk.body.topics || []).map((t) => t.id ?? t).join(', '));
     }
     const created = await api(owner, 'POST', '/api/showrooms', { title, category: CAT, business_id: bizId, sections: JSON.stringify(sections), status: 'published', theme_color: sections[0].heroBg });

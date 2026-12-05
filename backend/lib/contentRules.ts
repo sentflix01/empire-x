@@ -13,7 +13,7 @@
 export type TopicId =
   | 'responsibility' | 'claims' | 'health' | 'medical_adjacent' | 'alcohol' | 'tobacco' | 'cosmetics'
   | 'client_photos' | 'team' | 'bookings' | 'deposits' | 'gift_cards' | 'offers' | 'newsletter'
-  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'payments';
+  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'payments';
 
 export interface Topic { id: TopicId; title: string; slug: string; version: number; summary: string }
 
@@ -37,6 +37,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'real_estate', title: 'Property listings', slug: 'property', version: 1, summary: 'Real, available properties with honest prices; your licence.' },
   { id: 'pharmacy', title: 'Pharmacies and medicines', slug: 'pharmacy', version: 1, summary: 'No prescription medicines without a prescription; licensed products only.' },
   { id: 'tourism', title: 'Hotels, tours and travel', slug: 'tourism', version: 1, summary: 'Your tourism licence; only the star grade you hold now; say if VAT and service charge are included; foreign currency only where allowed.' },
+  { id: 'professions', title: 'Licensed professional services', slug: 'professions', version: 1, summary: 'Offer only what your licence covers and show it; never promise an outcome (a case won, a visa, a return); keep client information confidential.' },
   { id: 'payments', title: 'Prices and payments', slug: 'payments', version: 1, summary: 'Customers pay you directly; confirm payments honestly and deliver what was paid for.' },
 ];
 
@@ -54,6 +55,8 @@ export const RISKY_WORDING: ReadonlyArray<{ pattern: RegExp; topic: TopicId; rea
   { pattern: /happy hour|two for one|buy one,? get one|bottomless|unlimited (drinks|beer)|free (drink|beer|shot)|cheap (beer|drinks)/i, topic: 'alcohol', reason: 'Alcohol may not be promoted with discounts or free drinks.' },
   // Hotel star grades are given by the Ministry of Tourism (Hospitality audit F-008).
   { pattern: /\b[1-7][- ]?star\b|\b(one|two|three|four|five|six|seven)[- ]star\b/i, topic: 'tourism', reason: 'Star grades are given by the Ministry of Tourism; claim only the grade you hold now.' },
+  // Outcome promises by lawyers, immigration helpers and advisers (Professional Services audit F-008).
+  { pattern: /\b(win|won|winning) (every|all|each)( of our| our)? cases?\b|never lost a case|\b\d{2,3}\s*% (success|win|approval|pass)( rate)?\b|(success|approval|win) rate of \d{2,3}\s*%|(visa|approval|returns?|profit|case) (is |are )?(assured|certain|sure)|\bsure (visa|approval|win)\b/i, topic: 'professions', reason: 'No one can promise how a case, visa or investment will turn out; describe your service and experience instead.' },
   { pattern: /shisha|hookah|nargile|water ?pipe/i, topic: 'tobacco', reason: 'Selling shisha is banned in Ethiopia (Proclamation 1112/2019).' },
 ];
 
@@ -75,6 +78,12 @@ const MEDICAL_ADJACENT = new Set(['Weight Loss', 'Body Sculpting', 'Cosmetic Den
 const COSMETICS_TYPES = new Set(['Cosmetics Store', 'Skin Care', 'Herbal Beauty', 'Natural Soap', 'Beauty Box', 'Permanent Makeup']);
 const REAL_ESTATE_TYPES = new Set(['Real Estate Agency', 'Real Estate Developer']);
 const PHARMACY_TYPES = new Set(['Pharmacy & Drugstore']);
+/** Professions that need a licence or registration to practise (Professional Services audit F-008). */
+export const LICENSED_PROFESSIONS = new Set(['Law Firm', 'IP Lawyer', 'Patent Agent', 'Immigration', 'Notary Public', 'Business Registration',
+  'Accounting & Tax', 'Financial Advisor', 'Insurance', 'Real Estate Appraisal', 'Quantity Surveyor', 'Architecture Firm', 'Engineering']);
+/** Legal and financial types: enquiry forms say not to send confidential details yet (owner decision 5 Dec 2026). */
+export const CONFIDENTIAL_TYPES = new Set(['Law Firm', 'IP Lawyer', 'Patent Agent', 'Immigration', 'Notary Public', 'Business Registration',
+  'Accounting & Tax', 'Financial Advisor', 'Insurance']);
 
 function allStrings(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
@@ -98,11 +107,13 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
   if (REAL_ESTATE_TYPES.has(type)) found.add('real_estate');
   if (PHARMACY_TYPES.has(type)) found.add('pharmacy');
   if (cat === 'Hospitality & Tourism') found.add('tourism');
+  if (LICENSED_PROFESSIONS.has(type)) found.add('professions');
   for (const s of sections) {
     switch (s?.type) {
       case 'gallery': case 'before_after': found.add('client_photos'); break;
       case 'team': found.add('team'); break;
       case 'booking': case 'rooms': case 'event_request': found.add('bookings'); break;
+      case 'quote_request': found.add('payments'); break;
       case 'tours': case 'rentals': found.add('bookings'); found.add('payments'); break;
       case 'gift_cards': found.add('gift_cards'); break;
       case 'offer': found.add('offers'); break;

@@ -13,6 +13,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'catering',
     // venue "Check a date" request (Hospitality & Tourism audit F-004)
     'event_request',
+    // guest quote request with budget and deadline (Professional Services audit F-002)
+    'quote_request',
   ]),
   premium: Object.freeze([
     'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',
