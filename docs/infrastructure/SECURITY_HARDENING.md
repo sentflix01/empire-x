@@ -1,7 +1,7 @@
 # Nodbusiness — Security Hardening
 
 > Layered security at every level: network, application, database, and human.
-> **Last updated:** September 2026
+> **Last updated:** 2026-12-05
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage
 
 ---

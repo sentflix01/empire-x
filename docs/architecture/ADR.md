@@ -1,5 +1,7 @@
 # Nodbusiness — Architecture Decision Records (ADRs)
 
+> Last reviewed: 2026-12-05
+
 ADRs document the *why* behind key architectural choices. Each record captures the context, the options considered, the decision made, and its consequences.
 
 ---

@@ -1,5 +1,7 @@
 # Nodbusiness — Engineering Standards
 
+> Last reviewed: 2026-12-05
+
 > Rules every developer follows. Consistency reduces friction, bugs, and arguments.
 > Update this document via ADR when standards change — don't edit silently.
 

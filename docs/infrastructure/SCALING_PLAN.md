@@ -2,7 +2,7 @@
 
 > Exactly what changes to infrastructure at each user milestone.
 > Each stage builds on the previous — don't skip stages.
-> **Last updated:** September 2026
+> **Last updated:** 2026-12-05
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2
 >
 > **Note:** This scaling plan was originally written for Oracle Cloud + Coolify. The current stack is Render + Vercel. References to Oracle VM, Coolify, and Hetzner in later stages describe future migration paths when Render's capacity is exceeded — not the current setup.

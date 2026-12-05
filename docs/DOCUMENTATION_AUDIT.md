@@ -1,5 +1,7 @@
 # Documentation Audit Register — 2026-08-23
 
+> Last reviewed: 2026-12-05
+
 > Full-audit of `docs/` (170+ files) against world-class engineering-org practice
 > (Google SRE, Stripe API docs, Meta/Telegram/Amazon product ops) and against the actual code.
 > **This file tracks remediation status.** Items are P0 (wrong/dangerous info) → P3 (polish).

@@ -1,5 +1,7 @@
 # Nodbusiness — On-Call Guide
 
+> Last reviewed: 2026-12-05
+
 > Who is responsible when something breaks, how to respond, and what to do at every severity level.
 > This is the first document you read when your phone alerts at 3AM.
 

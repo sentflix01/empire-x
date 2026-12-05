@@ -2,7 +2,7 @@
 
 > Follow this guide from top to bottom. Every step is in order.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2
-> **Last updated:** September 2026
+> **Last updated:** 2026-12-05
 > **Estimated total time:** 1–2 hours
 
 ---

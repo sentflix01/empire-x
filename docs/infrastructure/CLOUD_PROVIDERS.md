@@ -1,6 +1,6 @@
 # Nodbusiness — Cloud Providers
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05
 > **Stack decision:** ADR-016 — Render + Vercel (zero-cost dev stack)
 > **Monthly cost:** $0
 

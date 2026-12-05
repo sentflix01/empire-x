@@ -1,7 +1,7 @@
 # Nodbusiness — Infrastructure Documentation
 
 > Everything about how Nodbusiness runs, scales, costs, and stays alive.
-> **Last updated:** September 2026
+> **Last updated:** 2026-12-05
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2 · SMTP/Resend email
 
 ---

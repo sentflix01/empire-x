@@ -1,6 +1,6 @@
 # Nodbusiness — Deployment Guide
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase + Upstash + Resend
 
 ---

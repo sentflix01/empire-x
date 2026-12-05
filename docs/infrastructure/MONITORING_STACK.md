@@ -1,7 +1,7 @@
 # Nodbusiness — Monitoring Stack (Proposed — not deployed)
 
 > Full observability: metrics, logs, traces, alerts — at every scale.
-> **Last updated:** September 2026
+> **Last updated:** 2026-12-05
 > **Status: proposed target architecture — NOT deployed.** This page was
 > written for an Oracle Cloud + Coolify + Cloudflare stack (ADR-015) that was
 > never built and is superseded by ADR-016. Production runs on Render

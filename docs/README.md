@@ -2,7 +2,7 @@
 
 > This is the operating manual for Nodbusiness. Treat it as seriously as the source code.
 > Every important decision, system design, and operational procedure lives here.
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-05
 > **Live stack:** Render (backend) · Vercel (frontend) · Supabase (PostgreSQL + Storage) · Upstash Redis (optional) · Gmail SMTP email (Resend when configured) · Gemini AI. Check `GET /health` → `services` for what is active; see [infrastructure/CURRENT_STATE.md](infrastructure/CURRENT_STATE.md).
 
 For a task-oriented index, document register, source precedence, glossary, and
