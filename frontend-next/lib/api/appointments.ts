@@ -18,6 +18,8 @@ export interface AppointmentService {
   start_times?: string[] | null;
   /** Beauty audit F-003: who does this service (display names only); empty = no choice. */
   staff?: StaffChoice[];
+  /** Professional Services audit F-003: how the meeting can take place; empty = not asked. */
+  meeting_modes?: Array<'in_person' | 'phone' | 'video'> | null;
 }
 export interface StaffMember { id: string; display_name: string; active: boolean; sort_order: number; service_ids: string[]; rules: AvailabilityRule[] }
 export interface Slot { starts_at: string; ends_at: string }
@@ -38,7 +40,7 @@ export async function fetchSlots(businessId: string, serviceId: string, date: st
   return Array.isArray(data?.slots) ? data.slots : [];
 }
 
-export async function bookAppointment(body: { service_id: string; starts_at: string; party_size?: number; staff_id?: string; buyer_name: string; buyer_phone: string; buyer_email: string; notes?: string }) {
+export async function bookAppointment(body: { service_id: string; starts_at: string; party_size?: number; staff_id?: string; meeting_mode?: 'in_person' | 'phone' | 'video'; buyer_name: string; buyer_phone: string; buyer_email: string; notes?: string }) {
   const { data } = await client.post('/api/direct-orders/appointments', body);
   return data as { access_token: string; order: Record<string, unknown> };
 }

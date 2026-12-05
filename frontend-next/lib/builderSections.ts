@@ -414,6 +414,16 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
+    // Professional Services audit F-002: a guest quote request with a budget range and a deadline.
+    key: "quote_request", label: "Request a quote", icon: "FileText", tier: "freemium",
+    purpose: "Visitors tell you what they need, their budget and when they need it. You get a request in Orders and send the price.",
+    fields: [
+      { ...TITLE("Request a quote"), key: "quoteTitle" },
+      { key: "quoteDesc", label: "A few words", type: "textarea", placeholder: "Tell us about your project and we will reply with a price within two working days." },
+      { key: "quoteServices", label: "Services to choose from (optional)", type: "text", placeholder: "Bookkeeping, Tax filing, Company audit", hint: "Separate with commas. Leave empty to let visitors type what they need." },
+    ],
+  },
+  {
     key: "caseStudies", label: "Success stories", icon: "TrendingUp", tier: "pro",
     purpose: "Short stories of how you helped a customer, with the result.",
     tierLabel: "Pro feature",
@@ -505,6 +515,8 @@ export const SECTION_TYPES: SectionType[] = [
         itemFields: [
           { key: "name",   label: "Certificate or licence name", type: "text", placeholder: "Certificate or licence name" },
           { key: "issuer", label: "Issued by",                   type: "text", placeholder: "Issued by" },
+          // Professional Services audit F-009: clients can check a licence with the regulator.
+          { key: "number", label: "Licence no. (optional)",      type: "text", placeholder: "Licence or registration number" },
           { key: "year",   label: "Year",                        type: "text", placeholder: "Year" },
         ],
       },
@@ -674,7 +686,8 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Construction & Trade":   ["hero", "services", "before_after", "certifications", "portfolio", "contact"],
   "Transport & Logistics":  ["hero", "services", "pricing", "contact"],
   "Education":              ["hero", "services", "event_schedule", "features", "contact"],
-  "Professional Services":  ["hero", "services", "certifications", "portfolio", "team", "contact"],
+  // Professional Services audit F-002, F-006: a quote request, licences and the planners' "Check a date".
+  "Professional Services":  ["hero", "services", "quote_request", "certifications", "pricing", "portfolio", "team", "event_request", "faq", "contact"],
   "Agriculture & Farming":  ["hero", "items", "about", "contact"],
   "Hospitality & Tourism":  ["hero", "rooms", "tours", "rentals", "event_request", "gallery", "services", "faq", "contact"],
   "Beauty & Personal Care": ["hero", "services", "gallery", "before_after", "pricing", "contact", "social"],

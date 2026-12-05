@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label';
 import HoursField from '@/components/showroom/HoursField';
 import StaffManager from '@/components/appointments/StaffManager';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { MEETING_MODES, MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { DEFAULT_WEEK, WEEK, type DayHours } from '@/lib/openingHours';
 import { createService, deleteService, getAvailability, listServices, saveAvailability, updateService, type AppointmentService, type AvailabilityRule } from '@/lib/api/appointments';
 
@@ -32,7 +33,7 @@ function rulesToWeek(rules: AvailabilityRule[]): DayHours[] | null {
     return r ? { day, open: true, from: r.from, to: r.to } : { day, open: false, from: '08:00', to: '17:00' };
   });
 }
-const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3', free: false, starts: '' };
+const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3', free: false, starts: '', modes: [] as MeetingMode[] };
 /** "09:00, 14:00" → ['09:00', '14:00']; an empty or unreadable list means "any time" (Hospitality audit F-003). */
 export const parseStartTimes = (text: string): string[] => [...new Set(text.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean)
   .map((t) => (/^\d:\d\d$/.test(t) ? `0${t}` : t)).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
@@ -42,6 +43,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
   const depositsOn = useFeatureFlag('appointment-deposits', true);
   const staffOn = useFeatureFlag('appointment-staff', true);
   const fixedOn = useFeatureFlag('fixed-start-times', true);
+  const modesOn = useFeatureFlag('meeting-modes', true);
   const [services, setServices] = useState<AppointmentService[]>([]);
   const [week, setWeek] = useState<DayHours[] | null>(null);
   const [parallel, setParallel] = useState('1');
@@ -69,6 +71,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
         name: draft.name.trim(), duration_minutes: Number(draft.duration), price: draft.free ? null : draft.price ? Number(draft.price) : null, capacity: Number(draft.capacity || 1),
         ...(draft.free ? { is_free: true } : {}),
         ...(fixedOn && parseStartTimes(draft.starts).length ? { start_times: parseStartTimes(draft.starts) } : {}),
+        ...(modesOn && draft.modes.length ? { meeting_modes: MEETING_MODES.filter((m) => draft.modes.includes(m)) } : {}),
         ...(depositsOn && draft.deposit && !draft.free ? { deposit_amount: Number(draft.deposit), deposit_hold_hours: Number(draft.hold || 3) } : {}),
       });
       setServices((list) => [...list, s]);
@@ -128,7 +131,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                 <li key={s.id} className="flex items-center gap-2 rounded-xl border border-border/50 p-2 text-sm">
                   <span className="flex-1">
                     <strong>{s.name}</strong> · {s.duration_minutes} min · {s.price ? `${s.price.toLocaleString()} ${s.currency}` : 'price on request'}
-                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.start_times?.length ? ` · starts ${s.start_times.join(', ')}` : ''}{s.is_free ? ' · free' : s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
+                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.start_times?.length ? ` · starts ${s.start_times.join(', ')}` : ''}{s.meeting_modes?.length ? ` · ${s.meeting_modes.map((m) => MEETING_MODE_LABEL[m].toLowerCase()).join(' or ')}` : ''}{s.is_free ? ' · free' : s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
                   </span>
                   {s.active
                     ? <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
@@ -147,6 +150,22 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                   <Input id="svc-starts" value={draft.starts} onChange={(e) => setDraft({ ...draft, starts: e.target.value })} placeholder="09:00, 14:00" className="mt-1 h-10 sm:w-60" aria-describedby="svc-starts-hint" />
                   <p id="svc-starts-hint" className="mt-1 text-xs text-muted-foreground">For tours and activities that leave at set times. Leave empty to offer any time in your hours.</p>
                 </div>
+              )}
+              {modesOn && (
+                // Professional Services audit F-003: consultations in person, by phone or by video.
+                <fieldset className="col-span-2 sm:col-span-4" aria-describedby="svc-modes-hint">
+                  <legend className="text-sm font-medium">How can people meet you? (optional)</legend>
+                  <div className="mt-1 flex flex-wrap gap-3" data-testid="svc-modes">
+                    {MEETING_MODES.map((m) => (
+                      <label key={m} className="flex min-h-10 items-center gap-2 text-sm">
+                        <input type="checkbox" checked={draft.modes.includes(m)}
+                          onChange={(e) => setDraft({ ...draft, modes: e.target.checked ? [...draft.modes, m] : draft.modes.filter((x) => x !== m) })} />
+                        {MEETING_MODE_LABEL[m]}
+                      </label>
+                    ))}
+                  </div>
+                  <p id="svc-modes-hint" className="mt-1 text-xs text-muted-foreground">Tick the ways you offer; visitors choose one when they book. Leave all empty to not ask.</p>
+                </fieldset>
               )}
               <label className="col-span-2 sm:col-span-4 flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={draft.free} onChange={(e) => setDraft({ ...draft, free: e.target.checked })} data-testid="svc-free" />

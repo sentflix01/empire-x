@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CONFIDENTIAL_NOTE, isConfidentialType, MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { bookAppointment, dayLabel, fetchSlots, nextDates, timeLabel, type AppointmentService, type Slot } from '@/lib/api/appointments';
 
 interface Props {
@@ -28,17 +29,20 @@ interface Props {
   onClose: () => void;
   /** Opens with this service chosen (a service card's Book button). */
   initialServiceId?: string;
+  /** The business type: legal and financial types get the confidentiality note (Professional Services audit F-003). */
+  businessType?: string | null;
 }
 
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-export default function AppointmentSheet({ businessId, businessName, services, onClose, initialServiceId }: Props) {
+export default function AppointmentSheet({ businessId, businessName, services, onClose, initialServiceId, businessType }: Props) {
   const { t } = useTranslation();
   const [serviceId, setServiceId] = useState(initialServiceId && services.some((s) => s.id === initialServiceId) ? initialServiceId : services.length === 1 ? services[0].id : '');
   const [staffId, setStaffId] = useState<string>('any');
   // How many people (tables, classes: Food audit F-005); 1 for one-person services.
   const [party, setParty] = useState(1);
   const [bookedWith, setBookedWith] = useState<string | null>(null);
+  const [mode, setMode] = useState<MeetingMode | ''>('');
   const dates = nextDates(14);
   const [date, setDate] = useState(dates[0]);
   const [slots, setSlots] = useState<Slot[] | null>(null);
@@ -56,7 +60,10 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const staff = service?.staff ?? [];
   const deposit = service?.deposit_amount ?? null;
   // A person chosen for one service may not do the next one.
-  useEffect(() => { setStaffId('any'); setParty(1); }, [serviceId]);
+  // How the meeting takes place (Professional Services audit F-003); one way = chosen for the visitor.
+  const modes = (service?.meeting_modes ?? []) as MeetingMode[];
+  useEffect(() => { setStaffId('any'); setParty(1); setMode(modes.length === 1 ? modes[0] : ''); }, [serviceId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const confidential = isConfidentialType(businessType);
   const maxParty = Math.min(service?.capacity ?? 1, 20);
 
   useEffect(() => {
@@ -85,6 +92,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
         service_id: service.id, starts_at: chosen.starts_at,
         ...(party > 1 ? { party_size: party } : {}),
         ...(staff.length ? { staff_id: staffId } : {}),
+        ...(modes.length && mode ? { meeting_mode: mode } : {}),
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         notes: contact.notes.trim() || undefined,
       });
@@ -138,6 +146,19 @@ export default function AppointmentSheet({ businessId, businessName, services, o
                 </div>
               </div>
             )}
+            {service && modes.length > 1 && (
+              <fieldset>
+                <legend className="text-sm font-medium mb-2">{t('appointments.meetHow', 'How would you like to meet?')}</legend>
+                <div className="flex flex-wrap gap-2" data-testid="meeting-modes">
+                  {modes.map((m) => (
+                    <label key={m} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border/60 px-3 text-sm has-[:checked]:border-primary">
+                      <input type="radio" name="meeting-mode" value={m} checked={mode === m} onChange={() => setMode(m)} />
+                      {MEETING_MODE_LABEL[m]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             {service && maxParty > 1 && (
               <div>
                 <Label htmlFor="appt-party">{t('appointments.people', 'Number of people')}</Label>
@@ -179,7 +200,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               </>
             )}
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button className="w-full rounded-full" disabled={!service || !chosen} onClick={() => { setError(''); setStep('contact'); }}>{t('appointments.continue', 'Continue')}</Button>
+            <Button className="w-full rounded-full" disabled={!service || !chosen || (modes.length > 0 && !mode)} onClick={() => { setError(''); setStep('contact'); }}>{t('appointments.continue', 'Continue')}</Button>
           </>
         )}
 
@@ -189,6 +210,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               <strong>{service.name}</strong> · {t('appointments.when', '{{day}} at {{time}}', { day: dayLabel(date), time: timeLabel(chosen.starts_at) })}
               {staffId !== 'any' && staff.length > 0 ? ` · ${t('appointments.withName', 'with {{name}}', { name: staff.find((p) => p.id === staffId)?.display_name ?? '' })}` : ''}
               {party > 1 ? ` · ${t('appointments.peopleCount', '{{count}} people', { count: party })}` : ''}
+              {modes.length && mode ? ` · ${MEETING_MODE_LABEL[mode]}` : ''}
               {' · '}{service.is_free ? t('appointments.free', 'free') : service.price ? `${fmt(service.price * party)} ${service.currency}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
             </p>
             {service.price ? (
@@ -206,7 +228,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               <div>
                 <Label htmlFor="appt-notes">{t('appointments.note', 'Note (optional)')}</Label>
                 <Input id="appt-notes" aria-describedby="appt-notes-hint" value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} maxLength={500} className="mt-1 h-11" />
-                <p id="appt-notes-hint" className="mt-1 text-xs text-muted-foreground">{t('appointments.noteHint', "For practical things, like a language you prefer. Please don't include medical details.")}</p>
+                <p id="appt-notes-hint" data-testid={confidential ? 'confidential-note' : undefined} className="mt-1 text-xs text-muted-foreground">{confidential ? CONFIDENTIAL_NOTE : t('appointments.noteHint', "For practical things, like a language you prefer. Please don't include medical details.")}</p>
               </div>
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

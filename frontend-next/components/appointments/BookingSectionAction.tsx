@@ -22,9 +22,10 @@ interface Props {
   color: string;
   preview?: boolean;
   onRequest?: () => void;
+  businessType?: string | null;
 }
 
-export default function BookingSectionAction({ businessId, businessName, label, color, preview = false, onRequest }: Props) {
+export default function BookingSectionAction({ businessId, businessName, label, color, preview = false, onRequest, businessType }: Props) {
   const services = useBookableServices(businessId, preview);
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -43,7 +44,7 @@ export default function BookingSectionAction({ businessId, businessName, label, 
       <Button type="button" data-testid={bookable ? 'book-appointment' : 'request-booking'} onClick={() => (bookable ? setOpen(true) : onRequest?.())} className="rounded-full text-white px-6" style={{ backgroundColor: color }}>
         {content}
       </Button>
-      {open && businessId && services && <AppointmentSheet businessId={businessId} businessName={businessName} services={services} onClose={() => setOpen(false)} />}
+      {open && businessId && services && <AppointmentSheet businessId={businessId} businessName={businessName} services={services} businessType={businessType} onClose={() => setOpen(false)} />}
     </>
   );
 }

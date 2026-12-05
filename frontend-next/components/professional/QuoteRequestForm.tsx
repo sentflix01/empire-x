@@ -1,0 +1,109 @@
+'use client';
+/**
+ * QuoteRequestForm — a guest asks for a quote (Professional Services audit
+ * F-002; flag quote_requests). Builder A. What is needed, a budget range and
+ * a deadline, plus contact details; no account. It lands in the owner's
+ * Orders as a request they price, like catering. Legal and financial types
+ * show the "don't send confidential details yet" note (F-003).
+ *
+ * Used inline by the "Request a quote" section and inside QuoteRequestSheet
+ * (a service card's "Get Quote"). The Studio preview never sends.
+ */
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import client from '@/lib/api/client';
+import { BUDGET_RANGES, CONFIDENTIAL_NOTE, isConfidentialType } from '@/lib/professional';
+
+export interface QuoteRequestFormProps {
+  showroomId: string | null;
+  businessType?: string | null;
+  /** Services the visitor can pick from; free text when empty. */
+  services?: string[];
+  initialService?: string;
+  themeColor?: string;
+  preview?: boolean;
+  idPrefix: string;
+}
+
+const addis = (days: number) => new Date(Date.now() + 3 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
+
+export default function QuoteRequestForm({ showroomId, businessType, services = [], initialService = '', themeColor, preview = false, idPrefix }: QuoteRequestFormProps) {
+  const [form, setForm] = useState({ service: initialService, details: '', budget: '', neededBy: '', name: '', phone: '', email: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [token, setToken] = useState('');
+  const confidential = isConfidentialType(businessType);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
+  const ok = !!form.service.trim() && !!form.details.trim() && !!form.name.trim()
+    && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
+  const id = (k: string) => `${idPrefix}-${k}`;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (preview || !showroomId || !ok) return;
+    setBusy(true); setError('');
+    try {
+      const { data } = await client.post('/api/direct-orders/quote-request', {
+        showroom_id: showroomId, service: form.service.trim(), details: form.details.trim(),
+        ...(form.budget ? { budget: form.budget } : {}),
+        ...(form.neededBy ? { needed_by: form.neededBy } : {}),
+        buyer_name: form.name.trim(), buyer_phone: form.phone.trim(), buyer_email: form.email.trim(),
+      });
+      setToken(data.access_token);
+    } catch (err) { setError((err as { error?: string })?.error ?? 'Could not send the request. Please try again.'); }
+    finally { setBusy(false); }
+  };
+
+  if (token) {
+    return (
+      <div className="rounded-xl border border-border/50 p-4 text-sm space-y-2" role="status">
+        <p className="font-semibold">Request sent</p>
+        <p>The business will reply with a price, or let you know if they cannot help. Nothing is charged now.</p>
+        <Link href={`/order/${token}`} className="text-primary underline">See your request</Link>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="quote-request-form">
+      <div className="sm:col-span-2">
+        <Label htmlFor={id('service')}>What do you need?</Label>
+        {services.length ? (
+          <select id={id('service')} value={form.service} onChange={set('service')} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <option value="">Choose…</option>
+            {services.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        ) : (
+          <Input id={id('service')} value={form.service} onChange={set('service')} maxLength={120} placeholder="For example: a company audit, a logo, a website" className="mt-1 h-11" />
+        )}
+      </div>
+      <div className="sm:col-span-2">
+        <Label htmlFor={id('details')}>Tell us a little more</Label>
+        <textarea id={id('details')} value={form.details} onChange={set('details')} maxLength={2000} rows={3}
+          aria-describedby={confidential ? id('confidential') : undefined}
+          placeholder="What it is for, how big it is, anything we should know" className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        {confidential && <p id={id('confidential')} data-testid="confidential-note" className="mt-1 text-xs text-muted-foreground">{CONFIDENTIAL_NOTE}</p>}
+      </div>
+      <div>
+        <Label htmlFor={id('budget')}>Budget (optional)</Label>
+        <select id={id('budget')} value={form.budget} onChange={set('budget')} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
+          <option value="">Choose…</option>
+          {BUDGET_RANGES.map((b) => <option key={b} value={b}>{b}</option>)}
+        </select>
+      </div>
+      <div><Label htmlFor={id('needed')}>Needed by (optional)</Label><Input id={id('needed')} type="date" min={addis(0)} max={addis(730)} value={form.neededBy} onChange={set('neededBy')} className="mt-1 h-11" /></div>
+      <div><Label htmlFor={id('name')}>Name</Label><Input id={id('name')} autoComplete="name" value={form.name} onChange={set('name')} maxLength={200} className="mt-1 h-11" /></div>
+      <div><Label htmlFor={id('phone')}>Phone</Label><Input id={id('phone')} type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
+      <div className="sm:col-span-2"><Label htmlFor={id('email')}>Email</Label><Input id={id('email')} type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} className="mt-1 h-11" /></div>
+      <p className="text-xs text-muted-foreground sm:col-span-2">No account needed. We email you a private link to your request.</p>
+      {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
+      <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={themeColor ? { backgroundColor: themeColor } : undefined}>
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send request (works once published)' : 'Send request'}
+      </Button>
+    </form>
+  );
+}

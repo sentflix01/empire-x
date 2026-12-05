@@ -172,8 +172,9 @@ function ShowroomCreate({
   const beautyStarterOn = useFeatureFlag("beauty-starter-content", true);
   const foodStarterOn = useFeatureFlag("food-starter-content", true);
   const hospitalityStarterOn = useFeatureFlag("hospitality-starter-content", true);
-  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true });
-  sampleOptionsRef.current = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn };
+  const professionalStarterOn = useFeatureFlag("professional-starter-content", true);
+  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true });
+  sampleOptionsRef.current = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn };
 
   const { user } = useAuth();
   // Each site being edited keeps its own device copy. One shared key let

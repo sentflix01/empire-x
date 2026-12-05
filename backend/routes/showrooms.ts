@@ -54,7 +54,11 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
       AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
         WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
           AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')` : '';
-    const { rows } = await pool.query(`SELECT * FROM showrooms WHERE slug=$1 AND status='published' ${realFilter} AND (expires_at IS NULL OR expires_at > NOW())`, [req.params.slug]);
+    // business_type (public, as in link previews) lets the page pick
+    // type-specific wording, e.g. the confidentiality note for legal and
+    // financial sites (Professional Services audit F-003).
+    const { rows } = await pool.query(`SELECT showrooms.*, (SELECT b.business_type FROM businesses b WHERE b.id = showrooms.business_id) AS business_type
+      FROM showrooms WHERE slug=$1 AND status='published' ${realFilter} AND (expires_at IS NULL OR expires_at > NOW())`, [req.params.slug]);
     if (!rows.length) { res.status(404).json({ error: 'Showroom not found' }); return; }
     const access = rows[0].business_id ? await getBusinessSubscriptionAccess(String(rows[0].business_id)) : null;
     const isOwner = rows[0].owner_id === req.user?.id;

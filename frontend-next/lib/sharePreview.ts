@@ -107,9 +107,12 @@ export async function productJsonLd(id: string): Promise<Record<string, unknown>
 
 /**
  * schema.org type for each Business & Commerce (audit F-008), Health &
- * Medical (audit H-004), Beauty & Personal Care (audit F-006) and Food &
- * Beverage (audit F-009) type. Types without a closer schema.org match stay
- * generic; other categories keep LocalBusiness until their own audit.
+ * Medical (audit H-004), Beauty & Personal Care (audit F-006), Food &
+ * Beverage (audit F-009), Hospitality & Tourism (audit F-007) and
+ * Professional Services (audit 2026-12-05, F-007) type. Types without a
+ * closer schema.org match stay generic (schema.org has no funeral-home type,
+ * so Funeral Services stays LocalBusiness); other categories keep
+ * LocalBusiness until their own audit.
  */
 export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Fashion & Clothing Store': 'ClothingStore', 'Jewelry Shop': 'JewelryStore', 'Cosmetics Store': 'HealthAndBeautyBusiness',
@@ -162,6 +165,18 @@ export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Rafting': 'SportsActivityLocation', 'Helicopter Tour': 'TravelAgency', 'Mountain Climb': 'TravelAgency',
   'Tourist Info': 'TouristInformationCenter', 'Tourist Car Rental': 'AutoRental', 'Travel Insurance': 'InsuranceAgency',
   'Visa Service': 'TravelAgency', 'Airport Greet': 'TravelAgency', 'Souvenir Shop': 'Store',
+  // Professional Services (audit 2026-12-05, F-007).
+  'Law Firm': 'LegalService', 'IP Lawyer': 'Attorney', 'Patent Agent': 'LegalService', 'Immigration': 'LegalService',
+  'Notary Public': 'Notary', 'Business Registration': 'ProfessionalService',
+  'Accounting & Tax': 'AccountingService', 'Financial Advisor': 'FinancialService', 'Insurance': 'InsuranceAgency',
+  'Real Estate Appraisal': 'ProfessionalService', 'Quantity Surveyor': 'ProfessionalService',
+  'Marketing Agency': 'ProfessionalService', 'Printing & Design': 'ProfessionalService', 'Graphic Design': 'ProfessionalService',
+  'Web Development': 'ProfessionalService', 'Voice Over': 'ProfessionalService', 'Translation': 'ProfessionalService',
+  'Architecture Firm': 'ProfessionalService', 'Engineering': 'ProfessionalService', 'Environmental': 'ProfessionalService',
+  'Security Consulting': 'ProfessionalService', 'IT Support': 'ProfessionalService',
+  'HR & Recruitment': 'EmploymentAgency', 'Virtual Assistant': 'ProfessionalService', 'Call Center': 'ProfessionalService',
+  'Mailing Service': 'ProfessionalService', 'Data Entry': 'ProfessionalService',
+  'Event Management': 'ProfessionalService', 'Wedding Planner': 'ProfessionalService', 'Funeral Services': 'LocalBusiness',
 };
 
 /** LocalBusiness (or a subtype) with the public place details a visitor can already see. */

@@ -21,7 +21,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_STATUS = 'Draft – awaiting legal review';
-export const GUIDE_UPDATED = '4 December 2026';
+export const GUIDE_UPDATED = '5 December 2026';
 export const NOT_LEGAL_ADVICE = 'This guide explains the rules in plain words. It is not legal advice: if you are unsure, ask a lawyer or the authority that licenses your business.';
 
 const S = {
@@ -35,6 +35,8 @@ const S = {
   tobacco: { label: 'Tobacco Control Laws: Ethiopia sales restrictions', url: 'https://tobaccocontrollaws.org/legislation/ethiopia/sales-restrictions' },
   alcohol: { label: 'Africanews: Ethiopia regulates sale and advertising of alcohol (2019)', url: 'https://www.africanews.com/2019/04/10/ethiopia-passes-tough-law-regulating-sale-and-advertising-of-alcohol/' },
   minamata: { label: 'UNEP: mercury in cosmetics (Minamata Convention)', url: 'https://minamataconvention.org/sites/default/files/documents/information_document/UNEP-MC-COP6-INF08-Cosmetics-Report_English.pdf' },
+  ecma: { label: 'Ethiopian Capital Market Authority: licensed investment advisers (Proclamation 1248/2021)', url: 'https://ecma.gov.et/' },
+  nbeInsurance: { label: 'National Bank of Ethiopia: insurance agent and broker directives (SIB/62/2026)', url: 'https://nbe.gov.et/' },
   agreement: { label: 'Nodbusiness Service Agreement', url: '/service-agreement' },
   privacy: { label: 'Nodbusiness Privacy Policy', url: '/privacy' },
 };
@@ -140,6 +142,21 @@ const PAGES: Array<Omit<GuidePage, 'slug' | 'title' | 'version'>> = [
       'Never asks guests for passport or ID numbers.',
     ],
     sources: [S.mot, S.nbe, S.p759] },
+  { topic: 'professions',
+    rule: 'Lawyers, accountants and auditors, insurance agents and brokers, investment advisers and other licensed professionals may offer only what their licence covers. Federal advocates are licensed under Proclamation 1249/2021, accountants and auditors by the Accounting and Auditing Board of Ethiopia, insurance agents and brokers by the National Bank, and investment advisers by the Capital Market Authority. Advertising must not mislead (Proclamation 759/2012).',
+    mustDo: [
+      'Offer only the services your licence covers, and show the licence and its number in "Licences & certificates".',
+      'Never promise an outcome: no "we win every case", "100% success rate", "visa guaranteed" or "guaranteed returns".',
+      'Describe fees plainly and say what a first consultation costs.',
+      'Keep what clients tell you confidential, and ask for documents and case details only after you have agreed to take the work on.',
+      'Document authentication and registration is a public service: if you help clients prepare documents, do not present yourself as the authentication office.',
+    ],
+    platformDoes: [
+      'Warns you when you type a promise of an outcome or a success rate, so you can check it.',
+      'Shows a "don\'t send confidential details yet" note on legal and financial booking and quote forms.',
+      'Never asks clients for ID numbers, case files or CVs: job applications take a short note and an optional link only.',
+    ],
+    sources: [S.p759, S.nbeInsurance, S.ecma, S.p1321] },
   { topic: 'payments',
     rule: 'Customers pay you directly, by transfer, on collection or on delivery. Nodbusiness never receives their money.',
     mustDo: ['Keep your payment details correct.', 'Confirm a payment in Orders only when you have it.', 'Deliver what was paid for, or return the money.'],

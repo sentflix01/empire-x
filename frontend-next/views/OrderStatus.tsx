@@ -5,6 +5,7 @@
  * seller's payment accounts and pickup address, and lets the buyer report a
  * direct payment (reference and optional receipt). Only the seller confirms.
  */
+import { MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -31,6 +32,7 @@ interface OrderView {
     product_type?: string | null; starts_at?: string | null; party_size?: number | null;
     staff_name?: string | null; deposit_amount?: string | number | null; gift_recipient_name?: string | null;
     ready_at?: string | null; event_date?: string | null; guest_count?: number | null;
+    meeting_mode?: string | null; budget_text?: string | null; needed_by?: string | null;
   } & Partial<BreakdownOrder>;
   /** Beauty audit F-005: a gift order's code, shown by its last 4 characters only. */
   gift?: { kind: 'gift_card' | 'package'; code_last4: string; currency: string; balance: number | null; visits_left: number | null; expires_at: string; expired: boolean } | null;
@@ -110,7 +112,15 @@ export default function OrderStatus() {
   const { order, business } = view;
   const deposit = order.deposit_amount ? Number(order.deposit_amount) : null;
   // A booking paid at the visit is 'confirmed'; one with a deposit waits for the deposit only (Beauty audit F-004).
-  const status = order.product_type === 'appointment' && order.status === 'confirmed'
+  // A job application is not priced (Professional Services audit F-005).
+  const APPLICATION_STATUS: Record<string, { label: string; tone: 'wait' | 'ok' | 'bad' }> = {
+    requested: { label: 'Application sent — the business will contact you if they would like to talk', tone: 'wait' },
+    cancelled: { label: 'Not taken forward', tone: 'bad' },
+    expired: { label: 'Closed — no answer within 30 days', tone: 'bad' },
+  };
+  const status = order.product_type === 'application' && APPLICATION_STATUS[order.status]
+    ? APPLICATION_STATUS[order.status]
+    : order.product_type === 'appointment' && order.status === 'confirmed'
     ? { label: 'Booked — you pay at the visit', tone: 'ok' as const }
     : order.product_type === 'appointment' && deposit && order.status === 'awaiting_payment'
       ? { label: 'Waiting for your deposit', tone: 'wait' as const }
@@ -132,19 +142,23 @@ export default function OrderStatus() {
   const isTour = order.product_type === 'tour';
   const isEvent = order.product_type === 'event';
   const isRental = order.product_type === 'rental';
+  // Professional Services audit F-002, F-005: a quote request and a job application.
+  const isQuote = order.product_type === 'quote';
+  const isApplication = order.product_type === 'application';
   const addisTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const Icon = status.tone === 'ok' ? CheckCircle2 : status.tone === 'bad' ? XCircle : Clock;
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-md space-y-4 p-4 outline-none">
-      <h1 className="text-xl font-bold">{isStay || isAppointment || isTour ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isEvent ? 'Your date request' : isRequest ? 'Your request' : 'Your order'}</h1>
+      <h1 className="text-xl font-bold">{isStay || isAppointment || isTour ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isEvent ? 'Your date request' : isQuote ? 'Your quote request' : isApplication ? 'Your job application' : isRequest ? 'Your request' : 'Your order'}</h1>
       <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1">
-        <p className="font-medium">{order.check_in || isAppointment || isTour || isEvent || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
+        <p className="font-medium">{order.check_in || isAppointment || isTour || isEvent || isQuote || isApplication || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
         {isAppointment && order.starts_at && (
           <p className="text-sm" data-testid="order-appointment">
             {new Date(order.starts_at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} (Addis Ababa time)
             {(order.party_size ?? 1) > 1 ? ` · ${order.party_size} people` : ''}
             {order.staff_name ? ` · with ${order.staff_name}` : ''}
+            {order.meeting_mode && order.meeting_mode in MEETING_MODE_LABEL ? ` · ${MEETING_MODE_LABEL[order.meeting_mode as MeetingMode]}` : ''}
           </p>
         )}
         {isMenu && (
@@ -160,6 +174,11 @@ export default function OrderStatus() {
         {(isCatering || isEvent) && order.event_date && (
           <p className="text-sm" data-testid="order-catering">
             Event on {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}{order.guest_count ? ` · ${order.guest_count} guests` : ''}
+          </p>
+        )}
+        {isQuote && (order.budget_text || order.needed_by) && (
+          <p className="text-sm" data-testid="order-quote">
+            {order.budget_text ? `Budget ${order.budget_text}` : ''}{order.budget_text && order.needed_by ? ' · ' : ''}{order.needed_by ? `needed by ${new Date(`${String(order.needed_by).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}
           </p>
         )}
         {isGift && (
@@ -179,6 +198,8 @@ export default function OrderStatus() {
         )}
         {isRequest && (isStay || isTour) ? (
           <p className="text-sm">Total: <strong>{Number(order.total_price).toLocaleString()} {order.currency}</strong> ({isTour ? 'the operator' : isRental ? 'the business' : 'the hotel'} confirms the price)</p>
+        ) : isApplication ? (
+          <p className="text-sm" data-testid="order-application">{isRequest ? 'The business will contact you if they would like to talk. Applications close after 30 days without an answer.' : 'This application is closed.'}</p>
         ) : isRequest ? (
           <p className="text-sm">Price: <strong>to be confirmed by the seller</strong>{order.listed_price_text ? ` (listed as ${order.listed_price_text})` : ''}</p>
         ) : (

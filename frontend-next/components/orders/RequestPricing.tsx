@@ -26,6 +26,8 @@ interface Props {
 export default function RequestPricing({ order, onUpdated }: Props) {
   const isStay = Number(order.nights) > 0;
   const isTour = order.product_type === 'tour';
+  // A job application has no price (Professional Services audit F-005): contact the person, or close it.
+  const isApplication = order.product_type === 'application';
   const perUnit = isTour ? 'person' : order.product_type === 'rental' ? 'day' : isStay ? 'night' : null;
   const [price, setPrice] = useState(perUnit && Number(order.unit_price) > 0 ? String(Number(order.unit_price)) : '');
   const [busy, setBusy] = useState<'price' | 'decline' | null>(null);
@@ -57,13 +59,24 @@ export default function RequestPricing({ order, onUpdated }: Props) {
     try {
       const { data } = await client.post(`/api/direct-orders/${order.id}/decline-request`, {});
       onUpdated(data.order);
-      toast.success('Request declined. The buyer has been told.');
+      toast.success(isApplication ? 'Marked as not taken forward. The applicant has been told.' : 'Request declined. The buyer has been told.');
     } catch (err) {
       toast.error(apiErrorMessage(err, 'Could not decline the request'));
     } finally {
       setBusy(null);
     }
   };
+
+  if (isApplication) {
+    return (
+      <div className="w-full space-y-2 rounded-xl border border-primary/30 bg-primary-subtle/60 p-3 text-sm" data-testid="application-actions">
+        <p className="text-foreground">Contact the applicant with the details below if you would like to talk. If not, let them know so they are not left waiting; unanswered applications close after 30 days.</p>
+        <Button size="sm" variant="ghost" className="h-8 rounded-full text-xs text-destructive" onClick={decline} disabled={!!busy}>
+          {busy === 'decline' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Not taken forward'}
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full space-y-2 rounded-xl border border-primary/30 bg-primary-subtle/60 p-3 text-sm">

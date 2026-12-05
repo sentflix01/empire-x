@@ -18,10 +18,11 @@ interface Props {
   price?: string;
   preview?: boolean;
   textStyle?: React.CSSProperties;
+  businessType?: string | null;
   children: React.ReactNode;
 }
 
-export default function ServiceCardBook({ businessId, businessName, itemName, price, preview = false, textStyle, children }: Props) {
+export default function ServiceCardBook({ businessId, businessName, itemName, price, preview = false, textStyle, businessType, children }: Props) {
   const { t } = useTranslation();
   // Loaded in the Studio preview too, so the owner sees the "Book" visitors will see (it opens nothing there).
   const services = useBookableServices(businessId);
@@ -36,7 +37,7 @@ export default function ServiceCardBook({ businessId, businessName, itemName, pr
         className="tap-target biz-text min-h-6 rounded-full border border-current px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-80 active:scale-95" style={textStyle}>
         {t('appointments.bookService', 'Book')}
       </button>
-      {open && <AppointmentSheet businessId={businessId} businessName={businessName} services={services} initialServiceId={service.id} onClose={() => setOpen(false)} />}
+      {open && <AppointmentSheet businessId={businessId} businessName={businessName} services={services} initialServiceId={service.id} businessType={businessType} onClose={() => setOpen(false)} />}
     </>
   );
 }

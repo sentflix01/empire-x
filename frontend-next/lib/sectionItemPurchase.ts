@@ -44,3 +44,15 @@ export function sectionItemBuyPayload(item: SectionItem, fallbackTitle = 'Item')
   if (!priceText || isGetQuote(item) || !/\d/.test(priceText)) return null;
   return { title, description, price, currency: 'ETB', listed_price: priceText };
 }
+
+/**
+ * A pricing plan or package (Professional Services audit F-004): the request
+ * keeps the period the card shows ("3,000 ETB/month"), so the owner prices
+ * the package the visitor saw.
+ */
+export function planBuyPayload(plan: SectionItem & { period?: string }): BuyPayload | null {
+  const buy = sectionItemBuyPayload(plan, 'Plan');
+  const period = typeof plan.period === 'string' ? plan.period.trim() : '';
+  if (!buy?.listed_price || !period) return buy;
+  return { ...buy, listed_price: period.startsWith('/') ? `${buy.listed_price}${period}` : `${buy.listed_price} ${period}` };
+}

@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BookmarkButton from "@/components/ui/BookmarkButton";
-import { isGetQuote, sectionItemBuyPayload, type SectionItem } from "@/lib/sectionItemPurchase";
+import { isGetQuote, planBuyPayload, sectionItemBuyPayload, type SectionItem } from "@/lib/sectionItemPurchase";
 
 /** Free-form section entries stored as JSON; only the fields shown here are read. */
 interface StepItem { name?: string; title?: string; desc?: string }
@@ -66,6 +66,8 @@ import BookingSectionAction from '@/components/appointments/BookingSectionAction
 import ServiceCardBook from '@/components/appointments/ServiceCardBook';
 import GiftCardsSection from '@/components/gifts/GiftCardsSection';
 import CateringSection from '@/components/food/CateringSection';
+import QuoteRequestSection from '@/components/professional/QuoteRequestSection';
+import JobApplyButton from '@/components/professional/JobApplyButton';
 import ToursSection from '@/components/tours/ToursSection';
 export { youtubeEmbedUrl };
 
@@ -357,7 +359,7 @@ export default function SectionRenderer({
                 {(item.price || buy) && (
                   <div className="mt-2 flex items-center justify-between gap-2">
                     {/* A service the business takes bookings for books that service (Beauty audit F-007). */}
-                    <ServiceCardBook businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? undefined} itemName={item.name || item.title}
+                    <ServiceCardBook businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? undefined} itemName={item.name || item.title} businessType={biz.business_type}
                       price={item.price ? String(item.price) : undefined} preview={preview} textStyle={{ ...themeTextStyle(themeColor) }}>
                     {isQuote ? (
                       <button
@@ -594,8 +596,9 @@ export default function SectionRenderer({
                 </ul>
               )}
               {(() => {
-                const buy = sectionItemBuyPayload(p, 'Plan');
-                return buy && onBuy ? <div className="mt-3 flex justify-center"><CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} /></div> : null;
+                // A package is chosen, not bought on the spot (Professional Services audit F-004).
+                const buy = planBuyPayload(p);
+                return buy && onBuy ? <div className="mt-3 flex justify-center"><CardBuyButton themeColor={themeColor} label="Choose package" onClick={() => onBuy(buy)} /></div> : null;
               })()}
             </div>
           ))}
@@ -714,6 +717,12 @@ export default function SectionRenderer({
     return <CateringSection showroomId={showroomId ?? null} title={s.cateringTitle || s.title} description={s.cateringDesc} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
   }
 
+  if (s.type === "quote_request") {
+    // Guest quote request: what is needed, a budget range and a deadline (Professional Services audit F-002).
+    const quoteServices = String(s.quoteServices ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 20);
+    return <QuoteRequestSection showroomId={showroomId ?? null} businessType={biz.business_type} title={s.quoteTitle || s.title} description={s.quoteDesc} services={quoteServices} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+  }
+
   if (s.type === "event_request") {
     // "Check a date" for venues: the date, guests and kind of event (Hospitality & Tourism audit F-004).
     return <CateringSection kind="event" showroomId={showroomId ?? null} title={s.eventTitle || s.title} description={s.eventDesc} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
@@ -758,6 +767,7 @@ export default function SectionRenderer({
         <BookingSectionAction
           businessId={businessId || biz.business_id || null}
           businessName={biz.business_name || undefined}
+          businessType={biz.business_type}
           label={buttonLabel}
           color={fillForWhiteText(themeColor)}
           preview={preview || isOwner}
@@ -966,12 +976,14 @@ export default function SectionRenderer({
           <h2 className="font-display text-lg font-bold">{s.certsTitle || s.title || "Our Credentials"}</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {certs.map((c: { name?: string; issuer?: string; year?: string }, i: number) => (
+          {certs.map((c: { name?: string; issuer?: string; year?: string; number?: string }, i: number) => (
             <div key={i} className="flex items-start gap-3 rounded-xl border border-border/40 bg-card p-4">
               <BadgeCheck className="biz-text w-5 h-5 mt-0.5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
               <div>
                 <p className="text-sm font-semibold">{c.name}</p>
                 {c.issuer && <p className="text-xs text-muted-foreground">{c.issuer}</p>}
+                {/* A licence number lets a client check it with the regulator (Professional Services audit F-009). */}
+                {c.number && <p className="text-xs text-muted-foreground">Licence no. {c.number}</p>}
                 {c.year && <p className="text-xs text-muted-foreground">{c.year}</p>}
               </div>
             </div>
@@ -1092,7 +1104,8 @@ export default function SectionRenderer({
               {j.desc && <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{j.desc}</p>}
               <div className="flex items-center justify-between gap-2">
                 {j.salary && <p className="biz-text text-xs font-medium" style={{ ...themeTextStyle(themeColor) }}>{j.salary}</p>}
-                <span className="text-xs text-muted-foreground">Contact us to apply</span>
+                {/* "Apply" sends a short application (Professional Services audit F-005). */}
+                <JobApplyButton showroomId={showroomId} jobTitle={String(j.title ?? '')} businessName={biz.business_name} themeColor={themeColor} preview={preview} />
               </div>
             </div>
           ))}

@@ -21,6 +21,7 @@ function buildApp() {
   app.use(express.json());
   app.use('/api/businesses/:businessId', require('../../routes/businessAppointments'));
   app.use('/api/direct-orders', require('../../routes/directOrders'));
+  app.use('/api/showrooms', require('../../routes/showrooms'));
   return app;
 }
 
@@ -28,7 +29,7 @@ const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
 const guest = (n) => ({ buyer_name: `Client ${n}`, buyer_phone: '+251911000444', buyer_email: `client-${n}-${Date.now()}@example.test` });
 const addisDay = (n) => new Date(Date.now() + 3 * 3600_000 + n * 86400_000).toISOString().slice(0, 10);
 
-let app; let owner; let bizId; let siteId;
+let app; let owner; let bizId; let siteId; let siteSlug;
 
 beforeAll(async () => {
   app = buildApp();
@@ -37,7 +38,7 @@ beforeAll(async () => {
   await pool.query(`INSERT INTO business_payment_accounts (business_id, method, provider_name, account_name, account_number) VALUES ($1,'mobile_money','telebirr','Test','0911000444')`, [bizId]);
   const { rows } = await pool.query(
     `INSERT INTO showrooms (owner_id, business_id, title, category, status, slug, sections) VALUES ($1,$2,'Recruiters','Professional Services','published',$3,$4) RETURNING id`,
-    [owner.id, bizId, `talent-${crypto.randomBytes(4).toString('hex')}`, JSON.stringify([
+    [owner.id, bizId, siteSlug = `talent-${crypto.randomBytes(4).toString('hex')}`, JSON.stringify([
       { type: 'hero', title: 'TalentLink' },
       { type: 'services', services: [{ name: 'Recruitment', price: 'Get Quote' }] },
       { type: 'job_openings', jobs: [{ title: 'Accountant', type: 'Full-time' }] }])],
@@ -49,6 +50,15 @@ afterAll(async () => {
   await pool.query('DELETE FROM orders WHERE seller_id=$1', [owner.id]);
   await pool.query('DELETE FROM showrooms WHERE owner_id=$1', [owner.id]);
   await deleteUser(owner.id);
+});
+
+describe('the public site names its business type (F-003)', () => {
+  it('so legal and financial sites can show the confidentiality note', async () => {
+    await pool.query(`UPDATE businesses SET business_type='HR & Recruitment' WHERE id=$1`, [bizId]);
+    const res = await request(app).get(`/api/showrooms/slug/${siteSlug}?count_view=false`);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: siteId, business_type: 'HR & Recruitment' });
+  });
 });
 
 describe('quote requests (F-002)', () => {

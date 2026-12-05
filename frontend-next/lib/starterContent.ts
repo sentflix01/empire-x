@@ -3,7 +3,7 @@
  * per business type, and the flag each one sits behind.
  *
  * Business & Commerce (audit 2026-11-27), Health & Medical and Beauty &
- * Personal Care (audits 2026-11-28) and Food & Beverage (audit 2026-11-29) and Hospitality & Tourism (audit 2026-12-04) so far; the other categories keep the older shared sample until
+ * Personal Care (audits 2026-11-28) and Food & Beverage (audit 2026-11-29), Hospitality & Tourism (audit 2026-12-04) and Professional Services (audit 2026-12-05) so far; the other categories keep the older shared sample until
  * their own audit. Add a category here, not in the Studio screens.
  */
 import { commerceSample, hasCommerceStarter, type CommerceSample } from '@/lib/commerceStarterContent';
@@ -11,9 +11,10 @@ import { healthSample, hasHealthStarter } from '@/lib/healthStarterContent';
 import { beautySample, hasBeautyStarter } from '@/lib/beautyStarterContent';
 import { foodSample, hasFoodStarter } from '@/lib/foodStarterContent';
 import { hospitalitySample, hasHospitalityStarter } from '@/lib/hospitalityStarterContent';
+import { professionalSample, hasProfessionalStarter } from '@/lib/professionalStarterContent';
 
 /** Flags of the per-category starter content (true = on). Missing means on. */
-export interface StarterFlags { commerceStarter?: boolean; healthStarter?: boolean; beautyStarter?: boolean; foodStarter?: boolean; hospitalityStarter?: boolean }
+export interface StarterFlags { commerceStarter?: boolean; healthStarter?: boolean; beautyStarter?: boolean; foodStarter?: boolean; hospitalityStarter?: boolean; professionalStarter?: boolean }
 
 const REGISTRY: Record<string, { flag: keyof StarterFlags; has: (t: string) => boolean; sample: (t: string, premium: boolean, base: Record<string, unknown>) => CommerceSample | null }> = {
   'Business & Commerce': { flag: 'commerceStarter', has: hasCommerceStarter, sample: commerceSample },
@@ -21,6 +22,7 @@ const REGISTRY: Record<string, { flag: keyof StarterFlags; has: (t: string) => b
   'Beauty & Personal Care': { flag: 'beautyStarter', has: hasBeautyStarter, sample: beautySample },
   'Food & Beverage': { flag: 'foodStarter', has: hasFoodStarter, sample: foodSample },
   'Hospitality & Tourism': { flag: 'hospitalityStarter', has: hasHospitalityStarter, sample: hospitalitySample },
+  'Professional Services': { flag: 'professionalStarter', has: hasProfessionalStarter, sample: professionalSample },
 };
 
 /** The type's own starter content when its category has one and its flag is on; otherwise null. */

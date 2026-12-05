@@ -31,6 +31,9 @@ import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequir
 import { toast } from "sonner";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import { fillForWhiteText } from '@/lib/contrast';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import ProSheet from '@/components/professional/ProSheet';
+import QuoteRequestForm from '@/components/professional/QuoteRequestForm';
 
 /* ── Lightweight inquiry / "Get Quote" modal ─────────────────────────────── */
 function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, businessId, isAuthenticated, onClose }: {
@@ -176,6 +179,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const [authResolved] = useState(true); // auth state from useAuth is synchronous
   const [purchaseItem, setPurchaseItem] = useState<PurchaseItem | null>(null);
   const [quoteItem, setQuoteItem] = useState<{ name: string; desc?: string } | null>(null);
+  // Guest quote requests (Professional Services audit F-002); off = the older sign-in message.
+  const quoteRequestsOn = useFeatureFlag('quote-requests', true);
 
   const loadShowroom = useCallback(async () => {
     const keep = keepServerShowroom.current;
@@ -444,7 +449,14 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         )}
 
         {/* Get Quote modal — opens when user clicks a "Get Quote" service */}
-        {quoteItem && (
+        {quoteItem && quoteRequestsOn && (
+          <ProSheet title="Request a quote" subtitle={`${quoteItem.name} · ${showroom.title}`} onClose={() => setQuoteItem(null)}>
+            {quoteItem.desc && <p className="text-xs text-muted-foreground bg-secondary/40 rounded-xl px-3 py-2">{quoteItem.desc}</p>}
+            <QuoteRequestForm showroomId={String(showroom.id)} businessType={(showroom as { business_type?: string | null }).business_type ?? null}
+              initialService={quoteItem.name} idPrefix="quote-sheet" />
+          </ProSheet>
+        )}
+        {quoteItem && !quoteRequestsOn && (
           <GetQuoteModal
             serviceName={quoteItem.name}
             serviceDesc={quoteItem.desc}

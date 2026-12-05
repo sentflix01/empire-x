@@ -23,6 +23,8 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { formatDay } from '@/lib/roomDates';
 import RequestPricing from '@/components/orders/RequestPricing';
+import OrderNotes from '@/components/orders/OrderNotes';
+import { MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { MessageCircle, type LucideIcon } from 'lucide-react';
 import { useStartChat } from '@/lib/messaging';
 import OrderBreakdown from '@/components/orders/OrderBreakdown';
@@ -566,7 +568,9 @@ function Orders() {
                       </div>
                     </div>
                     <div className="text-right ml-2 shrink-0">
-                      {order.status === "requested"
+                      {order.product_type === "application"
+                        ? <p className="text-sm font-semibold text-primary">No price</p>
+                        : order.status === "requested"
                         ? <p className="text-sm font-semibold text-primary">{order.listed_price_text ? `Listed: ${order.listed_price_text}` : "Price to confirm"}</p>
                         : <p className="font-bold text-primary">{order.total_price?.toLocaleString()} {order.currency}</p>}
                       {isBooking && order.starts_at ? (
@@ -574,6 +578,7 @@ function Orders() {
                           {new Date(String(order.starts_at)).toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                           {Number(order.party_size ?? 1) > 1 ? ` · ${String(order.party_size)} people` : ""}{order.no_show ? " · no-show" : ""}
                           {order.staff_name ? ` · with ${String(order.staff_name)}` : ""}
+                          {order.meeting_mode ? ` · ${MEETING_MODE_LABEL[order.meeting_mode as MeetingMode]?.toLowerCase() ?? String(order.meeting_mode)}` : ""}
                           {order.deposit_amount ? ` · deposit ${Number(order.deposit_amount).toLocaleString()} ${String(order.currency ?? "ETB")}` : isBooking && order.status === "confirmed" ? " · paid at the visit" : ""}
                         </p>
                       ) : order.product_type === "menu" ? (
@@ -589,6 +594,12 @@ function Orders() {
                         <p className="text-xs text-muted-foreground" data-testid="order-catering">
                           Event {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}{order.guest_count ? ` · ${String(order.guest_count)} guests` : ""}
                         </p>
+                      ) : order.product_type === "quote" ? (
+                        <p className="text-xs text-muted-foreground" data-testid="order-quote">
+                          {order.budget_text ? `Budget ${String(order.budget_text)}` : "No budget given"}{order.needed_by ? ` · needed by ${new Date(`${String(order.needed_by).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}
+                        </p>
+                      ) : order.product_type === "application" ? (
+                        <p className="text-xs text-muted-foreground" data-testid="order-application">Job application</p>
                       ) : order.product_type === "gift" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-gift">
                           Gift card{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}
@@ -733,6 +744,8 @@ function Orders() {
                   {isSelling && (order.buyer_phone || order.buyer_email) && (
                     <p className="text-xs text-muted-foreground mt-1">Contact: {[order.buyer_phone, order.buyer_email].filter(Boolean).join(" · ")}</p>
                   )}
+                  {/* What a request says (quotes, applications, catering: Professional Services audit F-002, F-005). */}
+                  {isSelling && order.notes && <OrderNotes notes={String(order.notes)} />}
                 </div>
 
                 {/* Expanded section: Delivery Timeline + Return actions */}
