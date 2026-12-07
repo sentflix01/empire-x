@@ -9,7 +9,7 @@ jest.mock('../../middleware/auth', () => ({
   requireAuth: (req, res, next) => { if (!user) { res.status(401).json({ error: 'auth' }); return; } req.user = user; next(); },
   optionalAuth: (req, _res, next) => { if (user) req.user = user; next(); },
 }));
-jest.mock('../../middleware/cache', () => ({ cacheMiddleware: () => (_req, _res, next) => next() }));
+jest.mock('../../middleware/cache', () => ({ cacheMiddleware: () => (_req, _res, next) => next(), invalidateCache: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../utils/crud', () => ({
   listRecords: jest.fn(), getRecord: jest.fn(), createRecord: jest.fn(), updateRecord: jest.fn(async (_t, _id, data) => data), deleteRecord: jest.fn(),
   withoutProtectedFields: (data) => ({ ...data }),

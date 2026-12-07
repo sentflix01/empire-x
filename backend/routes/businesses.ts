@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
-import { cacheMiddleware } from '../middleware/cache';
+import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { requireAuth, optionalAuth } from '../middleware/auth';
-import { listRecords, getRecord, createRecord, updateRecord, deleteRecord, withoutProtectedFields } from '../utils/crud';
+import { listRecords, getRecord, createRecord, updateRecord, withoutProtectedFields } from '../utils/crud';
 import { getBusinessSubscriptionAccess, isBusinessOwnerBlocked } from '../lib/businessSubscriptionPolicy';
 import pool from '../db/pool';
 import { redactContactFields, parsePublicContactFields } from '../lib/contactPrivacy';
@@ -36,7 +36,24 @@ const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['id', 'accountId']);
-router.get('/', optionalAuth, cacheMiddleware('businesses:list', 30, { varyByAuth: true }), async (req: Request, res: Response) => {
+const businessListCache = cacheMiddleware('businesses:list', 30, { varyByAuth: true });
+
+/**
+ * An owner's own list is never cached, in Redis or the browser: it was sent
+ * with max-age=15 and stale-while-revalidate=30, so after creating, renaming
+ * or deleting a business the profile showed the old list for up to 45 s, and
+ * owners created the same business again.
+ */
+function cacheUnlessOwnList(req: Request, res: Response, next: () => void): void {
+  if (req.user && req.query.owner_id === req.user.id) {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+    return;
+  }
+  void businessListCache(req, res, next);
+}
+
+router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Response) => {
   try {
     const { owner_id, sort = '-created_at', limit = '50' } = req.query as Record<string, string>;
     // Batched lookup for feeds: ?owner_ids=a,b,c (max 50) in one request
@@ -86,7 +103,20 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (typeError) { res.status(422).json({ error: typeError }); return; }
     const privacyError = privacyFieldError(fields);
     if (privacyError) { res.status(422).json({ error: privacyError }); return; }
+    // A double tap or a retried request must not create the same business
+    // twice: the same owner and name within two minutes is the same request.
+    const { rows: [recent] } = await pool.query(
+      `SELECT * FROM businesses
+        WHERE owner_id = $1 AND lower(btrim(business_name)) = lower(btrim($2))
+          AND created_at > NOW() - INTERVAL '2 minutes'
+        ORDER BY created_at DESC LIMIT 1`,
+      [req.user!.id, business_name],
+    );
+    if (recent) { res.status(200).json(recent); return; }
     const biz = await createRecord('businesses', { ...fields, owner_id: req.user!.id });
+    // The owner's profile lists businesses through the cached list: without
+    // this a new business stayed missing for up to 30 s and was created again.
+    await invalidateCache('businesses:list').catch(() => undefined);
     res.status(201).json(biz);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Create business error');
@@ -105,18 +135,57 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (typeError) { res.status(422).json({ error: typeError }); return; }
     const privacyError = privacyFieldError(updates);
     if (privacyError) { res.status(422).json({ error: privacyError }); return; }
-    res.json(await updateRecord('businesses', req.params.id, updates));
+    const updated = await updateRecord('businesses', req.params.id, updates);
+    await invalidateCache('businesses:list').catch(() => undefined);
+    res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to update business' }); }
 });
 
+/**
+ * Delete a business and its website (showrooms cascade). Products are taken
+ * off sale and orders keep their history (migrate94). A business with paid
+ * subscription receipts is not deleted: those are billing records, so the
+ * owner is asked to contact support instead of losing them silently.
+ */
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
+  const client = await pool.connect();
   try {
-    const existing = await getRecord<{ owner_id: string }>('businesses', req.params.id);
+    const { rows: [existing] } = await client.query<{ owner_id: string }>(
+      'SELECT owner_id FROM businesses WHERE id = $1', [req.params.id],
+    );
     if (!existing) { res.status(404).json({ error: 'Business not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
-    await deleteRecord('businesses', req.params.id);
+    const { rows: paid } = await client.query(
+      "SELECT 1 FROM subscription_payments WHERE business_id = $1 AND status = 'paid' LIMIT 1", [req.params.id],
+    );
+    if (paid.length) {
+      res.status(409).json({
+        error: 'This business has paid subscription receipts, so it cannot be deleted here. Make it private instead, or contact support to close it.',
+        code: 'BUSINESS_HAS_PAYMENTS',
+      });
+      return;
+    }
+    await client.query('BEGIN');
+    await client.query(
+      "UPDATE products SET status = 'archived', updated_at = NOW() WHERE business_id = $1 AND status <> 'archived'",
+      [req.params.id],
+    );
+    await client.query('DELETE FROM businesses WHERE id = $1', [req.params.id]);
+    await client.query(
+      `UPDATE user_profiles SET has_business_profile = FALSE
+        WHERE user_id = $1 AND NOT EXISTS (SELECT 1 FROM businesses WHERE owner_id = $1)`,
+      [existing.owner_id],
+    );
+    await client.query('COMMIT');
+    await invalidateCache('businesses:list').catch(() => undefined);
     res.json({ success: true });
-  } catch { res.status(500).json({ error: 'Failed to delete business' }); }
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    logger.error({ err: (err as Error).message }, 'Delete business error');
+    res.status(500).json({ error: 'Failed to delete business' });
+  } finally {
+    client.release();
+  }
 });
 
 // ── Seller payment accounts (buyers pay sellers directly; decision §2) ───────

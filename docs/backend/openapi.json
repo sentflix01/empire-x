@@ -1782,7 +1782,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/businesses.ts:39"
+        "x-source": "backend/routes/businesses.ts:56"
       },
       "post": {
         "operationId": "post_businesses",
@@ -1810,7 +1810,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:74"
+        "x-source": "backend/routes/businesses.ts:91"
       }
     },
     "/api/businesses/{id}": {
@@ -1848,7 +1848,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/businesses.ts:62"
+        "x-source": "backend/routes/businesses.ts:79"
       },
       "put": {
         "operationId": "put_businesses_id",
@@ -1889,7 +1889,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:97"
+        "x-source": "backend/routes/businesses.ts:127"
       },
       "delete": {
         "operationId": "delete_businesses_id",
@@ -1927,7 +1927,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:112"
+        "x-source": "backend/routes/businesses.ts:150"
       }
     },
     "/api/businesses/{id}/payment-accounts": {
@@ -1967,7 +1967,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:169"
+        "x-source": "backend/routes/businesses.ts:238"
       },
       "post": {
         "operationId": "post_businesses_id_payment_accounts",
@@ -2008,7 +2008,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:177"
+        "x-source": "backend/routes/businesses.ts:246"
       }
     },
     "/api/businesses/{id}/payment-accounts/{accountId}": {
@@ -2059,7 +2059,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:194"
+        "x-source": "backend/routes/businesses.ts:263"
       },
       "delete": {
         "operationId": "delete_businesses_id_payment_accounts_accountId",
@@ -2105,7 +2105,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:212"
+        "x-source": "backend/routes/businesses.ts:281"
       }
     },
     "/api/businesses/{id}/checkout-info": {
@@ -2143,7 +2143,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/businesses.ts:225"
+        "x-source": "backend/routes/businesses.ts:294"
       }
     },
     "/api/businesses/{businessId}/reviews": {
@@ -10732,7 +10732,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:22"
+        "x-source": "backend/routes/showrooms.ts:37"
       },
       "post": {
         "operationId": "post_showrooms",
@@ -10760,7 +10760,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:260"
+        "x-source": "backend/routes/showrooms.ts:276"
       }
     },
     "/api/showrooms/slug/{slug}": {
@@ -10798,7 +10798,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:50"
+        "x-source": "backend/routes/showrooms.ts:65"
       }
     },
     "/api/showrooms/{id}/recheck/{sectionKey}": {
@@ -10849,7 +10849,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:72"
+        "x-source": "backend/routes/showrooms.ts:87"
       }
     },
     "/api/showrooms/{id}/doctor": {
@@ -10889,7 +10889,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:97"
+        "x-source": "backend/routes/showrooms.ts:112"
       }
     },
     "/api/showrooms/sitemap-data": {
@@ -10909,7 +10909,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/showrooms.ts:154"
+        "x-source": "backend/routes/showrooms.ts:169"
       }
     },
     "/api/showrooms/{id}/newsletter": {
@@ -10950,7 +10950,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:183"
+        "x-source": "backend/routes/showrooms.ts:198"
       },
       "get": {
         "operationId": "get_showrooms_id_newsletter",
@@ -10988,7 +10988,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:201"
+        "x-source": "backend/routes/showrooms.ts:216"
       }
     },
     "/api/showrooms/{id}/spotlight": {
@@ -11031,7 +11031,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:214"
+        "x-source": "backend/routes/showrooms.ts:229"
       }
     },
     "/api/showrooms/{id}": {
@@ -11069,7 +11069,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:247"
+        "x-source": "backend/routes/showrooms.ts:263"
       },
       "put": {
         "operationId": "put_showrooms_id",
@@ -11110,7 +11110,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:331"
+        "x-source": "backend/routes/showrooms.ts:348"
       },
       "delete": {
         "operationId": "delete_showrooms_id",
@@ -11148,7 +11148,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:402"
+        "x-source": "backend/routes/showrooms.ts:420"
       }
     },
     "/api/social/relationship/{userId}": {
@@ -12478,7 +12478,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/upload.ts:74"
+        "x-source": "backend/routes/upload.ts:105"
       }
     },
     "/api/upload/multiple": {
@@ -12508,7 +12508,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/upload.ts:121"
+        "x-source": "backend/routes/upload.ts:129"
       }
     },
     "/api/variants/product/{productId}": {

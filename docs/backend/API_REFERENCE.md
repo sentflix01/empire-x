@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **392** across **56** mounted modules · Generated: 2026-12-05
+> Endpoints: **392** across **56** mounted modules · Generated: 2026-12-07
 
 | Legend | Meaning |
 |---|---|
@@ -150,16 +150,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:39 |
-| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:62 |
-| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:74 |
-| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:97 |
-| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:112 |
-| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:169 |
-| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:177 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:194 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:212 |
-| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:225 |
+| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:56 |
+| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:79 |
+| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:91 |
+| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:127 |
+| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:150 |
+| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:238 |
+| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:246 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:263 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:281 |
+| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:294 |
 
 ## businessReviews — Reviews of a business by verified customers.
 
@@ -596,18 +596,18 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:22 |
-| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:50 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:72 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:97 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:154 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:183 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:201 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:214 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:247 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:260 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:331 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:402 |
+| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:37 |
+| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:65 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:87 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:112 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:169 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:198 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:216 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:229 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:263 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:276 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:348 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:420 |
 
 ## social — how you relate to another person, and your privacy.
 
@@ -690,8 +690,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/upload/` | 🔒 auth | routes/upload.ts:74 |
-| `POST` | `/api/upload/multiple` | 🔒 auth | routes/upload.ts:121 |
+| `POST` | `/api/upload/` | 🔒 auth | routes/upload.ts:105 |
+| `POST` | `/api/upload/multiple` | 🔒 auth | routes/upload.ts:129 |
 
 ## variants — variants
 

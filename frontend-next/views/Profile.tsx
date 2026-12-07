@@ -11,7 +11,7 @@ import { resolveMediaUrl } from "@/lib/media";
 import SafeImage from "@/components/ui/SafeImage";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Edit2, LogOut, MapPin, Store, Plus, ArrowLeft, User, MessageCircle } from "lucide-react";
+import { Edit2, LogOut, MapPin, Store, Plus, ArrowLeft, User, MessageCircle, Settings } from "lucide-react";
 import { useStartChat } from "@/lib/messaging";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { Button } from "@/components/ui/button";
@@ -150,6 +150,13 @@ function Profile() {
   const chat = useStartChat();
   const selectedBusiness = businesses.find(b => b.id === selectedBizId) || null;
   const hasBusinessView = businesses.length > 0 || profile?.has_business_profile;
+  // The business view shows the business that is selected: its own logo,
+  // cover and name. The profile's older single-business fields are only a
+  // fallback (a new business's logo used to be missing from this header).
+  const bizLogoUrl = selectedBusiness?.business_logo_url || profile?.business_logo_url;
+  const bizCoverUrl = selectedBusiness?.business_cover_url || profile?.business_cover_url;
+  const bizCoverPosition = selectedBusiness?.business_cover_url ? 'center' : (profile?.business_cover_position || 'center');
+  const bizName = selectedBusiness?.business_name || profile?.business_name;
 
   if (loading) return (
     <div data-page-guide="profile-header" className="max-w-2xl mx-auto space-y-3">
@@ -214,23 +221,23 @@ function Profile() {
           <ArrowLeft className="w-4 h-4" aria-hidden="true" /> {t('common.back')}
         </button>
         {viewerPhoto && (
-          <PhotoViewer photos={[viewerPhoto]} author={view === "business" ? profile.business_name : profile.display_name} onClose={() => setViewerPhoto(null)} />
+          <PhotoViewer photos={[viewerPhoto]} author={view === "business" ? bizName : profile.display_name} onClose={() => setViewerPhoto(null)} />
         )}
         {/* Profile Header Card */}
         <div data-page-guide="profile-header" className="bg-card rounded-2xl border border-border/50 overflow-hidden mb-4">
           {/* Cover — personal: primary/accent (blue→purple) · business: gold scheme */}
           <div className={`h-28 relative transition-all duration-300 ${view === "business" ? "bg-primary" : "bg-primary"}`}>
             {view === "business" && (
-              <SafeImage src={profile.business_cover_url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover"
-                style={{ objectPosition: profile.business_cover_position || 'center' }} />
+              <SafeImage src={bizCoverUrl} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover"
+                style={{ objectPosition: bizCoverPosition }} />
             )}
             {view === "personal" && (
               <SafeImage src={profile.cover_url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover"
                 style={{ objectPosition: profile.cover_position || 'center' }} />
             )}
-            {(view === "business" ? profile.business_cover_url : profile.cover_url) && (
+            {(view === "business" ? bizCoverUrl : profile.cover_url) && (
               <button type="button" aria-label={t('profile.openCover')} className="absolute inset-0 cursor-zoom-in"
-                onClick={() => setViewerPhoto({ src: resolveMediaUrl(view === "business" ? profile.business_cover_url : profile.cover_url) ?? '', alt: t('profile.coverPhoto') })} />
+                onClick={() => setViewerPhoto({ src: resolveMediaUrl(view === "business" ? bizCoverUrl : profile.cover_url) ?? '', alt: t('profile.coverPhoto') })} />
             )}
           </div>
           <div className="px-5 pb-4">
@@ -238,12 +245,12 @@ function Profile() {
             <div className="flex items-end justify-between -mt-12">
               <div className="relative">
                 <div data-page-guide="profile-avatar" className="relative w-24 h-24 rounded-2xl bg-card p-0.5 shadow-lg">
-                  {(view === "personal" ? profile.avatar_url : profile.business_logo_url) && (
+                  {(view === "personal" ? profile.avatar_url : bizLogoUrl) && (
                     <button type="button" aria-label={view === "personal" ? t('profile.openPhoto') : t('profile.openLogo')}
                       className="absolute inset-0 z-10 cursor-zoom-in rounded-2xl"
                       onClick={() => setViewerPhoto(view === "personal"
                         ? { src: resolveMediaUrl(profile.avatar_url) ?? '', alt: profile.display_name || t('profile.profilePhoto') }
-                        : { src: resolveMediaUrl(profile.business_logo_url) ?? '', alt: profile.business_name || t('profile.logo') })} />
+                        : { src: resolveMediaUrl(bizLogoUrl) ?? '', alt: bizName || t('profile.logo') })} />
                   )}
                   {view === "personal" ? (
                     <div className="w-full h-full rounded-xl overflow-hidden flex items-center justify-center text-white text-3xl font-bold"
@@ -251,12 +258,12 @@ function Profile() {
                       <SafeImage src={profile.avatar_url} alt={profile.display_name || t('profile.profilePhoto')} className="w-full h-full object-cover rounded-xl"
                         fallback={profile.display_name?.charAt(0) || "U"} />
                     </div>
-                  ) : profile.business_logo_url ? (
-                    <SafeImage src={profile.business_logo_url} alt={profile.business_name || t('profile.logo')} className="w-full h-full rounded-xl object-cover"
-                      fallback={<div className="w-full h-full rounded-xl bg-primary flex items-center justify-center text-white text-3xl font-bold">{profile.business_name?.charAt(0) || "B"}</div>} />
+                  ) : bizLogoUrl ? (
+                    <SafeImage src={bizLogoUrl} alt={bizName || t('profile.logo')} className="w-full h-full rounded-xl object-cover"
+                      fallback={<div className="w-full h-full rounded-xl bg-primary flex items-center justify-center text-white text-3xl font-bold">{bizName?.charAt(0) || "B"}</div>} />
                   ) : (
                     <div className="w-full h-full rounded-xl bg-primary flex items-center justify-center text-white text-3xl font-bold overflow-hidden">
-                      {profile.business_name?.charAt(0) || "B"}
+                      {bizName?.charAt(0) || "B"}
                     </div>
                   )}
                 </div>
@@ -358,6 +365,15 @@ function Profile() {
                             {isOwner && (
                               <Link href="/business/create" className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
                                 <Plus className="w-2.5 h-2.5" /> Add
+                              </Link>
+                            )}
+                            {isOwner && selectedBizId && (
+                              // Edit details, payment accounts, or delete the selected business.
+                              // A website with no business record behind it opens in the Studio.
+                              <Link href={selectedBizId.startsWith('showroom-')
+                                ? `/showroom/create?edit=${encodeURIComponent(selectedBizId.slice('showroom-'.length))}`
+                                : `/business/edit?id=${encodeURIComponent(selectedBizId)}`} className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
+                                <Settings className="w-2.5 h-2.5" aria-hidden="true" /> {t('businessForm.settings')}
                               </Link>
                             )}
                           </div>

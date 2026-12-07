@@ -2,7 +2,7 @@
 
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
-> Current migrations: **91** numbered files (`migrate.js`, then `migrate2.js` to `migrate92.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
+> Current migrations: **93** numbered files (`migrate.js`, then `migrate2.js` to `migrate94.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
 > Last updated: 2026-12-05
 
 ---
@@ -117,6 +117,8 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate90.js` | Rooms: `room_types` (business, name, price per night, max guests, number of identical rooms, active), `room_blocks` (nights an owner closed), and the `orders` stay columns `room_type_id`, `check_in`, `check_out`, `nights`, `guests`, `rooms` with `orders_stay_check` and an index for availability |
 | `migrate91.js` | Removes owner-written testimonials sections and rating claims ("4.8 Customer rating") from `showrooms.sections`, `businesses.business_sections` and `user_profiles.business_sections`; idempotent, invalid JSON left as is (decision "Reviews are platform-owned and mandatory on every website") |
 | `migrate92.js` | Business type picker: main category, subcategory and type. |
+| `migrate93.js` | Deletes the orders and listings the checkout E2E spec left on production (`E2E Test Product <timestamp>`, `Manual E2E Cod Product`, follow-up to audit DATA-03) and makes any `E2E Seller Shop` business private. Orders with partner-commission adjustments are kept. Idempotent; not reversible. |
+| `migrate94.js` | `orders.business_id` becomes `ON DELETE SET NULL`, so a business with orders can be deleted and its orders stay in history. Idempotent. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
