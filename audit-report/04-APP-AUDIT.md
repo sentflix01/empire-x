@@ -1,198 +1,262 @@
 # 04 — Application audit
 
-Audit date 2026-12-06, commit `cdcab33`. Read-only static review: nothing was run against production, and no project file was changed. Every finding below has an ID in `06-FINDINGS-REGISTER.md`, where the evidence, recommendation, effort and reference are given in full.
+Second, independent pass, 2026-12-06, commit `cdcab33`. Read-only: nothing was run against production and no project file was changed. Every finding has an ID in `06-FINDINGS-REGISTER.md`, where the evidence, recommendation, effort and reference are given in full.
 
 ## Coverage
 
-- **Read in depth:** about 150 source files — 48 in identity, social, messaging and trust & safety; about 80 in commerce, billing and platform operations; plus about 25 re-read by the lead to re-verify every Critical and High finding.
-- **Scanned by script across all 1,125 tracked source files:** route inventory (386 one-line `router.<verb>(` calls; 392 operations in the generated catalog), env vars (136 read by code), SQL tables (97) against the ERD, file sizes, `: any` count (141), TODO/FIXME (0), `@ts-nocheck` (0), and a secrets scan of committed env templates and setup guides (placeholders only).
-- **Not covered:** runtime load testing, penetration testing against the live site, and the infrastructure blueprint in `folder/` (reference only).
+- **Three independent reviewers read the code in depth:** 57 files on identity, auth and admin; 59 on social, messaging and privacy; 54 on commerce, billing and operations (about 150 distinct files). None of them saw the first-pass report.
+- **The lead re-read every Critical and High in the code** (notes in the audit working papers) and ran repo-wide scripts over all 1,125 tracked source files: 56 route modules and 386 one-line route calls (392 operations in the catalog), 146 env vars read by code, 97 tables, file sizes, `npm audit` on production dependencies (backend 1 low, frontend 0), and a secrets scan (placeholders only).
+- **Live run on a fresh copy** (no-Docker path): `npm install`, 91 migrations, backend and frontend dev servers, register + OTP, plan checkout call, seeds, backend unit tests (125 suites / 1,005 tests pass), DB tests (56 suites / 444 tests pass once `DATABASE_URL` is exported), frontend unit tests (141 files / 948 tests pass), `tsc` clean. The backend `npm test` smoke test crashes (F-034).
+- **Not covered:** load or penetration testing against the live site; `folder/` (reference only).
 
 ## Scorecard (12 areas, 1–10)
 
-| # | Area | Score | Why | Key IDs |
-|---|---|---|---|---|
-| 1 | Architecture & code quality | 5 | Good shared modules (`lib/socialGraph.ts`, `lib/subscriptionPayments.ts`, `services/proxyGateway.ts`), but privacy filters are re-applied per route and some routes forget them; route files of 800–1,400 lines mix HTTP, rules and jobs; 141 `: any`. | F-001, F-119, F-124, F-173 |
-| 2 | Security (authn/authz) | 6 | Strong auth core: access token in memory, HttpOnly refresh cookie on `/api/auth` with Origin checks, salted OTP hashes, MFA with replay guard, pre-hijack defence. Gaps: mass assignment, saved-message BOLA, refresh reuse not detected, email-only lockout. | F-009, F-040, F-041, F-046, F-047 |
-| 3 | Privacy & data protection | 4 | One unauthenticated private-post leak, post-search leak, location pinpointing, EXIF kept on public uploads, tracking images in chat, export/delete miss tables. | F-001, F-003, F-004, F-048, F-049, F-050 |
-| 4 | Trust & safety | 4 | Block, mute, restrict and hide work. The moderation queue cannot act on reports, auto-flags never land, bans do not hide content, no per-user write limits. | F-005, F-006, F-043, F-057, F-058 |
-| 5 | Payments & billing integrity | 5 | Chapa path is exemplary; direct orders are careful (hashed guest tokens, stock reservation, room locking, receipt checks). The Stripe path can double-bill, skip activation, or delete a paying business. | F-007, F-008, F-010, F-011, F-065 |
-| 6 | Product–code integrity (features sold vs built) | 4 | Pro plan sells webhooks, API keys, custom domain and white-label that do not work; coupons and points cannot be used; plan limits not enforced. | F-012, F-065, F-077, F-116, F-123 |
-| 7 | Reliability | 6 | Idempotent jobs, graceful shutdown, transactions on most writes. Job lock leaks through the transaction pooler; non-atomic order expiry; refresh revoke fails open. | F-066, F-069, F-070, F-073 |
-| 8 | Scalability & performance | 6 | Good indexes on messages, notifications and orders; ranked feed with deep OFFSET, all-at-once comments, arbitrary-row "nearby", unbounded log tables. | F-059, F-113, F-114, F-115, F-118 |
-| 9 | Observability & auditability | 5 | pino with redaction, Sentry scrubbing, request ids, health checks. No audit log for admin or payment actions; auto-flag failures only warn. | F-042, F-068, F-005 |
-| 10 | Testing | 7 | 186 backend, 135 frontend unit and 25 e2e test files; database-backed tests for direct orders, bookings and ETB billing. No tests for the leaks and billing races found here. | F-062 |
-| 11 | API design & consistency | 5 | `API-Version` header and clean 410 retirement; three error envelopes; OpenAPI has no schemas; mixed pagination. | F-061, F-122, F-039 |
-| 12 | DevOps & delivery | 7 | CI-gated deploy of the exact tested SHA, actions pinned by SHA, gitleaks, blocking `npm audit`, private backups. `render.yaml` misses required vars; dev deps in the image; weak post-deploy check. | F-075, F-176, F-177 |
+| # | Area | Pass 1 | Pass 2 | Why (pass 2) | Key IDs |
+|---|---|---|---|---|---|
+| 1 | Architecture & code quality | 5 | 6 | Shared modules are good (`lib/socialGraph.ts`, `lib/subscriptionPayments.ts`, `services/proxyGateway.ts`); privacy filters re-applied per route and forgotten; 800–1,400-line route files; 327 `: any`. | F-001, F-014 |
+| 2 | Security (authn/authz, sessions, admin) | 6 | 5 | Strong token storage, OTP hashing, MFA encryption. But admin MFA is bypassed by 63 inline role checks, refresh rotation races and fails open, lockout can be abused, rate limits may be shared per Vercel IP. | F-011, F-012, F-013 |
+| 3 | Privacy & data protection | 4 | 3 | Three Critical leaks (hashtags, post search, email in suggestions), plus trending, stories, bookmarks, location pinpointing, EXIF, tracking images. | F-001–F-003, F-014–F-018, F-022 |
+| 4 | Trust & safety | 4 | 3 | Auto-flags never saved, queue cannot act, moderation status update always fails, bans hide nothing, no write limits, edit bypasses classifier. | F-019–F-021 |
+| 5 | Payments, billing & orders | 5 | 5 | Chapa and direct orders are strong. Stripe path: deletion of payers, double checkout, shared webhook dedupe, unchecked session, no cancel on business delete, receipts cascade-deleted, wallet withdraw without ledger. | F-024–F-027, F-030, F-232, F-233 |
+| 6 | Product–code integrity (sold vs built) | 4 | 3 | Pro plan sells custom domain, white-label, priority support, API keys and webhooks that do not exist; plan limits not enforced. | F-004, F-023, F-029 |
+| 7 | Reliability | 6 | 6 | Idempotent jobs and good transactions; job lock through pooler unreliable; backups may fail on Render; non-atomic order expiry. | register Medium rows |
+| 8 | Scalability & performance | 6 | 5 | Good indexes; feed OFFSET, unpaginated comments, arbitrary "nearby" rows, unbounded log tables. | register Medium rows |
+| 9 | Observability & auditability | 5 | 4 | pino + Sentry with redaction; no audit trail for admin or security events. | F-010 |
+| 10 | Testing | 7 | 6 | 2,400+ tests pass locally; the documented `npm test` crashes; no tests for the leaks and billing races. | F-034 |
+| 11 | API design & consistency | 5 | 6 | Header versioning and clean 410 retirement; several error envelopes; OpenAPI without schemas. | F-061 |
+| 12 | DevOps & delivery | 7 | 5 | CI-gated SHA deploys, pinned actions, gitleaks; `render.yaml` misses required vars and `API_PROXY_SECRET`; post-deploy check does not fail; no rollback. | F-013, F-031 |
 
-**App readiness: 54 / 100.** Mean of the 12 areas is 5.3; security, privacy and payments are weighted double because they decide whether real users and money can be trusted to the app. With F-001 open, the app should not take real user content beyond the current demo.
+**App readiness: 48 / 100** (pass 1: 54). Mean of the 12 areas is 4.8 with security, privacy and payments weighted double. The second pass found more privacy and admin-security problems, which is why the score fell.
 
 ## Findings by area
 
-Severity: **C** Critical, **H** High, **M** Medium, **L** Low. One line each here; full detail in the register.
+Severity: **C** Critical, **H** High, **M** Medium, **L** Low. One line each; full detail in the register.
 
-### Privacy & data protection (15)
+### Privacy & data protection (27)
 
 | ID | Sev | Stage | File:Line | Issue |
 |---|---|---|---|---|
-| F-001 | C | Now | `backend/routes/hashtags.ts:68-75` | GET /api/hashtags/:name returns full posts with no guest rule, no "who sees my posts" check and no block filter. |
-| F-003 | H | Now | `backend/routes/search.ts:150-159` | Post search ignores author visibility and blocks. Signed-in users can find and read followers-only/private posts and posts of people who blocked them. |
-| F-004 | H | Now | `backend/routes/search.ts:40,62; backend/routes/maps.ts:166` | Location oracle on people. The radius filter uses the exact distance and accepts any radius > 0 (search: up to 200 km; maps: any). |
-| F-044 | M | Now | `backend/routes/stories.ts:51-79` | Stories ignore "who sees my posts". Any signed-in user sees stories from followers-only/private accounts in the global list. |
-| F-045 | M | Now | `backend/routes/stories.ts:116-120` | Story replies are readable by every viewer, not only the story owner and the replier. |
-| F-048 | M | Now | `backend/lib/accountData.ts:15-68` | Deletion and export miss tables. Not deleted: user_mutes, user_restricts, post_hidden, message_hidden, message_reactions, saved_messages, pinned_messages, comment_reactions, reports (as reporter), business_reviews, user_mfa (ke... |
-| F-049 | M | Now | `backend/middleware/upload.ts:96-110; backend/routes/upload.ts:46-66` | Uploaded photos keep EXIF (GPS, device). All uploads, including chat photos/files and avatars, are public URLs; deleting a message does not delete its file. |
-| F-050 | M | Now | `backend/lib/messaging.ts:252-257; backend/routes/stories.ts:82-88; frontend-next/lib/csp.ts:34` | Chat image/file messages and story media accept any https URL. |
-| F-051 | M | Now | `backend/routes/messages.ts:1141-1153, 1188-1197` | Message search ignores "delete for me" and "delete chat for me": hidden messages still come back in results. |
-| F-053 | M | Now | `backend/routes/locations.ts:114-116; backend/socket.ts:352-365` | Live location of private businesses is visible to every signed-in user, and any user can join any pro business's live tracking socket room. |
-| F-055 | M | Now | `backend/routes/profiles.ts:165-262` | Profile reads ignore blocks and "appear in search". Any signed-in user can list up to 500 profiles per call (sortable) and open profiles of people who blocked them. |
-| F-056 | M | Now | `backend/routes/friends.ts:12-39; backend/routes/suggestions.ts:26-35` | "Mutual" and "suggested people" ignore blocks, `searchable=false` and banned users. |
-| F-152 | L | Now | `backend/routes/auth.ts:295, 349` | Account enumeration: register answers 409 "An account with this email already exists"; verify-otp answers 404 "User not found". |
-| F-153 | L | Now | `backend/routes/auth.ts:723` | Email address written to logs on lockout. logger redaction (lib/logger.ts:30-47) does not cover `email`. |
-| F-162 | L | Now | `backend/routes/messages.ts:74; backend/lib/clef.ts:1-20` | Private message text is sent to Cloudflare Workers AI for classification. |
+| F-001 | C | Now | `backend/routes/hashtags.ts:68` | GET /api/hashtags/:name returns full posts to anyone, guests included, with no "who sees my posts", block, guest or announcement filter. |
+| F-002 | C | Now | `backend/routes/search.ts:150` | Post search ignores "who sees my posts" and blocks. Any signed-in user can find "Only me" and followers-only posts, and posts of people who blocked them, by keyword. |
+| F-003 | C | Now | `backend/routes/suggestions.ts:29` | People suggestions fall back to the account email as the display name. |
+| F-011 | H | Now | `backend/routes/messages.ts:46` | Admin power used through inline `role === 'admin'` checks skips the admin MFA requirement. |
+| F-014 | H | Now | `backend/routes/trending.ts:27` | Trending posts and suggested users ignore privacy. Followers-only and "Only me" posts can appear in trending for all members; people who turned off "Appear in search" are suggested. |
+| F-015 | H | Now | `backend/routes/messages.ts:1299` | Save-a-message has no membership check. Anyone who has a message id can save it and then read its content through GET /api/messages/saved. |
+| F-016 | H | Now | `backend/routes/saves.ts:65` | Bookmarking a post has no visibility check, and the bookmark list returns post content. |
+| F-017 | H | Now | `backend/lib/socialGraph.ts:28` | "My followers" gives no real protection: follow is instant with no approval, so anyone can follow and then see followers-only posts and stories, comment, and message under "followers" policies. |
+| F-018 | H | Now | `backend/routes/stories.ts:51` | Stories ignore "who sees my posts". Every signed-in user sees every story of a followers-only or "Only me" account; mutes are not applied either. |
+| F-022 | H | Now | `backend/routes/maps.ts:166` | A person's position can be pinned down far below the 0.5 km rounding. |
+| F-081 | M | Now | `backend/routes/profiles.ts:165` | Profile reads ignore blocks: someone you blocked (or who blocked you) can still open your full profile (bio, location text, headline, education). |
+| F-082 | M | Now | `backend/routes/profiles.ts:212` | GET /api/profiles lists up to 500 profiles to any signed-in user, ignoring "Appear in search" and blocks, so opted-out people can be enumerated. |
+| F-083 | M | Now | `backend/lib/messaging.ts:252` | Photo and file messages accept any https URL. The recipient's app loads it directly (unoptimized), so a sender can use a tracking image to learn a recipient's IP and when they open the chat, even in Requests. |
+| F-084 | M | Now | `backend/routes/messages.ts:1139` | Message search ignores "delete for me" and "delete chat for me". |
+| F-086 | M | Now | `backend/routes/push.ts:65` | Push subscriptions take any endpoint URL and never change owner on conflict. |
+| F-087 | M | Now | `backend/routes/stories.ts:116` | Story replies are public to every viewer (not only the story owner), without block filtering between viewer and repliers. |
+| F-089 | M | Now | `backend/routes/messages.ts:746` | Group admins can add anyone whose message policy is "everyone" straight into a group, with no request step, which allows group spam. |
+| F-140 | M | Next | `backend/routes/feed.ts:34` | The business feed considers only the 300 newest businesses and sites, so "nearest first" misses older nearby businesses. |
+| F-179 | L | Now | `backend/routes/messages.ts:195` | The business_id filter on the chat list is missing its "$", producing `c.business_id = 2`, which Postgres rejects (500). |
+| F-180 | L | Now | `backend/socket.ts:352` | Any signed-in user can join any pro business's live-location room; there is no check of business visibility (private businesses) or of who may watch. |
+| F-181 | L | Now | `backend/routes/posts.ts:512` | Reply notifications go to the parent comment's author even if that person blocked the replier. |
+| F-182 | L | Now | `backend/routes/hashtags.ts:61` | Trending hashtag names and post counts include private and followers-only posts, which can reveal private tags. |
+| F-183 | L | Now | `backend/routes/messages.ts:1230` | Any member, including ordinary members of a channel, can pin and unpin messages for everyone. |
+| F-184 | L | Now | `backend/routes/posts.ts:478` | Comment length rules disagree: create allows 5,000 characters (global limit) while edit allows 2,000. |
+| F-185 | L | Now | `backend/db/cleanupStories.js:1` | Old JavaScript copy of the stories cleanup job sits next to the TypeScript one; only the .ts file is used. |
+| F-208 | L | Next | `frontend-next/components/map/HomeMapTab.tsx:375` | The map tab is not translated and has no ARIA labels, unlike the rest of the social views. |
+| F-224 | L | Later | `backend/db/migrate2.js:1` | Duplicate indexes on posts(created_at), follows, likes and messages add write cost. |
 
 ### Trust & safety (10)
 
 | ID | Sev | Stage | File:Line | Issue |
 |---|---|---|---|---|
-| F-005 | H | Now | `backend/routes/posts.ts:184-189; backend/routes/messages.ts:89-94` | Auto-flagged content never reaches moderation. The Clef "flag" path inserts a report with no `target_id`, but `reports.target_id` is NOT NULL, so every insert fails and is only logged as a warning. |
-| F-006 | H | Now | `frontend-next/views/Admin.tsx:838-858; backend/routes/admin.ts:282-297; backend/routes/moderation.ts:8-54` | Moderation queue is status-only. Admins see type, reason and reporter email but no target id, link or content, and there is no takedown/ban/hide action from a report. |
-| F-009 | H | Now | `backend/routes/businesses.ts:84,102` | Business owners can set their own star rating and review count. |
-| F-043 | M | Now | `backend/lib/socialGraph.ts:32-40` | Banning a user does not hide their content. Posts, comments and stories of banned (and deleted-anonymised, which are `is_banned=TRUE`) users stay visible. |
-| F-057 | M | Now | `backend/index.ts:256; backend/routes/posts.ts:159,289,476; backend/routes/profiles.ts:345; backend/routes/moderation.ts:8; backend/routes/stories.ts:81` | No per-user rate limits for posts, comments, likes/reactions, follows, reports or stories. |
-| F-058 | M | Now | `backend/routes/posts.ts:226-258; backend/routes/messages.ts:646-664` | Content moderation can be bypassed by editing: Clef runs on create only, not on post/message edit, and never on comments or story captions. |
-| F-060 | M | Now | `backend/routes/admin.ts:107-133` | Admin "delete user" runs a hard `DELETE FROM users`, bypassing the anonymize path: no deletion blockers, no file cleanup, and FK cascades may remove accounting rows or fail. |
-| F-157 | L | Now | `backend/routes/messages.ts:677` | "Delete for everyone" hard-deletes the row, so reported messages lose their evidence. |
-| F-160 | L | Now | `backend/routes/admin.ts:291-297; backend/routes/moderation.ts:32` | Admin report update does not validate `status` (CHECK violation → 500); report list `limit` is unbounded. |
-| F-161 | L | Now | `backend/routes/verification.ts:205` | Approving identity verification also sets `users.is_verified`, the email-verified flag used by login. |
+| F-019 | H | Now | `backend/routes/posts.ts:183` | Automatic moderation never records anything. The Clef "flag" path inserts a report without target_id, which is NOT NULL, so every insert fails and is only logged as a warning. |
+| F-020 | H | Now | `backend/routes/moderation.ts:8` | The report flow stops at intake. No de-duplication, no per-user report limit, no check that the target exists, no link or preview of the reported content for admins, no "remove content" or "ban" action from a report, no notice ... |
+| F-021 | H | Now | `backend/lib/socialGraph.ts:32` | Banning a user does not hide their content. Posts, comments, stories, profiles, search results, trending and suggestions of banned users stay visible; only login and new chats are blocked. |
+| F-078 | M | Now | `backend/routes/moderation.ts:48` | PUT /api/moderation/reports/:id always fails: it writes resolution_note, a column the reports table does not have. |
+| F-079 | M | Now | `backend/routes/posts.ts:226` | Moderation can be bypassed by editing. The classifier runs on new posts and new text messages only; post edits, comment create and edit, message edits, image or file messages and story captions are never classified. |
+| F-080 | M | Now | `backend/index.ts:256` | No per-user write limits for posts, comments, reactions, follows, stories, poll votes or reports. |
+| F-085 | M | Now | `frontend-next/views/ServiceAgreement.tsx:101` | When Clef is configured, post text and private message text are sent to Cloudflare Workers AI, but the privacy section does not list this. |
+| F-088 | M | Now | `backend/routes/polls.ts:37` | Poll votes can be lost and polls of private posts can be read. |
+| F-090 | M | Now | `backend/routes/messages.ts:677` | "Delete for everyone" hard-deletes the row, so a reported message disappears and admins lose the evidence; a sender can report-proof abuse by deleting within 24 hours. |
+| F-092 | M | Now | `backend/routes/friends.ts:22` | Mutual-friends list ignores blocks, "appear in search" and bans, and self-joins follows through every account the user follows; following one big account makes this query scan all its followers. |
 
-### Payments, billing & orders (15)
-
-| ID | Sev | Stage | File:Line | Issue |
-|---|---|---|---|---|
-| F-007 | H | Now | `backend/scripts/business-subscription-lifecycle.js:262-278` | Paying Stripe customers can have their business and all products permanently deleted. |
-| F-008 | H | Now | `backend/routes/orders.ts:659-663` | Stripe order and subscription webhooks share one idempotency table. |
-| F-010 | H | Now | `backend/routes/subscriptions.ts:199-211` | Double Stripe subscriptions. `/create` only refuses when the database already shows an active sub, but that row is written later by the webhook. |
-| F-011 | H | Now | `backend/routes/subscriptions.ts:340-351` | The Stripe webhook never checks that `checkout.session.completed` is a paid subscription session. |
-| F-066 | M | Now | `backend/routes/directOrders.ts:676-683` | Expiry marks orders expired, then releases stock in a separate transaction. |
-| F-070 | M | Now | `backend/routes/delivery.ts:76-81` | Delivery updates fail with 500 for guest orders. The insert into `notifications` uses a NULL `buyer_id`, which `notifications.user_id NOT NULL` rejects. |
-| F-071 | M | Now | `backend/routes/returns.ts:68` | Returns cannot be opened for orders in `shipped` or `delivered` status, which is when buyers normally return. |
-| F-073 | M | Now | `backend/routes/orders.ts:515-577` | The legacy Stripe `charge.refunded` handler changes wallets and commissions through many separate queries with no transaction. |
-| F-074 | M | Now | `backend/routes/wallet.ts:130-142` | Wallet withdrawal is still live, but it only debits the balance and sends one admin notification. |
-| F-120 | M | Next | `backend/routes/orders.ts:147-149` | PUT `/api/orders/:id` lets either party edit buyer name, email, phone and delivery address at any time. |
-| F-121 | M | Next | `backend/routes/subscriptionsEtb.ts:65` | ETB checkout has no feature-flag kill switch, while Stripe checkout has one (`requireFeatureFlag('stripe_payments')`). |
-| F-174 | L | Next | `backend/routes/directOrders.ts:532-543` | The receipt is uploaded before the status update. On a 409, or when a new receipt replaces an old one, the stored object is orphaned and never deleted (it holds bank details). |
-| F-175 | L | Next | `backend/routes/subscriptions.ts:11-14` | The header says `customer.subscription.updated` "syncs tier changes", but the handler never updates `tier`. |
-| F-178 | L | Next | `frontend-next/views/Orders.tsx:562` | Order totals show as raw decimal strings ("1500000.00") because Postgres NUMERIC arrives as a string. |
-| F-181 | L | Next | `backend/lib/chapaClient.ts:149` | NEEDS VERIFICATION: Chapa documents `Chapa-Signature` as an HMAC of the secret itself and `x-chapa-signature` as an HMAC of the body. |
-
-### Product–code integrity (sold vs built) (7)
+### Security (authn/authz, sessions, admin) (25)
 
 | ID | Sev | Stage | File:Line | Issue |
 |---|---|---|---|---|
-| F-012 | H | Now | `backend/routes/businessWebhooks.ts:28` | Webhooks and API keys are sold in the Pro plan but do nothing. |
-| F-065 | M | Now | `backend/lib/subscriptionPlans.ts:59-64` | Plan count limits (sections, showrooms, products, storage) are published but never enforced. |
-| F-077 | M | Now | `backend/lib/subscriptionPlans.ts:188` | The Pro plan advertises "Everything in Pro" (its own tier), "Custom domain support" and "White-label option". |
-| F-116 | M | Next | `backend/routes/coupons.ts:9-36` | Sellers can create coupons, but no buyer flow applies them. Direct orders ignore coupon codes and `/use` returns 410. |
-| F-117 | M | Next | `backend/routes/variants.ts:42-80` | Variants are a backend-only stub. No frontend calls `/api/variants`, orders never take a variant, and variant stock is never reserved. |
-| F-123 | M | Next | `backend/routes/referral.ts:1` | Points are earned (50/20) but can never be spent. Docs promise redemption. |
-| F-179 | L | Next | `backend/routes/businessWebhooks.ts:139-215` | PUT can re-enable a webhook or change its URL after a downgrade, bypassing the tier gate. |
+| F-009 | H | Now | `backend/routes/admin.ts:129` | Admin "delete user" hard-deletes the users row. orders.buyer_id and orders.seller_id are ON DELETE CASCADE, so the counterparties lose their order history and the accounting record is destroyed. |
+| F-012 | H | Now | `backend/routes/auth.ts:1309-1348` | Refresh rotation is check-then-revoke and fails open. Two parallel refreshes with the same cookie both pass the revocation check and both get new tokens. |
+| F-066 | M | Now | `backend/routes/auth.ts:721` | Account lockout sends a "Reset your password" email whose link carries the literal token "lockout-alert". |
+| F-069 | M | Now | `backend/routes/auth.ts:713-719` | Lockout can be abused. Anyone who knows an email can lock the account for 15 minutes with 5 wrong passwords, repeat forever, and also block the emailed-code path (it checks the same key). |
+| F-070 | M | Now | `backend/routes/auth.ts:808-827` | MFA challenge lock and single-use checks are check-then-act. |
+| F-071 | M | Now | `backend/routes/mfa.ts:132-141` | MFA management has no per-account attempt limit, and regenerating recovery codes needs only a TOTP code, no password. |
+| F-072 | M | Now | `backend/routes/mfa.ts:96-125` | Turning MFA on or off does not end other sessions or notify the user (ASVS 5.0 V7: offer to end other sessions after an authentication factor change). |
+| F-073 | M | Now | `backend/routes/auth.ts:1062-1076` | Account deletion and data export need no fresh authentication for Google-only or MFA accounts. |
+| F-075 | M | Now | `backend/lib/mfa.ts:25-28` | MFA encryption key silently falls back to JWT_SECRET, and production does not require MFA_ENCRYPTION_KEY. |
+| F-076 | M | Now | `backend/lib/corsOrigins.ts:22-29` | The wildcard origin matcher accepts patterns on shared public suffixes. |
+| F-134 | M | Next | `backend/routes/auth.ts:1347-1348` | No absolute session lifetime. Each refresh issues a new 7-day refresh token, so a session can live forever (ASVS 5.0 V7.3 absolute timeout). |
+| F-135 | M | Next | `backend/middleware/upload.ts:398` | Upload resource use is only bounded by the global limiter. With cloud storage, multer keeps files in memory: 10 files x 10 MB per request (100 MB RAM) on a free-tier instance, with no per-user quota or upload rate limit. |
+| F-136 | M | Next | `backend/routes/upload.ts:86` | Public photos are stored as uploaded with EXIF metadata, including GPS location, camera and time. |
+| F-137 | M | Next | `frontend-next/next.config.ts:244` | Next.js image optimizer accepts any https host, so /_next/image works as an open image proxy and cost amplifier (API4). |
+| F-197 | L | Next | `backend/routes/admin.ts:135-159` | Ban and delete write revoke_before only to Redis, not to the Postgres store used everywhere else; ban has no last-admin protection, so an admin can ban all other admins. |
+| F-198 | L | Next | `backend/routes/admin.ts:182` | Admin list endpoints have unbounded or unvalidated inputs: /verifications limit is not capped; report status accepts any string; role and id params are not UUID-checked (500s). |
+| F-199 | L | Next | `backend/routes/admin.ts:227` | Admin lists return SELECT * for posts, products and orders, exposing every column (buyer phone, email, address) beyond what the list needs. |
+| F-200 | L | Next | `backend/lib/authSecurityStore.ts:77-80` | revoke-all uses whole seconds and `iat < before`, so a token issued in the same second survives. |
+| F-201 | L | Next | `backend/middleware/auth.ts:34-36` | Role change, ban and MFA state are cached up to 30 s per pod and 60 s in Redis; invalidateUserCache clears only the local pod, so other pods keep stale admin role or MFA state. |
+| F-202 | L | Next | `backend/index.ts:113` | Startup checks do not validate JWT_SECRET strength, and jwt.verify does not pin algorithms or check issuer/audience. |
+| F-205 | L | Next | `backend/lib/accountData.ts:41-68` | Account deletion keeps user_mfa (encrypted TOTP secret and recovery hashes) and auth_security_state rows keyed by the old email. |
+| F-206 | L | Next | `backend/lib/privateFiles.ts:43-49` | The private bucket for identity documents is only checked to differ by name from the public bucket; startup does not confirm it is actually private, as is done for the Demo bucket. |
+| F-219 | L | Later | `backend/index.ts:254` | All rate limits are switched off whenever NODE_ENV is not production, so any staging or preview backend without that value has no brute-force protection. |
+| F-221 | L | Later | `frontend-next/lib/csp.ts:158` | connect-src allows any *.supabase.co and *.supabase.in project and img-src allows any https host, giving an exfiltration path if script injection ever succeeds. |
+| F-223 | L | Later | `backend/routes/auth.ts:254` | Register and reset-password call newPasswordProblem before type checks and outside try; a non-string password (array or object) throws and becomes a 500. |
 
-### Security (authn/authz, input, abuse) (12)
-
-| ID | Sev | Stage | File:Line | Issue |
-|---|---|---|---|---|
-| F-040 | M | Now | `backend/routes/messages.ts:1299-1346` | Saved messages skip the membership check (BOLA). Any user can save any message id and GET /saved returns its content, sender and conversation id. |
-| F-041 | M | Now | `backend/socket.ts:103-105` | Socket handshake does not check revocation when Redis is absent (the stated production default, socket.ts:423). |
-| F-046 | M | Now | `backend/routes/auth.ts:1338-1340` | Refresh rotation has no reuse detection and fails open: if revoking the old jti fails, the error is swallowed and a new pair is issued, so the old refresh token stays valid. |
-| F-047 | M | Now | `backend/routes/auth.ts:700-718` | Lockout is keyed by email only: anyone can lock a victim out for 15 min with 5 wrong passwords, and each lockout sends the victim an email. |
-| F-054 | M | Now | `backend/routes/push.ts:66-67` | Push subscription upsert keeps the old owner. If a second person signs in on the same browser, the endpoint stays tied to the first user, who keeps receiving the new pushes on that device — and the device keeps showing the firs... |
-| F-063 | M | Now | `backend/routes/ai.ts:66` | Signed-in users can send any prompt to `/api/ai/generate` with any `max_tokens`. |
-| F-064 | M | Now | `backend/middleware/tierLimit.ts:72-75` | For owners with several businesses, plan checks and `req.businessId` use an arbitrary business (`LIMIT 1` with no ORDER BY). |
-| F-067 | M | Now | `backend/services/proxyGateway.ts:243-264` | The public proxy reads the owner's upstream response with no size limit and resolves DNS twice (validate, then fetch). |
-| F-072 | M | Now | `backend/routes/devops.ts:192-204` | Anyone can write rows into `error_events` through the unauthenticated `/api/devops/errors/report`. |
-| F-154 | L | Now | `backend/routes/auth.ts:813-830` | MFA challenge "single use" is check-then-set: two parallel requests with the same mfa_token and two valid codes (TOTP + recovery) can both get a session. |
-| F-164 | L | Now | `backend/routes/showrooms.ts:328` | Database error text is sent to the client. |
-| F-180 | L | Next | `backend/services/ssrfValidator.ts:77-87` | The IPv4 blocklist misses 198.18.0.0/15, 192.0.0.0/24, 224.0.0.0/4 and 240.0.0.0/4. |
-
-### Reliability (6)
-
-| ID | Sev | Stage | File:Line | Issue |
-|---|---|---|---|---|
-| F-052 | M | Now | `backend/routes/messages.ts:195` | `GET /api/messages/conversations?business_id=` always fails: the SQL compares to the number of params instead of a placeholder (`c.business_id = 2`), and `$2` is then unbound. |
-| F-069 | M | Now | `backend/routes/internalJobs.ts:65-73` | The job lock uses session-level `pg_try_advisory_lock` over the Supabase transaction pooler (render.yaml says port 6543). |
-| F-076 | M | Now | `backend/services/rateLimiter.ts:11-12` | Without Redis, external-data sections break for returning visitors. |
-| F-155 | L | Now | `backend/socket.ts:126-153` | Presence follower cache is never invalidated (`invalidateFollowerCache` has no callers). |
-| F-156 | L | Now | `backend/routes/messages.ts:110-126` | Sending a message is 3+ separate writes (insert, conversation update, participant update) outside a transaction. |
-| F-159 | L | Now | `backend/routes/stories.ts:96-97, 110-111` | Story view_count increments on every view call even when the view row already exists; story reaction emoji is not validated (posts use `isReaction`). |
-
-### Scalability & performance (6)
+### Payments, billing & orders (26)
 
 | ID | Sev | Stage | File:Line | Issue |
 |---|---|---|---|---|
-| F-059 | M | Now | `backend/routes/maps.ts:132-145` | Nearby products/businesses take an arbitrary `lim*3` rows from the whole table, then filter by distance in JS. |
-| F-113 | M | Next | `backend/routes/messages.ts:197` | Chat list is capped at 100 conversations with no cursor. Heavy users (businesses with many customers) silently lose older chats. |
-| F-114 | M | Next | `backend/routes/posts.ts:451-474` | Comments for a post are returned all at once with three correlated subqueries per row. |
-| F-115 | M | Next | `backend/routes/posts.ts:79-92` | Ranked feed scores every post older than the snapshot and pages with OFFSET up to 10,000; no index can serve `ORDER BY <expression>`. |
-| F-118 | M | Next | `backend/services/proxyGateway.ts:108-117` | Several tables grow without limit: one `external_health_records` row per proxy fetch, plus `webhook_events`, `error_events` and `telemetry_events`, with no retention job. |
-| F-158 | L | Now | `backend/routes/messages.ts:1135` | Message search does not escape `%`/`_` in the ILIKE pattern, so `%` matches everything (heavier queries). |
+| F-023 | H | Now | `backend/routes/businessApiKeys.ts:136` | Business API keys and outbound webhooks are sellable but inert. |
+| F-024 | H | Now | `backend/scripts/business-subscription-lifecycle.js:356-394` | A paying Stripe (USD) customer can be permanently deleted. The removal query only looks at `current_period_end` in our DB. |
+| F-025 | H | Now | `backend/routes/subscriptions.ts:199-248` | Double Stripe checkout creates an orphan subscription. The "already active" check only looks at a completed subscription. |
+| F-026 | H | Now | `backend/routes/businesses.ts:112-120` | Deleting a business does not cancel its Stripe subscription. |
+| F-027 | H | Now | `backend/db/migrate63.js:22` | Paid subscription receipts are deleted with the business. `subscription_payments` cascades on business delete, so owner deletion and day-10 removal erase receipt numbers and payment history, and a late Chapa webhook then answer... |
+| F-232 | H | Now | `backend/routes/orders.ts:659-663` | Order and subscription webhooks share one Stripe event-id table, so one endpoint can swallow the other's event (pass-1 finding, re-verified). |
+| F-233 | H | Now | `backend/routes/subscriptions.ts:340-351` | Subscription webhook activates a plan without checking session mode or payment status and trusts metadata (pass-1 finding, re-verified). |
+| F-030 | H | Now | `backend/routes/wallet.ts:130-142` | Wallet withdrawal is the one live money path and has no payout ledger. |
+| F-031 | H | Now | `render.yaml:52-167` | The Render blueprint does not match startup checks. Production exits when no R2 or Supabase storage vars are set (`backend/index.ts:158-170`), but render.yaml lists them only as comments. |
+| F-032 | H | Now | `backend/routes/subscriptionsEtb.ts (checkout)` | NEEDS VERIFICATION. The code can take plan payments in ETB and USD while the legal identity says "Business registration pending". |
+| F-093 | M | Now | `backend/routes/internalJobs.ts:65-73` | Session advisory locks through a transaction pooler are unreliable. |
+| F-094 | M | Now | `backend/routes/directOrders.ts:676-683` | Expiry is not atomic. Orders are set to expired in one statement and stock is released in another; if release fails it is only logged, and the reservation stays "reserved" forever (lost stock, no retry). |
+| F-095 | M | Now | `backend/routes/directOrders.ts:679` | Orders where the buyer already reported payment (with receipt) expire after 7 days if the seller does not respond, and stock is released. |
+| F-096 | M | Now | `backend/routes/orders.ts:300-302` | Order status updates (other than cancel) are not compare-and-set. |
+| F-097 | M | Now | `backend/routes/delivery.ts:67-81` | Delivery updates fail for guest orders. The update row is inserted, then the buyer notification insert fails because `buyer_id` is null and `notifications.user_id` is NOT NULL, so the seller gets a 500 for a saved update. |
+| F-098 | M | Now | `backend/routes/proxy.ts:17-41` | The public proxy fetches an owner's external API for any showroom id, whether the site is draft, private, expired or unpaid. |
+| F-100 | M | Now | `backend/middleware/tierLimit.ts:72-77` | Owners with several businesses get an arbitrary business for tier checks. |
+| F-101 | M | Now | `backend/routes/subscriptions.ts:339-498` | Stripe refunds and disputes for subscriptions are not handled. |
+| F-102 | M | Now | `backend/routes/orders.ts:569-575` | Legacy Stripe refund handling still credits seller wallets and over-reverses on repeat partial refunds: it multiplies the already-reduced commission amount by the cumulative refund ratio. |
+| F-105 | M | Now | `backend/lib/chapaClient.ts:271-273` | Chapa `callback_url` points at `http://localhost:3001` when `API_URL` is unset (not in render.yaml). |
+| F-141 | M | Next | `backend/services/proxyGateway.ts:209-243` | SSRF check and fetch resolve DNS separately (rebinding window), and the upstream body is read with no size cap. |
+| F-186 | L | Now | `backend/routes/subscriptions.ts:369-378` | `checkout.session.completed` does not set `billing_provider = 'stripe'`, so a business that moved from Chapa to Stripe still shows Chapa. |
+| F-187 | L | Now | `backend/routes/showrooms.ts:327` | Database error text is returned to clients on showroom create. |
+| F-209 | L | Next | `backend/routes/returns.ts:68` | Returns are only allowed from paid, processing or completed, not shipped or delivered (the usual time to return). |
+| F-210 | L | Next | `backend/routes/variants.ts:63-66` | Variants are not used by orders (no variant stock or price applied), and PUT sets price and sku to null when omitted. |
+| F-211 | L | Next | `backend/lib/queue.ts:383-395` | `product_count` and `storage_used_bytes` are shown by `/api/subscriptions/my` but only updated by `queueUsageRecalc`, which nothing calls. |
 
-### Observability & auditability (3)
+### Product–code integrity (sold vs built) (5)
 
 | ID | Sev | Stage | File:Line | Issue |
 |---|---|---|---|---|
-| F-042 | M | Now | `backend/routes/admin.ts:86-175, 234-245, 291-305; backend/routes/messages.ts:64` | No audit trail for admin power: role change, ban/unban, hard delete, post/product delete, verify, report resolve, and admin reads of any private chat (allowed by DECISIONS.md:492) are not logged. |
-| F-062 | M | Now | `backend/test (no files)` | No tests for: POST /api/auth/refresh rotation, /api/messages/saved authorization, /api/hashtags/:name visibility, post search visibility, Clef auto-flag insert, push subscribe, socket `join_business_tracking`. |
-| F-068 | M | Now | `backend/routes/admin.ts:86-170` | (dup) Admin role changes, user deletion, bans, unbans, verifications and product/post deletions write no audit record. |
+| F-004 | C | Now | `backend/lib/subscriptionPlans.ts:185-195` | The Pro plan sold for money lists features that do not exist: custom domain, white-label option, priority support. |
+| F-029 | H | Now | `backend/lib/subscriptionPlans.ts:60-65` | Plan limits are display-only. `TIER_LIMITS` (products, showrooms, storage) is never enforced; a Normal plan gets unlimited products (POST /api/products, scan-batch 200 at a time) and unlimited published sites. |
+| F-033 | H | Now | `backend/lib/subscriptionPlans.ts:192` | Customers see the Pro features "Custom domain support" and "White-label option", which do not exist. |
+| F-099 | M | Now | `backend/routes/ai.ts:66` | AI cost controls are weak. `/generate` passes client `max_tokens` with no cap. |
+| F-142 | M | Next | `backend/services/proxyGateway.ts:108-116` | Unbounded tables with no retention: `external_health_records` gets a row per upstream fetch, `error_events` accepts unauthenticated client reports (`backend/routes/devops.ts:193-205`, 2 MB body, distinct messages make new rows)... |
 
-### Architecture, API, DevOps & i18n (10)
+### Observability & auditability (9)
 
 | ID | Sev | Stage | File:Line | Issue |
 |---|---|---|---|---|
-| F-061 | M | Now | `backend/routes/moderation.ts:11; backend/routes/messages.ts:47; backend/routes/posts.ts:338; backend/index.ts:254; backend/lib/apiError.ts:14-19` | (dup) Error envelope is inconsistent. Documented shape is `{error, code, request_id}`, but many routes send `{error}` only, or put a code in `error` and the text in `message`. |
-| F-075 | M | Now | `render.yaml:52-167` | The Render blueprint omits variables that production requires or that the shipped features need. |
-| F-119 | M | Next | `backend/routes/orders.ts:1-813` | Architecture: big route files mix HTTP, business rules and jobs. |
-| F-122 | M | Next | `backend/lib/apiError.ts:9-20` | (dup) Error bodies are inconsistent. `apiError` sends `{error: message, code, request_id}`. |
-| F-124 | M | Next | `frontend-next/views/DevOps.tsx:1` | Very large frontend modules (DevOps.tsx 1,733 lines, PostCard.tsx 1,388, ShowroomCreate.tsx 1,365, AppLayout.tsx 1,313, PageGuide.tsx 1,238) and 141 uses of `: any` make change risky. |
-| F-163 | L | Now | `frontend-next/components/messaging/MessageBubble.tsx:137; frontend-next/views/Admin.tsx:50,836,843-848` | Hard-coded English in UI (i18n gap): "Not sent · Tap to retry" in chat; admin reports tab strings. |
-| F-173 | L | Next | `backend/routes/messages.ts:857-901; backend/routes/social.ts:82-114; backend/routes/profiles.ts:179-191` | Duplicate implementations: block/unblock exists in messages.ts and social.ts; `/me/follows` and `/follows` are identical. |
-| F-176 | L | Next | `backend/Dockerfile:28` | The production image copies the full `node_modules`, dev dependencies included (ts-jest, playwright types, and so on), so the image is larger with more CVE surface. |
-| F-177 | L | Next | `.github/workflows/deploy.yml:295-322` | The post-deploy health check waits 30 s and pings `/health`. |
-| F-182 | L | Next | `backend/lib/subscriptionPlans.ts:1` | "NodBusiness" spelling in code (36 places) vs the brand rule |
+| F-010 | H | Now | `backend/routes/admin.ts:86-304` | No audit trail for any admin action or security event. Role change, ban, unban, delete, verification grant/revoke, post/product delete, report update, ID-document viewing, flag changes, MFA on/off, login failures and account de... |
+| F-013 | H | Now | `render.yaml:50-104` | API_PROXY_SECRET is not set in the deploy blueprint. Browser API calls go through the Vercel rewrite, so without it every visitor shares Vercel egress IPs as req.ip. |
+| F-067 | M | Now | `backend/routes/auth.ts:427-456` | resend-otp issues a fresh OTP for verified accounts too, and verify-otp then issues a session. |
+| F-068 | M | Now | `backend/routes/auth.ts:689-703` | Account enumeration on several paths. Login answers 403 "suspended" before checking the password, and 429 lockout only for real accounts. |
+| F-074 | M | Now | `backend/socket.ts:101-103` | Socket handshake skips revocation when Redis is not configured, unlike HTTP which falls back to Postgres. |
+| F-077 | M | Now | `frontend-next/lib/AuthContext.tsx:176-178` | Logout fires the server request and navigates immediately. A plain XHR is usually cancelled on navigation, so the HttpOnly refresh cookie is often left valid for up to 7 days on shared devices. |
+| F-203 | L | Next | `backend/routes/auth.ts:719` | Email addresses are logged in clear text on lockout; logger redact list has no email key; several handlers log full error objects that may include pg detail with user data. |
+| F-204 | L | Next | `backend/routes/flags.ts:65-72` | Flag updates accept any flag name and any rollout value, are not logged, and a security flag (two_factor_auth) can be switched off by one admin, which would stop new admins from setting up MFA they are required to have. |
+| F-222 | L | Later | `frontend-next/store/authSlice.ts:1-78` | A second, unused auth implementation (zustand slice) duplicates AuthContext with different logout behaviour; it is only referenced from store/index.ts. |
+
+### Platform operations & DevOps (5)
+
+| ID | Sev | Stage | File:Line | Issue |
+|---|---|---|---|---|
+| F-028 | H | Now | `backend/routes/businesses.ts:102-108` | Mass assignment on business update. Only `id`, `created_at`, `updated_at`, `owner_id` are stripped, so an owner can set any column, including `average_rating` and `review_count` (fake 5-star rating shown to buyers) and `legacy_... |
+| F-103 | M | Now | `backend/scripts/backup-database.js:62-80` | Backups probably fail on Render. The script rewrites the pooler URL to the direct `db.<ref>.supabase.co:5432` host, which is IPv6-only, and the comment says IPv6 to Supabase fails on Render. |
+| F-104 | M | Now | `.github/workflows/deploy.yml:285-287` | Post-deploy health check is informational only, the Render hook response only means "accepted", and there is no rollback. |
+| F-212 | L | Next | `backend/lib/subscriptionPlans.ts:4` | The header comment says "Three tiers" but lists four. |
+| F-220 | L | Later | `backend/index.ts:318-343` | Public /health discloses version, AI provider, email provider and storage provider. |
+
+### Scalability & performance (3)
+
+| ID | Sev | Stage | File:Line | Issue |
+|---|---|---|---|---|
+| F-091 | M | Now | `backend/routes/maps.ts:134` | /api/maps/nearby fetches an arbitrary limit*3 products and businesses with no ORDER BY or area filter, then filters by distance in memory, so most nearby items are missed once data grows. |
+| F-138 | M | Next | `backend/routes/posts.ts:462` | Comment list has no pagination and runs four correlated subqueries per comment; a popular post returns every comment in one response. |
+| F-139 | M | Next | `backend/routes/posts.ts:92` | The ranked feed scores every visible post in the database on each request and pages with OFFSET up to 10,000. |
+
+### Testing (2)
+
+| ID | Sev | Stage | File:Line | Issue |
+|---|---|---|---|---|
+| F-034 | H | Now | `backend/test/e2e.test.js:71` | `npm test` in backend crashes before running anything: the smoke test requires `../db/pool`, which does not exist as JavaScript (only `db/pool.ts` and `db/poolJsShim.cjs`). |
+| F-207 | L | Next | `backend/test/integration/auth.test.js:428` | No tests for refresh rotation and reuse, reset-password, change-password revocation, admin mutation routes (role, ban, delete), or parallel MFA attempts. |
+
+### Architecture & code quality (1)
+
+| ID | Sev | Stage | File:Line | Issue |
+|---|---|---|---|---|
+| F-143 | M | Next | `frontend-next/views/DevOps.tsx:1` | Very large modules (DevOps.tsx 1,733 lines; auth.ts 1,415; messages.ts 1,407; PostCard.tsx 1,388) make change risky. |
 ## Strengths worth keeping
 
-### Identity, social, messaging
-
-- backend/middleware/auth.ts:141-165 — revocation check falls back to Postgres when Redis is missing or failing instead of letting revoked tokens through; auth.ts:243-251 answers 503 (not 401) when the user lookup fails, so an outage does not sign people out.
-- frontend-next/test/storeToken.test.ts:1-9 + backend/routes/auth.ts:146-157 — access token kept in memory only; refresh token is HttpOnly, Secure in prod, scoped to path /api/auth; backend/index.ts:244-246 guards every cookie-acting auth route with a trusted-origin check (locked by test/integration/cookieRouteOrigins.test.js).
-- backend/routes/auth.ts:104-125 — OTPs from a CSPRNG, stored as salted SHA-256, compared in constant time; index.ts:150-157 refuses to boot in production without a 32+ char OTP_SALT.
-- backend/routes/auth.ts:274-285 and 943-953 — account pre-hijack defence: an unverified registration is overwritten by the latest one, and a Google link wipes any password on an unverified local row (test: __tests__/authPreHijack.test.ts).
-- backend/lib/mfa.ts:35-49, 106-110, 118-122 — TOTP secret AES-256-GCM with the user id as AAD; recovery codes HMAC'd; atomic SQL replay guard so one TOTP step can be used once.
-- backend/lib/socialGraph.ts:20-40 — one place for block/mute/visibility SQL, reused by feed, comments and stories. Model for fixing the leaks below.
-- backend/socket.ts:297-303 and 219-220 — rooms are joined only after a membership check, and recovered connections re-run auth middleware; socket.ts:462 really disconnects sockets on ban instead of trusting the client.
-- backend/middleware/upload.ts:218 and 389 — stored extension comes from the verified MIME type, never the client file name (closes HTML-in-image stored XSS); magic-byte sniffing at upload.ts:96-110.
-- backend/routes/verification.ts:14-24, 174-195 — ID documents stored privately; owner/admin get short-lived links; same 404 for "missing" and "not yours".
-- backend/routes/auth.ts:1062-1114 — account deletion runs in a transaction and deletes files only after commit.
-- backend/lib/textLimits.ts:14-60 + utils/crud.ts:72-90 — global per-field text limits and identifier validation in the generic CRUD helper.
-- Index coverage for hot paths: messages(conversation_id, created_at DESC) (migrate files, e.g. "idx_messages_conversation_created"), conversation_participants(user_id, joined_at DESC) (migrate31.js:65), notifications unread partial index, trigram + FTS on messages (messages_trgm_idx / messages_fts_idx).
-- frontend-next/components/messaging/MessageBubble.tsx:22-33 — chat links only http(s), `rel="noopener noreferrer nofollow"`; MessageList.tsx:114 uses `role="log"` for screen readers.
+### Identity, auth, admin
 
 
-### Commerce, billing, platform
+- Access tokens live in memory only; the refresh token is an HttpOnly cookie scoped to path /api/auth (backend/routes/auth.ts:161-168, frontend-next/lib/api/client.ts:22-61). The edge guard reads only a non-secret nb_auth hint (frontend-next/proxy.ts:46).
+- Token type is enforced: refresh and MFA tokens cannot be used as Bearer (backend/middleware/auth.ts:211-213); demo tokens need a different secret and a matching demo session (auth.ts middleware:200-206).
+- Revocation falls back to Postgres when Redis fails or is absent (backend/middleware/auth.ts:142, 161-165; backend/lib/authSecurityStore.ts:89-101). Lockout, OTP counters and revocations are durable in Postgres (authSecurityStore.ts:22-56).
+- Infra failures during auth answer 503 AUTH_UNAVAILABLE instead of 401 (backend/middleware/auth.ts:243-251).
+- OTPs use a CSPRNG and are stored as salted SHA-256 with constant-time compare (backend/routes/auth.ts:107-130); OTP_SALT is mandatory in production (backend/index.ts:149-156). Reset tokens are stored hashed (auth.ts:1135).
+- Anti pre-hijacking: re-registering an unverified email replaces the password (auth.ts:274-286); Google link of an unverified account wipes its password (auth.ts:938-949); Google requires email_verified (auth.ts:916).
+- TOTP secrets are AES-256-GCM encrypted with user-bound AAD (backend/lib/mfa.ts:35-50); recovery codes are HMAC-hashed and single-use with an atomic update (mfa.ts:113-123); TOTP replay is blocked atomically (mfa.ts:105-110).
+- Admins must have MFA by default in production (backend/lib/adminMfa.ts:5-10, backend/middleware/auth.ts:345) and cannot disable it (backend/routes/mfa.ts:111).
+- Password policy follows NIST: 8-128 chars, 17,950-entry blocklist, not the email; deploy fails if the list is missing (backend/lib/passwordPolicy.ts:34-49, backend/index.ts:158).
+- Password change, reset and account deletion revoke all sessions (auth.ts:1255, 1193, 1100).
+- CORS only trusts configured origins, wildcards limited to one host label (backend/lib/corsOrigins.ts:15-30); cookie routes have an Origin check (backend/index.ts:244-246) with a regression test (backend/test/integration/cookieRouteOrigins.test.js).
+- Client IP for rate limits only trusted with a 32+ char shared secret and constant-time compare (backend/lib/trustedClientIp.ts:69-79; frontend-next/lib/clientIpForwarding.ts:12-24).
+- Identity documents are private: refs only, owner-prefix check, 5-minute links, same 404 for missing and not-yours (backend/routes/verification.ts:53-59, 90-93, 174-195; backend/lib/privateFiles.ts:56-61 fails closed in production).
+- Account deletion anonymizes, keeps the ledger, deletes files only after commit (backend/lib/accountData.ts:175-227; backend/routes/auth.ts:1062-1113) and protects the last admin (auth.ts:1080-1083).
+- Profile writes use an explicit field allowlist, so is_verified and follower counts cannot be mass-assigned (backend/routes/profiles.ts:22-33, 108-112).
+- Uploads: MIME allowlist, extension agreement, magic-byte check, random server-side names, no SVG (backend/middleware/upload.ts:32-75, 93-128, 386-389).
+- Logs and Sentry are scrubbed: pino redact paths, URL token redaction, sendDefaultPii false (backend/lib/logger.ts:17-36, backend/lib/redact.ts, backend/lib/sentry.ts:28-30).
+- Frontend CSP uses a per-request nonce with strict-dynamic, frame-ancestors none, object-src none (frontend-next/lib/csp.ts:148-170); safe return path handling blocks open redirects (frontend-next/lib/safeReturnPath.ts).
+- Good test depth for MFA, login codes, auth store, CORS, redaction, pre-hijack, verification documents (backend/test/db/mfa.db.test.js, loginCode.db.test.js, authSecurityStore.db.test.js, backend/__tests__/corsOrigins.test.ts, authPreHijack.test.ts, verificationDocuments.test.ts).
 
-- Direct-order guest links store only a SHA-256 hash of a 32-byte random token (`backend/routes/directOrders.ts:64`, `:288`, `:501`) and the token is redacted from logs and Sentry (`backend/lib/redact.ts:13-14`, `backend/middleware/httpLogger.ts:18`).
-- Room bookings lock the room type row before checking nightly availability, so two guests cannot take the last room (`backend/routes/directOrders.ts:354-359`).
-- Stock is reserved with a conditional `UPDATE ... WHERE stock >= $2` inside the order transaction, with a reservation ledger (`backend/services/orderInventory.ts:23-37`, `backend/routes/directOrders.ts:453-470`).
-- Receipts: type allowlist, 5 MB cap, magic-byte check, private bucket that refuses to be the public bucket, 120 s signed URLs (`backend/routes/directOrders.ts:58-62`, `:534`; `backend/middleware/upload.ts:93-130`; `backend/lib/privateReceipts.ts:28-29`, `:58`).
-- Chapa subscription confirmation always re-verifies with Chapa, locks the payment and subscription rows, checks amount and currency, and is idempotent (`backend/lib/subscriptionPayments.ts:126-169`). Webhook HMAC uses `timingSafeEqual` (`backend/lib/chapaClient.ts:145-153`). Abandoned checkouts get a last check before expiring (`backend/lib/subscriptionPayments.ts:321-347`).
-- Stripe webhooks verify signatures against real and demo secrets and claim the event id atomically, releasing the claim on failure (`backend/lib/stripeClient.ts:39-66`, `backend/routes/subscriptions.ts:309-321`, `backend/routes/orders.ts:659-671`).
-- Retired money-in routes really answer 410 `PLATFORM_COLLECTION_RETIRED`, before auth runs: `backend/routes/wallet.ts:117,144,157,172,296`, `backend/routes/orders.ts:336,684`, `backend/middleware/platformCollectionRetired.ts:12-16`. Coupon `/use` is 410 too (`backend/routes/coupons.ts:75-79`).
-- SSRF defence in depth: HTTPS only, all resolved addresses checked, revalidated at fetch time, `redirect: 'error'` (`backend/services/ssrfValidator.ts:109-125`, `backend/services/proxyGateway.ts:209-243`, `backend/lib/queue.ts:320-338`).
-- External API credentials use AES-256-GCM with a per-showroom HKDF key and are never returned (`backend/services/credentialEncryption.ts:18-57`).
-- Showroom writes go through a field allowlist and section cleaner (`backend/lib/showroomInput.ts:127-166`); publish re-checks plan entitlement on every section change (`backend/routes/showrooms.ts:367-385`).
-- Internal jobs endpoint is off without a 32+ char secret and compares hashes in constant time (`backend/routes/internalJobs.ts:46-58`).
-- Production refuses to start without JWT secret, OTP salt, Google client id or durable storage (`backend/index.ts:112-181`). Strict CSP/HSTS/frameguard in production (`backend/index.ts:195-218`). Credentialed CORS only for configured origins, plus Origin checks on cookie routes (`backend/lib/corsOrigins.ts`, `backend/index.ts:232-246`).
-- Deploy runs only after green CI on main, deploys the exact tested SHA, runs migrations first, and Render auto-deploy is off (`.github/workflows/deploy.yml:26-55`, `:191-196`; `render.yaml:34`). CI pins actions by SHA, runs gitleaks, blocking `npm audit` and DB-backed tests (`.github/workflows/ci.yml:74`, `:102-108`, `:209-245`, `:420-451`).
-- Backups go to a separate private R2 bucket with retention; a local-only dump is recorded as "not durable" so the alert keeps firing (`backend/scripts/backup-database.js:322-338`, `:193-209`).
-- pino redaction and Sentry `sendDefaultPii: false` with a scrubber (`backend/lib/logger.ts` redact block, `backend/lib/sentry.ts:28-30`). Graceful shutdown closes queues, Redis and pools (`backend/index.ts:526-545`).
-- Database-backed tests exist for direct orders, order requests, room bookings, order expiry and subscription payments (`backend/test/db/*.db.test.js`, `backend/test/integration/directOrders.test.js`).
+### Social, messaging, privacy
+
+
+- One shared rule module for blocks, "who sees my posts", mutes and hidden posts: backend/lib/socialGraph.ts:19-40, used by the main post list, single post, likes, reactions and comments (backend/routes/posts.ts:49-56,87,112,292,340,456,490).
+- Blocks end follows both ways in a transaction: backend/routes/social.ts:82-105 and backend/routes/messages.ts:858-883.
+- Restricted commenters are hidden from others but still see their own comments: backend/routes/posts.ts:458-461.
+- Owners can hide like counts; the hidden state is honoured in the reactions summary and lists: backend/lib/socialGraph.ts:104-105, backend/routes/posts.ts:327-332,380.
+- "Show my reactions" opt-out respected in the who-reacted list, with block filtering: backend/routes/posts.ts:383-388.
+- Messaging membership is checked on every conversation route through one helper: backend/routes/messages.ts:59-66; send also re-checks membership and blocks via postRefusal (messages.ts:611,626; lib/messaging.ts:74-81).
+- Server-only card types cannot be forged by clients: backend/lib/messaging.ts:26-34, backend/routes/messages.ts:614-616.
+- Per-user rate limits on chat writes (send 30/min, start 20/min, react 60/min, search 30/min, pin, save): backend/routes/messages.ts:37-44,977,1077,1226-1227.
+- Read receipts are only shown when both people allow them: backend/routes/messages.ts:177,248,281-289.
+- Presence honours "nobody" and blocks: backend/routes/messages.ts:816-818,827-835.
+- Socket room joins verify membership against the database: backend/socket.ts:157-186,297-303; typing events re-check blocks: socket.ts:321-337.
+- Socket auth rejects refresh tokens, fails closed when Redis is unreachable, rejects banned users, and bans force-disconnect sockets: backend/socket.ts:97-122,272-281,455-463.
+- People never get coordinates on maps; distances rounded up to 0.5 km; "appear in search" and blocks applied: backend/routes/maps.ts:146-177, backend/lib/locationPrivacy.ts:38-43.
+- Business pins coarsened to about 1 km unless the address is public: backend/lib/locationPrivacy.ts:55-61, backend/lib/contactPrivacy.ts:26-33.
+- Profile reads use an explicit public column allowlist (no phone, coordinates or email): backend/routes/profiles.ts:34-46.
+- Guests are limited to public business content across posts, comments, stories, search and trending: backend/lib/siteVisibility.ts:51-85, backend/routes/posts.ts:152,453.
+- Global text-length limits on every JSON body: backend/lib/textLimits.ts:15-63, backend/index.ts:278.
+- Good DB-backed tests for social rules and messaging: backend/test/db/socialInteractions.db.test.js:39-217, messaging*.db.test.js, mapsPeoplePrivacy.db.test.js, searchPeoplePrivacy.db.test.js, storiesBlocks.db.test.js.
+
+### Commerce, billing, operations
+
+
+- Chapa payments are applied only after a server-side re-verification, under row locks, once, with currency and amount checks, and a "never lose money" fallback: `backend/lib/subscriptionPayments.ts:134`, `:153-158`, `:160-169`, `:181-189`.
+- Late Chapa payments still count: abandoned checkouts get a final verify before expiry (`backend/lib/subscriptionPayments.ts:321-347`), and removal waits for pending payments (`backend/scripts/business-subscription-lifecycle.js:373-382`).
+- Chapa webhook HMAC uses a timing-safe compare and requires a secret (`backend/lib/chapaClient.ts:345-353`); ETB checkout is off unless both key and webhook secret are set (`backend/lib/chapaClient.ts:264-269`).
+- Stripe webhooks: signature verified against real/demo secrets (`backend/lib/stripeClient.ts:39-66`), atomic event claim with release on failure (`backend/routes/subscriptions.ts:309-321`, `backend/routes/orders.ts:659-671`), period end never moved backwards (`backend/routes/subscriptions.ts:410-418`, `:453-461`).
+- Stripe price IDs are checked against the published plan before checkout (`backend/routes/subscriptions.ts:225-232`, `backend/lib/subscriptionPlans.ts:96-106`).
+- Platform collection is retired with 410 on order checkout and wallet credit routes (`backend/routes/orders.ts:336`, `:684`; `backend/routes/wallet.ts:117`, `:144`, `:157`, `:172`, `:296`; `backend/middleware/platformCollectionRetired.ts:21-25`).
+- Stock reservation is a conditional UPDATE inside the order transaction, so overselling cannot happen (`backend/services/orderInventory.ts:23-32`; `backend/routes/directOrders.ts:455-470` in the create path).
+- Direct-order state changes use compare-and-set SQL (`backend/routes/directOrders.ts:573-575`, reject and set-price likewise); guest links store only a SHA-256 hash of a 256-bit token.
+- Room bookings serialise on a `FOR UPDATE` lock of the room type before checking nights (`backend/routes/directOrders.ts:356`).
+- Generic CRUD has a table allowlist and column sanitiser (`backend/utils/crud.ts:60-89`); products, showrooms and orders use per-route field allowlists (`backend/routes/products.ts:49-52`, `backend/lib/showroomInput.ts:52`, `backend/routes/orders.ts:146-148`, server-owned order columns at `:216-240`).
+- SSRF validator blocks private, loopback, link-local, CGNAT, ULA, NAT64 and mapped addresses, and fetches use `redirect: 'error'` (`backend/services/ssrfValidator.ts:60-125`, `backend/services/proxyGateway.ts:243`, `backend/lib/queue.ts:326-338`). Owner API credentials are AES-256-GCM with per-tenant HKDF keys (`backend/services/credentialEncryption.ts:18-46`).
+- Wallet balance changes lock the row and audit every mutation (`backend/routes/wallet.ts:46-97`).
+- Job endpoint is off without a 32+ char secret and compares in constant time (`backend/routes/internalJobs.ts:43-58`).
+- Deploy is gated on green CI for the same commit and runs migrations before the backend deploy (`.github/workflows/deploy.yml:27-44`, `:112-176`). Docker image is multi-stage, non-root, and fails the build on missing relative requires (`backend/Dockerfile:17-18`, `:45`, `:52`).
+- Strong DB-backed test set for money paths: `backend/test/db/subscriptionPayments.db.test.js`, `stripeSubscriptions.db.test.js`, `directOrderExpiry.db.test.js`, `wallet.db.test.js`, `paymentRoutesHardening.db.test.js`, `backend/test/integration/internalJobs.test.js`.
+

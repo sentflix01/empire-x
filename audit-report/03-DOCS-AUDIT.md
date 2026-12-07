@@ -1,43 +1,44 @@
 # 03 — Documentation audit
 
-Audit date 2026-12-06, commit `cdcab33`. Read-only. Findings are listed with their IDs in `06-FINDINGS-REGISTER.md`; this file holds the scorecard, the full inventory, the docs-vs-code mismatch list and the onboarding walkthrough.
+Second, independent pass, 2026-12-06, commit `cdcab33`. Read-only. Findings are in `06-FINDINGS-REGISTER.md` by ID; this file holds the scorecard, the inventory, the docs-vs-code mismatch lists and the live onboarding walkthrough.
 
-## Coverage
+## Coverage and method
 
-| Set | Files | How it was reviewed |
+| Set | Files | How it was reviewed in pass 2 |
 |---|---|---|
-| Hand-written docs in `docs/` plus root guides (README, CONTRIBUTING, SECURITY, AGENTS, GITHUB_SECRETS_*, DEPLOYMENT_VARIABLES, DOCS_AUDIT_REPORT) and `project-brain/` | 272 | Every file opened and classified (Diátaxis type, audience, status, owner/date). 170 read in full or in large parts and checked line by line against code; the rest read by section with scripted checks. |
-| All Markdown in the repo | 468 | Scripted: links and anchors, images, heading structure, code-fence languages, dates, owners, repo paths, env var names, `METHOD /api/...` strings. |
-| Generated docs: `docs/Production/` (779), `docs/log-report/` (862), `docs/backend/openapi.json` | 1,642 | Scripted only: generator present, counts, OpenAPI operation/schema coverage. |
-| `folder/` (future infrastructure blueprint, reference only) | 136 `.md` | Classified only (README read in full, first 15 lines of every page). |
+| Business docs: `docs/product`, `growth`, `strategy` (incl. 75 versioned files), `investor`, `finance`, `people`, `patent`, `brand` | 156 | Read in full by a new, independent reviewer; every claim checked against code and other docs. |
+| Engineering docs: root guides, `project-brain/`, `docs/` root, `architecture`, `backend`, `frontend`, `operations`, `infrastructure`, `decisions`, `best-practice`, `compliance`, `legal`, `support`, `trust-safety` | 116 | The independent reviewer for this half stopped on a usage limit after the live setup run. Because `main` is unchanged since the first pass (`cdcab33`), the first-pass inventory and findings for these files still apply; the lead re-checked every High against the code and added the new findings from the live run. |
+| All Markdown in the repo | 513 | Scripted: links, anchors, headings, fences, dates, owners, secrets. |
+| Generated docs (`docs/Production/` 779, `docs/log-report/` 862) + `openapi.json` | 1,642 | Scripted only. |
+| `folder/` | 136 `.md` | Classified (README in full, first 15 lines of every page). |
 
-Result of the scripted checks: **0 broken links, 0 broken anchors, 0 missing images**. 195 of 259 `docs/` files name no owner; 27 have no date; about 85 were bulk-stamped 2026-12-05 in one pass, so a date no longer proves a review.
+Scripted results: **2 broken links in the whole repo** (both in `.github/copilot-instructions.md`, F-row Low), **0 broken anchors**, 0 multiple-H1 pages, 24 files with untagged code fences, 27 `docs/` files with no date, **248 of 259 `docs/` files with no `Owner:` line**, and 2 secret-like example values that are placeholders (`…abc123`).
 
 ## Scorecard (13 criteria, 1–10)
 
-| # | Criterion | Score | Why (evidence → register IDs) |
-|---|---|---|---|
-| 1 | Accuracy (docs match code) | 5 | Core setup and architecture pages are mostly right after PR #329, but an investor doc claims 4 patents that are not filed (F-002), README still says "Production-ready… full Stripe + Chapa" (F-020), and several pages give commands that fail (F-013, F-014, F-019). |
-| 2 | Completeness | 6 | Almost every area has a page; missing PRDs for direct orders and plan billing (F-032), missing secrets (F-017), no request/response schemas in OpenAPI (F-039). |
-| 3 | Information architecture / findability | 4 | Three competing entry points, three decision logs, two content policies, 75 versioned strategy files mixed with live pages, no Diátaxis split. |
-| 4 | Onboarding (time to first success) | 4 | Local non-Docker path works. The "recommended" Docker path, Day-1 task, both seed commands and the first migration template all stall (see walkthrough). |
-| 5 | Architecture docs | 7 | C4, ERD (all 97 tables), sequence diagrams and ADRs exist and match. The "no funds held" model change has no ADR. |
-| 6 | API docs | 6 | Generated reference covers 392 operations; narrative guide accurate where it speaks; no body schemas (F-039); array-path routes skipped. |
-| 7 | Data docs | 6 | ERD and migration list complete; migration-writing guide broken and contradicts the runner (F-014, F-015). |
-| 8 | Security & privacy docs | 6 | Honest built-vs-planned banners and an accurate threat model; wrong middleware order, two severity scales, cookie controls that do not exist, a `gdpr_restrict` flag that does not exist (F-025). |
-| 9 | Trust & safety docs | 4 | Ten long pages; four disagree on enforcement and appeals; no appeal route exists in code (F-023). |
-| 10 | Product docs (vision, PR/FAQ, PRDs, metrics) | 4 | No PR/FAQ, unevidenced personas, revenue targets impossible at real prices (F-028), "free tier" that does not exist (F-029). |
-| 11 | Operations docs (deploy, runbooks, incidents) | 6 | RUNBOOKS, MONITORING and CURRENT_STATE match the live stack; DATABASE_URL guidance conflicts (F-016); on-call promises one person cannot keep. |
-| 12 | Writing quality | 7 | Mostly plain and specific with useful banners; long policy pages padded; banners sometimes contradict the body beneath them. |
-| 13 | Maintainability (ownership, freshness, duplication) | 3 | Freshness CI and generated API reference help, but owners are missing on 75% of docs, the freshness check skips root and `project-brain/`, and the same numbers are copied across 10+ files. |
+| # | Criterion | Pass 1 | Pass 2 | Why (pass 2; IDs in the register) |
+|---|---|---|---|---|
+| 1 | Accuracy | 5 | 4 | Four Critical false claims to investors (patents, "patented AI systems", stale FAQ, impossible projections: F-005–F-008), "Production-ready" README (F-057), built-but-not-built features (F-040). |
+| 2 | Completeness | 6 | 6 | Most areas covered; no PRD/PR-FAQ for the core flows (F-063); OpenAPI without schemas (F-061); 17 undocumented env vars. |
+| 3 | Information architecture | 4 | 4 | Three entry points, three decision logs, duplicate GTM / competitive / brand docs, 75 versioned strategy files mixed with live pages. |
+| 4 | Onboarding | 4 | 5 | Live run: the no-Docker path works end to end in about 15 minutes with three undocumented extra steps; the Docker path, `npm test`, seeds and the migration template fail as written (F-034, F-051, F-052, F-056). |
+| 5 | Architecture docs | 7 | 6 | C4, ERD and sequence diagrams match; `TECHNICAL_ARCHITECTURE.md` calls itself the source of truth with wrong facts (F-049). |
+| 6 | API docs | 6 | 5 | Generated reference matches routes; no schemas; a "mandatory" API guide puts roles in client headers (F-043). |
+| 7 | Data docs | 6 | 6 | ERD covers all 97 tables; migration templates broken (F-052, F-053). |
+| 8 | Security & privacy docs | 6 | 5 | Threat model accurate; `SECURITY_ARCHITECTURE.md` presents unbuilt controls as current (F-062). |
+| 9 | Trust & safety docs | 4 | 4 | Four policies disagree; no appeal route exists (F-060). |
+| 10 | Product docs | 4 | 4 | Useful flag, AI and accessibility references; no PR/FAQ, unevidenced personas. |
+| 11 | Operations docs | 6 | 6 | Runbooks and current-state pages match; secrets and `DATABASE_URL` guidance conflict (F-054, F-055). |
+| 12 | Writing quality | 7 | 6 | Plain and structured; correction banners sit on top of unchanged wrong text. |
+| 13 | Maintainability | 3 | 3 | Owners missing almost everywhere; same figures copied across 10+ files; banners instead of edits. |
 
-**Documentation score: 52 / 100** (mean of the 13 criteria = 5.2).
+**Documentation score: 49 / 100** (mean 4.9; pass 1: 52).
 
 ## Inventory
 
-Status: Keep / Fix / Update / Delete / Merge (Merge and Archive mean: fold into the named file, then move to `docs/archive/`). Diátaxis: T tutorial, H how-to, R reference, E explanation, M mixed.
+### Part A — engineering docs (116 files; carried from pass 1, re-checked)
 
-### Part A — root guides, project-brain, architecture, backend, frontend, operations, infrastructure, decisions, best-practice, compliance, legal, support, trust-safety (116 files)
+Diátaxis: T tutorial, H how-to, R reference, E explanation, M mixed. Owner/date: O = owner line, D = date, - = missing.
 
 | File | Purpose | Audience | Diátaxis | Status | Owner/date |
 |---|---|---|---|---|---|
@@ -167,235 +168,183 @@ Status: Keep / Fix / Update / Delete / Merge (Merge and Archive mean: fold into 
 
 ---
 
-### Part B — product, growth, strategy, investor, finance, people, patent, brand (156 files)
+### Part B — business docs (156 files; pass 2)
 
-- **Keep**: accurate enough to keep as it is.
-- **Fix**: has a wrong or dangerous claim.
-- **Update**: stale or incomplete.
-- **Merge with X**: fold into X, then archive.
-- **Archive**: move to docs/archive/, which removes it from the maintained set (a soft Delete).
 
-Owner/date column: "o/d" means an owner, then a date, appears in the first 20 lines (y or n). Obvious false positives (for example `owner_id` in SQL, or "business owner" in prose) are set to n.
-
-Severity note: small numeric drift in files already marked historical is rated Medium or Low, so that the High rows stay actionable.
-
----
+Status key: Keep, Fix, Update, Merge with X, Archive. The o/d column shows whether an owner and a date appear in the first 20 lines (y or n). A date that appears only in a correction banner counts as y.
 
 #### docs/product (14)
 
 | File | Purpose | Audience | Diátaxis | Status | o/d |
 |---|---|---|---|---|---|
-| product/ACCESSIBILITY.md | WCAG targets and how to meet them | Engineers | Reference / how-to | Keep (add owner) | n/y |
-| product/AI_ASSISTANT.md | How the AI guide works (aiGuidePrompt/aiGuideFocus) | Engineers | Reference | Keep | n/y |
-| product/A_B_TESTING.md | Experiment framework that is not built | Founder/eng | Explanation | Archive | n/y |
-| product/DESIGN_SYSTEM.md | Tokens, components, logo | Designers/eng | Reference | Fix, or Merge with brand/COLOR_SYSTEM.md + brand/TYPOGRAPHY.md | n/y |
-| product/FEATURE_FLAGS.md | Flag catalogue | Engineers | Reference | Fix | n/y |
-| product/LOCALIZATION.md | Locales, currency display | Engineers/translators | Reference | Update; Merge with growth/INTERNATIONALISATION.md | n/y |
-| product/NORTH_STAR.md | Vision, problem, personas, metrics | Founder/investors | Explanation | Update (canonical vision) | n/y |
-| product/PAGE_GUIDED_TOURS.md | Guided tour spec | Engineers | Reference | Keep (add date) | y/n |
-| product/POST_LAUNCH_FEATURES.md | Deferred features and re-entry criteria | Founder/eng | Reference | Keep (add date) | y/n |
-| product/PRD.md | PRD-001..00x | Founder/eng | Reference | Update + ADD core-flow PRDs | y/y |
-| product/PROFILE_OWNER_PARTNERSHIPS.md | Partnership attribution spec | Engineers | Reference | Update | y/n |
-| product/ROADMAP.md | Phase roadmap | Founder/investors | Explanation | Update | y/y |
-| product/SELLER_HANDBOOK.md | Seller guide | Sellers (public-facing) | How-to | Fix | n/y |
-| product/USER_RESEARCH.md | Personas, research plan | Founder | Explanation | Update | n/y |
+| PRD.md | PRD-001..006 index and specs | Founder, engineers | Reference | Fix (Chapa "planned", showroom checkout "non-goal", analytics "Draft"; add PRDs for direct orders and plan billing) | y/y |
+| ROADMAP.md | Phased roadmap | Founder, investors | Explanation | Fix (open items in the body contradict the "built" banner) | n/y |
+| POST_LAUNCH_FEATURES.md | Deferred features record | Founder, engineers | Reference | Keep (add date) | n/n |
+| NORTH_STAR.md | Vision and metrics | Founder, investors | Explanation | Fix (global payments, COD split, commission, USD 5K MRR) | n/y |
+| SELLER_HANDBOOK.md | Seller guide | Sellers (public) | Tutorial / How-to | Fix (false promises to sellers) | n/y |
+| FEATURE_FLAGS.md | Flag catalogue | Engineers | Reference | Fix (2FA shown off, cache, retired checkout) | n/y |
+| AI_ASSISTANT.md | AI assistant behaviour | Engineers | Reference | Keep | n/y |
+| PAGE_GUIDED_TOURS.md | Page guide behaviour | Engineers | Reference | Keep (add date) | n/n |
+| PROFILE_OWNER_PARTNERSHIPS.md | Partner promotion rules | Engineers | Reference | Fix (commission and Stripe dispute references) | n/n |
+| USER_RESEARCH.md | Personas, research plan | Founder | Explanation | Fix (label personas as hypotheses; remove unbuilt features) | n/y |
+| A_B_TESTING.md | Experiment framework | Engineers | Explanation | Archive (not built; contradicts its own banner) | n/y |
+| LOCALIZATION.md | Currency and i18n rules | Engineers | Reference | Merge with growth/INTERNATIONALISATION.md (false exchange-rate claim) | n/y |
+| ACCESSIBILITY.md | A11y standard | Engineers | Reference | Keep | n/y |
+| DESIGN_SYSTEM.md | UI tokens and patterns | Designers, engineers | Reference | Merge with brand/COLOR_SYSTEM.md and TYPOGRAPHY.md (tokens wrong, crown logo) | n/y |
 
 #### docs/growth (5)
 
 | File | Purpose | Audience | Diátaxis | Status | o/d |
 |---|---|---|---|---|---|
-| growth/COMPETITIVE_ANALYSIS.md | Competitor table | Founder/investors | Explanation | Merge with strategy/COMPETITIVE_ANALYSIS.md | y/y |
-| growth/GROWTH_STRATEGY.md | Acquisition and referral plan | Founder | Explanation | Update | n/y |
-| growth/INTERNATIONALISATION.md | Translation status and steps | Translators/eng | How-to | Merge with product/LOCALIZATION.md | n/y |
-| growth/MONETIZATION.md | Plan pricing and revenue logic | Founder/investors | Explanation | Update (margin maths) | n/y |
-| growth/PARTNERSHIP_STRATEGY.md | Telco, NGO and partner ideas | Founder | Explanation | Archive | n/y |
+| MONETIZATION.md | Plans and revenue model | Founder, investors | Explanation | Fix (MRR target, Stripe fee math); make it the single pricing source | n/y |
+| GROWTH_STRATEGY.md | Growth loops, referral | Founder | Explanation | Fix (referral trigger and redemption are false) | n/y |
+| COMPETITIVE_ANALYSIS.md | Competitor matrix | Founder | Explanation | Archive (duplicate of strategy/COMPETITIVE_ANALYSIS.md, false checkmarks) | n/y |
+| INTERNATIONALISATION.md | i18n status | Engineers | Reference | Fix (key counts disagree) then Merge with product/LOCALIZATION.md | n/y |
+| PARTNERSHIP_STRATEGY.md | Partner plan | Founder | Explanation | Update (Chapa checkout badge, free Pro promise) | n/y |
 
-#### docs/strategy, top level (17)
-
-| File | Purpose | Audience | Diátaxis | Status | o/d |
-|---|---|---|---|---|---|
-| strategy/AI_ML_STRATEGY.md | AI systems and ML team plan | Investors | Explanation | Archive | n/y |
-| strategy/API_DESIGN_GUIDELINES.md | Target API conventions | Engineers | Reference | Update (keep as target) | y/y |
-| strategy/COMPETITIVE_ANALYSIS.md | Competitor matrix and positioning | Investors | Explanation | Fix (canonical) | n/y |
-| strategy/DATA_STRATEGY.md | Data domains, privacy, metrics | Eng/investors | Explanation | Archive (move §5 Privacy first) | n/y |
-| strategy/DEVELOPER_PLATFORM_STRATEGY.md | Developer ecosystem concept | Investors | Explanation | Archive | n/y |
-| strategy/GO_TO_MARKET.md | Canonical GTM phases | Founder | Explanation | Fix | n/y |
-| strategy/GO_TO_MARKET_STRATEGY.md | Older GTM (superseded) | None | Explanation | Delete/Archive | y/y |
-| strategy/IMPLEMENTATION_ORDER.md | Build order v1.0..v3.0 | Founder/eng | Reference | Update | n/y |
-| strategy/LAUNCH_PREPARATION_GUIDE.md | Founder launch checklist | Founder | How-to | Fix | n/y |
-| strategy/OPERATIONAL_EXCELLENCE.md | On-call, SLOs for a team | Eng team | Explanation | Archive | n/y |
-| strategy/PLATFORM_VISION.md | Layered platform vision | Investors | Explanation | Fix, then Merge with product/NORTH_STAR.md | n/y |
-| strategy/PRODUCT_MANIFESTO.md | Vision, moats, metrics | Investors | Explanation | Merge with product/NORTH_STAR.md | n/y |
-| strategy/README.md | Index of strategy/ and v*/ | All | Reference | Update | n/y |
-| strategy/SCALING_STRATEGY.md | Phase gates for scale | Eng/investors | Explanation | Archive | n/y |
-| strategy/SECURITY_ARCHITECTURE.md | Security controls | Eng/reviewers | Reference | Fix | n/y |
-| strategy/STANDARDS.md | Code/UI standards | Engineers | Reference | Keep | n/y |
-| strategy/TECHNICAL_ARCHITECTURE.md | Stack overview | Engineers | Reference | Fix, or Archive in favour of docs/architecture/ | n/y |
-
-#### docs/strategy/v*/ (75)
-
-These were written in August 2026 as generic UX audit/task checklists. Most say "Not Started (recorded August 2026; not re-checked)".
+#### docs/strategy top level (17)
 
 | File | Purpose | Audience | Diátaxis | Status | o/d |
 |---|---|---|---|---|---|
-| v1.0-foundation/README.md | UX foundation scope | Eng | Reference | Archive | n/n |
-| v1.0-foundation/empty-states/audit.md | Empty-state audit | Eng | Reference | Archive | n/y |
-| v1.0-foundation/empty-states/tasks.md | Empty-state tasks | Eng | How-to | Archive | n/y |
-| v1.0-foundation/error-states/audit.md | Error-state audit | Eng | Reference | Archive | n/y |
-| v1.0-foundation/error-states/tasks.md | Error-state tasks (cites Zod, which is not used) | Eng | How-to | Archive | n/y |
-| v1.0-foundation/loading-states/audit.md | Loading audit | Eng | Reference | Archive | n/n |
-| v1.0-foundation/loading-states/tasks.md | Loading tasks | Eng | How-to | Archive | n/y |
-| v1.0-foundation/mobile-responsive/audit.md | Responsive audit | Eng | Reference | Archive | n/n |
-| v1.0-foundation/mobile-responsive/tasks.md | Responsive tasks | Eng | How-to | Archive | n/y |
-| v1.0-foundation/typography-spacing/audit.md | Typography audit (gold/primary colours) | Eng | Reference | Archive | n/n |
-| v1.0-foundation/typography-spacing/tasks.md | Typography tasks | Eng | How-to | Archive | n/y |
-| v1.1-onboarding-auth/README.md | Onboarding scope | Eng | Reference | Update | n/y |
-| v1.1-onboarding-auth/registration/audit.md | Registration audit | Eng | Reference | Archive | n/y |
-| v1.1-onboarding-auth/registration/tasks.md | Registration tasks | Eng | How-to | Archive | n/y |
-| v1.1-onboarding-auth/unified-workspaces/audit.md | Unified identity audit (current) | Eng | Reference | Keep; move to engineering docs | n/n |
-| v1.1-onboarding-auth/unified-workspaces/tasks.md | Unified identity tasks with [x] progress | Eng | How-to | Keep; move to engineering docs | y/n |
-| v1.2-feed-social/README.md | Feed scope | Eng | Reference | Archive | n/y |
-| v1.2-feed-social/feed-layout/audit.md | Feed layout audit | Eng | Reference | Archive | n/y |
-| v1.2-feed-social/feed-layout/tasks.md | Feed layout tasks | Eng | How-to | Archive | n/y |
-| v1.3-marketplace/README.md | Marketplace scope (Redux claim) | Eng | Reference | Fix then Archive | n/y |
-| v1.3-marketplace/cart-checkout/audit.md | Cart/checkout audit (retired checkout) | Eng | Reference | Archive | n/y |
-| v1.3-marketplace/cart-checkout/tasks.md | Rebuilds the retired checkout | Eng | How-to | Archive | n/y |
-| v1.3-marketplace/order-management/audit.md | Orders audit | Eng | Reference | Archive | n/y |
-| v1.3-marketplace/order-management/tasks.md | Orders tasks | Eng | How-to | Archive | n/y |
-| v1.3-marketplace/product-detail/audit.md | Product detail audit | Eng | Reference | Archive | n/n |
-| v1.3-marketplace/product-detail/tasks.md | Product detail tasks | Eng | How-to | Archive | n/y |
-| v1.3-marketplace/product-listing/audit.md | Listing audit | Eng | Reference | Archive | n/n |
-| v1.3-marketplace/product-listing/tasks.md | Listing tasks | Eng | How-to | Archive | n/y |
-| v1.4-showrooms/README.md | Showroom scope | Eng | Reference | Archive | y/y |
-| v1.4-showrooms/builder-ux/audit.md | Builder audit | Eng | Reference | Archive | y/y |
-| v1.4-showrooms/builder-ux/tasks.md | Builder tasks | Eng | How-to | Archive | n/y |
-| v1.4-showrooms/public-page/audit.md | Public page audit | Eng | Reference | Archive | n/y |
-| v1.4-showrooms/public-page/tasks.md | Public page tasks ("Starter $29/mo") | Eng | How-to | Archive | n/y |
-| v1.4-showrooms/section-types/audit.md | Section types audit | Eng | Reference | Archive | n/n |
-| v1.4-showrooms/section-types/tasks.md | Creates removed showroomTaxonomy.ts | Eng | How-to | Archive | n/y |
-| v1.5-tasks-gigs/README.md | Tasks/gigs (deferred) | Eng | Reference | Archive | n/y |
-| v1.5-tasks-gigs/bidding/audit.md | Bidding (deferred) | Eng | Reference | Archive | n/y |
-| v1.5-tasks-gigs/bidding/tasks.md | Bidding, wallet release (deferred) | Eng | How-to | Archive | n/y |
-| v1.5-tasks-gigs/task-creation/audit.md | Task creation (deferred) | Eng | Reference | Archive | n/y |
-| v1.5-tasks-gigs/task-creation/tasks.md | Task creation (deferred) | Eng | How-to | Archive | n/y |
-| v1.6-messaging/README.md | Messaging scope | Eng | Reference | Archive | n/y |
-| v1.6-messaging/chat-room/audit.md | Chat audit | Eng | Reference | Archive | n/y |
-| v1.6-messaging/chat-room/tasks.md | Chat tasks | Eng | How-to | Archive | n/y |
-| v1.7-discover/README.md | Discover scope (tasks/jobs/events) | Eng | Reference | Archive | n/y |
-| v1.7-discover/global-search/audit.md | Search audit | Eng | Reference | Archive | n/y |
-| v1.7-discover/global-search/tasks.md | Search tasks (indexes on tasks/jobs/events) | Eng | How-to | Archive | n/y |
-| v1.8-jobs-events-courses/README.md | Jobs/events/courses (deferred) | Eng | Reference | Archive | n/y |
-| v1.8-jobs-events-courses/courses/audit.md | Courses (deferred) | Eng | Reference | Archive | n/y |
-| v1.8-jobs-events-courses/courses/tasks.md | Courses (deferred) | Eng | How-to | Archive | n/y |
-| v1.8-jobs-events-courses/job-board/audit.md | Jobs (deferred) | Eng | Reference | Archive | n/y |
-| v1.8-jobs-events-courses/job-board/tasks.md | Jobs (deferred) | Eng | How-to | Archive | n/y |
-| v1.9-wallet-payments/README.md | Wallet (retired) | Eng | Reference | Archive | n/y |
-| v1.9-wallet-payments/wallet-dashboard/audit.md | Wallet (retired) | Eng | Reference | Archive | n/y |
-| v1.9-wallet-payments/wallet-dashboard/tasks.md | Wallet (retired) | Eng | How-to | Archive | n/y |
-| v2.0-performance-pwa/README.md | Perf/PWA scope | Eng | Reference | Archive | n/y |
-| v2.0-performance-pwa/core-web-vitals/audit.md | CWV checklist | Eng | Reference | Archive | n/n |
-| v2.0-performance-pwa/core-web-vitals/tasks.md | CWV tasks | Eng | How-to | Archive | n/y |
-| v2.0-performance-pwa/pwa-manifest/audit.md | PWA checklist (manifest already exists) | Eng | Reference | Archive | n/n |
-| v2.0-performance-pwa/pwa-manifest/tasks.md | PWA tasks (corrected banner, body outdated) | Eng | How-to | Archive | n/y |
-| v2.1-accessibility-i18n/README.md | A11y/i18n scope | Eng | Reference | Archive (product/ACCESSIBILITY.md covers it) | n/y |
-| v2.1-accessibility-i18n/amharic/audit.md | Amharic status (corrected 2026-12-05) | Translators | Reference | Merge with product/LOCALIZATION.md | n/y |
-| v2.1-accessibility-i18n/amharic/tasks.md | Amharic tasks (namespace layout wrong) | Translators | How-to | Archive | n/y |
-| v2.2-admin-analytics/README.md | Admin/analytics scope | Eng | Reference | Archive | n/y |
-| v2.2-admin-analytics/seller-analytics/audit.md | Seller analytics audit | Eng | Reference | Archive | n/n |
-| v2.2-admin-analytics/seller-analytics/tasks.md | Seller analytics tasks | Eng | How-to | Archive | n/y |
-| v2.3-ai-intelligence/README.md | AI scope | Eng | Reference | Archive | n/y |
-| v2.4-developer-platform/README.md | Dev platform (partly built banner) | Eng | Reference | Update, or Archive | n/y |
-| v2.4-developer-platform/api-docs/tasks.md | OpenAPI/docs site tasks | Eng | How-to | Archive | n/y |
-| v2.4-developer-platform/api-keys/tasks.md | API keys (already built differently) | Eng | How-to | Archive | n/y |
-| v2.4-developer-platform/dev-dashboard/tasks.md | Developer dashboard ($29 Pro) | Eng | How-to | Archive | n/y |
-| v2.4-developer-platform/embed-widget/tasks.md | Showroom embed widget | Eng | How-to | Archive (or keep as backlog) | n/y |
-| v2.4-developer-platform/integration-marketplace/tasks.md | Integration marketplace, wallet payouts | Eng | How-to | Archive | n/y |
-| v2.4-developer-platform/oauth/tasks.md | OAuth server (wallet scope) | Eng | How-to | Archive | n/y |
-| v2.4-developer-platform/webhooks/tasks.md | Webhooks (already built differently) | Eng | How-to | Archive | n/y |
-| v3.0-scale-growth/README.md | Scale/expansion wish list | Founder | Explanation | Archive | n/y |
+| README.md | Strategy index | All | Reference | Fix (claims jobs/events/courses exist; free invite-only showrooms) | n/n |
+| STANDARDS.md | Engineering standards | Engineers | Reference | Fix (response envelope does not match code) | n/y |
+| PRODUCT_MANIFESTO.md | Vision and patents | Investors, team | Explanation | Archive or Merge with NORTH_STAR.md (patent and revenue claims) | n/y |
+| GO_TO_MARKET.md | Canonical GTM | Founder, investors | Explanation | Fix (free tier, unbuilt features, unreachable MRR) | n/y |
+| GO_TO_MARKET_STRATEGY.md | Old GTM | None (superseded) | Explanation | Archive | n/y |
+| PLATFORM_VISION.md | Superapp vision | Investors | Explanation | Archive (claims tasks, jobs, events, courses are built) | n/y |
+| COMPETITIVE_ANALYSIS.md | Positioning | Investors | Explanation | Fix now (states 4 provisional patents) | n/y |
+| AI_ML_STRATEGY.md | AI patents and models | Investors | Explanation | Archive ("Four Patented AI Systems") | n/y |
+| DATA_STRATEGY.md | Data domains, BI | Founder | Explanation | Update (wallet domain, MRR, Metabase status) | n/y |
+| DEVELOPER_PLATFORM_STRATEGY.md | Dev platform concept | Founder | Explanation | Archive (concept only) | n/y |
+| API_DESIGN_GUIDELINES.md | API conventions | Engineers | Reference | Fix (header-based RBAC; tiers; "target" vs "mandatory") | n/y |
+| IMPLEMENTATION_ORDER.md | Build order | Founder | Explanation | Archive (deferred features; subscriptions listed as v3.0) | n/y |
+| TECHNICAL_ARCHITECTURE.md | Architecture | Engineers | Explanation | Fix (counts, flags table, retired checkout, cost sum) | n/y |
+| SECURITY_ARCHITECTURE.md | Security controls | Engineers, DD | Explanation | Fix (claims controls that do not exist) | n/y |
+| OPERATIONAL_EXCELLENCE.md | SRE target state | Future team | Explanation | Archive (5-person on-call) | n/y |
+| SCALING_STRATEGY.md | Scale gates | Founder | Explanation | Archive or Fix (revenue gates unreachable) | n/y |
+| LAUNCH_PREPARATION_GUIDE.md | Legal and launch checklist | Founder | How-to | Fix (entity name, logo, dates, budget) | n/y |
+
+#### docs/strategy v* (75)
+
+The owner is n for all of these.
+
+| File(s) | Purpose | Audience | Diátaxis | Status | o/d |
+|---|---|---|---|---|---|
+| v1.0-foundation/README.md | Foundation scope | Engineers | Explanation | Archive | n/n |
+| v1.0 empty-states/audit.md, tasks.md | Empty-state plan | Engineers | How-to | Archive (August 2026, not re-checked) | n/y, n/y |
+| v1.0 error-states/audit.md, tasks.md | Error-state plan | Engineers | How-to | Archive (ErrorState.tsx exists) | n/y, n/y |
+| v1.0 loading-states/audit.md, tasks.md | Loading plan | Engineers | How-to | Archive (skeleton.tsx exists) | n/n, n/y |
+| v1.0 mobile-responsive/audit.md, tasks.md | Responsive plan | Engineers | How-to | Archive | n/n, n/y |
+| v1.0 typography-spacing/audit.md, tasks.md | Type plan | Engineers | How-to | Archive (brand/TYPOGRAPHY.md supersedes) | n/n, n/y |
+| v1.1-onboarding-auth/README.md | Auth scope | Engineers | Explanation | Archive | n/y |
+| v1.1 registration/audit.md, tasks.md | Registration plan | Engineers | How-to | Archive (asks about Zod, which is not used) | n/y, n/y |
+| v1.1 unified-workspaces/audit.md, tasks.md | Workspace model | Engineers | Explanation | Keep (move to docs/architecture) | n/n, n/n |
+| v1.2-feed-social/README.md, feed-layout/audit.md, tasks.md | Feed plan | Engineers | How-to | Archive | n/y |
+| v1.3-marketplace/README.md | Marketplace scope | Engineers | Explanation | Fix now (Redux claim) then Archive | n/y |
+| v1.3 cart-checkout, order-management, product-detail, product-listing (8 files) | Commerce plans | Engineers | How-to | Archive (built on the retired checkout) | n/y or n/n |
+| v1.4-showrooms/README.md and builder-ux, public-page, section-types (7 files) | Builder plans | Engineers | How-to | Archive (the 20-category taxonomy was replaced; see TRADE_SECRET_REGISTER line 197) | n/y or n/n |
+| v1.5-tasks-gigs (5 files) | Task marketplace | None | How-to | Archive (DEFERRED; wallet payout) | n/y |
+| v1.6-messaging (3 files) | Chat plan | Engineers | How-to | Archive | n/y |
+| v1.7-discover (3 files) | Search plan | Engineers | How-to | Archive | n/y |
+| v1.8-jobs-events-courses (5 files) | Jobs, events, courses | None | How-to | Archive (DEFERRED; "wallet or Stripe" tickets) | n/y |
+| v1.9-wallet-payments (3 files) | Wallet | None | How-to | Archive (RETIRED 2026-10-16) | n/y |
+| v2.0-performance-pwa (5 files) | CWV and PWA | Engineers | How-to | Archive (manifest, sw.js and offline route exist) | n/y or n/n |
+| v2.1-accessibility-i18n (3 files) | Amharic plan | Engineers | How-to | Merge with growth/INTERNATIONALISATION.md | n/y |
+| v2.2-admin-analytics (3 files) | Admin and analytics | Engineers | How-to | Archive ("Revenue and commission" chart) | n/y or n/n |
+| v2.3-ai-intelligence/README.md | AI scope | Engineers | Explanation | Archive (no audits written) | n/y |
+| v2.4-developer-platform/README.md | Dev platform status | Engineers | Explanation | Keep (accurate "partly built" banner) | n/y |
+| v2.4 api-docs, api-keys, dev-dashboard, embed-widget, integration-marketplace, oauth, webhooks (7 tasks.md) | Dev platform plans | Engineers | How-to | Archive (USD 29 tiers, wallet scope and payouts) | n/y |
+| v3.0-scale-growth/README.md | Expansion | Founder | Explanation | Archive | n/y |
 
 #### docs/investor (16)
 
 | File | Purpose | Audience | Diátaxis | Status | o/d |
 |---|---|---|---|---|---|
-| investor/README.md | Index and fundraising phases | Founder | Reference | Fix ($25K MRR line) | n/y |
-| investor/EQUITY_AND_CAP_TABLE.md | Cap table "today" | Founder/investors | Reference | Fix, or Archive until incorporation | y/y |
-| investor/FUNDRAISING_STRATEGY.md | Raise plan | Founder | Explanation | Update (seed size/timing conflict) | n/y |
-| investor/INVESTOR_TYPES.md | Investor landscape | Founder | Explanation | Archive | n/y |
-| investor/VALUATION_MODEL.md | Valuation methods | Founder | Explanation | Archive | y/y |
-| investor/communications/INVESTOR_FAQ.md | Q&A prep | Founder | Reference | Fix | y/y |
-| investor/communications/INVESTOR_UPDATE_TEMPLATE.md | Monthly update template | Founder | How-to | Fix ($3,500 MRR from 100 payers) | y/y |
-| investor/legal/CONVERTIBLE_NOTE_GUIDE.md | Generic explainer | Founder | Explanation | Archive | n/y |
-| investor/legal/DUE_DILIGENCE_CHECKLIST.md | DD checklist | Founder | Reference | Update | y/y |
-| investor/legal/SAFE_AGREEMENT_GUIDE.md | Generic explainer | Founder | Explanation | Archive | n/y |
-| investor/legal/SHAREHOLDER_AGREEMENT.md | Generic explainer | Founder | Explanation | Archive | y/y |
-| investor/legal/TERM_SHEET_GUIDE.md | Generic explainer | Founder | Explanation | Archive | n/y |
-| investor/pitch/DECK.md | Pitch deck copy | Investors | Reference | Fix | y/y |
-| investor/pitch/EXECUTIVE_SUMMARY.md | One-pager | Investors | Reference | Fix | y/y |
-| investor/pitch/FINANCIAL_PROJECTIONS.md | Projections | Investors | Reference | Merge with finance/FINANCIAL_MODEL.md | y/y |
-| investor/pitch/PITCH_DECK_OUTLINE.md | Deck outline | Founder | How-to | Merge with investor/pitch/DECK.md | y/y |
+| README.md | Index, round plan, KPIs | Founder | Reference | Fix (USD 25K MRR with 500 businesses; entity name) | n/y |
+| pitch/DECK.md | Seed deck | Investors | Reference | Fix (remove retired tables; "First 500 Free" Pro; counts) | n/y |
+| pitch/EXECUTIVE_SUMMARY.md | 1-page brief | Investors | Reference | Fix (ARR table, LTV:CAC 23:1, "global superapp") | n/y |
+| pitch/FINANCIAL_PROJECTIONS.md | 3-year model | Investors | Reference | Merge with finance/FINANCIAL_MODEL.md and rebuild | n/y |
+| pitch/PITCH_DECK_OUTLINE.md | Slide guide | Founder | How-to | Fix (slide 11 numbers; crown logo line 68) | n/y |
+| communications/INVESTOR_FAQ.md | Rehearsed answers | Founder, investors | Reference | Fix now (free tier, USD 29-99, stale counts) | n/y |
+| communications/INVESTOR_UPDATE_TEMPLATE.md | Monthly update | Founder | How-to | Keep | n/y |
+| EQUITY_AND_CAP_TABLE.md | Cap table | Founder, investors | Explanation | Fix (shows "Today" shares for an unregistered company) | n/y |
+| FUNDRAISING_STRATEGY.md | Raise plan | Founder | How-to | Update (example email with invented traction; 10K vs 1K MAU) | n/y |
+| VALUATION_MODEL.md | Valuation method | Founder | Explanation | Merge with finance/FINANCIAL_MODEL.md | n/y |
+| INVESTOR_TYPES.md | Investor directory | Founder | Reference | Archive (generic; programme terms go stale) | n/y |
+| legal/SAFE_AGREEMENT_GUIDE.md | SAFE primer | Founder | Explanation | Archive (generic; good entity caveat at line 225) | n/y |
+| legal/CONVERTIBLE_NOTE_GUIDE.md | Note primer | Founder | Explanation | Archive (generic) | n/y |
+| legal/TERM_SHEET_GUIDE.md | Term sheet primer | Founder | Explanation | Archive (example names an unregistered PLC) | n/y |
+| legal/SHAREHOLDER_AGREEMENT.md | SHA primer | Founder | Explanation | Archive (generic) | n/y |
+| legal/DUE_DILIGENCE_CHECKLIST.md | Data room and DD answers | Founder | How-to | Fix (DD answers use USD 29 ARPU and USD 25K MRR) | n/y |
 
 #### docs/finance (3)
 
 | File | Purpose | Audience | Diátaxis | Status | o/d |
 |---|---|---|---|---|---|
-| finance/FINANCIAL_CONTROLS.md | Controls for a 20+ team | CFO | Reference | Archive | y/y |
-| finance/FINANCIAL_MODEL.md | Unit economics, headcount | Founder/investors | Reference | Archive, or rebuild from plan prices | y/y |
-| finance/TAX_STRUCTURE.md | Entity/tax plan (no Ethiopia section) | Founder/counsel | Explanation | Archive (update first if kept) | y/y |
+| FINANCIAL_MODEL.md | Revenue and cost model | Founder, investors | Explanation | Fix (make it the one model; referral credit, Flutterwave, patents) | n/y |
+| FINANCIAL_CONTROLS.md | Spend and revenue controls | Future team | How-to | Fix (failed payment "downgraded to free tier") or Archive | n/y |
+| TAX_STRUCTURE.md | Entity and tax plan | Founder, counsel | Explanation | Keep (open-decision banner is good) | n/y |
 
 #### docs/people (9)
 
 | File | Purpose | Audience | Diátaxis | Status | o/d |
 |---|---|---|---|---|---|
-| people/COMPENSATION.md | Pay philosophy | HR | Explanation | Archive | y/y |
-| people/COMPENSATION_BANDS.md | Pay bands (L6 below L5) | HR | Reference | Archive | y/y |
-| people/CULTURE.md | Values | Team | Explanation | Keep one page, or Archive | n/y |
-| people/CULTURE_DECK.md | Culture deck | Candidates | Explanation | Merge with people/CULTURE.md | y/y |
-| people/EQUITY_PLAN.md | ESOP design | Founder/counsel | Explanation | Archive | n/y |
-| people/HIRING_PLAN.md | 21-role hiring plan | HR | Reference | Archive | n/y |
-| people/ORG_CHART.md | Org chart with 2024 start dates | Team | Reference | Archive | n/y |
-| people/PEOPLE_STRATEGY.md | HR strategy | HR | Explanation | Archive | n/y |
-| people/REMOTE_WORK.md | Remote policy | Team | Reference | Archive | y/y |
+| COMPENSATION.md | Pay policy | Future team | Reference | Archive (conflicts, flagged DOC-098) | n/y |
+| COMPENSATION_BANDS.md | Pay bands | Future team | Reference | Archive (L6 below L5) | n/y |
+| CULTURE.md | Values | Team | Explanation | Merge with CULTURE_DECK.md | n/y |
+| CULTURE_DECK.md | Values deck | Team, candidates | Explanation | Fix (claims patents-based "AI pricing", GDPR/CCPA by default) then Merge | n/y |
+| EQUITY_PLAN.md | ESOP template | Counsel | Reference | Archive (draft template; good banner) | n/y |
+| HIRING_PLAN.md | Headcount plan | Founder | Explanation | Archive ("Current" diversity percentages for a team with no employees) | n/y |
+| ORG_CHART.md | Org chart | Founder | Reference | Archive | n/y |
+| PEOPLE_STRATEGY.md | People plan | Founder | Explanation | Archive (ISO for Ethiopia contradicts EQUITY_PLAN) | n/y |
+| REMOTE_WORK.md | Remote policy | Future team | Reference | Archive (conflicting hours and allowances) | n/y |
 
 #### docs/patent (11)
 
 | File | Purpose | Audience | Diátaxis | Status | o/d |
 |---|---|---|---|---|---|
-| patent/README.md | Index and key rules | Founder/counsel | Reference | Fix | n/y |
-| patent/COMPETITIVE_PATENT_ANALYSIS.md | Competitor patents (unverified numbers) | Counsel | Explanation | Archive | n/y |
-| patent/FILING_PACKAGE.md | Filing bundle plan | Counsel | How-to | Update | n/y |
-| patent/PATENT_STRATEGY.md | Patent strategy and timeline | Founder | Explanation | Fix | y/y |
-| patent/TRADE_SECRET_REGISTER.md | Trade-secret register | Founder | Reference | Update | n/y |
-| patent/filings/FILING_TRACKER.md | Filing status tracker | Founder | Reference | Fix (assignee) | y/y |
-| patent/prior_art/PRIOR_ART_SEARCH.md | Prior art (P1/P2 placeholders) | Counsel | Reference | Update | n/y |
-| patent/provisional/PATENT_1_AI_PRICING.md | Concept draft, unbuilt | Counsel | Reference | Keep (concept) | n/y |
-| patent/provisional/PATENT_2_REVENUE_SHARE.md | Concept draft, conflicts with 0% model | Counsel | Reference | Update | n/y |
-| patent/provisional/PATENT_3_DISCOVERY.md | Concept draft, unbuilt | Counsel | Reference | Update | n/y |
-| patent/provisional/PATENT_4_SECTION_DATA_BINDING.md | Draft on built feature; code map accurate | Counsel | Reference | Keep (fix privilege label) | n/y |
+| README.md | IP index | Founder, counsel | Reference | Fix ("file before public launch" rule is moot) | n/y |
+| PATENT_STRATEGY.md | Filing plan | Founder, counsel | Explanation | Fix (Patent 3 "live" vs not built; fee figure) | n/y |
+| FILING_PACKAGE.md | Attorney handoff | Counsel | Reference | Merge with filings/FILING_TRACKER.md | n/y |
+| filings/FILING_TRACKER.md | Filing status | Founder, counsel | Reference | Keep (accurate; single source) | y/y |
+| TRADE_SECRET_REGISTER.md | Trade secrets | Counsel | Reference | Fix (lists secrets that do not exist) | n/y |
+| COMPETITIVE_PATENT_ANALYSIS.md | Competitor patents | Founder | Explanation | Update ("Patent Pending" label advice) | n/y |
+| prior_art/PRIOR_ART_SEARCH.md | Prior art | Counsel | Reference | Keep (placeholders flagged) | n/y |
+| provisional/PATENT_1_AI_PRICING.md | Concept draft | Counsel | Reference | Archive to counsel (not built; Alice risk noted) | n/y |
+| provisional/PATENT_2_REVENUE_SHARE.md | Concept draft | Counsel | Reference | Archive to counsel ("File before public launch"; "privileged" label) | n/y |
+| provisional/PATENT_3_DISCOVERY.md | Concept draft | Counsel | Reference | Fix then hold (banner copy-pasted; strategy says it is live) | n/y |
+| provisional/PATENT_4_SECTION_DATA_BINDING.md | Built invention draft | Counsel | Reference | Keep (fee figure) | n/y |
 
 #### docs/brand (6)
 
 | File | Purpose | Audience | Diátaxis | Status | o/d |
 |---|---|---|---|---|---|
-| brand/BRAND_BOOK.md | Brand identity, naming rules | All | Reference | Update (canonical) | n/y |
-| brand/BRAND_GUIDELINES.md | Duplicate brand rules | All | Reference | Merge with brand/BRAND_BOOK.md | n/y |
-| brand/COLOR_SYSTEM.md | Colour tokens (source of truth) | Designers/eng | Reference | Keep | y/y |
-| brand/PR_STRATEGY.md | PR plan | Founder | Explanation | Archive | n/y |
-| brand/TYPOGRAPHY.md | Type scale (source of truth) | Designers/eng | Reference | Keep | n/y |
-| brand/VOICE_AND_TONE.md | Writing rules | All writers | Reference | Keep (fix $29 example) | n/y |
+| COLOR_SYSTEM.md | Colour tokens | Engineers, designers | Reference | Keep | y/y |
+| TYPOGRAPHY.md | Font and radius tokens | Engineers | Reference | Keep | n/y |
+| BRAND_BOOK.md | Brand identity | All | Reference | Merge with BRAND_GUIDELINES.md (tagline "The Global Superapp"; WCAG 2.1) | n/y |
+| BRAND_GUIDELINES.md | Brand identity | All | Reference | Merge into BRAND_BOOK.md (patents, RTL, Amharic-first claims) | n/y |
+| VOICE_AND_TONE.md | Copy rules | Writers | Reference | Keep (swap USD 29 example) | n/y |
+| PR_STRATEGY.md | PR plan | Founder | How-to | Update (boilerplate says "task services") | n/y |
 
-#### folder/ (repository root, not docs/): classification only
+#### folder/ (136 .md, 2 other files)
 
-| Item | Classification | Clearly reference-only? |
-|---|---|---|
-| folder/ (138 files, 136 `.md`) | Standalone future-state infrastructure blueprint for "nodbusiness.com" at 1M-user scale: AWS Aurora, Cloudflare, and other choices. In Diátaxis terms it is Explanation plus Reference; it is not current-state documentation. | **Partly.** folder/README.md:5 says plainly: "**Reference only.** … not part of the empire-x project's maintained documentation or decision record, and nothing in empire-x links to it". The second half was checked: no link to folder/ from docs/, project-brain/, README.md, AGENTS.md or CONTRIBUTING.md. However, only 1 of 136 `.md` files carries a reference-only line. A sub-page opened on its own (for example folder/real/06-database/README.md) reads as an adopted decision, and README.md:38 says "If something is in `real/`, it is the plan". |
+| File(s) | Purpose | Audience | Diátaxis | Status | o/d |
+|---|---|---|---|---|---|
+| folder/README.md | Production infrastructure blueprint for nodbusiness.com | Future owner, investors | Explanation | Archive out of the main branch, or move to note/ | n/y |
+| folder/real/00..20 (21 README.md) | "Authoritative decisions" per layer | Future engineers | Explanation | Archive (no per-file reference-only marker) | n/y (spot check) |
+| folder/recommendation/** (107 .md) | 106 REC items (69 P0) | Future engineers | Reference | Archive | n/y (spot check) |
+| folder/research-notes (7 .md) | Evidence notes | Writers | Explanation | Archive | n/y (spot check) |
 
----
+Classification of folder/:
 
+- It is clearly marked reference-only, but only in folder/README.md. The README says: "Reference only... not part of the empire-x project's maintained documentation or decision record, and nothing in empire-x links to it."
+- None of the other 135 .md files carry a reference-only marker in their first 15 lines (checked with grep).
+- The README also says "If something is in real/, it is the plan". That makes it read as a decision record to any agent that opens a sub-file directly.
+- It is not linked from docs/, project-brain/, README.md, AGENTS.md or CONTRIBUTING.md (grep found no link). It entered through commit d120409 (#326).
 
 ## Docs-vs-code mismatches
 
-### Part A
+### Part A (pass 1, still valid at the same commit)
 
 | Doc file:line | Code file:line | What differs |
 |---|---|---|
@@ -433,70 +382,73 @@ These were written in August 2026 as generic UX audit/task checklists. Most say 
 
 ---
 
-### Part B
+### Part B (pass 2)
 
-| # | Doc claim | Code reality | Verified |
+| # | Doc claim (file:line) | Code reality (file:line) | Verified |
 |---|---|---|---|
-| M1 | strategy/PLATFORM_VISION.md:81 "Tasks & gigs ✅ Built"; :84 "Jobs, events, courses ✅ Built" | No route or page exists. backend/routes has only internalJobs.ts, a scheduled-job runner. frontend-next/app/(app) has no tasks/jobs/events/courses folder. Only schema tables exist (backend/db/migrate.js:187 `tasks`; migrate2.js:120/154/190 `events`/`jobs`/`courses`). product/POST_LAUNCH_FEATURES.md lists them as deferred. | Twice |
-| M2 | strategy/SECURITY_ARCHITECTURE.md:277 "Feature flag `gdpr_restrict`" | There is no such flag among the 25 in backend/lib/featureFlags.ts, and grep finds no use anywhere. strategy/DATA_STRATEGY.md:152 itself says there is no self-service restriction route. | Twice |
-| M3 | strategy/v1.3-marketplace/README.md:9 "the frontend uses Redux Toolkit … not a Zustand cartSlice" | frontend-next/package.json:96 has `zustand ^5.1.0` and no Redux package. store/index.ts uses `create` from 'zustand'. strategy/TECHNICAL_ARCHITECTURE.md:7,67,243 says Zustand and "no Redux". | Twice |
-| M4 | product/FEATURE_FLAGS.md:90 `two_factor_auth` "❌ off" | featureFlags.ts: enabled true, rollout 100 | Twice |
-| M5 | product/PRD.md:142 PRD-004 Chapa "Planned (Phase 2)" | Chapa is live for plan billing (subscriptionsEtb route; ETB prices in subscriptionPlans.ts). The `chapa_payments` flag is off, but that flag only gated the retired wallet top-up. | Twice |
-| M6 | "500 paying → $25K MRR" (DECK.md:131, GO_TO_MARKET.md:257, SCALING_STRATEGY.md:64, DATA_STRATEGY.md:197, PRODUCT_MANIFESTO.md:261 and others) | subscriptionPlans.ts: the highest public price is Pro at USD 10, so 500 × $10 = $5K MRR at most. | Twice |
-| M7 | "Free tier" / "Phase 1 free, invite-only showrooms" (strategy/README.md:44, GO_TO_MARKET.md:82, INVESTOR_FAQ.md:225, DECK.md:130) | backend/lib/businessSubscriptionPolicy.ts: canPublishBusinessSite needs `access.paid`, and freemium is hiddenFromPublic. GO_TO_MARKET.md:160 itself says "No free business tier". | Twice |
-| M8 | finance/FINANCIAL_CONTROLS.md:165 "After 7 days failed: account downgraded to free tier" (then 30-day suspension) | 24h recovery grace, then hidden; deletion on Day 10 (businessSubscriptionPolicy.ts:62-66) | Twice |
-| M9 | strategy/GO_TO_MARKET.md:399 "Both get 20 points" | backend/routes/referral.ts: 50 to the referrer, 20 to the referee | Once |
-| M10 | Points "redeemable for discounts / boosts / subscription credit" (GROWTH_STRATEGY.md:184, SELLER_HANDBOOK.md:206) | Nothing redeems points: grep "redeem" finds nothing in backend/routes or frontend-next | Twice |
-| M11 | finance/FINANCIAL_MODEL.md:97 "$15 credit each side" referral | Points only (50/20); no cash credit | Once |
-| M12 | strategy/TECHNICAL_ARCHITECTURE.md:113 "48 route files", :111 "91 files", :128 "18 flags", :196 "20 flags", :144 "66 test files" | 56 route files, 93 migrate*.js, 25 flags, 186 backend test files | Once (counts) |
-| M13 | DECK.md / EXECUTIVE_SUMMARY.md "57 API route modules"; v2.4 README.md:47 "42+ API routes" | 56 .ts files in backend/routes | Once |
-| M14 | strategy/COMPETITIVE_ANALYSIS.md:156 "Local Payments (ETB/KES/NGN) ✅ Native"; :106 "Native checkout, payments" | Only ETB (Chapa) and USD (Stripe), and only for plan billing. No KES/NGN appears in backend/lib or backend/routes. Platform checkout returns 410. | Twice |
-| M15 | investor/communications/INVESTOR_FAQ.md:116 "we integrate with WhatsApp for notifications" | No WhatsApp notification sender exists. WhatsApp appears only as a contact field (lib/showroomDoctor.ts:59) | Twice |
-| M16 | product/SELLER_HANDBOOK.md:255 "Message the Nodbusiness Support account"; also the community group, in-app workshops and buyer-currency conversion | No support account was found. `community_groups` flag is off. No workshops feature. Display is ETB only. | Twice |
-| M17 | brand/BRAND_BOOK.md:37 "❌ NodBusiness" | 36 uses of "NodBusiness" in code, e.g. the Stripe product name built in subscriptionPlans.ts | Once |
-| M18 | LAUNCH_PREPARATION_GUIDE.md:428,438,441 "© 2026 Nodbusiness Technologies"; FILING_TRACKER.md:143, TERM_SHEET_GUIDE.md:365 "Nodbusiness Technologies PLC" | LEGAL_NAME = 'Nodbusiness' (frontend-next/lib/legalIdentity.ts). LICENSE says "Copyright (c) 2026 Nodbusiness". VOICE_AND_TONE.md:186 forbids "Technologies/PLC" before registration. | Twice |
-| M19 | backend/lib/subscriptionPlans.ts:188 Pro plan lists "Everything in Pro"; :192-193 "Custom domain support", "White-label option"; :170 Premium "Booking & appointments" (APP side) | "Everything in Pro" refers to its own tier (probably meant Premium). No custom-domain code was found in backend/routes or backend/lib (NEEDS VERIFICATION in frontend-next and the hosting config). The `business_hours` flag ("Business hours and appointment booking") is off. | Once |
-| M20 | product/LOCALIZATION.md:31 Swahili "📅 Planned"; growth/INTERNATIONALISATION.md Amharic "610 of 2,377" vs en total 2,157 | frontend-next/locales/sw.json and fr.json exist (as stubs). The two denominators disagree. | Once |
-| M21 | strategy/v2.4-developer-platform/api-docs/tasks.md:46 key format "hale_live_"; api-keys/tasks.md "nodb_live_" | backend/routes/businessApiKeys.ts stores an 8-character key_prefix. The v2.4 README banner already says the tasks predate this. | Once |
-| M22 | product/A_B_TESTING.md:198 "Phase 1 (current): … feature_flags table + PostHog" | The file's own banner (:8) says there is no feature_flags table and no PostHog | Once |
+| 1 | "protected by 4 provisional patents" (strategy/COMPETITIVE_ANALYSIS.md:169); "✅ 4 Patents" (:161) | None filed (patent/filings/FILING_TRACKER.md:39,147,181,205,233; investor/pitch/DECK.md:106) | twice |
+| 2 | "The Four Patented AI Systems" (strategy/AI_ML_STRATEGY.md:37) | Patents 1-3 have no code (patent/FILING_PACKAGE.md:115-117); no ML models (AI_ML_STRATEGY.md:237) | twice |
+| 3 | "Patent 4 ✅ Built + Tested", "Patents 1-3 ✅ Designed" (strategy/PRODUCT_MANIFESTO.md:100-103) | Nothing filed (FILING_TRACKER.md) | twice |
+| 4 | Investor answer: "plans USD 29-99", "Free tier gives enough", "Our free tier beats their paid tier" (investor/communications/INVESTOR_FAQ.md:165-178,225) | No free publishing tier (backend/lib/businessSubscriptionPolicy.ts:52,74); maximum USD 10 (backend/lib/subscriptionPlans.ts:184) | twice |
+| 5 | LTV USD 696 from USD 29 ARPU; payback 1.2 months (INVESTOR_FAQ.md:192,205-206; investor/legal/DUE_DILIGENCE_CHECKLIST.md:288-289; PITCH_DECK_OUTLINE.md:323-326) | Prices are USD 1/5/10 (subscriptionPlans.ts:146,163,184) | twice |
+| 6 | Year 1: 500 paying businesses = USD 300K ARR (DECK.md:209; EXECUTIVE_SUMMARY.md:120; PITCH_DECK_OUTLINE.md:316-318); USD 25K MRR from 500 businesses (investor/README.md:75-76) | 500 x USD 10 = USD 5K MRR maximum (subscriptionPlans.ts:184) | twice |
+| 7 | "252 tests passing, 0 TypeScript errors, 28 migrations" (INVESTOR_FAQ.md:252) | 186 backend test files; 91 migration files (backend/db/migrate*.js) | twice |
+| 8 | "57 API route modules; 66 backend and 140 frontend test files" (DECK.md:104,247; EXECUTIVE_SUMMARY.md:83) | 56 files in backend/routes; 186 backend test files | twice |
+| 9 | "we integrate with WhatsApp for notifications" (INVESTOR_FAQ.md:116) | Only backend/lib/showroomDoctor.ts mentions WhatsApp; no notification integration | once |
+| 10 | "launch boost" featuring for 7 days (INVESTOR_FAQ.md:298) | No featured or boost field in backend (grep) | once |
+| 11 | Pro plan "Custom domain support", "White-label option" (shown to customers) | Strings exist only in backend/lib/subscriptionPlans.ts:192-193, rendered by frontend-next/views/BusinessSubscription.tsx:432; no implementation | twice |
+| 12 | Webhooks and API keys listed only under Pro (subscriptionPlans.ts:185-195) | FEATURE_MIN_TIER grants them at premium (subscriptionPlans.ts:33-42) | twice |
+| 13 | Referral points "can be used for discounts and featured listing boosts" (product/SELLER_HANDBOOK.md:206; growth/GROWTH_STRATEGY.md:184) | No redeem route (grep "redeem" in backend/routes and lib is empty; backend/routes/referral.ts) | twice |
+| 14 | Points awarded when referee "completes onboarding" (GROWTH_STRATEGY.md:182) | Awarded on POST /apply or /use (backend/routes/referral.ts) | twice |
+| 15 | "Both get 20 points (USD 0.20 value)" (strategy/GO_TO_MARKET.md:399) | 50 and 20 points, no cash value (referral.ts REFERRER_POINTS, REFEREE_POINTS) | twice |
+| 16 | `two_factor_auth` off (product/FEATURE_FLAGS.md:90) | enabled: true (backend/lib/featureFlags.ts:53) | twice |
+| 17 | Flags "take effect immediately" (FEATURE_FLAGS.md:38) | 60-second in-process cache (featureFlags.ts) | once |
+| 18 | "frontend uses Redux Toolkit" (strategy/v1.3-marketplace/README.md:9) | zustand ^5.1.0, no redux (frontend-next/package.json:96); store/cartSlice.ts imports zustand | twice |
+| 19 | Jobs, events, courses exist in code (strategy/README.md:52); "Tasks and gigs ✅ Built", "Jobs, events, courses ✅ Built" (strategy/PLATFORM_VISION.md:65-66,81-84) | No such route in backend/routes (56 files listed); no such page in frontend-next/app | twice |
+| 20 | super_admin, team_member, developer roles (strategy/SECURITY_ARCHITECTURE.md:141); PII AES-256-GCM field encryption (:256); gdpr_restrict flag (:277) | Roles absent; AES-GCM only in services/credentialEncryption.ts and lib/mfa.ts; no gdpr_restrict flag | twice |
+| 21 | Failed subscription "downgraded to free tier" after 7 days (finance/FINANCIAL_CONTROLS.md:165) | 24-hour grace, then hidden (businessSubscriptionPolicy.ts:62,98); no free tier | twice |
+| 22 | "Stripe handles all subscription billing automatically" (FINANCIAL_CONTROLS.md:163) | ETB billing runs through Chapa (backend/routes/subscriptionsEtb.ts) | once |
+| 23 | Buyers "see the equivalent in their currency" (SELLER_HANDBOOK.md:99); "Exchange rates fetched daily and cached in Redis" (product/LOCALIZATION.md:57) | No exchange-rate fetch in code; products.currency defaults to ETB; docs/architecture/CURRENCY_AND_COMMISSION.md:34 says it is roadmap | twice |
+| 24 | Chapa "Planned (Phase 2)" (product/PRD.md:144) | Chapa plan billing is live (subscriptionsEtb.ts) | once |
+| 25 | "48 route files", "18 flags", "20 flags", "66 test files", feature_flags table (strategy/TECHNICAL_ARCHITECTURE.md:113,128,196,144,302) | 56 route files, 25 flags, 186 backend tests, no table | twice |
+| 26 | Response envelope {data, meta} (strategy/STANDARDS.md:58) | Routes return flat JSON and {error} | once |
+| 27 | Phase 1 "free beta business showrooms"; "Free forever for early users" (GO_TO_MARKET.md:74-89,329) | No free publishing (businessSubscriptionPolicy.ts:52,74); the file's own banner (lines 3-9) says there is no free tier | twice |
+| 28 | "First 500 Free" Pro plan (DECK.md:130) | Same as 27 | twice |
+| 29 | Developer tiers "Free" and "Pro USD 29/mo" (strategy/v2.4-developer-platform/dev-dashboard/tasks.md:105-106) | API keys and webhooks are plan-gated at premium (subscriptionPlans.ts:33-42) | once |
+| 30 | `© 2026 Nodbusiness Technologies` in LICENSE and footer (strategy/LAUNCH_PREPARATION_GUIDE.md:428-461) | LICENSE:1 "Nodbusiness"; legalIdentity.ts LEGAL_NAME "Nodbusiness" | twice |
+| 31 | Entity "Nodbusiness Technologies PLC" (patent/FILING_PACKAGE.md:154; investor/legal/TERM_SHEET_GUIDE.md:365) | Not registered (FILING_TRACKER.md CORP-001; legalIdentity.ts "Business registration pending") | twice |
+| 32 | Phase 1 "Telebirr, M-Pesa" known payment methods (INVESTOR_FAQ.md:75); "Flutterwave settlements" (finance/FINANCIAL_MODEL.md:267) | No M-Pesa or Flutterwave code (grep) | once |
+| 33 | Referral "USD 15 credit each side" (FINANCIAL_MODEL.md:97) | Points only, no credit (referral.ts) | once |
+| 34 | Brand: "Amharic + English + RTL" (brand/BRAND_GUIDELINES.md:36) | Locales am, en, fr, sw only (frontend-next/locales); no RTL | once |
+| 35 | Patent 3 covers "live features" (patent/PATENT_STRATEGY.md:133) | "Nothing in backend/ implements this method" (patent/provisional/PATENT_3_DISCOVERY.md:12; FILING_PACKAGE.md:117) | twice |
+| 36 | TS-4 dataset of template conversion and price elasticity (patent/TRADE_SECRET_REGISTER.md:154-170) | There is no template marketplace and no pricing data (TRADE_SECRET_REGISTER.md:42-47,88-90) | once |
+| 37 | Plan header "Three tiers" (subscriptionPlans.ts:4) | Four tiers listed in the same file (lines 6-8 plus freemium) | twice |
+| 38 | Customer support "Message the Nodbusiness Support account"; "Free monthly workshops register in-app"; Seller Community group (SELLER_HANDBOOK.md:255,258,259) | No support account or workshops in code; `community_groups` flag is false (featureFlags.ts) | once |
 
-GO_TO_MARKET.md:160 ("unsubscribed draft showroom is deleted after 3 days") was checked and is consistent with the code. backend/routes/showrooms.ts:337-338 returns 410 `draft_expired` "after three days".
+## Live onboarding walkthrough (pass 2)
 
----
-
-## Onboarding walkthrough
-
-There are three competing "start here" pages:
-- `README.md` sends you to `project-brain/README.md` and `docs/README.md`.
-- `docs/README.md:9` says "start with project-brain".
-- `project-brain/README.md` says the handbook is canonical.
-
-The reading order differs in each, and nothing says which one a new human developer should follow.
+Run on a fresh copy of the repository (not the working tree), following `README.md` and `docs/ONBOARDING.md` literally on the no-Docker path. Times are wall-clock from the run logs.
 
 | Step | Source | Result |
 |---|---|---|
-| Prerequisites | README:20 (Postgres 14+), ONBOARDING:42-46 (Postgres 16, Docker 24+) | Inconsistent minimum version. Not blocking: the migrations need only `pgcrypto` and `pg_trgm`, both trusted extensions on PG13+. |
-| Clone | ONBOARDING:60 `github.com/sentflix01/empire-x` | OK (private repo; access is not explained). |
-| Root `npm run dev` | package.json:8 | Not documented, but a dev may try it. It uses Windows-only `start … cmd /k` and fails on macOS/Linux. |
-| Docker path: `cp backend/.env.example backend/.env`, `docker compose up -d` | docker-compose.yml | **STUCK.** The frontend is unreachable on :3002 (port mapping 3002:3000 vs `next dev --port 3002`). The backend container is reported "unhealthy" because the image HEALTHCHECK probes :10000 while compose sets PORT=3001 (cosmetic). |
-| `docker compose exec backend npm run migrate` | migrate-all.js | OK. |
-| Local path: create user/db, edit .env, `npm install`, `npm run migrate`, `npm run dev` | .env.example, index.ts:111-119 | OK. `checkEnv` needs only `DATABASE_URL` and `JWT_SECRET`. The password blocklist file ships in `backend/data/`. |
-| Frontend: `cp .env.local.example .env.local`, `npm install`, `npm run dev` | .npmrc (`legacy-peer-deps=true`), dev script port 3002 | OK. |
-| Register; OTP in the yellow terminal line | utils/mailer.ts:119 | OK. Resend/SMTP lines are commented out in `.env.example`:87-97. |
-| Day 1 step 4: publish a showroom, place a guest order, confirm payment | businessSubscriptionPolicy.ts:71-75; chapaClient.ts:55-69; .env.example:132 | **STUCK.** Publishing needs a paid plan. With the template key the checkout is unavailable. The way out (`CHAPA_SECRET_KEY=SANDBOX`, then pay on the sandbox page) lives in PAYMENT_INTEGRATION.md:98 only. Guest ordering also needs a seller payment account (409 `NO_PAYMENT_ACCOUNTS`), which ONBOARDING does not mention. |
-| `npm run seed` (Helpful Commands) | seed.js:12-13 | **STUCK.** Refused without `ALLOW_DEV_SEED=1` and a 16+ char `TEST_ACCOUNT_PASSWORD`. |
-| README optional E2E: `ALLOW_E2E_SEED=1 npm run seed:e2e`, then `npm run test:e2e` | seed-e2e.js:15-18; playwright.config.ts:80-92 | **STUCK.** The seed throws without the two E2E passwords. Playwright browsers need `npx playwright install` (not mentioned). Specs skip without `E2E_TEST_EMAIL`/`PASSWORD`, so a local run can look green while testing little. |
-| `npm test` in backend | package.json `test` = `node test/e2e.test.js` | Documented correctly as a live-server smoke test (ONBOARDING:195,222). |
-| Day 2-3 reading list | C4, ADR, SEQUENCE_DIAGRAMS, ERD, ENGINEERING_STANDARDS | All files exist. ERD matches the code (97 tables). |
-| "How to add a feature" step 4: new migration | ONBOARDING:159 → DATABASE.md template | **STUCK** at the first migration: the template's `require('./pool')` cannot load (see section 2). |
-| Key Files table (15 paths) | — | All 15 exist. |
+| Start Postgres | ONBOARDING:79-84 assumes it is running | **Extra step needed**: the local cluster was down and had to be started; the guide has no start command (register: "no-Docker path assumes Postgres is running"). |
+| Create user and database; copy `backend/.env.example` and set `DATABASE_URL`, `JWT_SECRET` | ONBOARDING:81-92 | OK. |
+| `npm install` (backend) | ONBOARDING:93 | OK, 12 s. |
+| `npm run migrate` | ONBOARDING:94 | OK: 91 migrations applied in 3 s. |
+| `npm run dev` (backend), `/health` | ONBOARDING:95 | OK; the startup log prints the health URL and notes OTPs go to the console. |
+| `npm install` + `npm run dev` (frontend) | ONBOARDING:98-102 | OK, install 59 s; `/register` and `/onboarding` render ("Create account \| Nodbusiness"). |
+| Register, read OTP in the backend terminal, verify | ONBOARDING:105-107 | OK: `DEV OTP for …` printed; `/api/auth/verify-otp` succeeded. |
+| Plan checkout call | Day-1 task | `/api/subscriptions/checkout` answered 200 with the template key; a real paid publish still needs `CHAPA_SECRET_KEY=SANDBOX`, which `.env.example:135` now hints at but ONBOARDING does not mention (Medium). |
+| `npm run seed` | ONBOARDING:218 | **Stuck twice**: refused without `ALLOW_DEV_SEED=1`, then without a 16+ character `TEST_ACCOUNT_PASSWORD`; succeeded on the third try. |
+| `ALLOW_E2E_SEED=1 npm run seed:e2e` | README:72 | **Stuck twice**: needs `E2E_TEST_PASSWORD` and `E2E_ADMIN_PASSWORD`; succeeded on the third try (F-056). |
+| `npm test` (backend) | ONBOARDING:222 | **Broken**: crashes with `Cannot find module '../db/pool'` even with the backend running (F-034). |
+| `npm run test:unit` (backend) | ENGINEERING_STANDARDS | OK: 125 suites, 1,005 tests, 1 min 39 s. |
+| `npm run test:db` | CONTRIBUTING | First run 56 suites failed ("needs DATABASE_URL"); with `DATABASE_URL` exported: 56 suites, 444 tests pass in 38 s. Not documented. |
+| `npx tsc --noEmit` (backend) | ENGINEERING_STANDARDS | OK, 7 s. |
+| `npm test` (frontend) | ONBOARDING:229 | OK: 141 files, 948 tests, 1 min 15 s. |
+| Docker path | ONBOARDING:56-77 | Not run (no Docker daemon in the audit environment). Statically still broken: host port 3002 maps to container 3000 while Next.js listens on 3002 (F-051). |
 
-**Where a new developer gets stuck, in order:**
-1. The Docker frontend port, if they take the "recommended" path.
-2. Publishing a showroom on Day 1 (no sandbox key in the template).
-3. `npm run seed` and `seed:e2e` refuse to run.
-4. The first migration template fails.
+**Where a new developer gets stuck, in order:** (1) Postgres not running, no command given; (2) the seed commands refuse twice each; (3) `npm test` crashes; (4) `npm run test:db` needs an exported `DATABASE_URL`; (5) on the Docker path, the frontend never loads; (6) the first new migration copied from the template fails.
 
----
+**Time to a running app on the no-Docker path:** about 15 minutes including installs, plus about 10 minutes lost on the undocumented steps.
 
-**Lead check (2026-12-06):** every file, npm script and environment template the guide names exists; Node 22 matches `backend/package.json` engines, `backend/Dockerfile` and CI. The blocking steps above were each confirmed against the code (F-013, F-014, F-018, F-019).

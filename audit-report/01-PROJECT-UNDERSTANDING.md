@@ -1,6 +1,6 @@
 # 01 — Project understanding
 
-Audit date 2026-12-06, commit `cdcab33` on `main`. Read-only audit. Section 0 of the audit brief (project context) was left blank, so this context is inferred from the code and docs, and every claim below points at the file it came from.
+Second, independent pass, 2026-12-06, commit `cdcab33` on `main` (unchanged since the first pass). Read-only audit. Section 0 of the audit brief (project context) was left blank, so this context is inferred from the code and docs, and every claim below points at the file it came from.
 
 ## What the app is
 
@@ -23,7 +23,7 @@ Audit date 2026-12-06, commit `cdcab33` on `main`. Read-only audit. Section 0 of
 | Observability | pino logs with redaction, Sentry, in-app DevOps console and telemetry | `backend/lib/logger.ts`, `backend/lib/sentry.ts`, `backend/routes/devops.ts` |
 | Hosting / CI | Render (backend Docker), Vercel (frontend), Supabase; 7 GitHub Actions workflows (ci, deploy, docs-sync, e2e-messaging, scheduled-jobs every 15 min, supabase-keepalive, db-migrate-to-supabase) | `render.yaml`, `.github/workflows/` |
 
-**Size:** about 26.1k lines of backend source and 63.5k of frontend source (1,125 tracked source files), 56 route modules with 392 API operations, 186 backend test files, 135 frontend unit test files, 25 Playwright specs.
+**Size:** about 26.1k lines of backend source and 63.5k of frontend source (1,125 tracked source files), 56 route modules with 392 API operations, 186 backend test files, 141 frontend unit test files, 25 Playwright specs. In the pass-2 live run, 2,397 automated tests passed locally (1,005 backend unit, 444 database, 948 frontend unit).
 
 ## Architecture
 
@@ -73,76 +73,96 @@ Order money never touches the platform: the dotted line is the only payment path
 
 Status legend: **done** = built and wired end to end; **partial** = built with known gaps (see register IDs); **stub** = schema or API exists but no working user flow; **retired** = intentionally answers 410.
 
-### Identity, social, messaging, trust & safety
+### Identity, auth, admin
 
-| Domain | Entry points (method + path) | Tables (migration) | Services / jobs | Integrations | Status |
+
+| Domain | Entry points (method + path, file:line) | Tables | Services | Integrations | Status |
 |---|---|---|---|---|---|
-| Identity & auth | POST /api/auth/register, /verify-otp, /resend-otp, /login, /login-code, /login-code/verify, /mfa/verify, /google, /forgot-password, /reset-password, /refresh, /logout, /logout-all, /demo, /demo/exit, /demo/reset; GET /api/auth/me; PUT /update-name, /change-password; 410 stubs POST /workspace, /onboarding-mode (backend/routes/auth.ts:240-1394) | users, auth_security_state (lib/authSecurityStore.ts), demo_sessions | middleware/auth.ts (requireAuth/optionalAuth/requireAdmin, 2-layer user cache), lib/passwordPolicy.ts, utils/mailer | Google Identity (google-auth-library), Resend/SMTP, Redis (optional) | done |
-| MFA | GET /api/auth/mfa/status; POST /setup, /enable, /disable, /recovery-codes (backend/routes/mfa.ts:47-146) | user_mfa (db/migrate86.js:15) | lib/mfa.ts, lib/totp.ts, lib/adminMfa.ts | none | done |
-| Sessions | refresh cookie path /api/auth (auth.ts:146-157); socket handshake (socket.ts:261-288) | auth_security_state | revocation in Postgres + Redis | Redis | partial (no refresh reuse detection; socket revocation fail-open without Redis) |
-| Profiles & privacy | GET /api/profiles, /me, /by-user/:userId, /:id, /me/follows, /follows; POST /, /follow/:targetUserId; PUT /me/upsert, /:id; PATCH /me/ticker (routes/profiles.ts:157-345); GET/PUT /api/social/privacy (social.ts:147-179) | user_profiles, follows | lib/contactPrivacy.ts, utils/crud.ts | Redis list cache | partial (privacy settings not applied to profile reads) |
-| Social graph | GET /api/social/relationship/:userId, /people; PUT/DELETE /mute, /restrict, /block (social.ts:35-137); POST/DELETE/GET /api/messages/block/:targetId (messages.ts:885-901); GET /api/friends/mutual (friends.ts:9); GET /api/suggestions, POST /dismiss/:id | follows, blocks (migrate2), user_mutes, user_restricts, post_hidden, comment_reactions (migrate67), dismissed_suggestions (migrate12) | lib/socialGraph.ts | none | done (duplicated block logic) |
-| Feed / posts / comments / likes | GET/POST /api/posts, GET/PUT/DELETE /:id, like, reaction(s), hide, settings, comments CRUD + reactions (posts.ts:63-577); GET /api/feed/businesses (feed.ts:49); GET /api/hashtags/trending, /:name, /:name/posts; POST /api/polls/:postId/vote; GET /api/trending; /api/saves | posts, comments, likes, hashtags, post_hashtags, poll_votes, saves | cacheMiddleware posts:list; Clef classifier | Cloudflare Workers AI (Clef) | partial (visibility leaks in hashtag/search) |
-| Stories | GET /api/stories, /user/:userId; POST /, /:id/view, /:id/reactions, /:id/comments; GET /:id/comments; DELETE /:id (stories.ts:51-149) | stories, story_views, story_reactions, story_comments | db/cleanupStories.ts (startStoriesCleanup in index.ts:431; internal job routes/internalJobs.ts:19) | feature flag `stories` | partial |
-| Messaging / chat | ~45 routes under /api/messages (messages.ts:209-1405): conversations, read/delivered, mute/archive/accept, find-or-create, business chats, quick replies, groups/channels & members, messages CRUD, forward, inquiry, reactions, search, pins, saved, share-product, presence | conversations, conversation_participants (migrate31), messages, message_hidden (migrate69), message_reactions (migrate70), pinned_messages, saved_messages (migrate72), business_quick_replies | lib/messaging.ts; socket.ts (join/leave/typing, presence fan-out, emitters) | Socket.IO, optional Redis adapter, web-push, Clef | done (some gaps) |
-| Notifications / push | GET/POST /api/notifications, GET /unread-count, PUT /read-all, POST /mark-read, PUT /:id/read, DELETE /:id; GET /api/push/vapid-public-key, POST /subscribe, DELETE /unsubscribe | notifications, push_subscriptions | sendPushToUser (push.ts:27), BullMQ notifications worker (lib/queue.ts:441) | web-push (VAPID) | done |
-| Search / discover / maps | GET /api/search (search.ts:51); GET /api/maps/nearby, /nearby/product-search (maps.ts:39,119); GET/POST /api/locations/:businessId, /update (locations.ts:33,106) | user_profiles, posts, products, showrooms, businesses, live_locations (migrate37) | lib/locationPrivacy.ts | Socket.IO tracking room | partial (exact-distance oracle; maps picks arbitrary rows) |
-| Trust & safety | POST /api/moderation/report; GET/PUT /reports(/:id) (moderation.ts:8-54); GET/PUT /api/admin/reports, POST /users/:id/ban or /unban, PUT role, DELETE user, DELETE posts/products (admin.ts:86-297); verification (verification.ts:62-222) | reports (migrate2.js:69), verification_requests, audit_logs | Clef auto-flag (posts.ts:170, messages.ts:74) | Cloudflare | partial / stub-like queue (no target view, no takedown action) |
-| Account deletion & export | GET /api/auth/me/export, DELETE /api/auth/me (auth.ts:1049-1114) | most user tables | lib/accountData.ts, lib/storedFiles.ts | storage providers | partial (tables missing) |
-| Uploads / media | POST /api/upload, /api/upload/multiple (upload.ts:74,121); POST /api/verification/documents (private); /uploads static (index.ts:287) | none | middleware/upload.ts, lib/privateFiles.ts | Supabase Storage, Cloudflare R2, local disk | done (no EXIF strip, all public) |
+| Registration and email verification | POST /api/auth/register (backend/routes/auth.ts:240), POST /api/auth/verify-otp (auth.ts:335), POST /api/auth/resend-otp (auth.ts:427) | users, auth_security_state | lib/passwordPolicy.ts, lib/authSecurityStore.ts, utils/mailer.ts | Resend / SMTP | done |
+| Password sign-in, lockout | POST /api/auth/login (auth.ts:667) | users, auth_security_state | authSecurityStore (lockout, counters) | email (lockout alert) | done (bugs below) |
+| Emailed sign-in code | POST /api/auth/login-code (auth.ts:593), POST /api/auth/login-code/verify (auth.ts:621) | users (otp_code shared with registration OTP), auth_security_state | authSecurityStore | email | done |
+| Google sign-in | POST /api/auth/google (auth.ts:849) | users | google-auth-library | Google Identity | done |
+| Two-factor (TOTP + recovery) | POST /api/auth/mfa/verify (auth.ts:786); GET /status, POST /setup, /enable, /disable, /recovery-codes (backend/routes/mfa.ts:47-132) | user_mfa (migrate86), auth_security_state | lib/mfa.ts, lib/totp.ts, lib/adminMfa.ts, lib/featureFlags.ts | none | done |
+| Sessions (JWT access + refresh cookie) | POST /api/auth/refresh (auth.ts:1265), POST /api/auth/logout (auth.ts:1354), POST /api/auth/logout-all (auth.ts:1394); requireAuth/optionalAuth/requireAdmin (backend/middleware/auth.ts:253, 306, 339) | auth_security_state, users | lib/authSecurityStore.ts, lib/redis.ts | Redis (optional) | partial (no reuse detection, race) |
+| Password reset / change | POST /api/auth/forgot-password (auth.ts:1117), POST /api/auth/reset-password (auth.ts:1153), PUT /api/auth/change-password (auth.ts:1226), PUT /api/auth/update-name (auth.ts:1204) | users | passwordPolicy, authSecurityStore | email | done |
+| Account export and deletion | GET /api/auth/me (auth.ts:1004), GET /api/auth/me/export (auth.ts:1049), DELETE /api/auth/me (auth.ts:1062) | users + 22 export tables, 26 delete tables (backend/lib/accountData.ts:15-68) | lib/accountData.ts, lib/storedFiles.ts | storage providers | done |
+| Demo sessions | POST /api/auth/demo, /demo/exit, /demo/reset (auth.ts:464, 533, 553); /workspace, /onboarding-mode (auth.ts:571, 577) | demo_sessions, users (demo DB) | middleware/demoEnvironment.ts | demo DB, demo bucket | done; /workspace and /onboarding-mode retired (410) |
+| Admin console | /api/admin/* (backend/routes/admin.ts:25-346): stats, users list, role, delete, ban/unban, verifications, posts, products, orders, reports, revenue, audit-logs | users, user_profiles, posts, products, orders, reports, audit_logs | auth middleware | none | partial (no audit writes) |
+| Identity verification (KYC-lite) | POST /api/verification/documents (backend/routes/verification.ts:62), POST /request (:79), GET /status (:127), GET /my-request (:147), GET / admin (:157), GET /:id/documents (:174), PUT /:id/approve (:197), PUT /:id/reject (:212) | verification_requests, user_profiles, users | lib/privateFiles.ts | private Supabase bucket | done |
+| Public uploads | POST /api/upload (backend/routes/upload.ts:74), POST /api/upload/multiple (upload.ts:121); static /uploads (backend/index.ts:287) | none | middleware/upload.ts | Supabase / R2 / local disk | done |
+| Feature flags | GET /api/flags/* (backend/routes/flags.ts:10-63), PUT /api/flags/:name (flags.ts:65) | none (Redis or env) | lib/featureFlags.ts | Redis | done |
+| Real-time auth | Socket.IO handshake middleware (backend/socket.ts:261-288) | users, conversations | verifyAccessToken | Redis adapter (optional) | partial (no Postgres revocation fallback) |
+| Platform security config | helmet/CSP, CORS, origin guard, rate limits, trusted client IP (backend/index.ts:195-268), /health (index.ts:318), /metrics (index.ts:408) | none | lib/corsOrigins.ts, lib/trustedClientIp.ts, lib/rateLimitStore.ts, lib/redact.ts, lib/logger.ts, lib/sentry.ts | Render, Vercel | done |
+| Frontend auth | in-memory token + nb_auth hint (frontend-next/lib/api/client.ts:22-61), silent refresh (client.ts:164-236), route guard (frontend-next/proxy.ts:26-92), AuthContext (frontend-next/lib/AuthContext.tsx), zustand authSlice (frontend-next/store/authSlice.ts) | none | none | none | done; authSlice is unused (stub) |
+| Frontend CSP and headers | frontend-next/lib/csp.ts:142, frontend-next/next.config.ts:254 | none | none | none | done |
+
+
+### Social, messaging, discovery, trust & safety
+
+
+| Domain | Entry points (method + path, file:line) | Tables | Services | Integrations | Status |
+|---|---|---|---|---|---|
+| Posts and reactions | GET/POST /api/posts backend/routes/posts.ts:63,159; GET/PUT/DELETE /api/posts/:id :148,226,260; POST /:id/like :289; PUT/DELETE /:id/reaction :336,366; GET /:id/reactions :376; POST/DELETE /:id/hide :396,403; PUT /:id/settings :412 | posts, likes, post_hidden, post_hashtags, hashtags | lib/socialGraph.ts, lib/clef.ts, middleware/cache.ts | Cloudflare Workers AI (Clef, optional), web push, Socket.IO | Works; visibility enforced here but not in search/hashtags/trending; auto-flag broken |
+| Comments | GET/POST /api/posts/:id/comments posts.ts:451,476; PUT/DELETE /:postId/comments/:commentId :546,531; comment reactions :559,577 | comments, comment_reactions, user_restricts | socialGraph.commentRefusal | push, socket | Works; no pagination; no classifier |
+| Feed (business) | GET /api/feed/businesses backend/routes/feed.ts:49 | businesses, showrooms, follows, user_profiles | utils/crud listRecords, contactPrivacy, locationPrivacy | none | Works; only newest 300 considered |
+| Hashtags | GET /api/hashtags/trending hashtags.ts:48; GET /api/hashtags/:name :68; GET /:name/posts :92 | hashtags, post_hashtags, posts | none | none | Privacy leak (see F1) |
+| Trending | GET /api/trending trending.ts:54; GET /api/trending/warm :76 | posts, products, showrooms, user_profiles | lib/redis cached() | Redis | Ignores post visibility and "appear in search" |
+| Polls | POST /api/polls/:postId/vote polls.ts:9; GET /:postId/results :44 | poll_votes, posts.poll_options (JSON) | none | none | Lost-update race; no visibility |
+| Saves (bookmarks) | GET /api/saves saves.ts:9; POST /toggle :65; GET /my-products :87; GET /check/:targetId :107 | saves | none | none | No visibility check on save |
+| Stories | GET /api/stories stories.ts:51; GET /user/:userId :66; POST / :81; POST /:id/view :93; POST /:id/reactions :102; GET/POST /:id/comments :116,124; DELETE /:id :141; cleanup db/cleanupStories.ts:51 | stories, story_views, story_reactions, story_comments | featureFlags (stories), socialGraph.notBlockedSql | none | Ignores "who sees my posts" |
+| Social graph | /api/social relationship, mute, restrict, block, people, privacy social.ts:35-179; POST /api/profiles/follow/:targetUserId profiles.ts:345 | blocks, user_mutes, user_restricts, follows, user_profiles | lib/socialGraph.ts | none | Solid; follow has no approval |
+| Friends and suggestions | GET /api/friends/mutual friends.ts:9; GET /api/suggestions/people suggestions.ts:10; POST /dismiss/:id :75 | follows, users, user_profiles, dismissed_suggestions | middleware/cache | none | Email leak, no blocks/search opt-out |
+| Profiles (visibility) | GET /api/profiles/me, /by-user/:userId, /:id, / profiles.ts:157,165,193,212; PUT /me/upsert :281; PUT /:id :301 | user_profiles, users, businesses | contactPrivacy, businessSubscriptionPolicy | Redis cache | Column allowlist good; no block or searchable checks |
+| Search | GET /api/search search.ts:51 | user_profiles, products, showrooms, businesses, posts | locationPrivacy | none | People filtered; posts not filtered |
+| Maps and location | GET /api/maps/nearby maps.ts:119; GET /api/maps/nearby/product-search :39; POST /api/locations/update locations.ts:34; GET /api/locations/:businessId :108; socket join_business_tracking socket.ts:352 | user_profiles (lat/lon), businesses, products, live_locations | locationPrivacy | OpenStreetMap tiles (frontend) | Rounding present but radius filter defeats it |
+| Messaging | 40+ routes in backend/routes/messages.ts:209-1405 (conversations, messages, edit/delete, presence, block, forward, inquiry, reactions, search, pins, saved, share-product) | conversations, conversation_participants, messages, message_hidden, message_reactions, pinned_messages, saved_messages, business_quick_replies | lib/messaging.ts, socialGraph, clef | Socket.IO, web push, Clef | Mostly well guarded; saved-message IDOR; admin read-all |
+| Realtime | socket.ts:261-372 (auth, join_conversation, typing, tracking rooms); emitters :383-517 | conversation_participants, follows, blocks | lib/redis | Socket.IO Redis adapter (opt-in) | Membership checked on join; tracking room open |
+| Notifications and push | /api/notifications notifications.ts:12-159; /api/push push.ts:54-81 | notifications, push_subscriptions | sendPushToUser | web-push (VAPID) | Works; push endpoint not restricted |
+| Reports and moderation | POST /api/moderation/report moderation.ts:8; GET/PUT /api/moderation/reports :26,42; GET/PUT /api/admin/reports admin.ts:282,291; POST /api/admin/users/:id/ban :135 | reports, users (is_banned) | invalidateUserCache, forceDisconnectUser | none | Report intake only; no review-to-action loop |
+| Admin moderation UI | frontend-next/views/Admin.tsx:420,509,830-861 | via API | none | none | Shows type, reason, reporter email; no target |
+| Chat UI | frontend-next/components/messaging/MessageBubble.tsx:116-125; components/ui/SafeImage.tsx:50-66 | via API | none | any https image host | Loads sender-chosen image URLs directly |
+
 
 ### Commerce, billing, platform operations
 
-| Domain | Entry points (method + path) | Tables (backend/db/migrate*.js) | Services / jobs | Integrations | Status |
-|---|---|---|---|---|---|
-| Businesses | GET/POST `/api/businesses`, GET/PUT/DELETE `/api/businesses/:id`, CRUD `/api/businesses/:id/payment-accounts[/:accountId]`, GET `/:id/checkout-info` | businesses, business_payment_accounts, business_creation_blocks | lib/businessSubscriptionPolicy.ts, lib/productBusiness.ts | none | done (but mass-assignment, see F-03) |
-| Showrooms / builder | GET/POST `/api/showrooms`, GET `/slug/:slug`, PUT/DELETE `/:id`, PATCH `/:id/spotlight`, POST/GET `/:id/newsletter`, GET `/:id/doctor`, POST `/:id/recheck/:sectionKey`, GET `/sitemap-data` | showrooms, showroom_draft_notices, showroom_newsletter_signups | lib/showroomInput.ts, lib/showroomDoctor.ts, scripts/showroom-digests.js, lifecycle draft expiry | Supabase/R2 storage | done |
-| External data binding | CRUD `/api/showrooms/:showroomId/external-sources`, GET `/health`; public GET `/api/proxy/:showroomId/:sectionKey` | external_data_sources, field_mappings, external_health_records | services/proxyGateway.ts, ssrfValidator.ts, credentialEncryption.ts, rateLimiter.ts | Owner's HTTPS APIs, Redis cache | done (needs Redis to work well) |
-| Products / catalog | GET `/api/products`, `/mine`, `/:id`, `/lookup/:code`, POST `/`, `/import-image`, `/scan-batch`, `/bulk-import`, PUT/DELETE `/:id` | products, barcode_lookups | lib/productLookup.ts, lib/barcode.ts | barcode lookup APIs | done |
-| Variants | GET/POST `/api/variants/product/:productId`, PUT/DELETE `/api/variants/:id` | product_variants | none | none | stub (no UI, not used by orders) |
-| Inventory | via orders | order_inventory_reservations, products.stock | services/orderInventory.ts | none | done |
-| Wishlists / price alerts | `/api/wishlists` GET/POST/DELETE, `/check/:productId`, `/price-alerts` GET/POST/DELETE (also mounted at `/api/price-alerts`) | wishlists, price_alerts | trigger inside PUT `/api/products/:id` | push, socket | done |
-| Cart | GET `/api/cart`, POST `/add`, PUT/DELETE `/:itemId`, DELETE `/` | cart_items | none | none | partial (per-item buy only) |
-| Direct orders (active sales flow) | GET `/api/direct-orders/checkout-info`, POST `/`, `/requests`, `/bookings`, GET `/link/:token`, POST `/link/:token/report-payment`, POST `/:id/report-payment`, `/:id/confirm-payment`, `/:id/reject-payment`, `/:id/set-price`, `/:id/decline-request`, GET `/link/:token/receipt`, `/:id/receipt` | orders, order_inventory_reservations, room_types, room_blocks, notifications | lib/directOrderExpiry.ts (15 min timer), POST `/api/internal/jobs/direct-order-expiry` | Supabase private receipts bucket, email (Resend/SMTP) | done |
-| Legacy orders (COD + retired checkout) | GET `/api/orders`, `/session/:sessionId`, `/:id`, POST `/` (COD), PUT `/:id`, POST `/checkout/session` (410), `/checkout/chapa` (410), POST `/webhook` (Stripe), GET `/chapa/verify/:tx_ref`, `/chapa/status/:tx_ref`, `/chapa/sandbox` | orders, webhook_events, commissions, profile_owner_commissions(+_adjustments) | handleStripeEvent | Stripe, Chapa | partial (legacy) |
-| Returns | GET `/api/returns`, `/seller`, POST `/`, PUT `/:id`, `/:id/approve`, `/:id/reject` | return_requests | none | none | partial (see F-15) |
-| Delivery tracking | GET `/api/delivery/order/:orderId`, POST `/api/delivery` | delivery_updates | none | socket | partial (guest orders break, F-14) |
-| Reviews | `/api/reviews` GET, `/product/:productId`, POST, DELETE `/:id`; `/api/businesses/:businessId/reviews` GET, `/mine`, POST, DELETE, PUT `/:reviewId/status` (admin) | reviews, business_reviews (+ businesses.average_rating/review_count) | recalculate() in businessReviews.ts | none | done (ratings forgeable, F-03) |
-| Coupons | POST `/api/coupons`, GET `/mine`, POST `/validate`, POST `/use` (410), PATCH `/:id/toggle`, DELETE `/:id` | coupons | none | none | stub (no buyer flow applies a coupon) |
-| Referrals | GET `/api/referral/my-code`, POST `/apply` and `/use` | users.referral_code/referred_by, point_transactions | none | none | done |
-| Subscriptions ETB (Chapa) | GET `/api/subscriptions/quote`, POST `/checkout`, POST `/webhook/chapa`, GET `/chapa/callback`, GET `/payments`, `/payments/:ref/status`, `/payments/:id/receipt`, `/chapa/sandbox`, POST `/chapa/sandbox/pay` | subscription_payments, business_subscriptions, subscription_receipt_seq | lib/subscriptionPayments.ts, lib/subscriptionBilling.ts, scripts/business-subscription-lifecycle.js | Chapa | done |
-| Subscriptions USD (Stripe) | GET `/api/subscriptions/plans`, `/my`, POST `/create`, `/cancel`, `/webhook` | business_subscriptions, webhook_events | handleSubscriptionEvent | Stripe | partial (F-04, F-05) |
-| Tier limits | checkTierLimit middleware on webhooks, api keys, bulk import, live location, external sources | business_subscriptions (+ Redis `sub:*`) | middleware/tierLimit.ts, lib/subscriptionPlans.ts | Redis | partial (count limits unenforced, F-09) |
-| Lifecycle | in-process timer + POST `/api/internal/jobs/subscription-lifecycle` | business_subscription_notices, business_creation_blocks | scripts/business-subscription-lifecycle.js | email | done (deletes data, F-01) |
-| Retired wallet / commission | `/api/wallet` GET `/me`, POST `/topup` `/debit` `/refund` `/topup/chapa` `/topup/stripe` (all 410), POST `/withdraw` (live), GET `/topup/chapa/verify/:tx_ref` (live), `/topup/chapa/sandbox`; `/api/commission/my-commissions`, `/admin/summary` (read-only) | wallets, wallet_transactions, commissions | atomicWalletOp | Stripe, Chapa | retired (410 verified) |
-| Business API keys | GET/POST/DELETE `/api/business-api-keys` | business_api_keys | validateApiKey() never called | none | stub (F-06) |
-| Business webhooks | GET/POST/PUT/DELETE `/api/business-webhooks` | business_webhooks | lib/queue.ts webhookDelivery worker, never enqueued | BullMQ/Redis | stub (F-06) |
-| Admin | `/api/admin/*` (stats, users role/ban/delete, verifications, posts, products, orders, reports, revenue, audit-logs) | users, audit_logs, reports, verification_requests | requireAdmin + admin MFA | none | done (no audit trail, F-12) |
-| DevOps console | `/api/devops/*` (items, errors, versions, health-summary, telemetry, copilot, scorecard), public POST `/errors/report`; GET `/metrics` (admin) | devops_items, error_events, telemetry_events, app_settings | lib/errorCollector.ts, lib/alerts.ts, lib/telemetry.ts | AI provider | done |
-| AI | GET `/api/ai/status`, POST `/generate`, `/generate-description`, `/chat`, `/chat/stream` | demo_session_ai_usage | lib/ai.ts (OpenAI/Gemini/Anthropic with fallback) | AI providers | done (cost controls weak, F-07) |
-| Feature flags | GET `/api/flags`, `/:name`, public GET for 5 named flags, PUT `/:name` (admin) | Redis `ff:*`, env `FF_*` | lib/featureFlags.ts | Redis | done |
-| Background jobs | POST `/api/internal/jobs/:name` (7 jobs); in-process: stories cleanup, backups, digests, lifecycle, order expiry; BullMQ: emails, notifications, ai, webhookDelivery, usageRecalc | app_settings, migration_ledger | lib/queue.ts, routes/internalJobs.ts, .github/workflows/scheduled-jobs.yml | Redis (optional), GitHub Actions | partial (F-13) |
-| Backups | in-process daily (`startBackupSchedule`), `npm run backup`, `backup:verify` | app_settings keys `last_database_backup`, `database_backup_lock` | scripts/backup-database.js | pg_dump, Cloudflare R2 | done if bucket set |
-| Health / metrics | GET `/health`, GET `/metrics` (admin) | none | index.ts | Postgres, Redis | done |
-| Logging / Sentry | all requests | none | lib/logger.ts (pino), middleware/httpLogger.ts, lib/redact.ts, lib/sentry.ts | Sentry | done |
-| Rate limiting / CORS / headers | global 500/15 min, per-route auth limiters, coupon validate | Redis or memory | lib/rateLimitStore.ts, lib/corsOrigins.ts, helmet | Redis | done |
-| Deploy / CI | ci.yml, deploy.yml, scheduled-jobs.yml, supabase-keepalive.yml, docs-sync.yml, e2e-messaging.yml, db-migrate-to-supabase.yml | migration_ledger | backend/Dockerfile, render.yaml | Render, Vercel, Supabase | done |
 
-Not built (tables only, no routes or pages): tasks/gigs, jobs, events, courses (`backend/db/migrate.js:187`, `migrate2.js:120,154,190`). These are listed as deferred in `docs/product/POST_LAUNCH_FEATURES.md` but some strategy docs call them built (F-024).
+| Domain | Entry points | Tables | Services/jobs | Integrations | Status |
+|---|---|---|---|---|---|
+| Business profiles | `backend/routes/businesses.ts` (CRUD, payment accounts, checkout-info) | businesses, business_payment_accounts, business_creation_blocks | utils/crud.ts | none | Live. Generic CRUD write is not allowlisted (see findings). |
+| Websites (showrooms) | `backend/routes/showrooms.ts` | showrooms, showroom_draft_notices | lib/showroomInput.ts (allowlist), lib/businessSubscriptionPolicy.ts | none | Live. Publishing gated on paid plan and section tier. |
+| External data sections | `routes/externalSources.ts`, public `routes/proxy.ts` | external_data_sources, field_mappings, external_health_records | services/proxyGateway.ts, ssrfValidator.ts, credentialEncryption.ts, rateLimiter.ts | owner-supplied HTTPS APIs | Live, Premium gate on create/update only. |
+| Catalogue | `routes/products.ts`, `routes/variants.ts` | products, product_variants | services/orderInventory.ts | none | Live. Plan product limits not enforced. Variants not used by orders. |
+| Cart / wishlist | `routes/cart.ts`, `routes/wishlists.ts` | cart_items, wishlists, price_alerts | none | none | Live. |
+| Direct orders (pay seller) | `routes/directOrders.ts` (/, /requests, /bookings, link token, report/confirm/reject, set-price, receipt) | orders, order_inventory_reservations, room_types | lib/directOrderExpiry.ts, lib/privateReceipts.ts | email, private storage | Live. Core money-free order path. |
+| Legacy orders | `routes/orders.ts` (COD create, PUT status, Stripe/Chapa checkout, webhook, Chapa verify) | orders, webhook_events, commissions, profile_owner_commissions | orderInventory | Stripe, Chapa | Checkout retired (410); webhook and verify still live for in-flight payments. |
+| Returns / delivery | `routes/returns.ts`, `routes/delivery.ts` | return_requests, delivery_updates | none | none | Live; refunds agreed off-platform. |
+| Reviews | `routes/reviews.ts`, `routes/businessReviews.ts` | reviews, business_reviews | none | none | Live; verified-purchase gate. |
+| Coupons / referral | `routes/coupons.ts`, `routes/referral.ts` | coupons, point_transactions | none | none | Coupons created and validated but never applied to direct orders. Referral awards points. |
+| Subscriptions USD | `routes/subscriptions.ts` (/plans, /my, /create, /cancel, /webhook) | business_subscriptions, webhook_events | lib/subscriptionPlans.ts, stripeClient.ts, middleware/tierLimit.ts | Stripe | Live behind `stripe_payments` flag. |
+| Subscriptions ETB | `routes/subscriptionsEtb.ts` (/quote, /checkout, /webhook/chapa, /chapa/callback, /payments, receipts) | subscription_payments, business_subscriptions | lib/subscriptionPayments.ts, subscriptionBilling.ts, chapaClient.ts | Chapa | Live when CHAPA_SECRET_KEY and CHAPA_WEBHOOK_SECRET set. |
+| Subscription lifecycle | `scripts/business-subscription-lifecycle.js`, `POST /api/internal/jobs/:name` | business_subscription_notices, businesses, products | in-process timer + GitHub cron | email | Live. Deletes businesses on day 10. |
+| Wallet / commission | `routes/wallet.ts`, `routes/commission.ts` | wallets, wallet_transactions, commissions, audit_logs | atomicWalletOp | Stripe/Chapa (legacy) | Top-up/debit/refund retired (410). Withdraw still live. |
+| Developer features | `routes/businessApiKeys.ts`, `routes/businessWebhooks.ts` | business_api_keys, business_webhooks | lib/queue.ts | outbound HTTPS | Keys and endpoints can be created; neither is ever used. |
+| AI | `routes/ai.ts`, `lib/ai.ts` | none | Redis counters | OpenAI, Gemini, Anthropic | Live behind flags; per-user hourly limit only with Redis. |
+| Ops | `routes/devops.ts`, `routes/internalJobs.ts`, `backend/index.ts` /health, `scripts/backup-database.js` | error_events, devops_items, app_settings | BullMQ (optional), backups, keep-alive | Render, Vercel, Supabase, R2, GitHub Actions | Free Render plan; jobs woken by GitHub cron. |
+
+
+Not built (tables only, no routes or pages): tasks/gigs, jobs, events, courses (`backend/db/migrate.js:187`, `migrate2.js:120,154,190`), although several strategy docs call them built (F-040).
 
 ## Conflicts between docs, stated context and code
 
-| # | What the docs or brief say | What the code shows | Register |
+| # | What the docs say | What the code shows | Register |
 |---|---|---|---|
-| 1 | Frontend uses Redux Toolkit (strategy v1.3 README; the audit's own working notes also assumed it) | Zustand + React Query; no Redux dependency | F-026 |
-| 2 | README: "Production-ready… full Stripe + Chapa payment integration" | Platform payments retired; Stripe/Chapa bill plans only; free-tier demo | F-020 |
-| 3 | Strategy and investor docs: "protected by 4 provisional patents" | `docs/patent/filings/FILING_TRACKER.md`: all NOT FILED | F-002 |
-| 4 | Strategy: tasks, jobs, events, courses "✅ Built" | Tables only | F-024 |
-| 5 | Terms of Service and plan copy: Pro includes custom domain, white-label, priority support, webhooks, API keys | None of these is wired; webhook delivery is never enqueued and no route accepts an API key | F-012, F-022, F-077 |
-| 6 | Investor/GTM: "500 paying businesses → $25K MRR"; "free tier" | Highest public price is USD 10 (max $5K MRR for 500); publishing needs a paid plan | F-028, F-029 |
-| 7 | DECISIONS: location shown to about 0.5 km | Output is rounded, but the radius filter uses exact distance with any radius > 0, which allows pinpointing | F-004 |
-| 8 | Onboarding: Docker is the "recommended" path | Frontend port mapping is wrong; the page never loads | F-013 |
-| 9 | Plan pages: product/showroom count limits | Limits are defined but never enforced | F-065 |
-| 10 | Five docs disagree on the GitHub `DATABASE_URL` (pooler 6543 vs direct 5432) | Migrations take a session advisory lock, which is unsafe through the transaction pooler | F-016, F-069 |
+| 1 | "Protected by 4 provisional patents"; "The Four Patented AI Systems" | All patents NOT FILED (`docs/patent/filings/FILING_TRACKER.md`); three of the four systems are not built | F-005, F-006, F-048 |
+| 2 | Investor FAQ and projections: USD 29–99 plans, USD 35 ARPU, free tier | Live plans are USD 1 / 5 / 10 (ETB 100 / 500 / 1,000); publishing needs a paid plan | F-007, F-008, F-041, F-042 |
+| 3 | Pro plan and Terms of Service: custom domain, white-label, priority support, API keys, webhooks | None is built or wired | F-004, F-023, F-059 |
+| 4 | README: "Production-ready… full Stripe + Chapa payment integration" | Platform payments retired; Stripe and Chapa bill plans only; free-tier demo | F-057 |
+| 5 | Strategy: tasks, jobs, events, courses "✅ Built"; v1.3 README: Redux | Tables only; the frontend uses Zustand | F-039, F-040 |
+| 6 | Terms of Service: 30-day export after termination, termination after 7 days, auto-renewal | Deletion on day 10 without export; ETB plans never auto-renew | F-035 |
+| 7 | Decision log: location shown to about 0.5 km | Filters use exact distance with any radius, so a person can be pinpointed | F-022 |
+| 8 | Privacy setting "My followers" | Following is instant, so the setting protects nothing | F-017 |
+| 9 | ONBOARDING: `npm test` is the smoke test; Docker is the recommended path | `npm test` crashes; Docker frontend port is wrong | F-034, F-051 |
+| 10 | API design guideline: roles from `X-User-Role` header | The app ignores that header (only a test uses it); the guideline is wrong, not the app | F-043 |
+| 11 | Legal identity: "Business registration pending" | The code can take plan payments; whether that is allowed before registration needs counsel | F-032 |
 
-No conflict needs a product decision before this report can stand, but #7 (how precise location may be) and #5 (build or withdraw Pro features) are owner decisions; they are flagged, not decided, in `08-ROADMAP.md`.
+Owner decisions are listed, not decided, in `08-ROADMAP.md`.

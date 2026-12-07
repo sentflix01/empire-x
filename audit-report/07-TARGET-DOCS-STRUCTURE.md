@@ -1,6 +1,6 @@
 # 07 — Target documentation structure
 
-Audit date 2026-12-06. A proposal only: nothing has been moved. It is sized for **one founder now** and for a small team later.
+Second, independent pass, 2026-12-06. A proposal only: nothing has been moved. It is sized for **one founder now** and for a small team later.
 
 ## Design rules
 
@@ -87,7 +87,7 @@ Summary: **Keep in place 55, Move 86, Merge then archive 29, Archive 103** (273 
 | `docs/SOP.md` | Merge with docs/ENGINEERING_STANDARDS.md | Merge into docs/ENGINEERING_STANDARDS.md, then archive | `docs/archive/SOP.md` |
 | `docs/ACRONYMS.md` | Merge with project-brain/GLOSSARY.md | Merge into project-brain/GLOSSARY.md, then archive | `docs/archive/ACRONYMS.md` |
 | `docs/DOCUMENTATION_AUDIT.md` | Delete (superseded by DOCS_AUDIT_REPORT.md) | Archive (remove from maintained set) | `docs/archive/DOCUMENTATION_AUDIT.md` |
-| `docs/DOCS_FRESHNESS.md` | Keep (widen scope, F-35) | Move | `docs/engineering/DOCS_FRESHNESS.md` |
+| `docs/DOCS_FRESHNESS.md` | Keep (widen scope, F-123) | Move | `docs/engineering/DOCS_FRESHNESS.md` |
 | `docs/PRODUCTION_READINESS_SCORECARD.md` | Update or Delete | Archive (remove from maintained set) | `docs/archive/PRODUCTION_READINESS_SCORECARD.md` |
 | `docs/architecture/ADR.md` | Keep | Keep in place | `docs/architecture/ADR.md` |
 | `docs/architecture/API_VERSIONING.md` | Fix | Keep in place + fix (see register) | `docs/architecture/API_VERSIONING.md` |
@@ -100,7 +100,7 @@ Summary: **Keep in place 55, Move 86, Merge then archive 29, Archive 103** (273 
 | `docs/architecture/SEQUENCE_DIAGRAMS.md` | Keep | Keep in place | `docs/architecture/SEQUENCE_DIAGRAMS.md` |
 | `docs/architecture/THREAT_MODEL.md` | Keep | Keep in place | `docs/architecture/THREAT_MODEL.md` |
 | `docs/backend/API.md` | Update | Move + update | `docs/reference/api/API.md` |
-| `docs/backend/API_REFERENCE.md` | Keep (F-30) | Move | `docs/reference/api/API_REFERENCE.md` |
+| `docs/backend/API_REFERENCE.md` | Keep | Move | `docs/reference/api/API_REFERENCE.md` |
 | `docs/backend/DATABASE.md` | Fix | Move + fix (see register) | `docs/reference/data/DATABASE.md` |
 | `docs/backend/PAYMENT_INTEGRATION.md` | Update (archive section) | Move + update | `docs/guides/backend/PAYMENT_INTEGRATION.md` |
 | `docs/backend/SECURITY.md` | Fix | Move + fix (see register) | `docs/guides/backend/SECURITY.md` |
@@ -140,7 +140,7 @@ Summary: **Keep in place 55, Move 86, Merge then archive 29, Archive 103** (273 
 | `docs/infrastructure/SECURITY_HARDENING.md` | Fix | Move + fix (see register) | `docs/operations/SECURITY_HARDENING.md` |
 | `docs/infrastructure/SLO.md` | Keep (needs owner) | Move | `docs/operations/SLO.md` |
 | `docs/infrastructure/TIMELINE.md` | Keep (plan) | Move | `docs/operations/TIMELINE.md` |
-| `docs/decisions/README.md` | Update (three decision logs, F-27) | Move + update | `docs/architecture/decisions/README.md` |
+| `docs/decisions/README.md` | Update (three decision logs, F-161) | Move + update | `docs/architecture/decisions/README.md` |
 | `docs/decisions/account-deletion-decisions.md` | Keep | Move | `docs/architecture/decisions/account-deletion-decisions.md` |
 | `docs/decisions/gap-fixes-decisions.md` | Keep (historical) | Move | `docs/architecture/decisions/gap-fixes-decisions.md` |
 | `docs/decisions/platform-model-decisions.md` | Keep | Move | `docs/architecture/decisions/platform-model-decisions.md` |
@@ -345,14 +345,14 @@ Summary: **Keep in place 55, Move 86, Merge then archive 29, Archive 103** (273 
 
 | New doc | Type | Outline | Closes |
 |---|---|---|---|
-| `docs/product/PRFAQ.md` | Explanation | Press release (one page: who, problem, how Nodbusiness solves it, quote, call to action) · External FAQ (pricing, payments go straight to sellers, safety, languages) · Internal FAQ (why 0% commission, unit economics at real prices, top risks, what we will not build) | F-032, F-028 |
-| `docs/product/prd/PRD-direct-orders.md` | Reference | Problem · users · flow (request → price → pay seller → receipt → confirm/reject → expiry) · states and timers · edge cases (guest, rooms, stock) · metrics · non-goals (no escrow) | F-032 |
-| `docs/product/prd/PRD-plan-billing.md` | Reference | Plans and prices (link `subscriptionPlans.ts`) · publish gate · Chapa and Stripe flows · renewal, grace, hide, day-10 removal · refunds · what each plan really unlocks | F-032, F-030, F-077 |
-| `docs/getting-started/FIRST_SALE_WALKTHROUGH.md` | Tutorial | Local stack · `CHAPA_SECRET_KEY=SANDBOX` · buy a plan on the sandbox page · add a payment account · publish · place a guest order · confirm | F-018 |
-| `docs/reference/config/SECRETS.md` | Reference | One table of every GitHub and Render secret (name, used by, required?, how to rotate), including `JOBS_SECRET` and `DEMO_DATABASE_URL`; replaces three overlapping pages | F-017, F-021 |
-| `docs/reference/api/ASYNCAPI.md` (+ `asyncapi.yaml`) | Reference | Socket.IO channels and events; outbound business webhook events (once built) with signature scheme | F-039, F-012 |
+| `docs/product/PRFAQ.md` | Explanation | Press release (one page: who, problem, how Nodbusiness solves it, quote, call to action) · External FAQ (pricing, payments go straight to sellers, safety, languages) · Internal FAQ (why 0% commission, unit economics at real prices, top risks, what we will not build) | F-063, F-008 |
+| `docs/product/prd/PRD-direct-orders.md` | Reference | Problem · users · flow (request → price → pay seller → receipt → confirm/reject → expiry) · states and timers · edge cases (guest, rooms, stock) · metrics · non-goals (no escrow) | F-063 |
+| `docs/product/prd/PRD-plan-billing.md` | Reference | Plans and prices (link `subscriptionPlans.ts`) · publish gate · Chapa and Stripe flows · renewal, grace, hide, day-10 removal · refunds · what each plan really unlocks | F-063, F-035, F-044, F-004 |
+| `docs/getting-started/FIRST_SALE_WALKTHROUGH.md` | Tutorial | Local stack · `CHAPA_SECRET_KEY=SANDBOX` · buy a plan on the sandbox page · add a payment account · publish · place a guest order · confirm | F-109 |
+| `docs/reference/config/SECRETS.md` | Reference | One table of every GitHub and Render secret (name, used by, required?, how to rotate), including `JOBS_SECRET` and `DEMO_DATABASE_URL`; replaces three overlapping pages | F-055, F-058 |
+| `docs/reference/api/ASYNCAPI.md` (+ `asyncapi.yaml`) | Reference | Socket.IO channels and events; outbound business webhook events (once built) with signature scheme | F-061, F-023 |
 | `docs/architecture/decisions/ADR-0xx-no-funds-held.md` | Explanation | Context (licensing, chargebacks), decision (direct buyer→seller payment), consequences (no buyer protection, dispute tooling needed), status | Docs-A finding on missing ADR |
-| `docs/trust-safety/APPEALS.md` | How-to | Who can appeal, how (in-app or email until a route exists), time limit, who decides, what the user is told | F-023 |
+| `docs/trust-safety/APPEALS.md` | How-to | Who can appeal, how (in-app or email until a route exists), time limit, who decides, what the user is told | F-060 |
 | `CHANGELOG.md` | Reference | Keep a Changelog sections per production deploy (Added / Changed / Deprecated / Removed / Fixed / Security) | Lead finding on missing changelog |
 
 ## Templates
