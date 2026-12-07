@@ -246,7 +246,7 @@ Set at: Vercel → nodbusiness project → Settings → Environment Variables
 | `NEXT_PUBLIC_API_BASE_URL` | `https://nodbusiness-backend-9psf.onrender.com` | All | ✅ Yes | Backend API URL. Baked into JS bundle at build time. Must redeploy after changing. |
 | `NEXT_PUBLIC_APP_URL` | `https://nodbusiness.vercel.app` | Production | ✅ Yes | Public app URL for SEO metadata. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<project-number>-...apps.googleusercontent.com` | All | ✅ Yes | Same active Web client ID as backend; embedded at frontend build time and used to open Google's OAuth flow. |
-| `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. |
+| `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. Must be a full DSN (`https://<key>@<host>/<project id>`); a malformed value now turns error tracking off instead of logging "Invalid Sentry Dsn". Surrounding quotes are removed. |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Environment name on events; defaults to `NODE_ENV`. |
 | `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Share of page loads traced (0–1). Default 0.1 in production, 0 elsewhere. Has no effect unless `SENTRY_ENABLE_TRACING=true` at build time. |
 | `SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Server and edge DSN for the Next.js app; falls back to `NEXT_PUBLIC_SENTRY_DSN`. |

@@ -20,6 +20,19 @@ describe('sentryOptions', () => {
     expect(sentryOptions({ dsn: '   ', nodeEnv: 'production' }).enabled).toBe(false);
   });
 
+  it('is disabled, not broken, when the DSN is not a Sentry DSN', () => {
+    // A malformed value made the SDK log "Invalid Sentry Dsn" in every console.
+    for (const dsn of ['your-sentry-dsn', 'https://o1.ingest.sentry.io/2', 'https://key@o1.ingest.sentry.io/', 'undefined']) {
+      expect(sentryOptions({ dsn, nodeEnv: 'production' }).enabled).toBe(false);
+    }
+  });
+
+  it('accepts a DSN pasted with its .env quotes', () => {
+    const o = sentryOptions({ dsn: ' "https://key@o1.ingest.sentry.io/2"\n', nodeEnv: 'production' });
+    expect(o.enabled).toBe(true);
+    expect(o.dsn).toBe('https://key@o1.ingest.sentry.io/2');
+  });
+
   it('is enabled with a DSN and always carries the privacy options', () => {
     const o = sentryOptions({ dsn: 'https://key@o1.ingest.sentry.io/2', nodeEnv: 'production' });
     expect(o.enabled).toBe(true);

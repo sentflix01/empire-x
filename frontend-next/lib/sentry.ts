@@ -54,9 +54,30 @@ export interface SentryEnv {
   nodeEnv?: string;
 }
 
-/** Options for Sentry.init in any runtime. Returns enabled: false without a DSN. */
+/**
+ * The DSN as Sentry expects it (`https://<key>@<host>/<project id>`), or
+ * undefined. Hosting dashboards often keep the quotes pasted from an .env file;
+ * those are removed. Anything else that is not a DSN turns error tracking off
+ * instead of making the SDK print "Invalid Sentry Dsn" in every visitor's console.
+ */
+export function normalizeDsn(raw: string | undefined): string | undefined {
+  const value = raw?.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    const projectId = url.pathname.split('/').filter(Boolean).pop();
+    if (!/^https?:$/.test(url.protocol) || !url.username || !url.hostname || !projectId || !/^\d+$/.test(projectId)) {
+      return undefined;
+    }
+    return value;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Options for Sentry.init in any runtime. Returns enabled: false without a valid DSN. */
 export function sentryOptions(env: SentryEnv) {
-  const dsn = env.dsn?.trim() || undefined;
+  const dsn = normalizeDsn(env.dsn);
   const isProd = env.nodeEnv === 'production';
   return {
     dsn,

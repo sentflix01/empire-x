@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
-import client, { clearToken, ensureFreshToken, getAccessToken, DEMO_ENDED_EVENT } from '@/lib/api/client';
+import client, { clearToken, ensureFreshToken, getAccessToken, DEMO_ENDED_EVENT, SESSION_EXPIRED_EVENT } from '@/lib/api/client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
 import { setSentryUser } from '@/lib/sentry';
 
@@ -159,6 +159,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
     window.addEventListener(DEMO_ENDED_EVENT, onDemoEnded);
     return () => window.removeEventListener(DEMO_ENDED_EVENT, onDemoEnded);
+  }, []);
+
+  // The refresh cookie was rejected mid-session (expired, revoked, or signed
+  // out in another tab). Drop the user so pollers and the socket stop, and let
+  // page guards send them to sign in again.
+  useEffect(() => {
+    const onSessionExpired = () => {
+      setUser(null);
+      setIsAuth(false);
+      setAuthChecked(true);
+      setAuthError({ type: 'auth_required', message: 'Session expired. Please log in again.' });
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
   }, []);
 
   const logout = (redirectTo?: string) => {
