@@ -143,9 +143,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
 
 /**
  * Delete a business and its website (showrooms cascade). Products are taken
- * off sale and orders keep their history (migrate94). A business with paid
- * subscription receipts is not deleted: those are billing records, so the
- * owner is asked to contact support instead of losing them silently.
+ * off sale, orders keep their history (migrate94) and billing receipts are
+ * kept with the business name they were issued to (migrate95). Unfinished
+ * checkouts are closed so they cannot start a plan for a deleted business.
  */
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   const client = await pool.connect();
@@ -155,19 +155,19 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     );
     if (!existing) { res.status(404).json({ error: 'Business not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
-    const { rows: paid } = await client.query(
-      "SELECT 1 FROM subscription_payments WHERE business_id = $1 AND status = 'paid' LIMIT 1", [req.params.id],
-    );
-    if (paid.length) {
-      res.status(409).json({
-        error: 'This business has paid subscription receipts, so it cannot be deleted here. Make it private instead, or contact support to close it.',
-        code: 'BUSINESS_HAS_PAYMENTS',
-      });
-      return;
-    }
     await client.query('BEGIN');
     await client.query(
       "UPDATE products SET status = 'archived', updated_at = NOW() WHERE business_id = $1 AND status <> 'archived'",
+      [req.params.id],
+    );
+    await client.query(
+      `UPDATE subscription_payments sp
+          SET business_name = COALESCE(sp.business_name, b.business_name),
+              status = CASE WHEN sp.status = 'pending' THEN 'expired' ELSE sp.status END,
+              failure_reason = CASE WHEN sp.status = 'pending' THEN 'business_deleted' ELSE sp.failure_reason END,
+              updated_at = NOW()
+         FROM businesses b
+        WHERE b.id = sp.business_id AND sp.business_id = $1`,
       [req.params.id],
     );
     await client.query('DELETE FROM businesses WHERE id = $1', [req.params.id]);

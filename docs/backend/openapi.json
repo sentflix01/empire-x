@@ -12047,7 +12047,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:127"
+        "x-source": "backend/routes/subscriptionsEtb.ts:130"
       }
     },
     "/api/subscriptions/payments/{ref}/status": {
@@ -12080,7 +12080,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:137"
+        "x-source": "backend/routes/subscriptionsEtb.ts:140"
       }
     },
     "/api/subscriptions/payments/{id}/receipt": {
@@ -12113,7 +12113,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:154"
+        "x-source": "backend/routes/subscriptionsEtb.ts:157"
       }
     },
     "/api/subscriptions/chapa/sandbox": {
@@ -12133,7 +12133,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:172"
+        "x-source": "backend/routes/subscriptionsEtb.ts:175"
       }
     },
     "/api/subscriptions/chapa/sandbox/pay": {
@@ -12156,7 +12156,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:189"
+        "x-source": "backend/routes/subscriptionsEtb.ts:192"
       }
     },
     "/api/suggestions/people": {

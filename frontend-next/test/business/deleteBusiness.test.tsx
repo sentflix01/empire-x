@@ -1,7 +1,6 @@
 /**
  * Deleting a business from Edit Business: the owner types its name to
- * confirm, the API is called once, and a refusal for paid receipts is
- * explained instead of shown as a generic failure.
+ * confirm, the API is called once, and a failure keeps them on the page.
  */
 import React from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
@@ -39,12 +38,12 @@ describe('DeleteBusinessSection', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Business deleted');
   });
 
-  it('explains why a business with paid receipts is kept', async () => {
+  it('stays on the page and says so when the delete fails', async () => {
     const confirm = open();
     fireEvent.change(screen.getByLabelText('Type the business name to confirm'), { target: { value: 'Nodbusiness' } });
-    del.mockRejectedValueOnce({ status: 409, code: 'BUSINESS_HAS_PAYMENTS' });
+    del.mockRejectedValueOnce({ status: 500 });
     fireEvent.click(confirm);
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/paid subscription receipts/)));
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith('Could not delete this business. Please try again.'));
     expect(replace).not.toHaveBeenCalled();
   });
 });

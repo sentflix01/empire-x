@@ -2,7 +2,7 @@
 /**
  * "Delete this business" on the Edit Business page. The owner types the
  * business name to confirm, because the website goes with it and it cannot be
- * undone. The API keeps orders and refuses businesses with paid receipts.
+ * undone. The API keeps orders and billing receipts.
  */
 import React, { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -43,9 +43,8 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
       setOpen(false);
       router.replace('/profile?view=business');
       router.refresh();
-    } catch (e) {
-      const code = e && typeof e === 'object' ? (e as { code?: unknown }).code : undefined;
-      toast.error(code === 'BUSINESS_HAS_PAYMENTS' ? t('businessForm.deleteHasPayments') : t('businessForm.deleteFailed'));
+    } catch {
+      toast.error(t('businessForm.deleteFailed'));
     } finally {
       setBusy(false);
     }

@@ -117,8 +117,11 @@ router.get('/chapa/callback', async (req: Request, res: Response) => {
 
 async function ownedPayment(ownerId: string, column: 'provider_ref' | 'id', value: string) {
   const { rows } = await pool.query(
-    `SELECT sp.*, b.business_name FROM subscription_payments sp JOIN businesses b ON b.id = sp.business_id
-      WHERE sp.${column} = $1 AND b.owner_id = $2`,
+    // A receipt whose business was deleted (migrate95) belongs to whoever paid it.
+    `SELECT sp.*, COALESCE(b.business_name, sp.business_name) AS business_name
+       FROM subscription_payments sp LEFT JOIN businesses b ON b.id = sp.business_id
+      WHERE sp.${column} = $1
+        AND (b.owner_id = $2 OR (sp.business_id IS NULL AND sp.user_id = $2))`,
     [value, ownerId],
   );
   return rows[0] ?? null;
