@@ -225,6 +225,7 @@ Read by the code (checked 2026-12-05) and not covered above. Values marked
 | `ENABLE_SOCKET_REDIS_ADAPTER` | `socket.ts` | Use the Redis adapter for Socket.IO across instances. |
 | `ENABLE_STARTUP_CACHE_WARM` | `index.ts` | `true` warms caches after start (default off). |
 | `DIRECT_ORDER_EXPIRY_ENABLED` | `lib/directOrderExpiry.ts` | Runs the 7-day direct-order expiry outside production (always on in production). |
+| `BUSINESS_DELETION_JOB_ENABLED` | `lib/businessDeletion.ts` | Runs the in-process job that deletes businesses whose closing period has ended outside production (always on in production; the scheduled-jobs workflow also calls it). |
 | `BUSINESS_SUBSCRIPTION_SCHEDULE_ENABLED` | `scripts/business-subscription-lifecycle.js` | Same, for draft/grace/expiry processing. |
 | `DIGEST_SCHEDULE_ENABLED` | `scripts/showroom-digests.js` | Same, for showroom digests. |
 | `VAPID_SUBJECT` | `routes/push.ts` | `mailto:` or URL contact sent with web-push requests. |

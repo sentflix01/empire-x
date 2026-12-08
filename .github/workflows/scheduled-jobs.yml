@@ -28,8 +28,8 @@ jobs:
   run:
     name: Run backend jobs
     runs-on: ubuntu-latest
-    # Wake-up (up to ~9 min with retries) plus 4 jobs x 300 s must fit.
-    timeout-minutes: 30
+    # Wake-up (up to ~9 min with retries) plus 5 jobs x 300 s must fit.
+    timeout-minutes: 35
     steps:
       - name: Call each job
         env:
@@ -43,7 +43,7 @@ jobs:
           # Wake a sleeping instance first (cold starts can take ~60 s).
           curl -s -o /dev/null --max-time 120 --retry 3 --retry-delay 10 "$BACKEND_URL/health" || true
           failed=0
-          for job in subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup; do
+          for job in subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup business-deletions; do
             rm -f response.json
             # A timeout or network error marks this job failed but still runs the rest.
             code=$(curl -s -o response.json -w '%{http_code}' --max-time 300 \

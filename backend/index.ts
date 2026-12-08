@@ -435,6 +435,7 @@ const { startBackupSchedule } = require('./scripts/backup-database') as { startB
 const { startDigestSchedule } = require('./scripts/showroom-digests') as { startDigestSchedule: () => void };
 const { startBusinessSubscriptionLifecycle } = require('./scripts/business-subscription-lifecycle') as { startBusinessSubscriptionLifecycle: () => void };
 import { startDirectOrderExpiry } from './lib/directOrderExpiry';
+import { startBusinessDeletions } from './lib/businessDeletion';
 
 initSocket(server, trustedOrigins);
 
@@ -448,6 +449,7 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
   startDigestSchedule();
   startBusinessSubscriptionLifecycle();
   startDirectOrderExpiry();
+  startBusinessDeletions();
 
   // Data patches (migrate83–85) used to re-run here on every start; they now
   // run once through db/migrate-all.js and its migration_ledger ledger (F-009).

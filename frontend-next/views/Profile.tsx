@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import PersonalProfile from "@/components/profile/PersonalProfile";
 import BusinessProfile from "@/components/profile/BusinessProfile";
+import ClosingNotice from '@/components/business/ClosingNotice';
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import TickerBar from "@/components/feed/TickerBar";
 import { DemoBadge } from "@/components/profile/DemoBadge";
@@ -429,7 +430,12 @@ function Profile() {
               {view === "personal" ? (
                 <PersonalProfile profile={profile} user={user} isOwner={isOwner} businesses={businesses} />
               ) : (
-                <BusinessProfile profile={profile} business={selectedBusiness} user={user} isOwner={isOwner} />
+                <>
+                  {selectedBusiness?.id && !String(selectedBusiness.id).startsWith('showroom-') && (
+                    <ClosingNotice businessId={selectedBusiness.id} className="mb-4" />
+                  )}
+                  <BusinessProfile profile={profile} business={selectedBusiness} user={user} isOwner={isOwner} />
+                </>
               )}
             </motion.div>
           </AnimatePresence>

@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QRCodeSVG } from "qrcode.react";
+import ClosingNotice from "@/components/business/ClosingNotice";
 import SectionRenderer, { resolveCtaTarget, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import NewsletterSignupsPanel from "@/components/showroom/NewsletterSignupsPanel";
 import WhatsAppFloat from "@/components/showroom/WhatsAppFloat";
@@ -386,6 +387,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         )}
 
         {isOwner && sections.some(sec => sec?.type === "newsletter") && <NewsletterSignupsPanel showroomId={String(showroom.id)} />}
+
+        <ClosingNotice businessId={showroom.business_id} className="mb-4" />
 
         <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm" style={siteFont ? { fontFamily: siteFontFamily(siteFont) } : undefined}>
           {sections.map((section, i) => (
