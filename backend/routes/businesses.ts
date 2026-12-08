@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
-import { cacheMiddleware } from '../middleware/cache';
+import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { requireAuth, optionalAuth } from '../middleware/auth';
-import { listRecords, getRecord, createRecord, updateRecord, deleteRecord, withoutProtectedFields } from '../utils/crud';
+import { listRecords, getRecord, createRecord, updateRecord, withoutProtectedFields } from '../utils/crud';
 import { getBusinessSubscriptionAccess, isBusinessOwnerBlocked } from '../lib/businessSubscriptionPolicy';
 import pool from '../db/pool';
 import { redactContactFields, parsePublicContactFields } from '../lib/contactPrivacy';
@@ -11,6 +11,10 @@ import { locationFieldError } from '../lib/locationPrivacy';
 import { businessViewGate, isBusinessVisibility, rejectViewGate } from '../lib/siteVisibility';
 import { uuidParams } from '../lib/uuidParams';
 import { businessTypeFieldError } from '../lib/businessTaxonomy';
+import { auditLog } from '../lib/auditLogger';
+import {
+  businessActivity, isFresh, deleteBusinessRecord, closingNotice, CLOSING_DAYS, DELETION_REASONS, type DeletionReason,
+} from '../lib/businessDeletion';
 
 const canSeeAll = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
 
@@ -36,7 +40,24 @@ const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['id', 'accountId']);
-router.get('/', optionalAuth, cacheMiddleware('businesses:list', 30, { varyByAuth: true }), async (req: Request, res: Response) => {
+const businessListCache = cacheMiddleware('businesses:list', 30, { varyByAuth: true });
+
+/**
+ * An owner's own list is never cached, in Redis or the browser: it was sent
+ * with max-age=15 and stale-while-revalidate=30, so after creating, renaming
+ * or deleting a business the profile showed the old list for up to 45 s, and
+ * owners created the same business again.
+ */
+function cacheUnlessOwnList(req: Request, res: Response, next: () => void): void {
+  if (req.user && req.query.owner_id === req.user.id) {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+    return;
+  }
+  void businessListCache(req, res, next);
+}
+
+router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Response) => {
   try {
     const { owner_id, sort = '-created_at', limit = '50' } = req.query as Record<string, string>;
     // Batched lookup for feeds: ?owner_ids=a,b,c (max 50) in one request
@@ -86,7 +107,20 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (typeError) { res.status(422).json({ error: typeError }); return; }
     const privacyError = privacyFieldError(fields);
     if (privacyError) { res.status(422).json({ error: privacyError }); return; }
+    // A double tap or a retried request must not create the same business
+    // twice: the same owner and name within two minutes is the same request.
+    const { rows: [recent] } = await pool.query(
+      `SELECT * FROM businesses
+        WHERE owner_id = $1 AND lower(btrim(business_name)) = lower(btrim($2))
+          AND created_at > NOW() - INTERVAL '2 minutes'
+        ORDER BY created_at DESC LIMIT 1`,
+      [req.user!.id, business_name],
+    );
+    if (recent) { res.status(200).json(recent); return; }
     const biz = await createRecord('businesses', { ...fields, owner_id: req.user!.id });
+    // The owner's profile lists businesses through the cached list: without
+    // this a new business stayed missing for up to 30 s and was created again.
+    await invalidateCache('businesses:list').catch(() => undefined);
     res.status(201).json(biz);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Create business error');
@@ -105,18 +139,155 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (typeError) { res.status(422).json({ error: typeError }); return; }
     const privacyError = privacyFieldError(updates);
     if (privacyError) { res.status(422).json({ error: privacyError }); return; }
-    res.json(await updateRecord('businesses', req.params.id, updates));
+    const updated = await updateRecord('businesses', req.params.id, updates);
+    await invalidateCache('businesses:list').catch(() => undefined);
+    res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to update business' }); }
 });
 
+/**
+ * Delete a business and its website. The owner may do this only while the
+ * business is fresh (no customer activity, lib/businessDeletion.ts); an active
+ * business is closed through a deletion request reviewed by the Nodbusiness
+ * team. Admins may delete directly (moderation). Orders and billing receipts
+ * are kept.
+ */
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
+  const client = await pool.connect();
   try {
-    const existing = await getRecord<{ owner_id: string }>('businesses', req.params.id);
+    const { rows: [existing] } = await client.query<{ owner_id: string }>(
+      'SELECT owner_id FROM businesses WHERE id = $1', [req.params.id],
+    );
     if (!existing) { res.status(404).json({ error: 'Business not found' }); return; }
-    if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
-    await deleteRecord('businesses', req.params.id);
+    const isAdmin = req.user!.role === 'admin';
+    if (existing.owner_id !== req.user!.id && !isAdmin) { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (!isAdmin) {
+      const activity = await businessActivity(req.params.id, client);
+      if (!isFresh(activity)) {
+        res.status(409).json({
+          error: 'This business already has customers, so it is closed through a deletion request reviewed by the Nodbusiness team.',
+          code: 'BUSINESS_ACTIVE',
+          activity,
+        });
+        return;
+      }
+    }
+    await client.query('BEGIN');
+    await deleteBusinessRecord(client, req.params.id, existing.owner_id);
+    await client.query('COMMIT');
+    await invalidateCache('businesses:list').catch(() => undefined);
+    if (isAdmin && existing.owner_id !== req.user!.id) {
+      void auditLog({ actor_id: req.user!.id, action: 'business.delete', entity_type: 'business', entity_id: req.params.id });
+    }
     res.json({ success: true });
-  } catch { res.status(500).json({ error: 'Failed to delete business' }); }
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    logger.error({ err: (err as Error).message }, 'Delete business error');
+    res.status(500).json({ error: 'Failed to delete business' });
+  } finally {
+    client.release();
+  }
+});
+
+// ── Deletion requests (decision 2026-12-08) ──────────────────────────────────
+
+const REQUEST_COLUMNS = `id, business_id, business_name, reason, details, announcement_title, announcement_message,
+  status, review_note, reviewed_at, closes_at, customers_notified, completed_at, created_at`;
+
+async function loadOwnedBusiness(req: Request, res: Response): Promise<{ owner_id: string; business_name: string } | null> {
+  const { rows: [biz] } = await pool.query<{ owner_id: string; business_name: string }>(
+    'SELECT owner_id, business_name FROM businesses WHERE id = $1', [req.params.id],
+  );
+  if (!biz) { res.status(404).json({ error: 'Business not found' }); return null; }
+  if (biz.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return null; }
+  return biz;
+}
+
+/** What the owner can do: delete now (fresh) or request deletion, and any request in progress. */
+router.get('/:id/deletion', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!await loadOwnedBusiness(req, res)) return;
+    const [activity, { rows: [request] }] = await Promise.all([
+      businessActivity(req.params.id),
+      pool.query(`SELECT ${REQUEST_COLUMNS} FROM business_deletion_requests WHERE business_id = $1 ORDER BY created_at DESC LIMIT 1`, [req.params.id]),
+    ]);
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ fresh: isFresh(activity), activity, closing_days: CLOSING_DAYS, request: request ?? null });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Business deletion status error');
+    res.status(500).json({ error: 'Failed to load deletion status' });
+  }
+});
+
+function text(value: unknown, min: number, max: number): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length >= min && trimmed.length <= max ? trimmed : null;
+}
+
+/** Apply to close an active business; the customer announcement is written in the same form. */
+router.post('/:id/deletion-requests', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const biz = await loadOwnedBusiness(req, res);
+    if (!biz) return;
+    if (biz.owner_id !== req.user!.id) { res.status(403).json({ error: 'Only the owner can apply to delete this business' }); return; }
+    const body = req.body as Record<string, unknown>;
+    const reason = DELETION_REASONS.includes(body.reason as DeletionReason) ? body.reason as DeletionReason : null;
+    const details = text(body.details, 10, 2000);
+    const title = text(body.announcement_title, 3, 120);
+    const message = text(body.announcement_message, 20, 2000);
+    const errors: Record<string, string> = {};
+    if (!reason) errors.reason = `Choose one of: ${DELETION_REASONS.join(', ')}`;
+    if (!details) errors.details = 'Explain why, in 10 to 2000 characters';
+    if (!title) errors.announcement_title = 'Give the announcement a title of 3 to 120 characters';
+    if (!message) errors.announcement_message = 'Write the message to your customers in 20 to 2000 characters';
+    if (body.confirm_announcement !== true) errors.confirm_announcement = 'Confirm that this announcement may be sent to your customers';
+    if (Object.keys(errors).length) { res.status(422).json({ error: 'Please complete the form', code: 'INVALID_REQUEST', fields: errors }); return; }
+
+    const activity = await businessActivity(req.params.id);
+    if (isFresh(activity)) {
+      res.status(409).json({ error: 'This business has no customers yet, so you can delete it yourself.', code: 'BUSINESS_FRESH' });
+      return;
+    }
+    const { rows: [created] } = await pool.query(
+      `INSERT INTO business_deletion_requests
+         (business_id, business_name, owner_id, reason, details, announcement_title, announcement_message, activity)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT DO NOTHING
+       RETURNING ${REQUEST_COLUMNS}`,
+      [req.params.id, biz.business_name, req.user!.id, reason, details, title, message, JSON.stringify(activity)],
+    );
+    if (!created) { res.status(409).json({ error: 'A deletion request for this business is already open.', code: 'REQUEST_OPEN' }); return; }
+    res.status(201).json(created);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Create deletion request error');
+    res.status(500).json({ error: 'Failed to send the deletion request' });
+  }
+});
+
+/** The owner withdraws a request the team has not decided yet. */
+router.post('/:id/deletion-requests/cancel', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const biz = await loadOwnedBusiness(req, res);
+    if (!biz) return;
+    const { rows: [cancelled] } = await pool.query(
+      `UPDATE business_deletion_requests SET status = 'cancelled', updated_at = NOW()
+        WHERE business_id = $1 AND status = 'pending' RETURNING ${REQUEST_COLUMNS}`,
+      [req.params.id],
+    );
+    if (!cancelled) { res.status(409).json({ error: 'There is no pending request to withdraw.', code: 'NO_PENDING_REQUEST' }); return; }
+    res.json(cancelled);
+  } catch { res.status(500).json({ error: 'Failed to withdraw the request' }); }
+});
+
+/** Public: the closing notice customers see on the business and its website. */
+router.get('/:id/closing-notice', async (req: Request, res: Response) => {
+  try {
+    // 200 with null when the business is not closing, so every visit to an open business is not a 404 in the console.
+    const notice = await closingNotice(req.params.id);
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ notice });
+  } catch { res.status(500).json({ error: 'Failed to load the closing notice' }); }
 });
 
 // ── Seller payment accounts (buyers pay sellers directly; decision §2) ───────

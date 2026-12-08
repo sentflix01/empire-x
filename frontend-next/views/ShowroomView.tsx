@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QRCodeSVG } from "qrcode.react";
+import ClosingNotice from "@/components/business/ClosingNotice";
 import SectionRenderer, { resolveCtaTarget, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import NewsletterSignupsPanel from "@/components/showroom/NewsletterSignupsPanel";
 import WhatsAppFloat from "@/components/showroom/WhatsAppFloat";
@@ -331,6 +332,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           logoUrl={showroom.logo_url ?? undefined}
           currentPath={typeof window !== 'undefined' ? window.location.pathname : ''}
           themeColor={themeColor}
+          businessId={showroom.business_id}
         />
       )}
         {/* Hero and banner sections render the page's <h1>; without one, name the page for screen readers (audit F-042). */}
@@ -386,6 +388,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         )}
 
         {isOwner && sections.some(sec => sec?.type === "newsletter") && <NewsletterSignupsPanel showroomId={String(showroom.id)} />}
+
+        <ClosingNotice businessId={showroom.business_id} className="mb-4" />
 
         <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm" style={siteFont ? { fontFamily: siteFontFamily(siteFont) } : undefined}>
           {sections.map((section, i) => (
@@ -460,7 +464,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               </div>
               <div className="flex gap-2 shrink-0">
                 <Link
-                  href={`/login?return=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '')}`}
+                  href={`/login?return=${encodeURIComponent(`/showroom/${showroom.slug}`)}`}
                   className="h-8 px-3 rounded-xl border border-border text-xs font-semibold hover:bg-secondary/50 transition-colors flex items-center"
                 >
                   Sign In

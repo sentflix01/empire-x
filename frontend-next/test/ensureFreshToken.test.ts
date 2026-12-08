@@ -167,4 +167,54 @@ describe('ensureFreshToken — ITP / Safari fix', () => {
     // Only one actual POST should have fired
     expect(mockAxiosPost).toHaveBeenCalledTimes(1);
   });
+
+  it('shares one refresh between page-load hydration and the 401 interceptor', async () => {
+    // The refresh cookie is single-use. Two parallel refreshes always ended in
+    // a 401 that wiped the token the first one had just stored.
+    let resolveRefresh!: (value: unknown) => void;
+    const mockAxiosPost = vi.spyOn(axios, 'post').mockReturnValue(
+      new Promise(r => { resolveRefresh = r; }) as ReturnType<typeof axios.post>,
+    );
+
+    const { clearToken, ensureFreshToken, refreshAccessToken, getAccessToken } = await import('@/lib/api/client');
+    clearToken();
+
+    const hydrate = ensureFreshToken();
+    const retry = refreshAccessToken();
+    resolveRefresh({ data: { access_token: 'one-token' } });
+
+    expect(await hydrate).toBe(true);
+    expect(await retry).toBe('one-token');
+    expect(mockAxiosPost).toHaveBeenCalledTimes(1);
+    expect(getAccessToken()).toBe('one-token');
+  });
+
+  it('announces a lost session when the refresh cookie is rejected', async () => {
+    vi.spyOn(axios, 'post').mockRejectedValueOnce({ response: { status: 401, data: { error: 'Token has been revoked' } } });
+    const { clearToken, ensureFreshToken, SESSION_EXPIRED_EVENT } = await import('@/lib/api/client');
+    clearToken();
+    const onExpired = vi.fn();
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+
+    expect(await ensureFreshToken()).toBe(false);
+    expect(onExpired).toHaveBeenCalledTimes(1);
+    window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  });
+
+  it('keeps the session on a network error or server error', async () => {
+    vi.spyOn(axios, 'post')
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockRejectedValueOnce({ response: { status: 502 } });
+    const { clearToken, ensureFreshToken, SESSION_EXPIRED_EVENT } = await import('@/lib/api/client');
+    clearToken();
+    setCookie('nb_auth', '1');
+    const onExpired = vi.fn();
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+
+    expect(await ensureFreshToken()).toBe(false);
+    expect(await ensureFreshToken()).toBe(false);
+    expect(onExpired).not.toHaveBeenCalled();
+    expect(hasHintCookie()).toBe(true);
+    window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  });
 });

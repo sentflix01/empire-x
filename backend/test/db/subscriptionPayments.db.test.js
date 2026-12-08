@@ -203,4 +203,30 @@ describe('paying to publish a saved draft', () => {
       await deleteUser(draftOwner.id);
     }
   });
+
+  it('keeps a receipt and flags a refund when the business was deleted before the money arrived', async () => {
+    const lateOwner = await createUser();
+    try {
+      const { rows: [biz] } = await pool.query(
+        `INSERT INTO businesses (owner_id, business_name, business_category) VALUES ($1, 'Late Payer', 'shop') RETURNING id`, [lateOwner.id],
+      );
+      const start = await request(app).post('/api/subscriptions/checkout').set(auth(lateOwner))
+        .send({ business_id: biz.id, plan: 'normal', months: 1 });
+      expect(start.status).toBe(200);
+      // The business is deleted while the owner is still on Chapa's page.
+      await pool.query('UPDATE subscription_payments SET business_id = NULL WHERE provider_ref = $1', [start.body.tx_ref]);
+      await pool.query('DELETE FROM businesses WHERE id = $1', [biz.id]);
+
+      await payInSandbox(start.body.tx_ref);
+      const res = await request(app).get(`/api/subscriptions/payments/${start.body.tx_ref}/status`).set(auth(lateOwner));
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ outcome: 'failed', status: 'paid', business_id: null });
+      expect(res.body.receipt_number).toMatch(/^NB-\d{4}-\d{6}$/);
+      const row = (await pool.query('SELECT failure_reason, business_name FROM subscription_payments WHERE provider_ref = $1', [start.body.tx_ref])).rows[0];
+      expect(row).toEqual({ failure_reason: 'business_deleted: refund due', business_name: 'Late Payer' });
+    } finally {
+      await pool.query('DELETE FROM subscription_payments WHERE user_id = $1', [lateOwner.id]);
+      await deleteUser(lateOwner.id);
+    }
+  });
 });

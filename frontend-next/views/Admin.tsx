@@ -13,6 +13,7 @@ import SafeImage from '@/components/ui/SafeImage';
  *  6. Verification  — grant/revoke verified badges
  *  7. Feature Flags — live feature flag toggles (no redeploy)
  *  8. Platform      — live system health + DB pool + queue status
+ *  9. Deletions     — owners' requests to delete an active business
  *
  * Every section pulls from real API endpoints.
  * Feature flags and system health sync with the DevOps page.
@@ -40,6 +41,7 @@ import {
   PieChart, Pie, Cell,
 } from 'recharts';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import BusinessDeletionsPanel from '@/components/admin/BusinessDeletionsPanel';
 
 // ── Tab definition ────────────────────────────────────────────────────────────
 const TABS = [
@@ -51,6 +53,7 @@ const TABS = [
   { key: 'verify',     label: 'Verification',  icon: BadgeCheck,   color: 'text-primary'    },
   { key: 'flags',      label: 'Feature Flags', icon: Flag,         color: 'text-primary'  },
   { key: 'platform',   label: 'Platform',      icon: Server,       color: 'text-success'    },
+  { key: 'deletions',  label: 'Deletions',     icon: Trash2,       color: 'text-destructive' },
 ] as const;
 type TabKey = typeof TABS[number]['key'];
 
@@ -917,6 +920,9 @@ function Admin() {
 
         {/* ══ Platform ═════════════════════════════════════════════════════ */}
         {tab === 'platform' && <PlatformPanel />}
+
+        {/* ══ Business deletion requests ═══════════════════════════════════ */}
+        {tab === 'deletions' && <BusinessDeletionsPanel />}
       </div>
 
       {/* ══ Verify Modal ═════════════════════════════════════════════════ */}

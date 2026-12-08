@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
-import { cacheMiddleware } from '../middleware/cache';
+import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import pool from '../db/pool';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { listRecords, getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
@@ -19,7 +19,22 @@ const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['id']);
-router.get('/', optionalAuth, cacheMiddleware('showrooms:list', 30, { varyByAuth: true }), async (req: Request, res: Response) => {
+const showroomListCache = cacheMiddleware('showrooms:list', 30, { varyByAuth: true });
+
+/** An owner's own sites are never cached, so a publish or delete shows at once on their profile. */
+function cacheUnlessOwnList(req: Request, res: Response, next: () => void): void {
+  if (req.user && req.query.owner_id === req.user.id) {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+    return;
+  }
+  void showroomListCache(req, res, next);
+}
+
+/** Drop cached public site lists after a change (fire and forget). */
+const siteListChanged = () => { invalidateCache('showrooms:list').catch(() => undefined); };
+
+router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Response) => {
   try {
     const { owner_id, category, sort = '-created_at', limit = '50' } = req.query as Record<string, string>;
     const requestedStatus = typeof req.query.status === 'string' ? req.query.status : undefined;
@@ -237,6 +252,7 @@ router.patch('/:id/spotlight', requireAuth, async (req: Request, res: Response) 
       spotlight_carousel_count: count,
     };
     const updated = await updateRecord('showrooms', req.params.id, updates);
+    siteListChanged();
     res.json(updated);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'spotlight update failed');
@@ -321,6 +337,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return;
     }
     if (showroom.status === 'published') void announceShowroomPublished(showroom as unknown as PublishedShowroom);
+    siteListChanged();
     res.status(201).json(showroom);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Create showroom error');
@@ -395,6 +412,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (updated && existing.status !== 'published' && (updated as Record<string, unknown>).status === 'published') {
       void announceShowroomPublished(updated as unknown as PublishedShowroom);
     }
+    siteListChanged();
     res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to update showroom' }); }
 });
@@ -405,6 +423,7 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
     await deleteRecord('showrooms', req.params.id);
+    siteListChanged();
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete showroom' }); }
 });

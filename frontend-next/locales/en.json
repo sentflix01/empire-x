@@ -2368,7 +2368,79 @@
     "update": "Update Business",
     "create": "Create Business",
     "legacyCategory": "Business Category",
-    "legacyTemplate": "Website Template"
+    "legacyTemplate": "Website Template",
+    "deleteTitle": "Delete this business",
+    "deleteHint": "A business with no customers yet can be deleted here. It removes the business, its website and its settings. Orders and payment receipts stay in your history.",
+    "deleteButton": "Delete business",
+    "deleteConfirmTitle": "Delete {{name}}?",
+    "deleteConfirmDescription": "This removes the business and its website for everyone and cannot be undone. Orders and payment receipts stay in your history. Any time left on its plan is not refunded.",
+    "deleteConfirmLabel": "Type the business name to confirm",
+    "deleteConfirm": "Delete permanently",
+    "deleted": "Business deleted",
+    "deleteFailed": "Could not delete this business. Please try again.",
+    "settings": "Business settings",
+    "uploading": "Uploading photo…",
+    "deletion": {
+      "loading": "Checking whether this business can be deleted…",
+      "loadFailed": "Could not check this business. Please try again.",
+      "retry": "Try again",
+      "activeHint": "This business already has customers, so it cannot be deleted straight away. Apply to the Nodbusiness team: tell us why, and write the announcement your customers will receive. If we approve, the announcement is sent, your products come off sale, your website shows the notice for {{days}} days, and then the business is deleted. Orders and payment receipts stay in your history.",
+      "activityTitle": "Customer activity on this business",
+      "activity": {
+        "orders_one": "{{count}} order",
+        "orders_other": "{{count}} orders",
+        "open_orders_one": "{{count}} unfinished order",
+        "open_orders_other": "{{count}} unfinished orders",
+        "reviews_one": "{{count}} review",
+        "reviews_other": "{{count}} reviews",
+        "listings_one": "{{count}} product or service listed",
+        "listings_other": "{{count}} products or services listed",
+        "paid_plan_one": "A paid plan",
+        "paid_plan_other": "A paid plan",
+        "customer_messages_one": "{{count}} message from customers",
+        "customer_messages_other": "{{count}} messages from customers",
+        "newsletter_signups_one": "{{count}} newsletter subscriber",
+        "newsletter_signups_other": "{{count}} newsletter subscribers",
+        "wishlist_saves_one": "{{count}} saved to a wishlist",
+        "wishlist_saves_other": "{{count}} saved to wishlists",
+        "partnerships_one": "{{count}} partnership",
+        "partnerships_other": "{{count}} partnerships",
+        "integrations_one": "{{count}} API key or webhook",
+        "integrations_other": "{{count}} API keys or webhooks"
+      },
+      "openOrdersWarning": "Finish or cancel your unfinished orders first. The request cannot be approved while any order is open.",
+      "requestButton": "Request deletion",
+      "formTitle": "Request to delete {{name}}",
+      "formDescription": "The Nodbusiness team reviews every request. Nothing is sent to your customers until it is approved.",
+      "reasonLabel": "Why are you closing this business?",
+      "reasons": {
+        "closing": "The business is closing",
+        "duplicate": "I created it twice by mistake",
+        "rebranding": "I am moving to a new name or brand",
+        "moving": "I am moving to another business on Nodbusiness",
+        "other": "Another reason"
+      },
+      "detailsLabel": "Tell the Nodbusiness team more",
+      "detailsHint": "10 to 2000 characters. Only the Nodbusiness team sees this.",
+      "announcementHeading": "Announcement to your customers",
+      "announcementHint": "Sent to everyone who ordered, reviewed or messaged this business, and shown on your website until it closes.",
+      "announcementTitleLabel": "Announcement title",
+      "announcementMessageLabel": "Message to your customers",
+      "announcementMessageHint": "20 to 2000 characters. Say when you close and how customers can reach you about past orders.",
+      "confirmLabel": "I agree that this announcement is sent to my customers if the request is approved",
+      "submit": "Send request",
+      "submitted": "Request sent. We will let you know when the team has reviewed it.",
+      "submitFailed": "Could not send the request. Please check the form and try again.",
+      "pendingTitle": "Deletion request under review",
+      "pendingBody": "Sent on {{date}}. The Nodbusiness team will reply in your notifications. Your business stays open until then.",
+      "withdraw": "Withdraw request",
+      "withdrawn": "Request withdrawn",
+      "withdrawFailed": "Could not withdraw the request. Please try again.",
+      "approvedTitle": "This business is closing",
+      "approvedBody": "Your request was approved. Your customers were notified, and the business and its website will be deleted on {{date}}.",
+      "rejectedTitle": "Your last request was not approved",
+      "reviewNote": "Note from Nodbusiness: {{note}}"
+    }
   },
   "businessesPage": {
     "showMore_one": "Show {{count}} more",
@@ -2487,7 +2559,10 @@
       "expired": "Not completed"
     },
     "continuePayment": "Continue payment",
-    "receipt": "Receipt"
+    "receipt": "Receipt",
+    "deletedTitle": "Receipts from deleted businesses",
+    "deletedHint": "Plan payments for businesses you have deleted. The receipts are kept for your records.",
+    "deletedBusiness": "Deleted business"
   },
   "chapa": {
     "quoteFailed": "Could not price this plan.",
@@ -2645,5 +2720,9 @@
     "mutualEmpty": "No mutual friends yet.",
     "mutualCount_one": "{{count}} mutual",
     "mutualCount_other": "{{count}} mutual"
+  },
+  "closingNotice": {
+    "title": "Closing on {{date}}",
+    "label": "Business closing notice"
   }
 }

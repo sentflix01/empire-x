@@ -77,7 +77,9 @@ describe('route ownership and mass assignment boundaries', () => {
 
 
   it('does not let users choose business ids or timestamps when creating a business', async () => {
-    pool.query.mockResolvedValue({ rows: [{ blocked: false }] });
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ blocked: false }] }) // creation block
+      .mockResolvedValueOnce({ rows: [] });                   // no duplicate just created
     crud.createRecord.mockResolvedValue({ id: 'business-new', owner_id: 'user-1' });
 
     const response = await request(buildApp(businesses, '/api/businesses')).post('/api/businesses').send({
@@ -90,6 +92,24 @@ describe('route ownership and mass assignment boundaries', () => {
     expect(crud.createRecord).toHaveBeenCalledWith('businesses', {
       business_name: 'My business', business_category: 'Retail', owner_id: 'user-1',
     });
+    // The owner's profile must see the new business at once (it was cached for 30 s).
+    expect(require('../../middleware/cache').invalidateCache).toHaveBeenCalledWith('businesses:list');
+  });
+
+  it('answers a repeated create with the business it just made, not a duplicate', async () => {
+    const existing = { id: 'business-1', owner_id: 'user-1', business_name: 'My business' };
+    pool.query
+      .mockResolvedValueOnce({ rows: [{ blocked: false }] })
+      .mockResolvedValueOnce({ rows: [existing] });
+
+    const response = await request(buildApp(businesses, '/api/businesses')).post('/api/businesses').send({
+      business_name: ' my business ', business_category: 'Retail',
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(existing);
+    expect(pool.query).toHaveBeenLastCalledWith(expect.stringContaining("INTERVAL '2 minutes'"), ['user-1', ' my business ']);
+    expect(crud.createRecord).not.toHaveBeenCalled();
   });
 
   it('blocks business creation during the subscription restriction period', async () => {

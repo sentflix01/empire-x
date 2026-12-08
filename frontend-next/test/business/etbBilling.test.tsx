@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   getPayments: vi.fn(),
   getReceipt: vi.fn(),
   getTestMode: vi.fn(),
+  getDeletedBusinessReceipts: vi.fn(),
 }));
 vi.mock('@/lib/etbBilling', async (importOriginal) => ({ ...(await importOriginal<object>()), ...api }));
 vi.mock('next/link', () => ({
@@ -25,6 +26,7 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => search.value, usePara
 
 import ChapaCheckoutPanel from '@/components/business/ChapaCheckoutPanel';
 import BillingHistory from '@/components/business/BillingHistory';
+import DeletedBusinessReceipts from '@/components/business/DeletedBusinessReceipts';
 import SubscriptionReturn from '@/views/SubscriptionReturn';
 
 const quote = (over: object = {}) => ({
@@ -146,5 +148,33 @@ describe('BillingHistory', () => {
     ]);
     render(<BillingHistory businessId="biz-1" />);
     expect((await screen.findByRole('link', { name: 'Continue payment' })).getAttribute('href')).toBe('https://checkout.chapa.co/p3');
+  });
+});
+
+describe('DeletedBusinessReceipts', () => {
+  const paid = {
+    id: 'pay-9', kind: 'new', tier: 'premium', months: 1, amount: '500.00', currency: 'ETB', status: 'paid', provider: 'chapa',
+    receipt_number: 'NB-1', period_start: null, period_end: null, paid_at: '2026-11-01T10:00:00Z', created_at: '2026-11-01T10:00:00Z',
+    business_name: 'Old Cafe',
+  };
+
+  it('lists receipts of deleted businesses under their old name', async () => {
+    api.getDeletedBusinessReceipts.mockResolvedValue([paid]);
+    render(<DeletedBusinessReceipts />);
+    expect(await screen.findByText('Old Cafe')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Receipts from deleted businesses' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Receipt/ })).toHaveAttribute('href', '/business/subscription/receipt/pay-9');
+  });
+
+  it('shows nothing when there are none or they cannot load', async () => {
+    api.getDeletedBusinessReceipts.mockResolvedValueOnce([]);
+    const { container, unmount } = render(<DeletedBusinessReceipts />);
+    await waitFor(() => expect(api.getDeletedBusinessReceipts).toHaveBeenCalled());
+    expect(container).toBeEmptyDOMElement();
+    unmount();
+    api.getDeletedBusinessReceipts.mockRejectedValueOnce(new Error('offline'));
+    const second = render(<DeletedBusinessReceipts />);
+    await waitFor(() => expect(api.getDeletedBusinessReceipts).toHaveBeenCalledTimes(2));
+    expect(second.container).toBeEmptyDOMElement();
   });
 });

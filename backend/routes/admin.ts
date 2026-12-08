@@ -8,6 +8,8 @@ import { getRedis } from '../lib/redis';
 import * as apiError from '../lib/apiError';
 import { forceDisconnectUser } from '../socket';
 import { personProfileJoin } from '../lib/personProfile';
+import { auditLog } from '../lib/auditLogger';
+import { approveDeletionRequest, rejectDeletionRequest, businessActivity, DeletionReviewError } from '../lib/businessDeletion';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -214,6 +216,60 @@ router.delete('/verifications/:userId', async (req: Request, res: Response) => {
     await pool.query('UPDATE users SET is_verified=FALSE WHERE id=$1', [req.params.userId]);
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to revoke verification' }); }
+});
+
+// ── Business deletion requests (decision 2026-12-08) ──────────────────────────
+
+const DELETION_STATUSES = ['pending', 'approved', 'rejected', 'cancelled', 'completed'];
+
+router.get('/business-deletions', async (req: Request, res: Response) => {
+  try {
+    const status = typeof req.query.status === 'string' && DELETION_STATUSES.includes(req.query.status) ? req.query.status : 'pending';
+    const { rows } = await pool.query(
+      `SELECT r.id, r.business_id, r.business_name, r.owner_id, u.email AS owner_email, u.full_name AS owner_name,
+              r.reason, r.details, r.announcement_title, r.announcement_message, r.activity, r.status,
+              r.review_note, r.reviewed_at, r.closes_at, r.customers_notified, r.completed_at, r.created_at
+         FROM business_deletion_requests r JOIN users u ON u.id = r.owner_id
+        WHERE r.status = $1
+        ORDER BY r.created_at ${status === 'pending' ? 'ASC' : 'DESC'} LIMIT 100`,
+      [status],
+    );
+    // Pending requests show today's activity, so the team sees orders placed since the request.
+    const withLive = await Promise.all(rows.map(async (row) => (
+      row.status === 'pending' && row.business_id ? { ...row, activity_now: await businessActivity(row.business_id) } : row
+    )));
+    res.set('Cache-Control', 'private, no-store');
+    res.json(withLive);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'List deletion requests error');
+    res.status(500).json({ error: 'Failed to load deletion requests' });
+  }
+});
+
+function sendReviewError(res: Response, err: unknown, fallback: string): void {
+  if (err instanceof DeletionReviewError) { res.status(err.status).json({ error: err.message, code: err.code, ...err.details }); return; }
+  logger.error({ err: (err as Error).message }, fallback);
+  res.status(500).json({ error: fallback });
+}
+
+const reviewNote = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 1000) : null);
+
+router.post('/business-deletions/:id/approve', async (req: Request, res: Response) => {
+  try {
+    const result = await approveDeletionRequest(req.params.id, req.user!.id, reviewNote((req.body as Record<string, unknown>)?.note));
+    void auditLog({ actor_id: req.user!.id, actor_email: req.user!.email ?? null, action: 'business_deletion.approve', entity_type: 'business_deletion_request', entity_id: req.params.id, metadata: result });
+    res.json({ success: true, ...result });
+  } catch (err) { sendReviewError(res, err, 'Failed to approve the request'); }
+});
+
+router.post('/business-deletions/:id/reject', async (req: Request, res: Response) => {
+  const note = reviewNote((req.body as Record<string, unknown>)?.note);
+  if (!note) { res.status(422).json({ error: 'Tell the owner why the request is not approved.', code: 'NOTE_REQUIRED' }); return; }
+  try {
+    await rejectDeletionRequest(req.params.id, req.user!.id, note);
+    void auditLog({ actor_id: req.user!.id, actor_email: req.user!.email ?? null, action: 'business_deletion.reject', entity_type: 'business_deletion_request', entity_id: req.params.id });
+    res.json({ success: true });
+  } catch (err) { sendReviewError(res, err, 'Failed to reject the request'); }
 });
 
 // ── Posts ─────────────────────────────────────────────────────────────────────

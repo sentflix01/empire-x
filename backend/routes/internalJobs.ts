@@ -18,6 +18,7 @@ import pool from '../db/pool';
 import { runDirectOrderExpiry } from '../lib/directOrderExpiry';
 import { deleteExpiredStories } from '../db/cleanupStories';
 import { deleteExpiredAuthState } from '../lib/authSecurityStore';
+import { runBusinessDeletions } from '../lib/businessDeletion';
 
 const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscription-lifecycle') as {
   runBusinessSubscriptionLifecycle: () => Promise<unknown>;
@@ -35,6 +36,7 @@ export const JOBS: Record<string, { lockKey: number; run: () => Promise<unknown>
   'direct-order-expiry':       { lockKey: 7_401_002, run: () => runDirectOrderExpiry() },
   'stories-cleanup':           { lockKey: 7_401_003, run: () => deleteExpiredStories() },
   'auth-state-cleanup':        { lockKey: 7_401_004, run: () => deleteExpiredAuthState() },
+  'business-deletions':        { lockKey: 7_401_008, run: () => runBusinessDeletions() },
   'feed-ticker-backfill':      { lockKey: 7_401_005, run: () => migrate83(pool) },
   'demo-spotlight-carousel':   { lockKey: 7_401_006, run: () => migrate84(pool) },
   'demo-spotlight-refresh':    { lockKey: 7_401_007, run: () => migrate85(pool) },
