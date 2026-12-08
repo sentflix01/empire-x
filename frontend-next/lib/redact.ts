@@ -53,7 +53,7 @@ export function scrubSentryBreadcrumb<T extends Loose>(crumb: T): T {
   return crumb;
 }
 
-/** Scrubs a Sentry event in place (beforeSend / beforeSendTransaction). */
+/** Scrubs a Sentry error event in place (beforeSend). */
 export function scrubSentryEvent<T extends Loose>(event: T): T {
   const request = event.request as Loose | undefined;
   if (request) {
@@ -72,4 +72,29 @@ export function scrubSentryEvent<T extends Loose>(event: T): T {
   const user = event.user as Loose | undefined;
   if (user) { delete user.email; delete user.ip_address; delete user.username; }
   return event;
+}
+
+/** True for strings that are or contain a URL, path or query string. */
+const looksLikeUrl = (s: string) => s.includes('/') || s.startsWith('?');
+
+/**
+ * Scrubs a streamed Sentry span in place (beforeSendSpan). Sentry 11 streams
+ * spans by default and then ignores beforeSendTransaction, so span names
+ * ("GET /order/<token>") and URL attributes (url.full, http.url, http.query…)
+ * are cleaned here. Attribute values are plain or `{ value, unit }`.
+ */
+export function scrubSentrySpan<T extends Loose>(span: T): T {
+  const s: Loose = span;
+  if (typeof s.name === 'string') s.name = redactUrl(s.name);
+  const attributes = s.attributes as Loose | undefined;
+  if (attributes) {
+    for (const [k, v] of Object.entries(attributes)) {
+      if (typeof v === 'string') {
+        if (looksLikeUrl(v)) attributes[k] = redactUrl(v);
+      } else if (v && typeof v === 'object' && typeof (v as Loose).value === 'string' && looksLikeUrl((v as Loose).value as string)) {
+        (v as Loose).value = redactUrl((v as Loose).value as string);
+      }
+    }
+  }
+  return span;
 }

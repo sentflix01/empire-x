@@ -56,7 +56,7 @@ export const SECRET_HEADERS = ['authorization', 'cookie', 'set-cookie', 'x-api-k
 
 type Loose = Record<string, unknown>;
 
-/** Scrubs a Sentry event or transaction in place and returns it (beforeSend / beforeSendTransaction). */
+/** Scrubs a Sentry error event in place and returns it (beforeSend). */
 export function scrubSentryEvent<T extends Loose>(event: T): T {
   const request = event.request as Loose | undefined;
   if (request) {
@@ -84,4 +84,29 @@ export function scrubSentryBreadcrumb<T extends Loose>(crumb: T): T {
   const c: Loose = crumb;
   if (typeof c.message === 'string') c.message = redactUrl(c.message);
   return crumb;
+}
+
+/** True for strings that are or contain a URL, path or query string. */
+const looksLikeUrl = (s: string): boolean => s.includes('/') || s.startsWith('?');
+
+/**
+ * Scrubs a streamed Sentry span in place (beforeSendSpan). Sentry 11 streams
+ * spans by default and then ignores beforeSendTransaction, so span names
+ * ("GET /api/direct-orders/link/<token>") and URL attributes (url.full,
+ * http.target, http.query…) are cleaned here. Values are plain or `{ value, unit }`.
+ */
+export function scrubSentrySpan<T extends Loose>(span: T): T {
+  const s: Loose = span;
+  if (typeof s.name === 'string') s.name = redactUrl(s.name);
+  const attributes = s.attributes as Loose | undefined;
+  if (attributes) {
+    for (const [k, v] of Object.entries(attributes)) {
+      if (typeof v === 'string') {
+        if (looksLikeUrl(v)) attributes[k] = redactUrl(v);
+      } else if (v && typeof v === 'object' && typeof (v as Loose).value === 'string' && looksLikeUrl((v as Loose).value as string)) {
+        (v as Loose).value = redactUrl((v as Loose).value as string);
+      }
+    }
+  }
+  return span;
 }

@@ -15,7 +15,7 @@
  */
 import type { Application, RequestHandler, ErrorRequestHandler } from 'express';
 import logger from './logger';
-import { scrubSentryBreadcrumb, scrubSentryEvent } from './redact';
+import { scrubSentryBreadcrumb, scrubSentryEvent, scrubSentrySpan } from './redact';
 
 let _sentryInitialized = false;
 
@@ -27,7 +27,9 @@ let _sentryInitialized = false;
 export const sentryPrivacyOptions = {
   sendDefaultPii: false,
   beforeSend: <T extends Record<string, unknown>>(event: T): T => scrubSentryEvent(event),
-  beforeSendTransaction: <T extends Record<string, unknown>>(event: T): T => scrubSentryEvent(event),
+  // Sentry 11 streams spans (traceLifecycle 'stream', its default) and ignores
+  // beforeSendTransaction; span names and URL attributes are scrubbed here.
+  beforeSendSpan: <T extends Record<string, unknown>>(span: T): T => scrubSentrySpan(span),
   beforeBreadcrumb: <T extends Record<string, unknown>>(crumb: T): T => scrubSentryBreadcrumb(crumb),
 };
 
