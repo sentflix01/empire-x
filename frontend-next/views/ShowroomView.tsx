@@ -463,7 +463,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               </div>
               <div className="flex gap-2 shrink-0">
                 <Link
-                  href={`/login?return=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '')}`}
+                  href={`/login?return=${encodeURIComponent(`/showroom/${showroom.slug}`)}`}
                   className="h-8 px-3 rounded-xl border border-border text-xs font-semibold hover:bg-secondary/50 transition-colors flex items-center"
                 >
                   Sign In
