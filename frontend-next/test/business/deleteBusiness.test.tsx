@@ -130,3 +130,16 @@ describe('DeleteBusinessSection — active business', () => {
     expect(screen.getByRole('button', { name: /Request deletion/ })).toBeInTheDocument();
   });
 });
+
+describe('DeleteBusinessSection — unexpected answer', () => {
+  beforeEach(() => { vi.clearAllMocks(); });
+
+  it('says it could not check, instead of breaking the edit page', async () => {
+    get.mockResolvedValueOnce({ data: [] });
+    renderSection();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not check this business. Please try again.');
+    get.mockResolvedValueOnce(status());
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('button', { name: /Delete business/ })).toBeInTheDocument();
+  });
+});

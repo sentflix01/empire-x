@@ -62,6 +62,11 @@ const ACTIVITY_ORDER: Array<keyof BusinessActivity> = [
   'newsletter_signups', 'wishlist_saves', 'partnerships', 'integrations',
 ];
 
+const EMPTY_ACTIVITY: BusinessActivity = {
+  orders: 0, open_orders: 0, reviews: 0, listings: 0, paid_plan: 0, customer_messages: 0,
+  newsletter_signups: 0, wishlist_saves: 0, partnerships: 0, integrations: 0,
+};
+
 const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
 const fieldClass = 'mt-1 w-full h-11 rounded-md border border-input bg-transparent px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
 
@@ -92,7 +97,9 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
     setLoadError(false);
     try {
       const { data } = await client.get<DeletionStatus>(`/api/businesses/${businessId}/deletion`);
-      setStatus(data);
+      // An unexpected body must not break the whole edit page: show "could not check" instead.
+      if (!data || typeof data !== 'object' || typeof data.fresh !== 'boolean') throw new Error('Unexpected deletion status');
+      setStatus({ ...data, activity: { ...EMPTY_ACTIVITY, ...(data.activity ?? {}) }, request: data.request ?? null });
     } catch {
       setLoadError(true);
     }
