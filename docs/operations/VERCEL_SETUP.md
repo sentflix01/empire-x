@@ -1,6 +1,6 @@
 # Nodbusiness — Vercel Setup Guide
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-08
 > **Current live URL:** https://nodbusiness.vercel.app
 > **Project:** `nodbusiness` on Vercel Hobby (free)
 
@@ -41,7 +41,7 @@
 
 **Automatic:** Vercel is connected to GitHub. Every push to `main` that changes files in `frontend-next/` triggers a deploy via Vercel CLI in the GitHub Actions deploy workflow.
 
-**Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`.
+**Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`. Previews call the production backend, which does not trust their origin, so they cannot sign in; see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md) for what they can do and how to give them a staging backend.
 
 **Deployment trigger in CI:**
 ```yaml
