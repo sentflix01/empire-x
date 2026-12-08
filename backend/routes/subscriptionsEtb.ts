@@ -22,7 +22,7 @@ import { requireIsolatedPaymentEnvironment } from '../middleware/demoEnvironment
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import { isPaidTier, planForTier } from '../lib/subscriptionBilling';
 import { isChapaConfigured, isChapaSandbox, isValidWebhookSignature, sandboxConfirm } from '../lib/chapaClient';
-import { CheckoutError, confirmPayment, paymentHistory, previewCheckout, startCheckout } from '../lib/subscriptionPayments';
+import { CheckoutError, confirmPayment, deletedBusinessReceipts, paymentHistory, previewCheckout, startCheckout } from '../lib/subscriptionPayments';
 
 const router = Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -134,6 +134,14 @@ router.get('/payments', ...ownerOnly, async (req: Request, res: Response) => {
     res.set('Cache-Control', 'private, no-store');
     res.json({ businessId, payments: await paymentHistory(businessId) });
   } catch (err) { sendError(res, err, 'Could not load billing history'); }
+});
+
+// Receipts of businesses the owner has deleted; they are kept, and listed here by payer.
+router.get('/payments/deleted-businesses', ...ownerOnly, async (req: Request, res: Response) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ payments: await deletedBusinessReceipts(req.user!.id) });
+  } catch (err) { sendError(res, err, 'Could not load receipts'); }
 });
 
 // The return page polls this. It re-verifies with Chapa, so a delayed webhook never blocks activation.

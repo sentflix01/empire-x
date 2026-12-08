@@ -2559,7 +2559,10 @@
       "expired": "Not completed"
     },
     "continuePayment": "Continue payment",
-    "receipt": "Receipt"
+    "receipt": "Receipt",
+    "deletedTitle": "Receipts from deleted businesses",
+    "deletedHint": "Plan payments for businesses you have deleted. The receipts are kept for your records.",
+    "deletedBusiness": "Deleted business"
   },
   "chapa": {
     "quoteFailed": "Could not price this plan.",

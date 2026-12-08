@@ -332,6 +332,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           logoUrl={showroom.logo_url ?? undefined}
           currentPath={typeof window !== 'undefined' ? window.location.pathname : ''}
           themeColor={themeColor}
+          businessId={showroom.business_id}
         />
       )}
         {/* Hero and banner sections render the page's <h1>; without one, name the page for screen readers (audit F-042). */}

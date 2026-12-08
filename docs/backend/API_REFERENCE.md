@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **399** across **56** mounted modules · Generated: 2026-12-08
+> Endpoints: **400** across **56** mounted modules · Generated: 2026-12-08
 
 | Legend | Meaning |
 |---|---|
@@ -65,7 +65,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`social`](#social--how-you-relate-to-another-person-and-your-privacy) (10)
 - [`stories`](#stories--stories) (8)
 - [`subscriptions`](#subscriptions--business-subscription-lifecycle) (5)
-- [`subscriptionsEtb`](#subscriptionsetb--prepaid-etb-subscriptions-through-chapa-phase-1) (9)
+- [`subscriptionsEtb`](#subscriptionsetb--prepaid-etb-subscriptions-through-chapa-phase-1) (10)
 - [`suggestions`](#suggestions--suggestions) (2)
 - [`telegram`](#telegram--telegram) (6)
 - [`trending`](#trending--trending) (2)
@@ -663,10 +663,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/subscriptions/webhook/chapa` | 🌐 public | routes/subscriptionsEtb.ts:82 |
 | `GET` | `/api/subscriptions/chapa/callback` | 🌐 public | routes/subscriptionsEtb.ts:105 |
 | `GET` | `/api/subscriptions/payments` | 🌐 public | routes/subscriptionsEtb.ts:130 |
-| `GET` | `/api/subscriptions/payments/:ref/status` | 🌐 public | routes/subscriptionsEtb.ts:140 |
-| `GET` | `/api/subscriptions/payments/:id/receipt` | 🌐 public | routes/subscriptionsEtb.ts:157 |
-| `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:175 |
-| `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:192 |
+| `GET` | `/api/subscriptions/payments/deleted-businesses` | 🌐 public | routes/subscriptionsEtb.ts:140 |
+| `GET` | `/api/subscriptions/payments/:ref/status` | 🌐 public | routes/subscriptionsEtb.ts:148 |
+| `GET` | `/api/subscriptions/payments/:id/receipt` | 🌐 public | routes/subscriptionsEtb.ts:165 |
+| `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:183 |
+| `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:200 |
 
 ## suggestions — suggestions
 

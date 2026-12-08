@@ -308,6 +308,24 @@ export async function paymentHistory(businessId: string, limit = 50): Promise<Pa
   return rows;
 }
 
+/**
+ * Paid receipts of businesses the user has deleted (business_id was set to
+ * NULL, decision 2026-12-07). They no longer belong to any business's
+ * history, so they are listed per payer.
+ */
+export async function deletedBusinessReceipts(userId: string, limit = 100): Promise<Array<PaymentHistoryRow & { business_name: string | null }>> {
+  const { rows } = await pool.query<PaymentHistoryRow & { business_name: string | null }>(
+    `SELECT id, kind, tier, months, amount, currency, status, provider, receipt_number, NULL AS checkout_url,
+            period_start, period_end, paid_at, created_at, business_name
+       FROM subscription_payments
+      WHERE user_id = $1 AND business_id IS NULL AND status = 'paid'
+      ORDER BY paid_at DESC NULLS LAST, created_at DESC
+      LIMIT $2`,
+    [userId, Math.min(Math.max(limit, 1), 100)],
+  );
+  return rows;
+}
+
 /** Pending checkouts older than a day were abandoned. */
 /**
  * Before an overdue business is removed: re-check its recent unconfirmed

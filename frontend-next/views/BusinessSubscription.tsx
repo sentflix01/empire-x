@@ -26,6 +26,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import ChapaCheckoutPanel from '@/components/business/ChapaCheckoutPanel';
 import BillingHistory from '@/components/business/BillingHistory';
+import DeletedBusinessReceipts from '@/components/business/DeletedBusinessReceipts';
 import TestModeHelper from '@/components/business/TestModeHelper';
 import { formatDate, type PaidTier } from '@/lib/etbBilling';
 import { mailto } from '@/lib/legalIdentity';
@@ -445,6 +446,7 @@ function BusinessSubscription() {
       </div>
 
       {selectedBusinessId && <BillingHistory businessId={selectedBusinessId} />}
+      <DeletedBusinessReceipts />
     </div>
   );
 }

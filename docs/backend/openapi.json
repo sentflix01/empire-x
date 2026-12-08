@@ -12331,6 +12331,26 @@
         "x-source": "backend/routes/subscriptionsEtb.ts:130"
       }
     },
+    "/api/subscriptions/payments/deleted-businesses": {
+      "get": {
+        "operationId": "get_subscriptions_payments_deleted_businesses",
+        "tags": [
+          "subscriptionsEtb"
+        ],
+        "summary": "GET /api/subscriptions/payments/deleted-businesses",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/routes/subscriptionsEtb.ts:140"
+      }
+    },
     "/api/subscriptions/payments/{ref}/status": {
       "get": {
         "operationId": "get_subscriptions_payments_ref_status",
@@ -12361,7 +12381,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:140"
+        "x-source": "backend/routes/subscriptionsEtb.ts:148"
       }
     },
     "/api/subscriptions/payments/{id}/receipt": {
@@ -12394,7 +12414,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:157"
+        "x-source": "backend/routes/subscriptionsEtb.ts:165"
       }
     },
     "/api/subscriptions/chapa/sandbox": {
@@ -12414,7 +12434,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:175"
+        "x-source": "backend/routes/subscriptionsEtb.ts:183"
       }
     },
     "/api/subscriptions/chapa/sandbox/pay": {
@@ -12437,7 +12457,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:192"
+        "x-source": "backend/routes/subscriptionsEtb.ts:200"
       }
     },
     "/api/suggestions/people": {

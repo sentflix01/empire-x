@@ -171,6 +171,14 @@ describe('DELETE /api/businesses/:id', () => {
     expect(mine.body.business_name).toBe(name);
     const theirs = await request(receiptApp).get(`/api/subscriptions/payments/${paid.id}/receipt`).set(auth(stranger));
     expect(theirs.status).toBe(404);
+    // Listed under "Receipts from deleted businesses" for the payer only.
+    const listed = await request(receiptApp).get('/api/subscriptions/payments/deleted-businesses').set(auth(owner));
+    expect(listed.status).toBe(200);
+    expect(listed.body.payments.map((p) => p.id)).toContain(paid.id);
+    expect(listed.body.payments.map((p) => p.id)).not.toContain(pending.id);
+    expect(listed.body.payments.find((p) => p.id === paid.id).business_name).toBe(name);
+    const others = await request(receiptApp).get('/api/subscriptions/payments/deleted-businesses').set(auth(stranger));
+    expect(others.body.payments).toEqual([]);
     await pool.query('DELETE FROM subscription_payments WHERE user_id=$1', [owner.id]);
   });
 });
