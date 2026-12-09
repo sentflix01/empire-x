@@ -9,6 +9,7 @@ import { entities, type Product, type Showroom } from "@/lib/api/entities";
 import { sectionList } from "@/lib/showroomSectionsCodec";
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
+import ReportButton from "@/components/feed/ReportButton";
 
 import { ArrowLeft, QrCode, X, Send, Loader2, Check } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
@@ -351,6 +352,9 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
                 <RatingSummary average={rating.average} count={rating.count} />
               </a>
             )}
+            {/* The API has no website report target yet: the owner's account is reported, with the site named (NB-059). */}
+            <ReportButton targetType="user" targetId={showroom.owner_id} ownerId={showroom.owner_id} subject="site" iconOnly
+              context={`Reported website: ${showroom.title ?? ''} (site ${showroom.id}${showroom.business_id ? `, business ${showroom.business_id}` : ''})`} className="h-8 min-h-8 w-8 min-w-8" />
             {isOwner && (
               <>
                 <Badge variant="outline">{showroom.status === 'archived' ? 'unpublished' : showroom.status}</Badge>

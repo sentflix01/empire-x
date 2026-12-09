@@ -77,7 +77,9 @@ export async function toggleFollow(userId: string): Promise<boolean> {
 export async function toggleSave(postId: string): Promise<boolean> {
   return Boolean((await client.post('/api/saves/toggle', { target_id: postId, target_type: 'post' })).data?.saved);
 }
-export async function report(targetType: 'post' | 'comment' | 'user', targetId: string, reason: string, details?: string): Promise<void> {
+/** What the API accepts as a report target (backend lib/moderation.ts REPORT_TARGET_TYPES). */
+export type ReportTargetType = 'post' | 'comment' | 'user' | 'product' | 'business_review';
+export async function report(targetType: ReportTargetType, targetId: string, reason: string, details?: string): Promise<void> {
   await client.post('/api/moderation/report', { target_type: targetType, target_id: targetId, reason, details: details || undefined });
 }
 export async function editComment(postId: string, commentId: string, content: string) {
