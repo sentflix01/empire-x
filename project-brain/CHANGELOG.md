@@ -2,7 +2,7 @@
 
 ## 2026-12-09 — Owner's standing instructions
 
-- Recorded that this app is the pre-launch reference for the production clone, that free options come first, and that agents decide open questions on the owner's behalf from researched evidence (`DECISIONS.md` 2026-12-09, `AGENTS.md`).
+- Recorded that this app is the pre-launch reference for the production clone, that free options come first, and that agents bring researched recommendations and keep the owner informed (amended the same day: the ask-first rule stays) (`DECISIONS.md` 2026-12-09, `AGENTS.md`).
 
 ## 2026-11-05 — Registered agent tooling and the international audit
 
