@@ -1,6 +1,6 @@
 # Nodbusiness — Trust & Safety Framework
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09 — 2026-12-09: today's email appeal route stated (NB-117)
 
 > **The platform-wide system for keeping Nodbusiness safe, fair, and trustworthy.**
 > Trust is Nodbusiness's most valuable product. Without it, the marketplace fails, the community disappears, and the platform dies. This framework is not optional — it is foundational.
@@ -184,6 +184,11 @@ A user cannot be punished twice for the same incident. If the automated system r
 
 ## 5. Appeals Process
 
+> **Today (2026-12-09):** appeals are by email to nodbusinesses@gmail.com, subject "Appeal",
+> within 30 days, reviewed again by a person, with a 14-day reply target (Community Guidelines §8,
+> Proposed, owner to confirm). The in-app flow and the 24 h / 72 h times below are the target design,
+> not yet built; do not promise them to users.
+
 Every user who receives an enforcement action has the right to appeal, except for:
 - CSAM cases (zero tolerance, no appeal)
 - Cases where legal authorities have been notified
@@ -271,4 +276,4 @@ All law enforcement requests are logged. Government requests are included in Tra
 
 *Owner: CEO (Phase 1), Head of Trust & Safety (Phase 2+)*
 *Review cycle: Quarterly. Updated after any major incident or policy change.*
-*T&S contact: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*
+*T&S contact: nodbusinesses@gmail.com*

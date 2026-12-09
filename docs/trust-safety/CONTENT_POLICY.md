@@ -11,10 +11,19 @@
 > set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
 > are the only commitments that match the product.
 
+> **Proposed resolution (2026-12-09, owner to confirm):** the user-facing rules, enforcement and
+> appeal route are the [Community Guidelines](COMMUNITY_STANDARDS.md) §7–8, published in the app at
+> `/community-guidelines` and matching the code: an automatic check of post and message text,
+> human review of reports, and three actions (remove content, warn, suspend), each with a
+> notification giving the reason. Appeals are by email to nodbusinesses@gmail.com within 30 days,
+> with a 14-day reply target; there is no in-app appeal or second-appeal tier yet. Where this page
+> promises more (suspension lengths, 24–72 h SLAs, portals), treat it as the target design, not a
+> commitment to users. See `project-brain/DECISIONS.md`, 2026-12-09.
+
 > **Classification:** Confidential — Internal Use Only (Public Summary Published)
 > **Version:** 1.0
 > **Effective Date:** [Date]
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-09 — 2026-12-09: unregistered addresses removed (NB-119); proposed enforcement resolution added
 
 ---
 
@@ -267,11 +276,11 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 | Resource | URL |
 |----------|-----|
-| **Community Guidelines** | nodbusiness.app/guidelines |
-| **Report Abuse** | nodbusiness.app/report |
-| **Transparency Report** | transparency.nodbusiness.app |
-| **Safety Center** | safety.nodbusiness.app |
-| **Appeals Portal** | appeals.nodbusiness.app |
+| **Community Guidelines** | In the app at `/community-guidelines` |
+| **Report Abuse** | The Report button in the app, or nodbusinesses@gmail.com |
+| **Transparency Report** | Not published yet (no address: nodbusiness.app is not registered) |
+| **Safety Center** | Not built yet (no address: nodbusiness.app is not registered) |
+| **Appeals** | Email nodbusinesses@gmail.com, subject "Appeal", within 30 days (no appeals portal exists) |
 
 ---
 
@@ -279,7 +288,7 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 - **Material Changes:** 30 days notice via email + dashboard banner
 - **Version History:** Maintained at bottom
-- **Feedback:** the policy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
+- **Feedback:** nodbusinesses@gmail.com
 
 ---
 
@@ -295,9 +304,9 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 **Nodbusiness Technologies PLC**  
 [Address, Addis Ababa, Ethiopia]  
-**Trust & Safety Email:** the trust contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
-**Abuse Email:** the abuse contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
-**Legal:** the legal contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
+**Trust & Safety Email:** nodbusinesses@gmail.com  
+**Abuse Email:** nodbusinesses@gmail.com  
+**Legal:** nodbusinesses@gmail.com  
 
 ---
 

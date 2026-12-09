@@ -18,6 +18,7 @@ const PUBLIC_PATHS = new Set([
   '/choose-account',
   '/choose-mode',   // always accessible — handles own auth check via AuthContext
   '/service-agreement',
+  '/community-guidelines',
   '/not-found',
   '/offline',       // served by the service worker when the network is down
   '/sitemap',

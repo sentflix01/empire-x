@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -39,6 +40,12 @@ export default function ReportDialog({ open, onOpenChange, targetType, targetId 
       <DialogContent className="max-w-sm">
         <DialogTitle>{targetType === 'comment' ? t('report.titleComment') : targetType === 'user' ? t('report.titleUser') : t('report.titlePost')}</DialogTitle>
         <DialogDescription>{t('report.why')}</DialogDescription>
+        {/* The rules a report is judged against (audit NB-117); opens in a new tab so the report is not lost. */}
+        <p className="text-xs text-muted-foreground">
+          <Link href="/community-guidelines" target="_blank" rel="noopener" className="text-primary underline hover:no-underline">
+            {t('report.guidelinesLink', 'Read the Community Guidelines')}
+          </Link>
+        </p>
         <form onSubmit={submit} className="space-y-3">
           <fieldset className="space-y-1">
             <legend className="sr-only">{t('report.reason')}</legend>

@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-09 — 2026-12-09: templates use the email appeal route (NB-117)
 
 ---
 
@@ -349,7 +349,7 @@ Details:
 - Action: [warning/24h suspension/permanent ban]
 - Effective: [date/time]
 
-You can appeal this decision within 30 days by visiting [appeals portal] or replying to this email.
+You can appeal this decision within 30 days by emailing nodbusinesses@gmail.com with the subject "Appeal".
 
 If you believe this was an error, please let us know.
 
@@ -369,7 +369,7 @@ Content: [description]
 Reason: [specific policy violation]
 Policy: [link to Community Guidelines section]
 
-You can appeal this decision within 30 days at [appeals portal].
+You can appeal this decision within 30 days by emailing nodbusinesses@gmail.com with the subject "Appeal".
 
 — The Nodbusiness Trust & Safety Team
 ```
@@ -381,7 +381,7 @@ Subject: Appeal Received - Case #[ID]
 
 Hi [Name],
 
-We've received your appeal for case #[ID]. Our team will review and respond within 48 hours.
+We've received your appeal for case #[ID]. A person will review it again; we aim to reply within 14 days.
 
 Case Details:
 - Original Action: [warning/suspension/ban/removal]
