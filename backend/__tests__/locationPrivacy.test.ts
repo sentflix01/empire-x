@@ -1,4 +1,8 @@
-import { coarseCoordinate, roundedDistanceKm, protectCoordinates, isAddressPublic, locationFieldError } from '../lib/locationPrivacy';
+import {
+  coarseCoordinate, roundedDistanceKm, protectCoordinates, isAddressPublic, locationFieldError,
+  snapToGrid, clampRadiusKm, gridDistanceKm, haversineKm, privacyDistanceKm, MIN_RADIUS_KM, RADIUS_STEP_KM,
+  canSeeLiveLocation,
+} from '../lib/locationPrivacy';
 import { redactContactFields } from '../lib/contactPrivacy';
 
 describe('location privacy', () => {
@@ -50,5 +54,100 @@ describe('location privacy', () => {
     expect(locationFieldError({ latitude: 91, longitude: 0 })).toMatch(/between/);
     expect(locationFieldError({ latitude: null, longitude: null })).toBeNull();
     expect(locationFieldError({ business_name: 'x' })).toBeNull();
+  });
+});
+
+describe('location grid (DECISIONS 2026-12-09 decision 4, NB-006)', () => {
+  it('snaps coordinates to the 0.01 degree grid like Postgres ROUND(numeric, 2)', () => {
+    expect(snapToGrid(9.0192345)).toBe(9.02);
+    expect(snapToGrid('9.0050000')).toBe(9.01); // half rounds away from zero, as NUMERIC does
+    expect(snapToGrid(-54.4027)).toBe(-54.4);
+    expect(snapToGrid(-0.005)).toBe(-0.01);
+    expect(snapToGrid(-0.004)).toBe(0);
+    expect(snapToGrid('-3.35')).toBe(-3.35);
+    expect(snapToGrid('')).toBeNull();
+    expect(snapToGrid('abc')).toBeNull();
+  });
+
+  it('keeps coarseCoordinate on the same grid', () => {
+    expect(coarseCoordinate(-54.4027)).toBe(snapToGrid(-54.4027));
+  });
+
+  it('clamps the radius to at least 1 km in 0.5 km steps, up to the maximum', () => {
+    expect(clampRadiusKm(0.01, 100)).toBe(MIN_RADIUS_KM);
+    expect(clampRadiusKm('0.74', 100)).toBe(1);
+    expect(clampRadiusKm(1.2, 100)).toBe(1);
+    expect(clampRadiusKm(1.3, 100)).toBe(1.5);
+    expect(clampRadiusKm(2.75, 100)).toBe(3);
+    expect(clampRadiusKm(10, 100)).toBe(10);
+    expect(clampRadiusKm(500, 100)).toBe(100);
+    expect(RADIUS_STEP_KM).toBe(0.5);
+    for (const bad of [0, -1, 'x', '', null, undefined, Infinity, NaN]) expect(clampRadiusKm(bad, 100)).toBeNull();
+  });
+
+  it('measures between grid cells, exact only when allowed', () => {
+    const viewer = { lat: 9.0123, lon: 38.7456 };
+    const target = { lat: 9.0349, lon: 38.7456 };
+    expect(gridDistanceKm(viewer, target)).toBeCloseTo(haversineKm({ lat: 9.01, lon: 38.75 }, { lat: 9.03, lon: 38.75 }), 9);
+    expect(privacyDistanceKm(viewer, target, true)).toBeCloseTo(haversineKm(viewer, target), 9);
+    expect(privacyDistanceKm(viewer, target, false)).toBe(gridDistanceKm(viewer, target));
+    // Same cell: distance 0, shown as "< 0.5 km".
+    expect(gridDistanceKm({ lat: 9.0051, lon: 38.7451 }, { lat: 9.0149, lon: 38.7549 })).toBe(0);
+  });
+
+  /**
+   * Trilateration regression: what a prober observes about a person (in or
+   * out of the radius, and the distance shown) must be the same for every
+   * position inside the person's grid cell, from any probe point and radius.
+   * Then three (or any number of) probe positions cannot narrow the person
+   * below the cell.
+   */
+  it('lets no set of probe positions narrow a person below the grid cell', () => {
+    // Four positions at the corners of one cell (9.01, 38.75), up to ~1.5 km apart.
+    const victims = [
+      { lat: 9.00501, lon: 38.74501 },
+      { lat: 9.01499, lon: 38.75499 },
+      { lat: 9.00501, lon: 38.75499 },
+      { lat: 9.01499, lon: 38.74501 },
+    ];
+    const observe = (probe: { lat: number; lon: number }, victim: { lat: number; lon: number }, radius: number) => {
+      const km = gridDistanceKm(probe, victim);
+      return km <= radius ? roundedDistanceKm(km) : 'out';
+    };
+    // Three classic trilateration probes around the cell, plus a 50 m sweep
+    // across 3 km in both directions (where a "flip point" would show).
+    const probes = [
+      { lat: 9.0, lon: 38.74 },
+      { lat: 9.02, lon: 38.76 },
+      { lat: 9.03, lon: 38.73 },
+    ];
+    for (let i = 0; i <= 60; i += 1) {
+      probes.push({ lat: 8.995 + i * 0.00045, lon: 38.75 });
+      probes.push({ lat: 9.01, lon: 38.735 + i * 0.00045 });
+    }
+    for (const probe of probes) {
+      for (const radius of [1, 1.5, 2, 2.5, 3]) {
+        const seen = new Set(victims.map((v) => JSON.stringify(observe(probe, v, radius))));
+        expect(seen.size).toBe(1);
+      }
+    }
+  });
+
+  it('shows a live location only where the business itself may be seen (NB-207)', () => {
+    const base = { ownerId: 'o', hiddenFromPublic: false, visibility: 'public' as const };
+    expect(canSeeLiveLocation(null, { id: 'u' })).toBe(false);
+    expect(canSeeLiveLocation(base, null)).toBe(true);
+    expect(canSeeLiveLocation({ ...base, visibility: 'private' }, null)).toBe(false);
+    expect(canSeeLiveLocation({ ...base, visibility: 'private' }, { id: 'u' })).toBe(true);
+    expect(canSeeLiveLocation({ ...base, hiddenFromPublic: true }, { id: 'u' })).toBe(false);
+    expect(canSeeLiveLocation({ ...base, hiddenFromPublic: true }, { id: 'o' })).toBe(true);
+    expect(canSeeLiveLocation({ ...base, hiddenFromPublic: true }, { id: 'a', role: 'admin' })).toBe(true);
+  });
+
+  it('answers two probe centres 200 m apart in the same cell identically', () => {
+    const person = { lat: 9.0213, lon: 38.7614 };
+    const a = gridDistanceKm({ lat: 9.0101, lon: 38.7491 }, person);
+    const b = gridDistanceKm({ lat: 9.0119, lon: 38.7491 }, person); // ~200 m north
+    expect(a).toBe(b);
   });
 });

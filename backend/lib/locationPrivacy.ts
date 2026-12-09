@@ -11,17 +11,123 @@
  *
  * People never get coordinates at all, only a distance from
  * roundedDistanceKm (project-brain/DECISIONS.md 2026-11-12).
+ *
+ * Distances themselves are computed between grid cells (DECISIONS.md
+ * 2026-12-09, decision 4; NB-006): the viewer's point and the target's point
+ * are both snapped to a ~1 km grid BEFORE any distance, radius filter or
+ * nearest-first sort, so repeating a query from chosen points (trilateration)
+ * cannot place a person, a product or a hidden-address business more
+ * precisely than its grid cell. Only a business whose owner made the street
+ * address public keeps the exact distance (it already shows the exact pin).
+ * The radius is at least 1 km, in 0.5 km steps (clampRadiusKm). No random
+ * jitter: the answer is a deterministic function of the two cells.
  */
 
-/** Two decimal places of a degree is about 1.1 km of latitude. */
-const COARSE_DECIMALS = 2;
+/**
+ * Two decimal places of a degree: cells about 1.1 km tall (latitude) and
+ * about 1.1 km wide at Ethiopia's latitudes (narrower towards the poles).
+ */
+export const GRID_DECIMALS = 2;
 
-export function coarseCoordinate(value: unknown): number | null {
+/**
+ * Snaps one coordinate to the grid: the centre value of its cell, rounded
+ * half away from zero so it matches Postgres ROUND(numeric, 2) used by
+ * snappedCoordinateSql. Accepts numbers or numeric strings (SQL NUMERIC).
+ */
+export function snapToGrid(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null;
   const n = Number(value);
   if (!Number.isFinite(n)) return null;
-  const f = 10 ** COARSE_DECIMALS;
-  return Math.round(n * f) / f;
+  const f = 10 ** GRID_DECIMALS;
+  // toFixed first so 9.005 (held as 9.00499999… in a double) rounds like NUMERIC does.
+  const snapped = Math.round(Number((Math.abs(n) * f).toFixed(6))) / f;
+  return n < 0 && snapped !== 0 ? -snapped : snapped;
+}
+
+/** Coordinates rounded to about 1 km for display: the same grid as distances. */
+export function coarseCoordinate(value: unknown): number | null {
+  return snapToGrid(value);
+}
+
+export interface GeoPoint { lat: number; lon: number }
+
+/** The cell centre of a point. */
+export function snapPoint(point: GeoPoint): GeoPoint {
+  return { lat: snapToGrid(point.lat) ?? NaN, lon: snapToGrid(point.lon) ?? NaN };
+}
+
+/** Great-circle distance in km between two exact points. */
+export function haversineKm(a: GeoPoint, b: GeoPoint): number {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+/** Distance between the two grid cells: what every people/product/hidden-business filter and sort uses. */
+export function gridDistanceKm(viewer: GeoPoint, target: GeoPoint): number {
+  return haversineKm(snapPoint(viewer), snapPoint(target));
+}
+
+/**
+ * The distance a filter or sort may use: exact only when the target's exact
+ * pin may be shown (a business with a public street address), otherwise
+ * between grid cells.
+ */
+export function privacyDistanceKm(viewer: GeoPoint, target: GeoPoint, exactAllowed: boolean): number {
+  return exactAllowed ? haversineKm(viewer, target) : gridDistanceKm(viewer, target);
+}
+
+/** The smallest radius a location filter uses, and its step. */
+export const MIN_RADIUS_KM = 1;
+export const RADIUS_STEP_KM = 0.5;
+
+/**
+ * Normalises a requested radius: to the nearest 0.5 km step, at least 1 km
+ * and at most maxKm. Smaller values are clamped up, not rejected, so a client
+ * asking for 0.01 km gets 1 km. Returns null for a missing, non-finite or
+ * non-positive value (the caller decides between a default and a 400).
+ */
+export function clampRadiusKm(raw: unknown, maxKm: number): number | null {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const stepped = Math.round(n / RADIUS_STEP_KM) * RADIUS_STEP_KM;
+  return Math.min(maxKm, Math.max(MIN_RADIUS_KM, stepped));
+}
+
+/** SQL for a NUMERIC coordinate column snapped to the grid (matches snapToGrid). */
+export function snappedCoordinateSql(column: string): string {
+  return `ROUND(CAST(${column} AS NUMERIC), ${GRID_DECIMALS})::float8`;
+}
+
+/** SQL that is true when the business row (alias) made its street address public. */
+export function addressPublicSql(alias: string): string {
+  return `('business_address' = ANY(COALESCE(${alias}.public_contact_fields, '{}')))`;
+}
+
+/**
+ * Who may see or follow a business's live location (routes/locations.ts GET
+ * and the socket's join_business_tracking; NB-207): the owner and admins
+ * always; nobody else once the business is hidden from the public (lapsed
+ * subscription); signed-in viewers for a private business; anyone for a
+ * public one. This is the same rule as every other business read
+ * (lib/siteVisibility.ts businessViewGate).
+ */
+export function canSeeLiveLocation(
+  access: { ownerId: string; hiddenFromPublic: boolean; visibility: 'public' | 'private' } | null,
+  viewer: { id: string; role?: string | null } | null | undefined,
+): boolean {
+  if (!access) return false;
+  if (viewer && (viewer.id === access.ownerId || viewer.role === 'admin')) return true;
+  if (access.hiddenFromPublic) return false;
+  return access.visibility === 'public' || !!viewer;
+}
+
+/** Haversine in SQL between two (lat, lon) expressions, in km. */
+export function haversineSql(lat1: string, lon1: string, lat2: string, lon2: string): string {
+  return `6371*2*ASIN(SQRT(POWER(SIN(((${lat2}-${lat1})*PI()/180)/2),2)+COS(${lat1}*PI()/180)*COS(${lat2}*PI()/180)*POWER(SIN(((${lon2}-${lon1})*PI()/180)/2),2)))`;
 }
 
 /** Distances are reported in buckets of this size, in kilometres. */

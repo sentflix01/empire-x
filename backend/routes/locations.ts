@@ -25,6 +25,8 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { checkTierLimit } from '../middleware/tierLimit';
 import { getIO } from '../socket';
 import { uuidParams } from '../lib/uuidParams';
+import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
+import { canSeeLiveLocation } from '../lib/locationPrivacy';
 
 const router = Router();
 
@@ -107,6 +109,14 @@ router.post(
 // ── GET /:businessId — public latest location (aggregate only) ────────────────
 router.get('/:businessId', optionalAuth, async (req: Request, res: Response) => {
   try {
+    // The same visibility rule as the socket room (NB-207): nothing for a
+    // business hidden after a lapsed subscription (except to its owner or an
+    // admin), and nothing for a private business to guests.
+    const access = await getBusinessSubscriptionAccess(String(req.params.businessId));
+    if (!canSeeLiveLocation(access, req.user)) {
+      res.json({ available: false });
+      return;
+    }
     const realJoin = req.realOnly
       ? 'JOIN businesses b ON b.id=ll.business_id JOIN users u ON u.id=b.owner_id AND u.is_seed=FALSE AND u.is_demo=FALSE'
       : '';

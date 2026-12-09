@@ -1,6 +1,6 @@
 # Backend — Subscription Tiers API Reference
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09
 > Owner: backend lead (the founder until one is hired)
 
 > Covers the subscription lifecycle, tier enforcement, and all related endpoints.
@@ -256,7 +256,12 @@ Request: `{ "lat": 9.019, "lng": 38.752, "label": "Driver A", "accuracy_m": 10, 
 - Broadcasts to Socket.IO room `business:{business_id}:tracking`
 
 #### `GET /api/locations/:businessId`
-Public. Returns last known location if updated within 10 minutes.
+Optional auth. Returns last known location if updated within 10 minutes, to
+whoever may see the business: anyone for a public business, signed-in users
+for a private one, and only the owner or an admin once the business is hidden
+after a lapsed subscription (`canSeeLiveLocation` in
+`backend/lib/locationPrivacy.ts`, NB-207). Otherwise `{ "available": false }`.
+The socket's `join_business_tracking` applies the same rule, plus the Pro tier.
 
 ```json
 { "available": true, "lat": 9.019, "lng": 38.752, "label": "Driver A", "updated_at": "..." }

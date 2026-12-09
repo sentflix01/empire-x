@@ -19,6 +19,8 @@ import { getRedis, redisTlsOptions } from './lib/redis';
 import { verifyAccessToken } from './middleware/auth';
 import { DEMO_SESSION_COOKIE, resolveDemoSession } from './middleware/demoEnvironment';
 import type { Redis as RedisClient } from 'ioredis';
+import { getBusinessSubscriptionAccess } from './lib/businessSubscriptionPolicy';
+import { canSeeLiveLocation } from './lib/locationPrivacy';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -352,12 +354,11 @@ export function initSocket(httpServer: HttpServer, corsOrigin: string | string[]
     socket.on('join_business_tracking', async (businessId: unknown) => {
       if (!businessId || typeof businessId !== 'string') return;
       try {
-        // Verify the business has pro tier before allowing join
-        const { rows } = await inSocketDb(s, () => pool.query(
-          `SELECT tier FROM business_subscriptions WHERE business_id = $1`,
-          [businessId],
-        ));
-        const tier = rows[0]?.tier ?? 'freemium';
+        // Only a business the viewer may see (not hidden after a lapsed
+        // subscription, unless owner or admin; NB-207), and only on the pro tier.
+        const access = await inSocketDb(s, () => getBusinessSubscriptionAccess(businessId));
+        if (!canSeeLiveLocation(access, s.user)) return;
+        const tier = access?.tier ?? 'freemium';
         if (tier === 'pro') {
           socket.join(`business:${businessId}:tracking`);
         }

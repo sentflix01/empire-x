@@ -3,7 +3,9 @@
 /**
  * People in search (GET /api/search, users branch) come back with a distance
  * rounded up to 0.5 km, never the 0.1 km value or coordinates. The radius
- * filter and the distance sort still use the exact distance. People who
+ * filter and the distance sort use the distance between ~1 km grid cells
+ * (DECISIONS.md 2026-12-09, decision 4), so probing from chosen points cannot
+ * place anyone inside their cell. People who
  * turned off "appear in search", and anyone blocked either way, are left out.
  * Coordinates are negative on purpose: they once turned into a SQL "--"
  * comment and the search failed with 500.
@@ -97,13 +99,13 @@ describe('people in search', () => {
     expect(body).not.toMatch(/"distance_km":(0\.3|2\.2)\b/);
   });
 
-  it('sorts and filters by the exact distance', async () => {
+  it('sorts and filters by the distance between grid cells', async () => {
     const sorted = await request(app).get(searchPeople('&sort=distance')).set(auth(viewer));
     const ids = sorted.body.users.map((p) => p.user_id);
     expect(ids.indexOf(near.id)).toBeGreaterThanOrEqual(0);
     expect(ids.indexOf(near.id)).toBeLessThan(ids.indexOf(far.id));
 
-    // 2.22 km is outside a 2.3 km radius only if the radius used 2.5; it is inside.
+    // 2.3 km is raised to the 2.5 km step; the 2.22 km cell distance is inside.
     const within = await request(app).get(searchPeople('&radius_km=2.3')).set(auth(viewer));
     expect(within.body.users.map((p) => p.user_id)).toContain(far.id);
 
@@ -111,6 +113,36 @@ describe('people in search', () => {
     const closeIds = close.body.users.map((p) => p.user_id);
     expect(closeIds).toContain(near.id);
     expect(closeIds).not.toContain(far.id);
+  });
+
+  // Trilateration regression (NB-006): three probe positions and any radius
+  // give the same answer wherever the person is inside their grid cell.
+  it('lets three probe positions learn nothing below the grid cell', async () => {
+    const probes = [[-54.4, -3.35], [-54.43, -3.33], [-54.4151, -3.3712]];
+    const observe = async () => {
+      const seen = [];
+      for (const [lat, lon] of probes) {
+        for (const radius of ['0.01', '1', '1.5', '2', '3']) {
+          const res = await request(app)
+            .get(`/api/search?q=${NAME}&type=users&lat=${lat}&lon=${lon}&limit=50&sort=distance&radius_km=${radius}`)
+            .set(auth(viewer));
+          expect(res.status).toBe(200);
+          const person = res.body.users.find((p) => p.user_id === far.id);
+          seen.push(person ? person.distance_km : 'out');
+        }
+      }
+      return seen;
+    };
+    try {
+      await placeAt(far.id, { lat: '-54.4150100', lon: '-3.3450100' });
+      const cornerA = await observe();
+      await placeAt(far.id, { lat: '-54.4249900', lon: '-3.3549900' });
+      const cornerB = await observe();
+      expect(cornerB).toEqual(cornerA);
+      expect(cornerA).toContain('out');
+    } finally {
+      await placeAt(far.id, FAR);
+    }
   });
 
   it('leaves out non-searchable people and both block directions, but not the viewer', async () => {

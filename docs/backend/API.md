@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-09
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -577,7 +577,9 @@ For everyone, an announcement post is hidden once its site is unpublished, expir
 
 ### GET /api/maps/nearby?lat=9.0&lon=38.75&type=all|products|businesses|people&radius=10&limit=50
 
-`lat` and `lon` are required (`400` otherwise). `radius` is in km (default 10);
+`lat` and `lon` are required (`400` otherwise). `radius` is in km (default 10
+when missing or not a positive number), rounded to a 0.5 km step, at least
+1 km (smaller values are raised to 1 km) and at most 100 km;
 `limit` is per type (default 50, at most 200). The response has one array per
 requested type: `products`, `businesses`, `people`. Products and businesses
 carry `latitude`, `longitude` and `distance_km`, protected as described in
@@ -594,7 +596,8 @@ and never with coordinates:
 
 - `distance_km` is rounded **up** to the next 0.5 km, so it means "within this
   distance". The smallest value is `0.5`, shown as "< 0.5 km". Results are
-  sorted nearest first and filtered by `radius` on the server.
+  sorted nearest first (ties by user id) and filtered by `radius` on the
+  server, both on the distance between grid cells (see Location grid below).
 - Left out: the viewer, people who turned off "appear in search"
   (`user_profiles.searchable = false`), and anyone the viewer blocked or who
   blocked the viewer — the same rules as people in `/api/search`.
@@ -605,6 +608,23 @@ See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
 
 Active products matching `q` (2–120 characters) within `radius_km`, plus the
 businesses that sell them: `{ businesses, geo_products, products_matched, total_matches }`.
+`radius_km` must be greater than 0 and at most 100 (`400` otherwise); it is
+rounded to a 0.5 km step and raised to at least 1 km.
+
+### Location grid (trilateration protection)
+
+Every distance used for a radius filter or a nearest-first order of **people,
+products and businesses whose street address is private** is computed between
+grid cells: both the viewer's point and the target's pin are snapped to a
+0.01° grid (about 1.1 km) before the distance is calculated, on `/api/maps/*`,
+`/api/search` and `/api/feed/businesses`. Repeating a query from chosen points
+therefore cannot place anyone more precisely than their cell, and two viewer
+points in the same cell get identical answers. There is no random jitter.
+Radii are at least 1 km, in 0.5 km steps. A business that made its street
+address public keeps the exact distance (it already shows the exact pin).
+Shown distances are still rounded up to 0.5 km. See
+`backend/lib/locationPrivacy.ts` and
+[DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-09, decision 4).
 
 ## Business location (map pin)
 
@@ -630,7 +650,7 @@ address is public").
 The Business feed, merged and ordered on the server. Optional auth.
 - Same visibility as `/api/showrooms` and `/api/businesses`: real/demo, paid plan, unexpired sites, guests see public businesses only. A business with its own published site appears once, as the site: linked by `business_id`, or with the same name. (A second card would show the business profile's template sample sections instead of the site the owner keeps up to date.)
 - `sort=nearest` needs `lat` and `lon` (`400` otherwise): businesses with a map pin by distance, then those without a pin, newest first. `sort=recent` (default): newest first.
-- `radius_km` (with `sort=nearest`, 1–100, chosen by the viewer): only businesses whose pin is within that distance; businesses without a pin drop out. Values outside 0 < x ≤ 100 give `400`. Without it, nearest first has no distance limit.
+- `radius_km` (with `sort=nearest`, 1–100, chosen by the viewer): only businesses whose pin is within that distance; businesses without a pin drop out. Values outside 0 < x ≤ 100 give `400`; others are rounded to a 0.5 km step and raised to at least 1 km. Without it, nearest first has no distance limit. A business with a private street address is measured between grid cells (see Location grid); ties keep the newest first.
 - `limit` 1–30 (default 20). `next_offset` is `null` on the last page.
 
 Response:
@@ -751,9 +771,9 @@ The hotel answers with `POST /api/direct-orders/:id/set-price` (`unit_price` per
 Optional auth. `q` needs at least 2 characters.
 - `type`: `all` (default), `users`, `products`, `showrooms`, `businesses`, `posts`. Unknown values mean `all`.
 - `sort`: `relevance` (default), `recent`, `distance`, `price_asc`, `price_desc`. Unknown values mean `relevance`.
-- With `lat`/`lon`, `sort=distance` puts the nearest first and `radius_km` (0–200; anything else is ignored) keeps results within that distance. Businesses and sites use the business's map pin; products and people their own location.
+- With `lat`/`lon`, `sort=distance` puts the nearest first (ties by id) and `radius_km` (greater than 0 and at most 200; anything else is ignored; rounded to a 0.5 km step and raised to at least 1 km) keeps results within that distance. Businesses and sites use the business's map pin; products and people their own location.
 - `businesses` finds businesses on a paid plan by name, category or description (guests: public businesses only), returning `id, owner_id, business_name, business_category, business_description, business_logo_url, created_at, distance_km`.
-- Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the exact distance on the server; the rounding only applies to what is sent.
+- Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the distance between grid cells (see Location grid under Maps), exact only for a business or site whose street address is public.
 - `lat` (−90 to 90) and `lon` (−180 to 180) may be negative or 0; values out of range are ignored. They and `radius_km` are bound as query parameters.
 - **People** (`users`) also get `distance_approx: true` when they have a distance. Left out: people who turned off "appear in search" (the viewer still finds their own profile) and anyone the viewer blocked or who blocked the viewer. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
 - Guests get no people or posts, and no private businesses.
