@@ -689,10 +689,13 @@ router.post('/conversations/:convId/attachments', requireAuth, sendLimiter, acce
 router.get('/messages/:id/media', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
-    const { rows: [msg] } = await pool.query('SELECT id, conversation_id, type, content FROM messages WHERE id=$1', [req.params.id]);
+    const { rows: [msg] } = await pool.query('SELECT id, conversation_id, type, content, removed_at FROM messages WHERE id=$1', [req.params.id]);
     const conv = msg ? await getConversation(String(msg.conversation_id)) : null;
     const role = conv ? await memberRole(conv, String(req.user!.id)) : null;
     if (!msg || !conv || (!role && !isAdmin(req))) { apiError.notFound(res, 'Message not found'); return; }
+    // A message a moderator hid (removed_at, migrate100) is gone for members, as in
+    // the rest of this file; a site admin still gets a 60-second link to review it.
+    if (msg.removed_at && !isAdmin(req)) { apiError.notFound(res, 'Message not found'); return; }
     if (role) {
       // The same visibility as the message list: nothing for a message this member hid or cleared.
       const { rows: visible } = await pool.query(
@@ -703,7 +706,8 @@ router.get('/messages/:id/media', requireAuth, async (req: Request, res: Respons
       );
       if (!visible.length) { apiError.notFound(res, 'Message not found'); return; }
     }
-    const signed = await signOneMessageMedia(msg as Record<string, unknown>, role ? CHAT_PHOTO_LINK_SECONDS : MODERATOR_PHOTO_LINK_SECONDS);
+    const { removed_at: removedAt, ...media } = msg as Record<string, unknown>;
+    const signed = await signOneMessageMedia(media, role && !removedAt ? CHAT_PHOTO_LINK_SECONDS : MODERATOR_PHOTO_LINK_SECONDS);
     if (!signed.media_expires_at) { apiError.notFound(res, 'This message has no stored photo'); return; }
     res.set('Cache-Control', 'private, no-store');
     res.json({ url: signed.content, expires_at: signed.media_expires_at });

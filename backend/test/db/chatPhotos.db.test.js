@@ -150,4 +150,16 @@ describe('sending and reading a chat photo', () => {
     // Alice still sees it.
     expect((await api('get', `/messages/${message.id}/media`, users.alice)).status).toBe(200);
   });
+
+  it('gives members no link once a moderator hid the message; an admin still gets 60 s to review it', async () => {
+    await pool.query("UPDATE messages SET removed_at=NOW(), removal_reason='test' WHERE id=$1", [message.id]);
+    try {
+      expect((await api('get', `/messages/${message.id}/media`, users.alice)).status).toBe(404);
+      const admin = await api('get', `/messages/${message.id}/media`, users.admin);
+      expect(admin.status).toBe(200);
+      expect(ttlOf(admin.body.url)).toBeLessThanOrEqual(60);
+    } finally {
+      await pool.query('UPDATE messages SET removed_at=NULL, removal_reason=NULL WHERE id=$1', [message.id]);
+    }
+  });
 });
