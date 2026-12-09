@@ -245,6 +245,7 @@ Set at: Vercel → nodbusiness project → Settings → Environment Variables
 | Variable | Value | Environment | Required | Notes |
 |---|---|---|---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | `https://nodbusiness-backend-9psf.onrender.com` | All | ✅ Yes | Backend API URL. Baked into JS bundle at build time. Must redeploy after changing. |
+| `NEXT_PUBLIC_IMAGE_HOSTS` | `media.example.com` | All | No | Extra https hosts the Next.js image optimizer may fetch (comma-separated), e.g. an R2 custom domain. `*.r2.dev`, Supabase Storage public objects and the API host are built in (`lib/imageHosts.ts`, audit NB-058); other hosts render unoptimized. Baked in at build time. |
 | `NEXT_PUBLIC_APP_URL` | `https://nodbusiness.vercel.app` | Production | ✅ Yes | Public app URL for SEO metadata. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<project-number>-...apps.googleusercontent.com` | All | ✅ Yes | Same active Web client ID as backend; embedded at frontend build time and used to open Google's OAuth flow. |
 | `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. Must be a full DSN (`https://<key>@<host>/<project id>`); a malformed value now turns error tracking off instead of logging "Invalid Sentry Dsn". Surrounding quotes are removed. |
