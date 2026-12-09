@@ -128,19 +128,19 @@ Seed Round • $500K • $4M Cap SAFE
 **Phase 1 (Months 0-12): Business-Led Organic Growth**
 - Every showroom = 50+ organic signups (customers follow business)
 - "First 500 Free" Pro plan → referral program → viral coefficient >1.4
-- Target: 10K MAU, 500 paid, $25K MRR
+- Target: 10K MAU, 500 paid; MRR target [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029]
 
 **Phase 2 (Months 12-24): Marketplace + Paid Acquisition**
 - Template marketplace launch (AI-priced, quality-adjusted share)
 - Content SEO, paid social (lookalike from purchasers)
 - Agency partner channel (20% rev share)
-- Target: 100K MAU, 5K paid, $125K MRR
+- Target: 100K MAU, 5K paid; MRR target [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029]
 
 **Phase 3 (Months 24-36): Multi-Country + Enterprise**
 - Kenya, Nigeria, Ghana, South Africa (local payment integrations not built)
 - Developer platform (templates, widgets, integrations) — roadmap
 - Enterprise API, SSO, SLA
-- Target: 500K MAU, 25K paid, $500K MRR
+- Target: 500K MAU, 25K paid; MRR target [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029]
 
 ---
 
@@ -206,9 +206,11 @@ Seed Round • $500K • $4M Cap SAFE
 
 | Year | MAU | Paying Businesses | ARR | Gross Margin |
 |------|-----|-------------------|-----|--------------|
-| **Year 1** | 10K | 500 | $300K | 72% |
-| **Year 2** | 50K | 2,500 | $1.5M | 78% |
-| **Year 3** | 200K | 10,000 | $6M | 83% |
+| **Year 1** | 10K | 500 | [removed 2026-12-09 — NB-028] | [removed 2026-12-09 — NB-028] |
+| **Year 2** | 50K | 2,500 | [removed 2026-12-09 — NB-028] | [removed 2026-12-09 — NB-028] |
+| **Year 3** | 200K | 10,000 | [removed 2026-12-09 — NB-028] | [removed 2026-12-09 — NB-028] |
+
+> **[removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029].** At the live prices (ETB 100 / 500 / 1,000 a month; USD 1 / 5 / 10 outside Ethiopia, `backend/lib/subscriptionPlans.ts`) the revenue figures that stood here were impossible: 500 paying businesses at "$25,000 MRR" needs $50 per business per month. No replacement figures are given until the owner rebuilds the model at the live prices.
 
 **Path to $10M ARR by Year 5:** a goal, not yet evidenced. The table above predates the 2026-10-16 pricing and is pending the owner's rebuild.
 
@@ -221,7 +223,7 @@ Seed Round • $500K • $4M Cap SAFE
 | **Raising** | $500,000 |
 | **Structure** | SAFE with $4M valuation cap (or priced equity) |
 | **Use of Funds** | Engineering 40% • Growth 30% • Operations 15% • Buffer 15% |
-| **Milestones** | 10K MAU → 500 paid → $25K MRR → Series A ready |
+| **Milestones** | 10K MAU → 500 paid → MRR target [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029] → Series A ready |
 
 ---
 

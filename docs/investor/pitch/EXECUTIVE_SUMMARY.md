@@ -117,11 +117,13 @@ Phase 2: Grow paid subscriptions (paid plans are already live). A developer temp
 
 | Year | MAU | Paying Businesses | ARR |
 |------|-----|-------------------|-----|
-| Year 1 | 10,000 | 500 | $300,000 |
-| Year 2 | 50,000 | 2,500 | $1,500,000 |
-| Year 3 | 200,000 | 10,000 | $6,000,000 |
+| Year 1 | 10,000 | 500 | [removed 2026-12-09 — NB-028] |
+| Year 2 | 50,000 | 2,500 | [removed 2026-12-09 — NB-028] |
+| Year 3 | 200,000 | 10,000 | [removed 2026-12-09 — NB-028] |
 
-Gross margin: 82%+ | LTV:CAC: 23:1 | Payback period: 1.2 months
+> **[removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029].** At the live prices (ETB 100 / 500 / 1,000 a month; USD 1 / 5 / 10 outside Ethiopia, `backend/lib/subscriptionPlans.ts`) the revenue figures that stood here were impossible: 500 paying businesses at "$25,000 MRR" needs $50 per business per month. No replacement figures are given until the owner rebuilds the model at the live prices.
+
+Gross margin, LTV:CAC and payback: [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029]
 
 ---
 
@@ -132,7 +134,7 @@ Gross margin: 82%+ | LTV:CAC: 23:1 | Payback period: 1.2 months
 **Structure:** SAFE with $4M cap (or priced round)
 **Use of funds:** Engineering (40%), Growth (30%), Operations (15%), Buffer (15%)
 
-Milestones: 10,000 MAU → 500 paying businesses → $25,000 MRR → Series A ready
+Milestones: 10,000 MAU → 500 paying businesses → MRR target [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029] → Series A ready
 
 ---
 
