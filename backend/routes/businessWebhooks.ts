@@ -7,6 +7,9 @@
  *   PUT    /api/business-webhooks/:id       — update webhook
  *   DELETE /api/business-webhooks/:id       — delete webhook
  *
+ * Not built yet: nothing sends webhooks or accepts API keys. Create (and
+ * webhook update) are off behind the business_integrations flag, default off.
+ *
  * Security:
  *   - HMAC-SHA256 signing for payload verification
  *   - Secret generated server-side, never exposed after creation
@@ -25,10 +28,19 @@ import pool from '../db/pool';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import { checkTierLimit } from '../middleware/tierLimit';
+import { requireFeatureFlag } from '../middleware/featureFlag';
 import { queueWebhookDelivery, queueUsageRecalc } from '../lib/queue';
 import { validateUrl } from '../services/ssrfValidator';
 
 const router = Router();
+
+// Creating or changing integrations is off until they are built (flag
+// business_integrations, default off; DECISIONS 2026-12-09 App batch,
+// decision 6). Listing and revoking stay open so existing rows can be removed.
+const integrationsFlag = requireFeatureFlag(
+  'business_integrations',
+  'Business webhooks and API keys are coming soon and are not available yet',
+);
 
 // ── HMAC Helpers ────────────────────────────────────────────────────────────────
 
@@ -83,7 +95,7 @@ router.get('/', requireAuth, checkTierLimit('webhooks'), async (req: Request, re
  * Body: { url: string, events: string[] }
  * Returns: { id, url, events, is_enabled, secret (only once), created_at }
  */
-router.post('/', requireAuth, checkTierLimit('webhooks'), async (req: Request, res: Response) => {
+router.post('/', requireAuth, integrationsFlag, checkTierLimit('webhooks'), async (req: Request, res: Response) => {
   try {
     const businessId = (req as Request & { businessId?: string }).businessId!;
     const { url, events } = req.body as { url?: string; events?: string[] };
@@ -138,7 +150,7 @@ router.post('/', requireAuth, checkTierLimit('webhooks'), async (req: Request, r
  * Requires: ownership (auth + business_id match)
  * Body: { url?, events?, is_enabled? }
  */
-router.put('/:id', requireAuth, async (req: Request, res: Response) => {
+router.put('/:id', requireAuth, integrationsFlag, async (req: Request, res: Response) => {
   try {
     const ownerId = req.user!.id;
     const webhookId = req.params.id;

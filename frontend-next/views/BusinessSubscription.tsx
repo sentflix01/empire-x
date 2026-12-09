@@ -13,7 +13,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CheckCircle2, Loader2, Package, HardDrive, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, Package, HardDrive, AlertTriangle, X } from 'lucide-react';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -56,6 +56,8 @@ interface Plan {
   /** Test keys per currency: the page then lists the providers' test details. */
   testMode?: Record<BillingCurrency, boolean>;
   features: string[];
+  /** Planned features not included in the price yet (shown apart from `features`). */
+  comingSoon?: string[];
   limits?: { maxProducts: number; maxStorageGB: number; maxShowrooms: number };
 }
 
@@ -432,6 +434,14 @@ function BusinessSubscription() {
               <ul className="space-y-1.5 text-sm text-muted-foreground">
                 {plan.features.map(feature => <li key={feature} className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />{feature}</li>)}
               </ul>
+              {(plan.comingSoon?.length ?? 0) > 0 && (
+                <div className="mt-3 border-t border-border/50 pt-3">
+                  <p className="text-xs font-semibold text-muted-foreground">{t('billing.comingSoon')}</p>
+                  <ul className="mt-1.5 space-y-1 text-sm text-muted-foreground" aria-label={t('billing.comingSoon')}>
+                    {plan.comingSoon?.map(feature => <li key={feature} className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />{feature}</li>)}
+                  </ul>
+                </div>
+              )}
             </div>
           );
         })}

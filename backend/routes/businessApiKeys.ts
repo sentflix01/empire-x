@@ -6,6 +6,9 @@
  *   POST   /api/business-api-keys       — create key (requires premium+)
  *   DELETE /api/business-api-keys/:id   — revoke key
  *
+ * Not built yet: nothing sends webhooks or accepts API keys. Create (and
+ * webhook update) are off behind the business_integrations flag, default off.
+ *
  * Security:
  *   - Keys are 32-byte random hex (256 bits)
  *   - Stored as SHA-256 hash (key_hash) — plaintext never stored
@@ -25,8 +28,17 @@ import pool from '../db/pool';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import { checkTierLimit } from '../middleware/tierLimit';
+import { requireFeatureFlag } from '../middleware/featureFlag';
 
 const router = Router();
+
+// Creating or changing integrations is off until they are built (flag
+// business_integrations, default off; DECISIONS 2026-12-09 App batch,
+// decision 6). Listing and revoking stay open so existing rows can be removed.
+const integrationsFlag = requireFeatureFlag(
+  'business_integrations',
+  'Business webhooks and API keys are coming soon and are not available yet',
+);
 
 // ── Helper: get business_id for authenticated user ─────────────────────────────
 async function getBusinessId(userId: string): Promise<string | null> {
@@ -65,7 +77,7 @@ router.get('/', requireAuth, checkTierLimit('api_keys'), async (req: Request, re
  * The plaintext key is returned ONLY ONCE in the creation response.
  * The key_hash (SHA-256) is stored; plaintext is NEVER stored.
  */
-router.post('/', requireAuth, checkTierLimit('api_keys'), async (req: Request, res: Response) => {
+router.post('/', requireAuth, integrationsFlag, checkTierLimit('api_keys'), async (req: Request, res: Response) => {
   try {
     const businessId = (req as Request & { businessId?: string }).businessId!;
     const { name } = req.body as { name?: string };
