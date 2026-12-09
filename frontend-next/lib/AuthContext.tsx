@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
-import client, { clearToken, ensureFreshToken, getAccessToken, DEMO_ENDED_EVENT, SESSION_EXPIRED_EVENT } from '@/lib/api/client';
+import client, { clearToken, ensureFreshToken, getAccessToken, AGE_GATE_EVENT, DEMO_ENDED_EVENT, SESSION_EXPIRED_EVENT } from '@/lib/api/client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
 import { setSentryUser } from '@/lib/sentry';
 
@@ -28,6 +28,10 @@ export interface AuthUser {
   avatar_url?: string | null;
   /** Cover photo — included in /api/auth/me to avoid a separate API round-trip. */
   cover_url?: string | null;
+  /** The account was made before the age check and must confirm a date of birth (decision 2026-12-09). */
+  needs_age_confirmation?: boolean;
+  /** The date of birth given showed the person is under 18: only export and deletion remain. */
+  age_restricted?: boolean;
   [key: string]: unknown;
 }
 
@@ -173,6 +177,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
     window.addEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onSessionExpired);
+  }, []);
+
+  // The API said this account must confirm its age, or is restricted as under
+  // 18 (api/client.ts). Reload the account so the age screen takes over.
+  useEffect(() => {
+    // Many requests can be refused at once; one reload answers them all.
+    let reloading = false;
+    const onAgeGate = () => {
+      if (reloading) return;
+      reloading = true;
+      void client.get('/api/auth/me')
+        .then((res) => { setUser(res.data as AuthUser); setIsAuth(true); })
+        .catch(() => { /* the next request reports the real problem */ })
+        .finally(() => { reloading = false; });
+    };
+    window.addEventListener(AGE_GATE_EVENT, onAgeGate);
+    return () => window.removeEventListener(AGE_GATE_EVENT, onAgeGate);
   }, []);
 
   const logout = (redirectTo?: string) => {

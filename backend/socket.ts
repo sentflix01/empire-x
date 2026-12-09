@@ -29,6 +29,8 @@ interface SocketUser {
   role: string;
   is_banned?: boolean;
   is_demo: boolean;
+  /** Real account with no confirmed age yet (decision 2026-12-09): no live channel until confirmed. */
+  needs_age_confirmation?: boolean;
 }
 
 interface AuthenticatedSocket extends Socket {
@@ -79,7 +81,9 @@ async function getSocketUser(userId: string): Promise<SocketUser | null> {
   if (cached && Date.now() < cached.expiresAt) return cached.user;
 
   const { rows } = await pool.query<SocketUser>(
-    'SELECT id, email, full_name, role, is_banned, (is_demo OR is_seed) AS is_demo FROM users WHERE id = $1',
+    `SELECT id, email, full_name, role, is_banned, (is_demo OR is_seed) AS is_demo,
+            (age_confirmed_at IS NULL AND NOT (is_demo OR is_seed)) AS needs_age_confirmation
+       FROM users WHERE id = $1`,
     [userId],
   );
   if (!rows.length) return null;
@@ -279,6 +283,7 @@ export function initSocket(httpServer: HttpServer, corsOrigin: string | string[]
       const user = await inSocketDb(s, () => getSocketUser(payload.sub as string));
       if (!user) return next(new Error('User not found'));
       if (user.is_banned) return next(new Error('Account suspended'));
+      if (user.needs_age_confirmation && !demo) return next(new Error('Age confirmation required'));
 
       s.user = user;
       next();
@@ -452,6 +457,11 @@ export function emitNotification(userId: string, notification: Record<string, un
  * The `user:{userId}` room is joined by every socket belonging to that user on
  * connect, so emitting `force_disconnect` there reaches all their tabs/devices.
  */
+/** Drop a cached socket user so the next handshake reads the account again (e.g. after age confirmation). */
+export function evictSocketUser(userId: string): void {
+  socketUserCache.delete(userId);
+}
+
 export function forceDisconnectUser(userId: string): void {
   if (!ioInstance) return;
   ioInstance.to(`user:${userId}`).emit('force_disconnect', { reason: 'account_suspended' });
@@ -526,6 +536,7 @@ module.exports = {
   emitNotification,
   emitToUser,
   forceDisconnectUser,
+  evictSocketUser,
   removeUserFromConversationRoom,
   emitMembersChanged,
   invalidateFollowerCache,

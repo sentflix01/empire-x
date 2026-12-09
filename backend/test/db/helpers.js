@@ -7,11 +7,16 @@ const pool = require('../../db/poolJsShim.cjs');
 
 const tag = () => crypto.randomBytes(4).toString('hex');
 
-async function createUser({ demo = false } = {}) {
+/**
+ * A verified test account. Its age is confirmed (minimum-age gate, migrate99)
+ * unless `ageConfirmed: false` makes it an account from before the age check.
+ */
+async function createUser({ demo = false, ageConfirmed = true } = {}) {
   const t = tag();
   const { rows: [user] } = await pool.query(
-    `INSERT INTO users (email, full_name, provider, is_verified, is_demo) VALUES ($1, 'DB Test', 'local', TRUE, $2) RETURNING id, email`,
-    [`dbtest-${t}@example.test`, demo],
+    `INSERT INTO users (email, full_name, provider, is_verified, is_demo, age_confirmed_at)
+     VALUES ($1, 'DB Test', 'local', TRUE, $2, CASE WHEN $3::boolean THEN NOW() END) RETURNING id, email`,
+    [`dbtest-${t}@example.test`, demo, ageConfirmed],
   );
   await pool.query(`INSERT INTO user_profiles (user_id, display_name) VALUES ($1, 'DB Test')`, [user.id]);
   return user;

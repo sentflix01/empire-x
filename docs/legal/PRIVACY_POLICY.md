@@ -153,7 +153,11 @@ Only strictly necessary cookies; see [COOKIE_POLICY.md](COOKIE_POLICY.md).
 
 ## 11. Children
 
-18 and over only. Accounts found to belong to a child are deleted.
+18 and over only. Signup asks for a date of birth to check this. We keep only the year
+of birth, when the age was confirmed and the Terms version accepted, never the full date.
+Under 18, no account is created; an existing account whose date shows under 18 is
+restricted to downloading or deleting its data. Accounts found to belong to a child are
+deleted.
 
 ## 12. Changes
 

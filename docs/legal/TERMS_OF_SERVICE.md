@@ -49,7 +49,7 @@ By creating an account, accessing the Platform, or using any services, you agree
 ## 3. Account & Eligibility
 
 ### 3.1 Requirements
-- You must be **18+ years old** (or age of majority in your jurisdiction)
+- You must be **18+ years old** (or age of majority in your jurisdiction). We ask for your date of birth at signup and check it; under 18, no account is created
 - You must provide **accurate, complete, current** registration information
 - You are responsible for **all activity** under your Account
 - One person may not maintain **multiple free Accounts** to circumvent limits

@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **409** across **58** mounted modules · Generated: 2026-12-09
+> Endpoints: **411** across **58** mounted modules · Generated: 2026-12-09
 
 | Legend | Meaning |
 |---|---|
@@ -21,7 +21,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`admin`](#admin--admin) (20)
 - [`ai`](#ai--ai) (4)
 - [`appeals`](#appeals--appeals-against-moderation-decisions-audit-nb-012) (6)
-- [`auth`](#auth--authentication-endpoints) (23)
+- [`auth`](#auth--authentication-endpoints) (25)
 - [`businessApiKeys`](#businessapikeys--business-api-key-management) (3)
 - [`businesses`](#businesses--businesses) (14)
 - [`businessReviews`](#businessreviews--reviews-of-a-business-by-verified-customers) (5)
@@ -127,29 +127,31 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | 🌐 public | routes/auth.ts:240 |
-| `POST` | `/api/auth/verify-otp` | 🌐 public | routes/auth.ts:335 |
-| `POST` | `/api/auth/resend-otp` | 🌐 public | routes/auth.ts:427 |
-| `POST` | `/api/auth/demo` | 🌐 public | routes/auth.ts:464 |
-| `POST` | `/api/auth/demo/exit` | 🌐 public | routes/auth.ts:533 |
-| `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:553 |
-| `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:571 |
-| `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:577 |
-| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:622 |
-| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:656 |
-| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:710 |
-| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:829 |
-| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:892 |
-| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1047 |
-| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1092 |
-| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1105 |
-| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1160 |
-| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1196 |
-| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1247 |
-| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1269 |
-| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1308 |
-| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1397 |
-| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1437 |
+| `POST` | `/api/auth/register` | 🌐 public | routes/auth.ts:304 |
+| `POST` | `/api/auth/verify-otp` | 🌐 public | routes/auth.ts:405 |
+| `POST` | `/api/auth/resend-otp` | 🌐 public | routes/auth.ts:497 |
+| `POST` | `/api/auth/demo` | 🌐 public | routes/auth.ts:534 |
+| `POST` | `/api/auth/demo/exit` | 🌐 public | routes/auth.ts:603 |
+| `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:623 |
+| `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:641 |
+| `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:647 |
+| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:692 |
+| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:726 |
+| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:780 |
+| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:899 |
+| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:962 |
+| `POST` | `/api/auth/google/complete` | 🌐 public | routes/auth.ts:1138 |
+| `POST` | `/api/auth/confirm-age` | 🔒 auth | routes/auth.ts:1201 |
+| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1267 |
+| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1316 |
+| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1329 |
+| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1384 |
+| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1420 |
+| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1471 |
+| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1493 |
+| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1532 |
+| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1621 |
+| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1661 |
 
 ## businessApiKeys — Business API key management
 

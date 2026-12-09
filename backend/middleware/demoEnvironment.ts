@@ -11,7 +11,7 @@ const DEMO_TRACK1_AUDIENCE = 'nodbusiness-demo-track1';
 const DEMO_ASSET_AUDIENCE = 'nodbusiness-demo-asset';
 const DEMO_COOKIE_PATH = '/';
 const AUTH_RECOVERY_PATHS = new Set([
-  '/api/auth/login', '/api/auth/register', '/api/auth/google', '/api/auth/verify-otp',
+  '/api/auth/login', '/api/auth/register', '/api/auth/google', '/api/auth/google/complete', '/api/auth/verify-otp',
   '/api/auth/resend-otp', '/api/auth/forgot-password', '/api/auth/reset-password',
   '/api/auth/demo', '/api/auth/demo/exit', '/api/auth/refresh', '/api/auth/logout',
 ]);

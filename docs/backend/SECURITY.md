@@ -70,7 +70,15 @@ Account pre-hijacking (an attacker registering a victim's email first) is closed
   (and name) before re-sending the OTP, so the password that works after verification is the one
   chosen by whoever reads the inbox.
 - `POST /api/auth/google` requires `email_verified === true` in the ID token. Linking an existing
-  **unverified** local account clears its `password_hash` and OTP; a verified account keeps its password.
+  **unverified** local account clears its `password_hash` and OTP (and its age answer, which was the
+  pre-registrant's); a verified account keeps its password.
+
+Minimum age 18 (decision 2026-12-09 "App batch", part 1; NB-011, NB-201): both signup paths need a
+date of birth checked on the server; a new Google account is not created until
+`POST /api/auth/google/complete` passes the check. Only the birth year is stored, the date of birth
+is in the logger's redact list, and a refusal holds for 24 hours per hashed email or Google account.
+`requireAuth` answers `AGE_CONFIRMATION_REQUIRED` / `AGE_RESTRICTED` (see `docs/backend/API.md`).
+This is a self-declaration, the weakest age-assurance method: the backstop is reporting and admin action.
 
 Every protected route uses `requireAuth`. Every admin route uses `requireAuth` + `requireAdmin`.
 Socket.IO handshakes run the same access-type check plus revocation and ban checks (fail-closed).

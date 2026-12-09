@@ -348,6 +348,10 @@ export interface AuthUser {
   is_demo: boolean;
   /** Two-factor sign-in is on (audit F-017). */
   mfa_enabled?: boolean;
+  /** A real account with no confirmed age (decision 2026-12-09, minimum age 18). */
+  needs_age_confirmation?: boolean;
+  /** Banned because the date of birth given showed the person is under 18. */
+  age_restricted?: boolean;
 }
 
 // ── Express namespace augmentation ───────────────────────────────────────────
