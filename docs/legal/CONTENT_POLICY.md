@@ -11,9 +11,18 @@
 > set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
 > are the only commitments that match the product.
 
+> **Proposed resolution (2026-12-09, owner to confirm):** the user-facing rules, enforcement and
+> appeal route are the [Community Guidelines](../trust-safety/COMMUNITY_STANDARDS.md) §7–8, published in the app at
+> `/community-guidelines` and matching the code: an automatic check of post and message text,
+> human review of reports, and three actions (remove content, warn, suspend), each with a
+> notification giving the reason. Appeals are by email to nodbusinesses@gmail.com within 30 days,
+> with a 14-day reply target; there is no in-app appeal or second-appeal tier yet. Where this page
+> promises more (suspension lengths, 24–72 h SLAs, portals), treat it as the target design, not a
+> commitment to users. See `project-brain/DECISIONS.md`, 2026-12-09.
+
 > The rules that govern what is and isn't allowed on Nodbusiness.
 > This applies to all users, sellers, and business accounts.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09 — 2026-12-09: proposed resolution of the enforcement conflict added
 
 ---
 

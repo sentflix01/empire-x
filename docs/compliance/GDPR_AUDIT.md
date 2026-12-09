@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-05 (several sections and the dashboard corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026
+> **Last Updated:** 2026-12-09 (several sections and the dashboard corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: vendor table rebuilt from the code (NB-031)
 >
 > **This is a gap assessment, not an audit result.** No external or internal audit has been carried out. Earlier versions reported measured DSR response times, completed DPIAs, signed DPAs with ten vendors (five of them unused) and an appointed EU representative, none of which is evidenced in the repository. Statuses below show only what can be verified; "Not evidenced" means the owner must supply proof or do the work.
 
@@ -124,19 +124,23 @@ cited by earlier versions, does not exist).
 
 ## 7. International Transfers (Chapter V)
 
-Actual vendors, from the in-app privacy notice (`frontend-next/views/ServiceAgreement.tsx`).
-Transfer mechanisms are unconfirmed until the owner records each vendor's DPA/SCCs.
+Actual vendors: the one list is [../legal/PRIVACY_POLICY.md §4.1](../legal/PRIVACY_POLICY.md#41-service-providers-the-one-sub-processor-list)
+(rebuilt from the code on 2026-12-09, audit NB-031). Transfer mechanisms are unconfirmed until
+the owner records each vendor's DPA/SCCs.
 
 | Vendor | Use | Mechanism |
 |------------|-----------|-----------|
 | **Supabase** (EU, AWS eu-west-1 per the documented host) | Database, file storage | ⬜ Not evidenced |
 | **Render** | API hosting | ⬜ Not evidenced |
 | **Vercel** | Website hosting | ⬜ Not evidenced |
-| **Cloudflare** | Network in front of the API | ⬜ Not evidenced |
-| **Upstash** | Redis, when enabled | ⬜ Not evidenced |
+| **Upstash** | Redis cache, rate limits, queues | ⬜ Not evidenced |
+| **Cloudflare** | R2 storage and backups; Workers AI text classifier (not a proxy in front of the API) | ⬜ Not evidenced |
 | **Stripe** | USD subscription payments | ⬜ Not evidenced |
 | **Chapa** (Ethiopia) | ETB subscription payments | ⬜ Not evidenced |
-| **Google** (Gmail SMTP, Gemini, Sign-in) | Email, AI, sign-in | ⬜ Not evidenced |
+| **Resend or Google Gmail SMTP** | Email | ⬜ Not evidenced |
+| **Google** (Sign-in; Gemini if selected) | Sign-in, AI | ⬜ Not evidenced |
+| **OpenAI or Anthropic** (if selected; `AI_PROVIDER` defaults to `openai`) | AI | ⬜ Not evidenced |
+| **Telegram** | Opt-in notifications | ⬜ Not evidenced |
 | **Sentry** | Error monitoring | ⬜ Not evidenced |
 
 **Transfer Impact Assessments (TIA):** not started.

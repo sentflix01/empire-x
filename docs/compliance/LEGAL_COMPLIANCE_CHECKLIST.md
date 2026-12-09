@@ -1,7 +1,7 @@
 # Nodbusiness — Legal Compliance Checklist (compliance status register)
 
 > This document maps the platform's legal obligations by jurisdiction and feature area.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09 — 2026-12-09: placeholder contact replaced (NB-118)
 >
 > **This checklist is the single compliance status register.** Other
 > compliance documents (`GDPR_AUDIT.md`, `ETHIOPIA_DATA_PROTECTION.md`,
@@ -18,7 +18,11 @@
 
 | Law | Relevance to Nodbusiness |
 |---|---|
-| **Computer Crime Proclamation No. 958/2016** (ETHIOPIA_DATA_PROTECTION.md cites No. 1247/2021 for the same area — counsel to confirm which applies) | Governs online fraud, hacking, cyberstalking, unauthorized access |
+| **Personal Data Protection Proclamation No. 1321/2024** (added 2026-12-09; number from secondary sources, Proposed citation — counsel to confirm against the Negarit Gazeta) | Primary data protection law; cited in the in-app Privacy Policy |
+| **Computer Crime Proclamation No. 958/2016** (the 1247/2021 citation in ETHIOPIA_DATA_PROTECTION.md was unsourced and was replaced on 2026-12-09) | Governs online fraud, hacking, cyberstalking, unauthorized access |
+| **Electronic Transactions Proclamation No. 1205/2020** (added 2026-12-09) | E-commerce consumer information and electronic contracts; counsel to confirm how it relates to the 1067/2018 row below |
+| **Trade Competition and Consumers Protection Proclamation No. 813/2013** (added 2026-12-09) | Consumer protection: accurate listings, refunds (Refund Policy) |
+| **Hate Speech and Disinformation Prevention and Suppression Proclamation No. 1185/2020** (added 2026-12-09) | Social media duties; Community Guidelines |
 | **Mass Media and Freedom of Information Proclamation No. 590/2008** | User-generated content standards, platform liability |
 | **Anti-Terrorism Proclamation No. 652/2009** | Prohibited content; platform must remove terrorist content |
 | **Electronic Signature & E-Commerce Proclamation No. 1067/2018** | Validity of digital contracts, e-commerce obligations |
@@ -75,7 +79,7 @@ Applies when serving users in EU member states.
 - Register a DMCA agent with the US Copyright Office
 - Implement take-down and counter-notice process
 - Safe harbor only applies if we respond promptly to valid notices
-- **Contact:** the dmca contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
+- **Contact:** nodbusinesses@gmail.com
 
 ---
 

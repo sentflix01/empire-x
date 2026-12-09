@@ -359,7 +359,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             { key: 'account', title: 'Account', links: [['/login', 'Sign in'], ['/register', 'Create account'], ['/feed', 'Explore as guest']] },
             // Privacy is linked on its own: visitors look for it by that name (new-user audit NU-19).
             // Cookies and accessibility too: every public policy is one click from the landing page (re-audit F-064).
-            { key: 'legal', title: 'Legal', links: [['/service-agreement?tab=privacy', 'Privacy policy'], ['/service-agreement?tab=terms', 'Terms of service'], ['/service-agreement?tab=cookies', 'Cookie policy'], ['/service-agreement?tab=accessibility', 'Accessibility'], ['/service-agreement', 'Service agreement']] },
+            { key: 'legal', title: 'Legal', links: [['/service-agreement?tab=privacy', 'Privacy policy'], ['/service-agreement?tab=terms', 'Terms of service'], ['/service-agreement?tab=cookies', 'Cookie policy'], ['/community-guidelines', 'Community guidelines'], ['/service-agreement?tab=refunds', 'Refund policy'],['/service-agreement?tab=accessibility', 'Accessibility'], ['/service-agreement', 'Service agreement']] },
           ].map((col) => (
             <nav key={col.key} aria-label={tr(`footer.${col.key}`, col.title)}>
               <p className="font-semibold text-white">{tr(`footer.${col.key}`, col.title)}</p>

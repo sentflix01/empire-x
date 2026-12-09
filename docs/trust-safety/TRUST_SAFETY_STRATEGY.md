@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-09 — 2026-12-09: unregistered addresses removed (NB-119)
 
 > **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
 > routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
@@ -244,11 +244,11 @@
 
 | Resource | URL |
 |----------|-----|
-| **Community Guidelines** | nodbusiness.app/guidelines |
-| **Report Abuse** | nodbusiness.app/report |
-| **Transparency Report** | transparency.nodbusiness.app |
-| **Safety Center** | safety.nodbusiness.app |
-| **API for Researchers** | developers.nodbusiness.app/safety |
+| **Community Guidelines** | In the app at `/community-guidelines` |
+| **Report Abuse** | The Report button in the app, or nodbusinesses@gmail.com |
+| **Transparency Report** | Not published yet (no address: nodbusiness.app is not registered) |
+| **Safety Center** | Not built yet (no address: nodbusiness.app is not registered) |
+| **API for Researchers** | Not offered (no address: nodbusiness.app is not registered) |
 
 ---
 

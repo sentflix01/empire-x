@@ -121,7 +121,9 @@
         "login": "Sign in",
         "register": "Create account",
         "feed": "Explore as guest",
-        "service-agreement": "Service agreement"
+        "service-agreement": "Service agreement",
+        "community-guidelines": "Community guidelines",
+        "service-agreement-refunds": "Refund policy"
       }
     },
     "tryDemoShort": "Try demo",
@@ -1632,7 +1634,8 @@
     "detailsPlaceholder": "Anything else we should know? (optional)",
     "details": "More details",
     "sending": "Sending…",
-    "send": "Send report"
+    "send": "Send report",
+    "guidelinesLink": "Read the Community Guidelines"
   },
   "editPost": {
     "chooseImage": "Choose an image file.",

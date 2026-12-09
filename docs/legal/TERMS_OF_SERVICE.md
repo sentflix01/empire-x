@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-05 (Sections 2 and 4.1–4.2 aligned with `backend/lib/subscriptionPlans.ts` and the 2026-10-16 platform model; other sections still need the same review, and counsel must approve before publication)
+> **Last Updated:** 2026-12-09 (§8.3 enforcement and appeals, §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
 
 ---
 
@@ -176,9 +176,12 @@ table must be corrected. Each subscription covers one Business profile.
 - **Data handling:** Comply with privacy laws, delete on request
 
 ### 8.3 Enforcement
-- **Warnings** → **Temporary suspension** → **Permanent termination**
-- **Appeals:** Via support within 30 days
-- **No refund** for terminated paid Accounts (pro-rata at our discretion)
+The rules in detail are the [Community Guidelines](../trust-safety/COMMUNITY_STANDARDS.md),
+published in the app at `/community-guidelines`.
+- **Automatic check** of post and message text when sent; clear spam can be blocked, doubtful content goes to a person
+- **Actions** (decided by a person, `backend/lib/moderation.ts`): remove content, warn, suspend the account (no sign-in until lifted). Each comes with a notification giving the reason
+- **Appeals:** email nodbusinesses@gmail.com, subject "Appeal", within 30 days; reviewed again by a person, reply target 14 days. No in-app appeal form exists yet (Proposed, owner to confirm)
+- **Refunds after termination:** see the Refund Policy (a breach of these Terms is not refunded; a closure without a breach is refunded pro rata)
 
 ---
 
@@ -197,13 +200,9 @@ table must be corrected. Each subscription covers one Business profile.
 - **Restriction/Objection:** Opt-out flags in dashboard
 
 ### 9.3 Data Retention
-| Data Type | Retention |
-|-----------|-----------|
-| **Account/Profile** | Account lifetime + 90 days |
-| **Financial/Transactions** | 7 years (legal) |
-| **Messages/Chat** | Until deleted by the sender or an admin |
-| **Analytics/Logs** | 2 years |
-| **Backups** | 30 days rolling |
+One schedule only: [Privacy Policy §9](PRIVACY_POLICY.md#9-retention-schedule-the-one-schedule),
+shown in the app's Privacy Policy tab. (The table that stood here — account + 90 days,
+7 years, 2 years, 30-day backups — contradicted the code and was removed on 2026-12-09.)
 
 ---
 
@@ -276,24 +275,27 @@ You **indemnify and hold harmless** Nodbusiness from claims arising from:
 ### 13.4 Effect of Termination
 - **Access revoked** immediately (paid) or end of period (cancelled)
 - **Data export** available 30 days
-- **Wallet balances** refunded per withdrawal process
+- **Legacy wallet balances** can still be withdrawn (the wallet takes no new funds since 2026-10-16)
 - **Surviving clauses:** IP, indemnification, liability limits, confidentiality, governing law
 
 ---
 
 ## 14. Governing Law & Disputes
 
+> **Proposed (owner to confirm), 2026-12-09:** this section now matches the published
+> in-app Terms. The earlier draft (Ethiopia / Kenya / Nigeria / England & Wales by user
+> location, then ICC mediation and ICC arbitration) is in git history
+> (`git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`) and is listed as a rejected option
+> in the decision entry.
+
 ### 14.1 Governing Law
-- **Ethiopia:** For users/entities in Ethiopia
-- **Kenya:** For users/entities in Kenya
-- **Nigeria:** For users/entities in Nigeria
-- **England & Wales:** For all other users (neutral venue)
+These Terms are governed by the laws of Ethiopia. If you are a consumer, you keep the
+protection of the mandatory consumer laws of the country where you live.
 
 ### 14.2 Dispute Resolution
-1. **Good faith negotiation** (30 days)
-2. **Mediation** (ICC Mediation Rules, Addis Ababa seat)
-3. **Arbitration** (ICC Rules, 1 arbitrator, English language)
-4. **Court:** Only for injunctive relief, IP enforcement
+1. **Contact us first:** nodbusinesses@gmail.com; we try to resolve it within 30 days
+2. **Courts:** disputes go to the courts of Addis Ababa, Ethiopia, without prejudice to a
+   consumer's right to sue in the courts of their own country where the law gives it
 
 ---
 

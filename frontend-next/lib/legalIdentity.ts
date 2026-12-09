@@ -12,7 +12,28 @@ export const LEGAL_ADDRESS = 'Addis Ababa, Ethiopia';
 export const LEGAL_REGISTRATION = 'Business registration pending';
 /** The one inbox the team reads, for privacy, legal, seller and support requests. */
 export const CONTACT_EMAIL = 'nodbusinesses@gmail.com';
-export const POLICIES_UPDATED = 'October 2026';
+/** Date of the newest change to any published policy (shown on settings pages). */
+export const POLICIES_UPDATED = '9 December 2026';
+
+/**
+ * When each published policy last changed. Show the one for the page the reader
+ * is on, and update it in the same change as the text (decision 2026-12-09
+ * "Legal texts and community guidelines aligned with the code").
+ */
+export const POLICY_DATES = {
+  terms: '9 December 2026',
+  privacy: '9 December 2026',
+  cookies: '9 December 2026',
+  seller: '9 December 2026',
+  refunds: '9 December 2026',
+  guidelines: '9 December 2026',
+  accessibility: '7 November 2026',
+} as const;
+
+/** Days a person has to contest a moderation decision by email. */
+export const APPEAL_WINDOW_DAYS = 30;
+/** Days within which we aim to answer an appeal. A target, not a guarantee. */
+export const APPEAL_REPLY_DAYS = 14;
 
 export const mailto = (subject?: string) =>
   `mailto:${CONTACT_EMAIL}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;

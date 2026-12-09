@@ -3,7 +3,7 @@
 > **Classification:** Public policy (draft until published)
 > **Version:** 1.0
 > **Effective Date:** to be set on publication (owner action; the earlier "October 2026" was never confirmed)
-> **Last Updated:** 2026-12-05 (cookie list rebuilt from the code)
+> **Last Updated:** 2026-12-09 (in-app Cookie tab now shows this table, audit NB-123; §7 no longer points to a cookie settings page or "Clear All Data" button that do not exist). A lawyer should review it before the production clone launches.
 
 ---
 
@@ -99,8 +99,8 @@ settings page in the app.
 
 | Right | Cookies |
 |-------|---------|
-| **Withdraw Consent** | Anytime via dashboard → Privacy → Cookies |
-| **Delete Cookies** | Browser settings → Clear site data; or our "Clear All Data" button |
+| **Withdraw Consent** | Not needed: only strictly necessary cookies are set, so none rely on consent |
+| **Delete Cookies** | Browser settings → Clear site data (clearing `refresh_token` signs you out) |
 | **Block Cookies** | Browser settings (may break Essential functions) |
 | **Access Logs** | Request via nodbusinesses@gmail.com |
 
@@ -129,6 +129,7 @@ Addis Ababa, Ethiopia
 |---------|------|---------|
 | 1.0 | October 2026 | Initial release |
 | 1.1 | 2026-12-05 | Cookie list rebuilt from the code; consent-banner claims removed (draft, pending counsel review) |
+| 1.2 | 2026-12-09 | Published in the app's Cookie tab with the same table (the tab listed `access_token` and `_vercel_jwt`); §7 corrected |
 
 ---
 

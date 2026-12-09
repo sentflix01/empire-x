@@ -4,7 +4,7 @@
 > **Version:** 1.0
 > **Assessment Date:** August 2026
 > **Next Review:** February 2027
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09 — 2026-12-09: unregistered status-page address removed (NB-119)
 >
 > **Status: NOT ASSESSED.** No SAQ-A has been completed or signed. Status
 > lives in [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md).
@@ -206,7 +206,7 @@ ORDER CREATED (order_id, amount, status, payment_method_type)
 | **12.4** | Scope | All systems, personnel, vendors | Policy scope section |
 | **12.5** | Incident response | Runbooks, PagerDuty, 15-min SEV-1 | `runbooks/`, PagerDuty |
 | **12.5.1** | Roles | IC, Scribe, Comms, Legal | Runbook |
-| **12.5.2** | Communication | Slack #incidents, status page | Slack, status.nodbusiness.app |
+| **12.5.2** | Communication | Slack #incidents, status page | Slack; no public status page (status.nodbusiness.app is not registered) |
 | **12.6** | Security awareness | Annual training, phishing sim | HRIS, KnowBe4 |
 | **12.7** | Screening | Background checks (senior) | HR process |
 | **12.8** | Vendor management | DPA, SCCs, annual review | Vendor register |

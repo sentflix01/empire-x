@@ -1,6 +1,6 @@
 # Nodbusiness — Fraud Prevention Playbook
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09 — 2026-12-09: placeholder contact replaced (NB-118)
 
 > **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
 > routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
@@ -313,4 +313,4 @@ Track these metrics weekly:
 
 *Owner: CEO / Head of T&S (Phase 1), Dedicated Fraud team (Phase 2+)*
 *Review cycle: Monthly metrics review; policy updated quarterly*
-*Fraud incidents: the fraud contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*
+*Fraud incidents: nodbusinesses@gmail.com*
