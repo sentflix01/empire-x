@@ -511,6 +511,20 @@ Returns a short-lived signed URL, `{ "url": "..." }`, for the buyer (by link) or
 Businesses and profiles expose only the contact fields listed in `public_contact_fields`.
 `businesses.pickup_address` is shown to a buyer only after they place an order.
 
+### POST /api/businesses · PUT /api/businesses/:id — writable fields
+Only these fields are written (audit NB-038): `business_name`,
+`business_category`, `business_main_category`, `business_subcategory`,
+`business_type`, `business_template`, `business_description`,
+`business_logo_url`, `business_cover_url`, `business_sections`,
+`business_theme_color`, `business_contact_email`, `business_contact_phone`,
+`business_address`, `business_hours`, `pickup_address`,
+`public_contact_fields`, `visibility`, `latitude`, `longitude`.
+`id`, `owner_id`, `created_at` and `updated_at` are ignored (the owner is
+always the caller). Any other key, including the server-managed
+`average_rating`, `review_count` and `legacy_migrated_at`, answers
+`422 VALIDATION_ERROR` with one `fields` entry per rejected key, and nothing
+is saved.
+
 ---
 
 ## Business visibility and guest access
