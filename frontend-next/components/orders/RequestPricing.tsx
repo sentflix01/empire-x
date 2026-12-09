@@ -12,7 +12,9 @@ interface Props {
     /** Room bookings: the per-night price the guest saw, and the stay length. */
     unit_price?: number | string | null; nights?: number | null;
     /** 'tour' is priced per person, 'rental' per day, 'room' per night. */
-    product_type?: string | null };
+    product_type?: string | null;
+    /** Education: on a class's waiting list (no place held yet). */
+    waitlisted?: boolean | null };
   onUpdated: (order: Record<string, unknown>) => void;
 }
 
@@ -28,9 +30,14 @@ export default function RequestPricing({ order, onUpdated }: Props) {
   const isTour = order.product_type === 'tour';
   // A job application has no price (Professional Services audit F-005): contact the person, or close it.
   const isApplication = order.product_type === 'application';
+  // A school application has no price either (Education audit F-004): offer a place, or say none is available.
+  const isAdmission = order.product_type === 'admission';
+  // A class enrolment is confirmed at the class's price (Education audit F-002); the waiting list first needs a place.
+  const isEnrolment = order.product_type === 'enrolment';
+  const waitlisted = isEnrolment && !!order.waitlisted;
   const perUnit = isTour ? 'person' : order.product_type === 'rental' ? 'day' : isStay ? 'night' : null;
-  const [price, setPrice] = useState(perUnit && Number(order.unit_price) > 0 ? String(Number(order.unit_price)) : '');
-  const [busy, setBusy] = useState<'price' | 'decline' | null>(null);
+  const [price, setPrice] = useState((perUnit || isEnrolment) && Number(order.unit_price) > 0 ? String(Number(order.unit_price)) : '');
+  const [busy, setBusy] = useState<'price' | 'decline' | 'offer' | null>(null);
   const [needsAccount, setNeedsAccount] = useState(false);
   const unit = Number(price);
   const valid = Number.isFinite(unit) && unit > 0;
@@ -59,13 +66,54 @@ export default function RequestPricing({ order, onUpdated }: Props) {
     try {
       const { data } = await client.post(`/api/direct-orders/${order.id}/decline-request`, {});
       onUpdated(data.order);
-      toast.success(isApplication ? 'Marked as not taken forward. The applicant has been told.' : 'Request declined. The buyer has been told.');
+      toast.success(isAdmission ? 'Marked as no place offered. The parent has been told.' : isApplication ? 'Marked as not taken forward. The applicant has been told.' : 'Request declined. The buyer has been told.');
     } catch (err) {
       toast.error(apiErrorMessage(err, 'Could not decline the request'));
     } finally {
       setBusy(null);
     }
   };
+
+  const offer = async () => {
+    if (busy) return;
+    setBusy('offer');
+    try {
+      const { data } = await client.post(`/api/direct-orders/${order.id}/offer-place`, {});
+      onUpdated(data.order);
+      toast.success('Place offered. The learner has been told.');
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Could not offer the place'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (waitlisted) {
+    return (
+      <div className="w-full space-y-2 rounded-xl border border-primary/30 bg-primary-subtle/60 p-3 text-sm" data-testid="waitlist-actions">
+        <p className="text-foreground">On the waiting list: no place is held. When a place frees up (or you make the class bigger on the Classes page), offer it here.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" className="h-8 rounded-full text-xs" onClick={offer} disabled={!!busy}>
+            {busy === 'offer' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Offer the place'}
+          </Button>
+          <Button size="sm" variant="ghost" className="h-8 rounded-full text-xs text-destructive" onClick={decline} disabled={!!busy}>
+            {busy === 'decline' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Remove from the list'}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAdmission) {
+    return (
+      <div className="w-full space-y-2 rounded-xl border border-primary/30 bg-primary-subtle/60 p-3 text-sm" data-testid="admission-actions">
+        <p className="text-foreground">Contact the parent with the details below to arrange a visit or offer a place. If you cannot offer one, let them know so they are not left waiting; unanswered applications close after 60 days.</p>
+        <Button size="sm" variant="ghost" className="h-8 rounded-full text-xs text-destructive" onClick={decline} disabled={!!busy}>
+          {busy === 'decline' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'No place available'}
+        </Button>
+      </div>
+    );
+  }
 
   if (isApplication) {
     return (
@@ -81,7 +129,7 @@ export default function RequestPricing({ order, onUpdated }: Props) {
   return (
     <div className="w-full space-y-2 rounded-xl border border-primary/30 bg-primary-subtle/60 p-3 text-sm">
       <p className="text-foreground">
-        {perUnit ? `Confirm this booking at the price per ${perUnit}, or lower it` : 'Set the price to confirm this request'}{order.listed_price_text ? <> (your website lists <strong>{order.listed_price_text}</strong>)</> : null}.
+        {isEnrolment ? 'Confirm this enrolment at the class price, or lower it' : perUnit ? `Confirm this booking at the price per ${perUnit}, or lower it` : 'Set the price to confirm this request'}{order.listed_price_text ? <> (your website lists <strong>{order.listed_price_text}</strong>)</> : null}.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-1.5">

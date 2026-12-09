@@ -15,6 +15,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'event_request',
     // guest quote request with budget and deadline (Professional Services audit F-002)
     'quote_request',
+    // "Apply for a place" for schools and kindergartens (Education audit F-004)
+    'school_application',
   ]),
   premium: Object.freeze([
     'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',
@@ -24,6 +26,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'rooms',
     // tours with departure dates and vehicle rentals by day (Hospitality & Tourism audit F-002, F-005)
     'tours', 'rentals',
+    // classes with a start date, class size and waiting list (Education audit F-002, F-003)
+    'classes',
   ]),
   pro: Object.freeze([
     'caseStudies', 'partners', 'awards', 'industries',

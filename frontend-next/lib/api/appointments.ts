@@ -20,6 +20,8 @@ export interface AppointmentService {
   staff?: StaffChoice[];
   /** Professional Services audit F-003: how the meeting can take place; empty = not asked. */
   meeting_modes?: Array<'in_person' | 'phone' | 'video'> | null;
+  /** Education audit (owner decision 9 Dec 2026): the most weeks a visitor can book at the same weekly time; null = one time only. */
+  weekly_max_weeks?: number | null;
 }
 export interface StaffMember { id: string; display_name: string; active: boolean; sort_order: number; service_ids: string[]; rules: AvailabilityRule[] }
 export interface Slot { starts_at: string; ends_at: string }
@@ -40,9 +42,9 @@ export async function fetchSlots(businessId: string, serviceId: string, date: st
   return Array.isArray(data?.slots) ? data.slots : [];
 }
 
-export async function bookAppointment(body: { service_id: string; starts_at: string; party_size?: number; staff_id?: string; meeting_mode?: 'in_person' | 'phone' | 'video'; buyer_name: string; buyer_phone: string; buyer_email: string; notes?: string }) {
+export async function bookAppointment(body: { service_id: string; starts_at: string; party_size?: number; staff_id?: string; meeting_mode?: 'in_person' | 'phone' | 'video'; weeks?: number; for_child?: boolean; learner_name?: string; learner_age?: string; guardian_consent?: boolean; buyer_name: string; buyer_phone: string; buyer_email: string; notes?: string }) {
   const { data } = await client.post('/api/direct-orders/appointments', body);
-  return data as { access_token: string; order: Record<string, unknown> };
+  return data as { access_token: string; order: Record<string, unknown>; series?: Array<{ order: Record<string, unknown>; access_token: string }> };
 }
 
 export async function cancelBookingByLink(token: string) {

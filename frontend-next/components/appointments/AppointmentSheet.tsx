@@ -10,6 +10,12 @@
  * visitor picks a person or "anyone available" (F-003); a deposit, when the
  * business asks for one, is shown before booking (F-004); a service card can
  * open the sheet with its service chosen (F-007).
+ *
+ * Education audit (builder A, owner decision 9 Dec 2026): a teaching
+ * business asks who the lesson is for, me or my child with a first name, an
+ * optional age and the parent's consent (F-005; flag learner_details), and a
+ * service the owner opened for it can be booked at the same time every week
+ * for a few weeks (flag weekly_lessons).
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -22,6 +28,8 @@ import { Label } from '@/components/ui/label';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { CONFIDENTIAL_NOTE, isConfidentialType, MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
+import LearnerFields, { NO_LEARNER, type Learner } from '@/components/education/LearnerFields';
+import { isTeachingType, learnerBody, learnerReady } from '@/lib/education';
 import { bookAppointment, dayLabel, fetchSlots, nextDates, timeLabel, type AppointmentService, type Slot } from '@/lib/api/appointments';
 
 interface Props {
@@ -45,6 +53,9 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const [party, setParty] = useState(1);
   const [bookedWith, setBookedWith] = useState<string | null>(null);
   const [mode, setMode] = useState<MeetingMode | ''>('');
+  const [learner, setLearner] = useState<Learner>(NO_LEARNER);
+  const [weeks, setWeeks] = useState(1);
+  const [seriesCount, setSeriesCount] = useState(0);
   const dates = nextDates(14);
   const [date, setDate] = useState(dates[0]);
   const [slots, setSlots] = useState<Slot[] | null>(null);
@@ -62,13 +73,18 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   useDialogFocus(panelRef, mounted);
   // With the meeting_modes flag off the server ignores modes, so the sheet does too.
   const modesOn = useFeatureFlag('meeting-modes', true);
+  const learnerOn = useFeatureFlag('learner-details', true);
+  const weeklyOn = useFeatureFlag('weekly-lessons', true);
+  const askLearner = learnerOn && isTeachingType(businessType);
   const service = services.find((s) => s.id === serviceId) ?? null;
   const staff = service?.staff ?? [];
   const deposit = service?.deposit_amount ?? null;
   // A person chosen for one service may not do the next one.
   // How the meeting takes place (Professional Services audit F-003); one way = chosen for the visitor.
   const modes = (modesOn ? service?.meeting_modes ?? [] : []) as MeetingMode[];
-  useEffect(() => { setStaffId('any'); setParty(1); setMode(modes.length === 1 ? modes[0] : ''); }, [serviceId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Weekly lessons: offered when the owner allows it, the price is known and no deposit is asked.
+  const maxWeeks = weeklyOn && service?.weekly_max_weeks && service.price && !deposit ? service.weekly_max_weeks : 0;
+  useEffect(() => { setStaffId('any'); setParty(1); setWeeks(1); setMode(modes.length === 1 ? modes[0] : ''); }, [serviceId]); // eslint-disable-line react-hooks/exhaustive-deps
   const confidential = isConfidentialType(businessType);
   const maxParty = Math.min(service?.capacity ?? 1, 20);
 
@@ -88,7 +104,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     return () => { live = false; };
   }, [businessId, serviceId, date, staffId, party, reload, t]);
 
-  const contactOk = !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
+  const contactOk = (!askLearner || learnerReady(learner)) && !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
 
   const book = async () => {
     if (!service || !chosen) return;
@@ -99,10 +115,13 @@ export default function AppointmentSheet({ businessId, businessName, services, o
         ...(party > 1 ? { party_size: party } : {}),
         ...(staff.length ? { staff_id: staffId } : {}),
         ...(modes.length && mode ? { meeting_mode: mode } : {}),
+        ...(weeks > 1 ? { weeks } : {}),
+        ...(askLearner ? learnerBody(learner) : {}),
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         notes: contact.notes.trim() || undefined,
       });
       setToken(data.access_token);
+      setSeriesCount(data.series?.length ?? 0);
       setBookedWith(typeof data.order?.staff_name === 'string' ? data.order.staff_name : null);
       setStep('done');
     } catch (err) {
@@ -173,6 +192,16 @@ export default function AppointmentSheet({ businessId, businessName, services, o
                 </select>
               </div>
             )}
+            {service && maxWeeks > 1 && (
+              <div>
+                <Label htmlFor="appt-weeks">{t('appointments.weeks', 'How often')}</Label>
+                <select id="appt-weeks" data-testid="weekly-choice" value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-2 text-sm">
+                  <option value={1}>{t('appointments.once', 'One time')}</option>
+                  {Array.from({ length: maxWeeks - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{t('appointments.everyWeek', 'Same time every week for {{count}} weeks', { count: n })}</option>)}
+                </select>
+                {weeks > 1 && <p className="mt-1 text-xs text-muted-foreground">{t('appointments.weeksHint', 'Every week must be free at this time. Each lesson gets its own booking link, so you can cancel one without the others.')}</p>}
+              </div>
+            )}
             {service && (
               <>
                 <div>
@@ -216,8 +245,9 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               <strong>{service.name}</strong> · {t('appointments.when', '{{day}} at {{time}}', { day: dayLabel(date), time: timeLabel(chosen.starts_at) })}
               {staffId !== 'any' && staff.length > 0 ? ` · ${t('appointments.withName', 'with {{name}}', { name: staff.find((p) => p.id === staffId)?.display_name ?? '' })}` : ''}
               {party > 1 ? ` · ${t('appointments.peopleCount', '{{count}} people', { count: party })}` : ''}
+              {weeks > 1 ? ` · ${t('appointments.weeklyFor', 'every week for {{count}} weeks', { count: weeks })}` : ''}
               {modes.length && mode ? ` · ${MEETING_MODE_LABEL[mode]}` : ''}
-              {' · '}{service.is_free ? t('appointments.free', 'free') : service.price ? `${fmt(service.price * party)} ${service.currency}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
+              {' · '}{service.is_free ? t('appointments.free', 'free') : service.price ? `${fmt(service.price * party)} ${service.currency}${weeks > 1 ? t('appointments.perLesson', ' per lesson') : ''}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
             </p>
             {service.price ? (
               <p className="text-sm" data-testid="appointment-payment">
@@ -227,6 +257,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               </p>
             ) : null}
             <p className="text-sm text-muted-foreground">{t('appointments.noAccount', 'No account needed. We email you a private link to your booking.')}</p>
+            {askLearner && <LearnerFields value={learner} onChange={setLearner} idPrefix="appt-learner" />}
             <div className="space-y-3">
               <div><Label htmlFor="appt-name">{t('appointments.name', 'Name')}</Label><Input id="appt-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
               <div><Label htmlFor="appt-phone">{t('appointments.phone', 'Phone')}</Label><Input id="appt-phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
@@ -248,6 +279,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
         {step === 'done' && service && chosen && (
           <>
             <p className="text-sm">{t('appointments.done', 'You booked {{service}} on {{day}} at {{time}}. We emailed you a private link to see or cancel it; you get a reminder a day before.', { service: service.name, day: dayLabel(date), time: timeLabel(chosen.starts_at) })}</p>
+            {seriesCount > 1 && <p className="text-sm" data-testid="weekly-booked">{t('appointments.seriesBooked', 'Booked for {{count}} weeks at the same time. We emailed you a link for each lesson.', { count: seriesCount })}</p>}
             {bookedWith && <p className="text-sm">{t('appointments.bookedWith', 'You are booked with {{name}}.', { name: bookedWith })}</p>}
             {deposit && service.price ? <p className="text-sm font-medium">{t('appointments.depositDue', 'Open your booking to see how to pay the deposit of {{amount}} {{currency}}.', { amount: fmt(deposit), currency: service.currency })}</p> : null}
             <Link href={`/order/${token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('appointments.openBooking', 'Open my booking')}</Link>

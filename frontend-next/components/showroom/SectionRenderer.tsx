@@ -69,6 +69,9 @@ import CateringSection from '@/components/food/CateringSection';
 import QuoteRequestSection from '@/components/professional/QuoteRequestSection';
 import JobApplyButton from '@/components/professional/JobApplyButton';
 import ToursSection from '@/components/tours/ToursSection';
+import ClassesSection from '@/components/education/ClassesSection';
+import SchoolApplicationSection from '@/components/education/SchoolApplicationSection';
+import ScheduleRowButton from '@/components/education/ScheduleRowButton';
 export { youtubeEmbedUrl };
 
 /** Map for a typed address (no key needed); a saved Google "embed" link still works. */
@@ -737,6 +740,22 @@ export default function SectionRenderer({
     );
   }
 
+  if (s.type === "classes") {
+    // Classes with a start date, places left and a waiting list (Education audit F-002, F-003).
+    return (
+      <ClassesSection sectionIndex={sectionIndex} title={s.classesTitle || s.title || "Classes & courses"} description={s.classesDesc || s.content}
+        businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
+        themeColor={themeColor} isOwner={isOwner} preview={preview} />
+    );
+  }
+
+  if (s.type === "school_application") {
+    // "Apply for a place" for a child (Education audit F-004).
+    const listed = (v: unknown) => String(v ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 30);
+    return <SchoolApplicationSection showroomId={showroomId ?? null} title={s.applyTitle || s.title} description={s.applyDesc}
+      programs={listed(s.programs)} terms={listed(s.terms)} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+  }
+
   if (s.type === "rentals") {
     // Vehicles rented by the day on the rooms calendar (Hospitality & Tourism audit F-005).
     return (
@@ -1038,11 +1057,10 @@ export default function SectionRenderer({
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
                 {ev.price && <p className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{ev.price}</p>}
-                <Button size="sm" className="h-8 rounded-full text-xs text-white px-3"
-                  style={{ backgroundColor: fillForWhiteText(themeColor) }}
-                  onClick={() => onBuy?.({ title: ev.title || 'Event', listed_price: ev.price, product_id: ev.product_id })}>
-                  Book
-                </Button>
+                {!isOwner && (
+                  <ScheduleRowButton row={ev} category={biz.business_category} showroomId={showroomId ?? null} businessName={biz.business_name ?? null}
+                    themeColor={themeColor} preview={preview} onBuy={onBuy} />
+                )}
               </div>
             </div>
           ))}

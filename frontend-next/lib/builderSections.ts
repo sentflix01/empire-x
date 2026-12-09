@@ -424,6 +424,28 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
+    // Education audit F-002/F-003: classes with a start date, a class size and a waiting list.
+    key: "classes", label: "Classes & courses", icon: "GraduationCap", tier: "premium",
+    purpose: "Your classes with a start date, days and times, a price and a class size; learners enrol and you confirm. Full classes get a waiting list.",
+    tierLabel: "Premium feature",
+    tierFeatures: ["Places left on every class", "No overbooking", "Waiting list"],
+    fields: [
+      { ...TITLE("Classes & courses"), key: "classesTitle", hint: "Add classes, start dates and class sizes on the Classes page (Business → Classes)." },
+      { key: "classesDesc", label: "A few words", type: "textarea", placeholder: "Small classes. Books included." },
+    ],
+  },
+  {
+    // Education audit F-004: a parent applies for a place for a child.
+    key: "school_application", label: "Apply for a place", icon: "ClipboardList", tier: "freemium",
+    purpose: "Parents apply for a place for their child: the program, when they would start, the child's first name and date of birth. You reply from Orders.",
+    fields: [
+      { ...TITLE("Apply for a place"), key: "applyTitle" },
+      { key: "applyDesc", label: "A few words", type: "textarea", placeholder: "Applications for the new school year are open. We reply within a week." },
+      { key: "programs", label: "Programs to choose from (optional)", type: "text", placeholder: "Nursery, KG 1, KG 2, KG 3", hint: "Separate with commas. Leave empty to let parents type it." },
+      { key: "terms", label: "Start dates to choose from (optional)", type: "text", placeholder: "September 2027, January 2028", hint: "Separate with commas." },
+    ],
+  },
+  {
     key: "caseStudies", label: "Success stories", icon: "TrendingUp", tier: "pro",
     purpose: "Short stories of how you helped a customer, with the result.",
     tierLabel: "Pro feature",

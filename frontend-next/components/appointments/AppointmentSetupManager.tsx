@@ -33,7 +33,7 @@ function rulesToWeek(rules: AvailabilityRule[]): DayHours[] | null {
     return r ? { day, open: true, from: r.from, to: r.to } : { day, open: false, from: '08:00', to: '17:00' };
   });
 }
-const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3', free: false, starts: '', modes: [] as MeetingMode[] };
+const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3', free: false, starts: '', modes: [] as MeetingMode[], weekly: '' };
 /** "09:00, 14:00" → ['09:00', '14:00']; an empty or unreadable list means "any time" (Hospitality audit F-003). */
 export const parseStartTimes = (text: string): string[] => [...new Set(text.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean)
   .map((t) => (/^\d:\d\d$/.test(t) ? `0${t}` : t)).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
@@ -44,6 +44,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
   const staffOn = useFeatureFlag('appointment-staff', true);
   const fixedOn = useFeatureFlag('fixed-start-times', true);
   const modesOn = useFeatureFlag('meeting-modes', true);
+  const weeklyOn = useFeatureFlag('weekly-lessons', true);
   const [services, setServices] = useState<AppointmentService[]>([]);
   const [week, setWeek] = useState<DayHours[] | null>(null);
   const [parallel, setParallel] = useState('1');
@@ -72,6 +73,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
         ...(draft.free ? { is_free: true } : {}),
         ...(fixedOn && parseStartTimes(draft.starts).length ? { start_times: parseStartTimes(draft.starts) } : {}),
         ...(modesOn && draft.modes.length ? { meeting_modes: MEETING_MODES.filter((m) => draft.modes.includes(m)) } : {}),
+        ...(weeklyOn && draft.weekly && !draft.free ? { weekly_max_weeks: Number(draft.weekly) } : {}),
         ...(depositsOn && draft.deposit && !draft.free ? { deposit_amount: Number(draft.deposit), deposit_hold_hours: Number(draft.hold || 3) } : {}),
       });
       setServices((list) => [...list, s]);
@@ -131,7 +133,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                 <li key={s.id} className="flex items-center gap-2 rounded-xl border border-border/50 p-2 text-sm">
                   <span className="flex-1">
                     <strong>{s.name}</strong> · {s.duration_minutes} min · {s.price ? `${s.price.toLocaleString()} ${s.currency}` : 'price on request'}
-                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.start_times?.length ? ` · starts ${s.start_times.join(', ')}` : ''}{s.meeting_modes?.length ? ` · ${s.meeting_modes.map((m) => MEETING_MODE_LABEL[m].toLowerCase()).join(' or ')}` : ''}{s.is_free ? ' · free' : s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
+                    {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.start_times?.length ? ` · starts ${s.start_times.join(', ')}` : ''}{s.meeting_modes?.length ? ` · ${s.meeting_modes.map((m) => MEETING_MODE_LABEL[m].toLowerCase()).join(' or ')}` : ''}{s.weekly_max_weeks ? ` · weekly up to ${s.weekly_max_weeks} weeks` : ''}{s.is_free ? ' · free' : s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
                   </span>
                   {s.active
                     ? <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
@@ -171,6 +173,17 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                 <input type="checkbox" checked={draft.free} onChange={(e) => setDraft({ ...draft, free: e.target.checked })} data-testid="svc-free" />
                 Free: nothing to pay, confirmed straight away (for example a table reservation)
               </label>
+              {weeklyOn && !draft.free && (
+                // Education (owner decision 9 Dec 2026): the same lesson time every week for a few weeks.
+                <div className="col-span-2 sm:col-span-4">
+                  <Label htmlFor="svc-weekly">Weekly lessons (optional)</Label>
+                  <select id="svc-weekly" data-testid="svc-weekly" value={draft.weekly} onChange={(e) => setDraft({ ...draft, weekly: e.target.value })} aria-describedby="svc-weekly-hint" className="mt-1 h-10 rounded-md border border-input bg-background px-2 text-sm sm:w-60">
+                    <option value="">One time only</option>
+                    {Array.from({ length: 15 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>Up to {n} weeks</option>)}
+                  </select>
+                  <p id="svc-weekly-hint" className="mt-1 text-xs text-muted-foreground">Learners can book the same time every week, for example 8 driving or music lessons. Every week must be free. Needs a price and no deposit.</p>
+                </div>
+              )}
               {depositsOn && !draft.free && (
                 <div className="col-span-2 sm:col-span-4">
                   <Label htmlFor="svc-deposit">Deposit (ETB, optional)</Label>

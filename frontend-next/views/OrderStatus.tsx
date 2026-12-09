@@ -33,6 +33,8 @@ interface OrderView {
     staff_name?: string | null; deposit_amount?: string | number | null; gift_recipient_name?: string | null;
     ready_at?: string | null; event_date?: string | null; guest_count?: number | null;
     meeting_mode?: string | null; budget_text?: string | null; needed_by?: string | null;
+    /** Education audit F-002 to F-005: class enrolments, the waiting list, school applications and who the place is for. */
+    waitlisted?: boolean | null; learner_name?: string | null; learner_age?: string | null; learner_birth_date?: string | null; start_term?: string | null;
   } & Partial<BreakdownOrder>;
   /** Beauty audit F-005: a gift order's code, shown by its last 4 characters only. */
   gift?: { kind: 'gift_card' | 'package'; code_last4: string; currency: string; balance: number | null; visits_left: number | null; expires_at: string; expired: boolean } | null;
@@ -118,8 +120,22 @@ export default function OrderStatus() {
     cancelled: { label: 'Not taken forward', tone: 'bad' },
     expired: { label: 'Closed — no answer within 30 days', tone: 'bad' },
   };
+  // A school application (Education audit F-004) is not priced either; an enrolment may wait on a waiting list (F-003).
+  const ADMISSION_STATUS: Record<string, { label: string; tone: 'wait' | 'ok' | 'bad' }> = {
+    requested: { label: 'Application sent — the school will contact you', tone: 'wait' },
+    cancelled: { label: 'No place offered', tone: 'bad' },
+    expired: { label: 'Closed — no answer within 60 days', tone: 'bad' },
+  };
   const status = order.product_type === 'application' && APPLICATION_STATUS[order.status]
     ? APPLICATION_STATUS[order.status]
+    : order.product_type === 'admission' && ADMISSION_STATUS[order.status]
+    ? ADMISSION_STATUS[order.status]
+    : order.product_type === 'enrolment' && order.waitlisted && order.status === 'requested'
+    ? { label: 'On the waiting list — no place is held yet', tone: 'wait' as const }
+    : order.product_type === 'enrolment' && order.status === 'requested'
+    ? { label: 'Place held — the school confirms your enrolment', tone: 'wait' as const }
+    : order.product_type === 'enrolment' && order.status === 'confirmed'
+    ? { label: 'You have a place', tone: 'ok' as const }
     : order.product_type === 'appointment' && order.status === 'confirmed'
     ? { label: 'Booked — you pay at the visit', tone: 'ok' as const }
     : order.product_type === 'appointment' && deposit && order.status === 'awaiting_payment'
@@ -145,14 +161,17 @@ export default function OrderStatus() {
   // Professional Services audit F-002, F-005: a quote request and a job application.
   const isQuote = order.product_type === 'quote';
   const isApplication = order.product_type === 'application';
+  const isEnrolment = order.product_type === 'enrolment';
+  const isAdmission = order.product_type === 'admission';
+  const longDay = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const addisTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const Icon = status.tone === 'ok' ? CheckCircle2 : status.tone === 'bad' ? XCircle : Clock;
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-md space-y-4 p-4 outline-none">
-      <h1 className="text-xl font-bold">{isStay || isAppointment || isTour ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isEvent ? 'Your date request' : isQuote ? 'Your quote request' : isApplication ? 'Your job application' : isRequest ? 'Your request' : 'Your order'}</h1>
+      <h1 className="text-xl font-bold">{isStay || isAppointment || isTour ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isEvent ? 'Your date request' : isQuote ? 'Your quote request' : isApplication ? 'Your job application' : isEnrolment ? 'Your enrolment' : isAdmission ? 'Your application' : isRequest ? 'Your request' : 'Your order'}</h1>
       <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1">
-        <p className="font-medium">{order.check_in || isAppointment || isTour || isEvent || isQuote || isApplication || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
+        <p className="font-medium">{order.check_in || isAppointment || isTour || isEvent || isQuote || isApplication || isEnrolment || isAdmission || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
         {isAppointment && order.starts_at && (
           <p className="text-sm" data-testid="order-appointment">
             {new Date(order.starts_at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} (Addis Ababa time)
@@ -174,6 +193,17 @@ export default function OrderStatus() {
         {(isCatering || isEvent) && order.event_date && (
           <p className="text-sm" data-testid="order-catering">
             Event on {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}{order.guest_count ? ` · ${order.guest_count} guests` : ''}
+          </p>
+        )}
+        {isEnrolment && (
+          <p className="text-sm" data-testid="order-enrolment">
+            {order.event_date ? `Starts ${longDay(String(order.event_date))}` : ''}{order.learner_name ? `${order.event_date ? ' · ' : ''}for ${order.learner_name}${order.learner_age ? ` (${order.learner_age})` : ''}` : ''}
+          </p>
+        )}
+        {isAppointment && order.learner_name && <p className="text-sm" data-testid="order-learner">For {order.learner_name}{order.learner_age ? ` (${order.learner_age})` : ''}</p>}
+        {isAdmission && (
+          <p className="text-sm" data-testid="order-admission">
+            For {order.learner_name ?? 'your child'}{order.learner_birth_date ? `, born ${longDay(String(order.learner_birth_date))}` : ''}{order.start_term ? ` · starting ${order.start_term}` : ''}
           </p>
         )}
         {isQuote && (order.budget_text || order.needed_by) && (
@@ -198,6 +228,12 @@ export default function OrderStatus() {
         )}
         {isRequest && (isStay || isTour) ? (
           <p className="text-sm">Total: <strong>{Number(order.total_price).toLocaleString()} {order.currency}</strong> ({isTour ? 'the operator' : isRental ? 'the business' : 'the hotel'} confirms the price)</p>
+        ) : isAdmission ? (
+          <p className="text-sm">{isRequest ? 'The school will contact you to arrange a visit or offer a place. Nothing is paid now.' : 'This application is closed.'}</p>
+        ) : isEnrolment && isRequest && order.waitlisted ? (
+          <p className="text-sm">If a place frees up, the school offers it to you and we email you. Nothing is paid now.</p>
+        ) : isEnrolment && isRequest ? (
+          <p className="text-sm">Price: <strong>{Number(order.total_price) > 0 ? `${Number(order.total_price).toLocaleString()} ${order.currency}` : 'to be confirmed by the school'}</strong>{order.listed_price_text ? ` (listed as ${order.listed_price_text})` : ''}. The school confirms first; then this page shows how to pay.</p>
         ) : isApplication ? (
           <p className="text-sm" data-testid="order-application">{isRequest ? 'The business will contact you if they would like to talk. Applications close after 30 days without an answer.' : 'This application is closed.'}</p>
         ) : isRequest ? (
