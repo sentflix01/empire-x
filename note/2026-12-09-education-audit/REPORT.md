@@ -117,3 +117,22 @@ Each pair of scores is "build a site / enrol a learner online", each out of 4.
    - the Education topic and warnings
    - suggested sections
    - weekly recurring lessons (or leave them for later)
+
+## 7. Owner decisions (9 Dec 2026)
+
+1. **Course enrolment:** "Enrol" on a schedule row opens a form showing the course and its start date. It asks for
+   the learner's name and, for children, a parent or guardian, and it keeps the listed price. It lands in Orders as an
+   enrolment; the owner confirms it and the learner then pays as for other orders. A free event is a sign-up.
+2. **Class size:** the owner sets a class size and the server counts enrolments. Seats left go down, and a full class
+   shows "Full · join the waiting list"; the owner can offer a freed place.
+3. **Children:** an "Apply for a place" form for schools asks for:
+   - the child's first name, date of birth, program and start term
+   - the parent's details and consent
+
+   It lands in Orders as an application. Lesson bookings get "for me / for my child (first name, age)". There are no
+   medical or allergy notes; those stay with the school's own intake.
+4. **Also in this batch:**
+   - starter content for all 30 types and search data
+   - the Education publish topic, guide page and wording warnings
+   - updated suggested sections
+   - weekly recurring lessons: the same weekly time for a term
