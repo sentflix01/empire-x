@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **400** across **56** mounted modules · Generated: 2026-12-08
+> Endpoints: **399** across **56** mounted modules · Generated: 2026-12-09
 
 | Legend | Meaning |
 |---|---|
@@ -19,7 +19,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 ## Contents
 - [`admin`](#admin--admin) (22)
-- [`ai`](#ai--ai) (5)
+- [`ai`](#ai--ai) (4)
 - [`auth`](#auth--authentication-endpoints) (23)
 - [`businessApiKeys`](#businessapikeys--business-api-key-management) (3)
 - [`businesses`](#businesses--businesses) (14)
@@ -126,19 +126,19 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:577 |
 | `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:622 |
 | `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:656 |
-| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:667 |
-| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:786 |
-| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:849 |
-| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1004 |
-| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1049 |
-| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1062 |
-| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1117 |
-| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1153 |
-| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1204 |
-| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1226 |
-| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1265 |
-| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1354 |
-| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1394 |
+| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:710 |
+| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:829 |
+| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:892 |
+| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1047 |
+| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1092 |
+| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1105 |
+| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1160 |
+| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1196 |
+| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1247 |
+| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1269 |
+| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1308 |
+| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1397 |
+| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1437 |
 
 ## businessApiKeys — Business API key management
 
@@ -152,20 +152,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:60 |
-| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:83 |
-| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:95 |
-| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:131 |
-| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:155 |
-| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:207 |
-| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:229 |
-| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:269 |
-| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:284 |
-| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:340 |
-| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:348 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:365 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:383 |
-| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:396 |
+| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:96 |
+| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:119 |
+| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:131 |
+| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:168 |
+| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:193 |
+| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:245 |
+| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:267 |
+| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:307 |
+| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:322 |
+| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:378 |
+| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:386 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:403 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:421 |
+| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:434 |
 
 ## businessReviews — Reviews of a business by verified customers.
 
