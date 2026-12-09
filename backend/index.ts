@@ -57,6 +57,7 @@ import { demoEnvironmentMiddleware } from './middleware/demoEnvironment';
 import { requireAuth, requireAdmin, optionalAuth } from './middleware/auth';
 import { activeStorageProvider, getSupabaseStorageAuthHeaders, isSupabaseConfigured, verifyDemoStorageIsolation } from './middleware/upload';
 import { livez, buildReadyz, buildHealth, type HealthDeps } from './lib/health';
+import { appVersion } from './lib/appVersion';
 import { adminMfaRequired } from './lib/adminMfa';
 import pool, { closeAllPools, runWithDatabaseEnvironment, verifySharedDatabaseIsolation } from './db/pool';
 import { verifyDemoAssetToken } from './middleware/demoEnvironment';
@@ -116,7 +117,7 @@ app.use(apiVersion);
 const healthDeps: HealthDeps = {
   pool,
   getRedis: () => getRedis() as unknown as { isNoOp?: boolean; status?: string },
-  version: (require('../package.json') as { version: string }).version,
+  version: appVersion(),
   providerDetails: () => ({
     ai:      aiIsConfigured() ? aiProvider : 'not configured',
     email:   emailServiceStatus(),

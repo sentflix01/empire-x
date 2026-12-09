@@ -16,6 +16,7 @@
 import type { Application, RequestHandler, ErrorRequestHandler } from 'express';
 import logger from './logger';
 import { scrubSentryBreadcrumb, scrubSentryEvent, scrubSentrySpan } from './redact';
+import { appVersion } from './appVersion';
 
 let _sentryInitialized = false;
 
@@ -41,8 +42,7 @@ export const sentryPrivacyOptions = {
 export function sentryRelease(env: NodeJS.ProcessEnv = process.env): string {
   const commit = (env.RENDER_GIT_COMMIT ?? '').trim();
   if (commit) return commit;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  return `nodbusiness-backend@${(require('../package.json') as { version: string }).version}`;
+  return `nodbusiness-backend@${appVersion()}`;
 }
 
 export function initSentryCore(): void {

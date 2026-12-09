@@ -5547,7 +5547,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/index.ts:127"
+        "x-source": "backend/index.ts:128"
       }
     },
     "/readyz": {
@@ -5567,7 +5567,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/index.ts:128"
+        "x-source": "backend/index.ts:129"
       }
     },
     "/health": {
@@ -5592,7 +5592,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/index.ts:340"
+        "x-source": "backend/index.ts:341"
       }
     },
     "/metrics": {
@@ -5622,7 +5622,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:405"
+        "x-source": "backend/index.ts:406"
       }
     },
     "/api/internal/jobs/{name}": {

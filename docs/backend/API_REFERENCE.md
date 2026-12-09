@@ -342,10 +342,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/livez` | 🌐 public | index.ts:127 |
-| `GET` | `/readyz` | 🌐 public | index.ts:128 |
-| `GET` | `/health` | ⚪ optional | index.ts:340 |
-| `GET` | `/metrics` | 👑 admin | index.ts:405 |
+| `GET` | `/livez` | 🌐 public | index.ts:128 |
+| `GET` | `/readyz` | 🌐 public | index.ts:129 |
+| `GET` | `/health` | ⚪ optional | index.ts:341 |
+| `GET` | `/metrics` | 👑 admin | index.ts:406 |
 
 ## internalJobs — run scheduled jobs on request.
 
