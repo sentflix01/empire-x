@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **400** across **56** mounted modules · Generated: 2026-12-08
+> Endpoints: **404** across **57** mounted modules · Generated: 2026-12-09
 
 | Legend | Meaning |
 |---|---|
@@ -38,6 +38,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`flags`](#flags--flags) (8)
 - [`friends`](#friends--friends) (1)
 - [`hashtags`](#hashtags--hashtags) (3)
+- [`index`](#index--server-endpoints-indexts) (2)
 - [`internalJobs`](#internaljobs--run-scheduled-jobs-on-request) (1)
 - [`locations`](#locations--live-gps-location-for-enterprise-businesses) (2)
 - [`maps`](#maps--maps) (2)
@@ -54,7 +55,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`profiles`](#profiles--profiles) (11)
 - [`proxy`](#proxy--public-proxy-route) (1)
 - [`push`](#push--push) (3)
-- [`referral`](#referral--referral) (1)
+- [`referral`](#referral--referral) (3)
 - [`returns`](#returns--returns) (6)
 - [`reviews`](#reviews--reviews) (4)
 - [`rooms`](#rooms--availability-per-night-and-closed-nights-for-a-room-type) (2)
@@ -326,6 +327,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/hashtags/:name` | ⚪ optional | routes/hashtags.ts:68 |
 | `GET` | `/api/hashtags/:name/posts` | ⚪ optional | routes/hashtags.ts:92 |
 
+## index — Server endpoints (index.ts)
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/health` | 🌐 public | index.ts:318 |
+| `GET` | `/metrics` | 👑 admin | index.ts:408 |
+
 ## internalJobs — run scheduled jobs on request.
 
 | Method | Path | Auth | Source |
@@ -548,6 +556,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/referral/my-code` | 🔒 auth | routes/referral.ts:13 |
+| `POST` | `/api/referral/apply` | 🔒 auth | routes/referral.ts:49 |
+| `POST` | `/api/referral/use` | 🔒 auth | routes/referral.ts:49 |
 
 ## returns — returns
 
@@ -658,14 +668,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/subscriptions/quote` | 🌐 public | routes/subscriptionsEtb.ts:56 |
-| `POST` | `/api/subscriptions/checkout` | 🌐 public | routes/subscriptionsEtb.ts:65 |
+| `GET` | `/api/subscriptions/quote` | 🔒 auth | routes/subscriptionsEtb.ts:56 |
+| `POST` | `/api/subscriptions/checkout` | 🔒 auth | routes/subscriptionsEtb.ts:65 |
 | `POST` | `/api/subscriptions/webhook/chapa` | 🌐 public | routes/subscriptionsEtb.ts:82 |
 | `GET` | `/api/subscriptions/chapa/callback` | 🌐 public | routes/subscriptionsEtb.ts:105 |
-| `GET` | `/api/subscriptions/payments` | 🌐 public | routes/subscriptionsEtb.ts:130 |
-| `GET` | `/api/subscriptions/payments/deleted-businesses` | 🌐 public | routes/subscriptionsEtb.ts:140 |
-| `GET` | `/api/subscriptions/payments/:ref/status` | 🌐 public | routes/subscriptionsEtb.ts:148 |
-| `GET` | `/api/subscriptions/payments/:id/receipt` | 🌐 public | routes/subscriptionsEtb.ts:165 |
+| `GET` | `/api/subscriptions/payments` | 🔒 auth | routes/subscriptionsEtb.ts:130 |
+| `GET` | `/api/subscriptions/payments/deleted-businesses` | 🔒 auth | routes/subscriptionsEtb.ts:140 |
+| `GET` | `/api/subscriptions/payments/:ref/status` | 🔒 auth | routes/subscriptionsEtb.ts:148 |
+| `GET` | `/api/subscriptions/payments/:id/receipt` | 🔒 auth | routes/subscriptionsEtb.ts:165 |
 | `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:183 |
 | `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:200 |
 

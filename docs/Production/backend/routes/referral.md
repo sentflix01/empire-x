@@ -11,11 +11,13 @@ Referral program: referral codes, attribution on signup, reward point issuance l
 ## 3. What does it do?
 
 
-### Endpoints (1)
+### Endpoints (3)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
 | `GET` | `/api/referral/my-code` | auth | 13 |
+| `POST` | `/api/referral/apply` | auth | 49 |
+| `POST` | `/api/referral/use` | auth | 49 |
 
 ## 4. What does it touch?
 
