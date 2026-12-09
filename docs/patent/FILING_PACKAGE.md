@@ -1,8 +1,8 @@
 # Nodbusiness — Patent Filing Package (Draft)
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09
 
-> **Classification:** CONFIDENTIAL — ATTORNEY WORK PRODUCT
+> **Classification:** CONFIDENTIAL — founder draft; not privileged (no attorney has prepared or reviewed it; audit NB-188)
 > **Version:** 1.0
 > **Prepared:** August 2026
 > **Status:** DRAFT — not attorney-reviewed, nothing filed (`docs/patent/filings/FILING_TRACKER.md`).
@@ -160,4 +160,4 @@ implementation or a fully enabling written description.
 
 ---
 
-*Confidential. Attorney Work Product. For Nodbusiness Technologies internal use only.*
+*Confidential founder draft, not privileged. For Nodbusiness Technologies internal use only.*

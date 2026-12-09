@@ -1,11 +1,11 @@
 # Provisional Patent Application Draft
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09
 ## Patent 3: Social-Commerce Showroom Discovery Method
 
-> **Classification:** CONFIDENTIAL — Attorney-Client Privileged
+> **Classification:** CONFIDENTIAL — founder draft; not privileged (no attorney has prepared or reviewed it; audit NB-188)
 > **Status:** DRAFT — To be reviewed and filed by patent attorney
-> **Priority:** HIGH — File before public launch
+> **Priority:** HIGH (see `README.md` status table; the product is already public)
 > **Inventor(s):** [Founder Full Legal Name], [City, Country]
 > **Assignee:** [Registered entity name — not yet incorporated; counsel to confirm]
 >

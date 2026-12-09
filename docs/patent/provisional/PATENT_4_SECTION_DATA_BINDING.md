@@ -1,8 +1,8 @@
 # Provisional Patent Application Draft — PATENT 4
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09
 
-> **Classification:** CONFIDENTIAL — Attorney Work Product (draft)
+> **Classification:** CONFIDENTIAL — founder draft; not privileged (no attorney has prepared or reviewed it; audit NB-188)
 > **Working Title:** Method and System for Composing Multi-Tenant Web Pages from Sections
 > Bound to Tenant-Registered External Data Sources via Declarative Mappings Through a
 > Secured Proxy Gateway
