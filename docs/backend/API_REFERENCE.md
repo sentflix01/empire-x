@@ -124,8 +124,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:553 |
 | `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:571 |
 | `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:577 |
-| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:593 |
-| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:621 |
+| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:622 |
+| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:656 |
 | `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:667 |
 | `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:786 |
 | `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:849 |

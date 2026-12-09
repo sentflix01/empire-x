@@ -82,9 +82,10 @@ Sign in without a password, with a 6-digit code sent by email (new-user audit NU
 - `POST /login-code` `{ "email" }` → always `200 { "sent": true }`, so the answer never says whether an account exists. Only verified, active Real accounts get a code. 422 for a malformed email.
 - `POST /login-code/verify` `{ "email", "code" }` → the same answer as `/login`: `{ access_token }`, or `{ mfa_required, mfa_token }` when two-factor sign-in is on.
   - **401 `INVALID_LOGIN_CODE`:** the code is wrong or expired, the account is unknown or unverified.
-  - **429:** the account is locked.
+  - **429:** the address is locked (answered the same whether or not it has an account).
   - **422:** the code is not 6 digits.
 - **Code rules:** a code lasts 10 minutes and works once. 5 wrong tries cancel it. The account lockout still applies.
+- **Across codes (audit NB-042):** wrong codes are also counted per address for an hour, whichever code they were for; asking for a new code does not reset that count. The 10th wrong code in an hour locks the address for 15 minutes (the same lockout as failed passwords, so password sign-in is locked too, and a lockout alert is emailed to the account), cancels the current code, and each further wrong code in that hour locks it again. A successful code sign-in clears the count. At most 5 codes are emailed per address per hour; further requests still answer `200 { "sent": true }` but send nothing.
 - **Rate limit:** 10 requests per window per address (`rl:login-code:`).
 
 ---

@@ -587,8 +587,37 @@ const LOCKOUT_TTL_SECONDS = 15 * 60; // 15 minutes
 // Only verified, active Real accounts get a code. The answer never says
 // whether the email has an account. A code lasts 10 minutes and 5 wrong tries
 // cancel it; the account lockout and two-step sign-in still apply.
+//
+// Brute force across codes (audit NB-042): asking for a new code resets only
+// the per-code count. Wrong codes are also counted per email address for an
+// hour, across codes; the 10th locks the address for 15 minutes like failed
+// passwords do (same lockout key, so password sign-in is locked too), and each
+// further wrong code in that hour locks it again. At most 5 codes are emailed
+// per address per hour; further requests get the same { sent: true } answer
+// without an email. Unknown addresses are counted the same way, so neither
+// the answers nor the lockout reveal whether an account exists.
 const LOGIN_CODE_TTL_SECONDS = 10 * 60;
 const LOGIN_CODE_ATTEMPT_MAX = 5;
+const LOGIN_CODE_WINDOW_SECONDS = 60 * 60;
+const LOGIN_CODE_FAILURES_PER_HOUR = 10;
+const LOGIN_CODES_PER_HOUR = 5;
+
+/** Counts a wrong sign-in code for this address; locks it at the hourly limit. */
+async function recordLoginCodeFailure(email: string, userId: string | null): Promise<void> {
+  const failures = await incrementCounter(`login_code_failures:${email}`, LOGIN_CODE_WINDOW_SECONDS);
+  if (failures < LOGIN_CODE_FAILURES_PER_HOUR) return;
+  await setValue(`lockout:${email}`, 1, LOCKOUT_TTL_SECONDS);
+  if (userId) {
+    // The code being guessed is cancelled as well.
+    await pool.query('UPDATE users SET otp_code = NULL, otp_expires = NULL WHERE id = $1', [userId]);
+  }
+  if (failures === LOGIN_CODE_FAILURES_PER_HOUR) {
+    logger.warn({ userId }, 'Sign-in codes locked after repeated wrong codes');
+    if (userId) {
+      try { await sendPasswordResetEmail(email, 'lockout-alert'); } catch { /* best-effort alert */ }
+    }
+  }
+}
 
 router.post('/login-code', async (req: Request, res: Response) => {
   const email = String((req.body as { email?: unknown })?.email ?? '').trim().toLowerCase();
@@ -603,6 +632,12 @@ router.post('/login-code', async (req: Request, res: Response) => {
     const user = rows[0];
     const locked = user ? (await getValue(`lockout:${email}`)) !== null : false;
     if (user && user.is_verified && !user.is_banned && !user.is_demo && !user.is_seed && !locked) {
+      const issued = await incrementCounter(`login_code_issued:${email}`, LOGIN_CODE_WINDOW_SECONDS);
+      if (issued > LOGIN_CODES_PER_HOUR) {
+        if (issued === LOGIN_CODES_PER_HOUR + 1) logger.warn({ userId: user.id }, 'Sign-in code requests over the hourly limit; no more codes sent this hour');
+        res.json({ sent: true });
+        return;
+      }
       const code = generateOtp();
       await pool.query('UPDATE users SET otp_code = $1, otp_expires = $2 WHERE id = $3',
         [hashOtp(code), new Date(Date.now() + LOGIN_CODE_TTL_SECONDS * 1000), user.id]);
@@ -633,9 +668,15 @@ router.post('/login-code/verify', async (req: Request, res: Response) => {
     }>('SELECT id, otp_code, otp_expires, is_verified, is_banned, is_demo, is_seed, role, onboarding_mode FROM users WHERE email = $1', [email]);
     const user = rows[0];
     const invalid = () => { res.status(401).json({ error: 'That code is wrong or has expired. Request a new one.', code: 'INVALID_LOGIN_CODE' }); };
-    if (!user || !user.is_verified || user.is_banned || user.is_demo || user.is_seed) { invalid(); return; }
+    // Checked before the account, so a locked address answers the same
+    // whether or not it has an account.
     if ((await getValue(`lockout:${email}`)) !== null) {
       res.status(429).json({ error: 'Too many failed attempts. Please try again in 15 minutes.' });
+      return;
+    }
+    if (!user || !user.is_verified || user.is_banned || user.is_demo || user.is_seed) {
+      await recordLoginCodeFailure(email, null);
+      invalid();
       return;
     }
     if (!user.otp_expires || new Date() > new Date(user.otp_expires) || !verifyOtp(code, user.otp_code)) {
@@ -644,11 +685,13 @@ router.post('/login-code/verify', async (req: Request, res: Response) => {
         await pool.query('UPDATE users SET otp_code = NULL, otp_expires = NULL WHERE id = $1', [user.id]);
         await clearValue(`login_code_attempts:${email}`).catch(() => undefined);
       }
+      await recordLoginCodeFailure(email, user.id);
       invalid();
       return;
     }
     await pool.query('UPDATE users SET otp_code = NULL, otp_expires = NULL WHERE id = $1', [user.id]);
     await clearValue(`login_code_attempts:${email}`).catch(() => undefined);
+    await clearValue(`login_code_failures:${email}`).catch(() => undefined);
     if (process.env.ADMIN_ONLY_MODE === 'true' && user.role !== 'admin') { res.status(404).json({ error: 'Not found' }); return; }
     if (getCurrentDatabaseEnvironment() === 'demo') {
       const session = await establishDemoAccountSession(user.id, res);
