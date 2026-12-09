@@ -1,10 +1,16 @@
-version: '3.9'
-
-# Nodbusiness — Local development with Docker Compose
-# Usage:
-#   docker compose up          — start all services
-#   docker compose up backend  — start backend + dependencies only
-#   docker compose down -v     — stop and remove volumes
+# Nodbusiness — Local development with Docker Compose (Compose v2; no
+# top-level `version:` key, which Compose v2 ignores and warns about).
+# Usage (full steps: docs/ONBOARDING.md):
+#   docker compose up -d                        — start all services
+#   docker compose exec backend npm run migrate — create the schema
+#   docker compose up backend                   — start backend + dependencies only
+#   docker compose down -v                      — stop and remove volumes
+#
+# Host ports default to 5432, 6379, 3001 and 3002. If one is taken on your
+# machine, override it for this shell, e.g. NB_POSTGRES_PORT=55432 docker compose up -d.
+# NB_BACKEND_PORT and NB_FRONTEND_PORT only move the host side; the browser
+# settings below still point at :3001 and :3002, so keep those two unless you
+# also change NEXT_PUBLIC_API_BASE_URL and FRONTEND_URL.
 
 services:
 
@@ -18,7 +24,7 @@ services:
       POSTGRES_PASSWORD: nodbusiness_dev
       POSTGRES_DB: nodbusiness
     ports:
-      - "5432:5432"
+      - "${NB_POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -34,7 +40,7 @@ services:
     restart: unless-stopped
     command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
     ports:
-      - "6379:6379"
+      - "${NB_REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -66,12 +72,23 @@ services:
     env_file:
       - ./backend/.env
     ports:
-      - "3001:3001"
+      - "${NB_BACKEND_PORT:-3001}:3001"
+      # The frontend shares this container's network (network_mode below), so
+      # its port is published here.
+      - "${NB_FRONTEND_PORT:-3002}:3002"
     volumes:
       - ./backend:/app
       - /app/node_modules  # don't overwrite container node_modules
       - uploads_data:/app/uploads
     command: npm run dev
+    # The image's own HEALTHCHECK probes :10000 (the Render port); here the
+    # dev server listens on PORT=3001.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
 
   # ── Frontend (Next.js) ────────────────────────────────────────────────────────
   frontend:
@@ -81,15 +98,26 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
+    # Share the backend container's network namespace. NEXT_PUBLIC_API_BASE_URL
+    # is used twice: by the browser (Socket.IO connects straight to :3001) and
+    # by the Next.js server (the /api/* rewrite in next.config.ts and server
+    # rendering). With a shared namespace, localhost:3001 is the backend in both
+    # places. In a separate container the rewrite would call the frontend
+    # container itself and every API call would fail (audit NB-075).
+    network_mode: "service:backend"
     environment:
       NEXT_PUBLIC_API_BASE_URL: http://localhost:3001
       NEXT_PUBLIC_APP_URL: http://localhost:3002
-    ports:
-      - "3002:3000"
+    # `npm run dev` is `next dev --port 3002`; the port is published on the
+    # backend service (network_mode above). It was mapped to :3000 before, so
+    # nothing answered on localhost:3002 (audit NB-075).
     volumes:
       - ./frontend-next:/app
       - /app/node_modules
-    command: sh -c "npm install --legacy-peer-deps && npm run dev -- --hostname 0.0.0.0"
+    # `npm ci` installs exactly the lockfile (a plain `npm install` rewrites
+    # package-lock.json when the npm versions differ). It runs only when the
+    # node_modules volume is empty; `docker compose down -v` resets it.
+    command: sh -c "[ -d node_modules/next ] || npm ci --legacy-peer-deps; npm run dev -- --hostname 0.0.0.0"
 
 volumes:
   postgres_data:

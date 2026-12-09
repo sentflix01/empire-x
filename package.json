@@ -5,16 +5,17 @@
   "description": "Nodbusiness — Global Superapp. Monorepo root.",
   "private": true,
   "scripts": {
-    "dev": "start \"backend\" cmd /k \"cd backend && npm run dev\" && start \"frontend-next\" cmd /k \"cd frontend-next && npm run dev\"",
-    "install:all": "cd backend && npm install && cd ../frontend-next && npm install",
+    "dev": "node scripts/dev.mjs",
+    "install:all": "cd backend && npm ci && cd ../frontend-next && npm ci --legacy-peer-deps",
     "migrate": "cd backend && npm run migrate",
     "build": "cd frontend-next && npm run build",
     "lint": "cd frontend-next && npm run lint",
-    "typecheck": "cd frontend-next && npx tsc --noEmit",
+    "typecheck": "cd backend && npm run typecheck && cd ../frontend-next && npx tsc --noEmit",
     "test": "cd backend && npm test",
     "production:sync": "node scripts/production-docs-sync.cjs",
     "production:sync:check": "node scripts/production-docs-sync.cjs --check",
     "log:sync": "node scripts/generate-task-report.cjs",
-    "docs:freshness": "node scripts/docs-freshness.mjs"
+    "docs:freshness": "node scripts/docs-freshness.mjs",
+    "docs:links": "node scripts/check-md-links.mjs"
   }
 }

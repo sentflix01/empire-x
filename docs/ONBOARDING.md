@@ -2,7 +2,7 @@
 
 > If five developers joined tomorrow, this is how they'd get productive in a week.
 > Welcome to Nodbusiness. Read this first.
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09
 
 ---
 
@@ -65,45 +65,97 @@ cd empire-x
 cp backend/.env.example backend/.env
 
 # 3. Start Postgres, Redis, backend and frontend
+#    (a port already taken on your machine? e.g. NB_POSTGRES_PORT=55432 docker compose up -d;
+#    see the comment at the top of docker-compose.yml)
 docker compose up -d
 
 # 4. Create the schema (Compose does not run migrations)
 docker compose exec backend npm run migrate
 
-# 5. Open the app
+# 5. Optional: two ready-made local accounts (see "Seeded test accounts" below)
+export E2E_TEST_PASSWORD="$(openssl rand -hex 16)" E2E_ADMIN_PASSWORD="$(openssl rand -hex 16)"
+docker compose exec -e ALLOW_E2E_SEED=1 -e E2E_TEST_PASSWORD -e E2E_ADMIN_PASSWORD backend npm run seed:e2e
+
+# 6. Open the app (the first frontend start installs packages, about 2 minutes)
 # Frontend: http://localhost:3002
 # Backend:  http://localhost:3001/health
 docker compose logs -f backend    # the sign-up OTP prints here
 ```
 
+The frontend container shares the backend container's network, so the
+Next.js `/api/*` rewrite and server rendering reach the backend at
+`localhost:3001`, exactly as the browser does.
+
 ### Quick start without Docker (local PostgreSQL)
 
 ```bash
-# 1. Create a local database
-psql -U postgres -c "CREATE USER nodbusiness WITH PASSWORD 'nodbusiness_dev';"
-psql -U postgres -c "CREATE DATABASE nodbusiness OWNER nodbusiness;"
+# 1. Create a local role and database (PostgreSQL 16)
+#    Linux:          sudo -u postgres psql   (the postgres role uses peer authentication)
+#    macOS/Windows:  psql -U postgres        (Homebrew: psql postgres)
+sudo -u postgres psql -c "CREATE USER nodbusiness WITH PASSWORD 'nodbusiness_dev';"
+sudo -u postgres psql -c "CREATE DATABASE nodbusiness OWNER nodbusiness;"
 
-# 2. Backend
+# 2. Environment files
 cp backend/.env.example backend/.env
-# Edit backend/.env — minimum required:
+# Edit backend/.env. The template's DATABASE_URL is a placeholder; set:
 #   DATABASE_URL=postgresql://nodbusiness:nodbusiness_dev@localhost:5432/nodbusiness
 #   JWT_SECRET=any-long-random-string-for-local-dev
 #   NODE_ENV=development
+cp frontend-next/.env.local.example frontend-next/.env.local
+# NEXT_PUBLIC_API_BASE_URL=http://localhost:3001 is already set
+
+# 3. Install exactly the lockfiles (npm ci; a plain npm install can rewrite
+#    package-lock.json with a different npm version)
+npm run install:all      # = cd backend && npm ci; cd frontend-next && npm ci --legacy-peer-deps
+
+# 4. Schema
 cd backend
-npm install
 npm run migrate          # node db/migrate-all.js
-npm run dev              # → http://localhost:3001
+cd ..
 
-# 3. Frontend (new terminal)
-cd ../frontend-next
-cp .env.local.example .env.local
-# NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
-npm install              # frontend-next/.npmrc already sets legacy-peer-deps=true
-npm run dev              # → http://localhost:3002
+# 5. Start both servers (Windows, macOS and Linux; Ctrl+C stops both)
+npm run dev              # backend → http://localhost:3001, frontend → http://localhost:3002
+# Or one terminal each: `cd backend && npm run dev` and `cd frontend-next && npm run dev`
 
-# 4. Register your first account
+# 6. Register your first account
 # Go to http://localhost:3002/register
 # The OTP prints to the backend terminal in yellow (dev mode, no email provider needed)
+```
+
+### Seeded test accounts (optional)
+
+`npm run seed:e2e` creates two verified local accounts, a buyer
+(`e2e-buyer@nodbusiness.test`) and a seller with a business and the admin role
+(`e2e-seller@nodbusiness.test`). It refuses to run without `ALLOW_E2E_SEED=1`,
+against a non-local database, or without both passwords (16 to 128
+characters). Choose them yourself; never reuse a real password:
+
+```bash
+cd backend
+export E2E_TEST_PASSWORD="$(openssl rand -hex 16)" E2E_ADMIN_PASSWORD="$(openssl rand -hex 16)"
+ALLOW_E2E_SEED=1 npm run seed:e2e
+echo "buyer: $E2E_TEST_PASSWORD  seller: $E2E_ADMIN_PASSWORD"   # sign in with these at /login
+```
+
+The Playwright suite (`cd frontend-next && npm run test:e2e`) signs in with the
+same two variables, so keep them exported in that terminal.
+
+### Check the whole path in one command
+
+`scripts/onboarding-check.sh` runs the local-PostgreSQL steps above without
+prompts: it creates the role and database, copies the templates if they are
+missing (it never edits an existing `.env`), installs, migrates, seeds,
+starts `npm run dev`, and signs in with the seeded buyer through the
+frontend's `/api` rewrite. It stops both servers when it ends. CI runs it, and
+the Docker Compose path, in `.github/workflows/onboarding.yml` whenever a
+setup file changes and every Monday.
+
+```bash
+# Linux with a system PostgreSQL 16 on :5432 and no existing nodbusiness database
+bash scripts/onboarding-check.sh
+# Another superuser command, port, or a database that already exists:
+PSQL_ADMIN="psql -h localhost -U postgres" PGPORT=55432 BACKEND_PORT=3101 bash scripts/onboarding-check.sh
+PSQL_ADMIN="" bash scripts/onboarding-check.sh
 ```
 
 > **No OTP in the terminal, or sign-up fails with "We could not send a
@@ -131,7 +183,7 @@ account procedure; never use local development account scripts on a hosted datab
 | `backend/utils/crud.ts` | Generic CRUD helpers and the `ALLOWED_TABLES` allow-list |
 | `backend/lib/ai.ts` | AI abstraction — supports OpenAI/Gemini/Anthropic |
 | `backend/lib/featureFlags.ts` | Feature flag system with % rollouts |
-| `backend/lib/queue.ts` | BullMQ background jobs with sync fallback |
+| `backend/lib/queue.ts` | BullMQ background jobs, off by default (flags + Redis); jobs run synchronously without them |
 | `backend/middleware/auth.ts` | JWT auth — `requireAuth`, `optionalAuth`, `requireAdmin` |
 | `backend/routes/directOrders.ts` | Orders paid directly to the seller (guest or signed in) |
 | `backend/routes/subscriptions.ts`, `subscriptionsEtb.ts` | Business plan billing (Stripe USD, Chapa ETB) |
@@ -192,6 +244,10 @@ FF_MY_FEATURE=true
 | `relation "users" does not exist` | Migrations not run | `npm run migrate` (or `docker compose exec backend npm run migrate`) |
 | Frontend shows network errors on every call | `NEXT_PUBLIC_API_BASE_URL` wrong, or backend not on :3001 | Check `frontend-next/.env.local` and `curl localhost:3001/health` |
 | Port 3001 or 3002 already in use | An old dev server is still running | Stop it (`lsof -i :3001`) and restart |
+| `psql: FATAL: Peer authentication failed for user "postgres"` (Linux) | The `postgres` role only accepts its own OS user | Use `sudo -u postgres psql …` |
+| `password authentication failed for user "postgres"` from `npm run migrate` | `DATABASE_URL` still holds the template placeholder | Set it to the `nodbusiness` URL in step 2 |
+| `Set E2E_TEST_PASSWORD to a unique password between 16 and 128 characters` | `seed:e2e` needs both passwords | Export `E2E_TEST_PASSWORD` and `E2E_ADMIN_PASSWORD` (see "Seeded test accounts") |
+| Docker: `Bind for 0.0.0.0:5432 failed: port is already allocated` | A local Postgres (or Redis, 3001, 3002) already uses that port | Stop it, or `NB_POSTGRES_PORT=55432 docker compose up -d` (also `NB_REDIS_PORT`) |
 | `npm test` in `backend/` fails with connection errors | It is the live-server smoke test | Start the backend first, or run `npm run test:unit` |
 
 ---
@@ -212,10 +268,16 @@ FF_MY_FEATURE=true
 ## Helpful Commands
 
 ```bash
+# Repo root
+npm run install:all  # npm ci in backend and frontend-next
+npm run dev          # Backend and frontend together (any OS; Ctrl+C stops both)
+npm run typecheck    # Backend and frontend type checks
+
 # Backend
 npm run dev          # Start with tsx watch (auto-restart)
 npm run migrate      # Run all migrations
-npm run seed         # Seed test data (local database only)
+npm run seed:e2e     # Two local sign-in accounts (ALLOW_E2E_SEED=1 + E2E_*_PASSWORD, see above)
+npm run seed         # 50 synthetic businesses (ALLOW_DEV_SEED=1 + TEST_ACCOUNT_PASSWORD; local only)
 npm run typecheck    # TypeScript check
 npm run test:unit    # Jest unit tests (no server or database needed)
 npm run test:db      # Jest DB tests — needs DATABASE_URL pointing at a LOCAL database
