@@ -9,7 +9,7 @@ Follow these rules for every feature addition, bug fix, refactor, or architectur
 - Prefer small, focused changes over large rewrites.
 
 ## 2. Follow the best-practice documentation
-- Use the guides in [docs/best-practice](docs/best-practice) as the default standard.
+- Use the guides in [docs/best-practice](../docs/best-practice) as the default standard.
 - If a change affects architecture, performance, security, quality, observability, or release process, update the relevant guide.
 
 ## 3. Write clear, maintainable code
@@ -51,7 +51,7 @@ Follow these rules for every feature addition, bug fix, refactor, or architectur
 
 ## 9. Document important changes
 - Update docs when behavior, architecture, or workflow changes.
-- If a feature introduces a new pattern or major system change, add or update the related documentation in [docs](docs).
+- If a feature introduces a new pattern or major system change, add or update the related documentation in [docs](../docs).
 
 ## 10. Preferred implementation workflow
 1. Understand the request and inspect existing code.

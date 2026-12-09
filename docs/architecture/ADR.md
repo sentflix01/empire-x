@@ -1,6 +1,6 @@
 # Nodbusiness — Architecture Decision Records (ADRs)
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09
 > Owner: engineering lead (the founder until one is hired). Dates given as a month (2026-07) were not recorded more precisely.
 
 ADRs document the *why* behind key architectural choices. Each record captures the context, the options considered, the decision made, and its consequences.
@@ -17,14 +17,14 @@ conflict, the most recent dated decision wins; record the supersession in both.
 | [ADR-002](#adr-002-modular-monolith-over-microservices) | Modular monolith over microservices | Accepted |
 | [ADR-003](#adr-003-raw-parameterized-sql-over-orm) | Raw parameterized SQL over ORM | Accepted |
 | [ADR-004](#adr-004-jwt-in-localstorage-with-cookie-sync) | JWT in localStorage with cookie sync | Superseded by TD-001 |
-| [ADR-005](#adr-005-multi-origin-cors-via-comma-separated-frontendurl) | Multi-origin CORS via comma-separated FRONTEND_URL | Accepted |
+| [ADR-005](#adr-005-multi-origin-cors-via-comma-separated-frontend_url) | Multi-origin CORS via comma-separated FRONTEND_URL | Accepted |
 | [ADR-006](#adr-006-ai-provider-abstraction-layer) | AI provider abstraction layer | Accepted |
 | [ADR-007](#adr-007-feature-flags-with-percentage-rollouts) | Feature flags with percentage rollouts | Accepted |
 | [ADR-008](#adr-008-bullmq-queue-with-synchronous-fallback) | BullMQ queue with synchronous fallback | Accepted |
 | [ADR-009](#adr-009-cloudflare-r2-for-file-storage) | Cloudflare R2 for file storage | Superseded by ADR-017 |
 | [ADR-010](#adr-010-socketio-for-real-time-self-hosted) | Socket.IO for real-time (self-hosted) | Accepted |
 | [ADR-011](#adr-011-postgresql-as-the-only-database) | PostgreSQL as the only database | Accepted |
-| [ADR-012](#adr-012-allowedtables-allowlist-in-crudts) | ALLOWED_TABLES allowlist in crud.ts | Accepted |
+| [ADR-012](#adr-012-allowed_tables-allowlist-in-crudts) | ALLOWED_TABLES allowlist in crud.ts | Accepted |
 | [ADR-013](#adr-013-mewacho-group-money-collection-module) | Mewacho group money collection module | Removed |
 | [ADR-014](#adr-014-auth-logout-loop-fix--authchecked-must-not-be-set-until-refresh-round-trip-completes) | Auth logout loop fix — authChecked must not be set until refresh round-trip completes | Accepted |
 | [ADR-015](#adr-015-infrastructure-proposal--oracle-cloud-johannesburg--coolify-v4--cloudflare-pages) | Infrastructure proposal — Oracle Cloud Johannesburg + Coolify v4 + Cloudflare Pages | Superseded by ADR-016 |

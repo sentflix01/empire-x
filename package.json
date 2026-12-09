@@ -15,6 +15,7 @@
     "production:sync": "node scripts/production-docs-sync.cjs",
     "production:sync:check": "node scripts/production-docs-sync.cjs --check",
     "log:sync": "node scripts/generate-task-report.cjs",
-    "docs:freshness": "node scripts/docs-freshness.mjs"
+    "docs:freshness": "node scripts/docs-freshness.mjs",
+    "docs:links": "node scripts/check-md-links.mjs"
   }
 }

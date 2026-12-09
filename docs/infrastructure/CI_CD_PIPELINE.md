@@ -114,6 +114,12 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 - Guided tours count as seen in every test browser (`e2e/tours-seen.ts`), so the specs do not depend on the tour default (F-031)
 - Make it a required check for `main` in the repository's branch protection settings
 
+### 5b. docs-links — Markdown link check (report-only, audit NB-156)
+- `node scripts/check-md-links.mjs` (also `npm run docs:links` at the repo root): every tracked `.md` file, offline, no dependencies, under a second
+- Relative links, images and `#anchors` (GitHub slug rules) must resolve; external URLs are never fetched and never fail it; links in code are ignored
+- Generated trees (`docs/Production/`, `docs/log-report/`, `API_REFERENCE.md`) only warn: fix the generator
+- `continue-on-error` for now, so broken links show as PR annotations without blocking; making it blocking is a Proposed decision (DECISIONS.md, 2026-12-09)
+
 ### 6. secrets — gitleaks (blocking, audit F-024)
 - gitleaks 8.29.1, downloaded and checked against its published sha256, scans only the commits a pull request or push adds (`--log-opts`), so old placeholders in history do not fail it
 - Blocking since its first runs on PR #178 came back clean; a verified false positive goes in `.gitleaks.toml` with a reason (one so far: the SQL text `password_hash=EXCLUDED.password_hash`)
@@ -223,7 +229,8 @@ preinstalled PostgreSQL 16; `docker-compose` brings up `docker-compose.yml`, mig
 signs in the same way. Triggers: pull requests that touch a setup file (the guide, README,
 `docker-compose.yml`, `backend/Dockerfile`, package manifests and lockfiles, env templates,
 `backend/db/**`, the scripts), Mondays at 05:41 UTC, and manual dispatch. Path-filtered, so it
-is not a required check. About 10 runner minutes per run.
+is not a required check; the Docker job is also `continue-on-error`, because a Docker Hub
+pull limit can fail it without a real defect. About 10 runner minutes per run.
 
 ### E2E Messaging
 File: `.github/workflows/e2e-messaging.yml`

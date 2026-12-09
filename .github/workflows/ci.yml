@@ -204,6 +204,25 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/docs-freshness.mjs --changed "origin/$BASE_REF"
 
+  docs-links:
+    name: Docs links — relative links and anchors (report-only)
+    # Offline check of every tracked Markdown file (audit NB-156): relative
+    # links, images and #anchors must resolve; external URLs are never fetched.
+    # Generated trees (docs/Production/, docs/log-report/, API_REFERENCE.md)
+    # only warn. Broken links show as annotations on the PR. Report-only for
+    # now (continue-on-error) so a slug edge case cannot block a merge; making
+    # it blocking is a Proposed decision in project-brain/DECISIONS.md.
+    # Run locally: npm run docs:links
+    needs: check-skip
+    if: needs.check-skip.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check Markdown links
+        run: node scripts/check-md-links.mjs
+
   secrets:
     name: Secret scan — new commits (blocking)
     # gitleaks over the commits this pull request or push adds (audit F-024).

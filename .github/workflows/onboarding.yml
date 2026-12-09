@@ -9,8 +9,8 @@ name: Onboarding path
 # - docker-compose: the "Quick start with Docker Compose" steps.
 # Free: GitHub-hosted ubuntu-latest runners and public images only. Runs when
 # a setup-related file changes, every Monday, and on demand. It is not a
-# required check (path-filtered workflows cannot be), so a red run here shows
-# up on the PR and in the scheduled-run e-mail instead of blocking merges.
+# required check (a path-filtered workflow cannot be one), so a red run shows
+# on the PR and in the scheduled-run e-mail without blocking merges.
 on:
   pull_request:
     branches: [main, develop]
@@ -81,9 +81,13 @@ jobs:
           retention-days: 7
 
   docker-compose:
-    name: Onboarding — Docker Compose path
+    name: Onboarding — Docker Compose path (report-only)
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Pulls public images from Docker Hub, whose anonymous pull limit can fail
+    # a run that has no real defect; report-only until that has proven rare
+    # (Proposed decision in project-brain/DECISIONS.md).
+    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
