@@ -216,8 +216,9 @@ fallback (`backend/utils/mailer.ts`). Check `/health` first to know which one is
 1. Check OAuth client in Google Cloud Console
    → console.cloud.google.com → APIs → Credentials → your client
 
-2. Verify authorized redirect URIs include:
-   → https://nodbusiness-backend-9psf.onrender.com/api/auth/google/callback
+2. Verify authorized redirect URIs include (frontend page, not the backend):
+   → https://nodbusiness.vercel.app/auth/google/callback
+   → http://localhost:3002/auth/google/callback
 
 3. Verify authorized JavaScript origins include:
    → https://nodbusiness.vercel.app

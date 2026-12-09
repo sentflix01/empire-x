@@ -110,6 +110,10 @@ Option B: Hotfix
 Option C: Disable feature
   → Admin panel → Feature Flags → Disable the broken feature
   → Users see feature unavailable; platform stays up
+  → NOT for stripe_payments / chapa_payments: render.yaml pins FF_STRIPE_PAYMENTS and
+    FF_CHAPA_PAYMENTS, and env vars beat the panel. Set them to false in Render →
+    Environment and deploy instead (RUNBOOKS.md Runbook 3, Step 5; audit NB-015).
+    The same applies to any flag that has an FF_<NAME> env var set.
 ```
 
 ### Step 5: Post-Incident

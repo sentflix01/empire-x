@@ -88,7 +88,7 @@ same secret hash as `CHAPA_WEBHOOK_SECRET`.
 | `GET /api/subscriptions/my` | Caller's current subscription |
 | `POST /api/subscriptions/create` | Stripe Checkout Session for an upgrade |
 | `POST /api/subscriptions/cancel` | Cancel at period end |
-| `POST /api/subscriptions/webhook` | Stripe subscription webhook (raw body); events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`; idempotent through `webhook_events` |
+| `POST /api/subscriptions/webhook` | Stripe subscription webhook (raw body); events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` (renewals: without it renewed periods are not extended), `invoice.payment_failed`; idempotent through `webhook_events`. Register all five; the authoritative list is [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md) |
 
 Environment: `STRIPE_SECRET_KEY`, `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`, and the
 plan price IDs read in `backend/lib/subscriptionPlans.ts`.

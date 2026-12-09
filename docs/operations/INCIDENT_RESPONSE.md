@@ -87,7 +87,7 @@ WHERE state = 'idle'
 **If Render service is unreachable (worst case):**
 - See DISASTER_RECOVERY.md — redeploy from GitHub, all data is in external services (Supabase database and Storage; Upstash Redis when configured)
 - No data loss from losing the instance — all durable storage is external
-- Expected recovery: push to `main` → Render auto-deploys in ~3–5 minutes
+- Expected recovery: push to `main` → CI passes → GitHub Actions `deploy.yml` runs migrations and calls the Render deploy hook (~10–15 minutes in all). Render auto-deploy is off: a push alone does not deploy. To redeploy the current commit without a push, re-run `deploy.yml` or use Render → Manual Deploy
 
 ### Step 5: Resolve & Document
 ```text
@@ -155,15 +155,17 @@ curl https://status.stripe.com/api/v2/status.json
 # Check Render logs for webhook route errors in Render → service → Logs tab
 ```
 
-**Mitigation — disable a payment rail instantly (no redeploy):**
+**Mitigation — disable a payment rail (Render env var + deploy):**
 
-```bash
-# Fast path: flip the flag in Redis (takes effect immediately)
-node -e "require('ioredis'); /* from an env with REDIS_URL */"
-# or via the admin flow that calls setFlag('stripe_payments', false)
-
-# Slower path: FF_STRIPE_PAYMENTS=false env var — NOTE this triggers a Render redeploy.
+```text
+Render → backend service → Environment
+  FF_STRIPE_PAYMENTS=false   (Stripe USD plan billing)
+  FF_CHAPA_PAYMENTS=false    (Chapa ETB plan billing)
+→ save and deploy; the switch is live when the new instance is (minutes, not instant)
 ```
+
+`render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats Redis and the admin flag panel (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, `ff:<name>` in Redis and the admin panel **do nothing** for these two flags (audit NB-015). Set the value back to `true` and deploy to re-enable; change `render.yaml`
+as well if the rail stays off, or a Blueprint sync turns it back on.
 Buyers on the disabled rail fall back to COD/Chapa per checkout logic.
 
 ---

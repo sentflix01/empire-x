@@ -192,7 +192,7 @@ Add to `sentflix01/empire-x` → Settings → Secrets → Actions:
 ### Step 6 — Google OAuth
 
 In Google Cloud Console → your OAuth 2.0 client:
-- Add Render callback URL to **Authorized redirect URIs**
+- Add `https://<frontend-host>/auth/google/callback` (the Vercel URL, e.g. `https://nodbusiness.vercel.app/auth/google/callback`) to **Authorized redirect URIs**. The callback is a frontend page; there is no backend callback route
 - Add Vercel URL to **Authorized JavaScript origins**
 
 ### Step 7 — Keep-alive

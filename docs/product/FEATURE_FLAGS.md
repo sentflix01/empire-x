@@ -35,7 +35,7 @@ Evaluation semantics:
 API: `isEnabled(flagName, userId?)`. There is no PostgreSQL table and no frontend flag SDK;
 the frontend consumes flags through `/api/flags` when needed.
 
-**Emergency kill switch:** set the Redis key via `setFlag(name, false)` (or `redis-cli SET ff:<name> '<{"enabled":false,"rollout":0}>' EX 3600`). This takes effect immediately with no redeploy.
+**Emergency kill switch:** set the Redis key via `setFlag(name, false)` (or `redis-cli SET ff:<name> '<{"enabled":false,"rollout":0}>' EX 3600`). This takes effect immediately with no redeploy, **unless an `FF_<NAME>` env var is set for that flag**: the env var wins, and Redis or the admin panel then change nothing. `render.yaml` sets `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS`, so those two are switched off only by changing the env var in Render and deploying (audit NB-015).
 Changing an `FF_*` env var in Render triggers a redeploy — it is *not* the fast path.
 
 ---

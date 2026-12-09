@@ -23,7 +23,7 @@
 | **Region** | Frankfurt (EU Central) |
 | **Runtime** | Docker |
 | **Dockerfile** | `backend/Dockerfile` |
-| **Auto-deploy** | On push to `main` |
+| **Auto-deploy** | Off (`autoDeployTrigger: 'off'`); GitHub Actions `deploy.yml` deploys after CI passes |
 | **Deploy hook** | Configured (used by GitHub Actions `RENDER_DEPLOY_HOOK_URL`) |
 
 **Free tier limits:**
