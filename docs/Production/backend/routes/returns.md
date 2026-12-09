@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,17 +10,7 @@ Return requests: buyer opens return with reason/images, seller respond window, a
 
 ## 3. What does it do?
 
-
-### Endpoints (6)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/returns/` | auth | 13 |
-| `GET` | `/api/returns/seller` | auth | 31 |
-| `POST` | `/api/returns/` | auth | 47 |
-| `PUT` | `/api/returns/:id/approve` | auth | 188 |
-| `PUT` | `/api/returns/:id/reject` | auth | 189 |
-| `PUT` | `/api/returns/:id` | auth | 190 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `returns` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

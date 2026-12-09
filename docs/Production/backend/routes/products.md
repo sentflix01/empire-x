@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,21 +10,7 @@ Marketplace catalog: product listing/detail/create/edit/archive by sellers, imag
 
 ## 3. What does it do?
 
-
-### Endpoints (10)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/products/` | optional | 78 |
-| `GET` | `/api/products/mine` | auth | 185 |
-| `GET` | `/api/products/lookup/:code` | auth | 205 |
-| `POST` | `/api/products/import-image` | auth | 219 |
-| `POST` | `/api/products/scan-batch` | auth | 257 |
-| `GET` | `/api/products/:id` | optional | 325 |
-| `POST` | `/api/products/` | auth | 353 |
-| `PUT` | `/api/products/:id` | auth | 408 |
-| `DELETE` | `/api/products/:id` | auth | 491 |
-| `POST` | `/api/products/bulk-import` | auth | 503 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `products` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

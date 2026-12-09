@@ -117,7 +117,7 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 ### 5b. docs-links — Markdown link check (report-only, audit NB-156)
 - `node scripts/check-md-links.mjs` (also `npm run docs:links` at the repo root): every tracked `.md` file, offline, no dependencies, under a second
 - Relative links, images and `#anchors` (GitHub slug rules) must resolve; external URLs are never fetched and never fail it; links in code are ignored
-- Generated trees (`docs/Production/`, `docs/log-report/`, `API_REFERENCE.md`) only warn: fix the generator
+- Generated files (`API_REFERENCE.md`, the local `DOCS_FRESHNESS.md` report) only warn: fix the generator
 - `continue-on-error` for now, so broken links show as PR annotations without blocking; making it blocking is a Proposed decision (DECISIONS.md, 2026-12-09)
 
 ### 6. secrets — gitleaks (blocking, audit F-024)
@@ -126,11 +126,11 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 - Also turn on **GitHub secret scanning and push protection** (repository Settings → Code security)
 
 ### 7. docs-freshness — changed docs dated, generated API reference current (blocking, pull requests only)
-- `node scripts/docs-freshness.mjs --changed origin/<base>`: every `docs/**/*.md` the pull request adds or changes needs a `Last reviewed:` (or `Last updated:`) date from the last 31 days; generated pages are skipped
+- `node scripts/docs-freshness.mjs --changed origin/<base>`: every `docs/**/*.md` the pull request adds or changes needs a `Last reviewed:` (or `Last updated:`) date from the last 31 days; generated pages and the frozen notes in `docs/Production/` (except its README) are skipped
 - Generated API reference (added 2026-12-09, audit NB-143): runs `node backend/scripts/generate-api-docs.js` and fails when `docs/backend/API_REFERENCE.md` or `docs/backend/openapi.json` differ from what is committed (the `Generated:` date line is ignored). Fix: `npm run docs:api` in `backend/` and commit the result in the same pull request
 
 ### Workflow hardening (audit F-022)
-- Every workflow sets `permissions: contents: read` at the top; only `docs-sync.yml` has `contents: write` (it pushes the docs branch)
+- Every workflow sets `permissions: contents: read` at the top
 - Actions are pinned to full commit SHAs with the release in a comment (`actions/checkout@<sha> # v7.0.1`); Dependabot's `github-actions` entry keeps the pins current
 
 ---
@@ -195,16 +195,13 @@ File: `.github/workflows/supabase-keepalive.yml`
 
 Runs every 5 days (`0 8 */5 * *`) and on manual dispatch. Pings Supabase with `SELECT 1` to prevent the free tier project from pausing due to inactivity (Supabase pauses free projects after 1 week of no queries).
 
-### Nodbusiness Docs Sync
-File: `.github/workflows/docs-sync.yml`
-
-**Paused since 2026-12-09: manual runs only** (Actions → "Nodbusiness Docs Sync" → Run workflow).
-It regenerates the API reference, the implementation log (`docs/log-report/`), the
-`docs/Production/` pages and the docs freshness report, then force-pushes them to the
-`docs-sync` branch. They reach `main` only through a pull request from that branch, which was
-last merged on 2026-11-24 (#281). The API reference is now checked in CI instead (§7 above).
-What happens to the other generated trees is a proposal for the owner
-(`project-brain/DECISIONS.md`, entry 2026-12-09 "Generated documentation").
+### Docs Sync (removed 2026-12-09)
+`docs-sync.yml`, which regenerated the per-commit implementation log (`docs/log-report/`) and the
+`docs/Production/` placeholder pages onto a `docs-sync` branch, was removed together with its
+scripts and those generated pages (`project-brain/DECISIONS.md`, entry 2026-12-09 "Generated
+documentation", option C). The API reference is checked in CI instead (§7 above); the remaining
+`docs/Production/` notes are frozen; the docs freshness report is local only
+(`npm run docs:freshness`).
 
 ### Scheduled Jobs
 File: `.github/workflows/scheduled-jobs.yml`

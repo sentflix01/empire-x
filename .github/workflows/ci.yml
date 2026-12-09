@@ -6,7 +6,6 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
-      - '.github/workflows/docs-sync.yml'
       - '.github/workflows/db-migrate-to-supabase.yml'
   # Every pull request runs CI, docs-only ones too: main requires these checks,
   # so a PR that never reports them could never be merged.
@@ -205,7 +204,7 @@ jobs:
         run: node scripts/docs-freshness.mjs --changed "origin/$BASE_REF"
       # The generated API reference must be regenerated in the same pull
       # request as the route change (audit NB-143; the docs-sync bot that used
-      # to do it is paused). Plain Node, no npm ci. The "Generated:" date line
+      # to do it was removed on 2026-12-09). Plain Node, no npm ci. The "Generated:" date line
       # is ignored so regenerating on another day is not a failure.
       - name: Generated API reference is current
         run: |
@@ -225,7 +224,7 @@ jobs:
     name: Docs links — relative links and anchors (report-only)
     # Offline check of every tracked Markdown file (audit NB-156): relative
     # links, images and #anchors must resolve; external URLs are never fetched.
-    # Generated trees (docs/Production/, docs/log-report/, API_REFERENCE.md)
+    # Generated files (API_REFERENCE.md, the local DOCS_FRESHNESS.md report)
     # only warn. Broken links show as annotations on the PR. Report-only for
     # now (continue-on-error) so a slug edge case cannot block a merge; making
     # it blocking is a Proposed decision in project-brain/DECISIONS.md.

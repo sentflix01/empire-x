@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,22 +10,7 @@ User profile system: fetch/upsert profile rows, follow/unfollow toggle inside a 
 
 ## 3. What does it do?
 
-
-### Endpoints (11)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/profiles/me` | auth | 157 |
-| `GET` | `/api/profiles/by-user/:userId` | optional | 165 |
-| `GET` | `/api/profiles/me/follows` | auth | 179 |
-| `GET` | `/api/profiles/follows` | auth | 186 |
-| `GET` | `/api/profiles/:id` | optional | 193 |
-| `GET` | `/api/profiles/` | optional | 212 |
-| `POST` | `/api/profiles/` | auth | 264 |
-| `PUT` | `/api/profiles/me/upsert` | auth | 281 |
-| `PUT` | `/api/profiles/:id` | auth | 301 |
-| `PATCH` | `/api/profiles/me/ticker` | auth | 319 |
-| `POST` | `/api/profiles/follow/:targetUserId` | auth | 345 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `profiles` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

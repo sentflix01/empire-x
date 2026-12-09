@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,14 +10,7 @@ Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by o
 
 ## 3. What does it do?
 
-
-### Endpoints (3)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/push/vapid-public-key` | public | 54 |
-| `POST` | `/api/push/subscribe` | auth | 59 |
-| `DELETE` | `/api/push/unsubscribe` | auth | 74 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `push` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,18 +10,7 @@ In-app notification inbox: list newest-first, unread count badge, mark-read sing
 
 ## 3. What does it do?
 
-
-### Endpoints (7)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/notifications/` | auth | 12 |
-| `GET` | `/api/notifications/unread-count` | auth | 87 |
-| `POST` | `/api/notifications/` | auth | 99 |
-| `PUT` | `/api/notifications/read-all` | auth | 118 |
-| `POST` | `/api/notifications/mark-read` | auth | 125 |
-| `PUT` | `/api/notifications/:id/read` | auth | 140 |
-| `DELETE` | `/api/notifications/:id` | auth | 151 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `notifications` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

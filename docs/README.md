@@ -27,13 +27,14 @@ New to the project? Read in this order:
 ## Folder Structure
 
 Top-level pages: `README.md` (you are here), `ONBOARDING.md`, `ENGINEERING_STANDARDS.md`,
-`SOP.md`, `ACRONYMS.md`, `DOCUMENTATION_AUDIT.md`, `DOCS_FRESHNESS.md` (generated),
-`PRODUCTION_READINESS_SCORECARD.md`. For a task-oriented index of every page, use
+`SOP.md`, `ACRONYMS.md`, `DOCUMENTATION_AUDIT.md`, `PRODUCTION_READINESS_SCORECARD.md`.
+The docs freshness report (`DOCS_FRESHNESS.md`) is no longer committed: run
+`npm run docs:freshness` from the repository root to write it locally. For a task-oriented index of every page, use
 [`project-brain/README.md`](../project-brain/README.md).
 
-| Folder | What it holds | Markdown pages (2026-12-05) |
+| Folder | What it holds | Markdown pages (2026-12-05; `Production/` 2026-12-09) |
 |---|---|---|
-| [`Production/`](Production/) | Codebase notes: ~142 hand-written pages plus 621 generated placeholders; not current (see its README) | 779 |
+| [`Production/`](Production/) | 142 hand-written module notes, frozen since 2026-12-09; the code wins (see its README) | 144 |
 | [`architecture/`](architecture/) | ADRs, C4, sequence diagrams, ERD, threat model, data flow | 10 |
 | [`backend/`](backend/) | API reference (generated), API conventions, database, security | 6 |
 | [`best-practice/`](best-practice/) | Engineering best-practice notes | 7 |
@@ -46,7 +47,6 @@ Top-level pages: `README.md` (you are here), `ONBOARDING.md`, `ENGINEERING_STAND
 | [`infrastructure/`](infrastructure/) | Current state, hosting, scaling, DR, CI/CD | 19 |
 | [`investor/`](investor/) | Pitch, investor communications, valuation (see model-correction banners). **Confidential: do not copy to the production clone** | 16 |
 | [`legal/`](legal/) | Terms, privacy, cookie policy (counsel review pending) | 8 |
-| [`log-report/`](log-report/) | Generated implementation log per commit; no reports after 2026-11-24 (see its README) | 862 |
 | [`operations/`](operations/) | Deployment, monitoring, runbooks, backups, incidents, technical debt | 14 |
 | [`patent/`](patent/) | Patent concepts and trade-secret register (nothing filed). **Confidential: do not copy to the production clone** | 11 |
 | [`people/`](people/) | Culture, hiring, compensation (drafts). **Confidential: do not copy to the production clone** | 9 |

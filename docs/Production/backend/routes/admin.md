@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,31 +10,7 @@ Platform administration: dashboard stats aggregation, user ban/unban + role chan
 
 ## 3. What does it do?
 
-
-### Endpoints (20)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/admin/stats` | admin | 37 |
-| `GET` | `/api/admin/users` | admin | 65 |
-| `PUT` | `/api/admin/users/:id/role` | admin | 98 |
-| `DELETE` | `/api/admin/users/:id` | admin | 128 |
-| `POST` | `/api/admin/users/:id/ban` | admin | 165 |
-| `POST` | `/api/admin/users/:id/unban` | admin | 177 |
-| `GET` | `/api/admin/verifications` | admin | 192 |
-| `POST` | `/api/admin/verifications/:userId` | admin | 207 |
-| `DELETE` | `/api/admin/verifications/:userId` | admin | 227 |
-| `GET` | `/api/admin/business-deletions` | admin | 243 |
-| `POST` | `/api/admin/business-deletions/:id/approve` | admin | 275 |
-| `POST` | `/api/admin/business-deletions/:id/reject` | admin | 283 |
-| `GET` | `/api/admin/posts` | admin | 294 |
-| `DELETE` | `/api/admin/posts/:id` | admin | 329 |
-| `GET` | `/api/admin/products` | admin | 339 |
-| `DELETE` | `/api/admin/products/:id` | admin | 353 |
-| `GET` | `/api/admin/orders` | admin | 356 |
-| `PUT` | `/api/admin/users/:id/verify` | admin | 374 |
-| `GET` | `/api/admin/stats/revenue` | admin | 383 |
-| `GET` | `/api/admin/audit-logs` | admin | 403 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `admin` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

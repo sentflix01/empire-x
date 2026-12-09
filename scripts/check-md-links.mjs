@@ -14,9 +14,8 @@
  * Links inside fenced or inline code are ignored. External URLs (http:, https:,
  * mailto:, any scheme) are never fetched and never fail the check.
  *
- * Generated trees (docs/Production/, docs/log-report/, docs/backend/API_REFERENCE.md,
- * docs/DOCS_FRESHNESS.md) are reported as warnings only: fix their generator,
- * not the output. In GitHub Actions each problem is also printed as an annotation.
+ * Generated files (docs/backend/API_REFERENCE.md, the local docs/DOCS_FRESHNESS.md
+ * report) are reported as warnings only: fix their generator, not the output. In GitHub Actions each problem is also printed as an annotation.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const GENERATED = [/^docs\/Production\//, /^docs\/log-report\//, /^docs\/backend\/API_REFERENCE\.md$/, /^docs\/DOCS_FRESHNESS\.md$/];
+const GENERATED = [/^docs\/backend\/API_REFERENCE\.md$/, /^docs\/DOCS_FRESHNESS\.md$/];
 const isGenerated = (rel) => GENERATED.some((re) => re.test(rel));
 
 /** GitHub-style heading slug (before duplicate numbering). */

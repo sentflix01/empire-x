@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,15 +10,7 @@ Public feature-flag exposure: returns effective flags for the calling user so th
 
 ## 3. What does it do?
 
-
-### Endpoints (4)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/flags/page-guided-tours` | optional | 10 |
-| `GET` | `/api/flags/` | auth | 16 |
-| `GET` | `/api/flags/:name` | auth | 30 |
-| `PUT` | `/api/flags/:name` | admin | 37 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `flags` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

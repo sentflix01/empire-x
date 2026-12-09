@@ -296,7 +296,6 @@ server**. Never point them at a hosted database.
 | `E2E_BACKEND_URL`, `E2E_FRONTEND_URL`, `E2E_SKIP_BACKEND`, `E2E_SKIP_FRONTEND`, `E2E_CHROME_PATH` | `frontend-next/playwright.config.ts`, `e2e/` | Targets and browser for Playwright (local only, `e2e/target-guard.ts`). |
 | `E2E_ALLOW_API_MOCKS` | `frontend-next/proxy.ts` | `1` lets E2E tests mock the API with a cookie; never set on Vercel. |
 | `SMOKE_ADMIN_TOKEN` | `scripts/smoke-test.js` | Admin token to see admin-only `/health` fields. |
-| `LOG_BASE_COMMIT` | `scripts/generate-task-report.cjs` | First commit for the implementation log. |
 | `PROMO_CHROMIUM` | `frontend-next/scripts/promo/render.mjs` | Chromium binary for promo renders. |
 
 ### Set by the platform (do not set)

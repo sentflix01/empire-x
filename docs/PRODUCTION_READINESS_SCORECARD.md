@@ -4,7 +4,7 @@
 > Amazon-class practices). Every claim is evidence-backed (test runs, code
 > verification, live DB checks) from the August 2026 audit passes.
 > **Historical snapshot (2026-08-24).** The grades and counts below were measured in August 2026 and have not been re-run. Since then the platform model changed (2026-10-16: no funds held, no commission, wallet retired) and the codebase grew. Counts on 2026-12-05: 183 backend test files, 140 frontend test files (945 tests), 25 Playwright specs in `frontend-next/e2e/`, migrations up to `migrate92.js`, 392 API operations in `docs/backend/openapi.json`. Treat the verdict "production-ready for launch" as **not current** until this scorecard is re-run; see `DOCS_AUDIT_REPORT.md` for the documentation side.
-> Last updated: 2026-12-05 (status banner only; body from 2026-08-24)
+> Last updated: 2026-12-09 (status banner and documentation row only; body from 2026-08-24)
 
 ---
 
@@ -35,7 +35,7 @@
 | **Accessibility** | **B** | 44px touch targets enforced on mobile, 8 icon-buttons labeled this pass, semantic landmarks in AppLayout, reduced-motion respected in tokens. Gap: full WCAG 2.1 AA audit (axe sweep) still recommended pre-marketing push. |
 | **i18n / Global-readiness** | **B** | i18next en+am shipped, flat-namespace pipeline, ETB ledger with documented FX policy, sector templates for local businesses. Gap: translation coverage audit for new features. |
 | **User Satisfaction proxies** | **B+** | Error boundaries at every segment + global, toast feedback patterns, empty/loading states systematized (v1.0-foundation audits), offline-tolerant socket reconnect, weekly owner health digests, one-click Doctor fixes. Gap: analytics SDK to measure satisfaction for real. |
-| **Documentation** | **C** (regraded 2026-12-05) | The 2026-12-05 audit (`DOCS_AUDIT_REPORT.md`) found 14 Critical and 108 High findings (since fixed on a branch), 155 broken internal links in strategy READMEs, and generated docs not reaching `main` since 2026-11-23 (docs-sync branch). Generated API reference: regenerate with `npm run docs:api` in `backend/`. Regrade after the remaining Medium/Low findings and the docs-sync merge. |
+| **Documentation** | **C** (regraded 2026-12-05) | The 2026-12-05 audit (`DOCS_AUDIT_REPORT.md`) found 14 Critical and 108 High findings (since fixed on a branch), 155 broken internal links in strategy READMEs, and generated docs not reaching `main` since 2026-11-23 (docs-sync branch; on 2026-12-09 the bot, the per-commit log and the placeholder pages were removed, and CI now checks the generated API reference). Generated API reference: regenerate with `npm run docs:api` in `backend/`. Regrade after the remaining Medium/Low findings. |
 | **Legal / Compliance** | **B−** | ToS/Privacy/cookies/seller agreement drafts, AML/KYC + data governance frameworks, age policy unified. Gaps: founder decisions (entity, domain, pricing) + counsel review before public enforcement. |
 
 ---

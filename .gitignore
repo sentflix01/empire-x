@@ -101,3 +101,6 @@ backend/db/dev-credentials.json
 
 # Claude Code personal overrides (project settings in .claude/settings.json are shared)
 .claude/settings.local.json
+
+# Local docs freshness report (npm run docs:freshness); not committed since 2026-12-09
+docs/DOCS_FRESHNESS.md

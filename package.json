@@ -12,9 +12,6 @@
     "lint": "cd frontend-next && npm run lint",
     "typecheck": "cd backend && npm run typecheck && cd ../frontend-next && npx tsc --noEmit",
     "test": "cd backend && npm test",
-    "production:sync": "node scripts/production-docs-sync.cjs",
-    "production:sync:check": "node scripts/production-docs-sync.cjs --check",
-    "log:sync": "node scripts/generate-task-report.cjs",
     "docs:freshness": "node scripts/docs-freshness.mjs",
     "docs:links": "node scripts/check-md-links.mjs"
   }

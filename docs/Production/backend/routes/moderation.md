@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,15 +10,7 @@ Trust-and-safety loop: anyone signed in reports content or a person; admins work
 
 ## 3. What does it do?
 
-
-### Endpoints (4)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `POST` | `/api/moderation/report` | auth | 27 |
-| `GET` | `/api/moderation/reports` | admin | 46 |
-| `PUT` | `/api/moderation/reports/:id` | admin | 60 |
-| `POST` | `/api/moderation/reports/:id/action` | admin | 73 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `moderation` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,23 +10,7 @@ Showroom CRUD: draft/publish lifecycle, layout template selection, section conte
 
 ## 3. What does it do?
 
-
-### Endpoints (12)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/showrooms/` | optional | 22 |
-| `GET` | `/api/showrooms/slug/:slug` | optional | 50 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | auth | 72 |
-| `GET` | `/api/showrooms/:id/doctor` | auth | 97 |
-| `GET` | `/api/showrooms/sitemap-data` | public | 154 |
-| `POST` | `/api/showrooms/:id/newsletter` | optional | 183 |
-| `GET` | `/api/showrooms/:id/newsletter` | auth | 201 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | auth | 214 |
-| `GET` | `/api/showrooms/:id` | optional | 247 |
-| `POST` | `/api/showrooms/` | auth | 260 |
-| `PUT` | `/api/showrooms/:id` | auth | 331 |
-| `DELETE` | `/api/showrooms/:id` | auth | 402 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `showrooms` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 
