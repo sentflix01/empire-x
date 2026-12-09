@@ -16,6 +16,17 @@
 import crypto from 'crypto';
 
 const CHAPA_API = 'https://api.chapa.co/v1';
+/** Every Chapa call gives up after this long, so a slow Chapa cannot tie up request handlers (audit NB-046). */
+export const CHAPA_TIMEOUT_MS = 10_000;
+/** Wait before the single retry of a verify call. */
+export const CHAPA_VERIFY_RETRY_DELAY_MS = 500;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
+
+/** A verify answer worth asking again: Chapa busy, rate limiting, or failing on its side. */
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
 
 export interface ChapaCheckoutRequest {
   txRef: string;
@@ -85,8 +96,12 @@ export async function initializeCheckout(input: ChapaCheckoutRequest): Promise<{
   }
   const key = secretKey();
   if (!key) throw new Error('Chapa is not configured');
+  // Never retried: a timed-out initialize may still have created the
+  // transaction at Chapa. The caller marks the attempt failed and the owner
+  // starts a new one with a new tx_ref.
   const res = await fetch(`${CHAPA_API}/transaction/initialize`, {
     method: 'POST',
+    signal: AbortSignal.timeout(CHAPA_TIMEOUT_MS),
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       amount: input.amount.toFixed(2),
@@ -121,9 +136,16 @@ export async function verifyTransaction(txRef: string): Promise<ChapaVerificatio
   }
   const key = secretKey();
   if (!key) throw new Error('Chapa is not configured');
-  const res = await fetch(`${CHAPA_API}/transaction/verify/${encodeURIComponent(txRef)}`, {
-    headers: { Authorization: `Bearer ${key}` },
-  });
+  // Verify only reads, so it is safe to ask twice: one retry after a short
+  // backoff on a timeout, network error, 429 or 5xx. A second failure throws
+  // (or returns the unpaid answer), and the payment stays pending.
+  const url = `${CHAPA_API}/transaction/verify/${encodeURIComponent(txRef)}`;
+  const attempt = () => fetch(url, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(CHAPA_TIMEOUT_MS) });
+  let res: Response | null = await attempt().catch(() => null);
+  if (!res || isRetryableStatus(res.status)) {
+    await sleep(CHAPA_VERIFY_RETRY_DELAY_MS);
+    res = await attempt();
+  }
   const body = await res.json().catch(() => ({})) as { status?: string; data?: Record<string, unknown> | null };
   const data = body?.data ?? null;
   const status = typeof data?.status === 'string' ? data.status : (res.status === 404 ? 'not_found' : 'unknown');

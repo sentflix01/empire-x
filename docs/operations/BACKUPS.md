@@ -10,7 +10,7 @@
 
 | Type | Method | Frequency | Retention | Storage |
 |---|---|---|---|---|
-| Automated daily backup | `scripts/backup-database.js` | Daily (checked hourly) | 14 days (newest 3 always kept) | Private R2 bucket `BACKUP_R2_BUCKET_NAME` (local disk = not durable) |
+| Automated daily backup | `scripts/backup-database.js` | Daily (scheduled-jobs workflow; in-process hourly check as fallback) | 14 days (newest 3 always kept) | Private R2 bucket `BACKUP_R2_BUCKET_NAME` (local disk = not durable) |
 | Manual backup | `npm run backup` | On demand | Manual cleanup | Local `backend/backups/` |
 | Supabase managed | Supabase internal snapshots | Continuous (Pro) / Weekly (Free) | 7 days (Pro) | Supabase infrastructure |
 
@@ -18,12 +18,20 @@
 
 ## How Automated Backups Work
 
-The backup script runs inside the Render container at server startup:
+The backend host sleeps when idle, so an in-process timer alone can miss days (audit
+NB-035). Two triggers run the same script:
 
-```typescript
-// index.ts
-startBackupSchedule();  // Checks hourly, runs once per day
-```
+1. **Scheduled-jobs workflow (primary).** `.github/workflows/scheduled-jobs.yml` calls
+   `POST /api/internal/jobs/database-backup` daily at 01:23 UTC (and wakes the server).
+   `runScheduledBackup()` skips when the last backup with status `ok` is under 23 hours old,
+   so a second call the same day does nothing. A failure is recorded and answers `500`, which
+   fails the workflow run.
+2. **In-process fallback.** `startBackupSchedule()` in `index.ts` checks hourly while the
+   server is awake and runs when the last recorded outcome is over 24 hours old.
+
+Both are on in production, or elsewhere with `BACKUP_SCHEDULE_ENABLED=true`; the job answers
+`{ skipped: "disabled" }` otherwise. The run claim (step 6) keeps them from overlapping, and
+the job also holds its `job_leases` row for up to 3 hours.
 
 **Script:** `backend/scripts/backup-database.js`
 
@@ -35,7 +43,7 @@ startBackupSchedule();  // Checks hourly, runs once per day
 5. Records the outcome in `app_settings` (`last_database_backup`: `ok`, `not_durable`, `skipped` or `failed`) and a `backup_completed` telemetry event; the stale-backup alert counts only `ok`
 6. Claims the run in `app_settings` (`database_backup_lock`), so with several backend instances only one dumps at a time
 
-**Schedule:** Runs once per day. Checked hourly — fires when `now() - last_backup > 24h`.
+**Schedule:** Once per day from the workflow; the in-process fallback fires when `now() - last_backup > 24h`.
 
 ---
 

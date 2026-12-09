@@ -32,8 +32,8 @@ import {
   releaseOrderInventory, transitionPaymentOrders, cancelOrderAndReleaseInventory,
 } from '../services/orderInventory';
 import { uuidParams } from '../lib/uuidParams';
-import crypto from 'crypto';
-import { safeFrontendReturn, scriptString } from '../lib/sandboxPage';
+import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE } from '../lib/idempotencyKey';
+import { verifyTransaction } from '../lib/chapaClient';
 
 const router = Router();
 
@@ -68,26 +68,6 @@ async function reserveInventoryForOrders(reservations: Array<{ orderId: string; 
 
 function toChargeCents(etb: number, currency: string): number {
   return Math.round((currency === 'usd' ? etb * STRIPE_ETB_TO_USD_RATE : etb) * 100);
-}
-
-async function chapaPost(path: string, body: Record<string,unknown>): Promise<Record<string,unknown>> {
-  if (CHAPA_SANDBOX) {
-    const frontendUrl = getPrimaryFrontendUrl();
-    const apiUrl = process.env.API_URL ?? 'http://localhost:3001';
-    const tx_ref = (body.tx_ref as string) ?? `sandbox-${Date.now()}`;
-    if (path === '/transaction/initialize') return { status:'success', data:{ checkout_url:`${apiUrl}/api/orders/chapa/sandbox?tx_ref=${encodeURIComponent(String(tx_ref))}&return_url=${encodeURIComponent((body.return_url as string)||frontendUrl)}` } };
-    return {};
-  }
-  const { default: fetch } = await import('node-fetch');
-  const res = await fetch(`https://api.chapa.co/v1${path}`, { method:'POST', headers:{ Authorization:`Bearer ${CHAPA_SECRET}`, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
-  return res.json() as Promise<Record<string,unknown>>;
-}
-
-async function chapaGet(path: string): Promise<Record<string,unknown>> {
-  if (CHAPA_SANDBOX) { return { status:'success', data:{ status:'success', tx_ref:path.split('/').pop(), amount:'0', currency:'ETB' } }; }
-  const { default: fetch } = await import('node-fetch');
-  const res = await fetch(`https://api.chapa.co/v1${path}`, { headers:{ Authorization:`Bearer ${CHAPA_SECRET}` } });
-  return res.json() as Promise<Record<string,unknown>>;
 }
 
 // ── GET — keyset cursor pagination ────────────────────────────────────────────
@@ -185,8 +165,11 @@ function pickAllowed(body: Record<string, unknown>, allowed: readonly string[]):
 }
 
 // Create COD order
+// The order row and its stock reservation are written in one transaction
+// (audit NB-048): a crash between them can no longer leave a pending order
+// without a reservation. An optional Idempotency-Key header makes a retried
+// request return the first order instead of creating another (audit NB-047).
 router.post('/', requireAuth, async (req: Request, res: Response) => {
-  let createdOrderId: string | null = null;
   try {
     const body = req.body as Record<string, unknown>;
     const productId = typeof body.product_id === 'string' ? body.product_id : '';
@@ -194,6 +177,23 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10_000) {
       apiError.validationError(res, 'product_id and a valid quantity are required'); return;
     }
+    const idempotency = readIdempotencyKey(req);
+    if (!idempotency.ok) { apiError.validationError(res, idempotency.error); return; }
+    const idempotencyKey = idempotency.key;
+    /** Answers with the order this key already made, if any. */
+    const replay = async (): Promise<boolean> => {
+      if (!idempotencyKey) return false;
+      const { rows } = await pool.query(`SELECT * FROM orders WHERE buyer_id=$1 AND idempotency_key=$2`, [req.user!.id, idempotencyKey]);
+      const existing = rows[0] as Record<string, unknown> | undefined;
+      if (!existing) return false;
+      if (!sameOrderRequest(existing, { productId, quantity, paymentProvider: 'cod' })) {
+        apiError.validationError(res, KEY_REUSED_MESSAGE); return true;
+      }
+      res.status(201).set('Idempotent-Replayed', 'true').json(clientOrder(existing));
+      return true;
+    };
+    if (await replay()) return;
+
     const { rows: products } = await pool.query(
       `SELECT id,seller_id,business_id,title,price,stock,status FROM products WHERE id=$1`,
       [productId],
@@ -214,7 +214,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       apiError.validationError(res, 'Product price is invalid'); return;
     }
     // Server-owned columns — client values are ignored.
-    const order = await createRecord('orders', {
+    const values: Record<string, unknown> = {
       product_id: product.id,
       seller_id: product.seller_id,
       business_id: product.business_id ?? null,
@@ -231,14 +231,33 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       status: 'pending',
       currency: 'ETB',
       payment_provider: 'cod',
-      profile_partnership_id: partner?.partnershipId,
-      profile_owner_id: partner?.profileOwnerId,
-      profile_commission_rate: partner?.rate,
+      idempotency_key: idempotencyKey,
+      profile_partnership_id: partner?.partnershipId ?? null,
+      profile_owner_id: partner?.profileOwnerId ?? null,
+      profile_commission_rate: partner?.rate ?? null,
       profile_eligible_subtotal: partner ? totalPrice : null,
-    });
-    createdOrderId = String(order.id);
-    await reserveInventoryForOrders([{ orderId: createdOrderId, lines: [{ productId: String(product.id), quantity }] }]);
-    res.status(201).json(order);
+    };
+    const columns = Object.keys(values);
+    let order: Record<string, unknown>;
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        `INSERT INTO orders (${columns.join(', ')}) VALUES (${columns.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING *`,
+        columns.map((c) => values[c]),
+      );
+      order = rows[0] as Record<string, unknown>;
+      await reserveOrderInventory(client, String(order.id), [{ productId: String(product.id), quantity }]);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      // A concurrent request with the same key committed first: answer with its order.
+      if (isIdempotencyConflict(err) && await replay()) return;
+      throw err;
+    } finally {
+      client.release();
+    }
+    res.status(201).json(clientOrder(order));
     try {
       const { rows: [notification] } = await pool.query(
         `INSERT INTO notifications (user_id,type,title,body,link,is_read)
@@ -255,7 +274,6 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       if (buyers[0]?.email) sendOrderConfirmation(buyers[0].email as string, order as unknown as Parameters<typeof sendOrderConfirmation>[1]).catch(()=>undefined);
     } catch { /* non-fatal */ }
   } catch (err) {
-    if (createdOrderId) await pool.query(`UPDATE orders SET status='cancelled',updated_at=NOW() WHERE id=$1 AND status='pending'`, [createdOrderId]).catch(() => undefined);
     if (err instanceof InventoryUnavailableError) { res.status(409).json({ error: 'Product inventory changed; please review your cart and try again' }); return; }
     logger.error({ err }, 'Failed to create order');
     apiError.serverError(res, 'Failed to create order');
@@ -680,83 +698,10 @@ router.post('/webhook', async (req: Request, res: Response) => {
   }
 });
 
-// ── Chapa checkout ─────────────────────────────────────────────────────────────
-router.post('/checkout/chapa', platformCheckoutRetired, requireAuth, requireIsolatedPaymentEnvironment, requireFeatureFlag('chapa_payments', 'Chapa payments temporarily disabled'), async (req: Request, res: Response) => {
-  if (!CHAPA_SECRET) { res.status(503).json({ error: 'Chapa not configured' }); return; }
-  if (CHAPA_SANDBOX && process.env.NODE_ENV === 'production') { res.status(503).json({ error: 'Chapa sandbox is disabled in production' }); return; }
-  const body = req.body as Record<string,unknown>;
-  const { product_id, quantity=1, buyer_name, buyer_email, buyer_phone, delivery_address, notes } = body;
-  if (!product_id) { apiError.validationError(res,'product_id is required'); return; }
-  const qty = Number(quantity);
-  if (!Number.isInteger(qty) || qty < 1 || qty > 1000) { apiError.validationError(res, 'quantity must be an integer between 1 and 1000'); return; }
-  let orderId: string | null = null;
-  let inventoryReserved = false;
-  let txRef: string | null = null;
-  try {
-    const product = await getRecord<Record<string,unknown>>('products', product_id as string);
-    if (!product) { apiError.notFound(res,'Product not found'); return; }
-    if (product.seller_id === req.user!.id) { apiError.validationError(res, 'You cannot purchase your own product'); return; }
-    if (product.status !== 'active') { apiError.validationError(res, 'This product is not available'); return; }
-    if (product.stock !== null && product.stock !== undefined && Number(product.stock) < qty) {
-      apiError.validationError(res, `Only ${product.stock} of this product are in stock`); return;
-    }
-    let partner: Awaited<ReturnType<typeof resolvePartnerAttribution>> = null;
-    try { partner = await resolvePartnerAttribution(body.partnership_code, String(product.id), req.user!.id); }
-    catch (err) { apiError.validationError(res, err instanceof Error ? err.message : 'Invalid partnership link'); return; }
-    const unitPrice = Number(product.price);
-    const total = Math.round(unitPrice * qty * 100) / 100;
-    if (!Number.isFinite(unitPrice) || unitPrice <= 0 || !Number.isFinite(total) || total <= 0 || total > 10_000_000) {
-      apiError.validationError(res, 'Product price is invalid'); return;
-    }
-    txRef = `ndb-${crypto.randomUUID()}`; // not guessable (audit F-019)
-    const frontendUrl = getPrimaryFrontendUrl();
-    const apiUrl = process.env.API_URL??'http://localhost:3001';
-    const order = await createRecord('orders', {
-      buyer_id:req.user!.id, seller_id:product.seller_id, business_id:product.business_id ?? null,
-      product_id, product_title:product.title,
-      quantity:qty, unit_price:unitPrice, total_price:total, currency:'ETB',
-      status:'pending', payment_provider:'chapa', chapa_tx_ref:txRef,
-      profile_partnership_id:partner?.partnershipId,
-      profile_owner_id:partner?.profileOwnerId,
-      profile_commission_rate:partner?.rate,
-      profile_eligible_subtotal:partner ? total : null,
-      buyer_name:String(buyer_name||''), buyer_email:String(buyer_email||req.user!.email||''),
-      buyer_phone:String(buyer_phone||''), delivery_address:String(delivery_address||''), notes:String(notes||''),
-    });
-    orderId = String(order.id);
-    await reserveInventoryForOrders([{ orderId, lines: [{ productId: String(product.id), quantity: qty }] }]);
-    inventoryReserved = true;
-    const chapaRes = await chapaPost('/transaction/initialize', {
-      amount:String(total), currency:'ETB', email:buyer_email||req.user!.email||'user@nodbusiness.app',
-      first_name:String(buyer_name||'User'), tx_ref:txRef,
-      callback_url:`${apiUrl}/api/orders/chapa/verify/${txRef}`,
-      return_url:`${frontendUrl}/orders/success?tx_ref=${txRef}&provider=chapa`,
-    });
-    if (chapaRes.status!=='success') {
-      await pool.query(`UPDATE orders SET status='payment_failed',updated_at=NOW() WHERE id=$1 AND status='pending'`, [orderId]);
-      await releaseOrderInventory(pool, [orderId]);
-      inventoryReserved = false;
-      apiError.serverError(res,'Failed to initialize Chapa payment'); return;
-    }
-    res.json({ url:(chapaRes.data as Record<string,string>).checkout_url, tx_ref:txRef, order_id:order.id });
-  } catch (err) {
-    if (orderId) await pool.query(`UPDATE orders SET status='payment_failed',updated_at=NOW() WHERE id=$1 AND status='pending'`, [orderId]).catch(() => undefined);
-    if (inventoryReserved && orderId) await releaseOrderInventory(pool, [orderId]).catch(releaseErr => logger.error({ err:releaseErr, orderId }, 'Failed to release inventory after Chapa checkout failure'));
-    if (err instanceof InventoryUnavailableError) { res.status(409).json({ error: 'Product inventory changed; please review your cart and try again' }); return; }
-    logger.error({err},'Chapa checkout error'); apiError.serverError(res,'Failed to create Chapa session');
-  }
-});
-
-// Chapa sandbox page — dev/test only. Never expose a fake payment
-// confirmation surface in production, even if a sandbox secret leaks.
-router.get('/chapa/sandbox', (req: Request, res: Response) => {
-  if (!CHAPA_SANDBOX || process.env.NODE_ENV === 'production') { res.status(404).json({ error: 'Not found' }); return; }
-  const { tx_ref, return_url } = req.query as Record<string,string>;
-  const safe = (s: string) => String(s||'').replace(/[<>"'&]/g,c=>`&#${c.charCodeAt(0)};`);
-  // Only our frontend, and passed as a JSON string literal (audit F-020).
-  const safeReturn = safeFrontendReturn(return_url);
-  res.send(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Chapa Sandbox</title></head><body style="font-family:sans-serif;text-align:center;padding:2rem"><h1>🇪🇹 Chapa Sandbox</h1><p>ref: ${safe(tx_ref)}</p><button onclick="pay()" style="background:#16a34a;color:#fff;padding:1rem 2rem;border:none;border-radius:8px;cursor:pointer;font-size:1rem">✅ Confirm Payment</button><script>async function pay(){window.location.href=${scriptString(safeReturn)};}</script></body></html>`);
-});
+// ── Chapa checkout (retired) ──────────────────────────────────────────────────
+// Answers 410 (decision §1, 2026-10-16). Orders paid through Chapa before then
+// still settle through GET /chapa/verify/:tx_ref below.
+router.post('/checkout/chapa', platformCheckoutRetired);
 
 // Chapa payment status (read-only, DB-only)
 // Frontend polls this while the Chapa window is open. Confirmation still
@@ -783,12 +728,13 @@ router.get('/chapa/verify/:tx_ref', async (req: Request, res: Response) => {
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(tx_ref)) { res.status(404).json({ error: 'Not found' }); return; }
   const frontendUrl = process.env.FRONTEND_URL??'http://localhost:3002';
   try {
-    const chapaRes = await chapaGet(`/transaction/verify/${encodeURIComponent(tx_ref)}`);
-    const ok = chapaRes.status==='success' && (chapaRes.data as Record<string,string>)?.status==='success';
+    // Sandbox orders have no Chapa transaction to look up; real ones are
+    // verified with Chapa (lib/chapaClient: 10 s timeout, one retry).
+    const ok = CHAPA_SANDBOX || (await verifyTransaction(tx_ref)).paid;
     // Anyone can call this public callback, so it never marks an order as
     // failed: a payment that is not confirmed yet stays pending, and the
     // webhook or the expiry job settles it (audit F-019).
-    if (!ok && !CHAPA_SANDBOX) {
+    if (!ok) {
       if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/orders/cancel?provider=chapa`); return; }
       apiError.validationError(res,'Payment not confirmed yet'); return;
     }

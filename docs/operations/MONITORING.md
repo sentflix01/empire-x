@@ -245,6 +245,21 @@ Features:
 - System health summary
 - Recent deploy history
 
+### Alert checks (every 15 minutes)
+
+The thresholds in `backend/lib/alerts.ts` (error spike, payment success rate, backup age,
+Redis) are evaluated by the `alert-checks` scheduled job every 15 minutes
+(`.github/workflows/scheduled-jobs.yml` → `POST /api/internal/jobs/alert-checks`), not only
+when an admin opens the DevOps page (audit NB-055). Each **SEV1** alert is sent on Telegram to
+the first admin (needs that admin's Telegram link), logged at `error` level and recorded as an
+`alert_dispatched` telemetry event. De-duplication: one `app_settings` row per alert key
+(`alert_dispatch:<key>`), claimed with a conditional upsert, so the same alert is sent at most
+once per 60 minutes (`ALERT_REPEAT_MINUTES`) while it stays active, whether the job or the
+DevOps page saw it first. SEV2/SEV3 alerts show on the DevOps health summary only.
+
+This still depends on GitHub Actions running the schedule and on the backend answering; keep
+the external uptime monitor (UptimeRobot, section 2) as the check that does not.
+
 ---
 
 ## Metrics Endpoint (Admin Only)

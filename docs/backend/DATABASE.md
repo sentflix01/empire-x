@@ -122,6 +122,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate95.js` | Billing receipts outlive their business: adds `subscription_payments.business_name` (the name the receipt was issued to, backfilled), makes `business_id` nullable and `ON DELETE SET NULL`. Idempotent. |
 | `migrate96.js` | `business_deletion_requests`: an owner's request to delete an active business, with the reason, the customer announcement, the activity at request time, review status, `closes_at` of the 30-day closing period. One open (pending or approved) request per business. Idempotent. |
 | `migrate97.js` | Moderation loop (audit NB-005/NB-008/NB-010): `reports.reporter_id` nullable for automated flags (`is_automated`, check `reports_reporter_check`, one open automated flag per target `uq_reports_open_automated`); `reports.resolution_note`, `resolution_action` (`none`/`remove_content`/`warn`/`ban`), `resolved_by`; `removed_at`, `removed_by`, `removal_reason` on `posts`, `products` and `comments` (soft removal by moderators, public reads filter `removed_at IS NULL`). Idempotent. |
+| `migrate98.js` | `orders.idempotency_key` (8–128 chars) with a unique index on `(buyer_id, idempotency_key)` for the order `Idempotency-Key` header (NB-047), and `job_leases` (one lease row per scheduled job: `locked_until`, holder, last run outcome) replacing session advisory locks (NB-045). Idempotent. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -131,7 +132,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (currently `migrate93.js`; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (currently `migrate99.js`; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });

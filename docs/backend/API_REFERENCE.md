@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **398** across **56** mounted modules · Generated: 2026-12-09
+> Endpoints: **397** across **56** mounted modules · Generated: 2026-12-09
 
 | Legend | Meaning |
 |---|---|
@@ -45,7 +45,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`mfa`](#mfa--managing-two-factor-sign-in-audit-f-017-mounted-at) (5)
 - [`moderation`](#moderation--reports-and-the-moderation-queue) (4)
 - [`notifications`](#notifications--notifications) (7)
-- [`orders`](#orders--orders-stripe--chapa-payments-webhooks) (11)
+- [`orders`](#orders--orders-stripe--chapa-payments-webhooks) (10)
 - [`polls`](#polls--polls) (2)
 - [`posts`](#posts--social-feed-posts) (19)
 - [`privateFiles`](#privatefiles--get-apiprivate-fileskeyexpiressignature--local-development-only) (1)
@@ -248,27 +248,27 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `PUT` | `/api/devops/versions` | 👑 admin | routes/devops.ts:216 |
 | `PUT` | `/api/devops/versions/:version` | 👑 admin | routes/devops.ts:229 |
 | `GET` | `/api/devops/health-summary` | 👑 admin | routes/devops.ts:252 |
-| `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:287 |
-| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:426 |
-| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:449 |
+| `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:271 |
+| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:410 |
+| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:433 |
 
 ## directOrders — Buy by paying the seller directly (guest or signed in).
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:150 |
-| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:244 |
-| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:323 |
-| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:403 |
-| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:515 |
-| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:550 |
-| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:558 |
-| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:568 |
-| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:585 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:604 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:633 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:657 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:665 |
+| `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:151 |
+| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:245 |
+| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:324 |
+| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:404 |
+| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:550 |
+| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:585 |
+| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:593 |
+| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:603 |
+| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:620 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:639 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:668 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:692 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:700 |
 
 ## docs — docs
 
@@ -327,7 +327,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:57 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:111 |
 
 ## locations — Live GPS location for Enterprise businesses
 
@@ -432,17 +432,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:94 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:125 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:133 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:188 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:266 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:336 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:650 |
-| `POST` | `/api/orders/checkout/chapa` | 🔒 auth | routes/orders.ts:684 |
-| `GET` | `/api/orders/chapa/sandbox` | 🌐 public | routes/orders.ts:752 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:766 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:779 |
+| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:74 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:105 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:113 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:172 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:284 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:354 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:668 |
+| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:704 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:711 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:724 |
 
 ## polls — polls
 

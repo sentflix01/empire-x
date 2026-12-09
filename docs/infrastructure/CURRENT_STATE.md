@@ -57,7 +57,7 @@
 - Express HTTP server on port 10000
 - Socket.IO WebSocket server (real-time chat, presence, notifications)
 - BullMQ background workers (email, notifications, webhooks, usage recalc)
-- Scheduled jobs: in-process schedules (direct-order expiry, subscription lifecycle, showroom digests, story cleanup) plus `.github/workflows/scheduled-jobs.yml`, which calls `POST /api/internal/jobs/:name` every 15 minutes (needs `JOBS_SECRET`)
+- Scheduled jobs: in-process schedules (direct-order expiry, subscription lifecycle, showroom digests, story cleanup) plus `.github/workflows/scheduled-jobs.yml`, which calls `POST /api/internal/jobs/:name` every 15 minutes, and daily for the database backup and showroom digests (needs `JOBS_SECRET`)
 - Self-ping (built into `index.ts`); external keep-alive below
 
 ---

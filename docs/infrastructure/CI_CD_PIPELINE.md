@@ -192,8 +192,13 @@ generated docs (API reference, docs freshness report) and commits them when they
 ### Scheduled Jobs
 File: `.github/workflows/scheduled-jobs.yml`
 
-Runs every 15 minutes (and on manual dispatch). Calls `POST /api/internal/jobs/:name` on the
-backend (direct-order expiry, subscription lifecycle and other jobs). Needs the `JOBS_SECRET`
+Runs every 15 minutes, plus a daily run at 01:23 UTC (and on manual dispatch, choosing the
+`frequent` or `daily` set). Calls `POST /api/internal/jobs/:name` on the backend: every 15
+minutes direct-order expiry, subscription lifecycle, cleanups, business deletions and alert
+checks; daily the database backup and showroom digests (job list:
+[API.md](../backend/API.md#post-apiinternaljobsname)). Each set has its own concurrency group.
+A `409` (the previous run still holds its lease) shows as a warning annotation, and fails the
+run once that job has been running for over an hour. Needs the `JOBS_SECRET`
 and `BACKEND_URL` secrets. Because the repository is private, each run counts against the
 2,000 free Actions minutes per month (see COST_BREAKDOWN.md).
 

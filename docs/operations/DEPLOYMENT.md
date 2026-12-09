@@ -29,7 +29,7 @@ GitHub Actions: Nodbusiness CI (ci.yml)
     └── Docs sync (docs-sync.yml) — regenerates generated docs
 ```
 
-Other workflows: `scheduled-jobs.yml` (every 15 min, calls the backend's internal job
+Other workflows: `scheduled-jobs.yml` (every 15 min and daily, calls the backend's internal job
 endpoint), `supabase-keepalive.yml` (every 5 days), `e2e-messaging.yml` (PRs touching chat),
 `db-migrate-to-supabase.yml` (manual). Details: [CI_CD_PIPELINE.md](../infrastructure/CI_CD_PIPELINE.md).
 
