@@ -315,7 +315,9 @@ app.use('/uploads', async (req, res, next) => {
 }, express.static(uploadRoot));
 
 // ── Health check ──────────────────────────────────────────────────────────────
-app.get('/health', async (_req: Request, res: Response) => {
+// Also served at /api/health: the web app only proxies /api/* to this server,
+// so the admin System Health panel could not reach /health in production.
+app.get(['/health', '/api/health'], async (_req: Request, res: Response) => {
   const redis = getRedis();
   // Use connection status only — avoids a live Redis command on every ping.
   // A live GET would consume 1,440 commands/day from the keep-alive pings alone.
@@ -405,7 +407,7 @@ app.use('/api/business-webhooks',  require('./routes/businessWebhooks'));
 app.use('/api/business-api-keys',  require('./routes/businessApiKeys'));
 
 // ── Metrics (admin only) ──────────────────────────────────────────────────────
-app.get('/metrics', requireAuth, requireAdmin, (_req: Request, res: Response) => {
+app.get(['/metrics', '/api/metrics'], requireAuth, requireAdmin, (_req: Request, res: Response) => {
   res.json({
     db: {
       totalCount:   pool.totalCount,

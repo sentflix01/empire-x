@@ -18,6 +18,22 @@ router.get('/', requireAuth, requireAdmin, async (_req: Request, res: Response) 
   } catch { res.status(500).json({ error: 'Failed to fetch DevOps items' }); }
 });
 
+// Board counts for the admin dashboard card (it called this route before it existed).
+router.get('/stats', requireAuth, requireAdmin, async (_req: Request, res: Response) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT COUNT(*) FILTER (WHERE status='open')::int        AS open,
+             COUNT(*) FILTER (WHERE status='in_progress')::int AS in_progress,
+             COUNT(*) FILTER (WHERE status='blocked')::int     AS blocked,
+             COUNT(*) FILTER (WHERE status='planned')::int     AS planned,
+             COUNT(*) FILTER (WHERE status IN ('done','implemented'))::int AS done,
+             COUNT(*) FILTER (WHERE kind='bug' AND status NOT IN ('done','implemented'))::int AS open_bugs,
+             COUNT(*) FILTER (WHERE severity='urgent' AND status NOT IN ('done','implemented'))::int AS urgent
+        FROM devops_items`);
+    res.json(rows[0]);
+  } catch { res.status(500).json({ error: 'Failed to fetch board stats' }); }
+});
+
 router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response) => {
   const { kind, title, description, severity, status, tags, assigned_to } = req.body as Record<string, unknown>;
   if (!kind || !title) { res.status(400).json({ error: 'kind and title are required' }); return; }
@@ -189,17 +205,39 @@ router.post('/errors/:id/to-ticket', requireAuth, requireAdmin, async (req: Requ
   } finally { db.release(); }
 });
 
-// Frontend error reporting (rate-limited in index.js, no auth required)
+// Frontend error reporting (rate-limited in index.js, no auth required).
+// Anyone can call this, so every field is bounded and a browser can never
+// raise a 'critical' event (that level pages the on-call admin).
+const CLIENT_REPORT_LEVELS = new Set(['error', 'warn', 'info']);
+const text = (v: unknown, max: number): string | null =>
+  typeof v === 'string' && v.trim() ? v.slice(0, max) : null;
+
 router.post('/errors/report', optionalAuth, async (req: Request, res: Response) => {
   res.status(202).json({ received: true });
-  const { message, stack, source, level = 'error', path, context } = req.body as Record<string, unknown>;
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const message = text(body.message, 2000);
   if (!message) return;
-  const err = Object.assign(new Error(String(message)), { stack: stack as string | undefined });
+  const level = typeof body.level === 'string' && CLIENT_REPORT_LEVELS.has(body.level)
+    ? body.level as 'error' | 'warn' | 'info'
+    : 'error';
+  // The page the error happened on, not this endpoint. Only a same-site path
+  // is kept; anything else is recorded as unknown.
+  const rawPath = text(body.path, 500);
+  const path = rawPath && rawPath.startsWith('/') && !rawPath.startsWith('//') ? rawPath.split(/[?#]/)[0] : null;
+  const err = Object.assign(new Error(message), {
+    name: text(body.name, 100) ?? 'ClientError',
+    stack: text(body.stack, 5000) ?? undefined,
+  });
+  const context = typeof body.context === 'object' && body.context !== null && !Array.isArray(body.context)
+    ? body.context as Record<string, unknown>
+    : {};
   captureError(err, {
     req: req as Request,
-    level: level as 'error',
+    level,
     source: 'client',
-    context: typeof context === 'object' && context !== null ? context as Record<string, unknown> : {},
+    path,
+    method: null,
+    context: JSON.stringify(context).length <= 8000 ? context : { truncated: true },
   }).catch(() => undefined);
 });
 

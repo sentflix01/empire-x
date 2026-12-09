@@ -1443,3 +1443,11 @@ items in the open list until confirmed.
   - Admins keep direct deletion for moderation; deleting someone else's business is audit-logged.
 - **Consequences:** an owner can no longer remove a business that has customers without the team's review; the announcement reaches customers who have an account (anonymous visitors see it on the website). Orders and receipts are kept as in the 2026-12-07 entry.
 - **Code/tests:** `backend/db/migrate96.js`, `backend/lib/businessDeletion.ts`, `backend/routes/businesses.ts`, `backend/routes/admin.ts`, `backend/routes/internalJobs.ts`, `.github/workflows/scheduled-jobs.yml`; `frontend-next/components/business/DeleteBusinessSection.tsx`, `frontend-next/components/business/ClosingNotice.tsx`, `frontend-next/components/admin/BusinessDeletionsPanel.tsx`; `backend/test/db/businessDelete.db.test.js`, `frontend-next/test/business/deleteBusiness.test.tsx`, `frontend-next/test/business/closingNotice.test.tsx`.
+
+### 2026-12-09 — A recurring error reopens its resolved Live Error Feed entry
+
+- **Status:** Proposed (owner asked on 9 Dec 2026 to find and fix the bugs on `/admin/devops`; confirm or revert)
+- **Decision owner:** Project owner
+- **Decision:** `error_events.fingerprint` is unique, so a recurrence can only update the existing row. The upsert used to skip the update when the row was resolved or last seen over 24 hours ago, which dropped the new occurrence entirely: a fixed bug that came back never reappeared in the feed. A recurrence now increments the count, updates `last_seen_at`, and marks the event unresolved again (clearing who resolved it and the note), as error trackers treat a regression.
+- **Consequences:** resolving an error that still happens brings it back on the next occurrence. Browser reports (`POST /api/devops/errors/report`) are now recorded with the page path the browser sent, not the report endpoint, and cannot set level `critical`.
+- **Code/tests:** `backend/lib/errorCollector.ts`, `backend/routes/devops.ts`; `backend/test/db/devopsConsole.db.test.js`.
