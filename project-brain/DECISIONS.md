@@ -1446,7 +1446,7 @@ items in the open list until confirmed.
 
 ### 2026-12-09 — A recurring error reopens its resolved Live Error Feed entry
 
-- **Status:** Proposed (owner asked on 9 Dec 2026 to find and fix the bugs on `/admin/devops`; confirm or revert)
+- **Status:** Accepted (owner, 9 Dec 2026: "confirm the reopen rule")
 - **Decision owner:** Project owner
 - **Decision:** `error_events.fingerprint` is unique, so a recurrence can only update the existing row. The upsert used to skip the update when the row was resolved or last seen over 24 hours ago, which dropped the new occurrence entirely: a fixed bug that came back never reappeared in the feed. A recurrence now increments the count, updates `last_seen_at`, and marks the event unresolved again (clearing who resolved it and the note), as error trackers treat a regression.
 - **Consequences:** resolving an error that still happens brings it back on the next occurrence. Browser reports (`POST /api/devops/errors/report`) are now recorded with the page path the browser sent, not the report endpoint, and cannot set level `critical`.
