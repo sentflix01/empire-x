@@ -140,10 +140,12 @@ STRIPE_SECRET_KEY, STRIPE_SUBSCRIPTION_WEBHOOK_SECRET, plan price IDs
 - Owners can see payment status in Billing history (`GET /api/subscriptions/payments`)
 
 **Step 5 — Disable Stripe subscription checkout temporarily**
-- With Redis enabled (no redeploy):
-  `redis-cli -u "$REDIS_URL" SET ff:stripe_payments '{"enabled":false,"rollout":0}' EX 3600`
-  (remove with `DEL ff:stripe_payments`)
-- Without Redis: set `FF_STRIPE_PAYMENTS=false` in Render → Environment (redeploys)
+- Render → backend service → **Environment** → set `FF_STRIPE_PAYMENTS=false` → save and deploy.
+  The backend reads the value at start-up of the new instance, so the switch takes effect once
+  that deploy is live (a few minutes), not instantly. Same for Chapa with `FF_CHAPA_PAYMENTS=false`.
+- Do **not** rely on Redis (`ff:stripe_payments`) or the admin flag panel: `render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats Redis and the admin flag panel (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, `ff:<name>` in Redis and the admin panel **do nothing** for these two flags (audit NB-015).
+- To re-enable, set the value back to `true` and deploy again. A Render Blueprint sync re-applies
+  `render.yaml` (`"true"`), so a longer outage needs the change in `render.yaml` too.
 
 ---
 

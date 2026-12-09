@@ -314,18 +314,16 @@ Content:
   |-----------------|---------|----------|----------|
   | Users (MAU)     | 10,000  | 50,000   | 200,000  |
   | Paying biz      | 500     | 2,500    | 10,000   |
-  | MRR             | $25,000 | $125,000 | $500,000 |
-  | ARR             | $300K   | $1.5M    | $6M      |
+  | MRR             | [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029] |
+  | ARR             | [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029] |
   | Gross margin    | 75%     | 78%      | 82%      |
   | Team size       | 5       | 15       | 35       |
 
   Key unit economics:
-    → CAC target: $30/business
-    → LTV: $696 (24 months × $29 avg)
-    → LTV:CAC: 23:1
-    → Payback period: 1.2 months
+    → [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029]
+      (the LTV used a $29 average plan; the live plans are ETB 100 / 500 / 1,000, USD 1 / 5 / 10)
 
-Key message: Conservative projections, strong unit economics, clear path to $1M ARR.
+Key message: [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029]
 ```
 
 ---
@@ -353,7 +351,7 @@ Content:
   Milestones this funding achieves:
     ✓ 10,000 MAU
     ✓ 500 paid businesses
-    ✓ $25,000 MRR
+    ✓ MRR target [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029]
     ✓ Phase 2 roadmap item chosen (developer marketplace is a concept, not built)
     ✓ Series A ready in 18 months
 

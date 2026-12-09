@@ -9,6 +9,9 @@
 > `render.yaml`; without them a dump stays on the instance disk and is recorded as
 > `not_durable` (`backend/scripts/backup-database.js`, TD-022). Check the Render dashboard.
 > The Supabase free plan has no point-in-time recovery.
+> **Restore proof:** `.github/workflows/restore-drill.yml` restores the newest R2 backup weekly
+> and verifies it (`docs/operations/BACKUPS.md`). It skips with a warning until its R2 secrets
+> are set in GitHub Actions, so the RPO is unproven until a run reports "Restore drill passed".
 
 ---
 
@@ -213,8 +216,9 @@ fallback (`backend/utils/mailer.ts`). Check `/health` first to know which one is
 1. Check OAuth client in Google Cloud Console
    → console.cloud.google.com → APIs → Credentials → your client
 
-2. Verify authorized redirect URIs include:
-   → https://nodbusiness-backend-9psf.onrender.com/api/auth/google/callback
+2. Verify authorized redirect URIs include (frontend page, not the backend):
+   → https://nodbusiness.vercel.app/auth/google/callback
+   → http://localhost:3002/auth/google/callback
 
 3. Verify authorized JavaScript origins include:
    → https://nodbusiness.vercel.app

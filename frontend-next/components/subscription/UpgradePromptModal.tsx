@@ -118,8 +118,8 @@ export default function UpgradePromptModal({
               Upgrade to {requiredLabel}
               <ArrowRight className="w-4 h-4" />
             </Button>
-            <Button variant="outline" onClick={onClose} className="px-3">
-              <X className="w-4 h-4" />
+            <Button variant="outline" onClick={onClose} aria-label="Close" className="px-3">
+              <X className="w-4 h-4" aria-hidden="true" />
             </Button>
           </div>
         </div>

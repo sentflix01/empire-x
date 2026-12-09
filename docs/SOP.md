@@ -902,7 +902,8 @@ Option B — Vercel dashboard:
 Option C — Git revert (triggers full CI + deploy pipeline):
   1. Revert the commit: git revert [commit-hash]
   2. Push the revert commit to main
-  3. Render + Vercel auto-deploys the revert
+  3. CI runs on the revert; when it passes, GitHub Actions deploy.yml deploys it
+     to Render and Vercel (there is no auto-deploy: a push alone does not deploy)
 
 4. Investigate the issue before re-deploying
 ```

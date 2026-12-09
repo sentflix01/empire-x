@@ -48,7 +48,7 @@
 | Docker context | `backend/` |
 | Region | Frankfurt (EU Central) |
 | Instance type | Free (0.1 CPU, 512MB RAM) |
-| Auto-deploy | On commit to `main` |
+| Auto-deploy | **Off** (`render.yaml` `autoDeployTrigger: 'off'`). Deploys run from GitHub Actions `deploy.yml` after CI passes on `main`; a push alone does not deploy |
 | Deploy hook | Set (used by GitHub Actions) |
 | PORT | 10000 (Render-assigned) |
 | Node.js version | 22 (`node:22-alpine`, `backend/Dockerfile`) |
@@ -136,7 +136,7 @@
 |---|---|
 | Google OAuth Client ID | `<project-number>-….apps.googleusercontent.com` (Vercel/Render env) |
 | Authorized JS origins | `http://localhost:3002`, `https://nodbusiness.vercel.app` |
-| Authorized redirect URIs | `http://localhost:3002`, `https://nodbusiness-backend-9psf.onrender.com/api/auth/google/callback` |
+| Authorized redirect URIs | `http://localhost:3002/auth/google/callback`, `https://nodbusiness.vercel.app/auth/google/callback` (a **frontend** page, `frontend-next/app/(auth)/auth/google/callback/page.tsx`; the backend has no Google callback route) |
 | JWT access token TTL | 15 minutes |
 | JWT refresh token TTL | 7 days (HttpOnly cookie) |
 

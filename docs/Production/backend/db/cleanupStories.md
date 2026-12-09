@@ -19,4 +19,4 @@ Extracted facts (auto):
 
 ## 4. What does it touch?
 
-**Source:** `backend/db/cleanupStories.js`
+**Source:** `backend/db/cleanupStories.ts` (the stale `cleanupStories.js` twin was deleted, audit NB-053)

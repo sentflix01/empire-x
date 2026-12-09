@@ -72,11 +72,13 @@ docs/investor/
 | Metric | Current | Target (Phase 2) | Target (Series A) |
 |--------|---------|-----------------|------------------|
 | Monthly Active Users | 0 | 10,000 | 50,000 |
-| Monthly Recurring Revenue | $0 | $25,000 | $100,000 |
+| Monthly Recurring Revenue | $0 | [removed 2026-12-09 — NB-028] | [removed 2026-12-09 — NB-028] |
 | Paying Businesses | 0 | 500 | 2,500 |
 | Published Showrooms | 0 | 500 | 5,000 |
 | Gross Margin | — | 75%+ | 80%+ |
 | Month-over-Month Growth | — | 20%+ | 15%+ |
+
+> **[removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029].** At the live prices (ETB 100 / 500 / 1,000 a month; USD 1 / 5 / 10 outside Ethiopia, `backend/lib/subscriptionPlans.ts`) the revenue figures that stood here were impossible: 500 paying businesses at "$25,000 MRR" needs $50 per business per month. No replacement figures are given until the owner rebuilds the model at the live prices.
 
 ---
 

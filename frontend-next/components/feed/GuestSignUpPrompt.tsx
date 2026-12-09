@@ -24,8 +24,9 @@ export default function GuestSignUpPrompt({ action = 'do this', onClose }: Guest
             onClick={onClose}
             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-secondary/80"
             type="button"
+            aria-label="Close"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
           {/* Content */}
           <div className="text-center">

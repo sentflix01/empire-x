@@ -93,6 +93,8 @@ async function runDigests() {
   let runDoctor, sendCustomEmail, recordEvent;
   try {
     ({ runDoctor }      = await import('../lib/showroomDoctor.js'));
+    // Keep the `.js` extension: compiled (node dist/) ESM import() needs it, and
+    // tsx maps it to utils/mailer.ts in dev now that the stale mailer.js twin is gone (NB-053).
     ({ sendCustomEmail } = await import('../utils/mailer.js'));
     ({ recordEvent }    = await import('../lib/telemetry.js'));
   } catch (importErr) {

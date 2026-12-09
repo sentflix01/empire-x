@@ -52,6 +52,8 @@ Push to main branch
 | `BACKEND_URL` | `deploy.yml` healthcheck job | `https://<backend-host>` (the Render service URL) |
 | `FRONTEND_URL` | `deploy.yml` healthcheck job | `https://<frontend-host>` (the Vercel production URL) |
 | `JOBS_SECRET` | `scheduled-jobs.yml` | Same 32+ character value as `JOBS_SECRET` on the backend |
+| `BACKUP_R2_BUCKET_NAME`, `BACKUP_R2_ACCOUNT_ID`, `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` (or the `R2_*` uploads equivalents) | `restore-drill.yml` | Same values as on the backend; a read-only token for the backup bucket is enough. Missing → the drill is skipped with a warning |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `deploy.yml` healthcheck, `restore-drill.yml` | Optional failure alerts |
 
 Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 
@@ -64,7 +66,7 @@ Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 **Jobs:**
 
 ### 1. check-skip
-Skips CI if commit message contains `[skip ci]` or author is `nodbusiness-docs-bot`.
+Skips CI if the head commit message contains `[skip ci]` or `[ci skip]` (GitHub also honours these natively). There is no skip by commit author: an author name can be forged, and a skipped run concludes "success", which would let `deploy.yml` deploy untested code (audit NB-063).
 
 ### 2. backend (timeout: 15 min)
 Runs against a local PostgreSQL 16 container.
@@ -152,7 +154,7 @@ Runs only after CI and database migrations succeed, then fires the Render deploy
 
 ### 5. deploy-frontend
 Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.
-- Installs Vercel CLI: `npm install -g vercel`
+- Installs the pinned Vercel CLI from `.github/tools/vercel-cli` (`npm ci` against its lockfile; Dependabot bumps the version) — never an unpinned `npm install -g vercel` (audit NB-064)
 - Links the `frontend-next/` source directory to the existing `nodbusiness` Vercel project
 - `vercel pull --yes --environment=production --token=...`
 - `vercel build --prod --token=...`
@@ -201,6 +203,14 @@ A `409` (the previous run still holds its lease) shows as a warning annotation, 
 run once that job has been running for over an hour. Needs the `JOBS_SECRET`
 and `BACKEND_URL` secrets. Because the repository is private, each run counts against the
 2,000 free Actions minutes per month (see COST_BREAKDOWN.md).
+
+### Weekly Restore Drill
+File: `.github/workflows/restore-drill.yml`
+
+Runs Mondays at 04:23 UTC and on manual dispatch. Downloads the newest R2 backup, fails if it
+is older than 48 hours, restores it into a Postgres 17 service container and runs
+`backend/scripts/verify-backup.js`. Skips with a warning when the backup secrets are missing.
+See docs/operations/BACKUPS.md (audit NB-066).
 
 ### E2E Messaging
 File: `.github/workflows/e2e-messaging.yml`

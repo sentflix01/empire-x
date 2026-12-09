@@ -784,7 +784,7 @@ function Admin() {
                     </div>
                     {!p.removed_at && (
                       <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => removeContent('post', p.id)} aria-label="Remove post" title="Remove post">
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3 h-3" aria-hidden="true" />
                       </Button>
                     )}
                   </div>
@@ -804,7 +804,7 @@ function Admin() {
                     </div>
                     {!p.removed_at && (
                       <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => removeContent('product', p.id)} aria-label="Remove listing" title="Remove listing">
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3 h-3" aria-hidden="true" />
                       </Button>
                     )}
                   </div>

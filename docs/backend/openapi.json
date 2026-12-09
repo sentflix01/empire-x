@@ -97,6 +97,10 @@
       "description": "hashtags"
     },
     {
+      "name": "index",
+      "description": "Server endpoints (index.ts)"
+    },
+    {
       "name": "internalJobs",
       "description": "run scheduled jobs on request."
     },
@@ -5304,6 +5308,101 @@
         "x-source": "backend/routes/hashtags.ts:92"
       }
     },
+    "/livez": {
+      "get": {
+        "operationId": "get_livez",
+        "tags": [
+          "index"
+        ],
+        "summary": "GET /livez",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/index.ts:127"
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "get_readyz",
+        "tags": [
+          "index"
+        ],
+        "summary": "GET /readyz",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/index.ts:128"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "get_health",
+        "tags": [
+          "index"
+        ],
+        "summary": "GET /health",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/index.ts:338"
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "get_metrics",
+        "tags": [
+          "index"
+        ],
+        "summary": "GET /metrics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/index.ts:402"
+      }
+    },
     "/api/internal/jobs/{name}": {
       "post": {
         "operationId": "post_internal_jobs_name",
@@ -10225,6 +10324,66 @@
         "x-source": "backend/routes/referral.ts:13"
       }
     },
+    "/api/referral/apply": {
+      "post": {
+        "operationId": "post_referral_apply",
+        "tags": [
+          "referral"
+        ],
+        "summary": "POST /api/referral/apply",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/referral.ts:49"
+      }
+    },
+    "/api/referral/use": {
+      "post": {
+        "operationId": "post_referral_use",
+        "tags": [
+          "referral"
+        ],
+        "summary": "POST /api/referral/use",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/referral.ts:49"
+      }
+    },
     "/api/returns": {
       "get": {
         "operationId": "get_returns",
@@ -12145,16 +12304,23 @@
           "subscriptionsEtb"
         ],
         "summary": "GET /api/subscriptions/quote",
-        "security": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
           }
         },
-        "x-auth": "public",
+        "x-auth": "auth",
         "x-source": "backend/routes/subscriptionsEtb.ts:56"
       }
     },
@@ -12165,10 +12331,17 @@
           "subscriptionsEtb"
         ],
         "summary": "POST /api/subscriptions/checkout",
-        "security": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
@@ -12177,7 +12350,7 @@
             "$ref": "#/components/responses/ServerError"
           }
         },
-        "x-auth": "public",
+        "x-auth": "auth",
         "x-source": "backend/routes/subscriptionsEtb.ts:65"
       }
     },
@@ -12231,16 +12404,23 @@
           "subscriptionsEtb"
         ],
         "summary": "GET /api/subscriptions/payments",
-        "security": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
           }
         },
-        "x-auth": "public",
+        "x-auth": "auth",
         "x-source": "backend/routes/subscriptionsEtb.ts:130"
       }
     },
@@ -12251,16 +12431,23 @@
           "subscriptionsEtb"
         ],
         "summary": "GET /api/subscriptions/payments/deleted-businesses",
-        "security": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           },
           "500": {
             "$ref": "#/components/responses/ServerError"
           }
         },
-        "x-auth": "public",
+        "x-auth": "auth",
         "x-source": "backend/routes/subscriptionsEtb.ts:140"
       }
     },
@@ -12271,7 +12458,11 @@
           "subscriptionsEtb"
         ],
         "summary": "GET /api/subscriptions/payments/{ref}/status",
-        "security": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "ref",
@@ -12286,6 +12477,9 @@
           "200": {
             "description": "Success"
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -12293,7 +12487,7 @@
             "$ref": "#/components/responses/ServerError"
           }
         },
-        "x-auth": "public",
+        "x-auth": "auth",
         "x-source": "backend/routes/subscriptionsEtb.ts:148"
       }
     },
@@ -12304,7 +12498,11 @@
           "subscriptionsEtb"
         ],
         "summary": "GET /api/subscriptions/payments/{id}/receipt",
-        "security": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -12319,6 +12517,9 @@
           "200": {
             "description": "Success"
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -12326,7 +12527,7 @@
             "$ref": "#/components/responses/ServerError"
           }
         },
-        "x-auth": "public",
+        "x-auth": "auth",
         "x-source": "backend/routes/subscriptionsEtb.ts:165"
       }
     },

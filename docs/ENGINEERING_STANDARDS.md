@@ -13,7 +13,7 @@
 ### Branching Strategy
 
 ```text
-main                    ← production-ready code, auto-deploys
+main                    ← production-ready code; deploy.yml deploys it after CI passes
   └── develop           ← integration branch (optional, for larger teams)
        ├── feat/nearby-map
        ├── feat/chapa-payments

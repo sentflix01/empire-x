@@ -689,7 +689,7 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
               <input value={search} onChange={e => setSearch(e.target.value)}
                 placeholder="Search errors, paths…"
                 className="w-full pl-8 pr-3 py-1.5 text-xs bg-secondary/30 border border-border/40 rounded-full outline-none focus:ring-1 focus:ring-primary" />
-              {search && <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"><X className="w-3 h-3" /></button>}
+              {search && <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"><X className="w-3 h-3" aria-hidden="true" /></button>}
             </div>
 
             {/* Level filter */}
@@ -1268,8 +1268,8 @@ function OpsCard({ item, isAdmin, busy, onEdit, onDelete, onMove }: {
                 </button>
               );
             })}
-            <button onClick={onDelete} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-destructive hover:bg-destructive/10 transition-colors ml-auto">
-              <Trash2 className="w-3 h-3" />
+            <button onClick={onDelete} aria-label="Delete" className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-destructive hover:bg-destructive/10 transition-colors ml-auto">
+              <Trash2 className="w-3 h-3" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -1568,8 +1568,8 @@ function DevOps() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search title, tags, assignee…" className="pl-10 rounded-full bg-card" />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                  <X className="w-3.5 h-3.5" />
+                <button onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>

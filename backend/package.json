@@ -52,6 +52,9 @@
       "js",
       "json"
     ],
+    "moduleNameMapper": {
+      "^(\\.\\./utils/mailer)\\.js$": "$1"
+    },
     "transform": {
       "^.+\\.(t|j)s$": [
         "ts-jest",

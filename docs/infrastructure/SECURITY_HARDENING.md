@@ -233,7 +233,7 @@ Rule 4: Allow Stripe webhook IPs only for /api/orders/webhook
 ```text
 # In Render → your service → Settings:
 ✅ Environment variables set (not committed to Git)
-✅ Auto-deploy on push to main enabled
+✅ Auto-deploy OFF (render.yaml autoDeployTrigger: 'off'); deploys only via GitHub Actions deploy.yml after CI
 ✅ Health check path: /health
 ✅ Custom domain with SSL (if configured)
 ```
