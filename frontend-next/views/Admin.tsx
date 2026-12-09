@@ -14,6 +14,7 @@ import SafeImage from '@/components/ui/SafeImage';
  *  7. Feature Flags — live feature flag toggles (no redeploy)
  *  8. Platform      — live system health + DB pool + queue status
  *  9. Deletions     — owners' requests to delete an active business
+ * 10. Appeals       — appeals against moderation decisions (NB-012)
  *
  * Every section pulls from real API endpoints.
  * Feature flags and system health sync with the DevOps page.
@@ -28,7 +29,7 @@ import DeleteUserBlockedDialog, { type BlockedOrder, type DeleteUserBlock } from
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import {
-  Activity, AlertTriangle, BadgeCheck, BarChart3, CheckCircle2, Clock, Code2, Database, FileText, Flag, Globe,
+  Activity, AlertTriangle, BadgeCheck, Scale, BarChart3, CheckCircle2, Clock, Code2, Database, FileText, Flag, Globe,
   KanbanSquare, Loader2, Map, Package, RefreshCw, Search, Server,
   ShieldAlert, ShoppingBag, Sparkles, Terminal, Trash2, TrendingUp,
   Users, X, XCircle, Zap,
@@ -44,6 +45,7 @@ import {
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BusinessDeletionsPanel from '@/components/admin/BusinessDeletionsPanel';
 import ReportsQueue from '@/components/admin/ReportsQueue';
+import AppealsQueue from '@/components/admin/AppealsQueue';
 import { fetchReports, removeAsAdmin, type ModerationReport } from '@/lib/api/moderation';
 
 // ── Tab definition ────────────────────────────────────────────────────────────
@@ -53,6 +55,7 @@ const TABS = [
   { key: 'content',    label: 'Content',       icon: FileText,     color: 'text-brand-secondary'  },
   { key: 'orders',     label: 'Orders',        icon: Package,      color: 'text-success' },
   { key: 'reports',    label: 'Reports',       icon: AlertTriangle,color: 'text-destructive'     },
+  { key: 'appeals',    label: 'Appeals',       icon: Scale,        color: 'text-primary'     },
   { key: 'verify',     label: 'Verification',  icon: BadgeCheck,   color: 'text-primary'    },
   { key: 'flags',      label: 'Feature Flags', icon: Flag,         color: 'text-primary'  },
   { key: 'platform',   label: 'Platform',      icon: Server,       color: 'text-success'    },
@@ -883,6 +886,9 @@ function Admin() {
 
         {/* ══ Reports ══════════════════════════════════════════════════════ */}
         {tab === 'reports' && <ReportsQueue reports={reports} onResolved={reloadReports} />}
+
+        {/* ══ Appeals ══════════════════════════════════════════════════════ */}
+        {tab === 'appeals' && <AppealsQueue />}
 
         {/* ══ Verification ═════════════════════════════════════════════════ */}
         {tab === 'verify' && (

@@ -285,6 +285,8 @@ app.use('/api/auth/reset-password',   rateLimit(rlOpts(10,  'rl:reset-pw:')));
 app.use('/api/auth/change-password',  rateLimit(rlOpts(10,  'rl:change-pw:')));
 app.use('/api/auth/refresh',          rateLimit(rlOpts(60,  'rl:refresh:')));
 app.use('/api/auth/mfa',              rateLimit(rlOpts(20,  'rl:mfa:')));   // per IP; per-person lock in auth.ts
+app.use('/api/appeals/start',        rateLimit(rlOpts(10,  'rl:appeal-start:')));   // per IP; per address in lib/appeals.ts
+app.use('/api/appeals/verify',       rateLimit(rlOpts(20,  'rl:appeal-verify:')));
 app.use('/api/coupons/validate',      rateLimit(rlOpts(30,  'rl:coupon-validate:')));  // slows code guessing (F-023)
 
 // ── Body parsing ──────────────────────────────────────────────────────────────
@@ -361,6 +363,7 @@ app.use('/api/stories',      require('./routes/stories'));
 app.use('/api/reviews',      require('./routes/reviews'));
 app.use('/api/saves',        require('./routes/saves'));
 app.use('/api/moderation',   require('./routes/moderation'));
+app.use('/api/appeals',      require('./routes/appeals'));       // appeals against moderation decisions (NB-012)
 app.use('/api/social',       require('./routes/social'));        // mute, restrict, block, privacy
 app.use('/api/wallet',       require('./routes/wallet'));
 app.use('/api/push',         require('./routes/push'));

@@ -1,7 +1,7 @@
 /**
  * Community Guidelines are published to users (audit NB-117), say how rules
- * are enforced and how to contest a decision without promising an appeal
- * feature that does not exist, and are linked from the report dialog.
+ * are enforced and how to appeal a decision (in the app, or signed out on
+ * /appeal; NB-012), and are linked from the report dialog.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -26,14 +26,20 @@ describe('Community Guidelines page', () => {
     }
   });
 
-  it('explains how to contest a decision by email, without an in-app appeal promise', () => {
+  it('explains the in-app and signed-out appeal routes, the 180-day window and the email fallback (NB-012)', () => {
     const { container } = render(<CommunityGuidelinesPage />);
     const text = container.textContent ?? '';
+    expect(APPEAL_WINDOW_DAYS).toBe(180);
     expect(text).toContain(`within ${APPEAL_WINDOW_DAYS} days`);
-    expect(text).toContain('There is no appeal form in the app yet');
-    expect(text).not.toMatch(/in-app appeal process|appeals portal|nodbusiness\.app/);
-    const hrefs = [...container.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute('href'));
+    expect(text).not.toContain('There is no appeal form in the app yet');
+    const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/account/standing');
+    expect(hrefs).toContain('/appeal');
     expect(hrefs).toContain(`mailto:${CONTACT_EMAIL}?subject=Appeal`);
+  });
+
+  it('the signed-out appeal page is public', () => {
+    expect(isPublicPath('/appeal')).toBe(true);
   });
 
   it('says payments go to the seller and Nodbusiness never holds money', () => {

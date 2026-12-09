@@ -84,7 +84,7 @@ function TermsContent() {
       </Accordion>
       <Accordion title="5. How We Enforce These Terms">
         <p>Posts and messages are checked automatically when you send them, and people can report content. Our team reviews reports. If something breaks these Terms or the Community Guidelines, we may remove it, warn you, or suspend your account. We tell you what we did and why in a notification. We may also report serious crimes to the authorities.</p>
-        <p><strong>To contest a decision</strong>, email <A subject="Appeal" /> within {APPEAL_WINDOW_DAYS} days with the subject &ldquo;Appeal&rdquo;. A person reviews it again. See section 8 of the <Link href="/community-guidelines" className="text-primary hover:underline">Community Guidelines</Link>.</p>
+        <p><strong>To contest a decision</strong>, appeal it once within {APPEAL_WINDOW_DAYS} days: in the app under <Link href="/account/standing" className="text-primary hover:underline">Privacy &amp; Security → Account standing</Link>, or, if your account is suspended, on the <Link href="/appeal" className="text-primary hover:underline">appeal page</Link> with a code we email to you. A person reviews it again, where possible not the one who decided. See section 8 of the <Link href="/community-guidelines" className="text-primary hover:underline">Community Guidelines</Link>.</p>
       </Accordion>
       <Accordion title="6. Orders and Payments">
         <p>Sellers are responsible for their listings, prices, delivery, returns and refunds. Nodbusiness is not a party to sales between buyers and sellers and <strong>never holds customer money</strong>: buyers pay sellers directly. Businesses pay Nodbusiness only for a plan, through Chapa (ETB) or Stripe (USD). See the Seller Agreement and the Refund Policy.</p>
@@ -273,7 +273,7 @@ function SellerContent() {
         <p>Nodbusiness does not judge disputes or move money between you and the buyer. If a seller does not deliver or does not pay an agreed refund, the buyer can report it, and we may warn, restrict or suspend the seller.</p>
       </Accordion>
       <Accordion title="7. Suspension & Termination">
-        <p>We may remove listings, warn you, or suspend your account for fraud, prohibited items, repeated failure to deliver, sustained negative reviews, legal violations, or other serious or repeated breaches. We tell you the reason in a notification. To contest it, email <A subject="Appeal" /> within {APPEAL_WINDOW_DAYS} days; a person reviews it again. Your customers&rsquo; payments are never held by us, so a suspension does not hold back your money.</p>
+        <p>We may remove listings, warn you, or suspend your account for fraud, prohibited items, repeated failure to deliver, sustained negative reviews, legal violations, or other serious or repeated breaches. We tell you the reason in a notification. To contest it, appeal within {APPEAL_WINDOW_DAYS} days under Privacy &amp; Security → Account standing, or on the <Link href="/appeal" className="text-primary hover:underline">appeal page</Link> if your account is suspended; a person reviews it again. Your customers&rsquo; payments are never held by us, so a suspension does not hold back your money.</p>
       </Accordion>
       <Accordion title="8. Taxes">
         <p>You are responsible for declaring your income and for any VAT or other taxes on your sales.</p>

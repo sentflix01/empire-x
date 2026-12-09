@@ -1,6 +1,6 @@
 # Nodbusiness — Trust & Safety Framework
 
-> Last reviewed: 2026-12-09 — 2026-12-09: today's email appeal route stated (NB-117)
+> Last reviewed: 2026-12-09 — 2026-12-09: today's in-app appeal route stated (NB-012)
 
 > **The platform-wide system for keeping Nodbusiness safe, fair, and trustworthy.**
 > Trust is Nodbusiness's most valuable product. Without it, the marketplace fails, the community disappears, and the platform dies. This framework is not optional — it is foundational.
@@ -184,10 +184,14 @@ A user cannot be punished twice for the same incident. If the automated system r
 
 ## 5. Appeals Process
 
-> **Today (2026-12-09):** appeals are by email to nodbusinesses@gmail.com, subject "Appeal",
-> within 30 days, reviewed again by a person, with a 14-day reply target (Community Guidelines §8,
-> Proposed, owner to confirm). The in-app flow and the 24 h / 72 h times below are the target design,
-> not yet built; do not promise them to users.
+> **Today (2026-12-09, DECISIONS.md "App batch" decision 3):** appeals are in the app
+> (Privacy & Security → Account standing) or, while suspended, on the signed-out `/appeal` page
+> with an emailed code: once per decision, within 180 days, reviewed in Admin → Appeals by an
+> admin other than the one who decided where another exists, outcome upheld or reversed, with a
+> 14-day reply target (`backend/lib/appeals.ts`, Community Guidelines §8). Child-safety decisions
+> **can** be appealed under that decision, but only a second admin may review them; the "CSAM: no
+> appeal" exception below is not enforced by the code (owner to confirm). The 24 h / 72 h times,
+> the "modified" outcome and CEO escalation below are the target design, not built.
 
 Every user who receives an enforcement action has the right to appeal, except for:
 - CSAM cases (zero tolerance, no appeal)

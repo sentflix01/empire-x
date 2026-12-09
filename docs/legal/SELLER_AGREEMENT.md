@@ -2,7 +2,7 @@
 
 > The contractual relationship between Nodbusiness and sellers on the platform.
 > **Status:** Internal draft — requires legal review before publication.
-> **Last updated:** 2026-12-09 (Sections 8, 12 and 13 corrected to what the product does — no admin auto-refunds, no platform evidence or "final and binding" mediation, appeals by email — audit NB-027; the in-app Seller Agreement tab was corrected the same way. Earlier wording: `git show 0a49d138:docs/legal/SELLER_AGREEMENT.md`.) The in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. A lawyer should review it before the production clone launches.
+> **Last updated:** 2026-12-09 (Sections 8, 12 and 13 corrected to what the product does — no admin auto-refunds, no platform evidence or "final and binding" mediation, appeals in the app or at `/appeal` within 180 days (NB-012) — audit NB-027; the in-app Seller Agreement tab was corrected the same way. Earlier wording: `git show 0a49d138:docs/legal/SELLER_AGREEMENT.md`.) The in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. A lawyer should review it before the production clone launches.
 
 ---
 
@@ -154,10 +154,13 @@ Nodbusiness may suspend or terminate your seller account for:
 We tell you the reason in a notification (`backend/lib/moderation.ts`). Because Nodbusiness
 never holds customer money, a suspension never holds back your payments.
 
-**Appeal process:** You may contest any removal, warning or suspension by emailing
-nodbusinesses@gmail.com with the subject "Appeal" within 30 days (Proposed, owner to
-confirm; this draft said 14 days, the Terms draft said 30). A person reviews it again,
-and we aim to reply within 14 days. See the Community Guidelines §8.
+**Appeal process:** You may appeal any removal, warning or suspension once, within 180
+days of the decision: in the app under Privacy & Security → Account standing, or, if your
+account is suspended, on the signed-out `/appeal` page with a one-time code emailed to the
+account address (accepted 2026-12-09, DECISIONS.md "App batch" decision 3). Where possible
+a different person from the one who decided reviews it, and we aim to reply within 14 days.
+If we reverse the decision, we restore the listing (as a draft) or lift the suspension. See
+the Community Guidelines §8.
 
 ---
 

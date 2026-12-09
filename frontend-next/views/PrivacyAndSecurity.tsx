@@ -309,6 +309,11 @@ function PrivacyAndSecurityView() {
           description="Update your account password regularly"
           href="/account"
         />
+        <LinkRow
+          label="Account standing"
+          description="Moderation decisions about you, and how to appeal them"
+          href="/account/standing"
+        />
         <ToggleRow
           label="Two-Factor Authentication"
           description="Add an extra layer of security with TOTP (coming soon)"
