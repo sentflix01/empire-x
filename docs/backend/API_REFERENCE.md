@@ -81,26 +81,26 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/admin/stats` | 👑 admin | routes/admin.ts:37 |
-| `GET` | `/api/admin/users` | 👑 admin | routes/admin.ts:65 |
-| `PUT` | `/api/admin/users/:id/role` | 👑 admin | routes/admin.ts:98 |
-| `DELETE` | `/api/admin/users/:id` | 👑 admin | routes/admin.ts:128 |
-| `POST` | `/api/admin/users/:id/ban` | 👑 admin | routes/admin.ts:165 |
-| `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:177 |
-| `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:192 |
-| `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:207 |
-| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:227 |
-| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:243 |
-| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:275 |
-| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:283 |
-| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:294 |
-| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:329 |
-| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:339 |
-| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:353 |
-| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:356 |
-| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:374 |
-| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:383 |
-| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:403 |
+| `GET` | `/api/admin/stats` | 👑 admin | routes/admin.ts:39 |
+| `GET` | `/api/admin/users` | 👑 admin | routes/admin.ts:67 |
+| `PUT` | `/api/admin/users/:id/role` | 👑 admin | routes/admin.ts:100 |
+| `DELETE` | `/api/admin/users/:id` | 👑 admin | routes/admin.ts:139 |
+| `POST` | `/api/admin/users/:id/ban` | 👑 admin | routes/admin.ts:214 |
+| `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:226 |
+| `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:241 |
+| `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:256 |
+| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:276 |
+| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:292 |
+| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:324 |
+| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:332 |
+| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:343 |
+| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:378 |
+| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:388 |
+| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:402 |
+| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:405 |
+| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:423 |
+| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:432 |
+| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:452 |
 
 ## ai — ai
 
@@ -143,9 +143,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/business-api-keys/` | 🔒 auth | routes/businessApiKeys.ts:42 |
-| `POST` | `/api/business-api-keys/` | 🔒 auth | routes/businessApiKeys.ts:68 |
-| `DELETE` | `/api/business-api-keys/:id` | 🔒 auth | routes/businessApiKeys.ts:107 |
+| `GET` | `/api/business-api-keys/` | 🔒 auth | routes/businessApiKeys.ts:54 |
+| `POST` | `/api/business-api-keys/` | 🔒 auth | routes/businessApiKeys.ts:80 |
+| `DELETE` | `/api/business-api-keys/:id` | 🔒 auth | routes/businessApiKeys.ts:119 |
 
 ## businesses — businesses
 
@@ -190,10 +190,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/business-webhooks/` | 🔒 auth | routes/businessWebhooks.ts:62 |
-| `POST` | `/api/business-webhooks/` | 🔒 auth | routes/businessWebhooks.ts:86 |
-| `PUT` | `/api/business-webhooks/:id` | 🔒 auth | routes/businessWebhooks.ts:141 |
-| `DELETE` | `/api/business-webhooks/:id` | 🔒 auth | routes/businessWebhooks.ts:236 |
+| `GET` | `/api/business-webhooks/` | 🔒 auth | routes/businessWebhooks.ts:74 |
+| `POST` | `/api/business-webhooks/` | 🔒 auth | routes/businessWebhooks.ts:98 |
+| `PUT` | `/api/business-webhooks/:id` | 🔒 auth | routes/businessWebhooks.ts:153 |
+| `DELETE` | `/api/business-webhooks/:id` | 🔒 auth | routes/businessWebhooks.ts:248 |
 
 ## cart — cart
 
@@ -261,15 +261,15 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:245 |
 | `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:324 |
 | `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:404 |
-| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:550 |
-| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:585 |
-| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:593 |
-| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:603 |
-| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:620 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:639 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:668 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:692 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:700 |
+| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:572 |
+| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:607 |
+| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:615 |
+| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:625 |
+| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:642 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:661 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:690 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:714 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:722 |
 
 ## docs — docs
 

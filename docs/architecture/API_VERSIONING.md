@@ -94,7 +94,7 @@ retirements within v1. For the full current list, see
 - `GET /api/auth/me/export`, `DELETE /api/auth/me` — data export and account deletion (anonymises)
 - `/api/direct-orders/*` — direct orders paid to the seller: create, report payment (receipt upload), seller `confirm-payment` / `reject-payment`, payment links by token, private receipts
 - `/api/subscriptions/quote`, `/checkout`, `/webhook/chapa`, `/payments/*` — ETB plan billing through Chapa (USD stays on Stripe)
-- `/api/business-api-keys`, `/api/business-webhooks` — business API keys and outgoing webhooks (Premium and above)
+- `/api/business-api-keys`, `/api/business-webhooks` — business API keys and outgoing webhooks (Premium and above; not built yet: create and update answer `503 FEATURE_DISABLED` while the `business_integrations` flag is off, 2026-12-09)
 - `POST /api/moderation/report`; admin `GET` / `PUT /api/moderation/reports`
 
 **Retired (now return 410 `PLATFORM_COLLECTION_RETIRED`):**

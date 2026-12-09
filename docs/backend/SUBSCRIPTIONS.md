@@ -1,6 +1,6 @@
 # Backend — Subscription Tiers API Reference
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09
 > Owner: backend lead (the founder until one is hired)
 
 > Covers the subscription lifecycle, tier enforcement, and all related endpoints.
@@ -17,6 +17,13 @@
 | `premium` | ETB 500 or USD $5 | 10,000 | 50GB | 3 |
 | `pro` | ETB 1,000 or USD $10 | Unlimited | 500GB | Unlimited |
 | `enterprise` | Custom in ETB or USD | By agreement | By agreement | By agreement |
+
+**Coming soon, not included yet.** Outbound webhooks, business API keys,
+custom domains and a white-label option are planned but not built. They are
+not in any plan's `features` list; the Pro plan returns them in a separate
+`comingSoon` list, and the plan page shows them under "Coming soon, not
+included yet" (`COMING_SOON_FEATURES` in `backend/lib/subscriptionPlans.ts`;
+DECISIONS 2026-12-09 App batch, decision 6; audit NB-003, NB-034, NB-112).
 
 Prices are fixed by currency, not converted at checkout. Stripe configuration
 must provide a monthly recurring Price for each enabled tier/currency pair.
@@ -264,7 +271,14 @@ Public. Returns last known location if updated within 10 minutes.
 
 ---
 
-### Business Webhooks (Premium+)
+### Business Webhooks (planned, not available yet)
+
+> **Status:** not built. Nothing sends a webhook yet (`queueWebhookDelivery`
+> has no caller, audit NB-003). `POST` and `PUT` answer
+> `503 { code: "FEATURE_DISABLED" }` while the `business_integrations` flag is
+> off (the default; see `docs/product/FEATURE_FLAGS.md`). `GET` and `DELETE`
+> stay open so existing rows can be listed and removed. When built, the tier
+> gate below applies.
 
 #### `GET /api/business-webhooks`
 Auth + Premium tier required. Lists registered webhook endpoints (secret NOT returned).
@@ -284,15 +298,24 @@ Outgoing requests include: `X-Nodbusiness-Signature: <HMAC-SHA256>`, `X-Nodbusin
 
 ---
 
-### Business API Keys (Premium+)
+### Business API Keys (planned, not available yet)
+
+> **Status:** not built. No middleware accepts an API key yet (audit NB-034).
+> `POST` answers `503 { code: "FEATURE_DISABLED" }` while the
+> `business_integrations` flag is off (the default). `GET` and `DELETE` stay
+> open so existing keys can be listed and revoked. Rotate or expire existing
+> keys when key authentication is built, so they do not become live
+> credentials unexpectedly.
 
 #### `GET /api/business-api-keys`
 Auth + Premium tier required. Lists keys with `key_prefix` shown, `key_hash` hidden.
 
 #### `POST /api/business-api-keys`
-Auth + Premium tier required. Max 5 active keys per business.
+Auth + Premium tier required.
 
-Request: `{ "name": "My Integration", "scope": "read" | "read_write", "expires_in_days": 365 }`
+Request: `{ "name": "My Integration" }` (only `name` is read today). Planned,
+not built: scopes, expiry and a cap on active keys. A key grants nothing yet
+(see `docs/architecture/THREAT_MODEL.md`, business API key row).
 
 Response includes `key` field — **plaintext shown ONCE, never again**.
 
@@ -337,8 +360,8 @@ Feature → Minimum tier mapping:
 | Feature | Minimum Tier |
 |---------|-------------|
 | `bulk_import` | premium |
-| `webhooks` | premium |
-| `api_keys` | premium |
+| `webhooks` | premium (once built; flag `business_integrations` is off) |
+| `api_keys` | premium (once built; flag `business_integrations` is off) |
 | `analytics` | premium |
 | `builder_premium` | premium |
 | `external_data_sources` | premium (create, edit, map; disable and delete stay open) |
@@ -347,13 +370,9 @@ Feature → Minimum tier mapping:
 
 ---
 
-## Emitting Business Webhooks from Other Routes
+## Emitting Business Webhooks from Other Routes (planned)
 
-```typescript
-import { emitBusinessWebhook } from './businessWebhooks';
-
-// In orders.ts after order is created:
-await emitBusinessWebhook(businessId, 'order.created', { orderId, total, status });
-```
-
-Fire-and-forget — failures are logged but don't affect the calling route.
+Not built: no route emits business webhooks yet, and there is no
+`emitBusinessWebhook` helper. When webhooks are built, routes call
+`queueWebhookDelivery` (`backend/lib/queue.ts`), which already signs and
+retries, and webhook URLs need SSRF checks at send time.

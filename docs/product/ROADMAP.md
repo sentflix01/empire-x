@@ -7,7 +7,9 @@
 > retired on 2026-10-16 (0% commission, direct orders). Several items below marked open are
 > built: product variants (`routes/variants.ts`), returns (`returns.ts`), delivery tracking
 > (`delivery.ts`), coupons, referrals, wishlists, 2FA (`mfa.ts`), the backend TypeScript
-> migration, and business API keys and webhooks (`businessApiKeys.ts`, `businessWebhooks.ts`).
+> migration. Business API keys and webhooks have tables and owner endpoints
+> (`businessApiKeys.ts`, `businessWebhooks.ts`) but nothing sends a webhook or accepts a key, so creating
+> them is off behind the `business_integrations` flag and plans list them as "coming soon" (2026-12-09).
 > Chapa is live for plan billing only. Check UI completeness before announcing any of them.
 
 ---

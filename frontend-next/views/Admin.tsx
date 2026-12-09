@@ -24,6 +24,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/AuthContext';
 import client from '@/lib/api/client';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
+import DeleteUserBlockedDialog, { type BlockedOrder, type DeleteUserBlock } from '@/components/admin/DeleteUserBlockedDialog';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import {
@@ -402,6 +403,8 @@ function Admin() {
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
   const [banTarget,     setBanTarget]     = useState<string | null>(null);
   const [banReason,     setBanReason]     = useState('');
+  const [deleteBlock,   setDeleteBlock]   = useState<DeleteUserBlock | null>(null);
+  const [overriding,    setOverriding]    = useState(false);
   const [needsMfa,      setNeedsMfa]      = useState(false);
 
   const loadAll = useCallback(async () => {
@@ -479,7 +482,36 @@ function Admin() {
       await client.delete(`/api/admin/users/${id}`);
       setUsers(prev => prev.filter(u => u.id !== id));
       toast.success('User deleted');
+    } catch (err) {
+      const body = apiErrorBody(err);
+      // Open orders or a wallet balance block deletion; the server says whether an override is allowed (decision 7).
+      if (body?.code === 'OPEN_ORDERS' || body?.code === 'WALLET_BALANCE') {
+        setDeleteBlock({
+          userId: id,
+          email: users.find(u => u.id === id)?.email,
+          code: String(body.code),
+          message: String(body.error ?? 'This account has open orders or a wallet balance.'),
+          overridable: body.overridable === true,
+          orders: Array.isArray(body.open_orders) ? (body.open_orders as BlockedOrder[]) : [],
+        });
+        return;
+      }
+      toast.error(String(body?.error ?? 'Failed to delete user'));
+    }
+  };
+
+  const overrideDelete = async (reason: string) => {
+    if (!deleteBlock) return;
+    const id = deleteBlock.userId;
+    setOverriding(true);
+    try {
+      const { data } = await client.delete(`/api/admin/users/${id}`, { data: { override: true, reason } });
+      setUsers(prev => prev.filter(u => u.id !== id));
+      const cancelled = Array.isArray(data?.cancelled_order_ids) ? data.cancelled_order_ids.length : 0;
+      toast.success(`User deleted; ${cancelled} unpaid order${cancelled === 1 ? '' : 's'} cancelled`);
+      setDeleteBlock(null);
     } catch (err) { toast.error(String(apiErrorBody(err)?.error ?? 'Failed to delete user')); }
+    setOverriding(false);
   };
 
   const banUser = async (id: string, isBanned: boolean) => {
@@ -751,6 +783,7 @@ function Admin() {
                 </div>
               ))}
             </div>
+            <DeleteUserBlockedDialog block={deleteBlock} busy={overriding} onClose={() => setDeleteBlock(null)} onOverride={overrideDelete} />
             {/* Inline ban reason panel */}
             {banTarget && (
               <div className="bg-card border border-primary/30 rounded-2xl p-4 space-y-3">

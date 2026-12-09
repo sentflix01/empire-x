@@ -2552,6 +2552,7 @@
     "notConfigured": "Checkout is not configured for {{currency}} on this plan yet.",
     "enterprise": "Enterprise",
     "enterpriseText": "Custom pricing in ETB or USD, with tailored plan and service terms.",
+    "comingSoon": "Coming soon, not included yet",
     "contact": "Contact Nodbusiness"
   },
   "billingHistory": {
