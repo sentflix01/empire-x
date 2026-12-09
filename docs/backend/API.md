@@ -746,12 +746,19 @@ Optional auth. `q` needs at least 2 characters.
 ## Scheduled jobs (internal)
 
 ### POST /api/internal/jobs/:name
-Runs one scheduled job now: `subscription-lifecycle`, `direct-order-expiry`,
-`stories-cleanup` or `auth-state-cleanup`. Called every 15 minutes by
-`.github/workflows/scheduled-jobs.yml` because the backend host sleeps when idle.
+Runs one scheduled job now. `.github/workflows/scheduled-jobs.yml` calls them because the
+backend host sleeps when idle:
+
+| Cadence | Jobs |
+|---|---|
+| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds, page SEV1) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests` |
+| By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
+
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs
-`Authorization: Bearer <JOBS_SECRET>` (otherwise `401`). Returns `409` when the
-same job is already running (Postgres advisory lock), `500` without details on failure.
+`Authorization: Bearer <JOBS_SECRET>` (otherwise `401`). A run holds a lease row in
+`job_leases` (migrate98) that expires on its own; while it is held, another call answers
+`409 { status: "already_running", running_for_s }`. `500` without details on failure.
 
 ## Share previews
 

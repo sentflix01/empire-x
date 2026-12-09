@@ -2,13 +2,20 @@
  * lib/alerts.ts — Threshold evaluator making docs/operations/MONITORING.md real.
  *
  * Pure evaluate(inputs) is unit-tested; assembleInputs(pool) gathers live
- * values (error rate, payment success, backup freshness, redis reachability)
- * for the DevOps health summary. Alert firing itself is surfaced through the
- * console + Telegram when CRITICAL conditions appear (dispatch lives in the
- * devops route so it stays request-scoped and throttled there).
+ * values (error rate, payment success, backup freshness, redis reachability).
+ * dispatchAlerts() pages SEV1 alerts to the first admin on Telegram, at most
+ * once per alert key per ALERT_REPEAT_MINUTES. runAlertChecks() does all three
+ * and runs every 15 minutes from the scheduled-jobs workflow (job
+ * `alert-checks`, audit NB-055), so alerts no longer depend on an admin
+ * opening the DevOps page; the DevOps health summary uses the same dispatch.
  */
 import { getRedis } from './redis';
 import type { Redis as RedisClient } from 'ioredis';
+import logger from './logger';
+import { recordEvent } from './telemetry';
+
+/** The same alert is sent again only after this long while it stays active. */
+export const ALERT_REPEAT_MINUTES = 60;
 
 export interface AlertInput {
   errorsLastHour: number;
@@ -65,4 +72,53 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
     lastBackupAt: lastBackup,
     redisConfigured: redisOk,
   };
+}
+
+type Notify = (userId: string, message: string) => Promise<void>;
+
+async function telegramNotify(userId: string, message: string): Promise<void> {
+  const { notifyUser } = await import('../routes/telegram');
+  await notifyUser(userId, message);
+}
+
+/**
+ * Sends each SEV1 alert to the first admin, unless the same alert key was sent
+ * within ALERT_REPEAT_MINUTES. The claim is one app_settings row per key
+ * (`alert_dispatch:<key>`), taken with a single conditional upsert, so
+ * concurrent callers (the 15-minute job and an admin on the DevOps page)
+ * never both send. Returns the alerts that were sent.
+ */
+export async function dispatchAlerts(pool: import('pg').Pool, alerts: Alert[], notify: Notify = telegramNotify): Promise<Alert[]> {
+  const sent: Alert[] = [];
+  for (const a of alerts.filter((x) => x.severity === 'SEV1')) {
+    const claim = await pool.query(
+      `INSERT INTO app_settings (key, value) VALUES ($1, $2::jsonb)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+         WHERE app_settings.updated_at < NOW() - make_interval(mins => $3)
+       RETURNING key`,
+      [`alert_dispatch:${a.key}`, JSON.stringify({ severity: a.severity, message: a.message, at: new Date().toISOString() }), ALERT_REPEAT_MINUTES],
+    );
+    if (!claim.rows.length) continue;
+    sent.push(a);
+    logger.error({ alert: a.key, severity: a.severity }, `ALERT ${a.severity}: ${a.message}`);
+    // Telemetry must never stop the page from going out.
+    try { recordEvent('alert_dispatched', { key: a.key, severity: a.severity, message: a.message }, { level: 'critical' }); }
+    catch { /* best-effort */ }
+    try {
+      const admin = await pool.query(`SELECT id FROM users WHERE role='admin' ORDER BY created_at LIMIT 1`);
+      if (admin.rows[0]) {
+        await notify(String(admin.rows[0].id), `🚨 <b>${a.severity} ALERT — Nodbusiness</b>\n${a.message}\n\nConsole: /admin/devops → System Health`);
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message, alert: a.key }, 'alert: Telegram dispatch failed');
+    }
+  }
+  return sent;
+}
+
+/** Evaluate thresholds and dispatch; the `alert-checks` scheduled job. */
+export async function runAlertChecks(pool: import('pg').Pool, notify?: Notify): Promise<{ alerts: Array<Pick<Alert, 'key' | 'severity'>>; dispatched: string[] }> {
+  const alerts = evaluate(await assembleInputs(pool));
+  const sent = await dispatchAlerts(pool, alerts, notify);
+  return { alerts: alerts.map(({ key, severity }) => ({ key, severity })), dispatched: sent.map((a) => a.key) };
 }
