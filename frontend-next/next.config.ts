@@ -115,6 +115,8 @@ export default withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   telemetry: false,
   widenClientFileUpload: true,
+  // Source maps are uploaded under the same release the SDK reports (lib/sentry.ts).
+  release: { name: process.env.VERCEL_GIT_COMMIT_SHA || undefined },
   // Errors only by default: removing tracing, debug logging and the unused
   // Session Replay code keeps the script every page loads small on slow
   // mobile networks. SENTRY_ENABLE_TRACING=true brings performance tracing back.
