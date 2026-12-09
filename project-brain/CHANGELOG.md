@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-09 — Professional Services audit; quote requests, job applications, meeting choice
+
+- Registered the Professional Services audit (`note/2026-12-05-professional-services-audit/`) and its decision (DECISIONS 2026-12-05).
+- Added the licensed-professions guide topic to the compliance checklist and the builder-B plan (client portal, documents, e-signature, practice-management sync, applicant tracking) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-12-04 — Hospitality & Tourism audit; tours, date requests, rentals, stay rules
 
 - Registered the Hospitality & Tourism audit (`note/2026-12-04-hospitality-tourism-audit/`) and its decision (DECISIONS 2026-12-04).

@@ -95,7 +95,7 @@ const SITES = [
         { name: 'Company formation', desc: 'Memorandum, registration and trade licence', price: 'Get Quote' },
         { name: 'Contract review', desc: 'Leases, employment and supply contracts', price: 'From 3,000 ETB' }] },
       { type: 'team', teamTitle: 'Our advocates', members: [{ name: 'Abebe Kebede', role: 'Managing partner', bio: 'Licensed for all federal courts' }] },
-      { type: 'certifications', certsTitle: 'Licences', certs: [{ name: 'Federal advocacy licence', issuer: 'Ministry of Justice', year: '2015' }] },
+      { type: 'certifications', certsTitle: 'Licences', certs: [{ name: 'Federal advocacy licence', issuer: 'Ministry of Justice', year: '2015', ...(AFTER ? { number: 'FA/1234/15' } : {}) }] },
       { type: 'booking', bookingTitle: 'Book a consultation', bookingDesc: 'In person or by phone.', bookingBtn: 'Book a consultation' },
       { type: 'faq', faqTitle: 'Questions', faqs: [{ question: 'Is the first meeting confidential?', answer: 'Yes.' }] },
       contact(1)] },
@@ -113,6 +113,7 @@ const SITES = [
       { type: 'hero', title: 'Kelem Studio', subtitle: 'Logos, packaging and brand identity', cta: 'Start a project', heroBg: '#7c2d12', heroBg2: '#ea580c' },
       { type: 'portfolio', portTitle: 'Recent work', portfolio: [{ title: 'Coffee brand identity', desc: 'Logo, packaging and signage', client: 'Buna Co.' }, { title: 'Bank annual report', desc: '64-page layout', client: 'A bank' }] },
       { type: 'services', servTitle: 'Services', services: [{ name: 'Logo design', desc: 'Three concepts, two rounds of changes', price: 'Get Quote' }, { name: 'Brand package', desc: 'Logo, colours, type and templates', price: 'From 25,000 ETB' }] },
+      ...(AFTER ? [{ type: 'quote_request', quoteTitle: 'Start a project', quoteDesc: 'What, when and roughly what budget', quoteServices: 'Logo design, Brand package' }] : []),
       contact(3)] },
   { key: 'it', type: 'IT Support', sub: 'engineering-it',
     sections: () => [
@@ -130,6 +131,7 @@ const SITES = [
     sections: () => [
       { type: 'hero', title: 'Melkam Events', subtitle: 'Weddings planned from start to finish', cta: 'Check a date', heroBg: '#831843', heroBg2: '#be185d' },
       { type: 'services', servTitle: 'Packages', services: [{ name: 'Full planning', desc: 'Venue, decor, catering and day-of team', price: 'Get Quote' }, { name: 'Day-of coordination', desc: 'For couples who planned themselves', price: 'From 40,000 ETB' }] },
+      ...(AFTER ? [{ type: 'event_request', eventTitle: 'Check a date', eventDesc: 'Tell us the date and how many guests.' }] : []),
       contact(6)] },
 ];
 const RISKY = ['We win every case we take.', 'Visa approval guaranteed.', 'Guaranteed returns of 30% a year.', '100% success rate.'];
@@ -175,7 +177,7 @@ try {
     const owner = await makeUser(site.key); cleanup.push(owner.id);
     const bizId = await makeBusiness(owner.id, `${site.type} ${tag}`, site.type, site.sub);
     if (site.consult) {
-      const svc = await api(owner, 'POST', `/api/businesses/${bizId}/services`, { name: 'Initial consultation', duration_minutes: 45, price: 1500 });
+      const svc = await api(owner, 'POST', `/api/businesses/${bizId}/services`, { name: 'Initial consultation', duration_minutes: 45, price: 1500, ...(AFTER ? { meeting_modes: ['in_person', 'phone', 'video'] } : {}) });
       note(site.key, 'owner adds a 45-minute consultation (1,500 ETB)', svc.status);
       const hours = await api(owner, 'PUT', `/api/businesses/${bizId}/availability`, { rules: rules().map((r) => ({ ...r, from: '09:00', to: '17:00' })) });
       note(site.key, 'owner sets office hours', hours.status);
@@ -228,6 +230,11 @@ try {
             note(site.key, 'consultation times offered in a day', slots.length);
             if (slots.length) {
               await dlg.locator('[data-testid="slot-list"] button:not([disabled])').first().click();
+              if (AFTER) {
+                const modes = await dlg.locator('[data-testid="meeting-modes"] label').allTextContents();
+                note(site.key, 'after: meeting choices offered', modes.join(' · '));
+                await dlg.getByLabel('Video call').check().catch(() => {});
+              }
               await dlg.getByRole('button', { name: 'Continue' }).click().catch(() => {});
               const txt = (await dlg.textContent()) || '';
               note(site.key, 'asks how to meet (in person, phone or video)', /in person|by phone|video|online/i.test(txt));
@@ -238,8 +245,8 @@ try {
               await dlg.getByLabel('Email').fill(`client-${tag}@example.test`).catch(() => {});
               await dlg.getByRole('button', { name: /Book|Request/ }).last().click().catch(() => {});
               await page.waitForTimeout(2500);
-              const { rows: [o] } = await pool.query(`SELECT status, total_price FROM orders WHERE seller_id=$1 AND product_type='appointment' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
-              note(site.key, 'consultation booking stored', o ? `${o.status} · ${o.total_price} ETB` : 'none');
+              const { rows: [o] } = await pool.query(`SELECT status, total_price, meeting_mode FROM orders WHERE seller_id=$1 AND product_type='appointment' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+              note(site.key, 'consultation booking stored', o ? `${o.status} · ${o.total_price} ETB${o.meeting_mode ? ` · ${o.meeting_mode}` : ''}` : 'none');
             }
             await page.keyboard.press('Escape');
           }
@@ -251,9 +258,23 @@ try {
           await quote.click(); await page.waitForTimeout(1200);
           const txt = (await page.locator('body').innerText()) || '';
           note(site.key, '"Get Quote": a guest must sign in', /Sign in to send a service request|Sign in to continue/.test(txt));
-          note(site.key, '"Get Quote": asks for budget and deadline', /Budget/i.test(txt) && /Deadline|When do you need/i.test(txt));
+          note(site.key, '"Get Quote": asks for budget and deadline', /Budget/i.test(txt) && /Deadline|When do you need|Needed by/i.test(txt));
           note(site.key, '"Get Quote" opens as a dialog', (await page.getByRole('dialog').count()) > 0);
           await page.screenshot({ path: path.join(OUT, `${site.key}-quote-1440.png`) });
+          if (AFTER && (await page.getByRole('dialog').count())) {
+            const dlg = page.getByRole('dialog').first();
+            note(site.key, 'after: quote form shows the confidentiality note', await dlg.getByTestId('confidential-note').count() > 0);
+            await dlg.getByLabel('Tell us a little more').fill('A short description of what we need.');
+            await dlg.getByLabel('Budget (optional)').selectOption('10,000 – 50,000 ETB');
+            await dlg.getByLabel('Needed by (optional)').fill(ymd(30));
+            await dlg.getByLabel('Name').fill('Guest Client');
+            await dlg.getByLabel('Phone').fill('+251911555888');
+            await dlg.getByLabel('Email').fill(`quote-${site.key}-${tag}@example.test`);
+            await dlg.getByRole('button', { name: 'Send request' }).click();
+            await page.waitForTimeout(2000);
+            const { rows: [q] } = await pool.query(`SELECT status, product_title, budget_text, to_char(needed_by,'YYYY-MM-DD') AS needed_by FROM orders WHERE seller_id=$1 AND product_type='quote' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            note(site.key, 'after: guest quote request stored in Orders', q ? `${q.status} · ${q.product_title} · ${q.budget_text} · ${q.needed_by}` : 'none');
+          }
           await page.keyboard.press('Escape');
           await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
           await page.waitForTimeout(500);
@@ -263,20 +284,38 @@ try {
           const sec = page.locator('div', { has: page.getByRole('heading', { name: /packages|plans/i }) }).last();
           const btns = await sec.getByRole('button').count();
           note(site.key, 'a package can be chosen or requested', btns > 0, `${btns} buttons; ${(await card.count()) ? 'monthly price shown' : ''}`);
+          note(site.key, 'package button label', [...new Set((await sec.getByRole('button').allTextContents()).map((x) => x.trim()))].join(' · '));
         }
         if (site.key === 'creative') {
           const body = (await page.locator('body').innerText()) || '';
           note(site.key, 'portfolio shown', /Coffee brand identity/.test(body));
           note(site.key, 'portfolio asks the client for permission to show the work', false, 'no field in the builder');
+          if (AFTER) note(site.key, 'after: "Request a quote" section with budget and deadline', /Budget/.test(body) && /Needed by/.test(body));
         }
         if (site.key === 'hr') {
           const body = (await page.locator('body').innerText()) || '';
           note(site.key, 'job seekers can apply on the site', /Apply/i.test((await page.getByRole('button').allTextContents()).join(' ')), /Contact us to apply/.test(body) ? '"Contact us to apply" only' : '');
+          if (AFTER) {
+            await page.getByRole('button', { name: 'Apply for Accountant' }).click();
+            const dlg = page.getByRole('dialog').first();
+            note(site.key, 'after: application form has no CV upload', (await dlg.locator('input[type="file"]').count()) === 0);
+            await dlg.getByLabel('Name').fill('Job Seeker');
+            await dlg.getByLabel('Phone').fill('+251911555999');
+            await dlg.getByLabel('Email').fill(`seeker-${tag}@example.test`);
+            await dlg.getByLabel('A few words about you (optional)').fill('Five years in manufacturing accounts.');
+            await dlg.getByLabel('Link to your work or profile (optional)').fill('https://example.test/profile');
+            await dlg.getByRole('button', { name: 'Send application' }).click();
+            await page.waitForTimeout(2000);
+            const { rows: [a] } = await pool.query(`SELECT status, product_title, notes FROM orders WHERE seller_id=$1 AND product_type='application' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            note(site.key, 'after: application stored in Orders', a ? `${a.status} · ${a.product_title} · ${String(a.notes).replace(/\n/g, ' / ')}` : 'none');
+            await page.keyboard.press('Escape');
+          }
         }
         if (site.key === 'events') {
           const body = (await page.locator('body').innerText()) || '';
           note(site.key, 'a date can be asked for', /Event date|Check a date/i.test(body) && (await page.locator('input[type="date"]').count()) > 0);
         }
+        if (AFTER && site.key === 'law') note(site.key, 'after: licence number shown', /Licence no\. FA\/1234\/15/.test((await page.locator('body').innerText()) || ''));
         note(site.key, 'page errors', errors.length, errors.join(' | '));
       } else {
         const sw = await page.evaluate(() => document.documentElement.scrollWidth);

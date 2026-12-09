@@ -34,6 +34,14 @@ grading (owners are warned when they type star wording such as "5-star") and the
 charged in birr. **Status: draft, awaiting legal review; the NBE and Ministry of Tourism links still need checking.**
 Decision: `project-brain/DECISIONS.md` 2026-12-04.
 
+**Licensed professions (5 Dec 2026):** the topic "Licensed professional services" (`/guide/professions`) covers
+advocates (Proclamation 1249/2021), accountants and auditors (AABE), insurance agents and brokers (NBE), investment
+advisers (ECMA) and misleading advertising (Proclamation 759/2012). Owners are warned on outcome promises ("we win
+every case", "100% success rate"). Legal and financial forms ask clients not to send confidential details yet; job
+applications take no CV. **Status: draft, awaiting legal review; the AABE, NBE and ECMA links still need checking;
+retention of application and quote details in Orders (PDPP 1321/2024) to be decided.** Decision:
+`project-brain/DECISIONS.md` 2026-12-05.
+
 ### Payment Compliance (NBE)
 - Wallet operations may require NBE Payment Instrument Issuer license for balances above ETB 5,000
 - KYC (Know Your Customer) required for wallet top-ups above NBE thresholds

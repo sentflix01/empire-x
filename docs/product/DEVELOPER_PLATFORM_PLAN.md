@@ -247,6 +247,22 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
 - **Open questions:** OTA commission and who answers for double bookings across channels; deposits or online payment
   for tours; whether an app may confirm bookings on the owner's behalf.
 
+### Professional Services (review 2026-12-05, `note/2026-12-05-professional-services-audit/`)
+
+- **What B would build:** a client portal (case or engagement status, messages, invoices); secure document exchange
+  and e-signature; sync with practice-management, accounting-practice or CRM systems (matters, clients, time and
+  billing); an applicant-tracking system pulling job applications.
+- **Scopes (read):** `requests:read` (quote requests and applications: the fields the owner already sees, never
+  more), `appointments:read` (with `meeting_mode`). **Write:** `requests:write` (set a price or decline, through the
+  same server rules), `services:write` (including meeting modes), `jobs:write` (open and close jobs on the site).
+- **Webhooks:** `quote_request.created|priced|declined|expired`, `job_application.created|declined|expired`,
+  `appointment.created` with the meeting mode.
+- **Limits:** documents and case files go only to a B system with its own secure storage and consent, never into the
+  website forms of A; no CVs stored on the platform unless the owner decides otherwise; the `professions` publish
+  topic and outcome-promise warnings apply to sites an app publishes; personal data in requests follows PDPP 1321/2024.
+- **Open questions:** who holds client confidentiality duties for documents in a B system; retention periods for
+  applications and quote details; e-signature validity under Ethiopian law.
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

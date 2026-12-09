@@ -177,3 +177,20 @@ The Hospitality code was reviewed again, and every audit script was re-run in af
   sites confirming by a date, admins editing content, developer-platform questions, Amharic).
 - **Repository:** GitHub reports 7 moderate dependency alerts on `main`. Dependency fixes made earlier are on this
   branch only; whether they cover all 7 is to be checked when the pull request is opened.
+
+## Professional Services batch (5–9 Dec 2026)
+
+Sixth batch, same method. Record: `note/2026-12-05-professional-services-audit/` (REPORT, IMPLEMENTATION).
+- **Built (A):** guest quote requests with a budget range and deadline; "Apply" on job cards (no CV upload); meeting
+  choice on consultations; a "don't send confidential details yet" note for legal and financial types; "Choose
+  package" keeping the period; licence numbers; starter content for all 30 types; search data; the
+  licensed-professions publish topic and guide.
+- **Planned (B):** client portal, secure documents and e-signature, practice-management and CRM sync, applicant
+  tracking (`DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Found on the way:** the committed API reference had stale line numbers from the backend commit (regenerated);
+  the owner's Orders list never showed what a client wrote with a request (now shown, with https links opened
+  safely); the before-run had checked the risky phrases in one text (corrected, see IMPLEMENTATION).
+- **Checks:** see IMPLEMENTATION "Gates". After-run: 6 of 6 sites published, 147 checks, 0 page errors, no sideways
+  scroll.
+- **Left for the owner:** a lawyer's review of the professions guide and its AABE, NBE and ECMA links; how long
+  application and quote details are kept in Orders; whether portfolio items should record the client's permission.

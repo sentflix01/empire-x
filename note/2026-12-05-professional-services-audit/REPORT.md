@@ -4,7 +4,7 @@
 **Scope:** the 30 Professional Services types (6 subcategories)
 **Environment:** local stack, Chromium at 1440 and 375 px
 **Same method as:** the Business & Commerce, Health, Beauty, Food and Hospitality audits in `note/`
-**Also in this folder:** [findings/](findings/) (F-001 to F-010), [research/market-and-rules.md](research/market-and-rules.md)
+**Also in this folder:** [findings/](findings/) (F-001 to F-010), [research/market-and-rules.md](research/market-and-rules.md), [IMPLEMENTATION.md](IMPLEMENTATION.md) (what was built, after-run)
 
 **Two kinds of builder** (standing rule, `project-brain/DECISIONS.md`):
 - **A. No-code owner:** a law office, accountant, designer, recruiter or planner using a template or builder sections.
@@ -102,3 +102,17 @@ Professional services sell **time and expertise**: a first consultation, a quote
    financial types.
 4. **Also in this batch:** starter content and search data; meeting choice and package buttons; "Check a date" for
    planners and a licence-number field; the licensed-professions topic with outcome-promise warnings.
+
+## 8. After (9 Dec 2026)
+
+Built for builder A as decided above; details and the after-run in [IMPLEMENTATION.md](IMPLEMENTATION.md)
+(`evidence/after/`).
+
+| Subcategory | Before | After |
+|---|---|---|
+| Legal & Compliance | 2 / 2 | 4 / 4 |
+| Finance & Insurance | 2 / 1 | 4 / 4 |
+| Creative & Marketing | 2 / 1 | 4 / 4 |
+| Engineering & IT | 2 / 1 | 3 / 4 |
+| Business Support | 2 / 1 | 3 / 4 |
+| Events & Life Services | 1 / 1 | 3 / 3 |

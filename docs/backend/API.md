@@ -628,6 +628,24 @@ Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/r
 - Services take `start_times` (up to 12 `HH:MM`, sorted, no repeats; `null` or `[]` clears them). With the flag
   `fixed_start_times` on, slots start only at those times inside the hours.
 
+### Quote requests, job applications and meeting modes (Professional Services audit 2026-12-05)
+Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointments.ts`, migrate99:
+- `POST /api/direct-orders/quote-request` (flag `quote_requests`, guest) `{ showroom_id, service ≤120, details ≤2000,
+  budget? (Under 10,000 ETB · 10,000 – 50,000 ETB · 50,000 – 200,000 ETB · Over 200,000 ETB · Not sure yet),
+  needed_by? (YYYY-MM-DD, today to 2 years), buyer_name, buyer_phone, buyer_email }`: only for a published site;
+  a `requested` order, `product_type: 'quote'`, title `Quote: <service>`, priced by the owner with `set-price`.
+  **422** for missing details or an unknown budget.
+- `POST /api/direct-orders/job-application` (flag `job_applications`, guest) `{ showroom_id, job_title, note? ≤1000,
+  link? (https only), buyer_* }`: the title must match a job in the site's `job_openings` section (case-insensitive),
+  otherwise **404**. A `requested` order, `product_type: 'application'`, notes = the note and `Link: <url>`; no file
+  upload. `set-price` returns **409**; `decline-request` closes it ("not taken forward"); unanswered it expires after
+  30 days and the owner is told.
+- Services take `meeting_modes` (`in_person` · `phone` · `video`, kept in that order; `null` or `[]` clears them,
+  anything else **422**). With modes set, `POST /api/direct-orders/appointments` needs `meeting_mode` from them
+  (**422** "Choose how you would like to meet").
+- Orders carry `meeting_mode`, `budget_text` and `needed_by` (YYYY-MM-DD).
+- `GET /api/showrooms/slug/:slug` includes the business's `business_type` (public, as in link previews).
+
 ### Gift cards and packages (Beauty & Personal Care audit 2026-11-28, flag `gift_cards`)
 Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftCards.ts`):
 - `GET /gift-offers`: public, active offers (`kind` `gift_card` with `value`, or `package` with `visits` and an optional

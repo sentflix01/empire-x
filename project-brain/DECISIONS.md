@@ -1339,6 +1339,23 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-05 — Professional Services: guest quote requests, job applications, meeting choice, licensed professions
+
+- **Status:** Accepted (owner, 5 Dec 2026: "Guest quote request", "Apply, no CV upload", "Yes, for legal & financial", batch "Starter content + search data, Meeting choice + package buttons, Planner date request + licence no., Licensed-professions topic")
+- **Decision owner:** Project owner
+- **Finding:** Professional Services audit (`note/2026-12-05-professional-services-audit/REPORT.md`, F-001 to F-010). Consultation booking and portfolios worked; "Get Quote" needed an account and asked only for a message, packages said "Buy Now" and lost "/month", recruiters could not take applications, planners could not be asked about a date, bookings did not ask how to meet, all 30 types shared one generic sample, search data was `LocalBusiness`, licences had no number, and nothing covered licensed professions ("We win every case" passed).
+- **Decision (builder A, implemented):**
+  - **Guest quote requests.** What is needed, a budget range (five fixed ranges), a deadline (today to two years) and contact details, with no account. It is a `requested` order (`product_type: 'quote'`) the owner prices like catering, or declines. A "Request a quote" section (Freemium) and every "Get Quote" card use it; the signed-in message stays as the flag-off fallback.
+  - **Job applications** on job cards: name, phone, email, a note and an optional https link, only for a job listed on the site. **No CV upload**, so no CVs are stored. No price can be set; the owner answers "Not taken forward"; unanswered applications close after 30 days.
+  - **Meeting choice** (in person, phone, video) per bookable service; the client must choose one of those offered.
+  - **Confidentiality:** "Please don't send confidential details yet" on booking and quote forms for legal and financial types (`CONFIDENTIAL_TYPES`). The public showroom response now includes the business type (already public in link previews).
+  - **Packages** say "Choose package" and the request keeps the period. **Licence number** on certificates.
+  - **Publish topic** `professions` for the 13 licensed types, with warnings on outcome promises and success rates; guide page `/guide/professions` (draft, awaiting legal review).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Professional Services" (client portal, secure documents, e-signature, practice-management and CRM sync, applicant tracking).
+- **Flags (all on):** `professional_starter_content`, `quote_requests`, `job_applications`, `meeting_modes`.
+- **Not decided here (owner):** a lawyer's review of the professions guide page and its AABE, NBE and ECMA links; how long application and quote details are kept in Orders (PDPP 1321/2024); recording a client's permission for portfolio items.
+- **Consequences:** Code: `backend/db/migrate99.js`, `backend/routes/directOrders.ts` (`/quote-request`, `/job-application`, meeting modes), `backend/routes/businessAppointments.ts`, `backend/routes/showrooms.ts` (business type), `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/components/professional/*`, `frontend-next/lib/professional.ts`, `frontend-next/lib/professionalStarterContent.ts`. Tests: `backend/test/db/professional.db.test.js`, `frontend-next/test/professional/professionalSite.test.tsx`, `frontend-next/test/business/professionalStarterContent.test.ts`. API: `docs/backend/API.md`.
+
 ### 2026-12-04 — Hospitality & Tourism: tour departures with seats, date requests, rentals by day, stay rules
 
 - **Status:** Accepted (owner, 4 Dec 2026: "Departure dates + seats", "Venue request + rentals by day", "ETB only, guide explains", batch "Starter content + search data, Stay policy in booking, Fixed start times, Tourism publish topic")

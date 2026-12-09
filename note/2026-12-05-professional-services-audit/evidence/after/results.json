@@ -1,0 +1,884 @@
+[
+  {
+    "site": "template:Law Firm:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:starter",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:starter",
+    "check": "shows \"Professional Services / Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:starter",
+    "check": "includes a booking section",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:starter",
+    "check": "includes licences and certificates",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:starter",
+    "check": "includes past work (portfolio or case studies)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:starter",
+    "check": "includes a request-a-quote form with budget or deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:premium",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:premium",
+    "check": "shows \"Professional Services / Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:premium",
+    "check": "includes a booking section",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:premium",
+    "check": "includes licences and certificates",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:premium",
+    "check": "includes past work (portfolio or case studies)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Law Firm:premium",
+    "check": "includes a request-a-quote form with budget or deadline",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:starter",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:starter",
+    "check": "shows \"Professional Services / Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:starter",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:starter",
+    "check": "includes licences and certificates",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:starter",
+    "check": "includes past work (portfolio or case studies)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:starter",
+    "check": "includes a request-a-quote form with budget or deadline",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:premium",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:premium",
+    "check": "shows \"Professional Services / Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:premium",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:premium",
+    "check": "includes licences and certificates",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:premium",
+    "check": "includes past work (portfolio or case studies)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Accounting & Tax:premium",
+    "check": "includes a request-a-quote form with budget or deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:starter",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:starter",
+    "check": "shows \"Professional Services / Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:starter",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:starter",
+    "check": "includes licences and certificates",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:starter",
+    "check": "includes past work (portfolio or case studies)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:starter",
+    "check": "includes a request-a-quote form with budget or deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:premium",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:premium",
+    "check": "shows \"Professional Services / Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:premium",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:premium",
+    "check": "includes licences and certificates",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:premium",
+    "check": "includes past work (portfolio or case studies)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Graphic Design:premium",
+    "check": "includes a request-a-quote form with budget or deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:starter",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:starter",
+    "check": "shows \"Professional Services / Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:starter",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:starter",
+    "check": "includes licences and certificates",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:starter",
+    "check": "includes past work (portfolio or case studies)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:starter",
+    "check": "includes a request-a-quote form with budget or deadline",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:premium",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:premium",
+    "check": "shows \"Professional Services / Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:premium",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:premium",
+    "check": "includes licences and certificates",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:premium",
+    "check": "includes past work (portfolio or case studies)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Funeral Services:premium",
+    "check": "includes a request-a-quote form with budget or deadline",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "owner adds a 45-minute consultation (1,500 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "owner sets office hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "wording warning for \"We win every case we take.\"",
+    "value": true,
+    "detail": "win every case (professions)"
+  },
+  {
+    "site": "law",
+    "check": "wording warning for \"Visa approval guaranteed.\"",
+    "value": true,
+    "detail": "guaranteed (claims)"
+  },
+  {
+    "site": "law",
+    "check": "wording warning for \"Guaranteed returns of 30% a year.\"",
+    "value": true,
+    "detail": "Guaranteed (claims)"
+  },
+  {
+    "site": "law",
+    "check": "wording warning for \"100% success rate.\"",
+    "value": true,
+    "detail": "100% success (claims) | 100% success rate (professions)"
+  },
+  {
+    "site": "law",
+    "check": "publish topics for a law firm",
+    "value": "responsibility, team, bookings, professions",
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "law",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "search data type",
+    "value": "LegalService",
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Book · Get Quote · From 3,000 ETB · Request · Book a consultation · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "consultation button opens booking (not contact)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "consultation times offered in a day",
+    "value": 3,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "after: meeting choices offered",
+    "value": "In person · Phone call · Video call",
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "asks how to meet (in person, phone or video)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "warns not to send confidential details before engagement",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "consultation booking stored",
+    "value": "confirmed · 1500.00 ETB · video",
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "\"Get Quote\": a guest must sign in",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "\"Get Quote\": asks for budget and deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "\"Get Quote\" opens as a dialog",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "after: quote form shows the confidentiality note",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "after: guest quote request stored in Orders",
+    "value": "requested · Quote: Company formation · 10,000 – 50,000 ETB · 2027-01-08",
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "after: licence number shown",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "law",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "accounting",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "accounting",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "search data type",
+    "value": "AccountingService",
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Get Quote · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "\"Get Quote\": a guest must sign in",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "\"Get Quote\": asks for budget and deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "\"Get Quote\" opens as a dialog",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "after: quote form shows the confidentiality note",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "after: guest quote request stored in Orders",
+    "value": "requested · Quote: Annual tax return · 10,000 – 50,000 ETB · 2027-01-08",
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "a package can be chosen or requested",
+    "value": true,
+    "detail": "2 buttons; monthly price shown"
+  },
+  {
+    "site": "accounting",
+    "check": "package button label",
+    "value": "Choose package",
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "accounting",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "creative",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "creative",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "search data type",
+    "value": "ProfessionalService",
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Get Quote · From 25,000 ETB · Request · Send request · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "\"Get Quote\": a guest must sign in",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "\"Get Quote\": asks for budget and deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "\"Get Quote\" opens as a dialog",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "after: quote form shows the confidentiality note",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "after: guest quote request stored in Orders",
+    "value": "requested · Quote: Logo design · 10,000 – 50,000 ETB · 2027-01-08",
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "portfolio shown",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "portfolio asks the client for permission to show the work",
+    "value": false,
+    "detail": "no field in the builder"
+  },
+  {
+    "site": "creative",
+    "check": "after: \"Request a quote\" section with budget and deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "creative",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "it",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "it",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "search data type",
+    "value": "ProfessionalService",
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Get Quote · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "\"Get Quote\": a guest must sign in",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "\"Get Quote\": asks for budget and deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "\"Get Quote\" opens as a dialog",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "after: quote form shows the confidentiality note",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "after: guest quote request stored in Orders",
+    "value": "requested · Quote: Network setup · 10,000 – 50,000 ETB · 2027-01-08",
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "a package can be chosen or requested",
+    "value": true,
+    "detail": "1 buttons; monthly price shown"
+  },
+  {
+    "site": "it",
+    "check": "package button label",
+    "value": "Choose package",
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "it",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "hr",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "hr",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "search data type",
+    "value": "EmploymentAgency",
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Get Quote · Apply · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "\"Get Quote\": a guest must sign in",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "\"Get Quote\": asks for budget and deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "\"Get Quote\" opens as a dialog",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "after: quote form shows the confidentiality note",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "after: guest quote request stored in Orders",
+    "value": "requested · Quote: Recruitment · 10,000 – 50,000 ETB · 2027-01-08",
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "job seekers can apply on the site",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "after: application form has no CV upload",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "after: application stored in Orders",
+    "value": "requested · Application: Accountant · Five years in manufacturing accounts. / Link: https://example.test/profile",
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "hr",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "events",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "events",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "search data type",
+    "value": "ProfessionalService",
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Get Quote · From 40,000 ETB · Request · Send request · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "\"Get Quote\": a guest must sign in",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "\"Get Quote\": asks for budget and deadline",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "\"Get Quote\" opens as a dialog",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "after: quote form shows the confidentiality note",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "after: guest quote request stored in Orders",
+    "value": "requested · Quote: Full planning · 10,000 – 50,000 ETB · 2027-01-08",
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "a date can be asked for",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "events",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]
