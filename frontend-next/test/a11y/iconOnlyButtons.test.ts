@@ -46,8 +46,8 @@ export function unnamedIconButtons(src: string): number[] {
     const body = src.slice(end + 1, close);
     if (/\b(aria-label|aria-labelledby|title)\s*=/.test(opening) || /sr-only|aria-label/.test(body)) continue;
     const text = body
-      .replace(/<[A-Z][\w.]*\b[^<>]*?\/>/gs, '')
-      .replace(/\{\/\*.*?\*\/\}/gs, '');
+      .replace(/<[A-Z][\w.]*\b[^<>]*?\/>/g, '')
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
     if (!text.trim()) lines.push(src.slice(0, m.index).split('\n').length);
   }
   return lines;
