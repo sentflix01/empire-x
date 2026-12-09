@@ -15,13 +15,15 @@
 | **Render Logs** | Live server logs, deploys | Render → nodbusiness-backend → Logs |
 | **Vercel Logs** | Frontend function logs | Vercel → nodbusiness → Logs |
 | **GitHub Actions** | CI/CD pipeline status | https://github.com/sentflix01/empire-x/actions |
-| **Backend `/health`** | Self-health endpoint | https://nodbusiness-backend-9psf.onrender.com/health |
+| **Backend `/health`** | Status endpoint (uptime monitors) | https://nodbusiness-backend-9psf.onrender.com/health |
+| **Backend `/livez`, `/readyz`** | Liveness (Render health check) / readiness | https://nodbusiness-backend-9psf.onrender.com/livez |
 
 ---
 
 ## 1. cron-job.org — Keep-Alive
 
 **Purpose:** Render free tier spins down after 15 minutes of inactivity. This monitor pings the health endpoint every minute to prevent that.
+`/livez` is enough for keep-alive and costs no database query; `/health` also works.
 
 | Setting | Value |
 |---|---|
@@ -60,7 +62,17 @@
 
 ---
 
-## 3. Backend Health Endpoint
+## 3. Backend Health Endpoints
+
+| Path | Checks | Used by |
+|---|---|---|
+| `GET /livez` | The process answers HTTP. No database or Redis call. `200 {"status":"ok"}` | Render `healthCheckPath` (`render.yaml`), keep-alive pings |
+| `GET /readyz` | Database `SELECT 1` (3 s limit) and Redis when `REDIS_URL` is set. `200`, or `503` with `{"status":"unavailable","checks":{...}}` | Readiness checks, deploy verification |
+| `GET /health` | Database and Redis state, version; provider names for admins | UptimeRobot, CI `wait-on`, smoke test, Admin and DevOps dashboards |
+
+Render restarts an instance whose health check fails. Using `/livez` there
+means a short Supabase outage no longer restarts healthy instances (which
+added to the outage); UptimeRobot on `/health` still alerts on it.
 
 **URL:** `https://nodbusiness-backend-9psf.onrender.com/health`
 
@@ -87,9 +99,13 @@
 | `status` | `ok` / `degraded` | `ok` = DB connected. `degraded` = DB error |
 | `database` | `connected` / `error` / `disconnected` | PostgreSQL pool status |
 | `redis` | `connected` / `error` / `not configured` | Upstash Redis status |
-| `ai` | `gemini` / `openai` / `not configured` | Active AI provider |
-| `email` | `resend` / `smtp` / `misconfigured` / `console` | Email delivery method |
-| `storage` | `supabase` / `r2` / `local` | File storage provider |
+| `ai` | `gemini` / `openai` / `not configured` | Active AI provider (admins only) |
+| `email` | `resend` / `smtp` / `misconfigured` / `console` | Email delivery method (admins only) |
+| `storage` | `supabase` / `r2` / `local` | File storage provider (admins only) |
+
+`ai`, `email` and `storage` are returned only when the request carries the
+access token of an admin (the Admin and DevOps dashboards send it). Anonymous
+callers see `status`, `timestamp`, `version`, `database` and `redis`.
 
 **HTTP status codes:**
 - `200` — database connected (even if Redis/AI/email degraded)
@@ -144,13 +160,20 @@ Source maps are uploaded only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
   "service": "nodbusiness-backend",
   "env": "production",
   "method": "GET",
-  "url": "/health",
+  "url": "/api/products",
   "statusCode": 200,
   "responseTimeMs": 245,
-  "requestId": "abc-123",
+  "requestId": "3f2b6c1e-0d2a-4b8e-9f57-1a2b3c4d5e6f",
   "msg": "http"
 }
 ```
+
+Every log line written while a request is handled (route and library
+`logger.error`/`warn` calls included, not only the `http` access line) carries
+the same `requestId`, so you can filter one request end to end. The id is the
+caller's `X-Request-ID` when it is 8–64 letters, digits, `_` or `-`; otherwise
+the backend generates a UUID. It is returned in the `X-Request-ID` response
+header and as `request_id` in error bodies, and tagged `request_id` in Sentry.
 
 **Log levels:**
 - `10` = trace

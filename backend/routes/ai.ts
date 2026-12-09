@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import type { Redis as RedisClient } from 'ioredis';
+import type { Options } from 'express-rate-limit';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import { complete, chat, chatStream, isConfigured } from '../lib/ai';
 import { isEnabled } from '../lib/featureFlags';
-import { getRedis } from '../lib/redis';
+import { SharedRateLimitStore } from '../lib/rateLimitStore';
 import type { ChatMessage } from '../lib/ai';
 import { buildAiGuideSystemPrompt, AI_WORKSPACE_RULES, type AiGuideContext } from '../lib/aiGuidePrompt';
 import { buildWorkspaceContext, type WorkspaceContext } from '../lib/aiWorkspaceContext';
@@ -16,36 +16,39 @@ const router = Router();
 
 // ── Per-user AI rate limiting ─────────────────────────────────────────────────
 // Prevents a single authenticated user from exhausting the AI provider quota.
-// Window: 1 hour. Max calls: 30 (generate) + 50 (chat) per user per window.
+// Window: 1 hour. Max calls: 30 (description) + 50 (chat) per user per window.
+// Counts are shared through Redis when it is available; without Redis, or when
+// Redis fails, they are kept in this process's memory, so the limit never
+// switches off (audit NB-040).
 const AI_GENERATE_LIMIT = parseInt(process.env.AI_GENERATE_LIMIT_PER_HOUR ?? '30', 10);
 const AI_CHAT_LIMIT     = parseInt(process.env.AI_CHAT_LIMIT_PER_HOUR     ?? '50', 10);
-const AI_RATE_WINDOW    = 60 * 60; // 1 hour in seconds
+const AI_RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+
+function aiRateStore(action: 'generate' | 'chat'): SharedRateLimitStore {
+  const store = new SharedRateLimitStore(`ai_rate:${action}:`);
+  store.init({ windowMs: AI_RATE_WINDOW_MS } as Options);
+  return store;
+}
+
+const aiRateStores = { generate: aiRateStore('generate'), chat: aiRateStore('chat') };
 
 async function checkAiRateLimit(
   userId: string,
   action: 'generate' | 'chat',
   res: Response,
 ): Promise<boolean> {
-  const redis = getRedis();
-  if (redis.isNoOp) return true; // Redis absent — skip limiting in dev
   const limit = action === 'generate' ? AI_GENERATE_LIMIT : AI_CHAT_LIMIT;
-  const key = `ai_rate:${action}:${userId}`;
-  try {
-    const count = await (redis as RedisClient).incr(key);
-    if (count === 1) {
-      // Set TTL only on first call in the window
-      await (redis as RedisClient).expire(key, AI_RATE_WINDOW);
-    }
-    if (count > limit) {
-      res.status(429).json({
-        error: `AI ${action} rate limit exceeded. Maximum ${limit} requests per hour.`,
-        retry_after: AI_RATE_WINDOW,
-      });
-      return false;
-    }
-  } catch (err) {
-    // Redis error → fail open (don't block the user)
-    logger.warn({ err: (err as Error).message, userId, action }, 'AI rate limit Redis error — skipping');
+  const { totalHits, resetTime } = await aiRateStores[action].increment(userId);
+  if (totalHits > limit) {
+    const resetAt = resetTime?.getTime() ?? Date.now() + AI_RATE_WINDOW_MS;
+    const retryAfter = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
+    res.setHeader('Retry-After', String(retryAfter));
+    res.status(429).json({
+      error: `AI ${action} rate limit exceeded. Maximum ${limit} requests per hour.`,
+      code: 'AI_RATE_LIMITED',
+      retry_after: retryAfter,
+    });
+    return false;
   }
   return true;
 }
@@ -54,23 +57,8 @@ router.get('/status', (_req: Request, res: Response) => {
   res.json({ configured: isConfigured(), provider: process.env.AI_PROVIDER ?? 'openai' });
 });
 
-router.post('/generate', requireAuth, async (req: Request, res: Response) => {
-  if (!(await isEnabled('ai_description_gen', req.user!.id))) {
-    res.status(503).json({ error: 'AI description generation is not enabled' }); return;
-  }
-  if (!(await checkAiRateLimit(req.user!.id, 'generate', res))) return;
-  const { prompt, max_tokens, temperature } = req.body as Record<string, unknown>;
-  if (!prompt || typeof prompt !== 'string') { res.status(400).json({ error: 'prompt (string) is required' }); return; }
-  if (prompt.length > 2000) { res.status(400).json({ error: 'prompt must be 2,000 characters or fewer' }); return; }
-  try {
-    const text = await complete(prompt, { maxTokens: Number(max_tokens) || 150, temperature: Number(temperature) || 0.7 });
-    res.json({ text });
-  } catch (err) {
-    logger.error({ err: (err as Error).message }, 'AI generate error');
-    captureServerError(err, res, { feature: 'ai', action: 'generate', provider: process.env.AI_PROVIDER ?? 'openai' });
-    res.status(502).json({ error: 'AI generation failed. Please try again.', code: 'AI_PROVIDER_ERROR' });
-  }
-});
+// POST /api/ai/generate (a free-form prompt proxy) was removed (audit NB-041):
+// the web app only uses /generate-description, which builds its own prompt.
 
 // ── Product description (audit F-002) ─────────────────────────────────────────
 // The prompt is built here from the product fields, so callers cannot send a

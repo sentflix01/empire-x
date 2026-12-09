@@ -96,6 +96,42 @@ describe('route ownership and mass assignment boundaries', () => {
     expect(require('../../middleware/cache').invalidateCache).toHaveBeenCalledWith('businesses:list');
   });
 
+  it('rejects server-managed business fields such as ratings on create (NB-038)', async () => {
+    pool.query.mockResolvedValue({ rows: [{ blocked: false }] });
+
+    const response = await request(buildApp(businesses, '/api/businesses')).post('/api/businesses').send({
+      business_name: 'My business', business_category: 'Retail', average_rating: 5, review_count: 999,
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('VALIDATION_ERROR');
+    expect(response.body.fields.map((f) => f.field).sort()).toEqual(['average_rating', 'review_count']);
+    expect(crud.createRecord).not.toHaveBeenCalled();
+  });
+
+  it('rejects server-managed business fields on edit and writes only owner-editable ones (NB-038)', async () => {
+    const id = '7e83ca2a-65d6-490a-809c-8570c6c905a9';
+    crud.getRecord.mockResolvedValue({ owner_id: 'user-1' });
+    crud.updateRecord.mockResolvedValue({ id });
+    const app = buildApp(businesses, '/api/businesses');
+
+    for (const field of ['average_rating', 'review_count', 'legacy_migrated_at', 'is_verified']) {
+      const rejected = await request(app).put(`/api/businesses/${id}`).send({ business_name: 'Renamed', [field]: 5 });
+      expect(rejected.status).toBe(422);
+      expect(rejected.body.fields).toEqual([{ field, message: 'Unknown or read-only field' }]);
+    }
+    expect(crud.updateRecord).not.toHaveBeenCalled();
+
+    // The web form sends the whole form plus owner_id; owner_id is ignored.
+    const ok = await request(app).put(`/api/businesses/${id}`).send({
+      business_name: 'Renamed', business_description: 'New text', business_hours: 'Mon-Fri 9-5', owner_id: 'victim', id,
+    });
+    expect(ok.status).toBe(200);
+    expect(crud.updateRecord).toHaveBeenCalledWith('businesses', id, {
+      business_name: 'Renamed', business_description: 'New text', business_hours: 'Mon-Fri 9-5',
+    });
+  });
+
   it('answers a repeated create with the business it just made, not a duplicate', async () => {
     const existing = { id: 'business-1', owner_id: 'user-1', business_name: 'My business' };
     pool.query

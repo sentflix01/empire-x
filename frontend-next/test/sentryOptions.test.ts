@@ -84,6 +84,15 @@ describe('serverSentryOptions', () => {
     vi.stubEnv('SENTRY_DSN', 'https://server@o1.ingest.sentry.io/3');
     expect(serverSentryOptions().dsn).toBe('https://server@o1.ingest.sentry.io/3');
   });
+
+  it('reports the deployed commit SHA as the release (NB-196)', () => {
+    vi.stubEnv('VERCEL_GIT_COMMIT_SHA', '');
+    vi.stubEnv('NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA', '');
+    expect(serverSentryOptions()).not.toHaveProperty('release');
+    vi.stubEnv('VERCEL_GIT_COMMIT_SHA', 'abc123def456');
+    expect(serverSentryOptions().release).toBe('abc123def456');
+    expect(sentryOptions({ release: '  ' })).not.toHaveProperty('release');
+  });
 });
 
 describe('startClientSentry (browser, loaded on demand)', () => {

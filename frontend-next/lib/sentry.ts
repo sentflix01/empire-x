@@ -52,6 +52,8 @@ export interface SentryEnv {
   environment?: string;
   tracesSampleRate?: string;
   nodeEnv?: string;
+  /** Deployed commit SHA (Vercel); ties events to one deploy (audit NB-196). */
+  release?: string;
 }
 
 /**
@@ -84,6 +86,8 @@ export function sentryOptions(env: SentryEnv) {
     enabled: Boolean(dsn),
     environment: env.environment?.trim() || env.nodeEnv || 'development',
     tracesSampleRate: tracesSampleRate(env.tracesSampleRate, isProd),
+    // Without a commit SHA the SDK keeps the release the build plugin injected, if any.
+    ...(env.release?.trim() ? { release: env.release.trim() } : {}),
     ...sentryPrivacyOptions,
   };
 }
@@ -98,6 +102,8 @@ export function clientSentryOptions() {
     environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
     tracesSampleRate: process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE,
     nodeEnv: process.env.NODE_ENV,
+    // Vercel exposes the commit to the browser bundle under the NEXT_PUBLIC_ name.
+    release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
   });
 }
 
@@ -108,6 +114,7 @@ export function serverSentryOptions() {
     environment: process.env.SENTRY_ENVIRONMENT || process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.VERCEL_ENV,
     tracesSampleRate: process.env.SENTRY_TRACES_SAMPLE_RATE ?? process.env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE,
     nodeEnv: process.env.NODE_ENV,
+    release: process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
   });
 }
 

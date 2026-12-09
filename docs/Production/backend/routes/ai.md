@@ -11,15 +11,14 @@ AI endpoints: product description generation and AI chat assistant, gated by fea
 ## 3. What does it do?
 
 
-### Endpoints (5)
+### Endpoints (4)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/ai/status` | public | 53 |
-| `POST` | `/api/ai/generate` | auth | 57 |
-| `POST` | `/api/ai/generate-description` | auth | 94 |
-| `POST` | `/api/ai/chat` | auth | 215 |
-| `POST` | `/api/ai/chat/stream` | auth | 241 |
+| `GET` | `/api/ai/status` | public | 56 |
+| `POST` | `/api/ai/generate-description` | auth | 82 |
+| `POST` | `/api/ai/chat` | auth | 203 |
+| `POST` | `/api/ai/chat/stream` | auth | 229 |
 
 ## 4. What does it touch?
 

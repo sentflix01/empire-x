@@ -218,7 +218,7 @@ Read by the code (checked 2026-12-05) and not covered above. Values marked
 | `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`, `STRIPE_TEST_SUBSCRIPTION_WEBHOOK_SECRET` | `lib/stripeClient.ts`, `routes/orders.ts`, `routes/subscriptions.ts` | Test-mode Stripe credentials used outside production. |
 | `API_PROXY_SECRET` | `lib/trustedClientIp.ts` | Shared secret that lets the Next.js proxy pass the real client IP; without it the header is ignored. |
 | `ADMIN_ONLY_MODE` | `routes/auth.ts` | `true` = only admins can sign in (maintenance lock). |
-| `AI_GENERATE_LIMIT_PER_HOUR`, `AI_CHAT_LIMIT_PER_HOUR` | `routes/ai.ts` | Per-user hourly AI limits (defaults 30 and 50). |
+| `AI_GENERATE_LIMIT_PER_HOUR`, `AI_CHAT_LIMIT_PER_HOUR` | `routes/ai.ts` | Per-user hourly AI limits (defaults 30 descriptions and 50 chat questions). Shared through Redis; without Redis, or while it fails, counted per instance in memory (never unlimited). |
 | `GEMINI_RETRY_DELAY_MS` | `lib/ai.ts` | Pause before retrying Gemini (default 700). |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN` | `lib/clef.ts` | Workers AI credentials for the optional Clef feature. |
 | `ENABLE_QUEUE_PRODUCERS`, `ENABLE_QUEUE_WORKERS` | `lib/queue.ts` | Turn BullMQ producers/workers on (needs Redis). |

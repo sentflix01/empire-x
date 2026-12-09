@@ -36,7 +36,7 @@ apply, take the higher one.
 
 | Event | Severity | Notes |
 |-------|----------|-------|
-| Redis unavailable | **SEV-3** | Auth revocation checks and rate limiting fail open; platform stays up. Watch for abuse spikes. |
+| Redis unavailable | **SEV-3** | Auth revocation checks fail open; rate limits (including the per-user AI quota) fall back to per-instance memory counters; platform stays up. Watch for abuse spikes. |
 | Supabase primary degraded (auto-failover) | **SEV-2** during event, SEV-4 after | Verify zero data loss post-event (RPO check) before downgrading. |
 | Stripe webhook deliveries failing | **SEV-2** | Orders stuck `pending`; Stripe retries for up to 3 days — fix before retries exhaust. |
 | Security vulnerability reported | **SEV-2 minimum** | SEV-1 if actively exploited or if it exposes money/data. See root `SECURITY.md`. |

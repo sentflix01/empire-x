@@ -223,7 +223,7 @@ Redis is optional. **Symptoms:** `/health` redis not `connected`; feature-flag c
 
 ## Runbook 7: File Uploads Not Working
 
-**Symptoms:** Images do not upload; products or profiles show broken images; `/health` storage is `local`
+**Symptoms:** Images do not upload; products or profiles show broken images; `/health` storage is `local` (admin token needed to see it)
 
 **Step 1 — Check storage configuration (Render → Environment)**
 ```text
@@ -247,7 +247,7 @@ curl -X POST "$API_URL/api/upload" -H "Authorization: Bearer <token>" -F "file=@
 
 **Symptoms:** Users do not receive sign-up codes or password-reset links; sign-up returns 503 `OTP_DELIVERY_FAILED`
 
-**Step 1 — Which provider is active?** `/health` → `services.email`: `resend` when `RESEND_API_KEY` is set, `smtp` when all SMTP variables are set, `misconfigured` when only some are, `console` when none (no email is sent)
+**Step 1 — Which provider is active?** `/health` with an admin access token → `services.email`: `resend` when `RESEND_API_KEY` is set, `smtp` when all SMTP variables are set, `misconfigured` when only some are, `console` when none (no email is sent)
 
 **Step 2 — Check Render logs** for `OTP email delivery failed`, `Resend error`, SMTP errors
 

@@ -70,11 +70,42 @@ export function scrubSentryEvent<T extends Loose>(event: T): T {
   }
   const e: Loose = event;
   if (typeof e.transaction === 'string') e.transaction = redactUrl(e.transaction);
+  // Transactions carry spans (outgoing HTTP calls, DB queries) whose
+  // description and data hold full URLs, query strings included (audit NB-043).
+  const spans = event.spans as Loose[] | undefined;
+  if (Array.isArray(spans)) spans.forEach(scrubSentrySpan);
+  const trace = (event.contexts as Loose | undefined)?.trace as Loose | undefined;
+  if (trace) scrubSentrySpan(trace);
   const breadcrumbs = event.breadcrumbs as Loose[] | undefined;
   if (Array.isArray(breadcrumbs)) breadcrumbs.forEach(scrubSentryBreadcrumb);
   const user = event.user as Loose | undefined;
   if (user) { delete user.email; delete user.ip_address; delete user.username; }
   return event;
+}
+
+/** Span data keys that hold a URL, a target or a query string. */
+const SPAN_URL_KEY = /(^|\.)(url|full|target|query|path)$/i;
+
+function redactQueryValue(value: string): string {
+  return value.startsWith('?') ? redactUrl(value) : redactUrl(`?${value}`).slice(1);
+}
+
+/**
+ * Scrubs one span (or the trace context) in place: the description, which for
+ * HTTP spans is "METHOD url", and every URL-like or query-like data value.
+ */
+export function scrubSentrySpan<T extends Loose>(span: T): T {
+  const s: Loose = span;
+  if (typeof s.description === 'string') s.description = redactUrl(s.description);
+  if (typeof s.name === 'string') s.name = redactUrl(s.name);
+  const data = s.data as Loose | undefined;
+  if (data && typeof data === 'object') {
+    for (const [key, value] of Object.entries(data)) {
+      if (typeof value !== 'string' || !SPAN_URL_KEY.test(key)) continue;
+      data[key] = /query$/i.test(key) ? redactQueryValue(value) : redactUrl(value);
+    }
+  }
+  return span;
 }
 
 /** Scrubs URLs in a breadcrumb in place and returns it (beforeBreadcrumb). */

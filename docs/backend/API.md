@@ -82,9 +82,10 @@ Sign in without a password, with a 6-digit code sent by email (new-user audit NU
 - `POST /login-code` `{ "email" }` → always `200 { "sent": true }`, so the answer never says whether an account exists. Only verified, active Real accounts get a code. 422 for a malformed email.
 - `POST /login-code/verify` `{ "email", "code" }` → the same answer as `/login`: `{ access_token }`, or `{ mfa_required, mfa_token }` when two-factor sign-in is on.
   - **401 `INVALID_LOGIN_CODE`:** the code is wrong or expired, the account is unknown or unverified.
-  - **429:** the account is locked.
+  - **429:** the address is locked (answered the same whether or not it has an account).
   - **422:** the code is not 6 digits.
 - **Code rules:** a code lasts 10 minutes and works once. 5 wrong tries cancel it. The account lockout still applies.
+- **Across codes (audit NB-042):** wrong codes are also counted per address for an hour, whichever code they were for; asking for a new code does not reset that count. The 10th wrong code in an hour locks the address for 15 minutes (the same lockout as failed passwords, so password sign-in is locked too, and a lockout alert is emailed to the account), cancels the current code, and each further wrong code in that hour locks it again. A successful code sign-in clears the count. At most 5 codes are emailed per address per hour; further requests still answer `200 { "sent": true }` but send nothing.
 - **Rate limit:** 10 requests per window per address (`rl:login-code:`).
 
 ---
@@ -510,6 +511,20 @@ Returns a short-lived signed URL, `{ "url": "..." }`, for the buyer (by link) or
 Businesses and profiles expose only the contact fields listed in `public_contact_fields`.
 `businesses.pickup_address` is shown to a buyer only after they place an order.
 
+### POST /api/businesses · PUT /api/businesses/:id — writable fields
+Only these fields are written (audit NB-038): `business_name`,
+`business_category`, `business_main_category`, `business_subcategory`,
+`business_type`, `business_template`, `business_description`,
+`business_logo_url`, `business_cover_url`, `business_sections`,
+`business_theme_color`, `business_contact_email`, `business_contact_phone`,
+`business_address`, `business_hours`, `pickup_address`,
+`public_contact_fields`, `visibility`, `latitude`, `longitude`.
+`id`, `owner_id`, `created_at` and `updated_at` are ignored (the owner is
+always the caller). Any other key, including the server-managed
+`average_rating`, `review_count` and `legacy_migrated_at`, answers
+`422 VALIDATION_ERROR` with one `fields` entry per rejected key, and nothing
+is saved.
+
 ---
 
 ## Business visibility and guest access
@@ -770,6 +785,18 @@ the final text), or one `error` event (`{ "error", "code" }`). The `FOLLOW_UPS` 
 writes is never streamed. The provider call is
 cancelled when the client disconnects. The web app falls back to
 `POST /api/ai/chat` if streaming is unavailable.
+
+### Per-user AI quota
+`/api/ai/generate-description` (default 30 per hour) and `/api/ai/chat` plus
+`/api/ai/chat/stream` (default 50 per hour together) are limited per user.
+Over the limit the answer is `429` with `code: "AI_RATE_LIMITED"`,
+`retry_after` (seconds) and a `Retry-After` header. Counts are shared through
+Redis; without Redis, or while it fails, each instance counts in memory, so the
+limit never switches off.
+
+The former `POST /api/ai/generate` (free-form prompt with caller-chosen
+`max_tokens`) was removed; it now answers `404`. Product descriptions use
+`POST /api/ai/generate-description`, which builds the prompt on the server.
 
 ---
 
@@ -1055,8 +1082,19 @@ nothing is stored and the answer is `415 { code: "MAGIC_BYTE_MISMATCH", index }`
 
 ## Health
 
+### GET /livez
+Liveness: `200 {"status":"ok"}` while the process serves HTTP. No database or
+Redis call. Render's health check (`render.yaml`).
+
+### GET /readyz
+Readiness: `200 {"status":"ok","checks":{"database":"connected","redis":"connected"|"not configured"}}`
+when the database answers (3 s limit) and, if `REDIS_URL` is set, Redis is
+connected; otherwise `503` with `"status":"unavailable"` and the same `checks`.
+
 ### GET /health
-Public health check.
+Public status check (kept for uptime monitors and tools). `ai`, `email` and
+`storage` are included only for a signed-in admin (Bearer access token);
+other callers get `status`, `timestamp`, `version`, `database` and `redis`.
 
 **Response:**
 ```json
@@ -1074,7 +1112,7 @@ Public health check.
 }
 ```
 
-Possible values (`backend/index.ts`): `database` `connected` | `error`;
+Possible values (`backend/lib/health.ts`): `database` `connected` | `error`;
 `redis` `connected` | `not configured` | the client status; `ai` the provider
 name (`gemini`, `openai`, `anthropic`) or `not configured`; `email` `resend` |
 `smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`.
@@ -1093,7 +1131,9 @@ Errors built with the shared helper (`backend/lib/apiError.ts`) have this shape:
 `code` is stable and safe to branch on (for example `VALIDATION_ERROR`,
 `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PLATFORM_COLLECTION_RETIRED`,
 `MAGIC_BYTE_MISMATCH`, `OTP_DELIVERY_FAILED`); `request_id` appears when the
-request has one; 422 validation errors add `fields: [{ field, message }]`.
+request has one (the caller's `X-Request-ID` when it matches `^[\w-]{8,64}$`,
+otherwise one the server generated; also sent back in the `X-Request-ID`
+response header); 422 validation errors add `fields: [{ field, message }]`.
 Some older routes still answer with `{ "error" }` only, so treat `code` as
 optional when reading.
 
