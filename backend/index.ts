@@ -54,8 +54,10 @@ import apiVersion from './middleware/apiVersion';
 import responseTime from './middleware/responseTime';
 import { realModeMiddleware } from './middleware/realMode';
 import { demoEnvironmentMiddleware } from './middleware/demoEnvironment';
-import { requireAuth, requireAdmin } from './middleware/auth';
+import { requireAuth, requireAdmin, optionalAuth } from './middleware/auth';
 import { activeStorageProvider, getSupabaseStorageAuthHeaders, isSupabaseConfigured, verifyDemoStorageIsolation } from './middleware/upload';
+import { livez, buildReadyz, buildHealth, type HealthDeps } from './lib/health';
+import { adminMfaRequired } from './lib/adminMfa';
 import pool, { closeAllPools, runWithDatabaseEnvironment, verifySharedDatabaseIsolation } from './db/pool';
 import { verifyDemoAssetToken } from './middleware/demoEnvironment';
 import * as apiError from './lib/apiError';
@@ -107,6 +109,23 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use(requestId);
 app.use(httpLogger);
 app.use(apiVersion);
+
+// ── Liveness / readiness (audit NB-049, lib/health.ts) ────────────────────────
+// Registered before CORS, body parsing and the Demo/Real middleware so the
+// probes stay cheap. Render's healthCheckPath is /livez.
+const healthDeps: HealthDeps = {
+  pool,
+  getRedis: () => getRedis() as unknown as { isNoOp?: boolean; status?: string },
+  version: (require('../package.json') as { version: string }).version,
+  providerDetails: () => ({
+    ai:      aiIsConfigured() ? aiProvider : 'not configured',
+    email:   emailServiceStatus(),
+    storage: activeStorageProvider(),
+  }),
+  isAdmin: (req) => req.user?.role === 'admin' && (!adminMfaRequired() || Boolean(req.user.mfa_enabled)),
+};
+app.get('/livez', livez);
+app.get('/readyz', buildReadyz(healthDeps));
 
 // ── Startup environment check ─────────────────────────────────────────────────
 function checkEnv(): void {
@@ -314,34 +333,9 @@ app.use('/uploads', async (req, res, next) => {
   }
 }, express.static(uploadRoot));
 
-// ── Health check ──────────────────────────────────────────────────────────────
-app.get('/health', async (_req: Request, res: Response) => {
-  const redis = getRedis();
-  // Use connection status only — avoids a live Redis command on every ping.
-  // A live GET would consume 1,440 commands/day from the keep-alive pings alone.
-  let redisStatus = 'not configured';
-  if (!redis.isNoOp) {
-    const status = (redis as RedisClient).status;
-    redisStatus = (status === 'ready' || status === 'connect') ? 'connected' : status ?? 'unknown';
-  }
-  let databaseStatus = 'disconnected';
-  try { await pool.query('SELECT 1'); databaseStatus = 'connected'; } catch { databaseStatus = 'error'; }
-
-  const ok = databaseStatus === 'connected';
-  const pkg = require('../package.json') as { version: string };
-  res.status(ok ? 200 : 503).json({
-    status: ok ? 'ok' : 'degraded',
-    timestamp: new Date().toISOString(),
-    version: pkg.version,
-    services: {
-      database: databaseStatus,
-      redis:    redisStatus,
-      ai:       aiIsConfigured() ? aiProvider : 'not configured',
-      email:    emailServiceStatus(),
-      storage:  activeStorageProvider(),
-    },
-  });
-});
+// ── Health check (backward compatible; provider details for admins only) ─────
+// Liveness and readiness are /livez and /readyz (registered above, NB-049).
+app.get('/health', optionalAuth, buildHealth(healthDeps));
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use('/api/auth',         require('./routes/auth'));
@@ -509,13 +503,13 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
       catch (err) { logger.warn({ err: (err as Error).message }, 'Keep-alive ping failed'); }
     }, 4 * 60 * 1_000);
 
-    // Self-ping the health endpoint every 10 minutes to prevent Render free
+    // Self-ping the liveness endpoint every 10 minutes to prevent Render free
     // tier from spinning down the instance (which causes 50s+ cold-start delay).
     const selfUrl = process.env.API_URL ?? process.env.BACKEND_URL ?? `http://localhost:${PORT}`;
     setInterval(async () => {
       try {
-        const res = await fetch(`${selfUrl}/health`);
-        if (!res.ok) logger.debug(`Self-ping /health returned ${res.status}`);
+        const res = await fetch(`${selfUrl}/livez`);
+        if (!res.ok) logger.debug(`Self-ping /livez returned ${res.status}`);
       } catch { /* ignore — network not required */ }
     }, 10 * 60 * 1_000);
   }

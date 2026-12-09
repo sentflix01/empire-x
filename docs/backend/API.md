@@ -1067,8 +1067,19 @@ nothing is stored and the answer is `415 { code: "MAGIC_BYTE_MISMATCH", index }`
 
 ## Health
 
+### GET /livez
+Liveness: `200 {"status":"ok"}` while the process serves HTTP. No database or
+Redis call. Render's health check (`render.yaml`).
+
+### GET /readyz
+Readiness: `200 {"status":"ok","checks":{"database":"connected","redis":"connected"|"not configured"}}`
+when the database answers (3 s limit) and, if `REDIS_URL` is set, Redis is
+connected; otherwise `503` with `"status":"unavailable"` and the same `checks`.
+
 ### GET /health
-Public health check.
+Public status check (kept for uptime monitors and tools). `ai`, `email` and
+`storage` are included only for a signed-in admin (Bearer access token);
+other callers get `status`, `timestamp`, `version`, `database` and `redis`.
 
 **Response:**
 ```json
@@ -1086,7 +1097,7 @@ Public health check.
 }
 ```
 
-Possible values (`backend/index.ts`): `database` `connected` | `error`;
+Possible values (`backend/lib/health.ts`): `database` `connected` | `error`;
 `redis` `connected` | `not configured` | the client status; `ai` the provider
 name (`gemini`, `openai`, `anthropic`) or `not configured`; `email` `resend` |
 `smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`.

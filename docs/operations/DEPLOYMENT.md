@@ -199,7 +199,7 @@ In Google Cloud Console → your OAuth 2.0 client:
 
 Render's free plan sleeps after 15 minutes without inbound requests.
 
-- **Supported mechanism:** an external ping of `/health` more often than every
+- **Supported mechanism:** an external ping of `/livez` (or `/health`) more often than every
   15 minutes. Production uses cron-job.org (every 1 minute; every 5–10 minutes is enough).
 - **Monitoring, not keep-alive:** UptimeRobot checks `/health` every 5 minutes and emails on downtime.
 - **Not to rely on:** the backend's own self-ping (`index.ts`, every 10 minutes) reaches the public
@@ -225,8 +225,16 @@ Render's free plan sleeps after 15 minutes without inbound requests.
 After any deploy:
 
 ```bash
+curl https://nodbusiness-backend-9psf.onrender.com/livez    # process up (Render's health check)
+curl https://nodbusiness-backend-9psf.onrender.com/readyz   # database + Redis ready
 curl https://nodbusiness-backend-9psf.onrender.com/health
 ```
+
+Render's `healthCheckPath` is `/livez` (`render.yaml`): it checks the process
+only, so a database blip does not restart a healthy instance. `ai`, `email`
+and `storage` in `/health` are shown to admins only; send an admin access
+token (`-H "Authorization: Bearer <token>"`) to see them, or run
+`SMOKE_ADMIN_TOKEN=<token> node scripts/smoke-test.js <url>`.
 
 Expected response:
 ```json
