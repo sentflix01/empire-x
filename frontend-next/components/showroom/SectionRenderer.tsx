@@ -72,6 +72,7 @@ import ToursSection from '@/components/tours/ToursSection';
 import ClassesSection from '@/components/education/ClassesSection';
 import SchoolApplicationSection from '@/components/education/SchoolApplicationSection';
 import ScheduleRowButton from '@/components/education/ScheduleRowButton';
+import { isTeachingType } from '@/lib/education';
 export { youtubeEmbedUrl };
 
 /** Map for a typed address (no key needed); a saved Google "embed" link still works. */
@@ -1042,6 +1043,8 @@ export default function SectionRenderer({
   // ── Events & schedule ──────────────────────────────────────────────
   if (s.type === "event_schedule") {
     const eventList = Array.isArray(s.events) ? s.events : [];
+    // A site's category comes from the showroom (category) or the business (business_main_category).
+    const educationSite = [biz.business_main_category, biz.category, biz.business_category].includes('Education') || isTeachingType(biz.business_type);
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <div className="flex items-center gap-2 mb-4">
@@ -1058,7 +1061,7 @@ export default function SectionRenderer({
               <div className="flex flex-col items-end gap-1 shrink-0">
                 {ev.price && <p className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{ev.price}</p>}
                 {!isOwner && (
-                  <ScheduleRowButton row={ev} category={biz.business_category} showroomId={showroomId ?? null} businessName={biz.business_name ?? null}
+                  <ScheduleRowButton row={ev} category={educationSite ? 'Education' : null} showroomId={showroomId ?? null} businessName={biz.business_name ?? null}
                     themeColor={themeColor} preview={preview} onBuy={onBuy} />
                 )}
               </div>

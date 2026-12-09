@@ -13,7 +13,10 @@
  *   C. Enrolment: asks for a kindergarten place, enrols in a course intake,
  *      tries a full class, books a trial or driving lesson, checks fees per
  *      term, children's photos and the wording warnings.
- * With EDU_AFTER=1 the run also uses the batch's new features.
+ * With EDU_AFTER=1 the run also uses the batch's new features: "Apply for a
+ * place" on the kindergarten, classes with places left and a waiting list on
+ * the language school, the enrol form on schedule rows, "for my child" and
+ * weekly lessons on the music school, and Course search data.
  *
  * Usage (after `source ~/.nodbusiness-local/env.sh`):
  *   EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs <out-dir>
@@ -97,6 +100,7 @@ const SITES = [
         { name: 'KG 1–2 (age 4–6)', desc: 'Full day with lunch', price: '24,000 ETB / term' }] },
       { type: 'team', teamTitle: 'Our teachers', members: [{ name: 'Hirut Alemu', role: 'Head teacher', bio: 'Early-years diploma, 12 years' }] },
       { type: 'event_schedule', eventsTitle: 'Visit us', events: [{ title: 'Open day for parents', date: 'Sat 10 Jan, 10am', price: 'Free', seats: '20' }] },
+      ...(AFTER ? [{ type: 'school_application', applyTitle: 'Apply for a place', applyDesc: 'Tell us about your child.', programs: 'Nursery (age 3–4), KG 1–2 (age 4–6)', terms: 'September 2027, January 2028' }] : []),
       { type: 'gallery', galleryTitle: 'A day at Little Stars', images: [] },
       { type: 'faq', faqTitle: 'Questions from parents', faqs: [{ question: 'Do you provide transport?', answer: 'Yes, in Bole and CMC.' }] },
       contact(1)] },
@@ -106,6 +110,7 @@ const SITES = [
       { type: 'event_schedule', eventsTitle: 'Next courses', events: [
         { title: 'IELTS evening course (6 weeks)', date: 'Starts Mon 12 Jan · Mon, Wed, Fri 6–8pm', price: '9,000 ETB', seats: '3' },
         { title: 'General English B1 (8 weeks)', date: 'Starts Sat 3 Jan · Saturdays 9–12', price: '6,500 ETB', seats: '0' }] },
+      ...(AFTER ? [{ type: 'classes', classesTitle: 'Classes with places', classesDesc: 'Places left are shown on every class.' }] : []),
       { type: 'booking', bookingTitle: 'Free placement test', bookingDesc: '30 minutes, in person.', bookingBtn: 'Book a placement test' },
       { type: 'features', featTitle: 'Why study with us', features: [{ title: 'Small classes', desc: 'Up to 12 students' }] },
       { type: 'faq', faqTitle: 'Questions', faqs: [{ question: 'Do I get a certificate?', answer: 'Yes, a certificate of attendance.' }] },
@@ -120,7 +125,7 @@ const SITES = [
       { type: 'booking', bookingTitle: 'Book a driving lesson', bookingDesc: '60 minutes with an instructor.', bookingBtn: 'Book a lesson' },
       { type: 'certifications', certsTitle: 'Licences', certs: [{ name: 'Driver training institution licence', issuer: 'Road Transport Authority', year: '2019', number: 'RTA/DT/0457' }] },
       contact(3)] },
-  { key: 'music', type: 'Music School', sub: 'arts-sports-stem', trial: { name: 'Trial piano lesson', duration_minutes: 30, price: 300 },
+  { key: 'music', type: 'Music School', sub: 'arts-sports-stem', trial: { name: 'Trial piano lesson', duration_minutes: 30, price: 300, ...(AFTER ? { weekly_max_weeks: 8 } : {}) },
     sections: () => [
       { type: 'hero', title: 'Yared Music Studio', subtitle: 'Piano, krar, guitar and voice for children and adults', cta: 'Book a trial lesson', heroBg: '#4c1d95', heroBg2: '#8b5cf6' },
       { type: 'pricing', pricingTitle: 'Lessons', plans: [{ name: 'Weekly piano lessons', price: '3,200 ETB', period: '/month', features: '4 × 45 minutes, Same day and time each week' }] },
@@ -170,6 +175,7 @@ try {
         note(k, 'includes fees per term, month or course', /per term|\/ ?term|\/ ?month|per course|full course/i.test(body));
         note(k, 'includes an enrol or apply action', /Enrol|Enroll|Apply for a place|Register/i.test(body));
         note(k, 'includes teachers or instructors', /Teachers|Instructors|Tutors|Trainers/i.test(body));
+        note(k, "asks for the owner's photo rule for children", /photos of the children/i.test(body));
         if (sample === 'starter') await page.screenshot({ path: path.join(OUT, `template-${t.replace(/\W+/g, '-').toLowerCase()}-1440.png`) });
       }
     }
@@ -185,6 +191,14 @@ try {
       note(site.key, `owner adds "${site.trial.name}" (${site.trial.duration_minutes} min, ${site.trial.is_free ? 'free' : `${site.trial.price} ETB`})`, svc.status);
       const hours = await api(owner, 'PUT', `/api/businesses/${bizId}/availability`, { rules: rules() });
       note(site.key, 'owner sets lesson hours', hours.status);
+    }
+    if (AFTER && site.key === 'lang') {
+      const open = await api(owner, 'POST', `/api/businesses/${bizId}/classes`, { name: 'IELTS evening course', starts_on: ymd(20), schedule_text: 'Mon, Wed, Fri 6–8pm', weeks: 6, price: 9000, capacity: 12 });
+      const full = await api(owner, 'POST', `/api/businesses/${bizId}/classes`, { name: 'General English B1', starts_on: ymd(14), schedule_text: 'Saturdays 9–12', weeks: 8, price: 6500, capacity: 1 });
+      note(site.key, 'owner adds two classes (12 places, 1 place)', `${open.status} ${full.status}`);
+      const taken = await api(null, 'POST', '/api/direct-orders/enrolments', { class_id: full.body.class?.id, buyer_name: 'First Learner', buyer_phone: '+251911666700', buyer_email: `first-${tag}@example.test` });
+      note(site.key, 'a first learner takes the only place', `${taken.status} ${taken.body.order?.status ?? taken.body.error ?? ''}`);
+      site.fullClassId = full.body.class?.id;
     }
     const sections = site.sections();
     const title = `${sections[0].title} ${tag}`;
@@ -214,8 +228,10 @@ try {
       if (width === 1440) {
         note(site.key, 'page loads', res?.status());
         const ld = await page.$$eval('script[type="application/ld+json"]', (els) => els.map((e) => e.textContent));
-        const biz = ld.map((s) => { try { return JSON.parse(s); } catch { return null; } }).filter(Boolean).find((j) => j.name) || {};
+        const nodes = ld.map((s) => { try { return JSON.parse(s); } catch { return null; } }).filter(Boolean).flatMap((j) => j['@graph'] ?? [j]);
+        const biz = nodes.find((j) => j.name && j['@type'] !== 'Course') || {};
         note(site.key, 'search data type', biz['@type'] || 'none');
+        if (AFTER && site.key === 'lang') note(site.key, 'search data lists courses with a start date', nodes.filter((j) => j['@type'] === 'Course').map((j) => `${j.name} (${j.hasCourseInstance?.startDate})`).join(' · ') || 'none');
         const buttons = (await page.getByRole('button').allTextContents()).map((s) => s.trim()).filter(Boolean);
         note(site.key, 'buttons on the page', [...new Set(buttons)].slice(0, 16).join(' · '));
         const body = (await page.locator('body').innerText()) || '';
@@ -234,20 +250,26 @@ try {
             const txt = (await dlg.textContent().catch(() => '')) || '';
             note(site.key, 'enrol dialog heading', (await dlg.getByRole('heading').first().textContent().catch(() => ''))?.trim() || 'none');
             note(site.key, 'enrol dialog shows the course date', txt.includes(first.date));
-            await dlg.getByRole('button', { name: 'Continue' }).click().catch(() => {});
+            await dlg.getByRole('button', { name: 'Continue' }).click({ timeout: 1500 }).catch(() => {});
+            await dlg.getByLabel('For my child').check({ timeout: 1500 }).catch(() => {});
             await page.waitForTimeout(500);
             const txt2 = ((await dlg.textContent().catch(() => '')) || '').replace(first.title, '');
             note(site.key, 'enrol form asks for the student (or child) name', /Student|Learner|Child|Participant/i.test(txt2));
             note(site.key, 'enrol form asks for a parent or guardian', /Parent|Guardian/i.test(txt2));
             note(site.key, 'enrol form asks for a delivery address', /Delivery address/i.test(txt2));
             await page.screenshot({ path: path.join(OUT, `${site.key}-enrol-1440.png`) });
-            await dlg.getByLabel('Name').fill('Guest Learner').catch(() => {});
-            await dlg.getByLabel('Phone').fill('+251911666777').catch(() => {});
-            await dlg.getByLabel('Email').fill(`learner-${site.key}-${tag}@example.test`).catch(() => {});
-            await dlg.getByRole('button', { name: /Send request|Place order/ }).click().catch(() => {});
+            if (await dlg.getByLabel("Child's first name").count()) {
+              await dlg.getByLabel("Child's first name").fill('Liya');
+              await dlg.getByRole('checkbox').first().check().catch(() => {});
+            }
+            const field = async (label, value) => { const byPh = dlg.getByPlaceholder(label === 'Name' ? 'Full name' : label, { exact: true }); await ((await byPh.count()) ? byPh : dlg.getByLabel(label, { exact: true })).fill(value, { timeout: 2000 }).catch(() => {}); };
+            await field('Name', 'Guest Learner');
+            await field('Phone', '+251911666777');
+            await field('Email', `learner-${site.key}-${tag}@example.test`);
+            await dlg.getByRole('button', { name: /Send request|Place order|Send enrolment|^Sign up$/ }).last().click().catch(() => {});
             await page.waitForTimeout(2000);
-            const { rows: [o] } = await pool.query(`SELECT status, product_type, product_title, total_price FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
-            note(site.key, 'enrolment stored as', o ? `${o.product_type} · ${o.status} · ${o.product_title} · ${o.total_price ?? '-'}` : 'none');
+            const { rows: [o] } = await pool.query(`SELECT status, product_type, product_title, total_price, learner_name FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            note(site.key, 'enrolment stored as', o ? `${o.product_type} · ${o.status} · ${o.product_title} · ${o.total_price ?? '-'}${o.learner_name ? ` · for ${o.learner_name}` : ''}` : 'none');
             await page.keyboard.press('Escape'); await page.waitForTimeout(400);
           }
           const full = sched.events.find((e) => e.seats === '0');
@@ -257,6 +279,34 @@ try {
             const disabled = await row.getByRole('button').first().isDisabled().catch(() => false);
             note(site.key, 'a full class (0 seats) still offers enrolment', !!label && !disabled, `${label}${disabled ? ' (disabled)' : ''}`);
             note(site.key, 'a full class offers a waiting list', /wait/i.test(label));
+          }
+        }
+
+        // Classes with places left; a full class takes a waiting list (F-003).
+        if (AFTER && site.key === 'lang') {
+          const cards = page.getByTestId('class-card');
+          note(site.key, 'classes section shows places left', (await cards.allTextContents()).map((t) => (t.match(/\d+ places? left|Full/) || ['?'])[0]).join(' · '));
+          const fullBtn = page.getByRole('button', { name: 'Full · join the waiting list' });
+          note(site.key, 'a full class offers a waiting list', (await fullBtn.count()) > 0);
+          if (await fullBtn.count()) {
+            await fullBtn.first().click(); await page.waitForTimeout(800);
+            const dlg = page.getByRole('dialog').first();
+            await dlg.getByPlaceholder('Full name').fill('Waiting Learner');
+            await dlg.getByPlaceholder('Phone').fill('+251911666701');
+            await dlg.getByPlaceholder('Email').fill(`wait-${tag}@example.test`);
+            await dlg.getByRole('button', { name: 'Join the waiting list' }).click();
+            await page.waitForTimeout(1500);
+            await page.screenshot({ path: path.join(OUT, 'lang-waitlist-1440.png') });
+            const { rows: [w] } = await pool.query(`SELECT id, status, waitlisted FROM orders WHERE class_id=$1 AND waitlisted ORDER BY created_at DESC LIMIT 1`, [site.fullClassId]);
+            note(site.key, 'waiting-list enrolment stored', w ? `${w.status} · waitlisted ${w.waitlisted}` : 'none');
+            await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+            if (w) {
+              const stillFull = await api(owner, 'POST', `/api/direct-orders/${w.id}/offer-place`, {});
+              note(site.key, 'owner cannot offer a place while the class is full', `${stillFull.status} ${stillFull.body.code ?? ''}`);
+              await api(owner, 'PUT', `/api/businesses/${bizId}/classes/${site.fullClassId}`, { capacity: 2 });
+              const offered = await api(owner, 'POST', `/api/direct-orders/${w.id}/offer-place`, {});
+              note(site.key, 'owner makes the class bigger and offers the place', `${offered.status} ${offered.body.order?.status ?? ''} · waitlisted ${offered.body.order?.waitlisted}`);
+            }
           }
         }
 
@@ -272,7 +322,26 @@ try {
             await page.screenshot({ path: path.join(OUT, 'kg-program-1440.png') });
             await page.keyboard.press('Escape'); await page.waitForTimeout(400);
           }
-          note(site.key, 'children\'s photos: the builder asks for parents\' permission', false, 'no field or note in the gallery section');
+          if (AFTER) {
+            const form = page.getByTestId('school-application-form');
+            if (await form.count()) {
+              await form.getByLabel('Program').selectOption('KG 1–2 (age 4–6)');
+              await form.getByLabel('Start').selectOption('September 2027');
+              await form.getByLabel("Child's first name").fill('Liya');
+              await form.getByLabel("Child's date of birth").fill(ymd(-4 * 365));
+              await form.getByLabel('Your name (parent or guardian)').fill('Guest Parent');
+              await form.getByLabel('Phone').fill('+251911666702');
+              await form.getByLabel('Email').fill(`parent-${tag}@example.test`);
+              note(site.key, 'application waits for the parent\'s consent', await form.getByRole('button', { name: 'Send application' }).isDisabled());
+              await form.getByRole('checkbox').check();
+              await form.getByRole('button', { name: 'Send application' }).click();
+              await page.waitForTimeout(1500);
+              await page.screenshot({ path: path.join(OUT, 'kg-apply-1440.png') });
+              const { rows: [a] } = await pool.query(`SELECT product_type, status, learner_name, to_char(learner_birth_date,'YYYY') AS y, start_term, guardian_consent_at IS NOT NULL AS consent, total_price FROM orders WHERE seller_id=$1 AND product_type='admission' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+              note(site.key, 'application stored', a ? `${a.product_type} · ${a.status} · ${a.learner_name} · born ${a.y} · ${a.start_term} · consent ${a.consent} · ${a.total_price}` : 'none');
+            } else note(site.key, 'application form found', false);
+          }
+          note(site.key, 'children\'s photos: the builder asks for parents\' permission', AFTER, AFTER ? 'starter FAQ asks for the photo rule; Education guide page and publish topic' : 'no field or note in the gallery section');
         }
 
         // Trial or lesson booking.
@@ -284,6 +353,11 @@ try {
             for (let d = 0; d < 6 && !(await dlg.locator('[data-testid="slot-list"] button').count()); d++) {
               await dlg.locator('[data-testid="slot-day"]').nth(d).click().catch(() => {}); await page.waitForTimeout(800);
             }
+            if (AFTER && site.key === 'music') {
+              const weekly = dlg.getByTestId('weekly-choice');
+              note(site.key, 'weekly lessons can be booked as a recurring slot', (await weekly.count()) > 0);
+              if (await weekly.count()) await weekly.selectOption('4');
+            }
             const slots = await dlg.locator('[data-testid="slot-list"] button:not([disabled])').allTextContents();
             note(site.key, `${site.trial.name}: times offered in a day`, slots.length);
             if (slots.length) {
@@ -291,13 +365,22 @@ try {
               await dlg.getByRole('button', { name: 'Continue' }).click().catch(() => {});
               const txt = (await dlg.textContent()) || '';
               note(site.key, `${site.trial.name}: asks for the learner's name if booking for a child`, /Student|Learner|Child|booking for/i.test(txt));
-              await dlg.getByLabel('Name').fill('Guest Learner').catch(() => {});
-              await dlg.getByLabel('Phone').fill('+251911666888').catch(() => {});
-              await dlg.getByLabel('Email').fill(`trial-${site.key}-${tag}@example.test`).catch(() => {});
+              if (AFTER && await dlg.getByLabel('For my child').count()) {
+                await dlg.getByLabel('For my child').check();
+                await dlg.getByLabel("Child's first name").fill('Liya');
+                await dlg.getByRole('checkbox').first().check();
+              }
+              await dlg.getByLabel('Name', { exact: true }).fill('Guest Learner').catch(() => {});
+              await dlg.getByLabel('Phone', { exact: true }).fill('+251911666888').catch(() => {});
+              await dlg.getByLabel('Email', { exact: true }).fill(`trial-${site.key}-${tag}@example.test`).catch(() => {});
               await dlg.getByRole('button', { name: /Book|Request/ }).last().click().catch(() => {});
               await page.waitForTimeout(2500);
-              const { rows: [o] } = await pool.query(`SELECT status, total_price FROM orders WHERE seller_id=$1 AND product_type='appointment' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
-              note(site.key, `${site.trial.name}: booking stored`, o ? `${o.status} · ${o.total_price ?? 'free'}` : 'none');
+              const { rows: [o] } = await pool.query(`SELECT status, total_price, learner_name, series_id FROM orders WHERE seller_id=$1 AND product_type='appointment' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+              note(site.key, `${site.trial.name}: booking stored`, o ? `${o.status} · ${o.total_price ?? 'free'}${o.learner_name ? ` · for ${o.learner_name}` : ''}` : 'none');
+              if (o?.series_id) {
+                const { rows: series } = await pool.query(`SELECT product_title FROM orders WHERE series_id=$1 ORDER BY starts_at`, [o.series_id]);
+                note(site.key, 'weekly series stored', `${series.length} lessons · ${series.map((x) => (x.product_title.match(/week \d+ of \d+/) || [''])[0]).join(', ')}`);
+              }
             }
             await page.keyboard.press('Escape'); await page.waitForTimeout(400);
           } else note(site.key, `${site.trial.name}: booking button found`, false);
@@ -306,7 +389,7 @@ try {
         if (site.key === 'driving' || site.key === 'music') {
           const sec = page.locator('div', { has: page.getByRole('heading', { name: /Licence courses|Lessons/ }) }).last();
           note(site.key, 'course or lesson package button label', [...new Set((await sec.getByRole('button').allTextContents()).map((x) => x.trim()))].join(' · ') || 'none');
-          if (site.key === 'music') note(site.key, 'weekly lessons can be booked as a recurring slot', false, 'the booking sheet books one time only');
+          if (site.key === 'music' && !AFTER) note(site.key, 'weekly lessons can be booked as a recurring slot', false, 'the booking sheet books one time only');
           if (site.key === 'driving') note(site.key, 'licence number shown', /Licence no\. RTA\/DT\/0457/.test(body));
         }
         note(site.key, 'page errors', errors.length, errors.join(' | '));

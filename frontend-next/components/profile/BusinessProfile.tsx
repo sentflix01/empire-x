@@ -142,7 +142,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
                 {(sections.some(s => s.type === "tours") || biz.business_category === "Hospitality & Tourism") && business?.id && (
                   <Link href={`/business/tours?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><MapIcon className="w-3 h-3 mr-1" aria-hidden="true" /> Tours</Button></Link>
                 )}
-                {(sections.some(s => s.type === "classes") || biz.business_category === "Education") && business?.id && (
+                {(sections.some(s => s.type === "classes") || biz.business_main_category === "Education" || biz.business_category === "Education") && business?.id && (
                   <Link href={`/business/classes?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><GraduationCap className="w-3 h-3 mr-1" aria-hidden="true" /> Classes</Button></Link>
                 )}
               </div>
