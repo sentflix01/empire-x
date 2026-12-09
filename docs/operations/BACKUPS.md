@@ -1,6 +1,6 @@
 # Nodbusiness — Backup Strategy
 
-> **Last updated:** December 4, 2026
+> **Last updated:** December 9, 2026
 > **Database:** Supabase PostgreSQL (project `your-project-ref`)
 > **Backup tool:** pg_dump (built into backend Docker image via `postgresql-client`)
 
@@ -11,7 +11,8 @@
 | Type | Method | Frequency | Retention | Storage |
 |---|---|---|---|---|
 | Automated daily backup | `scripts/backup-database.js` | Daily (checked hourly) | 14 days (newest 3 always kept) | Private R2 bucket `BACKUP_R2_BUCKET_NAME` (local disk = not durable) |
-| Manual backup | `npm run backup` | On demand | Manual cleanup | Local `backend/backups/` |
+| Manual backup | `npm run backup` | On demand | Same retention as above | R2 backup bucket if configured, else local `/app/backups/` |
+| Restore drill | `.github/workflows/restore-drill.yml` | Weekly (Mon 04:23 UTC) | Nothing kept | Restores the newest R2 dump into a throwaway Postgres and verifies it |
 | Supabase managed | Supabase internal snapshots | Continuous (Pro) / Weekly (Free) | 7 days (Pro) | Supabase infrastructure |
 
 ---
@@ -95,10 +96,27 @@ PGPASSWORD=your_password pg_dump \
   "postgresql://postgres.your-project-ref:PASS@db.your-project-ref.supabase.co:5432/postgres?sslmode=require" \
   --no-owner \
   --format=custom \
-  | gzip > backup-$(date +%Y%m%d-%H%M%S).sql.gz
+  | gzip > nodbusiness-$(date +%Y-%m-%d-%H-%M-%S).sql.gz
 ```
 
-Backup files are saved to `backend/backups/`.
+`npm run backup` uploads to the R2 backup bucket when it is configured, and
+always writes its local copy to `/app/backups/` (an absolute path: inside the
+container on Render, and on your own machine if you run it there).
+There is no `backend/backups/` directory in the repository.
+
+**File format:** every backup is a `pg_dump --format=custom` archive that was
+then gzipped (`nodbusiness-<timestamp>.sql.gz`). Despite the `.sql` in the
+name it is **not** plain SQL: `psql` cannot read it, and `pg_restore` cannot
+read the `.gz` file directly. Always unzip first (`gunzip -c`).
+
+**Getting a dump from R2:**
+```bash
+aws s3api list-objects-v2 --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" \
+  --bucket "$BACKUP_R2_BUCKET_NAME" --prefix backups/nodbusiness- --query 'sort_by(Contents,&LastModified)[-1].Key'
+aws s3api get-object --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" \
+  --bucket "$BACKUP_R2_BUCKET_NAME" --key backups/nodbusiness-<timestamp>.sql.gz nodbusiness-<timestamp>.sql.gz
+```
+(`AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` = the R2 token, `AWS_DEFAULT_REGION=auto`.)
 
 ---
 
@@ -107,8 +125,11 @@ Backup files are saved to `backend/backups/`.
 **Restore a `.sql.gz` backup:**
 
 ```bash
-# Decompress and restore
-gunzip -c backup-file.sql.gz | pg_restore \
+# Unzip first: the file is a gzipped pg_dump custom-format archive
+gunzip -c nodbusiness-<timestamp>.sql.gz > nodbusiness-<timestamp>.dump
+
+# Restore (pg_restore must be the same major version as pg_dump, or newer)
+pg_restore \
   --no-owner \
   --dbname="postgresql://postgres.your-project-ref:PASS@db.your-project-ref.supabase.co:5432/postgres?sslmode=require"
 ```
@@ -144,35 +165,63 @@ For a production app with real users, upgrade to Supabase Pro before launch.
 To verify a backup is valid:
 
 ```bash
-# List contents without restoring
-pg_restore --list backup-file.sql.gz | head -50
+# Unzip, then list contents without restoring
+gunzip -c nodbusiness-<timestamp>.sql.gz > nodbusiness-<timestamp>.dump
+pg_restore --list nodbusiness-<timestamp>.dump | head -50
 
 # Test restore to a temporary database
 createdb nodbusiness_restore_test
-pg_restore --dbname=nodbusiness_restore_test backup-file.sql.gz
+pg_restore --no-owner --no-privileges --dbname=nodbusiness_restore_test nodbusiness-<timestamp>.dump
 psql nodbusiness_restore_test -c "SELECT COUNT(*) FROM users;"
 dropdb nodbusiness_restore_test
 ```
 
-Or use the automated verification script:
+Or use the automated verification script (it unzips for you):
 ```bash
+cd backend
+BACKUP_FILE=/path/to/nodbusiness-<timestamp>.sql.gz \
+BACKUP_VERIFY_DATABASE_URL=postgresql://localhost/nodbusiness_restore_test \
 npm run backup:verify
 ```
+
+`verify-backup.js` drops and recreates the `public` schema of its target, so
+it refuses (audit NB-067):
+- a target that is the same database as `DATABASE_URL` or `BACKUP_DATABASE_URL`;
+- a URL that looks like production;
+- any host other than `localhost` / `127.0.0.1` / `::1` (Supabase,
+  `pooler.` and Render hosts are named in the error) unless you pass
+  `--allow-remote-target` (`npm run backup:verify -- --allow-remote-target`).
+
+It checks that every public table in the dump exists after the restore, at
+least `BACKUP_VERIFY_MIN_TABLES` (default 5) tables, and at least
+`BACKUP_VERIFY_MIN_USERS` (default 0) users. `BACKUP_VERIFY_STRICT=true`
+also fails on any `pg_restore` error (a Supabase dump restored into plain
+Postgres usually logs a few harmless errors for Supabase-only extensions).
+
+### Weekly restore drill (automated)
+
+`.github/workflows/restore-drill.yml` runs every Monday at 04:23 UTC (and on
+demand from the Actions tab). It downloads the newest
+`backups/nodbusiness-*.sql.gz` from the R2 backup bucket, fails if it is older
+than 48 hours, restores it into a Postgres 17 service container on the runner,
+and runs `verify-backup.js` with `BACKUP_VERIFY_MIN_USERS=1`. A failure turns
+the run red (GitHub e-mails the workflow owner) and sends a Telegram alert when
+`TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` are set. The dump is deleted at the
+end of the job and is never uploaded as an artifact.
+
+It needs these GitHub Actions secrets (the same names the backend uses):
+`BACKUP_R2_BUCKET_NAME`, and `BACKUP_R2_ACCOUNT_ID`, `BACKUP_R2_ACCESS_KEY_ID`,
+`BACKUP_R2_SECRET_ACCESS_KEY` (or the `R2_*` uploads equivalents). A read-only
+token for the backup bucket is enough. **Without them the drill is skipped
+with a warning annotation** — a green run then proves nothing; check the run
+summary for "Restore drill passed".
 
 ---
 
 ## Backup Files in Repository
 
-The `backend/backups/` directory contains some historical backup files:
-```text
-backend/backups/
-  nodbusiness-2026-08-23-06-36-26.sql.gz
-  nodbusiness-2026-08-23-06-37-35.sql.gz
-  nodbusiness-2026-08-23-06-37-48.sql.gz
-  nodbusiness-2026-08-23-06-38-56.sql.gz
-```
-
-These are from the development phase and contain seed/test data only.
+None. The repository has no `backend/backups/` directory, and backups must
+never be committed: they contain personal data.
 
 ---
 
@@ -197,7 +246,7 @@ Before going live with real users:
 - [ ] Create a private R2 backup bucket and set `BACKUP_R2_BUCKET_NAME` (+ a token for that bucket only)
 - [ ] If R2 uploads were ever configured, delete any `backups/` objects from the public uploads bucket
 - [ ] Verify backup script runs successfully: `app_settings` key `last_database_backup` has `status: "ok"` and an `r2:` destination
-- [ ] Test restore from a backup to confirm integrity
+- [ ] Add the restore-drill secrets to GitHub Actions and confirm a run of `restore-drill.yml` shows "Restore drill passed"
 - [ ] Consider upgrading to Supabase Pro for daily automated backups + PITR
 - [ ] Set `BACKUP_RETENTION_DAYS` appropriately (default 14 is fine for dev)
 

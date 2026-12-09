@@ -9,6 +9,9 @@
 > `render.yaml`; without them a dump stays on the instance disk and is recorded as
 > `not_durable` (`backend/scripts/backup-database.js`, TD-022). Check the Render dashboard.
 > The Supabase free plan has no point-in-time recovery.
+> **Restore proof:** `.github/workflows/restore-drill.yml` restores the newest R2 backup weekly
+> and verifies it (`docs/operations/BACKUPS.md`). It skips with a warning until its R2 secrets
+> are set in GitHub Actions, so the RPO is unproven until a run reports "Restore drill passed".
 
 ---
 

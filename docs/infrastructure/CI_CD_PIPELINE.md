@@ -52,6 +52,8 @@ Push to main branch
 | `BACKEND_URL` | `deploy.yml` healthcheck job | `https://<backend-host>` (the Render service URL) |
 | `FRONTEND_URL` | `deploy.yml` healthcheck job | `https://<frontend-host>` (the Vercel production URL) |
 | `JOBS_SECRET` | `scheduled-jobs.yml` | Same 32+ character value as `JOBS_SECRET` on the backend |
+| `BACKUP_R2_BUCKET_NAME`, `BACKUP_R2_ACCOUNT_ID`, `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` (or the `R2_*` uploads equivalents) | `restore-drill.yml` | Same values as on the backend; a read-only token for the backup bucket is enough. Missing → the drill is skipped with a warning |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `deploy.yml` healthcheck, `restore-drill.yml` | Optional failure alerts |
 
 Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 
@@ -196,6 +198,14 @@ Runs every 15 minutes (and on manual dispatch). Calls `POST /api/internal/jobs/:
 backend (direct-order expiry, subscription lifecycle and other jobs). Needs the `JOBS_SECRET`
 and `BACKEND_URL` secrets. Because the repository is private, each run counts against the
 2,000 free Actions minutes per month (see COST_BREAKDOWN.md).
+
+### Weekly Restore Drill
+File: `.github/workflows/restore-drill.yml`
+
+Runs Mondays at 04:23 UTC and on manual dispatch. Downloads the newest R2 backup, fails if it
+is older than 48 hours, restores it into a Postgres 17 service container and runs
+`backend/scripts/verify-backup.js`. Skips with a warning when the backup secrets are missing.
+See docs/operations/BACKUPS.md (audit NB-066).
 
 ### E2E Messaging
 File: `.github/workflows/e2e-messaging.yml`
