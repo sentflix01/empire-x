@@ -1,0 +1,35 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-009",
+  "severity": "Medium",
+  "kind": "defect",
+  "title": "No Transport publish topic or guide, and 'Duty-free cars' and 'Cheapest tyres in Ethiopia' pass without a warning",
+  "standards": [
+    "Ethiopian Trade Competition and Consumers Protection Proclamation 813/2013",
+    "Advertisement Proclamation 759/2012",
+    "Personal Data Protection Proclamation 1321/2024",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/contentRules.ts",
+    "backend/lib/contentRules.ts",
+    "frontend-next/lib/sellerGuide.ts"
+  ],
+  "expected": "Transport sites are reminded about operating licences (e.g. code-01 taxi plates and Transport Bureau licences in Addis), insurance, vehicle-import rules, prices in birr and riders' or senders' personal data; misleading claims are flagged.",
+  "actual": "Publish topics are only 'responsibility' (plus bookings or payments). 'Guaranteed delivery in one hour' and '100% safe rides' are flagged by the general rule, but 'Duty-free cars for everyone' and 'Cheapest tyres in Ethiopia' are not. Research notes 'licence without test', 'duty-free car' and petrol or diesel cars 'imported to order' as common risky claims after the 2024 import restriction.",
+  "evidence": [
+    "evidence/run/results.json",
+    "research/market-and-rules.md"
+  ],
+  "impact": "Owners can publish claims that mislead buyers or break import rules without any reminder.",
+  "fix": "A 'transport' topic and guide page (draft, awaiting legal review): licences and plates, insurance, vehicle import and duty claims, prices, personal data of riders; Transport wording warnings ('duty-free', 'cheapest', 'licence without test', 'no test').",
+  "effort": "S"
+}

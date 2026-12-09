@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "POSITIVE",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-011",
+  "severity": "Info",
+  "kind": "positive",
+  "title": "Ride and wash booking, quotes, car rental by the day, click-to-call and phone layout already work",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness"
+  ],
+  "location": [
+    "frontend-next/components/appointments/",
+    "frontend-next/components/professional/QuoteRequestForm.tsx",
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "—",
+  "actual": "Airport transfer (1,200 ETB, 16 times) and full wash (400 ETB, 24 times) booked and confirmed; courier and moving quotes stored; a car rented for 3 days (10,500 ETB) with 'Pick-up' and 'Return' labels; every site has tel: and WhatsApp links; 0 page errors and no sideways scroll at 375 px on 8 of 8 sites.",
+  "evidence": [
+    "evidence/run/rental-375.png"
+  ],
+  "impact": "—",
+  "fix": "Keep.",
+  "effort": "S"
+}

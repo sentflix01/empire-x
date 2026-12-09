@@ -1,0 +1,29 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-010",
+  "severity": "Low",
+  "kind": "defect",
+  "title": "Suggested sections for Transport are hero, services, pricing and contact only",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness"
+  ],
+  "location": [
+    "frontend-next/lib/builderSections.ts"
+  ],
+  "expected": "Suggestions follow the subcategory: booking for rides and washes, a quote for cargo and moves, rentals for car hire, items for parts and tyres, FAQ and contact.",
+  "actual": "Every Transport type gets ['hero','services','pricing','contact'].",
+  "evidence": [
+    "frontend-next/lib/builderSections.ts"
+  ],
+  "impact": "Owners do not discover the booking, quote and rental sections that fit them.",
+  "fix": "Suggested sections per Transport subcategory.",
+  "effort": "S"
+}

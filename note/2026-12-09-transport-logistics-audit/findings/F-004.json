@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-004",
+  "severity": "Medium",
+  "kind": "defect",
+  "title": "Car rental cannot offer self-drive or with-driver, a deposit or a licence check",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "backend/routes/businessRooms.ts",
+    "frontend-next/components/rooms/RoomsSection.tsx"
+  ],
+  "expected": "A car-rental booking shows self-drive or with a driver (the common local model) with its price, the deposit, and asks for the driver's licence for self-drive.",
+  "actual": "The car is added as a 'vehicle' rental and booked by the day with 'Pick-up' and 'Return' labels; the request is stored (3 days, 10,500 ETB). The vehicle form has only name, price per day, seats and units. Nothing offers a driver, shows a deposit or asks for a licence; the owner can only type these into a FAQ.",
+  "evidence": [
+    "evidence/run/rental-book-1440.png"
+  ],
+  "impact": "Renters cannot tell the full price or what they must bring; the owner checks the licence by phone.",
+  "fix": "Per car: 'with driver' option and price per day, a deposit amount and 'licence needed for self-drive'. The booking asks which one and, for self-drive, the licence number; shown in Orders.",
+  "effort": "M"
+}

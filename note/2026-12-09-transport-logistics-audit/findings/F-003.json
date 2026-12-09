@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-003",
+  "severity": "High",
+  "kind": "defect",
+  "title": "Courier and moving quotes cannot say from where to where, the weight, or the home size and floors; no parcel tracking",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/professional/QuoteRequestForm.tsx",
+    "backend/routes/directOrders.ts"
+  ],
+  "expected": "A courier quote asks pick-up and delivery areas, weight and size; a mover's quote asks from and to addresses, home size or items, floors and lift, and the move date. A sender can follow a parcel by its number.",
+  "actual": "'Get Quote' (courier) and the 'Get a moving quote' section open the same form as accountants: 'What do you need?', 'Tell us a little more', 'Budget (optional)', 'Needed by (optional)', Name, Phone, Email. Both requests are stored ('quote · requested'). There are no from/to, weight, size, home-size or floor fields, and nothing lets a sender track a parcel.",
+  "evidence": [
+    "evidence/run/courier-quote-1440.png",
+    "evidence/run/movers-quote-1440.png"
+  ],
+  "impact": "Owners cannot price a delivery or a move without calling back; senders call to ask where their parcel is.",
+  "fix": "Transport fields on the quote form (from and to, weight and size for parcels; home size, floors and lift for moves), shown in Orders. Parcel tracking by a reference number the owner updates (picked up, on the way, delivered), on a public status page.",
+  "effort": "M"
+}

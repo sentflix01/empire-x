@@ -1,0 +1,29 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-008",
+  "severity": "Medium",
+  "kind": "defect",
+  "title": "Search data says LocalBusiness for every Transport site",
+  "standards": [
+    "schema.org TaxiService, MovingCompany, AutoRental, AutoWash, TireShop, AutoDealer, AutoRepair, AutoPartsStore, TravelAgency"
+  ],
+  "location": [
+    "frontend-next/lib/sharePreview.ts"
+  ],
+  "expected": "Each type maps to the closest schema.org type (e.g. Taxi Service → TaxiService, Moving Service → MovingCompany, Car Rental → AutoRental).",
+  "actual": "All 8 sites publish '@type': 'LocalBusiness'.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Search engines cannot tell a taxi from a tyre shop.",
+  "fix": "schema.org types for all 30 Transport types.",
+  "effort": "S"
+}
