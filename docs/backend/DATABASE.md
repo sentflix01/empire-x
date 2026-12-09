@@ -2,7 +2,7 @@
 
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
-> Current migrations: **95** numbered files (`migrate.js`, then `migrate2.js` to `migrate96.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
+> Current migrations: **96** numbered files (`migrate.js`, then `migrate2.js` to `migrate97.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
 > Last updated: 2026-12-05
 
 ---
@@ -121,6 +121,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate94.js` | `orders.business_id` becomes `ON DELETE SET NULL`, so a business with orders can be deleted and its orders stay in history. Idempotent. |
 | `migrate95.js` | Billing receipts outlive their business: adds `subscription_payments.business_name` (the name the receipt was issued to, backfilled), makes `business_id` nullable and `ON DELETE SET NULL`. Idempotent. |
 | `migrate96.js` | `business_deletion_requests`: an owner's request to delete an active business, with the reason, the customer announcement, the activity at request time, review status, `closes_at` of the 30-day closing period. One open (pending or approved) request per business. Idempotent. |
+| `migrate97.js` | Moderation loop (audit NB-005/NB-008/NB-010): `reports.reporter_id` nullable for automated flags (`is_automated`, check `reports_reporter_check`, one open automated flag per target `uq_reports_open_automated`); `reports.resolution_note`, `resolution_action` (`none`/`remove_content`/`warn`/`ban`), `resolved_by`; `removed_at`, `removed_by`, `removal_reason` on `posts`, `products` and `comments` (soft removal by moderators, public reads filter `removed_at IS NULL`). Idempotent. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
