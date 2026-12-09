@@ -6,6 +6,12 @@
  * removes the content, warns or bans its owner, or dismisses the report; the
  * backend resolves the report, writes the audit log and tells the owner and
  * the reporter (audit NB-010).
+ *
+ * Child-safety reports (DECISIONS 2026-12-09, decision 2) come first. Their
+ * content is already hidden and under a 1-year evidence hold, so the choice
+ * is "Confirm removal" (the hold stays) or "Restore" (the content comes back
+ * and the hold ends). There is no download button: never save, forward or
+ * re-upload suspected abuse material.
  */
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -15,9 +21,10 @@ import { CheckCircle2, ExternalLink, Loader2 } from 'lucide-react';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { REMOVABLE_TARGETS, actOnReport, type ModerationAction, type ModerationReport } from '@/lib/api/moderation';
+import { CHILD_SAFETY_REASONS, REMOVABLE_TARGETS, actOnReport, type ModerationAction, type ModerationReport } from '@/lib/api/moderation';
 
 const REASON_LABELS: Record<string, string> = {
+  child_safety: 'Child safety', underage: 'May be under 18', self_harm: 'Suicide or self-harm',
   violence: 'Violence or dangerous acts', nudity: 'Nudity or sexual content', hate: 'Hate or harassment',
   harassment: 'Harassment', scam: 'Scam or fraud', fake_business: 'Fake business or impersonation',
   inappropriate: 'Inappropriate', auto_flagged: 'Flagged automatically', spam: 'Spam', other: 'Something else',
@@ -25,6 +32,7 @@ const REASON_LABELS: Record<string, string> = {
 const TARGET_LABELS: Record<string, string> = {
   post: 'Post', product: 'Listing', comment: 'Comment', message: 'Message', business_review: 'Business review', user: 'Account',
 };
+const RESTORED = 'Content restored';
 const ACTION_DONE: Record<ModerationAction, string> = {
   remove_content: 'Content removed', warn: 'Owner warned', ban: 'Account suspended', dismiss: 'Report dismissed',
 };
@@ -32,17 +40,20 @@ const ACTION_DONE: Record<ModerationAction, string> = {
 function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id: string) => void }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState<ModerationAction | null>(null);
-  const severe = report.severity <= 3;
-  const canRemove = REMOVABLE_TARGETS.includes(report.target_type) && !report.target_removed && !report.target_missing;
+  const severe = report.severity <= 6;
+  const childSafety = CHILD_SAFETY_REASONS.includes(report.reason);
+  const pending = Boolean(report.target_pending_review);
+  const canRemove = REMOVABLE_TARGETS.includes(report.target_type) && !report.target_missing && (pending || !report.target_removed);
   const reasonId = `report-reason-${report.id}`;
 
   const act = async (action: ModerationAction) => {
     if (action !== 'dismiss' && !reason.trim()) { toast.error('Write the reason first; the owner is told why.'); return; }
     if (action === 'ban' && !window.confirm('Suspend this account? They are signed out right away.')) return;
+    if (action === 'dismiss' && pending && !window.confirm('Restore this content? Everyone can see it again and the evidence hold ends.')) return;
     setBusy(action);
     try {
       await actOnReport(report.id, action, reason.trim());
-      toast.success(ACTION_DONE[action]);
+      toast.success(action === 'dismiss' && pending ? RESTORED : ACTION_DONE[action]);
       onDone(report.id);
     } catch (err) {
       toast.error(String(apiErrorBody(err)?.error ?? 'Action failed'));
@@ -58,7 +69,13 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
         <span className={`text-[11px] px-2 py-0.5 rounded-full border ${severe ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-secondary text-muted-foreground border-border/30'}`}>
           {REASON_LABELS[report.reason] ?? report.reason}
         </span>
-        {report.target_removed && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">already removed</span>}
+        {pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">hidden until you decide</span>}
+        {report.target_removed && !pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">already removed</span>}
+        {report.target_held && (
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
+            evidence kept{report.target_held_until ? ` until ${new Date(report.target_held_until).toLocaleDateString()}` : ''}
+          </span>
+        )}
         {report.target_owner_banned && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">owner suspended</span>}
       </div>
 
@@ -70,6 +87,12 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
         <Link href={report.target_link} target="_blank" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
           Open the reported {(TARGET_LABELS[report.target_type] ?? 'item').toLowerCase()} <ExternalLink className="w-3 h-3" aria-hidden />
         </Link>
+      )}
+      {childSafety && (
+        <p role="note" className="mt-2 text-xs text-destructive">
+          Child safety: do not download, screenshot or forward this content. If it is abuse material, confirm the
+          removal, ban the owner and report it to the police by hand (Content moderation ops runbook).
+        </p>
       )}
       {report.details && <p className="text-xs text-muted-foreground mt-2">Reporter&apos;s note: {report.details}</p>}
       <p className="text-[11px] text-muted-foreground mt-1">
@@ -84,7 +107,7 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
       <div className="flex flex-wrap gap-2 mt-2">
         {canRemove && (
           <Button size="sm" variant="destructive" className="h-8 text-xs rounded-full" disabled={busy !== null} onClick={() => act('remove_content')}>
-            {busy === 'remove_content' && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}Remove content
+            {busy === 'remove_content' && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}{pending ? 'Confirm removal' : 'Remove content'}
           </Button>
         )}
         <Button size="sm" variant="outline" className="h-8 text-xs rounded-full" disabled={busy !== null || report.target_missing} onClick={() => act('warn')}>
@@ -94,7 +117,7 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
           {busy === 'ban' && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}Ban owner
         </Button>
         <Button size="sm" variant="ghost" className="h-8 text-xs rounded-full" disabled={busy !== null} onClick={() => act('dismiss')}>
-          {busy === 'dismiss' && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}Dismiss
+          {busy === 'dismiss' && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}{pending ? 'Restore' : 'Dismiss'}
         </Button>
       </div>
     </li>

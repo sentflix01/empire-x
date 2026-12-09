@@ -520,6 +520,8 @@
     },
     "room": {
       "reason": {
+        "child_safety": "Child sexual abuse or exploitation",
+        "underage": "This person may be under 18",
         "spam": "Spam or scam",
         "harassment": "Harassment or hate",
         "inappropriate": "Inappropriate content",
@@ -1623,6 +1625,9 @@
     "why": "Why are you reporting it?",
     "reason": "Reason",
     "reasons": {
+      "child_safety": "Child sexual abuse or exploitation",
+      "underage": "This person may be under 18",
+      "self_harm": "Suicide or self-harm",
       "spam": "Spam",
       "scam": "Scam or fraud",
       "fake_business": "Fake business or pretending to be someone",
@@ -1631,6 +1636,7 @@
       "violence": "Violence or dangerous acts",
       "other": "Something else"
     },
+    "childSafetyNote": "We hide it right away while our team checks it. Please don't download, screenshot or share it with anyone.",
     "detailsPlaceholder": "Anything else we should know? (optional)",
     "details": "More details",
     "sending": "Sending…",

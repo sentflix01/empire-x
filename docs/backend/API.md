@@ -831,8 +831,8 @@ backend host sleeps when idle:
 
 | Cadence | Jobs |
 |---|---|
-| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds, page SEV1) |
-| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests` |
+| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
 
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs

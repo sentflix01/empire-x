@@ -9,8 +9,10 @@ name: Scheduled jobs
 #   every 15 minutes  subscription-lifecycle direct-order-expiry stories-cleanup
 #                     auth-state-cleanup business-deletions alert-checks
 #   daily 01:23 UTC   database-backup (skips if the last successful backup is
-#                     under 23 h old) and showroom-digests (7-day throttle per
-#                     showroom)
+#                     under 23 h old), showroom-digests (7-day throttle per
+#                     showroom) and moderation-purge (deletes moderator-removed
+#                     content 180 days after the decision or a closed appeal,
+#                     unless an evidence hold keeps it)
 #
 # A 409 means the previous run of that job still holds its lease. It is shown
 # as a warning; once that run has been going for over an hour it fails the run,
@@ -47,8 +49,8 @@ jobs:
   run:
     name: Run backend jobs
     runs-on: ubuntu-latest
-    # Wake-up (up to ~9 min with retries) plus 6 jobs x 300 s, or 2 daily jobs x 1200 s, must fit.
-    timeout-minutes: 45
+    # Wake-up (up to ~9 min with retries) plus 6 jobs x 300 s, or 3 daily jobs x 1200 s, must fit.
+    timeout-minutes: 75
     steps:
       - name: Call each job
         env:
@@ -61,7 +63,7 @@ jobs:
             exit 0
           fi
           if [ "$JOB_SET" = "daily" ]; then
-            jobs="database-backup showroom-digests"; max_time=1200
+            jobs="database-backup showroom-digests moderation-purge"; max_time=1200
           else
             jobs="subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup business-deletions alert-checks"; max_time=300
           fi

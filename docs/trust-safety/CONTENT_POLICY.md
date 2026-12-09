@@ -181,7 +181,7 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 |---------|----------|
 | **Valid Notice** | Validate registration + scope | <4 hours |
 | **Action** | Remove / Restrict / Warn | <24 hours |
-| **Appeal** | 30 days | Per appeal process |
+| **Appeal** | 180 days | Per appeal process (Account standing or `/appeal`) |
 
 ---
 
@@ -280,7 +280,7 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 | **Report Abuse** | The Report button in the app, or nodbusinesses@gmail.com |
 | **Transparency Report** | Not published yet (no address: nodbusiness.app is not registered) |
 | **Safety Center** | Not built yet (no address: nodbusiness.app is not registered) |
-| **Appeals** | Email nodbusinesses@gmail.com, subject "Appeal", within 30 days (no appeals portal exists) |
+| **Appeals** | In the app (Privacy & Security → Account standing) or, if suspended, at `/appeal` with an emailed code; within 180 days of the decision (DECISIONS 2026-12-09, decision 3) |
 
 ---
 

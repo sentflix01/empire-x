@@ -7,6 +7,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { REPORT_REASONS, report } from '@/lib/socialApi';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 
+/** Reasons the backend treats as child safety: the item is hidden at once and the team alerted. */
+const CHILD_SAFETY_REASONS = ['child_safety', 'underage'];
+
 /** Report a post, comment or person with a plain reason; the team reviews it. */
 export default function ReportDialog({ open, onOpenChange, targetType, targetId }: {
   open: boolean;
@@ -56,6 +59,11 @@ export default function ReportDialog({ open, onOpenChange, targetType, targetId 
               </label>
             ))}
           </fieldset>
+          {CHILD_SAFETY_REASONS.includes(reason) && (
+            <p role="note" className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-foreground">
+              {t('report.childSafetyNote')}
+            </p>
+          )}
           <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={2} maxLength={500} placeholder={t('report.detailsPlaceholder')}
             aria-label={t('report.details')} className="w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm" />
           <button type="submit" disabled={!reason || busy}

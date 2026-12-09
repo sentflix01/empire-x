@@ -29,10 +29,18 @@ export interface ModerationReport {
   target_removed: boolean;
   target_missing: boolean;
   target_link: string | null;
+  /** Hidden by a child-safety report until an admin confirms the removal or restores it. */
+  target_pending_review?: boolean;
+  /** Under an evidence hold (child safety: 1 year); the purge and account deletion keep it. */
+  target_held?: boolean;
+  target_held_until?: string | null;
 }
 
-/** Targets the backend can hide; messages and accounts take warn or ban. */
-export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'business_review'];
+/** Targets the backend can hide; accounts take warn or ban. */
+export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review'];
+
+/** Reasons the backend treats as child safety (top of the queue, hidden at once, admins alerted). */
+export const CHILD_SAFETY_REASONS: ReadonlyArray<string> = ['child_safety', 'underage'];
 
 export async function fetchReports(status: ReportStatus | 'all' = 'pending', limit = 100): Promise<ModerationReport[]> {
   const { data } = await client.get<ModerationReport[]>('/api/moderation/reports', { params: { status, limit: String(limit) } });

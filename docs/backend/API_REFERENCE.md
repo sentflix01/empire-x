@@ -351,7 +351,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:111 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:114 |
 
 ## locations — Live GPS location for Enterprise businesses
 
@@ -387,39 +387,39 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/messages/conversations` | 🔒 auth | routes/messages.ts:530 |
 | `PUT` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:556 |
 | `GET` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:581 |
-| `POST` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:602 |
-| `PUT` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:693 |
-| `DELETE` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:694 |
-| `DELETE` | `/api/messages/messages/:id/for-me` | 🔒 auth | routes/messages.ts:695 |
-| `DELETE` | `/api/messages/conversations/:id/history` | 🔒 auth | routes/messages.ts:698 |
-| `POST` | `/api/messages/conversations/:id/leave` | 🔒 auth | routes/messages.ts:700 |
-| `POST` | `/api/messages/conversations/:id/members` | 🔒 auth | routes/messages.ts:729 |
-| `DELETE` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:747 |
-| `PUT` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:761 |
-| `DELETE` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:787 |
-| `PUT` | `/api/messages/presence` | 🔒 auth | routes/messages.ts:801 |
-| `GET` | `/api/messages/presence/:userId` | 🔒 auth | routes/messages.ts:818 |
-| `PUT` | `/api/messages/presence/settings` | 🔒 auth | routes/messages.ts:844 |
-| `POST` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:880 |
-| `DELETE` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:881 |
-| `GET` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:886 |
-| `POST` | `/api/messages/messages/:id/forward` | 🔒 auth | routes/messages.ts:919 |
-| `POST` | `/api/messages/inquiry` | 🔒 auth | routes/messages.ts:923 |
-| `POST` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:993 |
-| `DELETE` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1018 |
-| `GET` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1045 |
-| `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1075 |
-| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1225 |
-| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1251 |
-| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1273 |
-| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1294 |
-| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1311 |
-| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1323 |
-| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1344 |
-| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1397 |
-| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1398 |
-| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1399 |
-| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1400 |
+| `POST` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:605 |
+| `PUT` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:696 |
+| `DELETE` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:697 |
+| `DELETE` | `/api/messages/messages/:id/for-me` | 🔒 auth | routes/messages.ts:698 |
+| `DELETE` | `/api/messages/conversations/:id/history` | 🔒 auth | routes/messages.ts:701 |
+| `POST` | `/api/messages/conversations/:id/leave` | 🔒 auth | routes/messages.ts:703 |
+| `POST` | `/api/messages/conversations/:id/members` | 🔒 auth | routes/messages.ts:732 |
+| `DELETE` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:750 |
+| `PUT` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:764 |
+| `DELETE` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:790 |
+| `PUT` | `/api/messages/presence` | 🔒 auth | routes/messages.ts:804 |
+| `GET` | `/api/messages/presence/:userId` | 🔒 auth | routes/messages.ts:821 |
+| `PUT` | `/api/messages/presence/settings` | 🔒 auth | routes/messages.ts:847 |
+| `POST` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:883 |
+| `DELETE` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:884 |
+| `GET` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:889 |
+| `POST` | `/api/messages/messages/:id/forward` | 🔒 auth | routes/messages.ts:922 |
+| `POST` | `/api/messages/inquiry` | 🔒 auth | routes/messages.ts:926 |
+| `POST` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:996 |
+| `DELETE` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1021 |
+| `GET` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1048 |
+| `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1078 |
+| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1228 |
+| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1254 |
+| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1276 |
+| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1297 |
+| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1314 |
+| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1326 |
+| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1347 |
+| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1400 |
+| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1401 |
+| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1402 |
+| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1403 |
 
 ## mfa — managing two-factor sign-in (audit F-017). Mounted at
 
@@ -435,10 +435,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/moderation/report` | 🔒 auth | routes/moderation.ts:27 |
-| `GET` | `/api/moderation/reports` | 👑 admin | routes/moderation.ts:46 |
-| `PUT` | `/api/moderation/reports/:id` | 👑 admin | routes/moderation.ts:60 |
-| `POST` | `/api/moderation/reports/:id/action` | 👑 admin | routes/moderation.ts:73 |
+| `POST` | `/api/moderation/report` | 🔒 auth | routes/moderation.ts:29 |
+| `GET` | `/api/moderation/reports` | 👑 admin | routes/moderation.ts:54 |
+| `PUT` | `/api/moderation/reports/:id` | 👑 admin | routes/moderation.ts:68 |
+| `POST` | `/api/moderation/reports/:id/action` | 👑 admin | routes/moderation.ts:82 |
 
 ## notifications — notifications
 
@@ -483,20 +483,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:160 |
 | `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:221 |
 | `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:256 |
-| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:277 |
-| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:285 |
-| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:332 |
-| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:362 |
-| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:372 |
-| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:392 |
-| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:399 |
-| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:408 |
-| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:447 |
-| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:473 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:528 |
-| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:543 |
-| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:556 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:574 |
+| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:278 |
+| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:286 |
+| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:333 |
+| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:363 |
+| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:373 |
+| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:393 |
+| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:400 |
+| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:409 |
+| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:448 |
+| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:474 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:529 |
+| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:544 |
+| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:557 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:575 |
 
 ## privateFiles — GET /api/private-files/<key>?expires=…&signature=… — local development only.
 
@@ -517,7 +517,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/products/` | 🔒 auth | routes/products.ts:353 |
 | `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:408 |
 | `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:495 |
-| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:507 |
+| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:508 |
 
 ## profilePartnerships — profilePartnerships
 

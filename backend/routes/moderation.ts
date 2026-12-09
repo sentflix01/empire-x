@@ -3,22 +3,24 @@
  *
  * This is the only report API; the admin duplicate was removed (audit NB-036/NB-060).
  *
- *   POST /api/moderation/report               anyone signed in reports something
+ *   POST /api/moderation/report               anyone signed in reports something; a
+ *                                             child-safety reason hides it pending review,
+ *                                             holds the evidence and alerts every admin
  *   GET  /api/moderation/reports              admin queue, most severe first, with target preview
  *   PUT  /api/moderation/reports/:id          admin: change status only (with a note)
  *   POST /api/moderation/reports/:id/action   admin: remove_content | warn | ban | dismiss
+ *                                             (one moderation_decisions row each)
  *
  * Business rules live in lib/moderation.ts.
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import pool from '../db/pool';
 import logger from '../lib/logger';
 import { requireAuth, requireAdmin } from '../middleware/auth';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import {
-  MODERATION_ACTIONS, REPORT_STATUSES, REPORT_TARGET_TYPES, ModerationError,
-  actOnReport, cleanReason, listReports, setReportStatus, type ModerationAction,
+  MODERATION_ACTIONS, REPORT_REASONS, REPORT_STATUSES, REPORT_TARGET_TYPES, ModerationError,
+  actOnReport, cleanReason, createReport, listReports, setReportStatus, type ModerationAction, type ReportTargetType,
 } from '../lib/moderation';
 
 const router = Router();
@@ -33,14 +35,20 @@ router.post('/report', requireAuth, async (req: Request, res: Response) => {
     res.status(400).json({ error: `target_type must be one of: ${REPORT_TARGET_TYPES.join(', ')}` }); return;
   }
   if (!isUuid(target_id)) { res.status(400).json({ error: 'target_id must be an id' }); return; }
-  if (typeof reason !== 'string' || reason.length > 50) { res.status(400).json({ error: 'reason must be a short text' }); return; }
+  if (typeof reason !== 'string' || !REPORT_REASONS.includes(reason)) {
+    res.status(400).json({ error: `reason must be one of: ${REPORT_REASONS.join(', ')}` }); return;
+  }
   try {
-    const { rows } = await pool.query(
-      `INSERT INTO reports (reporter_id,target_id,target_type,reason,details) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING *`,
-      [req.user!.id, target_id, target_type, reason, typeof details === 'string' ? details.slice(0, 2000) : null],
-    );
-    res.status(201).json({ reported: true, report: rows[0] ?? null });
-  } catch { res.status(500).json({ error: 'Failed to submit report' }); }
+    const created = await createReport(req.user!.id, {
+      targetId: target_id, targetType: target_type as ReportTargetType, reason,
+      details: typeof details === 'string' ? details.slice(0, 2000) : null,
+    });
+    // The reporter is not told whether the content was hidden.
+    res.status(201).json({ reported: true, report: created.report });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Submit report error');
+    res.status(500).json({ error: 'Failed to submit report' });
+  }
 });
 
 router.get('/reports', requireAuth, requireAdmin, async (req: Request, res: Response) => {
@@ -65,6 +73,7 @@ router.put('/reports/:id', requireAuth, requireAdmin, async (req: Request, res: 
     if (!report) { res.status(404).json({ error: 'Report not found' }); return; }
     res.json(report);
   } catch (err) {
+    if (err instanceof ModerationError) { res.status(err.status).json({ error: err.message, code: err.code }); return; }
     logger.error({ err: (err as Error).message }, 'Update report error');
     res.status(500).json({ error: 'Failed to update report' });
   }

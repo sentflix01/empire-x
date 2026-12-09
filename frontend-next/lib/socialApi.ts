@@ -35,7 +35,12 @@ export interface Relationship { following: boolean; muted: boolean; restricted: 
 export type CommentPolicy = 'everyone' | 'followers' | 'off';
 export interface PostSettings { pinned?: boolean; comment_policy?: CommentPolicy; hide_like_count?: boolean; notifications_off?: boolean }
 
+// Child-safety reasons come first; the backend hides the item at once and
+// alerts the team (DECISIONS 2026-12-09, decision 2; backend lib/moderation.ts).
 export const REPORT_REASONS = [
+  { value: 'child_safety', label: 'Child sexual abuse or exploitation' },
+  { value: 'underage', label: 'This person may be under 18' },
+  { value: 'self_harm', label: 'Suicide or self-harm' },
   { value: 'spam', label: 'Spam' },
   { value: 'scam', label: 'Scam or fraud' },
   { value: 'fake_business', label: 'Fake business or pretending to be someone' },
