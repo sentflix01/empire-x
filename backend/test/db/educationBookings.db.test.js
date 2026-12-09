@@ -50,6 +50,8 @@ beforeAll(async () => {
   lesson = s1.body.service;
   oneOff = (await request(app).post(`/api/businesses/${bizId}/services`).set(auth(owner)).send({ name: 'Placement test', duration_minutes: 30, is_free: true })).body.service;
   expect((await request(app).post(`/api/businesses/${bizId}/services`).set(auth(owner)).send({ name: 'X', duration_minutes: 30, price: 1, weekly_max_weeks: 30 })).status).toBe(422);
+  // Up to 12 weeks: bookings open 90 days ahead (sixth review, 9 Dec 2026).
+  expect((await request(app).post(`/api/businesses/${bizId}/services`).set(auth(owner)).send({ name: 'X', duration_minutes: 30, price: 1, weekly_max_weeks: 13 })).status).toBe(422);
 });
 
 afterAll(async () => {
@@ -106,6 +108,12 @@ describe('lessons for a child, and weekly lessons (F-005, decision 4)', () => {
     expect(res.body.error).toMatch(/^Week 2 /);
     const { rows: [n] } = await pool.query(`SELECT COUNT(*)::int AS n FROM orders WHERE appointment_service_id=$1 AND starts_at = $2`, [lesson.id, addisAt(4, '14:00')]);
     expect(n.n).toBe(0);
+  });
+
+  it('refuses a series that would run past the 90 days bookings open, saying how many weeks fit', async () => {
+    const res = await request(app).post('/api/direct-orders/appointments').send({ service_id: lesson.id, starts_at: addisAt(80, '09:30'), weeks: 3, ...guest(9) });
+    expect(res.status).toBe(422);
+    expect(res.body.error).toMatch(/choose up to 2 weeks/);
   });
 
   it('refuses weeks on a service booked one time at a time', async () => {

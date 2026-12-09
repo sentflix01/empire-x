@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { applyForPlace } from '@/lib/api/classes';
 import { GUARDIAN_CONSENT } from '@/lib/education';
+import { fillForWhiteText } from '@/lib/contrast';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 
 interface Props { showroomId: string | null; title?: string; description?: string; programs: string[]; terms: string[]; themeColor: string; preview?: boolean; sectionIndex: number }
@@ -67,8 +68,8 @@ export default function SchoolApplicationSection({ showroomId, title, descriptio
   );
 
   return (
-    <div id={`section-${sectionIndex}`} className="px-5 py-10">
-      <h2 className="font-display text-lg font-bold mb-2 flex items-center gap-2"><ClipboardList className="w-5 h-5" aria-hidden="true" style={{ color: themeColor }} />{title || 'Apply for a place'}</h2>
+    <section id={`section-${sectionIndex}`} aria-labelledby={id('title')} className="px-5 py-10">
+      <h2 id={id('title')} className="font-display text-lg font-bold mb-2 flex items-center gap-2"><ClipboardList className="w-5 h-5" aria-hidden="true" style={{ color: themeColor }} />{title || 'Apply for a place'}</h2>
       {description && <p className="text-sm text-muted-foreground mb-4">{description}</p>}
       {token ? (
         <div className="rounded-xl border border-border/50 p-4 text-sm space-y-2" role="status">
@@ -96,11 +97,11 @@ export default function SchoolApplicationSection({ showroomId, title, descriptio
           </label>
           <p className="text-xs text-muted-foreground sm:col-span-2">No account needed. We email you a private link to your application.</p>
           {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
-          <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={{ backgroundColor: themeColor }}>
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send application (works once published)' : 'Send application'}
+          <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
+            {busy ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /><span className="sr-only">Sending</span></> : preview ? 'Send application (works once published)' : 'Send application'}
           </Button>
         </form>
       )}
-    </div>
+    </section>
   );
 }

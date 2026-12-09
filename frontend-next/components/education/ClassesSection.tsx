@@ -33,13 +33,15 @@ export default function ClassesSection({ sectionIndex, title, description, busin
   const { user } = useAuth();
   const [classes, setClasses] = useState<SchoolClass[] | null>(null);
   const [enrolling, setEnrolling] = useState<SchoolClass | null>(null);
+  /** Bumped when the enrol sheet closes, so places left are read again. */
+  const [refresh, setRefresh] = useState(0);
 
   useEffect(() => {
     if (!businessId || !on) { setClasses([]); return; }
     let live = true;
-    listClasses(businessId).then((list) => { if (live) setClasses(list.filter((c) => c.active && c.starts_on >= todayDay())); }).catch(() => { if (live) setClasses([]); });
+    listClasses(businessId).then((list) => { if (live) setClasses(list.filter((c) => c.active !== false && c.starts_on >= todayDay())); }).catch(() => { if (live) setClasses([]); });
     return () => { live = false; };
-  }, [businessId, on]);
+  }, [businessId, on, refresh]);
 
   if (!on) return null;
   const owner = isOwner || preview;
@@ -90,7 +92,7 @@ export default function ClassesSection({ sectionIndex, title, description, busin
         {preview && <p className="mt-3 text-xs text-muted-foreground">Visitors can enrol once your site is published.</p>}
       </div>
       {enrolling && <EnrolSheet target={{ kind: 'class', cls: enrolling }} businessName={businessName}
-        buyer={user ? { full_name: (user as { full_name?: string }).full_name, email: (user as { email?: string }).email } : null} onClose={() => setEnrolling(null)} />}
+        buyer={user ? { full_name: (user as { full_name?: string }).full_name, email: (user as { email?: string }).email } : null} onClose={() => { setEnrolling(null); setRefresh((n) => n + 1); }} />}
     </section>
   );
 }

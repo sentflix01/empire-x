@@ -150,6 +150,10 @@ export default function OrderStatus() {
   const isAppointment = order.product_type === 'appointment';
   const canCancelBooking = isAppointment && !!order.starts_at && new Date(order.starts_at).getTime() > Date.now()
     && ['requested', 'awaiting_payment', 'payment_reported', 'confirmed'].includes(order.status);
+  // Education (review 2026-12-09): a learner cancels an enrolment, or leaves a waiting list, before the class starts.
+  const isEnrolment = order.product_type === 'enrolment';
+  const canCancelEnrolment = isEnrolment && ['requested', 'awaiting_payment', 'confirmed'].includes(order.status)
+    && (!order.event_date || String(order.event_date).slice(0, 10) >= new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Addis_Ababa' }));
   const isGift = order.product_type === 'gift';
   // Food audit F-002, F-004, F-006: a menu order's ready time; a catering request's date and guests.
   const isMenu = order.product_type === 'menu';
@@ -161,7 +165,6 @@ export default function OrderStatus() {
   // Professional Services audit F-002, F-005: a quote request and a job application.
   const isQuote = order.product_type === 'quote';
   const isApplication = order.product_type === 'application';
-  const isEnrolment = order.product_type === 'enrolment';
   const isAdmission = order.product_type === 'admission';
   const longDay = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const addisTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -257,6 +260,11 @@ export default function OrderStatus() {
               ? <>Pay the deposit of <strong>{deposit.toLocaleString()} {order.currency}</strong> to the business with the details below{order.payment_expires_at ? ` by ${new Date(order.payment_expires_at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}` : ''}, or the time is released. The rest is paid at the visit.</>
               : 'Pay the business with the details below, or as they tell you at your visit.'}
           </p>
+        )}
+        {canCancelEnrolment && (
+          <Button variant="outline" size="sm" className="mt-2 rounded-full" disabled={sending} onClick={cancelBooking} data-testid="cancel-enrolment">
+            {order.waitlisted ? 'Leave the waiting list' : 'Cancel this enrolment'}
+          </Button>
         )}
         {canCancelBooking && (
           <Button variant="outline" size="sm" className="mt-2 rounded-full" disabled={sending} onClick={cancelBooking}>Cancel this booking</Button>

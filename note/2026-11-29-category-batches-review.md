@@ -254,3 +254,62 @@ Seventh batch, same method. Record: `note/2026-12-09-education-audit/` (REPORT, 
   scroll.
 - **Left for the owner:** a lawyer's review of the Education guide; how long a child's details are kept in Orders;
   whether typed schedule rows should count seats; "Book" on schedule rows in other categories.
+
+## Sixth review, after Education (9 Dec 2026)
+
+The Education code was reviewed again by an independent reader (backend routes, the class and enrolment rules, the new
+sheets and Orders), and every audit script was re-run in after mode.
+
+**Fixed:**
+
+| Area | Problem | Fix | Test |
+|---|---|---|---|
+| Weekly lessons | Bookings open 90 days ahead, so weeks 14 to 16 of a series could never be booked; the visitor saw "Week 14 is not free" | Up to 12 weeks; the server checks the last week is within 90 days and says how many weeks fit | `backend/test/db/educationBookings.db.test.js` |
+| Classes | A class that had started could not be edited at all (its unchanged start date was refused as "in the past") | An unchanged start date is not checked again | same |
+| Classes | Moving a class's start date left its enrolments on the old date: the waiting list closed on the old day, titles showed the old start | Open enrolments move with the class: title, date and holds | same |
+| Classes | The class size was public next to places left, so anyone could work out how many had enrolled | Visitors no longer get the size (nor the business id or active flag) | same, `frontend-next/test/education/educationSite.test.tsx` |
+| Classes | The size check on edit read seats without the class lock | Checked under the lock, as enrolments are | DB suite |
+| Schedule rows | Two rows with the same title (January and March) both enrolled into the first one, with its date and price | The row's date is sent and matched | both |
+| Schedule rows | Any site's schedule row could be enrolled through the API; an empty price became a free, confirmed sign-up | Education sites only (not supply shops); an empty price is "Price on request" for the owner to price | both |
+| School applications | An impossible date of birth (31 February) gave a server error | Refused with a message (422) | DB |
+| Waiting list | A place could be offered in a class that had already started or closed | Refused (`CLASS_CLOSED`) | DB |
+| Enrolments | An enrolment whose 7-day hold had lapsed (its seat possibly taken) could still be confirmed, overfilling the class | Refused (`HOLD_LAPSED`); the learner enrols again | DB |
+| Enrolments | Learners could not cancel or leave a waiting list; the owner saw shipping steps ("Processing", "Shipped") on enrolments and applications | "Cancel enrolment" / "Leave the waiting list" on Orders and the order page, before the class starts; no shipping steps | DB (cancel by link) |
+| Consent | The parent's consent said "first name and age", but the application asks for a date of birth | The consent covers the details on the form | — (wording) |
+| Accessibility | The send buttons of the enrol and application forms lost their name while sending; the application form was not a labelled section and its button colour was not contrast-checked | "Sending" for screen readers; a labelled section; the checked button colour | — |
+| Classes section | Places left did not refresh after enrolling; "Show again" on the owner's page failed silently | Refreshed when the form closes; an error message | — (checked by hand in code) |
+| Bookable services | Fixed start times, meeting choice and weekly lessons could only be set when a service was created (known limit since Hospitality) | "Edit" on each service; emptied settings are cleared | `frontend-next/test/appointments/serviceEdit.test.tsx` |
+| Dependencies | `npm audit`: 7 issues in the backend and 6 in the frontend (1 critical, Windows-only `cross-spawn`; high: `ws` and `engine.io` memory-exhaustion DoS, `dompurify` sanitiser bypass; low: `minimatch`) | Updated within their ranges; `ws` and `dompurify` pinned by overrides as `socket.io-client` and `jspdf` hold older ones | `npm audit`: 0 in both |
+
+**Fresh runs** (after mode; compared check by check with the committed evidence):
+
+| Script | Checks | Result |
+|---|---|---|
+| Business & Commerce | 84 | as in the fifth review (only the delivery fee, now shown at checkout, differs); `cart-shop-check.mjs` passes |
+| Health & Medical | 71 | as in the fifth review (only the date and time picker differs) |
+| Beauty & Personal Care | 110 | identical |
+| Food & Beverage | 73 | identical |
+| Hospitality & Tourism | 107 | dates that move with the calendar only |
+| Professional Services | 147 | the hour-dependent count of consultation times only |
+| Education | 178 | identical, also after the fixes above |
+| Publish check | 30 | 0 failed, 0 page errors |
+
+Every site in every script had 0 page errors. The evidence files that `cart-shop-check.mjs` and
+`publish-check-run.mjs` rewrite were restored to the committed versions.
+
+**Checks:** backend `tsc`, 127 unit suites / 1,056 tests, 68 DB suites / 551 tests, `npm run docs:api`; frontend lint,
+`tsc`, 151 files / 2,184 tests, production build and `check:css`.
+
+**Not changed (decisions):**
+- Typed schedule rows still do not count seats; only Classes do.
+- A seat can be over-held for at most the 15 minutes between expiry runs; the lapsed-hold check closes the main case.
+- GitHub's own alert list could not be read from here (no permission); `npm audit` is the check used.
+
+**Left for the owner** (decisions, not bugs):
+- **Legal:** a lawyer's review of all guide pages, Education included.
+- **Education:** how long a child's details are kept in Orders; whether typed schedule rows should count seats; what
+  "Book" on schedule rows should do in other categories.
+- **Earlier lists:** unchanged (professions and tourism links, application retention, portfolio permission, tour
+  deposits and child prices, live product grid plan, product limits, property listings, B2B minimums, prescriptions,
+  order retention, Premium-only booking, photo consent, alcohol delivery, public profiles, developer-platform
+  questions, Amharic).

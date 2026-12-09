@@ -27,7 +27,8 @@ import { guideBySlug } from '@/lib/sellerGuide';
 import { addDays, todayDay } from '@/lib/roomDates';
 
 const start = addDays(todayDay(), 20);
-const base = { business_id: 'b1', description: null, starts_on: start, schedule_text: 'Mon and Wed, 5:30 pm', weeks: 8, currency: 'ETB', capacity: 12, active: true };
+// As visitors get them (review 2026-12-09): no class size, business id or active flag.
+const base = { description: null, starts_on: start, schedule_text: 'Mon and Wed, 5:30 pm', weeks: 8, currency: 'ETB' };
 const open = { ...base, id: 'c1', name: 'English for beginners', price: 3500, is_free: false, for_children: false, seats_left: 4 };
 const full = { ...base, id: 'c2', name: 'IELTS preparation', price: 6000, is_free: false, for_children: false, seats_left: 0 };
 const kids = { ...base, id: 'c3', name: 'Saturday art for kids', price: null, is_free: true, for_children: true, seats_left: 6 };
@@ -113,13 +114,15 @@ describe('schedule rows (F-002)', () => {
     fillContact(dlg);
     fireEvent.click(within(dlg).getByRole('button', { name: 'Send enrolment' }));
     await within(dlg).findByText('Enrolment sent');
-    expect(http.post).toHaveBeenCalledWith('/api/direct-orders/enrolments', expect.objectContaining({ showroom_id: 's1', item_title: 'Placement test' }));
+    expect(http.post).toHaveBeenCalledWith('/api/direct-orders/enrolments', expect.objectContaining({ showroom_id: 's1', item_title: 'Placement test', item_date: 'Sat 10 Jan, 9am' }));
     expect(onBuy).not.toHaveBeenCalled();
   });
 
-  it('a free row is a sign-up', () => {
-    render(<ScheduleRowButton row={{ title: 'Open day for parents', price: 'Free' }} category="Education" showroomId="s1" themeColor="#1d4ed8" />);
+  it('a free row is a sign-up; a row with no price is an enrolment the school prices', () => {
+    const { rerender } = render(<ScheduleRowButton row={{ title: 'Open day for parents', price: 'Free' }} category="Education" showroomId="s1" themeColor="#1d4ed8" />);
     expect(screen.getByRole('button', { name: 'Sign up' })).toBeInTheDocument();
+    rerender(<ScheduleRowButton row={{ title: 'Conversation club', price: '' }} category="Education" showroomId="s1" themeColor="#1d4ed8" />);
+    expect(screen.getByRole('button', { name: 'Enrol' })).toBeInTheDocument();
   });
 
   it('other categories, and rows that sell a ticket product, keep the older Book button', () => {

@@ -179,7 +179,7 @@ export default function BusinessClasses() {
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">
-                  {!c.active && <Button size="sm" variant="outline" className="rounded-full h-8" onClick={async () => { await updateClass(businessId, c.id, { active: true }); await load(); }}>Show again</Button>}
+                  {!c.active && <Button size="sm" variant="outline" className="rounded-full h-8" onClick={async () => { try { await updateClass(businessId, c.id, { active: true }); await load(); } catch { toast.error('Could not show the class again'); } }}>Show again</Button>}
                   <button type="button" onClick={() => setEditing(c.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${c.name}`}><Pencil className="w-4 h-4" /></button>
                   {c.active && <button type="button" className="rounded-full p-2 hover:bg-secondary" aria-label={`Remove ${c.name}`} onClick={async () => {
                     if (!window.confirm(`Remove "${c.name}"? Classes with enrolments are hidden from your site instead.`)) return;

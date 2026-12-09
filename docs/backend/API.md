@@ -650,27 +650,36 @@ Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointment
 Builder A; `backend/routes/businessClasses.ts`, `backend/lib/classes.ts`, `backend/routes/directOrders.ts`,
 `backend/routes/businessAppointments.ts`, migrate100:
 - `GET /api/businesses/:businessId/classes` (flag `class_enrolment`): upcoming active classes with `seats_left`; the
-  owner also gets `seats_held` and `waiting`. Visitors never see who enrolled or how many wait.
+  owner also gets `capacity`, `seats_held` and `waiting`. Visitors get places left but not the class size, so they
+  cannot work out how many enrolled or wait.
 - `POST|PUT|DELETE /api/businesses/:businessId/classes[/:classId]` (owner) `{ name ≤120, description? ≤1000,
-  starts_on (YYYY-MM-DD, today onwards), schedule_text? ≤200, weeks? 1–104, capacity 1–500, price > 0 or
+  starts_on (YYYY-MM-DD, today onwards; an unchanged date of a class that has started is accepted on PUT), schedule_text? ≤200, weeks? 1–104, capacity 1–500, price > 0 or
   is_free: true, for_children?, active? }`; up to 100 upcoming classes (**409** beyond). Deleting a class
-  that has enrolments hides it instead (`hidden: true`).
-- `POST /api/direct-orders/enrolments` (flag `class_enrolment`, guest) `{ class_id }` or `{ showroom_id, item_title }`
-  (a row of the site's schedule, matched by title), with `buyer_name`, `buyer_phone`, `buyer_email` and the learner
+  that has enrolments hides it instead (`hidden: true`). A new start date or name on PUT moves the open enrolments
+  with it (title, `event_date`, and the waiting-list and unconfirmed holds); the size is checked under the class lock.
+- `POST /api/direct-orders/enrolments` (flag `class_enrolment`, guest) `{ class_id }` or `{ showroom_id, item_title, item_date? }`
+  (a row of the site's schedule, matched by title, and by date when two rows share a title: **404** "Choose the course
+  date" without it; only on Education sites, by the site's or the business's category, not supply shops, otherwise
+  **404**; a row priced "Free" is a sign-up, an empty price is "Price on request"), with `buyer_name`, `buyer_phone`, `buyer_email` and the learner
   (`for_child`, `learner_name ≤60`, `learner_age? ≤20`, `guardian_consent: true` for a child; a class marked for
   children requires a child). A `product_type: 'enrolment'` order at the listed price, held 7 days for the owner to
   confirm; free = confirmed at once. A full class stores it with `waitlisted: true` (no seat held).
 - `POST /api/direct-orders/:id/offer-place` (owner): takes a waiting-list enrolment off the list. **409**
-  `CLASS_FULL` while the class is still full; **409** for anything not on a waiting list.
+  `CLASS_FULL` while the class is still full; **409** `CLASS_CLOSED` once the class has started, is hidden or the
+  waiting-list place lapsed; **409** for anything not on a waiting list. `set-price` on a class enrolment whose 7-day
+  hold lapsed returns **409** `HOLD_LAPSED` (its seat may be taken).
+- `POST /api/direct-orders/link/:token/cancel` and `POST /api/direct-orders/:id/cancel-booking` (buyer) also cancel an
+  enrolment or leave a waiting list, while it is requested, awaiting payment or confirmed and before the class starts.
 - `POST /api/direct-orders/school-application` (flag `school_applications`, guest) `{ showroom_id, program,
-  child_first_name ≤60, child_birth_date (YYYY-MM-DD, under 19), start_term, note? ≤500, guardian_consent: true,
+  child_first_name ≤60, child_birth_date (a real YYYY-MM-DD date, under 19; **422** otherwise), start_term, note? ≤500, guardian_consent: true,
   buyer_* }`: only for a site with a `school_application` section; program and start must match its lists when set.
   A `product_type: 'admission'` order with no price: `set-price` returns **409**, `decline-request` answers "No place
   available", unanswered it closes after 60 days.
 - `POST /api/direct-orders/appointments` takes the learner fields above (flag `learner_details`) and `weeks` 2 to the
   service's `weekly_max_weeks` (flag `weekly_lessons`): every week must be free (**409** `SLOT_TAKEN` names the taken week); one
-  order per week, linked by `series_id`; not with deposits or free services (**422**).
-- Services take `weekly_max_weeks` (2–16, `null` clears). Orders carry `class_id`, `waitlisted`, `learner_name`,
+  order per week, linked by `series_id`; not with deposits or free services (**422**); the last week must be within the
+  90 days bookings open (**422** names how many weeks fit).
+- Services take `weekly_max_weeks` (2–12, `null` clears; the column allows up to 16). Orders carry `class_id`, `waitlisted`, `learner_name`,
   `learner_age`, `learner_birth_date`, `start_term`, `guardian_consent_at` and `series_id`.
 - `GET /api/share-preview/showroom/:slug` adds `courses` (up to 20 upcoming classes, no seat counts) when the site has a Classes
   section.

@@ -526,7 +526,7 @@ function Orders() {
             // A guest buyer has no account to confirm delivery, so the seller completes it.
             // Bookings (Health & Medical audit F-003) use Attended / No-show instead of shipping steps.
             const isBooking = order.product_type === "appointment";
-            const next = isBooking ? undefined : NEXT_STATUS[order.status] ?? (order.status === "delivered" && !order.buyer_id ? "completed" : undefined);
+            const next = isBooking || ["enrolment", "admission"].includes(String(order.product_type)) ? undefined : NEXT_STATUS[order.status] ?? (order.status === "delivered" && !order.buyer_id ? "completed" : undefined);
             const started = isBooking && order.starts_at ? new Date(String(order.starts_at)).getTime() <= Date.now() + 3600_000 : false;
             const isExpanded = !!expanded[order.id];
             const canReturn  = !isSelling && ["completed", "paid"].includes(order.status);
@@ -710,6 +710,13 @@ function Orders() {
                       )}
                       {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported", "confirmed"].includes(order.status) && (
                         <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking")}>Cancel booking</Button>
+                      )}
+
+                      {order.product_type === "enrolment" && !isSelling && ["requested", "awaiting_payment", "confirmed"].includes(order.status)
+                        && (!order.event_date || String(order.event_date).slice(0, 10) >= new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" })) && (
+                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" data-testid="cancel-enrolment" onClick={() => bookingAction(order.id, "cancel-booking")}>
+                          {order.waitlisted ? "Leave the waiting list" : "Cancel enrolment"}
+                        </Button>
                       )}
 
                       {/* Cancel */}

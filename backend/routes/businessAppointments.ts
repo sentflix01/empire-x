@@ -143,7 +143,7 @@ function serviceFields(body: Record<string, unknown>, partial: boolean): Record<
     if (body.weekly_max_weeks === null || body.weekly_max_weeks === '') out.weekly_max_weeks = null;
     else {
       const n = Number(body.weekly_max_weeks);
-      if (!Number.isInteger(n) || n < 2 || n > 16) return { error: 'Weekly booking is for 2 to 16 weeks' };
+      if (!Number.isInteger(n) || n < 2 || n > 12) return { error: 'Weekly booking is for 2 to 12 weeks' };
       out.weekly_max_weeks = n;
     }
   }

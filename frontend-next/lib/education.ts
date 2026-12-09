@@ -8,7 +8,7 @@ import { BUILDER_TEMPLATES } from '@/lib/builderSections';
 export const classPrice = (c: Pick<SchoolClass, 'is_free' | 'price' | 'currency'>) => (c.is_free ? 'Free' : `${Number(c.price ?? 0).toLocaleString()} ${c.currency}`);
 
 /** Shown next to the "for my child" consent box and on the application form. */
-export const GUARDIAN_CONSENT = "I am the child's parent or guardian, and I agree to share their first name and age with this school for this booking.";
+export const GUARDIAN_CONSENT = "I am the child's parent or guardian, and I agree to share the details about my child on this form with this school.";
 
 /** Shops in the Education category sell things; they take no lessons or enrolments. */
 export const EDUCATION_SHOPS = new Set(['School Supply', 'Educational Toys']);

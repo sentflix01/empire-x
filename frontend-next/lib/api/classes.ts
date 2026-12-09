@@ -52,7 +52,7 @@ export interface LearnerFields { for_child?: boolean; learner_name?: string; lea
 
 export interface Contact { buyer_name: string; buyer_phone: string; buyer_email: string; notes?: string }
 
-export type EnrolmentRequest = Contact & LearnerFields & ({ class_id: string } | { showroom_id: string; item_title: string });
+export type EnrolmentRequest = Contact & LearnerFields & ({ class_id: string } | { showroom_id: string; item_title: string; item_date?: string });
 
 export async function enrol(body: EnrolmentRequest): Promise<{ order: Record<string, unknown>; access_token: string; order_url: string; waitlisted: boolean }> {
   const { data } = await client.post('/api/direct-orders/enrolments', body);

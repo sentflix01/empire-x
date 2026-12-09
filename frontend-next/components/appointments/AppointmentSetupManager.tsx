@@ -12,7 +12,7 @@
  * own days (appointment_staff, F-003, StaffManager).
  */
 import React, { useEffect, useState } from 'react';
-import { CalendarClock, Plus, Trash2 } from 'lucide-react';
+import { CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,12 @@ function rulesToWeek(rules: AvailabilityRule[]): DayHours[] | null {
 }
 const EMPTY = { name: '', duration: '30', price: '', capacity: '1', deposit: '', hold: '3', free: false, starts: '', modes: [] as MeetingMode[], weekly: '' };
 /** "09:00, 14:00" → ['09:00', '14:00']; an empty or unreadable list means "any time" (Hospitality audit F-003). */
+/** A saved service as the form's draft, so the owner can change it (start times, meeting choice, weekly lessons included). */
+export const draftFrom = (s: AppointmentService) => ({
+  name: s.name, duration: String(s.duration_minutes), price: s.price ? String(s.price) : '', capacity: String(s.capacity ?? 1),
+  deposit: s.deposit_amount ? String(s.deposit_amount) : '', hold: String(s.deposit_hold_hours ?? 3), free: !!s.is_free,
+  starts: (s.start_times ?? []).join(', '), modes: [...(s.meeting_modes ?? [])] as MeetingMode[], weekly: s.weekly_max_weeks ? String(s.weekly_max_weeks) : '',
+});
 export const parseStartTimes = (text: string): string[] => [...new Set(text.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean)
   .map((t) => (/^\d:\d\d$/.test(t) ? `0${t}` : t)).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
 
@@ -49,6 +55,8 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
   const [week, setWeek] = useState<DayHours[] | null>(null);
   const [parallel, setParallel] = useState('1');
   const [draft, setDraft] = useState(EMPTY);
+  /** The service being edited; null while adding a new one. */
+  const [editing, setEditing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -82,6 +90,38 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
     } catch (err) { setError((err as { error?: string })?.error ?? 'Could not add the service.'); }
     finally { setBusy(false); }
   };
+
+  /**
+   * Saves every field of the form. A field the owner emptied is cleared (null), so start times, meeting
+   * choice, weekly lessons and a deposit can be removed as well as added. A field whose flag is off is not
+   * sent, so its saved value stays.
+   */
+  const saveService = async () => {
+    if (!editing) return;
+    setBusy(true); setError('');
+    try {
+      const starts = parseStartTimes(draft.starts);
+      const s = await updateService(businessId, editing, {
+        name: draft.name.trim(), duration_minutes: Number(draft.duration), capacity: Number(draft.capacity || 1),
+        is_free: draft.free, price: draft.free ? null : draft.price ? Number(draft.price) : null,
+        ...(fixedOn ? { start_times: starts.length ? starts : null } : {}),
+        ...(modesOn ? { meeting_modes: draft.modes.length ? MEETING_MODES.filter((m) => draft.modes.includes(m)) : null } : {}),
+        ...(weeklyOn ? { weekly_max_weeks: draft.weekly && !draft.free ? Number(draft.weekly) : null } : {}),
+        ...(depositsOn ? (draft.deposit && !draft.free ? { deposit_amount: Number(draft.deposit), deposit_hold_hours: Number(draft.hold || 3) } : { deposit_amount: null }) : {}),
+      });
+      setServices((list) => list.map((x) => (x.id === s.id ? s : x)));
+      setEditing(null); setDraft(EMPTY);
+      toast.success(`${s.name} saved`);
+    } catch (err) { setError((err as { error?: string })?.error ?? 'Could not save the service.'); }
+    finally { setBusy(false); }
+  };
+
+  const startEdit = (s: AppointmentService) => {
+    setEditing(s.id); setDraft(draftFrom(s)); setError('');
+    // Bring the form, now holding this service, into view and put the cursor in its name.
+    requestAnimationFrame(() => document.getElementById('svc-name')?.focus());
+  };
+  const cancelEdit = () => { setEditing(null); setDraft(EMPTY); setError(''); };
 
   const showAgain = async (s: AppointmentService) => {
     setBusy(true); setError('');
@@ -135,12 +175,18 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                     <strong>{s.name}</strong> · {s.duration_minutes} min · {s.price ? `${s.price.toLocaleString()} ${s.currency}` : 'price on request'}
                     {s.capacity > 1 ? ` · ${s.capacity} places` : ''}{s.start_times?.length ? ` · starts ${s.start_times.join(', ')}` : ''}{s.meeting_modes?.length ? ` · ${s.meeting_modes.map((m) => MEETING_MODE_LABEL[m].toLowerCase()).join(' or ')}` : ''}{s.weekly_max_weeks ? ` · weekly up to ${s.weekly_max_weeks} weeks` : ''}{s.is_free ? ' · free' : s.deposit_amount ? ` · deposit ${s.deposit_amount.toLocaleString()} ${s.currency}, held ${s.deposit_hold_hours ?? 3} h` : s.price ? ' · paid at the visit' : ''}{!s.active ? ' · hidden' : ''}
                   </span>
+                  {s.active && (
+                    <button type="button" onClick={() => startEdit(s)} disabled={busy} className="text-muted-foreground hover:text-foreground" aria-label={`Edit ${s.name}`} data-testid="svc-edit">
+                      <Pencil className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
                   {s.active
-                    ? <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" /></button>
+                    ? <button type="button" onClick={() => void removeService(s)} disabled={busy} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s.name}`}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>
                     : <button type="button" onClick={() => void showAgain(s)} disabled={busy} className="text-xs text-primary underline-offset-2 hover:underline">Show again</button>}
                 </li>
               ))}
             </ul>
+            {editing && <p className="text-sm font-medium" data-testid="svc-editing">Editing {services.find((x) => x.id === editing)?.name}. Bookings already made keep their time and price.</p>}
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <div className="col-span-2 sm:col-span-1"><Label htmlFor="svc-name">Service</Label><Input id="svc-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="General consultation" maxLength={120} className="mt-1 h-10" /></div>
               <div><Label htmlFor="svc-duration">Minutes</Label><Input id="svc-duration" type="number" min={5} max={480} value={draft.duration} onChange={(e) => setDraft({ ...draft, duration: e.target.value })} className="mt-1 h-10" /></div>
@@ -179,7 +225,7 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                   <Label htmlFor="svc-weekly">Weekly lessons (optional)</Label>
                   <select id="svc-weekly" data-testid="svc-weekly" value={draft.weekly} onChange={(e) => setDraft({ ...draft, weekly: e.target.value })} aria-describedby="svc-weekly-hint" className="mt-1 h-10 rounded-md border border-input bg-background px-2 text-sm sm:w-60">
                     <option value="">One time only</option>
-                    {Array.from({ length: 15 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>Up to {n} weeks</option>)}
+                    {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>Up to {n} weeks</option>)}
                   </select>
                   <p id="svc-weekly-hint" className="mt-1 text-xs text-muted-foreground">Learners can book the same time every week, for example 8 driving or music lessons. Every week must be free. Needs a price and no deposit.</p>
                 </div>
@@ -202,6 +248,13 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
               )}
             </div>
             <div className="flex flex-wrap gap-2">
+              {editing ? (
+                <>
+                  <Button type="button" className="rounded-full" onClick={saveService} disabled={busy || !draft.name.trim()} data-testid="svc-save">Save changes</Button>
+                  <Button type="button" variant="ghost" className="rounded-full" onClick={cancelEdit} disabled={busy}>Cancel</Button>
+                </>
+              ) : (
+              <>
               <Button type="button" variant="outline" className="rounded-full" onClick={addService} disabled={busy || !draft.name.trim()}>
                 <Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a bookable service
               </Button>
@@ -210,6 +263,8 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
                 onClick={() => setDraft({ ...EMPTY, name: 'Table reservation', duration: '90', capacity: '20', free: true })}>
                 Use table booking
               </Button>
+              </>
+              )}
             </div>
             {draft.free && Number(draft.capacity) > 1 && <p className="text-xs text-muted-foreground">&quot;Places per time&quot; is the number of seats: a party of 4 takes 4 of them.</p>}
           </div>

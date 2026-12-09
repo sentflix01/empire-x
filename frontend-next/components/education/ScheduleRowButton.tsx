@@ -32,7 +32,7 @@ export default function ScheduleRowButton({ row, category, showroomId, businessN
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const enrolRow = on && category === 'Education' && !row.product_id && !!row.title?.trim();
-  const free = !row.price?.trim() || /^(free|included)\b/i.test(row.price.trim());
+  const free = /^(free|included)\b/i.test(row.price?.trim() ?? '');
 
   if (!enrolRow) {
     return (

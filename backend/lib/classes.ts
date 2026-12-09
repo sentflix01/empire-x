@@ -17,6 +17,14 @@ export const MAX_CLASSES_PER_BUSINESS = 100;
 /** An unanswered enrolment holds its seat this many days (never past the start date). */
 export const ENROLMENT_HOLD_DAYS = 7;
 
+/** Order title of an enrolment: "<class> · starts Mon 12 Jan 2027" (Addis Ababa date). */
+export function classOrderTitle(name: string, startsOn: string): string {
+  const day = new Date(`${startsOn}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return `${name} · starts ${day}`;
+}
+/** The last minute of a class's start day in Addis Ababa: waiting lists and holds end then. */
+export const classEndOfDay = (startsOn: string) => new Date(`${startsOn}T23:59:00+03:00`);
+
 /** Seats held in a class (open enrolments, not the waiting list). */
 export const SEATS_HELD_SQL = `(SELECT COUNT(*) FROM orders o WHERE o.class_id = c.id AND NOT o.waitlisted AND ${HOLDS_ROOMS_SQL})::int`;
 /** Learners on a class's waiting list. */
@@ -27,7 +35,7 @@ export function publicClass(row: Record<string, unknown>, owner: boolean): Recor
   const held = Number(row.seats_held ?? 0);
   const out: Record<string, unknown> = { ...row, price: row.price === null || row.price === undefined ? null : Number(row.price), seats_left: Math.max(0, capacity - held) };
   // Visitors learn how many seats are left, not how many people enrolled or wait.
-  if (!owner) { delete out.seats_held; delete out.waiting; delete out.sort_order; delete out.created_at; delete out.updated_at; }
+  if (!owner) { for (const k of ['seats_held', 'waiting', 'capacity', 'business_id', 'active', 'sort_order', 'created_at', 'updated_at']) delete out[k]; }
   return out;
 }
 

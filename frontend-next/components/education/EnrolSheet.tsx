@@ -71,7 +71,7 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
     setSending(true); setError('');
     try {
       const res = await enrol({
-        ...(cls ? { class_id: cls.id } : target.kind === 'row' ? { showroom_id: target.showroomId, item_title: target.title } : { class_id: '' }),
+        ...(cls ? { class_id: cls.id } : target.kind === 'row' ? { showroom_id: target.showroomId, item_title: target.title, ...(target.date?.trim() ? { item_date: target.date.trim() } : {}) } : { class_id: '' }),
         ...learnerBody(learner),
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         ...(contact.notes.trim() ? { notes: contact.notes.trim() } : {}),
@@ -132,7 +132,7 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
             </fieldset>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
-              {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : full ? 'Join the waiting list' : free ? 'Sign up' : 'Send enrolment'}
+              {sending ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /><span className="sr-only">Sending</span></> : full ? 'Join the waiting list' : free ? 'Sign up' : 'Send enrolment'}
             </Button>
             <p className="text-xs text-muted-foreground">{free ? 'Free. No account needed.' : 'Nothing is charged now. The school confirms first; NodBusiness never receives your money.'}</p>
           </>

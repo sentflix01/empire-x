@@ -45,7 +45,10 @@ import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCo
 import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '../lib/menuOrders';
 import { isEnabled } from '../lib/featureFlags';
 import { MAX_PEOPLE_PER_BOOKING, departuresFor } from '../lib/tours';
-import { ENROLMENT_HOLD_DAYS } from '../lib/classes';
+import { ENROLMENT_HOLD_DAYS, classOrderTitle } from '../lib/classes';
+import { parseDay } from '../lib/roomAvailability';
+import { EDUCATION_SHOPS } from '../lib/contentRules';
+import { MAX_DAYS_AHEAD as BOOKING_DAYS_AHEAD } from '../lib/slotAvailability';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
 const router = Router();
@@ -1077,6 +1080,14 @@ export const BUDGET_RANGES = ['Under 10,000 ETB', '10,000 – 50,000 ETB', '50,0
 export const APPLICATION_OPEN_DAYS = 30;
 
 type SiteRow = { owner_id: string; business_id: string | null; sections: unknown };
+
+/** A published site of a teaching business: Education by the site's or the business's category, not a supply shop. */
+async function isEducationSite(showroomId: string): Promise<boolean> {
+  const { rows: [r] } = await pool.query(
+    `SELECT s.category, b.business_main_category, b.business_type FROM showrooms s LEFT JOIN businesses b ON b.id = s.business_id WHERE s.id = $1`, [showroomId]);
+  if (!r || EDUCATION_SHOPS.has(String(r.business_type ?? ''))) return false;
+  return r.category === 'Education' || r.business_main_category === 'Education';
+}
 /** A published website and its sections, or null; refuses the owner and hidden businesses. */
 async function publishedSite(req: Request, res: Response, showroomId: string, missing: string): Promise<{ site: SiteRow; sections: Array<Record<string, unknown>> } | null> {
   const { rows } = await pool.query<SiteRow>(`SELECT owner_id, business_id, sections FROM showrooms WHERE id=$1 AND status='published'`, [showroomId]);
@@ -1232,7 +1243,6 @@ export function learnerInput(res: Response, body: Record<string, unknown>, child
   return { learnerName, learnerAge: null, consentAt: null };
 }
 
-const prettyDay = (day: string) => new Date(`${day}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 /** The end of a day in Addis Ababa, when a hold on that day's class lapses. */
 const endOfDay = (day: string) => new Date(`${day}T23:59:00+03:00`);
 const todayAddis = () => new Intl.DateTimeFormat('en-CA', { timeZone: BOOKING_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -1285,7 +1295,7 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
       ownerId = cls.owner_id;
       what = String(cls.name);
       const price = cls.is_free ? null : Number(cls.price);
-      const title = `${cls.name} · starts ${prettyDay(cls.starts_on)}`;
+      const title = classOrderTitle(cls.name, cls.starts_on);
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
@@ -1319,16 +1329,23 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
       const found = await publishedSite(req, res, showroomId, 'This website is not available');
       if (!found) return;
       const { site, sections } = found;
+      // Schedule rows enrol only on Education sites, as the website shows it (review 2026-12-09); elsewhere a row is a shop request.
+      if (!(await isEducationSite(showroomId))) { apiError.notFound(res, 'This website does not take enrolments'); return; }
       const rows = sections.filter((x) => x.type === 'event_schedule').flatMap((x) => (Array.isArray(x.events) ? x.events as Array<Record<string, unknown>> : []));
-      const row = rows.find((r) => typeof r?.title === 'string' && r.title.trim().toLowerCase() === itemTitle!.toLowerCase());
-      if (!row) { apiError.notFound(res, 'This class is no longer listed'); return; }
+      // Two rows may share a title (the same course in January and March): the date tells them apart.
+      const itemDate = text(body.item_date, 80)?.toLowerCase() ?? null;
+      const same = (v: unknown, want: string) => typeof v === 'string' && v.trim().toLowerCase() === want;
+      const titled = rows.filter((r) => same(r?.title, itemTitle!.toLowerCase()));
+      const row = itemDate ? titled.find((r) => same(r?.date, itemDate)) : titled.length === 1 ? titled[0] : undefined;
+      if (!row) { apiError.notFound(res, titled.length > 1 && !itemDate ? 'Choose the course date' : 'This class is no longer listed'); return; }
       const learner = learnerInput(res, body);
       if (!learner) return;
       ownerId = site.owner_id;
       what = String(row.title).trim();
       const priceText = typeof row.price === 'string' ? row.price.trim().slice(0, 60) : '';
-      const free = !priceText || /^free\b/i.test(priceText) || /^included\b/i.test(priceText);
-      const amount = free ? null : listedAmount(priceText);
+      // Only "Free" (or "Included") is a sign-up; an empty price is on request and the owner prices it.
+      const free = /^(free|included)\b/i.test(priceText);
+      const amount = free || !priceText ? null : listedAmount(priceText);
       const dateText = typeof row.date === 'string' && row.date.trim() ? ` · ${row.date.trim().slice(0, 80)}` : '';
       const { rows: inserted } = await pool.query(
         `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
@@ -1336,7 +1353,7 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
                              learner_name, learner_age, guardian_consent_at)
          VALUES ($1,$2,$3,$4,$5,'enrolment',1,$6,$7,'ETB',$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
-        [site.owner_id, site.business_id, showroomId, `${what}${dateText}`, priceText || 'Free', amount, amount ?? 0,
+        [site.owner_id, site.business_id, showroomId, `${what}${dateText}`, priceText || 'Price on request', amount, amount ?? 0,
           req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes,
           free ? 'confirmed' : 'requested', hashToken(token), free ? null : new Date(Date.now() + ENROLMENT_HOLD_DAYS * 86_400_000),
           learner.learnerName, learner.learnerAge, learner.consentAt],
@@ -1380,7 +1397,11 @@ router.post('/:id/offer-place', requireAuth, async (req: Request, res: Response)
     try {
       await client.query('BEGIN');
       const { rows: [cls] } = await client.query(
-        `SELECT id, capacity, is_free, to_char(starts_on, 'YYYY-MM-DD') AS starts_on FROM classes WHERE id = $1 FOR UPDATE`, [o.class_id]);
+        `SELECT id, capacity, is_free, active, to_char(starts_on, 'YYYY-MM-DD') AS starts_on FROM classes WHERE id = $1 FOR UPDATE`, [o.class_id]);
+      // A class that started, was hidden, or a waiting-list place that already lapsed cannot be offered (review 2026-12-09).
+      if (!cls || !cls.active || cls.starts_on < todayAddis() || (o.payment_expires_at && new Date(String(o.payment_expires_at)).getTime() <= Date.now())) {
+        await client.query('ROLLBACK'); res.status(409).json({ error: 'This class has started or closed, so the place cannot be offered.', code: 'CLASS_CLOSED' }); return;
+      }
       const { rows: [held] } = await client.query(
         `SELECT COUNT(*)::int AS n FROM orders o WHERE o.class_id = $1 AND NOT o.waitlisted AND ${HOLDS_ROOMS_SQL}`, [o.class_id]);
       if (!cls || held.n >= cls.capacity) { await client.query('ROLLBACK'); res.status(409).json({ error: 'The class is still full. Make it bigger, or wait for a seat to free up.', code: 'CLASS_FULL' }); return; }
@@ -1416,7 +1437,8 @@ router.post('/school-application', guestLimiter, optionalAuth, async (req: Reque
   const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
   const program = text(body.program, 120);
   const childName = text(body.child_first_name, 60);
-  const birth = typeof body.child_birth_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.child_birth_date) ? body.child_birth_date : '';
+  // parseDay refuses impossible dates such as 2020-02-31, which Date() would roll over (review 2026-12-09).
+  const birth = parseDay(body.child_birth_date) ?? '';
   const term = text(body.start_term, 60);
   const note = body.note === undefined ? null : text(body.note, 500);
   if (!showroomId) { apiError.validationError(res, 'Apply from the website'); return; }
@@ -1633,6 +1655,14 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
       if (!weeklyOn || !service.weekly_max_weeks) { apiError.validationError(res, 'This service is booked one time at a time'); return; }
       if (!Number.isInteger(weeks) || weeks < 2 || weeks > service.weekly_max_weeks) { apiError.validationError(res, `Choose 2 to ${service.weekly_max_weeks} weeks`); return; }
       if (terms.deposit || price === null) { apiError.validationError(res, 'Weekly booking is not available for this service; book one time'); return; }
+      // Bookings open up to BOOKING_DAYS_AHEAD days ahead, so the last week must fall inside it (review 2026-12-09).
+      const addis = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: BOOKING_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+      const daysAhead = Math.round((Date.parse(`${addis(startsAt)}T00:00:00Z`) - Date.parse(`${todayAddis()}T00:00:00Z`)) / 86_400_000);
+      const fit = Math.floor((BOOKING_DAYS_AHEAD - daysAhead) / 7) + 1;
+      if (weeks > fit) {
+        apiError.validationError(res, fit >= 2 ? `Bookings open up to ${BOOKING_DAYS_AHEAD} days ahead: from this date choose up to ${fit} weeks` : `Bookings open up to ${BOOKING_DAYS_AHEAD} days ahead: choose an earlier date for weekly lessons`);
+        return;
+      }
     }
     const starts = Array.from({ length: weeks }, (_, k) => new Date(startsAt.getTime() + k * 7 * 86_400_000));
     const seriesId = weeks > 1 ? crypto.randomUUID() : null;
@@ -1735,6 +1765,7 @@ const CANCELLABLE = ['requested', 'awaiting_payment', 'payment_reported', 'confi
 
 /** The buyer cancels a booking that has not started (and is not yet paid). */
 async function cancelAppointment(res: Response, order: Record<string, unknown>): Promise<void> {
+  if (order.product_type === 'enrolment') { await cancelEnrolment(res, order); return; }
   if (order.product_type !== 'appointment') { res.status(409).json({ error: 'Only a booking can be cancelled here' }); return; }
   if (!CANCELLABLE.includes(String(order.status)) || new Date(String(order.starts_at)).getTime() <= Date.now()) {
     res.status(409).json({ error: 'This booking can no longer be cancelled here. Contact the business.' }); return;
@@ -1746,6 +1777,25 @@ async function cancelAppointment(res: Response, order: Record<string, unknown>):
   if (!rows.length) { res.status(409).json({ error: 'Booking changed; refresh and try again' }); return; }
   res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
   void notifyUser(String(order.seller_id), `Booking cancelled: ${String(order.product_title)}`, `${String(order.buyer_name || 'The customer')} cancelled.`, '/orders');
+}
+
+/**
+ * The learner (or parent) cancels an enrolment, or leaves a waiting list, before the class starts and before
+ * anything is paid; the seat is free again (review 2026-12-09).
+ */
+async function cancelEnrolment(res: Response, order: Record<string, unknown>): Promise<void> {
+  const started = typeof order.event_date === 'string' && order.event_date < todayAddis();
+  if (!['requested', 'awaiting_payment', 'confirmed'].includes(String(order.status)) || started) {
+    res.status(409).json({ error: 'This enrolment can no longer be cancelled here. Contact the school.' }); return;
+  }
+  const { rows } = await pool.query(
+    `UPDATE orders SET status='cancelled', updated_at=NOW() WHERE id=$1 AND status = ANY($2) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+    [order.id, ['requested', 'awaiting_payment', 'confirmed']],
+  );
+  if (!rows.length) { res.status(409).json({ error: 'Enrolment changed; refresh and try again' }); return; }
+  res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
+  const what = order.waitlisted ? 'left the waiting list' : 'cancelled the enrolment';
+  void notifyUser(String(order.seller_id), `Enrolment cancelled: ${String(order.product_title)}`, `${String(order.buyer_name || 'The learner')} ${what}.`, '/orders');
 }
 
 router.post('/link/:token/cancel', reportLimiter, async (req: Request, res: Response) => {
@@ -1831,6 +1881,11 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
       void notifyUser(order.buyer_id as string | null, `Price confirmed: ${String(order.product_title)}`, `The business confirmed ${total}. ${how}`, '/orders');
       void emailBuyer(order, `Price confirmed: ${String(order.product_title)}`, `<p>The business confirmed your booking for ${escapeHtml(order.product_title)} at <strong>${escapeHtml(total)}</strong>. ${escapeHtml(how)}</p>`);
       return;
+    }
+    if (access.order.product_type === 'enrolment' && access.order.class_id) {
+      // A lapsed enrolment no longer holds its seat, so someone else may have it (review 2026-12-09).
+      const lapsed = access.order.payment_expires_at && new Date(String(access.order.payment_expires_at)).getTime() <= Date.now();
+      if (lapsed) { res.status(409).json({ error: 'This enrolment was not confirmed in time and no longer holds a seat. Ask the learner to enrol again.', code: 'HOLD_LAPSED' }); return; }
     }
     const details = await sellerPaymentDetails(access.order.business_id as string | null);
     if (!(details.payment_accounts as unknown[]).length) {
@@ -1957,7 +2012,7 @@ export async function expireStaleDirectOrders(): Promise<number> {
         void emailBuyer(order, `Waiting list closed: ${String(order.product_title)}`, `<p>${escapeHtml(String(order.product_title))} has started and no place came free. Nothing was charged.</p>`);
         continue;
       }
-      void notifyUser(String(order.seller_id), `Enrolment closed: ${String(order.product_title)}`, 'It was not confirmed in time, so the seat is free again.', '/orders');
+      void notifyUser(String(order.seller_id), `Enrolment closed: ${String(order.product_title)}`, order.class_id ? 'It was not confirmed in time, so the seat is free again.' : 'It was not confirmed in time.', '/orders');
       void notifyUser(order.buyer_id as string | null, `Enrolment closed: ${String(order.product_title)}`, 'The school did not confirm it in time. Nothing was charged.', '/orders');
       void emailBuyer(order, `Enrolment closed: ${String(order.product_title)}`, `<p>Your enrolment in ${escapeHtml(String(order.product_title))} was closed because the school did not confirm it in time. Nothing was charged; you can enrol again.</p>`);
       continue;
