@@ -3,7 +3,7 @@
 > Step-by-step response procedures for common incidents.
 > The goal is consistent, calm, fast recovery — not heroics.
 > When something goes wrong, open this document first.
-> **Last updated:** 2026-12-05 (rewritten for the deployed stack)
+> **Last updated:** 2026-12-09 (rewritten for the deployed stack)
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase (PostgreSQL + Storage) ·
 > Upstash Redis (optional) · UptimeRobot + Sentry + Render/Vercel logs
 > (see [DEPLOYMENT.md](DEPLOYMENT.md) and [MONITORING.md](MONITORING.md))
@@ -12,7 +12,7 @@
 > Cloudflare Pages + R2 plan that was never deployed. Those steps were removed.
 
 In the commands below, `$API_URL` is the production backend URL on Render
-(Render → backend service → URL; also in [DEPLOYMENT.md](DEPLOYMENT.md#health-check)).
+(Render → backend service → URL; also in [DEPLOYMENT.md](DEPLOYMENT.md#8-health-check)).
 There is no `api.nodbusiness.app` host.
 
 ---
@@ -68,14 +68,13 @@ If it then answers, check that the cron-job.org keep-alive is still running (MON
 | Bad deploy | Logs show `SyntaxError`, `Cannot find module`, or the deploy failed | Roll back (Step 4) |
 | Database connection refused | Logs show `ECONNREFUSED` or connection errors; `/health` database not `connected` | Runbook 2 |
 | Out of memory | Logs show `JavaScript heap out of memory` or Render restarts the instance | Roll back if new; otherwise investigate the leak; consider a larger Render instance |
-| Environment variable missing | Logs show `Missing required env vars` | Render → Environment → add it → save (triggers a redeploy) |
+| Environment variable missing | Logs show `Missing required env vars` | Render → Environment → add it → **Save and deploy** |
 | Render incident | status.render.com shows an incident | Wait; post a status update (Step 5) |
 
 **Step 4 — Roll back**
-```text
-Render → backend service → Deploys → last known-good deploy → three-dot menu → Redeploy (~60 s)
-or: git revert <bad commit> && git push origin main   (re-runs the full pipeline)
-```
+Follow [DEPLOYMENT.md § 5 Rollback](DEPLOYMENT.md#5-rollback): Render → **Rollback**
+to the last good deploy (~60 s, free plan keeps the two previous deploys), then a revert
+PR with an expedited review. Never push to `main` directly.
 The deploy workflow only sends a Telegram alert when the post-deploy health check fails
 (`.github/workflows/deploy.yml`); it does **not** roll back automatically.
 
