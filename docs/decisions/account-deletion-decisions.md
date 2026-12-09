@@ -2,6 +2,8 @@
 
 **Decided:** 2026-10-15 by the product owner. **Implemented in:** `backend/lib/accountData.ts`, `backend/routes/auth.ts` (`GET /api/auth/me/export`, `DELETE /api/auth/me`), `backend/db/migrate54.js`, `frontend-next/views/PrivacyAndSecurity.tsx`.
 
+Last reviewed: 2026-12-09
+
 ## Context
 
 The Service Agreement promises users the right to delete their account and export their data. The Settings buttons existed, but `DELETE /api/auth/me` did not exist and "Export" returned only the account row.
@@ -26,6 +28,7 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 - The request must include `confirm: "DELETE"`. Accounts with a password must also send it; Google-only accounts confirm by typing only.
 - Refused while the wallet balance is above zero (`WALLET_BALANCE`) or any order as buyer or seller is not `completed`, `cancelled`, `refunded` or `payment_failed` (`OPEN_ORDERS`).
 - The last admin cannot be deleted. Demo accounts are refused (they expire with their session).
+- **Admin delete** (`DELETE /api/admin/users/:id`) keeps the same blocks. Since 2026-12-09 (DECISIONS 2026-12-09 App batch, decision 7) an admin may override an `OPEN_ORDERS` block, with `override: true` and a reason of at least 20 characters, only when the wallet balance is zero and every open order is unpaid: `requested`, `awaiting_payment`, or `expired` with no reported payment. The override cancels the `requested` and `awaiting_payment` orders in the same transaction, releases their reserved stock, tells the other party (in-app; guest buyers by email) and writes the audit action `user.delete.override` with the reason and the cancelled order ids. Any other open order (`pending`, `payment_reported`, `paid`, `confirmed`, `processing`, `shipped`, `delivered`, `disputed`, returns, or `expired` after a reported payment) and any wallet balance still block. Code: `backend/lib/adminDeletionOverride.ts`.
 - After deletion the user cache is invalidated, sessions are revoked (when Redis is available), sockets are disconnected and the refresh cookie is cleared. The banned flag makes the auth middleware reject any token still held.
 
 ## Export

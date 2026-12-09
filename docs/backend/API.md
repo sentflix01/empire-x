@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-09
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -159,6 +159,17 @@ messages sent, seller data, partnerships and wallet ledger.
 keeps financial records (see `docs/decisions/account-deletion-decisions.md`).
 Errors: 422 without the confirmation or with a wrong password, 403 demo account,
 409 `WALLET_BALANCE` / `OPEN_ORDERS` / last admin.
+
+### DELETE /api/admin/users/:id
+Admin "delete user": anonymizes the account like `DELETE /api/auth/me`. Body
+`{ reason?, override? }`. A 409 `OPEN_ORDERS` / `WALLET_BALANCE` also returns
+`overridable` and `open_orders: [{ id, status, role, unpaid }]`. When
+`overridable` is true (wallet empty, every open order unpaid), resending with
+`override: true` and a `reason` of at least 20 characters cancels the unpaid
+orders (stock released), deletes the account and answers
+`{ success: true, cancelled_order_ids }`; a shorter reason gives 400
+`OVERRIDE_REASON_REQUIRED`. Audit: `user.delete` or `user.delete.override`.
+See `docs/decisions/account-deletion-decisions.md`.
 
 ### POST /api/auth/forgot-password
 Request password reset email. Always returns success (prevents user enumeration).

@@ -9,6 +9,8 @@ import { personProfileJoin } from '../lib/personProfile';
 import { auditLog } from '../lib/auditLogger';
 import { approveDeletionRequest, rejectDeletionRequest, businessActivity, DeletionReviewError } from '../lib/businessDeletion';
 import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
+import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
+import { sendCustomEmail } from '../utils/mailer';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { revokeAllSessions } from '../lib/authSecurityStore';
 import { banAccountRow, cleanReason, endBannedSessions, removeContent } from '../lib/moderation';
@@ -124,12 +126,30 @@ router.put('/users/:id/role', async (req: Request, res: Response) => {
  * Admin "delete user" anonymizes the account exactly like "Delete my account"
  * (DELETE /api/auth/me, lib/accountData.ts): orders, payments and the wallet
  * ledger stay for the other party, personal content and files go (NB-004).
+ *
+ * Body: { reason?, override? }. Open orders or a wallet balance block it (409
+ * OPEN_ORDERS / WALLET_BALANCE). DECISIONS 2026-12-09 App batch, decision 7:
+ * when the wallet is empty and every open order is unpaid
+ * (lib/adminDeletionOverride.ts), the 409 says `overridable: true` and lists
+ * the orders; the admin may resend with `override: true` and a reason of at
+ * least OVERRIDE_REASON_MIN characters. The unpaid orders are cancelled (stock
+ * released) in the same transaction; audit action `user.delete.override`
+ * records the reason and the cancelled order ids.
  */
 router.delete('/users/:id', async (req: Request, res: Response) => {
   const userId = req.params.id;
   if (userId === req.user!.id) { res.status(400).json({ error: 'Cannot delete your own account' }); return; }
-  const reason = cleanReason((req.body as Record<string, unknown> | undefined)?.reason);
+  const body = (req.body as Record<string, unknown> | undefined) ?? {};
+  const reason = cleanReason(body.reason);
+  const override = body.override === true;
+  if (override && (reason?.length ?? 0) < OVERRIDE_REASON_MIN) {
+    res.status(400).json({ error: `Give a reason of at least ${OVERRIDE_REASON_MIN} characters to override the block.`, code: 'OVERRIDE_REASON_REQUIRED' });
+    return;
+  }
   let fileRefs: string[] = [];
+  let overrideUsed = false;
+  let cancelledOrderIds: string[] = [];
+  let guestEmails: string[] = [];
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -141,7 +161,24 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
       await client.query('ROLLBACK'); res.status(400).json({ error: 'Cannot delete the last admin account' }); return;
     }
     const block = await deletionBlocker(userId, client);
-    if (block) { await client.query('ROLLBACK'); res.status(409).json({ error: block.message, code: block.code }); return; }
+    if (block) {
+      const plan = await planDeletionOverride(client, userId);
+      if (!override || !plan.overridable) {
+        await client.query('ROLLBACK');
+        res.status(409).json({
+          error: block.message,
+          code: block.code,
+          overridable: plan.overridable,
+          open_orders: plan.openOrders.map(({ id, status, role, unpaid }) => ({ id, status, role, unpaid })),
+        });
+        return;
+      }
+      overrideUsed = true;
+      cancelledOrderIds = await cancelUnpaidOrdersForOverride(client, userId, plan);
+      guestEmails = plan.toCancel
+        .filter((o) => o.role === 'seller' && !o.buyer_id && o.buyer_email && cancelledOrderIds.includes(o.id))
+        .map((o) => o.buyer_email as string);
+    }
     fileRefs = await anonymizeAccount(client, userId);
     await client.query('COMMIT');
   } catch (err) {
@@ -158,8 +195,20 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   // Files go only after the database change committed (same as self-delete).
   const files = await deleteStoredFiles(fileRefs);
   if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files could not be deleted');
-  await auditLog({ ...actor(req), action: 'user.delete', entity_type: 'user', entity_id: userId, metadata: { reason, files } });
-  res.json({ success: true });
+  for (const email of new Set(guestEmails)) {
+    void sendCustomEmail(email, 'Your Nodbusiness order was cancelled',
+      '<p>An order you placed was cancelled because the seller\'s account was closed. Nothing was paid on it, so there is nothing to refund.</p>')
+      .catch(() => undefined);
+  }
+  if (overrideUsed) {
+    await auditLog({
+      ...actor(req), action: 'user.delete.override', entity_type: 'user', entity_id: userId,
+      metadata: { reason, files, cancelled_order_ids: cancelledOrderIds },
+    });
+  } else {
+    await auditLog({ ...actor(req), action: 'user.delete', entity_type: 'user', entity_id: userId, metadata: { reason, files } });
+  }
+  res.json({ success: true, cancelled_order_ids: cancelledOrderIds });
 });
 
 router.post('/users/:id/ban', async (req: Request, res: Response) => {
