@@ -1462,7 +1462,7 @@ items in the open list until confirmed.
 
 ### 2026-12-09 — Generated documentation: what to keep (docs/log-report, docs/Production, docs-sync)
 
-- **Status:** Proposed (owner to confirm). Audit NB-143, NB-144, NB-145, NB-146. Nothing has been deleted or moved.
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all", recommended option C). Earlier status: Proposed.
 - **Proposed by:** agent, after research, under the owner's standing instructions of 2026-12-09
 - **Context (measured 2026-12-09):**
   - `docs/log-report/` has 862 pages, one per commit, that restate `git show --stat` and the first lines of the message. 179 of the index rows are merge commits that duplicate their branch commits. The newest report covers commit `34e9490a1` (2026-11-24). The 91 commits on `main` after it (69 without merges) have none.
@@ -1508,7 +1508,7 @@ items in the open list until confirmed.
 
 ### 2026-12-09 — Business-confidential documents (investor, patent, people, finance) in the code repository
 
-- **Status:** Proposed (owner to confirm). Audit NB-142, NB-188, NB-293. Nothing has been deleted or moved.
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all", option C). The folders are removed only after the owner confirms the export to private storage. Earlier status: Proposed.
 - **Proposed by:** agent, after research, under the owner's standing instructions of 2026-12-09
 - **Context:**
   - The repository holds four business-confidential folders:
@@ -1562,7 +1562,7 @@ items in the open list until confirmed.
 
 ### 2026-12-09 — One environment reference, checked in CI; one deploy-and-rollback procedure
 
-- **Status:** Proposed (owner to confirm)
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all"). Earlier status: Proposed.
 - **Decision owner:** Project owner (proposed by the operations-docs agent)
 - **Problem:** environment variables were documented in four places and the deploy procedure in three; the copies disagreed (audit NB-158, NB-159, NB-168). Rollback steps told people to `git revert … && git push origin main` or push an empty commit (NB-099), which bypasses review and, for a docs-only or empty commit, does not even start CI. The GitHub `DATABASE_URL` secret was described as both the 6543 transaction pooler and the direct 5432 host (NB-016).
 - **Proposal:**
@@ -1577,7 +1577,7 @@ items in the open list until confirmed.
 
 ### 2026-12-09 — Storage backup: daily copy of Supabase Storage to the private R2 bucket
 
-- **Status:** Proposed (owner to confirm) — implemented **off by default**
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all"); stays off until the owner adds its GitHub secrets. Earlier status: Proposed.
 - **Decision owner:** Project owner (proposed by the operations-docs agent)
 - **Problem:** Supabase database backups do not include Storage objects, and the free plan has no restorable database backups at all. Identity documents, receipts and every uploaded image had no backup (audit NB-017, High); the docs claimed otherwise.
 - **Proposal:** `backend/scripts/backup-storage.js` run daily by `.github/workflows/storage-backup.yml`. It copies new or changed objects of `SUPABASE_BUCKET`, `PRIVATE_SUPABASE_BUCKET` and `RECEIPTS_SUPABASE_BUCKET` to `storage/<bucket>/` in the existing private backup bucket (`BACKUP_R2_BUCKET_NAME`). Files deleted in Supabase are moved to `storage-deleted/<date>/` and purged after `BACKUP_RETENTION_DAYS` (14), matching the database dumps: a mistaken delete is recoverable for two weeks, and erased personal data (GDPR Art. 17, Ethiopian Personal Data Protection Proclamation No. 1321/2024) leaves the backup within the same bounded window. It refuses to soft-delete more than half of a bucket's copies in one run. Without its secrets the workflow only warns. Cloudflare R2's free tier (10 GB-month) covers the current data.
@@ -1587,7 +1587,7 @@ items in the open list until confirmed.
 
 ### 2026-12-09 — Staging email uses a real free provider
 
-- **Status:** Proposed (owner to confirm)
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all"). Earlier status: Proposed.
 - **Decision owner:** Project owner (proposed by the operations-docs agent)
 - **Problem:** the staging guide said to leave email unset so messages are logged; with `NODE_ENV=production` the mailer refuses to log and sign-up fails (audit NB-019).
 - **Proposal:** staging keeps `NODE_ENV=production` and sends through a separate Gmail account with an App Password (free, any test inbox, same transport as production). Alternatives documented in `docs/operations/STAGING_PREVIEWS.md` § Email on staging: an email-capture sandbox (Mailtrap free: about 50 test emails a month, https://mailtrap.io/pricing/) or Resend with a verified domain.
@@ -1646,3 +1646,22 @@ items in the open list until confirmed.
 - **Options rejected:** lychee (`lycheeverse/lychee-action`, `--offline --include-fragments`): free and mature, but a third-party binary to pin and update, and one more tool whose anchor rules would need checking against GitHub's; markdown-link-check: fetches external URLs by default (flaky, slow); no check (the count rose to 155 before the last manual sweep).
 - **Sources:** lychee: https://github.com/lycheeverse/lychee ; GitHub heading anchors: https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#section-links ; Write the Docs, "Docs as code" testing: https://www.writethedocs.org/guide/docs-as-code/
 - **How to reverse:** delete the `docs-links` job from `ci.yml` and `scripts/check-md-links.mjs`; or swap the step for `lycheeverse/lychee-action` pinned to a commit SHA with `args: --offline --include-fragments --no-progress '**/*.md'`.
+
+### 2026-12-09 — App batch: age 18+, child safety, appeals, location grid, private chat photos, evidence retention
+
+- **Status:** Accepted (owner, 9 Dec 2026, answering the researched brief: "18+, date of birth", "1 km grid", "Keep 180 days", "Accept all"). Implementation in progress; each part updates this entry's code and test list.
+- **Decision owner:** Project owner
+- **Research:** agent brief of 9 Dec 2026 (law: Revised Family Code Art. 215 majority at 18; Personal Data Protection Proclamation No. 1321/2024 treats under-16s as minors, counsel to confirm (NB-030); Computer Crime Proclamation 958/2016 duty to notify the security agency and police; Consumer Protection Proclamation 813/2013 on misleading advertising; DSA Art. 17 and 20 as the benchmark for statements of reasons and appeals. Platforms compared: Facebook Marketplace, Instagram, Telegram, WhatsApp, Jiji, Etsy, Discord, Tinder and Bumble).
+- **Decision:**
+  1. **Minimum age 18, date of birth at signup** for email and Google sign-up, checked on the server. Store only the birth year, the time the age was confirmed and the Terms version accepted; never the full date. Existing accounts confirm at their next sign-in before they can continue.
+  2. **Child-safety reports:** new report reasons `child_safety` and `underage`, at the top of the queue. A report instantly alerts every admin through the free channels already in the code (Telegram, email fallback) without any of the content in the alert. The reported item is hidden until reviewed and its evidence kept for 1 year. Admins report to the Ethiopian police and security agency by hand; NCMEC reporting is voluntary (not built). CSAM hash matching is a later item (Cloudflare's free tool needs media served through a Cloudflare-proxied domain).
+  3. **Appeals:** an in-app appeal against a moderation decision, one per decision, within 180 days, reviewed by a different admin than the one who decided. Banned users appeal from a signed-out `/appeal` page using a code sent to their email. Outcomes: upheld or reversed (reversal restores content or lifts the ban). Both sides are notified. Replaces the email-only appeal route proposed in the legal-texts entry.
+  4. **Location privacy:** snap both the viewer and the target to a ~1 km grid before any distance calculation, radius filter or sort; minimum radius 1 km in 0.5 km steps; no random jitter. Replaces two bullets of the 2026-11-12 decision ("radius filter and nearest-first use the exact distance" and the accepted known limit); its core rule stays (no coordinates or pins for people, distance rounded up to 0.5 km).
+  5. **Private chat photos:** new chat photos go to the private bucket and are served through links signed on read, valid 1 hour (60 seconds in moderator views). A one-off script moves existing public chat photos. Requires `PRIVATE_SUPABASE_BUCKET` in every environment.
+  6. **Webhooks and API keys:** removed from the paid feature lists and shown as "Coming soon, not included yet"; their create screens are off behind a flag until built. Also fix "Everything in Pro" on the Pro plan to "Everything in Premium".
+  7. **Admin delete:** keeps the open-orders and wallet block; an admin may override with a reason only when the user's open orders are unpaid and the wallet is empty. Audit-logged.
+  8. **Removed content and evidence:** moderator-removed content is purged 180 days after the decision or when an appeal closes, whichever is later; an evidence hold (child safety: 1 year) overrides this. Account deletion keeps removed, reported or held content until that purge and erases everything else at once. Changes the 2026-10-15 account-deletion decision accordingly.
+  9. **Guest checkout:** guests may send an `Idempotency-Key` of at least 32 characters, scoped to guest orders, valid 24 hours. The order link token for a direct order is derived from the key with a server secret, so a repeated request returns the link without storing anything new.
+  10. **Stale-backup alerts:** a backup older than 50 hours, or missing, sends a Telegram alert to every admin who linked Telegram, at most once a day, with email as the fallback.
+- **Consequences:** the community guidelines, terms, privacy notice and moderation ops docs are updated to describe what is built (appeals and the retention periods above).
+- **How to reverse:** each part is behind its own code path and migration; reversing a part means a new migration and a change to this entry. Purged data cannot be restored.
