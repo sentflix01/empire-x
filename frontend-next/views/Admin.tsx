@@ -767,8 +767,8 @@ function Admin() {
                         {p.author_name} · {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })} · {p.like_count} likes
                       </p>
                     </div>
-                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => deletePost(p.id)}>
-                      <Trash2 className="w-3 h-3" />
+                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => deletePost(p.id)} aria-label="Delete post">
+                      <Trash2 className="w-3 h-3" aria-hidden="true" />
                     </Button>
                   </div>
                 ))}
@@ -785,8 +785,8 @@ function Admin() {
                       <p className="text-sm font-medium truncate">{p.title}</p>
                       <p className="text-[11px] text-muted-foreground">{p.price?.toLocaleString()} {p.currency} · <span className={p.status === 'active' ? 'text-success' : 'text-muted-foreground'}>{p.status}</span></p>
                     </div>
-                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => deleteProduct(p.id)}>
-                      <Trash2 className="w-3 h-3" />
+                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => deleteProduct(p.id)} aria-label={`Delete product ${p.title ?? ''}`.trim()}>
+                      <Trash2 className="w-3 h-3" aria-hidden="true" />
                     </Button>
                   </div>
                 ))}

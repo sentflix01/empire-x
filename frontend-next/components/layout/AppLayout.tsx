@@ -518,8 +518,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     className="w-full pl-9 pr-10 bg-background border border-border rounded-full h-9 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 shadow-md transition-all"
                     onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
                   />
-                  <button type="button" onClick={() => setSearchOpen(false)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                    <X className="w-4 h-4" />
+                  <button type="button" onClick={() => setSearchOpen(false)} aria-label={t('shell.closeSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </form>
               </div>
@@ -552,8 +552,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       className="w-full pl-9 pr-4 h-10 bg-secondary border border-border rounded-full text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all" />
                   </div>
                 </form>
-                <button onClick={() => setSearchOpen(false)} className="p-2 rounded-full hover:bg-secondary transition-colors shrink-0 text-foreground">
-                  <X className="w-5 h-5" />
+                <button onClick={() => setSearchOpen(false)} aria-label={t('shell.closeSearch')} className="p-2 rounded-full hover:bg-secondary transition-colors shrink-0 text-foreground">
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
             )}

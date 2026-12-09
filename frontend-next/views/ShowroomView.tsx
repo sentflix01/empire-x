@@ -87,8 +87,8 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
             <h2 className="font-display text-base font-bold">Send a request</h2>
             <p className="text-xs text-muted-foreground mt-0.5">{serviceName} · {businessName}</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-secondary transition-colors">
-            <X className="w-4 h-4" />
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full hover:bg-secondary transition-colors">
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

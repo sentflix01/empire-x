@@ -952,7 +952,8 @@
     "target": "Target:",
     "removeAlert": "Price alert removed",
     "removeAlertFailed": "Failed to remove alert",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "removeAlertFor": "Remove price alert for {{title}}"
   },
   "search": {
     "title": "Search",
@@ -1086,7 +1087,8 @@
     "apply": "Apply Coupon",
     "applyCoupon": "Apply",
     "invalidCoupon": "Invalid coupon code",
-    "couponApplied": "Coupon applied!"
+    "couponApplied": "Coupon applied!",
+    "deleteCoupon": "Delete coupon {{code}}"
   },
   "nearby": {
     "title": "Nearby",
@@ -1275,7 +1277,8 @@
     "samplesReady": "{{count}} samples ready",
     "samplesReady_one": "{{count}} sample ready",
     "samplesReady_other": "{{count}} samples ready",
-    "selected": "Selected"
+    "selected": "Selected",
+    "clearSearch": "Clear search"
   },
   "promo": {
     "play": "Play animation",
@@ -1548,7 +1551,8 @@
     "unreadMessages": "unread messages",
     "items": "items",
     "socialFeed": "Social Feed",
-    "businessFeed": "Business Feed"
+    "businessFeed": "Business Feed",
+    "closeSearch": "Close search"
   },
   "postMenu": {
     "policyEveryone": "Everyone",

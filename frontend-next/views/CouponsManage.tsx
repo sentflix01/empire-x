@@ -238,8 +238,8 @@ function CouponsManage() {
                         {c.expires_at && <span>Expires: {fromNow(c.expires_at)}</span>}
                       </div>
                     </div>
-                    <button onClick={() => handleDelete(c.id)} className="p-2 rounded-full hover:bg-destructive-subtle hover:text-destructive text-muted-foreground transition-colors ml-2">
-                      <Trash2 className="w-4 h-4" />
+                    <button onClick={() => handleDelete(c.id)} aria-label={t('coupons.deleteCoupon', { code: c.code })} className="p-2 rounded-full hover:bg-destructive-subtle hover:text-destructive text-muted-foreground transition-colors ml-2">
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button onClick={() => handleToggle(c.id)}
                       className={`p-2 rounded-full transition-colors ml-1 ${c.is_active ? 'text-success hover:bg-success-subtle' : 'text-muted-foreground hover:bg-secondary'}`}

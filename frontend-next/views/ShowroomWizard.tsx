@@ -499,8 +499,8 @@ function ShowroomWizard() {
                     className="w-full rounded-full border border-transparent bg-secondary py-2.5 pl-10 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                   {search && (
-                    <button type="button" onClick={() => setSearch("")} className="absolute right-3.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-muted-foreground/20">
-                      <X className="h-3 w-3 text-muted-foreground" />
+                    <button type="button" onClick={() => setSearch("")} aria-label={t("showroomWizard.clearSearch")} className="absolute right-3.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-muted-foreground/20">
+                      <X className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
                     </button>
                   )}
                 </div>
