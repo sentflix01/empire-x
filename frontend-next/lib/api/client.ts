@@ -211,8 +211,35 @@ const client = axios.create({
   withCredentials: true, // send HttpOnly refresh_token cookie on every request
 });
 
-// Attach access token from memory on every request
-client.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+// Seconds left before the in-memory access token expires (null: unknown).
+// Reads only the JWT's public `exp` claim; nothing is verified or stored.
+function secondsUntilExpiry(token: string): number | null {
+  try {
+    const part = token.split('.')[1];
+    if (!part) return null;
+    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+    const exp = (JSON.parse(json) as { exp?: unknown }).exp;
+    return typeof exp === 'number' ? exp - Date.now() / 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+const NO_PREFLIGHT_REFRESH = ['/api/auth/refresh', '/api/auth/login', '/api/auth/logout', '/api/auth/register'];
+
+// Attach access token from memory on every request. In the browser, a request
+// sent before the session has been restored (first render after a page load)
+// or with a token about to expire used to go out unauthenticated, get a 401,
+// refresh, and retry: every admin page logged red 401s in the console (and the
+// DevOps feed's 15-second poll did so every 15 minutes). Refresh first instead.
+client.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  if (typeof window !== 'undefined' && !NO_PREFLIGHT_REFRESH.some(p => config.url?.includes(p))) {
+    const hasAuthHint = /(?:^|;\s*)nb_auth=1(?:;|$)/.test(document.cookie);
+    const left = _accessToken ? secondsUntilExpiry(_accessToken) : null;
+    if ((!_accessToken && hasAuthHint) || (left !== null && left < 30)) {
+      await refreshAccessToken();
+    }
+  }
   if (_accessToken) {
     config.headers.Authorization = `Bearer ${_accessToken}`;
   }

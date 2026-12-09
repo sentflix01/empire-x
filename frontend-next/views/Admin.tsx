@@ -144,13 +144,13 @@ function PlatformPanel() {
     setLoading(true);
     try {
       const [h, d] = await Promise.all([
-        client.get('/health').then(r => r.data),
+        client.get('/api/health').then(r => r.data).catch((e: { services?: unknown }) => (e && typeof e === 'object' && e.services ? e : Promise.reject(e))),
         client.get('/api/devops/stats').then(r => r.data).catch(() => null),
       ]);
       setHealth(h);
       setDevops(d);
       try {
-        const m = await client.get('/metrics').then(r => r.data);
+        const m = await client.get('/api/metrics').then(r => r.data);
         setMetrics(m);
       } catch { /* metrics needs admin */ }
     } catch { setHealth(null); }

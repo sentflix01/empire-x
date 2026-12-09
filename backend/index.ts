@@ -338,7 +338,9 @@ app.use('/uploads', async (req, res, next) => {
 
 // ── Health check (backward compatible; provider details for admins only) ─────
 // Liveness and readiness are /livez and /readyz (registered above, NB-049).
-app.get('/health', optionalAuth, buildHealth(healthDeps));
+// Also served at /api/health: the web app only proxies /api/* to this server,
+// so the admin System Health panel could not reach /health in production.
+app.get(['/health', '/api/health'], optionalAuth, buildHealth(healthDeps));
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use('/api/auth',         require('./routes/auth'));
@@ -403,7 +405,7 @@ app.use('/api/business-webhooks',  require('./routes/businessWebhooks'));
 app.use('/api/business-api-keys',  require('./routes/businessApiKeys'));
 
 // ── Metrics (admin only) ──────────────────────────────────────────────────────
-app.get('/metrics', requireAuth, requireAdmin, (_req: Request, res: Response) => {
+app.get(['/metrics', '/api/metrics'], requireAuth, requireAdmin, (_req: Request, res: Response) => {
   res.json({
     db: {
       totalCount:   pool.totalCount,

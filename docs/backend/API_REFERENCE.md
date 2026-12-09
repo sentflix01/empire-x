@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **413** across **58** mounted modules · Generated: 2026-12-09
+> Endpoints: **416** across **58** mounted modules · Generated: 2026-12-09
 
 | Legend | Meaning |
 |---|---|
@@ -31,7 +31,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`commission`](#commission--platform-commission-tracking) (2)
 - [`coupons`](#coupons--coupons) (6)
 - [`delivery`](#delivery--delivery) (2)
-- [`devops`](#devops--devops) (18)
+- [`devops`](#devops--devops) (19)
 - [`directOrders`](#directorders--buy-by-paying-the-seller-directly-guest-or-signed-in) (13)
 - [`docs`](#docs--docs) (1)
 - [`externalSources`](#externalsources--external-data-sources) (9)
@@ -39,7 +39,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`flags`](#flags--flags) (8)
 - [`friends`](#friends--friends) (1)
 - [`hashtags`](#hashtags--hashtags) (3)
-- [`index`](#index--server-endpoints-indexts) (4)
+- [`index`](#index--server-endpoints-indexts) (6)
 - [`internalJobs`](#internaljobs--run-scheduled-jobs-on-request) (1)
 - [`locations`](#locations--live-gps-location-for-enterprise-businesses) (2)
 - [`maps`](#maps--maps) (2)
@@ -249,23 +249,24 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/devops/` | 👑 admin | routes/devops.ts:14 |
-| `POST` | `/api/devops/` | 👑 admin | routes/devops.ts:21 |
-| `PUT` | `/api/devops/:id` | 👑 admin | routes/devops.ts:38 |
-| `DELETE` | `/api/devops/:id` | 👑 admin | routes/devops.ts:57 |
-| `GET` | `/api/devops/errors` | 👑 admin | routes/devops.ts:74 |
-| `GET` | `/api/devops/errors/stats` | 👑 admin | routes/devops.ts:102 |
-| `PATCH` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:135 |
-| `PUT` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:136 |
-| `PATCH` | `/api/devops/errors/resolve-all` | 👑 admin | routes/devops.ts:138 |
-| `POST` | `/api/devops/errors/:id/to-ticket` | 👑 admin | routes/devops.ts:154 |
-| `POST` | `/api/devops/errors/report` | ⚪ optional | routes/devops.ts:193 |
-| `GET` | `/api/devops/versions` | 👑 admin | routes/devops.ts:209 |
-| `PUT` | `/api/devops/versions` | 👑 admin | routes/devops.ts:216 |
-| `PUT` | `/api/devops/versions/:version` | 👑 admin | routes/devops.ts:229 |
-| `GET` | `/api/devops/health-summary` | 👑 admin | routes/devops.ts:252 |
-| `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:271 |
-| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:410 |
-| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:433 |
+| `GET` | `/api/devops/stats` | 👑 admin | routes/devops.ts:22 |
+| `POST` | `/api/devops/` | 👑 admin | routes/devops.ts:37 |
+| `PUT` | `/api/devops/:id` | 👑 admin | routes/devops.ts:54 |
+| `DELETE` | `/api/devops/:id` | 👑 admin | routes/devops.ts:73 |
+| `GET` | `/api/devops/errors` | 👑 admin | routes/devops.ts:90 |
+| `GET` | `/api/devops/errors/stats` | 👑 admin | routes/devops.ts:118 |
+| `PATCH` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:151 |
+| `PUT` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:152 |
+| `PATCH` | `/api/devops/errors/resolve-all` | 👑 admin | routes/devops.ts:154 |
+| `POST` | `/api/devops/errors/:id/to-ticket` | 👑 admin | routes/devops.ts:170 |
+| `POST` | `/api/devops/errors/report` | ⚪ optional | routes/devops.ts:215 |
+| `GET` | `/api/devops/versions` | 👑 admin | routes/devops.ts:247 |
+| `PUT` | `/api/devops/versions` | 👑 admin | routes/devops.ts:254 |
+| `PUT` | `/api/devops/versions/:version` | 👑 admin | routes/devops.ts:267 |
+| `GET` | `/api/devops/health-summary` | 👑 admin | routes/devops.ts:290 |
+| `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:309 |
+| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:448 |
+| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:471 |
 
 ## directOrders — Buy by paying the seller directly (guest or signed in).
 
@@ -344,8 +345,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/livez` | 🌐 public | index.ts:128 |
 | `GET` | `/readyz` | 🌐 public | index.ts:129 |
-| `GET` | `/health` | ⚪ optional | index.ts:341 |
-| `GET` | `/metrics` | 👑 admin | index.ts:406 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:343 |
+| `GET` | `/health` | ⚪ optional | index.ts:343 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:408 |
+| `GET` | `/metrics` | 👑 admin | index.ts:408 |
 
 ## internalJobs — run scheduled jobs on request.
 

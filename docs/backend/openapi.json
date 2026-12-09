@@ -3661,7 +3661,37 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:21"
+        "x-source": "backend/routes/devops.ts:37"
+      }
+    },
+    "/api/devops/stats": {
+      "get": {
+        "operationId": "get_devops_stats",
+        "tags": [
+          "devops"
+        ],
+        "summary": "GET /api/devops/stats",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/routes/devops.ts:22"
       }
     },
     "/api/devops/{id}": {
@@ -3707,7 +3737,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:38"
+        "x-source": "backend/routes/devops.ts:54"
       },
       "delete": {
         "operationId": "delete_devops_id",
@@ -3748,7 +3778,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:57"
+        "x-source": "backend/routes/devops.ts:73"
       }
     },
     "/api/devops/errors": {
@@ -3778,7 +3808,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:74"
+        "x-source": "backend/routes/devops.ts:90"
       }
     },
     "/api/devops/errors/stats": {
@@ -3808,7 +3838,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:102"
+        "x-source": "backend/routes/devops.ts:118"
       }
     },
     "/api/devops/errors/{id}/resolve": {
@@ -3854,7 +3884,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:135"
+        "x-source": "backend/routes/devops.ts:151"
       },
       "put": {
         "operationId": "put_devops_errors_id_resolve",
@@ -3898,7 +3928,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:136"
+        "x-source": "backend/routes/devops.ts:152"
       }
     },
     "/api/devops/errors/resolve-all": {
@@ -3931,7 +3961,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:138"
+        "x-source": "backend/routes/devops.ts:154"
       }
     },
     "/api/devops/errors/{id}/to-ticket": {
@@ -3977,7 +4007,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:154"
+        "x-source": "backend/routes/devops.ts:170"
       }
     },
     "/api/devops/errors/report": {
@@ -4005,7 +4035,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/devops.ts:193"
+        "x-source": "backend/routes/devops.ts:215"
       }
     },
     "/api/devops/versions": {
@@ -4035,7 +4065,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:209"
+        "x-source": "backend/routes/devops.ts:247"
       },
       "put": {
         "operationId": "put_devops_versions",
@@ -4066,7 +4096,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:216"
+        "x-source": "backend/routes/devops.ts:254"
       }
     },
     "/api/devops/versions/{version}": {
@@ -4112,7 +4142,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:229"
+        "x-source": "backend/routes/devops.ts:267"
       }
     },
     "/api/devops/health-summary": {
@@ -4142,7 +4172,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:252"
+        "x-source": "backend/routes/devops.ts:290"
       }
     },
     "/api/devops/telemetry": {
@@ -4172,7 +4202,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:271"
+        "x-source": "backend/routes/devops.ts:309"
       }
     },
     "/api/devops/copilot": {
@@ -4205,7 +4235,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:410"
+        "x-source": "backend/routes/devops.ts:448"
       }
     },
     "/api/devops/scorecard": {
@@ -4235,7 +4265,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:433"
+        "x-source": "backend/routes/devops.ts:471"
       }
     },
     "/api/direct-orders/checkout-info": {
@@ -5570,9 +5600,34 @@
         "x-source": "backend/index.ts:129"
       }
     },
-    "/health": {
+    "/api/health": {
       "get": {
         "operationId": "get_health",
+        "tags": [
+          "index"
+        ],
+        "summary": "GET /api/health",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/index.ts:343"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "get_health_",
         "tags": [
           "index"
         ],
@@ -5592,12 +5647,42 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/index.ts:341"
+        "x-source": "backend/index.ts:343"
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "operationId": "get_metrics",
+        "tags": [
+          "index"
+        ],
+        "summary": "GET /api/metrics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/index.ts:408"
       }
     },
     "/metrics": {
       "get": {
-        "operationId": "get_metrics",
+        "operationId": "get_metrics_",
         "tags": [
           "index"
         ],
@@ -5622,7 +5707,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:406"
+        "x-source": "backend/index.ts:408"
       }
     },
     "/api/internal/jobs/{name}": {
