@@ -7,8 +7,8 @@
 > email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
 > in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
 > (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
-> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **No appeal route
-> or table exists in the backend**. Of the automated detection these documents describe, only
+> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **An appeal route now exists
+> (`backend/routes/appeals.ts`, migrate101, 2026-12-09)**. Of the automated detection these documents describe, only
 > an optional text classifier for posts and chat messages is built (Clef, §0); image
 > classifiers and hash matching are not. Until the owner picks one ladder and one SLA
 > set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
@@ -103,7 +103,7 @@ it commits, an `audit_logs` row `moderation.<action>` records the actor, the
 report id, the reason and the target owner. `PUT /api/moderation/reports/:id`
 changes only the status (with a note) and is audit-logged as `report.<status>`.
 
-**Not built yet:** appeals (no route or table), image or video
+**Not built yet:** image or video
 classification, CSAM hash matching, URL-safety checks, the 1% QA sample,
 SLA timers or alerts on the queue, and moderator roles other than `admin`.
 CSAM and law-enforcement reports are made manually.
@@ -278,10 +278,21 @@ Content moderators are exposed to harmful content. Required protections:
 
 ## 5. Content Appeals Process
 
-> **Not implemented (2026-12-09):** there is no appeal route, form or table.
-> A user who disagrees can only reply by email to the contact address. The
-> flow below is the target and is one of the open owner decisions in the
-> banner at the top.
+> **Built (2026-12-09, DECISIONS.md "App batch" decision 3; `backend/lib/appeals.ts`):**
+> each `moderation_decisions` row (remove content, warn, ban) can be appealed **once**
+> by the person it was about, within **180 days**, at Privacy & Security → Account
+> standing (`/account/standing`) or, while suspended, on the signed-out `/appeal`
+> page after an emailed 6-digit code (the code gives a 30-minute token that only the
+> appeal endpoints accept). Moderators work the queue in **Admin → Appeals**:
+> write a note (sent to the person), then **Uphold** or **Reverse**. The admin who
+> made the decision cannot review it while another active admin exists; if they are
+> the only admin they may, and the appeal and the `appeal.<outcome>` audit row record
+> `same_reviewer: true`. A `child_safety` decision always needs a second admin.
+> Reversal restores removed posts, comments and reviews (a listing comes back as a
+> draft), lifts a suspension unless another suspension decision still stands, or
+> withdraws a warning. The person is notified in the app, and by email when the
+> account is or was suspended. Not built from the target below: review SLA timers,
+> the "modified" outcome and the second appeal. The flow below stays the target.
 
 ```text
 User receives enforcement action (content removed / account restricted)

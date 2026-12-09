@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **403** across **57** mounted modules · Generated: 2026-12-09
+> Endpoints: **409** across **58** mounted modules · Generated: 2026-12-09
 
 | Legend | Meaning |
 |---|---|
@@ -20,6 +20,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 ## Contents
 - [`admin`](#admin--admin) (20)
 - [`ai`](#ai--ai) (4)
+- [`appeals`](#appeals--appeals-against-moderation-decisions-audit-nb-012) (6)
 - [`auth`](#auth--authentication-endpoints) (23)
 - [`businessApiKeys`](#businessapikeys--business-api-key-management) (3)
 - [`businesses`](#businesses--businesses) (14)
@@ -110,6 +111,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:82 |
 | `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:203 |
 | `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:229 |
+
+## appeals — appeals against moderation decisions (audit NB-012).
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/api/appeals/mine` | 🌐 public | routes/appeals.ts:62 |
+| `POST` | `/api/appeals/` | 🌐 public | routes/appeals.ts:69 |
+| `POST` | `/api/appeals/start` | 🌐 public | routes/appeals.ts:77 |
+| `POST` | `/api/appeals/verify` | 🌐 public | routes/appeals.ts:89 |
+| `GET` | `/api/appeals/queue` | 👑 admin | routes/appeals.ts:101 |
+| `POST` | `/api/appeals/:id/decide` | 👑 admin | routes/appeals.ts:112 |
 
 ## auth — Authentication endpoints
 
@@ -330,8 +342,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/livez` | 🌐 public | index.ts:127 |
 | `GET` | `/readyz` | 🌐 public | index.ts:128 |
-| `GET` | `/health` | ⚪ optional | index.ts:338 |
-| `GET` | `/metrics` | 👑 admin | index.ts:402 |
+| `GET` | `/health` | ⚪ optional | index.ts:340 |
+| `GET` | `/metrics` | 👑 admin | index.ts:405 |
 
 ## internalJobs — run scheduled jobs on request.
 

@@ -52,6 +52,15 @@ export function cleanReason(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim().slice(0, 1000) : null;
 }
 
+/**
+ * How to appeal, added to every statement of reasons sent to the owner
+ * (DECISIONS.md 2026-12-09 decision 3; routes/appeals.ts). APPEAL_LINK is the
+ * signed-in list; suspended people use the signed-out /appeal page.
+ */
+export const APPEAL_LINK = '/account/standing';
+export const APPEAL_HINT = 'If you think we got this wrong, you can appeal once within 180 days: open this notice or Privacy & Security → Account standing, '
+  + 'or, if your account is suspended, go to /appeal and confirm your email with a code. Where possible, a different person reviews it.';
+
 async function notify(db: Queryable, userId: string, title: string, body: string, link: string | null): Promise<void> {
   const { rows: [row] } = await db.query(
     `INSERT INTO notifications (user_id, type, title, body, link) VALUES ($1, 'moderation', $2, $3, $4) RETURNING *`,
@@ -314,7 +323,7 @@ export async function actOnReport(reportId: string, action: ModerationAction, re
       const body = action === 'warn'
         ? `Your ${label} was reported and breaks the community guidelines. Reason: ${reason}. Further breaches can lead to removal or suspension.`
         : `Reason: ${reason}`;
-      await notify(client, ownerId, title, body, null);
+      await notify(client, ownerId, title, `${body.slice(0, 999 - APPEAL_HINT.length)} ${APPEAL_HINT}`, APPEAL_LINK);
     }
     // Tell each person who reported it what happened (not the automated flags).
     const reporters = [...new Set(closed.map((r) => r.reporter_id).filter((id): id is string => Boolean(id) && id !== ownerId))];

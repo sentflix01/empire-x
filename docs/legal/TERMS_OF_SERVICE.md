@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-09 (§8.3 enforcement and appeals, §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
+> **Last Updated:** 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
 
 ---
 
@@ -180,7 +180,7 @@ The rules in detail are the [Community Guidelines](../trust-safety/COMMUNITY_STA
 published in the app at `/community-guidelines`.
 - **Automatic check** of post and message text when sent; clear spam can be blocked, doubtful content goes to a person
 - **Actions** (decided by a person, `backend/lib/moderation.ts`): remove content, warn, suspend the account (no sign-in until lifted). Each comes with a notification giving the reason
-- **Appeals:** email nodbusinesses@gmail.com, subject "Appeal", within 30 days; reviewed again by a person, reply target 14 days. No in-app appeal form exists yet (Proposed, owner to confirm)
+- **Appeals:** once per decision, within 180 days, in the app under Privacy & Security → Account standing (`/account/standing`), or, while suspended, on the signed-out `/appeal` page after confirming the account email with a one-time code. Reviewed by a different admin from the one who decided where another exists (always for child safety); outcome upheld or reversed (reversal restores the content or lifts the suspension), with a note sent to the person; reply target 14 days. Email nodbusinesses@gmail.com (subject "Appeal") only if the appeal page cannot be used. Accepted 2026-12-09 (DECISIONS.md "App batch", decision 3; `backend/lib/appeals.ts`)
 - **Refunds after termination:** see the Refund Policy (a breach of these Terms is not refunded; a closure without a breach is refunded pro rata)
 
 ---

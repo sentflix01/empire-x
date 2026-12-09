@@ -108,17 +108,19 @@ page.
 
 ## 8. If you think we got it wrong
 
-Email **nodbusinesses@gmail.com** within **30 days** with the subject "Appeal".
-Write from the email address of your account (this also works if your account is
-suspended), and tell us what was removed or what happened, and why you think the
-decision was wrong.
+You can appeal each decision once, within **180 days** of it. If you can sign in,
+open **Privacy & Security → Account standing**, choose the decision and tell us why
+you think it was wrong; the notification about the decision links there too.
+If your account is suspended, go to the appeal page (`/appeal`), enter the email
+address of your account, and type the code we email you. You can then see the
+decisions about your account and appeal them without signing in.
 
-A person reviews it again, where possible someone who did not make the first
-decision. We aim to reply within **14 days**. If we got it wrong, we lift the
-warning or suspension and restore the content where we can.
-
-There is no appeal form in the app yet; email is the way to contest a decision.
-This does not affect your right to go to court or to a regulator.
+Someone other than the person who made the decision reviews your appeal whenever our
+team has another reviewer (always for child-safety decisions). We aim to reply within
+**14 days**. If we got it wrong, we restore the content, lift the suspension or
+withdraw the warning, and we tell you the outcome either way. If you cannot use the
+appeal page, email **nodbusinesses@gmail.com** with the subject "Appeal". This does
+not affect your right to go to court or to a regulator.
 
 ## 9. Report a problem
 
@@ -138,18 +140,18 @@ email nodbusinesses@gmail.com; for anything involving a child's safety, put
 | Report button | `POST /api/moderation/report` (`backend/routes/moderation.ts`); targets: user, post, product, comment, message, business review. The feed's post, comment and person menus and the chat room have the button. |
 | Remove, warn, suspend | `POST /api/moderation/reports/:id/action` with `remove_content`, `warn`, `ban` or `dismiss` and a reason. Removal is soft (`removed_at`, `removal_reason`); a ban sets `users.is_banned` and ends all sessions. Admins can lift a ban (`POST /api/admin/users/:id/unban`). There is no route to restore removed content; that needs a database change today. |
 | Notification with the reason | `notify()` in `backend/lib/moderation.ts` sends the owner a `moderation` notification; reporters get the outcome, and the owner is never told who reported. Every action is audit-logged. |
-| Appeals | Email only, to the inbox in `frontend-next/lib/legalIdentity.ts`. 30-day window and 14-day reply target are `APPEAL_WINDOW_DAYS` / `APPEAL_REPLY_DAYS` there. A full appeals feature is separate work; until it exists, do not promise an in-app appeal, an appeals portal or response times shorter than 14 days. |
+| Appeals | `backend/lib/appeals.ts` and `routes/appeals.ts` (migrate101): one appeal per decision, 180 days (`APPEAL_WINDOW_DAYS` in `frontend-next/lib/legalIdentity.ts` and the backend), signed in at `/account/standing` or signed out at `/appeal` with an emailed code; reviewed in Admin → Appeals by an admin other than the decider unless no other admin exists (recorded; never for child safety). 14-day reply target is `APPEAL_REPLY_DAYS`, a target only. Decision: DECISIONS.md 2026-12-09 "App batch", decision 3. |
 
 **Earlier wording:** the version before 2026-12-09 (commit `0a49d138`, `git show 0a49d138:docs/trust-safety/COMMUNITY_STANDARDS.md`)
 had the same rules in a longer form; every rule in it is kept above. Removed only: the
 "in-app appeal process" (it does not exist), the developer placeholder contacts, and the
 NCMEC wording, which is now an operating note: child sexual abuse material is reported to
 the Ethiopian authorities and to NCMEC's CyberTipline (see CONTENT_MODERATION_OPS.md).
-The rule set, the appeal window and the reply target are **Proposed (owner to confirm)**.
+The rule set and the reply target are **Proposed (owner to confirm)**; the appeal route and
+its 180-day window were accepted on 2026-12-09 (DECISIONS.md "App batch", decision 3).
 
-**Follow-ups outside this page:** the moderation notification text (`backend/lib/moderation.ts`)
-does not yet say how to appeal; adding "To contest this, email … within 30 days" there would
-complete the statement of reasons. Operating procedures for moderators are in
+**Statement of reasons:** the moderation notification (`APPEAL_HINT` in `backend/lib/moderation.ts`)
+says how to appeal and links to Account standing. Operating procedures for moderators are in
 [CONTENT_MODERATION_OPS.md](CONTENT_MODERATION_OPS.md).
 
 **Legal basis for the rules** (see the decision entry for sources): Ethiopia's Hate Speech and

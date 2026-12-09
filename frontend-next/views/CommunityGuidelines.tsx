@@ -6,7 +6,8 @@
  * step and update POLICY_DATES.guidelines when either changes. Enforcement here
  * must match what the product does (backend/lib/moderation.ts: remove, warn,
  * suspend, each with a reason sent to the person; backend/lib/clef.ts: automatic
- * check of posts and messages). Appeals are by email until an appeal feature exists.
+ * check of posts and messages). Appeals: backend/lib/appeals.ts, in the app
+ * (/account/standing) and signed out (/appeal).
  */
 import React from 'react';
 import Link from 'next/link';
@@ -107,9 +108,9 @@ export function CommunityGuidelinesContent() {
       </Section>
 
       <Section id="cg-appeal" title="8. If you think we got it wrong">
-        <p>Email {appealLink} within {APPEAL_WINDOW_DAYS} days with the subject “Appeal”. Write from the email address of your account (this also works if your account is suspended), and tell us what was removed or what happened, and why you think the decision was wrong.</p>
-        <p>A person reviews it again, where possible someone who did not make the first decision. We aim to reply within {APPEAL_REPLY_DAYS} days. If we got it wrong, we lift the warning or suspension and restore the content where we can.</p>
-        <p>There is no appeal form in the app yet; email is the way to contest a decision. This does not affect your right to go to court or to a regulator.</p>
+        <p>You can appeal each decision once, within {APPEAL_WINDOW_DAYS} days of it. If you can sign in, open <Link href="/account/standing" className="text-primary hover:underline">Privacy &amp; Security → Account standing</Link>, choose the decision and tell us why you think it was wrong; the notification about the decision links there too.</p>
+        <p>If your account is suspended, go to the <Link href="/appeal" className="text-primary hover:underline">appeal page</Link>, enter the email address of your account, and type the code we email you. You can then see the decisions about your account and appeal them without signing in.</p>
+        <p>Someone other than the person who made the decision reviews your appeal whenever our team has another reviewer (always for child-safety decisions). We aim to reply within {APPEAL_REPLY_DAYS} days. If we got it wrong, we restore the content, lift the suspension or withdraw the warning, and we tell you the outcome either way. If you cannot use the appeal page, email {appealLink} with the subject “Appeal”. This does not affect your right to go to court or to a regulator.</p>
       </Section>
 
       <Section id="cg-report" title="9. Report a problem">

@@ -30,8 +30,12 @@ export const POLICY_DATES = {
   accessibility: '7 November 2026',
 } as const;
 
-/** Days a person has to contest a moderation decision by email. */
-export const APPEAL_WINDOW_DAYS = 30;
+/**
+ * Days a person has to appeal a moderation decision, in the app or on the
+ * signed-out /appeal page (DECISIONS.md 2026-12-09 decision 3; enforced by
+ * backend/lib/appeals.ts).
+ */
+export const APPEAL_WINDOW_DAYS = 180;
 /** Days within which we aim to answer an appeal. A target, not a guarantee. */
 export const APPEAL_REPLY_DAYS = 14;
 

@@ -202,6 +202,12 @@ function Login() {
     <>
       {info && <div role="status" className="mb-4 rounded-lg bg-primary-subtle px-3 py-2.5 text-sm text-primary-subtle-foreground">{info}</div>}
       {error && <div id="login-error" role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</div>}
+      {/* A suspended account can still appeal, signed out (NB-012). */}
+      {/suspended/i.test(error) && (
+        <p className="-mt-2 mb-4 text-sm">
+          <Link href="/appeal" className="text-primary hover:underline">Think this is wrong? Appeal the decision</Link>
+        </p>
+      )}
     </>
   );
 

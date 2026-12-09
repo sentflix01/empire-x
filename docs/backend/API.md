@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-09
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1073,6 +1073,35 @@ Update a flag in Redis. **Requires admin.**
 **Request:** `{ "enabled": true, "rollout": 10 }`
 
 ---
+
+## Appeals against moderation decisions (NB-012)
+
+Code: `backend/routes/appeals.ts`, rules in `backend/lib/appeals.ts`, tables in `backend/db/migrate101.js`.
+The person a moderation decision was about (content removed, warned or suspended) can appeal it **once**,
+within **180 days** of the decision. A dismissed report cannot be appealed. The generated reference marks
+`/mine` and `POST /` as public because they take either kind of token below; neither works without one.
+
+### GET /api/appeals/mine · POST /api/appeals `{ "decision_id", "statement" }`
+Auth: a normal access token, **or** an appeal token from the signed-out flow (suspended accounts use this).
+`/mine` returns `{ decisions: [{ id, target_type, action, reason, decided_at, appeal_deadline, target_preview, can_appeal, appeal }] }`.
+`POST` answers `201 { appeal }`; `404 NOT_FOUND` (no such decision, or it is about someone else), `409 APPEAL_EXISTS`,
+`422 APPEAL_WINDOW_CLOSED`, `422 NOT_APPEALABLE`, `422 STATEMENT_INVALID` (10–2,000 characters).
+
+### POST /api/appeals/start `{ "email" }` · POST /api/appeals/verify `{ "email", "code" }`
+Signed out. `start` always answers `200 { "sent": true }`; a 6-digit code (10 minutes) is emailed only when the
+address has an account with an appealable decision, at most 5 an hour per address (and 10 requests per 15 minutes per IP).
+`verify` answers `200 { appeal_token, expires_in: 1800 }` or `401 INVALID_CODE`; 5 wrong tries cancel a code, and
+10 wrong codes in an hour answer `429 TOO_MANY_ATTEMPTS`. The appeal token is accepted only by the two routes above;
+every other route refuses it (`401 INVALID_TOKEN`).
+
+### GET /api/appeals/queue?status=pending|upheld|reversed|all · POST /api/appeals/:id/decide `{ "outcome": "upheld" | "reversed", "note" }`
+Admin only. Each queue row has `can_review` and `review_blocked_reason`. The admin who made the decision cannot
+review its appeal (`403 DIFFERENT_ADMIN_REQUIRED`) unless no other admin exists; that exception is stored as
+`same_reviewer: true` and in the audit log, and never applies to a `child_safety` decision. A note is required
+(`422 NOTE_REQUIRED`) and is sent to the person. `reversed` restores removed content (a listing comes back as a draft)
+or lifts the suspension (unless another suspension still stands) or withdraws the warning. The decision gets
+`appeal_pending = false`, `appeal_closed_at`, and `purge_after` = the later of 180 days after the decision and now
+(none after a reversal). Audit actions: `appeal.submit`, `appeal.upheld`, `appeal.reversed`.
 
 ## Notifications
 

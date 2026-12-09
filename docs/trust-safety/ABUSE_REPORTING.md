@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-09 — 2026-12-09: templates use the email appeal route (NB-117)
+> **Last Updated:** 2026-12-09 — 2026-12-09: templates use the in-app and `/appeal` route, 180 days (NB-012)
 
 ---
 
@@ -243,7 +243,7 @@ AUTO-CLASSIFY (ML + Rules)  ← planned; today every report goes to the admin qu
 | **Receive** | Validate registration, scope | T+0 |
 | **Verify** | Check listing vs. mark | T+4 hours |
 | **Action** | Remove / restrict / warn | T+24 hours |
-| **Appeal** | 30 days | Per appeal process |
+| **Appeal** | 180 days | Per appeal process (in-app / `/appeal`) |
 
 ---
 
@@ -349,7 +349,7 @@ Details:
 - Action: [warning/24h suspension/permanent ban]
 - Effective: [date/time]
 
-You can appeal this decision within 30 days by emailing nodbusinesses@gmail.com with the subject "Appeal".
+You can appeal this decision once within 180 days: in the app under Privacy & Security → Account standing, or, if your account is suspended, at [site]/appeal with a code we email to you.
 
 If you believe this was an error, please let us know.
 
@@ -369,7 +369,7 @@ Content: [description]
 Reason: [specific policy violation]
 Policy: [link to Community Guidelines section]
 
-You can appeal this decision within 30 days by emailing nodbusinesses@gmail.com with the subject "Appeal".
+You can appeal this decision once within 180 days: in the app under Privacy & Security → Account standing, or, if your account is suspended, at [site]/appeal with a code we email to you.
 
 — The Nodbusiness Trust & Safety Team
 ```
