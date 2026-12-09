@@ -82,18 +82,19 @@ Limits to know when you work the queue:
 **Report queue and actions.** Every report, from a user (`POST /api/moderation/report`)
 or from Clef, is a row in `reports`. Admins work it in Admin → Reports
 (`GET /api/moderation/reports`): open reports sort by reason, most severe first
-(violence, nudity, hate, harassment, scam, fake business, inappropriate,
-automated flag, spam, other), then oldest first, each with the target's owner,
+(child safety, under 18, suicide or self-harm, violence, nudity, hate,
+harassment, scam, fake business, inappropriate, automated flag, spam, other),
+then oldest first, each with the target's owner,
 a preview and a link. Acting on one is
 `POST /api/moderation/reports/:id/action` with an action and a reason
 (`backend/routes/moderation.ts`, rules in `backend/lib/moderation.ts`):
 
 | Action | Applies to | Effect |
 |---|---|---|
-| `remove_content` | post, listing, comment, business review | **Soft removal**: `removed_at`, `removed_by`, `removal_reason` are set (a listing is also archived and cannot be relisted; a review is set to `hidden` and the business rating is recomputed). Nothing is deleted, so the evidence stays. Messages and accounts cannot be removed this way: warn or ban instead. |
+| `remove_content` | post, listing, comment, chat message, business review | **Soft removal**: `removed_at`, `removed_by`, `removal_reason` are set (a listing is also archived and cannot be relisted; a review is set to `hidden` and the business rating is recomputed; a chat message disappears for both people). Nothing is deleted until the purge (below), so the evidence stays. Accounts cannot be removed this way: warn or ban instead. On an item hidden pending a child-safety review the button reads **Confirm removal**. |
 | `warn` | the owner of any target | In-app warning naming the reason. |
 | `ban` | the owner of any target (not an admin, not yourself) | Account suspended (`is_banned`, `ban_reason`); cached auth dropped, every session revoked and sockets disconnected at once. |
-| `dismiss` | any | No change to the target. |
+| `dismiss` | any | No change to the target. On an item hidden pending a child-safety review the button reads **Restore**: the item is visible again and its evidence hold is released. |
 
 A reason is required for every action except `dismiss`. One transaction
 closes the report **and every other open report on the same target**, records
@@ -101,12 +102,75 @@ closes the report **and every other open report on the same target**, records
 in-app statement of reasons, and tells each human reporter the outcome. After
 it commits, an `audit_logs` row `moderation.<action>` records the actor, the
 report id, the reason and the target owner. `PUT /api/moderation/reports/:id`
-changes only the status (with a note) and is audit-logged as `report.<status>`.
+changes only the status (with a note) and is audit-logged as `report.<status>`;
+it refuses to close a report whose item waits for a child-safety decision.
+Every action also writes a `moderation_decisions` row: the record appeals and
+the purge read (see Retention below).
 
-**Not built yet:** appeals (no route or table), image or video
-classification, CSAM hash matching, URL-safety checks, the 1% QA sample,
-SLA timers or alerts on the queue, and moderator roles other than `admin`.
-CSAM and law-enforcement reports are made manually.
+### Child-safety reports: runbook
+
+Reasons `child_safety` ("Child sexual abuse or exploitation") and `underage`
+("This person may be under 18") are on the report forms for posts, comments,
+people and chat messages (DECISIONS 2026-12-09, decision 2). When one arrives:
+
+1. **Automatically, at once:** the item is hidden from everyone (posts,
+   listings, comments, chat messages, business reviews; an account cannot be
+   hidden), a 1-year evidence hold is placed (`evidence_holds`, with a
+   snapshot of the item and of its owner's email and name), and every admin
+   gets a Telegram message, or an email when they have not linked Telegram
+   or Telegram fails. The alert says only "Urgent child-safety report", the
+   report id and the admin link. One alert per item per 24 hours. A
+   reporter's sixth child-safety report in 24 hours is only queued (abuse
+   limit).
+2. **Open Admin → Reports.** The report is at the top, marked "hidden until
+   you decide" and "evidence kept until …". **Do not download, screenshot,
+   forward or re-upload the content**, not even to another admin: possessing
+   or sending abuse material is itself an offence. There is no download
+   button on purpose.
+3. **Decide:**
+   - Abuse material or a real risk to a child: **Confirm removal** (or
+     **Ban owner**, which also keeps the item hidden). Write the reason. The
+     hold stays for 1 year.
+   - Not a breach: **Restore**. The item is visible again and the hold is
+     released. The owner was never told it was hidden.
+4. **After confirming abuse material:** report it by hand to the Ethiopian
+   Federal Police and INSA (Computer Crime Proclamation 958/2016; article
+   number to be confirmed by counsel, NB-030). An NCMEC CyberTipline report
+   (report.cybertip.org) is optional and voluntary for a non-US provider.
+   Record what you reported, to whom and the reference number in the case
+   notes (an `audit_logs` field for this is not built yet).
+
+Not built: CSAM hash matching (Cloudflare's free CSAM Scanning Tool needs media
+served through a Cloudflare-proxied domain), SHA-256 hashes of held files,
+and automatic alerts for `self_harm` reports (they sort near the top only).
+The 15-minute response is a target, not a guarantee: there is no on-call rota.
+
+### Retention of removed content
+
+Decision 8 of DECISIONS 2026-12-09, run by the daily `moderation-purge` job
+(`backend/lib/moderationRetention.ts`, `.github/workflows/scheduled-jobs.yml`):
+
+| Content | Kept until |
+|---|---|
+| Removed by a moderator | 180 days after the decision, or when an appeal on it closes, whichever is later; never while an appeal is open (`moderation_decisions.appeal_pending`) |
+| Removed with the Content tab buttons (no decision row) | 180 days after `removed_at` |
+| Under an evidence hold (child safety) | `hold_until` (1 year), whatever the rows above say |
+| Hidden pending a child-safety review | Until an admin decides |
+| A deleted account's removed, reported, appealed or held content | As the rows above; its other content is erased with the account |
+
+The purge deletes the rows and their stored files (a listing that orders
+point at is blanked and marked `purged_at`), marks the decisions `purged_at`
+and writes one `moderation.purge` audit row with counts. Purged content cannot
+be restored; the decision row remains as the record.
+
+**Contract for appeals:** while an appeal on a decision is open, the appeals
+feature sets `moderation_decisions.appeal_pending = TRUE`; when it closes it
+sets `appeal_pending = FALSE` and `appeal_closed_at`. A reversal restores the
+content (clears `removed_at`), after which the purge ignores it.
+
+**Not built yet:** image or video classification, CSAM hash matching,
+URL-safety checks, the 1% QA sample, SLA timers on the queue, and moderator
+roles other than `admin`. CSAM and law-enforcement reports are made manually.
 
 ---
 
@@ -175,7 +239,7 @@ Report flow:
   5. Reporter receives acknowledgment ("We received your report")
 
 Report triage:
-  CSAM reports → Immediate: 15 minutes
+  CSAM / child-safety reports → hidden at once, every admin alerted; target 15 minutes (§0 runbook)
   Violence threats → 1 hour
   Harassment/hate speech → 4 hours
   Fraud/scam reports → 4 hours
@@ -354,7 +418,7 @@ Track these weekly:
 
 | Function | Tool / Approach |
 |---------|----------------|
-| Image CSAM detection | PhotoDNA (Microsoft) or NCMEC CyberTipline API |
+| Image CSAM detection | Not integrated. Free option later: Cloudflare CSAM Scanning Tool, once media is served through a Cloudflare-proxied domain. Child-safety *reports* are built (§0 runbook) |
 | Adult content ML | AWS Rekognition / Google Vision AI |
 | Text classification | **Integrated:** Clef on Cloudflare Workers AI for posts and messages, optional and fail-open (§0). Wider coverage (comments, listings, reviews) is open |
 | URL safety check | Google Safe Browsing API |

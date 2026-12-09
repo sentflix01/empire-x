@@ -176,7 +176,7 @@ async function listConversations(me: string, box: string, onlyId?: string, busin
        LEFT JOIN businesses b ON b.id = c.business_id
        LEFT JOIN LATERAL (
          SELECT m.id, m.sender_id, m.type, m.content, m.created_at FROM messages m
-          WHERE m.conversation_id = c.id AND ${visibleToSql('$1')}
+          WHERE m.conversation_id = c.id AND m.removed_at IS NULL AND ${visibleToSql('$1')}
           ORDER BY m.created_at DESC LIMIT 1
        ) last ON TRUE
        LEFT JOIN LATERAL (
@@ -586,11 +586,14 @@ router.get('/conversations/:convId/messages', requireAuth, async (req: Request, 
     if (before && Number.isNaN(before.getTime())) { apiError.validationError(res, 'before must be a valid date'); return; }
     // The newest `limit` messages (older than the cursor when paging back), returned oldest-first.
     // Hidden for me: before "delete chat for me", or a single message deleted for me.
+    // Hidden for everyone: a message a moderator removed or a child-safety report hid
+    // (removed_at, migrate100). It answers 404 everywhere else in this file too, so it
+    // cannot be edited, deleted, forwarded, reacted to, pinned or saved while it is evidence.
     const { rows } = await pool.query(
       `SELECT * FROM (
          SELECT m.* FROM messages m
            LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $3
-          WHERE m.conversation_id=$1 AND ${visibleToSql('$3')} ${before ? 'AND m.created_at<$4' : ''}
+          WHERE m.conversation_id=$1 AND m.removed_at IS NULL AND ${visibleToSql('$3')} ${before ? 'AND m.created_at<$4' : ''}
           ORDER BY m.created_at DESC, m.id DESC LIMIT $2
        ) newest ORDER BY created_at ASC, id ASC`,
       before ? [found.conv.id, limit, req.user!.id, before] : [found.conv.id, limit, req.user!.id],
@@ -623,7 +626,7 @@ router.post('/conversations/:convId/messages', requireAuth, sendLimiter, async (
     let replyTo: string | null = null;
     if (reply_to_id !== undefined && reply_to_id !== null) {
       if (typeof reply_to_id !== 'string' || !UUID.test(reply_to_id)) { apiError.validationError(res, 'reply_to_id is not valid'); return; }
-      const { rows } = await pool.query('SELECT 1 FROM messages WHERE id=$1 AND conversation_id=$2', [reply_to_id, found.conv.id]);
+      const { rows } = await pool.query('SELECT 1 FROM messages WHERE removed_at IS NULL AND id=$1 AND conversation_id=$2', [reply_to_id, found.conv.id]);
       if (!rows.length) { apiError.validationError(res, 'The message you\u2019re replying to isn\u2019t in this chat'); return; }
       replyTo = reply_to_id;
     }
@@ -635,7 +638,7 @@ router.post('/conversations/:convId/messages', requireAuth, sendLimiter, async (
 async function editMessage(req: Request, res: Response) {
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
-    const { rows: [msg] } = await pool.query('SELECT * FROM messages WHERE id=$1', [req.params.id]);
+    const { rows: [msg] } = await pool.query('SELECT * FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     const me = String(req.user!.id);
     if (String(msg.sender_id) !== me) { apiError.forbidden(res, 'You can only edit your own messages'); return; }
@@ -662,7 +665,7 @@ async function editMessage(req: Request, res: Response) {
 async function deleteMessage(req: Request, res: Response) {
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
-    const { rows: [msg] } = await pool.query('SELECT * FROM messages WHERE id=$1', [req.params.id]);
+    const { rows: [msg] } = await pool.query('SELECT * FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     const mine = String(msg.sender_id) === String(req.user!.id);
     if (!mine && !isAdmin(req)) { apiError.forbidden(res, 'You can only delete your own messages'); return; }
@@ -901,7 +904,7 @@ async function forwardMessage(req: Request, res: Response) {
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
     const me = String(req.user!.id);
-    const { rows: [src] } = await pool.query('SELECT * FROM messages WHERE id=$1', [req.params.id]);
+    const { rows: [src] } = await pool.query('SELECT * FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
     // Only someone who can already read the source conversation may copy from it.
     // Answer 404 like a missing message so outsiders cannot probe message IDs.
     const srcConv = src ? await getConversation(String(src.conversation_id)) : null;
@@ -995,7 +998,7 @@ router.post('/messages/:id/reactions', requireAuth, reactLimiter, async (req: Re
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
     const { emoji } = req.body as { emoji?: unknown };
     if (!isEmoji(emoji)) { apiError.validationError(res, 'React with a single emoji.'); return; }
-    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE id=$1', [req.params.id]);
+    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
     await pool.query(
@@ -1022,7 +1025,7 @@ router.delete('/messages/:id/reactions', requireAuth, reactLimiter, async (req: 
     if (typeof emoji !== 'string' || emoji.trim().length === 0) {
       apiError.validationError(res, 'emoji is required'); return;
     }
-    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE id=$1', [req.params.id]);
+    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
     await pool.query(
@@ -1045,7 +1048,7 @@ router.delete('/messages/:id/reactions', requireAuth, reactLimiter, async (req: 
 router.get('/messages/:id/reactions', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
-    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE id=$1', [req.params.id]);
+    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
     const { rows } = await pool.query(
@@ -1138,7 +1141,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
              JOIN conversation_participants cp
                ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
              LEFT JOIN conversations c ON c.id = m.conversation_id
-            WHERE (
+            WHERE m.removed_at IS NULL AND (
                     m.search_vector @@ to_tsquery('simple', ${tsParam})
                     OR m.content ILIKE ${ilikeParam}
                   )
@@ -1155,7 +1158,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
              FROM messages m
              JOIN conversation_participants cp
                ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-            WHERE (
+            WHERE m.removed_at IS NULL AND (
                     m.search_vector @@ to_tsquery('simple', ${tsParam})
                     OR m.content ILIKE ${ilikeParam}
                   )
@@ -1189,7 +1192,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
            JOIN conversation_participants cp
              ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
            LEFT JOIN conversations c ON c.id = m.conversation_id
-          WHERE m.content ILIKE $2
+          WHERE m.removed_at IS NULL AND m.content ILIKE $2
             ${convFilterIlike}
           ORDER BY m.created_at DESC
           LIMIT ${limitParam} OFFSET ${offsetParam}`,
@@ -1202,7 +1205,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
            FROM messages m
            JOIN conversation_participants cp
              ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-          WHERE m.content ILIKE $2
+          WHERE m.removed_at IS NULL AND m.content ILIKE $2
             ${convFilterIlike}`,
         countIlikeParams,
       );
@@ -1226,7 +1229,7 @@ router.post('/messages/:id/pin', requireAuth, pinLimiter, async (req: Request, r
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
     const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>(
-      'SELECT id, conversation_id FROM messages WHERE id=$1',
+      'SELECT id, conversation_id FROM messages WHERE removed_at IS NULL AND id=$1',
       [req.params.id],
     );
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
@@ -1280,7 +1283,7 @@ router.get('/conversations/:convId/pins', requireAuth, async (req: Request, res:
          FROM pinned_messages pm
          JOIN messages m ON m.id = pm.message_id
          ${personProfileJoin('pm.pinned_by', 'up')}
-        WHERE pm.conversation_id = $1
+        WHERE pm.conversation_id = $1 AND m.removed_at IS NULL
         ORDER BY pm.pinned_at DESC
         LIMIT 50`,
       [found.conv.id],
@@ -1295,7 +1298,7 @@ router.post('/saved/:id', requireAuth, saveLimiter, async (req: Request, res: Re
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
     const { rows: [msg] } = await pool.query<{ id: string }>(
-      'SELECT id FROM messages WHERE id=$1',
+      'SELECT id FROM messages WHERE removed_at IS NULL AND id=$1',
       [req.params.id],
     );
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
@@ -1327,7 +1330,7 @@ router.get('/saved', requireAuth, async (req: Request, res: Response) => {
               m.content, m.type, m.sender_id, m.conversation_id, m.created_at AS message_created_at
          FROM saved_messages sm
          JOIN messages m ON m.id = sm.message_id
-        WHERE sm.user_id = $1
+        WHERE sm.user_id = $1 AND m.removed_at IS NULL
         ORDER BY sm.saved_at DESC
         LIMIT 100`,
       [req.user!.id],

@@ -72,7 +72,10 @@ type Dialog =
   | { kind: 'block' };
 
 // label is a translation key
+// Child-safety reasons first: the backend hides the message at once and alerts the team.
 const REPORT_REASONS: Choice[] = [
+  { label: 'messages.room.reason.child_safety', value: 'child_safety' },
+  { label: 'messages.room.reason.underage', value: 'underage' },
   { label: 'messages.room.reason.spam', value: 'spam' },
   { label: 'messages.room.reason.harassment', value: 'harassment' },
   { label: 'messages.room.reason.inappropriate', value: 'inappropriate' },

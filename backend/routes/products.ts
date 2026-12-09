@@ -494,8 +494,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const existing = await getRecord<{ seller_id: string }>('products', req.params.id);
-    if (!existing) { res.status(404).json({ error: 'Product not found' }); return; }
+    const existing = await getRecord<{ seller_id: string; removed_at?: string | null }>('products', req.params.id);
+    // Removed or hidden-for-review listings are evidence until the moderation purge (DECISIONS 2026-12-09, decision 8).
+    if (!existing || existing.removed_at) { res.status(404).json({ error: 'Product not found' }); return; }
     if (existing.seller_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
     await deleteRecord('products', req.params.id);
     await invalidateCache('products:list').catch(()=>undefined);

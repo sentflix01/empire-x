@@ -54,9 +54,33 @@ describe('ReportsQueue', () => {
     expect(post).toHaveBeenCalledWith('/api/moderation/reports/rep-1/action', { action: 'remove_content', reason: 'Threat of violence' });
   });
 
-  it('offers no removal for a message (warn or ban instead)', () => {
-    render(<ReportsQueue reports={[{ ...report, target_type: 'message' }]} onResolved={vi.fn()} />);
+  it('offers no removal for an account (warn or ban instead), but does for a chat message', () => {
+    const { unmount } = render(<ReportsQueue reports={[{ ...report, target_type: 'user' }]} onResolved={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Remove content' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Warn owner' })).toBeInTheDocument();
+    unmount();
+    render(<ReportsQueue reports={[{ ...report, target_type: 'message' }]} onResolved={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Remove content' })).toBeInTheDocument();
+  });
+
+  it('a child-safety report waiting for review offers Confirm removal or Restore, with a no-download warning', async () => {
+    const onResolved = vi.fn();
+    const urgent: ModerationReport = {
+      ...report, reason: 'child_safety', severity: 1, target_removed: true, target_pending_review: true, target_held: true,
+      target_held_until: '2027-12-09T00:00:00.000Z',
+    };
+    render(<ReportsQueue reports={[urgent]} onResolved={onResolved} />);
+    expect(screen.getByText('Child safety')).toBeInTheDocument();
+    expect(screen.getByText('hidden until you decide')).toBeInTheDocument();
+    expect(screen.getByText(/evidence kept until/)).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(/do not download/);
+    expect(screen.getByRole('button', { name: 'Confirm removal' })).toBeInTheDocument();
+
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+    post.mockResolvedValueOnce({ data: {} });
+    fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    await waitFor(() => expect(onResolved).toHaveBeenCalled());
+    expect(post).toHaveBeenCalledWith('/api/moderation/reports/rep-1/action', { action: 'dismiss', reason: undefined });
+    expect(toastSuccess).toHaveBeenCalledWith('Content restored');
   });
 });

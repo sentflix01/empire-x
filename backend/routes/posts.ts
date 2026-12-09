@@ -255,8 +255,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const existing = await getRecord<{author_id:string}>('posts', req.params.id);
-    if (!existing) { res.status(404).json({ error: 'Post not found' }); return; }
+    const existing = await getRecord<{author_id:string; removed_at?:string|null}>('posts', req.params.id);
+    // Removed or hidden-for-review posts are evidence until the moderation purge (DECISIONS 2026-12-09, decision 8).
+    if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
     if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
     // Likes and saves point at posts by target_id without a foreign key, and
     // hashtag post counts are denormalised, so tidy them before the delete.
@@ -527,7 +528,7 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
 
 router.delete('/:postId/comments/:commentId', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query('SELECT c.author_id, c.parent_id, p.author_id AS post_author_id FROM comments c JOIN posts p ON p.id=c.post_id WHERE c.id=$1 AND c.post_id=$2', [req.params.commentId, req.params.postId]);
+    const { rows } = await pool.query('SELECT c.author_id, c.parent_id, p.author_id AS post_author_id FROM comments c JOIN posts p ON p.id=c.post_id WHERE c.id=$1 AND c.post_id=$2 AND c.removed_at IS NULL AND p.removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!rows.length) { res.status(404).json({ error: 'Comment not found' }); return; }
     const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || req.user!.role === 'admin';
     if (!mayDelete) { res.status(403).json({ error: 'Forbidden' }); return; }
