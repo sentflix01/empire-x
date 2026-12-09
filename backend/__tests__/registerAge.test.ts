@@ -138,7 +138,16 @@ describe('POST /register', () => {
     expect(sqlCalls(/INSERT INTO users/)).toHaveLength(0);
   });
 
-  it('holds a refusal for that email, so an instant retry with another date gets the same answer', async () => {
+  it('lets a mistyped year be corrected at once by default (no refusal hold)', async () => {
+    await register({ date_of_birth: UNDER_18_DOB, accepted_terms_version: TERMS_VERSION });
+    mockPool.query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ id: 'user-new' }] });
+    const retry = await register({ email: 'PERSON@example.com', date_of_birth: ADULT_DOB, accepted_terms_version: TERMS_VERSION });
+    expect(retry.body.code).not.toBe('AGE_REQUIREMENT');
+    expect([...mockStore.keys()].some((k) => k.startsWith('age_refused:'))).toBe(false);
+  });
+
+  it('with AGE_REFUSAL_HOLD_SECONDS set, holds a refusal for that email, so an instant retry with another date gets the same answer', async () => {
+    process.env.AGE_REFUSAL_HOLD_SECONDS = '86400';
     await register({ date_of_birth: UNDER_18_DOB, accepted_terms_version: TERMS_VERSION });
     const retry = await register({ email: 'PERSON@example.com', date_of_birth: ADULT_DOB, accepted_terms_version: TERMS_VERSION });
     expect(retry.status).toBe(422);
@@ -146,6 +155,7 @@ describe('POST /register', () => {
     expect(sqlCalls(/INSERT INTO users/)).toHaveLength(0);
     // The hold is keyed by a hash, never the address itself.
     expect([...mockStore.keys()].join()).not.toContain('person@example.com');
+    delete process.env.AGE_REFUSAL_HOLD_SECONDS;
   });
 });
 
@@ -178,17 +188,19 @@ describe('Google sign-up', () => {
   });
 
   it('refuses an under-18 date of birth and creates nothing', async () => {
+    process.env.AGE_REFUSAL_HOLD_SECONDS = '86400';
     const token = await signupToken();
     const res = await request(app).post('/api/auth/google/complete')
       .send({ signup_token: token, date_of_birth: UNDER_18_DOB, accepted_terms_version: TERMS_VERSION });
     expect(res.status).toBe(422);
     expect(res.body.code).toBe('AGE_REQUIREMENT');
     expect(sqlCalls(/INSERT INTO users/)).toHaveLength(0);
-    // The hold applies to that Google account.
+    // With the optional hold on, it applies to that Google account.
     const retry = await request(app).post('/api/auth/google/complete')
       .send({ signup_token: token, date_of_birth: ADULT_DOB, accepted_terms_version: TERMS_VERSION });
     expect(retry.status).toBe(422);
     expectNoFullDate(UNDER_18_DOB);
+    delete process.env.AGE_REFUSAL_HOLD_SECONDS;
   });
 
   it('creates the account for an adult with the birth year and Terms version, and signs in', async () => {

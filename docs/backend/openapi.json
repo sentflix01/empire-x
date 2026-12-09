@@ -1307,7 +1307,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:304"
+        "x-source": "backend/routes/auth.ts:306"
       }
     },
     "/api/auth/verify-otp": {
@@ -1330,7 +1330,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:405"
+        "x-source": "backend/routes/auth.ts:407"
       }
     },
     "/api/auth/resend-otp": {
@@ -1353,7 +1353,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:497"
+        "x-source": "backend/routes/auth.ts:499"
       }
     },
     "/api/auth/demo": {
@@ -1376,7 +1376,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:534"
+        "x-source": "backend/routes/auth.ts:536"
       }
     },
     "/api/auth/demo/exit": {
@@ -1399,7 +1399,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:603"
+        "x-source": "backend/routes/auth.ts:605"
       }
     },
     "/api/auth/demo/reset": {
@@ -1422,7 +1422,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:623"
+        "x-source": "backend/routes/auth.ts:625"
       }
     },
     "/api/auth/workspace": {
@@ -1452,7 +1452,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:641"
+        "x-source": "backend/routes/auth.ts:643"
       }
     },
     "/api/auth/onboarding-mode": {
@@ -1475,7 +1475,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:647"
+        "x-source": "backend/routes/auth.ts:649"
       }
     },
     "/api/auth/login-code": {
@@ -1498,7 +1498,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:692"
+        "x-source": "backend/routes/auth.ts:694"
       }
     },
     "/api/auth/login-code/verify": {
@@ -1521,7 +1521,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:726"
+        "x-source": "backend/routes/auth.ts:728"
       }
     },
     "/api/auth/login": {
@@ -1544,7 +1544,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:780"
+        "x-source": "backend/routes/auth.ts:782"
       }
     },
     "/api/auth/mfa/verify": {
@@ -1567,7 +1567,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:899"
+        "x-source": "backend/routes/auth.ts:901"
       }
     },
     "/api/auth/google": {
@@ -1590,7 +1590,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:962"
+        "x-source": "backend/routes/auth.ts:964"
       }
     },
     "/api/auth/google/complete": {
@@ -1613,7 +1613,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:1138"
+        "x-source": "backend/routes/auth.ts:1140"
       }
     },
     "/api/auth/confirm-age": {
@@ -1643,7 +1643,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:1201"
+        "x-source": "backend/routes/auth.ts:1203"
       }
     },
     "/api/auth/me": {
@@ -1670,7 +1670,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:1267"
+        "x-source": "backend/routes/auth.ts:1269"
       },
       "delete": {
         "operationId": "delete_auth_me",
@@ -1695,7 +1695,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:1329"
+        "x-source": "backend/routes/auth.ts:1331"
       }
     },
     "/api/auth/me/export": {
@@ -1722,7 +1722,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:1316"
+        "x-source": "backend/routes/auth.ts:1318"
       }
     },
     "/api/auth/forgot-password": {
@@ -1745,7 +1745,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:1384"
+        "x-source": "backend/routes/auth.ts:1386"
       }
     },
     "/api/auth/reset-password": {
@@ -1768,7 +1768,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:1420"
+        "x-source": "backend/routes/auth.ts:1422"
       }
     },
     "/api/auth/update-name": {
@@ -1798,7 +1798,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:1471"
+        "x-source": "backend/routes/auth.ts:1473"
       }
     },
     "/api/auth/change-password": {
@@ -1828,7 +1828,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:1493"
+        "x-source": "backend/routes/auth.ts:1495"
       }
     },
     "/api/auth/refresh": {
@@ -1851,7 +1851,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:1532"
+        "x-source": "backend/routes/auth.ts:1534"
       }
     },
     "/api/auth/logout": {
@@ -1874,7 +1874,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/auth.ts:1621"
+        "x-source": "backend/routes/auth.ts:1623"
       }
     },
     "/api/auth/logout-all": {
@@ -1904,7 +1904,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/auth.ts:1661"
+        "x-source": "backend/routes/auth.ts:1663"
       }
     },
     "/api/business-api-keys": {

@@ -189,12 +189,14 @@ A user cannot be punished twice for the same incident. If the automated system r
 > with an emailed code: once per decision, within 180 days, reviewed in Admin → Appeals by an
 > admin other than the one who decided where another exists, outcome upheld or reversed, with a
 > 14-day reply target (`backend/lib/appeals.ts`, Community Guidelines §8). Child-safety decisions
-> **can** be appealed under that decision, but only a second admin may review them; the "CSAM: no
-> appeal" exception below is not enforced by the code (owner to confirm). The 24 h / 72 h times,
+> **can** be appealed, but only a second admin may review them (owner confirmed 9 Dec 2026: the
+> "CSAM: no appeal" exception below is replaced by "appeal allowed, second admin only"; the content
+> stays removed and held as evidence while the appeal is open, and a report already made to the
+> authorities is not withdrawn by a reversal). The 24 h / 72 h times,
 > the "modified" outcome and CEO escalation below are the target design, not built.
 
 Every user who receives an enforcement action has the right to appeal, except for:
-- CSAM cases (zero tolerance, no appeal)
+- ~~CSAM cases (zero tolerance, no appeal)~~ Superseded 2026-12-09: child-safety decisions can be appealed, reviewed only by a second admin (see the note above)
 - Cases where legal authorities have been notified
 
 ### Appeal Flow

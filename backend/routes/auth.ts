@@ -40,7 +40,7 @@ import logger from '../lib/logger';
 import { newPasswordProblem } from '../lib/passwordPolicy';
 import { checkSecondFactor, isMfaEnabled } from '../lib/mfa';
 import {
-  AGE_MESSAGES, AGE_REFUSAL_HOLD_SECONDS, UNDER_AGE_MESSAGE, checkDateOfBirth, checkTermsAcceptance,
+  AGE_MESSAGES, ageRefusalHoldSeconds, UNDER_AGE_MESSAGE, checkDateOfBirth, checkTermsAcceptance,
 } from '../lib/ageRequirement';
 import { TERMS_VERSION } from '../lib/legalVersions';
 
@@ -260,7 +260,8 @@ function refuseUnderAge(res: Response): void {
 /**
  * Validates `date_of_birth` and `accepted_terms_version` from a signup or
  * confirmation body. Sends the error response and returns null when they do
- * not pass; under 18 also starts the refusal hold for `holdKey`.
+ * not pass; under 18 also starts the optional refusal hold for `holdKey`
+ * (`AGE_REFUSAL_HOLD_SECONDS`, off by default).
  */
 async function checkAgeAndTerms(
   body: { date_of_birth?: unknown; accepted_terms_version?: unknown },
@@ -272,12 +273,13 @@ async function checkAgeAndTerms(
     apiError.validationError(res, AGE_MESSAGES[age.reason], [{ field: 'date_of_birth', message: AGE_MESSAGES[age.reason] }]);
     return null;
   }
+  const holdSeconds = ageRefusalHoldSeconds();
   if (!age.ok) {
-    if (holdKey) await setValue(holdKey, 1, AGE_REFUSAL_HOLD_SECONDS).catch((err) => logger.warn({ err: (err as Error).message }, 'auth: age refusal hold not stored'));
+    if (holdKey && holdSeconds) await setValue(holdKey, 1, holdSeconds).catch((err) => logger.warn({ err: (err as Error).message }, 'auth: age refusal hold not stored'));
     refuseUnderAge(res);
     return null;
   }
-  if (holdKey && (await getValue(holdKey)) !== null) {
+  if (holdKey && holdSeconds && (await getValue(holdKey)) !== null) {
     refuseUnderAge(res);
     return null;
   }

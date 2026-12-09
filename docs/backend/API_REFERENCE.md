@@ -127,31 +127,31 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | 🌐 public | routes/auth.ts:304 |
-| `POST` | `/api/auth/verify-otp` | 🌐 public | routes/auth.ts:405 |
-| `POST` | `/api/auth/resend-otp` | 🌐 public | routes/auth.ts:497 |
-| `POST` | `/api/auth/demo` | 🌐 public | routes/auth.ts:534 |
-| `POST` | `/api/auth/demo/exit` | 🌐 public | routes/auth.ts:603 |
-| `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:623 |
-| `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:641 |
-| `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:647 |
-| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:692 |
-| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:726 |
-| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:780 |
-| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:899 |
-| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:962 |
-| `POST` | `/api/auth/google/complete` | 🌐 public | routes/auth.ts:1138 |
-| `POST` | `/api/auth/confirm-age` | 🔒 auth | routes/auth.ts:1201 |
-| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1267 |
-| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1316 |
-| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1329 |
-| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1384 |
-| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1420 |
-| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1471 |
-| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1493 |
-| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1532 |
-| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1621 |
-| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1661 |
+| `POST` | `/api/auth/register` | 🌐 public | routes/auth.ts:306 |
+| `POST` | `/api/auth/verify-otp` | 🌐 public | routes/auth.ts:407 |
+| `POST` | `/api/auth/resend-otp` | 🌐 public | routes/auth.ts:499 |
+| `POST` | `/api/auth/demo` | 🌐 public | routes/auth.ts:536 |
+| `POST` | `/api/auth/demo/exit` | 🌐 public | routes/auth.ts:605 |
+| `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:625 |
+| `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:643 |
+| `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:649 |
+| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:694 |
+| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:728 |
+| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:782 |
+| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:901 |
+| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:964 |
+| `POST` | `/api/auth/google/complete` | 🌐 public | routes/auth.ts:1140 |
+| `POST` | `/api/auth/confirm-age` | 🔒 auth | routes/auth.ts:1203 |
+| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1269 |
+| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1318 |
+| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1331 |
+| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1386 |
+| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1422 |
+| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1473 |
+| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1495 |
+| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1534 |
+| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1623 |
+| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1663 |
 
 ## businessApiKeys — Business API key management
 

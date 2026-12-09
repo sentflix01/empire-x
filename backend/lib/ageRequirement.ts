@@ -80,8 +80,13 @@ export const AGE_MESSAGES = {
 } as const;
 
 /**
- * Seconds a refused date of birth holds for the same email or Google account,
- * so an instant retry with another date gets the same answer. This is
- * friction, not proof of age (decision 2026-12-09, Proposed detail).
+ * Optional hold after a refused date of birth: for this many seconds the same
+ * email or Google account gets the same answer, so an instant retry with
+ * another date does not work. Off by default (owner, 9 Dec 2026: "No 24-hour
+ * block": a mistyped year can be corrected at once). Set
+ * `AGE_REFUSAL_HOLD_SECONDS` (e.g. 86400) to turn it on. Friction, not proof.
  */
-export const AGE_REFUSAL_HOLD_SECONDS = 24 * 60 * 60;
+export function ageRefusalHoldSeconds(): number {
+  const raw = Number(process.env.AGE_REFUSAL_HOLD_SECONDS ?? 0);
+  return Number.isFinite(raw) && raw > 0 ? Math.min(Math.floor(raw), 30 * 24 * 60 * 60) : 0;
+}

@@ -31,8 +31,10 @@ Register a new account. Sends OTP to email.
 and `accepted_terms_version` (must equal `TERMS_VERSION` in `backend/lib/legalVersions.ts`) are required.
 The age is counted on today's date in Ethiopia (UTC+3). Under 18 answers
 `422 { "code": "AGE_REQUIREMENT", "error": "Sorry, you need to be 18 or older to use Nodbusiness." }` and
-creates nothing; the same answer is given for that email for 24 hours (a hashed key in
-`auth_security_state`), so an instant retry with another date does not work. A missing or impossible
+creates nothing. A retry with a corrected date works at once (owner, 9 Dec 2026). An optional
+hold can be turned on with `AGE_REFUSAL_HOLD_SECONDS` (e.g. `86400`): the same answer is then given
+for that email for that long (a hashed key in `auth_security_state`), so an instant retry with
+another date does not work. A missing or impossible
 date answers `422 VALIDATION_ERROR` with `fields: [{ field: "date_of_birth" }]`; a missing or old Terms
 version answers `422 TERMS_NOT_ACCEPTED` / `TERMS_VERSION_OUTDATED` with `current_terms_version`. Only
 `users.birth_year`, `age_confirmed_at`, `terms_version_accepted` and `terms_accepted_at` are stored; the
@@ -145,7 +147,7 @@ account id, email and name. Finish with `POST /api/auth/google/complete`.
 
 ### POST /api/auth/google/complete
 Body `{ signup_token, date_of_birth, accepted_terms_version }`. Same age and Terms rules as
-`/register` (the 24-hour refusal hold is keyed to the Google account). Adult: creates the
+`/register` (the optional refusal hold, when `AGE_REFUSAL_HOLD_SECONDS` is set, is keyed to the Google account). Adult: creates the
 account with the birth year and Terms version and answers `201 { access_token, onboarding_mode: null, is_demo: false }`.
 Errors: 401 `SIGNUP_TOKEN_EXPIRED` (expired, forged or other-purpose token), 409 `ACCOUNT_EXISTS`
 (an account for that email or Google account exists by now; continue with Google to sign in),
