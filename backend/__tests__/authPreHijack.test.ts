@@ -19,12 +19,21 @@ jest.mock('../utils/mailer', () => ({
   sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../lib/redis', () => ({ getRedis: () => null }));
+// No age-refusal hold is stored for these addresses (routes/auth.ts checkAgeAndTerms).
+jest.mock('../lib/authSecurityStore', () => ({
+  ...jest.requireActual('../lib/authSecurityStore'),
+  getValue: jest.fn().mockResolvedValue(null),
+  setValue: jest.fn().mockResolvedValue(undefined),
+}));
 jest.mock('../middleware/auth', () => ({
   requireAuth: (_req: express.Request, _res: express.Response, next: express.NextFunction) => next(),
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const authRouter = require('../routes/auth');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { TERMS_VERSION } = require('../lib/legalVersions');
+const ADULT = { date_of_birth: '1990-05-01', accepted_terms_version: TERMS_VERSION };
 
 const mockPool = pool as unknown as { query: jest.Mock };
 const app = express();
@@ -45,7 +54,7 @@ describe('POST /register on an existing unverified account', () => {
   it('replaces the stored password hash with the new registrant\'s', async () => {
     mockPool.query.mockResolvedValueOnce({ rows: [{ id: 'user-1', is_verified: false, is_banned: false }] });
     const response = await request(app).post('/api/auth/register')
-      .send({ email: 'Victim@Example.com', password: 'victim-password', full_name: 'Victim' });
+      .send({ email: 'Victim@Example.com', password: 'victim-password', full_name: 'Victim', ...ADULT });
     expect(response.status).toBe(200);
     expect(response.body.pendingVerification).toBe(true);
     const update = findCall(/^UPDATE users SET/);
@@ -54,11 +63,14 @@ describe('POST /register on an existing unverified account', () => {
     expect(update![1][0]).toBe('hash:victim-password');
     expect(update![1][1]).toBe('Victim');
     expect(update![1][4]).toBe('user-1');
+    // The latest registrant's age answer replaces the earlier one too.
+    expect(update![0]).toContain('age_confirmed_at = NOW()');
+    expect(update![1].slice(5)).toEqual([1990, TERMS_VERSION]);
   });
 
   it('still refuses to touch a verified account', async () => {
     mockPool.query.mockResolvedValueOnce({ rows: [{ id: 'user-1', is_verified: true, is_banned: false }] });
-    const response = await request(app).post('/api/auth/register').send({ email: 'a@example.com', password: 'whatever-123' });
+    const response = await request(app).post('/api/auth/register').send({ email: 'a@example.com', password: 'whatever-123', ...ADULT });
     expect(response.status).toBe(409);
     expect(findCall(/^UPDATE users/)).toBeUndefined();
   });
@@ -84,6 +96,8 @@ describe('POST /google', () => {
     const link = findCall(/^UPDATE users SET provider/);
     expect(link![0]).toContain('password_hash = NULL');
     expect(link![0]).toContain('is_verified = TRUE');
+    // The pre-registrant's age answer is dropped: the owner confirms their own.
+    expect(link![0]).toContain('age_confirmed_at = NULL');
     expect(link![1]).toEqual(['google', 'g-1', 'Victim', 'user-1']);
   });
 

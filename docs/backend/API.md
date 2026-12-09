@@ -24,8 +24,19 @@ Register a new account. Sends OTP to email.
 
 **Request:**
 ```json
-{ "email": "user@example.com", "password": "violet-harbour-tram-91", "full_name": "Abebe Kebede" }
+{ "email": "user@example.com", "password": "violet-harbour-tram-91", "full_name": "Abebe Kebede",
+  "date_of_birth": "1990-05-17", "accepted_terms_version": "2026-12-09" }
 ```
+**Minimum age 18** (decision 2026-12-09 "App batch", part 1; NB-011): `date_of_birth` (ISO `YYYY-MM-DD`)
+and `accepted_terms_version` (must equal `TERMS_VERSION` in `backend/lib/legalVersions.ts`) are required.
+The age is counted on today's date in Ethiopia (UTC+3). Under 18 answers
+`422 { "code": "AGE_REQUIREMENT", "error": "Sorry, you need to be 18 or older to use Nodbusiness." }` and
+creates nothing; the same answer is given for that email for 24 hours (a hashed key in
+`auth_security_state`), so an instant retry with another date does not work. A missing or impossible
+date answers `422 VALIDATION_ERROR` with `fields: [{ field: "date_of_birth" }]`; a missing or old Terms
+version answers `422 TERMS_NOT_ACCEPTED` / `TERMS_VERSION_OUTDATED` with `current_terms_version`. Only
+`users.birth_year`, `age_confirmed_at`, `terms_version_accepted` and `terms_accepted_at` are stored; the
+full date is never stored or logged.
 **Password rules** (also for `reset-password` and `change-password`; `backend/lib/passwordPolicy.ts`, audit F-017): 8–128 characters, not one of 17,950 common passwords (`backend/data/common-passwords.txt`, case-insensitive), not the email address or its local part. A failing password answers `422 VALIDATION_ERROR` with a message to show.
 **Response 201:**
 ```json
@@ -38,7 +49,7 @@ Register a new account. Sends OTP to email.
 Re-registering an unverified email replaces its password and name with the new request's,
 so only the person who can read the inbox ends up controlling the account.
 
-**Errors:** 400 (missing fields), 403 (account suspended), 409 (verified account with this email exists), 503 (`OTP_DELIVERY_FAILED`)
+**Errors:** 422 (missing fields, password rules, date of birth, Terms, `AGE_REQUIREMENT`), 403 (account suspended), 409 (verified account with this email exists), 503 (`OTP_DELIVERY_FAILED`)
 
 ---
 
@@ -122,7 +133,41 @@ Login or register with Google ID token.
 
 Linking by email: a verified local account keeps its password and gains Google sign-in. An
 unverified local account is marked verified, and its password and pending OTP are cleared,
-because whoever created it never proved they own the inbox.
+because whoever created it never proved they own the inbox. Its age and Terms answers are
+cleared too, so the owner confirms their own (`AGE_CONFIRMATION_REQUIRED` below).
+
+**Response 200 for a Google account with no Nodbusiness account** (decision 2026-12-09): nothing is created yet.
+```json
+{ "signup_required": true, "signup_token": "eyJhbG...", "email": "new@example.com", "name": "New Person", "terms_version": "2026-12-09" }
+```
+The signup token is a JWT (audience `nodbusiness-google-signup`, 15 minutes) holding the Google
+account id, email and name. Finish with `POST /api/auth/google/complete`.
+
+### POST /api/auth/google/complete
+Body `{ signup_token, date_of_birth, accepted_terms_version }`. Same age and Terms rules as
+`/register` (the 24-hour refusal hold is keyed to the Google account). Adult: creates the
+account with the birth year and Terms version and answers `201 { access_token, onboarding_mode: null, is_demo: false }`.
+Errors: 401 `SIGNUP_TOKEN_EXPIRED` (expired, forged or other-purpose token), 409 `ACCOUNT_EXISTS`
+(an account for that email or Google account exists by now; continue with Google to sign in),
+422 as for `/register`, 404 in Demo or admin-only mode. Rate-limited with `/google`.
+
+### POST /api/auth/confirm-age
+Requires auth. For accounts made before the age check. Body `{ date_of_birth, accepted_terms_version }`.
+18 or older: stores the birth year, time and Terms version, `200 { confirmed: true }`. Under 18:
+the account is restricted (`is_banned = TRUE`, `ban_reason = 'under_minimum_age'`) and the answer is
+`403 AGE_RESTRICTED`; no second try is possible. Demo personas get `200` and nothing changes.
+
+### Minimum-age gate (all routes using `requireAuth`)
+- A real account with `age_confirmed_at IS NULL` (demo and seed personas excepted) gets
+  `403 { "code": "AGE_CONFIRMATION_REQUIRED" }` on every route except `GET /api/auth/me`,
+  `POST /api/auth/confirm-age`, `GET /api/auth/me/export`, `DELETE /api/auth/me` and
+  `POST /api/auth/logout-all` (`/refresh` and `/logout` do not use `requireAuth`). Routes with
+  optional sign-in treat it as a guest, and the Socket.IO handshake is refused.
+- An account restricted as under 18 gets `403 { "code": "AGE_RESTRICTED" }` except on `GET /me`,
+  `GET /me/export`, `DELETE /me` and `POST /logout-all`. Unlike other bans it can still sign in
+  (password, code, Google, refresh), only to reach those.
+- `GET /api/auth/me` returns `needs_age_confirmation` and `age_restricted`; the web app shows the
+  matching screen (`frontend-next/components/auth/AgeGate.tsx`).
 
 ---
 

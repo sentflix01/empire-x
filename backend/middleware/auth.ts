@@ -4,6 +4,12 @@
  * - requireAuth:          verifies Bearer JWT, checks Redis revocation, attaches req.user
  * - optionalAuth:         same but does not reject on missing/invalid token
  *
+ * Minimum age (decision 2026-12-09 "App batch", part 1): a real account with
+ * no confirmed age gets 403 AGE_CONFIRMATION_REQUIRED from requireAuth except
+ * on the few routes in AGE_PENDING_ALLOWED, and is a guest to optionalAuth.
+ * An account restricted as under 18 gets 403 AGE_RESTRICTED except on
+ * AGE_RESTRICTED_ALLOWED (see its data, export it, delete it).
+ *
  * Status codes: 401 only for problems with the token or account (missing,
  * invalid, expired, revoked, user not found); 403 for a banned account; 503
  * AUTH_UNAVAILABLE when the user lookup itself fails (e.g. Postgres down), so
@@ -34,6 +40,9 @@ import type { Redis as RedisClient } from 'ioredis';
 const USER_CACHE_TTL = 60;         // Redis TTL in seconds
 const USER_LOCAL_TTL = 30_000;     // In-process TTL in ms (30s)
 const REVOKE_LOCAL_TTL = 10_000;   // In-process negative-cache TTL in ms (10s)
+
+/** ban_reason set when a person's date of birth shows they are under 18. */
+export const UNDER_AGE_BAN_REASON = 'under_minimum_age';
 
 // ── In-process caches (per pod, no Redis commands) ────────────────────────────
 
@@ -88,7 +97,9 @@ async function getCachedUser(userId: string, demoAccount = false): Promise<AuthU
   // 3. Database
   const { rows } = await pool.query<AuthUser>(
     `SELECT id, email, role, is_banned, (is_demo OR is_seed) AS is_demo,
-            EXISTS (SELECT 1 FROM user_mfa m WHERE m.user_id = users.id AND m.enabled_at IS NOT NULL) AS mfa_enabled
+            EXISTS (SELECT 1 FROM user_mfa m WHERE m.user_id = users.id AND m.enabled_at IS NOT NULL) AS mfa_enabled,
+            (age_confirmed_at IS NULL AND NOT (is_demo OR is_seed)) AS needs_age_confirmation,
+            (is_banned AND ban_reason IS NOT DISTINCT FROM '${UNDER_AGE_BAN_REASON}') AS age_restricted
        FROM users WHERE id = $1`,
     [userId],
   );
@@ -180,6 +191,49 @@ async function revokedInPostgres(jti: string | undefined, userId: string | undef
     logger.warn({ err: (err as Error).message }, 'auth: revocation check failed in Redis and Postgres; allowing request');
     return false;
   }
+}
+
+// ── Minimum-age gate (decision 2026-12-09 "App batch", part 1) ───────────────
+
+/**
+ * Requests a signed-in person may still make before confirming their age:
+ * read their account (GET /me), confirm, download their data, delete the
+ * account and sign out. Everything else answers 403 AGE_CONFIRMATION_REQUIRED.
+ * Refresh and logout do not use requireAuth, so they are never gated.
+ */
+const AGE_PENDING_ALLOWED = new Set([
+  'GET /api/auth/me',
+  'POST /api/auth/confirm-age',
+  'GET /api/auth/me/export',
+  'DELETE /api/auth/me',
+  'POST /api/auth/logout-all',
+]);
+
+/**
+ * A person whose date of birth showed they are under 18 is restricted
+ * (banned with UNDER_AGE_BAN_REASON). They may still see that state, take
+ * their data and delete the account; nothing else.
+ */
+const AGE_RESTRICTED_ALLOWED = new Set([
+  'GET /api/auth/me',
+  'GET /api/auth/me/export',
+  'DELETE /api/auth/me',
+  'POST /api/auth/logout-all',
+]);
+
+function requestKey(req: Request): string {
+  const path = (req.originalUrl || req.url || '').split('?')[0].replace(/\/+$/, '') || '/';
+  return `${req.method.toUpperCase()} ${path}`;
+}
+
+/** True when a signed-in person may make this request before confirming their age. */
+export function allowedBeforeAgeConfirmation(req: Request): boolean {
+  return AGE_PENDING_ALLOWED.has(requestKey(req));
+}
+
+/** True when an age-restricted person may make this request. */
+export function allowedWhileAgeRestricted(req: Request): boolean {
+  return AGE_RESTRICTED_ALLOWED.has(requestKey(req));
 }
 
 // ── Middleware ────────────────────────────────────────────────────────────────
@@ -286,7 +340,17 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return;
   }
   if (user.is_banned) {
-    authError(res, 403, 'ACCOUNT_SUSPENDED', 'Your account has been suspended. Contact support.');
+    if (user.age_restricted) {
+      if (!allowedWhileAgeRestricted(req)) {
+        authError(res, 403, 'AGE_RESTRICTED', 'You need to be 18 or older to use Nodbusiness. You can still download your data or delete your account.');
+        return;
+      }
+    } else {
+      authError(res, 403, 'ACCOUNT_SUSPENDED', 'Your account has been suspended. Contact support.');
+      return;
+    }
+  } else if (user.needs_age_confirmation && !user.is_demo && !req.demoSession && !allowedBeforeAgeConfirmation(req)) {
+    authError(res, 403, 'AGE_CONFIRMATION_REQUIRED', 'Confirm your date of birth to continue.');
     return;
   }
 
@@ -321,7 +385,10 @@ export async function optionalAuth(req: Request, res: Response, next: NextFuncti
     const isDemo = payload.demo === true || Boolean(req.demoSession);
     if (isDemo || !(await isTokenRevoked(payload.jti, payload.sub, payload.iat))) {
       const found = await getCachedUser(payload.sub as string, isDemo);
-      user = found && !found.is_banned ? found : null;
+      // Until the age is confirmed the person is treated as a guest here, so
+      // optional-auth routes do not personalise for an unconfirmed account.
+      const ageGated = Boolean(found?.needs_age_confirmation && !found.is_demo && !isDemo);
+      user = found && !found.is_banned && !ageGated ? found : null;
     }
   } catch (err) {
     if (!isTokenError(err)) {
@@ -351,4 +418,7 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction): v
 
 export { verifyAccessToken };
 
-module.exports = { requireAuth, optionalAuth, requireAdmin, invalidateUserCache, verifyAccessToken };
+module.exports = {
+  requireAuth, optionalAuth, requireAdmin, invalidateUserCache, verifyAccessToken,
+  UNDER_AGE_BAN_REASON, allowedBeforeAgeConfirmation, allowedWhileAgeRestricted,
+};

@@ -65,7 +65,7 @@ function TermsContent() {
         <p>By creating an account or using Nodbusiness, you agree to these Terms, the <Link href="/community-guidelines" className="text-primary hover:underline">Community Guidelines</Link> and, if you sell, the Seller Agreement. If you do not agree, do not use Nodbusiness. The Privacy Policy explains how we handle your data.</p>
       </Accordion>
       <Accordion title="2. Eligibility">
-        <p>You must be <strong>at least 18 years old</strong> to create an account. A business account must be run by someone allowed to act for that business. Accounts are personal and cannot be transferred.</p>
+        <p>You must be <strong>at least 18 years old</strong> to create an account. We ask for your date of birth when you sign up and check it; if it shows you are under 18, no account is created. A business account must be run by someone allowed to act for that business. Accounts are personal and cannot be transferred.</p>
       </Accordion>
       <Accordion title="3. Rules for Using Nodbusiness">
         <p>You must follow the <Link href="/community-guidelines" className="text-primary hover:underline">Community Guidelines</Link> and the law. In particular, you may not:</p>
@@ -200,7 +200,7 @@ function PrivacyContent() {
         </ul>
       </Accordion>
       <Accordion title="11. Children">
-        <p>Nodbusiness is for people aged 18 and over. We do not knowingly collect data from children. If you think a child has an account, tell us and we will delete it.</p>
+        <p>Nodbusiness is for people aged 18 and over. We ask for your date of birth at sign-up and use it only to check your age: we keep the year of birth, when you confirmed it and which Terms you accepted, never the full date. If the date shows someone is under 18, no account is created, or an existing account is restricted so it can only be downloaded or deleted. We do not knowingly collect data from children. If you think a child has an account, tell us and we will delete it.</p>
       </Accordion>
       <Accordion title="12. Contact and Changes">
         <p>Email: <A subject="Privacy request" /><br />Operator: {LEGAL_NAME} · {LEGAL_ADDRESS}<br />{LEGAL_REGISTRATION}</p>

@@ -30,8 +30,8 @@ import {
   signDemoAccessToken, signDemoSessionCookie, verifyDemoTrack1Cookie, isDemoSessionSecretValid,
 } from '../middleware/demoEnvironment';
 import { sendOtpEmail, sendPasswordResetEmail } from '../utils/mailer';
-import { requireAuth, invalidateUserCache } from '../middleware/auth';
-import { forceDisconnectUser } from '../socket';
+import { requireAuth, invalidateUserCache, UNDER_AGE_BAN_REASON } from '../middleware/auth';
+import { evictSocketUser, forceDisconnectUser } from '../socket';
 import { anonymizeAccount, deletionBlocker, exportAccountData } from '../lib/accountData';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeTokenId, setValue } from '../lib/authSecurityStore';
@@ -39,6 +39,10 @@ import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
 import { newPasswordProblem } from '../lib/passwordPolicy';
 import { checkSecondFactor, isMfaEnabled } from '../lib/mfa';
+import {
+  AGE_MESSAGES, AGE_REFUSAL_HOLD_SECONDS, UNDER_AGE_MESSAGE, checkDateOfBirth, checkTermsAcceptance,
+} from '../lib/ageRequirement';
+import { TERMS_VERSION } from '../lib/legalVersions';
 
 const router = Router();
 
@@ -169,6 +173,11 @@ function signToken(userId: string, res: Response, isDemo = false): string {
   return accessToken;
 }
 
+// ── New Google accounts: signup token (decision 2026-12-09, part 1) ──────────
+const GOOGLE_SIGNUP_TOKEN_TYPE = 'google_signup';
+const GOOGLE_SIGNUP_AUDIENCE = 'nodbusiness-google-signup';
+const GOOGLE_SIGNUP_TOKEN_TTL = '15m';
+
 // ── Two-factor sign-in (audit F-017) ─────────────────────────────────────────
 const MFA_TOKEN_TTL = '5m';
 const MFA_MAX_FAILURES = 5;
@@ -235,6 +244,61 @@ async function isRevoked(jti: string | undefined, userId?: string | undefined, i
   }
 }
 
+// ── Minimum age and Terms acceptance (decision 2026-12-09, part 1) ───────────
+// The date of birth is checked here and dropped: only the birth year, the time
+// of the check and the Terms version are stored. It is never logged.
+
+/** Key of the short refusal hold for one email or Google account (hashed, no address stored). */
+function ageRefusalKey(kind: 'email' | 'google', identity: string): string {
+  return `age_refused:${kind}:${crypto.createHash('sha256').update(identity.toLowerCase()).digest('hex')}`;
+}
+
+function refuseUnderAge(res: Response): void {
+  res.status(422).json({ error: UNDER_AGE_MESSAGE, code: 'AGE_REQUIREMENT' });
+}
+
+/**
+ * Validates `date_of_birth` and `accepted_terms_version` from a signup or
+ * confirmation body. Sends the error response and returns null when they do
+ * not pass; under 18 also starts the refusal hold for `holdKey`.
+ */
+async function checkAgeAndTerms(
+  body: { date_of_birth?: unknown; accepted_terms_version?: unknown },
+  res: Response,
+  holdKey: string | null,
+): Promise<{ birthYear: number } | null> {
+  const age = checkDateOfBirth(body.date_of_birth);
+  if (!age.ok && age.reason !== 'under_age') {
+    apiError.validationError(res, AGE_MESSAGES[age.reason], [{ field: 'date_of_birth', message: AGE_MESSAGES[age.reason] }]);
+    return null;
+  }
+  if (!age.ok) {
+    if (holdKey) await setValue(holdKey, 1, AGE_REFUSAL_HOLD_SECONDS).catch((err) => logger.warn({ err: (err as Error).message }, 'auth: age refusal hold not stored'));
+    refuseUnderAge(res);
+    return null;
+  }
+  if (holdKey && (await getValue(holdKey)) !== null) {
+    refuseUnderAge(res);
+    return null;
+  }
+  const terms = checkTermsAcceptance(body.accepted_terms_version);
+  if (!terms.ok) {
+    const message = terms.reason === 'missing' ? AGE_MESSAGES.termsMissing : AGE_MESSAGES.termsOutdated;
+    res.status(422).json({
+      error: message,
+      code: terms.reason === 'missing' ? 'TERMS_NOT_ACCEPTED' : 'TERMS_VERSION_OUTDATED',
+      current_terms_version: TERMS_VERSION,
+    });
+    return null;
+  }
+  return { birthYear: age.birthYear };
+}
+
+/** A ban for being under 18 still lets the person sign in to see it, take their data and delete the account. */
+function blocksSignIn(row: { is_banned?: boolean; ban_reason?: string | null } | undefined): boolean {
+  return Boolean(row?.is_banned) && row?.ban_reason !== UNDER_AGE_BAN_REASON;
+}
+
 // ── POST /api/auth/register ───────────────────────────────────────────────────
 
 router.post('/register', async (req: Request, res: Response) => {
@@ -261,6 +325,8 @@ router.post('/register', async (req: Request, res: Response) => {
 
   try {
     const normalizedEmail = email.trim().toLowerCase();
+    const accepted = await checkAgeAndTerms(req.body as Record<string, unknown>, res, ageRefusalKey('email', normalizedEmail));
+    if (!accepted) return;
     const existing = await pool.query<{ id: string; is_verified: boolean; is_banned: boolean }>(
       'SELECT id, is_verified, is_banned FROM users WHERE email = $1',
       [normalizedEmail],
@@ -281,8 +347,10 @@ router.post('/register', async (req: Request, res: Response) => {
         const otpHash = hashOtp(otp);
         const otpExpires = new Date(Date.now() + 15 * 60 * 1000);
         await pool.query(
-          'UPDATE users SET password_hash = $1, full_name = $2, otp_code = $3, otp_expires = $4 WHERE id = $5 AND is_verified = FALSE',
-          [passwordHash, full_name ?? null, otpHash, otpExpires, existing.rows[0].id],
+          `UPDATE users SET password_hash = $1, full_name = $2, otp_code = $3, otp_expires = $4,
+                  birth_year = $6, age_confirmed_at = NOW(), terms_version_accepted = $7, terms_accepted_at = NOW()
+            WHERE id = $5 AND is_verified = FALSE`,
+          [passwordHash, full_name ?? null, otpHash, otpExpires, existing.rows[0].id, accepted.birthYear, TERMS_VERSION],
         );
         try {
           await sendOtpEmail(normalizedEmail, otp);
@@ -304,9 +372,11 @@ router.post('/register', async (req: Request, res: Response) => {
     const otpExpires = new Date(Date.now() + 15 * 60 * 1000);
 
     const { rows } = await pool.query<{ id: string }>(
-      `INSERT INTO users (email, password_hash, full_name, otp_code, otp_expires, is_demo)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-      [normalizedEmail, passwordHash, full_name ?? null, otpHash, otpExpires, getCurrentDatabaseEnvironment() === 'demo'],
+      `INSERT INTO users (email, password_hash, full_name, otp_code, otp_expires, is_demo,
+                          birth_year, age_confirmed_at, terms_version_accepted, terms_accepted_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), $8, NOW()) RETURNING id`,
+      [normalizedEmail, passwordHash, full_name ?? null, otpHash, otpExpires, getCurrentDatabaseEnvironment() === 'demo',
+        accepted.birthYear, TERMS_VERSION],
     );
 
     try {
@@ -626,12 +696,12 @@ router.post('/login-code', async (req: Request, res: Response) => {
     return;
   }
   try {
-    const { rows } = await pool.query<{ id: string; is_verified: boolean; is_banned: boolean; is_demo: boolean; is_seed: boolean }>(
-      'SELECT id, is_verified, is_banned, is_demo, is_seed FROM users WHERE email = $1', [email],
+    const { rows } = await pool.query<{ id: string; is_verified: boolean; is_banned: boolean; ban_reason: string | null; is_demo: boolean; is_seed: boolean }>(
+      'SELECT id, is_verified, is_banned, ban_reason, is_demo, is_seed FROM users WHERE email = $1', [email],
     );
     const user = rows[0];
     const locked = user ? (await getValue(`lockout:${email}`)) !== null : false;
-    if (user && user.is_verified && !user.is_banned && !user.is_demo && !user.is_seed && !locked) {
+    if (user && user.is_verified && !blocksSignIn(user) && !user.is_demo && !user.is_seed && !locked) {
       const issued = await incrementCounter(`login_code_issued:${email}`, LOGIN_CODE_WINDOW_SECONDS);
       if (issued > LOGIN_CODES_PER_HOUR) {
         if (issued === LOGIN_CODES_PER_HOUR + 1) logger.warn({ userId: user.id }, 'Sign-in code requests over the hourly limit; no more codes sent this hour');
@@ -664,8 +734,8 @@ router.post('/login-code/verify', async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query<{
       id: string; otp_code: string | null; otp_expires: Date | null; is_verified: boolean; is_banned: boolean;
-      is_demo: boolean; is_seed: boolean; role: string; onboarding_mode: 'demo' | 'real' | null;
-    }>('SELECT id, otp_code, otp_expires, is_verified, is_banned, is_demo, is_seed, role, onboarding_mode FROM users WHERE email = $1', [email]);
+      ban_reason: string | null; is_demo: boolean; is_seed: boolean; role: string; onboarding_mode: 'demo' | 'real' | null;
+    }>('SELECT id, otp_code, otp_expires, is_verified, is_banned, ban_reason, is_demo, is_seed, role, onboarding_mode FROM users WHERE email = $1', [email]);
     const user = rows[0];
     const invalid = () => { res.status(401).json({ error: 'That code is wrong or has expired. Request a new one.', code: 'INVALID_LOGIN_CODE' }); };
     // Checked before the account, so a locked address answers the same
@@ -674,7 +744,7 @@ router.post('/login-code/verify', async (req: Request, res: Response) => {
       res.status(429).json({ error: 'Too many failed attempts. Please try again in 15 minutes.' });
       return;
     }
-    if (!user || !user.is_verified || user.is_banned || user.is_demo || user.is_seed) {
+    if (!user || !user.is_verified || blocksSignIn(user) || user.is_demo || user.is_seed) {
       await recordLoginCodeFailure(email, null);
       invalid();
       return;
@@ -717,10 +787,10 @@ router.post('/login', async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query<{
       id: string; email: string; password_hash: string | null;
-      is_verified: boolean; role: string; is_banned: boolean;
+      is_verified: boolean; role: string; is_banned: boolean; ban_reason: string | null;
       is_demo: boolean; is_seed: boolean; onboarding_mode: 'demo' | 'real' | null;
     }>(
-      'SELECT id, email, password_hash, is_verified, role, is_banned, is_demo, is_seed, onboarding_mode FROM users WHERE email = $1',
+      'SELECT id, email, password_hash, is_verified, role, is_banned, ban_reason, is_demo, is_seed, onboarding_mode FROM users WHERE email = $1',
       [email.toLowerCase()],
     );
     if (!rows.length) {
@@ -729,7 +799,7 @@ router.post('/login', async (req: Request, res: Response) => {
       return;
     }
     const user = rows[0];
-    if (user.is_banned) {
+    if (blocksSignIn(user)) {
       res.status(403).json({ error: 'Account suspended. Contact support.' });
       return;
     }
@@ -870,11 +940,11 @@ router.post('/mfa/verify', async (req: Request, res: Response) => {
     await setValue(usedKey, 1, 10 * 60);
     await clearValue(failedKey).catch(() => undefined);
 
-    const { rows } = await pool.query<{ is_banned: boolean; is_demo: boolean; is_seed: boolean; onboarding_mode: 'demo' | 'real' | null }>(
-      'SELECT is_banned, is_demo, is_seed, onboarding_mode FROM users WHERE id = $1', [userId],
+    const { rows } = await pool.query<{ is_banned: boolean; ban_reason: string | null; is_demo: boolean; is_seed: boolean; onboarding_mode: 'demo' | 'real' | null }>(
+      'SELECT is_banned, ban_reason, is_demo, is_seed, onboarding_mode FROM users WHERE id = $1', [userId],
     );
     const user = rows[0];
-    if (!user || user.is_banned || user.is_demo || user.is_seed) {
+    if (!user || blocksSignIn(user) || user.is_demo || user.is_seed) {
       res.status(403).json({ error: 'Account unavailable. Contact support.' });
       return;
     }
@@ -982,22 +1052,40 @@ router.post('/google', async (req: Request, res: Response) => {
         // An unverified local account was created by someone who never proved
         // they own this inbox. Drop its password and pending OTP so a
         // pre-registered attacker credential cannot survive the Google link.
+        // Its age and Terms answers were that registrant's too, so the owner
+        // confirms their own at the next step (AGE_CONFIRMATION_REQUIRED).
         await pool.query(
           `UPDATE users SET provider = $1, provider_id = $2, is_verified = TRUE,
                   password_hash = NULL, otp_code = NULL, otp_expires = NULL,
-                  full_name = COALESCE($3, full_name)
+                  full_name = COALESCE($3, full_name),
+                  birth_year = NULL, age_confirmed_at = NULL,
+                  terms_version_accepted = NULL, terms_accepted_at = NULL
            WHERE id = $4`,
           ['google', googleId, name ?? null, existing.id],
         );
         user = existing;
-      } else {
-        const demoEnvironment = getCurrentDatabaseEnvironment() === 'demo';
+      } else if (getCurrentDatabaseEnvironment() === 'demo') {
         const { rows } = await pool.query<{ id: string }>(
           `INSERT INTO users (email, full_name, provider, provider_id, is_verified, is_demo)
-           VALUES ($1, $2, 'google', $3, TRUE, $4) RETURNING id`,
-          [email.toLowerCase(), name ?? null, googleId, demoEnvironment],
+           VALUES ($1, $2, 'google', $3, TRUE, TRUE) RETURNING id`,
+          [email.toLowerCase(), name ?? null, googleId],
         );
         user = rows[0];
+      } else {
+        // A new person: no account is created until they give a date of
+        // birth showing they are 18 or older and accept the Terms
+        // (POST /google/complete with this short-lived signup token).
+        if (process.env.ADMIN_ONLY_MODE === 'true') {
+          res.status(404).json({ error: 'Not found' });
+          return;
+        }
+        const signupToken = jwt.sign(
+          { sub: googleId, email: email.toLowerCase(), name: name ?? null, type: GOOGLE_SIGNUP_TOKEN_TYPE },
+          process.env.JWT_SECRET as string,
+          { expiresIn: GOOGLE_SIGNUP_TOKEN_TTL, audience: GOOGLE_SIGNUP_AUDIENCE, jwtid: uuidv4() },
+        );
+        res.json({ signup_required: true, signup_token: signupToken, email: email.toLowerCase(), name: name ?? null, terms_version: TERMS_VERSION });
+        return;
       }
     }
 
@@ -1012,11 +1100,11 @@ router.post('/google', async (req: Request, res: Response) => {
       }
     }
 
-    const { rows: banCheck } = await pool.query<{ is_banned: boolean; is_demo: boolean; is_seed: boolean }>(
-      'SELECT is_banned, is_demo, is_seed FROM users WHERE id = $1',
+    const { rows: banCheck } = await pool.query<{ is_banned: boolean; ban_reason: string | null; is_demo: boolean; is_seed: boolean }>(
+      'SELECT is_banned, ban_reason, is_demo, is_seed FROM users WHERE id = $1',
       [user.id],
     );
-    if (banCheck[0]?.is_banned) {
+    if (blocksSignIn(banCheck[0])) {
       res.status(403).json({ error: 'Account suspended. Contact support.' });
       return;
     }
@@ -1042,6 +1130,138 @@ router.post('/google', async (req: Request, res: Response) => {
   }
 });
 
+// ── POST /api/auth/google/complete — finish a new Google sign-up ─────────────
+// Body: { signup_token, date_of_birth: 'YYYY-MM-DD', accepted_terms_version }.
+// The token comes from POST /google for a Google account with no Nodbusiness
+// account yet. Under 18: 422 AGE_REQUIREMENT and no account is created.
+
+router.post('/google/complete', async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as { signup_token?: unknown; date_of_birth?: unknown; accepted_terms_version?: unknown };
+  if (typeof body.signup_token !== 'string' || !body.signup_token) {
+    apiError.validationError(res, 'signup_token is required');
+    return;
+  }
+  if (getCurrentDatabaseEnvironment() === 'demo' || process.env.ADMIN_ONLY_MODE === 'true') {
+    res.status(404).json({ error: 'Not found' });
+    return;
+  }
+  const expired = () => {
+    res.status(401).json({ error: 'This sign-up step has expired. Continue with Google again.', code: 'SIGNUP_TOKEN_EXPIRED' });
+  };
+  let claims: jwt.JwtPayload;
+  try {
+    claims = jwt.verify(body.signup_token, process.env.JWT_SECRET as string, { audience: GOOGLE_SIGNUP_AUDIENCE }) as jwt.JwtPayload;
+  } catch {
+    expired();
+    return;
+  }
+  if (claims.type !== GOOGLE_SIGNUP_TOKEN_TYPE || typeof claims.sub !== 'string' || typeof claims.email !== 'string') {
+    expired();
+    return;
+  }
+  const googleId = claims.sub;
+  const email = claims.email.toLowerCase();
+  const name = typeof claims.name === 'string' ? claims.name : null;
+
+  try {
+    const accepted = await checkAgeAndTerms(body, res, ageRefusalKey('google', googleId));
+    if (!accepted) return;
+
+    // A second click, or an account made for this email or Google account in
+    // the meantime, never creates a duplicate: the person signs in instead.
+    const { rows } = await pool.query<{ id: string }>(
+      `INSERT INTO users (email, full_name, provider, provider_id, is_verified, is_demo,
+                          birth_year, age_confirmed_at, terms_version_accepted, terms_accepted_at)
+       SELECT $1, $2, 'google', $3, TRUE, FALSE, $4, NOW(), $5, NOW()
+        WHERE NOT EXISTS (SELECT 1 FROM users WHERE provider = 'google' AND provider_id = $3)
+       ON CONFLICT (email) DO NOTHING
+       RETURNING id`,
+      [email, name, googleId, accepted.birthYear, TERMS_VERSION],
+    );
+    if (!rows.length) {
+      res.status(409).json({ error: 'An account for this Google address already exists. Continue with Google to sign in.', code: 'ACCOUNT_EXISTS' });
+      return;
+    }
+    const token = signToken(rows[0].id, res);
+    res.status(201).json({ access_token: token, onboarding_mode: null, is_demo: false });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Google sign-up completion failed');
+    apiError.serverError(res, 'Google sign-up is temporarily unavailable. Please try again.');
+  }
+});
+
+// ── POST /api/auth/confirm-age — accounts made before the age check ─────────
+// Body: { date_of_birth: 'YYYY-MM-DD', accepted_terms_version }. Allowed while
+// the API answers everything else with 403 AGE_CONFIRMATION_REQUIRED.
+// 18 or older: the birth year, the time and the Terms version are stored.
+// Under 18: the account is restricted (banned with ban_reason
+// 'under_minimum_age'): the person can still see that, download their data
+// and delete the account, and gets 403 AGE_RESTRICTED everywhere else.
+
+router.post('/confirm-age', requireAuth, async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  if (req.demoSession || req.user!.is_demo) {
+    res.json({ confirmed: true });
+    return;
+  }
+  const body = (req.body ?? {}) as { date_of_birth?: unknown; accepted_terms_version?: unknown };
+  const age = checkDateOfBirth(body.date_of_birth);
+  if (!age.ok && age.reason !== 'under_age') {
+    apiError.validationError(res, AGE_MESSAGES[age.reason], [{ field: 'date_of_birth', message: AGE_MESSAGES[age.reason] }]);
+    return;
+  }
+  try {
+    if (!age.ok) {
+      // Only an account that has not confirmed an adult age can be restricted here.
+      const { rowCount } = await pool.query(
+        `UPDATE users SET is_banned = TRUE, ban_reason = $2
+          WHERE id = $1 AND age_confirmed_at IS NULL AND is_banned = FALSE`,
+        [userId, UNDER_AGE_BAN_REASON],
+      );
+      if (rowCount) {
+        await invalidateUserCache(userId);
+        forceDisconnectUser(userId);
+        logger.info({ userId }, 'account restricted: date of birth under the minimum age');
+        res.status(403).json({ error: UNDER_AGE_MESSAGE, code: 'AGE_RESTRICTED' });
+        return;
+      }
+    } else {
+      const terms = checkTermsAcceptance(body.accepted_terms_version);
+      if (!terms.ok) {
+        const message = terms.reason === 'missing' ? AGE_MESSAGES.termsMissing : AGE_MESSAGES.termsOutdated;
+        res.status(422).json({
+          error: message,
+          code: terms.reason === 'missing' ? 'TERMS_NOT_ACCEPTED' : 'TERMS_VERSION_OUTDATED',
+          current_terms_version: TERMS_VERSION,
+        });
+        return;
+      }
+      const { rowCount } = await pool.query(
+        `UPDATE users SET birth_year = $2, age_confirmed_at = NOW(), terms_version_accepted = $3, terms_accepted_at = NOW()
+          WHERE id = $1 AND age_confirmed_at IS NULL AND is_banned = FALSE`,
+        [userId, age.birthYear, TERMS_VERSION],
+      );
+      if (rowCount) {
+        await invalidateUserCache(userId);
+        evictSocketUser(userId);
+        res.json({ confirmed: true });
+        return;
+      }
+    }
+    // Nothing changed: the account was already confirmed (its first answer
+    // stands) or already restricted (no second try with another date).
+    const { rows } = await pool.query<{ is_banned: boolean }>('SELECT is_banned FROM users WHERE id = $1', [userId]);
+    if (rows[0]?.is_banned) {
+      res.status(403).json({ error: UNDER_AGE_MESSAGE, code: 'AGE_RESTRICTED' });
+      return;
+    }
+    res.json({ confirmed: true });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Age confirmation failed');
+    apiError.serverError(res, 'Could not confirm your age. Please try again.');
+  }
+});
+
 // ── GET /api/auth/me ──────────────────────────────────────────────────────────
 
 router.get('/me', requireAuth, async (req: Request, res: Response) => {
@@ -1051,6 +1271,10 @@ router.get('/me', requireAuth, async (req: Request, res: Response) => {
               COALESCE(NULLIF(TRIM(u.full_name), ''), up.display_name) AS full_name,
               u.role, u.is_verified, u.is_demo, u.onboarding_mode, u.created_at,
               up.avatar_url, up.cover_url,
+              -- Minimum age (decision 2026-12-09): the web app shows the
+              -- confirm-your-age screen or the restricted screen from these.
+              (u.age_confirmed_at IS NULL AND NOT (u.is_demo OR u.is_seed) AND NOT u.is_banned) AS needs_age_confirmation,
+              (u.is_banned AND u.ban_reason IS NOT DISTINCT FROM '${UNDER_AGE_BAN_REASON}') AS age_restricted,
               -- The wallet only pays out old balances now (audit F-047); menus show it only then.
               EXISTS (SELECT 1 FROM wallets w WHERE w.user_id = u.id AND w.balance > 0) AS has_wallet_balance
        FROM users u
@@ -1350,8 +1574,8 @@ router.post('/refresh', async (req: Request, res: Response) => {
   // together rather than one after the other (Sentry N+1, EMPIRE-X-BACKEND-5).
   // Demo-flagged tokens never need the revocation check.
   const [{ rows }, revoked] = await Promise.all([
-    pool.query<{ id: string; is_banned: boolean; is_demo: boolean; is_seed: boolean }>(
-      'SELECT id, is_banned, is_demo, is_seed FROM users WHERE id = $1',
+    pool.query<{ id: string; is_banned: boolean; ban_reason: string | null; is_demo: boolean; is_seed: boolean }>(
+      'SELECT id, is_banned, ban_reason, is_demo, is_seed FROM users WHERE id = $1',
       [payload.sub],
     ),
     payload.demo === true ? Promise.resolve(false) : isRevoked(payload.jti, payload.sub as string, payload.iat),
@@ -1360,7 +1584,7 @@ router.post('/refresh', async (req: Request, res: Response) => {
     res.status(401).json({ error: 'User not found' });
     return;
   }
-  if (rows[0].is_banned) {
+  if (blocksSignIn(rows[0])) {
     res.status(403).json({ error: 'Your account has been suspended. Contact support.' });
     return;
   }

@@ -96,9 +96,10 @@ async function seed() {
         });
       }
       const { rows: userRows } = await client.query(
-        `INSERT INTO users (email, full_name, role, is_verified, is_demo, is_seed, provider)
-         VALUES ($1, $2, 'user', TRUE, TRUE, FALSE, 'local')
-         ON CONFLICT (email) DO UPDATE SET full_name=EXCLUDED.full_name, is_demo=TRUE, is_seed=FALSE
+        `INSERT INTO users (email, full_name, role, is_verified, is_demo, is_seed, provider, age_confirmed_at)
+         VALUES ($1, $2, 'user', TRUE, TRUE, FALSE, 'local', NOW())
+         ON CONFLICT (email) DO UPDATE SET full_name=EXCLUDED.full_name, is_demo=TRUE, is_seed=FALSE,
+           age_confirmed_at=COALESCE(users.age_confirmed_at, NOW())
          RETURNING id`,
         [fixture.email, fixture.name],
       );

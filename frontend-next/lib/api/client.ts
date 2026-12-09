@@ -95,6 +95,24 @@ function announceSessionExpired() {
   window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
 }
 
+// ── Minimum age (decision 2026-12-09 "App batch", part 1) ───────────────────
+// The API answers 403 AGE_CONFIRMATION_REQUIRED until an account made before
+// the age check confirms its date of birth, and 403 AGE_RESTRICTED once the
+// date showed the person is under 18. AuthContext listens and reloads the
+// account, so the age screen (components/auth/AgeGate.tsx) takes over.
+export const AGE_GATE_EVENT = 'nb:age-gate';
+const AGE_GATE_CODES = new Set(['AGE_CONFIRMATION_REQUIRED', 'AGE_RESTRICTED']);
+
+export function isAgeGateResponse(status: number | undefined, data: unknown): boolean {
+  const code = data && typeof data === 'object' ? (data as { code?: unknown }).code : undefined;
+  return status === 403 && typeof code === 'string' && AGE_GATE_CODES.has(code);
+}
+
+function announceAgeGate() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(AGE_GATE_EVENT));
+}
+
 // ── One refresh at a time ────────────────────────────────────────────────────
 // The refresh token is single-use: each successful refresh revokes it and sets
 // a new cookie. Two refreshes sent with the same cookie therefore always end
@@ -211,6 +229,7 @@ client.interceptors.response.use(
       clearToken();
       announceDemoEnded();
     }
+    if (isAgeGateResponse(error.response?.status, error.response?.data)) announceAgeGate();
 
     // Only attempt refresh on 401, and only once per request
     if (

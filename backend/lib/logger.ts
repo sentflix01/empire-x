@@ -46,6 +46,8 @@ const logger: Logger = pino({
       '*.refresh_token',
       '*.otp',
       '*.otpCode',
+      '*.date_of_birth',
+      '*.signup_token',
       '*.secret',
     ],
     censor: '[REDACTED]',
