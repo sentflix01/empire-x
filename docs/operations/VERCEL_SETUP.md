@@ -1,6 +1,6 @@
 # Nodbusiness — Vercel Setup Guide
 
-> **Last updated:** 2026-12-08
+> **Last updated:** 2026-12-09
 > **Current live URL:** https://nodbusiness.vercel.app
 > **Project:** `nodbusiness` on Vercel Hobby (free)
 
@@ -43,12 +43,9 @@
 
 **Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`. Previews call the production backend, which does not trust their origin, so they cannot sign in; see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md) for what they can do and how to give them a staging backend.
 
-**Deployment trigger in CI:**
-```yaml
-- name: Deploy to Vercel
-  run: vercel deploy --prebuilt --prod --yes --no-wait --token=${{ secrets.VERCEL_TOKEN }}
-  working-directory: frontend-next
-```
+**Deployment in CI:** `deploy.yml` runs `vercel build --prod`, then
+`vercel deploy --prebuilt --prod`. Pipeline, manual deploys and rollback:
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
 
@@ -68,10 +65,9 @@ Only `nodbusiness.vercel.app` matters for users.
 
 ## Rollback
 
-1. Vercel → nodbusiness → **Deployments**
-2. Find last green **Ready** deployment
-3. Click three-dot menu → **"Promote to Production"**
-4. Takes ~10 seconds
+Moved to [DEPLOYMENT.md § 5b](DEPLOYMENT.md#5b-frontend--vercel-instant-rollback):
+Instant Rollback (on Hobby, to the previous production deployment only), and
+**Undo Rollback** afterwards, or new deploys never go live.
 
 ---
 
@@ -118,7 +114,7 @@ Vercel Hobby is for **non-commercial, personal use only**. This means:
 | Symptom | Cause | Fix |
 |---|---|---|
 | Build fails with "Module not found" | Dependency issue | Run `npm ci --legacy-peer-deps` locally, fix error |
-| "Git information retrieval failed" | Redeploying an old commit that lost its ref | Trigger a fresh deploy via git push instead of clicking "Redeploy" |
+| "Git information retrieval failed" | Redeploying an old commit that lost its ref | Re-run the *Nodbusiness Deploy* workflow for a current commit ([DEPLOYMENT.md § 3](DEPLOYMENT.md#3-manual-deploys-exception-only)); never push to `main` just to deploy |
 | API calls fail with CORS error | `NEXT_PUBLIC_API_BASE_URL` wrong | Update to current Render URL, redeploy |
 | OAuth login fails | Render backend sleeping on first request | cron-job.org keep-alive prevents this — ensure it's running |
 | Env var not taking effect | `NEXT_PUBLIC_*` baked at build time | Must redeploy frontend after changing any `NEXT_PUBLIC_*` var |

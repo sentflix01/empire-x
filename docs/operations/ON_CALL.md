@@ -1,6 +1,6 @@
 # Nodbusiness — On-Call Guide
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09
 
 > Who is responsible when something breaks, how to respond, and what to do at every severity level.
 > This is the first document you read when your phone alerts at 3AM.
@@ -98,8 +98,9 @@ All: Keep status page updated every 30 min during active incident
 ### Step 4: Resolve
 ```text
 Option A: Roll back (if caused by a recent deploy)
-  → Backend: Render → service → Deploys → select previous → Redeploy (~2 min)
-  → Frontend: Vercel → Project → Deployments → Rollback (~1 min)
+  → Backend: Render → service → Rollback to the previous deploy (~1 min)
+  → Frontend: Vercel → Instant Rollback (~seconds; Undo Rollback after the fix)
+  → Steps and limits: docs/operations/DEPLOYMENT.md § 5
 
 Option B: Hotfix
   → Fix code on a branch
@@ -149,7 +150,9 @@ Render → nodbusiness-backend → Deploys → select the previous deploy → Ro
 (A rollback does not undo database migrations: migrations must stay backward-compatible.)
 
 ### Roll back frontend
-Vercel → nodbusiness → Deployments → select the previous production deployment → Promote to Production (Instant Rollback)
+Vercel → nodbusiness → Deployments → select the previous production deployment → Instant Rollback.
+After the fix is deployed, click **Undo Rollback**, or new deploys stay off the domain.
+Full procedure: [DEPLOYMENT.md § 5](DEPLOYMENT.md#5-rollback).
 
 ---
 

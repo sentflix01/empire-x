@@ -1,6 +1,6 @@
 # Previews, production and a staging backend
 
-> **Last updated:** 2026-12-08
+> **Last updated:** 2026-12-09
 > **Owner:** Project owner (Vercel, Render and Supabase dashboards)
 
 ## The two addresses
@@ -68,7 +68,7 @@ To try a whole change, sign-in and backend included, on test data only:
    | `FRONTEND_URL` | the preview origin(s) to trust, comma-separated (see below) |
    | `ADMIN_MFA_REQUIRED` | `false`, if test admins should skip two-step sign-in |
    | Payment keys | Chapa **test** keys only, or leave unset |
-   | Email | leave `RESEND_API_KEY` unset to log emails instead of sending |
+   | Email | a real provider, see [Email on staging](#email-on-staging) |
 
    `FRONTEND_URL` can name one preview exactly, or match all of this
    project's branch previews with
@@ -79,6 +79,25 @@ To try a whole change, sign-in and backend included, on test data only:
 
 4. Re-run the migrations (step 1.3) whenever the branch adds one, before
    or right after its deploy.
+
+### Email on staging
+
+Staging runs with `NODE_ENV=production`, so the mailer **never** falls back
+to printing messages and never logs sign-up codes: with no provider, sign-up
+and password reset fail with 503 `OTP_DELIVERY_FAILED` (audit NB-019,
+`backend/utils/mailer.ts`). Do not set `NODE_ENV=development` on staging to
+work around it: that also turns off production security checks. Pick one
+(free) provider:
+
+| Option | Set on the staging service | Good for | Limits |
+|---|---|---|---|
+| **Separate Gmail account + App Password** (recommended) | `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Testers receive real codes in their own test inboxes; same transport as production | Gmail sending limits (a few hundred a day); needs 2-step verification on that account. Never reuse production's account |
+| Email-capture sandbox (e.g. Mailtrap Email Sandbox free) | its SMTP host, port, user and password from the inbox settings | Nothing reaches a real inbox; testers read codes in the shared sandbox | About 50 test emails a month on the free plan |
+| Resend free key | `RESEND_API_KEY`, `EMAIL_FROM` on a verified domain | Production clone with its own domain | Without a verified domain Resend only delivers to the account owner's address |
+
+Which one staging uses is an owner choice (DECISIONS 2026-12-09 "Staging
+email", Proposed). Check `/health` as an admin: `services.email` must be
+`smtp` or `resend`, not `misconfigured`.
 
 ### 3. Point previews at staging in Vercel
 

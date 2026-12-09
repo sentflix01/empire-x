@@ -3,7 +3,7 @@
 > Step-by-step procedures for when things go wrong.
 > The goal is consistent, calm, fast recovery — not heroics.
 > Severity definitions, SLAs, and escalation live in **`operations/SEVERITY_LEVELS.md`** (canonical).
-> Last updated: 2026-12-05
+> Last updated: 2026-12-09
 
 ---
 
@@ -53,14 +53,10 @@ git log --oneline -10
 
 ### Step 4: Mitigate
 **If bad deployment:**
-```bash
-# Option A: Render dashboard rollback (fastest — 60 seconds, no code change)
-# Render → your backend service → Deploys → find last working → "Redeploy"
-
-# Option B: Git revert (triggers full pipeline)
-git revert HEAD
-git push origin main
-```
+Follow [DEPLOYMENT.md § 5 Rollback](DEPLOYMENT.md#5-rollback): (a) Render →
+**Rollback** to the previous deploy, (b) Vercel **Instant Rollback**, then
+(c) a revert PR with an expedited review. Never push to `main` directly.
+Neither rollback undoes database migrations.
 
 **If database issue:**
 - Supabase console → check if project is paused → Resume
@@ -87,7 +83,7 @@ WHERE state = 'idle'
 **If Render service is unreachable (worst case):**
 - See DISASTER_RECOVERY.md — redeploy from GitHub, all data is in external services (Supabase database and Storage; Upstash Redis when configured)
 - No data loss from losing the instance — all durable storage is external
-- Expected recovery: push to `main` → CI passes → GitHub Actions `deploy.yml` runs migrations and calls the Render deploy hook (~10–15 minutes in all). Render auto-deploy is off: a push alone does not deploy. To redeploy the current commit without a push, re-run `deploy.yml` or use Render → Manual Deploy
+- Expected recovery: merge a fix PR into `main` → CI passes → GitHub Actions `deploy.yml` runs migrations and calls the Render deploy hook (~10–15 minutes in all). Render auto-deploy is off: a push alone does not deploy. To redeploy the current commit without a push, re-run `deploy.yml` or use Render → Manual Deploy
 
 ### Step 5: Resolve & Document
 ```text
