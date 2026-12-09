@@ -32,11 +32,41 @@
 >    business review: `POST /api/moderation/report` (`backend/routes/moderation.ts`),
 >    from the report actions in the app (for example `lib/socialApi.ts`, `views/ChatRoom.tsx`).
 > 2. The report is stored in the `reports` table (one per reporter and target).
-> 3. An admin reviews the queue (`GET /api/moderation/reports`) and sets a
->    status and resolution note (`PUT /api/moderation/reports/:id`); account
->    bans and content removal are done from the admin tools.
+>    Text posts and chat messages also pass the Clef text classifier
+>    (`backend/lib/clef.ts`): clear breaches are blocked, uncertain ones are
+>    published and queued as an **automated** report (`reason = 'auto_flagged'`,
+>    `is_automated = TRUE`, no reporter, one open flag per target).
+> 3. An admin works the queue in Admin → Reports (`GET /api/moderation/reports`).
+>    Open reports are sorted by severity of the reason (violence, nudity,
+>    hate, harassment, scam, fake business, inappropriate, automated flag,
+>    spam, other), then oldest first. Each shows the target's owner, a short
+>    preview and a link.
+> 4. The admin picks an action with a reason (`POST /api/moderation/reports/:id/action`):
+>    `remove_content` (posts, listings, comments, business reviews), `warn`,
+>    `ban` (the owner is signed out at once) or `dismiss`. The action closes the
+>    report and every other open report on the same target, records who
+>    resolved it (`resolved_by`, `resolution_action`, `resolution_note`), writes
+>    an `audit_logs` row (`moderation.<action>`, with the report id and reason)
+>    and sends an in-app notification to the owner (the statement of reasons)
+>    and to each person who reported it. `PUT /api/moderation/reports/:id`
+>    changes only the status, with a note, and is audit-logged too.
+> 5. Removed content is **hidden, not deleted**: `removed_at`, `removed_by` and
+>    `removal_reason` on `posts`, `products` and `comments` (a removed listing is
+>    also archived and its seller cannot list it again; a removed review is
+>    `hidden`). Public reads leave it out. The admin Content tab's remove
+>    buttons (`DELETE /api/admin/posts/:id`, `/products/:id`) do the same and
+>    require a reason. Admin bans, unbans, role changes, verification grants
+>    and revocations and account deletions are audit-logged.
+> 6. Admin "delete user" anonymizes the account exactly like "Delete my account"
+>    (`lib/accountData.ts`): orders and payments stay for the other party, and
+>    it is refused while the user has open orders or a wallet balance.
 >
-> **Not implemented:** automatic classification or auto-action, PhotoDNA/PDQ
+> **Open:** how long removed content is kept and when it is purged (the
+> retention table in §3.3 is the target), and whether an account deletion may
+> erase content that moderators removed, have no owner decision yet. Today a
+> deleted account's posts and comments are deleted with it.
+>
+> **Not implemented:** automatic action beyond blocking clear text breaches, image classification, PhotoDNA/PDQ
 > or any CSAM hash matching, CAPTCHA, breached-password (HIBP) checks, a SIEM,
 > a Safety Center site, a phone line, an NCMEC API integration and end-to-end
 > message encryption. NCMEC and law-enforcement reports are made **manually**.

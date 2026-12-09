@@ -488,7 +488,7 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
       try {
         await cached('trending:global', 300, async () => {
           const [posts, products, showrooms, users] = await Promise.all([
-            pool.query(`SELECT DISTINCT p.id,p.author_id,p.author_name,p.content,p.image_url,p.post_type,p.like_count,p.comment_count,p.created_at FROM posts p WHERE p.created_at > NOW()-INTERVAL '48 hours' ORDER BY p.like_count DESC LIMIT 10`),
+            pool.query(`SELECT DISTINCT p.id,p.author_id,p.author_name,p.content,p.image_url,p.post_type,p.like_count,p.comment_count,p.created_at FROM posts p WHERE p.created_at > NOW()-INTERVAL '48 hours' AND p.removed_at IS NULL ORDER BY p.like_count DESC LIMIT 10`),
             pool.query(`SELECT DISTINCT id,seller_id,title,price,currency,images,category,view_count FROM products WHERE status='active' ORDER BY view_count DESC LIMIT 8`),
             pool.query(`SELECT DISTINCT s.id,s.owner_id,s.title,s.category,s.cover_image,s.logo_url,s.view_count
               FROM showrooms s JOIN business_subscriptions bs ON bs.business_id=s.business_id

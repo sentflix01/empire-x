@@ -76,7 +76,8 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
       WHERE paid_sub.business_id=s.business_id AND paid_sub.tier <> 'freemium'
         AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')`:'';
-  const realPostFilter=req.realOnly?'AND p.author_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)':'';
+  // Posts removed by moderators never show (NB-005).
+  const realPostFilter='AND p.removed_at IS NULL '+(req.realOnly?'AND p.author_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)':'');
   // Guests search businesses only: no personal profiles or posts, and no private businesses (decision §7).
   const guest=!req.user;
   const guestProductFilter=guest?`AND ${productNotPrivateSql('p')}`:'';

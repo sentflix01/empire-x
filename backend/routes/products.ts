@@ -410,6 +410,10 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<Record<string,unknown>>('products', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Product not found' }); return; }
     if (existing.seller_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    // A listing removed by moderators cannot be edited or listed again by its seller (NB-005).
+    if (existing.removed_at && req.user!.role !== 'admin') {
+      res.status(403).json({ error: 'This listing was removed by Nodbusiness moderators and cannot be changed.', code: 'REMOVED_BY_MODERATION' }); return;
+    }
 
     const body = req.body as Record<string, unknown>;
     const updates = pickProductFields(body);

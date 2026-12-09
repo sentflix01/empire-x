@@ -11,7 +11,7 @@ router.post('/:postId/vote', requireAuth, async (req: Request, res: Response) =>
   if (!option_id) { res.status(400).json({ error: 'option_id is required' }); return; }
   try {
     const { rows: posts } = await pool.query(
-      `SELECT p.id, p.poll_options, p.poll_ends_at FROM posts p JOIN users u ON u.id=p.author_id WHERE p.id=$1 AND p.post_type='poll' ${req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : ''}`,
+      `SELECT p.id, p.poll_options, p.poll_ends_at FROM posts p JOIN users u ON u.id=p.author_id WHERE p.id=$1 AND p.post_type='poll' AND p.removed_at IS NULL ${req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : ''}`,
       [req.params.postId],
     );
     if (!posts.length) { res.status(404).json({ error: 'Poll not found' }); return; }
@@ -48,7 +48,7 @@ router.get('/:postId/results', optionalAuth, requireSignInForPersonal, async (re
     const { rows } = await pool.query(
       `SELECT p.post_type,p.poll_options,
               (SELECT COUNT(*) FROM poll_votes pv ${voteJoin} WHERE pv.post_id=p.id)::int AS total_votes
-       FROM posts p JOIN users u ON u.id=p.author_id WHERE p.id=$1 ${realAuthorFilter}`,
+       FROM posts p JOIN users u ON u.id=p.author_id WHERE p.id=$1 AND p.removed_at IS NULL ${realAuthorFilter}`,
       [req.params.postId],
     );
     if (!rows.length) { res.status(404).json({ error: 'Poll not found' }); return; }

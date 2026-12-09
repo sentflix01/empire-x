@@ -28,6 +28,7 @@ import { getRedis } from '../lib/redis';
 import * as apiError from '../lib/apiError';
 import type { Redis as RedisClient } from 'ioredis';
 import { classify, decide } from '../lib/clef';
+import { flagContent } from '../lib/moderation';
 import { isEmoji } from '../lib/emoji';
 
 const router = Router();
@@ -67,6 +68,7 @@ async function loadForMember(req: Request, res: Response, id: string): Promise<{
 
 /** Save a message, update the chat list, tell the room, notify the other members. */
 async function deliver(conv: ConversationRow, ids: string[], senderId: string, fields: { content: string; type: string; reply_to_id?: string | null; metadata?: Record<string, unknown> | null }) {
+  let flagDetails: Record<string, unknown> | null = null;
   // ── Clef-Flash content classification (text messages only, fail-open) ──────
   // Runs before the DB write. null result = Clef unavailable → proceed normally.
   if (fields.type === 'text' && fields.content) {
@@ -84,16 +86,8 @@ async function deliver(conv: ConversationRow, ids: string[], senderId: string, f
         throw err;
       }
       if (decision === 'flag') {
-        // Flag for admin review in the background; message still delivers.
-        pool.query(
-          `INSERT INTO reports (reporter_id, target_type, reason, details)
-           VALUES ($1, 'message', 'auto_flagged', $2)
-           ON CONFLICT DO NOTHING`,
-          [
-            senderId,
-            JSON.stringify({ convId: conv.id, spam: clefResult?.spam, policy: clefResult?.policy, confidence: clefResult?.policyConfidence }),
-          ],
-        ).catch((e: unknown) => logger.warn({ err: (e as Error).message }, 'Clef flag: failed to insert message report'));
+        // Flag for admin review once the message is saved (the report needs its id); it still delivers.
+        flagDetails = { convId: conv.id, spam: clefResult?.spam, policy: clefResult?.policy, confidence: clefResult?.policyConfidence };
       }
     } catch (clefErr) {
       // Re-throw intentional blocks; swallow unexpected classifier errors (fail-open).
@@ -111,6 +105,7 @@ async function deliver(conv: ConversationRow, ids: string[], senderId: string, f
     `INSERT INTO messages (conversation_id, sender_id, sender_name, content, type, reply_to_id, metadata) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
     [conv.id, senderId, senderName, fields.content, fields.type, fields.reply_to_id ?? null, fields.metadata ?? null],
   );
+  if (flagDetails) await flagContent('message', String(message.id), flagDetails);
   const preview = messagePreview(fields.type, fields.content);
   await pool.query('UPDATE conversations SET last_message=$1, last_message_at=NOW(), updated_at=NOW() WHERE id=$2', [preview, conv.id]);
   // Sending is reading: the sender has seen everything up to here, and replying accepts a request.

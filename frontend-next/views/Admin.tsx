@@ -42,6 +42,8 @@ import {
 } from 'recharts';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BusinessDeletionsPanel from '@/components/admin/BusinessDeletionsPanel';
+import ReportsQueue from '@/components/admin/ReportsQueue';
+import { fetchReports, removeAsAdmin, type ModerationReport } from '@/lib/api/moderation';
 
 // ── Tab definition ────────────────────────────────────────────────────────────
 const TABS = [
@@ -380,7 +382,7 @@ function Admin() {
   const [posts,        setPosts]        = useState<any[]>([]);
   const [products,     setProducts]     = useState<any[]>([]);
   const [orders,       setOrders]       = useState<any[]>([]);
-  const [reports,      setReports]      = useState<any[]>([]);
+  const [reports,      setReports]      = useState<ModerationReport[]>([]);
   const [revenueChart, setRevenueChart] = useState<any[]>([]);
   const [topSellers,   setTopSellers]   = useState<any[]>([]);
   const [loading,      setLoading]      = useState(true);
@@ -420,7 +422,7 @@ function Admin() {
         client.get('/api/admin/posts').then(r => Array.isArray(r.data) ? r.data : (r.data?.posts ?? [])).catch(() => []),
         client.get('/api/admin/products').then(r => Array.isArray(r.data) ? r.data : (r.data?.products ?? [])).catch(() => []),
         client.get('/api/admin/orders').then(r => Array.isArray(r.data) ? r.data : (r.data?.orders ?? [])).catch(() => []),
-        client.get('/api/admin/reports').then(r => r.data).catch(() => []),
+        fetchReports('pending').catch(() => [] as ModerationReport[]),
         client.get('/api/admin/stats/revenue').then(r => r.data).catch(() => ({ daily: [], order_stats: [], top_sellers: [] })),
       ]);
       setStats(s); setUsers(Array.isArray(u) ? u : []); setVerifications(v);
@@ -473,10 +475,11 @@ function Admin() {
     if (confirmDelete !== id) { setConfirmDelete(id); return; }
     setConfirmDelete(null);
     try {
+      // Anonymizes the account like "Delete my account"; the other party's orders stay.
       await client.delete(`/api/admin/users/${id}`);
       setUsers(prev => prev.filter(u => u.id !== id));
       toast.success('User deleted');
-    } catch { toast.error('Failed to delete user'); }
+    } catch (err) { toast.error(String(apiErrorBody(err)?.error ?? 'Failed to delete user')); }
   };
 
   const banUser = async (id: string, isBanned: boolean) => {
@@ -507,9 +510,20 @@ function Admin() {
     toast.success(`Role updated to ${role}`);
   };
 
-  const deletePost    = async (id: string) => { await client.delete(`/api/admin/posts/${id}`);    setPosts(prev    => prev.filter(p => p.id !== id)); };
-  const deleteProduct = async (id: string) => { await client.delete(`/api/admin/products/${id}`); setProducts(prev => prev.filter(p => p.id !== id)); };
-  const resolveReport = async (id: string, status: string) => { await client.put(`/api/admin/reports/${id}`, { status }); setReports(prev => prev.filter(r => r.id !== id)); };
+  // Removal hides the post or listing everywhere but keeps it as evidence; the backend needs a reason.
+  const removeContent = async (type: 'post' | 'product', id: string) => {
+    const reason = window.prompt(`Why are you removing this ${type === 'post' ? 'post' : 'listing'}? The owner is told.`)?.trim();
+    if (!reason) return;
+    try {
+      await removeAsAdmin(type, id, reason);
+      const mark = (list: any[]) => list.map(p => p.id === id ? { ...p, removed_at: new Date().toISOString(), status: type === 'product' ? 'archived' : p.status } : p);
+      if (type === 'post') setPosts(mark); else setProducts(mark);
+      toast.success(type === 'post' ? 'Post removed' : 'Listing removed');
+    } catch (err) { toast.error(String(apiErrorBody(err)?.error ?? 'Failed to remove')); }
+  };
+  const reloadReports = useCallback(async () => {
+    setReports(await fetchReports('pending').catch(() => [] as ModerationReport[]));
+  }, []);
 
   // ── Filtered lists ─────────────────────────────────────────────────────────
   const filteredUsers = users.filter(u =>
@@ -765,11 +779,14 @@ function Admin() {
                       <p className="text-sm line-clamp-2">{p.content}</p>
                       <p className="text-[11px] text-muted-foreground mt-1">
                         {p.author_name} · {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })} · {p.like_count} likes
+                        {p.removed_at && <span className="text-destructive"> · removed</span>}
                       </p>
                     </div>
-                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => deletePost(p.id)}>
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
+                    {!p.removed_at && (
+                      <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => removeContent('post', p.id)} aria-label="Remove post" title="Remove post">
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -783,11 +800,13 @@ function Admin() {
                   <div key={p.id} className="flex items-center justify-between p-4 border-b border-border/20 last:border-0 gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{p.title}</p>
-                      <p className="text-[11px] text-muted-foreground">{p.price?.toLocaleString()} {p.currency} · <span className={p.status === 'active' ? 'text-success' : 'text-muted-foreground'}>{p.status}</span></p>
+                      <p className="text-[11px] text-muted-foreground">{p.price?.toLocaleString()} {p.currency} · <span className={p.status === 'active' ? 'text-success' : 'text-muted-foreground'}>{p.removed_at ? 'removed' : p.status}</span></p>
                     </div>
-                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => deleteProduct(p.id)}>
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
+                    {!p.removed_at && (
+                      <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => removeContent('product', p.id)} aria-label="Remove listing" title="Remove listing">
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -830,39 +849,7 @@ function Admin() {
         )}
 
         {/* ══ Reports ══════════════════════════════════════════════════════ */}
-        {tab === 'reports' && (
-          <div className="space-y-3">
-            {reports.length === 0 ? (
-              <div className="text-center py-16">
-                <CheckCircle2 className="w-10 h-10 text-success mx-auto mb-3" />
-                <p className="text-sm font-medium">All clear!</p>
-                <p className="text-xs text-muted-foreground">No pending reports.</p>
-              </div>
-            ) : reports.map((r: any) => (
-              <div key={r.id} className="bg-card border border-border/50 rounded-2xl p-4">
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold">Report: {r.target_type}</p>
-                      <span className="text-[10px] bg-destructive/10 text-destructive border border-destructive/30 px-2 py-0.5 rounded-full">{r.status}</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">Reason: <span className="font-medium text-foreground">{r.reason}</span></p>
-                    {r.details && <p className="text-xs text-muted-foreground mt-0.5">{r.details}</p>}
-                    <p className="text-[10px] text-muted-foreground mt-1">Reporter: {r.reporter_email} · {formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</p>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <Button size="sm" className="h-8 text-xs rounded-full bg-success hover:bg-success/90 text-white" onClick={() => resolveReport(r.id, 'resolved')}>
-                    <CheckCircle2 className="w-3 h-3 mr-1" /> Resolve
-                  </Button>
-                  <Button size="sm" variant="outline" className="h-8 text-xs rounded-full" onClick={() => resolveReport(r.id, 'dismissed')}>
-                    Dismiss
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        {tab === 'reports' && <ReportsQueue reports={reports} onResolved={reloadReports} />}
 
         {/* ══ Verification ═════════════════════════════════════════════════ */}
         {tab === 'verify' && (

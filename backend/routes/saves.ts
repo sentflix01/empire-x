@@ -34,7 +34,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
            ELSE NULL
          END AS thumbnail_url
        FROM saves s
-       LEFT JOIN posts     p  ON p.id  = s.target_id AND s.target_type = 'post'
+       LEFT JOIN posts     p  ON p.id  = s.target_id AND s.target_type = 'post' AND p.removed_at IS NULL
        LEFT JOIN products  pr ON pr.id = s.target_id AND s.target_type = 'product'
        LEFT JOIN showrooms sr ON sr.id = s.target_id AND s.target_type = 'showroom'
        WHERE s.user_id=$1${filter}
