@@ -47,6 +47,7 @@ const PLATFORM_INJECTED = new Set([
   'NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA',  // Vercel: same, exposed to the browser bundle
   'NEXT_RUNTIME',                       // Next.js: nodejs / edge (instrumentation.ts)
   'CI',                                 // GitHub Actions and most CI runners: "true"
+  'GITHUB_ACTIONS',                     // GitHub Actions: "true" (scripts/check-md-links.mjs annotations)
 ]);
 
 /** Workflow secrets that GitHub provides itself. */

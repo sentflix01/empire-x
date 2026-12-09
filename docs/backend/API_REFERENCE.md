@@ -49,7 +49,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`orders`](#orders--orders-stripe--chapa-payments-webhooks) (10)
 - [`polls`](#polls--polls) (2)
 - [`posts`](#posts--social-feed-posts) (19)
-- [`privateFiles`](#privatefiles--get-apiprivate-fileskeyexpiressignature--local-development-only) (1)
+- [`privateFiles`](#privatefiles--get-apiprivate-filesexpiressignature--local-development-only) (1)
 - [`products`](#products--marketplace-products) (10)
 - [`profilePartnerships`](#profilepartnerships--profilepartnerships) (10)
 - [`profiles`](#profiles--profiles) (11)

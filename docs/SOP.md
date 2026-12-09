@@ -900,8 +900,9 @@ Option B — Vercel dashboard:
   Vercel → Project → Deployments → last successful → Promote to Production (~30s)
 
 Option C — Git revert (triggers full CI + deploy pipeline):
-  1. Revert the commit: git revert [commit-hash]
-  2. Push the revert commit to main
+  1. Revert the commit on a branch: git revert [commit-hash]
+  2. Open a pull request with the revert and merge it after a quick review
+     (never push to main directly; see docs/operations/DEPLOYMENT.md)
   3. CI runs on the revert; when it passes, GitHub Actions deploy.yml deploys it
      to Render and Vercel (there is no auto-deploy: a push alone does not deploy)
 
