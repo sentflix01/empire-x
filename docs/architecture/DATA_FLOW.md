@@ -1,7 +1,7 @@
 # Nodbusiness — Data Flow Diagrams
 
 > How data moves through the system for key user journeys.
-> Last updated: 2026-12-05 (auth, order and search flows); other sections August 2026
+> Last updated: 2026-12-09 (network path note); 2026-12-05 (auth, order and search flows); other sections August 2026
 
 ---
 
@@ -24,6 +24,14 @@
 ---
 
 ## 1. Authentication Flow
+
+> **Network path (all flows, added 2026-12-09, audit NB-100):** the browser
+> sends every REST call, `/api/auth/*` included, to its own origin; Vercel
+> rewrites `/api/*` to the Render backend (`frontend-next/next.config.ts`),
+> so the refresh cookie is first-party. Socket.IO (section 3) connects
+> directly to the Render URL. A `demo_session` cookie routes the request to
+> the Demo database. Diagram and reasons:
+> [C4.md, Level 2](C4.md#level-2--containers-and-request-paths-mermaid) and ADR-019.
 
 ```text
 User enters email/password

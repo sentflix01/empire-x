@@ -30,6 +30,8 @@ conflict, the most recent dated decision wins; record the supersession in both.
 | [ADR-015](#adr-015-infrastructure-proposal--oracle-cloud-johannesburg--coolify-v4--cloudflare-pages) | Infrastructure proposal — Oracle Cloud Johannesburg + Coolify v4 + Cloudflare Pages | Superseded by ADR-016 |
 | [ADR-016](#adr-016-development-stack-migration--render-backend--vercel-frontend) | Development stack migration — Render (backend) + Vercel (frontend) | Accepted |
 | [ADR-017](#adr-017-supabase-storage-as-the-primary-file-store-r2-as-fallback) | Supabase Storage as the primary file store, R2 as fallback | Accepted |
+| [ADR-018](#adr-018-real-and-demo-data-in-isolated-databases) | Real and Demo data in isolated databases | Accepted (recorded from the implementation) |
+| [ADR-019](#adr-019-same-origin-api-through-a-vercel-rewrite-socketio-direct-to-the-backend) | Same-origin API through a Vercel rewrite; Socket.IO direct to the backend | Accepted (recorded from the implementation) |
 
 ---
 
@@ -117,11 +119,13 @@ conflict, the most recent dated decision wins; record the supersession in both.
 
 ## ADR-008: BullMQ queue with synchronous fallback
 
-**Status:** Accepted | **Date:** 2026-07
+**Status:** Accepted, amended 2026-12-09 (see Amendment) | **Date:** 2026-07
 
 **Context:** Background jobs require Redis. Redis is optional in development.
 
 **Decision:** When `REDIS_URL` is not set, jobs run synchronously in-process. Same code path — no dev/prod divergence.
+
+**Amendment (2026-12-09, audit NB-103):** the code is stricter than this record said. BullMQ producers start only with `ENABLE_QUEUE_PRODUCERS=true`, workers only with `ENABLE_QUEUE_WORKERS=true`, and both also need `NODE_ENV=production` and a reachable `REDIS_URL` (`backend/lib/queue.ts`). Both flags default to off, and the deployed backend sets no `REDIS_URL` (`render.yaml`), so **BullMQ is off by default and in the current deployment**: every queued job runs synchronously in the request. Scheduled work does not use BullMQ at all: it runs through GitHub Actions calling `POST /api/internal/jobs/:name`, with in-process timers as a fallback (C4.md, [Background jobs](C4.md#background-jobs)). The `ai` queue has a producer but no worker.
 
 ---
 
@@ -282,6 +286,34 @@ Specific choices:
 **Decision:** `backend/middleware/upload.ts` uses **Supabase Storage first** (`SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_BUCKET`), then Cloudflare R2 if its `R2_*` variables are set, then local disk (development only; not durable on Render). Database backups use a separate private R2 bucket (`docs/operations/BACKUPS.md`).
 
 **Consequences:** Production `/health` reports `storage: supabase`. R2 remains supported as a fallback and for backups. Docs that describe R2 as the primary store are out of date.
+
+---
+
+## ADR-018: Real and Demo data in isolated databases
+
+**Status:** Accepted (recorded 2026-12-09 from the implementation, audit NB-023; owner to confirm the wording) | **Date:** before November 2026
+
+**Context:** Visitors can try Nodbusiness in a Demo workspace (sample businesses, chats and orders) without an account. Demo activity must never read or change real users' data, send real payments, or mix files with real uploads, and a mistake in one route must not be enough to break that.
+
+**Options:** a flag column (`is_demo`) on shared tables, filtered in every query · a separate schema in the same database with the same login role · a separate database (or a separate schema with a separate, restricted role) chosen per request
+
+**Decision:** Separate data environments chosen per request. `backend/db/pool.ts` keeps one `pg.Pool` for Real (`DATABASE_URL`) and one for Demo (`DEMO_DATABASE_URL`) behind a single `pool` facade; `backend/middleware/demoEnvironment.ts` verifies the signed `demo_session` cookie (`DEMO_SESSION_SECRET`, different from `JWT_SECRET`) and runs the request in an `AsyncLocalStorage` context that sends every query to the Demo pool. A shared server is allowed only with different schemas and different non-superuser roles, verified at start-up; the backend refuses to start when the check fails. Demo files use a separate private Supabase project and bucket; Demo users cannot pay or withdraw; Demo traffic bypasses Redis. `backend/db/migrate-demo.js` migrates the Demo database. Details: [C4.md, Real and Demo database isolation](C4.md#real-and-demo-database-isolation).
+
+**Consequences:** a route needs no Demo-specific code to be isolated, and a missing filter cannot leak Real data. The cost: two databases to migrate (`deploy.yml` runs both), a second Supabase project for files, and a start-up that fails closed on a misconfigured Demo, which is intended. Demo is off unless `DEMO_ENABLED=true`.
+
+---
+
+## ADR-019: Same-origin API through a Vercel rewrite; Socket.IO direct to the backend
+
+**Status:** Accepted (recorded 2026-12-09 from the implementation, audit NB-100; owner to confirm the wording) | **Date:** before November 2026
+
+**Context:** The frontend (Vercel) and backend (Render) are on different sites. The refresh token is an HttpOnly cookie. Browsers in private mode, and Safari by default, block third-party cookies, so a refresh cookie set by the Render domain on a call from the Vercel page is dropped and users are signed out on reload.
+
+**Options:** call the backend directly from the browser with `SameSite=None` cookies · put both apps on subdomains of one custom domain · proxy REST through the frontend's own origin
+
+**Decision:** The browser calls REST on its own origin (`/api/*`, `frontend-next/lib/api/client.ts` uses an empty base URL in the browser); `frontend-next/next.config.ts` rewrites `/api/*` to `NEXT_PUBLIC_API_BASE_URL`. `frontend-next/proxy.ts` forwards the visitor's address in a header signed with `API_PROXY_SECRET`, which the backend trusts (`backend/lib/trustedClientIp.ts`) for rate limits and audit logs. Socket.IO stays a direct connection to the backend URL (`frontend-next/lib/socket.ts`), because the rewrite does not carry WebSocket upgrades.
+
+**Consequences:** the refresh cookie is first-party and survives private browsing. REST requests pass through Vercel, so its request-size and duration limits apply to uploads and streamed responses, and CORS is exercised only by direct calls and the socket. The socket keeps its own origin check. A custom domain with both apps on subdomains would remove the extra hop; it needs a paid domain, so it is not used now.
 
 ---
 

@@ -183,7 +183,7 @@ account procedure; never use local development account scripts on a hosted datab
 | `backend/utils/crud.ts` | Generic CRUD helpers and the `ALLOWED_TABLES` allow-list |
 | `backend/lib/ai.ts` | AI abstraction — supports OpenAI/Gemini/Anthropic |
 | `backend/lib/featureFlags.ts` | Feature flag system with % rollouts |
-| `backend/lib/queue.ts` | BullMQ background jobs with sync fallback |
+| `backend/lib/queue.ts` | BullMQ background jobs, off by default (flags + Redis); jobs run synchronously without them |
 | `backend/middleware/auth.ts` | JWT auth — `requireAuth`, `optionalAuth`, `requireAdmin` |
 | `backend/routes/directOrders.ts` | Orders paid directly to the seller (guest or signed in) |
 | `backend/routes/subscriptions.ts`, `subscriptionsEtb.ts` | Business plan billing (Stripe USD, Chapa ETB) |
