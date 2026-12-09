@@ -269,7 +269,7 @@ Every value belongs to a **separate** Supabase project.
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<number>-….apps.googleusercontent.com` | All | ✅ Yes | Same client as backend `GOOGLE_CLIENT_ID`. |
 | `NEXT_PUBLIC_IMAGE_HOSTS` | `media.example.com` | All | No | Extra https hosts for the image optimizer; `*.r2.dev`, Supabase public objects and the API host are built in (`lib/imageHosts.ts`). |
 | `API_PROXY_SECRET` | same as backend | All | No | **Server-only, never `NEXT_PUBLIC_`.** Lets the proxy forward the visitor IP (`lib/clientIpForwarding.ts`). |
-| `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Browser errors; without it the SDK is never downloaded. |
+| `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. Must be a full DSN (`https://<key>@<host>/<project id>`); a malformed value now turns error tracking off instead of logging "Invalid Sentry Dsn". Surrounding quotes are removed. The DSN is public (it is in every visitor's JavaScript). A Vercel "Sensitive" variable cannot be read back, so check the value by searching the live site's JavaScript for `ingest`; until December 2026 production held the literal text `[SENSITIVE]`. After changing it, start a fresh build: a redeploy that reuses the build cache keeps the old value. |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Defaults to `NODE_ENV`. |
 | `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Needs `SENTRY_ENABLE_TRACING=true` at build. |
 | `SENTRY_DSN` | DSN | All | No | Server/edge DSN; falls back to the public one. |

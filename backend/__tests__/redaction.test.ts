@@ -7,7 +7,7 @@ import pool from '../db/pool';
 import logger from '../lib/logger';
 import httpLogger from '../middleware/httpLogger';
 import { captureError } from '../lib/errorCollector';
-import { redactUrl, redactPath, scrubSentryEvent, scrubSentryBreadcrumb, REDACTED } from '../lib/redact';
+import { redactUrl, redactPath, scrubSentryEvent, scrubSentryBreadcrumb, scrubSentrySpan, REDACTED } from '../lib/redact';
 import { sentryPrivacyOptions, sentryRelease } from '../lib/sentry';
 
 jest.mock('../db/pool', () => {
@@ -105,7 +105,7 @@ describe('Sentry scrubbing', () => {
         { op: 'db', description: 'SELECT 1', data: { 'db.system': 'postgresql' } },
       ],
     };
-    const out = JSON.stringify(sentryPrivacyOptions.beforeSendTransaction(transaction));
+    const out = JSON.stringify(scrubSentryEvent(transaction));
     expect(out).not.toContain('AIzaLEAKED');
     expect(transaction.spans[0].description).toBe(`POST https://generativelanguage.googleapis.com/v1beta/models/m:generateContent?key=${REDACTED}`);
     expect(transaction.spans[0].data).toMatchObject({ 'http.query': `key=${REDACTED}`, 'url.query': `?key=${REDACTED}&alt=sse`, 'http.method': 'POST' });
@@ -115,6 +115,24 @@ describe('Sentry scrubbing', () => {
   it('is wired into the Sentry options with default PII off', () => {
     expect(sentryPrivacyOptions.sendDefaultPii).toBe(false);
     expect(JSON.stringify(sentryPrivacyOptions.beforeSend({ transaction: `/order/${TOKEN}` }))).not.toContain(TOKEN);
+  });
+
+  it('scrubs streamed spans, which Sentry 11 sends instead of transaction events', () => {
+    expect('beforeSendTransaction' in sentryPrivacyOptions).toBe(false);
+    const span = sentryPrivacyOptions.beforeSendSpan({
+      name: `GET /api/direct-orders/link/${TOKEN}`,
+      attributes: {
+        'url.full': `https://api.example/api/direct-orders/link/${TOKEN}`,
+        'http.target': `/api/private-files/a/b.png?signature=${TOKEN}`,
+        'http.query': { value: `?token=${TOKEN}`, unit: '' },
+        'sentry.op': 'http.server',
+        'http.response.status_code': 200,
+      },
+    });
+    expect(JSON.stringify(span)).not.toContain(TOKEN);
+    expect(span.name).toBe(`GET /api/direct-orders/link/${REDACTED}`);
+    expect(span.attributes['sentry.op']).toBe('http.server');
+    expect(scrubSentrySpan({ attributes: { n: 1 } })).toEqual({ attributes: { n: 1 } });
   });
 });
 

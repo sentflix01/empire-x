@@ -56,7 +56,7 @@ export const SECRET_HEADERS = ['authorization', 'cookie', 'set-cookie', 'x-api-k
 
 type Loose = Record<string, unknown>;
 
-/** Scrubs a Sentry event or transaction in place and returns it (beforeSend / beforeSendTransaction). */
+/** Scrubs a Sentry error event in place and returns it (beforeSend). */
 export function scrubSentryEvent<T extends Loose>(event: T): T {
   const request = event.request as Loose | undefined;
   if (request) {
@@ -90,6 +90,9 @@ function redactQueryValue(value: string): string {
   return value.startsWith('?') ? redactUrl(value) : redactUrl(`?${value}`).slice(1);
 }
 
+/** True for strings that are or contain a URL, path or query string. */
+const looksLikeUrl = (s: string): boolean => s.includes('/') || s.startsWith('?');
+
 /**
  * Scrubs one span (or the trace context) in place: the description, which for
  * HTTP spans is "METHOD url", and every URL-like or query-like data value.
@@ -105,6 +108,18 @@ export function scrubSentrySpan<T extends Loose>(span: T): T {
       data[key] = /query$/i.test(key) ? redactQueryValue(value) : redactUrl(value);
     }
   }
+  // Streamed spans (Sentry 11, beforeSendSpan) carry `attributes` instead of
+  // `data`; values are plain or `{ value, unit }` (url.full, http.target, http.query…).
+  const attributes = s.attributes as Loose | undefined;
+  if (attributes && typeof attributes === 'object') {
+    for (const [k, v] of Object.entries(attributes)) {
+      if (typeof v === 'string') {
+        if (looksLikeUrl(v)) attributes[k] = redactUrl(v);
+      } else if (v && typeof v === 'object' && typeof (v as Loose).value === 'string' && looksLikeUrl((v as Loose).value as string)) {
+        (v as Loose).value = redactUrl((v as Loose).value as string);
+      }
+    }
+  }
   return span;
 }
 
@@ -116,3 +131,5 @@ export function scrubSentryBreadcrumb<T extends Loose>(crumb: T): T {
   if (typeof c.message === 'string') c.message = redactUrl(c.message);
   return crumb;
 }
+
+

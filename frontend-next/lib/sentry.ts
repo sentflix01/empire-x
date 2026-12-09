@@ -10,7 +10,7 @@
  * script: startClientSentry() loads it after the page has loaded, or at once
  * when an error has to be reported. Without a DSN it is never downloaded.
  */
-import { scrubSentryBreadcrumb, scrubSentryEvent } from './redact';
+import { scrubSentryBreadcrumb, scrubSentryEvent, scrubSentrySpan } from './redact';
 
 type Loose = Record<string, unknown>;
 
@@ -36,7 +36,9 @@ export const sentryPrivacyOptions = {
     databaseQueryData: false,
   },
   beforeSend: <E,>(event: E): E => scrubSentryEvent(event as unknown as Loose) as unknown as E,
-  beforeSendTransaction: <E,>(event: E): E => scrubSentryEvent(event as unknown as Loose) as unknown as E,
+  // Sentry 11 streams spans (traceLifecycle 'stream', its default) and ignores
+  // beforeSendTransaction, warning in every console; spans are scrubbed here.
+  beforeSendSpan: <S,>(span: S): S => scrubSentrySpan(span as unknown as Loose) as unknown as S,
   beforeBreadcrumb: <B,>(crumb: B): B => scrubSentryBreadcrumb(crumb as unknown as Loose) as unknown as B,
 };
 
