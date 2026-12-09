@@ -1105,7 +1105,9 @@ Errors built with the shared helper (`backend/lib/apiError.ts`) have this shape:
 `code` is stable and safe to branch on (for example `VALIDATION_ERROR`,
 `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PLATFORM_COLLECTION_RETIRED`,
 `MAGIC_BYTE_MISMATCH`, `OTP_DELIVERY_FAILED`); `request_id` appears when the
-request has one; 422 validation errors add `fields: [{ field, message }]`.
+request has one (the caller's `X-Request-ID` when it matches `^[\w-]{8,64}$`,
+otherwise one the server generated; also sent back in the `X-Request-ID`
+response header); 422 validation errors add `fields: [{ field, message }]`.
 Some older routes still answer with `{ "error" }` only, so treat `code` as
 optional when reading.
 

@@ -144,13 +144,20 @@ Source maps are uploaded only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
   "service": "nodbusiness-backend",
   "env": "production",
   "method": "GET",
-  "url": "/health",
+  "url": "/api/products",
   "statusCode": 200,
   "responseTimeMs": 245,
-  "requestId": "abc-123",
+  "requestId": "3f2b6c1e-0d2a-4b8e-9f57-1a2b3c4d5e6f",
   "msg": "http"
 }
 ```
+
+Every log line written while a request is handled (route and library
+`logger.error`/`warn` calls included, not only the `http` access line) carries
+the same `requestId`, so you can filter one request end to end. The id is the
+caller's `X-Request-ID` when it is 8–64 letters, digits, `_` or `-`; otherwise
+the backend generates a UUID. It is returned in the `X-Request-ID` response
+header and as `request_id` in error bodies, and tagged `request_id` in Sentry.
 
 **Log levels:**
 - `10` = trace
