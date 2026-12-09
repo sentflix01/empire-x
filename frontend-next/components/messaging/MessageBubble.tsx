@@ -34,7 +34,7 @@ export function Linkified({ text }: { text: string }) {
 
 export default function MessageBubble({
   msg, isMe, showSender, groupAvatar, quote, tick, selected, currentUserId,
-  onOpenActions, onToggleReaction, onOpenPhoto, onRetry, onQuoteClick,
+  onOpenActions, onToggleReaction, onOpenPhoto, onRetry, onQuoteClick, onPhotoError,
 }: {
   msg: ChatMessage;
   isMe: boolean;
@@ -51,6 +51,8 @@ export default function MessageBubble({
   onOpenPhoto: (url: string) => void;
   onRetry: (msg: ChatMessage) => void;
   onQuoteClick?: (id: string) => void;
+  /** A photo failed to load (its signed link may have expired). */
+  onPhotoError?: (msg: ChatMessage) => void;
 }) {
   const { t } = useTranslation();
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -113,9 +115,12 @@ export default function MessageBubble({
             </button>
           )}
 
-          {msg.type === 'image' ? (
+          {msg.type === 'image' && (msg.media_unavailable || !msg.content) && !msg._temp ? (
+            <p className="px-2 py-1.5 text-xs italic text-muted-foreground">{t('messages.photoUnavailable', 'Photo unavailable')}</p>
+          ) : msg.type === 'image' ? (
             <button type="button" onClick={() => msg.content && onOpenPhoto(msg.content)} aria-label={t('messages.openPhoto')} className="block">
-              <SafeImage fill={false} src={msg.content ?? ''} alt={t('messages.photo')} width={320} height={240} className="block h-auto max-h-72 w-full rounded-xl object-cover" />
+              <SafeImage fill={false} src={msg.content ?? ''} alt={t('messages.photo')} width={320} height={240} className="block h-auto max-h-72 w-full rounded-xl object-cover"
+                onError={() => onPhotoError?.(msg)} />
             </button>
           ) : msg.type === 'product' ? (
             <ProductMessageBubble metadata={msg.metadata ?? {}} isMe={isMe} />

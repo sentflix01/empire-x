@@ -30,6 +30,12 @@ import type { Redis as RedisClient } from 'ioredis';
 import { classify, decide } from '../lib/clef';
 import { flagContent } from '../lib/moderation';
 import { isEmoji } from '../lib/emoji';
+import {
+  acceptChatPhoto, CHAT_PHOTO_LINK_SECONDS, chatPhotoPrefix, isOwnChatPhotoRef, MODERATOR_PHOTO_LINK_SECONDS,
+  signMessageMedia, signOneMessageMedia,
+} from '../lib/chatMedia';
+import { PRIVATE_STORAGE_UNAVAILABLE, storePrivateFile } from '../lib/privateFiles';
+import { validateFileBytes } from '../middleware/upload';
 
 const router = Router();
 const memPresence = new Map<string, { status: string; last_seen: string }>();
@@ -114,7 +120,9 @@ async function deliver(conv: ConversationRow, ids: string[], senderId: string, f
       WHERE conversation_id=$1 AND user_id=$2`,
     [conv.id, senderId],
   );
-  emitNewMessage(conv.id, message as Record<string, unknown>);
+  // A private photo goes out with a link signed for the room's members (NB-077).
+  const outgoing = await signOneMessageMedia(message as Record<string, unknown>, CHAT_PHOTO_LINK_SECONDS);
+  emitNewMessage(conv.id, outgoing);
 
   const { rows: state } = await pool.query(
     `SELECT user_id, (muted_until IS NOT NULL AND muted_until > NOW()) AS muted, (accepted_at IS NULL) AS request
@@ -137,7 +145,7 @@ async function deliver(conv: ConversationRow, ids: string[], senderId: string, f
   const awake = state.filter((s) => !s.muted);
   void notify(awake.filter((s) => !s.request).map((s) => String(s.user_id)), `${senderName ?? 'Someone'}${where}`);
   void notify(awake.filter((s) => s.request).map((s) => String(s.user_id)), `Message request from ${senderName ?? 'someone'}`);
-  return message as Record<string, unknown>;
+  return outgoing;
 }
 
 const NOT_ARCHIVED = `(cp.archived_at IS NULL OR (last.created_at > cp.archived_at AND NOT (cp.muted_until IS NOT NULL AND cp.muted_until > NOW())))`;
@@ -595,7 +603,9 @@ router.get('/conversations/:convId/messages', requireAuth, async (req: Request, 
        ) newest ORDER BY created_at ASC, id ASC`,
       before ? [found.conv.id, limit, req.user!.id, before] : [found.conv.id, limit, req.user!.id],
     );
-    res.json(rows);
+    // Private photos get links signed now: 1 hour for members, 60 s for an
+    // admin or moderator looking at a chat they are not in (NB-077).
+    res.json(await signMessageMedia(rows, found.role ? CHAT_PHOTO_LINK_SECONDS : MODERATOR_PHOTO_LINK_SECONDS));
   } catch (err) { fail(res, err, 'load messages'); }
 });
 
@@ -614,7 +624,12 @@ router.post('/conversations/:convId/messages', requireAuth, sendLimiter, async (
     // text / image / file — validate through cleanContent
     const clean = cleanContent(content);
     if (!clean.ok) { apiError.validationError(res, clean.message); return; }
-    if (msgType !== 'text' && !isSafeAttachmentUrl(clean.text)) { apiError.validationError(res, 'That photo or file link isn’t valid'); return; }
+    // A photo must be one this sender uploaded to this chat's private storage
+    // (POST /conversations/:convId/attachments); public URLs are refused (NB-077).
+    if (msgType === 'image' && !isOwnChatPhotoRef(clean.text, found.conv.id, me)) {
+      apiError.validationError(res, 'Upload the photo to this chat first, then send its reference.'); return;
+    }
+    if (msgType === 'file' && !isSafeAttachmentUrl(clean.text)) { apiError.validationError(res, 'That photo or file link isn’t valid'); return; }
     const msgContent = clean.text;
     const msgMetadata: Record<string, unknown> | null = null;
 
@@ -630,6 +645,66 @@ router.post('/conversations/:convId/messages', requireAuth, sendLimiter, async (
     const message = await deliver(found.conv, found.ids, me, { content: msgContent, type: msgType, reply_to_id: replyTo, metadata: msgMetadata });
     res.status(201).json(message);
   } catch (err) { fail(res, err, 'send the message'); }
+});
+
+/**
+ * POST /conversations/:convId/attachments — store one chat photo privately
+ * (multipart, field "file"). Answers { ref, url, expires_at }: send `ref` as
+ * the content of an `image` message; `url` is a 1-hour link for the preview.
+ * Only members who may post here can upload (DECISIONS.md 2026-12-09, decision 5).
+ */
+router.post('/conversations/:convId/attachments', requireAuth, sendLimiter, acceptChatPhoto, async (req: Request, res: Response) => {
+  try {
+    const found = await loadForMember(req, res, req.params.convId); if (!found) return;
+    const me = String(req.user!.id);
+    if (!found.role) { apiError.forbidden(res, 'You’re not in this conversation'); return; }
+    const why = await postRefusal(found.conv, found.ids, me, found.role);
+    if (why) { refuse(res, why); return; }
+    const file = req.file;
+    if (!file) { apiError.validationError(res, 'No photo uploaded. Use multipart/form-data with the field name "file".'); return; }
+    const mismatch = await validateFileBytes(file.buffer, file.mimetype);
+    if (mismatch) { res.status(415).json({ error: mismatch, code: 'MAGIC_BYTE_MISMATCH' }); return; }
+    const ref = await storePrivateFile(chatPhotoPrefix(found.conv.id, me), file.buffer, file.mimetype);
+    const signed = await signOneMessageMedia({ type: 'image', content: ref }, CHAT_PHOTO_LINK_SECONDS);
+    res.status(201).json({ ref, url: signed.content, expires_at: signed.media_expires_at ?? null });
+  } catch (err) {
+    if ((err as { code?: string }).code === PRIVATE_STORAGE_UNAVAILABLE) {
+      // Fail closed: the log says which setting is missing; the person gets a plain message.
+      logger.error({ err: (err as Error).message }, 'chat photo upload refused: private storage is not configured');
+      res.status(503).json({ error: 'Sending photos is unavailable right now. Please try again later.', code: PRIVATE_STORAGE_UNAVAILABLE });
+      return;
+    }
+    fail(res, err, 'upload the photo');
+  }
+});
+
+/**
+ * GET /messages/:id/media — a fresh link for one photo message, for when the
+ * link in a loaded message expired. Members get 1 hour; a site admin who is
+ * not a member gets 60 seconds. Messages hidden from the reader answer 404.
+ */
+router.get('/messages/:id/media', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
+    const { rows: [msg] } = await pool.query('SELECT id, conversation_id, type, content FROM messages WHERE id=$1', [req.params.id]);
+    const conv = msg ? await getConversation(String(msg.conversation_id)) : null;
+    const role = conv ? await memberRole(conv, String(req.user!.id)) : null;
+    if (!msg || !conv || (!role && !isAdmin(req))) { apiError.notFound(res, 'Message not found'); return; }
+    if (role) {
+      // The same visibility as the message list: nothing for a message this member hid or cleared.
+      const { rows: visible } = await pool.query(
+        `SELECT 1 FROM messages m
+           LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $2
+          WHERE m.id = $1 AND ${visibleToSql('$2')}`,
+        [msg.id, req.user!.id],
+      );
+      if (!visible.length) { apiError.notFound(res, 'Message not found'); return; }
+    }
+    const signed = await signOneMessageMedia(msg as Record<string, unknown>, role ? CHAT_PHOTO_LINK_SECONDS : MODERATOR_PHOTO_LINK_SECONDS);
+    if (!signed.media_expires_at) { apiError.notFound(res, 'This message has no stored photo'); return; }
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ url: signed.content, expires_at: signed.media_expires_at });
+  } catch (err) { fail(res, err, 'load the photo'); }
 });
 
 async function editMessage(req: Request, res: Response) {

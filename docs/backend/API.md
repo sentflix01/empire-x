@@ -956,11 +956,18 @@ Changes a group's `name`, `description` or `avatar_url` (admins only). One-to-on
 
 ### GET /api/messages/conversations/:id/messages
 Members only. `limit` (1–500, default 100) and `before` (an ISO date) page back through older messages. Messages come oldest-first.
+A privately stored photo comes back with `content` set to a link signed at read time and `media_expires_at`: valid 1 hour for members, 60 seconds for a site admin who is not in the chat (moderator view). If a link cannot be made, the message has `content: null` and `media_unavailable: true`. The `private:` reference never leaves the server. Photos sent before private chat photos may still be public `https` links until `npm run migrate:chat-photos` moves them.
+
+### POST /api/messages/conversations/:id/attachments
+Multipart, one photo in the field `file` (JPEG, PNG, WebP or HEIC, at most 10 MB; the bytes must match the type). Members who may post in the chat only. Stored in private storage under `messages/<chat>/<sender>/`. Answers **201** `{ "ref": "private:messages/…", "url": "<1-hour link>", "expires_at": "…" }`; send `ref` as the `content` of an `image` message. **503** `PRIVATE_STORAGE_UNAVAILABLE` when production has no private bucket (`PRIVATE_SUPABASE_BUCKET`); the server log names the missing setting. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-09, decision 5).
+
+### GET /api/messages/:id/media
+A fresh link for one photo message whose link expired: `{ "url", "expires_at" }` (1 hour for members, 60 seconds for an admin outside the chat). **404** for people outside the chat, a message the member deleted for themselves or cleared, or a message with no stored photo.
 
 ### POST /api/messages/conversations/:id/messages
 `{ "content": "Hello!", "type": "text" | "image" | "file", "reply_to_id"? }`
 - **Cards are made by the server:** `product`, `order_update` and `context` messages get **422** here. Share a product with `POST /api/messages/share-product` (`{ conversation_id, product_id }`), which builds the card from the real product.
-- **Content:** 1–4,000 characters, trimmed. Photos and files must be `https` links.
+- **Content:** 1–4,000 characters, trimmed. A photo (`image`) must be a `ref` the sender uploaded to this chat with `POST …/attachments` (**422** for any URL or another chat's or person's reference). Files (`file`) must be `https` links. The response and the `new_message` event carry the photo as a 1-hour signed link.
 - **Replies:** `reply_to_id` must be a message in the same chat.
 - **Who can post:** in a channel, only admins post. A one-to-one chat stops while either person blocks the other.
 - **On send:** updates the chat list summary, emits `new_message` to the chat, and creates a `message` notification (plus web push) for every other member.

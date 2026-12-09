@@ -24,6 +24,12 @@ export interface ChatMessage {
   _pending?: boolean;
   /** The send failed; tap to retry. */
   _failed?: boolean;
+  /** When the signed link in `content` of a private photo expires. */
+  media_expires_at?: string;
+  /** The photo could not be loaded (`content` is null). */
+  media_unavailable?: boolean;
+  /** What to send when it differs from what is shown (a private photo's reference). */
+  _sendContent?: string;
 }
 
 const age = (m: ChatMessage, now: number) => now - new Date(m.created_at).getTime();

@@ -36,7 +36,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { formatLastSeen, isUserOnline, type PresenceData } from '@/lib/presence';
 import { useChatPresence } from '@/lib/useChatPresence';
 import { useChatViewport } from '@/lib/useChatViewport';
-import { uploadFile } from '@/lib/uploadFile';
+import { refreshChatPhoto, uploadChatPhoto } from '@/lib/chatPhotos';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { chatTitle, chatAvatar, chatOtherUserId, isCustomerSide, isGroupLike, type ChatSummary } from '@/lib/chatDisplay';
 import { messagePreview, type ChatMessage } from '@/lib/chatRules';
@@ -321,7 +321,7 @@ function ChatRoom() {
     setMessages((prev) => prev.map((m) => (m.id === temp.id ? { ...m, _failed: false } : m)));
     try {
       const { data } = await client.post(`/api/messages/conversations/${id}/messages`, {
-        content: temp.content, type: temp.type ?? 'text', ...(temp.reply_to_id ? { reply_to_id: temp.reply_to_id } : {}),
+        content: temp._sendContent ?? temp.content, type: temp.type ?? 'text', ...(temp.reply_to_id ? { reply_to_id: temp.reply_to_id } : {}),
       });
       setMessages((prev) => mergeById(prev.filter((m) => m.id !== temp.id), [data as ChatMessage]));
       // Replying to a message request accepts it.
@@ -336,11 +336,13 @@ function ChatRoom() {
     }
   }, [id]);
 
-  const send = useCallback(async (content: string, type: 'text' | 'image' = 'text', replyId?: string | null) => {
+  /** `shown` is what the bubble displays while sending when it differs from `content` (a private photo's preview link). */
+  const send = useCallback(async (content: string, type: 'text' | 'image' = 'text', replyId?: string | null, shown?: string | null) => {
     if (!id) return;
     const temp: ChatMessage = {
       id: `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, conversation_id: id, sender_id: me,
-      sender_name: user?.full_name || tx('messages.you', 'You'), content, type, created_at: new Date().toISOString(), reply_to_id: replyId ?? null, _temp: true,
+      sender_name: user?.full_name || tx('messages.you', 'You'), content: shown ?? content, type, created_at: new Date().toISOString(), reply_to_id: replyId ?? null, _temp: true,
+      ...(shown != null && shown !== content ? { _sendContent: content } : {}),
     };
     setScrollSignal((n) => n + 1);
     setNewWhileAway(0);
@@ -353,6 +355,18 @@ function ChatRoom() {
     setMessages((prev) => [...prev, temp]);
     await deliver(temp);
   }, [id, me, user?.full_name, deliver]);
+
+  // A private photo's link expires after an hour: fetch a fresh one once per
+  // message when it fails to load (NB-077).
+  const refreshedPhotos = useRef(new Set<string>());
+  const refreshPhoto = useCallback(async (msg: ChatMessage) => {
+    if (msg._temp || refreshedPhotos.current.has(msg.id)) return;
+    refreshedPhotos.current.add(msg.id);
+    const fresh = await refreshChatPhoto(msg.id);
+    setMessages((prev) => prev.map((m) => (m.id === msg.id
+      ? (fresh ? { ...m, content: fresh.url, media_expires_at: fresh.expires_at, media_unavailable: false } : { ...m, content: null, media_unavailable: true })
+      : m)));
+  }, []);
 
   const onSend = (text: string) => {
     const replyId = replyTo?.id ?? null;
@@ -374,8 +388,9 @@ function ChatRoom() {
     let reason = '';
     for (let i = 0; i < ok.length; i++) {
       try {
-        const url = await uploadFile(ok[i]);
-        await send(url, 'image', i === 0 ? replyId : null);
+        // Private chat storage (NB-077): send the reference, preview the signed link.
+        const photo = await uploadChatPhoto(id, ok[i]);
+        await send(photo.ref, 'image', i === 0 ? replyId : null, photo.url ?? '');
       } catch (err) {
         failed++;
         // Say why (the server's reason), not only that it failed.
@@ -602,6 +617,7 @@ function ChatRoom() {
         onOpenPhoto={(url) => setPhotoIndex(Math.max(0, photos.findIndex((p) => p.src === url)))}
         onRetry={(m) => void deliver(m)}
         onQuoteClick={jumpTo}
+        onPhotoError={refreshPhoto}
       />
     );
   };
