@@ -59,6 +59,10 @@ interface FormState {
   severity: Severity | ''; status: Status; tags: string; assigned_to: string;
 }
 
+function isHealthData(v: unknown): v is HealthData {
+  return !!v && typeof v === 'object' && typeof (v as HealthData).services === 'object' && (v as HealthData).services !== null;
+}
+
 // ── Constants ─────────────────────────────────────────────────────────────────
 const SEVERITY_META: Record<Severity, { label: string; dot: string; text: string; chip: string; bar: string }> = {
   urgent:      { label: 'Urgent',      dot: 'bg-destructive',    text: 'text-destructive',    chip: 'bg-destructive/10 text-destructive border-destructive/30',        bar: 'bg-destructive'    },
@@ -206,8 +210,8 @@ function Label({ text }: { text: string }) {
 }
 
 function SeverityChip({ severity }: { severity?: Severity | null }) {
-  if (!severity) return null;
-  const m = SEVERITY_META[severity];
+  const m = severity ? SEVERITY_META[severity] : undefined;
+  if (!m) return null;
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border font-mono uppercase tracking-wider text-[9px] px-1.5 py-px ${m.chip}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${m.dot} ${severity === 'urgent' ? 'animate-pulse' : ''}`} />
@@ -237,12 +241,15 @@ function SystemHealth() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await client.get('/health');
-      setHealth(data);
-      setLastRefresh(new Date());
-    } catch {
-      setHealth(null);
+      // /api/health: only /api/* is proxied to the backend; /health hit the
+      // Next.js app, returned a page, and crashed on health.services.database.
+      const { data } = await client.get('/api/health');
+      setHealth(isHealthData(data) ? data : null);
+    } catch (err) {
+      // 503 still carries the service breakdown (status "degraded").
+      setHealth(isHealthData(err) ? err : null);
     }
+    setLastRefresh(new Date());
     setLoading(false);
   }, []);
 
@@ -509,11 +516,22 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
   const [resolving,   setResolving]   = useState<string | null>(null);
   const [converting,  setConverting]  = useState<string | null>(null);
   const [showResolved, setShowResolved] = useState(false);
-  const lastPollRef = React.useRef<string>(new Date().toISOString());
+  // Cursor for the 15s poll: the newest last_seen_at the server has sent.
+  // The browser clock was used before, so a clock ahead of the server (or a
+  // different timezone setting) skipped new errors until a manual refresh.
+  const lastPollRef = React.useRef<string | null>(null);
+  const advanceCursor = (rows: ErrorEvent[]) => {
+    for (const r of rows) {
+      const t = r.last_seen_at;
+      if (t && (!lastPollRef.current || new Date(t) > new Date(lastPollRef.current))) lastPollRef.current = t;
+    }
+  };
 
-  // Auto-poll every 15 seconds for new errors
+  // Auto-poll every 15 seconds for new errors (skipped while the tab is hidden)
   useEffect(() => {
     const interval = setInterval(async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (!lastPollRef.current) return; // first load has not finished yet
       try {
         const params = new URLSearchParams({
           resolved: showResolved ? 'true' : 'false',
@@ -521,22 +539,18 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
           limit: '50',
         });
         if (levelFilter) params.set('level', levelFilter);
-        const { data: newErrors } = await client.get(`/api/devops/errors?${params}`);
-        if (newErrors.length > 0) {
+        const { data: newErrors } = await client.get<ErrorEvent[]>(`/api/devops/errors?${params}`);
+        if (Array.isArray(newErrors) && newErrors.length > 0) {
           setErrors(prev => {
             // Merge new errors: update existing (by id) or prepend new ones
-            const existingIds = new Set(prev.map((e: ErrorEvent) => e.id));
-            const fresh = newErrors.filter((e: ErrorEvent) => !existingIds.has(e.id));
-            const updated = prev.map((e: ErrorEvent) => {
-              const match = newErrors.find((n: ErrorEvent) => n.id === e.id);
-              return match || e;
-            });
-            return [...fresh, ...updated];
+            const freshIds = new Set(newErrors.map(e => e.id));
+            const updated = prev.filter(e => !freshIds.has(e.id));
+            return [...newErrors, ...updated];
           });
+          advanceCursor(newErrors);
           // Refresh stats too
           const { data: s } = await client.get('/api/devops/errors/stats');
           setStats(s);
-          lastPollRef.current = new Date().toISOString();
         }
       } catch { /* silent poll failure */ }
     }, 15000);
@@ -552,12 +566,15 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
       });
       if (levelFilter) params.set('level', levelFilter);
       const [{ data: ev }, { data: st }] = await Promise.all([
-        client.get(`/api/devops/errors?${params}`),
+        client.get<ErrorEvent[]>(`/api/devops/errors?${params}`),
         client.get('/api/devops/errors/stats'),
       ]);
-      setErrors(ev);
+      const rows = Array.isArray(ev) ? ev : [];
+      setErrors(rows);
       setStats(st);
-      lastPollRef.current = new Date().toISOString();
+      // An empty feed starts the cursor at the epoch so the first error shows.
+      lastPollRef.current = new Date(0).toISOString();
+      advanceCursor(rows);
     } catch {
       // Table not created yet — show empty state
       setErrors([]);
@@ -911,7 +928,13 @@ function StrategyBoard() {
   // Load persisted statuses from backend
   useEffect(() => {
     client.get('/api/devops/versions').then(({ data }) => {
-      setStatuses(prev => ({ ...prev, ...data }));
+      // Keep only known statuses so a malformed setting cannot break the board.
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      const known = Object.fromEntries(
+        Object.entries(data as Record<string, unknown>)
+          .filter((e): e is [string, VersionStatus] => typeof e[1] === 'string' && e[1] in VERSION_STATUS_META),
+      );
+      setStatuses(prev => ({ ...prev, ...known }));
     }).catch(() => {}).finally(() => setLoadingVersions(false));
   }, []);
 
@@ -964,7 +987,7 @@ function StrategyBoard() {
             <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
           ) : STRATEGY_VERSIONS.map((v) => {
             const st     = statuses[v.version];
-            const smeta  = VERSION_STATUS_META[st];
+            const smeta  = VERSION_STATUS_META[st] ?? VERSION_STATUS_META.not_started;
             const isOpen = expanded === v.version;
             return (
               <div key={v.version} className="rounded-xl border border-border/40 overflow-hidden">
@@ -1199,15 +1222,15 @@ function OpsCard({ item, isAdmin, busy, onEdit, onDelete, onMove }: {
   item: DevOpsItem; isAdmin: boolean; busy: boolean;
   onEdit: () => void; onDelete: () => void; onMove: (s: Status) => void;
 }) {
-  const km = KIND_META[item.kind];
+  const km = KIND_META[item.kind] ?? KIND_META.task;
   const KIcon = km.icon;
-  const allowed = STATUSES_FOR_KIND[item.kind].filter(s => s !== item.status);
+  const allowed = (STATUSES_FOR_KIND[item.kind] ?? STATUSES_FOR_KIND.task).filter(s => s !== item.status);
 
   return (
     <div className={`group relative rounded-xl border bg-background/70 p-3 space-y-2 transition-all hover:shadow-md hover:border-border ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
       {/* Severity bar */}
       {item.severity && (
-        <div className={`absolute left-0 top-2 bottom-2 w-0.5 rounded-full ${SEVERITY_META[item.severity].bar}`} />
+        <div className={`absolute left-0 top-2 bottom-2 w-0.5 rounded-full ${SEVERITY_META[item.severity]?.bar ?? 'bg-muted-foreground'}`} />
       )}
       <div className="pl-1.5">
         {/* Header row */}

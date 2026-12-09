@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **400** across **56** mounted modules · Generated: 2026-12-08
+> Endpoints: **401** across **56** mounted modules · Generated: 2026-12-09
 
 | Legend | Meaning |
 |---|---|
@@ -30,7 +30,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`commission`](#commission--platform-commission-tracking) (2)
 - [`coupons`](#coupons--coupons) (6)
 - [`delivery`](#delivery--delivery) (2)
-- [`devops`](#devops--devops) (18)
+- [`devops`](#devops--devops) (19)
 - [`directOrders`](#directorders--buy-by-paying-the-seller-directly-guest-or-signed-in) (13)
 - [`docs`](#docs--docs) (1)
 - [`externalSources`](#externalsources--external-data-sources) (9)
@@ -237,23 +237,24 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/devops/` | 👑 admin | routes/devops.ts:14 |
-| `POST` | `/api/devops/` | 👑 admin | routes/devops.ts:21 |
-| `PUT` | `/api/devops/:id` | 👑 admin | routes/devops.ts:38 |
-| `DELETE` | `/api/devops/:id` | 👑 admin | routes/devops.ts:57 |
-| `GET` | `/api/devops/errors` | 👑 admin | routes/devops.ts:74 |
-| `GET` | `/api/devops/errors/stats` | 👑 admin | routes/devops.ts:102 |
-| `PATCH` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:135 |
-| `PUT` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:136 |
-| `PATCH` | `/api/devops/errors/resolve-all` | 👑 admin | routes/devops.ts:138 |
-| `POST` | `/api/devops/errors/:id/to-ticket` | 👑 admin | routes/devops.ts:154 |
-| `POST` | `/api/devops/errors/report` | ⚪ optional | routes/devops.ts:193 |
-| `GET` | `/api/devops/versions` | 👑 admin | routes/devops.ts:209 |
-| `PUT` | `/api/devops/versions` | 👑 admin | routes/devops.ts:216 |
-| `PUT` | `/api/devops/versions/:version` | 👑 admin | routes/devops.ts:229 |
-| `GET` | `/api/devops/health-summary` | 👑 admin | routes/devops.ts:252 |
-| `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:287 |
-| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:426 |
-| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:449 |
+| `GET` | `/api/devops/stats` | 👑 admin | routes/devops.ts:22 |
+| `POST` | `/api/devops/` | 👑 admin | routes/devops.ts:37 |
+| `PUT` | `/api/devops/:id` | 👑 admin | routes/devops.ts:54 |
+| `DELETE` | `/api/devops/:id` | 👑 admin | routes/devops.ts:73 |
+| `GET` | `/api/devops/errors` | 👑 admin | routes/devops.ts:90 |
+| `GET` | `/api/devops/errors/stats` | 👑 admin | routes/devops.ts:118 |
+| `PATCH` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:151 |
+| `PUT` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:152 |
+| `PATCH` | `/api/devops/errors/resolve-all` | 👑 admin | routes/devops.ts:154 |
+| `POST` | `/api/devops/errors/:id/to-ticket` | 👑 admin | routes/devops.ts:170 |
+| `POST` | `/api/devops/errors/report` | ⚪ optional | routes/devops.ts:215 |
+| `GET` | `/api/devops/versions` | 👑 admin | routes/devops.ts:247 |
+| `PUT` | `/api/devops/versions` | 👑 admin | routes/devops.ts:254 |
+| `PUT` | `/api/devops/versions/:version` | 👑 admin | routes/devops.ts:267 |
+| `GET` | `/api/devops/health-summary` | 👑 admin | routes/devops.ts:290 |
+| `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:325 |
+| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:464 |
+| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:487 |
 
 ## directOrders — Buy by paying the seller directly (guest or signed in).
 
