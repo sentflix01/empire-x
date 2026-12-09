@@ -121,6 +121,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate94.js` | `orders.business_id` becomes `ON DELETE SET NULL`, so a business with orders can be deleted and its orders stay in history. Idempotent. |
 | `migrate95.js` | Billing receipts outlive their business: adds `subscription_payments.business_name` (the name the receipt was issued to, backfilled), makes `business_id` nullable and `ON DELETE SET NULL`. Idempotent. |
 | `migrate96.js` | `business_deletion_requests`: an owner's request to delete an active business, with the reason, the customer announcement, the activity at request time, review status, `closes_at` of the 30-day closing period. One open (pending or approved) request per business. Idempotent. |
+| `migrate98.js` | `orders.idempotency_key` (8–128 chars) with a unique index on `(buyer_id, idempotency_key)` for the order `Idempotency-Key` header (NB-047), and `job_leases` (one lease row per scheduled job: `locked_until`, holder, last run outcome) replacing session advisory locks (NB-045). Idempotent. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 

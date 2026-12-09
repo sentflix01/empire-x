@@ -390,20 +390,33 @@ List orders (buyer or seller's orders). Requires auth.
 Optional: `buyer_id`, `seller_id`, `status`
 
 ### POST /api/orders
-Create an order. Requires auth.
+Create a cash-on-delivery order. Requires auth. The seller, title and prices come from the
+product on the server; client values for them are ignored.
 
 **Request:**
 ```json
 {
-  "seller_id": "uuid",
   "product_id": "uuid",
-  "product_title": "Habesha Dress",
   "quantity": 2,
-  "unit_price": 1500,
-  "total_price": 3000,
-  "currency": "ETB"
+  "buyer_name": "optional",
+  "buyer_phone": "optional",
+  "delivery_address": "optional",
+  "notes": "optional",
+  "partnership_code": "optional"
 }
 ```
+**201:** the order (`pending`). The order row and its stock reservation are written in one
+transaction: either both exist or neither does.
+**409:** the stock changed while ordering. **422:** invalid quantity, your own product, not in stock.
+
+**Optional header `Idempotency-Key`** (audit NB-047): 8–128 characters of `A-Z a-z 0-9 . _ : -`,
+for example a UUID; a malformed key answers `422`. The client generates one key per checkout
+attempt and resends it with any retry of the same order. Keys are scoped to the signed-in buyer
+(unique per `(buyer_id, idempotency_key)`, migrate98). A repeat with a known key creates nothing:
+it answers the same status (`201`) with the order the first request made and the header
+`Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
+one order and one stock reservation exist. Reusing a key for a different product, quantity or
+kind of order answers `422`.
 
 ### PUT /api/orders/:id
 Update order status. Requires auth (buyer, seller, or admin).
@@ -477,6 +490,18 @@ Public (optional auth). Rate limited to 10 per 15 minutes per IP.
 emailed; only a SHA-256 hash of the token is stored.
 **409 `NO_PAYMENT_ACCOUNTS`:** the seller has no active payment account.
 **422:** invalid contact details, or a seller buying their own product.
+
+**Optional header `Idempotency-Key`** (audit NB-047): 8–128 characters of `A-Z a-z 0-9 . _ : -`,
+for example a UUID; a malformed key answers `422`. The client generates one key per checkout
+attempt and resends it with any retry of the same order. Keys are scoped to the signed-in buyer
+(unique per `(buyer_id, idempotency_key)`, migrate98). A repeat with a known key creates nothing:
+it answers the same status (`201`) with the order the first request made and the header
+`Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
+one order and one stock reservation exist. Reusing a key for a different product, quantity or
+kind of order answers `422`.
+Because only the token's hash is stored, a replay answers `access_token: null` and
+`order_url: null`; the buyer opens the order from their Orders. Guests have no buyer id to scope a
+key to, so a guest's key is checked for format and otherwise ignored.
 
 ### GET /api/direct-orders/link/:token
 Public, by private link. Returns the order, the seller's contact details (including the pickup

@@ -111,7 +111,31 @@ describe('PurchaseModal', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
     fillContact();
     fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
-    await waitFor(() => expect(client.post).toHaveBeenCalledWith('/api/direct-orders', expect.objectContaining({ product_id: 'prod-1', quantity: 1 })));
+    await waitFor(() => expect(client.post).toHaveBeenCalledWith('/api/direct-orders', expect.objectContaining({ product_id: 'prod-1', quantity: 1 }), expect.objectContaining({ headers: expect.any(Object) })));
+  });
+
+  // Audit NB-047: a resend of the same order reuses its Idempotency-Key, so the API
+  // returns the first order instead of creating a second one.
+  it('sends one Idempotency-Key per order attempt and reuses it on a retry', async () => {
+    client.get.mockImplementation(async (url: string) => (url.startsWith('/api/products/')
+      ? { data: { id: 'prod-1', title: 'Fridge', price: 100, currency: 'ETB', status: 'active' } }
+      : { data: { business: null, payment_accounts: accounts } }));
+    client.post.mockRejectedValueOnce({ error: 'Network Error' })
+      .mockResolvedValueOnce({ data: { access_token: null, business: null, payment_accounts: accounts } });
+    render(<PurchaseModal item={{ id: 'prod-1', title: 'Fridge', price: 100 }} seller={seller} onClose={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    fillContact();
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    await waitFor(() => expect(client.post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Place order/ })).not.toBeDisabled());
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    await waitFor(() => expect(client.post).toHaveBeenCalledTimes(2));
+
+    const keys = client.post.mock.calls.map((call) => (call[2] as { headers: Record<string, string> }).headers['Idempotency-Key']);
+    expect(keys[0]).toMatch(/^[A-Za-z0-9._:-]{8,128}$/);
+    expect(keys[1]).toBe(keys[0]);
+    // A replayed answer carries no private link: the buyer opens the order from Orders.
+    expect((await screen.findByRole('link', { name: 'Open my order' })).getAttribute('href')).toBe('/orders');
   });
 
   it('shows a linked product as it is now, not the price written on the card', async () => {
