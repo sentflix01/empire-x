@@ -771,6 +771,18 @@ writes is never streamed. The provider call is
 cancelled when the client disconnects. The web app falls back to
 `POST /api/ai/chat` if streaming is unavailable.
 
+### Per-user AI quota
+`/api/ai/generate-description` (default 30 per hour) and `/api/ai/chat` plus
+`/api/ai/chat/stream` (default 50 per hour together) are limited per user.
+Over the limit the answer is `429` with `code: "AI_RATE_LIMITED"`,
+`retry_after` (seconds) and a `Retry-After` header. Counts are shared through
+Redis; without Redis, or while it fails, each instance counts in memory, so the
+limit never switches off.
+
+The former `POST /api/ai/generate` (free-form prompt with caller-chosen
+`max_tokens`) was removed; it now answers `404`. Product descriptions use
+`POST /api/ai/generate-description`, which builds the prompt on the server.
+
 ---
 
 ## Wallet
