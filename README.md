@@ -17,71 +17,74 @@ nodbusiness/
 
 ## Quick Start
 
-**Prerequisites:** Node.js 22 LTS (the backend image, CI and Render run Node 22; Next.js 16 itself needs 20.9+), PostgreSQL 14+ running locally.
+The full guide, including the recommended Docker Compose path and
+troubleshooting, is [`docs/ONBOARDING.md`](docs/ONBOARDING.md). The short
+version without Docker:
+
+**Prerequisites:** Node.js 22 LTS (the backend image, CI and Render run Node 22; Next.js 16 itself needs 20.9+), PostgreSQL 16 running locally.
 
 ### 0. Install dependencies
 
 ```bash
-cd backend && npm ci && cd ..
-cd frontend-next && npm ci --legacy-peer-deps && cd ..
+npm run install:all   # npm ci in backend/ and frontend-next/ (exact lockfiles)
 ```
 
-### 1. Configure environment
+### 1. Create the database and configure environment
 
 ```bash
+# Local role and database, the same credentials docker-compose.yml uses.
+# Linux: sudo -u postgres psql ...   macOS/Windows: psql -U postgres ...
+sudo -u postgres psql -c "CREATE USER nodbusiness WITH PASSWORD 'nodbusiness_dev';"
+sudo -u postgres psql -c "CREATE DATABASE nodbusiness OWNER nodbusiness;"
+
 # Backend
 cp backend/.env.example backend/.env
-# Edit backend/.env — set DATABASE_URL and JWT_SECRET at minimum.
+# Edit backend/.env — the template DATABASE_URL is a placeholder. Set at minimum:
+#   DATABASE_URL=postgresql://nodbusiness:nodbusiness_dev@localhost:5432/nodbusiness
+#   JWT_SECRET=any-long-random-string-for-local-dev
 # Use a LOCAL database here. Never point a development .env at the hosted
 # (production) database: dev servers, seeds and tests write to it.
 
 # Next.js Frontend
 cp frontend-next/.env.local.example frontend-next/.env.local
 # NEXT_PUBLIC_API_BASE_URL is already set to http://localhost:3001
-```
-
-### 2. Create the database and run migrations
-
-```bash
-# Create database (run once)
-psql -U postgres -c "CREATE DATABASE nodbusiness;"
 
 # Run all migrations
-cd backend && npm run migrate
+cd backend && npm run migrate && cd ..
 ```
 
-### 3. Start development servers
-
-Open **two terminals**:
+### 2. Start development servers
 
 ```bash
-# Terminal 1 — Backend (http://localhost:3001)
-cd backend
-npm run dev
-
-# Terminal 2 — Next.js Frontend (http://localhost:3002)
-cd frontend-next
-npm run dev
+npm run dev   # backend http://localhost:3001 + frontend http://localhost:3002, any OS; Ctrl+C stops both
 ```
 
+Or one terminal each: `cd backend && npm run dev` and `cd frontend-next && npm run dev`.
 Then open http://localhost:3002
 
-### Optional: end-to-end tests
-
-```bash
-cd backend && ALLOW_E2E_SEED=1 npm run seed:e2e   # test accounts in the local DB
-cd ../frontend-next && npm run test:e2e
-```
-
-The E2E suite creates products, orders and chats, so it refuses to start unless
-the backend and its `DATABASE_URL` are on this machine (`frontend-next/e2e/target-guard.ts`).
-
-### 4. Register your first account
+### 3. Register your first account
 
 - Go to http://localhost:3002/register
 - Enter email + password
 - The 6-digit OTP code prints to the **backend terminal** (yellow) during local dev
 - Enter the code → onboarding → you're in
+
+### Optional: seeded accounts and end-to-end tests
+
+```bash
+cd backend
+export E2E_TEST_PASSWORD="$(openssl rand -hex 16)" E2E_ADMIN_PASSWORD="$(openssl rand -hex 16)"
+ALLOW_E2E_SEED=1 npm run seed:e2e   # e2e-buyer@ / e2e-seller@nodbusiness.test with those passwords
+cd ../frontend-next && npm run test:e2e
+```
+
+The seed refuses to run without both passwords (16–128 characters) or against
+a non-local database. The E2E suite creates products, orders and chats, so it
+refuses to start unless the backend and its `DATABASE_URL` are on this machine
+(`frontend-next/e2e/target-guard.ts`).
+
+`bash scripts/onboarding-check.sh` runs this whole path without prompts and
+signs in with a seeded account; CI runs it in `.github/workflows/onboarding.yml`.
 
 ## Documentation
 

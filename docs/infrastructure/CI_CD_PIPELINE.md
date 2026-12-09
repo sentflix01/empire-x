@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** November 27, 2026
+> **Last updated:** December 9, 2026
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -211,6 +211,19 @@ Runs Mondays at 04:23 UTC and on manual dispatch. Downloads the newest R2 backup
 is older than 48 hours, restores it into a Postgres 17 service container and runs
 `backend/scripts/verify-backup.js`. Skips with a warning when the backup secrets are missing.
 See docs/operations/BACKUPS.md (audit NB-066).
+
+### Onboarding path
+File: `.github/workflows/onboarding.yml`
+
+Runs [ONBOARDING.md](../ONBOARDING.md) on a clean runner so the setup guide cannot rot (audit
+NB-075, NB-076, NB-165, NB-175). Two jobs: `local-postgres` runs `scripts/onboarding-check.sh`
+(role and database → env templates → `npm run install:all` → migrate → `seed:e2e` → root
+`npm run dev` → seeded sign-in through the frontend's `/api` rewrite) against the runner's
+preinstalled PostgreSQL 16; `docker-compose` brings up `docker-compose.yml`, migrates, seeds and
+signs in the same way. Triggers: pull requests that touch a setup file (the guide, README,
+`docker-compose.yml`, `backend/Dockerfile`, package manifests and lockfiles, env templates,
+`backend/db/**`, the scripts), Mondays at 05:41 UTC, and manual dispatch. Path-filtered, so it
+is not a required check. About 10 runner minutes per run.
 
 ### E2E Messaging
 File: `.github/workflows/e2e-messaging.yml`
