@@ -5,7 +5,8 @@
  * confirms; nothing is paid here. The server checks the seats again, so two
  * travellers never get the same last seat.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Check, Loader2, Map as MapIcon, X } from 'lucide-react';
@@ -36,6 +37,7 @@ export default function TourBookingSheet({ tour, policy, businessName, buyer, on
   const [error, setError] = useState('');
   const [done, setDone] = useState<{ token: string } | null>(null);
   const [mounted, setMounted] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
@@ -67,10 +69,11 @@ export default function TourBookingSheet({ tour, policy, businessName, buyer, on
     } finally { setSending(false); }
   };
 
+  useDialogFocus(dialogRef, mounted);
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-      role="dialog" aria-modal="true" aria-labelledby="tour-booking-title"
+    <div className="outline-none fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="tour-booking-title"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">

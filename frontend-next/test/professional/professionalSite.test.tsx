@@ -12,13 +12,15 @@ import React from 'react';
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: http }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => <a href={href} {...p}>{children}</a> }));
-vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: () => true }));
+const flags = vi.hoisted(() => ({ off: new Set<string>() }));
+vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (route: string) => !flags.off.has(route) }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import '@/lib/i18n';
 import QuoteRequestSection from '@/components/professional/QuoteRequestSection';
 import QuoteRequestForm from '@/components/professional/QuoteRequestForm';
+import ProSheet from '@/components/professional/ProSheet';
 import JobApplyButton from '@/components/professional/JobApplyButton';
 import BookingSectionAction from '@/components/appointments/BookingSectionAction';
 import RequestPricing from '@/components/orders/RequestPricing';
@@ -29,7 +31,7 @@ import { __resetBookableServicesCache } from '@/lib/useBookableServices';
 import { SECTION_TYPES } from '@/lib/builderSections';
 
 beforeEach(() => {
-  http.get.mockReset(); http.post.mockReset(); __resetBookableServicesCache();
+  http.get.mockReset(); http.post.mockReset(); __resetBookableServicesCache(); flags.off.clear();
   http.get.mockResolvedValue({ data: {} });
   http.post.mockResolvedValue({ data: { access_token: 'tok', order: { id: 'o1' } } });
 });
@@ -117,6 +119,62 @@ describe('consultation booking (F-003)', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'c@example.test' } });
     fireEvent.click(screen.getByRole('button', { name: 'Book this time' }));
     await waitFor(() => expect(http.post).toHaveBeenCalledWith('/api/direct-orders/appointments', expect.objectContaining({ service_id: 's1', meeting_mode: 'video' })));
+  });
+  it('with the meeting_modes flag off the sheet asks no meeting question and sends none (review 5)', async () => {
+    flags.off.add('meeting-modes');
+    http.get.mockImplementation(async (url: string) => (url.endsWith('/services')
+      ? { data: { enabled: true, services: [consult] } }
+      : { data: { slots: [{ starts_at: '2026-12-09T06:00:00.000Z', ends_at: '2026-12-09T06:45:00.000Z' }] } }));
+    render(<BookingSectionAction businessId="b1" businessName="Abebe & Partners" businessType="Law Firm" label="Book a consultation" color="#1e3a8a" />);
+    fireEvent.click(await screen.findByTestId('book-appointment'));
+    const slots = await screen.findByTestId('slot-list');
+    fireEvent.click(slots.querySelectorAll('button')[0]);
+    expect(screen.queryByTestId('meeting-modes')).toBeNull();
+    const cont = screen.getByRole('button', { name: 'Continue' });
+    expect(cont).toBeEnabled();
+    fireEvent.click(cont);
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Client' } });
+    fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '+251911000333' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'c@example.test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Book this time' }));
+    await waitFor(() => expect(http.post).toHaveBeenCalled());
+    expect(http.post.mock.calls[0][1]).not.toHaveProperty('meeting_mode');
+  });
+});
+
+describe('dialog focus (review 5, WCAG 2.4.3)', () => {
+  function Harness() {
+    const [open, setOpen] = React.useState(false);
+    return <>
+      <button type="button" onClick={() => setOpen(true)}>Open sheet</button>
+      {open && <ProSheet title="Request a quote" onClose={() => setOpen(false)}><input aria-label="Inside" /></ProSheet>}
+    </>;
+  }
+  it('focus moves into the sheet on open and back to the opener on close', async () => {
+    render(<Harness />);
+    const opener = screen.getByRole('button', { name: 'Open sheet' });
+    opener.focus();
+    fireEvent.click(opener);
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('the booking sheet also takes focus when it opens', async () => {
+    http.get.mockImplementation(async (url: string) => (url.endsWith('/services')
+      ? { data: { enabled: true, services: [{ id: 's1', business_id: 'b1', name: 'Consultation', description: null, duration_minutes: 30, buffer_minutes: 0, price: 0, currency: 'ETB', capacity: 1, active: true }] } }
+      : { data: { slots: [] } }));
+    render(<BookingSectionAction businessId="b1" businessName="Firm" label="Book" color="#000" />);
+    const opener = await screen.findByTestId('book-appointment');
+    opener.focus();
+    fireEvent.click(opener);
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(opener);
   });
 });
 

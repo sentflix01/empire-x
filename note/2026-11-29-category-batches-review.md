@@ -194,3 +194,47 @@ Sixth batch, same method. Record: `note/2026-12-05-professional-services-audit/`
   scroll.
 - **Left for the owner:** a lawyer's review of the professions guide and its AABE, NBE and ECMA links; how long
   application and quote details are kept in Orders; whether portfolio items should record the client's permission.
+
+## Fifth review, after Professional Services (9 Dec 2026)
+
+The Professional Services code was reviewed again (backend quote and application routes, the meeting choice, the new
+sheets), and every audit script was re-run in after mode. The backend routes had no bugs.
+
+**Fixed:**
+
+| Area | Problem | Fix | Test |
+|---|---|---|---|
+| Meeting choice | With the `meeting_modes` flag off, the server ignores meeting modes, but the booking sheet still asked for one and kept Continue disabled until it was chosen | The sheet reads the same flag and asks nothing when it is off | `frontend-next/test/professional/professionalSite.test.tsx` |
+| Keyboard focus (WCAG 2.4.3) | None of the hand-made sheets on the website moved focus into the dialog when it opened or back to the button when it closed, so keyboard and screen-reader users stayed behind the overlay | New `hooks/useDialogFocus.ts`, used by the quote and application sheet, the booking, room, tour, menu-order and gift-card sheets and the purchase dialog | same (quote sheet and booking sheet) |
+
+Hand-made dialogs in the owner's tools (messaging dialogs, emoji picker, page guide, photo viewer, Studio panel)
+still have no focus handling; they are outside the templates review and are listed for a later accessibility pass.
+
+**Fresh runs** (after mode; results compared check by check with the committed evidence):
+
+| Script | Checks | Result |
+|---|---|---|
+| Business & Commerce | 84 | as in the fourth review: only the delivery fee, now shown at checkout, differs from the committed run. `cart-shop-check.mjs` passes |
+| Health & Medical | 71 | as in the fourth review: only the date and time picker, now opening on all five sites, differs |
+| Beauty & Personal Care | 110 | identical |
+| Food & Beverage | 73 | identical |
+| Hospitality & Tourism | 107 | identical |
+| Professional Services | 147 | identical |
+| Publish check | 30 | 0 failed, 0 page errors |
+
+Every site in every script had 0 page errors. The evidence files that `cart-shop-check.mjs` and
+`publish-check-run.mjs` rewrite were restored to the committed versions.
+
+**Checks:** backend `tsc`, 127 unit suites / 1,056 tests, 65 DB suites / 529 tests; frontend lint, `tsc`, 148 files /
+1,986 tests, production build and `check:css` pass.
+
+**Known limit (not a bug):** meeting modes, like fixed start times, are set when a service is created; there is no
+edit screen for them yet.
+
+**Left for the owner** (decisions, not bugs):
+- **Legal:** a lawyer's review of all guide pages, the professions page included.
+- **Links:** the AABE, NBE, ECMA and Ministry of Tourism links, which could not be reached from this environment.
+- **Professional:** how long application and quote details are kept in Orders (PDPP); whether portfolio items
+  should record the client's permission.
+- **Hospitality:** tour deposits, child prices, travellers cancelling themselves.
+- **Earlier lists** and the 7 dependency alerts on `main`: unchanged.

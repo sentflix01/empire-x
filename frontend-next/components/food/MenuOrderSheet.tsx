@@ -7,7 +7,8 @@
  * email. The server prices everything again from the published menu and the
  * business is paid directly (by transfer, on collection or on delivery).
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Check, Loader2, Minus, Plus, ShoppingBag, X } from 'lucide-react';
@@ -34,6 +35,7 @@ const timeLabel = (iso: string) => new Date(iso).toLocaleString('en-GB', { timeZ
 
 export default function MenuOrderSheet({ showroomId, businessName, lines, onChange, onClose, onPlaced }: Props) {
   const [mounted, setMounted] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [zones, setZones] = useState<Zone[]>([]);
   const [pickupOffered, setPickupOffered] = useState(true);
   const [method, setMethod] = useState<'pickup' | 'delivery' | null>(null);
@@ -127,9 +129,10 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
     } finally { setBusy(false); }
   };
 
+  useDialogFocus(dialogRef, mounted);
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="menu-order-title"
+    <div className="outline-none fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="menu-order-title"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} data-testid="menu-order-sheet">
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">

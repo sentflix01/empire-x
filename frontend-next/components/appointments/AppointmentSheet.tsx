@@ -11,7 +11,7 @@
  * business asks for one, is shown before booking (F-004); a service card can
  * open the sheet with its service chosen (F-007).
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { CalendarCheck, Check, Loader2, X } from 'lucide-react';
@@ -19,6 +19,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { CONFIDENTIAL_NOTE, isConfidentialType, MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { bookAppointment, dayLabel, fetchSlots, nextDates, timeLabel, type AppointmentService, type Slot } from '@/lib/api/appointments';
 
@@ -56,12 +58,16 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const [reload, setReload] = useState(0);
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, mounted);
+  // With the meeting_modes flag off the server ignores modes, so the sheet does too.
+  const modesOn = useFeatureFlag('meeting-modes', true);
   const service = services.find((s) => s.id === serviceId) ?? null;
   const staff = service?.staff ?? [];
   const deposit = service?.deposit_amount ?? null;
   // A person chosen for one service may not do the next one.
   // How the meeting takes place (Professional Services audit F-003); one way = chosen for the visitor.
-  const modes = (service?.meeting_modes ?? []) as MeetingMode[];
+  const modes = (modesOn ? service?.meeting_modes ?? [] : []) as MeetingMode[];
   useEffect(() => { setStaffId('any'); setParty(1); setMode(modes.length === 1 ? modes[0] : ''); }, [serviceId]); // eslint-disable-line react-hooks/exhaustive-deps
   const confidential = isConfidentialType(businessType);
   const maxParty = Math.min(service?.capacity ?? 1, 20);
@@ -110,7 +116,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   return createPortal(
     <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="appointment-title"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
+      <div ref={panelRef} tabIndex={-1} className="outline-none w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 id="appointment-title" className="font-semibold flex items-center gap-2">
             {step === 'done' ? <Check className="w-5 h-5 text-success" /> : <CalendarCheck className="w-5 h-5 text-primary" />}

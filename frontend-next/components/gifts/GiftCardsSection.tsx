@@ -6,7 +6,8 @@
  * the business directly and the code is emailed when the business confirms
  * the payment. The Studio preview shows the offers but never buys.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Check, Gift, Loader2, X } from 'lucide-react';
@@ -87,6 +88,7 @@ function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
   const [mounted, setMounted] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -105,9 +107,10 @@ function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }
     } finally { setBusy(false); }
   };
 
+  useDialogFocus(dialogRef, mounted);
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="gift-title"
+    <div className="outline-none fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="gift-title"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">

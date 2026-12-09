@@ -6,7 +6,8 @@
  * two guests never get the same last room. Nothing is paid here: the hotel
  * confirms, then the guest pays the hotel directly from the order link.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { BedDouble, Car, Check, Loader2, X } from 'lucide-react';
@@ -60,6 +61,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   const [error, setError] = useState('');
   const [done, setDone] = useState<{ token: string } | null>(null);
   const [mounted, setMounted] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
@@ -111,11 +113,12 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   };
 
   const money = (n: number) => `${n.toLocaleString()} ${room.currency}`;
+  useDialogFocus(dialogRef, mounted);
   if (!mounted) return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-      role="dialog" aria-modal="true" aria-labelledby="booking-title"
+      className="outline-none fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="booking-title"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
