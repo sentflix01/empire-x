@@ -13,7 +13,8 @@
 | Automated daily backup | `scripts/backup-database.js` | Daily (scheduled-jobs workflow; in-process hourly check as fallback) | 14 days (newest 3 always kept) | Private R2 bucket `BACKUP_R2_BUCKET_NAME` (local disk = not durable) |
 | Manual backup | `npm run backup` | On demand | Same retention as above | R2 backup bucket if configured, else local `/app/backups/` |
 | Restore drill | `.github/workflows/restore-drill.yml` | Weekly (Mon 04:23 UTC) | Nothing kept | Restores the newest R2 dump into a throwaway Postgres and verifies it |
-| Supabase managed | Supabase internal snapshots | Continuous (Pro) / Weekly (Free) | 7 days (Pro) | Supabase infrastructure |
+| Storage files | `scripts/backup-storage.js` via `.github/workflows/storage-backup.yml` | Daily 02:47 UTC — **off until its secrets exist** | Deleted files kept 14 days (soft delete) | `storage/` and `storage-deleted/` in the same private R2 bucket |
+| Supabase managed | Supabase daily backups | Daily on **paid plans only** (Pro: 7 days); none restorable on Free | — | Supabase infrastructure |
 
 ---
 
@@ -139,8 +140,12 @@ gunzip -c nodbusiness-<timestamp>.sql.gz > nodbusiness-<timestamp>.dump
 # Restore (pg_restore must be the same major version as pg_dump, or newer)
 pg_restore \
   --no-owner \
-  --dbname="postgresql://postgres.your-project-ref:PASS@db.your-project-ref.supabase.co:5432/postgres?sslmode=require"
+  --dbname="postgresql://postgres.your-project-ref:PASS@db.your-project-ref.supabase.co:5432/postgres?sslmode=require" \
+  nodbusiness-<timestamp>.dump
 ```
+
+Restore into a **new** database (or Supabase project) first, check it, then
+switch `DATABASE_URL`; this keeps the damaged database for investigation.
 
 **Or use the export/restore script:**
 
@@ -155,9 +160,11 @@ pg_restore \
 
 ## Supabase Built-in Backups (Free Tier)
 
-Supabase free tier does **not** include automated daily backups or Point-in-Time Recovery. It has:
-- Daily snapshots (kept for a limited period — not guaranteed)
-- No PITR (Point-in-Time Recovery)
+Supabase backs up **Pro, Team and Enterprise** projects daily; the free plan
+has **no backups you can restore or download** and no Point-in-Time Recovery
+(https://supabase.com/docs/guides/platform/backups, checked 2026-12-09). On
+this free reference deployment the R2 dumps above are the only database
+backup. Supabase backups never include Storage files.
 
 **Supabase Pro ($25/mo) adds:**
 - Daily backups with 7-day retention
@@ -226,6 +233,51 @@ summary for "Restore drill passed".
 
 ---
 
+## Storage files
+
+**Open risk (audit NB-017):** Supabase Storage objects — public uploads,
+identity-verification documents (`PRIVATE_SUPABASE_BUCKET`) and payment
+receipts (`RECEIPTS_SUPABASE_BUCKET`) — are in **no** backup until the
+storage backup below is switched on. A deleted bucket or file is gone.
+
+**Free mitigation (proposed, off by default; DECISIONS 2026-12-09
+"Storage backup"):** `backend/scripts/backup-storage.js`, run daily by
+`.github/workflows/storage-backup.yml`.
+
+- Lists every object in each configured bucket through the Storage API and
+  copies new or changed ones (by size) to `storage/<bucket>/<path>` in the
+  **private** R2 backup bucket (`BACKUP_R2_BUCKET_NAME`, never the uploads
+  bucket). Cloudflare R2's free tier covers 10 GB-month of storage.
+- A file deleted in Supabase is moved to `storage-deleted/<date>/<bucket>/<path>`
+  and purged after `BACKUP_RETENTION_DAYS` (14) days: a mistaken delete can be
+  undone for two weeks, and erased personal data (for example a deleted
+  account's ID documents) leaves the backup within the same window as the
+  database dumps.
+- Refuses to soft-delete more than half of a bucket's copies in one run (a
+  wrong key that lists nothing must not empty the backup); the run fails and
+  alerts instead.
+- Without its secrets the workflow prints a warning and does nothing.
+
+**Turn it on (owner):** in GitHub → Settings → Secrets and variables →
+Actions add `SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_BUCKET`,
+`PRIVATE_SUPABASE_BUCKET` (and `RECEIPTS_SUPABASE_BUCKET` if used), plus the
+`BACKUP_R2_*` secrets with an R2 token that can **write** the backup bucket.
+Then Actions → *Daily Storage Backup* → **Run workflow** with *dry run* on,
+check the listed counts, and run it again without dry run.
+
+**Restore files:**
+```bash
+# All files of one bucket back into Supabase Storage (S3-compatible endpoint
+# needs Storage S3 keys), or download and re-upload with the dashboard/CLI:
+aws s3 sync "s3://$BACKUP_R2_BUCKET_NAME/storage/uploads/" ./restore-uploads/ \
+  --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+# A file deleted by mistake: copy it back from storage-deleted/<date>/<bucket>/<path>
+```
+Database rows reference files by path, so restoring the same paths into a
+bucket with the same name makes the links work again.
+
+---
+
 ## Backup Files in Repository
 
 None. The repository has no `backend/backups/` directory, and backups must
@@ -236,12 +288,12 @@ never be committed: they contain personal data.
 ## What's Backed Up
 
 The `pg_dump` backup includes:
-- All 38 migration tables (users, posts, products, orders, showrooms, etc.)
+- Every table created by `backend/db/migrateNN.js` (users, posts, products, orders, showrooms, …)
 - All user data, business data, order history
 - Schema definitions (tables, indexes, constraints)
 
 **Not included in pg_dump:**
-- Supabase Storage files (uploaded images/documents) — backed up separately via Supabase
+- Supabase Storage files (uploaded images, identity documents, receipts). Supabase does **not** back them up either; see [Storage files](#storage-files)
 - Redis data — ephemeral by design, not backed up
 - Environment variables — documented in `ENVIRONMENT_VARIABLES.md`
 
@@ -255,6 +307,7 @@ Before going live with real users:
 - [ ] If R2 uploads were ever configured, delete any `backups/` objects from the public uploads bucket
 - [ ] Verify backup script runs successfully: `app_settings` key `last_database_backup` has `status: "ok"` and an `r2:` destination
 - [ ] Add the restore-drill secrets to GitHub Actions and confirm a run of `restore-drill.yml` shows "Restore drill passed"
+- [ ] Add the storage-backup secrets ([Storage files](#storage-files)) and confirm a `storage-backup.yml` run copies files
 - [ ] Consider upgrading to Supabase Pro for daily automated backups + PITR
 - [ ] Set `BACKUP_RETENTION_DAYS` appropriately (default 14 is fine for dev)
 
@@ -266,5 +319,7 @@ Before going live with real users:
 |---|---|
 | Automated daily backups | 14 days (configurable via `BACKUP_RETENTION_DAYS`) |
 | Manual backups | Until manually deleted |
-| Supabase snapshots (free) | Best-effort, not guaranteed |
+| Storage copies (`storage/`) | As long as the file exists in Supabase |
+| Deleted storage copies (`storage-deleted/<date>/`) | `BACKUP_RETENTION_DAYS` (14) days |
+| Supabase backups (free) | None |
 | Supabase daily backups (Pro) | 7 days |
