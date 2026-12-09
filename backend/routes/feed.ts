@@ -10,7 +10,10 @@
  * and returns one ordered list:
  *   - sort=nearest (needs lat/lon): businesses with a map pin by distance,
  *     then those without a pin, newest first; with radius_km (1–100, chosen
- *     by the viewer) only businesses within that distance;
+ *     by the viewer, 0.5 km steps, smaller values raised to 1 km) only
+ *     businesses within that distance. A business whose street address is
+ *     private is measured between ~1 km grid cells (viewer and pin both
+ *     snapped, NB-006); one with a public address keeps the exact distance;
  *   - sort=recent: newest first.
  * Each item carries `distance_km` (rounded up to 0.5 km, null without a pin;
  * never exact coordinates for a private address, lib/locationPrivacy.ts) and
@@ -26,20 +29,12 @@ import logger from '../lib/logger';
 import { optionalAuth } from '../middleware/auth';
 import { listRecords } from '../utils/crud';
 import { redactContactFields } from '../lib/contactPrivacy';
-import { roundedDistanceKm } from '../lib/locationPrivacy';
+import { clampRadiusKm, privacyDistanceKm, roundedDistanceKm } from '../lib/locationPrivacy';
 
 const router = Router();
 
 /** How many rows of each kind are considered before ordering. */
 const POOL_SIZE = 300;
-
-function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const rad = Math.PI / 180;
-  const dLat = (lat2 - lat1) * rad;
-  const dLon = (lon2 - lon1) * rad;
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
 
 const nameKey = (value: unknown) => String(value ?? '').trim().toLocaleLowerCase();
 const num = (value: unknown) => (value === null || value === undefined || value === '' ? NaN : Number(value));
@@ -59,7 +54,8 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
     res.status(400).json({ error: 'radius_km must be greater than 0 and at most 100' });
     return;
   }
-  const radiusKm = sort === 'nearest' && Number.isFinite(radiusRaw) ? radiusRaw : null;
+  // At least 1 km, in 0.5 km steps (NB-006).
+  const radiusKm = sort === 'nearest' && Number.isFinite(radiusRaw) ? clampRadiusKm(radiusRaw, 100) : null;
   const limit = Math.min(Math.max(parseInt(q.limit, 10) || 20, 1), 30);
   const offset = Math.min(Math.max(parseInt(q.offset, 10) || 0, 0), POOL_SIZE * 2);
   const viewerId = req.user?.id ?? null;
@@ -72,13 +68,14 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
 
     // Exact pins stay on the server: they only feed the distance.
     const pinIds = [...new Set([...businessRows.map((b) => b.id), ...showroomRows.map((s) => s.business_id)].filter(Boolean).map(String))];
-    const pins = new Map<string, { lat: number; lon: number }>();
+    const pins = new Map<string, { lat: number; lon: number; exact: boolean }>();
     if (hasPoint && pinIds.length) {
       const { rows } = await pool.query(
-        'SELECT id, latitude, longitude FROM businesses WHERE id = ANY($1::uuid[]) AND latitude IS NOT NULL AND longitude IS NOT NULL',
+        `SELECT id, latitude, longitude, ('business_address' = ANY(COALESCE(public_contact_fields, '{}'))) AS address_public
+         FROM businesses WHERE id = ANY($1::uuid[]) AND latitude IS NOT NULL AND longitude IS NOT NULL`,
         [pinIds],
       );
-      for (const r of rows) pins.set(String(r.id), { lat: Number(r.latitude), lon: Number(r.longitude) });
+      for (const r of rows) pins.set(String(r.id), { lat: Number(r.latitude), lon: Number(r.longitude), exact: r.address_public === true });
     }
     // Ratings from verified customers (business_reviews), one query for the page's businesses.
     const ratings = new Map<string, { avg: number; count: number }>();
@@ -88,7 +85,8 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
     }
     const distanceOf = (businessId: unknown): number | null => {
       const pin = hasPoint && businessId ? pins.get(String(businessId)) : undefined;
-      return pin ? haversineKm(lat, lon, pin.lat, pin.lon) : null;
+      // Exact only for a public street address; otherwise between grid cells.
+      return pin ? privacyDistanceKm({ lat, lon }, pin, pin.exact) : null;
     };
 
     const showroomKeys = new Map(showroomRows.map((s) => [`${s.owner_id}:${nameKey(s.title)}`, s]));

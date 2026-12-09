@@ -1,5 +1,6 @@
 /**
- * lib/privateFiles.ts — storage for sensitive files (identity documents).
+ * lib/privateFiles.ts — storage for sensitive files (identity documents and
+ * chat photos, lib/chatMedia.ts).
  *
  * Files are never served from a public URL. The database stores an opaque
  * reference "private:<key>"; viewers get a link that expires after a few
@@ -79,8 +80,20 @@ function keyOf(ref: string): string {
 
 const encodeKey = (key: string) => key.split('/').map(encodeURIComponent).join('/');
 
+/** The error code callers send with their 503 when private storage is missing. */
+export const PRIVATE_STORAGE_UNAVAILABLE = 'PRIVATE_STORAGE_UNAVAILABLE';
+
+/**
+ * Why storing fails closed, for the server log (never sent to users as is):
+ * production needs a private bucket for identity documents and chat photos.
+ */
+export const PRIVATE_STORAGE_SETUP_HINT =
+  'Private file storage is not configured: set PRIVATE_SUPABASE_BUCKET to a private Supabase bucket '
+  + '(not the public SUPABASE_BUCKET), with SUPABASE_URL and SUPABASE_STORAGE_KEY. '
+  + 'Identity documents and chat photos cannot be stored or shown until it is set.';
+
 function unavailable(): Error {
-  return Object.assign(new Error('Private file storage is not configured'), { statusCode: 503 });
+  return Object.assign(new Error(PRIVATE_STORAGE_SETUP_HINT), { statusCode: 503, code: PRIVATE_STORAGE_UNAVAILABLE });
 }
 
 /** Stores the file under `<prefix>/<random>.<ext>` and returns its reference ("private:…"). */
@@ -137,6 +150,41 @@ export async function privateFileLink(ref: string, expiresInSeconds = DEFAULT_LI
   const p = signed.signedURL ?? signed.signedUrl;
   if (!p) throw new Error('Storage returned no signed URL');
   return /^https:\/\//i.test(p) ? p : `${s.projectUrl}/storage/v1${p.startsWith('/') ? p : `/${p}`}`;
+}
+
+/**
+ * Links for several files at once (one storage request for a page of chat
+ * messages). Returns one entry per ref, in order: the link, or null when that
+ * ref could not be signed (bad ref, missing object). Throws when private
+ * storage is not configured or the storage request itself fails. Call only
+ * after an access check.
+ */
+export async function privateFileLinks(refs: string[], expiresInSeconds = DEFAULT_LINK_SECONDS): Promise<Array<string | null>> {
+  if (!refs.length) return [];
+  const s = store();
+  if (!s) throw unavailable();
+  const keys = refs.map((ref) => { try { return keyOf(ref); } catch { return null; } });
+  if (s.kind === 'local') {
+    return Promise.all(keys.map((key) => (key ? privateFileLink(PRIVATE_REF_PREFIX + key, expiresInSeconds) : null)));
+  }
+  const valid = [...new Set(keys.filter((k): k is string => k !== null))];
+  const byKey = new Map<string, string>();
+  if (valid.length) {
+    const response = await fetch(`${s.projectUrl}/storage/v1/object/sign/${encodeURIComponent(s.bucket)}`, {
+      method: 'POST',
+      headers: { ...getSupabaseStorageAuthHeaders(s.key), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: expiresInSeconds, paths: valid }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error(`Could not sign private file links [${response.status}]`);
+    const signed = await response.json() as Array<{ path?: string; signedURL?: string | null; signedUrl?: string | null; error?: string | null }>;
+    for (const entry of Array.isArray(signed) ? signed : []) {
+      const p = entry.signedURL ?? entry.signedUrl;
+      if (!entry.path || !p || entry.error) continue;
+      byKey.set(entry.path, /^https:\/\//i.test(p) ? p : `${s.projectUrl}/storage/v1${p.startsWith('/') ? p : `/${p}`}`);
+    }
+  }
+  return keys.map((key) => (key ? byKey.get(key) ?? null : null));
 }
 
 /**

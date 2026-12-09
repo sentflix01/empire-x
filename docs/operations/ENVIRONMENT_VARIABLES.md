@@ -134,7 +134,7 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `NEXT_PUBLIC_SUPABASE_URL` | same | No | Accepted by the backend as a further alias. |
 | `SUPABASE_STORAGE_KEY` | `sb_secret_...` (or legacy service-role JWT) | ✅ Yes | Server-only Secret API key (Supabase → Settings → API Keys). Never the publishable/anon key. |
 | `SUPABASE_BUCKET` | `uploads` | ✅ Yes | Public bucket; created at start-up if missing. |
-| `PRIVATE_SUPABASE_BUCKET` | `private-documents` | ✅ Yes for identity verification | Private bucket (public access off, different from `SUPABASE_BUCKET`) for ID documents; 5-minute signed links. After first setting it run `npm run migrate:verification-docs -- --apply` once (audit F-013). |
+| `PRIVATE_SUPABASE_BUCKET` | `private-documents` | ✅ Yes, in every environment (identity verification and chat photos) | Private bucket (public access off, different from `SUPABASE_BUCKET`) for ID documents (5-minute signed links) and chat photos (links signed on read: 1 hour for members, 60 seconds in moderator/admin views). Without it, production refuses those uploads with 503 `PRIVATE_STORAGE_UNAVAILABLE` and logs which variable to set. After first setting it run `npm run migrate:verification-docs -- --apply` (audit F-013) and `npm run migrate:chat-photos` (dry run), then `-- --apply` once (NB-077). |
 | `RECEIPTS_SUPABASE_BUCKET` | `payment-receipts` | No | Private bucket for direct-payment receipts; also the fallback for `PRIVATE_SUPABASE_BUCKET`. Unset disables receipt uploads. |
 | `PRIVATE_UPLOAD_DIR` | `private-uploads` | No | Local development only: private files when no private bucket is set. |
 | `UPLOAD_DIR` | `uploads` | No | Local disk fallback. |

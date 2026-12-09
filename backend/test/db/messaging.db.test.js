@@ -99,7 +99,9 @@ describe('sending', () => {
     expect((await send(users.buyer, conv.id, '   ')).status).toBe(422);
     expect((await send(users.buyer, conv.id, 'x'.repeat(4001))).status).toBe(422);
     expect((await send(users.buyer, conv.id, { type: 'image', content: 'javascript:alert(1)' })).status).toBe(422);
-    expect((await send(users.buyer, conv.id, { type: 'image', content: 'https://cdn.example.test/p.jpg' })).status).toBe(201);
+    // Photos must be uploaded to the chat's private storage first (NB-077): public URLs are refused.
+    expect((await send(users.buyer, conv.id, { type: 'image', content: 'https://cdn.example.test/p.jpg' })).status).toBe(422);
+    expect((await send(users.buyer, conv.id, { type: 'file', content: 'https://cdn.example.test/p.pdf' })).status).toBe(201);
     const other = await dm(users.buyer, users.friend);
     const elsewhere = (await send(users.buyer, other.id, 'hello friend')).body;
     expect((await send(users.buyer, conv.id, { content: 'replying', reply_to_id: elsewhere.id })).status).toBe(422);

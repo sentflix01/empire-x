@@ -4,8 +4,11 @@
  * Falls back to ILIKE when search_vector column not yet present.
  *
  * Types: users, products, showrooms, businesses, posts (or all). With lat/lon,
- * sort=distance puts the nearest first and radius_km (0–200) limits the area.
- * Businesses and sites use the business's map pin. Every distance that leaves
+ * sort=distance puts the nearest first and radius_km (1–200 km, 0.5 km steps;
+ * smaller values are raised to 1 km) limits the area. Distances, the filter and
+ * the sort are computed between ~1 km grid cells (viewer and target snapped)
+ * except for a business whose street address is public, which keeps its exact
+ * pin. Businesses and sites use the business's map pin. Every distance that leaves
  * the server is rounded to 0.5 km (lib/locationPrivacy.ts).
  */
 import { Router } from 'express';
@@ -14,7 +17,7 @@ import logger from '../lib/logger';
 import pool from '../db/pool';
 import { optionalAuth } from '../middleware/auth';
 import { notPrivateBusinessSql, productNotPrivateSql } from '../lib/siteVisibility';
-import { roundedDistanceKm } from '../lib/locationPrivacy';
+import { addressPublicSql, clampRadiusKm, haversineSql, roundedDistanceKm, snapPoint, snappedCoordinateSql } from '../lib/locationPrivacy';
 
 const router = Router();
 
@@ -29,19 +32,35 @@ function toTsQuery(q: string): string|null {
  * Distance SQL with the coordinates and radius as bound parameters, starting at
  * $firstIndex. They were once written into the SQL, so a negative value made
  * `col--54.4`, which Postgres reads as a comment.
+ *
+ * The distance, the radius filter and the distance sort are computed between
+ * grid cells: the row's pin is snapped in SQL and the viewer's point is
+ * snapped before it is bound (lib/locationPrivacy.ts, NB-006). With
+ * `exactWhen` (SQL true for a business whose street address is public) those
+ * rows use the exact pin and the exact viewer point instead; the params are
+ * then [exact lat, exact lon, cell lat, cell lon].
  */
 interface GeoSql { expr: string|null; sel: string; flt: string; params: number[] }
-function geoSql(lc: string, lonc: string, lat: number|null, lon: number|null, radius: number|null, firstIndex: number): GeoSql {
+function geoSql(lc: string, lonc: string, lat: number|null, lon: number|null, radius: number|null, firstIndex: number, exactWhen: string|null = null): GeoSql {
   if (lat==null||lon==null) return { expr: null, sel: ',NULL AS distance_km', flt: '', params: [] };
-  const la=`$${firstIndex}::float8`, lo=`$${firstIndex+1}::float8`;
-  const expr=`6371*2*ASIN(SQRT(POWER(SIN(((${lc}-${la})*PI()/180)/2),2)+COS(${la}*PI()/180)*COS(${lc}*PI()/180)*POWER(SIN(((${lonc}-${lo})*PI()/180)/2),2)))`;
-  const params=[lat,lon];
+  const cell=snapPoint({ lat, lon });
+  let expr: string; let params: number[];
+  if (exactWhen) {
+    const la=`$${firstIndex}::float8`, lo=`$${firstIndex+1}::float8`, cla=`$${firstIndex+2}::float8`, clo=`$${firstIndex+3}::float8`;
+    expr=`(CASE WHEN ${exactWhen} THEN ${haversineSql(la,lo,lc,lonc)} ELSE ${haversineSql(cla,clo,snappedCoordinateSql(lc),snappedCoordinateSql(lonc))} END)`;
+    params=[lat,lon,cell.lat,cell.lon];
+  } else {
+    const cla=`$${firstIndex}::float8`, clo=`$${firstIndex+1}::float8`;
+    expr=haversineSql(cla,clo,snappedCoordinateSql(lc),snappedCoordinateSql(lonc));
+    params=[cell.lat,cell.lon];
+  }
   let flt='';
-  if (radius!=null&&Number.isFinite(radius)&&radius>0) { params.push(radius); flt=`AND ${lc} IS NOT NULL AND ${expr}<=$${firstIndex+2}::float8`; }
+  if (radius!=null&&Number.isFinite(radius)&&radius>0) { flt=`AND ${lc} IS NOT NULL AND ${expr}<=$${firstIndex+params.length}::float8`; params.push(radius); }
   return { expr, sel: `,ROUND(CAST(${expr} AS NUMERIC),1) AS distance_km`, flt, params };
 }
-function oBy(def: string, lc: string, distExpr: string|null, pc: string|null, sort: string): string {
-  if (sort==='distance'&&distExpr) return `${lc} IS NULL,${distExpr} ASC`;
+/** Nearest first; rows in the same cell keep a stable, non-location order (`tie`). */
+function oBy(def: string, lc: string, distExpr: string|null, pc: string|null, sort: string, tie: string): string {
+  if (sort==='distance'&&distExpr) return `${lc} IS NULL,${distExpr} ASC,${tie}`;
   if (sort==='recent') return 'created_at DESC';
   if (sort==='price_asc'&&pc) return `${pc} ASC NULLS LAST`;
   if (sort==='price_desc'&&pc) return `${pc} DESC NULLS LAST`;
@@ -59,7 +78,8 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   const uL=lat!=null&&!isNaN(parseFloat(lat))?parseFloat(lat):null, uLon=lon!=null&&!isNaN(parseFloat(lon))?parseFloat(lon):null;
   const sL=uL!=null&&uL>=-90&&uL<=90?uL:null, sLon=uLon!=null&&uLon>=-180&&uLon<=180?uLon:null;
   const rParsed=radius_km?parseFloat(radius_km):NaN;
-  const radius=Number.isFinite(rParsed)&&rParsed>0&&rParsed<=200?rParsed:null;
+  // At least 1 km in 0.5 km steps (smaller values are raised to 1 km); above 200 km the filter is ignored.
+  const radius=Number.isFinite(rParsed)&&rParsed>0&&rParsed<=200?clampRadiusKm(rParsed,200):null;
   // People who turned off "appear in search", and anyone blocked either way, are left out.
   const viewerId = typeof req.user?.id === 'string' && /^[0-9a-f-]{36}$/i.test(req.user.id) ? req.user.id : null;
   // The viewer id is bound as $3 in every people query ($1 is the search term, $2 the limit).
@@ -87,7 +107,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     if (guest&&(type==='all'||type==='users')) R.users=[];
     else if (type==='all'||type==='users') {
       const geo=geoSql('up.latitude','up.longitude',sL,sLon,radius,3+viewerParams.length);
-      const ds=geo.sel, df=geo.flt, ob=oBy('up.follower_count DESC','up.latitude',geo.expr,null,sort);
+      const ds=geo.sel, df=geo.flt, ob=oBy('up.follower_count DESC','up.latitude',geo.expr,null,sort,'up.user_id');
       const userParams=[...viewerParams,...geo.params];
       let rows;
       if (useFTS) { try { ({rows}=await pool.query(`SELECT up.id,up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.location,u.is_seed,ts_rank(up.search_vector,to_tsquery('english',$1)) AS rank ${ds} FROM user_profiles up JOIN users u ON u.id=up.user_id WHERE up.search_vector@@to_tsquery('english',$1) ${df} ${realUserFilter} ORDER BY ${sort==='relevance'?'rank DESC,up.follower_count DESC':ob} LIMIT $2`,[tsQ,lim,...userParams])); } catch { ({rows}=await pool.query(`SELECT up.id,up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.location,u.is_seed ${ds} FROM user_profiles up JOIN users u ON u.id=up.user_id WHERE (up.display_name ILIKE $1 OR up.headline ILIKE $1 OR up.bio ILIKE $1) ${df} ${realUserFilter} ORDER BY ${ob} LIMIT $2`,[ilike,lim,...userParams])); } }
@@ -95,7 +115,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
       // One result per person: someone with a personal and business profiles matched once per profile.
       const seen = new Set<string>();
       // People get a distance rounded up to 0.5 km, never the 0.1 km value (DECISIONS.md, 2026-11-12).
-      // The radius filter and distance sort above still use the exact distance.
+      // The radius filter and distance sort above use the distance between grid cells (NB-006).
       R.users = (rows as Array<{ user_id: string; distance_km?: unknown }>)
         .filter((r) => { const k = String(r.user_id); if (seen.has(k)) return false; seen.add(k); return true; })
         .map((r) => r.distance_km == null ? r : { ...r, distance_km: roundedDistanceKm(Number(r.distance_km)), distance_approx: true });
@@ -107,7 +127,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
       const pW=pC.length?'AND '+pC.join(' AND '):'';
       // Price params are $3/$4; the distance params follow them.
       const geo=geoSql('p.latitude','p.longitude',sL,sLon,radius,3+pE.length);
-      const ds=geo.sel, df=geo.flt, ob=oBy('p.view_count DESC','p.latitude',geo.expr,'p.price',sort);
+      const ds=geo.sel, df=geo.flt, ob=oBy('p.view_count DESC','p.latitude',geo.expr,'p.price',sort,'p.id');
       pE.push(...geo.params);
       let rows;
       if (useFTS) { try { ({rows}=await pool.query(`SELECT p.id,p.seller_id,p.title,p.description,p.price,p.currency,p.images,p.category,p.status,ts_rank(p.search_vector,to_tsquery('english',$1)) AS rank ${ds} FROM products p WHERE p.status='active' AND p.search_vector@@to_tsquery('english',$1) ${pW} ${df} ${realProductFilter} ${guestProductFilter} ORDER BY ${sort==='relevance'?'rank DESC,p.view_count DESC':ob} LIMIT $2`,[tsQ,lim,...pE])); } catch { ({rows}=await pool.query(`SELECT p.id,p.seller_id,p.title,p.description,p.price,p.currency,p.images,p.category,p.status ${ds} FROM products p WHERE p.status='active' AND (p.title ILIKE $1 OR p.description ILIKE $1 OR p.category ILIKE $1) ${pW} ${df} ${realProductFilter} ${guestProductFilter} ORDER BY ${ob} LIMIT $2`,[ilike,lim,...pE])); } }
@@ -117,9 +137,9 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     if (type==='all'||type==='showrooms') {
       // Distance comes from the site's business pin.
       // The full-text query binds $1-$3, the fallbacks $1-$2; the distance params follow.
-      const geoFts=geoSql('sb.latitude','sb.longitude',sL,sLon,radius,4);
-      const geo=geoSql('sb.latitude','sb.longitude',sL,sLon,radius,3);
-      const showroomOrder = (g: GeoSql) => sort==='distance'&&g.expr ? oBy('s.view_count DESC','sb.latitude',g.expr,null,sort) : sort==='recent'?'s.created_at DESC':'s.view_count DESC';
+      const geoFts=geoSql('sb.latitude','sb.longitude',sL,sLon,radius,4,addressPublicSql('sb'));
+      const geo=geoSql('sb.latitude','sb.longitude',sL,sLon,radius,3,addressPublicSql('sb'));
+      const showroomOrder = (g: GeoSql) => sort==='distance'&&g.expr ? oBy('s.view_count DESC','sb.latitude',g.expr,null,sort,'s.id') : sort==='recent'?'s.created_at DESC':'s.view_count DESC';
       const ob=showroomOrder(geo), obFts=showroomOrder(geoFts);
       const from = 'FROM showrooms s LEFT JOIN businesses sb ON sb.id=s.business_id';
       let rows;
@@ -132,9 +152,9 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     if (type==='all'||type==='businesses') {
       // Businesses on a paid plan, found by name, category or description; distance from their pin.
       // $1 is the pattern, $2 the limit; the distance params follow.
-      const geo=geoSql('b.latitude','b.longitude',sL,sLon,radius,3);
+      const geo=geoSql('b.latitude','b.longitude',sL,sLon,radius,3,addressPublicSql('b'));
       const ds=geo.sel, df=geo.flt;
-      const ob=sort==='distance'&&geo.expr ? oBy('b.created_at DESC','b.latitude',geo.expr,null,sort) : sort==='recent'?'b.created_at DESC':'(b.business_name ILIKE $1) DESC,b.created_at DESC';
+      const ob=sort==='distance'&&geo.expr ? oBy('b.created_at DESC','b.latitude',geo.expr,null,sort,'b.id') : sort==='recent'?'b.created_at DESC':'(b.business_name ILIKE $1) DESC,b.created_at DESC';
       const realBizFilter=req.realOnly?'AND b.owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)':'';
       const guestBizFilter=guest?"AND b.visibility='public'":'';
       const { rows } = await pool.query(
