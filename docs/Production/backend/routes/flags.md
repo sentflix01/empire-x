@@ -11,14 +11,18 @@ Public feature-flag exposure: returns effective flags for the calling user so th
 ## 3. What does it do?
 
 
-### Endpoints (4)
+### Endpoints (8)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
 | `GET` | `/api/flags/page-guided-tours` | optional | 10 |
-| `GET` | `/api/flags/` | auth | 16 |
-| `GET` | `/api/flags/:name` | auth | 30 |
-| `PUT` | `/api/flags/:name` | admin | 37 |
+| `GET` | `/api/flags/stories` | optional | 17 |
+| `GET` | `/api/flags/business-type-picker` | optional | 24 |
+| `GET` | `/api/flags/navigation-v2` | optional | 31 |
+| `GET` | `/api/flags/language-picker` | optional | 38 |
+| `GET` | `/api/flags/` | auth | 44 |
+| `GET` | `/api/flags/:name` | auth | 58 |
+| `PUT` | `/api/flags/:name` | admin | 65 |
 
 ## 4. What does it touch?
 

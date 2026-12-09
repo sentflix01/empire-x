@@ -14,10 +14,16 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
-Extracted facts (auto):
-- Lines: ~175
-- API references:
-  - `/api/businesses/:businessId/reviews.`
+
+### Endpoints (5)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/businesses/:businessId/reviews/` | optional | 63 |
+| `GET` | `/api/businesses/:businessId/reviews/mine` | auth | 88 |
+| `POST` | `/api/businesses/:businessId/reviews/` | auth | 104 |
+| `DELETE` | `/api/businesses/:businessId/reviews/:reviewId` | auth | 147 |
+| `PUT` | `/api/businesses/:businessId/reviews/:reviewId/status` | admin | 161 |
 
 ## 4. What does it touch?
 

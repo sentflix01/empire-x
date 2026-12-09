@@ -15,18 +15,18 @@ Showroom CRUD: draft/publish lifecycle, layout template selection, section conte
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/showrooms/` | optional | 22 |
-| `GET` | `/api/showrooms/slug/:slug` | optional | 50 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | auth | 72 |
-| `GET` | `/api/showrooms/:id/doctor` | auth | 97 |
-| `GET` | `/api/showrooms/sitemap-data` | public | 154 |
-| `POST` | `/api/showrooms/:id/newsletter` | optional | 183 |
-| `GET` | `/api/showrooms/:id/newsletter` | auth | 201 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | auth | 214 |
-| `GET` | `/api/showrooms/:id` | optional | 247 |
-| `POST` | `/api/showrooms/` | auth | 260 |
-| `PUT` | `/api/showrooms/:id` | auth | 331 |
-| `DELETE` | `/api/showrooms/:id` | auth | 402 |
+| `GET` | `/api/showrooms/` | optional | 37 |
+| `GET` | `/api/showrooms/slug/:slug` | optional | 65 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | auth | 87 |
+| `GET` | `/api/showrooms/:id/doctor` | auth | 112 |
+| `GET` | `/api/showrooms/sitemap-data` | public | 169 |
+| `POST` | `/api/showrooms/:id/newsletter` | optional | 198 |
+| `GET` | `/api/showrooms/:id/newsletter` | auth | 216 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | auth | 229 |
+| `GET` | `/api/showrooms/:id` | optional | 263 |
+| `POST` | `/api/showrooms/` | auth | 276 |
+| `PUT` | `/api/showrooms/:id` | auth | 348 |
+| `DELETE` | `/api/showrooms/:id` | auth | 420 |
 
 ## 4. What does it touch?
 

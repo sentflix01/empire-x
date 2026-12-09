@@ -11,20 +11,24 @@ Business entity pages: create/manage business profiles linked to owners, busines
 ## 3. What does it do?
 
 
-### Endpoints (10)
+### Endpoints (14)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/businesses/` | optional | 38 |
-| `GET` | `/api/businesses/:id` | optional | 61 |
-| `POST` | `/api/businesses/` | auth | 73 |
-| `PUT` | `/api/businesses/:id` | auth | 94 |
-| `DELETE` | `/api/businesses/:id` | auth | 107 |
-| `GET` | `/api/businesses/:id/payment-accounts` | auth | 164 |
-| `POST` | `/api/businesses/:id/payment-accounts` | auth | 172 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | auth | 189 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | auth | 207 |
-| `GET` | `/api/businesses/:id/checkout-info` | optional | 220 |
+| `GET` | `/api/businesses/` | optional | 60 |
+| `GET` | `/api/businesses/:id` | optional | 83 |
+| `POST` | `/api/businesses/` | auth | 95 |
+| `PUT` | `/api/businesses/:id` | auth | 131 |
+| `DELETE` | `/api/businesses/:id` | auth | 155 |
+| `GET` | `/api/businesses/:id/deletion` | auth | 207 |
+| `POST` | `/api/businesses/:id/deletion-requests` | auth | 229 |
+| `POST` | `/api/businesses/:id/deletion-requests/cancel` | auth | 269 |
+| `GET` | `/api/businesses/:id/closing-notice` | public | 284 |
+| `GET` | `/api/businesses/:id/payment-accounts` | auth | 340 |
+| `POST` | `/api/businesses/:id/payment-accounts` | auth | 348 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | auth | 365 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | auth | 383 |
+| `GET` | `/api/businesses/:id/checkout-info` | optional | 396 |
 
 ## 4. What does it touch?
 

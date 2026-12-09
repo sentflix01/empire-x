@@ -15,8 +15,8 @@ File intake: authenticated multipart upload through middleware/upload. Real uplo
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `POST` | `/api/upload/` | auth | 74 |
-| `POST` | `/api/upload/multiple` | auth | 121 |
+| `POST` | `/api/upload/` | auth | 105 |
+| `POST` | `/api/upload/multiple` | auth | 129 |
 
 ## 4. What does it touch?
 

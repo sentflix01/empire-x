@@ -14,10 +14,16 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
-Extracted facts (auto):
-- Lines: ~149
-- API references:
-  - `/api/auth/mfa`
+
+### Endpoints (5)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/auth/mfa/status` | auth | 47 |
+| `POST` | `/api/auth/mfa/setup` | auth | 65 |
+| `POST` | `/api/auth/mfa/enable` | auth | 86 |
+| `POST` | `/api/auth/mfa/disable` | auth | 106 |
+| `POST` | `/api/auth/mfa/recovery-codes` | auth | 132 |
 
 ## 4. What does it touch?
 

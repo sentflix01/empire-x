@@ -5,6 +5,70 @@
 
 | Date | Type | Task | Report |
 |---|---|---|---|
+| 2026-12-09 | Maintenance | Scrub Sentry spans: Sentry 11 ignores beforeSendTransaction (#334) | [d99ddb3fe](2026-12-09-d99ddb3fe-scrub-sentry-spans-sentry-11-ignores-beforesendt.md) |
+| 2026-12-08 | Maintenance | Fix 401 console errors, remove prod E2E data, business delete and photo upload fixes (#332) | [e8bb684c9](2026-12-08-e8bb684c9-fix-401-console-errors-remove-prod-e2e-data-busi.md) |
+| 2026-12-06 | Documentation | docs: fix all documentation audit findings, plus Redis TLS and SSRF fixes (#329) | [cdcab337a](2026-12-06-cdcab337a-fix-all-documentation-audit-findings-plus-redis-.md) |
+| 2026-12-04 | Documentation | docs(folder): add the nodbusiness.com production infrastructure blueprint (#326) | [d12040925](2026-12-04-d12040925-add-the-nodbusiness-com-production-infrastructur.md) |
+| 2026-12-04 | Feature | feat(i18n): one translation workbook per language in language/ (#324) | [b31356ef9](2026-12-04-b31356ef9-one-translation-workbook-per-language-in-languag.md) |
+| 2026-12-04 | Bugfix | fix(deps): patch ws and dompurify advisories (#325) | [9fab8486b](2026-12-04-9fab8486b-patch-ws-and-dompurify-advisories-325.md) |
+| 2026-12-01 | Feature | feat(i18n): translate the open chat and group info screens (#323) | [7c9c7ff45](2026-12-01-7c9c7ff45-translate-the-open-chat-and-group-info-screens-3.md) |
+| 2026-12-01 | Feature | feat(i18n): translate search and friends (#322) | [ef59ea662](2026-12-01-ef59ea662-translate-search-and-friends-322.md) |
+| 2026-12-01 | Feature | feat(i18n): translate account, two-factor, wallet and notifications (#321) | [a2fab9ff3](2026-12-01-a2fab9ff3-translate-account-two-factor-wallet-and-notifica.md) |
+| 2026-12-01 | Feature | feat(i18n): translate subscription and billing (#320) | [3e770e88b](2026-12-01-3e770e88b-translate-subscription-and-billing-320.md) |
+| 2026-12-01 | Feature | feat(i18n): translate business setup (#319) | [63ee59eaa](2026-12-01-63ee59eaa-translate-business-setup-319.md) |
+| 2026-12-01 | Feature | feat(i18n): translate marketplace and products (#318) | [ad42f7f7b](2026-12-01-ad42f7f7b-translate-marketplace-and-products-318.md) |
+| 2026-12-01 | Feature | feat(i18n): translate checkout and orders (#317) | [989c4387a](2026-12-01-989c4387a-translate-checkout-and-orders-317.md) |
+| 2026-12-01 | Testing | test(e2e): messaging sign-in waits for the inbox, not just the URL (#315) | [add07c1b6](2026-12-01-add07c1b6-messaging-sign-in-waits-for-the-inbox-not-just-t.md) |
+| 2026-12-01 | Bugfix | fix(deps): patch cross-spawn and engine.io advisories (#316) | [b8ea22e94](2026-12-01-b8ea22e94-patch-cross-spawn-and-engine-io-advisories-316.md) |
+| 2026-12-01 | Feature | feat(i18n): translate messaging (#314) | [d71b693b6](2026-12-01-d71b693b6-translate-messaging-314.md) |
+| 2026-11-29 | Bugfix | fix(a11y): count buttons name their number the way it is shown (#311) | [240e26800](2026-11-29-240e26800-count-buttons-name-their-number-the-way-it-is-sh.md) |
+| 2026-11-29 | Feature | feat(i18n): translate the profile (#310) | [3d040e4d9](2026-11-29-3d040e4d9-translate-the-profile-310.md) |
+| 2026-11-29 | Feature | feat(i18n): translate the feed (#309) | [cf3d62cf6](2026-11-29-cf3d62cf6-translate-the-feed-309.md) |
+| 2026-11-29 | Bugfix | fix(checkout): fill the buyer's name and email when the account loads late (#308) | [32a5264df](2026-11-29-32a5264df-fill-the-buyer-s-name-and-email-when-the-account.md) |
+| 2026-11-29 | Feature | feat(i18n): translate the app frame, and guard against missing keys (#307) | [85a99e23c](2026-11-29-85a99e23c-translate-the-app-frame-and-guard-against-missin.md) |
+| 2026-11-28 | Feature | feat(i18n): language picker moves into Settings, out of the top bar (#306) | [2221d018a](2026-11-28-2221d018a-language-picker-moves-into-settings-out-of-the-t.md) |
+| 2026-11-28 | Feature | feat(nav): one Settings on phones, opened from the bottom bar (#305) | [f642b2e4d](2026-11-28-f642b2e4d-one-settings-on-phones-opened-from-the-bottom-ba.md) |
+| 2026-11-27 | Bugfix | fix(i18n): language picker finds the real country, without a second question (#304) | [1825eb1cf](2026-11-27-1825eb1cf-language-picker-finds-the-real-country-without-a.md) |
+| 2026-11-27 | Feature | feat(i18n): top-bar language picker by country or by language (#302) | [a5ab8445f](2026-11-27-a5ab8445f-top-bar-language-picker-by-country-or-by-languag.md) |
+| 2026-11-27 | CI/CD | ci: evidence uploads never fail a job (#303) | [1ca80d121](2026-11-27-1ca80d121-evidence-uploads-never-fail-a-job-303.md) |
+| 2026-11-26 | Feature | feat(navigation): feed tabs, a shorter sidebar and a new phone bottom bar (#301) | [6e97a5bb0](2026-11-26-6e97a5bb0-feed-tabs-a-shorter-sidebar-and-a-new-phone-bott.md) |
+| 2026-11-25 | Maintenance | Merge pull request #299 from sentflix01/feat/business-type-picker | [c55fdc39f](2026-11-25-c55fdc39f-merge-pull-request-299-from-sentflix01-feat-busi.md) |
+| 2026-11-25 | Maintenance | Merge pull request #300 from sentflix01/test/csp-injection-bounded-wait | [8c38b16b5](2026-11-25-8c38b16b5-merge-pull-request-300-from-sentflix01-test-csp-.md) |
+| 2026-11-25 | Testing | test(e2e): CSP injection check uses a bounded quiet period, not networkidle | [c55d3af8a](2026-11-25-c55d3af8a-csp-injection-check-uses-a-bounded-quiet-period-.md) |
+| 2026-11-25 | Maintenance | Merge remote-tracking branch 'origin/main' into feat/business-type-picker | [8f5af9b4b](2026-11-25-8f5af9b4b-merge-remote-tracking-branch-origin-main-into-fe.md) |
+| 2026-11-25 | Maintenance | Merge pull request #298 from sentflix01/fix/i18n-hydration | [52d7b6153](2026-11-25-52d7b6153-merge-pull-request-298-from-sentflix01-fix-i18n-.md) |
+| 2026-11-25 | Feature | feat(business): ship the type picker behind the business_type_picker flag | [9c86ab1bc](2026-11-25-9c86ab1bc-ship-the-type-picker-behind-the-business-type-pi.md) |
+| 2026-11-25 | Feature | feat(business): shared type groups in Studio, translatable picker | [f49dfa695](2026-11-25-f49dfa695-shared-type-groups-in-studio-translatable-picker.md) |
+| 2026-11-25 | Bugfix | fix(business): accessible type search, safe edits and readable labels | [a334874e8](2026-11-25-a334874e8-accessible-type-search-safe-edits-and-readable-l.md) |
+| 2026-11-25 | Feature | feat(business): pick a business type by category, subcategory and type | [d2ae88204](2026-11-25-d2ae88204-pick-a-business-type-by-category-subcategory-and.md) |
+| 2026-11-25 | Bugfix | fix(i18n): start in English and apply the saved language after hydration | [3bc1ea817](2026-11-25-3bc1ea817-start-in-english-and-apply-the-saved-language-af.md) |
+| 2026-11-24 | Maintenance | Merge pull request #297 from sentflix01/fix/rate-limit-real-client-ip | [871c35f56](2026-11-24-871c35f56-merge-pull-request-297-from-sentflix01-fix-rate-.md) |
+| 2026-11-24 | Bugfix | fix(security): rate limits and audit logs see the visitor, not the web app's proxy | [1ba97f4ca](2026-11-24-1ba97f4ca-rate-limits-and-audit-logs-see-the-visitor-not-t.md) |
+| 2026-11-24 | Maintenance | Merge pull request #296 from sentflix01/fix/encode-tx-ref-redirects | [04751c569](2026-11-24-04751c569-merge-pull-request-296-from-sentflix01-fix-encod.md) |
+| 2026-11-24 | Maintenance | Merge pull request #295 from sentflix01/fix/upload-extension-from-type | [5809860dc](2026-11-24-5809860dc-merge-pull-request-295-from-sentflix01-fix-uploa.md) |
+| 2026-11-24 | Maintenance | Merge pull request #293 from sentflix01/fix/csrf-guard-cookie-auth-routes | [b133f9e9b](2026-11-24-b133f9e9b-merge-pull-request-293-from-sentflix01-fix-csrf-.md) |
+| 2026-11-24 | Maintenance | Merge branch 'main' into fix/encode-tx-ref-redirects | [52b57bfe0](2026-11-24-52b57bfe0-merge-branch-main-into-fix-encode-tx-ref-redirec.md) |
+| 2026-11-24 | Maintenance | Merge branch 'main' into fix/upload-extension-from-type | [b5be3d99b](2026-11-24-b5be3d99b-merge-branch-main-into-fix-upload-extension-from.md) |
+| 2026-11-24 | Maintenance | Merge branch 'main' into fix/csrf-guard-cookie-auth-routes | [e15546e5d](2026-11-24-e15546e5d-merge-branch-main-into-fix-csrf-guard-cookie-aut.md) |
+| 2026-11-24 | Maintenance | Merge pull request #294 from sentflix01/test/csp-spec-bounded-idle | [541fa5369](2026-11-24-541fa5369-merge-pull-request-294-from-sentflix01-test-csp-.md) |
+| 2026-11-24 | Documentation | docs(api): regenerate OpenAPI line references | [da0a07f3e](2026-11-24-da0a07f3e-regenerate-openapi-line-references.md) |
+| 2026-11-24 | Bugfix | fix(security): wallet verifier checks the tx_ref shape; redirects encode it | [99c1959cf](2026-11-24-99c1959cf-wallet-verifier-checks-the-tx-ref-shape-redirect.md) |
+| 2026-11-24 | Testing | test(e2e): CSP page checks wait for load and a bounded quiet period, not networkidle | [8115239de](2026-11-24-8115239de-csp-page-checks-wait-for-load-and-a-bounded-quie.md) |
+| 2026-11-24 | Bugfix | fix(security): stored uploads take their extension from the checked type | [c75b48855](2026-11-24-c75b48855-stored-uploads-take-their-extension-from-the-che.md) |
+| 2026-11-24 | Bugfix | fix(security): only our own origins may call the cookie-based auth routes | [64a682677](2026-11-24-64a682677-only-our-own-origins-may-call-the-cookie-based-a.md) |
+| 2026-11-24 | Maintenance | Merge pull request #292 from sentflix01/fix/404-check-documents-only | [6c91dc155](2026-11-24-6c91dc155-merge-pull-request-292-from-sentflix01-fix-404-c.md) |
+| 2026-11-24 | Bugfix | fix(proxy): check for a real 404 only on full page loads | [7bf26564a](2026-11-24-7bf26564a-check-for-a-real-404-only-on-full-page-loads.md) |
+| 2026-11-24 | Maintenance | Merge pull request #291 from sentflix01/fix/real-404-missing-pages | [a2501bfec](2026-11-24-a2501bfec-merge-pull-request-291-from-sentflix01-fix-real-.md) |
+| 2026-11-24 | Testing | test(e2e): API-faking specs opt out of the real-404 check; add a real 404 spec | [51a753f7f](2026-11-24-51a753f7f-api-faking-specs-opt-out-of-the-real-404-check-a.md) |
+| 2026-11-24 | Bugfix | fix(seo): missing products and business sites answer a real 404 | [be9b50d0e](2026-11-24-be9b50d0e-missing-products-and-business-sites-answer-a-rea.md) |
+| 2026-11-24 | Maintenance | Merge pull request #290 from sentflix01/ci/deploy-scope-since-last-deploy | [62fa42416](2026-11-24-62fa42416-merge-pull-request-290-from-sentflix01-ci-deploy.md) |
+| 2026-11-24 | CI/CD | ci(deploy): deploy the frontend when it changed since its last deploy | [af9afb568](2026-11-24-af9afb568-deploy-the-frontend-when-it-changed-since-its-la.md) |
+| 2026-11-24 | Maintenance | Merge pull request #289 from sentflix01/ci/cache-playwright-deps | [4283ca2dd](2026-11-24-4283ca2dd-merge-pull-request-289-from-sentflix01-ci-cache-.md) |
+| 2026-11-24 | CI/CD | ci(e2e): cache Playwright browsers and system packages; cap and retry the install | [f209fbb52](2026-11-24-f209fbb52-cache-playwright-browsers-and-system-packages-ca.md) |
+| 2026-11-24 | Maintenance | Merge pull request #288 from sentflix01/feat/stories-feature-switch | [d32b6ef03](2026-11-24-d32b6ef03-merge-pull-request-288-from-sentflix01-feat-stor.md) |
+| 2026-11-24 | Feature | feat(stories): a switch to turn stories off at once, kept on | [dcbeb9337](2026-11-24-dcbeb9337-a-switch-to-turn-stories-off-at-once-kept-on.md) |
+| 2026-11-24 | Maintenance | Merge pull request #281 from sentflix01/docs-sync | [cd93fa2eb](2026-11-24-cd93fa2eb-merge-pull-request-281-from-sentflix01-docs-sync.md) |
+| 2026-11-24 | CI/CD | ci: run the pull-request checks for the generated docs | [9dc095b8d](2026-11-24-9dc095b8d-run-the-pull-request-checks-for-the-generated-do.md) |
 | 2026-11-24 | Maintenance | Merge pull request #286 from sentflix01/fix/a11y-signed-in-pages | [34e9490a1](2026-11-24-34e9490a1-merge-pull-request-286-from-sentflix01-fix-a11y-.md) |
 | 2026-11-24 | Maintenance | Merge pull request #284 from sentflix01/fix/csp-and-map-assets | [7f4c1dfeb](2026-11-24-7f4c1dfeb-merge-pull-request-284-from-sentflix01-fix-csp-a.md) |
 | 2026-11-24 | Bugfix | fix(a11y): badge counts in header link names; read notifications keep contrast | [7dac8eefd](2026-11-24-7dac8eefd-badge-counts-in-header-link-names-read-notificat.md) |

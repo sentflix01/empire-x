@@ -23,7 +23,7 @@ Wallet money movement: balance + transaction history, admin-only topup/debit/ref
 | `POST` | `/api/wallet/topup/chapa` | auth | 172 |
 | `GET` | `/api/wallet/topup/chapa/sandbox` | public | 209 |
 | `GET` | `/api/wallet/topup/chapa/verify/:tx_ref` | public | 224 |
-| `POST` | `/api/wallet/topup/stripe` | auth | 293 |
+| `POST` | `/api/wallet/topup/stripe` | auth | 296 |
 
 ## 4. What does it touch?
 

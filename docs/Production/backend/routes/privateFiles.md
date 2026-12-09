@@ -14,10 +14,12 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
-Extracted facts (auto):
-- Lines: ~36
-- API references:
-  - `/api/private-files/`
+
+### Endpoints (1)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/private-files/*key` | public | 20 |
 
 ## 4. What does it touch?
 

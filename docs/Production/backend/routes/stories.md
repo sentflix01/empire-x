@@ -15,14 +15,14 @@
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/stories/` | optional | 36 |
-| `GET` | `/api/stories/user/:userId` | optional | 51 |
-| `POST` | `/api/stories/` | auth | 66 |
-| `POST` | `/api/stories/:id/view` | auth | 78 |
-| `POST` | `/api/stories/:id/reactions` | auth | 87 |
-| `GET` | `/api/stories/:id/comments` | auth | 101 |
-| `POST` | `/api/stories/:id/comments` | auth | 109 |
-| `DELETE` | `/api/stories/:id` | auth | 126 |
+| `GET` | `/api/stories/` | optional | 51 |
+| `GET` | `/api/stories/user/:userId` | optional | 66 |
+| `POST` | `/api/stories/` | auth | 81 |
+| `POST` | `/api/stories/:id/view` | auth | 93 |
+| `POST` | `/api/stories/:id/reactions` | auth | 102 |
+| `GET` | `/api/stories/:id/comments` | auth | 116 |
+| `POST` | `/api/stories/:id/comments` | auth | 124 |
+| `DELETE` | `/api/stories/:id` | auth | 141 |
 
 ## 4. What does it touch?
 

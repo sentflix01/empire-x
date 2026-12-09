@@ -1,3 +1,5 @@
+> ⚠️ **HISTORICAL** — corresponding source file was removed from the codebase on 2026-12-09. Kept for reference.
+
 # frontend-next/components/showroom/CategoryWizard
 
 <!-- AUTO-STUB  2026-08-23 — curate narrative below -->

@@ -14,11 +14,16 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
-Extracted facts (auto):
-- Lines: ~128
-- API references:
-  - `/api/businesses/:businessId/rooms`
-  - `/api/direct-orders/bookings.`
+
+### Endpoints (5)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/businesses/:businessId/rooms/` | optional | 35 |
+| `POST` | `/api/businesses/:businessId/rooms/` | auth | 52 |
+| `PUT` | `/api/businesses/:businessId/rooms/:roomId` | auth | 71 |
+| `DELETE` | `/api/businesses/:businessId/rooms/:roomId` | auth | 92 |
+| `GET` | `/api/businesses/:businessId/rooms/bookings` | auth | 107 |
 
 ## 4. What does it touch?
 

@@ -11,29 +11,32 @@ Platform administration: dashboard stats aggregation, user ban/unban + role chan
 ## 3. What does it do?
 
 
-### Endpoints (19)
+### Endpoints (22)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/admin/stats` | admin | 25 |
-| `GET` | `/api/admin/users` | admin | 53 |
-| `PUT` | `/api/admin/users/:id/role` | admin | 86 |
-| `DELETE` | `/api/admin/users/:id` | admin | 107 |
-| `POST` | `/api/admin/users/:id/ban` | admin | 135 |
-| `POST` | `/api/admin/users/:id/unban` | admin | 161 |
-| `GET` | `/api/admin/verifications` | admin | 174 |
-| `POST` | `/api/admin/verifications/:userId` | admin | 189 |
-| `DELETE` | `/api/admin/verifications/:userId` | admin | 208 |
-| `GET` | `/api/admin/posts` | admin | 220 |
-| `DELETE` | `/api/admin/posts/:id` | admin | 234 |
-| `GET` | `/api/admin/products` | admin | 247 |
-| `DELETE` | `/api/admin/products/:id` | admin | 261 |
-| `GET` | `/api/admin/orders` | admin | 267 |
-| `GET` | `/api/admin/reports` | admin | 282 |
-| `PUT` | `/api/admin/reports/:id` | admin | 291 |
-| `PUT` | `/api/admin/users/:id/verify` | admin | 299 |
-| `GET` | `/api/admin/stats/revenue` | admin | 307 |
-| `GET` | `/api/admin/audit-logs` | admin | 327 |
+| `GET` | `/api/admin/stats` | admin | 27 |
+| `GET` | `/api/admin/users` | admin | 55 |
+| `PUT` | `/api/admin/users/:id/role` | admin | 88 |
+| `DELETE` | `/api/admin/users/:id` | admin | 109 |
+| `POST` | `/api/admin/users/:id/ban` | admin | 137 |
+| `POST` | `/api/admin/users/:id/unban` | admin | 163 |
+| `GET` | `/api/admin/verifications` | admin | 176 |
+| `POST` | `/api/admin/verifications/:userId` | admin | 191 |
+| `DELETE` | `/api/admin/verifications/:userId` | admin | 210 |
+| `GET` | `/api/admin/business-deletions` | admin | 225 |
+| `POST` | `/api/admin/business-deletions/:id/approve` | admin | 257 |
+| `POST` | `/api/admin/business-deletions/:id/reject` | admin | 265 |
+| `GET` | `/api/admin/posts` | admin | 276 |
+| `DELETE` | `/api/admin/posts/:id` | admin | 290 |
+| `GET` | `/api/admin/products` | admin | 303 |
+| `DELETE` | `/api/admin/products/:id` | admin | 317 |
+| `GET` | `/api/admin/orders` | admin | 323 |
+| `GET` | `/api/admin/reports` | admin | 338 |
+| `PUT` | `/api/admin/reports/:id` | admin | 347 |
+| `PUT` | `/api/admin/users/:id/verify` | admin | 355 |
+| `GET` | `/api/admin/stats/revenue` | admin | 363 |
+| `GET` | `/api/admin/audit-logs` | admin | 383 |
 
 ## 4. What does it touch?
 
