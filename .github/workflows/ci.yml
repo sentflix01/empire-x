@@ -203,6 +203,17 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/docs-freshness.mjs --changed "origin/$BASE_REF"
+      # The generated API reference must be regenerated in the same pull
+      # request as the route change (audit NB-143; the docs-sync bot that used
+      # to do it is paused). Plain Node, no npm ci. The "Generated:" date line
+      # is ignored so regenerating on another day is not a failure.
+      - name: Generated API reference is current
+        run: |
+          node backend/scripts/generate-api-docs.js
+          if ! git diff --exit-code -I 'Generated: [0-9-]+$' -- docs/backend/API_REFERENCE.md docs/backend/openapi.json; then
+            echo "::error::docs/backend/API_REFERENCE.md or openapi.json is out of date. Run 'npm run docs:api' in backend/ and commit the result."
+            exit 1
+          fi
 
   secrets:
     name: Secret scan — new commits (blocking)

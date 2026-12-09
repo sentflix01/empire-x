@@ -1459,3 +1459,103 @@ items in the open list until confirmed.
   - `AGENTS.md` carries these instructions so every agent session starts with them.
 - **Related documentation:** `AGENTS.md` (Owner's standing instructions), `audit-report/08-ROADMAP.md`.
 - **Amended 2026-12-09 (owner: "don't change or remove anything … add as more optional … keep `ask when a decision is unspecified` … helps to me to know and engage with each tasks"):** the existing rule to stop and surface unspecified decisions stays as written. These instructions are added on top of it: agents bring the owner a researched recommendation instead of a bare question; work that cannot wait uses the recommended option only when it is easy to reverse, recorded as **Status: Proposed (owner to confirm)**, with no deletion or move of existing content; and agents keep the owner informed at every step. The "decide on the owner's behalf" wording above is replaced by this.
+
+### 2026-12-09 — Generated documentation: what to keep (docs/log-report, docs/Production, docs-sync)
+
+- **Status:** Proposed (owner to confirm). Audit NB-143, NB-144, NB-145, NB-146. Nothing has been deleted or moved.
+- **Proposed by:** agent, after research, under the owner's standing instructions of 2026-12-09
+- **Context (measured 2026-12-09):**
+  - `docs/log-report/` has 862 pages, one per commit, that restate `git show --stat` and the first lines of the message. 179 of the index rows are merge commits that duplicate their branch commits. The newest report covers commit `34e9490a1` (2026-11-24). The 91 commits on `main` after it (69 without merges) have none.
+  - `docs/Production/` has 779 pages. About 142 are hand-written notes. 621 are generated placeholders ("narrative pending curation", line count and source path only). 45 describe deleted files. Endpoint tables in route pages are copied from the API catalogue and drift: `npm run production:sync:check` reports 88 pending changes.
+  - `.github/workflows/docs-sync.yml` regenerated all of this after every green CI run on `main` and force-pushed it to the `docs-sync` branch. `main` is protected, so the output reaches it only through a pull request that someone opens by hand. The last merge was #281 on 2026-11-24.
+- **What best practice says:**
+  - Reference must match the machinery. Generating it from the code is the way to keep it accurate. ([Diátaxis, Reference](https://diataxis.fr/reference/))
+  - Keep minimum viable documentation, update the docs in the same change as the code, and delete dead documentation; when unsure, default to deleting. ([Google documentation guide, Best practices](https://google.github.io/styleguide/docguide/best_practices.html))
+  - Docs as code: the same tools as code, including version control, review and automated tests in CI. ([Write the Docs, Docs as Code](https://www.writethedocs.org/guide/docs-as-code/))
+  - One source of truth per fact; link to it instead of copying. ([GitLab Documentation Style Guide](https://docs.gitlab.com/development/documentation/styleguide/))
+  - A changelog is curated for people; do not dump git logs into it. ([Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/))
+- **Options:**
+
+  | Option | For | Against |
+  |---|---|---|
+  | A. Keep everything and fix the bot (auto-merge its pull request, or push straight to `main`) | No content lost | Needs a protection bypass or a token that can push to `main`. It keeps 621 placeholders that look like documentation and a per-commit log that duplicates git. Uses Actions minutes on every merge |
+  | B. Generate in the same pull request: run `production:sync --check` and `log:sync` in CI | Always fresh | Forces a placeholder page for every new file and a log page for every commit: more noise, and more friction on every pull request |
+  | **C. Recommended: keep only generated reference that CI verifies; delete the rest** | One home per fact. The API reference stays fresh and checked. About 1,500 fewer files to search and clone | Loses the per-commit pages (git and pull requests hold the same facts). The 142 notes become frozen until the restructure moves them next to the code |
+  | D. Delete `docs/Production/` entirely, the notes included | Simplest | Loses the only written "why" for some modules |
+
+- **Recommendation: option C.**
+- **Done now (additive, easy to reverse):**
+  - `ci.yml` (docs-freshness job): a new step regenerates `docs/backend/API_REFERENCE.md` and `openapi.json` and fails a pull request whose committed copy differs (the `Generated:` date line is ignored).
+  - `docs-sync.yml`: the automatic trigger is paused; manual runs (`workflow_dispatch`) only. The old trigger is kept in a comment.
+  - Honest status banners in `docs/log-report/README.md` and `docs/Production/README.md` (NB-146): what each folder holds, that it is generated, and how fresh it is.
+  - `backend/lib/scorecard.ts`: the admin readiness scorecard no longer reports these trees as "pass".
+  - Updated `docs/README.md`, `docs/infrastructure/CI_CD_PIPELINE.md` (§7, docs-sync section) and the `project-brain/README.md` register.
+  - **To reverse:** revert the commit.
+- **Steps once the owner approves option C:**
+  1. Remove `docs/log-report/` and `scripts/generate-task-report.cjs`, and the `log:sync` script in the root `package.json`.
+  2. Remove the generated placeholders and the pages for deleted files: every file under `docs/Production/` that contains `AUTO-STUB`, `narrative pending curation`, `GROUPED-STUB` or `**HISTORICAL**` (634 files on 2026-12-09), plus `docs/Production/frontend-next/api.md` (the root `frontend-next/api/` folder no longer exists). Regenerate `docs/Production/INDEX.md` for the 142 remaining notes.
+  3. In the 41 route notes, replace the `### Endpoints (N)` table with a link to `docs/backend/API_REFERENCE.md`.
+  4. Rewrite `docs/Production/README.md` as "frozen module notes; code wins; do not add pages". Keep the folder exempt from the freshness gate except its README (`scripts/docs-freshness.mjs`, `GENERATED`).
+  5. Remove `scripts/production-docs-sync.cjs` and `.github/workflows/docs-sync.yml`. Remove the `production:sync` and `production:sync:check` scripts and the `docs-sync.yml` line in `ci.yml` `paths-ignore`. Delete the remote `docs-sync` branch.
+  6. Stop committing `docs/DOCS_FRESHNESS.md`: untrack it, add it to `.gitignore`, and keep `npm run docs:freshness` for local reports.
+  7. `backend/lib/scorecard.ts` and `frontend-next/views/Scorecard.tsx`: remove the `prodDocs` and `logReports` signals and the two tiles.
+  8. Update the remaining mentions: `docs/README.md`, `docs/infrastructure/CI_CD_PIPELINE.md`, `docs/infrastructure/COST_BREAKDOWN.md` (line 21), `docs/operations/DEPLOYMENT.md` (line 29) and the `project-brain/README.md` register.
+  9. Later: add a curated root `CHANGELOG.md` at release time (`audit-report/07-TARGET-DOCS-STRUCTURE.md` §4), and move the 142 notes into module header comments (§3.3).
+  10. Check the result:
+      - `node scripts/docs-freshness.mjs --changed origin/main`;
+      - a search for links into the removed paths (none at 2026-12-09 outside `audit-report/`, `note/` and this file);
+      - in `backend/`: `npm run docs:api` and `npx jest __tests__/openapi __tests__/generateApiDocs`.
+
+### 2026-12-09 — Business-confidential documents (investor, patent, people, finance) in the code repository
+
+- **Status:** Proposed (owner to confirm). Audit NB-142, NB-188, NB-293. Nothing has been deleted or moved.
+- **Proposed by:** agent, after research, under the owner's standing instructions of 2026-12-09
+- **Context:**
+  - The repository holds four business-confidential folders:
+    - `docs/investor/` (16 files): cap table, valuation, negotiation positions.
+    - `docs/patent/` (11): unfiled patent drafts, and a trade-secret register that says "CEO + 1 Lead Engineer only".
+    - `docs/people/` (9): compensation bands, equity plan, org chart.
+    - `docs/finance/` (3): projections, a projected cap table, funding rounds, tax and entity structure.
+  - Every collaborator, CI job and coding agent can read the repository. The production app will be cloned from it, so anything here is copied there, with its full history.
+  - No code, test or CI job reads these files.
+  - NB-188 is already done (commit `e2dcba66`): three patent drafts and the filing package were labelled "Attorney-Client Privileged" or "Attorney Work Product", although no attorney prepared or reviewed them. They now read "founder draft, not privileged".
+- **What the sources say:**
+  - Trade-secret protection depends on the owner having "taken reasonable measures to keep such information secret" ([18 U.S.C. § 1839(3)](https://www.law.cornell.edu/uscode/text/18/1839)). A register readable by every collaborator weakens that. A lawyer should confirm the equivalent under Ethiopian law before the production clone launches.
+  - Deleting a file leaves it in history. Removing it everywhere takes a history rewrite (git-filter-repo `--sensitive-data-removal --invert-paths`), a force-push, GitHub Support to purge cached views and pull-request refs, and a re-clone by every collaborator ([GitHub Docs, Removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository); [git-filter-repo](https://github.com/newren/git-filter-repo)).
+  - A repository created from a template starts with a single commit, while a fork includes the entire history ([GitHub Docs, Creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)).
+  - `audit-report/07-TARGET-DOCS-STRUCTURE.md` §1.4 places business-confidential material outside the code repository.
+- **Options:**
+
+  | Option | For | Against |
+  |---|---|---|
+  | A. Keep the files with "Confidential" banners | No work; nothing lost | Banners do not limit who can read them; every clone copies them, the production one included |
+  | B. Encrypt them in place (git-crypt or similar) | Stay next to the code | Key management for one person; ciphertext and full plaintext history still go to every clone |
+  | **C. Recommended: move them to the owner's private storage, leave one pointer page, and create the production repository without history** | Only the people who need them can read them; nothing confidential reaches production; free | The owner must export the files and keep the private copy current |
+  | D. Option C plus rewriting this repository's history | Removes them from this repository too | Irreversible; changes every commit SHA under open branches; needs a force-push and GitHub Support |
+
+- **Recommendation: option C now; option D optional, when no branches are open.**
+- **Done now (additive):**
+  - A "Confidential: do not copy to the production clone" notice under the title of all 39 files.
+  - The same note in the `docs/README.md` folder table and in the `project-brain/README.md` register.
+  - **To reverse:** revert the commit.
+- **Steps once the owner approves option C (all free):**
+  1. **Owner:** copy `docs/investor/`, `docs/patent/`, `docs/people/` and `docs/finance/` to private storage that only the people who need them can open. Examples: the owner's own cloud drive with sharing off, or a separate private GitHub repository with no other collaborators.
+  2. **Agent:** remove the four folders. Add `docs/CONFIDENTIAL_MATERIAL.md`, one pointer page that covers:
+     - what was there and where it lives now;
+     - the facts other pages rely on: no patents filed; subscriptions-only revenue (`backend/lib/subscriptionPlans.ts`); the people docs are templates;
+     - the open owner decisions: equity-issuing entity (`docs/DOCUMENTATION_AUDIT.md` O-10) and investor figures (NB-028);
+     - how to restore the files from the parent of the removal commit with `git archive`.
+  3. **Agent:** repoint the references to these folders:
+     - links: `docs/strategy/AI_ML_STRATEGY.md:79`, the four rows in `docs/README.md`;
+     - path mentions: `docs/strategy/LAUNCH_PREPARATION_GUIDE.md:1165`, `docs/strategy/GO_TO_MARKET_STRATEGY.md:147`, `docs/legal/PRE_LAUNCH_PROTECTION.md:13`, `docs/architecture/CURRENCY_AND_COMMISSION.md:70`.
+
+     Then update the `project-brain/README.md` register.
+  4. **Owner:** create the production repository **without this history**. From a clean checkout of the commit to ship, export a plain tree (`git archive --format=tar <commit>`), extract it to a new folder, then initialise a new repository there, make one initial commit, add the new private remote and push. Alternatively, mark this repository as a template in its GitHub settings and use "Use this template". Never fork or mirror-clone it for production. If the production repository is created before step 2, leave the four folders out of the export.
+  5. **Owner, optional (option D):** with no open pull requests, take a fresh mirror clone and run `git filter-repo --sensitive-data-removal --invert-paths --path docs/investor/ --path docs/patent/ --path docs/people/ --path docs/finance/` (git-filter-repo 2.47 or later). Then:
+     - add the pointer page from step 2 back;
+     - force-push the mirror;
+     - ask GitHub Support to purge cached views and pull-request refs;
+     - have every collaborator re-clone.
+
+     Short quotations of these files also appear in `audit-report/`, `DOCS_AUDIT_REPORT.md` and `docs/log-report/`. Search for "cap table" and "TRADE_SECRET" first.
+  6. **Owner:** keep the trade-secret register where only the people it names can open it, and have a lawyer confirm the "reasonable measures" under Ethiopian law before launch.

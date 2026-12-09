@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** November 27, 2026
+> **Last updated:** 2026-12-09
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -119,6 +119,10 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 - Blocking since its first runs on PR #178 came back clean; a verified false positive goes in `.gitleaks.toml` with a reason (one so far: the SQL text `password_hash=EXCLUDED.password_hash`)
 - Also turn on **GitHub secret scanning and push protection** (repository Settings → Code security)
 
+### 7. docs-freshness — changed docs dated, generated API reference current (blocking, pull requests only)
+- `node scripts/docs-freshness.mjs --changed origin/<base>`: every `docs/**/*.md` the pull request adds or changes needs a `Last reviewed:` (or `Last updated:`) date from the last 31 days; generated pages are skipped
+- Generated API reference (added 2026-12-09, audit NB-143): runs `node backend/scripts/generate-api-docs.js` and fails when `docs/backend/API_REFERENCE.md` or `docs/backend/openapi.json` differ from what is committed (the `Generated:` date line is ignored). Fix: `npm run docs:api` in `backend/` and commit the result in the same pull request
+
 ### Workflow hardening (audit F-022)
 - Every workflow sets `permissions: contents: read` at the top; only `docs-sync.yml` has `contents: write` (it pushes the docs branch)
 - Actions are pinned to full commit SHAs with the release in a comment (`actions/checkout@<sha> # v7.0.1`); Dependabot's `github-actions` entry keeps the pins current
@@ -188,8 +192,13 @@ Runs every 5 days (`0 8 */5 * *`) and on manual dispatch. Pings Supabase with `S
 ### Nodbusiness Docs Sync
 File: `.github/workflows/docs-sync.yml`
 
-Runs after every completed "Nodbusiness CI" run on `main` (`workflow_run`). Regenerates the
-generated docs (API reference, docs freshness report) and commits them when they changed.
+**Paused since 2026-12-09: manual runs only** (Actions → "Nodbusiness Docs Sync" → Run workflow).
+It regenerates the API reference, the implementation log (`docs/log-report/`), the
+`docs/Production/` pages and the docs freshness report, then force-pushes them to the
+`docs-sync` branch. They reach `main` only through a pull request from that branch, which was
+last merged on 2026-11-24 (#281). The API reference is now checked in CI instead (§7 above).
+What happens to the other generated trees is a proposal for the owner
+(`project-brain/DECISIONS.md`, entry 2026-12-09 "Generated documentation").
 
 ### Scheduled Jobs
 File: `.github/workflows/scheduled-jobs.yml`

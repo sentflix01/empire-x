@@ -1,5 +1,12 @@
 # Nodbusiness — Remote Work & Distributed Team Policy
 
+> **Confidential: do not copy to the production clone.** This is business-confidential
+> material (investor, patent, people or finance). Do not share it outside the people who
+> need it, and leave the `docs/investor/`, `docs/patent/`, `docs/people/` and
+> `docs/finance/` folders out when the production repository is created.
+> Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
+> entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
+
 > **How Nodbusiness operates as a distributed, globally-minded team — and how remote work is done right.**
 > Remote is not a compromise. It is a competitive advantage — when done with the right systems, culture, and discipline.
 >

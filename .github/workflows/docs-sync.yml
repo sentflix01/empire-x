@@ -11,11 +11,20 @@ name: Nodbusiness Docs Sync
 # workflows, and CI on main ignores docs-only changes. A bot re-push after the
 # PR is open does not re-run checks (workflow-token pushes never do): close
 # and reopen the PR, or push any commit to docs-sync, to run them again.
+#
+# PAUSED 2026-12-09 (audit NB-143): manual runs only. The branch this job
+# pushes was last merged on 2026-11-24 (#281), so every automatic run since
+# then spent Actions minutes on output nobody used, and the generated pages
+# drifted anyway. The API reference is now checked in CI instead (ci.yml,
+# docs-freshness job). Proposal, owner to confirm: project-brain/DECISIONS.md,
+# entry 2026-12-09 "Generated documentation". To resume automatic runs,
+# restore the workflow_run trigger kept in the comment below.
+#   workflow_run:
+#     workflows: ["Nodbusiness CI"]
+#     types: [completed]
+#     branches: [main]
 on:
-  workflow_run:
-    workflows: ["Nodbusiness CI"]
-    types: [completed]
-    branches: [main]
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -28,7 +37,8 @@ jobs:
   sync:
     name: Sync Production encyclopedia
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion == 'success'
+    # Manual runs check out the branch picked in the Run workflow dialog (main).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
