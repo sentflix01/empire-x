@@ -1,5 +1,9 @@
 # Project Brain Changelog
 
+## 2026-12-09 — Owner's standing instructions
+
+- Recorded that this app is the pre-launch reference for the production clone, that free options come first, and that agents decide open questions on the owner's behalf from researched evidence (`DECISIONS.md` 2026-12-09, `AGENTS.md`).
+
 ## 2026-11-05 — Registered agent tooling and the international audit
 
 - Registered the shared Claude Code setup (`.claude/settings.json`, `.claude/skills/`) and recorded the decision.

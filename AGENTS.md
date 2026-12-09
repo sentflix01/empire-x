@@ -22,8 +22,39 @@ and tests before changing behavior.
 - Never add secrets, live credentials, personal data, or production data to
   Git or project documentation. Use the repository's environment templates.
 - When authoritative sources conflict or a task requires an unspecified
-  product/security decision, stop and surface the conflict instead of
-  silently choosing.
+  product/security decision, follow the owner's standing instructions below:
+  decide from researched evidence and record the decision visibly. Never
+  choose silently.
+
+## Owner's standing instructions (2026-12-09)
+
+These apply to every task until the owner changes them. See
+`project-brain/DECISIONS.md`, entry 2026-12-09.
+
+- **This is the reference app, not a toy.** This repository and its
+  deployment are used by the development and testing teams before launch.
+  The production app will be an exact clone of it. Build every change to
+  production standard: security, privacy, legal, performance, scalability,
+  reliability, health checks and observability.
+- **Free first.** Whenever an option costs money (hosting plans, SaaS,
+  paid APIs, paid GitHub features, licences), use the free option. If no
+  free option can meet the need, implement the best free alternative, record
+  the gap and the paid option in `project-brain/DECISIONS.md`, and do not buy
+  or sign up for anything.
+- **Decide on the owner's behalf.** When a product, security, privacy or
+  legal decision is open, do not wait for the owner. Research it first:
+  current best practice and standards (OWASP, WCAG, GDPR, Ethiopian law and
+  similar), and how the most similar platforms handle it (marketplaces,
+  social apps, messaging apps). Weigh realistic scenarios, including abuse.
+  Choose the option an expert would defend, implement it, and record it in
+  `project-brain/DECISIONS.md` as "Decided by agent on the owner's behalf"
+  with the sources, the options rejected and how to reverse it.
+- **Still the owner's:** actions only the owner can take (rotating live
+  secrets, account settings on GitHub, Render, Vercel, Supabase or payment
+  providers, anything that spends money). Prepare everything, then list the
+  exact steps for the owner. Legal and policy texts follow the rule above,
+  and each records that a lawyer should review it before the production
+  clone launches.
 
 ## Validation
 

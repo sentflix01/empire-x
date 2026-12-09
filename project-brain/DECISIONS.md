@@ -1443,3 +1443,18 @@ items in the open list until confirmed.
   - Admins keep direct deletion for moderation; deleting someone else's business is audit-logged.
 - **Consequences:** an owner can no longer remove a business that has customers without the team's review; the announcement reaches customers who have an account (anonymous visitors see it on the website). Orders and receipts are kept as in the 2026-12-07 entry.
 - **Code/tests:** `backend/db/migrate96.js`, `backend/lib/businessDeletion.ts`, `backend/routes/businesses.ts`, `backend/routes/admin.ts`, `backend/routes/internalJobs.ts`, `.github/workflows/scheduled-jobs.yml`; `frontend-next/components/business/DeleteBusinessSection.tsx`, `frontend-next/components/business/ClosingNotice.tsx`, `frontend-next/components/admin/BusinessDeletionsPanel.tsx`; `backend/test/db/businessDelete.db.test.js`, `frontend-next/test/business/deleteBusiness.test.tsx`, `frontend-next/test/business/closingNotice.test.tsx`.
+
+### 2026-12-09 — This app is the pre-launch reference; free options first; agents decide on the owner's behalf
+
+- **Status:** Accepted (owner, 9 Dec 2026: "as long as it … cost always use free option in any situations because this app is only work as for development team, testing team … the main production app is the exact clone of this app … in every decision make research … from the most similar and most related platform behalf of me")
+- **Decision owner:** Project owner
+- **Decision:**
+  - This repository and its deployment are the **pre-launch reference app** for the development and testing teams. Production will be an exact clone. Every change is built to production standard: security, privacy, legal, performance, scalability, reliability, health and observability.
+  - **Free first:** when an option costs money, use the free option. If none meets the need, build the best free alternative and record the gap and the paid option here. Agents never buy or sign up for anything.
+  - **Agents decide open product, security, privacy and legal questions** on the owner's behalf. Each decision rests on researched best practice, the applicable law and how the most similar platforms handle it, and is recorded here as "Decided by agent on the owner's behalf", with its sources, the options rejected and how to reverse it.
+  - Actions only the owner can take (live secrets, provider account settings, payments) stay with the owner; agents prepare them and list the exact steps. Legal and policy texts record that a lawyer should review them before the production clone launches.
+- **Consequences:**
+  - The 2026-12-09 audit's cost findings change meaning. Free hosting tiers (Vercel Hobby, Render free, Supabase free) are acceptable here: Vercel's Hobby plan is limited to non-commercial use, and this deployment is internal. The paid upgrades in the audit roadmap (T1) move to the production clone's launch checklist.
+  - GitHub branch protection on a private repository needs a paid plan. The free alternative is to keep CI strict and run the same checks before merge; the paid option is recorded for the production clone.
+  - `AGENTS.md` carries these instructions so every agent session starts with them.
+- **Related documentation:** `AGENTS.md` (Owner's standing instructions), `audit-report/08-ROADMAP.md`.
