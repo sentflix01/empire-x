@@ -363,6 +363,7 @@ app.use('/api/businesses/:businessId/reviews', require('./routes/businessReviews
 app.use('/api/businesses/:businessId/rooms', require('./routes/businessRooms'));
 // Tours with departure dates and seats (Hospitality & Tourism audit F-002, migrate98).
 app.use('/api/businesses/:businessId/tours', require('./routes/businessTours'));
+app.use('/api/businesses/:businessId/classes', require('./routes/businessClasses'));
 app.use('/api/businesses/:businessId/delivery', require('./routes/businessDelivery'));
 app.use('/api/businesses/:businessId', require('./routes/businessAppointments'));
 // Gift cards and packages (Beauty & Personal Care audit F-005, migrate95).

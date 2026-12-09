@@ -57,6 +57,11 @@ const PUBLIC_FLAG_ROUTES: Record<string, Parameters<typeof isEnabled>[0]> = {
   'quote-requests': 'quote_requests',
   'job-applications': 'job_applications',
   'meeting-modes': 'meeting_modes',
+  'education-starter-content': 'education_starter_content',
+  'class-enrolment': 'class_enrolment',
+  'school-applications': 'school_applications',
+  'learner-details': 'learner_details',
+  'weekly-lessons': 'weekly_lessons',
   'appointment-reminders': 'appointment_reminders',
 };
 for (const [route, name] of Object.entries(PUBLIC_FLAG_ROUTES)) {

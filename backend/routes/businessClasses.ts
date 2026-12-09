@@ -1,0 +1,130 @@
+/**
+ * routes/businessClasses.ts — a school's course intakes and classes with a
+ * class size (Education audit F-002, F-003; flag class_enrolment). Builder A.
+ *
+ * Mounted at /api/businesses/:businessId/classes:
+ *   GET    /             classes (public: active ones not yet started, with seats left only;
+ *                        owner: all, with seats held and the waiting list count)
+ *   POST   /             add a class (owner)
+ *   PUT    /:classId     change a class (owner; the size never below the seats held)
+ *   DELETE /:classId     remove (hidden when it has enrolments)
+ * Enrolling is POST /api/direct-orders/enrolments; offering a freed seat to the
+ * waiting list is POST /api/direct-orders/:id/offer-place.
+ */
+import { Router } from 'express';
+import type { NextFunction, Request, Response } from 'express';
+import pool from '../db/pool';
+import logger from '../lib/logger';
+import * as apiError from '../lib/apiError';
+import { optionalAuth, requireAuth } from '../middleware/auth';
+import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
+import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
+import { isUuid, uuidParams } from '../lib/uuidParams';
+import { isOwnerOrAdmin } from '../lib/roomTypes';
+import { isEnabled } from '../lib/featureFlags';
+import { MAX_CLASSES_PER_BUSINESS, classFields, classesFor, publicClass } from '../lib/classes';
+
+const router = Router({ mergeParams: true });
+router.use((req: Request, res: Response, next: NextFunction) => { if (isUuid(req.params.businessId)) next(); else apiError.notFound(res, 'Business not found'); });
+uuidParams(router, ['classId']);
+
+async function featureOff(req: Request, res: Response): Promise<boolean> {
+  if (await isEnabled('class_enrolment', req.user?.id ?? null)) return false;
+  res.status(503).json({ error: 'Classes are not available right now', code: 'FEATURE_OFF' });
+  return true;
+}
+
+async function ownedBusiness(req: Request, res: Response): Promise<boolean> {
+  const { rows } = await pool.query('SELECT owner_id FROM businesses WHERE id = $1', [req.params.businessId]);
+  if (!rows.length) { apiError.notFound(res, 'Business not found'); return false; }
+  if (!isOwnerOrAdmin(req, rows[0].owner_id)) { res.status(403).json({ error: 'Forbidden' }); return false; }
+  return true;
+}
+
+async function oneClass(businessId: string, classId: string): Promise<Record<string, unknown> | null> {
+  const rows = await classesFor(pool, businessId, false);
+  return rows.find((c) => c.id === classId) ?? null;
+}
+
+router.get('/', optionalAuth, async (req: Request, res: Response) => {
+  const { businessId } = req.params;
+  try {
+    if (await featureOff(req, res)) return;
+    const access = await getBusinessSubscriptionAccess(businessId);
+    const owner = isOwnerOrAdmin(req, access?.ownerId);
+    if (!owner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
+    const rows = await classesFor(pool, businessId, !owner);
+    res.set('Cache-Control', 'no-store');
+    res.json({ classes: rows.map((c) => publicClass(c, owner)) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'List classes failed');
+    apiError.serverError(res, 'Could not load the classes');
+  }
+});
+
+router.post('/', requireAuth, async (req: Request, res: Response) => {
+  const fields = classFields((req.body ?? {}) as Record<string, unknown>, false);
+  if ('error' in fields) { apiError.validationError(res, fields.error as string); return; }
+  try {
+    if (await featureOff(req, res)) return;
+    if (!(await ownedBusiness(req, res))) return;
+    const { rows: [count] } = await pool.query('SELECT COUNT(*)::int AS n FROM classes WHERE business_id = $1 AND starts_on >= CURRENT_DATE', [req.params.businessId]);
+    if (count.n >= MAX_CLASSES_PER_BUSINESS) { res.status(409).json({ error: `A business can list up to ${MAX_CLASSES_PER_BUSINESS} upcoming classes` }); return; }
+    const keys = Object.keys(fields);
+    const { rows } = await pool.query(
+      `INSERT INTO classes (business_id, sort_order, ${keys.join(', ')}) VALUES ($1, $2, ${keys.map((_, i) => `$${i + 3}`).join(', ')}) RETURNING id`,
+      [req.params.businessId, count.n, ...keys.map((k) => fields[k])],
+    );
+    const created = await oneClass(req.params.businessId, rows[0].id);
+    res.status(201).json({ class: publicClass(created!, true) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Create class failed');
+    apiError.serverError(res, 'Could not save the class');
+  }
+});
+
+router.put('/:classId', requireAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const fields = classFields(body, true);
+  if ('error' in fields) { apiError.validationError(res, fields.error as string); return; }
+  const keys = Object.keys(fields);
+  if (!keys.length) { apiError.validationError(res, 'Nothing to change'); return; }
+  try {
+    if (await featureOff(req, res)) return;
+    if (!(await ownedBusiness(req, res))) return;
+    const current = await oneClass(req.params.businessId, req.params.classId);
+    if (!current) { apiError.notFound(res, 'Class not found'); return; }
+    if (fields.capacity !== undefined && Number(fields.capacity) < Number(current.seats_held)) {
+      apiError.validationError(res, `${current.seats_held} seats are already taken; the class cannot be smaller`); return;
+    }
+    // Free or priced must still hold after the change (the table checks it too).
+    const isFree = fields.is_free !== undefined ? fields.is_free : current.is_free;
+    const price = fields.price !== undefined ? fields.price : current.price;
+    if (!isFree && (price === null || price === undefined)) { apiError.validationError(res, 'Enter the price, or make the class free'); return; }
+    await pool.query(
+      `UPDATE classes SET ${keys.map((k, i) => `${k} = $${i + 3}`).join(', ')}, updated_at = NOW() WHERE id = $1 AND business_id = $2`,
+      [req.params.classId, req.params.businessId, ...keys.map((k) => fields[k])],
+    );
+    const updated = await oneClass(req.params.businessId, req.params.classId);
+    res.json({ class: publicClass(updated!, true) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Update class failed');
+    apiError.serverError(res, 'Could not save the class');
+  }
+});
+
+router.delete('/:classId', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!(await ownedBusiness(req, res))) return;
+    const { rows: [used] } = await pool.query('SELECT EXISTS (SELECT 1 FROM orders WHERE class_id = $1) AS used', [req.params.classId]);
+    const { rowCount } = used.used
+      ? await pool.query('UPDATE classes SET active = FALSE, updated_at = NOW() WHERE id = $1 AND business_id = $2', [req.params.classId, req.params.businessId])
+      : await pool.query('DELETE FROM classes WHERE id = $1 AND business_id = $2', [req.params.classId, req.params.businessId]);
+    if (!rowCount) { apiError.notFound(res, 'Class not found'); return; }
+    res.json({ deleted: !used.used, hidden: !!used.used });
+  } catch {
+    apiError.serverError(res, 'Could not remove the class');
+  }
+});
+
+module.exports = router;

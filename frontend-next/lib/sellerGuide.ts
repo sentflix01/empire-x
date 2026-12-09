@@ -21,7 +21,7 @@ export interface GuidePage {
 }
 
 export const GUIDE_STATUS = 'Draft – awaiting legal review';
-export const GUIDE_UPDATED = '5 December 2026';
+export const GUIDE_UPDATED = '9 December 2026';
 export const NOT_LEGAL_ADVICE = 'This guide explains the rules in plain words. It is not legal advice: if you are unsure, ask a lawyer or the authority that licenses your business.';
 
 const S = {
@@ -37,6 +37,8 @@ const S = {
   minamata: { label: 'UNEP: mercury in cosmetics (Minamata Convention)', url: 'https://minamataconvention.org/sites/default/files/documents/information_document/UNEP-MC-COP6-INF08-Cosmetics-Report_English.pdf' },
   ecma: { label: 'Ethiopian Capital Market Authority: licensed investment advisers (Proclamation 1248/2021)', url: 'https://ecma.gov.et/' },
   nbeInsurance: { label: 'National Bank of Ethiopia: insurance agent and broker directives (SIB/62/2026)', url: 'https://nbe.gov.et/' },
+  eta: { label: 'Education and Training Authority: licensing and accreditation of private institutions (Directive 988/2024, news report)', url: 'https://addisfortune.news/private-colleges-face-reckoning-under-tough-new-standards' },
+  aaFees: { label: 'Capital: parents challenge private school fee increases in Addis Ababa (2026)', url: 'https://capitalethiopia.com/2026/08/08/parents-challenge-private-school-fee-increases-in-addis-ababa/' },
   agreement: { label: 'Nodbusiness Service Agreement', url: '/service-agreement' },
   privacy: { label: 'Nodbusiness Privacy Policy', url: '/privacy' },
 };
@@ -157,6 +159,22 @@ const PAGES: Array<Omit<GuidePage, 'slug' | 'title' | 'version'>> = [
       'Never asks clients for ID numbers, case files or CVs: job applications take a short note and an optional link only.',
     ],
     sources: [S.p759, S.nbeInsurance, S.ecma, S.p1321] },
+  { topic: 'education',
+    rule: 'Schools, colleges, training centres and driving schools are licensed, and many are accredited, by the education authorities (the federal Education and Training Authority, and in Addis Ababa the city\'s education regulator) or the transport authority. A child under 16 is a minor under the data protection law (Proclamation 1321/2024): a parent or guardian must agree before you take the child\'s details. Advertising must not mislead (Proclamation 759/2012).',
+    mustDo: [
+      'Name only the licence or accreditation you actually hold, with its number, in "Licences & certificates"; say who issues your certificates (your own certificate, or a national one such as a COC).',
+      'Never promise a pass, a score, a licence without a test, or recognition you cannot show ("recognised everywhere").',
+      'Show fees clearly (per term, month or course), what they include, and how refunds work if a learner leaves.',
+      'Ask a parent before posting a photo where a child can be recognised, keep their answer, and remove the photo when they ask. Avoid children\'s faces when you can.',
+      'Ask for a child\'s details only from a parent or guardian, and only what you need to answer: no medical, ID or family details through the website.',
+      'Keep your class sizes and dates up to date, and answer enrolments and applications promptly.',
+    ],
+    platformDoes: [
+      'Enrolment and application forms ask a parent to confirm they may share a child\'s first name and age or date of birth, and nothing more.',
+      'Counts seats from enrolments and puts learners on a waiting list when a class is full.',
+      'Warns you when you type a pass or licence promise, so you can check it.',
+    ],
+    sources: [S.eta, S.aaFees, S.p1321, S.p759] },
   { topic: 'payments',
     rule: 'Customers pay you directly, by transfer, on collection or on delivery. Nodbusiness never receives their money.',
     mustDo: ['Keep your payment details correct.', 'Confirm a payment in Orders only when you have it.', 'Deliver what was paid for, or return the money.'],

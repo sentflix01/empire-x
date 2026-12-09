@@ -13,7 +13,7 @@
 export type TopicId =
   | 'responsibility' | 'claims' | 'health' | 'medical_adjacent' | 'alcohol' | 'tobacco' | 'cosmetics'
   | 'client_photos' | 'team' | 'bookings' | 'deposits' | 'gift_cards' | 'offers' | 'newsletter'
-  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'payments';
+  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'education' | 'payments';
 
 export interface Topic { id: TopicId; title: string; slug: string; version: number; summary: string }
 
@@ -38,6 +38,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'pharmacy', title: 'Pharmacies and medicines', slug: 'pharmacy', version: 1, summary: 'No prescription medicines without a prescription; licensed products only.' },
   { id: 'tourism', title: 'Hotels, tours and travel', slug: 'tourism', version: 1, summary: 'Your tourism licence; only the star grade you hold now; say if VAT and service charge are included; foreign currency only where allowed.' },
   { id: 'professions', title: 'Licensed professional services', slug: 'professions', version: 1, summary: 'Offer only what your licence covers and show it; never promise an outcome (a case won, a visa, a return); keep client information confidential.' },
+  { id: 'education', title: 'Schools, courses and children', slug: 'education', version: 1, summary: 'Name only the licence or accreditation you hold and who issues your certificates; a parent agrees before you take a child\'s details or post their photo; clear fees and refunds; never promise a pass or a licence.' },
   { id: 'payments', title: 'Prices and payments', slug: 'payments', version: 1, summary: 'Customers pay you directly; confirm payments honestly and deliver what was paid for.' },
 ];
 
@@ -57,6 +58,8 @@ export const RISKY_WORDING: ReadonlyArray<{ pattern: RegExp; topic: TopicId; rea
   { pattern: /\b[1-7][- ]?star\b|\b(one|two|three|four|five|six|seven)[- ]star\b/i, topic: 'tourism', reason: 'Star grades are given by the Ministry of Tourism; claim only the grade you hold now.' },
   // Outcome promises by lawyers, immigration helpers and advisers (Professional Services audit F-008).
   { pattern: /\b(win|won|winning) (every|all|each)( of our| our)? cases?\b|never lost a case|\b\d{2,3}\s*% (success|win|approval|pass)( rate)?\b|(success|approval|win) rate of \d{2,3}\s*%|(visa|approval|returns?|profit|case) (is |are )?(assured|certain|sure)|\bsure (visa|approval|win)\b/i, topic: 'professions', reason: 'No one can promise how a case, visa or investment will turn out; describe your service and experience instead.' },
+  // Exam, licence and recognition promises by schools (Education audit F-008).
+  { pattern: /\b(pass|licen[cs]e|certificate|diploma)\w* (is |are )?(guaranteed|assured|certain|sure)\b|\bguaranteed (pass|band|score|grade|licen[cs]e|certificate|job)\b|\blicen[cs]e\w* (in|within) (one|two|three|\d+) (day|week)s?\b|\bno (test|exam)( needed| required)?\b|without (a |any )?(test|exam)|recogni[sz]ed (everywhere|worldwide|internationally|abroad)|\b(internationally|government|ministry)[- ]accredited\b/i, topic: 'education', reason: 'Schools may not promise a pass, a licence without a test or recognition they cannot show; name the licence or accreditation you hold and who issues your certificates.' },
   { pattern: /shisha|hookah|nargile|water ?pipe/i, topic: 'tobacco', reason: 'Selling shisha is banned in Ethiopia (Proclamation 1112/2019).' },
 ];
 
@@ -78,6 +81,8 @@ const MEDICAL_ADJACENT = new Set(['Weight Loss', 'Body Sculpting', 'Cosmetic Den
 const COSMETICS_TYPES = new Set(['Cosmetics Store', 'Skin Care', 'Herbal Beauty', 'Natural Soap', 'Beauty Box', 'Permanent Makeup']);
 const REAL_ESTATE_TYPES = new Set(['Real Estate Agency', 'Real Estate Developer']);
 const PHARMACY_TYPES = new Set(['Pharmacy & Drugstore']);
+/** Education types that teach or care for people (not School Supply or Educational Toys shops). */
+export const EDUCATION_SHOPS = new Set(['School Supply', 'Educational Toys']);
 /** Professions that need a licence or registration to practise (Professional Services audit F-008). */
 export const LICENSED_PROFESSIONS = new Set(['Law Firm', 'IP Lawyer', 'Patent Agent', 'Immigration', 'Notary Public', 'Business Registration',
   'Accounting & Tax', 'Financial Advisor', 'Insurance', 'Real Estate Appraisal', 'Quantity Surveyor', 'Architecture Firm', 'Engineering']);
@@ -108,12 +113,15 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
   if (PHARMACY_TYPES.has(type)) found.add('pharmacy');
   if (cat === 'Hospitality & Tourism') found.add('tourism');
   if (LICENSED_PROFESSIONS.has(type)) found.add('professions');
+  if (cat === 'Education' && !EDUCATION_SHOPS.has(type)) found.add('education');
   for (const s of sections) {
     switch (s?.type) {
       case 'gallery': case 'before_after': found.add('client_photos'); break;
       case 'team': found.add('team'); break;
       case 'booking': case 'rooms': case 'event_request': found.add('bookings'); break;
       case 'quote_request': found.add('payments'); break;
+      case 'school_application': found.add('education'); break;
+      case 'classes': found.add('education'); found.add('payments'); break;
       case 'tours': case 'rentals': found.add('bookings'); found.add('payments'); break;
       case 'gift_cards': found.add('gift_cards'); break;
       case 'offer': found.add('offers'); break;

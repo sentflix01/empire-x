@@ -86,6 +86,12 @@ const DEFAULT_FLAGS = {
   quote_requests: { enabled: true, rollout: 100, description: 'Visitors, signed in or not, request a quote with what they need, a budget range and a deadline; the owner prices it in Orders (Professional F-002). Off: the older message form for signed-in visitors' },
   job_applications: { enabled: true, rollout: 100, description: 'Job cards have Apply: name, contact, a short note and an optional link, no CV upload (Professional F-005). Off: "Contact us to apply"' },
   meeting_modes: { enabled: true, rollout: 100, description: 'A bookable service may offer in person, phone or video; the client chooses when booking (Professional F-003). Off: not asked' },
+  // Education audit 2026-12-09 (note/2026-12-09-education-audit).
+  education_starter_content: { enabled: true, rollout: 100, description: 'Studio starts each Education type on its own sections: programs and fees, classes or intakes, teachers, trial lessons, apply for a place; no invented numbers or pass promises (Education F-001). Off: the older shared sample' },
+  class_enrolment: { enabled: true, rollout: 100, description: 'Schools list classes with a start date, size and price; visitors enrol with the learner\'s name (a parent for children), seats are counted and a full class takes a waiting list. Schedule rows open an enrolment form instead of a shop request (Education F-002, F-003). Off: classes hide; schedule rows use the older request' },
+  school_applications: { enabled: true, rollout: 100, description: 'The Apply for a place section: a parent applies for a child (first name, date of birth, program, start term) with their consent; no price (Education F-004). Off: the section shows nothing' },
+  learner_details: { enabled: true, rollout: 100, description: 'Lesson bookings at Education businesses ask who the lesson is for: me, or my child (first name, age) with the parent\'s consent (Education F-005). Off: not asked' },
+  weekly_lessons: { enabled: true, rollout: 100, description: 'A service can let visitors book the same weekly time for 2 to 16 weeks in one go; every week must be free (Education decision 4). Off: one time only' },
   appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
 } as const satisfies Record<string, FlagDefinition>;
 

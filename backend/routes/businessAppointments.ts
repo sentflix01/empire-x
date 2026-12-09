@@ -42,7 +42,7 @@ const router = Router({ mergeParams: true });
 
 /** How a consultation can take place (migrate99). */
 export const MEETING_MODES = ['in_person', 'phone', 'video'] as const;
-const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours, is_free, start_times, meeting_modes';
+const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours, is_free, start_times, meeting_modes, weekly_max_weeks';
 const MAX_STAFF = 30;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -136,6 +136,15 @@ function serviceFields(body: Record<string, unknown>, partial: boolean): Record<
       const modes = MEETING_MODES.filter((m) => (body.meeting_modes as unknown[]).includes(m));
       if (modes.length !== new Set(body.meeting_modes as unknown[]).size) return { error: 'Choose in person, phone or video' };
       out.meeting_modes = modes;
+    }
+  }
+  if (body.weekly_max_weeks !== undefined) {
+    // Weekly lessons for a term (Education audit, owner decision 9 Dec 2026); empty = one time only.
+    if (body.weekly_max_weeks === null || body.weekly_max_weeks === '') out.weekly_max_weeks = null;
+    else {
+      const n = Number(body.weekly_max_weeks);
+      if (!Number.isInteger(n) || n < 2 || n > 16) return { error: 'Weekly booking is for 2 to 16 weeks' };
+      out.weekly_max_weeks = n;
     }
   }
   const price = out.price as number | null | undefined;
