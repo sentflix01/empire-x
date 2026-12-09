@@ -1,6 +1,6 @@
 # Nodbusiness — Data Governance Framework
 
-> Last reviewed: 2026-12-05 · Version 1.1 · Owner: the founder (data protection lead until a DPO is appointed)
+> Last reviewed: 2026-12-09 · Version 1.1 · Owner: the founder (data protection lead until a DPO is appointed) — 2026-12-09: retention aligned with the one schedule (NB-025); placeholder contacts replaced (NB-118)
 
 > **How data flows, who owns it, how it is protected, and how long it is kept.**
 > Data governance is the foundation of user trust, regulatory compliance, and platform integrity.
@@ -85,21 +85,26 @@ Highest sensitivity — legal, financial, and identity data:
 
 ## 2. Data Inventory
 
+> The user-facing retention schedule is [../legal/PRIVACY_POLICY.md §9](../legal/PRIVACY_POLICY.md#9-retention-schedule-the-one-schedule)
+> (also in the app). This table follows it (aligned 2026-12-09, audit NB-025).
+
 | Data Type | Classification | Storage Location | Retention |
 |-----------|---------------|-----------------|-----------|
-| User accounts (email, name, DOB) | Tier 2–3 | Supabase PostgreSQL (primary DB) | Until deletion request + 30 days |
+| User accounts (email, name) | Tier 2–3 | Supabase PostgreSQL (primary DB) | Until account deletion; anonymised at once (`backend/lib/accountData.ts`) |
 | User passwords | Tier 3 | Supabase DB (bcrypt hash only) | Until account deletion |
 | Showroom / product data | Tier 1–2 | Supabase DB | Until deleted by user |
-| Orders and transactions | Tier 3 | Supabase DB | 7 years (legal/tax requirement) |
+| Orders and transactions | Tier 3 | Supabase DB | 10 years (proposed); buyer contact removed at once on account deletion. **Gap:** no purge job |
 | Verification documents (selfie, ID) | Tier 4 | Private Supabase Storage bucket (provider encryption at rest; links valid 5 minutes, owner and admins only) | Until the account is deleted (owner decision 2026-11-06) |
-| Chat messages | Tier 2 | Supabase DB (no application-level encryption) | Until deleted by the sender or an admin — **no automatic retention limit is implemented** (gap: define a period and a deletion job) |
+| Chat messages | Tier 2 | Supabase DB (no application-level encryption) | Until deleted by the sender or account deletion (messages by `sender_id` are deleted then) |
 | File uploads (images) | Tier 2 | Supabase Storage (public bucket) | Until deleted by user |
-| Telemetry events | Tier 3 | Supabase DB (`telemetry_events`) | No retention job implemented (gap) |
+| Telemetry events and audit logs | Tier 3 | Supabase DB (`telemetry_events`, `audit_logs` with IP and user agent) | 1 year (proposed). **Gap:** no purge job; `audit_logs.actor_email` stays after account deletion |
 | Session tokens | Tier 3 | Stateless JWTs: access token 15 min (memory), refresh cookie 7 days; revocation entries in Redis or Postgres | Auto-expiry |
-| Error logs | Tier 3 | Sentry | 90 days |
-| Server logs | Tier 3 | Render container logs | 30 days |
+| Error logs | Tier 3 | Sentry (no IP or cookies) | Up to 90 days (plan retention) |
+| Server logs | Tier 3 | Render container logs | Up to 30 days (shorter on the free tier) |
 | Payment tokens | Tier 4 | Stripe (never in Nodbusiness DB) | Managed by Stripe |
-| IP addresses | Tier 3 | Server logs | 30 days |
+| IP addresses | Tier 3 | Server logs; `audit_logs`; rate-limit keys in Redis | Server logs up to 30 days; audit logs 1 year (proposed); rate-limit keys minutes |
+| Backups | Tier 3 | Private R2 bucket | 14 days (`BACKUP_RETENTION_DAYS`) |
+| Reports and moderation decisions | Tier 2 | Supabase DB (`reports`) | 2 years after the decision (proposed). **Gap:** no purge job |
 
 ---
 
@@ -187,7 +192,7 @@ User sends message
 
 ### PDPA / Local Laws
 Each country where Nodbusiness operates may have its own data protection law:
-- Ethiopia: personal data protection proclamation enacted in 2024 (number to be confirmed by counsel; see ETHIOPIA_DATA_PROTECTION.md) — follow it, with GDPR as the best-practice baseline
+- Ethiopia: Personal Data Protection Proclamation No. 1321/2024 (see ETHIOPIA_DATA_PROTECTION.md §1.1; number proposed from secondary sources, counsel to confirm against the Negarit Gazeta) — follow it, with GDPR as the best-practice baseline
 - UK: UK GDPR (same as EU GDPR post-Brexit)
 - UAE: DIFC Data Protection Law / Federal Decree Law No. 45 of 2021
 - Nigeria: NDPR (Nigerian Data Protection Regulation)
@@ -199,7 +204,7 @@ Each country where Nodbusiness operates may have its own data protection law:
 When a user requests access, deletion, or export of their data:
 
 ```text
-Step 1: Request received via the privacy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) or in-app form
+Step 1: Request received via nodbusinesses@gmail.com or in-app form
 Step 2: Identity verified (user must be logged in or verify via email OTP)
 Step 3: Request logged with timestamp and requester ID
 Step 4: Engineering team pulls data export within 10 business days
@@ -290,4 +295,4 @@ A DPIA is required before launching any feature that:
 
 *Owner: CEO (Phase 1), Data Protection Officer/DPO (Phase 2+)*
 *Review cycle: Annually, or after any major feature launch or data incident*
-*Privacy contact: the privacy contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*
+*Privacy contact: nodbusinesses@gmail.com*

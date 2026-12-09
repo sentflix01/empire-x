@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Legal Document
 > **Version:** 1.0
-> **Last Updated:** 2026-12-05 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected)
+> **Last Updated:** 2026-12-09 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected) — 2026-12-09: sub-processor list rebuilt from the code (NB-031); backup retention 14 days (NB-025)
 
 ---
 
@@ -108,21 +108,28 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 
 | Sub-processor | Purpose | Location | Safeguards |
 |---------------|---------|----------|------------|
-| **Supabase** | PostgreSQL database and file storage | EU (AWS eu-west-1) | To confirm: DPA signed? |
-| **Render** | Backend API hosting | To confirm | To confirm |
-| **Vercel** | Frontend hosting | To confirm | To confirm |
-| **Cloudflare** | Network in front of the API (IP addresses, requests) | Global | To confirm |
-| **Upstash** | Redis cache, when enabled | To confirm | To confirm |
-| **Chapa** | Business subscription payments (ETB) | Ethiopia | To confirm |
-| **Stripe** | Business subscription payments (USD, cards) | US/EU | To confirm; PCI DSS handled by Stripe |
-| **Google (Gmail SMTP)** | Transactional email; Resend if configured | To confirm | To confirm |
-| **Google (Gemini)**; OpenAI or Anthropic if switched | AI assistant and AI-written descriptions | To confirm | To confirm |
-| **Sentry** | Error monitoring | To confirm | To confirm |
+| **Supabase** | Postgres database; file storage (public media, private receipts and ID documents) | EU (AWS eu-west-1) per the documented host | To confirm: DPA signed? |
+| **Render** | API hosting (server logs with IP) | To confirm | To confirm |
+| **Vercel** | Website hosting | Global edge | To confirm |
+| **Upstash** | Redis: cache, rate limits, job queues, token revocation | To confirm | To confirm |
+| **Cloudflare R2** | File storage when configured; private database backups | To confirm | To confirm |
+| **Cloudflare Workers AI** | Spam/abuse classifier for post and message text (`backend/lib/clef.ts`) | Global | To confirm |
+| **Chapa** | Business plan payments (ETB) | Ethiopia | To confirm |
+| **Stripe** (feature-flagged) | Business plan payments (USD, cards) | US/EU | To confirm; PCI DSS handled by Stripe |
+| **Resend or Google Gmail SMTP** | Transactional email (whichever is configured) | US | To confirm which is live |
+| **Google Sign-In** | "Sign in with Google" | Global | Google terms |
+| **OpenAI, Google Gemini or Anthropic** (one at a time, `AI_PROVIDER`, code default `openai`) | AI assistant and AI-written descriptions | US | To confirm the live provider |
+| **Browser push services** | Web push notifications | Global | Encrypted payloads |
+| **Telegram** | Notifications for people who connect it | Global | Telegram terms |
+| **Sentry** | Error monitoring (no IP or cookies) | To confirm | To confirm |
+| **OpenStreetMap tiles, YouTube, Open Food Facts** | Map images, embedded videos, barcode lookup | EU / Global | IP address or barcode only |
 
-> This list mirrors the in-app privacy notice (`frontend-next/views/ServiceAgreement.tsx`,
-> "3. Data Sharing") as of 2026-12-05. "To confirm" means no signed DPA, region or
-> certification is recorded in the repository; the owner must fill these in from the
-> vendor contracts before this template is sent to a customer.
+> **Corrected 2026-12-09 (audit NB-031):** the one sub-processor list is
+> [PRIVACY_POLICY.md §4.1](PRIVACY_POLICY.md#41-service-providers-the-one-sub-processor-list), built
+> from the code; this table follows it. Cloudflare is not a proxy in front of the API
+> (`docs/architecture/C4.md`); it provides R2 storage and the Workers AI classifier. Telegram was
+> missing. "To confirm" means no signed DPA, region or certification is recorded in the repository;
+> the owner must fill these in from the vendor contracts before this template is sent to a customer.
 
 ### 5.2 New Sub-processors
 - **Notice:** 30 days written notice before engagement
@@ -149,7 +156,7 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 |-------|-----------------|----------|
 | **ToS Termination** | Delete/return all Personal Data (Controller's choice) | 90 days |
 | **Data Subject Erasure** | Anonymize (retain audit/financial per law) | 30 business days |
-| **Backup Expiry** | Automatic expiry per retention policy | Per schedule (30 days rolling) |
+| **Backup Expiry** | Automatic expiry per retention policy | 14 days (`BACKUP_RETENTION_DAYS`) |
 | **Legal Hold** | Suspend deletion, notify Controller | Until released |
 
 **Certification:** Processor provides written certification of deletion on request.
