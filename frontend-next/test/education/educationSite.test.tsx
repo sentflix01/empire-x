@@ -22,6 +22,8 @@ import SchoolApplicationSection from '@/components/education/SchoolApplicationSe
 import AppointmentSheet from '@/components/appointments/AppointmentSheet';
 import RequestPricing from '@/components/orders/RequestPricing';
 import { isTeachingType } from '@/lib/education';
+import { riskyPhrases, topicsFor } from '@/lib/contentRules';
+import { guideBySlug } from '@/lib/sellerGuide';
 import { addDays, todayDay } from '@/lib/roomDates';
 
 const start = addDays(todayDay(), 20);
@@ -221,5 +223,27 @@ describe('the school answers in Orders', () => {
     expect(screen.getByTestId('admission-actions')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'No place available' })).toBeInTheDocument();
     expect(screen.queryByRole('spinbutton')).toBeNull();
+  });
+});
+
+describe('Education publish rules (F-006, F-008)', () => {
+  it.each([
+    'Get your licence in one week, no test needed', 'Pass guaranteed', 'Our certificate is recognised everywhere', 'A government-accredited diploma', 'guaranteed band 7',
+  ])('warns about "%s"', (text) => {
+    expect(riskyPhrases(text).map((h) => h.topic)).toContain('education');
+  });
+
+  it.each(['Certificate in 6 weeks', 'Theory classes and driving lessons', 'Add your accreditation'])('does not warn about "%s"', (text) => {
+    expect(riskyPhrases(text).filter((h) => h.topic === 'education')).toEqual([]);
+  });
+
+  it('teaching sites, classes and applications get the Education topic; the shops do not', () => {
+    expect(topicsFor({ main_category: 'Education', type: 'Kindergarten' }, [])).toContain('education');
+    expect(topicsFor({ main_category: 'Education', type: 'School Supply' }, [])).not.toContain('education');
+    expect(topicsFor({ main_category: 'Beauty & Personal Care', type: 'Hair Salon' }, [{ type: 'classes' }])).toEqual(expect.arrayContaining(['education', 'payments']));
+  });
+
+  it('has a guide page for schools', () => {
+    expect(guideBySlug('education')?.title).toBe('Schools, courses and children');
   });
 });

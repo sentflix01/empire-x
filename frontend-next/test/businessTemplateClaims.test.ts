@@ -80,6 +80,17 @@ const PROFESSIONAL_CLAIMS = [
   /\b(win|won|winning)\b|success rate|\d{2,3}\s*%|assured|guaranteed|\bsure\b/i,
 ];
 
+/**
+ * Education wording a template must never put in an owner's mouth: pass or
+ * success rates, promised licences, certificates, scores or jobs, recognition
+ * claims and superiority (audit note/2026-12-09-education-audit F-001, F-008).
+ */
+const EDUCATION_CLAIMS = [
+  /\bbest\b|first choice|number one|no\.?\s*1\b|leading|top[- ]rated|world[- ]class/i,
+  /pass rate|success rate|\d{2,3}\s*%|guarantee|assured|\bsure\b|\d+\+/i,
+  /recogni[sz]ed (everywhere|worldwide|internationally|abroad)|\baccredited\b|\bno (test|exam)\b|without (a |any )?(test|exam)/i,
+];
+
 function texts(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach((v) => texts(v, out));
@@ -96,7 +107,7 @@ describe('business templates', () => {
     // Studio samples for every Business & Commerce (audit F-002, 2026-11-27),
     // Health & Medical (audit H-002) and Beauty & Personal Care type (audit F-002,
     // 2026-11-28). Other categories still share the older sample and are a follow-up.
-    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage', 'Hospitality & Tourism', 'Professional Services'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
+    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage', 'Hospitality & Tourism', 'Professional Services', 'Education'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
       getShowroomTemplateSamples(t, cat).map((sample) => ({
         id: `studio:${cat}:${t}:${sample.id}`,
         health: cat === 'Health & Medical',
@@ -104,6 +115,7 @@ describe('business templates', () => {
         food: cat === 'Food & Beverage',
         hospitality: cat === 'Hospitality & Tourism',
         professional: cat === 'Professional Services',
+        education: cat === 'Education',
         // Placeholder contact details are blocked at publish (findSamplePlaceholders).
         strings: texts(Object.fromEntries(Object.entries(sample.formData).filter(([k]) => !['location', 'phone', 'email', 'whatsapp', 'facebook', 'instagram', 'telegram', 'hours'].includes(k)))),
       }))),
@@ -146,5 +158,11 @@ describe('business templates', () => {
   it('checks every Professional Services Studio sample', () => { expect(professional).toHaveLength(60); });
   it.each(professional.map((t) => [t.id, t.strings] as const))('%s promises no outcome, success rate or superiority', (_id, strings) => {
     expect(strings.filter((s) => PROFESSIONAL_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
+  });
+
+  const education = all.filter((t) => 'education' in t && t.education);
+  it('checks every Education Studio sample', () => { expect(education).toHaveLength(60); });
+  it.each(education.map((t) => [t.id, t.strings] as const))('%s promises no pass, licence, certificate, score or job', (_id, strings) => {
+    expect(strings.filter((s) => EDUCATION_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
   });
 });

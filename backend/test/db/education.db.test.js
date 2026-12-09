@@ -7,6 +7,8 @@
  * - F-002 enrolment keeps the class's listed price (the owner confirms it), a
  *   free class is a confirmed sign-up, a typed schedule row enrols too.
  * - F-004/F-005 a class for children needs a parent's consent.
+ * - F-007 a site with a classes section shares its upcoming courses in the
+ *   link preview (for Course search data); places left are not shared.
  * The guest request limiter allows 10 per file: keep under it.
  */
 const request = require('supertest');
@@ -20,6 +22,7 @@ function buildApp() {
   app.use(express.json());
   app.use('/api/businesses/:businessId/classes', require('../../routes/businessClasses'));
   app.use('/api/direct-orders', require('../../routes/directOrders'));
+  app.use('/api/share-preview', require('../../routes/sharePreview'));
   return app;
 }
 
@@ -138,5 +141,21 @@ describe('waiting lists close when the class starts (F-003)', () => {
     await expireStaleDirectOrders();
     const { rows: [after] } = await pool.query('SELECT status, waitlisted FROM orders WHERE id=$1', [w.id]);
     expect(after).toEqual({ status: 'expired', waitlisted: true });
+  });
+});
+
+describe('Course search data (F-007)', () => {
+  it('the link preview lists upcoming classes only when the site has a classes section', async () => {
+    const slug = (await pool.query('SELECT slug FROM showrooms WHERE id=$1', [siteId])).rows[0].slug;
+    const before = await request(app).get(`/api/share-preview/showroom/${slug}`);
+    expect(before.status).toBe(200);
+    expect(before.body.courses).toBeUndefined();
+    const { rows: [site] } = await pool.query('SELECT sections FROM showrooms WHERE id=$1', [siteId]);
+    const list = typeof site.sections === 'string' ? JSON.parse(site.sections) : site.sections;
+    await pool.query('UPDATE showrooms SET sections=$2 WHERE id=$1', [siteId, JSON.stringify([...list, { type: 'classes', classesTitle: 'Next courses' }])]);
+    const after = await request(app).get(`/api/share-preview/showroom/${slug}`);
+    expect(after.body.courses.length).toBeGreaterThan(0);
+    expect(after.body.courses[0]).toEqual(expect.objectContaining({ name: expect.any(String), starts_on: expect.any(String), currency: 'ETB' }));
+    expect(JSON.stringify(after.body.courses)).not.toMatch(/seats|capacity|waiting/);
   });
 });

@@ -13,6 +13,7 @@ import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy
 import { uuidParams } from '../lib/uuidParams';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { isAddressPublic } from '../lib/locationPrivacy';
+import { isEnabled } from '../lib/featureFlags';
 
 const router = Router();
 
@@ -90,6 +91,28 @@ function placeFields(row: Record<string, unknown>, facts: ReturnType<typeof sect
   };
 }
 
+/**
+ * Upcoming classes of a site with a "Classes & courses" section, for Course
+ * structured data (Education audit F-007): the name, start date, days and
+ * times and price a visitor already sees on the site. Places left are not
+ * included (they change too often for a cached preview).
+ */
+async function publicCourses(businessId: unknown, sections: unknown): Promise<Array<Record<string, unknown>>> {
+  if (typeof businessId !== 'string' || !businessId) return [];
+  let list: unknown = sections;
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = []; } }
+  if (!Array.isArray(list) || !list.some((x) => x && typeof x === 'object' && (x as { type?: unknown }).type === 'classes')) return [];
+  if (!(await isEnabled('class_enrolment', null))) return [];
+  const { rows } = await pool.query(
+    `SELECT name, description, to_char(starts_on, 'YYYY-MM-DD') AS starts_on, schedule_text, price, is_free, currency
+       FROM classes WHERE business_id = $1 AND active AND starts_on >= (NOW() AT TIME ZONE 'Africa/Addis_Ababa')::date
+      ORDER BY starts_on, sort_order LIMIT 20`, [businessId]);
+  return rows.map((r) => ({
+    name: clip(r.name, 120), description: clip(r.description, 300), starts_on: r.starts_on, schedule: clip(r.schedule_text, 200),
+    price: r.is_free ? 0 : Number(r.price), currency: r.currency,
+  }));
+}
+
 async function isPubliclyVisible(businessId: unknown): Promise<boolean> {
   if (typeof businessId !== 'string' || !businessId) return true;
   const access = await getBusinessSubscriptionAccess(businessId);
@@ -109,6 +132,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
       [req.params.slug],
     );
     if (!rows.length || !(await isPubliclyVisible(rows[0].business_id))) { res.status(404).json({ error: 'Not found' }); return; }
+    const courses = await publicCourses(rows[0].business_id, rows[0].sections);
     res.set('Cache-Control', 'public, max-age=300');
     res.json({
       title: clip(rows[0].title, 90),
@@ -120,6 +144,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
       ...placeFields(rows[0], sectionFacts(rows[0].sections)),
       rating: Number(rows[0].review_count) > 0
         ? { average: Number(rows[0].average_rating), count: Number(rows[0].review_count) } : null,
+      ...(courses.length ? { courses } : {}),
     });
   } catch { res.status(500).json({ error: 'Failed to load preview' }); }
 });

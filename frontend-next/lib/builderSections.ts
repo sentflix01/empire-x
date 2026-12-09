@@ -707,7 +707,8 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Food & Beverage":        ["hero", "menu", "gallery", "delivery", "offer", "contact", "social"],
   "Construction & Trade":   ["hero", "services", "before_after", "certifications", "portfolio", "contact"],
   "Transport & Logistics":  ["hero", "services", "pricing", "contact"],
-  "Education":              ["hero", "services", "event_schedule", "features", "contact"],
+  // Education audit F-002 to F-004, F-009: classes with places, an application for a place, teachers and licences.
+  "Education":              ["hero", "classes", "services", "school_application", "event_schedule", "team", "booking", "certifications", "faq", "contact"],
   // Professional Services audit F-002, F-006: a quote request, licences and the planners' "Check a date".
   "Professional Services":  ["hero", "services", "quote_request", "certifications", "pricing", "portfolio", "team", "event_request", "faq", "contact"],
   "Agriculture & Farming":  ["hero", "items", "about", "contact"],

@@ -12887,7 +12887,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/sharePreview.ts:100"
+        "x-source": "backend/routes/sharePreview.ts:123"
       }
     },
     "/api/share-preview/product/{id}": {
@@ -12920,7 +12920,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/sharePreview.ts:127"
+        "x-source": "backend/routes/sharePreview.ts:152"
       }
     },
     "/api/share-preview/business/{ownerId}": {
@@ -12953,7 +12953,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/sharePreview.ts:163"
+        "x-source": "backend/routes/sharePreview.ts:188"
       }
     },
     "/api/share-preview/sitemap/businesses": {
@@ -12973,7 +12973,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/sharePreview.ts:198"
+        "x-source": "backend/routes/sharePreview.ts:223"
       }
     },
     "/api/showrooms": {

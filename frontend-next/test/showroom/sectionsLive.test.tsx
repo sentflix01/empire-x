@@ -52,6 +52,8 @@ const FILLED: Record<string, unknown> = {
   rentalsTitle: 'Our delivery vans', rentalsDesc: 'With a driver',
   eventTitle: 'Book the bakery', eventDesc: 'For parties',
   quoteTitle: 'Order a wedding cake', quoteDesc: 'Tell us the size', quoteServices: 'Wedding cake, Birthday cake',
+  classesTitle: 'Baking classes', classesDesc: 'Learn to bake bread',
+  applyTitle: 'Apply for the apprenticeship', applyDesc: 'For young bakers', programs: 'Bread, Pastry', terms: 'September 2027',
   caseTitle: 'Stories', caseStudies: [{ title: 'Hotel supply', result: 'Daily order since 2024' }],
   partnersTitle: 'Partners', partners: [{ name: 'Hotel Lalibela' }],
   awardsTitle: 'Awards', awards: [{ title: 'Best Bakery 2025' }],
@@ -94,6 +96,8 @@ const SHOWS: Record<string, string> = {
   tours: 'Bakery tours', rentals: 'Our delivery vans', event_request: 'Book the bakery',
   // Professional Services audit F-002.
   quote_request: 'Order a wedding cake',
+  // Education audit F-002 to F-004.
+  classes: 'Baking classes', school_application: 'Apply for the apprenticeship',
 };
 
 const product = { id: 'p1', title: 'Injera pack', price: 80, currency: 'ETB', stock: 4, category: 'Bread', images: '[]' };
