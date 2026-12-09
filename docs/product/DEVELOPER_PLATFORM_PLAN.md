@@ -263,6 +263,25 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
 - **Open questions:** who holds client confidentiality duties for documents in a B system; retention periods for
   applications and quote details; e-signature validity under Ethiopian law.
 
+### Education (review 2026-12-09, `note/2026-12-09-education-audit/`)
+
+- **What B would build:** a learning platform (LMS: hosted video lessons, quizzes, progress and certificates); school
+  management (grades, attendance, report cards, timetables); a parent portal; fee invoices with instalments and
+  reminders; sync with an existing school system.
+- **Scopes (read):** `classes:read` (classes with size, seats held and the waiting list), `requests:read`
+  (enrolments and school applications: the fields the owner already sees, never more), `appointments:read` (with the
+  learner and the weekly series). **Write:** `classes:write` (through the same server rules: dates, size, price),
+  `requests:write` (confirm, decline, offer a place; `CLASS_FULL` still applies), `services:write` (including weekly
+  weeks).
+- **Webhooks:** `enrolment.created|confirmed|declined|waitlisted|place_offered`, `admission.created|declined|expired`,
+  `appointment.created` with the learner and `series_id`.
+- **Limits:** a child's data goes to a B system only with the parent's consent already recorded and only the fields
+  collected by A (first name, age or date of birth); no medical, allergy or grade data enters A's forms; grades and
+  attendance live only in a B system with its own access control; the `education` publish topic and wording warnings
+  apply to sites an app publishes; personal data follows PDPP 1321/2024.
+- **Open questions:** who answers for children's records held in a B system; instalment plans and late fees under NBE
+  rules; whether certificates issued by an LMS need the school's accreditation shown.
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

@@ -136,3 +136,25 @@ Each pair of scores is "build a site / enrol a learner online", each out of 4.
    - the Education publish topic, guide page and wording warnings
    - updated suggested sections
    - weekly recurring lessons: the same weekly time for a term
+
+## 8. After (9 Dec 2026)
+
+Built for builder A as decided above. Details and the after-run are in [IMPLEMENTATION.md](IMPLEMENTATION.md)
+(`evidence/after/`).
+
+| Subcategory | Before | After |
+|---|---|---|
+| Schools & Programs | 2 / 0 | 4 / 3 (application and open-day sign-up; places are confirmed by the school) |
+| Tutoring & Exams | 2 / 2 | 4 / 4 (enrol with places left and a waiting list; placement test for a child) |
+| Vocational & Professional | 2 / 3 | 4 / 4 (theory classes enrol; lessons for a learner) |
+| Arts, Sports & STEM | 2 / 2 | 4 / 4 (trial for a child; the same weekly time for a term) |
+| Workshops & Supplies | 2 / 2 | 4 / 3 (workshops enrol at the listed price; supply shops unchanged) |
+
+**Still open:**
+- Typed schedule rows do not count seats; only Classes do.
+- Other categories keep "Book" on schedule rows.
+- A lawyer's review of `/guide/education`.
+- How long a child's details are kept in Orders.
+
+Builder B (LMS, school management, parent portal, fee instalments) is planned in
+`docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.

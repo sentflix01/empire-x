@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-09 — Education audit; enrolments, class sizes, school applications, weekly lessons
+
+- Registered the Education audit (`note/2026-12-09-education-audit/`) and its decision (DECISIONS 2026-12-09).
+- Added the Education guide topic to the compliance checklist and the builder-B plan (LMS, school management, parent portal, fee instalments) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-12-09 — Professional Services audit; quote requests, job applications, meeting choice
 
 - Registered the Professional Services audit (`note/2026-12-05-professional-services-audit/`) and its decision (DECISIONS 2026-12-05).

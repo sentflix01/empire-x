@@ -42,6 +42,16 @@ applications take no CV. **Status: draft, awaiting legal review; the AABE, NBE a
 retention of application and quote details in Orders (PDPP 1321/2024) to be decided.** Decision:
 `project-brain/DECISIONS.md` 2026-12-05.
 
+**Schools, courses and children (9 Dec 2026):** the topic "Schools, courses and children" (`/guide/education`) covers
+licensing and accreditation (Education and Training Authority, the Addis Ababa education regulator, the transport
+authority for driving schools), children's data (a child under 16 is a minor under PDPP 1321/2024: a parent or guardian
+consents before a child's details are taken), photos of children, fees and refunds, and misleading advertising
+(Proclamation 759/2012). Owners are warned on pass, licence and recognition promises ("licence in one week", "no test",
+"recognised everywhere"). School applications ask only for the child's first name and date of birth, with the parent's
+consent; there are no medical or allergy notes. **Status: draft, awaiting legal review; the authority references still
+need checking; retention of enrolments and applications with a child's details in Orders to be decided.** Decision:
+`project-brain/DECISIONS.md` 2026-12-09.
+
 ### Payment Compliance (NBE)
 - Wallet operations may require NBE Payment Instrument Issuer license for balances above ETB 5,000
 - KYC (Know Your Customer) required for wallet top-ups above NBE thresholds

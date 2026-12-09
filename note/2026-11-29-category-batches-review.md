@@ -238,3 +238,19 @@ edit screen for them yet.
   should record the client's permission.
 - **Hospitality:** tour deposits, child prices, travellers cancelling themselves.
 - **Earlier lists** and the 7 dependency alerts on `main`: unchanged.
+
+## Education batch (9 Dec 2026)
+
+Seventh batch, same method. Record: `note/2026-12-09-education-audit/` (REPORT, IMPLEMENTATION).
+- **Built (A):** "Enrol" / "Sign up" on schedule rows with the course date and the learner, stored at the listed price
+  and confirmed by the owner; classes with a class size, places left and a waiting list; "Apply for a place" for a
+  child with the parent's consent; "For me / For my child" on bookings; weekly lessons for a term; starter content for
+  all 30 types; search data with courses; the Education publish topic, guide and wording warnings.
+- **Planned (B):** LMS, school management, parent portal, fee instalments (`DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Found on the way:** a site's category can come from the showroom or the business's main category (the schedule
+  rows first kept "Book" for that reason); the before-run's "Name" label check also matched "Child's first name"
+  (exact labels now).
+- **Checks:** see IMPLEMENTATION "Gates". After-run: 6 of 6 sites published, 178 checks, 0 page errors, no sideways
+  scroll.
+- **Left for the owner:** a lawyer's review of the Education guide; how long a child's details are kept in Orders;
+  whether typed schedule rows should count seats; "Book" on schedule rows in other categories.

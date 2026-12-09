@@ -1339,6 +1339,23 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-09 — Education: enrolments with class sizes and a waiting list, school applications, learners, weekly lessons
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Enrol, owner confirms", "Count seats + waiting list", "Apply form + 'for my child'", batch "Starters + search data, Education topic + warnings, Suggested sections, Weekly recurring lessons")
+- **Decision owner:** Project owner
+- **Finding:** Education audit (`note/2026-12-09-education-audit/REPORT.md`, F-001 to F-010). Lesson and trial booking, packages and licences worked; "Book" on a course row opened a shop form with a delivery address and stored 0.00, seats were typed text with no waiting list, schools could not take an application for a child, bookings could not say a lesson was for a child, all 30 types shared one generic shop sample, search data was `LocalBusiness`, and nothing covered children's data or exam and licence promises.
+- **Decision (builder A, implemented):**
+  - **Enrolment.** On Education sites, "Enrol" (or "Sign up" when free) on a schedule row or a class opens a form with the course and its date, the learner (me or my child) and contact details; no address. It is an `enrolment` order at the listed price; the owner confirms within 7 days, then the learner pays as for other orders. A free one is confirmed at once.
+  - **Classes with a class size** (owner page "Classes", "Classes" section, Premium): start date, days and times, size, price or free, for children or not. The server counts seats; visitors see only places left. A full class takes a **waiting list** that holds no seat; the owner offers a freed place, refused with `CLASS_FULL` while the class is still full. Typed schedule rows are not counted.
+  - **"Apply for a place"** (Freemium): program, start, the child's first name and date of birth, the parent's details and consent. An `admission` order with no price; the owner contacts the parent or answers "No place available"; it closes after 60 days. **No medical or allergy notes.**
+  - **Learners on bookings** for teaching types: "For me / For my child" with the child's first name, an optional age and the parent's consent (a child under 16, PDPP 1321/2024).
+  - **Weekly lessons:** a service may allow the same weekly time for 2 to 16 weeks; all weeks must be free; one order per week linked by `series_id`; not with deposits or free services.
+  - **Starter content** for all 30 types, schema.org types and `Course` data, suggested sections, the `education` publish topic with wording warnings, and the guide page `/guide/education` (draft, awaiting legal review).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Education" (LMS, school management, parent portal, fee invoices with instalments).
+- **Flags (all on):** `education_starter_content`, `class_enrolment`, `school_applications`, `learner_details`, `weekly_lessons`.
+- **Not decided here (owner):** a lawyer's review of the Education guide page; how long enrolments and applications with a child's details are kept in Orders; whether typed schedule rows should count seats; "Book" on schedule rows in other categories.
+- **Consequences:** Code: `backend/db/migrate100.js`, `backend/lib/classes.ts`, `backend/routes/businessClasses.ts`, `backend/routes/directOrders.ts` (`/enrolments`, `/:id/offer-place`, `/school-application`, learners and weekly series on appointments), `backend/routes/businessAppointments.ts`, `backend/routes/sharePreview.ts` (courses), `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/components/education/*`, `frontend-next/views/BusinessClasses.tsx`, `frontend-next/lib/education.ts`, `frontend-next/lib/educationStarterContent.ts`. Tests: `backend/test/db/education.db.test.js`, `backend/test/db/educationBookings.db.test.js`, `frontend-next/test/education/educationSite.test.tsx`, `frontend-next/test/business/educationStarterContent.test.ts`. API: `docs/backend/API.md`.
+
 ### 2026-12-05 — Professional Services: guest quote requests, job applications, meeting choice, licensed professions
 
 - **Status:** Accepted (owner, 5 Dec 2026: "Guest quote request", "Apply, no CV upload", "Yes, for legal & financial", batch "Starter content + search data, Meeting choice + package buttons, Planner date request + licence no., Licensed-professions topic")
