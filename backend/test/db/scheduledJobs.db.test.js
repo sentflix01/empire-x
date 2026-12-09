@@ -4,14 +4,15 @@
  * Scheduled jobs against real Postgres:
  * - NB-045: the job lease row admits one run at a time, expires on its own,
  *   and a stale holder cannot end a newer run's lease;
- * - NB-055: SEV1 alerts are sent once per key per repeat window;
+ * - NB-055: SEV1 alerts are sent once per key per repeat window, to every
+ *   admin (Telegram, email fallback); a stale or missing backup once a day;
  * - NB-035: the daily backup job skips when a successful backup is recent.
  */
 const crypto = require('crypto');
 const { pool, createUser, deleteUser, tag } = require('./helpers');
 const migrate98 = require('../../db/migrate98');
 const { acquireJobLease, releaseJobLease } = require('../../routes/internalJobs');
-const { dispatchAlerts, ALERT_REPEAT_MINUTES } = require('../../lib/alerts');
+const { dispatchAlerts, evaluate, ALERT_REPEAT_MINUTES } = require('../../lib/alerts');
 
 const holder = () => crypto.randomUUID();
 const lease = async (name) => (await pool.query('SELECT * FROM job_leases WHERE name = $1', [name])).rows[0];
@@ -51,32 +52,81 @@ describe('job leases (NB-045)', () => {
   });
 });
 
-describe('alert dispatch (NB-055)', () => {
-  let admin;
+describe('alert dispatch (NB-055, DECISIONS 2026-12-09 decision 10)', () => {
+  const admins = [];
   const key = `test_alert_${tag()}`;
   const alert = { key, severity: 'SEV1', message: 'test alert' };
+  const claimKeys = [`alert_dispatch:${key}`, 'alert_dispatch:backup_stale', 'alert_dispatch:backup_missing', 'alert_dispatch:error_spike'];
+  let savedClaims = [];
+  // Only messages to this suite's admins count: other suites may leave admins behind.
+  const fakeChannels = () => {
+    const sent = { telegram: [], email: [] };
+    return {
+      sent,
+      channels: {
+        telegram: jest.fn(async (chatId, text) => {
+          if (chatId.startsWith('9900')) sent.telegram.push({ chatId, text });
+          return chatId !== '990000003';
+        }),
+        email: jest.fn(async (to, subject, html) => { if (admins.some((a) => a.email === to)) sent.email.push({ to, subject, html }); }),
+      },
+    };
+  };
   beforeAll(async () => {
-    admin = await createUser();
-    await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [admin.id]);
+    savedClaims = (await pool.query('SELECT key, value, updated_at FROM app_settings WHERE key = ANY($1)', [claimKeys])).rows;
+    await pool.query('DELETE FROM app_settings WHERE key = ANY($1)', [claimKeys]);
+    for (let i = 1; i <= 3; i += 1) {
+      const admin = await createUser();
+      admins.push(admin);
+      // 1: Telegram linked; 2: no Telegram (email); 3: Telegram linked but sending fails (email fallback).
+      await pool.query(
+        `UPDATE users SET role = 'admin', telegram_chat_id = $2, telegram_notifications = $3 WHERE id = $1`,
+        [admin.id, i === 2 ? null : `99000000${i}`, i !== 2],
+      );
+    }
   });
   afterAll(async () => {
-    await pool.query('DELETE FROM app_settings WHERE key = $1', [`alert_dispatch:${key}`]);
-    await deleteUser(admin.id);
+    await pool.query('DELETE FROM app_settings WHERE key = ANY($1)', [claimKeys]);
+    for (const c of savedClaims) {
+      await pool.query('INSERT INTO app_settings (key, value, updated_at) VALUES ($1, $2, $3) ON CONFLICT (key) DO NOTHING', [c.key, c.value, c.updated_at]);
+    }
+    for (const a of admins) await deleteUser(a.id);
   });
 
-  it('sends a SEV1 alert once per repeat window, and never lower severities', async () => {
-    const notify = jest.fn().mockResolvedValue(undefined);
-    expect(await dispatchAlerts(pool, [alert, { key: `${key}_low`, severity: 'SEV2', message: 'x' }], notify)).toEqual([alert]);
-    const again = await Promise.all([dispatchAlerts(pool, [alert], notify), dispatchAlerts(pool, [alert], notify)]);
+  it('pages every admin about a SEV1 alert once per repeat window: Telegram where linked, email otherwise', async () => {
+    const { sent, channels } = fakeChannels();
+    expect(await dispatchAlerts(pool, [alert, { key: `${key}_low`, severity: 'SEV2', message: 'x' }], channels)).toEqual([alert]);
+    expect(sent.telegram.map((m) => m.chatId).sort()).toEqual(['990000001', '990000003']);
+    expect(sent.email.map((m) => m.to).sort()).toEqual([admins[1].email, admins[2].email].sort());
+    const again = await Promise.all([dispatchAlerts(pool, [alert], channels), dispatchAlerts(pool, [alert], channels)]);
     expect(again.flat()).toEqual([]);
-    expect(notify).toHaveBeenCalledTimes(1);
+    expect(sent.telegram).toHaveLength(2);
 
     await pool.query(
       `UPDATE app_settings SET updated_at = NOW() - make_interval(mins => $2 + 1) WHERE key = $1`,
       [`alert_dispatch:${key}`, ALERT_REPEAT_MINUTES],
     );
-    expect(await dispatchAlerts(pool, [alert], notify)).toEqual([alert]);
-    expect(notify).toHaveBeenCalledTimes(2);
+    expect(await dispatchAlerts(pool, [alert], channels)).toEqual([alert]);
+    expect(sent.telegram).toHaveLength(4);
+  });
+
+  it('pages a backup older than 50 hours at most once a day; 30 hours stays on the dashboard', async () => {
+    const { sent, channels } = fakeChannels();
+    const at = (hours) => new Date(Date.now() - hours * 3600e3).toISOString();
+    const base = { errorsLastHour: 0, paymentAttempts24h: 0, paymentFailures24h: 0, redisConfigured: true };
+    expect(await dispatchAlerts(pool, evaluate({ ...base, lastBackupAt: at(30) }), channels)).toEqual([]);
+    const stale = evaluate({ ...base, lastBackupAt: at(51) });
+    expect((await dispatchAlerts(pool, stale, channels)).map((a) => a.key)).toEqual(['backup_stale']);
+    expect(sent.telegram[0].text).toMatch(/backup/);
+    expect(await dispatchAlerts(pool, stale, channels)).toEqual([]);
+    // 23 hours later: still quiet; 25 hours later: again.
+    await pool.query("UPDATE app_settings SET updated_at = NOW() - INTERVAL '23 hours' WHERE key = 'alert_dispatch:backup_stale'");
+    expect(await dispatchAlerts(pool, stale, channels)).toEqual([]);
+    await pool.query("UPDATE app_settings SET updated_at = NOW() - INTERVAL '25 hours' WHERE key = 'alert_dispatch:backup_stale'");
+    expect(await dispatchAlerts(pool, stale, channels)).toHaveLength(1);
+    // A missing backup pages too; other SEV2 alerts do not.
+    expect((await dispatchAlerts(pool, evaluate({ ...base, lastBackupAt: null }), channels)).map((a) => a.key)).toEqual(['backup_missing']);
+    expect(await dispatchAlerts(pool, evaluate({ ...base, lastBackupAt: at(1), errorsLastHour: 60 }), channels)).toEqual([]);
   });
 });
 

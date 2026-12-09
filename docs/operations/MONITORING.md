@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---
@@ -250,12 +250,18 @@ Features:
 The thresholds in `backend/lib/alerts.ts` (error spike, payment success rate, backup age,
 Redis) are evaluated by the `alert-checks` scheduled job every 15 minutes
 (`.github/workflows/scheduled-jobs.yml` → `POST /api/internal/jobs/alert-checks`), not only
-when an admin opens the DevOps page (audit NB-055). Each **SEV1** alert is sent on Telegram to
-the first admin (needs that admin's Telegram link), logged at `error` level and recorded as an
-`alert_dispatched` telemetry event. De-duplication: one `app_settings` row per alert key
-(`alert_dispatch:<key>`), claimed with a conditional upsert, so the same alert is sent at most
-once per 60 minutes (`ALERT_REPEAT_MINUTES`) while it stays active, whether the job or the
-DevOps page saw it first. SEV2/SEV3 alerts show on the DevOps health summary only.
+when an admin opens the DevOps page (audit NB-055). Each **SEV1** alert, and a backup older
+than 50 hours or missing (`backup_stale` / `backup_missing` at SEV2, DECISIONS 2026-12-09
+decision 10), is sent to **every admin**: on Telegram when the admin linked a chat and kept
+notifications on, otherwise (or when Telegram fails) by email (`notifyAllAdmins`). A warning
+`alert: no admin has Telegram linked` is logged when nobody has Telegram. Each page is logged
+at `error` level and recorded as an `alert_dispatched` telemetry event. De-duplication: one
+`app_settings` row per alert key (`alert_dispatch:<key>`), claimed with a conditional upsert,
+so a SEV1 alert is sent at most once per 60 minutes (`ALERT_REPEAT_MINUTES`) and a backup
+alert at most once a day (`DAILY_REPEAT_MINUTES`) while it stays active, whether the job or
+the DevOps page saw it first. Other SEV2 and all SEV3 alerts show on the DevOps health summary
+only. Urgent child-safety reports use the same channels and claim rows
+(`alert_dispatch:urgent_report:<type>:<id>`, once per item per 24 hours; no content in the text).
 
 This still depends on GitHub Actions running the schedule and on the backend answering; keep
 the external uptime monitor (UptimeRobot, section 2) as the check that does not.
