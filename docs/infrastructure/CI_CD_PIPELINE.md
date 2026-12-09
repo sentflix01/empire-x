@@ -64,7 +64,7 @@ Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 **Jobs:**
 
 ### 1. check-skip
-Skips CI if commit message contains `[skip ci]` or author is `nodbusiness-docs-bot`.
+Skips CI if the head commit message contains `[skip ci]` or `[ci skip]` (GitHub also honours these natively). There is no skip by commit author: an author name can be forged, and a skipped run concludes "success", which would let `deploy.yml` deploy untested code (audit NB-063).
 
 ### 2. backend (timeout: 15 min)
 Runs against a local PostgreSQL 16 container.
@@ -152,7 +152,7 @@ Runs only after CI and database migrations succeed, then fires the Render deploy
 
 ### 5. deploy-frontend
 Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.
-- Installs Vercel CLI: `npm install -g vercel`
+- Installs the pinned Vercel CLI from `.github/tools/vercel-cli` (`npm ci` against its lockfile; Dependabot bumps the version) — never an unpinned `npm install -g vercel` (audit NB-064)
 - Links the `frontend-next/` source directory to the existing `nodbusiness` Vercel project
 - `vercel pull --yes --environment=production --token=...`
 - `vercel build --prod --token=...`
