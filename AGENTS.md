@@ -22,13 +22,12 @@ and tests before changing behavior.
 - Never add secrets, live credentials, personal data, or production data to
   Git or project documentation. Use the repository's environment templates.
 - When authoritative sources conflict or a task requires an unspecified
-  product/security decision, follow the owner's standing instructions below:
-  decide from researched evidence and record the decision visibly. Never
-  choose silently.
+  product/security decision, stop and surface the conflict instead of
+  silently choosing.
 
 ## Owner's standing instructions (2026-12-09)
 
-These apply to every task until the owner changes them. See
+These add to the rules above; they do not replace any of them. See
 `project-brain/DECISIONS.md`, entry 2026-12-09.
 
 - **This is the reference app, not a toy.** This repository and its
@@ -41,20 +40,26 @@ These apply to every task until the owner changes them. See
   free option can meet the need, implement the best free alternative, record
   the gap and the paid option in `project-brain/DECISIONS.md`, and do not buy
   or sign up for anything.
-- **Decide on the owner's behalf.** When a product, security, privacy or
-  legal decision is open, do not wait for the owner. Research it first:
-  current best practice and standards (OWASP, WCAG, GDPR, Ethiopian law and
-  similar), and how the most similar platforms handle it (marketplaces,
-  social apps, messaging apps). Weigh realistic scenarios, including abuse.
-  Choose the option an expert would defend, implement it, and record it in
-  `project-brain/DECISIONS.md` as "Decided by agent on the owner's behalf"
-  with the sources, the options rejected and how to reverse it.
+- **Research before asking.** The rule above still applies: an unspecified
+  product, security, privacy or legal decision is surfaced to the owner, not
+  chosen silently. Bring the owner a researched recommendation: current best
+  practice and standards (OWASP, WCAG, GDPR, Ethiopian law and similar), how
+  the most similar platforms handle it (marketplaces, social apps, messaging
+  apps), realistic scenarios including abuse, the options with their
+  trade-offs, and the option you recommend.
+- **Proposed, not final.** When work must continue before the owner answers,
+  implement the recommended option only if it is easy to reverse, record it
+  in `project-brain/DECISIONS.md` with **Status: Proposed (owner to confirm)**,
+  its sources, the options rejected and how to reverse it, and list it for
+  the owner. Do not delete or move existing content on a Proposed decision;
+  prefer additive, optional changes.
+- **Keep the owner informed.** At each step, tell the owner what is being
+  done, what was found, what was decided or proposed, and what needs them.
 - **Still the owner's:** actions only the owner can take (rotating live
   secrets, account settings on GitHub, Render, Vercel, Supabase or payment
   providers, anything that spends money). Prepare everything, then list the
-  exact steps for the owner. Legal and policy texts follow the rule above,
-  and each records that a lawyer should review it before the production
-  clone launches.
+  exact steps for the owner. Legal and policy texts record that a lawyer
+  should review them before the production clone launches.
 
 ## Validation
 
