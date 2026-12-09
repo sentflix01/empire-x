@@ -1,0 +1,30 @@
+{
+  "phase": "P9-i18n-seo",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "defect",
+  "id": "F-007",
+  "title": "All six sites are LocalBusiness in search data; courses are not marked as courses",
+  "severity": "Medium",
+  "standards": [
+    "https://schema.org/EducationalOrganization",
+    "https://schema.org/Course"
+  ],
+  "location": [
+    "frontend-next/lib/sharePreview.ts"
+  ],
+  "expected": "Preschool, School, EducationalOrganization (most), Store and ToyStore (supplies); dated courses as Course with CourseInstance.",
+  "actual": "6 of 6 sites: '@type': 'LocalBusiness'.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Search engines do not recognise schools or list their courses.",
+  "fix": "Education types in the schema map.",
+  "effort": "S"
+}

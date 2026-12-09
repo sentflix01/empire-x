@@ -1,0 +1,29 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "hardening",
+  "id": "F-006",
+  "title": "Children's photos in the gallery get the general client-photo reminder only",
+  "severity": "Medium",
+  "standards": [
+    "Personal Data Protection Proclamation No. 1321/2024"
+  ],
+  "location": [
+    "frontend-next/lib/sellerGuide.ts (client_photos)"
+  ],
+  "expected": "A school or kindergarten is told plainly that photos of children need a parent's permission, and offered to avoid faces.",
+  "actual": "The kindergarten site's topics are responsibility, client photos and team; nothing mentions children or parents.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Schools post class photos without asking parents.",
+  "fix": "An 'education' topic and guide page: children's data and photos (parent consent under 16), accreditation and licences, fees and refund terms.",
+  "effort": "S"
+}

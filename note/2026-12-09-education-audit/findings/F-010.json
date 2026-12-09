@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "POSITIVE",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "positive",
+  "id": "F-010",
+  "title": "Lesson booking, free placement tests, licence numbers, 'Choose package' and phone layout already work",
+  "severity": "Info",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness"
+  ],
+  "location": [
+    "frontend-next/components/appointments/",
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "—",
+  "actual": "Driving lesson confirmed (800 ETB, 10 times a day); free placement test confirmed; licence number shown; course packages say 'Choose package'; 0 page errors and no sideways scroll at 375 px on 6 of 6 sites.",
+  "evidence": [
+    "evidence/run/driving-375.png"
+  ],
+  "impact": "—",
+  "fix": "Keep.",
+  "effort": "S"
+}
