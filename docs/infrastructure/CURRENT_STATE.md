@@ -1,6 +1,6 @@
 # Nodbusiness — Current Infrastructure State
 
-> **Last updated:** 2026-12-05 (re-checked against `render.yaml`, `backend/Dockerfile`, `backend/lib/featureFlags.ts`, `backend/lib/subscriptionPlans.ts` and the live `/health` of 2026-12-04)
+> **Last updated:** 2026-12-09 (re-checked against `render.yaml`, `backend/Dockerfile`, `backend/lib/featureFlags.ts`, `backend/lib/subscriptionPlans.ts` and the live `/health` of 2026-12-04)
 > Values that live only in provider dashboards (live email provider, flag overrides) can change without a commit: trust `/health` and the dashboards over this page.
 > **Status:** Live in production (development/demo phase)
 > **Monthly cost:** $0
@@ -89,7 +89,7 @@
 | Migrations | `migrate.js` through `migrate92.js`, run in numeric order by `db/migrate-all.js` (ledger table `migration_ledger`) |
 | Storage bucket | `uploads` (public) |
 | Connection (app) | Pooler port 6543 (transaction mode) |
-| Connection (migrations) | Must be a port-5432 session connection (`migrate-all.js` uses a session advisory lock); confirm the GitHub `DATABASE_URL` secret |
+| Connection (migrations) | Session pooler, port 5432 (`migrate-all.js` uses a session advisory lock); the owner must confirm the GitHub `DATABASE_URL` secret uses it ([ENVIRONMENT_VARIABLES.md § Database](../operations/ENVIRONMENT_VARIABLES.md#database)) |
 | SSL | Required (`sslmode=require`) |
 | IPv4 | `BACKUP_FORCE_IPV4=true` + `dns.setDefaultResultOrder('ipv4first')` in pool.ts |
 
@@ -154,13 +154,11 @@ provider's secure procedure.
 
 ## GitHub Actions Secrets
 
-| Secret | Purpose |
-|---|---|
-| `DATABASE_URL` | Supabase pooler URL for migrations |
-| `RENDER_DEPLOY_HOOK_URL` | Trigger Render deploys from CI |
-| `VERCEL_TOKEN` | Deploy frontend via Vercel CLI |
-| `BACKEND_URL` | Health check URL |
-| `FRONTEND_URL` | Health check URL |
+The full list (deploy, scheduled jobs, backups, restore drill, storage
+backup, alerts) and the value of each is in
+[ENVIRONMENT_VARIABLES.md § GitHub Actions secrets](../operations/ENVIRONMENT_VARIABLES.md#github-actions-secrets).
+`DATABASE_URL` there is the Supabase **session pooler (port 5432)**, not the
+app's 6543 pooler (audit NB-016).
 
 ---
 

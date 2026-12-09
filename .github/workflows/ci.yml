@@ -203,6 +203,11 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/docs-freshness.mjs --changed "origin/$BASE_REF"
+      # docs/operations/ENVIRONMENT_VARIABLES.md must match the variables the
+      # code reads, the workflow secrets and the .env templates (NB-159/NB-168).
+      # Also runs in the backend Jest suite (envReference.test.ts).
+      - name: Environment variable reference matches the code
+        run: node scripts/check-env-reference.cjs
 
   secrets:
     name: Secret scan — new commits (blocking)

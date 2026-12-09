@@ -2,7 +2,7 @@
 
 > How to safely create, run, and roll back database migrations.
 > Every schema change goes through this process — no direct ALTER TABLE in production.
-> Last updated: 2026-12-05
+> Last updated: 2026-12-09
 > **Status:** Current — database migration procedure.
 
 ---
@@ -41,7 +41,7 @@ backend/db/migrate-all.js    ← Runs pending migrations in order, once each
 
 **Ledger (since 6 Nov 2026, audit F-009):** `migrate-all.js` records each migration that succeeds in `migration_ledger` (name, sha256 checksum, runner, duration, runs, applied_at) and skips recorded ones. A recorded file whose text changed stops the run with an error, so changes go in a new file; `--rerun <file>` re-runs one on purpose. A database lock (`pg_advisory_lock`) makes a second runner wait. A failed migration is not recorded and is tried again on the next run. Migrations must still be idempotent: the first ledger deploy, `--rerun` and `--all` run them again.
 
-**Important for Supabase:** Always use the direct connection URL (port 5432) when running migrations — never the Supavisor pooler (port 6543). The pooler's transaction mode blocks DDL statements like `ALTER TABLE` and `CREATE INDEX CONCURRENTLY`.
+**Important for Supabase:** run migrations over a **session** connection on port 5432 — the Supavisor **session pooler** (`aws-0-REGION.pooler.supabase.com:5432`, IPv4, what the GitHub `DATABASE_URL` secret uses) or the direct host `db.REF.supabase.co:5432` (IPv6 only, so not from GitHub runners or Render free). Never the transaction pooler (port 6543): `migrate-all.js` holds a session-level advisory lock and transaction mode does not keep session state. See [ENVIRONMENT_VARIABLES.md § Database](../operations/ENVIRONMENT_VARIABLES.md#database).
 
 ### File Template
 ```javascript
@@ -129,15 +129,15 @@ psql $DATABASE_URL -c "\d table_name"
 ```bash
 # Option 1: Via GitHub Actions (automatic on every deploy to main)
 # migrations run automatically in the 'migrate' job of deploy.yml
-# Uses DATABASE_URL secret (direct connection, port 5432 — NOT the pooler)
+# Uses the DATABASE_URL secret: session pooler, port 5432 — NOT the 6543 transaction pooler
 
-# Option 2: Connect directly to Supabase via psql (direct connection)
-psql "<direct 5432 URL>" -f migration.sql
-# Note: use the direct connection URL (port 5432), not the Supavisor transaction pooler (port 6543):
+# Option 2: psql over a session connection (session pooler or direct, port 5432)
+psql "<session 5432 URL>" -f migration.sql
+# Note: never the Supavisor transaction pooler (port 6543):
 # migrate-all.js relies on a session-level advisory lock
 
 # Option 3: Run from your local machine against production
-DATABASE_URL="postgresql://postgres.REF:[PASS]@db.REF.supabase.co:5432/postgres?sslmode=require&channel_binding=require" \
+DATABASE_URL="postgresql://postgres.REF:[PASS]@aws-0-REGION.pooler.supabase.com:5432/postgres?sslmode=require" \
   node backend/db/migrate30.js
 ```
 
@@ -156,7 +156,7 @@ Pre-migration:
 □ Migration takes less than 30 seconds (else use zero-downtime pattern)
 □ No breaking changes to active API endpoints
 □ Code that depends on new columns is deployed AFTER migration runs
-□ Using direct connection URL (port 5432), NOT the Supavisor pooler (port 6543)
+□ Using a session connection (port 5432: session pooler or direct), NOT the transaction pooler (port 6543)
 
 During migration:
 □ Watch the deploy.yml migrate job and the Render service logs for errors

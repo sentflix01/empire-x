@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** November 27, 2026
+> **Last updated:** 2026-12-09
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -139,7 +139,7 @@ Detects whether `frontend-next/` changed since the last commit whose frontend ac
 
 ### 3. migrate
 Runs `node db/migrate-all.js` against the production Supabase database.
-- Uses `secrets.DATABASE_URL` (pooler URL, port 6543)
+- Uses `secrets.DATABASE_URL`: the Supabase **session pooler, port 5432** — not the 6543 transaction pooler the app uses ([ENVIRONMENT_VARIABLES.md § Database](../operations/ENVIRONMENT_VARIABLES.md#database), audit NB-016)
 - Verifies the database connection first; missing credentials or a failed connection blocks deployment
 - Idempotent — safe to run on every deploy
 - Then migrates the Demo database with `db/migrate-demo.js` when `secrets.DEMO_DATABASE_URL` is set (skipped with a notice otherwise). The script refuses to run if the Demo URL points at the Real database. A Demo migration failure blocks the deploy, because the new backend runs the same SQL against Demo.

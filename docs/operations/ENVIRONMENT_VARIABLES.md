@@ -1,331 +1,376 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-05
-> All variables listed here are set in **Render** (backend) or **Vercel** (frontend).
-> Never commit real secret values to git. This file documents keys and formats only.
+> **Last updated:** 2026-12-09
+> **The single reference** for every environment variable the backend, the
+> frontend and the scripts read, and every GitHub Actions secret the
+> workflows use (audit NB-159). Other pages link here instead of copying it.
+> Never commit real values: this page documents names and formats only.
+
+`node scripts/check-env-reference.cjs` (also a backend Jest test and a CI
+step) fails when code reads a variable that is not in a table here, when a
+table lists one no code reads, when a workflow uses a secret missing from the
+[GitHub Actions secrets](#github-actions-secrets) table (or the table lists an
+unused one), or when an `.env*.example` template or `render.yaml` names a
+variable not listed here. Only backticked names in the **first column** of a
+table count. When you add or remove a variable, update this page and the
+matching template in the same change.
+
+This deployment is the **pre-launch reference on free tiers**; the
+production clone copies it. What the clone must change is listed in
+[DEPLOYMENT.md § Production clone checklist](DEPLOYMENT.md#production-clone-checklist).
+
+## Where each value is set
+
+| Place | What goes there | How |
+|---|---|---|
+| Render → `nodbusiness-backend` → Environment | Backend runtime (sections below up to [Frontend](#frontend-vercel)) | `render.yaml` declares the non-secret ones; secrets are typed in the dashboard (`sync: false`). Changes apply on the next deploy; pick **Save and deploy** (restart with new values) or **Save, rebuild, and deploy**. **Save only** applies nothing until the next deploy. |
+| Vercel → `nodbusiness` → Settings → Environment Variables | Frontend | `NEXT_PUBLIC_*` values are built into the JavaScript: redeploy after a change. |
+| GitHub → Settings → Secrets and variables → Actions | [Workflow secrets](#github-actions-secrets) | Repository secrets, or `production` environment secrets for the deploy jobs. |
+| `backend/.env`, `frontend-next/.env.local` | Local development | Copy `backend/.env.example` and `frontend-next/.env.example`. |
+| `backend/.env.production.example` | A production-shaped template to fill a secret manager or Render from | Never fill it with real values in the repository. |
 
 ---
 
-## Backend Environment Variables (Render)
-
-Set at: Render → nodbusiness-backend → Environment
+## Backend (Render)
 
 ### Server
 
 | Variable | Value | Required | Notes |
 |---|---|---|---|
-| `NODE_ENV` | `production` | ✅ Yes | Enables production mode, strict checks |
-| `PORT` | *(not set — Render assigns dynamically)* | ❌ Don't set | Render injects PORT automatically. Do NOT set manually. |
-| `LOG_LEVEL` | `info` | No | Options: `trace`, `debug`, `info`, `warn`, `error` |
+| `NODE_ENV` | `production` | ✅ Yes | Production mode: strict start-up checks, no console email fallback, no dev OTP logging. Staging uses `production` too. |
+| `PORT` | *(do not set on Render)* | ❌ Don't set | Render injects it; the Dockerfile defaults to 10000. Local: `3001`. |
+| `LOG_LEVEL` | `info` | No | `trace`, `debug`, `info`, `warn`, `error`. Default `debug` in development, `info` otherwise. |
+| `API_URL` | `https://nodbusiness-backend-9psf.onrender.com` | No | The backend's own public URL: Chapa callback URLs and the self-ping. |
+| `BACKEND_URL` | same | No | Alias of `API_URL` for the self-ping. Also a GitHub secret. |
+| `ADMIN_ONLY_MODE` | `true` / unset | No | `true` = only admins can sign in (maintenance lock). |
+| `ENABLE_STARTUP_CACHE_WARM` | `false` | No | `true` warms caches after start (one Redis GET, maybe one SETEX). |
 
 ### Database
 
-| Variable | Value format | Required | Notes |
+Which URL goes where (audit NB-016). The runtime and the migration runner need
+**different** Supabase connection modes:
+
+| Who | Secret / variable | Use | Why |
 |---|---|---|---|
-| `DATABASE_URL` | `postgresql://postgres.REF:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require` | ✅ Yes | Supabase **pooler** URL (port 6543, transaction mode). App will not start without this. |
-| `BACKUP_DATABASE_URL` | Same pooler URL | No | Used by backup script for `pg_dump`. Script converts pooler → direct automatically. |
-| `DB_POOL_MAX` | `5` | No | Max DB connections in pool. Default 5. |
-| `DB_CONNECTION_TIMEOUT_MS` | `15000` | No | Connection timeout in ms. Default 15000. |
-| `DB_SSL_CA_FILE` | `certs/prod-ca-2021.crt` locally; `/app/certs/prod-ca-2021.crt` on Render | Yes for Supabase | Supabase root CA is included in the backend image and used to verify the database certificate and hostname. |
-| `BACKUP_FORCE_IPV4` | `true` | No | Forces IPv4 for backup connections. Required on Render free tier. |
-
-### Authentication
-
-| Variable | Value format | Required | Notes |
-|---|---|---|---|
-| `JWT_SECRET` | 128-char hex string | ✅ Yes | Generate: `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`. App exits if missing. |
-| `OTP_SALT` | 64-char hex string | **Yes in production** (32+ characters; the server refuses to start without it, audit F-017) | Generate: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Prevents rainbow-table attacks on OTP hashes. |
-| `JWT_REFRESH_EXPIRES_IN` | `7d` | No | Refresh token lifetime (default `7d`, `backend/routes/auth.ts`). Access token is always 15 min (hardcoded). `JWT_EXPIRES_IN` is **not read** by the code. |
-
-### Google OAuth
+| Render (live app) | `DATABASE_URL` in Render | **Transaction pooler**, port **6543**: `postgresql://postgres.REF:PASS@aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require` | Many short connections, IPv4. `db/pool.ts` adds `pgbouncer=true` for pooler hosts. |
+| GitHub Actions (migrations, keep-alive, manual migrate) | `DATABASE_URL` GitHub secret | **Session pooler**, port **5432**: `postgresql://postgres.REF:PASS@aws-0-REGION.pooler.supabase.com:5432/postgres?sslmode=require` | `db/migrate-all.js` holds a session-level `pg_advisory_lock`, which a transaction pooler cannot keep. The direct host `db.REF.supabase.co` is IPv6-only and GitHub runners have no IPv6. |
+| Backup (`pg_dump`) | `BACKUP_DATABASE_URL` or `DATABASE_URL` | Any of the above | `scripts/backup-database.js` rewrites a pooler URL to the direct host itself. |
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `GOOGLE_CLIENT_ID` | `<project-number>-...apps.googleusercontent.com` | ✅ Yes (production) | Must be the active Web application OAuth client ID and exactly match `NEXT_PUBLIC_GOOGLE_CLIENT_ID`. |
+| `DATABASE_URL` | see the table above | ✅ Yes | App exits without it. |
+| `DATABASE_SCHEMA` | `public` | No | Schema for the Real database. |
+| `DATABASE_URL_REQUIRE_TLS` | `true` / `false` | No | Forces TLS on or off; default on in production and for hosted URLs. |
+| `DB_SSL_CA_FILE` | `certs/prod-ca-2021.crt` locally; `/app/certs/prod-ca-2021.crt` on Render | Yes for Supabase | Supabase root CA (in the image); verifies certificate and host name. |
+| `DB_POOL_MAX` | `5` | No | Max connections per pool. Default 5. |
+| `DB_CONNECTION_TIMEOUT_MS` | `15000` | No | Default 15000. |
+| `BACKUP_DATABASE_URL` | pooler or direct URL | No | Database to dump, when different from `DATABASE_URL`. |
+| `BACKUP_FORCE_IPV4` | `true` | No | Forces IPv4 for `pg_dump` (Render free tier has no IPv6). |
 
-### CORS / Frontend
+### Authentication and encryption
+
+| Variable | Value format | Required | Notes |
+|---|---|---|---|
+| `JWT_SECRET` | 128 hex chars | ✅ Yes | `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`. App exits without it. Rotating it signs everyone out. |
+| `OTP_SALT` | 64 hex chars | **Yes in production** (32+ chars) | Server refuses to start without it (audit F-017). `render.yaml` generates it. |
+| `JWT_REFRESH_EXPIRES_IN` | `7d` | No | Refresh token lifetime. Access tokens are always 15 min. |
+| `GOOGLE_CLIENT_ID` | `<number>-….apps.googleusercontent.com` | ✅ Yes (production) | Active Web OAuth client; must equal `NEXT_PUBLIC_GOOGLE_CLIENT_ID`. The backend never needs the client secret. |
+| `MFA_ENCRYPTION_KEY` | 32+ random chars | No | Encrypts TOTP secrets and hashes recovery codes; falls back to `JWT_SECRET`. Changing it makes existing authenticator setups unreadable. |
+| `ADMIN_MFA_REQUIRED` | `true` / `false` | No | Admins need two-factor sign-in for admin routes. Default on in production. |
+| `EXTERNAL_API_ENCRYPTION_KEY` | 64 hex chars | No | AES-256-GCM key for external API credentials at rest. |
+| `API_PROXY_SECRET` | 32+ chars | No | Shared with the frontend: lets the Next.js proxy pass the visitor's IP (`lib/trustedClientIp.ts`). Without it the header is ignored. |
+| `JOBS_SECRET` | 32+ chars | Yes for scheduled jobs | Bearer secret for `POST /api/internal/jobs/:name`; same value as the GitHub secret. Unset disables the endpoint. |
+
+### CORS / frontend origins
 
 | Variable | Value | Required | Notes |
 |---|---|---|---|
-| `FRONTEND_URL` | `https://nodbusiness.vercel.app` | ✅ Yes | **The only origins trusted with credentials** (CORS, Socket.IO, and the origin check on `/api/auth/refresh`); there is no built-in fallback. Separate multiple URLs with commas. A `*` matches inside one host label only (`https://nodbusiness-*.vercel.app`); avoid wildcards on shared hosts such as `vercel.app`, where anyone can create a matching project. The first plain URL is used for links in emails. |
-| `API_URL` | `https://nodbusiness-backend-9psf.onrender.com` | No | Used as self-reference in Chapa callback URLs and self-ping. |
-| `BACKEND_URL` | `https://nodbusiness-backend-9psf.onrender.com` | No | Alias for API_URL. Used in health check self-ping. |
+| `FRONTEND_URL` | `https://nodbusiness.vercel.app` | ✅ Yes | **The only origins trusted with credentials** (CORS, Socket.IO, the origin check on `/api/auth/refresh`). Comma-separated; `*` matches inside one host label only. Avoid wildcards on shared hosts like `vercel.app` outside staging. The first plain URL is used in email links. Also a GitHub secret. |
 
 ### Email
 
-Provider order (`backend/utils/mailer.ts`, one rule for every email):
-1. `RESEND_API_KEY` set → send with Resend; if Resend fails and all three
-   `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` are set, retry over SMTP.
-2. Otherwise, all three SMTP variables set → send over SMTP.
+Provider order (`backend/utils/mailer.ts`):
+1. `RESEND_API_KEY` set → Resend; if it fails and all three SMTP variables are set, retry over SMTP.
+2. Otherwise all three of `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` → SMTP.
 3. SMTP only partly set → error.
-4. Nothing set → **development only**: the message is printed to the console.
-   In production the send fails, and sign-up returns 503 `OTP_DELIVERY_FAILED`.
+4. Nothing set → **only when `NODE_ENV` is not `production`**: printed to the console.
+   With `NODE_ENV=production` (production **and staging**) the send fails and
+   sign-up returns 503 `OTP_DELIVERY_FAILED`. Staging therefore needs a real
+   provider: see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md#email-on-staging).
 
-Production currently sends over **SMTP** (`/health` reports `services.email: "smtp"`,
-checked 2026-12-04). Check `/health` rather than this page for the live value.
-
-#### Resend
+Production sends over **SMTP** (`/health` → `services.email: "smtp"`, checked 2026-12-04).
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `RESEND_API_KEY` | `re_...` | No* | *One of Resend or SMTP is required in production. A placeholder value makes every send fail. |
-| `EMAIL_FROM` | `Nodbusiness <no-reply@your-domain>` | No | Sender address; must be allowed by the live provider (SMTP account or a Resend-verified domain). |
-
-#### SMTP (live provider in production)
-
-| Variable | Value | Required | Notes |
-|---|---|---|---|
-| `SMTP_HOST` | `smtp.gmail.com` | No* | Used when `RESEND_API_KEY` is not set, and as the fallback when Resend fails. |
+| `RESEND_API_KEY` | `re_...` | One provider required in production | A placeholder makes every send fail. |
+| `EMAIL_FROM` | `Nodbusiness <no-reply@your-domain>` | No | Must be allowed by the live provider. |
+| `SMTP_HOST` | `smtp.gmail.com` | One provider required in production | |
 | `SMTP_PORT` | `587` | No | |
-| `SMTP_SECURE` | `false` | No | `true` for port 465 |
-| `SMTP_USER` | Gmail address | No | Gmail App Password required (not regular password) |
-| `SMTP_PASS` | Gmail App Password | No | |
+| `SMTP_SECURE` | `false` | No | `true` for port 465. |
+| `SMTP_USER` | mailbox address | No | Gmail needs an App Password (2-step verification on). |
+| `SMTP_PASS` | App Password | No | |
 
 ### Redis
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `REDIS_URL` | `rediss://default:TOKEN@<your-db>.upstash.io:6379` | No* | *Optional. Without Redis the app still works: rate limiters count in memory per instance; token revocation falls back to Postgres (`auth_security_state`, migrate60); BullMQ jobs run synchronously in-process; Socket.IO has no cross-instance adapter; feature-flag overrides and the user cache are per instance. |
-| `RATE_LIMIT_STORE` | `auth` | No | Which rate limiters share counts through Redis across instances: `auth` (default: sign-in, sign-up, password, MFA, coupon limiters), `all` (also the global `/api` limiter; one Redis command per API request), `memory` (none). Without Redis every limiter counts per instance. |
-| `REDIS_TLS_REJECT_UNAUTHORIZED` | `false` (or unset) | No | For `rediss://` URLs, the main Redis client and the Socket.IO adapter verify the server certificate unless this is exactly `false` (`redisTlsOptions` in `lib/redis.ts`). Leave it unset in production: Upstash has valid certificates. Set `false` only for a server with a self-signed certificate you cannot replace. |
+| `REDIS_URL` | `rediss://default:TOKEN@<db>.upstash.io:6379` | No | Without Redis: per-instance rate limits, token revocation in Postgres (`auth_security_state`), BullMQ jobs in-process, no Socket.IO adapter. |
+| `RATE_LIMIT_STORE` | `auth` | No | `auth` (default), `all` (also the global `/api` limiter), `memory`. |
+| `REDIS_TLS_REJECT_UNAUTHORIZED` | unset | No | Only `false` turns certificate checks off, for a self-signed server you cannot replace. Leave unset. |
+| `ENABLE_QUEUE_PRODUCERS` | `false` | No | Turn BullMQ producers on (needs Redis). |
+| `ENABLE_QUEUE_WORKERS` | `false` | No | Turn BullMQ workers on; only on a dedicated worker service. |
+| `ENABLE_SOCKET_REDIS_ADAPTER` | `false` | No | Socket.IO Redis adapter for several instances. |
 
-### File Storage
+### File storage
 
-| Variable | Value format | Required | Notes |
-|---|---|---|---|
-| `SUPABASE_URL` | `https://your-project-ref.supabase.co` | ✅ Yes* | *Required for cloud storage. App **exits with process.exit(1)** in production if neither Supabase nor R2 is configured. |
-| `SUPABASE_API_URL` | Same as `SUPABASE_URL` | No | Alias. |
-| `SUPABASE_STORAGE_KEY` | `sb_secret_...` (recommended) or legacy `eyJ...` service_role JWT | ✅ Yes* | Use a server-only Secret API key from Supabase → Settings → API Keys. The backend supports the new `sb_secret_...` format and legacy service_role JWT during migration. Never use the publishable/anon key here. |
-| `SUPABASE_BUCKET` | `uploads` | ✅ Yes* | Storage bucket name. Auto-created at startup if missing. |
-| `DEMO_SUPABASE_URL` | `https://<demo-project-ref>.supabase.co` | Required when Demo is enabled | Supabase project URL for the separate Demo Storage project. Must differ from the Real project's URL. |
-| `DEMO_SUPABASE_STORAGE_KEY` | `sb_secret_...` | Required when Demo is enabled | Server-only Secret API key from the Demo Supabase project. Never use a publishable/anon key or the Real project's key. |
-| `DEMO_SUPABASE_BUCKET` | `demo-uploads` | Required when Demo is enabled | Bucket in the Demo Storage project with **public access disabled**. The backend checks project separation and verifies that the bucket is private. Demo assets use temporary signed URLs. |
-| `PRIVATE_SUPABASE_BUCKET` | `private-documents` | ✅ Yes, for identity verification in production | Bucket with **public access disabled**, different from `SUPABASE_BUCKET`, for identity-verification selfies and IDs. Falls back to `RECEIPTS_SUPABASE_BUCKET`. Files are only viewable through 5-minute signed links issued to the owner or an admin. Without it, production refuses verification uploads (503). After setting it, run `npm run migrate:verification-docs -- --apply` once in `backend/` (audit F-013). |
-| `PRIVATE_UPLOAD_DIR` | `private-uploads` | No | Local development only: folder for private documents when no private bucket is set. Kept outside the public `UPLOAD_DIR`. |
-| `UPLOAD_DIR` | `uploads` | No | Local disk fallback directory. Default `uploads`. |
-| `MAX_FILE_SIZE_MB` | `10` | No | Max upload size in MB. Default 10. |
-
-**Cloudflare R2 (alternative to Supabase Storage — not currently configured):**
+Production uses **Supabase Storage**. The app exits in production if neither
+Supabase nor R2 is configured. Storage files are **not** in Supabase's
+database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `R2_ACCOUNT_ID` | Cloudflare account ID | No | Only needed if using R2 instead of Supabase Storage |
+| `SUPABASE_URL` | `https://REF.supabase.co` | ✅ Yes (cloud storage) | Also a GitHub secret for the storage backup. |
+| `SUPABASE_API_URL` | same | No | Alias, checked first. |
+| `NEXT_PUBLIC_SUPABASE_URL` | same | No | Accepted by the backend as a further alias. |
+| `SUPABASE_STORAGE_KEY` | `sb_secret_...` (or legacy service-role JWT) | ✅ Yes | Server-only Secret API key (Supabase → Settings → API Keys). Never the publishable/anon key. |
+| `SUPABASE_BUCKET` | `uploads` | ✅ Yes | Public bucket; created at start-up if missing. |
+| `PRIVATE_SUPABASE_BUCKET` | `private-documents` | ✅ Yes for identity verification | Private bucket (public access off, different from `SUPABASE_BUCKET`) for ID documents; 5-minute signed links. After first setting it run `npm run migrate:verification-docs -- --apply` once (audit F-013). |
+| `RECEIPTS_SUPABASE_BUCKET` | `payment-receipts` | No | Private bucket for direct-payment receipts; also the fallback for `PRIVATE_SUPABASE_BUCKET`. Unset disables receipt uploads. |
+| `PRIVATE_UPLOAD_DIR` | `private-uploads` | No | Local development only: private files when no private bucket is set. |
+| `UPLOAD_DIR` | `uploads` | No | Local disk fallback. |
+| `MAX_FILE_SIZE_MB` | `10` | No | Default 10. |
+| `R2_ACCOUNT_ID` | Cloudflare account ID | No | R2 as the uploads store instead of Supabase (not used today). Also the fallback credentials for backups. |
 | `R2_ACCESS_KEY_ID` | R2 access key | No | |
 | `R2_SECRET_ACCESS_KEY` | R2 secret key | No | |
-| `R2_BUCKET_NAME` | `nodbusiness-uploads` | No | |
+| `R2_BUCKET_NAME` | `nodbusiness-uploads` | No | Public uploads bucket; backups refuse to use it. |
 | `R2_PUBLIC_URL` | `https://pub-xxx.r2.dev` | No | |
+
+### Backups
+
+| Variable | Value | Required | Notes |
+|---|---|---|---|
+| `BACKUP_R2_BUCKET_NAME` | `nodbusiness-db-backups` | Yes in production | **Separate private** R2 bucket for dumps and the storage copy. Must not be `R2_BUCKET_NAME`. Without it dumps stay on local disk (`not_durable`). Also a GitHub secret. |
+| `BACKUP_R2_ACCOUNT_ID` | Cloudflare account ID | No | Defaults to `R2_ACCOUNT_ID`. |
+| `BACKUP_R2_ACCESS_KEY_ID` | R2 key | No | A token limited to the backup bucket; defaults to `R2_ACCESS_KEY_ID`. |
+| `BACKUP_R2_SECRET_ACCESS_KEY` | R2 secret | No | Defaults to `R2_SECRET_ACCESS_KEY`. |
+| `BACKUP_RETENTION_DAYS` | `14` | No | Days of dumps and of soft-deleted storage copies to keep (newest 3 dumps always kept). |
+| `BACKUP_SCHEDULE_ENABLED` | `true` | No | Runs the backup schedule outside production. |
 
 ### AI
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `AI_PROVIDER` | `gemini` | No | Options: `openai`, `gemini`, `anthropic`. Default `openai`. |
-| `GEMINI_API_KEY` | `AIza...` | No* | Required if `AI_PROVIDER=gemini`. |
-| `GEMINI_MODEL` | `gemini-flash-latest` | No | Default `gemini-flash-latest` (the `gemini-1.5-*` models are shut down). Gemini 3.x requests ask for the `low` thinking level with 1,024 tokens of headroom, because thinking counts toward the output limit; 1.x/2.x models are sent unchanged. |
-| `GEMINI_FALLBACK_MODEL` | `gemini-flash-lite-latest` | No | Used when the main model is busy (Google answers 429/5xx "high demand"): one retry, then this model. Default `gemini-flash-lite-latest`; `none` turns it off. |
-| `AI_REQUEST_TIMEOUT_MS` | `45000` | No | Time limit for one assistant answer, retries and fallback included. Default 45 s; after it the user sees an error instead of waiting. |
-| `OPENAI_API_KEY` | `sk-...` | No | Required if `AI_PROVIDER=openai`. |
+| `AI_PROVIDER` | `gemini` | No | `openai` (default), `gemini`, `anthropic`. |
+| `AI_FALLBACK_PROVIDER` | `gemini` | No | Backup provider for busy/unreachable/slow; needs its key. Each switch is reported to Sentry. |
+| `AI_REQUEST_TIMEOUT_MS` | `45000` | No | Limit for one answer, retries included. |
+| `AI_GENERATE_LIMIT_PER_HOUR` | `30` | No | Per-user hourly description generations. |
+| `AI_CHAT_LIMIT_PER_HOUR` | `50` | No | Per-user hourly chat questions. |
+| `GEMINI_API_KEY` | `AIza...` | If Gemini | |
+| `GEMINI_MODEL` | `gemini-flash-latest` | No | Gemini 3.x asks for the `low` thinking level. |
+| `GEMINI_FALLBACK_MODEL` | `gemini-flash-lite-latest` | No | `none` turns it off. |
+| `GEMINI_RETRY_DELAY_MS` | `700` | No | Pause before retrying Gemini. |
+| `OPENAI_API_KEY` | `sk-...` | If OpenAI | |
 | `OPENAI_MODEL` | `gpt-3.5-turbo` | No | |
-| `ANTHROPIC_API_KEY` | `sk-ant-...` | No | Required if `AI_PROVIDER=anthropic`. |
-| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | No | Default `claude-haiku-5-5`. |
-| `AI_FALLBACK_PROVIDER` | `gemini` | No | Backup provider (`openai`, `gemini` or `anthropic`, different from `AI_PROVIDER`, with its key set). Used only when the main provider is busy, unreachable or too slow; bad keys and bad requests still fail. Each switch is reported to Sentry (`action: fallback`). |
+| `ANTHROPIC_API_KEY` | `sk-ant-...` | If Anthropic | |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | No | |
+| `CLOUDFLARE_ACCOUNT_ID` | account ID | No | Workers AI for the optional Clef content classifier (fails open). |
+| `CLOUDFLARE_AI_TOKEN` | API token | No | |
 
 ### Payments
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `CHAPA_SECRET_KEY` | `CHASECK_test_...` or `CHASECK_live_...` | No | ETB **plan billing** only (`/api/subscriptions/checkout`). Customer orders are paid directly to sellers. Flag `FF_CHAPA_PAYMENTS=true`. |
-| `STRIPE_SECRET_KEY` | `sk_test_...` or `sk_live_...` | No | USD **plan billing** only (`/api/subscriptions/create`). `render.yaml` sets `FF_STRIPE_PAYMENTS=true`; without a key USD plans show as unavailable. |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_...` | No | **Retired use:** read only by the order-checkout webhook in `routes/orders.ts`; order checkout returns 410 since 2026-10-16. Not needed for plan billing. |
-| `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` | `whsec_...` | No | Separate signing secret for subscription lifecycle events. |
-| `STRIPE_CURRENCY` | `usd` | No | **Retired use:** read only by the retired order-checkout and wallet top-up code (`routes/orders.ts`, `routes/wallet.ts`). |
-| `STRIPE_ETB_TO_USD_RATE` | `0.008` | No | **Retired use:** same retired code paths as `STRIPE_CURRENCY`. |
-| `STRIPE_PRICE_NORMAL_MONTHLY_ETB` | `price_...` | No | Monthly recurring Price for Normal (ETB 100). |
-| `STRIPE_PRICE_NORMAL_MONTHLY_USD` | `price_...` | No | Monthly recurring Price for Normal (USD $1). |
-| `STRIPE_PRICE_PREMIUM_MONTHLY_ETB` | `price_...` | No | Monthly recurring Price for Premium (ETB 500). |
-| `STRIPE_PRICE_PREMIUM_MONTHLY_USD` | `price_...` | No | Monthly recurring Price for Premium (USD $5). |
-| `STRIPE_PRICE_PRO_MONTHLY_ETB` | `price_...` | No | Monthly recurring Price for Pro (ETB 1,000). |
-| `STRIPE_PRICE_PRO_MONTHLY_USD` | `price_...` | No | Monthly recurring Price for Pro (USD $10). |
+| `CHAPA_SECRET_KEY` | `CHASECK_test_...` / `CHASECK_live_...` | No | ETB **plan billing** only. `SANDBOX` locally fakes checkout (never in production). |
+| `CHAPA_WEBHOOK_SECRET` | dashboard secret hash | With Chapa | HMAC key for `/api/subscriptions/webhook/chapa`; without it every webhook gets 401. |
+| `STRIPE_SECRET_KEY` | `sk_test_...` / `sk_live_...` | No | USD **plan billing**. Without a key USD plans show as unavailable. |
+| `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` | `whsec_...` | With Stripe | Endpoint `/api/subscriptions/webhook`. |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_...` | No | **Retired use:** only the order-checkout webhook, which answers 410 since 2026-10-16. |
+| `STRIPE_CURRENCY` | `usd` | No | **Retired use:** retired order checkout and wallet top-up. |
+| `STRIPE_ETB_TO_USD_RATE` | `0.008` | No | **Retired use:** same. |
+| `STRIPE_TEST_SECRET_KEY` | `sk_test_...` | No | Demo workspace / non-production checkout; fails closed without it. |
+| `STRIPE_TEST_WEBHOOK_SECRET` | `whsec_...` | No | |
+| `STRIPE_TEST_SUBSCRIPTION_WEBHOOK_SECRET` | `whsec_...` | No | |
+| `STRIPE_PRICE_NORMAL_MONTHLY_ETB` | `price_...` | No | Monthly Normal (ETB 100). The six price IDs are checked for currency, amount and interval before checkout; without them USD checkout uses the published price. |
+| `STRIPE_PRICE_NORMAL_MONTHLY_USD` | `price_...` | No | Normal (USD 1). |
+| `STRIPE_PRICE_PREMIUM_MONTHLY_ETB` | `price_...` | No | Premium (ETB 500). |
+| `STRIPE_PRICE_PREMIUM_MONTHLY_USD` | `price_...` | No | Premium (USD 5). |
+| `STRIPE_PRICE_PRO_MONTHLY_ETB` | `price_...` | No | Pro (ETB 1,000). |
+| `STRIPE_PRICE_PRO_MONTHLY_USD` | `price_...` | No | Pro (USD 10). |
 
-Subscription billing uses the six currency-specific Price IDs above; it does
-not convert between currencies or fall back to the legacy unscoped subscription
-Price ID variables. The backend verifies each Stripe Price's currency, amount,
-and monthly interval before checkout.
-
-### Web Push Notifications
+### Notifications
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `VAPID_PUBLIC_KEY` | `BKe52mPRC_...` (base64url, no `=`) | No | VAPID public key for web push. Generate once and keep forever. |
-| `VAPID_PRIVATE_KEY` | `F7tNIcaoas...` | No | Keep secret. Never expose to frontend. |
-| `VAPID_SUBJECT` | `mailto:support@nodbusiness.app | No | Contact for push services (`routes/push.ts`). Default `mailto:support@nodbusiness.app. The frontend gets the public key from the backend, so no `NEXT_PUBLIC_` VAPID variable is needed. |
+| `VAPID_PUBLIC_KEY` | base64url | No | Web push. Generate once, keep forever. The frontend fetches it from the API. |
+| `VAPID_PRIVATE_KEY` | base64url | No | Secret. |
+| `VAPID_SUBJECT` | `mailto:support@nodbusiness.app` | No | Contact sent to push services (default shown). |
+| `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | Per-user Telegram notifications (`routes/telegram.ts`). Also a GitHub secret for alerts. |
 
 ### Observability
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `SENTRY_DSN` | `https://xxx@o123.ingest.sentry.io/456` | No | Sentry error tracking DSN. |
+| `SENTRY_DSN` | `https://xxx@o123.ingest.sentry.io/456` | No | Backend errors. (The frontend reads its own `SENTRY_DSN`; see below.) |
 
-### Feature Flags
+### Feature flags
+
+Every flag in `DEFAULT_FLAGS` (`backend/lib/featureFlags.ts`) can be forced
+with `FF_<FLAG_NAME>=true|false`. Priority: env var → Redis `ff:<flag>` (admin
+panel, no redeploy) → hardcoded default. The ones operators set:
 
 | Variable | Value | Default | Notes |
 |---|---|---|---|
-| `FF_CHAPA_PAYMENTS` | `true` / `false` | `false` | Enable Chapa Ethiopian payments |
-| `FF_STRIPE_PAYMENTS` | `true` / `false` | `true` | Enable Stripe payments — **set to `false` until keys are added** |
-| `FF_PERSONALIZED_FEED` | `true` / `false` | `false` | Ranked feed algorithm |
-| `FF_VIDEO_POSTS` | `true` / `false` | `false` | Allow video uploads |
-| `FF_COMMUNITY_GROUPS` | `true` / `false` | `false` | Community groups feature |
-| `FF_LIVE_STREAMING` | `true` / `false` | `false` | Live streaming |
-| `FF_STORIES` | `true` / `false` | `true` | Stories (24-hour posts). `false`: lists come back empty, story actions answer 503, the stories bar hides; stored stories are kept. Switchable pending a patent check (DECISIONS 2026-11-24) |
+| `FF_CHAPA_PAYMENTS` | `true` / `false` | `false` | `render.yaml` sets `true`. |
+| `FF_STRIPE_PAYMENTS` | `true` / `false` | `true` | `render.yaml` sets `true`; safe without keys. |
+| `FF_PERSONALIZED_FEED` | `true` / `false` | `false` | |
+| `FF_VIDEO_POSTS` | `true` / `false` | `false` | |
+| `FF_COMMUNITY_GROUPS` | `true` / `false` | `false` | |
+| `FF_LIVE_STREAMING` | `true` / `false` | `false` | |
+| `FF_STORIES` | `true` / `false` | `true` | `false`: lists empty, story actions 503, bar hidden; data kept (DECISIONS 2026-11-24). |
 
-### Encryption
+### Scheduled work (outside production)
 
-| Variable | Value format | Required | Notes |
-|---|---|---|---|
-| `MFA_ENCRYPTION_KEY` | 32+ random characters | No | Key source for encrypting two-factor (TOTP) secrets and hashing recovery codes (audit F-017). Falls back to `JWT_SECRET`. Changing it (or `JWT_SECRET` when unset) makes existing authenticator setups unreadable; people then sign in with a recovery code and set up again. |
-| `ADMIN_MFA_REQUIRED` | `true` / `false` | No | Admins must use two-factor sign-in before admin routes work. Default: on in production, off elsewhere. |
-| `EXTERNAL_API_ENCRYPTION_KEY` | 64 hex chars (32 bytes) | No | AES-256-GCM key for encrypting external API credentials at rest. Generate: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-
-### Backup
-
-| Variable | Value | Required | Notes |
-|---|---|---|---|
-| `BACKUP_RETENTION_DAYS` | `14` | No | How many daily backups to keep. Default 14. |
-| `BACKUP_SCHEDULE_ENABLED` | `true` | No | Force-enable backup schedule outside production. |
-| `BACKUP_R2_BUCKET_NAME` | `nodbusiness-db-backups` | Yes in production | A **separate private** R2 bucket for database dumps. Must not be `R2_BUCKET_NAME` (the public uploads bucket); the backup refuses it. Without it, dumps stay on local disk and are recorded as `not_durable`. |
-| `BACKUP_R2_ACCESS_KEY_ID` | R2 access key | No | Token limited to the backup bucket. Defaults to `R2_ACCESS_KEY_ID`. |
-| `BACKUP_R2_SECRET_ACCESS_KEY` | R2 secret key | No | Defaults to `R2_SECRET_ACCESS_KEY`. |
-| `BACKUP_R2_ACCOUNT_ID` | Cloudflare account ID | No | Defaults to `R2_ACCOUNT_ID`. |
-
-### Telegram (Optional)
-
-| Variable | Value format | Required | Notes |
-|---|---|---|---|
-| `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | Backend: Telegram bot for per-user notifications (`routes/telegram.ts`; chat IDs are stored per user in `users.telegram_chat_id`). Also a **GitHub secret** for deploy-failure alerts in `deploy.yml`. |
-| `TELEGRAM_CHAT_ID` | Numeric ID | No | **GitHub secret only** (deploy-failure alerts in `deploy.yml`); the backend does not read it. |
-
----
-
-### Other backend variables
-
-Read by the code (checked 2026-12-05) and not covered above. Values marked
-"script" are only read by one-off scripts, never by the running server.
+These jobs always run in production; set `true` to run them elsewhere.
 
 | Variable | Where | Notes |
 |---|---|---|
-| `JOBS_SECRET` | `routes/internalJobs.ts` | Bearer secret for `POST /api/internal/jobs/:name`, called by `.github/workflows/scheduled-jobs.yml` (same value as the GitHub secret). 32+ chars; unset disables the endpoint. |
-| `CHAPA_WEBHOOK_SECRET` | `lib/chapaClient.ts` | HMAC key for the Chapa subscription webhook; without it every webhook is rejected (401). |
-| `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`, `STRIPE_TEST_SUBSCRIPTION_WEBHOOK_SECRET` | `lib/stripeClient.ts`, `routes/orders.ts`, `routes/subscriptions.ts` | Test-mode Stripe credentials used outside production. |
-| `API_PROXY_SECRET` | `lib/trustedClientIp.ts` | Shared secret that lets the Next.js proxy pass the real client IP; without it the header is ignored. |
-| `ADMIN_ONLY_MODE` | `routes/auth.ts` | `true` = only admins can sign in (maintenance lock). |
-| `AI_GENERATE_LIMIT_PER_HOUR`, `AI_CHAT_LIMIT_PER_HOUR` | `routes/ai.ts` | Per-user hourly AI limits (defaults 30 descriptions and 50 chat questions). Shared through Redis; without Redis, or while it fails, counted per instance in memory (never unlimited). |
-| `GEMINI_RETRY_DELAY_MS` | `lib/ai.ts` | Pause before retrying Gemini (default 700). |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN` | `lib/clef.ts` | Workers AI credentials for the optional Clef feature. |
-| `ENABLE_QUEUE_PRODUCERS`, `ENABLE_QUEUE_WORKERS` | `lib/queue.ts` | Turn BullMQ producers/workers on (needs Redis). |
-| `ENABLE_SOCKET_REDIS_ADAPTER` | `socket.ts` | Use the Redis adapter for Socket.IO across instances. |
-| `ENABLE_STARTUP_CACHE_WARM` | `index.ts` | `true` warms caches after start (default off). |
-| `DIRECT_ORDER_EXPIRY_ENABLED` | `lib/directOrderExpiry.ts` | Runs the 7-day direct-order expiry outside production (always on in production). |
-| `BUSINESS_DELETION_JOB_ENABLED` | `lib/businessDeletion.ts` | Runs the in-process job that deletes businesses whose closing period has ended outside production (always on in production; the scheduled-jobs workflow also calls it). |
-| `BUSINESS_SUBSCRIPTION_SCHEDULE_ENABLED` | `scripts/business-subscription-lifecycle.js` | Same, for draft/grace/expiry processing. |
-| `DIGEST_SCHEDULE_ENABLED` | `scripts/showroom-digests.js` | Same, for showroom digests. |
-| `VAPID_SUBJECT` | `routes/push.ts` | `mailto:` or URL contact sent with web-push requests. |
-| `NEXT_PUBLIC_SUPABASE_URL` | `middleware/upload.ts` | Accepted as an alias of `SUPABASE_API_URL`/`SUPABASE_URL`. |
-| `DEMO_ENABLED`, `DEMO_SESSION_SECRET`, `DEMO_DATABASE_URL`, `DEMO_DATABASE_URL_REQUIRE_TLS`, `DEMO_DB_SCHEMA`, `DEMO_DB_SSL_CA_FILE`, `DATABASE_SCHEMA`, `DATABASE_URL_REQUIRE_TLS` | `db/pool.ts`, `middleware/demoEnvironment.ts`, demo scripts | Isolated demo environment; see `backend/.env.example`. |
-| `ALLOW_DEMO_MIGRATIONS`, `ALLOW_DEMO_SEED`, `ALLOW_DEMO_CLEANUP` | demo scripts (script) | Explicit opt-in guards for demo database scripts. |
-| `ADMIN_EMAIL`, `ADMIN_NEW_PASSWORD`, `ALLOW_DEV_ACCOUNT_BOOTSTRAP`, `ALLOW_LOCAL_ADMIN_RESET`, `TEST_ACCOUNT_PASSWORD` | `db/create-admin.js`, `scripts/reset-admin.js`, `db/seed.js` (script) | Local account bootstrap only. Never run against a hosted database. |
-| `BACKUP_FILE`, `BACKUP_VERIFY_DATABASE_URL` | `scripts/verify-backup.js` (script) | Restore-test inputs; point at a scratch database. |
-| `DOTENV_CONFIG_QUIET` | `db/migrate-all.js` | Silences dotenv output. |
+| `DIRECT_ORDER_EXPIRY_ENABLED` | `lib/directOrderExpiry.ts` | 7-day direct-order expiry. |
+| `BUSINESS_DELETION_JOB_ENABLED` | `lib/businessDeletion.ts` | Deletes businesses whose closing period ended. |
+| `BUSINESS_SUBSCRIPTION_SCHEDULE_ENABLED` | `scripts/business-subscription-lifecycle.js` | Draft/grace/expiry processing. |
+| `DIGEST_SCHEDULE_ENABLED` | `scripts/showroom-digests.js` | Showroom digests. |
+
+### Demo workspace
+
+Isolated demo environment ([DEMO_WORKSPACE_DEPLOYMENT.md](DEMO_WORKSPACE_DEPLOYMENT.md)).
+Every value belongs to a **separate** Supabase project.
+
+| Variable | Value format | Notes |
+|---|---|---|
+| `DEMO_ENABLED` | `false` | Turns the demo workspace on. |
+| `DEMO_SESSION_SECRET` | long random | Different from `JWT_SECRET`. |
+| `DEMO_DATABASE_URL` | demo pooler URL | Also a GitHub secret (deploy migrates it). |
+| `DEMO_DATABASE_URL_REQUIRE_TLS` | `true` / `false` | As `DATABASE_URL_REQUIRE_TLS`. |
+| `DEMO_DB_SCHEMA` | `public` | |
+| `DEMO_DB_SSL_CA_FILE` | path to PEM | |
+| `DEMO_DB_POOL_MAX` | `5` | Max connections in the demo pool (`db/pool.ts`). |
+| `DEMO_SUPABASE_URL` | `https://DEMO_REF.supabase.co` | Must differ from the Real project. |
+| `DEMO_SUPABASE_STORAGE_KEY` | `sb_secret_...` | From the demo project. |
+| `DEMO_SUPABASE_BUCKET` | `demo-uploads` | Public access **disabled**; checked at start-up. |
 
 ---
 
-## Frontend Environment Variables (Vercel)
-
-Set at: Vercel → nodbusiness project → Settings → Environment Variables
+## Frontend (Vercel)
 
 | Variable | Value | Environment | Required | Notes |
 |---|---|---|---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | `https://nodbusiness-backend-9psf.onrender.com` | All | ✅ Yes | Backend API URL. Baked into JS bundle at build time. Must redeploy after changing. |
-| `NEXT_PUBLIC_IMAGE_HOSTS` | `media.example.com` | All | No | Extra https hosts the Next.js image optimizer may fetch (comma-separated), e.g. an R2 custom domain. `*.r2.dev`, Supabase Storage public objects and the API host are built in (`lib/imageHosts.ts`, audit NB-058); other hosts render unoptimized. Baked in at build time. |
-| `NEXT_PUBLIC_APP_URL` | `https://nodbusiness.vercel.app` | Production | ✅ Yes | Public app URL for SEO metadata. |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<project-number>-...apps.googleusercontent.com` | All | ✅ Yes | Same active Web client ID as backend; embedded at frontend build time and used to open Google's OAuth flow. |
-| `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. Must be a full DSN (`https://<key>@<host>/<project id>`); a malformed value now turns error tracking off instead of logging "Invalid Sentry Dsn". Surrounding quotes are removed. |
-| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Environment name on events; defaults to `NODE_ENV`. |
-| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Share of page loads traced (0–1). Default 0.1 in production, 0 elsewhere. Has no effect unless `SENTRY_ENABLE_TRACING=true` at build time. |
-| `SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Server and edge DSN for the Next.js app; falls back to `NEXT_PUBLIC_SENTRY_DSN`. |
-| `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | `production` / `0.1` | All | No | Server-side overrides of the two variables above; the environment also falls back to `VERCEL_ENV`. |
-| `SENTRY_ENABLE_TRACING` | `true` | Build | No | Keeps performance tracing in the browser bundle (about 20 KB gzipped). Off by default: errors only. |
-| `SENTRY_AUTH_TOKEN` | *(secret)* | Build | No | Uploads source maps at build time, then deletes them from the build. Set only in Vercel; never commit. Needs `SENTRY_ORG` and `SENTRY_PROJECT`. Without it the build skips the upload. |
-| `SENTRY_ORG` / `SENTRY_PROJECT` | `my-org` / `nodbusiness-web` | Build | No | Sentry organisation and project slugs for the source map upload. |
+| `NEXT_PUBLIC_API_BASE_URL` | `https://nodbusiness-backend-9psf.onrender.com` | All (Preview → staging, see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md)) | ✅ Yes | Built into the bundle; redeploy after a change. |
+| `NEXT_PUBLIC_APP_URL` | `https://nodbusiness.vercel.app` | Production | ✅ Yes | SEO metadata. |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<number>-….apps.googleusercontent.com` | All | ✅ Yes | Same client as backend `GOOGLE_CLIENT_ID`. |
+| `NEXT_PUBLIC_IMAGE_HOSTS` | `media.example.com` | All | No | Extra https hosts for the image optimizer; `*.r2.dev`, Supabase public objects and the API host are built in (`lib/imageHosts.ts`). |
+| `API_PROXY_SECRET` | same as backend | All | No | **Server-only, never `NEXT_PUBLIC_`.** Lets the proxy forward the visitor IP (`lib/clientIpForwarding.ts`). |
+| `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Browser errors; without it the SDK is never downloaded. |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Defaults to `NODE_ENV`. |
+| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Needs `SENTRY_ENABLE_TRACING=true` at build. |
+| `SENTRY_DSN` | DSN | All | No | Server/edge DSN; falls back to the public one. |
+| `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | `production` / `0.1` | All | No | Server-side overrides; environment falls back to `VERCEL_ENV`. |
+| `SENTRY_ENABLE_TRACING` | `true` | Build | No | Keeps tracing in the browser bundle (~20 KB gz). |
+| `SENTRY_AUTH_TOKEN` | *(secret)* | Build | No | Source-map upload; Vercel only. |
+| `SENTRY_ORG` / `SENTRY_PROJECT` | slugs | Build | No | For the source-map upload. |
 
 ---
 
-## GitHub Actions Secrets
+## Scripts, tests and CI only
 
-Set at: GitHub → sentflix01/empire-x → Settings → Secrets and variables → Actions
+Read by one-off scripts, seeds and the test suites, **never by the running
+server**. Never point them at a hosted database.
 
-| Secret | Value format | Required | Notes |
+| Variable | Read by | Notes |
+|---|---|---|
+| `ALLOW_DEV_SEED`, `ALLOW_SEED_CLEANUP`, `ALLOW_E2E_SEED` | `db/seed.js`, `db/clean-seed-data.js`, `db/seed-e2e*.js`, `frontend-next/e2e/messaging.spec.ts` | `1` = explicit opt-in for local seed/cleanup scripts. |
+| `ALLOW_DEMO_MIGRATIONS`, `ALLOW_DEMO_SEED`, `ALLOW_DEMO_CLEANUP` | demo scripts | Opt-in guards for the demo database. |
+| `ADMIN_EMAIL`, `ADMIN_NEW_PASSWORD`, `ALLOW_DEV_ACCOUNT_BOOTSTRAP`, `ALLOW_LOCAL_ADMIN_RESET`, `TEST_ACCOUNT_PASSWORD` | `db/create-admin.js`, `scripts/reset-admin.js`, `db/seed.js` | Local accounts only. |
+| `BACKUP_FILE`, `BACKUP_VERIFY_DATABASE_URL` | `scripts/verify-backup.js` | Restore-test input dump and a **localhost** scratch database. |
+| `BACKUP_VERIFY_MIN_TABLES`, `BACKUP_VERIFY_MIN_USERS`, `BACKUP_VERIFY_STRICT` | `scripts/verify-backup.js` | Thresholds (defaults 5 and 0); `STRICT=true` fails on any `pg_restore` error. |
+| `DOTENV_CONFIG_QUIET` | `db/migrate-all.js` | Silences dotenv. |
+| `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `E2E_MESSAGING_PASSWORD` | `db/seed-e2e*.js`, Playwright specs | Test accounts; CI generates one-off passwords. |
+| `E2E_BACKEND_URL`, `E2E_FRONTEND_URL`, `E2E_SKIP_BACKEND`, `E2E_SKIP_FRONTEND`, `E2E_CHROME_PATH` | `frontend-next/playwright.config.ts`, `e2e/` | Targets and browser for Playwright (local only, `e2e/target-guard.ts`). |
+| `E2E_ALLOW_API_MOCKS` | `frontend-next/proxy.ts` | `1` lets E2E tests mock the API with a cookie; never set on Vercel. |
+| `SMOKE_ADMIN_TOKEN` | `scripts/smoke-test.js` | Admin token to see admin-only `/health` fields. |
+| `LOG_BASE_COMMIT` | `scripts/generate-task-report.cjs` | First commit for the implementation log. |
+| `PROMO_CHROMIUM` | `frontend-next/scripts/promo/render.mjs` | Chromium binary for promo renders. |
+
+### Set by the platform (do not set)
+
+The code also reads values the platforms inject, kept out of the tables on
+purpose (allow-list in `scripts/check-env-reference.cjs`): `RENDER_GIT_COMMIT`
+(Render; Sentry release), `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` and
+`NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` (Vercel), `NEXT_RUNTIME` (Next.js) and
+`CI` (GitHub Actions).
+
+---
+
+## GitHub Actions secrets
+
+Set at GitHub → `sentflix01/empire-x` → Settings → Secrets and variables →
+Actions. Workflows that are missing optional secrets skip that step with a
+warning.
+
+| Secret | Value | Used by | Notes |
 |---|---|---|---|
-| `DATABASE_URL` | Supabase pooler URL (port 6543) | ✅ Yes | Used by CI to run migrations. Same as Render `DATABASE_URL`. |
-| `RENDER_DEPLOY_HOOK_URL` | `https://api.render.com/deploy/srv-...?key=...` | ✅ Yes | Triggers Render deploy after migrations. Get from Render → service → Settings → Deploy Hook. |
-| `VERCEL_TOKEN` | Vercel personal access token | ✅ Yes | Used by `vercel` CLI in CI to deploy frontend. |
-| `BACKEND_URL` | `https://nodbusiness-backend-9psf.onrender.com` | ✅ Yes | Used by health check job in deploy workflow. |
-| `FRONTEND_URL` | `https://nodbusiness.vercel.app` | ✅ Yes | Used by health check job in deploy workflow. |
+| `DATABASE_URL` | Supabase **session pooler**, port **5432** (see [Database](#database)) | `deploy.yml` (migrations), `supabase-keepalive.yml`, `db-migrate-to-supabase.yml` | Not the 6543 transaction pooler: migrations hold a session advisory lock (audit NB-016). |
+| `DEMO_DATABASE_URL` | demo session pooler URL | `deploy.yml` | Optional; unset skips demo migrations. |
+| `RENDER_DEPLOY_HOOK_URL` | `https://api.render.com/deploy/srv-...?key=...` | `deploy.yml` | Render → service → Settings → Deploy Hook. |
+| `VERCEL_TOKEN` | Vercel access token | `deploy.yml` | |
+| `BACKEND_URL` | Render URL | `deploy.yml`, `scheduled-jobs.yml` | Health check and job calls. |
+| `FRONTEND_URL` | Vercel URL | `deploy.yml` | Health check. |
+| `JOBS_SECRET` | same as backend | `scheduled-jobs.yml` | |
+| `TELEGRAM_BOT_TOKEN` | bot token | `deploy.yml`, `restore-drill.yml`, `storage-backup.yml` | Optional failure alerts. |
+| `TELEGRAM_CHAT_ID` | numeric | same | Optional; GitHub only (the backend stores chat IDs per user). |
+| `BACKUP_R2_BUCKET_NAME` | private backup bucket | `restore-drill.yml`, `storage-backup.yml` | |
+| `BACKUP_R2_ACCOUNT_ID` | Cloudflare account ID | same | Falls back to `R2_ACCOUNT_ID`. |
+| `BACKUP_R2_ACCESS_KEY_ID` | R2 key | same | Falls back to `R2_ACCESS_KEY_ID`. Read-only is enough for the drill; the storage backup needs write. |
+| `BACKUP_R2_SECRET_ACCESS_KEY` | R2 secret | same | Falls back to `R2_SECRET_ACCESS_KEY`. |
+| `R2_ACCOUNT_ID` | Cloudflare account ID | same | Fallback only. |
+| `R2_ACCESS_KEY_ID` | R2 key | same | Fallback only. |
+| `R2_SECRET_ACCESS_KEY` | R2 secret | same | Fallback only. |
+| `SUPABASE_URL` | `https://REF.supabase.co` | `storage-backup.yml` | Storage backup source. |
+| `SUPABASE_STORAGE_KEY` | `sb_secret_...` | `storage-backup.yml` | Server-only key (same as Render). |
+| `SUPABASE_BUCKET` | `uploads` | `storage-backup.yml` | |
+| `PRIVATE_SUPABASE_BUCKET` | `private-documents` | `storage-backup.yml` | |
+| `RECEIPTS_SUPABASE_BUCKET` | `payment-receipts` | `storage-backup.yml` | Optional. |
 
 ---
 
-## Local Development (.env)
-
-Copy `backend/.env.example` to `backend/.env` and fill in:
+## Local development
 
 ```bash
-# Minimum required for local dev
-NODE_ENV=development
-PORT=3001
-DATABASE_URL=postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require
-JWT_SECRET=any-long-random-string-for-local-dev-only
-FRONTEND_URL=http://localhost:3002
-
-# Keep TLS certificate verification enabled when connecting to hosted services.
+cp backend/.env.example backend/.env                 # then fill DATABASE_URL, JWT_SECRET
+cp frontend-next/.env.example frontend-next/.env.local
 ```
 
-For the frontend, copy `frontend-next/.env.local.example` to `frontend-next/.env.local`:
+Minimum backend values: `NODE_ENV=development`, `PORT=3001`, a local
+`DATABASE_URL`, any long `JWT_SECRET`, `FRONTEND_URL=http://localhost:3002`.
+With no email provider the OTP is printed to the backend terminal.
 
-```bash
-NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=<project-number>-...apps.googleusercontent.com
-NEXT_PUBLIC_APP_URL=http://localhost:3002
-```
+## Security notes
 
----
+- Never put `STRIPE_SECRET_KEY`, `JWT_SECRET`, `SUPABASE_STORAGE_KEY` or `API_PROXY_SECRET` in a `NEXT_PUBLIC_*` variable: those are public.
+- `SUPABASE_STORAGE_KEY` bypasses row-level security; server-side only.
+- Google OAuth: list each exact frontend origin under Authorized JavaScript origins and `<origin>/auth/google/callback` under Authorized redirect URIs. `401 invalid_client` means the client ID itself is wrong or deleted.
+- Rotating `JWT_SECRET` signs every user out.
 
-## Environment Variable Priority
+## Removed: variables no code reads
 
-For feature flags, priority order is:
-1. Env var (`FF_FLAG_NAME=true`) — highest, overrides everything
-2. Redis key (`ff:flag_name`) — real-time admin updates without redeploy
-3. Hardcoded defaults in `lib/featureFlags.ts` — lowest
-
----
-
-## Security Notes
-
-- `JWT_SECRET` must be at least 64 random bytes (128 hex chars). A guessable secret breaks all authentication.
-- `SUPABASE_STORAGE_KEY` must be a server-only Secret API key (`sb_secret_...`) or legacy `service_role` key, never the publishable/anon key. Secret API keys bypass RLS and must never be exposed to browsers.
-- Never put `STRIPE_SECRET_KEY`, `JWT_SECRET`, or `SUPABASE_STORAGE_KEY` in `NEXT_PUBLIC_*` variables — those are baked into the public JavaScript bundle.
-- `GOOGLE_CLIENT_SECRET` is NOT used by this backend. The backend verifies Google ID tokens using only the Client ID.
-- Configure the OAuth Web client with each exact frontend origin under **Authorized JavaScript origins** and each callback URL (`<origin>/auth/google/callback`) under **Authorized redirect URIs**. A Google `401 invalid_client` / “OAuth client was not found” means the submitted client ID is not an active OAuth client; origins alone cannot repair a missing or deleted client.
-- Local `.env.local` and Vercel's `NEXT_PUBLIC_GOOGLE_CLIENT_ID` must use the same active client ID as the backend's `GOOGLE_CLIENT_ID`. Restart the local Next.js server or rebuild/redeploy Vercel after changing the frontend value.
-- Rotating `JWT_SECRET` instantly invalidates ALL active sessions for all users.
-
----
-
-## Removed: variables no code reads (2026-12-05)
-
-These were documented earlier but nothing in `backend/`, `frontend-next/` or the
-workflows reads them, so setting them has no effect. Remove them from Render and
-Vercel if present: `DB_POOL_MIN`, `GOOGLE_CLIENT_SECRET`, `UPSTASH_REDIS_REST_URL`,
-`UPSTASH_REDIS_REST_TOKEN`, `STORAGE_SUPABASE_URL`, `COMMISSION_RATE`,
-`VAPID_EMAIL` (the code reads `VAPID_SUBJECT`),
+Nothing reads these; remove them from Render, Vercel and local files if
+present: `DB_POOL_MIN`, `GOOGLE_CLIENT_SECRET`, `JWT_EXPIRES_IN`,
+`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `STORAGE_SUPABASE_URL`,
+`COMMISSION_RATE`, `VAPID_EMAIL` (use `VAPID_SUBJECT`),
+`STRIPE_MEWACHO_WEBHOOK_SECRET`, `STRIPE_TEST_MEWACHO_WEBHOOK_SECRET`,
+`STRIPE_PRICE_PREMIUM_MONTHLY`, `STRIPE_PRICE_PRO_MONTHLY`,
 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_APP_VERSION`,
-`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (CI sets a placeholder; no code reads it) and
+`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_FF_CHAPA_PAYMENTS`,
 `NEXT_PUBLIC_CHAPA_PUBLIC_KEY`.
+
+Old GitHub secrets from earlier stacks, safe to delete: `COOLIFY_WEBHOOK_URL`,
+`COOLIFY_TOKEN`, `SUPABASE_DATABASE_URL` (now `DATABASE_URL`),
+`SOURCE_DATABASE_URL`.
