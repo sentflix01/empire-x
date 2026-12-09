@@ -43,7 +43,7 @@
 | Business subscription, ETB (prepaid) | Chapa | `backend/routes/subscriptionsEtb.ts`, `backend/lib/subscriptionPayments.ts`, `backend/lib/chapaClient.ts` | ✅ Live |
 | Business subscription, USD (businesses outside Ethiopia) | Stripe | `backend/routes/subscriptions.ts`, `backend/lib/subscriptionPlans.ts` | ✅ Live |
 | Customer order | None: buyer pays the seller directly; seller confirms | `backend/routes/directOrders.ts` | ✅ Live |
-| Customer order checkout through Stripe / Chapa | Stripe, Chapa | `backend/routes/orders.ts:336, 684` | ⛔ Retired (410) |
+| Customer order checkout through Stripe / Chapa | Stripe, Chapa | `backend/routes/orders.ts` (`/checkout/session`, `/checkout/chapa`) | ⛔ Retired (410) |
 | Wallet top-up, debit, refund | Stripe, Chapa | `backend/routes/wallet.ts` | ⛔ Retired (410); only withdrawal of an existing balance remains |
 | Cash on delivery as a platform payment method | — | — | ⛔ Replaced by direct orders (the seller may still accept cash) |
 
@@ -88,7 +88,7 @@ same secret hash as `CHAPA_WEBHOOK_SECRET`.
 | `GET /api/subscriptions/my` | Caller's current subscription |
 | `POST /api/subscriptions/create` | Stripe Checkout Session for an upgrade |
 | `POST /api/subscriptions/cancel` | Cancel at period end |
-| `POST /api/subscriptions/webhook` | Stripe subscription webhook (raw body); events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_failed`; idempotent through `webhook_events` |
+| `POST /api/subscriptions/webhook` | Stripe subscription webhook (raw body); events `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` (renewals: without it renewed periods are not extended), `invoice.payment_failed`; idempotent through `webhook_events`. Register all five; the authoritative list is [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md) |
 
 Environment: `STRIPE_SECRET_KEY`, `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`, and the
 plan price IDs read in `backend/lib/subscriptionPlans.ts`.
@@ -261,10 +261,9 @@ Frontend → POST /api/orders/checkout/chapa
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/orders/checkout/chapa` | Initialize Chapa checkout for a product (auth required) |
-| `GET /api/orders/chapa/verify/:tx_ref` | Server-to-server verification callback (Chapa `callback_url`). Calls Chapa's verify API, then flips the order `pending → paid` exactly once. |
-| `GET /api/orders/chapa/status/:tx_ref` | Read-only order status lookup (DB-only, no upstream Chapa calls). Frontend polls this while the Chapa window is open. |
-| `GET /api/orders/chapa/sandbox` | Local sandbox simulation page. **Dev/test only — returns 404 outside sandbox mode or in production.** |
+| `POST /api/orders/checkout/chapa` | **Retired: 410** (decision 2026-10-16). The handler and its inline Chapa client were removed (audit NB-046). |
+| `GET /api/orders/chapa/verify/:tx_ref` | Server-to-server verification callback (Chapa `callback_url`) for orders started before the retirement. Verifies through `lib/chapaClient.ts`, then flips the order `pending → paid` exactly once. |
+| `GET /api/orders/chapa/status/:tx_ref` | Read-only order status lookup (DB-only, no upstream Chapa calls). |
 | `GET /api/wallet/topup/chapa/verify/:tx_ref` | Wallet top-up verification (same pull model, transactional claim) |
 | `GET /api/wallet/topup/chapa/sandbox` | Wallet sandbox page (same restrictions) |
 
@@ -302,6 +301,18 @@ webhook registration exists or is needed:
 callback_url = `${API_URL}/api/orders/chapa/verify/${tx_ref}`
 return_url   = `${FRONTEND_URL}/orders/success?tx_ref=${tx_ref}&provider=chapa`
 ```
+
+#### Timeouts and retries (audit NB-046)
+
+Every Chapa call goes through `backend/lib/chapaClient.ts` and gives up after 10 s
+(`AbortSignal.timeout`), so a slow Chapa cannot hold request handlers or pool clients.
+
+- **Verify** is a read, so it is retried **once** after 500 ms on a timeout, network error,
+  `429` or `5xx`. If the retry fails too, the call throws (or reports the payment unpaid) and the
+  payment stays pending; the next callback, webhook or the return page verifies again.
+- **Initialize** is **never** retried: a timed-out initialize may still have created the
+  transaction at Chapa. The attempt is marked failed and the owner starts a new one with a new
+  `tx_ref`.
 
 #### Concurrency & amount safety
 

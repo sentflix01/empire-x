@@ -2,38 +2,15 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
-Platform administration: dashboard stats aggregation, user ban/unban + role changes (evicts auth cache), verification review approvals, revenue stats, content takedown tools. requireAdmin everywhere.
+Platform administration: dashboard stats aggregation, user ban/unban + role changes (evicts auth cache), verification review approvals, revenue stats, content takedown tools. requireAdmin everywhere. Every state change writes `audit_logs` (`user.ban`, `user.unban`, `user.role_change`, `user.delete`, `verification.grant`/`revoke`, `post.remove`, `product.remove`, business deletion review). Removing a post or product hides it and keeps it (reason required). Deleting a user anonymizes the account like `DELETE /api/auth/me`, so the other party's orders stay. Report moderation is in `routes/moderation.ts`.
 
 ## 3. What does it do?
 
-
-### Endpoints (19)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/admin/stats` | admin | 25 |
-| `GET` | `/api/admin/users` | admin | 53 |
-| `PUT` | `/api/admin/users/:id/role` | admin | 86 |
-| `DELETE` | `/api/admin/users/:id` | admin | 107 |
-| `POST` | `/api/admin/users/:id/ban` | admin | 135 |
-| `POST` | `/api/admin/users/:id/unban` | admin | 161 |
-| `GET` | `/api/admin/verifications` | admin | 174 |
-| `POST` | `/api/admin/verifications/:userId` | admin | 189 |
-| `DELETE` | `/api/admin/verifications/:userId` | admin | 208 |
-| `GET` | `/api/admin/posts` | admin | 220 |
-| `DELETE` | `/api/admin/posts/:id` | admin | 234 |
-| `GET` | `/api/admin/products` | admin | 247 |
-| `DELETE` | `/api/admin/products/:id` | admin | 261 |
-| `GET` | `/api/admin/orders` | admin | 267 |
-| `GET` | `/api/admin/reports` | admin | 282 |
-| `PUT` | `/api/admin/reports/:id` | admin | 291 |
-| `PUT` | `/api/admin/users/:id/verify` | admin | 299 |
-| `GET` | `/api/admin/stats/revenue` | admin | 307 |
-| `GET` | `/api/admin/audit-logs` | admin | 327 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `admin` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

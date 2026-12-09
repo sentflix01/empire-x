@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** November 27, 2026
+> **Last updated:** 2026-12-09
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -52,6 +52,8 @@ Push to main branch
 | `BACKEND_URL` | `deploy.yml` healthcheck job | `https://<backend-host>` (the Render service URL) |
 | `FRONTEND_URL` | `deploy.yml` healthcheck job | `https://<frontend-host>` (the Vercel production URL) |
 | `JOBS_SECRET` | `scheduled-jobs.yml` | Same 32+ character value as `JOBS_SECRET` on the backend |
+| `BACKUP_R2_BUCKET_NAME`, `BACKUP_R2_ACCOUNT_ID`, `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` (or the `R2_*` uploads equivalents) | `restore-drill.yml` | Same values as on the backend; a read-only token for the backup bucket is enough. Missing → the drill is skipped with a warning |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `deploy.yml` healthcheck, `restore-drill.yml` | Optional failure alerts |
 
 Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 
@@ -64,7 +66,7 @@ Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 **Jobs:**
 
 ### 1. check-skip
-Skips CI if commit message contains `[skip ci]` or author is `nodbusiness-docs-bot`.
+Skips CI if the head commit message contains `[skip ci]` or `[ci skip]` (GitHub also honours these natively). There is no skip by commit author: an author name can be forged, and a skipped run concludes "success", which would let `deploy.yml` deploy untested code (audit NB-063).
 
 ### 2. backend (timeout: 15 min)
 Runs against a local PostgreSQL 16 container.
@@ -112,13 +114,23 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 - Guided tours count as seen in every test browser (`e2e/tours-seen.ts`), so the specs do not depend on the tour default (F-031)
 - Make it a required check for `main` in the repository's branch protection settings
 
+### 5b. docs-links — Markdown link check (report-only, audit NB-156)
+- `node scripts/check-md-links.mjs` (also `npm run docs:links` at the repo root): every tracked `.md` file, offline, no dependencies, under a second
+- Relative links, images and `#anchors` (GitHub slug rules) must resolve; external URLs are never fetched and never fail it; links in code are ignored
+- Generated files (`API_REFERENCE.md`, the local `DOCS_FRESHNESS.md` report) only warn: fix the generator
+- `continue-on-error` for now, so broken links show as PR annotations without blocking; making it blocking is a Proposed decision (DECISIONS.md, 2026-12-09)
+
 ### 6. secrets — gitleaks (blocking, audit F-024)
 - gitleaks 8.29.1, downloaded and checked against its published sha256, scans only the commits a pull request or push adds (`--log-opts`), so old placeholders in history do not fail it
 - Blocking since its first runs on PR #178 came back clean; a verified false positive goes in `.gitleaks.toml` with a reason (one so far: the SQL text `password_hash=EXCLUDED.password_hash`)
 - Also turn on **GitHub secret scanning and push protection** (repository Settings → Code security)
 
+### 7. docs-freshness — changed docs dated, generated API reference current (blocking, pull requests only)
+- `node scripts/docs-freshness.mjs --changed origin/<base>`: every `docs/**/*.md` the pull request adds or changes needs a `Last reviewed:` (or `Last updated:`) date from the last 31 days; generated pages and the frozen notes in `docs/Production/` (except its README) are skipped
+- Generated API reference (added 2026-12-09, audit NB-143): runs `node backend/scripts/generate-api-docs.js` and fails when `docs/backend/API_REFERENCE.md` or `docs/backend/openapi.json` differ from what is committed (the `Generated:` date line is ignored). Fix: `npm run docs:api` in `backend/` and commit the result in the same pull request
+
 ### Workflow hardening (audit F-022)
-- Every workflow sets `permissions: contents: read` at the top; only `docs-sync.yml` has `contents: write` (it pushes the docs branch)
+- Every workflow sets `permissions: contents: read` at the top
 - Actions are pinned to full commit SHAs with the release in a comment (`actions/checkout@<sha> # v7.0.1`); Dependabot's `github-actions` entry keeps the pins current
 
 ---
@@ -137,7 +149,7 @@ Detects whether `frontend-next/` changed since the last commit whose frontend ac
 
 ### 3. migrate
 Runs `node db/migrate-all.js` against the production Supabase database.
-- Uses `secrets.DATABASE_URL` (pooler URL, port 6543)
+- Uses `secrets.DATABASE_URL`: the Supabase **session pooler, port 5432** — not the 6543 transaction pooler the app uses ([ENVIRONMENT_VARIABLES.md § Database](../operations/ENVIRONMENT_VARIABLES.md#database), audit NB-016)
 - Verifies the database connection first; missing credentials or a failed connection blocks deployment
 - Idempotent — safe to run on every deploy
 - Then migrates the Demo database with `db/migrate-demo.js` when `secrets.DEMO_DATABASE_URL` is set (skipped with a notice otherwise). The script refuses to run if the Demo URL points at the Real database. A Demo migration failure blocks the deploy, because the new backend runs the same SQL against Demo.
@@ -152,7 +164,7 @@ Runs only after CI and database migrations succeed, then fires the Render deploy
 
 ### 5. deploy-frontend
 Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.
-- Installs Vercel CLI: `npm install -g vercel`
+- Installs the pinned Vercel CLI from `.github/tools/vercel-cli` (`npm ci` against its lockfile; Dependabot bumps the version) — never an unpinned `npm install -g vercel` (audit NB-064)
 - Links the `frontend-next/` source directory to the existing `nodbusiness` Vercel project
 - `vercel pull --yes --environment=production --token=...`
 - `vercel build --prod --token=...`
@@ -183,19 +195,48 @@ File: `.github/workflows/supabase-keepalive.yml`
 
 Runs every 5 days (`0 8 */5 * *`) and on manual dispatch. Pings Supabase with `SELECT 1` to prevent the free tier project from pausing due to inactivity (Supabase pauses free projects after 1 week of no queries).
 
-### Nodbusiness Docs Sync
-File: `.github/workflows/docs-sync.yml`
-
-Runs after every completed "Nodbusiness CI" run on `main` (`workflow_run`). Regenerates the
-generated docs (API reference, docs freshness report) and commits them when they changed.
+### Docs Sync (removed 2026-12-09)
+`docs-sync.yml`, which regenerated the per-commit implementation log (`docs/log-report/`) and the
+`docs/Production/` placeholder pages onto a `docs-sync` branch, was removed together with its
+scripts and those generated pages (`project-brain/DECISIONS.md`, entry 2026-12-09 "Generated
+documentation", option C). The API reference is checked in CI instead (§7 above); the remaining
+`docs/Production/` notes are frozen; the docs freshness report is local only
+(`npm run docs:freshness`).
 
 ### Scheduled Jobs
 File: `.github/workflows/scheduled-jobs.yml`
 
-Runs every 15 minutes (and on manual dispatch). Calls `POST /api/internal/jobs/:name` on the
-backend (direct-order expiry, subscription lifecycle and other jobs). Needs the `JOBS_SECRET`
+Runs every 15 minutes, plus a daily run at 01:23 UTC (and on manual dispatch, choosing the
+`frequent` or `daily` set). Calls `POST /api/internal/jobs/:name` on the backend: every 15
+minutes direct-order expiry, subscription lifecycle, cleanups, business deletions and alert
+checks; daily the database backup and showroom digests (job list:
+[API.md](../backend/API.md#post-apiinternaljobsname)). Each set has its own concurrency group.
+A `409` (the previous run still holds its lease) shows as a warning annotation, and fails the
+run once that job has been running for over an hour. Needs the `JOBS_SECRET`
 and `BACKEND_URL` secrets. Because the repository is private, each run counts against the
 2,000 free Actions minutes per month (see COST_BREAKDOWN.md).
+
+### Weekly Restore Drill
+File: `.github/workflows/restore-drill.yml`
+
+Runs Mondays at 04:23 UTC and on manual dispatch. Downloads the newest R2 backup, fails if it
+is older than 48 hours, restores it into a Postgres 17 service container and runs
+`backend/scripts/verify-backup.js`. Skips with a warning when the backup secrets are missing.
+See docs/operations/BACKUPS.md (audit NB-066).
+
+### Onboarding path
+File: `.github/workflows/onboarding.yml`
+
+Runs [ONBOARDING.md](../ONBOARDING.md) on a clean runner so the setup guide cannot rot (audit
+NB-075, NB-076, NB-165, NB-175). Two jobs: `local-postgres` runs `scripts/onboarding-check.sh`
+(role and database → env templates → `npm run install:all` → migrate → `seed:e2e` → root
+`npm run dev` → seeded sign-in through the frontend's `/api` rewrite) against the runner's
+preinstalled PostgreSQL 16; `docker-compose` brings up `docker-compose.yml`, migrates, seeds and
+signs in the same way. Triggers: pull requests that touch a setup file (the guide, README,
+`docker-compose.yml`, `backend/Dockerfile`, package manifests and lockfiles, env templates,
+`backend/db/**`, the scripts), Mondays at 05:41 UTC, and manual dispatch. Path-filtered, so it
+is not a required check; the Docker job is also `continue-on-error`, because a Docker Hub
+pull limit can fail it without a real defect. About 10 runner minutes per run.
 
 ### E2E Messaging
 File: `.github/workflows/e2e-messaging.yml`

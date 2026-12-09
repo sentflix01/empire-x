@@ -41,6 +41,15 @@ updates:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
+  # Vercel CLI pinned for deploy.yml (audit NB-064). Kept in its own
+  # lockfile so the production deploy job never installs an unpinned CLI.
+  - package-ecosystem: npm
+    directory: /.github/tools/vercel-cli
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+
   # GitHub Actions versions (checkout/setup-node/etc.)
   - package-ecosystem: github-actions
     directory: /

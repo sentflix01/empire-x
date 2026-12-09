@@ -64,4 +64,4 @@ The app intentionally uses local/system font fallbacks in `app/globals.css` so b
 
 ## Deploy
 
-Deploy this folder (`frontend-next`) to **Vercel**. Connect your GitHub repo in the Vercel dashboard, set the root directory to `frontend-next`. Set `NEXT_PUBLIC_API_BASE_URL` to your Render backend URL (e.g. `https://nodbusiness-backend-9psf.onrender.com`) and `NEXT_PUBLIC_APP_URL` to your Vercel domain. Vercel deploys automatically on every push to `main`. See `DEPLOYMENT_VARIABLES.md` for the full environment variable list.
+Deploy this folder (`frontend-next`) to **Vercel**. Connect your GitHub repo in the Vercel dashboard, set the root directory to `frontend-next`. Set `NEXT_PUBLIC_API_BASE_URL` to your Render backend URL (e.g. `https://nodbusiness-backend-9psf.onrender.com`) and `NEXT_PUBLIC_APP_URL` to your Vercel domain. Production deploys run from GitHub Actions (`deploy.yml`) after CI passes on `main`; there is no Vercel auto-deploy. See [`docs/operations/DEPLOYMENT.md`](../docs/operations/DEPLOYMENT.md) for the procedure and [`docs/operations/ENVIRONMENT_VARIABLES.md`](../docs/operations/ENVIRONMENT_VARIABLES.md) for every variable.

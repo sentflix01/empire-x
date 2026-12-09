@@ -18,6 +18,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import AuthLayout from "@/components/AuthLayout";
 import { describeGoogleOAuthError, renderGoogleSignInButton } from "@/lib/googleAuth";
 import MfaChallenge from "@/components/auth/MfaChallenge";
+import GoogleSignupCompletion from "@/components/auth/GoogleSignupCompletion";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useAuth } from '@/lib/AuthContext';
 import { safeReturnPath } from '@/lib/safeReturnPath';
@@ -51,13 +52,23 @@ function Login() {
   const emailRef = useRef<HTMLInputElement | null>(null);
   // Set when two-factor sign-in is on: the second step replaces the form (F-017).
   const [mfaToken, setMfaToken] = useState<string | null>(null);
+  // A Google account with no Nodbusiness account: date of birth and Terms first (decision 2026-12-09).
+  const [googleSignup, setGoogleSignup] = useState<{ token: string; email?: string } | null>(null);
 
   const continueAfterLogin = useCallback(async (result: {
     onboarding_mode?: 'demo' | 'real' | null;
     is_demo?: boolean;
     mfa_required?: boolean;
     mfa_token?: string;
+    signup_required?: boolean;
+    signup_token?: string;
+    email?: string;
   }) => {
+    if (result.signup_required && result.signup_token) {
+      setError('');
+      setGoogleSignup({ token: result.signup_token, email: result.email });
+      return;
+    }
     if (result.mfa_required && result.mfa_token) {
       setPassword('');
       setError('');
@@ -186,6 +197,19 @@ function Login() {
     });
   };
 
+  if (googleSignup) {
+    return (
+      <AuthLayout title={t('auth.registerTitle', 'Create account')} subtitle={t('age.googleSubtitle', 'You signed in with Google. Nodbusiness has no account for it yet.')}>
+        <GoogleSignupCompletion
+          signupToken={googleSignup.token}
+          email={googleSignup.email}
+          onSignedIn={() => continueAfterLogin({})}
+          onRestart={(message) => { setGoogleSignup(null); setGoogleReady(false); setError(message); }}
+        />
+      </AuthLayout>
+    );
+  }
+
   if (mfaToken) {
     return (
       <AuthLayout title={t('auth.mfaTitle', 'Two-factor sign-in')} subtitle={t('auth.mfaSubtitle', "One more step to confirm it's you")}>
@@ -202,6 +226,12 @@ function Login() {
     <>
       {info && <div role="status" className="mb-4 rounded-lg bg-primary-subtle px-3 py-2.5 text-sm text-primary-subtle-foreground">{info}</div>}
       {error && <div id="login-error" role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</div>}
+      {/* A suspended account can still appeal, signed out (NB-012). */}
+      {/suspended/i.test(error) && (
+        <p className="-mt-2 mb-4 text-sm">
+          <Link href="/appeal" className="text-primary hover:underline">Think this is wrong? Appeal the decision</Link>
+        </p>
+      )}
     </>
   );
 

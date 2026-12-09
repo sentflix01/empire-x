@@ -1,8 +1,15 @@
 # Nodbusiness — Patent Filing Package (Draft)
 
-> Last reviewed: 2026-12-05
+> **Confidential: do not copy to the production clone.** This is business-confidential
+> material (investor, patent, people or finance). Do not share it outside the people who
+> need it, and leave the `docs/investor/`, `docs/patent/`, `docs/people/` and
+> `docs/finance/` folders out when the production repository is created.
+> Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
+> entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **Classification:** CONFIDENTIAL — ATTORNEY WORK PRODUCT
+> Last reviewed: 2026-12-09
+
+> **Classification:** CONFIDENTIAL — founder draft; not privileged (no attorney has prepared or reviewed it; audit NB-188)
 > **Version:** 1.0
 > **Prepared:** August 2026
 > **Status:** DRAFT — not attorney-reviewed, nothing filed (`docs/patent/filings/FILING_TRACKER.md`).
@@ -160,4 +167,4 @@ implementation or a fully enabling written description.
 
 ---
 
-*Confidential. Attorney Work Product. For Nodbusiness Technologies internal use only.*
+*Confidential founder draft, not privileged. For Nodbusiness Technologies internal use only.*

@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,14 +10,7 @@ Hashtag engine: extracts/syncs post hashtags into hashtags/post_hashtags, hashta
 
 ## 3. What does it do?
 
-
-### Endpoints (3)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/hashtags/trending` | public | 48 |
-| `GET` | `/api/hashtags/:name` | optional | 68 |
-| `GET` | `/api/hashtags/:name/posts` | optional | 92 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `hashtags` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

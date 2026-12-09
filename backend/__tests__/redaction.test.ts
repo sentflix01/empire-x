@@ -8,7 +8,7 @@ import logger from '../lib/logger';
 import httpLogger from '../middleware/httpLogger';
 import { captureError } from '../lib/errorCollector';
 import { redactUrl, redactPath, scrubSentryEvent, scrubSentryBreadcrumb, scrubSentrySpan, REDACTED } from '../lib/redact';
-import { sentryPrivacyOptions } from '../lib/sentry';
+import { sentryPrivacyOptions, sentryRelease } from '../lib/sentry';
 
 jest.mock('../db/pool', () => {
   const pool = { query: jest.fn() };
@@ -90,6 +90,28 @@ describe('Sentry scrubbing', () => {
     expect(scrubSentryBreadcrumb({ data: { to: `/order/${TOKEN}` } })).toEqual({ data: { to: `/order/${REDACTED}` } });
   });
 
+  it('removes query-string secrets from transaction spans and the trace context (NB-043)', () => {
+    const gemini = 'https://generativelanguage.googleapis.com/v1beta/models/m:generateContent?key=AIzaLEAKED';
+    const transaction = {
+      type: 'transaction',
+      transaction: 'POST /api/ai/chat',
+      contexts: { trace: { data: { 'url.full': gemini } } },
+      spans: [
+        {
+          op: 'http.client',
+          description: `POST ${gemini}`,
+          data: { url: gemini, 'http.url': gemini, 'url.full': gemini, 'http.query': 'key=AIzaLEAKED', 'url.query': '?key=AIzaLEAKED&alt=sse', 'http.method': 'POST' },
+        },
+        { op: 'db', description: 'SELECT 1', data: { 'db.system': 'postgresql' } },
+      ],
+    };
+    const out = JSON.stringify(scrubSentryEvent(transaction));
+    expect(out).not.toContain('AIzaLEAKED');
+    expect(transaction.spans[0].description).toBe(`POST https://generativelanguage.googleapis.com/v1beta/models/m:generateContent?key=${REDACTED}`);
+    expect(transaction.spans[0].data).toMatchObject({ 'http.query': `key=${REDACTED}`, 'url.query': `?key=${REDACTED}&alt=sse`, 'http.method': 'POST' });
+    expect(transaction.spans[1].description).toBe('SELECT 1');
+  });
+
   it('is wired into the Sentry options with default PII off', () => {
     expect(sentryPrivacyOptions.sendDefaultPii).toBe(false);
     expect(JSON.stringify(sentryPrivacyOptions.beforeSend({ transaction: `/order/${TOKEN}` }))).not.toContain(TOKEN);
@@ -111,5 +133,12 @@ describe('Sentry scrubbing', () => {
     expect(span.name).toBe(`GET /api/direct-orders/link/${REDACTED}`);
     expect(span.attributes['sentry.op']).toBe('http.server');
     expect(scrubSentrySpan({ attributes: { n: 1 } })).toEqual({ attributes: { n: 1 } });
+  });
+});
+
+describe('Sentry release (NB-196)', () => {
+  it('is the deployed commit on Render, else the package version', () => {
+    expect(sentryRelease({ RENDER_GIT_COMMIT: ' 0123abc4567def ' })).toBe('0123abc4567def');
+    expect(sentryRelease({})).toMatch(/^nodbusiness-backend@\d+\.\d+\.\d+/);
   });
 });

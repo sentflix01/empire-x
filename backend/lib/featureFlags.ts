@@ -62,6 +62,9 @@ const DEFAULT_FLAGS = {
   navigation_v2:         { enabled: true,  rollout: 100, description: 'Social | Business tabs at the top of the feed; sidebar top Home, Profile, Messages (Friends, Businesses, Marketplace under Discover); phone bottom bar More, Businesses, Friends, Marketplace, Settings. Off: the earlier navigation' },
   // Language picker in the top bar (DECISIONS 2026-11-26). Off hides it; English ⇄ Amharic stays in Settings.
   language_picker:       { enabled: true,  rollout: 100, description: 'Top-bar language picker: by country or by language, with flags, suggestions from location (with consent) or profile/browser. Only English and Amharic translate the app today. Off: hidden; the English ⇄ Amharic switch stays in Settings' },
+  // Business webhooks and API keys (DECISIONS 2026-12-09 App batch, decision 6; NB-003, NB-034).
+  // Nothing sends webhooks or accepts keys yet, so creating them is off until they are built.
+  business_integrations: { enabled: false, rollout: 0,   description: 'Business webhooks and API keys: create and update endpoints. Off: they answer 503 FEATURE_DISABLED; existing rows are kept and can still be listed and revoked' },
 } as const satisfies Record<string, FlagDefinition>;
 
 // ── In-process flag cache ─────────────────────────────────────────────────────

@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,15 +10,7 @@ Product reviews and star ratings: create/update with purchase-bias checks, per-p
 
 ## 3. What does it do?
 
-
-### Endpoints (4)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/reviews/` | optional | 17 |
-| `GET` | `/api/reviews/product/:productId` | optional | 43 |
-| `POST` | `/api/reviews/` | auth | 60 |
-| `DELETE` | `/api/reviews/:id` | auth | 104 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `reviews` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

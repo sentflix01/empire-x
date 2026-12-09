@@ -40,6 +40,7 @@ import { resolvePartnerAttribution } from './profilePartnerships';
 import { RECEIPT_MIME_TYPES, receiptUploadsAvailable, signedReceiptUrl, uploadReceipt } from '../lib/privateReceipts';
 import { resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
 import { ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
+import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE, deriveOrderLinkToken, guestKeyExpired } from '../lib/idempotencyKey';
 
 const router = Router();
 
@@ -413,9 +414,58 @@ router.post('/', guestLimiter, optionalAuth, async (req: Request, res: Response)
   if (!buyerEmail || !EMAIL_RE.test(buyerEmail)) { apiError.validationError(res, 'A valid email address is required'); return; }
   const deliveryAddress = body.delivery_address === undefined ? null : text(body.delivery_address, 2000);
   const notes = body.notes === undefined ? null : text(body.notes, 2000);
+  // Optional Idempotency-Key (audit NB-047; guests: DECISIONS 2026-12-09 App
+  // batch, decision 9): a retry gets the order the first request made. A
+  // signed-in buyer's key is scoped to them; a guest key (32+ characters) is
+  // scoped to guest orders, honoured for 24 hours, and must come with the
+  // same email, product and quantity.
+  const idempotency = readIdempotencyKey(req);
+  if (!idempotency.ok) { apiError.validationError(res, idempotency.error); return; }
+  const idempotencyKey = idempotency.key;
+  const guestKey = idempotency.scope === 'guest';
+  /**
+   * Answers with the order this key already made, if any. The private link of
+   * an order made with a key is derived from the key and the order id, so the
+   * replay returns it again; an order whose stored hash does not match (made
+   * before links were derived) answers access_token null, as before.
+   */
+  const replay = async (): Promise<boolean> => {
+    if (!idempotencyKey) return false;
+    const { rows } = guestKey
+      ? await pool.query(
+        `SELECT ${PUBLIC_ORDER_COLUMNS}, payment_provider, access_token_hash FROM orders WHERE buyer_id IS NULL AND idempotency_key=$1`,
+        [idempotencyKey],
+      )
+      : await pool.query(
+        `SELECT ${PUBLIC_ORDER_COLUMNS}, payment_provider, access_token_hash FROM orders WHERE buyer_id=$1 AND idempotency_key=$2`,
+        [req.user!.id, idempotencyKey],
+      );
+    const existing = rows[0] as Record<string, unknown> | undefined;
+    if (!existing) return false;
+    if (guestKey && guestKeyExpired(existing.created_at)) {
+      // Past the 24-hour window: free the key so this request makes a new order.
+      await pool.query(
+        `UPDATE orders SET idempotency_key=NULL WHERE id=$1 AND buyer_id IS NULL AND idempotency_key=$2`,
+        [existing.id, idempotencyKey],
+      );
+      return false;
+    }
+    if (!sameOrderRequest(existing, { productId, quantity, paymentProvider: 'direct', ...(guestKey ? { buyerEmail: buyerEmail! } : {}) })) {
+      apiError.validationError(res, KEY_REUSED_MESSAGE); return true;
+    }
+    const { payment_provider: _provider, access_token_hash: storedHash, ...existingOrder } = existing;
+    const derived = deriveOrderLinkToken(idempotencyKey, String(existing.id));
+    const token = storedHash === hashToken(derived) ? derived : null;
+    res.status(201).set('Idempotent-Replayed', 'true').json({
+      order: publicOrder(existingOrder), access_token: token, order_url: token ? orderUrl(token) : null,
+      ...(await sellerPaymentDetails(existingOrder.business_id as string | null)),
+    });
+    return true;
+  };
 
   let orderId: string | null = null;
   try {
+    if (await replay()) return;
     const { rows: products } = await pool.query(
       `SELECT p.id, p.seller_id, COALESCE(p.business_id, s.business_id) AS business_id, p.title, p.price, p.stock, p.status, p.currency
          FROM products p LEFT JOIN showrooms s ON s.id = p.showroom_id WHERE p.id=$1`,
@@ -447,22 +497,27 @@ router.post('/', guestLimiter, optionalAuth, async (req: Request, res: Response)
     try { partner = await resolvePartnerAttribution(body.partnership_code, String(product.id), req.user?.id ?? ''); }
     catch (err) { apiError.validationError(res, err instanceof Error ? err.message : 'Invalid partnership link'); return; }
 
-    const token = crypto.randomBytes(32).toString('base64url');
+    // With a key, the order id is chosen here so the link token can be derived
+    // from the key and the id (a replay recomputes it); otherwise it is random.
+    const newOrderId = crypto.randomUUID();
+    const token = idempotencyKey ? deriveOrderLinkToken(idempotencyKey, newOrderId) : crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();
     let order: Record<string, unknown>;
     try {
       await client.query('BEGIN');
       const { rows } = await client.query(
-        `INSERT INTO orders (product_id, seller_id, business_id, product_title, quantity, unit_price, total_price, currency,
+        `INSERT INTO orders (id, product_id, seller_id, business_id, product_title, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,
                              status, payment_provider, access_token_hash, payment_expires_at,
-                             profile_partnership_id, profile_owner_id, profile_commission_rate, profile_eligible_subtotal)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'awaiting_payment','direct',$15, NOW() + make_interval(days => $16),
-                 $17,$18,$19,$20)
+                             profile_partnership_id, profile_owner_id, profile_commission_rate, profile_eligible_subtotal,
+                             idempotency_key)
+         VALUES ($22,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'awaiting_payment','direct',$15, NOW() + make_interval(days => $16),
+                 $17,$18,$19,$20,$21)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [product.id, product.seller_id, businessId, product.title, quantity, unitPrice, totalPrice, product.currency ?? 'ETB',
           req.user?.id ?? null, buyerName, buyerPhone, buyerEmail, deliveryAddress, notes, hashToken(token), PAYMENT_WINDOW_DAYS,
-          partner?.partnershipId ?? null, partner?.profileOwnerId ?? null, partner?.rate ?? null, partner ? totalPrice : null],
+          partner?.partnershipId ?? null, partner?.profileOwnerId ?? null, partner?.rate ?? null, partner ? totalPrice : null,
+          idempotencyKey, newOrderId],
       );
       order = rows[0] as Record<string, unknown>;
       orderId = String(order.id);
@@ -470,6 +525,8 @@ router.post('/', guestLimiter, optionalAuth, async (req: Request, res: Response)
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK').catch(() => undefined);
+      // A concurrent request with the same key committed first: answer with its order.
+      if (isIdempotencyConflict(err) && await replay()) return;
       throw err;
     } finally {
       client.release();

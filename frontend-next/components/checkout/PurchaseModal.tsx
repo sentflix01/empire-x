@@ -14,7 +14,7 @@
  * content with transforms, which would otherwise trap this fixed overlay
  * inside the page column instead of covering the screen.
  */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useAccountPrefill } from "@/lib/useAccountPrefill";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -99,6 +99,19 @@ export function PaymentAccountList({ accounts }: { accounts: PaymentAccount[] })
   );
 }
 
+/**
+ * A random key for the Idempotency-Key header (A-Z a-z 0-9 . _ : -). Guests send
+ * it too, and the API needs at least 32 characters from a guest because the key
+ * is their only scope (DECISIONS 2026-12-09 App batch, decision 9): a UUID is 36,
+ * the fallback 64 hex characters.
+ */
+export function newIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export default function PurchaseModal({ item, seller, buyer, showroomId, businessId, initialQuantity, onClose, onPurchased, partnershipCode }: PurchaseModalProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<'details' | 'contact' | 'done'>('details');
@@ -108,7 +121,14 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const [processing, setProcessing] = useState(false);
   const [contact, setContact] = useState({ name: buyer?.full_name ?? '', phone: '', email: buyer?.email ?? '', address: '', notes: '' });
   useAccountPrefill(buyer, setContact);
-  const [placed, setPlaced] = useState<{ access_token: string; details: SellerDetails } | null>(null);
+  // A retried order (Idempotency-Key replay) gets the same private link back. access_token
+  // is null only for a replay of an order placed before links were derived from the key;
+  // the buyer then opens it from Orders.
+  const [placed, setPlaced] = useState<{ access_token: string | null; details: SellerDetails } | null>(null);
+  // One Idempotency-Key per checkout attempt: a resend of the same order (double tap,
+  // retry after a token refresh or a dropped connection) reuses it, so the API returns
+  // the first order instead of creating another. A changed order gets a new key.
+  const orderAttempt = useRef<{ signature: string; key: string } | null>(null);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -180,6 +200,8 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         onPurchased?.();
         return;
       }
+      const signature = `${item.id}:${quantity}`;
+      if (orderAttempt.current?.signature !== signature) orderAttempt.current = { signature, key: newIdempotencyKey() };
       const { data } = await client.post('/api/direct-orders', {
         product_id: item.id,
         quantity,
@@ -189,7 +211,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         delivery_address: contact.address.trim() || undefined,
         notes: contact.notes.trim() || undefined,
         partnership_code: partnershipCode,
-      });
+      }, { headers: { 'Idempotency-Key': orderAttempt.current.key } });
       setPlaced({ access_token: data.access_token, details: { business: data.business, payment_accounts: data.payment_accounts } });
       setStep('done');
       onPurchased?.();
@@ -359,7 +381,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
               <p className="text-sm"><MapPin className="inline w-4 h-4 mr-1" />{t('checkout.pickup', { address: placed.details.business.pickup_address })}</p>
             )}
             <p className="text-xs text-muted-foreground">{t('checkout.emailedOrder')}</p>
-            <Link href={`/order/${placed.access_token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('checkout.openOrder')}</Link>
+            <Link href={placed.access_token ? `/order/${placed.access_token}` : '/orders'} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('checkout.openOrder')}</Link>
           </>
         )}
       </div>

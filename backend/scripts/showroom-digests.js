@@ -5,7 +5,8 @@
  * nothing changed since the last digest, and email a compact health report
  * (score, grades, top findings, deep-link into the builder).
  *
- * Schedule: checked hourly, sent at most once per showroom per 7 days
+ * Schedule: daily from the scheduled-jobs workflow (job `showroom-digests`) and
+ * hourly in process as a fallback; sent at most once per showroom per 7 days
  * (throttle tracked via telemetry_events type='showroom_digest_sent').
  * Production-only unless DIGEST_SCHEDULE_ENABLED=true. Manual: npm run digests.
  */
@@ -92,6 +93,8 @@ async function runDigests() {
   let runDoctor, sendCustomEmail, recordEvent;
   try {
     ({ runDoctor }      = await import('../lib/showroomDoctor.js'));
+    // Keep the `.js` extension: compiled (node dist/) ESM import() needs it, and
+    // tsx maps it to utils/mailer.ts in dev now that the stale mailer.js twin is gone (NB-053).
     ({ sendCustomEmail } = await import('../utils/mailer.js'));
     ({ recordEvent }    = await import('../lib/telemetry.js'));
   } catch (importErr) {
@@ -128,9 +131,23 @@ async function runDigests() {
   return { sent, skipped };
 }
 
+function digestScheduleEnabled() {
+  return process.env.NODE_ENV === 'production' || process.env.DIGEST_SCHEDULE_ENABLED === 'true';
+}
+
+/**
+ * The `showroom-digests` scheduled job (routes/internalJobs.ts), called once a
+ * day by the scheduled-jobs workflow because the host sleeps (audit NB-035).
+ * runDigests keeps its per-showroom 7-day throttle, so daily calls send each
+ * owner at most one digest a week.
+ */
+async function runScheduledDigests() {
+  if (!digestScheduleEnabled()) return { skipped: 'disabled' };
+  return runDigests();
+}
+
 function startDigestSchedule() {
-  const enabled = process.env.NODE_ENV === 'production' || process.env.DIGEST_SCHEDULE_ENABLED === 'true';
-  if (!enabled) { logger.info('digest: schedule disabled (non-production)'); return; }
+  if (!digestScheduleEnabled()) { logger.info('digest: schedule disabled (non-production)'); return; }
   const tick = async () => {
     try { await runDigests(); }
     catch (err) { logger.warn({ err: err.message }, 'digest: run failed'); }
@@ -141,7 +158,7 @@ function startDigestSchedule() {
   logger.info('digest: weekly schedule active');
 }
 
-module.exports = { runDigests, startDigestSchedule, isDue, buildDigestHtml, isNeonQuotaError };
+module.exports = { runDigests, runScheduledDigests, startDigestSchedule, isDue, buildDigestHtml, isNeonQuotaError };
 
 if (require.main === module) {
   runDigests().then(() => process.exit(0)).catch(() => process.exit(1));

@@ -16,6 +16,7 @@
 import type { Application, RequestHandler, ErrorRequestHandler } from 'express';
 import logger from './logger';
 import { scrubSentryBreadcrumb, scrubSentryEvent, scrubSentrySpan } from './redact';
+import { appVersion } from './appVersion';
 
 let _sentryInitialized = false;
 
@@ -33,6 +34,17 @@ export const sentryPrivacyOptions = {
   beforeBreadcrumb: <T extends Record<string, unknown>>(crumb: T): T => scrubSentryBreadcrumb(crumb),
 };
 
+/**
+ * The Sentry release: the deployed commit (Render sets RENDER_GIT_COMMIT), so
+ * an error or regression points at one deploy (audit NB-196). Local and CI
+ * runs without it fall back to the package version.
+ */
+export function sentryRelease(env: NodeJS.ProcessEnv = process.env): string {
+  const commit = (env.RENDER_GIT_COMMIT ?? '').trim();
+  if (commit) return commit;
+  return `nodbusiness-backend@${appVersion()}`;
+}
+
 export function initSentryCore(): void {
   if (_sentryInitialized) return;
   if (!process.env.SENTRY_DSN) {
@@ -48,8 +60,7 @@ export function initSentryCore(): void {
     Sentry.init({
       dsn: process.env.SENTRY_DSN,
       environment: process.env.NODE_ENV ?? 'development',
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      release: `nodbusiness-backend@${(require('../package.json') as { version: string }).version}`,
+      release: sentryRelease(),
       tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.2 : 1.0,
       ignoreErrors: ['TokenExpiredError', 'JsonWebTokenError', 'NotFoundError'],
       ...sentryPrivacyOptions,
@@ -151,4 +162,4 @@ export function getSentryErrorHandler(): ErrorRequestHandler | null {
   }
 }
 
-module.exports = { initSentryCore, attachSentryToApp, getSentryErrorHandler, sentryPrivacyOptions, reportServerErrorResponses, captureServerError };
+module.exports = { initSentryCore, sentryRelease, attachSentryToApp, getSentryErrorHandler, sentryPrivacyOptions, reportServerErrorResponses, captureServerError };

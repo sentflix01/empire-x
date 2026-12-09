@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,16 +10,7 @@ Shopping cart: add/update/remove line items incl. variant selection, cart totals
 
 ## 3. What does it do?
 
-
-### Endpoints (5)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/cart/` | auth | 9 |
-| `POST` | `/api/cart/add` | auth | 21 |
-| `PUT` | `/api/cart/:itemId` | auth | 49 |
-| `DELETE` | `/api/cart/:itemId` | auth | 71 |
-| `DELETE` | `/api/cart/` | auth | 78 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `cart` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

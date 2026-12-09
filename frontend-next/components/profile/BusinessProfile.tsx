@@ -22,6 +22,7 @@ import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { formatAmount } from '@/lib/money';
 import { RatingSummary } from '@/components/ui/Stars';
 import BusinessReviews from '@/components/business/BusinessReviews';
+import ReportButton from '@/components/feed/ReportButton';
 
 
 /**
@@ -149,6 +150,9 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
                 <Button size="sm" className="rounded-full h-7 text-xs text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
                   <a href={contactHref}>{t('landing.contact')}</a>
                 </Button>
+                {/* The API has no business report target yet: the owner's account is reported, with the business named (NB-059). */}
+                <ReportButton targetType="user" targetId={profile.user_id} ownerId={profile.user_id} subject="business" iconOnly
+                  context={`Reported business: ${biz.business_name ?? ''} (business ${business?.id ?? 'none'})`} className="h-7 min-h-7 w-7 min-w-7" />
               </div>
             )}
           </div>

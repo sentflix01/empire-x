@@ -1,4 +1,11 @@
 # Nodbusiness — Competitive Patent Analysis
+
+> **Confidential: do not copy to the production clone.** This is business-confidential
+> material (investor, patent, people or finance). Do not share it outside the people who
+> need it, and leave the `docs/investor/`, `docs/patent/`, `docs/people/` and
+> `docs/finance/` folders out when the production repository is created.
+> Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
+> entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 ## What You Can Own vs. What Already Belongs to Competitors
 
 > **Classification:** STRICTLY CONFIDENTIAL — founder research, not legal advice. Not

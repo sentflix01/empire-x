@@ -83,8 +83,8 @@ export default function AccountSettings({ collapsed = false }: Props) {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-border/30">
             <span className="text-sm font-semibold">Account Settings</span>
-            <button onClick={() => { setOpen(false); setActiveSection(null); }} className="p-1 rounded-full hover:bg-secondary">
-              <X className="w-4 h-4 text-muted-foreground" />
+            <button onClick={() => { setOpen(false); setActiveSection(null); }} aria-label="Close account settings" className="p-1 rounded-full hover:bg-secondary">
+              <X className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
             </button>
           </div>
 
@@ -207,7 +207,7 @@ function ChangePasswordForm({ onBack, onDone }: { onBack: () => void; onDone: ()
   return (
     <div className="px-4 py-3 space-y-3">
       <div className="flex items-center gap-2 mb-1">
-        <button onClick={onBack} className="p-1 rounded-full hover:bg-secondary"><ChevronRight className="w-4 h-4 rotate-180 text-muted-foreground" /></button>
+        <button onClick={onBack} aria-label="Back" className="p-1 rounded-full hover:bg-secondary"><ChevronRight className="w-4 h-4 rotate-180 text-muted-foreground" aria-hidden="true" /></button>
         <span className="text-sm font-semibold">Change Password</span>
       </div>
       <div className="relative">
@@ -260,7 +260,7 @@ function ChangeNameForm({ currentName, onBack, onDone }: { currentName: string; 
   return (
     <div className="px-4 py-3 space-y-3">
       <div className="flex items-center gap-2 mb-1">
-        <button onClick={onBack} className="p-1 rounded-full hover:bg-secondary"><ChevronRight className="w-4 h-4 rotate-180 text-muted-foreground" /></button>
+        <button onClick={onBack} aria-label="Back" className="p-1 rounded-full hover:bg-secondary"><ChevronRight className="w-4 h-4 rotate-180 text-muted-foreground" aria-hidden="true" /></button>
         <span className="text-sm font-semibold">Change Display Name</span>
       </div>
       <input type="text" placeholder="Display name" value={name} onChange={e => setName(e.target.value)}

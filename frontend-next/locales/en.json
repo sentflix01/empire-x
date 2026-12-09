@@ -121,7 +121,9 @@
         "login": "Sign in",
         "register": "Create account",
         "feed": "Explore as guest",
-        "service-agreement": "Service agreement"
+        "service-agreement": "Service agreement",
+        "community-guidelines": "Community guidelines",
+        "service-agreement-refunds": "Refund policy"
       }
     },
     "tryDemoShort": "Try demo",
@@ -456,6 +458,7 @@
     "searchPlaceholder": "Search messages…",
     "closeSearch": "Close search",
     "photoPreview": "📷 Photo",
+    "photoUnavailable": "Photo unavailable",
     "chats": "Chats",
     "chat": "Chat",
     "newGroupOrChannel": "New group or channel",
@@ -518,6 +521,8 @@
     },
     "room": {
       "reason": {
+        "child_safety": "Child sexual abuse or exploitation",
+        "underage": "This person may be under 18",
         "spam": "Spam or scam",
         "harassment": "Harassment or hate",
         "inappropriate": "Inappropriate content",
@@ -952,7 +957,8 @@
     "target": "Target:",
     "removeAlert": "Price alert removed",
     "removeAlertFailed": "Failed to remove alert",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "removeAlertFor": "Remove price alert for {{title}}"
   },
   "search": {
     "title": "Search",
@@ -1086,7 +1092,8 @@
     "apply": "Apply Coupon",
     "applyCoupon": "Apply",
     "invalidCoupon": "Invalid coupon code",
-    "couponApplied": "Coupon applied!"
+    "couponApplied": "Coupon applied!",
+    "deleteCoupon": "Delete coupon {{code}}"
   },
   "nearby": {
     "title": "Nearby",
@@ -1275,7 +1282,8 @@
     "samplesReady": "{{count}} samples ready",
     "samplesReady_one": "{{count}} sample ready",
     "samplesReady_other": "{{count}} samples ready",
-    "selected": "Selected"
+    "selected": "Selected",
+    "clearSearch": "Clear search"
   },
   "promo": {
     "play": "Play animation",
@@ -1548,7 +1556,8 @@
     "unreadMessages": "unread messages",
     "items": "items",
     "socialFeed": "Social Feed",
-    "businessFeed": "Business Feed"
+    "businessFeed": "Business Feed",
+    "closeSearch": "Close search"
   },
   "postMenu": {
     "policyEveryone": "Everyone",
@@ -1614,9 +1623,21 @@
     "titlePost": "Report post",
     "titleComment": "Report comment",
     "titleUser": "Report person",
+    "titleProduct": "Report product",
+    "titleReview": "Report review",
+    "titleBusiness": "Report business",
+    "titleSite": "Report website",
+    "button": "Report",
+    "buttonProduct": "Report this product",
+    "buttonReview": "Report this review",
+    "buttonBusiness": "Report this business",
+    "buttonSite": "Report this website",
     "why": "Why are you reporting it?",
     "reason": "Reason",
     "reasons": {
+      "child_safety": "Child sexual abuse or exploitation",
+      "underage": "This person may be under 18",
+      "self_harm": "Suicide or self-harm",
       "spam": "Spam",
       "scam": "Scam or fraud",
       "fake_business": "Fake business or pretending to be someone",
@@ -1625,10 +1646,12 @@
       "violence": "Violence or dangerous acts",
       "other": "Something else"
     },
+    "childSafetyNote": "We hide it right away while our team checks it. Please don't download, screenshot or share it with anyone.",
     "detailsPlaceholder": "Anything else we should know? (optional)",
     "details": "More details",
     "sending": "Sending…",
-    "send": "Send report"
+    "send": "Send report",
+    "guidelinesLink": "Read the Community Guidelines"
   },
   "editPost": {
     "chooseImage": "Choose an image file.",
@@ -2545,6 +2568,7 @@
     "notConfigured": "Checkout is not configured for {{currency}} on this plan yet.",
     "enterprise": "Enterprise",
     "enterpriseText": "Custom pricing in ETB or USD, with tailored plan and service terms.",
+    "comingSoon": "Coming soon, not included yet",
     "contact": "Contact Nodbusiness"
   },
   "billingHistory": {
@@ -2724,5 +2748,39 @@
   "closingNotice": {
     "title": "Closing on {{date}}",
     "label": "Business closing notice"
+  },
+  "age": {
+    "dobLabel": "Date of birth",
+    "dobHint": "Gregorian calendar (GC). We keep only the year.",
+    "day": "Day",
+    "dayPlaceholder": "Day",
+    "month": "Month",
+    "monthPlaceholder": "Month",
+    "year": "Year",
+    "yearPlaceholder": "Year",
+    "dobRequired": "Choose your day, month and year of birth.",
+    "dobInvalid": "That date does not exist. Check the day and month.",
+    "saving": "Checking…",
+    "underAge": "Sorry, you need to be 18 or older to use Nodbusiness.",
+    "noAccountCreated": "No account was created and your date of birth was not saved.",
+    "backHome": "Back to the home page",
+    "googleTitle": "One more step",
+    "googleIntro": "Finish creating your account.",
+    "confirmFailed": "We could not save that. Please try again.",
+    "confirmTitle": "Confirm your date of birth",
+    "confirmIntro": "We now ask everyone for their date of birth before they continue. It takes a moment, and we keep only the year.",
+    "continue": "Continue",
+    "exportFailed": "The download did not work. Please try again.",
+    "deleteFailed": "The account could not be deleted. Please contact support.",
+    "restrictedTitle": "This account cannot be used",
+    "restrictedNext": "You can download your data or delete the account now. If the date of birth you gave was a mistake, write to us and we will look at it.",
+    "downloadData": "Download my data",
+    "deleteTitle": "Delete my account",
+    "deletePassword": "Password (leave empty if you sign in with Google)",
+    "deleteConfirm": "Type DELETE to confirm",
+    "deleteButton": "Delete my account",
+    "cannotCreateTitle": "We cannot create this account",
+    "googleSubtitle": "You signed in with Google. Nodbusiness has no account for it yet.",
+    "googleIntroEmail": "Finish creating your account for {{email}}."
   }
 }

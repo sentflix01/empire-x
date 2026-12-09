@@ -13,8 +13,11 @@
  *   5. Claims the run in app_settings ('database_backup_lock') so only one
  *      backend instance dumps at a time.
  *
- * Schedule: startBackupSchedule() runs once per day (checked hourly), mirroring
- * the cleanupStories convention. Enable outside production with
+ * Schedule: the scheduled-jobs workflow calls POST /api/internal/jobs/database-backup
+ * once a day (audit NB-035: the host sleeps, so in-process timers alone are not
+ * enough); runScheduledBackup() skips when the last successful backup is under
+ * 23 hours old. startBackupSchedule() keeps the in-process hourly check as a
+ * fallback. Both are enabled in production, or elsewhere with
  * BACKUP_SCHEDULE_ENABLED=true.
  *
  * Requirements: `pg_dump` must be on PATH (postgresql-client). On minimal
@@ -393,26 +396,57 @@ async function backupDue() {
   }
 }
 
+function backupScheduleEnabled() {
+  return process.env.NODE_ENV === 'production' || process.env.BACKUP_SCHEDULE_ENABLED === 'true';
+}
+
+/** Hours since the last backup with status 'ok', or null when there is none. */
+async function hoursSinceLastSuccessfulBackup() {
+  const { rows } = await pool.query(`SELECT value FROM app_settings WHERE key='last_database_backup'`);
+  const value = rows[0]?.value;
+  if (value?.status !== 'ok' || !value.at) return null;
+  return (Date.now() - Date.parse(value.at)) / 3_600_000;
+}
+
+/** Records a failed run, unless it failed only because the Neon quota ran out. */
+function recordFailure(err) {
+  if (isNeonQuotaError(err)) {
+    logger.warn({ err: err.message }, 'backup: skipped (Neon compute quota exhausted)');
+    return false;
+  }
+  logger.error({ err: err.message, hint: err.hint }, 'backup: FAILED');
+  recordOutcome('failed', { error: String(err.message).slice(0, 300) });
+  return true;
+}
+
+/**
+ * The `database-backup` scheduled job (routes/internalJobs.ts). Called once a
+ * day; skips when the schedule is disabled or the last successful backup is
+ * under `minAgeHours` old, so a second call the same day does nothing. A
+ * failure is recorded and thrown, so the workflow run shows it.
+ */
+async function runScheduledBackup({ minAgeHours = 23 } = {}) {
+  if (!backupScheduleEnabled()) return { skipped: 'disabled' };
+  const ageHours = await hoursSinceLastSuccessfulBackup().catch(() => null);
+  if (ageHours !== null && ageHours < minAgeHours) return { skipped: 'recent', lastSuccessHoursAgo: Math.round(ageHours * 10) / 10 };
+  try {
+    return await runBackup();
+  } catch (err) {
+    if (recordFailure(err)) throw err;
+    return { ok: false, reason: 'neon_compute_quota' };
+  }
+}
+
 function startBackupSchedule() {
-  const enabled = process.env.NODE_ENV === 'production' || process.env.BACKUP_SCHEDULE_ENABLED === 'true';
-  if (!enabled) {
+  if (!backupScheduleEnabled()) {
     logger.info('backup: schedule disabled (non-production)');
     return;
   }
   const tick = async () => {
     try {
-      if (await backupDue()) {
-        const result = await runBackup();
-        if (result?.reason === 'neon_compute_quota') return;
-      }
-    }
-    catch (err) {
-      if (isNeonQuotaError(err)) {
-        logger.warn({ err: err.message }, 'backup: skipped by schedule (Neon compute quota exhausted)');
-        return;
-      }
-      logger.error({ err: err.message, hint: err.hint }, 'backup: FAILED');
-      recordOutcome('failed', { error: String(err.message).slice(0, 300) });
+      if (await backupDue()) await runBackup();
+    } catch (err) {
+      recordFailure(err);
     }
   };
   // Hourly check; the actual dump happens at most once per 24h (backupDue).
@@ -421,7 +455,7 @@ function startBackupSchedule() {
   logger.info('backup: daily schedule active (retention %s days)', RETENTION_DAYS);
 }
 
-module.exports = { runBackup, startBackupSchedule, stripPgbouncerParam, backupTarget, selectExpired, pruneR2, uploadToR2 };
+module.exports = { runBackup, runScheduledBackup, startBackupSchedule, stripPgbouncerParam, backupTarget, selectExpired, pruneR2, uploadToR2 };
 
 // CLI entry point
 if (require.main === module) {

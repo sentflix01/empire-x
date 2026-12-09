@@ -1,11 +1,18 @@
 # Provisional Patent Application Draft
 
-> Last reviewed: 2026-12-05
+> **Confidential: do not copy to the production clone.** This is business-confidential
+> material (investor, patent, people or finance). Do not share it outside the people who
+> need it, and leave the `docs/investor/`, `docs/patent/`, `docs/people/` and
+> `docs/finance/` folders out when the production repository is created.
+> Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
+> entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
+
+> Last reviewed: 2026-12-09
 ## Patent 2: Developer Revenue Share Quality-Adjustment System
 
-> **Classification:** CONFIDENTIAL — Attorney-Client Privileged
+> **Classification:** CONFIDENTIAL — founder draft; not privileged (no attorney has prepared or reviewed it; audit NB-188)
 > **Status:** DRAFT — To be reviewed and filed by patent attorney
-> **Priority:** HIGH — File before public launch
+> **Priority:** HIGH — file before building or disclosing it (not built; see `README.md` status table)
 > **Inventor(s):** [Founder Full Legal Name], [City, Country]
 > **Assignee:** [Registered entity name — not yet incorporated; counsel to confirm]
 >

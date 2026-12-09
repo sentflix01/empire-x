@@ -10,6 +10,10 @@ jest.mock('../../db/cleanupStories', () => ({ deleteExpiredStories: jest.fn().mo
 jest.mock('../../scripts/business-subscription-lifecycle', () => ({
   runBusinessSubscriptionLifecycle: jest.fn().mockResolvedValue({ notices: 1, removed: 0 }),
 }));
+jest.mock('../../scripts/backup-database', () => ({ runScheduledBackup: jest.fn().mockResolvedValue({ skipped: 'recent' }) }));
+jest.mock('../../scripts/showroom-digests', () => ({ runScheduledDigests: jest.fn().mockResolvedValue({ sent: 0, skipped: 3 }) }));
+jest.mock('../../lib/alerts', () => ({ runAlertChecks: jest.fn().mockResolvedValue({ alerts: [], dispatched: [] }) }));
+jest.mock('../../lib/moderationRetention', () => ({ purgeRemovedContent: jest.fn().mockResolvedValue({ posts: 0 }) }));
 
 const lifecycle = require('../../scripts/business-subscription-lifecycle');
 const jobs = require('../../routes/internalJobs');
@@ -21,13 +25,17 @@ function app() {
   return a;
 }
 
-function mockLock(locked) {
-  const client = { query: jest.fn(async (sql) => (/pg_try_advisory_lock/.test(sql) ? { rows: [{ locked }] } : { rows: [] })), release: jest.fn() };
-  pool.connect.mockResolvedValueOnce(client);
-  return client;
+/** The lease upsert returns a row when the lease is free; otherwise the holder's run time is read. */
+function mockLease(free, runningFor = 120) {
+  pool.query.mockImplementation(async (sql) => {
+    if (sql.includes('INSERT INTO job_leases')) return { rows: free ? [{ name: 'job' }] : [] };
+    if (sql.includes('running_for')) return { rows: [{ running_for: runningFor }] };
+    return { rows: [] };
+  });
 }
+const sqlCalls = () => pool.query.mock.calls.map(([sql]) => sql);
 
-beforeEach(() => { jest.clearAllMocks(); pool.connect.mockReset(); process.env.JOBS_SECRET = SECRET; });
+beforeEach(() => { jest.clearAllMocks(); pool.query.mockReset(); pool.connect.mockReset(); process.env.JOBS_SECRET = SECRET; });
 afterAll(() => { delete process.env.JOBS_SECRET; });
 
 describe('internal jobs', () => {
@@ -44,30 +52,54 @@ describe('internal jobs', () => {
     expect(lifecycle.runBusinessSubscriptionLifecycle).not.toHaveBeenCalled();
   });
 
-  it('runs a known job under an advisory lock and releases it', async () => {
-    const client = mockLock(true);
+  it('runs a known job under a lease row and releases it, without a session lock (NB-045)', async () => {
+    mockLease(true);
     const res = await request(app()).post('/api/internal/jobs/subscription-lifecycle').set('Authorization', `Bearer ${SECRET}`);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ job: 'subscription-lifecycle', status: 'done', result: { notices: 1, removed: 0 } });
-    expect(client.query.mock.calls.map(([sql]) => sql)).toEqual(['SELECT pg_try_advisory_lock($1) AS locked', 'SELECT pg_advisory_unlock($1)']);
-    expect(client.release).toHaveBeenCalled();
+    const [take, release] = pool.query.mock.calls;
+    expect(take[0]).toMatch(/INSERT INTO job_leases[\s\S]*WHERE job_leases.locked_until < NOW\(\)/);
+    expect(take[1][0]).toBe('subscription-lifecycle');
+    expect(release[0]).toMatch(/UPDATE job_leases SET locked_until = NOW\(\)[\s\S]*WHERE name = \$1 AND holder = \$2/);
+    expect(release[1].slice(0, 3)).toEqual(['subscription-lifecycle', take[1][1], 'done']);
+    expect(sqlCalls().join('\n')).not.toMatch(/advisory/);
+    expect(pool.connect).not.toHaveBeenCalled();
   });
 
-  it('skips a job that is already running', async () => {
-    mockLock(false);
+  it('skips a job that is already running and says for how long', async () => {
+    mockLease(false, 4000);
     const res = await request(app()).post('/api/internal/jobs/direct-order-expiry').set('Authorization', `Bearer ${SECRET}`);
     expect(res.status).toBe(409);
+    expect(res.body).toEqual({ job: 'direct-order-expiry', status: 'already_running', running_for_s: 4000 });
+  });
+
+  it.each([
+    ['alert-checks', 'runAlertChecks', '../../lib/alerts'],
+    ['database-backup', 'runScheduledBackup', '../../scripts/backup-database'],
+    ['showroom-digests', 'runScheduledDigests', '../../scripts/showroom-digests'],
+    ['moderation-purge', 'purgeRemovedContent', '../../lib/moderationRetention'],
+  ])('runs the %s job (NB-035, NB-055)', async (job, fn, path) => {
+    mockLease(true);
+    const res = await request(app()).post(`/api/internal/jobs/${job}`).set('Authorization', `Bearer ${SECRET}`);
+    expect(res.status).toBe(200);
+    expect(require(path)[fn]).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives long jobs a longer lease', () => {
+    expect(jobs.JOBS['database-backup'].leaseSeconds).toBeGreaterThanOrEqual(2 * 60 * 60);
+    expect(jobs.JOBS['alert-checks'].leaseSeconds).toBeLessThanOrEqual(15 * 60);
   });
 
   it('404s an unknown job', async () => {
     expect((await request(app()).post('/api/internal/jobs/drop-tables').set('Authorization', `Bearer ${SECRET}`)).status).toBe(404);
   });
 
-  it('reports a failed job without leaking the error', async () => {
-    mockLock(true);
+  it('reports a failed job without leaking the error, and frees the lease', async () => {
+    mockLease(true);
     lifecycle.runBusinessSubscriptionLifecycle.mockRejectedValueOnce(new Error('db password is hunter2'));
     const res = await request(app()).post('/api/internal/jobs/subscription-lifecycle').set('Authorization', `Bearer ${SECRET}`);
     expect(res.status).toBe(500);
     expect(JSON.stringify(res.body)).not.toContain('hunter2');
+    expect(pool.query.mock.calls[1][1][2]).toBe('failed');
   });
 });

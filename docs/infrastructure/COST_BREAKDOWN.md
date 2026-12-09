@@ -1,6 +1,6 @@
 # Nodbusiness — Cost Breakdown
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09
 > **Status:** Current costs for the live stack, plus planned upgrades.
 > **Current monthly cost: $0**
 
@@ -18,7 +18,7 @@
 | AI | Google Gemini | Free | $0 | Generous free tier (rate limited) |
 | Google OAuth | Google Cloud | Free | $0 | Unlimited |
 | Error tracking | Sentry | Free | $0 | 5K errors/month |
-| CI/CD | GitHub Actions | Free | $0 within quota | Private repository: 2,000 minutes/month. CI, deploy, docs-sync, e2e and the 15-minute scheduled-jobs workflow all count against it |
+| CI/CD | GitHub Actions | Free | $0 within quota | Private repository: 2,000 minutes/month. CI, deploy, e2e and the 15-minute scheduled-jobs workflow all count against it |
 | Keep-alive | cron-job.org | Free | $0 | Unlimited jobs |
 | Uptime monitor | UptimeRobot | Free | $0 | 50 monitors, 5 min interval |
 | **TOTAL** | | | **$0/mo** | |

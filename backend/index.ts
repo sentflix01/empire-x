@@ -54,8 +54,11 @@ import apiVersion from './middleware/apiVersion';
 import responseTime from './middleware/responseTime';
 import { realModeMiddleware } from './middleware/realMode';
 import { demoEnvironmentMiddleware } from './middleware/demoEnvironment';
-import { requireAuth, requireAdmin } from './middleware/auth';
+import { requireAuth, requireAdmin, optionalAuth } from './middleware/auth';
 import { activeStorageProvider, getSupabaseStorageAuthHeaders, isSupabaseConfigured, verifyDemoStorageIsolation } from './middleware/upload';
+import { livez, buildReadyz, buildHealth, type HealthDeps } from './lib/health';
+import { appVersion } from './lib/appVersion';
+import { adminMfaRequired } from './lib/adminMfa';
 import pool, { closeAllPools, runWithDatabaseEnvironment, verifySharedDatabaseIsolation } from './db/pool';
 import { verifyDemoAssetToken } from './middleware/demoEnvironment';
 import * as apiError from './lib/apiError';
@@ -107,6 +110,23 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use(requestId);
 app.use(httpLogger);
 app.use(apiVersion);
+
+// ── Liveness / readiness (audit NB-049, lib/health.ts) ────────────────────────
+// Registered before CORS, body parsing and the Demo/Real middleware so the
+// probes stay cheap. Render's healthCheckPath is /livez.
+const healthDeps: HealthDeps = {
+  pool,
+  getRedis: () => getRedis() as unknown as { isNoOp?: boolean; status?: string },
+  version: appVersion(),
+  providerDetails: () => ({
+    ai:      aiIsConfigured() ? aiProvider : 'not configured',
+    email:   emailServiceStatus(),
+    storage: activeStorageProvider(),
+  }),
+  isAdmin: (req) => req.user?.role === 'admin' && (!adminMfaRequired() || Boolean(req.user.mfa_enabled)),
+};
+app.get('/livez', livez);
+app.get('/readyz', buildReadyz(healthDeps));
 
 // ── Startup environment check ─────────────────────────────────────────────────
 function checkEnv(): void {
@@ -266,6 +286,8 @@ app.use('/api/auth/reset-password',   rateLimit(rlOpts(10,  'rl:reset-pw:')));
 app.use('/api/auth/change-password',  rateLimit(rlOpts(10,  'rl:change-pw:')));
 app.use('/api/auth/refresh',          rateLimit(rlOpts(60,  'rl:refresh:')));
 app.use('/api/auth/mfa',              rateLimit(rlOpts(20,  'rl:mfa:')));   // per IP; per-person lock in auth.ts
+app.use('/api/appeals/start',        rateLimit(rlOpts(10,  'rl:appeal-start:')));   // per IP; per address in lib/appeals.ts
+app.use('/api/appeals/verify',       rateLimit(rlOpts(20,  'rl:appeal-verify:')));
 app.use('/api/coupons/validate',      rateLimit(rlOpts(30,  'rl:coupon-validate:')));  // slows code guessing (F-023)
 
 // ── Body parsing ──────────────────────────────────────────────────────────────
@@ -314,36 +336,11 @@ app.use('/uploads', async (req, res, next) => {
   }
 }, express.static(uploadRoot));
 
-// ── Health check ──────────────────────────────────────────────────────────────
+// ── Health check (backward compatible; provider details for admins only) ─────
+// Liveness and readiness are /livez and /readyz (registered above, NB-049).
 // Also served at /api/health: the web app only proxies /api/* to this server,
 // so the admin System Health panel could not reach /health in production.
-app.get(['/health', '/api/health'], async (_req: Request, res: Response) => {
-  const redis = getRedis();
-  // Use connection status only — avoids a live Redis command on every ping.
-  // A live GET would consume 1,440 commands/day from the keep-alive pings alone.
-  let redisStatus = 'not configured';
-  if (!redis.isNoOp) {
-    const status = (redis as RedisClient).status;
-    redisStatus = (status === 'ready' || status === 'connect') ? 'connected' : status ?? 'unknown';
-  }
-  let databaseStatus = 'disconnected';
-  try { await pool.query('SELECT 1'); databaseStatus = 'connected'; } catch { databaseStatus = 'error'; }
-
-  const ok = databaseStatus === 'connected';
-  const pkg = require('../package.json') as { version: string };
-  res.status(ok ? 200 : 503).json({
-    status: ok ? 'ok' : 'degraded',
-    timestamp: new Date().toISOString(),
-    version: pkg.version,
-    services: {
-      database: databaseStatus,
-      redis:    redisStatus,
-      ai:       aiIsConfigured() ? aiProvider : 'not configured',
-      email:    emailServiceStatus(),
-      storage:  activeStorageProvider(),
-    },
-  });
-});
+app.get(['/health', '/api/health'], optionalAuth, buildHealth(healthDeps));
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use('/api/auth',         require('./routes/auth'));
@@ -369,6 +366,7 @@ app.use('/api/stories',      require('./routes/stories'));
 app.use('/api/reviews',      require('./routes/reviews'));
 app.use('/api/saves',        require('./routes/saves'));
 app.use('/api/moderation',   require('./routes/moderation'));
+app.use('/api/appeals',      require('./routes/appeals'));       // appeals against moderation decisions (NB-012)
 app.use('/api/social',       require('./routes/social'));        // mute, restrict, block, privacy
 app.use('/api/wallet',       require('./routes/wallet'));
 app.use('/api/push',         require('./routes/push'));
@@ -490,7 +488,7 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
       try {
         await cached('trending:global', 300, async () => {
           const [posts, products, showrooms, users] = await Promise.all([
-            pool.query(`SELECT DISTINCT p.id,p.author_id,p.author_name,p.content,p.image_url,p.post_type,p.like_count,p.comment_count,p.created_at FROM posts p WHERE p.created_at > NOW()-INTERVAL '48 hours' ORDER BY p.like_count DESC LIMIT 10`),
+            pool.query(`SELECT DISTINCT p.id,p.author_id,p.author_name,p.content,p.image_url,p.post_type,p.like_count,p.comment_count,p.created_at FROM posts p WHERE p.created_at > NOW()-INTERVAL '48 hours' AND p.removed_at IS NULL ORDER BY p.like_count DESC LIMIT 10`),
             pool.query(`SELECT DISTINCT id,seller_id,title,price,currency,images,category,view_count FROM products WHERE status='active' ORDER BY view_count DESC LIMIT 8`),
             pool.query(`SELECT DISTINCT s.id,s.owner_id,s.title,s.category,s.cover_image,s.logo_url,s.view_count
               FROM showrooms s JOIN business_subscriptions bs ON bs.business_id=s.business_id
@@ -511,13 +509,13 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
       catch (err) { logger.warn({ err: (err as Error).message }, 'Keep-alive ping failed'); }
     }, 4 * 60 * 1_000);
 
-    // Self-ping the health endpoint every 10 minutes to prevent Render free
+    // Self-ping the liveness endpoint every 10 minutes to prevent Render free
     // tier from spinning down the instance (which causes 50s+ cold-start delay).
     const selfUrl = process.env.API_URL ?? process.env.BACKEND_URL ?? `http://localhost:${PORT}`;
     setInterval(async () => {
       try {
-        const res = await fetch(`${selfUrl}/health`);
-        if (!res.ok) logger.debug(`Self-ping /health returned ${res.status}`);
+        const res = await fetch(`${selfUrl}/livez`);
+        if (!res.ok) logger.debug(`Self-ping /livez returned ${res.status}`);
       } catch { /* ignore — network not required */ }
     }, 10 * 60 * 1_000);
   }

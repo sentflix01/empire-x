@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-05 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026
+> **Last Updated:** 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified
 
 ---
 
@@ -18,7 +18,7 @@
 | DPO | Data Protection Officer |
 | DSR | Data Subject Request |
 | ECA | Ethiopian Communications Authority |
-| EDP | Ethiopia's personal data protection proclamation (number to be confirmed by counsel — see §1.1) |
+| EDP | Personal Data Protection Proclamation No. 1321/2024 (see §1.1) |
 | NCA | National Cybersecurity Agency |
 | PII | Personally Identifiable Information |
 | SAD | Sensitive Authentication Data |
@@ -33,10 +33,13 @@
 
 | Law | Status | Relevance |
 |-----|--------|-----------|
-| **Personal data protection proclamation — number to be confirmed by counsel** (this document cited No. 1309/2024; the November 2026 audit brief cites No. 1321/2024) | Enacted 2024 | Primary data protection law |
+| **Personal Data Protection Proclamation No. 1321/2024** (approved by Parliament April 2024; published in the Federal Negarit Gazette July 2024 per secondary sources — Proposed citation, counsel to confirm against the Gazette; this document earlier cited No. 1309/2024, which no source supports) | Enacted 2024 | Primary data protection law; Ethiopian Communications Authority supervises |
 | **Proclamation No. 1156/2019** (Labor) | Enacted | Employee data |
-| **Cybercrime law** — LEGAL_COMPLIANCE_CHECKLIST.md cites Computer Crime Proclamation No. 958/2016; this row cited No. 1247/2021. Counsel to confirm | Enacted | Security incidents, cybercrime |
-| **Proclamation No. 1234/2021** (Electronic Transactions) | Enacted | E-contracts, e-signatures |
+| **Computer Crime Proclamation No. 958/2016** (this row earlier also cited No. 1247/2021; no source found for that number) | Enacted | Security incidents, cybercrime |
+| **Electronic Transactions Proclamation No. 1205/2020** (in force 30 June 2020; this row earlier cited No. 1234/2021, which no source supports) | Enacted | E-contracts, e-commerce consumer information, electronic receipts |
+| **Trade Competition and Consumers Protection Proclamation No. 813/2013** (in force March 2014) | Enacted | Consumer protection: accurate listings, refunds |
+| **Hate Speech and Disinformation Prevention and Suppression Proclamation No. 1185/2020** | Enacted | Duties of social media service providers; Community Guidelines |
+| **Federal Tax Administration Proclamation No. 983/2016** | Enacted | Record keeping: at least 5 years from the tax declaration, or the Commercial Code period if longer (retention schedule) |
 | **NBE Directives** | Ongoing | Financial data, payments |
 | **Ethiopian Communications Authority (ECA) Regulations** | Ongoing | Telecom, internet services |
 
@@ -151,7 +154,7 @@ which anonymises the account). Other requests go to the legal contact in
 
 | Transfer | Mechanism | Safeguards | Review |
 |----------|-----------|------------|--------|
-| **Ethiopia → EU/US** | SCCs (Ethiopia DPA approved) | Encryption, access controls, no bulk access | Annual |
+| **Ethiopia → EU/US** | None recorded. "SCCs (Ethiopia DPA approved)" was stated here without a source; no approved Ethiopian clauses are known (2026-12-09) | Encryption, access controls, no bulk access | Counsel |
 | **Ethiopia → Kenya/Nigeria/Ghana** | Bilateral adequacy / SCCs | Encryption, local compliance | Annual |
 | **Intra-Africa** | AU Convention / SCCs | Local law compliance | Annual |
 
@@ -310,6 +313,11 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 
 ## 15. Penalties (EDP Art. 31-32)
 
+> **Unverified (2026-12-09, audit NB-030):** the percentages and prison terms below are GDPR-style
+> figures with no source in the Proclamation text we could check. Do not rely on them or quote them;
+> counsel to replace with the Proclamation's actual penalty articles. Article numbers elsewhere in
+> this document are also unverified.
+
 | Violation | Administrative Fine | Criminal Penalty |
 |-----------|---------------------|------------------|
 | **Core Principles Violation** | Up to 2% annual turnover | Up to 5 years imprisonment |
@@ -338,9 +346,9 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 ## 17. Contact
 
 **Data Protection Officer:** [Name]  
-**Email:** the dpo contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)  
-**Phone:** +251-XXX-XXXX  
-**Address:** [Addis Ababa, Ethiopia]  
+**Email:** nodbusinesses@gmail.com  
+**Phone:** none published  
+**Address:** Addis Ababa, Ethiopia  
 
 **Ethiopia DPA Contact:**  
 Ethiopian Communications Authority / Personal Data Protection Office  

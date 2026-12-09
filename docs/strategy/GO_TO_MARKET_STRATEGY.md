@@ -139,12 +139,12 @@ Every business that publishes a showroom brings their existing customers (WhatsA
 
 ## 4. GTM Phases
 
-### Phase 0: Foundation (Months 0–3) — **COMPLETE**
+### Phase 0: Foundation (Months 0–3) — **NOT COMPLETE** (legal entity, trademark and patents are open)
 | Objective | Metric | Status |
 |-----------|--------|--------|
-| Product ready | 45+ features, 297 tests pass | ✅ |
+| Product ready | [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029] (live counts: see the CI test runs) | — |
 | Patents filed | 4 provisionals planned, none filed | 🔴 |
-| Team hired | 3 engineers, 1 designer | ✅ |
+| Team hired | [removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029]. The people docs are templates, not a record of the current team (docs/people/ORG_CHART.md) | — |
 | Legal entity | Registration pending | 🔴 |
 | Trademark | Not yet filed (Ethiopia, then US/EU) | 🔴 |
 

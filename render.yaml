@@ -36,7 +36,9 @@ services:
 
     # Health check — Render marks the deploy failed if this returns non-200.
     # Gives the server 120s to start (cold start + DB connection pool warmup).
-    healthCheckPath: /health
+    # /livez checks the process only, so a database blip does not restart a
+    # healthy instance; /readyz checks DB + Redis (audit NB-049).
+    healthCheckPath: /livez
 
     plan: free   # No credit card required. Sleeps after 15 min of inactivity.
                  # Upgrade to "starter" ($7/mo) for always-on when ready.

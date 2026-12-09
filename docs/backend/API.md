@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-05
+Last reviewed: 2026-12-09
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -24,8 +24,21 @@ Register a new account. Sends OTP to email.
 
 **Request:**
 ```json
-{ "email": "user@example.com", "password": "violet-harbour-tram-91", "full_name": "Abebe Kebede" }
+{ "email": "user@example.com", "password": "violet-harbour-tram-91", "full_name": "Abebe Kebede",
+  "date_of_birth": "1990-05-17", "accepted_terms_version": "2026-12-09" }
 ```
+**Minimum age 18** (decision 2026-12-09 "App batch", part 1; NB-011): `date_of_birth` (ISO `YYYY-MM-DD`)
+and `accepted_terms_version` (must equal `TERMS_VERSION` in `backend/lib/legalVersions.ts`) are required.
+The age is counted on today's date in Ethiopia (UTC+3). Under 18 answers
+`422 { "code": "AGE_REQUIREMENT", "error": "Sorry, you need to be 18 or older to use Nodbusiness." }` and
+creates nothing. A retry with a corrected date works at once (owner, 9 Dec 2026). An optional
+hold can be turned on with `AGE_REFUSAL_HOLD_SECONDS` (e.g. `86400`): the same answer is then given
+for that email for that long (a hashed key in `auth_security_state`), so an instant retry with
+another date does not work. A missing or impossible
+date answers `422 VALIDATION_ERROR` with `fields: [{ field: "date_of_birth" }]`; a missing or old Terms
+version answers `422 TERMS_NOT_ACCEPTED` / `TERMS_VERSION_OUTDATED` with `current_terms_version`. Only
+`users.birth_year`, `age_confirmed_at`, `terms_version_accepted` and `terms_accepted_at` are stored; the
+full date is never stored or logged.
 **Password rules** (also for `reset-password` and `change-password`; `backend/lib/passwordPolicy.ts`, audit F-017): 8–128 characters, not one of 17,950 common passwords (`backend/data/common-passwords.txt`, case-insensitive), not the email address or its local part. A failing password answers `422 VALIDATION_ERROR` with a message to show.
 **Response 201:**
 ```json
@@ -38,7 +51,7 @@ Register a new account. Sends OTP to email.
 Re-registering an unverified email replaces its password and name with the new request's,
 so only the person who can read the inbox ends up controlling the account.
 
-**Errors:** 400 (missing fields), 403 (account suspended), 409 (verified account with this email exists), 503 (`OTP_DELIVERY_FAILED`)
+**Errors:** 422 (missing fields, password rules, date of birth, Terms, `AGE_REQUIREMENT`), 403 (account suspended), 409 (verified account with this email exists), 503 (`OTP_DELIVERY_FAILED`)
 
 ---
 
@@ -82,9 +95,10 @@ Sign in without a password, with a 6-digit code sent by email (new-user audit NU
 - `POST /login-code` `{ "email" }` → always `200 { "sent": true }`, so the answer never says whether an account exists. Only verified, active Real accounts get a code. 422 for a malformed email.
 - `POST /login-code/verify` `{ "email", "code" }` → the same answer as `/login`: `{ access_token }`, or `{ mfa_required, mfa_token }` when two-factor sign-in is on.
   - **401 `INVALID_LOGIN_CODE`:** the code is wrong or expired, the account is unknown or unverified.
-  - **429:** the account is locked.
+  - **429:** the address is locked (answered the same whether or not it has an account).
   - **422:** the code is not 6 digits.
 - **Code rules:** a code lasts 10 minutes and works once. 5 wrong tries cancel it. The account lockout still applies.
+- **Across codes (audit NB-042):** wrong codes are also counted per address for an hour, whichever code they were for; asking for a new code does not reset that count. The 10th wrong code in an hour locks the address for 15 minutes (the same lockout as failed passwords, so password sign-in is locked too, and a lockout alert is emailed to the account), cancels the current code, and each further wrong code in that hour locks it again. A successful code sign-in clears the count. At most 5 codes are emailed per address per hour; further requests still answer `200 { "sent": true }` but send nothing.
 - **Rate limit:** 10 requests per window per address (`rl:login-code:`).
 
 ---
@@ -121,7 +135,41 @@ Login or register with Google ID token.
 
 Linking by email: a verified local account keeps its password and gains Google sign-in. An
 unverified local account is marked verified, and its password and pending OTP are cleared,
-because whoever created it never proved they own the inbox.
+because whoever created it never proved they own the inbox. Its age and Terms answers are
+cleared too, so the owner confirms their own (`AGE_CONFIRMATION_REQUIRED` below).
+
+**Response 200 for a Google account with no Nodbusiness account** (decision 2026-12-09): nothing is created yet.
+```json
+{ "signup_required": true, "signup_token": "eyJhbG...", "email": "new@example.com", "name": "New Person", "terms_version": "2026-12-09" }
+```
+The signup token is a JWT (audience `nodbusiness-google-signup`, 15 minutes) holding the Google
+account id, email and name. Finish with `POST /api/auth/google/complete`.
+
+### POST /api/auth/google/complete
+Body `{ signup_token, date_of_birth, accepted_terms_version }`. Same age and Terms rules as
+`/register` (the optional refusal hold, when `AGE_REFUSAL_HOLD_SECONDS` is set, is keyed to the Google account). Adult: creates the
+account with the birth year and Terms version and answers `201 { access_token, onboarding_mode: null, is_demo: false }`.
+Errors: 401 `SIGNUP_TOKEN_EXPIRED` (expired, forged or other-purpose token), 409 `ACCOUNT_EXISTS`
+(an account for that email or Google account exists by now; continue with Google to sign in),
+422 as for `/register`, 404 in Demo or admin-only mode. Rate-limited with `/google`.
+
+### POST /api/auth/confirm-age
+Requires auth. For accounts made before the age check. Body `{ date_of_birth, accepted_terms_version }`.
+18 or older: stores the birth year, time and Terms version, `200 { confirmed: true }`. Under 18:
+the account is restricted (`is_banned = TRUE`, `ban_reason = 'under_minimum_age'`) and the answer is
+`403 AGE_RESTRICTED`; no second try is possible. Demo personas get `200` and nothing changes.
+
+### Minimum-age gate (all routes using `requireAuth`)
+- A real account with `age_confirmed_at IS NULL` (demo and seed personas excepted) gets
+  `403 { "code": "AGE_CONFIRMATION_REQUIRED" }` on every route except `GET /api/auth/me`,
+  `POST /api/auth/confirm-age`, `GET /api/auth/me/export`, `DELETE /api/auth/me` and
+  `POST /api/auth/logout-all` (`/refresh` and `/logout` do not use `requireAuth`). Routes with
+  optional sign-in treat it as a guest, and the Socket.IO handshake is refused.
+- An account restricted as under 18 gets `403 { "code": "AGE_RESTRICTED" }` except on `GET /me`,
+  `GET /me/export`, `DELETE /me` and `POST /logout-all`. Unlike other bans it can still sign in
+  (password, code, Google, refresh), only to reach those.
+- `GET /api/auth/me` returns `needs_age_confirmation` and `age_restricted`; the web app shows the
+  matching screen (`frontend-next/components/auth/AgeGate.tsx`).
 
 ---
 
@@ -158,6 +206,17 @@ messages sent, seller data, partnerships and wallet ledger.
 keeps financial records (see `docs/decisions/account-deletion-decisions.md`).
 Errors: 422 without the confirmation or with a wrong password, 403 demo account,
 409 `WALLET_BALANCE` / `OPEN_ORDERS` / last admin.
+
+### DELETE /api/admin/users/:id
+Admin "delete user": anonymizes the account like `DELETE /api/auth/me`. Body
+`{ reason?, override? }`. A 409 `OPEN_ORDERS` / `WALLET_BALANCE` also returns
+`overridable` and `open_orders: [{ id, status, role, unpaid }]`. When
+`overridable` is true (wallet empty, every open order unpaid), resending with
+`override: true` and a `reason` of at least 20 characters cancels the unpaid
+orders (stock released), deletes the account and answers
+`{ success: true, cancelled_order_ids }`; a shorter reason gives 400
+`OVERRIDE_REASON_REQUIRED`. Audit: `user.delete` or `user.delete.override`.
+See `docs/decisions/account-deletion-decisions.md`.
 
 ### POST /api/auth/forgot-password
 Request password reset email. Always returns success (prevents user enumeration).
@@ -390,20 +449,33 @@ List orders (buyer or seller's orders). Requires auth.
 Optional: `buyer_id`, `seller_id`, `status`
 
 ### POST /api/orders
-Create an order. Requires auth.
+Create a cash-on-delivery order. Requires auth. The seller, title and prices come from the
+product on the server; client values for them are ignored.
 
 **Request:**
 ```json
 {
-  "seller_id": "uuid",
   "product_id": "uuid",
-  "product_title": "Habesha Dress",
   "quantity": 2,
-  "unit_price": 1500,
-  "total_price": 3000,
-  "currency": "ETB"
+  "buyer_name": "optional",
+  "buyer_phone": "optional",
+  "delivery_address": "optional",
+  "notes": "optional",
+  "partnership_code": "optional"
 }
 ```
+**201:** the order (`pending`). The order row and its stock reservation are written in one
+transaction: either both exist or neither does.
+**409:** the stock changed while ordering. **422:** invalid quantity, your own product, not in stock.
+
+**Optional header `Idempotency-Key`** (audit NB-047): 8–128 characters of `A-Z a-z 0-9 . _ : -`,
+for example a UUID; a malformed key answers `422`. The client generates one key per checkout
+attempt and resends it with any retry of the same order. Keys are scoped to the signed-in buyer
+(unique per `(buyer_id, idempotency_key)`, migrate98). A repeat with a known key creates nothing:
+it answers the same status (`201`) with the order the first request made and the header
+`Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
+one order and one stock reservation exist. Reusing a key for a different product, quantity or
+kind of order answers `422`.
 
 ### PUT /api/orders/:id
 Update order status. Requires auth (buyer, seller, or admin).
@@ -478,6 +550,27 @@ emailed; only a SHA-256 hash of the token is stored.
 **409 `NO_PAYMENT_ACCOUNTS`:** the seller has no active payment account.
 **422:** invalid contact details, or a seller buying their own product.
 
+**Optional header `Idempotency-Key`** (audit NB-047): 8–128 characters of `A-Z a-z 0-9 . _ : -`,
+for example a UUID; a malformed key answers `422`. The client generates one key per checkout
+attempt and resends it with any retry of the same order. Keys are scoped to the signed-in buyer
+(unique per `(buyer_id, idempotency_key)`, migrate98). A repeat with a known key creates nothing:
+it answers the same status (`201`) with the order the first request made and the header
+`Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
+one order and one stock reservation exist. Reusing a key for a different product, quantity or
+kind of order answers `422`.
+**Guests** (DECISIONS 2026-12-09 App batch, decision 9) may send a key too, of at least
+**32 characters** (shorter answers `422`); it is scoped to guest orders (one guest order per key,
+`uq_orders_guest_idempotency_key`, migrate103) and honoured for **24 hours** from the order's
+`created_at`. A guest replay must repeat the same `buyer_email` (any letter case), product and
+quantity, or it answers `422`. After 24 hours the old order's key is cleared and the request
+makes a new order.
+**Order link on replay.** With a key, the link token is derived as
+`HMAC(server secret, "order-link-v1" + key + order id)` (base64url; the secret is a purpose-bound
+key derived from `JWT_SECRET`), and only its SHA-256 hash is stored, as for random links. A replay
+recomputes it and answers with the same `access_token` and `order_url`. A replay of an order made
+before this change (its stored hash is of a random token) still answers `access_token: null` and
+`order_url: null`; existing links keep working.
+
 ### GET /api/direct-orders/link/:token
 Public, by private link. Returns the order, the seller's contact details (including the pickup
 address), payment accounts, and `receipt_uploads` (whether a receipt can be attached).
@@ -510,6 +603,20 @@ Returns a short-lived signed URL, `{ "url": "..." }`, for the buyer (by link) or
 Businesses and profiles expose only the contact fields listed in `public_contact_fields`.
 `businesses.pickup_address` is shown to a buyer only after they place an order.
 
+### POST /api/businesses · PUT /api/businesses/:id — writable fields
+Only these fields are written (audit NB-038): `business_name`,
+`business_category`, `business_main_category`, `business_subcategory`,
+`business_type`, `business_template`, `business_description`,
+`business_logo_url`, `business_cover_url`, `business_sections`,
+`business_theme_color`, `business_contact_email`, `business_contact_phone`,
+`business_address`, `business_hours`, `pickup_address`,
+`public_contact_fields`, `visibility`, `latitude`, `longitude`.
+`id`, `owner_id`, `created_at` and `updated_at` are ignored (the owner is
+always the caller). Any other key, including the server-managed
+`average_rating`, `review_count` and `legacy_migrated_at`, answers
+`422 VALIDATION_ERROR` with one `fields` entry per rejected key, and nothing
+is saved.
+
 ---
 
 ## Business visibility and guest access
@@ -537,7 +644,9 @@ For everyone, an announcement post is hidden once its site is unpublished, expir
 
 ### GET /api/maps/nearby?lat=9.0&lon=38.75&type=all|products|businesses|people&radius=10&limit=50
 
-`lat` and `lon` are required (`400` otherwise). `radius` is in km (default 10);
+`lat` and `lon` are required (`400` otherwise). `radius` is in km (default 10
+when missing or not a positive number), rounded to a 0.5 km step, at least
+1 km (smaller values are raised to 1 km) and at most 100 km;
 `limit` is per type (default 50, at most 200). The response has one array per
 requested type: `products`, `businesses`, `people`. Products and businesses
 carry `latitude`, `longitude` and `distance_km`, protected as described in
@@ -554,7 +663,8 @@ and never with coordinates:
 
 - `distance_km` is rounded **up** to the next 0.5 km, so it means "within this
   distance". The smallest value is `0.5`, shown as "< 0.5 km". Results are
-  sorted nearest first and filtered by `radius` on the server.
+  sorted nearest first (ties by user id) and filtered by `radius` on the
+  server, both on the distance between grid cells (see Location grid below).
 - Left out: the viewer, people who turned off "appear in search"
   (`user_profiles.searchable = false`), and anyone the viewer blocked or who
   blocked the viewer — the same rules as people in `/api/search`.
@@ -565,6 +675,23 @@ See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
 
 Active products matching `q` (2–120 characters) within `radius_km`, plus the
 businesses that sell them: `{ businesses, geo_products, products_matched, total_matches }`.
+`radius_km` must be greater than 0 and at most 100 (`400` otherwise); it is
+rounded to a 0.5 km step and raised to at least 1 km.
+
+### Location grid (trilateration protection)
+
+Every distance used for a radius filter or a nearest-first order of **people,
+products and businesses whose street address is private** is computed between
+grid cells: both the viewer's point and the target's pin are snapped to a
+0.01° grid (about 1.1 km) before the distance is calculated, on `/api/maps/*`,
+`/api/search` and `/api/feed/businesses`. Repeating a query from chosen points
+therefore cannot place anyone more precisely than their cell, and two viewer
+points in the same cell get identical answers. There is no random jitter.
+Radii are at least 1 km, in 0.5 km steps. A business that made its street
+address public keeps the exact distance (it already shows the exact pin).
+Shown distances are still rounded up to 0.5 km. See
+`backend/lib/locationPrivacy.ts` and
+[DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-09, decision 4).
 
 ## Business location (map pin)
 
@@ -590,7 +717,7 @@ address is public").
 The Business feed, merged and ordered on the server. Optional auth.
 - Same visibility as `/api/showrooms` and `/api/businesses`: real/demo, paid plan, unexpired sites, guests see public businesses only. A business with its own published site appears once, as the site: linked by `business_id`, or with the same name. (A second card would show the business profile's template sample sections instead of the site the owner keeps up to date.)
 - `sort=nearest` needs `lat` and `lon` (`400` otherwise): businesses with a map pin by distance, then those without a pin, newest first. `sort=recent` (default): newest first.
-- `radius_km` (with `sort=nearest`, 1–100, chosen by the viewer): only businesses whose pin is within that distance; businesses without a pin drop out. Values outside 0 < x ≤ 100 give `400`. Without it, nearest first has no distance limit.
+- `radius_km` (with `sort=nearest`, 1–100, chosen by the viewer): only businesses whose pin is within that distance; businesses without a pin drop out. Values outside 0 < x ≤ 100 give `400`; others are rounded to a 0.5 km step and raised to at least 1 km. Without it, nearest first has no distance limit. A business with a private street address is measured between grid cells (see Location grid); ties keep the newest first.
 - `limit` 1–30 (default 20). `next_offset` is `null` on the last page.
 
 Response:
@@ -711,9 +838,9 @@ The hotel answers with `POST /api/direct-orders/:id/set-price` (`unit_price` per
 Optional auth. `q` needs at least 2 characters.
 - `type`: `all` (default), `users`, `products`, `showrooms`, `businesses`, `posts`. Unknown values mean `all`.
 - `sort`: `relevance` (default), `recent`, `distance`, `price_asc`, `price_desc`. Unknown values mean `relevance`.
-- With `lat`/`lon`, `sort=distance` puts the nearest first and `radius_km` (0–200; anything else is ignored) keeps results within that distance. Businesses and sites use the business's map pin; products and people their own location.
+- With `lat`/`lon`, `sort=distance` puts the nearest first (ties by id) and `radius_km` (greater than 0 and at most 200; anything else is ignored; rounded to a 0.5 km step and raised to at least 1 km) keeps results within that distance. Businesses and sites use the business's map pin; products and people their own location.
 - `businesses` finds businesses on a paid plan by name, category or description (guests: public businesses only), returning `id, owner_id, business_name, business_category, business_description, business_logo_url, created_at, distance_km`.
-- Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the exact distance on the server; the rounding only applies to what is sent.
+- Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the distance between grid cells (see Location grid under Maps), exact only for a business or site whose street address is public.
 - `lat` (−90 to 90) and `lon` (−180 to 180) may be negative or 0; values out of range are ignored. They and `radius_km` are bound as query parameters.
 - **People** (`users`) also get `distance_approx: true` when they have a distance. Left out: people who turned off "appear in search" (the viewer still finds their own profile) and anyone the viewer blocked or who blocked the viewer. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
 - Guests get no people or posts, and no private businesses.
@@ -721,12 +848,19 @@ Optional auth. `q` needs at least 2 characters.
 ## Scheduled jobs (internal)
 
 ### POST /api/internal/jobs/:name
-Runs one scheduled job now: `subscription-lifecycle`, `direct-order-expiry`,
-`stories-cleanup` or `auth-state-cleanup`. Called every 15 minutes by
-`.github/workflows/scheduled-jobs.yml` because the backend host sleeps when idle.
+Runs one scheduled job now. `.github/workflows/scheduled-jobs.yml` calls them because the
+backend host sleeps when idle:
+
+| Cadence | Jobs |
+|---|---|
+| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it) |
+| By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
+
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs
-`Authorization: Bearer <JOBS_SECRET>` (otherwise `401`). Returns `409` when the
-same job is already running (Postgres advisory lock), `500` without details on failure.
+`Authorization: Bearer <JOBS_SECRET>` (otherwise `401`). A run holds a lease row in
+`job_leases` (migrate98) that expires on its own; while it is held, another call answers
+`409 { status: "already_running", running_for_s }`. `500` without details on failure.
 
 ## Share previews
 
@@ -770,6 +904,18 @@ the final text), or one `error` event (`{ "error", "code" }`). The `FOLLOW_UPS` 
 writes is never streamed. The provider call is
 cancelled when the client disconnects. The web app falls back to
 `POST /api/ai/chat` if streaming is unavailable.
+
+### Per-user AI quota
+`/api/ai/generate-description` (default 30 per hour) and `/api/ai/chat` plus
+`/api/ai/chat/stream` (default 50 per hour together) are limited per user.
+Over the limit the answer is `429` with `code: "AI_RATE_LIMITED"`,
+`retry_after` (seconds) and a `Retry-After` header. Counts are shared through
+Redis; without Redis, or while it fails, each instance counts in memory, so the
+limit never switches off.
+
+The former `POST /api/ai/generate` (free-form prompt with caller-chosen
+`max_tokens`) was removed; it now answers `404`. Product descriptions use
+`POST /api/ai/generate-description`, which builds the prompt on the server.
 
 ---
 
@@ -877,11 +1023,18 @@ Changes a group's `name`, `description` or `avatar_url` (admins only). One-to-on
 
 ### GET /api/messages/conversations/:id/messages
 Members only. `limit` (1–500, default 100) and `before` (an ISO date) page back through older messages. Messages come oldest-first.
+A privately stored photo comes back with `content` set to a link signed at read time and `media_expires_at`: valid 1 hour for members, 60 seconds for a site admin who is not in the chat (moderator view). If a link cannot be made, the message has `content: null` and `media_unavailable: true`. The `private:` reference never leaves the server. Photos sent before private chat photos may still be public `https` links until `npm run migrate:chat-photos` moves them.
+
+### POST /api/messages/conversations/:id/attachments
+Multipart, one photo in the field `file` (JPEG, PNG, WebP or HEIC, at most 10 MB; the bytes must match the type). Members who may post in the chat only. Stored in private storage under `messages/<chat>/<sender>/`. Answers **201** `{ "ref": "private:messages/…", "url": "<1-hour link>", "expires_at": "…" }`; send `ref` as the `content` of an `image` message. **503** `PRIVATE_STORAGE_UNAVAILABLE` when production has no private bucket (`PRIVATE_SUPABASE_BUCKET`); the server log names the missing setting. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-09, decision 5).
+
+### GET /api/messages/:id/media
+A fresh link for one photo message whose link expired: `{ "url", "expires_at" }` (1 hour for members, 60 seconds for an admin outside the chat). **404** for people outside the chat, a message the member deleted for themselves or cleared, or a message with no stored photo.
 
 ### POST /api/messages/conversations/:id/messages
 `{ "content": "Hello!", "type": "text" | "image" | "file", "reply_to_id"? }`
 - **Cards are made by the server:** `product`, `order_update` and `context` messages get **422** here. Share a product with `POST /api/messages/share-product` (`{ conversation_id, product_id }`), which builds the card from the real product.
-- **Content:** 1–4,000 characters, trimmed. Photos and files must be `https` links.
+- **Content:** 1–4,000 characters, trimmed. A photo (`image`) must be a `ref` the sender uploaded to this chat with `POST …/attachments` (**422** for any URL or another chat's or person's reference). Files (`file`) must be `https` links. The response and the `new_message` event carry the photo as a 1-hour signed link.
 - **Replies:** `reply_to_id` must be a message in the same chat.
 - **Who can post:** in a channel, only admins post. A one-to-one chat stops while either person blocks the other.
 - **On send:** updates the chat list summary, emits `new_message` to the chat, and creates a `message` notification (plus web push) for every other member.
@@ -1015,6 +1168,35 @@ Update a flag in Redis. **Requires admin.**
 
 ---
 
+## Appeals against moderation decisions (NB-012)
+
+Code: `backend/routes/appeals.ts`, rules in `backend/lib/appeals.ts`, tables in `backend/db/migrate101.js`.
+The person a moderation decision was about (content removed, warned or suspended) can appeal it **once**,
+within **180 days** of the decision. A dismissed report cannot be appealed. The generated reference marks
+`/mine` and `POST /` as public because they take either kind of token below; neither works without one.
+
+### GET /api/appeals/mine · POST /api/appeals `{ "decision_id", "statement" }`
+Auth: a normal access token, **or** an appeal token from the signed-out flow (suspended accounts use this).
+`/mine` returns `{ decisions: [{ id, target_type, action, reason, decided_at, appeal_deadline, target_preview, can_appeal, appeal }] }`.
+`POST` answers `201 { appeal }`; `404 NOT_FOUND` (no such decision, or it is about someone else), `409 APPEAL_EXISTS`,
+`422 APPEAL_WINDOW_CLOSED`, `422 NOT_APPEALABLE`, `422 STATEMENT_INVALID` (10–2,000 characters).
+
+### POST /api/appeals/start `{ "email" }` · POST /api/appeals/verify `{ "email", "code" }`
+Signed out. `start` always answers `200 { "sent": true }`; a 6-digit code (10 minutes) is emailed only when the
+address has an account with an appealable decision, at most 5 an hour per address (and 10 requests per 15 minutes per IP).
+`verify` answers `200 { appeal_token, expires_in: 1800 }` or `401 INVALID_CODE`; 5 wrong tries cancel a code, and
+10 wrong codes in an hour answer `429 TOO_MANY_ATTEMPTS`. The appeal token is accepted only by the two routes above;
+every other route refuses it (`401 INVALID_TOKEN`).
+
+### GET /api/appeals/queue?status=pending|upheld|reversed|all · POST /api/appeals/:id/decide `{ "outcome": "upheld" | "reversed", "note" }`
+Admin only. Each queue row has `can_review` and `review_blocked_reason`. The admin who made the decision cannot
+review its appeal (`403 DIFFERENT_ADMIN_REQUIRED`) unless no other admin exists; that exception is stored as
+`same_reviewer: true` and in the audit log, and never applies to a `child_safety` decision. A note is required
+(`422 NOTE_REQUIRED`) and is sent to the person. `reversed` restores removed content (a listing comes back as a draft)
+or lifts the suspension (unless another suspension still stands) or withdraws the warning. The decision gets
+`appeal_pending = false`, `appeal_closed_at`, and `purge_after` = the later of 180 days after the decision and now
+(none after a reversal). Audit actions: `appeal.submit`, `appeal.upheld`, `appeal.reversed`.
+
 ## Notifications
 
 ### GET /api/notifications
@@ -1055,8 +1237,19 @@ nothing is stored and the answer is `415 { code: "MAGIC_BYTE_MISMATCH", index }`
 
 ## Health
 
+### GET /livez
+Liveness: `200 {"status":"ok"}` while the process serves HTTP. No database or
+Redis call. Render's health check (`render.yaml`).
+
+### GET /readyz
+Readiness: `200 {"status":"ok","checks":{"database":"connected","redis":"connected"|"not configured"}}`
+when the database answers (3 s limit) and, if `REDIS_URL` is set, Redis is
+connected; otherwise `503` with `"status":"unavailable"` and the same `checks`.
+
 ### GET /health
-Public health check.
+Public status check (kept for uptime monitors and tools). `ai`, `email` and
+`storage` are included only for a signed-in admin (Bearer access token);
+other callers get `status`, `timestamp`, `version`, `database` and `redis`.
 
 **Response:**
 ```json
@@ -1074,7 +1267,7 @@ Public health check.
 }
 ```
 
-Possible values (`backend/index.ts`): `database` `connected` | `error`;
+Possible values (`backend/lib/health.ts`): `database` `connected` | `error`;
 `redis` `connected` | `not configured` | the client status; `ai` the provider
 name (`gemini`, `openai`, `anthropic`) or `not configured`; `email` `resend` |
 `smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`.
@@ -1093,7 +1286,9 @@ Errors built with the shared helper (`backend/lib/apiError.ts`) have this shape:
 `code` is stable and safe to branch on (for example `VALIDATION_ERROR`,
 `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PLATFORM_COLLECTION_RETIRED`,
 `MAGIC_BYTE_MISMATCH`, `OTP_DELIVERY_FAILED`); `request_id` appears when the
-request has one; 422 validation errors add `fields: [{ field, message }]`.
+request has one (the caller's `X-Request-ID` when it matches `^[\w-]{8,64}$`,
+otherwise one the server generated; also sent back in the `X-Request-ID`
+response header); 422 validation errors add `fields: [{ field, message }]`.
 Some older routes still answer with `{ "error" }` only, so treat `code` as
 optional when reading.
 

@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-05 (Sections 2 and 4.1–4.2 aligned with `backend/lib/subscriptionPlans.ts` and the 2026-10-16 platform model; other sections still need the same review, and counsel must approve before publication)
+> **Last Updated:** 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
 
 ---
 
@@ -49,7 +49,7 @@ By creating an account, accessing the Platform, or using any services, you agree
 ## 3. Account & Eligibility
 
 ### 3.1 Requirements
-- You must be **18+ years old** (or age of majority in your jurisdiction)
+- You must be **18+ years old** (or age of majority in your jurisdiction). We ask for your date of birth at signup and check it; under 18, no account is created
 - You must provide **accurate, complete, current** registration information
 - You are responsible for **all activity** under your Account
 - One person may not maintain **multiple free Accounts** to circumvent limits
@@ -81,7 +81,7 @@ table must be corrected. Each subscription covers one Business profile.
 | **Draft (no plan)** | Free | Free | Build and save one draft site (1 showroom, 5 sections, 50 products, 5 GB). Publishing requires a paid plan; an unpublished draft is deleted after 3 days |
 | **Normal** | ETB 100 | $1 | Business website publishing, 1 showroom, up to 5 sections, up to 50 products, 5 GB storage |
 | **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, external API data sources, bulk CSV import, full analytics |
-| **Pro** | ETB 1,000 | $10 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, outbound webhooks, business API keys, custom domain, white-label option, priority support |
+| **Pro** | ETB 1,000 | $10 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, priority support. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
 | **Enterprise** | Custom terms | Custom terms | Contact sales |
 
 ### 4.2 Billing Terms
@@ -176,9 +176,12 @@ table must be corrected. Each subscription covers one Business profile.
 - **Data handling:** Comply with privacy laws, delete on request
 
 ### 8.3 Enforcement
-- **Warnings** → **Temporary suspension** → **Permanent termination**
-- **Appeals:** Via support within 30 days
-- **No refund** for terminated paid Accounts (pro-rata at our discretion)
+The rules in detail are the [Community Guidelines](../trust-safety/COMMUNITY_STANDARDS.md),
+published in the app at `/community-guidelines`.
+- **Automatic check** of post and message text when sent; clear spam can be blocked, doubtful content goes to a person
+- **Actions** (decided by a person, `backend/lib/moderation.ts`): remove content, warn, suspend the account (no sign-in until lifted). Each comes with a notification giving the reason
+- **Appeals:** once per decision, within 180 days, in the app under Privacy & Security → Account standing (`/account/standing`), or, while suspended, on the signed-out `/appeal` page after confirming the account email with a one-time code. Reviewed by a different admin from the one who decided where another exists (always for child safety); outcome upheld or reversed (reversal restores the content or lifts the suspension), with a note sent to the person; reply target 14 days. Email nodbusinesses@gmail.com (subject "Appeal") only if the appeal page cannot be used. Accepted 2026-12-09 (DECISIONS.md "App batch", decision 3; `backend/lib/appeals.ts`)
+- **Refunds after termination:** see the Refund Policy (a breach of these Terms is not refunded; a closure without a breach is refunded pro rata)
 
 ---
 
@@ -197,13 +200,9 @@ table must be corrected. Each subscription covers one Business profile.
 - **Restriction/Objection:** Opt-out flags in dashboard
 
 ### 9.3 Data Retention
-| Data Type | Retention |
-|-----------|-----------|
-| **Account/Profile** | Account lifetime + 90 days |
-| **Financial/Transactions** | 7 years (legal) |
-| **Messages/Chat** | Until deleted by the sender or an admin |
-| **Analytics/Logs** | 2 years |
-| **Backups** | 30 days rolling |
+One schedule only: [Privacy Policy §9](PRIVACY_POLICY.md#9-retention-schedule-the-one-schedule),
+shown in the app's Privacy Policy tab. (The table that stood here — account + 90 days,
+7 years, 2 years, 30-day backups — contradicted the code and was removed on 2026-12-09.)
 
 ---
 
@@ -276,24 +275,27 @@ You **indemnify and hold harmless** Nodbusiness from claims arising from:
 ### 13.4 Effect of Termination
 - **Access revoked** immediately (paid) or end of period (cancelled)
 - **Data export** available 30 days
-- **Wallet balances** refunded per withdrawal process
+- **Legacy wallet balances** can still be withdrawn (the wallet takes no new funds since 2026-10-16)
 - **Surviving clauses:** IP, indemnification, liability limits, confidentiality, governing law
 
 ---
 
 ## 14. Governing Law & Disputes
 
+> **Proposed (owner to confirm), 2026-12-09:** this section now matches the published
+> in-app Terms. The earlier draft (Ethiopia / Kenya / Nigeria / England & Wales by user
+> location, then ICC mediation and ICC arbitration) is in git history
+> (`git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`) and is listed as a rejected option
+> in the decision entry.
+
 ### 14.1 Governing Law
-- **Ethiopia:** For users/entities in Ethiopia
-- **Kenya:** For users/entities in Kenya
-- **Nigeria:** For users/entities in Nigeria
-- **England & Wales:** For all other users (neutral venue)
+These Terms are governed by the laws of Ethiopia. If you are a consumer, you keep the
+protection of the mandatory consumer laws of the country where you live.
 
 ### 14.2 Dispute Resolution
-1. **Good faith negotiation** (30 days)
-2. **Mediation** (ICC Mediation Rules, Addis Ababa seat)
-3. **Arbitration** (ICC Rules, 1 arbitrator, English language)
-4. **Court:** Only for injunctive relief, IP enforcement
+1. **Contact us first:** nodbusinesses@gmail.com; we try to resolve it within 30 days
+2. **Courts:** disputes go to the courts of Addis Ababa, Ethiopia, without prejudice to a
+   consumer's right to sue in the courts of their own country where the law gives it
 
 ---
 

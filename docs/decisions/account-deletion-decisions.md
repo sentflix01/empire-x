@@ -2,6 +2,8 @@
 
 **Decided:** 2026-10-15 by the product owner. **Implemented in:** `backend/lib/accountData.ts`, `backend/routes/auth.ts` (`GET /api/auth/me/export`, `DELETE /api/auth/me`), `backend/db/migrate54.js`, `frontend-next/views/PrivacyAndSecurity.tsx`.
 
+Last reviewed: 2026-12-09
+
 ## Context
 
 The Service Agreement promises users the right to delete their account and export their data. The Settings buttons existed, but `DELETE /api/auth/me` did not exist and "Export" returned only the account row.
@@ -12,7 +14,8 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 
 | Data | What happens |
 |---|---|
-| Profile, posts, comments, likes, stories, follows, blocks, saves, wishlists, cart, notifications, push subscriptions, poll votes, verification requests, points, live location, messages sent, conversation membership | Deleted |
+| Profile, posts, comments, likes, stories, follows, blocks, saves, wishlists, cart, notifications, push subscriptions, poll votes, verification requests, points, live location, messages sent, conversation membership | Deleted, except evidence (next row) |
+| Posts, comments and messages sent that a moderator removed, that are hidden pending a child-safety review, reported (open report), under appeal or under an evidence hold | Kept with their files until the moderation purge (180 days after the decision or a closed appeal; 1 year under a child-safety hold); the author name copies on them are cleared. Changed 2026-12-09 (DECISIONS "App batch", decision 8) |
 | Reviews | Deleted; ratings of the affected products are recalculated |
 | Products, showrooms, coupons | Unlisted (`draft` / `archived` / inactive), not deleted, because past orders point at them |
 | Business contact email, phone and address | Cleared |
@@ -24,8 +27,9 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 ## Guards
 
 - The request must include `confirm: "DELETE"`. Accounts with a password must also send it; Google-only accounts confirm by typing only.
-- Refused while the wallet balance is above zero (`WALLET_BALANCE`) or any order as buyer or seller is not `completed`, `cancelled`, `refunded` or `payment_failed` (`OPEN_ORDERS`).
+- Refused while the wallet balance is above zero (`WALLET_BALANCE`) or any order as buyer or seller is not `completed`, `cancelled`, `refunded`, `payment_failed` or `expired` (`OPEN_ORDERS`). An `expired` direct order still blocks when the buyer reported a payment (`payment_reported_at` set) that the seller never confirmed (2026-12-09: expired orders used to block for good).
 - The last admin cannot be deleted. Demo accounts are refused (they expire with their session).
+- **Admin delete** (`DELETE /api/admin/users/:id`) keeps the same blocks. Since 2026-12-09 (DECISIONS 2026-12-09 App batch, decision 7) an admin may override an `OPEN_ORDERS` block, with `override: true` and a reason of at least 20 characters, only when the wallet balance is zero and every open order is unpaid: `requested`, `awaiting_payment`, or `expired` with no reported payment. The override cancels the `requested` and `awaiting_payment` orders in the same transaction, releases their reserved stock, tells the other party (in-app; guest buyers by email) and writes the audit action `user.delete.override` with the reason and the cancelled order ids. Any other open order (`pending`, `payment_reported`, `paid`, `confirmed`, `processing`, `shipped`, `delivered`, `disputed`, returns, or `expired` after a reported payment) and any wallet balance still block. Code: `backend/lib/adminDeletionOverride.ts`.
 - After deletion the user cache is invalidated, sessions are revoked (when Redis is available), sockets are disconnected and the refresh cookie is cleared. The banned flag makes the auth middleware reject any token still held.
 
 ## Export
@@ -34,5 +38,5 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 
 ## Not done
 
-- No scheduled hard purge after the 7-year order retention; that needs a separate retention job.
+- No scheduled hard purge after the 7-year order retention; that needs a separate retention job. (Kept moderation evidence is purged by the `moderation-purge` job, `backend/lib/moderationRetention.ts`.)
 - Messages other people sent to the deleted user stay in their conversations.

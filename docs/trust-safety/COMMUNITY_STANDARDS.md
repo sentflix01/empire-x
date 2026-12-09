@@ -1,251 +1,161 @@
-# Nodbusiness Community Standards
+# Nodbusiness Community Guidelines
 
-> **The rules that govern what is allowed on the Nodbusiness platform.**
-> These standards apply to all users, businesses, and developers on the platform, in every country where Nodbusiness operates.
-> Last updated: 2026-12-05
+> **Published in the app** at `/community-guidelines` and in the Service
+> Agreement's "Community Guidelines" tab (`frontend-next/views/CommunityGuidelines.tsx`).
+> This page is the source text: change both together.
+> **Last updated:** 2026-12-09 (rewritten from the product's real enforcement:
+> audit NB-117, NB-118, NB-119; decision 2026-12-09 "Legal texts and community
+> guidelines aligned with the code"). A lawyer should review it before the
+> production clone launches.
 
----
-
-## Acronyms Used in This Document
-
-| Acronym | Full Form |
-|---------|-----------|
-| CSAM | Child Sexual Abuse Material |
-| IP | Intellectual Property |
-| ToS | Terms of Service |
-| UGC | User-Generated Content |
-| T&S | Trust and Safety |
-| DMCA | Digital Millennium Copyright Act |
-| AI | Artificial Intelligence |
+The rest of this page is the user-facing text, followed by notes for the team.
 
 ---
 
-## Our Commitment
+## 1. Who these rules are for
 
-Nodbusiness is built on the belief that business and community are better when people can trust each other. These standards exist to protect that trust — for individual users, for business owners, and for the global community.
+These guidelines apply to everything on Nodbusiness: posts, comments, stories,
+messages, reviews, product and service listings, business profiles and business
+websites. They apply to everyone, in every language, together with the Terms of
+Service and the Seller Agreement. Ethiopian law applies too.
 
-We want Nodbusiness to be a place where:
-- Businesses can build a trusted presence without fear of fake competition
-- Buyers can purchase with confidence
-- People can connect authentically
-- Everyone is treated with dignity
+## 2. Keep people safe
 
-We enforce these standards consistently and fairly. We do not apply them selectively based on who you are, where you are from, or what your political views are.
+- No threats of violence, calls for violence, or praise for violent attacks.
+- No content that sexualises anyone under 18, and no contact with a child for
+  sexual purposes. We remove it, suspend the account and report it to the
+  authorities.
+- No encouraging or explaining suicide or self-harm. Talking about mental health
+  and recovery is welcome.
 
----
+If someone is in immediate danger, call your local emergency services first.
 
-## 1. Safety
+## 3. Respect people
 
-### 1.1 Violence and Physical Safety
-**Not allowed:**
-- Content that directly threatens violence against a specific person or group
-- Instructions for committing violence (e.g., how to make weapons, bombs)
-- Glorification or celebration of violent acts or perpetrators
-- Incitement — encouraging others to commit violence
+- No hate speech: no attacks on people because of their ethnicity, nationality,
+  religion, sex, gender, disability, illness or age.
+- No harassment or bullying: no repeated unwanted contact, insults aimed at a
+  person, or sexual messages nobody asked for.
+- No sharing someone's private information (phone number, home address, ID
+  documents, private photos or private messages) to expose or harm them.
+- No intimate images of anyone without their consent, and no photos or videos
+  that identify a private person against their wishes.
+- No groups or accounts that promote hatred, terrorism or violence.
 
-**Allowed:**
-- News reporting on violent events
-- Historical documentation
-- Discussions of self-defense
-- Fiction that involves violence but does not glorify it
+## 4. Be honest
 
-### 1.2 Child Safety
-**Strictly prohibited — zero tolerance:**
-- CSAM (Child Sexual Abuse Material) of any kind
-- Grooming behavior toward minors
-- Content that sexualizes people under 18
-- Facilitating trafficking of minors
+- No pretending to be another person, business or organisation, and no fake
+  accounts.
+- No false information that can cause real harm, such as fake cures, fake
+  emergencies or false claims meant to stir up violence.
+- Reviews must describe a real experience. Do not review your own business, buy
+  reviews, or organise attacks with bad reviews.
+- You may use AI to help you write, but not to fake reviews, fake businesses or
+  real people.
 
-Any CSAM discovered is immediately reported to NCMEC (National Center for Missing and Exploited Children) and relevant authorities. No appeal is available for accounts involved in CSAM violations.
+We do not remove posts just because they are controversial, unpopular or
+critical, including criticism of Nodbusiness.
 
-### 1.3 Self-Harm and Suicide
-**Not allowed:**
-- Content that instructs on methods of self-harm or suicide
-- Content that encourages or glorifies suicide or self-harm
+## 5. Buy and sell fairly
 
-**Allowed:**
-- Raising awareness about mental health
-- Personal stories of recovery (handled with care)
-- Resources and support information
+These must never be listed or sold:
 
-If you or someone you know is in crisis, please reach out to a local emergency service or a crisis line in your country.
+- Weapons, ammunition and explosives
+- Illegal drugs, and medicines that need a prescription or licence
+- Counterfeit or pirated goods, and stolen goods
+- Fake documents, such as IDs, certificates or licences
+- Protected wildlife and products made from it
+- Sexually explicit material
+- Investments, securities or financial advice that need a licence you do not have
+- People: no human trafficking, forced labour or sexual services
+- Anything else that is illegal in Ethiopia or where the buyer lives
 
----
+Listings must be accurate: real photos, the real price with no hidden charges,
+and honest stock and delivery times. No fake countdowns or fake "limited stock",
+and no agreeing prices with other sellers.
 
-## 2. Authenticity
+**Nodbusiness never holds your money.** Pay only to the payment accounts shown on
+the seller's business page. Sellers: never mark an order paid before the money
+arrives, and never ask a buyer to pay an account that is not on your business
+page.
 
-### 2.1 Real Identity
-- You may not impersonate another person, brand, organization, or public figure
-- Parody and satire accounts are allowed but must clearly identify themselves as such
-- You may not create fake accounts to deceive other users
+## 6. Keep Nodbusiness working
 
-### 2.2 Misinformation
-- Do not knowingly share false information that could harm people
-- Do not share medical misinformation (fake cures, dangerous treatments)
-- Do not share false information about elections or civic processes
+- No spam: no mass unsolicited messages, repeated posts or fake likes, follows or
+  views.
+- No scams, phishing links or harmful software.
+- No trying to get into other people's accounts or our systems, and no bots or
+  scraping without our written permission.
+- Apps and integrations that use Nodbusiness must follow these rules, and may use
+  the data they get only for the purpose they told people about.
+- Post only photos, videos and text that you own or have permission to use.
 
-We do not remove opinions or content just because it is controversial. We remove content that is demonstrably false and causes real-world harm.
+## 7. How we enforce these rules
 
-### 2.3 Fake Reviews and Ratings
-- You may not write reviews for your own business
-- You may not pay others to write fake positive reviews
-- You may not organize campaigns to give businesses unfair negative reviews
-- Reviews must reflect genuine experiences
+- Posts and messages are checked automatically when you send them. Obvious spam
+  or rule-breaking text can be blocked before it is posted, and doubtful content
+  is sent to our team.
+- Anyone can report a post, comment, message or person with the Report button.
+  People on our team, not a machine, review every report.
+- Depending on how serious it is and what happened before, we may remove the
+  content, warn you, or suspend your account. A suspended account cannot sign in.
+- When we act, we send you a notification that says what we did and why. If you
+  reported something, we tell you the outcome. We never tell anyone who reported
+  them.
+- We report child sexual abuse material and credible threats to life to the
+  authorities.
+- Reporting people falsely to harm them also breaks these rules.
 
----
+## 8. If you think we got it wrong
 
-## 3. Respect and Dignity
+You can appeal each decision once, within **180 days** of it. If you can sign in,
+open **Privacy & Security → Account standing**, choose the decision and tell us why
+you think it was wrong; the notification about the decision links there too.
+If your account is suspended, go to the appeal page (`/appeal`), enter the email
+address of your account, and type the code we email you. You can then see the
+decisions about your account and appeal them without signing in.
 
-### 3.1 Hate Speech
-**Not allowed:**
-- Content that attacks people based on: race, ethnicity, national origin, religion, gender, gender identity, sexual orientation, disability, age, caste
-- Dehumanizing language targeting any protected group
-- Calls for discrimination against protected groups
+Someone other than the person who made the decision reviews your appeal whenever our
+team has another reviewer (always for child-safety decisions). We aim to reply within
+**14 days**. If we got it wrong, we restore the content, lift the suspension or
+withdraw the warning, and we tell you the outcome either way. If you cannot use the
+appeal page, email **nodbusinesses@gmail.com** with the subject "Appeal". This does
+not affect your right to go to court or to a regulator.
 
-**Allowed:**
-- Discussion of discrimination (condemning it)
-- Personal sharing of experiences with discrimination
-- Religious or cultural expression that does not attack other groups
+## 9. Report a problem
 
-### 3.2 Harassment and Bullying
-**Not allowed:**
-- Targeted harassment of an individual (repeated unwanted contact, threats, coordinated attacks)
-- Sharing someone's personal information to expose or harm them ("doxxing")
-- Content designed to shame or humiliate an individual
-- Sending unsolicited explicit messages
-
-**Allowed:**
-- Criticism of public figures in their public role
-- Reviews that are honest but harsh
-- Disagreement and debate (done respectfully)
-
-### 3.3 Hate Organizations
-Organizations that promote hatred, terrorism, or violence are not allowed on Nodbusiness in any capacity — as users, businesses, or advertisers.
-
----
-
-## 4. Privacy
-
-### 4.1 Personal Information
-- Do not share another person's private information without their consent
-- This includes: home addresses, phone numbers, personal photos, financial information, medical information
-- Screenshots of private conversations shared to harass are not allowed
-
-### 4.2 Photography and Recording
-- Do not post identifiable photos or videos of other people without their consent
-- Exception: public figures in their public roles, public events where recording is expected
-
----
-
-## 5. Marketplace Rules
-
-### 5.1 Prohibited Products and Services
-The following may NOT be listed or sold on Nodbusiness under any circumstances:
-
-| Category | Examples |
-|---------|---------|
-| Weapons | Firearms, ammunition, knives marketed as weapons, weapon components |
-| Dangerous goods | Explosives, flammable chemicals, toxic substances |
-| Drugs | Illegal narcotics, prescription drugs without prescription |
-| Counterfeit goods | Fake brand items, pirated software |
-| Stolen goods | Items obtained through theft |
-| Wildlife | Endangered species, ivory, illegally captured animals |
-| Human trafficking | Any facilitation of trafficking, forced labor |
-| Regulated financial products | Securities, unlicensed financial advice |
-| Adult content | Explicitly sexual content (unless platform expands to adults-only section with proper controls) |
-
-### 5.2 Honest Listings
-- Product descriptions must accurately describe what is being sold
-- Photos must show the actual product being sold
-- Prices must include all fees (no hidden charges revealed at checkout)
-- Stock availability must be accurate
-
-### 5.3 Seller Responsibilities
-- Deliver what was sold, within the time stated
-- Respond to buyer messages within 48 hours
-- Accept returns where legally required in the buyer's country
-- Do not engage in price fixing with other sellers
+Use the Report button on the post, comment, message or profile. You can also
+email nodbusinesses@gmail.com; for anything involving a child's safety, put
+"URGENT child safety" in the subject.
 
 ---
 
-## 6. Intellectual Property
+## Notes for the team (not published)
 
-### 6.1 Copyright
-- Only post content you created or have permission to share
-- Do not reproduce significant portions of copyrighted works without permission
-- We respond to valid DMCA takedown notices
+**What the product does today** (keep the text above true to this):
 
-### 6.2 Trademarks
-- Do not use another company's trademark in a way that causes confusion
-- Do not list counterfeit products using real brand names
+| Text above | Implementation |
+|---|---|
+| Automatic check of posts and messages | `backend/lib/clef.ts` (Cloudflare Workers AI classifier), called from `backend/routes/posts.ts` and `backend/routes/messages.ts`. Blocks clear spam or policy hits with a 400; flags doubtful content into the report queue (`flagContent` in `backend/lib/moderation.ts`). Fails open when unconfigured. |
+| Report button | `POST /api/moderation/report` (`backend/routes/moderation.ts`); targets: user, post, product, comment, message, business review. The feed's post, comment and person menus and the chat room have the button. |
+| Remove, warn, suspend | `POST /api/moderation/reports/:id/action` with `remove_content`, `warn`, `ban` or `dismiss` and a reason. Removal is soft (`removed_at`, `removal_reason`); a ban sets `users.is_banned` and ends all sessions. Admins can lift a ban (`POST /api/admin/users/:id/unban`). There is no route to restore removed content; that needs a database change today. |
+| Notification with the reason | `notify()` in `backend/lib/moderation.ts` sends the owner a `moderation` notification; reporters get the outcome, and the owner is never told who reported. Every action is audit-logged. |
+| Appeals | `backend/lib/appeals.ts` and `routes/appeals.ts` (migrate101): one appeal per decision, 180 days (`APPEAL_WINDOW_DAYS` in `frontend-next/lib/legalIdentity.ts` and the backend), signed in at `/account/standing` or signed out at `/appeal` with an emailed code; reviewed in Admin → Appeals by an admin other than the decider unless no other admin exists (recorded; never for child safety). 14-day reply target is `APPEAL_REPLY_DAYS`, a target only. Decision: DECISIONS.md 2026-12-09 "App batch", decision 3. |
 
-### 6.3 AI-Generated Content
-- You may use AI to help create content on Nodbusiness
-- You must not use AI to generate fake reviews, fake business listings, or impersonate real people
+**Earlier wording:** the version before 2026-12-09 (commit `0a49d138`, `git show 0a49d138:docs/trust-safety/COMMUNITY_STANDARDS.md`)
+had the same rules in a longer form; every rule in it is kept above. Removed only: the
+"in-app appeal process" (it does not exist), the developer placeholder contacts, and the
+NCMEC wording, which is now an operating note: child sexual abuse material is reported to
+the Ethiopian authorities and to NCMEC's CyberTipline (see CONTENT_MODERATION_OPS.md).
+The rule set and the reply target are **Proposed (owner to confirm)**; the appeal route and
+its 180-day window were accepted on 2026-12-09 (DECISIONS.md "App batch", decision 3).
 
----
+**Statement of reasons:** the moderation notification (`APPEAL_HINT` in `backend/lib/moderation.ts`)
+says how to appeal and links to Account standing. Operating procedures for moderators are in
+[CONTENT_MODERATION_OPS.md](CONTENT_MODERATION_OPS.md).
 
-## 7. Platform Integrity
-
-### 7.1 Spam
-- Do not send mass unsolicited messages
-- Do not post repetitive content across many listings or posts
-- Do not use automation to artificially inflate engagement (likes, follows, views)
-
-### 7.2 Manipulation
-- Do not use fake accounts to manipulate reviews, polls, or rankings
-- Do not artificially boost content through paid engagement not disclosed as advertising
-- Do not exploit platform features to gain unfair advantage over other sellers
-
-### 7.3 Scams
-- Do not attempt to deceive users out of money
-- Do not create fake urgency to pressure purchases (fake timers, fake "limited stock")
-- Do not use advance fee fraud tactics
-
-### 7.4 Developer Rules (for third-party integrators)
-- Apps and integrations must follow these Community Standards
-- You may not use Nodbusiness APIs to scrape data for other platforms
-- You may not use API access to spam or harm users
-- Data collected via API may only be used for the disclosed purpose
-
----
-
-## 8. Enforcement
-
-We take the following actions depending on the severity and history of violations:
-
-| Action | When Applied |
-|--------|-------------|
-| Content removed | Any content violating these standards |
-| Warning issued | First or minor violations |
-| Feature restriction | Repeat minor violations |
-| Temporary suspension | Serious or repeat violations |
-| Permanent termination | Severe violations, repeated behavior, CSAM |
-| Legal referral | CSAM, credible violence threats, financial crimes |
-
-### Appeals
-If you believe we made a mistake, you can appeal through the in-app process. See the full appeals process in the [Trust & Safety Framework](TRUST_SAFETY_FRAMEWORK.md#5-appeals-process).
-
-### What We Don't Remove
-We do not remove content simply because:
-- It is critical of Nodbusiness
-- It is controversial or unpopular
-- Someone disagrees with it
-- It is politically sensitive (without specific rule violations)
-
----
-
-## 9. Reporting Violations
-
-If you see a violation:
-- Use the "Report" button on any content, profile, or listing
-- Email us at: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)
-- For urgent child safety issues: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists) (flagged as URGENT)
-
-We investigate every report. We do not tolerate false reporting to harm competitors.
-
----
-
-*Nodbusiness Technologies reserves the right to update these standards as the platform evolves.*
-*Your continued use of the platform constitutes acceptance of the current Community Standards.*
-*Questions: the safety contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*
+**Legal basis for the rules** (see the decision entry for sources): Ethiopia's Hate Speech and
+Disinformation Prevention and Suppression Proclamation No. 1185/2020, Computer Crime
+Proclamation No. 958/2016, Trade Competition and Consumers Protection Proclamation
+No. 813/2013 (listing accuracy), and the Santa Clara Principles (notice and appeal) as the
+international benchmark.

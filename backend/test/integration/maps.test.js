@@ -112,6 +112,55 @@ describe('businesses column names', () => {
     }
   });
 
+  // NB-006 / DECISIONS 2026-12-09 decision 4: three probe positions and any
+  // radius give the same answer wherever the person is inside their grid cell.
+  it('nearby people cannot be trilaterated below the grid cell', async () => {
+    const viewer = '00000000-0000-4000-8000-000000000001';
+    const probes = [[9.0, 38.74], [9.02, 38.76], [9.0233, 38.7311]];
+    const answers = async (victim) => {
+      const out = [];
+      for (const [lat, lon] of probes) {
+        for (const radius of ['0.01', '1', '1.5', '2']) {
+          pool.query.mockResolvedValueOnce({ rows: [{ user_id: 'v', display_name: 'V', latitude: victim[0], longitude: victim[1] }] });
+          const res = await request(buildApp()).get(`/api/maps/nearby?lat=${lat}&lon=${lon}&type=people&radius=${radius}`).set('x-test-user', viewer);
+          out.push(JSON.stringify(res.body.people));
+        }
+      }
+      return out;
+    };
+    const cornerA = await answers(['9.0050100', '38.7450100']);
+    const cornerB = await answers(['9.0149900', '38.7549900']);
+    expect(cornerB).toEqual(cornerA);
+    // The candidate query is ordered by the snapped cell, not the exact pin.
+    const [sql, params] = pool.query.mock.calls[0];
+    expect(sql).toContain('ROUND(CAST(up.latitude AS NUMERIC), 2)::float8 - $3::float');
+    expect(params.slice(2)).toEqual([9.0, 38.74]);
+  });
+
+  it('raises a tiny radius to 1 km and caps it at 100 km', async () => {
+    const viewer = '00000000-0000-4000-8000-000000000001';
+    // 1.11 km away (next cell north): outside 1 km, inside 1.5 km.
+    const row = { user_id: 'n', display_name: 'N', latitude: '9.01', longitude: '38.75' };
+    pool.query.mockResolvedValueOnce({ rows: [row] });
+    const tiny = await request(buildApp()).get('/api/maps/nearby?lat=9&lon=38.75&type=people&radius=0.01').set('x-test-user', viewer);
+    expect(tiny.body.people).toEqual([]);
+    pool.query.mockResolvedValueOnce({ rows: [row] });
+    const wider = await request(buildApp()).get('/api/maps/nearby?lat=9&lon=38.75&type=people&radius=1.4').set('x-test-user', viewer);
+    expect(wider.body.people).toEqual([expect.objectContaining({ user_id: 'n', distance_km: 1.5 })]);
+  });
+
+  it('keeps the exact distance only for businesses with a public address', async () => {
+    pool.query.mockResolvedValueOnce({ rows: [
+      { id: 'pub', owner_id: 'o1', business_name: 'Pub', latitude: '9.0051', longitude: '38.75', address_public: true },
+      { id: 'hid', owner_id: 'o2', business_name: 'Hid', latitude: '9.0051', longitude: '38.75', address_public: false },
+    ] });
+    // Viewer at 9.0049: exact distance ~0.02 km, but cells 9.00 vs 9.01 are ~1.11 km apart.
+    const res = await request(buildApp()).get('/api/maps/nearby?lat=9.0049&lon=38.75&type=businesses&radius=1');
+    const byId = Object.fromEntries(res.body.businesses.map((b) => [b.id, b]));
+    expect(byId.hid).toBeUndefined();
+    expect(byId.pub).toMatchObject({ latitude: '9.0051', distance_km: 0.5 });
+  });
+
   it('nearby people is empty for guests', async () => {
     const response = await request(buildApp()).get('/api/maps/nearby?lat=9&lon=38.75&type=people');
     expect(response.status).toBe(200);

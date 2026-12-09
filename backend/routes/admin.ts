@@ -1,20 +1,32 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import type { Redis as RedisClient } from 'ioredis';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth, requireAdmin, invalidateUserCache } from '../middleware/auth';
-import { getRedis } from '../lib/redis';
 import * as apiError from '../lib/apiError';
 import { forceDisconnectUser } from '../socket';
 import { personProfileJoin } from '../lib/personProfile';
 import { auditLog } from '../lib/auditLogger';
 import { approveDeletionRequest, rejectDeletionRequest, businessActivity, DeletionReviewError } from '../lib/businessDeletion';
+import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
+import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
+import { sendCustomEmail } from '../utils/mailer';
+import { deleteStoredFiles } from '../lib/storedFiles';
+import { revokeAllSessions } from '../lib/authSecurityStore';
+import { banAccountRow, cleanReason, endBannedSessions, removeContent } from '../lib/moderation';
+import { isUuid, uuidParams } from '../lib/uuidParams';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
+// Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
+uuidParams(router, ['id', 'userId']);
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+
+/** Who did it, for audit_logs. */
+function actor(req: Request): { actor_id: string; actor_email: string | null; ip_address: string | null; user_agent: string | null } {
+  return { actor_id: req.user!.id, actor_email: req.user!.email ?? null, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null };
+}
 
 async function getAdminCount(): Promise<number> {
   const { rows } = await pool.query<{ count: string }>(
@@ -29,7 +41,7 @@ router.get('/stats', async (_req: Request, res: Response) => {
     const [users, posts, products, orders, revenue, newUsersToday, bannedUsers] =
       await Promise.all([
         pool.query("SELECT COUNT(*) FROM users WHERE is_banned = FALSE OR is_banned IS NULL"),
-        pool.query("SELECT COUNT(*) FROM posts"),
+        pool.query("SELECT COUNT(*) FROM posts WHERE removed_at IS NULL"),
         pool.query("SELECT COUNT(*) FROM products WHERE status = 'active'"),
         pool.query("SELECT COUNT(*), COUNT(*) FILTER (WHERE status='paid') AS paid_count, COUNT(*) FILTER (WHERE status='pending') AS pending_count FROM orders"),
         pool.query("SELECT COALESCE(SUM(total_price),0) AS total, COALESCE(SUM(total_price) FILTER (WHERE created_at > NOW()-INTERVAL '30 days'),0) AS last_30d FROM orders WHERE status IN ('paid','processing','completed')"),
@@ -71,7 +83,7 @@ router.get('/users', async (req: Request, res: Response) => {
 
     values.push(lim);
     const { rows } = await pool.query(
-      `SELECT u.id, u.email, u.full_name, u.role, u.is_verified, u.provider, u.created_at
+      `SELECT u.id, u.email, u.full_name, u.role, u.is_verified, u.is_banned, u.ban_reason, u.provider, u.created_at
        FROM users u
        WHERE ${conditions.join(' AND ')}
        ORDER BY u.created_at DESC
@@ -100,74 +112,127 @@ router.put('/users/:id/role', async (req: Request, res: Response) => {
         }
       }
     }
-    await pool.query('UPDATE users SET role = $1 WHERE id = $2', [role, req.params.id]);
+    const { rows } = await pool.query<{ previous: string }>(
+      'UPDATE users u SET role = $1 FROM users old WHERE old.id = u.id AND u.id = $2 RETURNING old.role AS previous', [role, req.params.id],
+    );
+    if (!rows.length) { res.status(404).json({ error: 'User not found' }); return; }
     await invalidateUserCache(req.params.id);
+    await auditLog({ ...actor(req), action: 'user.role_change', entity_type: 'user', entity_id: req.params.id, metadata: { from: rows[0].previous, to: role } });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to update role' }); }
 });
 
+/**
+ * Admin "delete user" anonymizes the account exactly like "Delete my account"
+ * (DELETE /api/auth/me, lib/accountData.ts): orders, payments and the wallet
+ * ledger stay for the other party, personal content and files go (NB-004).
+ *
+ * Body: { reason?, override? }. Open orders or a wallet balance block it (409
+ * OPEN_ORDERS / WALLET_BALANCE). DECISIONS 2026-12-09 App batch, decision 7:
+ * when the wallet is empty and every open order is unpaid
+ * (lib/adminDeletionOverride.ts), the 409 says `overridable: true` and lists
+ * the orders; the admin may resend with `override: true` and a reason of at
+ * least OVERRIDE_REASON_MIN characters. The unpaid orders are cancelled (stock
+ * released) in the same transaction; audit action `user.delete.override`
+ * records the reason and the cancelled order ids.
+ */
 router.delete('/users/:id', async (req: Request, res: Response) => {
-  if (req.params.id === req.user!.id) { res.status(400).json({ error: 'Cannot delete your own account' }); return; }
+  const userId = req.params.id;
+  if (userId === req.user!.id) { res.status(400).json({ error: 'Cannot delete your own account' }); return; }
+  const body = (req.body as Record<string, unknown> | undefined) ?? {};
+  const reason = cleanReason(body.reason);
+  const override = body.override === true;
+  if (override && (reason?.length ?? 0) < OVERRIDE_REASON_MIN) {
+    res.status(400).json({ error: `Give a reason of at least ${OVERRIDE_REASON_MIN} characters to override the block.`, code: 'OVERRIDE_REASON_REQUIRED' });
+    return;
+  }
+  let fileRefs: string[] = [];
+  let overrideUsed = false;
+  let cancelledOrderIds: string[] = [];
+  let guestEmails: string[] = [];
+  const client = await pool.connect();
   try {
-    // Prevent deleting the last admin
-    const target = await pool.query<{ role: string }>('SELECT role FROM users WHERE id = $1', [req.params.id]);
-    if (target.rows[0]?.role === 'admin') {
-      const adminCount = await getAdminCount();
-      if (adminCount <= 1) {
-        res.status(400).json({ error: 'Cannot delete the last admin account' });
+    await client.query('BEGIN');
+    const { rows } = await client.query<{ role: string; deleted_at: string | null }>(
+      'SELECT role, deleted_at FROM users WHERE id = $1 FOR UPDATE', [userId],
+    );
+    if (!rows.length || rows[0].deleted_at) { await client.query('ROLLBACK'); res.status(404).json({ error: 'User not found' }); return; }
+    if (rows[0].role === 'admin' && (await getAdminCount()) <= 1) {
+      await client.query('ROLLBACK'); res.status(400).json({ error: 'Cannot delete the last admin account' }); return;
+    }
+    const block = await deletionBlocker(userId, client);
+    if (block) {
+      const plan = await planDeletionOverride(client, userId);
+      if (!override || !plan.overridable) {
+        await client.query('ROLLBACK');
+        res.status(409).json({
+          error: block.message,
+          code: block.code,
+          overridable: plan.overridable,
+          open_orders: plan.openOrders.map(({ id, status, role, unpaid }) => ({ id, status, role, unpaid })),
+        });
         return;
       }
+      overrideUsed = true;
+      cancelledOrderIds = await cancelUnpaidOrdersForOverride(client, userId, plan);
+      guestEmails = plan.toCancel
+        .filter((o) => o.role === 'seller' && !o.buyer_id && o.buyer_email && cancelledOrderIds.includes(o.id))
+        .map((o) => o.buyer_email as string);
     }
-    const redis = getRedis();
-    if (!redis.isNoOp) {
-      try {
-        await (redis as RedisClient).setex(
-          `revoke_before:${req.params.id}`,
-          7 * 24 * 60 * 60,
-          Math.floor(Date.now() / 1000).toString(),
-        );
-      } catch { /* non-fatal */ }
-    }
-    await pool.query('DELETE FROM users WHERE id = $1', [req.params.id]);
-    await invalidateUserCache(req.params.id);
-    res.json({ success: true });
-  } catch { res.status(500).json({ error: 'Failed to delete user' }); }
+    fileRefs = await anonymizeAccount(client, userId);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    logger.error({ err: (err as Error).message }, 'Admin delete user error');
+    res.status(500).json({ error: 'Failed to delete user' });
+    return;
+  } finally {
+    client.release();
+  }
+  await invalidateUserCache(userId);
+  await revokeAllSessions(userId).catch((err) => logger.error({ err: (err as Error).message }, 'admin: revoke-all failed'));
+  forceDisconnectUser(userId);
+  // Files go only after the database change committed (same as self-delete).
+  const files = await deleteStoredFiles(fileRefs);
+  if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files could not be deleted');
+  for (const email of new Set(guestEmails)) {
+    void sendCustomEmail(email, 'Your Nodbusiness order was cancelled',
+      '<p>An order you placed was cancelled because the seller\'s account was closed. Nothing was paid on it, so there is nothing to refund.</p>')
+      .catch(() => undefined);
+  }
+  if (overrideUsed) {
+    await auditLog({
+      ...actor(req), action: 'user.delete.override', entity_type: 'user', entity_id: userId,
+      metadata: { reason, files, cancelled_order_ids: cancelledOrderIds },
+    });
+  } else {
+    await auditLog({ ...actor(req), action: 'user.delete', entity_type: 'user', entity_id: userId, metadata: { reason, files } });
+  }
+  res.json({ success: true, cancelled_order_ids: cancelledOrderIds });
 });
 
 router.post('/users/:id/ban', async (req: Request, res: Response) => {
   if (req.params.id === req.user!.id) { res.status(400).json({ error: 'Cannot ban your own account' }); return; }
-  const { reason } = req.body as { reason?: string };
+  const reason = cleanReason((req.body as Record<string, unknown> | undefined)?.reason);
   try {
-    const { rows } = await pool.query(
-      `UPDATE users SET is_banned=TRUE, ban_reason=$1, banned_at=NOW() WHERE id=$2 RETURNING id`,
-      [reason ?? null, req.params.id],
-    );
-    if (!rows.length) { res.status(404).json({ error: 'User not found' }); return; }
-    await invalidateUserCache(req.params.id);
-    const redis = getRedis();
-    if (!redis.isNoOp) {
-      try {
-        await (redis as RedisClient).setex(
-          `revoke_before:${req.params.id}`,
-          7 * 24 * 60 * 60,
-          Math.floor(Date.now() / 1000).toString(),
-        );
-      } catch { /* non-fatal */ }
-    }
-    // Immediately kick any active sockets — don't wait for the 5-min cache TTL.
-    forceDisconnectUser(req.params.id);
+    if (!(await banAccountRow(pool, req.params.id, reason))) { res.status(404).json({ error: 'User not found' }); return; }
+    // Drop cached auth, revoke tokens and kick sockets — don't wait for the cache TTL.
+    await endBannedSessions(req.params.id);
+    await auditLog({ ...actor(req), action: 'user.ban', entity_type: 'user', entity_id: req.params.id, metadata: { reason } });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to ban user' }); }
 });
 
 router.post('/users/:id/unban', async (req: Request, res: Response) => {
   try {
+    // A deleted (anonymized) account stays banned.
     const { rows } = await pool.query(
-      `UPDATE users SET is_banned=FALSE, ban_reason=NULL, banned_at=NULL WHERE id=$1 RETURNING id`,
+      `UPDATE users SET is_banned=FALSE, ban_reason=NULL, banned_at=NULL WHERE id=$1 AND deleted_at IS NULL RETURNING id`,
       [req.params.id],
     );
     if (!rows.length) { res.status(404).json({ error: 'User not found' }); return; }
     await invalidateUserCache(req.params.id);
+    await auditLog({ ...actor(req), action: 'user.unban', entity_type: 'user', entity_id: req.params.id });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to unban user' }); }
 });
@@ -200,6 +265,7 @@ router.post('/verifications/:userId', async (req: Request, res: Response) => {
     );
     if (!rows.length) { res.status(404).json({ error: 'User profile not found' }); return; }
     await pool.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [req.params.userId]);
+    await auditLog({ ...actor(req), action: 'verification.grant', entity_type: 'user', entity_id: req.params.userId, metadata: { verification_type, note: verification_note || null } });
     res.json({ success: true, ...rows[0] });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Grant verification error');
@@ -214,6 +280,7 @@ router.delete('/verifications/:userId', async (req: Request, res: Response) => {
       [req.params.userId],
     );
     await pool.query('UPDATE users SET is_verified=FALSE WHERE id=$1', [req.params.userId]);
+    await auditLog({ ...actor(req), action: 'verification.revoke', entity_type: 'user', entity_id: req.params.userId });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to revoke verification' }); }
 });
@@ -287,10 +354,28 @@ router.get('/posts', async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch posts' }); }
 });
 
-router.delete('/posts/:id', async (req: Request, res: Response) => {
-  try { await pool.query('DELETE FROM posts WHERE id=$1', [req.params.id]); res.json({ success: true }); }
-  catch { res.status(500).json({ error: 'Failed to delete post' }); }
-});
+/**
+ * Removing a post or product hides it everywhere but keeps the row as evidence
+ * (NB-005, ABUSE_REPORTING.md §3.3). A reason is required; report_id links
+ * the removal to the report it answers, when there is one.
+ */
+async function removeFromAdmin(req: Request, res: Response, targetType: 'post' | 'product'): Promise<void> {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const reason = cleanReason(body.reason);
+  if (!reason) { res.status(422).json({ error: 'Give a reason for the removal.', code: 'REASON_REQUIRED' }); return; }
+  const reportId = isUuid(body.report_id) ? body.report_id : null;
+  try {
+    const removed = await removeContent(pool, targetType, req.params.id, req.user!.id, reason);
+    if (!removed) { res.status(404).json({ error: `${targetType === 'post' ? 'Post' : 'Product'} not found` }); return; }
+    await auditLog({ ...actor(req), action: `${targetType}.remove`, entity_type: targetType, entity_id: req.params.id, metadata: { reason, report_id: reportId, owner_id: removed.ownerId } });
+    res.json({ success: true, removed: true });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, `Admin remove ${targetType} error`);
+    res.status(500).json({ error: `Failed to remove ${targetType}` });
+  }
+}
+
+router.delete('/posts/:id', (req: Request, res: Response) => removeFromAdmin(req, res, 'post'));
 
 // ── Products ──────────────────────────────────────────────────────────────────
 function normalizeProduct(p: Record<string, unknown>): Record<string, unknown> {
@@ -314,10 +399,7 @@ router.get('/products', async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch products' }); }
 });
 
-router.delete('/products/:id', async (req: Request, res: Response) => {
-  try { await pool.query('DELETE FROM products WHERE id=$1', [req.params.id]); res.json({ success: true }); }
-  catch { res.status(500).json({ error: 'Failed to delete product' }); }
-});
+router.delete('/products/:id', (req: Request, res: Response) => removeFromAdmin(req, res, 'product'));
 
 // ── Orders ────────────────────────────────────────────────────────────────────
 router.get('/orders', async (req: Request, res: Response) => {
@@ -335,26 +417,13 @@ router.get('/orders', async (req: Request, res: Response) => {
 });
 
 // ── Reports ───────────────────────────────────────────────────────────────────
-router.get('/reports', async (_req: Request, res: Response) => {
-  try {
-    const { rows } = await pool.query(
-      `SELECT r.*, u.email AS reporter_email FROM reports r LEFT JOIN users u ON u.id=r.reporter_id WHERE r.status='pending' ORDER BY r.created_at DESC LIMIT 100`,
-    );
-    res.json(rows);
-  } catch { res.status(500).json({ error: 'Failed to fetch reports' }); }
-});
-
-router.put('/reports/:id', async (req: Request, res: Response) => {
-  const { status } = req.body as { status?: string };
-  try {
-    await pool.query('UPDATE reports SET status=$1,resolved_at=NOW() WHERE id=$2', [status, req.params.id]);
-    res.json({ success: true });
-  } catch { res.status(500).json({ error: 'Failed to update report' }); }
-});
+// The report queue and its actions live in routes/moderation.ts
+// (/api/moderation/reports); the duplicate admin routes were removed (NB-036/NB-060).
 
 router.put('/users/:id/verify', async (req: Request, res: Response) => {
   try {
     await pool.query('UPDATE user_profiles SET is_verified=TRUE WHERE user_id=$1', [req.params.id]);
+    await auditLog({ ...actor(req), action: 'verification.grant', entity_type: 'user', entity_id: req.params.id });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to verify user' }); }
 });

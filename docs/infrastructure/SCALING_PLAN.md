@@ -2,7 +2,7 @@
 
 > Exactly what changes to infrastructure at each user milestone.
 > Each stage builds on the previous — don't skip stages.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09
 > **Status:** Plan. Stage 1 matches production; later stages are proposals.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2
 >
@@ -57,8 +57,8 @@ Priority: 🔴 CRITICAL
 
 [ ] 3. Set VAPID keys for push notifications
         Run: cd backend && node -e "const wp=require('web-push');const k=wp.generateVAPIDKeys();console.log(JSON.stringify(k))"
-        Set in Render: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_EMAIL
-        Set in Vercel: NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        Set in Render: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT
+        (the frontend reads the public key from the API; nothing to set in Vercel)
         Time: 30 minutes | Cost: Free
 
 [ ] 4. Configure Sentry error tracking

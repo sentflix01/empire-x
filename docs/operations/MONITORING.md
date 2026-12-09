@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---
@@ -15,13 +15,15 @@
 | **Render Logs** | Live server logs, deploys | Render → nodbusiness-backend → Logs |
 | **Vercel Logs** | Frontend function logs | Vercel → nodbusiness → Logs |
 | **GitHub Actions** | CI/CD pipeline status | https://github.com/sentflix01/empire-x/actions |
-| **Backend `/health`** | Self-health endpoint | https://nodbusiness-backend-9psf.onrender.com/health |
+| **Backend `/health`** | Status endpoint (uptime monitors) | https://nodbusiness-backend-9psf.onrender.com/health |
+| **Backend `/livez`, `/readyz`** | Liveness (Render health check) / readiness | https://nodbusiness-backend-9psf.onrender.com/livez |
 
 ---
 
 ## 1. cron-job.org — Keep-Alive
 
 **Purpose:** Render free tier spins down after 15 minutes of inactivity. This monitor pings the health endpoint every minute to prevent that.
+`/livez` is enough for keep-alive and costs no database query; `/health` also works.
 
 | Setting | Value |
 |---|---|
@@ -60,7 +62,17 @@
 
 ---
 
-## 3. Backend Health Endpoint
+## 3. Backend Health Endpoints
+
+| Path | Checks | Used by |
+|---|---|---|
+| `GET /livez` | The process answers HTTP. No database or Redis call. `200 {"status":"ok"}` | Render `healthCheckPath` (`render.yaml`), keep-alive pings |
+| `GET /readyz` | Database `SELECT 1` (3 s limit) and Redis when `REDIS_URL` is set. `200`, or `503` with `{"status":"unavailable","checks":{...}}` | Readiness checks, deploy verification |
+| `GET /health` | Database and Redis state, version; provider names for admins | UptimeRobot, CI `wait-on`, smoke test, Admin and DevOps dashboards |
+
+Render restarts an instance whose health check fails. Using `/livez` there
+means a short Supabase outage no longer restarts healthy instances (which
+added to the outage); UptimeRobot on `/health` still alerts on it.
 
 **URL:** `https://nodbusiness-backend-9psf.onrender.com/health`
 
@@ -87,9 +99,13 @@
 | `status` | `ok` / `degraded` | `ok` = DB connected. `degraded` = DB error |
 | `database` | `connected` / `error` / `disconnected` | PostgreSQL pool status |
 | `redis` | `connected` / `error` / `not configured` | Upstash Redis status |
-| `ai` | `gemini` / `openai` / `not configured` | Active AI provider |
-| `email` | `resend` / `smtp` / `misconfigured` / `console` | Email delivery method |
-| `storage` | `supabase` / `r2` / `local` | File storage provider |
+| `ai` | `gemini` / `openai` / `not configured` | Active AI provider (admins only) |
+| `email` | `resend` / `smtp` / `misconfigured` / `console` | Email delivery method (admins only) |
+| `storage` | `supabase` / `r2` / `local` | File storage provider (admins only) |
+
+`ai`, `email` and `storage` are returned only when the request carries the
+access token of an admin (the Admin and DevOps dashboards send it). Anonymous
+callers see `status`, `timestamp`, `version`, `database` and `redis`.
 
 **HTTP status codes:**
 - `200` — database connected (even if Redis/AI/email degraded)
@@ -144,13 +160,20 @@ Source maps are uploaded only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and
   "service": "nodbusiness-backend",
   "env": "production",
   "method": "GET",
-  "url": "/health",
+  "url": "/api/products",
   "statusCode": 200,
   "responseTimeMs": 245,
-  "requestId": "abc-123",
+  "requestId": "3f2b6c1e-0d2a-4b8e-9f57-1a2b3c4d5e6f",
   "msg": "http"
 }
 ```
+
+Every log line written while a request is handled (route and library
+`logger.error`/`warn` calls included, not only the `http` access line) carries
+the same `requestId`, so you can filter one request end to end. The id is the
+caller's `X-Request-ID` when it is 8–64 letters, digits, `_` or `-`; otherwise
+the backend generates a UUID. It is returned in the `X-Request-ID` response
+header and as `request_id` in error bodies, and tagged `request_id` in Sentry.
 
 **Log levels:**
 - `10` = trace
@@ -221,6 +244,27 @@ Features:
 - Feature flag management
 - System health summary
 - Recent deploy history
+
+### Alert checks (every 15 minutes)
+
+The thresholds in `backend/lib/alerts.ts` (error spike, payment success rate, backup age,
+Redis) are evaluated by the `alert-checks` scheduled job every 15 minutes
+(`.github/workflows/scheduled-jobs.yml` → `POST /api/internal/jobs/alert-checks`), not only
+when an admin opens the DevOps page (audit NB-055). Each **SEV1** alert, and a backup older
+than 50 hours or missing (`backup_stale` / `backup_missing` at SEV2, DECISIONS 2026-12-09
+decision 10), is sent to **every admin**: on Telegram when the admin linked a chat and kept
+notifications on, otherwise (or when Telegram fails) by email (`notifyAllAdmins`). A warning
+`alert: no admin has Telegram linked` is logged when nobody has Telegram. Each page is logged
+at `error` level and recorded as an `alert_dispatched` telemetry event. De-duplication: one
+`app_settings` row per alert key (`alert_dispatch:<key>`), claimed with a conditional upsert,
+so a SEV1 alert is sent at most once per 60 minutes (`ALERT_REPEAT_MINUTES`) and a backup
+alert at most once a day (`DAILY_REPEAT_MINUTES`) while it stays active, whether the job or
+the DevOps page saw it first. Other SEV2 and all SEV3 alerts show on the DevOps health summary
+only. Urgent child-safety reports use the same channels and claim rows
+(`alert_dispatch:urgent_report:<type>:<id>`, once per item per 24 hours; no content in the text).
+
+This still depends on GitHub Actions running the schedule and on the backend answering; keep
+the external uptime monitor (UptimeRobot, section 2) as the check that does not.
 
 ---
 

@@ -14,6 +14,10 @@ interface RegisterParams {
   email: string;
   password: string;
   full_name?: string;
+  /** YYYY-MM-DD; the API refuses under 18 (decision 2026-12-09). */
+  date_of_birth: string;
+  /** TERMS_VERSION from lib/legalVersions.ts, for the Terms the person agreed to. */
+  accepted_terms_version: string;
 }
 
 interface VerifyOtpParams {
@@ -68,8 +72,8 @@ export const auth = {
     }
   },
 
-  async register({ email, password, full_name }: RegisterParams): Promise<Record<string, unknown>> {
-    const res = await client.post('/api/auth/register', { email, password, full_name }, realIdentityRequest);
+  async register({ email, password, full_name, date_of_birth, accepted_terms_version }: RegisterParams): Promise<Record<string, unknown>> {
+    const res = await client.post('/api/auth/register', { email, password, full_name, date_of_birth, accepted_terms_version }, realIdentityRequest);
     return res.data as Record<string, unknown>;
   },
 

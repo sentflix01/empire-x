@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,25 +10,7 @@ Wishlists plus price-alert sub-routes mounted under /api/price-alerts: save prod
 
 ## 3. What does it do?
 
-
-### Endpoints (14)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/wishlists/` | auth | 8 |
-| `GET` | `/api/price-alerts/` | auth | 8 |
-| `GET` | `/api/wishlists/check/:productId` | auth | 19 |
-| `GET` | `/api/price-alerts/check/:productId` | auth | 19 |
-| `POST` | `/api/wishlists/` | auth | 26 |
-| `POST` | `/api/price-alerts/` | auth | 26 |
-| `DELETE` | `/api/wishlists/:productId` | auth | 35 |
-| `DELETE` | `/api/price-alerts/:productId` | auth | 35 |
-| `GET` | `/api/wishlists/price-alerts` | auth | 44 |
-| `GET` | `/api/price-alerts/price-alerts` | auth | 44 |
-| `POST` | `/api/wishlists/price-alerts` | auth | 54 |
-| `POST` | `/api/price-alerts/price-alerts` | auth | 54 |
-| `DELETE` | `/api/wishlists/price-alerts/:productId` | auth | 67 |
-| `DELETE` | `/api/price-alerts/price-alerts/:productId` | auth | 67 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `wishlists` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

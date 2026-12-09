@@ -18,6 +18,8 @@ const PUBLIC_PATHS = new Set([
   '/choose-account',
   '/choose-mode',   // always accessible — handles own auth check via AuthContext
   '/service-agreement',
+  '/community-guidelines',
+  '/appeal',        // signed-out appeal against a moderation decision (NB-012); noindex
   '/not-found',
   '/offline',       // served by the service worker when the network is down
   '/sitemap',

@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,21 +10,7 @@ Business entity pages: create/manage business profiles linked to owners, busines
 
 ## 3. What does it do?
 
-
-### Endpoints (10)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/businesses/` | optional | 38 |
-| `GET` | `/api/businesses/:id` | optional | 61 |
-| `POST` | `/api/businesses/` | auth | 73 |
-| `PUT` | `/api/businesses/:id` | auth | 94 |
-| `DELETE` | `/api/businesses/:id` | auth | 107 |
-| `GET` | `/api/businesses/:id/payment-accounts` | auth | 164 |
-| `POST` | `/api/businesses/:id/payment-accounts` | auth | 172 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | auth | 189 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | auth | 207 |
-| `GET` | `/api/businesses/:id/checkout-info` | optional | 220 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `businesses` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

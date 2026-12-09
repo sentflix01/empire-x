@@ -4,7 +4,7 @@
 > rollout rules every engineer follows.
 > **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
 > truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
-> Last updated: 2026-11-27
+> Last updated: 2026-12-09
 
 ---
 
@@ -35,7 +35,7 @@ Evaluation semantics:
 API: `isEnabled(flagName, userId?)`. There is no PostgreSQL table and no frontend flag SDK;
 the frontend consumes flags through `/api/flags` when needed.
 
-**Emergency kill switch:** set the Redis key via `setFlag(name, false)` (or `redis-cli SET ff:<name> '<{"enabled":false,"rollout":0}>' EX 3600`). This takes effect immediately with no redeploy.
+**Emergency kill switch:** set the Redis key via `setFlag(name, false)` (or `redis-cli SET ff:<name> '<{"enabled":false,"rollout":0}>' EX 3600`). This takes effect immediately with no redeploy, **unless an `FF_<NAME>` env var is set for that flag**: the env var wins, and Redis or the admin panel then change nothing. `render.yaml` sets `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS`, so those two are switched off only by changing the env var in Render and deploying (audit NB-015).
 Changing an `FF_*` env var in Render triggers a redeploy — it is *not* the fast path.
 
 ---
@@ -89,6 +89,7 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 |------|---------|-------------|
 | `two_factor_auth` | ❌ off | TOTP two-factor authentication |
 | `business_hours` | ❌ off | Business hours and appointment booking |
+| `business_integrations` | ❌ off | Business webhooks and API keys. Off: `POST /api/business-webhooks`, `PUT /api/business-webhooks/:id` and `POST /api/business-api-keys` answer `503 FEATURE_DISABLED`; listing and revoking stay open and existing rows are kept. Plans show these as "Coming soon, not included yet". Turn on only once delivery (webhooks) or key authentication (API keys) is built (`FF_BUSINESS_INTEGRATIONS`). Decision 2026-12-09 App batch, decision 6; audit NB-003, NB-034 |
 | `business_type_picker` | ✅ on (100%) | Create/Edit Business picks Category › Subcategory › Type, and Showroom Studio's template step shows the same groups. Off: the older 9-category grid comes back; saved data is kept. Public check: `GET /api/flags/business-type-picker`. Decision 2026-11-25 |
 | `navigation_v2` | ✅ on (100%) | Navigation redesign: Social \| Business tabs at the top of the feed; sidebar top section Home, Profile, Messages (Friends, Businesses and Marketplace under Discover; Explore and the sidebar Personal \| Business pills removed); phone bottom bar More (with the unread-messages count), Businesses, Friends, Marketplace, Settings (opens the settings menu; the More drawer's footer keeps only Log out); no Messages icon in the phone top bar. Off: the earlier navigation. Public check: `GET /api/flags/navigation-v2`. Decision 2026-11-26 |
 | `language_picker` | ✅ on (100%) | Language picker, opened from Settings → Language on every device (no top-bar button since 28 Nov 2026; the landing page keeps its EN ⇄ አማ switch): choose by country or by language, each row with a flag (🇪🇹 ET AM (አማ) አማርኛ); suggestions from the visitor's location (asked once; only the country is kept, on the device) or from their profile and browser language; the Settings row shows the chosen short form (አማ, OM, EN). Only English and Amharic translate the app today; other choices are saved and shown in English. Off: Settings → Language flips English ⇄ Amharic. Public check: `GET /api/flags/language-picker`. Decision 2026-11-26 |

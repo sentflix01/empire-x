@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { StarRating, RatingSummary } from '@/components/ui/Stars';
 import { Button } from '@/components/ui/button';
 import RateBusinessPrompt from '@/components/orders/RateBusinessPrompt';
+import ReportButton from '@/components/feed/ReportButton';
 import { fetchBusinessReviews, type BusinessReview } from '@/lib/api/businessReviews';
 
 interface Props {
@@ -95,7 +96,11 @@ export default function BusinessReviews({ businessId, businessName, onSummary }:
                   <StarRating value={r.rating} size="sm" />
                 </div>
                 {r.comment && <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line break-words">{r.comment}</p>}
-                <p className="mt-1 text-[11px] text-muted-foreground">{new Date(r.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="text-[11px] text-muted-foreground">{new Date(r.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</p>
+                  {/* Fake or abusive reviews can be reported (NB-059); not on your own review. */}
+                  <ReportButton targetType="business_review" targetId={r.id} ownerId={r.reviewer_id} iconOnly className="-me-2 -mb-2" />
+                </div>
               </li>
             ))}
           </ul>

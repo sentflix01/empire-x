@@ -145,8 +145,9 @@ function Bookmarks() {
                       )}
                     </div>
                     <button onClick={() => handleRemoveAlert(a.product_id)}
+                      aria-label={t('bookmarks.removeAlertFor', { title: a.title || t('bookmarks.untitled') })}
                       className="shrink-0 p-1.5 text-muted-foreground hover:text-destructive transition-colors rounded-lg hover:bg-destructive/10">
-                      <Trash2 className="w-4 h-4"/>
+                      <Trash2 className="w-4 h-4" aria-hidden="true"/>
                     </button>
                   </div>
                 );

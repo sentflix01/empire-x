@@ -70,11 +70,57 @@ export function scrubSentryEvent<T extends Loose>(event: T): T {
   }
   const e: Loose = event;
   if (typeof e.transaction === 'string') e.transaction = redactUrl(e.transaction);
+  // Transactions carry spans (outgoing HTTP calls, DB queries) whose
+  // description and data hold full URLs, query strings included (audit NB-043).
+  const spans = event.spans as Loose[] | undefined;
+  if (Array.isArray(spans)) spans.forEach(scrubSentrySpan);
+  const trace = (event.contexts as Loose | undefined)?.trace as Loose | undefined;
+  if (trace) scrubSentrySpan(trace);
   const breadcrumbs = event.breadcrumbs as Loose[] | undefined;
   if (Array.isArray(breadcrumbs)) breadcrumbs.forEach(scrubSentryBreadcrumb);
   const user = event.user as Loose | undefined;
   if (user) { delete user.email; delete user.ip_address; delete user.username; }
   return event;
+}
+
+/** Span data keys that hold a URL, a target or a query string. */
+const SPAN_URL_KEY = /(^|\.)(url|full|target|query|path)$/i;
+
+function redactQueryValue(value: string): string {
+  return value.startsWith('?') ? redactUrl(value) : redactUrl(`?${value}`).slice(1);
+}
+
+/** True for strings that are or contain a URL, path or query string. */
+const looksLikeUrl = (s: string): boolean => s.includes('/') || s.startsWith('?');
+
+/**
+ * Scrubs one span (or the trace context) in place: the description, which for
+ * HTTP spans is "METHOD url", and every URL-like or query-like data value.
+ */
+export function scrubSentrySpan<T extends Loose>(span: T): T {
+  const s: Loose = span;
+  if (typeof s.description === 'string') s.description = redactUrl(s.description);
+  if (typeof s.name === 'string') s.name = redactUrl(s.name);
+  const data = s.data as Loose | undefined;
+  if (data && typeof data === 'object') {
+    for (const [key, value] of Object.entries(data)) {
+      if (typeof value !== 'string' || !SPAN_URL_KEY.test(key)) continue;
+      data[key] = /query$/i.test(key) ? redactQueryValue(value) : redactUrl(value);
+    }
+  }
+  // Streamed spans (Sentry 11, beforeSendSpan) carry `attributes` instead of
+  // `data`; values are plain or `{ value, unit }` (url.full, http.target, http.query…).
+  const attributes = s.attributes as Loose | undefined;
+  if (attributes && typeof attributes === 'object') {
+    for (const [k, v] of Object.entries(attributes)) {
+      if (typeof v === 'string') {
+        if (looksLikeUrl(v)) attributes[k] = redactUrl(v);
+      } else if (v && typeof v === 'object' && typeof (v as Loose).value === 'string' && looksLikeUrl((v as Loose).value as string)) {
+        (v as Loose).value = redactUrl((v as Loose).value as string);
+      }
+    }
+  }
+  return span;
 }
 
 /** Scrubs URLs in a breadcrumb in place and returns it (beforeBreadcrumb). */
@@ -86,27 +132,4 @@ export function scrubSentryBreadcrumb<T extends Loose>(crumb: T): T {
   return crumb;
 }
 
-/** True for strings that are or contain a URL, path or query string. */
-const looksLikeUrl = (s: string): boolean => s.includes('/') || s.startsWith('?');
 
-/**
- * Scrubs a streamed Sentry span in place (beforeSendSpan). Sentry 11 streams
- * spans by default and then ignores beforeSendTransaction, so span names
- * ("GET /api/direct-orders/link/<token>") and URL attributes (url.full,
- * http.target, http.query…) are cleaned here. Values are plain or `{ value, unit }`.
- */
-export function scrubSentrySpan<T extends Loose>(span: T): T {
-  const s: Loose = span;
-  if (typeof s.name === 'string') s.name = redactUrl(s.name);
-  const attributes = s.attributes as Loose | undefined;
-  if (attributes) {
-    for (const [k, v] of Object.entries(attributes)) {
-      if (typeof v === 'string') {
-        if (looksLikeUrl(v)) attributes[k] = redactUrl(v);
-      } else if (v && typeof v === 'object' && typeof (v as Loose).value === 'string' && looksLikeUrl((v as Loose).value as string)) {
-        (v as Loose).value = redactUrl((v as Loose).value as string);
-      }
-    }
-  }
-  return span;
-}

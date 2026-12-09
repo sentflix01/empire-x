@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,16 +10,7 @@ AI endpoints: product description generation and AI chat assistant, gated by fea
 
 ## 3. What does it do?
 
-
-### Endpoints (5)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/ai/status` | public | 53 |
-| `POST` | `/api/ai/generate` | auth | 57 |
-| `POST` | `/api/ai/generate-description` | auth | 94 |
-| `POST` | `/api/ai/chat` | auth | 215 |
-| `POST` | `/api/ai/chat/stream` | auth | 241 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `ai` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

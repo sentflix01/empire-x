@@ -2,7 +2,7 @@
 
 > Every item that must be checked before real users and real money flow through the platform.
 > Work through this list top-to-bottom before announcing public launch.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09
 > **Status:** Checklist for the live stack (items are open until ticked).
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · SMTP/Resend email
 
@@ -99,7 +99,7 @@
 - [ ] Test: sign-up OTP, password reset and order emails arrive in the inbox
 
 ### Push Notifications
-- [ ] VAPID keys generated; `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_EMAIL` in Render; `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel
+- [ ] VAPID keys generated; `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` in Render (the frontend gets the public key from the API)
 - [ ] Test: a message and a new order produce push notifications
 
 ### Redis (optional)

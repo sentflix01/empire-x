@@ -1,28 +1,33 @@
-# Production — The Codebase Encyclopedia
+# Production — frozen module notes
 
-> Source files of the running Nodbusiness app explained in plain language. Coverage
-> is not complete: at the 2026-12-05 audit, 133 of 634 non-test source files had no
-> page of their own (some are covered by grouped pages).
-> Read this folder top-to-bottom and you understand the entire product without
-> opening a single line of code.
+> Last reviewed: 2026-12-09
+>
+> **What is here:** 142 hand-written notes on a source file or a group of files, listed in
+> [INDEX.md](INDEX.md). They explain why a module exists and what it touches.
+>
+> **Frozen since 2026-12-09.** Nothing regenerates these pages and nothing checks them
+> against the code. When a note and the code disagree, the code is right. For endpoints and
+> auth, use the generated [API reference](../backend/API_REFERENCE.md), which CI checks on
+> every pull request; the route notes link to it instead of copying its tables.
+>
+> **Do not add pages here.** Document a new module in the code (a header comment) or in the
+> handbook page that owns the topic. The generated placeholder pages, the pages for deleted
+> files and the sync script that produced them were removed on 2026-12-09 (decision
+> 2026-12-09 "Generated documentation" in `project-brain/DECISIONS.md`, option C). The plan
+> is to move these notes into module header comments later; until then, fix a note only
+> when it is wrong.
 
 ## The four-question standard
-Every document answers the same four questions, in this order:
+
+Every note answers the same four questions, in this order:
 
 | # | Section | Answers |
 |---|---------|---------|
-| 1 | **What is this?** | File identity: kind of module, one-line essence, size |
+| 1 | **What is this?** | File identity: kind of module, one-line essence |
 | 2 | **Why does it exist?** | The problem it solves / reason it was created |
-| 3 | **What does it do?** | Functionality in plain language (endpoints, tables, behavior) |
+| 3 | **What does it do?** | Functionality in plain language (behavior, tables; endpoints are in the API reference) |
 | 4 | **What does it touch?** | Connections: APIs, DB tables, libraries, related docs |
 
-## Conventions
-- Meaningful files get one document each; trivial boilerplate (thin page
-  wrappers, numbered migrations) is grouped into a single doc with a table.
-- Route endpoint tables are generated from backend/api-catalog.json and can be
-  refreshed with `npm run docs:api`.
-- Pages were verified against source during the August 2026 audit passes; later
-  code changes reach this folder only when the docs-sync branch is merged.
-
 ## Navigation
-Start at INDEX.md for the full map.
+
+Start at [INDEX.md](INDEX.md) for the list of notes.

@@ -2,7 +2,7 @@
 
 > The contractual relationship between Nodbusiness and sellers on the platform.
 > **Status:** Internal draft — requires legal review before publication.
-> **Last updated:** 2026-12-05 (Sections 6, 7, 8 and 9 aligned with the 2026-10-16 direct-payment model; the in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. Counsel must review before this draft is published.)
+> **Last updated:** 2026-12-09 (Sections 8, 12 and 13 corrected to what the product does — no admin auto-refunds, no platform evidence or "final and binding" mediation, appeals in the app or at `/appeal` within 180 days (NB-012) — audit NB-027; the in-app Seller Agreement tab was corrected the same way. Earlier wording: `git show 0a49d138:docs/legal/SELLER_AGREEMENT.md`.) The in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. A lawyer should review it before the production clone launches.
 
 ---
 
@@ -96,15 +96,14 @@ There are no Nodbusiness payouts, wallet credits or withdrawal steps for order m
 - You must accept returns for damaged items
 - You are encouraged (not required) to accept change-of-mind returns
 
-**Platform's role:**
-- When a buyer opens a return request, you have 3 days to respond
-- If no response, admin may automatically approve refund
-- You refund the buyer directly, through the same channel the buyer paid you; Nodbusiness does not move refund money
+**How returns work** (`backend/routes/returns.ts`):
+- A buyer can request a return on a paid, processing or completed order, with a reason
+- You approve it (optionally with an agreed refund amount up to the order total) or reject it; the buyer is notified. Respond promptly; we aim for 3 days
+- You refund the buyer directly, through the same channel the buyer paid you; Nodbusiness does not move refund money and does not approve refunds on your behalf
 
 **Your protection:**
-- You may reject unreasonable return requests with explanation
-- Buyers who abuse the return system will be flagged
-- Platform provides photo evidence in disputes
+- You may reject unreasonable return requests with an explanation
+- Buyers who abuse returns can be reported and are subject to the Community Guidelines
 
 ---
 
@@ -119,6 +118,9 @@ You may not:
 - Create multiple seller accounts
 
 ---
+
+> Note: the in-app Seller Agreement lists only the core of §9 (no marking unpaid orders paid,
+> no unlisted payment accounts). The rest of this section stays in the draft for counsel.
 
 ## 10. Intellectual Property
 
@@ -149,16 +151,28 @@ Nodbusiness may suspend or terminate your seller account for:
 - Harassment of buyers
 - Violation of this agreement
 
-**Appeal process:** You may appeal any suspension by emailing nodbusinesses@gmail.com within 14 days.
+We tell you the reason in a notification (`backend/lib/moderation.ts`). Because Nodbusiness
+never holds customer money, a suspension never holds back your payments.
+
+**Appeal process:** You may appeal any removal, warning or suspension once, within 180
+days of the decision: in the app under Privacy & Security → Account standing, or, if your
+account is suspended, on the signed-out `/appeal` page with a one-time code emailed to the
+account address (accepted 2026-12-09, DECISIONS.md "App batch" decision 3). Where possible
+a different person from the one who decided reviews it, and we aim to reply within 14 days.
+If we reverse the decision, we restore the listing (as a draft) or lift the suspension. See
+the Community Guidelines §8.
 
 ---
 
 ## 13. Dispute Resolution
 
 In case of disagreement with a buyer:
-1. First attempt resolution through in-platform chat
-2. If unresolved after 3 days, escalate to Nodbusiness mediation
-3. Nodbusiness's decision in mediation is final and binding
+1. Try to resolve it with the buyer in Nodbusiness chat
+2. Either side can report the other in the app or by email if the rules are broken
+   (for example, goods not delivered or an agreed refund not paid)
+3. Nodbusiness does not judge the dispute or move money. We may warn, restrict or
+   suspend an account that breaks these terms or the Community Guidelines; courts and
+   consumer-protection authorities remain available to both sides
 
 For disputes with Nodbusiness itself: see Terms of Service §9.
 

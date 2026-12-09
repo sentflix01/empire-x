@@ -2,7 +2,7 @@
 /**
  * Docs freshness (audit F-055).
  *
- *   node scripts/docs-freshness.mjs                      # write docs/DOCS_FRESHNESS.md (report)
+ *   node scripts/docs-freshness.mjs                      # write docs/DOCS_FRESHNESS.md (local report, git-ignored)
  *   node scripts/docs-freshness.mjs --changed origin/main # CI: docs changed since that ref must carry a date
  *
  * A doc is dated when a line says "Last updated:" or "Last reviewed:" followed by a
@@ -10,7 +10,8 @@
  * Report mode lists undated and stale (older than 12 months) docs. --changed mode
  * fails when a changed doc has no date, or a date older than 31 days, so every edit
  * re-dates the page and coverage grows without a big-bang edit.
- * Generated docs are skipped: docs/Production/, docs/log-report/, API_REFERENCE.md.
+ * Skipped: generated docs (API_REFERENCE.md, the local DOCS_FRESHNESS.md report) and the
+ * frozen notes in docs/Production/ (its README.md is still checked).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,7 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DOCS = path.join(ROOT, 'docs');
-const GENERATED = [/^docs\/Production\//, /^docs\/log-report\//, /^docs\/backend\/API_REFERENCE\.md$/, /^docs\/DOCS_FRESHNESS\.md$/];
+const GENERATED = [/^docs\/Production\/(?!README\.md$)/, /^docs\/backend\/API_REFERENCE\.md$/, /^docs\/DOCS_FRESHNESS\.md$/];
 const KEY_PAGES = [
   'docs/README.md', 'docs/ONBOARDING.md', 'docs/SOP.md', 'docs/ENGINEERING_STANDARDS.md',
   'docs/backend/API.md', 'docs/backend/SECURITY.md', 'docs/backend/DATABASE.md',

@@ -2,7 +2,7 @@
 
 > This is the operating manual for Nodbusiness. Treat it as seriously as the source code.
 > Every important decision, system design, and operational procedure lives here.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09
 > **Live stack:** Render (backend) · Vercel (frontend) · Supabase (PostgreSQL + Storage) · Upstash Redis (optional) · Gmail SMTP email (Resend when configured) · Gemini AI (OpenAI or Anthropic selectable with `AI_PROVIDER`; backup via `AI_FALLBACK_PROVIDER`). Check `GET /health` → `services` for what is active; see [infrastructure/CURRENT_STATE.md](infrastructure/CURRENT_STATE.md).
 
 For a task-oriented index, document register, source precedence, glossary, and
@@ -27,29 +27,29 @@ New to the project? Read in this order:
 ## Folder Structure
 
 Top-level pages: `README.md` (you are here), `ONBOARDING.md`, `ENGINEERING_STANDARDS.md`,
-`SOP.md`, `ACRONYMS.md`, `DOCUMENTATION_AUDIT.md`, `DOCS_FRESHNESS.md` (generated),
-`PRODUCTION_READINESS_SCORECARD.md`. For a task-oriented index of every page, use
+`SOP.md`, `ACRONYMS.md`, `DOCUMENTATION_AUDIT.md`, `PRODUCTION_READINESS_SCORECARD.md`.
+The docs freshness report (`DOCS_FRESHNESS.md`) is no longer committed: run
+`npm run docs:freshness` from the repository root to write it locally. For a task-oriented index of every page, use
 [`project-brain/README.md`](../project-brain/README.md).
 
-| Folder | What it holds | Markdown pages (2026-12-05) |
+| Folder | What it holds | Markdown pages (2026-12-05; `Production/` 2026-12-09) |
 |---|---|---|
-| [`Production/`](Production/) | Generated codebase encyclopedia (one page per source file or group) | 781 |
+| [`Production/`](Production/) | 142 hand-written module notes, frozen since 2026-12-09; the code wins (see its README) | 144 |
 | [`architecture/`](architecture/) | ADRs, C4, sequence diagrams, ERD, threat model, data flow | 10 |
 | [`backend/`](backend/) | API reference (generated), API conventions, database, security | 6 |
 | [`best-practice/`](best-practice/) | Engineering best-practice notes | 7 |
 | [`brand/`](brand/) | Brand and voice guidelines | 5 |
 | [`compliance/`](compliance/) | Privacy, data governance, SOC 2 roadmap (draft; counsel review pending) | 9 |
 | [`decisions/`](decisions/) | Product and platform decision records | 8 |
-| [`finance/`](finance/) | Financial model and controls (figures pending owner rebuild) | 3 |
+| [`finance/`](finance/) | Financial model and controls (figures pending owner rebuild). **Confidential: do not copy to the production clone** | 3 |
 | [`frontend/`](frontend/) | Components and state management | 2 |
 | [`growth/`](growth/) | Growth, monetization, internationalisation | 5 |
 | [`infrastructure/`](infrastructure/) | Current state, hosting, scaling, DR, CI/CD | 19 |
-| [`investor/`](investor/) | Pitch, investor communications, valuation (see model-correction banners) | 16 |
+| [`investor/`](investor/) | Pitch, investor communications, valuation (see model-correction banners). **Confidential: do not copy to the production clone** | 16 |
 | [`legal/`](legal/) | Terms, privacy, cookie policy (counsel review pending) | 8 |
-| [`log-report/`](log-report/) | Generated implementation log per commit | 862 |
 | [`operations/`](operations/) | Deployment, monitoring, runbooks, backups, incidents, technical debt | 14 |
-| [`patent/`](patent/) | Patent concepts and trade-secret register (nothing filed) | 11 |
-| [`people/`](people/) | Culture, hiring, compensation (drafts) | 9 |
+| [`patent/`](patent/) | Patent concepts and trade-secret register (nothing filed). **Confidential: do not copy to the production clone** | 11 |
+| [`people/`](people/) | Culture, hiring, compensation (drafts). **Confidential: do not copy to the production clone** | 9 |
 | [`product/`](product/) | North star, PRD, roadmap, feature flags, design system | 14 |
 | [`strategy/`](strategy/) | Improvement plans per version (not the source of truth for current behaviour) | 92 |
 | [`support/`](support/) | Customer support framework and macros | 2 |

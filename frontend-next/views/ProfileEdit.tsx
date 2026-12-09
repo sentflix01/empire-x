@@ -110,8 +110,9 @@ function EntryListEditor({ values, onChange, labels }: {
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">{labels.title}</span>
             <button onClick={() => onChange(values.filter(e => e.id !== entry.id))}
+              aria-label={t('editProfile.removeItem', { item: labels.title })}
               className="text-muted-foreground hover:text-destructive transition-colors">
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <Input value={entry.title} onChange={e => update(entry.id, 'title', e.target.value)} placeholder={labels.titlePH} className="h-9" />
@@ -146,8 +147,10 @@ function CertListEditor({ values, onChange, type }: {
         <div key={entry.id} className="border border-border/50 rounded-xl p-3 space-y-2 bg-secondary/20">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">{type === 'cert' ? t('editProfile.certificate') : t('editProfile.award')}</span>
-            <button onClick={() => onChange(values.filter(e => e.id !== entry.id))} className="text-muted-foreground hover:text-destructive">
-              <X className="w-4 h-4" />
+            <button onClick={() => onChange(values.filter(e => e.id !== entry.id))}
+              aria-label={t('editProfile.removeItem', { item: type === 'cert' ? t('editProfile.certificate') : t('editProfile.award') })}
+              className="text-muted-foreground hover:text-destructive">
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <Input value={entry.name} onChange={e => update(entry.id, 'name', e.target.value)} placeholder={ph.name} className="h-9" />

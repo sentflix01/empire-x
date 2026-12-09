@@ -1,8 +1,9 @@
 /**
  * scripts/generate-api-docs.js — Generate the API reference from actual routes.
  *
- * Anti-drift tooling: parses backend/index.ts mount points and every
- * routes/*.ts file for router.<method>() registrations, then emits:
+ * Anti-drift tooling: parses backend/index.ts mount points and app.<method>()
+ * routes, and every routes/*.ts file for router.<method>() registrations
+ * (string or array paths; middleware spreads resolved), then emits:
  *   - docs/backend/API_REFERENCE.md   (human-readable catalog)
  *   - backend/api-catalog.json        (machine-readable catalogue; git-ignored)
  *   - docs/backend/openapi.json       (OpenAPI 3.1 skeleton: paths, auth, errors)
@@ -35,37 +36,158 @@ function parseMounts() {
 }
 
 // ── 2. Route declarations from each route file ───────────────────────────────
+// Registrations are parsed argument by argument (audit NB-032, NB-108):
+//   router.<method>(<path | [paths]>, ...middleware, handler)
+// The path may be a string or an array of strings. Middleware may be an
+// identifier, a call, or a spread of a `const X = [ ... ]` array declared in the
+// same file; a spread that cannot be resolved fails generation instead of being
+// guessed as public. Scanning stops at the first inline function argument (the
+// handler), so handler bodies are never tokenised.
+
+const AUTH_MIDDLEWARE = { requireAdmin: 'admin', requireAuth: 'auth', optionalAuth: 'optional' };
+const AUTH_RANK = { optional: 1, auth: 2, admin: 3 };
+
+/** Index just past the string literal that starts at src[i] (', " or `). */
+function skipString(src, i) {
+  const q = src[i];
+  for (let j = i + 1; j < src.length; j++) {
+    if (src[j] === '\\') { j++; continue; }
+    if (src[j] === q) return j + 1;
+  }
+  throw new Error('unterminated string literal');
+}
+
+/** Index of the next non-space, non-comment character at or after i. */
+function skipSpace(src, i) {
+  for (;;) {
+    while (i < src.length && /\s/.test(src[i])) i++;
+    if (src.startsWith('//', i)) { const nl = src.indexOf('\n', i); i = nl === -1 ? src.length : nl + 1; continue; }
+    if (src.startsWith('/*', i)) { const e = src.indexOf('*/', i + 2); i = e === -1 ? src.length : e + 2; continue; }
+    return i;
+  }
+}
+
+/**
+ * Split the top-level, comma-separated arguments of a call or array literal
+ * whose opening bracket is at src[open]. With stopAtFunction, stops (without
+ * reading it) at the first argument that is an inline function.
+ */
+function splitArgs(src, open, { stopAtFunction = false } = {}) {
+  const close = { '(': ')', '[': ']' }[src[open]];
+  if (!close) throw new Error(`splitArgs: expected ( or [ at offset ${open}`);
+  const args = [];
+  let i = open + 1;
+  for (;;) {
+    i = skipSpace(src, i);
+    if (i >= src.length) throw new Error('unbalanced brackets');
+    if (src[i] === close) return args;
+    if (stopAtFunction && /^(async\b|function\b|\()/.test(src.slice(i, i + 9))) return args;
+    const argStart = i;
+    let depth = 0;
+    for (; i < src.length; i++) {
+      const c = src[i];
+      if (c === "'" || c === '"' || c === '`') { i = skipString(src, i) - 1; continue; }
+      if (src.startsWith('//', i) || src.startsWith('/*', i)) { i = skipSpace(src, i) - 1; continue; }
+      if (c === '(' || c === '[' || c === '{') depth++;
+      else if (c === ')' || c === ']' || c === '}') {
+        if (depth === 0) break;
+        depth--;
+      } else if (c === ',' && depth === 0) break;
+    }
+    if (i >= src.length) throw new Error('unbalanced brackets');
+    args.push(src.slice(argStart, i).trim());
+    if (src[i] === ',') i++;
+  }
+}
+
+/** `const NAME = [ ... ]` arrays declared at the start of a line in a source file. */
+function arrayConstants(src) {
+  const arrays = new Map();
+  const re = /^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*(?::[^=\n]+)?=\s*\[/gm;
+  let m;
+  while ((m = re.exec(src))) {
+    arrays.set(m[1], splitArgs(src, m.index + m[0].length - 1));
+  }
+  return arrays;
+}
+
+/** Strongest auth level named by middleware arguments, with spreads resolved. */
+function authOfMiddleware(args, arrays, where, seen = new Set()) {
+  let auth = null;
+  const raise = (level) => { if (level && (!auth || AUTH_RANK[level] > AUTH_RANK[auth])) auth = level; };
+  for (const arg of args) {
+    if (arg.startsWith('...')) {
+      const name = arg.slice(3).trim();
+      if (!/^[A-Za-z_$][\w$]*$/.test(name) || !arrays.has(name) || seen.has(name)) {
+        throw new Error(`${where}: cannot resolve middleware spread "${arg}". Declare it as \`const ${name} = [ ... ]\` in the same file, or teach scripts/generate-api-docs.js about it.`);
+      }
+      raise(authOfMiddleware(arrays.get(name), arrays, where, new Set([...seen, name])));
+      continue;
+    }
+    for (const [name, level] of Object.entries(AUTH_MIDDLEWARE)) {
+      if (new RegExp(`\\b${name}\\b`).test(arg)) raise(level);
+    }
+  }
+  return auth;
+}
+
+/** Paths named by a registration's first argument: a string literal or an array of them. */
+function pathsOfArg(arg, where) {
+  const str = /^(['"])((?:\\.|(?!\1).)*)\1$/;
+  const single = arg.match(str);
+  if (single) return [single[2]];
+  if (arg.startsWith('[') && arg.endsWith(']')) {
+    const items = splitArgs(arg, 0).map((it) => it.match(str));
+    if (items.length && items.every(Boolean)) return items.map((it) => it[2]);
+  }
+  throw new Error(`${where}: unsupported route path argument ${arg}. Use a string literal or an array of string literals.`);
+}
+
+/**
+ * Every <receiver>.<method>() registration that starts a line of `src`
+ * ('router' in route files, 'app' in index.ts).
+ */
+function parseRegistrations(src, { receiver = 'router', label = 'source', routerLevelAuth = null } = {}) {
+  const routes = [];
+  const arrays = arrayConstants(src);
+  const re = new RegExp(`^[ \\t]*${receiver}\\.(get|post|put|patch|delete|all)\\(`, 'gm');
+  let m;
+  while ((m = re.exec(src))) {
+    const method = m[1];
+    const open = m.index + m[0].length - 1;
+    const line = src.slice(0, open).split('\n').length;
+    const where = `${label}:${line}`;
+    const args = splitArgs(src, open, { stopAtFunction: true });
+    if (!args.length) throw new Error(`${where}: ${receiver}.${method}() has no path argument`);
+    // Router-level auth applies to every route in the file; per-route
+    // middleware can only raise it (e.g. admin on top of auth).
+    const perRoute = authOfMiddleware(args.slice(1), arrays, where);
+    const auth = [perRoute, routerLevelAuth].filter(Boolean)
+      .sort((a, b) => AUTH_RANK[b] - AUTH_RANK[a])[0] ?? 'public';
+    for (const routePath of pathsOfArg(args[0], where)) {
+      routes.push({ method: method.toUpperCase(), path: routePath, auth, line });
+    }
+  }
+  return routes;
+}
+
 function parseRoutes(file) {
   const src = fs.readFileSync(path.join(ROUTES_DIR, `${file}.ts`), 'utf8');
-  const lines = src.split(/\r?\n/);
-  const routes = [];
 
   // Detect router-level middleware applied to ALL routes in this file via
   // router.use(requireAuth, requireAdmin) or router.use(requireAuth).
-  // These appear before any route handler and elevate every route in the file.
   const routerUseAdmin = /router\.use\([^)]*requireAdmin[^)]*\)/.test(src);
   const routerUseAuth  = !routerUseAdmin && /router\.use\([^)]*requireAuth[^)]*\)/.test(src);
   const routerLevelAuth = routerUseAdmin ? 'admin' : routerUseAuth ? 'auth' : null;
 
-  // Matches router.get('/path', ... up to the end of the registration line.
-  const re = /router\.(get|post|put|patch|delete|all)\(\s*'([^']*)'/g;
-  let m;
-  while ((m = re.exec(src))) {
-    const [, method, routePath] = m;
-    // Look ahead ~2 lines for the middleware chain (registrations are one-liners
-    // in this codebase, but wrap points exist).
-    const startLine = src.slice(0, m.index).split('\n').length;
-    const snippet = lines.slice(startLine - 1, startLine + 2).join(' ');
-    const perRouteAuth = snippet.includes('requireAdmin') ? 'admin'
-      : snippet.includes('requireAuth') ? 'auth'
-      : snippet.includes('optionalAuth') ? 'optional'
-      : null;
-    // Router-level auth takes effect when no per-route middleware is present,
-    // unless the per-route middleware is weaker (e.g. optional vs auth).
-    const auth = perRouteAuth ?? routerLevelAuth ?? 'public';
-    routes.push({ method: method.toUpperCase(), path: routePath, auth, line: startLine });
-  }
-  return routes;
+  return parseRegistrations(src, { receiver: 'router', label: `routes/${file}.ts`, routerLevelAuth });
+}
+
+/** Routes registered directly on the app in index.ts (/health, /metrics). */
+function parseAppRoutes() {
+  const src = fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8');
+  // The '/{*path}' catch-all is the 404 handler, not an endpoint.
+  return parseRegistrations(src, { receiver: 'app', label: 'index.ts' }).filter((r) => !r.path.includes('*'));
 }
 
 // ── 3. Human-friendly module titles (from the file header comment) ───────────
@@ -96,9 +218,14 @@ function buildCatalog() {
           title,
           full_path: mp.replace(/\/$/, '') + r.path,
           ...r,
+          source: `routes/${file}.ts`,
         });
       }
     }
+  }
+
+  for (const r of parseAppRoutes()) {
+    catalog.push({ module: 'index', title: 'Server endpoints (index.ts)', full_path: r.path, ...r, source: 'index.ts' });
   }
 
   // Sort by module then by original order within the file (line number).
@@ -145,7 +272,7 @@ function toOpenApi(catalog) {
       ...(params.length ? { parameters: params } : {}),
       responses,
       'x-auth': ep.auth,
-      'x-source': `backend/routes/${ep.module}.ts:${ep.line}`,
+      'x-source': `backend/${ep.source}:${ep.line}`,
     };
   }
   const errorResponse = (description) => ({ description, content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } });
@@ -216,8 +343,8 @@ function main() {
   md.push('');
   md.push('Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these codes: `401 UNAUTHORIZED` (no token), `401 INVALID_TOKEN`, `401 TOKEN_EXPIRED` (refresh and retry), `401 TOKEN_REVOKED`, `401 USER_NOT_FOUND`, `403 ACCOUNT_SUSPENDED`, `403 ADMIN_REQUIRED`, `403 MFA_SETUP_REQUIRED`, and `503 AUTH_UNAVAILABLE` when the check itself fails on the server (for example the database is unavailable); the session is still good, so retry rather than sign out. `optionalAuth` continues as a guest for a missing or bad token but answers the same `503 AUTH_UNAVAILABLE` when a token was sent and the check fails.');
   md.push('');
-  /** GitHub heading anchor: lower-case, drop punctuation (except - and _), spaces → '-'. */
-  const githubSlug = (text) => text.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replace(/ /g, '-');
+  /** GitHub heading anchor: drop inline HTML-like tags (GitHub strips `<key>`), lower-case, drop punctuation (except - and _), spaces → '-'. */
+  const githubSlug = (text) => text.replace(/<[^>\s]+>/g, '').toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replace(/ /g, '-');
   md.push('## Contents');
   for (const mod of modules) {
     const count = catalog.filter(c => c.module === mod).length;
@@ -239,7 +366,7 @@ function main() {
       md.push('|---|---|---|---|');
     }
     const icon = { admin: '👑', auth: '🔒', optional: '⚪', public: '🌐' }[ep.auth];
-    md.push(`| \`${ep.method}\` | \`${ep.full_path}\` | ${icon} ${ep.auth} | routes/${ep.module}.ts:${ep.line} |`);
+    md.push(`| \`${ep.method}\` | \`${ep.full_path}\` | ${icon} ${ep.auth} | ${ep.source}:${ep.line} |`);
   }
   md.push('');
   md.push('---');
@@ -258,5 +385,5 @@ function main() {
   console.log(`${catalog.length} endpoints across ${modules.length} modules`);
 }
 
-module.exports = { buildCatalog, toOpenApi, toOpenApiPath };
+module.exports = { buildCatalog, toOpenApi, toOpenApiPath, parseRegistrations, arrayConstants, splitArgs };
 if (require.main === module) main();

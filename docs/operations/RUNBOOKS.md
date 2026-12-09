@@ -3,7 +3,7 @@
 > Step-by-step response procedures for common incidents.
 > The goal is consistent, calm, fast recovery — not heroics.
 > When something goes wrong, open this document first.
-> **Last updated:** 2026-12-05 (rewritten for the deployed stack)
+> **Last updated:** 2026-12-09 (rewritten for the deployed stack)
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase (PostgreSQL + Storage) ·
 > Upstash Redis (optional) · UptimeRobot + Sentry + Render/Vercel logs
 > (see [DEPLOYMENT.md](DEPLOYMENT.md) and [MONITORING.md](MONITORING.md))
@@ -12,7 +12,7 @@
 > Cloudflare Pages + R2 plan that was never deployed. Those steps were removed.
 
 In the commands below, `$API_URL` is the production backend URL on Render
-(Render → backend service → URL; also in [DEPLOYMENT.md](DEPLOYMENT.md#health-check)).
+(Render → backend service → URL; also in [DEPLOYMENT.md](DEPLOYMENT.md#8-health-check)).
 There is no `api.nodbusiness.app` host.
 
 ---
@@ -68,14 +68,13 @@ If it then answers, check that the cron-job.org keep-alive is still running (MON
 | Bad deploy | Logs show `SyntaxError`, `Cannot find module`, or the deploy failed | Roll back (Step 4) |
 | Database connection refused | Logs show `ECONNREFUSED` or connection errors; `/health` database not `connected` | Runbook 2 |
 | Out of memory | Logs show `JavaScript heap out of memory` or Render restarts the instance | Roll back if new; otherwise investigate the leak; consider a larger Render instance |
-| Environment variable missing | Logs show `Missing required env vars` | Render → Environment → add it → save (triggers a redeploy) |
+| Environment variable missing | Logs show `Missing required env vars` | Render → Environment → add it → **Save and deploy** |
 | Render incident | status.render.com shows an incident | Wait; post a status update (Step 5) |
 
 **Step 4 — Roll back**
-```text
-Render → backend service → Deploys → last known-good deploy → three-dot menu → Redeploy (~60 s)
-or: git revert <bad commit> && git push origin main   (re-runs the full pipeline)
-```
+Follow [DEPLOYMENT.md § 5 Rollback](DEPLOYMENT.md#5-rollback): Render → **Rollback**
+to the last good deploy (~60 s, free plan keeps the two previous deploys), then a revert
+PR with an expedited review. Never push to `main` directly.
 The deploy workflow only sends a Telegram alert when the post-deploy health check fails
 (`.github/workflows/deploy.yml`); it does **not** roll back automatically.
 
@@ -140,10 +139,12 @@ STRIPE_SECRET_KEY, STRIPE_SUBSCRIPTION_WEBHOOK_SECRET, plan price IDs
 - Owners can see payment status in Billing history (`GET /api/subscriptions/payments`)
 
 **Step 5 — Disable Stripe subscription checkout temporarily**
-- With Redis enabled (no redeploy):
-  `redis-cli -u "$REDIS_URL" SET ff:stripe_payments '{"enabled":false,"rollout":0}' EX 3600`
-  (remove with `DEL ff:stripe_payments`)
-- Without Redis: set `FF_STRIPE_PAYMENTS=false` in Render → Environment (redeploys)
+- Render → backend service → **Environment** → set `FF_STRIPE_PAYMENTS=false` → save and deploy.
+  The backend reads the value at start-up of the new instance, so the switch takes effect once
+  that deploy is live (a few minutes), not instantly. Same for Chapa with `FF_CHAPA_PAYMENTS=false`.
+- Do **not** rely on Redis (`ff:stripe_payments`) or the admin flag panel: `render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats Redis and the admin flag panel (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, `ff:<name>` in Redis and the admin panel **do nothing** for these two flags (audit NB-015).
+- To re-enable, set the value back to `true` and deploy again. A Render Blueprint sync re-applies
+  `render.yaml` (`"true"`), so a longer outage needs the change in `render.yaml` too.
 
 ---
 
@@ -223,7 +224,7 @@ Redis is optional. **Symptoms:** `/health` redis not `connected`; feature-flag c
 
 ## Runbook 7: File Uploads Not Working
 
-**Symptoms:** Images do not upload; products or profiles show broken images; `/health` storage is `local`
+**Symptoms:** Images do not upload; products or profiles show broken images; `/health` storage is `local` (admin token needed to see it)
 
 **Step 1 — Check storage configuration (Render → Environment)**
 ```text
@@ -247,7 +248,7 @@ curl -X POST "$API_URL/api/upload" -H "Authorization: Bearer <token>" -F "file=@
 
 **Symptoms:** Users do not receive sign-up codes or password-reset links; sign-up returns 503 `OTP_DELIVERY_FAILED`
 
-**Step 1 — Which provider is active?** `/health` → `services.email`: `resend` when `RESEND_API_KEY` is set, `smtp` when all SMTP variables are set, `misconfigured` when only some are, `console` when none (no email is sent)
+**Step 1 — Which provider is active?** `/health` with an admin access token → `services.email`: `resend` when `RESEND_API_KEY` is set, `smtp` when all SMTP variables are set, `misconfigured` when only some are, `console` when none (no email is sent)
 
 **Step 2 — Check Render logs** for `OTP email delivery failed`, `Resend error`, SMTP errors
 

@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-09 (published in the app as the Service Agreement's "Refund Policy" tab, audit NB-127; the 14-day plan refund rule is **Proposed, owner to confirm**). A lawyer should review it before the production clone launches.
 
 ---
 
@@ -147,6 +147,7 @@ No new credits are added.
 |---------|------|---------|
 | 1.0 | October 2026 | Initial release |
 | 1.1 | 2026-12-05 | Rewritten for direct payments, real plan names and original-method refunds; marketplace and wallet-credit sections removed (draft, pending counsel review) |
+| 1.2 | 2026-12-09 | Sections 2, 3 and 6 published in the app (Refund Policy tab); text unchanged here |
 
 ---
 

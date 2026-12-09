@@ -1,0 +1,8 @@
+{
+  "name": "nodbusiness-vercel-cli",
+  "private": true,
+  "description": "Pins the Vercel CLI used by .github/workflows/deploy.yml (audit NB-064). Dependabot bumps it; the lockfile pins every transitive package by integrity hash.",
+  "dependencies": {
+    "vercel": "68.9.0"
+  }
+}

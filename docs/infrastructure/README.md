@@ -1,7 +1,7 @@
 # Nodbusiness — Infrastructure Documentation
 
 > Everything about how Nodbusiness runs, scales, costs, and stays alive.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-09
 > **Status:** Index. Each page states whether it is current or a plan/proposal.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · optional Cloudflare R2 · SMTP/Resend email
 
@@ -25,6 +25,7 @@
 | `SECURITY_HARDENING.md` | Security at every layer — OWASP, pen testing | Security review |
 | `MONITORING_STACK.md` | **Proposed** (not deployed) monitoring stack; current: `../operations/MONITORING.md` | Future observability |
 | `DISASTER_RECOVERY.md` | Backup, failover, RTO/RPO, contingency playbook | Incident response |
+| `DEPLOYMENT_GUIDE.md` | Pointer: setup, deploy and rollback moved to `../operations/DEPLOYMENT.md` | — |
 | `MIGRATION_GUIDE.md` | Safe database migration procedures | DB schema changes |
 | `SCALABILITY_PLAN_GROWTH.md` | Architecture diagrams at each scale | System design |
 | `SLO.md` | Service Level Objectives and error budgets | Reliability targets |
@@ -55,10 +56,10 @@ Full list: [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md). Variables:
 
 # 2. Sentry: SENTRY_DSN (Render), NEXT_PUBLIC_SENTRY_DSN (Vercel)
 
-# 3. Push: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_EMAIL (Render); NEXT_PUBLIC_VAPID_PUBLIC_KEY (Vercel)
+# 3. Push: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (Render); the frontend gets the key from the API
 
-# 4. GitHub secrets for deploy.yml / scheduled-jobs.yml:
-#    DATABASE_URL, RENDER_DEPLOY_HOOK_URL, VERCEL_TOKEN, BACKEND_URL, FRONTEND_URL, JOBS_SECRET
+# 4. GitHub secrets: every row of ../operations/ENVIRONMENT_VARIABLES.md § GitHub Actions secrets
+#    (DATABASE_URL = session pooler, port 5432)
 
 # 5. Subscription billing webhooks:
 #    Stripe → https://<api-host>/api/subscriptions/webhook (STRIPE_SUBSCRIPTION_WEBHOOK_SECRET)

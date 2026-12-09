@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
+**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
 
 ## 2. Why does it exist?
 
@@ -10,17 +10,7 @@ Seller coupon system: create/manage discount codes (percentage/fixed, min order,
 
 ## 3. What does it do?
 
-
-### Endpoints (6)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `POST` | `/api/coupons/` | auth | 9 |
-| `GET` | `/api/coupons/mine` | auth | 38 |
-| `POST` | `/api/coupons/validate` | public | 45 |
-| `POST` | `/api/coupons/use` | auth | 75 |
-| `PATCH` | `/api/coupons/:id/toggle` | auth | 81 |
-| `DELETE` | `/api/coupons/:id` | auth | 91 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `coupons` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

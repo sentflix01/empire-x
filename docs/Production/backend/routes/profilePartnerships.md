@@ -10,21 +10,7 @@ It lets a merchant offer products or services through another person's profile w
 
 ## 3. What does it do?
 
-
-### Endpoints (10)
-
-| Method | Path | Auth | Line |
-|---|---|---|---|
-| `GET` | `/api/profile-partnerships/mine` | auth | 64 |
-| `GET` | `/api/profile-partnerships/business/:businessId/products` | auth | 77 |
-| `GET` | `/api/profile-partnerships/profile/:userId` | optional | 94 |
-| `POST` | `/api/profile-partnerships/` | auth | 122 |
-| `PUT` | `/api/profile-partnerships/:id/accept` | auth | 168 |
-| `PUT` | `/api/profile-partnerships/:id/decline` | auth | 178 |
-| `PUT` | `/api/profile-partnerships/:id/terminate` | auth | 188 |
-| `GET` | `/api/profile-partnerships/my-commissions` | auth | 198 |
-| `GET` | `/api/profile-partnerships/payouts` | auth | 228 |
-| `POST` | `/api/profile-partnerships/:id/payouts` | auth | 250 |
+Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `profilePartnerships` (CI keeps it current; this note no longer copies the table).
 
 ## 4. What does it touch?
 

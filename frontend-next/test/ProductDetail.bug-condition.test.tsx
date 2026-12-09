@@ -84,6 +84,7 @@ vi.mock('@/components/ui/ShareButton', () => ({
 // ─── Mock lucide-react ────────────────────────────────────────────────────────
 vi.mock('lucide-react', () => ({
   ArrowLeft: () => <svg data-testid="icon-arrow-left" />,
+  Flag: () => <svg data-testid="icon-flag" />,
   Heart: () => <svg data-testid="icon-heart" />,
   Share2: () => <svg data-testid="icon-share2" />,
   ShoppingCart: () => <svg data-testid="icon-shopping-cart" />,

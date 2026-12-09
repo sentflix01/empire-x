@@ -1,6 +1,6 @@
 # Nodbusiness — Regulatory Map
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-09 (data protection law cited by number, NB-030)
 
 > **Country-by-country regulatory requirements for operating Nodbusiness as a global platform.**
 > Before entering any new market, review this document and consult local legal counsel.
@@ -108,7 +108,7 @@ Color-coded risk level: 🟢 Low complexity | 🟡 Medium complexity | 🔴 High
 ### 🇪🇹 Ethiopia
 | Domain | Rule | Risk | Action |
 |--------|------|------|--------|
-| Data Protection | Personal data protection proclamation enacted in 2024 (number to be confirmed by counsel — see `ETHIOPIA_DATA_PROTECTION.md` §1.1). Home market: primary data-protection law | 🔴 | Comply with the proclamation (lawful basis, data-subject rights, breach notification, registration/DPO duties as counsel confirms); status in `LEGAL_COMPLIANCE_CHECKLIST.md` |
+| Data Protection | Personal Data Protection Proclamation No. 1321/2024 (Proposed citation, counsel to confirm — see `ETHIOPIA_DATA_PROTECTION.md` §1.1). Home market: primary data-protection law | 🔴 | Comply with the proclamation (lawful basis, data-subject rights, breach notification, registration/DPO duties as counsel confirms); status in `LEGAL_COMPLIANCE_CHECKLIST.md` |
 | Payments | NBE (National Bank of Ethiopia) regulates payments; Chapa, Telebirr are licensed. Nodbusiness holds no buyer funds since 2026-10-16 (direct payments to sellers) | 🟡 | Chapa for ETB subscription payments; counsel to confirm no licence is needed for the non-custodial model |
 | Tax | Corporate income tax 30%; VAT 15% | 🟡 | Register local entity, file monthly VAT |
 | Foreign Exchange | Strict forex controls — USD in/out is restricted | 🔴 | Consult local legal counsel before cross-border transfers |

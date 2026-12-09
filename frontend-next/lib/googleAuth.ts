@@ -33,13 +33,22 @@ function randomHex(bytes = 16): string {
   return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
 }
 
-interface GoogleAuthResult {
+export interface GoogleAuthResult {
   access_token?: string;
   /** Two-factor sign-in is on: finish with POST /api/auth/mfa/verify (F-017). */
   mfa_required?: boolean;
   mfa_token?: string;
   onboarding_mode?: 'demo' | 'real' | null;
   is_demo?: boolean;
+  /**
+   * A Google account with no Nodbusiness account yet: nothing was created.
+   * Finish with POST /api/auth/google/complete, which asks for the date of
+   * birth and Terms (components/auth/GoogleSignupCompletion.tsx).
+   */
+  signup_required?: boolean;
+  signup_token?: string;
+  email?: string;
+  name?: string | null;
 }
 
 async function sendToBackend(idToken: string): Promise<GoogleAuthResult> {
@@ -167,13 +176,7 @@ export function initGoogleSignIn(): void { /* no GIS to initialise */ }
 export function isGoogleReady(): boolean { return Boolean(getClientId()); }
 
 export interface RenderGoogleButtonOptions {
-  onSuccess: (result: {
-    access_token?: string;
-    mfa_required?: boolean;
-    mfa_token?: string;
-    onboarding_mode?: 'demo' | 'real' | null;
-    is_demo?: boolean;
-  }) => void;
+  onSuccess: (result: GoogleAuthResult) => void;
   onError:   (error: Error) => void;
   width?:      number;
   buttonText?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';

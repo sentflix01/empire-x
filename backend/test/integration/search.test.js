@@ -96,8 +96,8 @@ describe('coordinates and radius are bound parameters', () => {
     expect(res.status).toBe(200);
     const [sql, params] = pool.query.mock.calls[0];
     expect(params).toEqual(['sam', 20, VIEWER, -54.4, -3.35, 5]);
-    expect(sql).toContain('up.latitude-$4::float8');
-    expect(sql).toContain('up.longitude-$5::float8');
+    expect(sql).toContain('ROUND(CAST(up.latitude AS NUMERIC), 2)::float8-$4::float8');
+    expect(sql).toContain('ROUND(CAST(up.longitude AS NUMERIC), 2)::float8-$5::float8');
     expect(sql).toContain('<=$6::float8');
     expect(sql).not.toContain('54.4');
     expect(sql).not.toContain('3.35');
@@ -114,8 +114,8 @@ describe('coordinates and radius are bound parameters', () => {
     const [sql, params] = pool.query.mock.calls[0];
     expect(params).toEqual(['sam', 20, 100, -54.4, -3.35]);
     expect(sql).toContain('p.price>=$3');
-    expect(sql).toContain('p.latitude-$4::float8');
-    expect(sql).toContain('p.longitude-$5::float8');
+    expect(sql).toContain('ROUND(CAST(p.latitude AS NUMERIC), 2)::float8-$4::float8');
+    expect(sql).toContain('ROUND(CAST(p.longitude AS NUMERIC), 2)::float8-$5::float8');
     expect(sql).not.toContain('--');
   });
 
@@ -148,6 +148,48 @@ describe('coordinates and radius are bound parameters', () => {
       expect(params).toEqual(['sam', 20, VIEWER, 9, 38.7]);
       expect(sql).not.toContain('$6');
     }
+  });
+});
+
+// NB-006 / DECISIONS 2026-12-09 decision 4: distances, the radius filter and
+// the distance sort are computed between ~1 km grid cells.
+describe('location grid', () => {
+  it('snaps the viewer to the grid before binding it', async () => {
+    pool.query.mockResolvedValueOnce({ rows: [] });
+    await request(buildApp())
+      .get('/api/search?q=sam&type=users&lat=9.01234&lon=38.74567&radius_km=5&sort=distance')
+      .set('x-test-user', VIEWER);
+    const [sql, params] = pool.query.mock.calls[0];
+    expect(params).toEqual(['sam', 20, VIEWER, 9.01, 38.75, 5]);
+    // Ties inside a cell are ordered by user id, never by the exact distance.
+    expect(sql).toMatch(/ASC,up\.user_id LIMIT/);
+  });
+
+  it.each([
+    ['0.01', 1],
+    ['0.7', 1],
+    ['2.3', 2.5],
+    ['2.2', 2],
+    ['199.9', 200],
+  ])('turns radius_km=%s into %p km (at least 1 km, 0.5 km steps)', async (raw, expected) => {
+    pool.query.mockResolvedValueOnce({ rows: [] });
+    await request(buildApp())
+      .get(`/api/search?q=sam&type=users&lat=9&lon=38.7&radius_km=${raw}`)
+      .set('x-test-user', VIEWER);
+    expect(pool.query.mock.calls[0][1].at(-1)).toBe(expected);
+  });
+
+  it('gives businesses the exact distance only when the street address is public', async () => {
+    pool.query.mockResolvedValueOnce({ rows: [] });
+    await request(buildApp())
+      .get('/api/search?q=sam&type=businesses&lat=9.01234&lon=38.74567&radius_km=3')
+      .set('x-test-user', VIEWER);
+    const [sql, params] = pool.query.mock.calls[0];
+    // Exact viewer point, then the viewer's cell, then the radius.
+    expect(params).toEqual(['%sam%', 20, 9.01234, 38.74567, 9.01, 38.75, 3]);
+    expect(sql).toContain("CASE WHEN ('business_address' = ANY(COALESCE(b.public_contact_fields, '{}')))");
+    expect(sql).toContain('ROUND(CAST(b.latitude AS NUMERIC), 2)::float8-$5::float8');
+    expect(sql).toContain('<=$7::float8');
   });
 });
 

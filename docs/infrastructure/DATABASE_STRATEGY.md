@@ -215,7 +215,8 @@ Daily `pg_dump` → gzip → upload to Cloudflare R2 `backups/` prefix:
 cd backend && npm run backup
 
 # Verify a backup is restorable:
-BACKUP_VERIFY_DATABASE_URL=postgresql://<scratch-db> npm run backup:verify
+BACKUP_FILE=<dump.sql.gz> BACKUP_VERIFY_DATABASE_URL=postgresql://localhost/<scratch-db> npm run backup:verify
+# Runs weekly in .github/workflows/restore-drill.yml; see docs/operations/BACKUPS.md
 ```
 
 ---

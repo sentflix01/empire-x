@@ -29,7 +29,10 @@ router.get('/*key', (req: Request, res: Response) => {
     'Content-Disposition': 'inline',
     'Content-Type': CONTENT_TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
   });
-  res.sendFile(file);
+  // The path was resolved and checked by resolveLocalPrivateLink; allow a
+  // checkout under a dot-folder (e.g. a worktree in .claude/), which `send`
+  // would otherwise answer with 404.
+  res.sendFile(file, { dotfiles: 'allow' });
 });
 
 module.exports = router;

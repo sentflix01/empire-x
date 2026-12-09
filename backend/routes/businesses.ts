@@ -3,7 +3,8 @@ import type { Request, Response } from 'express';
 import logger from '../lib/logger';
 import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { requireAuth, optionalAuth } from '../middleware/auth';
-import { listRecords, getRecord, createRecord, updateRecord, withoutProtectedFields } from '../utils/crud';
+import { listRecords, getRecord, createRecord, updateRecord } from '../utils/crud';
+import * as apiError from '../lib/apiError';
 import { getBusinessSubscriptionAccess, isBusinessOwnerBlocked } from '../lib/businessSubscriptionPolicy';
 import pool from '../db/pool';
 import { redactContactFields, parsePublicContactFields } from '../lib/contactPrivacy';
@@ -17,6 +18,41 @@ import {
 } from '../lib/businessDeletion';
 
 const canSeeAll = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
+
+/**
+ * Columns an owner may set when creating or editing a business (audit NB-038):
+ * the fields of the business form (views/BusinessCreate.tsx) and of the
+ * Studio publish dialog, plus business_hours. Ratings, review counts,
+ * ownership, timestamps and migration markers are server-managed.
+ */
+const OWNER_EDITABLE_BUSINESS_FIELDS = [
+  'business_name', 'business_category', 'business_main_category', 'business_subcategory', 'business_type',
+  'business_template', 'business_description', 'business_logo_url', 'business_cover_url', 'business_sections',
+  'business_theme_color', 'business_contact_email', 'business_contact_phone', 'business_address', 'business_hours',
+  'pickup_address', 'public_contact_fields', 'visibility', 'latitude', 'longitude',
+] as const;
+const OWNER_EDITABLE = new Set<string>(OWNER_EDITABLE_BUSINESS_FIELDS);
+/** Identity and ownership keys clients send back (the web form sends owner_id): ignored, never written. */
+const IGNORED_BUSINESS_FIELDS = new Set(['id', 'owner_id', 'created_at', 'updated_at']);
+
+/**
+ * The owner-editable fields of a create or edit body. Any other key (for
+ * example average_rating or review_count) answers 422 instead of being
+ * written; returns null after answering.
+ */
+function ownerBusinessFields(body: unknown, res: Response): Record<string, unknown> | null {
+  const input = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : {};
+  const unknownKeys = Object.keys(input).filter((key) => !OWNER_EDITABLE.has(key) && !IGNORED_BUSINESS_FIELDS.has(key));
+  if (unknownKeys.length) {
+    apiError.validationError(
+      res,
+      `These business fields cannot be set: ${unknownKeys.join(', ')}`,
+      unknownKeys.map((field) => ({ field, message: 'Unknown or read-only field' })),
+    );
+    return null;
+  }
+  return Object.fromEntries(Object.entries(input).filter(([key, value]) => OWNER_EDITABLE.has(key) && value !== undefined));
+}
 
 /** Validates owner-editable privacy fields; returns an error message or null. */
 function privacyFieldError(updates: Record<string, unknown>): string | null {
@@ -102,7 +138,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (!business_name || !business_category) {
       res.status(400).json({ error: 'business_name and business_category are required' }); return;
     }
-    const fields = withoutProtectedFields(req.body as Record<string, unknown>, 'owner_id');
+    const fields = ownerBusinessFields(req.body, res);
+    if (!fields) return;
     const typeError = businessTypeFieldError(fields);
     if (typeError) { res.status(422).json({ error: typeError }); return; }
     const privacyError = privacyFieldError(fields);
@@ -133,7 +170,8 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<{ owner_id: string }>('businesses', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Business not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
-    const updates = withoutProtectedFields(req.body as Record<string, unknown>, 'owner_id');
+    const updates = ownerBusinessFields(req.body, res);
+    if (!updates) return;
     if (!Object.keys(updates).length) { res.status(400).json({ error: 'No updatable business fields provided' }); return; }
     const typeError = businessTypeFieldError(updates);
     if (typeError) { res.status(422).json({ error: typeError }); return; }

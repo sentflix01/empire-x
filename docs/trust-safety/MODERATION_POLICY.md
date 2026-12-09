@@ -5,15 +5,25 @@
 > email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
 > in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
 > (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
-> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **No appeal route
-> or table exists in the backend**, and the automated detection these documents describe
+> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **An appeal route now exists
+> (`backend/routes/appeals.ts`, migrate101, 2026-12-09)**, and the automated detection these documents describe
 > (ML classifiers, hash matching) is not built. Until the owner picks one ladder and one SLA
 > set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
 > are the only commitments that match the product.
 
+> **Proposed resolution (2026-12-09, owner to confirm):** the user-facing rules, enforcement and
+> appeal route are the [Community Guidelines](COMMUNITY_STANDARDS.md) §7–8, published in the app at
+> `/community-guidelines` and matching the code: an automatic check of post and message text,
+> human review of reports, and three actions (remove content, warn, suspend), each with a
+> notification giving the reason. Appeals (accepted 2026-12-09, DECISIONS.md "App batch" decision 3):
+> once per decision within 180 days, in the app (Account standing) or signed out at `/appeal` with an
+> emailed code, reviewed by a different admin where one exists, 14-day reply target; no second-appeal tier. Where this page
+> promises more (suspension lengths, 24–72 h SLAs, portals), treat it as the target design, not a
+> commitment to users. See `project-brain/DECISIONS.md`, 2026-12-09.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-09 — 2026-12-09: unregistered addresses removed (NB-119); proposed enforcement resolution added
 
 ---
 
@@ -291,11 +301,11 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 | Resource | URL |
 |----------|-----|
-| **Community Guidelines** | nodbusiness.app/guidelines |
-| **Report Abuse** | nodbusiness.app/report |
-| **Transparency Report** | transparency.nodbusiness.app |
-| **Safety Center** | safety.nodbusiness.app |
-| **Appeals Portal** | appeals.nodbusiness.app |
+| **Community Guidelines** | In the app at `/community-guidelines` |
+| **Report Abuse** | The Report button in the app, or nodbusinesses@gmail.com |
+| **Transparency Report** | Not published yet (no address: nodbusiness.app is not registered) |
+| **Safety Center** | Not built yet (no address: nodbusiness.app is not registered) |
+| **Appeals** | In the app (Privacy & Security → Account standing) or, if suspended, at `/appeal` with an emailed code; within 180 days of the decision (DECISIONS 2026-12-09, decision 3) |
 
 ---
 
