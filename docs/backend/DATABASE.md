@@ -3,7 +3,7 @@
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
 > Current migrations: **96** numbered files (`migrate.js`, then `migrate2.js` to `migrate97.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
-> Last updated: 2026-12-05
+> Last updated: 2026-12-09
 
 ---
 
@@ -123,6 +123,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate96.js` | `business_deletion_requests`: an owner's request to delete an active business, with the reason, the customer announcement, the activity at request time, review status, `closes_at` of the 30-day closing period. One open (pending or approved) request per business. Idempotent. |
 | `migrate97.js` | Moderation loop (audit NB-005/NB-008/NB-010): `reports.reporter_id` nullable for automated flags (`is_automated`, check `reports_reporter_check`, one open automated flag per target `uq_reports_open_automated`); `reports.resolution_note`, `resolution_action` (`none`/`remove_content`/`warn`/`ban`), `resolved_by`; `removed_at`, `removed_by`, `removal_reason` on `posts`, `products` and `comments` (soft removal by moderators, public reads filter `removed_at IS NULL`). Idempotent. |
 | `migrate98.js` | `orders.idempotency_key` (8–128 chars) with a unique index on `(buyer_id, idempotency_key)` for the order `Idempotency-Key` header (NB-047), and `job_leases` (one lease row per scheduled job: `locked_until`, holder, last run outcome) replacing session advisory locks (NB-045). Idempotent. |
+| `migrate103.js` | Guest `Idempotency-Key` on direct orders (DECISIONS 2026-12-09 App batch, decision 9): unique index `uq_orders_guest_idempotency_key` on `orders(idempotency_key) WHERE buyer_id IS NULL`, and check `orders_guest_idempotency_key_length` (a guest key is at least 32 characters). The 24-hour window is enforced in code from `created_at`. Idempotent. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 

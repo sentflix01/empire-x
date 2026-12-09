@@ -71,7 +71,7 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
-| `JWT_SECRET` | 128 hex chars | ✅ Yes | `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`. App exits without it. Rotating it signs everyone out. |
+| `JWT_SECRET` | 128 hex chars | ✅ Yes | `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`. App exits without it. Rotating it signs everyone out. Purpose-bound keys derived from it also sign local-storage private-file links and derive direct-order links made with an `Idempotency-Key` (decision 2026-12-09, decision 9): after a rotation, a replay of such an order within its 24 hours answers without the link, but links already sent keep working (only their hash is stored). |
 | `OTP_SALT` | 64 hex chars | **Yes in production** (32+ chars) | Server refuses to start without it (audit F-017). `render.yaml` generates it. |
 | `JWT_REFRESH_EXPIRES_IN` | `7d` | No | Refresh token lifetime. Access tokens are always 15 min. |
 | `GOOGLE_CLIENT_ID` | `<number>-….apps.googleusercontent.com` | ✅ Yes (production) | Active Web OAuth client; must equal `NEXT_PUBLIC_GOOGLE_CLIENT_ID`. The backend never needs the client secret. |

@@ -99,10 +99,15 @@ export function PaymentAccountList({ accounts }: { accounts: PaymentAccount[] })
   );
 }
 
-/** A random key for the Idempotency-Key header (8-128 of A-Z a-z 0-9 . _ : -). */
-function newIdempotencyKey(): string {
+/**
+ * A random key for the Idempotency-Key header (A-Z a-z 0-9 . _ : -). Guests send
+ * it too, and the API needs at least 32 characters from a guest because the key
+ * is their only scope (DECISIONS 2026-12-09 App batch, decision 9): a UUID is 36,
+ * the fallback 64 hex characters.
+ */
+export function newIdempotencyKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  const bytes = new Uint8Array(16);
+  const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -116,8 +121,9 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const [processing, setProcessing] = useState(false);
   const [contact, setContact] = useState({ name: buyer?.full_name ?? '', phone: '', email: buyer?.email ?? '', address: '', notes: '' });
   useAccountPrefill(buyer, setContact);
-  // access_token is null when the API answers a retried order (Idempotency-Key replay):
-  // only the first answer carries the private link, so the buyer opens it from Orders.
+  // A retried order (Idempotency-Key replay) gets the same private link back. access_token
+  // is null only for a replay of an order placed before links were derived from the key;
+  // the buyer then opens it from Orders.
   const [placed, setPlaced] = useState<{ access_token: string | null; details: SellerDetails } | null>(null);
   // One Idempotency-Key per checkout attempt: a resend of the same order (double tap,
   // retry after a token refresh or a dropped connection) reuses it, so the API returns

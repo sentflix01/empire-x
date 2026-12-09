@@ -19,7 +19,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: nav.push }), usePa
 const messaging = vi.hoisted(() => ({ findOrCreateConversation: vi.fn() }));
 vi.mock('@/lib/messaging', () => messaging);
 
-import PurchaseModal from '@/components/checkout/PurchaseModal';
+import PurchaseModal, { newIdempotencyKey } from '@/components/checkout/PurchaseModal';
 
 const seller = { user_id: 'seller-1', business_name: 'Electronics Appliances' };
 const accounts = [{ id: 'a1', method: 'mobile_money', provider_name: 'telebirr', account_name: 'Shop', account_number: '0911', instructions: null }];
@@ -132,9 +132,10 @@ describe('PurchaseModal', () => {
     await waitFor(() => expect(client.post).toHaveBeenCalledTimes(2));
 
     const keys = client.post.mock.calls.map((call) => (call[2] as { headers: Record<string, string> }).headers['Idempotency-Key']);
-    expect(keys[0]).toMatch(/^[A-Za-z0-9._:-]{8,128}$/);
+    // A guest (no buyer here) needs a key of at least 32 characters (decision 9).
+    expect(keys[0]).toMatch(/^[A-Za-z0-9._:-]{32,128}$/);
     expect(keys[1]).toBe(keys[0]);
-    // A replayed answer carries no private link: the buyer opens the order from Orders.
+    // A replay of an order made before links were derived carries no link: the buyer opens it from Orders.
     expect((await screen.findByRole('link', { name: 'Open my order' })).getAttribute('href')).toBe('/orders');
   });
 
@@ -187,5 +188,16 @@ describe('PurchaseModal', () => {
       const link = await screen.findByRole('link', { name: 'Add a payment method' });
       expect(link.getAttribute('href')).toBe('/business/edit?id=biz-1');
     });
+  });
+
+  it('makes Idempotency-Keys long enough for guests, with or without crypto.randomUUID', () => {
+    expect(newIdempotencyKey()).toMatch(/^[A-Za-z0-9._:-]{32,128}$/);
+    const original = crypto.randomUUID;
+    try {
+      Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+      expect(newIdempotencyKey()).toMatch(/^[0-9a-f]{64}$/);
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true });
+    }
   });
 });

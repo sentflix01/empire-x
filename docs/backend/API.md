@@ -511,9 +511,18 @@ it answers the same status (`201`) with the order the first request made and the
 `Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
 one order and one stock reservation exist. Reusing a key for a different product, quantity or
 kind of order answers `422`.
-Because only the token's hash is stored, a replay answers `access_token: null` and
-`order_url: null`; the buyer opens the order from their Orders. Guests have no buyer id to scope a
-key to, so a guest's key is checked for format and otherwise ignored.
+**Guests** (DECISIONS 2026-12-09 App batch, decision 9) may send a key too, of at least
+**32 characters** (shorter answers `422`); it is scoped to guest orders (one guest order per key,
+`uq_orders_guest_idempotency_key`, migrate103) and honoured for **24 hours** from the order's
+`created_at`. A guest replay must repeat the same `buyer_email` (any letter case), product and
+quantity, or it answers `422`. After 24 hours the old order's key is cleared and the request
+makes a new order.
+**Order link on replay.** With a key, the link token is derived as
+`HMAC(server secret, "order-link-v1" + key + order id)` (base64url; the secret is a purpose-bound
+key derived from `JWT_SECRET`), and only its SHA-256 hash is stored, as for random links. A replay
+recomputes it and answers with the same `access_token` and `order_url`. A replay of an order made
+before this change (its stored hash is of a random token) still answers `access_token: null` and
+`order_url: null`; existing links keep working.
 
 ### GET /api/direct-orders/link/:token
 Public, by private link. Returns the order, the seller's contact details (including the pickup

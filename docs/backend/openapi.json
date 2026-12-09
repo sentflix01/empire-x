@@ -273,7 +273,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:37"
+        "x-source": "backend/routes/admin.ts:39"
       }
     },
     "/api/admin/users": {
@@ -303,7 +303,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:65"
+        "x-source": "backend/routes/admin.ts:67"
       }
     },
     "/api/admin/users/{id}/role": {
@@ -349,7 +349,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:98"
+        "x-source": "backend/routes/admin.ts:100"
       }
     },
     "/api/admin/users/{id}": {
@@ -392,7 +392,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:128"
+        "x-source": "backend/routes/admin.ts:139"
       }
     },
     "/api/admin/users/{id}/ban": {
@@ -438,7 +438,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:165"
+        "x-source": "backend/routes/admin.ts:214"
       }
     },
     "/api/admin/users/{id}/unban": {
@@ -484,7 +484,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:177"
+        "x-source": "backend/routes/admin.ts:226"
       }
     },
     "/api/admin/verifications": {
@@ -514,7 +514,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:192"
+        "x-source": "backend/routes/admin.ts:241"
       }
     },
     "/api/admin/verifications/{userId}": {
@@ -560,7 +560,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:207"
+        "x-source": "backend/routes/admin.ts:256"
       },
       "delete": {
         "operationId": "delete_admin_verifications_userId",
@@ -601,7 +601,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:227"
+        "x-source": "backend/routes/admin.ts:276"
       }
     },
     "/api/admin/business-deletions": {
@@ -631,7 +631,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:243"
+        "x-source": "backend/routes/admin.ts:292"
       }
     },
     "/api/admin/business-deletions/{id}/approve": {
@@ -677,7 +677,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:275"
+        "x-source": "backend/routes/admin.ts:324"
       }
     },
     "/api/admin/business-deletions/{id}/reject": {
@@ -723,7 +723,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:283"
+        "x-source": "backend/routes/admin.ts:332"
       }
     },
     "/api/admin/posts": {
@@ -753,7 +753,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:294"
+        "x-source": "backend/routes/admin.ts:343"
       }
     },
     "/api/admin/posts/{id}": {
@@ -796,7 +796,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:329"
+        "x-source": "backend/routes/admin.ts:378"
       }
     },
     "/api/admin/products": {
@@ -826,7 +826,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:339"
+        "x-source": "backend/routes/admin.ts:388"
       }
     },
     "/api/admin/products/{id}": {
@@ -869,7 +869,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:353"
+        "x-source": "backend/routes/admin.ts:402"
       }
     },
     "/api/admin/orders": {
@@ -899,7 +899,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:356"
+        "x-source": "backend/routes/admin.ts:405"
       }
     },
     "/api/admin/users/{id}/verify": {
@@ -945,7 +945,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:374"
+        "x-source": "backend/routes/admin.ts:423"
       }
     },
     "/api/admin/stats/revenue": {
@@ -975,7 +975,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:383"
+        "x-source": "backend/routes/admin.ts:432"
       }
     },
     "/api/admin/audit-logs": {
@@ -1005,7 +1005,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/admin.ts:403"
+        "x-source": "backend/routes/admin.ts:452"
       }
     },
     "/api/ai/status": {
@@ -1709,7 +1709,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessApiKeys.ts:42"
+        "x-source": "backend/routes/businessApiKeys.ts:54"
       },
       "post": {
         "operationId": "post_business_api_keys",
@@ -1737,7 +1737,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessApiKeys.ts:68"
+        "x-source": "backend/routes/businessApiKeys.ts:80"
       }
     },
     "/api/business-api-keys/{id}": {
@@ -1777,7 +1777,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessApiKeys.ts:107"
+        "x-source": "backend/routes/businessApiKeys.ts:119"
       }
     },
     "/api/businesses": {
@@ -2786,7 +2786,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessWebhooks.ts:62"
+        "x-source": "backend/routes/businessWebhooks.ts:74"
       },
       "post": {
         "operationId": "post_business_webhooks",
@@ -2814,7 +2814,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessWebhooks.ts:86"
+        "x-source": "backend/routes/businessWebhooks.ts:98"
       }
     },
     "/api/business-webhooks/{id}": {
@@ -2857,7 +2857,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessWebhooks.ts:141"
+        "x-source": "backend/routes/businessWebhooks.ts:153"
       },
       "delete": {
         "operationId": "delete_business_webhooks_id",
@@ -2895,7 +2895,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessWebhooks.ts:236"
+        "x-source": "backend/routes/businessWebhooks.ts:248"
       }
     },
     "/api/cart": {
@@ -4155,7 +4155,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:550"
+        "x-source": "backend/routes/directOrders.ts:572"
       }
     },
     "/api/direct-orders/link/{token}/report-payment": {
@@ -4191,7 +4191,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:585"
+        "x-source": "backend/routes/directOrders.ts:607"
       }
     },
     "/api/direct-orders/{id}/report-payment": {
@@ -4234,7 +4234,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:593"
+        "x-source": "backend/routes/directOrders.ts:615"
       }
     },
     "/api/direct-orders/{id}/confirm-payment": {
@@ -4277,7 +4277,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:603"
+        "x-source": "backend/routes/directOrders.ts:625"
       }
     },
     "/api/direct-orders/{id}/reject-payment": {
@@ -4320,7 +4320,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:620"
+        "x-source": "backend/routes/directOrders.ts:642"
       }
     },
     "/api/direct-orders/{id}/set-price": {
@@ -4363,7 +4363,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:639"
+        "x-source": "backend/routes/directOrders.ts:661"
       }
     },
     "/api/direct-orders/{id}/decline-request": {
@@ -4406,7 +4406,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:668"
+        "x-source": "backend/routes/directOrders.ts:690"
       }
     },
     "/api/direct-orders/link/{token}/receipt": {
@@ -4439,7 +4439,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:692"
+        "x-source": "backend/routes/directOrders.ts:714"
       }
     },
     "/api/direct-orders/{id}/receipt": {
@@ -4479,7 +4479,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:700"
+        "x-source": "backend/routes/directOrders.ts:722"
       }
     },
     "/api/docs": {
