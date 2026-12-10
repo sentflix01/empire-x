@@ -62,7 +62,7 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "siteFont", label: "Lettering", type: "hidden" },
       { key: "whatsappButton", label: "WhatsApp button", type: "hidden" },
       // Transport & Logistics audit F-007: taxis, roadside help and movers are called, not browsed.
-      { key: "heroCall", label: "Add a Call now button", type: "toggle", hint: "Calls the phone number on your business profile." },
+      { key: "heroCall", label: "Add a Call now button", type: "toggle", hint: "Calls the phone in your Contact section (or on your business profile)." },
       { key: "heroWhatsApp", label: "Add a WhatsApp button", type: "toggle", hint: "Opens a chat with the WhatsApp number in your Contact section." },
     ],
   },

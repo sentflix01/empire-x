@@ -205,8 +205,15 @@ describe('on the website (F-006, F-007)', () => {
 
   it('roadside help services say Call', () => {
     render(<SectionRenderer section={{ type: 'services', servTitle: 'Help on the road', services: [{ name: 'Towing', price: 'From 1,500 ETB' }] }} sectionIndex={1}
-      profile={{ business_type: 'Roadside Help', business_contact_phone: '+251 911 222 333' }} />);
+      profile={{ business_type: 'Roadside Help', business_contact_phone: '+251 911 222 333' }} onBuy={() => {}} />);
     expect(screen.getByTestId('service-call')).toHaveAttribute('href', 'tel:+251911222333');
+    expect(screen.queryByRole('button', { name: /Request/ })).toBeNull();
+  });
+
+  it('the site phone in the Contact section wins over the profile phone', () => {
+    render(<SectionRenderer section={{ type: 'hero', title: 'Selam Taxi', heroCall: true }} sectionIndex={0}
+      profile={{ business_contact_phone: '+251 911 000 000' }} phoneNumber="+251 922 333 444" />);
+    expect(screen.getByRole('link', { name: /Call now/ })).toHaveAttribute('href', 'tel:+251922333444');
   });
 
   it('items the owner typed with tyre sizes can be filtered too', () => {

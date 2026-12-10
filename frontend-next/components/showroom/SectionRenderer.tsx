@@ -120,6 +120,14 @@ export function siteWhatsapp(sections: Array<Record<string, any>>): string {
   return digits(sections.find((sec) => sec?.type === "contact")?.whatsapp);
 }
 
+/** The phone typed in the site's Contact section ('' when none): published sites do not carry the profile's phone. */
+export function sitePhone(sections: Array<Record<string, any>>): string {
+  return String(sections.find((sec) => sec?.type === "contact")?.phone ?? "").trim();
+}
+
+/** A tel: target: the site's phone, else the business profile's; '' when neither. */
+const dialable = (sitePhoneNumber: string, biz: Record<string, any>) => String(sitePhoneNumber || biz.business_contact_phone || "").replace(/[^\d+]/g, "");
+
 export function resolveCtaTarget(sections: Array<Record<string, any>>): string {
   const list = Array.isArray(sections) ? sections : [];
   const productsIdx = list.findIndex(s => isCatalogueSection(s?.type));
@@ -171,6 +179,8 @@ interface SectionRendererProps {
   preview?: boolean;
   /** The site's WhatsApp number (digits), for the hero's WhatsApp button. */
   whatsappNumber?: string;
+  /** The site's phone (Contact section), for the hero's and roadside services' Call buttons. */
+  phoneNumber?: string;
 }
 
 export default function SectionRenderer({
@@ -200,6 +210,7 @@ export default function SectionRenderer({
   businessId = null,
   preview = false,
   whatsappNumber = '',
+  phoneNumber = '',
 }: SectionRendererProps) {
   const s = section;
   const biz = (profile ?? {}) as Record<string, any>;
@@ -215,7 +226,7 @@ export default function SectionRenderer({
     // legacy templates fall back to the soft theme-color wash.
     const hasCustomBg = Boolean(s.heroBg);
     const on = (v: unknown) => v === true || v === "true";
-    const heroPhone = on(s.heroCall) ? String(biz.business_contact_phone ?? "").replace(/[^\d+]/g, "") : "";
+    const heroPhone = on(s.heroCall) ? dialable(phoneNumber, biz) : "";
     const heroWa = on(s.heroWhatsApp) ? digits(whatsappNumber) : "";
     const bg = hasCustomBg
       // White text sits on this gradient, so both stops are kept readable (F-041).
@@ -399,14 +410,15 @@ export default function SectionRenderer({
     // Builder shape: servTitle + services[]{name,desc}; legacy: title + items[]{name|title,description,price}.
     const servTitle = s.servTitle || s.title;
     const servList: SectionItem[] = s.services || s.items || [];
-    const callPhone = CALL_FIRST_TYPES.has(String(biz.business_type ?? "")) ? String(biz.business_contact_phone ?? "").replace(/[^\d+]/g, "") : "";
+    const callPhone = CALL_FIRST_TYPES.has(String(biz.business_type ?? "")) ? dialable(phoneNumber, biz) : "";
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {servTitle && <h2 className="font-display text-lg font-bold mb-4">{servTitle}</h2>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {servList.map((item, i) => {
             const isQuote = isGetQuote(item);
-            const buy = sectionItemBuyPayload(item, 'Service');
+            // Roadside help: "Call" replaces "Request" (Transport & Logistics audit F-007).
+            const buy = callPhone ? null : sectionItemBuyPayload(item, 'Service');
             return (
               <div key={i} className="p-4 rounded-xl border border-border/40 hover:border-border transition-colors hover:shadow-sm">
                 <h3 className="text-sm font-semibold">{item.name || item.title}</h3>

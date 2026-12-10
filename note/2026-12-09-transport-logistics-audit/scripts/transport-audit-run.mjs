@@ -14,7 +14,10 @@
  *      a mover for a quote, rents a car by the day, opens a vehicle listing and
  *      a tyre, looks for parcel tracking and click-to-call, and checks the
  *      wording warnings.
- * TRANSPORT_AFTER=1 is reserved for the after-run of this batch.
+ * TRANSPORT_AFTER=1 runs the after-run of this batch: the same sites use the
+ * new builder-A pieces (trip details, quote fields, a tracking-number box and
+ * /track page, rental options, "Vehicles for sale" with enquiries, the tyre
+ * size filter, hero and service Call buttons) and the journeys use them.
  *
  * Usage (after `source ~/.nodbusiness-local/env.sh`):
  *   TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs <out-dir>
@@ -106,6 +109,7 @@ const SITES = [
         { name: 'Parcel to the regions', desc: 'Bus and truck partners to every region', price: 'Get Quote' }] },
       { type: 'pricing', pricingTitle: 'Business plans', plans: [{ name: 'Monthly shop plan', price: '4,500 ETB', period: '/month', features: 'Up to 60 deliveries, Pick-up from your shop' }] },
       { type: 'faq', faqTitle: 'Questions', faqs: [{ question: 'Can I track my parcel?', answer: 'Call us with your receipt number.' }] },
+      ...(AFTER ? [{ type: 'parcel_tracking', trackTitle: 'Track your parcel', trackDesc: 'Type the number on your receipt.' }] : []),
       contact(2)] },
   { key: 'movers', type: 'Moving Service', sub: 'cargo-delivery',
     sections: () => [
@@ -116,7 +120,8 @@ const SITES = [
       { type: 'quote_request', quoteTitle: 'Get a moving quote', quoteDesc: 'Tell us what you move and when.', quoteServices: 'House move, Office move' },
       { type: 'gallery', galleryTitle: 'Our trucks', images: [] },
       contact(3)] },
-  { key: 'rental', type: 'Car Rental', sub: 'passenger-transport', vehicle: { kind: 'vehicle', name: 'Toyota Corolla (self-drive)', price_per_night: 3500, max_guests: 5, units: 2 },
+  { key: 'rental', type: 'Car Rental', sub: 'passenger-transport', vehicle: { kind: 'vehicle', name: 'Toyota Corolla (self-drive)', price_per_night: 3500, max_guests: 5, units: 2,
+    ...(AFTER ? { self_drive: true, driver_price_per_day: 1500, deposit_amount: 10000, licence_required: true } : {}) },
     sections: () => [
       { type: 'hero', title: 'Entoto Car Rental', subtitle: 'Self-drive and with-driver cars by the day', cta: 'Check dates', heroBg: '#7c2d12', heroBg2: '#ea580c' },
       { type: 'rentals', rentalsTitle: 'Our cars', rentalsDesc: 'Self-drive needs a valid licence.', rentalPolicy: 'Pick-up from 8 am. Fuel is extra.' },
@@ -125,9 +130,13 @@ const SITES = [
   { key: 'import', type: 'Vehicle Import', sub: 'vehicle-sales-leasing',
     sections: () => [
       { type: 'hero', title: 'Abay Auto Import', subtitle: 'Used and new cars, duty paid, ready in Addis', cta: 'See cars', heroBg: '#111827', heroBg2: '#4b5563' },
-      { type: 'items', itemsTitle: 'Cars in stock', items: [
-        { name: 'Toyota Vitz 2016', desc: '1.0 petrol, automatic, 82,000 km, duty paid', price: '1,950,000 ETB' },
-        { name: 'Hyundai Kona EV 2021', desc: 'Electric, 39 kWh, 41,000 km', price: '3,400,000 ETB' }] },
+      AFTER
+        ? { type: 'vehicles_for_sale', vehiclesTitle: 'Cars in stock', vehicles: [
+          { name: 'Toyota Vitz 2016', year: '2016', mileage: '82,000 km', fuel: 'Petrol', gearbox: 'Automatic', duty: 'Duty paid', price: '1,950,000 ETB' },
+          { name: 'Hyundai Kona EV 2021', year: '2021', mileage: '41,000 km', fuel: 'Electric', gearbox: 'Automatic', duty: 'Duty paid', price: '3,400,000 ETB' }] }
+        : { type: 'items', itemsTitle: 'Cars in stock', items: [
+          { name: 'Toyota Vitz 2016', desc: '1.0 petrol, automatic, 82,000 km, duty paid', price: '1,950,000 ETB' },
+          { name: 'Hyundai Kona EV 2021', desc: 'Electric, 39 kWh, 41,000 km', price: '3,400,000 ETB' }] },
       contact(5)] },
   { key: 'carwash', type: 'Car Wash', sub: 'repair-parts', book: { name: 'Full wash', duration_minutes: 40, price: 400 },
     sections: () => [
@@ -146,7 +155,7 @@ const SITES = [
       contact(7)] },
   { key: 'roadside', type: 'Roadside Help', sub: 'driver-road-services',
     sections: () => [
-      { type: 'hero', title: 'Addis Roadside 24/7', subtitle: 'Towing, battery start and flat tyres', cta: 'Call now', heroBg: '#991b1b', heroBg2: '#ef4444' },
+      { type: 'hero', title: 'Addis Roadside 24/7', subtitle: 'Towing, battery start and flat tyres', cta: 'Call now', heroBg: '#991b1b', heroBg2: '#ef4444', ...(AFTER ? { heroCall: true, heroWhatsApp: true } : {}) },
       { type: 'services', servTitle: 'Help on the road', services: [
         { name: 'Towing in Addis', desc: 'Flatbed truck', price: 'From 2,500 ETB' },
         { name: 'Battery jump start', desc: 'We come to you', price: '800 ETB' }] },
@@ -180,7 +189,7 @@ try {
         note(k, 'shows generic "Standard Service / Express Service / Business Contract"', /Standard Service/.test(body) && /Express Service/.test(body));
         note(k, 'shows generic "Starter Offer / Best Value / Premium Package"', /Starter Offer/.test(body) && /Best Value/.test(body));
         note(k, 'shows invented "500+ customers served" or similar', /500\+|\d+\+ (customers|clients|deliveries|rides)/i.test(body));
-        note(k, 'hero button', (body.match(/Request Delivery|Book a ride|Book now|Get a quote|Check dates|Book a wash|Contact us|Get Started/i) || ['?'])[0]);
+        note(k, 'hero button', (body.match(/Request Delivery|Book a ride|Book now|Get a (quote|price)|See our cars|Check dates|Book a wash|Contact us|Get Started/i) || ['?'])[0]);
         note(k, 'prices say what they are for (per km, trip, day, kg or wash)', /per (km|trip|day|kg|wash|ride)|\/ ?(day|km|trip|kg)/i.test(body));
         note(k, 'includes a booking, quote or rental action', /Book a|Check dates|Get Quote|Request a quote|Get a quote/i.test(body));
         note(k, 'includes licences or insurance', /Licen[cs]e|Insurance|Insured/i.test(body));
@@ -204,7 +213,9 @@ try {
     if (site.vehicle) {
       const v = await api(owner, 'POST', `/api/businesses/${bizId}/rooms`, site.vehicle);
       note(site.key, 'owner adds a car rented by the day', v.status, v.body.error || '');
-      note(site.key, 'owner can record self-drive or with driver, deposit and licence rules on the car', false, 'the vehicle form has name, price per day, seats and units only');
+      note(site.key, 'owner can record self-drive or with driver, deposit and licence rules on the car',
+        AFTER ? v.body.room?.driver_price_per_day === 1500 && v.body.room?.deposit_amount === 10000 && v.body.room?.licence_required === true : false,
+        AFTER ? JSON.stringify({ driver: v.body.room?.driver_price_per_day, deposit: v.body.room?.deposit_amount, licence: v.body.room?.licence_required }) : 'the vehicle form has name, price per day, seats and units only');
     }
     const sections = site.sections();
     const title = `${sections[0].title} ${tag}`;
@@ -268,13 +279,23 @@ try {
                 note(site.key, 'wash asks for the vehicle (type, model or plate)', /Vehicle|Car type|Plate|Model/i.test(txt));
               }
               await page.screenshot({ path: path.join(OUT, `${site.key}-booking-1440.png`) });
+              if (AFTER && site.key === 'taxi') {
+                await dlg.getByLabel('Pick-up place', { exact: true }).fill('Bole airport, terminal 2').catch(() => {});
+                await dlg.getByLabel('Drop-off place', { exact: true }).fill('Kazanchis, near the UNECA gate').catch(() => {});
+                await dlg.getByLabel('Flight number (optional)', { exact: true }).fill('ET 302').catch(() => {});
+              }
+              if (AFTER && site.key === 'carwash') {
+                await dlg.getByLabel('Vehicle type', { exact: true }).selectOption({ index: 1 }).catch(() => {});
+                await dlg.getByLabel('Plate', { exact: true }).fill('AA 3-B12345').catch(() => {});
+              }
               await dlg.getByLabel('Name', { exact: true }).fill('Guest Rider').catch(() => {});
               await dlg.getByLabel('Phone', { exact: true }).fill('+251911777888').catch(() => {});
               await dlg.getByLabel('Email', { exact: true }).fill(`ride-${site.key}-${tag}@example.test`).catch(() => {});
               await dlg.getByRole('button', { name: /Book|Request/ }).last().click().catch(() => {});
               await page.waitForTimeout(2500);
-              const { rows: [o] } = await pool.query(`SELECT status, total_price, notes FROM orders WHERE seller_id=$1 AND product_type='appointment' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+              const { rows: [o] } = await pool.query(`SELECT status, total_price, notes, transport_details FROM orders WHERE seller_id=$1 AND product_type='appointment' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
               note(site.key, `${site.book.name}: booking stored`, o ? `${o.status} · ${o.total_price}` : 'none');
+              if (AFTER) note(site.key, `${site.book.name}: trip or vehicle details stored for the owner`, !!o?.transport_details, JSON.stringify(o?.transport_details ?? null));
             }
             await page.keyboard.press('Escape'); await page.waitForTimeout(400);
           } else note(site.key, `${site.book.name}: booking button found`, false);
@@ -288,7 +309,7 @@ try {
           const scope = (await page.getByRole('dialog').count()) ? page.getByRole('dialog').first() : page.getByTestId('quote-request-form').first();
           const txt = (await scope.textContent()) || '';
           note(site.key, 'quote form opens for a guest', /What do you need|Tell us a little more/.test(txt));
-          note(site.key, 'quote asks where from and where to', /\bFrom\b.*\bTo\b|Pick-?up (address|location)|Delivery address|Moving from/i.test(txt));
+          note(site.key, 'quote asks where from and where to', /\bFrom\b.*\bTo\b|Pick-?up (address|location)|Delivery address|Moving from|Collect from.*Deliver to/i.test(txt));
           if (site.key === 'courier') {
             note(site.key, 'quote asks for weight or size', /Weight|kg|Size|Dimensions/i.test(txt.replace(/up to 5 kg/, '')));
             note(site.key, 'a parcel can be tracked by number', /Track (your|a) parcel|Tracking number/i.test(body));
@@ -300,15 +321,42 @@ try {
           await page.screenshot({ path: path.join(OUT, `${site.key}-quote-1440.png`) });
           const fill = async (label, value) => scope.getByLabel(label, { exact: true }).fill(value, { timeout: 2000 }).catch(() => {});
           await scope.getByLabel('What do you need?', { exact: true }).selectOption({ index: 1 }, { timeout: 2000 }).catch(() => {});
+          if (AFTER) {
+            await fill(site.key === 'movers' ? 'Moving from' : 'Collect from', 'Bole, near Edna Mall');
+            await fill(site.key === 'movers' ? 'Moving to' : 'Deliver to', site.key === 'movers' ? 'CMC, Summit' : 'Hawassa');
+            if (site.key === 'courier') await fill('Weight in kg (optional)', '12');
+            else await scope.getByLabel('What are you moving?', { exact: true }).selectOption({ index: 1 }, { timeout: 2000 }).catch(() => {});
+          }
           await fill('Tell us a little more', site.key === 'courier' ? 'Two boxes, about 12 kg, from Bole to Hawassa.' : 'Two-bedroom flat, 3rd floor, Bole to CMC.');
           await fill('Name', 'Guest Sender');
           await fill('Phone', '+251911777889');
           await fill('Email', `quote-${site.key}-${tag}@example.test`);
           await scope.getByRole('button', { name: 'Send request' }).click({ timeout: 2000 }).catch(() => {});
           await page.waitForTimeout(2000);
-          const { rows: [q] } = await pool.query(`SELECT status, product_type, product_title FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+          const { rows: [q] } = await pool.query(`SELECT status, product_type, product_title, notes, transport_details FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
           note(site.key, 'quote request stored', q ? `${q.product_type} · ${q.status} · ${q.product_title}` : 'none');
+          if (AFTER) note(site.key, 'quote keeps from, to and the load for the owner', /Edna Mall/.test(JSON.stringify(q?.transport_details ?? null)), JSON.stringify(q?.transport_details ?? null));
           await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        }
+
+        if (AFTER && site.key === 'courier') {
+          const d = await api(owner, 'POST', `/api/businesses/${bizId}/deliveries`, { label: 'Two boxes to Hawassa' });
+          note(site.key, 'owner creates a tracking number', d.status, d.body.delivery?.ref || d.body.error || '');
+          if (d.status === 201) {
+            const moved = await api(owner, 'PUT', `/api/businesses/${bizId}/deliveries/${d.body.delivery.id}`, { status: 'on_the_way' });
+            note(site.key, 'owner moves it to "On the way"', moved.status);
+            const box = page.getByTestId('parcel-tracking-section');
+            note(site.key, 'site shows a "Track your parcel" box', await box.count() > 0);
+            await box.getByLabel('Tracking number').fill(d.body.delivery.ref.toLowerCase()).catch(() => {});
+            await box.getByRole('button', { name: 'Track' }).click().catch(() => {});
+            await page.waitForURL(/\/track\//, { timeout: 15000 }).catch(() => {});
+            const status = (await page.getByTestId('tracking-status').textContent({ timeout: 15000 }).catch(() => '')) || 'none';
+            note(site.key, 'guest sees the delivery status on /track', status);
+            const trackText = (await page.locator('body').innerText()) || '';
+            note(site.key, "tracking page hides the owner's private note", !/Two boxes to Hawassa/.test(trackText));
+            await page.screenshot({ path: path.join(OUT, 'courier-track-1440.png') });
+            await page.goto(`${WEB}/showroom/${created.body.slug}`, { waitUntil: 'networkidle' });
+          }
         }
 
         // Car rental by the day.
@@ -324,23 +372,45 @@ try {
             const txt = (await dlg.textContent()) || '';
             note(site.key, 'price for the rental before booking', (await dlg.getByTestId('booking-summary').textContent().catch(() => '')) || 'none');
             note(site.key, 'labels say pick-up and return (not check-in and check-out)', /Pick-?up/i.test(txt) && /Return/i.test(txt), txt.match(/Check-in|Check-out|Pick-up|Return/gi)?.join(', ') || '');
-            note(site.key, 'asks self-drive or with a driver', /Self-drive|With (a )?driver/i.test(txt.replace(/Toyota Corolla \(self-drive\)/, '')));
+            note(site.key, 'asks self-drive or with a driver', /I drive myself|With (a )?driver/i.test(txt.replace(/Toyota Corolla \(self-drive\)/, '')));
             note(site.key, "asks for the driver's licence", /Driving licen[cs]e|Licen[cs]e number/i.test(txt));
             note(site.key, 'shows the deposit', /Deposit/i.test(txt));
             await dlg.locator('#booking-name').fill('Guest Driver');
             await dlg.locator('#booking-phone').fill('+251911777444');
             await dlg.locator('#booking-email').fill(`car-${tag}@example.test`);
+            if (AFTER) await dlg.getByTestId('rental-licence').locator('input').check().catch(() => {});
             await page.screenshot({ path: path.join(OUT, 'rental-book-1440.png') });
             await dlg.getByRole('button', { name: /Send booking request/ }).click();
             await page.waitForTimeout(2500);
-            const { rows: [o] } = await pool.query(`SELECT status, total_price, nights, product_type FROM orders WHERE seller_id=$1 AND room_type_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            const { rows: [o] } = await pool.query(`SELECT status, total_price, nights, product_type, transport_details FROM orders WHERE seller_id=$1 AND room_type_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [owner.id]);
             note(site.key, 'rental request stored', o ? `${o.product_type} · ${o.status} · ${o.nights} days · ${o.total_price} ETB` : 'none');
+            if (AFTER) note(site.key, 'rental keeps the driver choice and the licence tick (no number)', o?.transport_details?.with_driver === false && o?.transport_details?.licence_confirmed === true, JSON.stringify(o?.transport_details ?? null));
             await page.keyboard.press('Escape');
           } else note(site.key, 'rental booking button found', false);
         }
 
         // A vehicle listing: what it shows and what its button does.
-        if (site.key === 'import') {
+        if (site.key === 'import' && AFTER) {
+          const facts = (await page.getByTestId('vehicle-facts').first().textContent().catch(() => '')) || '';
+          note(site.key, 'listing has fields for year, mileage, fuel and duty', /2016/.test(facts) && /km/.test(facts) && /Petrol/.test(facts) && /Duty/.test(facts), facts);
+          const view = page.getByTestId('vehicle-viewing').first();
+          note(site.key, 'button on a car', ((await view.textContent().catch(() => '')) || 'none').trim());
+          await view.click(); await page.waitForTimeout(800);
+          const dlg = page.getByRole('dialog').first();
+          const txt = (await dlg.textContent().catch(() => '')) || '';
+          note(site.key, 'a car opens a shop order (quantity, delivery)', /Quantity|Delivery|Request to order|Place order/i.test(txt), txt.replace(/\s+/g, ' ').slice(0, 160));
+          note(site.key, 'a visitor can ask for a test drive or viewing', /Preferred day/.test(txt));
+          await dlg.getByLabel('Name', { exact: true }).fill('Guest Buyer').catch(() => {});
+          await dlg.getByLabel('Phone', { exact: true }).fill('+251911777555').catch(() => {});
+          await dlg.getByLabel('Email', { exact: true }).fill(`car-buyer-${tag}@example.test`).catch(() => {});
+          await page.screenshot({ path: path.join(OUT, 'import-car-1440.png') });
+          await dlg.getByRole('button', { name: 'Ask for a viewing' }).click().catch(() => {});
+          await page.waitForTimeout(2000);
+          const { rows: [e] } = await pool.query(`SELECT product_type, status, product_title, total_price, event_date FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+          note(site.key, 'viewing stored as an enquiry, not a shop order', e?.product_type === 'enquiry', e ? `${e.product_type} · ${e.status} · ${e.product_title} · ${e.total_price}` : 'none');
+          await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        }
+        if (site.key === 'import' && !AFTER) {
           note(site.key, 'listing has fields for year, mileage, fuel and duty', false, 'cars are typed into a product card: name, description, price');
           const card = page.getByText('Toyota Vitz 2016', { exact: true }).first().locator('xpath=ancestor::div[contains(@class,"rounded")][1]');
           const label = ((await card.getByRole('button').last().textContent().catch(() => '')) || '').trim();
@@ -358,15 +428,23 @@ try {
 
         if (site.key === 'tyres') {
           note(site.key, 'tyres can be searched or filtered by size', (await page.getByRole('searchbox').count()) + (await page.getByLabel(/size/i).count()) > 0);
+          if (AFTER) {
+            await page.getByTestId('tyre-size-filter').selectOption('265/65 R17').catch(() => {});
+            const shown = await page.getByText('195/65 R15 (Bridgestone)').count();
+            note(site.key, 'choosing 265/65 R17 hides the other size', shown === 0);
+          }
           const label = ((await page.getByRole('button', { name: /Buy Now|Request/ }).first().textContent().catch(() => '')) || '').trim();
           note(site.key, 'button on a tyre', label || 'none');
           note(site.key, 'fitting can be booked with the tyres', /Book (a )?fitting/i.test(body));
         }
 
         if (site.key === 'roadside') {
-          const cta = page.getByRole('link', { name: 'Call now' }).or(page.getByRole('button', { name: 'Call now' })).first();
+          // After: the owner's own "Call now" words stay a scroll link; the hero's Call now button (heroCall) dials.
+          const cta = AFTER ? page.getByTestId('hero-contact').getByRole('link', { name: 'Call now' }).first()
+            : page.getByRole('link', { name: 'Call now' }).or(page.getByRole('button', { name: 'Call now' })).first();
           note(site.key, 'hero "Call now" dials the phone', ((await cta.getAttribute('href').catch(() => '')) || '').startsWith('tel:'), (await cta.getAttribute('href').catch(() => '')) || 'not a link');
           note(site.key, 'a visitor can send their location', /Share (my|your) location|Send (my|your) location/i.test(body));
+          if (AFTER) note(site.key, 'towing service says Call (tel: link)', ((await page.getByTestId('service-call').first().getAttribute('href').catch(() => '')) || '').startsWith('tel:'));
           const req = page.getByRole('button', { name: 'Request' }).first();
           if (await req.count()) {
             await req.click(); await page.waitForTimeout(1200);

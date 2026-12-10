@@ -39,8 +39,8 @@ const LINES: Record<string, Line[]> = {
   'Car Rental': [L('Small car, self-drive', 'Per day, fuel not included', '3,000 ETB per day'), L('SUV with driver', 'Per day, driver included', '6,500 ETB per day'), L('Car for a week', 'Ask for a weekly price', 'Get Quote')],
   'Travel Agency': [L('Flight tickets', 'Tell us where and when', 'Get Quote'), L('Visa document help', 'What to prepare and where to apply', '1,500 ETB'), L('Holiday packages', 'Flights, hotel and transfers together', 'Get Quote')],
   // Cargo & Delivery
-  'Courier Service': [L('City delivery', 'Documents and small parcels; add how fast you deliver', 'From 150 ETB'), L('Delivery to other cities', 'Add the cities you reach and how long it takes', 'From 350 ETB'), L('Business pick-ups', 'Regular collections from your shop or office', 'Get Quote')],
-  'Courier Franchise': [L('Send a parcel', 'Drop it at our office', 'From 200 ETB'), L('International documents', 'Add the countries and the partner you send with', 'Get Quote'), L('Collect a parcel', 'Bring the tracking number and your ID', 'Free')],
+  'Courier Service': [L('City delivery', 'Documents and small parcels; add how fast you deliver', 'From 150 ETB per parcel'), L('Delivery to other cities', 'Add the cities you reach and how long it takes', 'From 350 ETB per parcel'), L('Business pick-ups', 'Regular collections from your shop or office', 'Get Quote')],
+  'Courier Franchise': [L('Send a parcel', 'Drop it at our office', 'From 200 ETB per parcel'), L('International documents', 'Add the countries and the partner you send with', 'Get Quote'), L('Collect a parcel', 'Bring the tracking number and your ID', 'Free')],
   'Moving Service': [L('Home move in the city', 'Truck, crew and loading; price depends on the rooms and floors', 'Get Quote'), L('Office move', 'Evenings and weekends possible', 'Get Quote'), L('Packing materials', 'Boxes, tape and wrap', 'From 50 ETB per box')],
   'Air Cargo': [L('Air freight', 'Add the airports and airlines you work with', 'Get Quote'), L('Small packages by air', 'Price per kg', 'From 180 ETB per kg'), L('Customs papers', 'We help you prepare the documents', 'Get Quote')],
   'Boat Transport': [L('Passenger crossing', 'Add the route and the times', '150 ETB per person'), L('Goods by boat', 'Price per load', 'Get Quote'), L('Boat hire for groups', 'Add the seats', 'Get Quote')],
@@ -56,7 +56,7 @@ const LINES: Record<string, Line[]> = {
   // Repair & Parts
   'Auto Body Repair': [L('Dent and scratch repair', 'Send a photo for a price', 'Get Quote'), L('Full respray', 'Price depends on the car and colour', 'Get Quote'), L('Accident repair estimate', 'We look at the car and give a written estimate', 'Free')],
   'Tire Shop': [L('Car tyre 175/70 R13', 'Add the brand', '5,800 ETB'), L('Car tyre 185/65 R14', 'Add the brand', '6,400 ETB'), L('Car tyre 195/65 R15', 'Add the brand', '7,200 ETB')],
-  'Car Wash': [L('Outside wash', 'Small car', '250 ETB'), L('Full wash, inside and out', 'Small car', '450 ETB'), L('Engine wash', 'Add the car sizes', '300 ETB')],
+  'Car Wash': [L('Outside wash', 'Small car', '250 ETB per wash'), L('Full wash, inside and out', 'Small car', '450 ETB per wash'), L('Engine wash', 'Add the car sizes', '300 ETB per wash')],
   'Motorcycle Parts': [L('Brake pads', 'Add the models they fit', '650 ETB'), L('Chain and sprocket set', 'Add the models they fit', '2,200 ETB'), L('Fitting', 'We fit the parts you buy', 'From 200 ETB')],
   'Car Battery': [L('Car battery 45 Ah', 'Add the brand', '6,500 ETB'), L('Car battery 70 Ah', 'Add the brand', '9,800 ETB'), L('Battery test and fitting', 'At our shop', 'Free with a new battery')],
   'Auto Glass': [L('Windscreen replacement', 'Price depends on the car', 'Get Quote'), L('Chip repair', 'Small chips before they spread', '800 ETB'), L('Side window replacement', 'Add the cars you work on', 'Get Quote')],

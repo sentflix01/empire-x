@@ -14,7 +14,7 @@ import PurchaseModal from "@/components/checkout/PurchaseModal";
 
 type PurchaseItem = React.ComponentProps<typeof PurchaseModal>['item'];
 import { useStartChat } from "@/lib/messaging";
-import SectionRenderer, { resolveCtaTarget, siteWhatsapp, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
+import SectionRenderer, { resolveCtaTarget, sitePhone, siteWhatsapp, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeImage from "@/components/ui/SafeImage";
 import WebsiteStatusBanner from "@/components/profile/WebsiteStatusBanner";
@@ -181,6 +181,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
                 hours={hours}
                 ctaTarget={ctaTarget}
               whatsappNumber={siteWhatsapp(sections)}
+              phoneNumber={sitePhone(sections)}
                 isPrimaryProducts={idx === productsIdx}
                 showroomId={site?.id ?? null}
                 businessId={business?.id ? String(business.id) : null}
