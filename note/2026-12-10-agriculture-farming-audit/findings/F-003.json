@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional correctness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-003",
+  "severity": "Medium",
+  "title": "A minimum order written on a product is not applied",
+  "location": [
+    "frontend-next/components/checkout/PurchaseModal.tsx",
+    "backend/routes/directOrders.ts"
+  ],
+  "expected": "Chicks with 'Minimum 50' and feed with 'Minimum order 5 quintals' cannot be requested below the minimum; the order shows it.",
+  "actual": "5 day-old chicks and 1 quintal of layer feed are requested and stored ('qty 5', 'qty 1'); the minimum is only in the description; the order screen does not show it.",
+  "evidence": [
+    "evidence/run/poultry-order-1440.png",
+    "evidence/run/feed-order-1440.png"
+  ],
+  "impact": "Owners receive requests they cannot fill and must decline them.",
+  "fix": "An optional 'Minimum order' on items, shown on the card and in the order, and refused below it on the server.",
+  "effort": "S"
+}

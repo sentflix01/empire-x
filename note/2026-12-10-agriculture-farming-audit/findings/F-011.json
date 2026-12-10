@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-011",
+  "severity": "Low",
+  "title": "A soil test booking asks no crop or field",
+  "location": [
+    "frontend-next/components/appointments/AppointmentSheet.tsx"
+  ],
+  "expected": "A soil test asks the crop and the field size and says how results come back.",
+  "actual": "The booking stores name, phone and email only; the site says nothing about results.",
+  "evidence": [
+    "evidence/run/soil-booking-1440.png"
+  ],
+  "impact": "The lab must call for the crop to give fertiliser advice.",
+  "fix": "Starter content says how results come back; the booking takes the crop and hectares in the visit details.",
+  "effort": "S"
+}

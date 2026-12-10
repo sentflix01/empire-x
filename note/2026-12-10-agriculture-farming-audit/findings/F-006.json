@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-006",
+  "severity": "Medium",
+  "title": "Export lots are shop products: no lot fields, and a sample request asks no quantity, destination or lot",
+  "location": [
+    "frontend-next/lib/builderSections.ts",
+    "frontend-next/components/professional/QuoteRequestForm.tsx"
+  ],
+  "expected": "Lots show region, process, grade, altitude, harvest, bags and cup score; visitors request a sample or an offer with the lot, quantity, destination and Incoterm (FOB Djibouti, CIF).",
+  "actual": "Grade, process, altitude and bags are typed into the description; 'Buy Now' on a 1,150 ETB per kg export lot opens a request for '2'. The quote form asks only 'What do you need?', details, budget and a date; the sample request is stored with everything in free text.",
+  "evidence": [
+    "evidence/run/coffee-1440.png",
+    "evidence/run/coffee-quote-1440.png"
+  ],
+  "impact": "Importers cannot compare lots; exporters receive vague requests; a retail Buy button on an export lot is wrong.",
+  "fix": "Lot fields on items for export crops (origin, process, grade, altitude, harvest, bags, score); 'Request a sample' and 'Ask for an offer' instead of Buy; quote fields for export types: lot, quantity and unit, destination country and port, Incoterm.",
+  "effort": "M"
+}

@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-008",
+  "severity": "Medium",
+  "title": "Live animals are sold with 'Buy Now'",
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "A ram or a bull shows breed, age, weight and sex; visitors ask about it or book a viewing, like cars and flats.",
+  "actual": "'Borana ram, 2 years' at 18,000 ETB has 'Buy Now' and opens a request for '1'; no viewing or question; breed, age and weight are in the description.",
+  "evidence": [
+    "evidence/run/livestock-order-1440.png"
+  ],
+  "impact": "Animals are seen before they are bought; a shop order is the wrong first step.",
+  "fix": "An 'Animals for sale' section (breed, age, sex, weight, price, vaccinated) with 'Ask about this animal' and 'Book a viewing' stored as enquiries with no price.",
+  "effort": "M"
+}

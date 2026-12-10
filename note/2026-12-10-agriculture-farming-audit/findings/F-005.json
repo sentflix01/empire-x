@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-005",
+  "severity": "Medium",
+  "title": "Milk, eggs and vegetable boxes cannot be ordered on a schedule",
+  "location": [
+    "frontend-next/components/checkout/PurchaseModal.tsx"
+  ],
+  "expected": "A visitor asks for 2 litres of milk every morning or a vegetable box every Saturday; the owner sees one standing order.",
+  "actual": "'Fresh milk, delivered every morning' and 'Weekly vegetable box, every Saturday' are one-off requests (qty 2, qty 1); nothing asks how often or from when.",
+  "evidence": [
+    "evidence/run/dairy-order-1440.png"
+  ],
+  "impact": "Dairies and farms that deliver daily or weekly take every repeat by phone.",
+  "fix": "A repeat choice on requests for items the owner marks as repeatable (every day, every week; start date; number of weeks up to 12), stored with the request; the owner confirms the price once.",
+  "effort": "M"
+}

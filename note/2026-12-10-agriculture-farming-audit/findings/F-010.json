@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-010",
+  "severity": "Medium",
+  "title": "Ploughing per hectare: the request asks no hectares or farm location",
+  "location": [
+    "frontend-next/components/professional/QuoteRequestForm.tsx"
+  ],
+  "expected": "Ploughing and harvesting requests ask the hectares, the crop, where the farm is and the date; tractor hire asks where to bring it.",
+  "actual": "The quote form asks no hectares or location; the request is stored as 'Quote: Ploughing' with free text. Tractor hire by the day works (2 days, 12,000 ETB) but does not ask where the farm is unless the owner turns on delivery.",
+  "evidence": [
+    "evidence/run/machinery-quote-1440.png",
+    "evidence/run/machinery-hire-1440.png"
+  ],
+  "impact": "The owner calls back for every job to learn its size and place.",
+  "fix": "Field-work quote fields for farm machinery and services: hectares, crop, area and landmark, preferred date; starter content turns on delivery to the farm for tractors.",
+  "effort": "S"
+}

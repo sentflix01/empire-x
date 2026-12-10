@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-007",
+  "severity": "Medium",
+  "title": "A farm vet's visit asks no animals, problem or farm location; Call does not dial",
+  "location": [
+    "frontend-next/components/appointments/AppointmentSheet.tsx",
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "A farm visit asks which animals and how many, what is wrong and where the farm is; emergency services say Call; the hero Call dials.",
+  "actual": "The 'Farm visit' (1,000 ETB) books with name, phone and email only; hero 'Call now' goes to '#section-1'; 'Emergency calving' says 'Request'.",
+  "evidence": [
+    "evidence/run/vet-booking-1440.png",
+    "evidence/run/vet-1440.png"
+  ],
+  "impact": "The vet cannot prepare or plan the route; an emergency is answered with a request form.",
+  "fix": "Visit details for vets and farm advisers: animal (cattle, sheep or goats, poultry, other), how many, what is wrong, area and landmark, urgent; hero Call and Call on emergency services (reuse the trade visit fields and Call rules).",
+  "effort": "S"
+}
