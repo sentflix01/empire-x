@@ -835,7 +835,8 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Education":              ["hero", "classes", "services", "school_application", "event_schedule", "team", "booking", "certifications", "faq", "contact"],
   // Professional Services audit F-002, F-006: a quote request, licences and the planners' "Check a date".
   "Professional Services":  ["hero", "services", "quote_request", "certifications", "pricing", "portfolio", "team", "event_request", "faq", "contact"],
-  "Agriculture & Farming":  ["hero", "items", "about", "contact"],
+  // Agriculture & Farming audit F-014: products by the unit, quotes, farm visits, animals and certificates.
+  "Agriculture & Farming":  ["hero", "items", "services", "quote_request", "booking", "animals", "certifications", "gallery", "faq", "contact"],
   "Hospitality & Tourism":  ["hero", "rooms", "tours", "rentals", "event_request", "gallery", "services", "faq", "contact"],
   "Beauty & Personal Care": ["hero", "services", "gallery", "before_after", "pricing", "contact", "social"],
 };

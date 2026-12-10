@@ -215,6 +215,16 @@ export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Solar Energy': 'HomeAndConstructionBusiness', 'Generator Supply': 'Store', 'Elevator Services': 'HomeAndConstructionBusiness',
   'Heavy Equipment': 'LocalBusiness', 'Event Equipment': 'LocalBusiness', 'Fire Safety': 'Store',
   'Cleaning Services': 'LocalBusiness', 'Security Services': 'LocalBusiness', 'Water & Sanitation': 'Plumber', 'Waste Management': 'LocalBusiness',
+  // Agriculture & Farming (audit 2026-12-10). schema.org has no farm type: farms and exporters say LocalBusiness
+  // on purpose; vets are VeterinaryCare; input and medicine shops are stores; advisers and labs are professional services.
+  'Farm Producer': 'LocalBusiness', 'Coffee Farm': 'LocalBusiness', 'Flower Export': 'LocalBusiness', 'Spice Farm': 'LocalBusiness',
+  'Fruit Orchard': 'LocalBusiness', 'Vegetable Farm': 'LocalBusiness', 'Teff Farming': 'LocalBusiness', 'Oilseed Farming': 'LocalBusiness',
+  'Cereal Farming': 'LocalBusiness', 'Horticulture': 'GardenStore',
+  'Poultry Farm': 'LocalBusiness', 'Fish Farm': 'LocalBusiness', 'Goat & Sheep': 'LocalBusiness', 'Cattle Ranch': 'LocalBusiness',
+  'Beekeeping': 'LocalBusiness', 'Dairy Processing': 'LocalBusiness', 'Veterinary Services': 'VeterinaryCare', 'Vet Pharmacy': 'Store',
+  'Agri Supplies': 'Store', 'Farm Machinery': 'Store', 'Irrigation': 'Store', 'Seed Multiplication': 'Store', 'Agrochemical': 'Store', 'Feed Mill': 'Store',
+  'Agro-Processing': 'LocalBusiness', 'Organic Certification': 'ProfessionalService', 'Soil Testing': 'ProfessionalService',
+  'Farm Software': 'ProfessionalService', 'Cooperative': 'LocalBusiness', 'Extension Services': 'ProfessionalService',
 };
 
 /**

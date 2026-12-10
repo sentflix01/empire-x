@@ -176,8 +176,9 @@ function ShowroomCreate({
   const educationStarterOn = useFeatureFlag("education-starter-content", true);
   const transportStarterOn = useFeatureFlag("transport-starter-content", true);
   const constructionStarterOn = useFeatureFlag("construction-starter-content", true);
-  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true, educationStarter: true, transportStarter: true, constructionStarter: true });
-  sampleOptionsRef.current = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn };
+  const agricultureStarterOn = useFeatureFlag("agriculture-starter-content", true);
+  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true, educationStarter: true, transportStarter: true, constructionStarter: true, agricultureStarter: true });
+  sampleOptionsRef.current = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
 
   const { user } = useAuth();
   // Each site being edited keeps its own device copy. One shared key let
