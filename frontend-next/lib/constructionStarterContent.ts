@@ -25,7 +25,7 @@
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
 
-type Line = { name: string; desc: string; price: string; boxCoverage?: string };
+type Line = { name: string; desc: string; price: string; boxCoverage?: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
 const Q = 'Get Quote';
 
@@ -47,12 +47,12 @@ const LINES: Record<string, Line[]> = {
   // Specialist Trades
   'Plumbing & Electrical': [L('Emergency plumber', 'Leaks, burst pipes and blocked drains', 'From 800 ETB per visit'), L('Wiring and sockets', 'New points, faults and repairs', 'From 600 ETB per visit'), L('Bathroom and kitchen fitting', 'Priced after we see the room', Q)],
   'Glass & Aluminum': [L('Aluminium windows and doors', 'Measured on site', 'From 4,500 ETB per m²'), L('Shower screens', 'Add the glass types you use', Q), L('Broken glass replacement', 'Urgent repairs', 'From 900 ETB per visit')],
-  'Tile & Flooring': [{ ...L('Porcelain tile 60×60', 'Add the brand and finish', '1,150 ETB per m²'), boxCoverage: '1.44' }, { ...L('Ceramic wall tile 30×60', 'Add the colours you stock', '780 ETB per m²'), boxCoverage: '1.62' }, L('Tile fitting', 'By our fitters; priced per m²', 'From 350 ETB per m²')],
+  'Tile & Flooring': [{ ...L('Porcelain tile 60×60', 'Add the brand and finish', '1,150 ETB per m²'), boxCoverage: '1.44' }, { ...L('Ceramic wall tile 30×60', 'Add the colours you stock', '780 ETB per m²'), boxCoverage: '1.62' }, L('Tile sample', 'One tile to see at home before you order', '150 ETB'), L('Tile fitting', 'By our fitters; priced per m²', 'From 350 ETB per m²')],
   'Flooring Install': [L('Tile laying', 'Floors and walls', 'From 350 ETB per m²'), L('Wooden and vinyl floors', 'Supply and fitting', Q), L('Floor levelling', 'Before new flooring', 'From 220 ETB per m²')],
   'Metal Fabrication': [L('Gates and doors', 'Made to measure', Q), L('Steel structures', 'Roof trusses, mezzanines and stairs', Q), L('Window grills and railings', 'Add the designs you make', 'From 2,800 ETB per m²')],
   'Insulation': [L('Roof insulation', 'Add the materials you use', 'From 450 ETB per m²'), L('Wall insulation', 'For heat and noise', Q), L('Site check', 'We look and send a price', 'Free')],
   'Waterproofing': [L('Roof and terrace waterproofing', 'Priced per m² after a site visit', 'From 650 ETB per m²'), L('Basement and water tank', 'Add the systems you use', Q), L('Leak inspection', 'We find where the water comes in', '1,500 ETB per visit')],
-  'Paint Shop': [L('Interior emulsion, 20 L', 'Add the brand and colours', '4,800 ETB'), L('Exterior paint, 20 L', 'Add the brand and colours', '6,200 ETB'), L('Painting service', 'Our painters; priced per m²', 'From 120 ETB per m²')],
+  'Paint Shop': [{ ...L('Interior emulsion', 'Add the brand; price for 20 L', '4,800 ETB'), optionsLabel: 'Colour', options: 'White, Cream, Light grey', options2Label: 'Size', options2: '4 L, 20 L' }, { ...L('Exterior paint', 'Add the brand; price for 20 L', '6,200 ETB'), optionsLabel: 'Colour', options: 'Add your colours, separated by commas' }, L('Painting service', 'Our painters; priced per m²', 'From 120 ETB per m²')],
   'Landscaping': [L('Garden design and planting', 'Add the plants you supply', Q), L('Lawn and garden care', 'Monthly visits', 'From 2,500 ETB per month'), L('Paving and walkways', 'Priced per m²', 'From 900 ETB per m²')],
   // Energy, Equipment & Safety
   'Solar Energy': [L('Home solar system', 'Panels, battery and inverter; sized after a site visit', Q), L('Solar water pump', 'For farms and compounds', Q), L('Solar water heater', 'Add the sizes you fit', Q)],
@@ -83,6 +83,8 @@ const licence = (what: string, grade = true, issuer = 'Add who issued it') => ({
   certs: [{ name: what, issuer, ...(grade ? { grade: 'Add the category and grade' } : {}), number: 'Add the licence or registration number', validUntil: 'Add the date it is valid until (year-month-day)', year: '' }],
 });
 const booking = (title: string, desc: string) => ({ bookingTitle: title, bookingDesc: desc, bookingBtn: title });
+const branches = (title = 'Our branches') => ({ branchesTitle: title, branches: [{ name: 'Add a branch or office', address: 'Add the address or a landmark', hours: 'Add the opening hours', phone: '', services: 'Add the areas it serves' }] });
+const offer = (title = 'Add a current offer, if you have one') => ({ offerTitle: title, offerBtn: 'Get a price' });
 const quote = (title: string, desc: string, services: string) => ({ quoteTitle: title, quoteDesc: desc, quoteServices: services });
 const gallery = (title: string) => ({ galleryTitle: title, galleryImages: [] });
 const map = { mapTitle: 'Find us', address: 'Add your office, yard or showroom address' };
@@ -116,8 +118,9 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Designs, surveys and inspections. Tell us about your plot or building for a price.', cta: 'Get a price' },
     listTitle: 'Services',
     starter: ['hero', 'services', 'quote_request', 'certifications', 'contact'],
-    premium: ['hero', 'services', 'quote_request', 'portfolio', 'booking', 'certifications', 'faq', 'contact'],
+    premium: ['hero', 'services', 'quote_request', 'portfolio', 'booking', 'certifications', 'branches', 'faq', 'contact'],
     extra: (type) => ({
+      ...branches('Our offices'),
       ...quote('Get a price', 'Tell us where the plot or building is, its size and what you need.', names(type)),
       ...booking('Book a site visit', 'Choose a time. Tell us the area and what you need on the next step.'),
       ...licence('Add your professional registration'),
@@ -133,8 +136,10 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Call us or book a visit. Tell us the area and what needs doing.', cta: 'See our services', call: true },
     listTitle: 'Services and prices',
     starter: ['hero', 'services', 'quote_request', 'certifications', 'contact'],
-    premium: ['hero', 'booking', 'services', 'quote_request', 'portfolio', 'certifications', 'faq', 'contact'],
+    // Local branches and offers: Mr. Rooter, Mr. Electric, Penhall, Basement Systems (reference-sites review, Dec 2026).
+    premium: ['hero', 'booking', 'offer', 'services', 'quote_request', 'portfolio', 'certifications', 'branches', 'faq', 'contact'],
     extra: (type) => ({
+      ...offer(), ...branches(),
       ...booking('Book a visit', 'Choose a time. Tell us the area, a landmark and what needs doing on the next step.'),
       ...quote('Get a price', 'Tell us the job, the area and the size. Photos help: send them on WhatsApp.', names(type)),
       ...licence('Add your trade licence', false),
@@ -165,8 +170,10 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Tell us the place and what you need. We reply with a price or a time.', cta: 'Get a price', call: true },
     listTitle: 'Services and prices',
     starter: ['hero', 'services', 'quote_request', 'faq', 'contact'],
-    premium: ['hero', 'booking', 'services', 'quote_request', 'certifications', 'faq', 'contact'],
+    // Find your local team: Molly Maid, WM (reference-sites review, Dec 2026).
+    premium: ['hero', 'booking', 'services', 'quote_request', 'certifications', 'branches', 'faq', 'contact'],
     extra: (type) => ({
+      ...branches(),
       ...quote('Get a price', 'Tell us the area, the kind of place and what you need.', names(type)),
       ...booking('Book a visit', 'Choose a time. Tell us the area, a landmark and what needs doing on the next step.'),
       ...licence('Add your business licence', false),
@@ -287,6 +294,60 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
 };
 
+
+/**
+ * What the two reference websites of a type add on top of its pack
+ * (note/2026-12-10-reference-sites-review, comparison/04-construction-trade.md).
+ */
+const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+  'Pool Construction': {
+    premium: ['hero', 'quote_request', 'booking', 'services', 'portfolio', 'gallery', 'certifications', 'branches', 'faq', 'contact'],
+    extra: () => ({
+      ...booking('Book a design visit', 'Tell us the address and the day that suits you; we come to measure and plan your pool.'),
+      ...gallery('Pools we built'), ...branches(),
+    }),
+  },
+  'Prefab Buildings': {
+    premium: ['hero', 'quote_request', 'pricing', 'services', 'portfolio', 'video', 'gallery', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      pricingTitle: 'Models and prices', plans: [{ name: 'Add a model', price: 'Add the price, or From …', period: '', features: 'Add the size, rooms and what is included' }],
+      vidTitle: 'See a model', vidUrl: '', vidDesc: 'Add a short video of a finished building.',
+      ...gallery('Model homes'),
+    }),
+  },
+  'Building Inspection': {
+    premium: ['hero', 'services', 'pricing', 'quote_request', 'portfolio', 'booking', 'certifications', 'branches', 'faq', 'contact'],
+    extra: () => ({ pricingTitle: 'Inspection packages', plans: [{ name: 'Add a package', price: 'Add the price', period: '', features: 'Add what is checked and what the report includes' }] }),
+  },
+  'Paint Shop': {
+    premium: ['hero', 'items', 'services', 'quote_request', 'delivery', 'branches', 'hours', 'contact'],
+    extra: () => branches('Our shops'),
+  },
+  'Tile & Flooring': {
+    premium: ['hero', 'items', 'services', 'quote_request', 'delivery', 'gallery', 'branches', 'hours', 'contact'],
+    extra: () => ({ ...gallery('Floors we fitted'), ...branches('Our showrooms') }),
+  },
+  'Solar Energy': {
+    premium: ['hero', 'services', 'quote_request', 'booking', 'portfolio', 'certifications', 'branches', 'faq', 'contact'],
+    extra: () => branches('Our shops and installers'),
+  },
+  'Generator Supply': {
+    premium: ['hero', 'services', 'quote_request', 'rentals', 'booking', 'portfolio', 'certifications', 'faq', 'contact'],
+    extra: () => ({ rentalsTitle: 'Generators for hire', rentalsDesc: 'Add your generators on the Rooms page (Vehicles and machines) with a price per day.', rentalPolicy: 'Add the deposit, fuel and delivery rules.' }),
+  },
+  'Event Equipment': {
+    premium: ['hero', 'rentals', 'services', 'quote_request', 'gallery', 'delivery', 'faq', 'contact'],
+    extra: () => ({ rentalsTitle: 'Hire by the day', rentalsDesc: 'Choose your dates; add tents, chairs and sound on the Rooms page (Vehicles and machines).', rentalPolicy: 'Add the deposit, setup and return rules.' }),
+  },
+  'Cleaning Services': {
+    premium: ['hero', 'booking', 'services', 'quote_request', 'gift_cards', 'certifications', 'branches', 'faq', 'contact'],
+    extra: () => ({ giftTitle: 'Gift a clean', giftDesc: 'Add the amounts you offer.' }),
+  },
+  'Waste Management': {
+    extra: () => branches('Our depots and drop-off points'),
+  },
+};
+
 const TITLE_CASE = (v: string) => v.replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
 const SUBCATEGORY_OF: Record<string, string> = Object.fromEntries(
@@ -315,7 +376,9 @@ export function constructionSample(templateName: string, premium: boolean, base:
   if (!typeKey) return null;
   const sub = SUB_PACKS[SUBCATEGORY_OF[typeKey] ?? ''];
   if (!sub) return null;
-  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const own = { ...sub, ...TYPE_PACKS[typeKey] };
+  const ref = REFERENCE_PACKS[typeKey];
+  const pack: Pack = { ...own, ...ref, extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
   const sections = premium ? pack.premium : pack.starter;
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];

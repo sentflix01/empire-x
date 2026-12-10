@@ -387,6 +387,13 @@ truck's weekly places and market dates. Left for B:
 - **Delivery marketplaces** of many restaurants (Deliveroo, DoorDash) and **trade ordering portals** (Reyes).
 - **Members' clubs** (The Wolseley) and calculators (Arctic Glacier, Reddy Ice).
 
+### Construction & Trade, from the reference websites (review 2026-12-10)
+
+Builder A now has branches, offers, design visits, model prices, inspection packages, paint colours and tile samples.
+Left for B: instant prices from uploaded drawings (SendCutSend), room and colour visualisers (Topps, Sherwin-Williams,
+Empire), paint and ice calculators, customer portals with schedules and bills (WM, KONE, BrightView), pay-as-you-go
+solar (Sun King) and project search across developments (Emaar, Berkeley).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

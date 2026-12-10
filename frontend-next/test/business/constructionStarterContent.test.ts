@@ -94,7 +94,9 @@ describe('Construction & Trade starter content', () => {
     expect(sample('Heavy Equipment', 'premium').activeSections).toContain('rentals');
     const tiles = sample('Tile & Flooring', 'starter');
     expect(tiles.activeSections).toContain('items');
-    expect((tiles.formData.items as Array<{ boxCoverage?: string }>).every((i) => Number(i.boxCoverage) > 0)).toBe(true);
+    const perM2 = (tiles.formData.items as Array<{ price: string; boxCoverage?: string }>).filter((i) => /per m²/.test(i.price));
+    expect(perM2.length).toBeGreaterThan(0);
+    expect(perM2.every((i) => Number(i.boxCoverage) > 0)).toBe(true);
     for (const t of ['Plumbing & Electrical', 'Cleaning Services', 'Architect & Interior']) expect(sample(t, 'premium').activeSections, t).toContain('booking');
   });
 
@@ -128,5 +130,20 @@ describe('Construction & Trade starter content', () => {
     expect(topicsFor({ main_category: CAT }, [])).toContain('construction');
     expect(topicsFor({}, [{ type: 'properties' }])).toEqual(expect.arrayContaining(['real_estate', 'payments']));
     expect(guideBySlug('construction')?.title).toBeTruthy();
+  });
+
+  describe('what the reference websites do (reference-sites review, Dec 2026)', () => {
+    it.each([
+      ['Plumbing & Electrical', 'branches'], ['Plumbing & Electrical', 'offer'], ['Cleaning Services', 'gift_cards'],
+      ['Pool Construction', 'booking'], ['Prefab Buildings', 'pricing'], ['Building Inspection', 'pricing'],
+      ['Event Equipment', 'rentals'], ['Generator Supply', 'rentals'], ['Waste Management', 'branches'], ['Paint Shop', 'branches'],
+    ] as const)('%s premium has %s', (type, section) => {
+      expect(sample(type, 'premium').activeSections).toContain(section);
+    });
+    it('paint comes in colours and sizes; tiles can be tried with a sample', () => {
+      const paint = sample('Paint Shop', 'starter').formData.items as Array<Record<string, string>>;
+      expect(paint[0]).toMatchObject({ optionsLabel: 'Colour', options2Label: 'Size' });
+      expect((sample('Tile & Flooring', 'starter').formData.items as Array<{ name: string }>).some((i) => i.name === 'Tile sample')).toBe(true);
+    });
   });
 });
