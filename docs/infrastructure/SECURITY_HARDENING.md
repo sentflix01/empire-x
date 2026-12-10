@@ -1,7 +1,7 @@
 # Nodbusiness — Security Hardening
 
 > Layered security at every level: network, application, database, and human.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-10
 > **Status:** Current controls plus a prioritised list of open work.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage
 
@@ -264,7 +264,7 @@ Rule 4: Allow Stripe webhook IPs only for /api/orders/webhook
 | A03 Injection | ✅ Mitigated | Parameterized SQL, ALLOWED_TABLES, input validation |
 | A04 Insecure Design | ⚠️ Ongoing | Security reviews in code review checklist |
 | A05 Security Misconfiguration | ⚠️ Partial | Helmet.js done; review Render env vars |
-| A06 Vulnerable Components | ✅ Monitored | `npm audit --audit-level=high` blocks in CI pipeline |
+| A06 Vulnerable Components | ✅ Monitored | `npm audit --audit-level=high` blocks in CI for the backend, the frontend and the pinned Vercel CLI. Transitive fixes that a package's own version range does not allow are pinned with npm `overrides` (version-scoped, e.g. `"glob@>=9"`), each checked against that package's tests or build |
 | A07 Auth Failures | ✅ Mitigated | Rate limiting, optional TOTP MFA, HttpOnly refresh cookie, in-memory access token |
 | A08 Software Integrity | ⚠️ Partial | Dependabot alerts enabled |
 | A09 Logging/Monitoring | ⚠️ Partial | Pino logging done; Sentry; UptimeRobot on `/health` |
@@ -278,6 +278,7 @@ Rule 4: Allow Stripe webhook IPs only for /api/orders/webhook
 # CI already runs this on every push (blocking at high+):
 cd backend && npm audit --audit-level=high
 cd frontend-next && npm audit --audit-level=high
+cd .github/tools/vercel-cli && npm audit --audit-level=high   # deploy-only CLI, also gated in CI
 
 # Dependabot already configured at .github/dependabot.yml
 # Weekly scans, patch updates auto-approved

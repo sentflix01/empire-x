@@ -101,7 +101,7 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 ```
 
 ### 4. audit
-- `npm audit --audit-level=high --package-lock-only` for both backend and frontend
+- `npm audit --audit-level=high --package-lock-only` for the backend, the frontend and the pinned Vercel CLI in `.github/tools/vercel-cli` (added 2026-12-10: the CLI was not audited and had gathered a critical and 20 high advisories in packages it bundles; `overrides` in its `package.json` pin patched versions)
 - Blocks on high (CVSS ≥7.0) or critical vulnerabilities
 
 ### 5. e2e — Chromium journeys (blocking, since 6 Nov 2026, audit F-032)
@@ -164,7 +164,7 @@ Runs only after CI and database migrations succeed, then fires the Render deploy
 
 ### 5. deploy-frontend
 Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.
-- Installs the pinned Vercel CLI from `.github/tools/vercel-cli` (`npm ci` against its lockfile; Dependabot bumps the version) — never an unpinned `npm install -g vercel` (audit NB-064)
+- Installs the pinned Vercel CLI from `.github/tools/vercel-cli` (`npm ci` against its lockfile; Dependabot bumps the version) — never an unpinned `npm install -g vercel` (audit NB-064). When a CLI release still bundles a vulnerable package, add a version-scoped entry to `overrides` in that `package.json`, then check that `vercel build` still succeeds before merging
 - Links the `frontend-next/` source directory to the existing `nodbusiness` Vercel project
 - `vercel pull --yes --environment=production --token=...`
 - `vercel build --prod --token=...`
