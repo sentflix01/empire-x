@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
+**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
 
 ## 2. Why does it exist?
 
@@ -10,7 +10,12 @@ Docs library API serving the docs/ folder tree and full-text search results into
 
 ## 3. What does it do?
 
-Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `docs` (CI keeps it current; this note no longer copies the table).
+
+### Endpoints (1)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/docs/` | public | 6 |
 
 ## 4. What does it touch?
 

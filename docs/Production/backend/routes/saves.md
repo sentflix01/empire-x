@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
+**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
 
 ## 2. Why does it exist?
 
@@ -10,7 +10,15 @@ Bookmark service powering the bookmarks store: toggle save/unsave for posts, pro
 
 ## 3. What does it do?
 
-Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `saves` (CI keeps it current; this note no longer copies the table).
+
+### Endpoints (4)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/saves/` | auth | 9 |
+| `POST` | `/api/saves/toggle` | auth | 65 |
+| `GET` | `/api/saves/my-products` | auth | 87 |
+| `GET` | `/api/saves/check/:targetId` | auth | 107 |
 
 ## 4. What does it touch?
 

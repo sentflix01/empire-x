@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
+**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
 
 ## 2. Why does it exist?
 
@@ -10,7 +10,19 @@
 
 ## 3. What does it do?
 
-Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `stories` (CI keeps it current; this note no longer copies the table).
+
+### Endpoints (8)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/stories/` | optional | 36 |
+| `GET` | `/api/stories/user/:userId` | optional | 51 |
+| `POST` | `/api/stories/` | auth | 66 |
+| `POST` | `/api/stories/:id/view` | auth | 78 |
+| `POST` | `/api/stories/:id/reactions` | auth | 87 |
+| `GET` | `/api/stories/:id/comments` | auth | 101 |
+| `POST` | `/api/stories/:id/comments` | auth | 109 |
+| `DELETE` | `/api/stories/:id` | auth | 126 |
 
 ## 4. What does it touch?
 

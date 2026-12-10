@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
+**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
 
 ## 2. Why does it exist?
 
@@ -10,7 +10,20 @@ Wallet money movement: balance + transaction history, admin-only topup/debit/ref
 
 ## 3. What does it do?
 
-Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `wallet` (CI keeps it current; this note no longer copies the table).
+
+### Endpoints (9)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/wallet/me` | auth | 106 |
+| `POST` | `/api/wallet/topup` | auth | 117 |
+| `POST` | `/api/wallet/withdraw` | auth | 130 |
+| `POST` | `/api/wallet/debit` | auth | 144 |
+| `POST` | `/api/wallet/refund` | auth | 157 |
+| `POST` | `/api/wallet/topup/chapa` | auth | 172 |
+| `GET` | `/api/wallet/topup/chapa/sandbox` | public | 209 |
+| `GET` | `/api/wallet/topup/chapa/verify/:tx_ref` | public | 224 |
+| `POST` | `/api/wallet/topup/stripe` | auth | 293 |
 
 ## 4. What does it touch?
 

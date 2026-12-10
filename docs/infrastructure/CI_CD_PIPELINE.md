@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-10
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -198,8 +198,9 @@ Runs every 5 days (`0 8 */5 * *`) and on manual dispatch. Pings Supabase with `S
 ### Docs Sync (removed 2026-12-09)
 `docs-sync.yml`, which regenerated the per-commit implementation log (`docs/log-report/`) and the
 `docs/Production/` placeholder pages onto a `docs-sync` branch, was removed together with its
-scripts and those generated pages (`project-brain/DECISIONS.md`, entry 2026-12-09 "Generated
-documentation", option C). The API reference is checked in CI instead (§7 above); the remaining
+scripts (`project-brain/DECISIONS.md`, entry 2026-12-09 "Generated documentation", option C).
+The pages themselves were restored unchanged on 2026-12-10 (owner: keep every doc); the
+workflow was not, because it used paid Actions minutes, so they are no longer regenerated. The API reference is checked in CI instead (§7 above); the remaining
 `docs/Production/` notes are frozen; the docs freshness report is local only
 (`npm run docs:freshness`).
 

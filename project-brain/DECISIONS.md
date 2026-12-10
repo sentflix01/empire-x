@@ -1465,6 +1465,7 @@ items in the open list until confirmed.
 ### 2026-12-09 — Generated documentation: what to keep (docs/log-report, docs/Production, docs-sync)
 
 - **Status:** Accepted (owner, 9 Dec 2026: "Accept all", recommended option C). Earlier status: Proposed.
+- **Amended 2026-12-10:** these steps were carried out on 9 Dec (commit `c967a7e0`, merged in #336) before the owner's rule "don't delete anything unless I ask". Every removed file is still in Git history and can be restored from the parent of that commit. Whether to restore them (all, only the pages, or not) is open for the owner (see the 2026-12-10 entry). The remote `docs-sync` branch is kept.
 - **Proposed by:** agent, after research, under the owner's standing instructions of 2026-12-09
 - **Context (measured 2026-12-09):**
   - `docs/log-report/` has 862 pages, one per commit, that restate `git show --stat` and the first lines of the message. 179 of the index rows are merge commits that duplicate their branch commits. The newest report covers commit `34e9490a1` (2026-11-24). The 91 commits on `main` after it (69 without merges) have none.
@@ -1512,6 +1513,7 @@ items in the open list until confirmed.
 ### 2026-12-09 — Business-confidential documents (investor, patent, people, finance) in the code repository
 
 - **Status:** Accepted (owner, 9 Dec 2026: "Accept all", option C). The folders are removed only after the owner confirms the export to private storage. Earlier status: Proposed.
+- **Amended 2026-12-10 (owner: "as long as i ask you don't delete anything or try to remove so keep it"):** the folders **stay in the repository**. The removal steps below are not carried out unless the owner asks for them. The "Confidential: do not copy to the production clone" notices stay. The owner may still copy them to private storage; that is no longer a step before anything else.
 - **Proposed by:** agent, after research, under the owner's standing instructions of 2026-12-09
 - **Context:**
   - The repository holds four business-confidential folders:
@@ -1695,3 +1697,19 @@ items in the open list until confirmed.
 - **Decision:** `error_events.fingerprint` is unique, so a recurrence can only update the existing row. The upsert used to skip the update when the row was resolved or last seen over 24 hours ago, which dropped the new occurrence entirely: a fixed bug that came back never reappeared in the feed. A recurrence now increments the count, updates `last_seen_at`, and marks the event unresolved again (clearing who resolved it and the note), as error trackers treat a regression.
 - **Consequences:** resolving an error that still happens brings it back on the next occurrence. Browser reports (`POST /api/devops/errors/report`) are now recorded with the page path the browser sent, not the report endpoint, and cannot set level `critical`.
 - **Code/tests:** `backend/lib/errorCollector.ts`, `backend/routes/devops.ts`; `backend/test/db/devopsConsole.db.test.js`.
+
+### 2026-12-10 — Keep everything; delete only on the owner's ask; cleanup only for cost; docs always current
+
+- **Status:** Accepted (owner, 10 Dec 2026)
+- **Decision owner:** Project owner
+- **Owner's words:** "as long as i ask you don't delete anything or try to remove so keep it. only clean unnecessary thing that take cost and not help for this project even when you clean them let me know each but the docs don't touch it and if you can make it updated every time"
+- **Rule (added to `AGENTS.md`, "Owner's standing instructions"):**
+  1. Nothing is deleted, removed or moved away (files, folders, docs, branches, data, history) unless the owner asks for that item. Additive changes are preferred: mark something outdated instead of removing it.
+  2. Cleanup is allowed only for things that cost money or paid quota and do not help the project. Each item is listed for the owner first (what it costs, why it does not help, how to undo), done only after the owner approves it, and reported afterwards.
+  3. Docs are never removed. Every change updates the docs it affects in the same change, and regenerates generated references, so the docs match the code.
+- **Effect on earlier decisions:**
+  - Business-confidential folders (2026-12-09): they stay in the repository; no removal step is carried out.
+  - Generated documentation (2026-12-09): the removal was already done in #336 (`c967a7e0`) before this rule. **Owner, 10 Dec 2026: "restore the docs without the workflow".** `docs/log-report/` and `docs/Production/` are restored exactly as they were before `c967a7e0` (nothing had changed them since), with a dated status note at the top of each README. Not restored: `.github/workflows/docs-sync.yml` (it used paid GitHub Actions minutes) and its two generator scripts, so the pages are no longer regenerated. `scripts/check-md-links.mjs` and `scripts/docs-freshness.mjs` treat both folders as generated again (warnings only, not dated), as before. `docs/DOCS_FRESHNESS.md` stays a local report (`npm run docs:freshness`).
+  - Merged working branches (`claude/*`) and the remote `docs-sync` branch are kept.
+- **How to reverse:** remove the three bullets dated 2026-12-10 from `AGENTS.md`.
+

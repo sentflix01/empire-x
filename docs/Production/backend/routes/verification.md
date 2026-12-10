@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
+**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
 
 ## 2. Why does it exist?
 
@@ -10,7 +10,19 @@ Creator/business badge verification requests: submit selfie+ID references, admin
 
 ## 3. What does it do?
 
-Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `verification` (CI keeps it current; this note no longer copies the table).
+
+### Endpoints (8)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `POST` | `/api/verification/documents` | auth | 62 |
+| `POST` | `/api/verification/request` | auth | 79 |
+| `GET` | `/api/verification/status` | auth | 127 |
+| `GET` | `/api/verification/my-request` | auth | 147 |
+| `GET` | `/api/verification/` | admin | 157 |
+| `GET` | `/api/verification/:id/documents` | auth | 174 |
+| `PUT` | `/api/verification/:id/approve` | admin | 197 |
+| `PUT` | `/api/verification/:id/reject` | admin | 212 |
 
 ## 4. What does it touch?
 

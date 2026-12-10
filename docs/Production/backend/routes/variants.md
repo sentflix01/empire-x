@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
+**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
 
 ## 2. Why does it exist?
 
@@ -10,7 +10,15 @@ Product variants: option matrices (size/color), per-variant stock and price over
 
 ## 3. What does it do?
 
-Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `variants` (CI keeps it current; this note no longer copies the table).
+
+### Endpoints (4)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/variants/product/:productId` | optional | 24 |
+| `POST` | `/api/variants/product/:productId` | auth | 42 |
+| `PUT` | `/api/variants/:id` | auth | 57 |
+| `DELETE` | `/api/variants/:id` | auth | 72 |
 
 ## 4. What does it touch?
 
