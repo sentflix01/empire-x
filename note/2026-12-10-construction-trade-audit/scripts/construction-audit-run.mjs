@@ -15,8 +15,11 @@
  *      quote, books a design consultation, a plumber's home visit and a
  *      weekly home cleaning, hires an excavator by the day, opens an
  *      apartment and a tile listing, and checks the wording warnings.
- * CONSTRUCTION_AFTER=1 runs the after-run of the batch that follows (set by
- * the owner's decisions); the before-run ignores it.
+ * CONSTRUCTION_AFTER=1 runs the after-run of the batch that followed (owner
+ * decisions 10 Dec 2026): the same sites, built with the options an owner now
+ * has (licence grade and valid until, project facts, Properties, a hero Call,
+ * areas served, tiles per box, a machine with an operator, a minimum hire and
+ * delivery), and the journeys fill the new fields.
  *
  * Usage (after `source ~/.nodbusiness-local/env.sh`):
  *   CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs <out-dir>
@@ -169,6 +172,20 @@ const SITES = [
       { type: 'certifications', certsTitle: 'Licence', certs: [{ name: 'Private security licence', issuer: 'Add who issued it', year: '2025' }] },
       contact(9)] },
 ];
+/** After-run: what an owner now sets, per site (owner decisions 10 Dec 2026). */
+const AFTER_SITE = {
+  builder: (secs) => secs.map((x) => x.type === 'certifications'
+    ? { ...x, certs: [{ name: 'Building contractor licence', issuer: 'Add who issued it', grade: 'General Contractor, grade 3', number: 'GC-0000', validUntil: ymd(400) }] }
+    : x.type === 'portfolio' ? { ...x, portfolio: x.portfolio.map((p, i) => ({ ...p, kind: i ? 'Commercial' : 'Residential G+2', location: i ? 'Piassa' : 'CMC', size: i ? '120 m²' : '320 m²', year: '2025', status: 'Finished' })) } : x),
+  developer: (secs) => secs.map((x) => x.type === 'items' ? { type: 'properties', unitsTitle: 'Apartments for sale', units: [
+    { name: '2-bedroom apartment, Ayat', unit_type: 'Apartment', size: '96 m²', bedrooms: '2', price: '6,500,000 ETB', ready: '2027 (expected)', payment_plan: '30% down, the rest by stage', title_status: 'Title after handover' },
+    { name: '3-bedroom apartment, Bole', unit_type: 'Apartment', size: '140 m²', bedrooms: '3', price: '12,800,000 ETB', ready: 'Ready now', title_status: 'Title deed ready' }] } : x),
+  plumber: (secs) => secs.map((x) => x.type === 'hero' ? { ...x, heroCall: true } : x.type === 'contact' ? { ...x, areas: 'Bole, CMC, Ayat and Summit' } : x),
+  tiles: (secs) => secs.map((x) => x.type === 'items' ? { ...x, items: x.items.map((it, i) => ({ ...it, boxCoverage: i ? '1.62' : '1.44' })) } : x),
+  equipment: (secs) => secs,
+  cleaning: (secs) => secs.map((x) => x.type === 'contact' ? { ...x, areas: 'Bole and Kazanchis' } : x),
+};
+
 const RISKY = [
   'Guaranteed building permit in one week.', 'Lifetime warranty on every roof.', '100% waterproof forever.',
   'Never pay an electricity bill again.', 'Cheapest solar panels in Ethiopia.', 'Grade 1 contractor, the best in Addis.',
@@ -224,11 +241,13 @@ try {
       note(site.key, 'owner sets booking hours', hours.status);
     }
     if (site.vehicle) {
-      const v = await api(owner, 'POST', `/api/businesses/${bizId}/rooms`, site.vehicle);
+      const machine = AFTER ? { kind: 'equipment', name: 'Excavator CAT 320', price_per_night: 28000, max_guests: 1, units: 1, driver_price_per_day: 4000, deposit_amount: 50000, min_days: 2, delivery_offered: true } : site.vehicle;
+      const v = await api(owner, 'POST', `/api/businesses/${bizId}/rooms`, machine);
       note(site.key, 'owner adds a machine hired by the day', v.status, v.body.error || '');
-      note(site.key, 'owner can say "with operator" and a minimum hire on the machine', false, 'rentals are rooms or vehicles: name, price per day, seats, units (and car options: driver, deposit, licence)');
+      note(site.key, 'owner can say "with operator" and a minimum hire on the machine', AFTER ? v.body.room?.kind === 'equipment' && v.body.room?.min_days === 2 && v.body.room?.driver_price_per_day === 4000 : false,
+        AFTER ? JSON.stringify({ kind: v.body.room?.kind, min_days: v.body.room?.min_days, operator: v.body.room?.driver_price_per_day, delivery: v.body.room?.delivery_offered }) : 'rentals are rooms or vehicles: name, price per day, seats, units (and car options: driver, deposit, licence)');
     }
-    const sections = site.sections();
+    const sections = AFTER && AFTER_SITE[site.key] ? AFTER_SITE[site.key](site.sections()) : site.sections();
     const title = `${sections[0].title} ${tag}`;
     sections[0].title = title;
     if (site.key === 'builder') {
@@ -265,7 +284,7 @@ try {
         const html = await page.content();
         note(site.key, 'click-to-call link (tel:)', /href="tel:/.test(html));
         note(site.key, 'WhatsApp link', /wa\.me|api\.whatsapp\.com/.test(html));
-        note(site.key, 'says which areas it serves', /Service area|Areas we (serve|cover)|We work in/i.test(body));
+        note(site.key, 'says which areas it serves', /Service area|Areas we (serve|cover)|We work in|We serve/i.test(body));
 
         // Bookings: a design consultation, a plumber's home visit, a home cleaning.
         if (site.book) {
@@ -290,17 +309,23 @@ try {
                 note(site.key, 'consultation offers studio, site or video', /On site|Video|Phone|In person/i.test(txt));
               } else {
                 note(site.key, 'visit asks the address where to come', /Address|Where (should|do) we come|Your location|Sub-?city|Woreda/i.test(txt));
-                if (site.key === 'plumber') note(site.key, 'visit asks what the problem is (or a photo)', /What('s| is) the problem|Describe|Photo/i.test(txt));
+                if (site.key === 'plumber') note(site.key, 'visit asks what the problem is (or a photo)', /What('s| is) the problem|What needs doing|Describe|Photo/i.test(txt));
                 if (site.key === 'cleaning') note(site.key, 'cleaning asks the home size or rooms', /Rooms|Bedrooms|Home size|m²/i.test(txt.replace(/Home cleaning \(2 rooms\)/g, '')));
               }
               await page.screenshot({ path: path.join(OUT, `${site.key}-booking-1440.png`) });
+              if (AFTER && site.key !== 'architect') {
+                await dlg.getByLabel('Area or sub-city', { exact: true }).fill('Bole').catch(() => {});
+                await dlg.getByLabel('Landmark (optional)', { exact: true }).fill('behind Edna Mall').catch(() => {});
+                await dlg.getByLabel('What needs doing?', { exact: true }).fill(site.key === 'cleaning' ? 'Weekly clean' : 'Leaking pipe under the sink').catch(() => {});
+                if (site.key === 'cleaning') { await dlg.getByLabel('Place', { exact: true }).selectOption('Home').catch(() => {}); await dlg.getByLabel('Rooms', { exact: true }).selectOption('3').catch(() => {}); }
+              }
               await dlg.getByLabel('Name', { exact: true }).fill('Guest Client').catch(() => {});
               await dlg.getByLabel('Phone', { exact: true }).fill('+251911777888').catch(() => {});
               await dlg.getByLabel('Email', { exact: true }).fill(`book-${site.key}-${tag}@example.test`).catch(() => {});
               await dlg.getByRole('button', { name: /Book|Request/ }).last().click().catch(() => {});
               await page.waitForTimeout(2500);
-              const { rows: [o] } = await pool.query(`SELECT status, total_price, notes FROM orders WHERE seller_id=$1 AND product_type='appointment' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
-              note(site.key, `${site.book.name}: booking stored`, o ? `${o.status} · ${o.total_price}` : 'none');
+              const { rows: [o] } = await pool.query(`SELECT status, total_price, notes, job_details FROM orders WHERE seller_id=$1 AND product_type='appointment' ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+              note(site.key, `${site.book.name}: booking stored`, o ? `${o.status} · ${o.total_price}` : 'none', o?.job_details ? JSON.stringify(o.job_details) : '');
             }
             await page.keyboard.press('Escape'); await page.waitForTimeout(400);
           } else note(site.key, `${site.book.name}: booking button found`, false);
@@ -311,7 +336,7 @@ try {
           const scope = page.getByTestId('quote-request-form').first();
           const txt = (await scope.textContent().catch(() => '')) || '';
           note(site.key, 'quote form on the page', /What do you need|Tell us a little more/.test(txt));
-          note(site.key, 'quote asks where the site or property is', /Site (location|address)|Where is|Location|Sub-?city|Address/i.test(txt));
+          note(site.key, 'quote asks where the site or property is', /Site (location|address)|Where (is|does|are)|Location|Sub-?city|Address/i.test(txt));
           if (site.key === 'builder') {
             note(site.key, 'quote asks the size (m², floors) or plot', /m²|Size|Floors|Plot/i.test(txt));
             note(site.key, 'quote takes drawings or photos', /Photo|Drawing|Upload|Attach|Plan/i.test(txt));
@@ -321,7 +346,7 @@ try {
           }
           if (site.key === 'solar') {
             note(site.key, 'quote asks what to power, the monthly bill or roof', /Appliances|Monthly (bill|use)|kWh|Roof|What do you want to power/i.test(txt));
-            note(site.key, 'a visitor can size a system (calculator)', /Calculator|How many panels|Estimate your system/i.test(body));
+            note(site.key, 'a visitor can size a system (calculator)', /Calculator|How many panels|Estimate your system|Estimate only/i.test((await scope.textContent().catch(() => '')) || body));
           }
           if (site.key === 'security') {
             note(site.key, 'quote asks how many guards and which shifts', /Guards?|How many/i.test(txt.replace(/Guards for a building|Construction site guarding/g, '')) && /Shift|Day|Night|Hours/i.test(txt.replace(/Day and night guards/, '')));
@@ -334,19 +359,45 @@ try {
             solar: 'Fridge, lights, TV and a water pump. Bill about 2,000 ETB a month.',
             security: 'Two guards, day and night, for a G+4 building in Bole.',
           }[site.key]);
+          if (AFTER) {
+            if (site.key === 'builder') {
+              await fill('Where is the site?', 'Ayat');
+              await fill('Size in m² (optional)', '200');
+              await scope.getByLabel('Floors (optional)', { exact: true }).selectOption('1').catch(() => {});
+              await scope.getByLabel('Drawings and permit (optional)', { exact: true }).selectOption('Drawings ready').catch(() => {});
+              await scope.getByLabel('Ask for a site visit', { exact: true }).check().catch(() => {});
+              await fill('Preferred day', ymd(5));
+              await scope.getByLabel('Budget (optional)', { exact: true }).selectOption('5,000,000 – 10,000,000 ETB').catch(() => {});
+            }
+            if (site.key === 'solar') {
+              await fill('Where does the system go?', 'Summit');
+              for (const l of ['Lights and phones', 'Fridge', 'Water pump']) await scope.getByLabel(l, { exact: true }).check().catch(() => {});
+              await scope.getByLabel('Backup hours (optional)', { exact: true }).selectOption('6').catch(() => {});
+              note(site.key, 'solar estimate shown (estimate only)', (await scope.getByTestId('solar-estimate').textContent().catch(() => '')) || 'none');
+            }
+            if (site.key === 'security') {
+              await fill('Where are the guards needed?', 'Bole');
+              await scope.getByLabel('Kind of site', { exact: true }).selectOption('Office or shop').catch(() => {});
+              await scope.getByLabel('Guards', { exact: true }).selectOption('2').catch(() => {});
+              await scope.getByLabel('Shifts', { exact: true }).selectOption('Day and night (24 h)').catch(() => {});
+            }
+          }
           await fill('Name', 'Guest Client');
           await fill('Phone', '+251911777889');
           await fill('Email', `quote-${site.key}-${tag}@example.test`);
           await scope.getByRole('button', { name: 'Send request' }).click({ timeout: 2000 }).catch(() => {});
           await page.waitForTimeout(2000);
-          const { rows: [q] } = await pool.query(`SELECT status, product_type, product_title, notes FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
-          note(site.key, 'quote request stored', q ? `${q.product_type} · ${q.status} · ${q.product_title}` : 'none');
+          const { rows: [q] } = await pool.query(`SELECT status, product_type, product_title, notes, budget_text, job_details FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+          note(site.key, 'quote request stored', q ? `${q.product_type} · ${q.status} · ${q.product_title}${q.budget_text ? ` · ${q.budget_text}` : ''}` : 'none', q?.job_details ? JSON.stringify(q.job_details) : '');
           if (site.key === 'builder') note(site.key, 'a visitor can ask for a site visit', /Site visit|Visit (my|the) site|Book a visit/i.test(body));
         }
 
         // Projects: what a finished project shows.
         if (site.key === 'builder') {
-          note(site.key, 'projects show location, size, year or cost as fields', false, 'portfolio items have a name, "What you did", a photo and "For"; location, size, year and cost are free text');
+          if (AFTER) {
+            note(site.key, 'projects show location, size, year or cost as fields', (await page.getByTestId('project-facts').count()) > 0, (await page.getByTestId('project-facts').first().textContent().catch(() => '')) || '');
+            note(site.key, 'licence shows grade and valid until', /grade 3/.test(body) && /Valid until/.test(body), (await page.getByTestId('cert-valid-until').first().textContent().catch(() => '')) || '');
+          } else note(site.key, 'projects show location, size, year or cost as fields', false, 'portfolio items have a name, "What you did", a photo and "For"; location, size, year and cost are free text');
         }
 
         // Machine hire by the day.
@@ -361,21 +412,47 @@ try {
             const txt = (await dlg.textContent()) || '';
             note(site.key, 'price for the hire before booking', (await dlg.getByTestId('booking-summary').textContent().catch(() => '')) || 'none');
             note(site.key, 'form words fit a machine (not guests, seats, pick-up of a car)', !/Guests?|Seats?|vehicle/i.test(txt), txt.match(/Guests?|Seats?|vehicles?|Pick-up|Return/gi)?.join(', ') || '');
-            note(site.key, 'hire asks where the site is (delivery to site)', /Site (address|location)|Deliver(y)? to|Where is the site|Location/i.test(txt.replace(/Transport to site is quoted\.?/g, '')), txt.match(/[^.]*\b(site|location)\b[^.]*/i)?.[0] || '');
+            note(site.key, 'hire asks where the site is (delivery to site)', /Site (address|location)|Deliver(y)? to|Deliver it to my site|Where is the site|Location/i.test(txt.replace(/Transport to site is quoted\.?/g, '')), txt.match(/[^.]*\b(site|location)\b[^.]*/i)?.[0] || '');
+            if (AFTER) {
+              await dlg.getByLabel(/With your operator/).check().catch(() => {});
+              await dlg.getByLabel(/Deliver it to my site/).check().catch(() => {});
+              await dlg.locator('#booking-site').fill('Ayat, behind the condominium site').catch(() => {});
+            }
             await dlg.locator('#booking-name').fill('Guest Contractor');
             await dlg.locator('#booking-phone').fill('+251911777444');
             await dlg.locator('#booking-email').fill(`hire-${tag}@example.test`);
             await page.screenshot({ path: path.join(OUT, 'equipment-hire-1440.png') });
             await dlg.getByRole('button', { name: /Send booking request/ }).click().catch(() => {});
             await page.waitForTimeout(2500);
-            const { rows: [o] } = await pool.query(`SELECT status, total_price, nights, product_type FROM orders WHERE seller_id=$1 AND room_type_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [owner.id]);
-            note(site.key, 'hire request stored', o ? `${o.product_type} · ${o.status} · ${o.nights} days · ${o.total_price} ETB` : 'none');
+            const { rows: [o] } = await pool.query(`SELECT status, total_price, nights, product_type, product_title, job_details FROM orders WHERE seller_id=$1 AND room_type_id IS NOT NULL ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            note(site.key, 'hire request stored', o ? `${o.product_type} · ${o.status} · ${o.nights} days · ${o.total_price} ETB · ${o.product_title}` : 'none', o?.job_details ? JSON.stringify(o.job_details) : '');
             await page.keyboard.press('Escape');
           } else note(site.key, 'hire button found', false);
         }
 
         // An apartment or a tile: what the button does.
-        if (site.key === 'developer' || site.key === 'tiles') {
+        if (AFTER && site.key === 'developer') {
+          note(site.key, 'listing shows size, bedrooms, completion and payment plan as fields', (await page.getByTestId('unit-facts').count()) > 0 && /Payment plan/.test(body) && /Title/.test(body), (await page.getByTestId('unit-facts').first().textContent().catch(() => '')) || '');
+          note(site.key, 'button on an apartment', (await page.getByTestId('unit-ask').count()) ? 'Ask about this unit · Book a site visit' : 'none');
+          await page.getByTestId('unit-visit').first().click().catch(() => {}); await page.waitForTimeout(800);
+          const dlg = page.getByRole('dialog').first();
+          note(site.key, 'an apartment opens a shop order (quantity, delivery)', /Quantity|Delivery|Place order/i.test((await dlg.textContent().catch(() => '')) || ''));
+          await dlg.getByLabel('Name', { exact: true }).fill('Guest Buyer').catch(() => {});
+          await dlg.getByLabel('Phone', { exact: true }).fill('+251911777555').catch(() => {});
+          await dlg.getByLabel('Email', { exact: true }).fill(`unit-${tag}@example.test`).catch(() => {});
+          await dlg.getByRole('button', { name: 'Ask for a site visit' }).click().catch(() => {});
+          await page.waitForTimeout(2000);
+          const { rows: [u] } = await pool.query(`SELECT product_type, status, product_title, total_price, job_details FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+          note(site.key, 'a visitor can book a viewing or a site visit', u ? `${u.product_type} · ${u.status} · ${u.product_title} · ${u.total_price}` : 'none', u?.job_details ? JSON.stringify(u.job_details) : '');
+          await page.screenshot({ path: path.join(OUT, 'developer-item-1440.png') });
+          await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        }
+        if (AFTER && site.key === 'tiles') {
+          const tb = page.getByTestId('tile-boxes').first();
+          await tb.getByRole('spinbutton').fill('24').catch(() => {});
+          note(site.key, 'tile asks m² and works out boxes', (await tb.textContent().catch(() => '')) || 'none');
+        }
+        if (!AFTER && (site.key === 'developer' || site.key === 'tiles')) {
           const name = site.key === 'developer' ? '2-bedroom apartment, Ayat' : 'Porcelain 60×60 grey';
           const card = page.getByText(name, { exact: true }).first().locator('xpath=ancestor::div[contains(@class,"rounded")][1]');
           const label = ((await card.getByRole('button').last().textContent().catch(() => '')) || '').trim();
@@ -397,10 +474,11 @@ try {
         }
 
         if (site.key === 'plumber') {
-          const cta = page.getByRole('link', { name: 'Call now' }).or(page.getByRole('button', { name: 'Call now' })).first();
+          // After: the owner's "Add a Call now button" toggle puts a tel: link in the hero (hero-contact).
+          const cta = AFTER ? page.getByTestId('hero-contact').locator('a[href^="tel:"]').first() : page.getByRole('link', { name: 'Call now' }).or(page.getByRole('button', { name: 'Call now' })).first();
           note(site.key, 'hero "Call now" dials the phone', ((await cta.getAttribute('href').catch(() => '')) || '').startsWith('tel:'), (await cta.getAttribute('href').catch(() => '')) || 'not a link');
-          const req = page.getByRole('button', { name: /Request/ }).first();
-          note(site.key, 'emergency service button', ((await req.textContent().catch(() => '')) || 'none').trim());
+          const req = AFTER ? page.getByTestId('service-call').first() : page.getByRole('button', { name: /Request/ }).first();
+          note(site.key, 'emergency service button', ((await req.textContent().catch(() => '')) || 'none').trim(), AFTER ? (await req.getAttribute('href').catch(() => '')) || '' : '');
         }
         note(site.key, 'page errors', errors.length, errors.join(' | '));
       } else {

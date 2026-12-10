@@ -333,3 +333,19 @@ Eighth batch, same method. Record: `note/2026-12-09-transport-logistics-audit/` 
 - **Left for the owner:** a lawyer's review of the Transport guide; how long trip details are kept in Orders; a live
   location for roadside help; booking a tyre fitting with the tyres.
 
+## Construction & Trade batch (10 Dec 2026)
+
+Ninth batch, same method. Record: `note/2026-12-10-construction-trade-audit/` (REPORT, IMPLEMENTATION).
+- **Built (A):** project quotes with site, m², floors, drawings and permit, a site visit and budgets over 10,000,000
+  ETB; home visits with area, landmark and job (cleaning: place and rooms); solar quotes with an estimate; guard
+  quotes; a "Properties" section with unit enquiries and site visits; machines hired by the day with an operator,
+  shortest hire and delivery; licence grade and "valid until" with "Expired"; project facts on Our work; tile boxes
+  from m²; a hero Call, "Call" on emergency services and "Areas we serve"; starter content for all 30 types; search
+  data; the Construction publish topic, guide and wording warnings; real-estate guide v2 (off-plan).
+- **Planned (B):** project management and client portal, estimating and BOQ, crew dispatch, drawings and BIM, permit
+  and CRIS links, solar design tools, payment protection (`DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Found on the way:** the first after-run had four false negatives from the script's word lists, fixed in the
+  script; the solar estimate only shows once a load is ticked.
+- **Checks:** see IMPLEMENTATION "Gates". After-run: 9 of 9 sites, 221 checks, 0 page errors, no sideways scroll.
+- **Left for the owner:** a lawyer's review of the Construction and real-estate v2 guides; how long job details with
+  addresses are kept in Orders; the architect's consultation booking; orders of tiles in m².

@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-10 — Construction & Trade audit; project quotes, home visits, equipment hire, property enquiries
+
+- Registered the Construction & Trade audit (`note/2026-12-10-construction-trade-audit/`) and its decision (DECISIONS 2026-12-10, Construction).
+- Added the Construction guide topic to the compliance checklist and the builder-B plan (project management and client portal, estimating and BOQ, crew dispatch, drawings and BIM, permit and CRIS links, solar design tools, payment protection) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-12-10 — Transport & Logistics audit; trip details, parcel tracking, rental options, cars for sale
 
 - Registered the Transport & Logistics audit (`note/2026-12-09-transport-logistics-audit/`) and its decision (DECISIONS 2026-12-10).

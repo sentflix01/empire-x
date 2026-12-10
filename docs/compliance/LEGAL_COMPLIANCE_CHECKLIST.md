@@ -63,6 +63,19 @@ card is checked at pick-up. Public tracking pages show the status and times only
 retention of trip details (pick-up, drop-off, flight) in Orders to be decided.** Decision: `project-brain/DECISIONS.md`
 2026-12-10.
 
+**Building, trades and property services (10 Dec 2026):** the topic "Building, trades and property services"
+(`/guide/construction`) covers contractor registration by the Ethiopian Construction Authority in a category and grade
+renewed every year (and the CRIS system), Energy Authority competence certificates for electrical and solar work
+(Proclamation 810/2013), building permits (Building Proclamations 624/2009 and 1356/2024), safety at work (Labour
+Proclamation 1156/2019), waste collection permits (Proclamation 513/2007), price display and misleading advertising
+(Proclamations 813/2013 and 759/2012), and clients' addresses and home photos as personal data (PDPP 1321/2024). The
+real-estate topic is version 2 with off-plan sales and escrow (Proclamation 1357/2024). Owners are warned on "lifetime
+warranty", "100% waterproof", "never pay electricity bills", "permit in N days", "guaranteed permit", "title deed
+guaranteed" and "guaranteed returns". A lapsed licence is shown as "Expired". Property enquiries are stored with no
+price; nothing is paid or reserved. **Status: draft, awaiting legal review; the authority references, grade rules and
+escrow rule still need checking; retention of job details with addresses in Orders to be decided.** Decision:
+`project-brain/DECISIONS.md` 2026-12-10 (Construction).
+
 ### Payment Compliance (NBE)
 - Wallet operations may require NBE Payment Instrument Issuer license for balances above ETB 5,000
 - KYC (Know Your Customer) required for wallet top-ups above NBE thresholds

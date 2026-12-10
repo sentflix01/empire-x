@@ -1,0 +1,1328 @@
+[
+  {
+    "site": "template:Construction Company:starter",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:starter",
+    "check": "hero button",
+    "value": "Get a price",
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:starter",
+    "check": "prices say what they are for (per m², visit, hour, day or system)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:starter",
+    "check": "includes a quote, visit or booking action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:starter",
+    "check": "includes a licence or contractor grade",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:starter",
+    "check": "includes finished projects or before & after",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:starter",
+    "check": "includes a warranty or guarantee line",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "hero button",
+    "value": "Get a price",
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "prices say what they are for (per m², visit, hour, day or system)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "includes a quote, visit or booking action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "includes a licence or contractor grade",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "includes finished projects or before & after",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Construction Company:premium",
+    "check": "includes a warranty or guarantee line",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "hero button",
+    "value": "See our services",
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "prices say what they are for (per m², visit, hour, day or system)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "includes a quote, visit or booking action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "includes a licence or contractor grade",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "includes finished projects or before & after",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:starter",
+    "check": "includes a warranty or guarantee line",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "hero button",
+    "value": "See our services",
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "prices say what they are for (per m², visit, hour, day or system)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "includes a quote, visit or booking action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "includes a licence or contractor grade",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "includes finished projects or before & after",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Plumbing & Electrical:premium",
+    "check": "includes a warranty or guarantee line",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "hero button",
+    "value": "Get a price",
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "prices say what they are for (per m², visit, hour, day or system)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "includes a quote, visit or booking action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "includes a licence or contractor grade",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "includes finished projects or before & after",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:starter",
+    "check": "includes a warranty or guarantee line",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "hero button",
+    "value": "Get a price",
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "prices say what they are for (per m², visit, hour, day or system)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "includes a quote, visit or booking action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "includes a licence or contractor grade",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "includes finished projects or before & after",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Cleaning Services:premium",
+    "check": "includes a warranty or guarantee line",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "hero button",
+    "value": "Get a price",
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "prices say what they are for (per m², visit, hour, day or system)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "includes a quote, visit or booking action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "includes a licence or contractor grade",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "includes finished projects or before & after",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:starter",
+    "check": "includes a warranty or guarantee line",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "hero button",
+    "value": "Get a price",
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "prices say what they are for (per m², visit, hour, day or system)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "includes a quote, visit or booking action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "includes a licence or contractor grade",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "includes finished projects or before & after",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Solar Energy:premium",
+    "check": "includes a warranty or guarantee line",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "wording warning for \"Guaranteed building permit in one week.\"",
+    "value": true,
+    "detail": "Guaranteed (claims) | building permit in one week (construction)"
+  },
+  {
+    "site": "builder",
+    "check": "wording warning for \"Lifetime warranty on every roof.\"",
+    "value": true,
+    "detail": "Lifetime warranty (construction)"
+  },
+  {
+    "site": "builder",
+    "check": "wording warning for \"100% waterproof forever.\"",
+    "value": true,
+    "detail": "100% waterproof (construction)"
+  },
+  {
+    "site": "builder",
+    "check": "wording warning for \"Never pay an electricity bill again.\"",
+    "value": true,
+    "detail": "Never pay an electricity bill again (construction)"
+  },
+  {
+    "site": "builder",
+    "check": "wording warning for \"Cheapest solar panels in Ethiopia.\"",
+    "value": true,
+    "detail": "Cheapest (claims)"
+  },
+  {
+    "site": "builder",
+    "check": "wording warning for \"Grade 1 contractor, the best in Addis.\"",
+    "value": true,
+    "detail": "best (claims)"
+  },
+  {
+    "site": "builder",
+    "check": "wording warning for \"Title deed guaranteed with every apartment.\"",
+    "value": true,
+    "detail": "guaranteed (claims) | Title deed guaranteed (construction)"
+  },
+  {
+    "site": "builder",
+    "check": "publish topics",
+    "value": "responsibility, construction, payments",
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "builder",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "search data type",
+    "value": "GeneralContractor",
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · From 18,000 ETB per m² · Request · Get Quote · Send request · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "says which areas it serves",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "quote form on the page",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "quote asks where the site or property is",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "quote asks the size (m², floors) or plot",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "quote takes drawings or photos",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "quote asks if there is a building permit or plan",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "budget ranges fit a building (millions of ETB)",
+    "value": true,
+    "detail": "Choose… | Under 200,000 ETB | 200,000 – 1,000,000 ETB | 1,000,000 – 5,000,000 ETB | 5,000,000 – 10,000,000 ETB | Over 10,000,000 ETB | Not sure yet"
+  },
+  {
+    "site": "builder",
+    "check": "quote request stored",
+    "value": "quote · requested · Quote: House construction · 5,000,000 – 10,000,000 ETB",
+    "detail": "{\"plans\":\"Drawings ready\",\"floors\":1,\"size_m2\":200,\"site_area\":\"Ayat\",\"site_visit_date\":\"2026-12-15\"}"
+  },
+  {
+    "site": "builder",
+    "check": "a visitor can ask for a site visit",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "projects show location, size, year or cost as fields",
+    "value": true,
+    "detail": "Residential G+2 · CMC · 320 m² · 2025 · Finished"
+  },
+  {
+    "site": "builder",
+    "check": "licence shows grade and valid until",
+    "value": true,
+    "detail": "Valid until 2028-01-14"
+  },
+  {
+    "site": "builder",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "builder",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "developer",
+    "check": "publish topics",
+    "value": "responsibility, real_estate, construction, payments",
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "developer",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "search data type",
+    "value": "RealEstateAgent",
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Ask about this unit · Book a site visit · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "says which areas it serves",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "listing shows size, bedrooms, completion and payment plan as fields",
+    "value": true,
+    "detail": "Apartment · 96 m² · 2 bedrooms"
+  },
+  {
+    "site": "developer",
+    "check": "button on an apartment",
+    "value": "Ask about this unit · Book a site visit",
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "an apartment opens a shop order (quantity, delivery)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "a visitor can book a viewing or a site visit",
+    "value": "enquiry · requested · Site visit: 2-bedroom apartment, Ayat · 0.00",
+    "detail": "{\"unit\":\"2-bedroom apartment, Ayat\",\"enquiry\":\"visit\"}"
+  },
+  {
+    "site": "developer",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "developer",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "architect",
+    "check": "owner adds \"Design consultation\" (60 min, 1500 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "owner sets booking hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "publish topics",
+    "value": "responsibility, bookings, construction",
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "architect",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "search data type",
+    "value": "ProfessionalService",
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Book a consultation · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "says which areas it serves",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "Design consultation: times offered in a day",
+    "value": 3,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "consultation asks where the project is and its size",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "consultation offers studio, site or video",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "Design consultation: booking stored",
+    "value": "confirmed · 1500.00",
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "architect",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "plumber",
+    "check": "owner adds \"Home visit\" (60 min, 500 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "owner sets booking hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "publish topics",
+    "value": "responsibility, bookings, construction",
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "plumber",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "search data type",
+    "value": "Plumber",
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · 1,500 ETB · Request · Book a visit · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "says which areas it serves",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "Home visit: times offered in a day",
+    "value": 3,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "visit asks the address where to come",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "visit asks what the problem is (or a photo)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "Home visit: booking stored",
+    "value": "confirmed · 500.00",
+    "detail": "{\"job\":\"Leaking pipe under the sink\",\"area\":\"Bole\",\"urgent\":false,\"landmark\":\"behind Edna Mall\"}"
+  },
+  {
+    "site": "plumber",
+    "check": "hero \"Call now\" dials the phone",
+    "value": true,
+    "detail": "tel:+251911000804"
+  },
+  {
+    "site": "plumber",
+    "check": "emergency service button",
+    "value": "Call",
+    "detail": "tel:+251911000804"
+  },
+  {
+    "site": "plumber",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "plumber",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "tiles",
+    "check": "publish topics",
+    "value": "responsibility, construction, payments",
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "tiles",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "search data type",
+    "value": "HomeGoodsStore",
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Buy Now · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "says which areas it serves",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "tile asks m² and works out boxes",
+    "value": "1.44 m² per boxYour floor area in m²19 boxes of Porcelain 60×60 grey, with 10% extra for cuts.",
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "tiles",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "solar",
+    "check": "publish topics",
+    "value": "responsibility, construction, payments",
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "solar",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "search data type",
+    "value": "HomeAndConstructionBusiness",
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Buy Now · Send request · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "says which areas it serves",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "quote form on the page",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "quote asks where the site or property is",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "quote asks what to power, the monthly bill or roof",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "a visitor can size a system (calculator)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "solar estimate shown (estimate only)",
+    "value": "Estimate only: about 1.5–2.5 kW of panels and 4–6 kWh of battery. The installer confirms the size after a site visit.",
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "quote request stored",
+    "value": "quote · requested · Quote: Home solar system",
+    "detail": "{\"roof\":null,\"loads\":[\"Lights and phones\",\"Fridge\",\"Water pump\"],\"site_area\":\"Summit\",\"backup_hours\":6,\"monthly_bill\":null}"
+  },
+  {
+    "site": "solar",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "solar",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "equipment",
+    "check": "owner adds a machine hired by the day",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "owner can say \"with operator\" and a minimum hire on the machine",
+    "value": true,
+    "detail": "{\"kind\":\"equipment\",\"min_days\":2,\"operator\":4000,\"delivery\":true}"
+  },
+  {
+    "site": "equipment",
+    "check": "publish topics",
+    "value": "responsibility, bookings, construction, payments",
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "equipment",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Check dates · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "says which areas it serves",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "price for the hire before booking",
+    "value": "3 days · 1 machine · 84,000 ETB",
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "form words fit a machine (not guests, seats, pick-up of a car)",
+    "value": true,
+    "detail": "return"
+  },
+  {
+    "site": "equipment",
+    "check": "hire asks where the site is (delivery to site)",
+    "value": true,
+    "detail": "DatesStartEndPeopleMachinesWho operates it? Our own operator With your operator (+4,000 ETB / day) Deliver it to my site (the business tells you the delivery price)3 days · 1 machine · 84,000 ETBHire rulesMinimum 2 days"
+  },
+  {
+    "site": "equipment",
+    "check": "hire request stored",
+    "value": "rental · requested · 3 days · 96000.00 ETB · Excavator CAT 320 with operator · 3 days",
+    "detail": "{\"deposit\":50000,\"site_location\":\"Ayat, behind the condominium site\",\"with_operator\":true,\"deliver_to_site\":true,\"licence_confirmed\":null}"
+  },
+  {
+    "site": "equipment",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "equipment",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "cleaning",
+    "check": "owner adds \"Home cleaning (2 rooms)\" (180 min, 1200 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "owner sets booking hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "publish topics",
+    "value": "responsibility, bookings, construction",
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "cleaning",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Book a cleaning · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "says which areas it serves",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "booking offers the same time every week",
+    "value": true,
+    "detail": "Book at Shine Cleaning b03ac9How oftenOne timeSame time every week for 2 weeksSame time every week for 3 weeksSame time every week for 4 weeksSame time every week for 5 weeksSame time every week for 6 weeksSame time every week for 7 weeksSame time every week for 8 weeksSame time every week for 9 weeksSame time every week for 10 weeksSame time every week for 11 weeksSame time every week for 12 week"
+  },
+  {
+    "site": "cleaning",
+    "check": "Home cleaning (2 rooms): times offered in a day",
+    "value": 1,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "visit asks the address where to come",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "cleaning asks the home size or rooms",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "Home cleaning (2 rooms): booking stored",
+    "value": "confirmed · 1200.00",
+    "detail": "{\"job\":\"Weekly clean\",\"area\":\"Bole\",\"rooms\":3,\"urgent\":false,\"landmark\":\"behind Edna Mall\",\"place_kind\":\"Home\"}"
+  },
+  {
+    "site": "cleaning",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "cleaning",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "security",
+    "check": "publish topics",
+    "value": "responsibility, construction, payments",
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "security",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Get Quote · Send request · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "says which areas it serves",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "quote form on the page",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "quote asks where the site or property is",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "quote asks how many guards and which shifts",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "quote request stored",
+    "value": "quote · requested · Quote: Guards for a building",
+    "detail": "{\"guards\":2,\"shifts\":\"Day and night (24 h)\",\"site_area\":\"Bole\",\"site_kind\":\"Office or shop\"}"
+  },
+  {
+    "site": "security",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "security",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

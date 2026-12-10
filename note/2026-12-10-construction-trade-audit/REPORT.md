@@ -154,3 +154,25 @@ All recommended options were chosen:
    - the Construction topic and warnings, with off-plan rules in the real-estate guide
    - contractor category, grade, number and "valid until" with a lapse reminder; project fields
    - solar quote fields and an estimate, rooms on cleaning, guards and shifts on security, tiles m² to boxes
+
+## 8. After (10 Dec 2026)
+
+Built for builder A as decided above. Details and the after-run are in [IMPLEMENTATION.md](IMPLEMENTATION.md)
+(`evidence/after/`, 221 checks).
+
+| Subcategory | Before | After |
+|---|---|---|
+| Builders & contractors | 2 / 1 | 4 / 3 (site, m², floors, drawings and permit, budgets over 10M ETB and a site visit; flats as Properties with enquiries; grade and "valid until"; project facts) |
+| Design & inspection | 2 / 3 | 3 / 3 (project quote fields; the consultation booking still asks no site or size) |
+| Specialist trades | 2 / 2 | 4 / 4 (visits ask area, landmark and job; hero Call dials; "Call" on emergency services; areas served; tile boxes from m²) |
+| Energy, equipment & safety | 2 / 2 | 4 / 4 (solar loads with an estimate; machines with operator, shortest hire, deposit and delivery to the site) |
+| Property services | 2 / 2 | 4 / 3 (cleaning asks place and rooms; guards and shifts on security quotes) |
+
+**Still open:**
+- A lawyer's review of `/guide/construction` and the real-estate v2 page.
+- How long job details with addresses are kept in Orders.
+- Whether the architect's consultation booking should ask the site and size.
+- Tile orders counted in m² (today the calculator tells the visitor how many boxes to order).
+
+Builder B (project management and client portal, estimating and BOQ, crew dispatch, drawings and BIM, permit and CRIS
+links, solar design tools, payment protection) is planned in `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.

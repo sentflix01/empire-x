@@ -263,6 +263,28 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
 - **Open questions:** who holds client confidentiality duties for documents in a B system; retention periods for
   applications and quote details; e-signature validity under Ethiopian law.
 
+### Construction & Trade (review 2026-12-10, `note/2026-12-10-construction-trade-audit/`)
+
+- **What B would build:** project management with a client portal (stages, photos of progress, variations, payment
+  milestones); estimating and take-off (bills of quantities from drawings, material prices); crew and job dispatch
+  for trades (assign a plumber, a route for the day, job sheets and sign-off); drawings and BIM viewers and model
+  hand-over; links to building-permit systems and the Construction Authority's CRIS to check a contractor's grade;
+  solar design tools (roof layout, load study, yield); payment protection for projects and off-plan units (escrow
+  with a bank under Proclamation 1357/2024); an equipment fleet with telematics and service hours; a property
+  developer's unit inventory and sales pipeline.
+- **Scopes (read):** `appointments:read` (with job details), `requests:read` (project, solar and guard quotes with
+  their fields; unit enquiries), `rooms:read` (machines with operator, shortest hire and delivery). **Write:**
+  `requests:write` (price a quote, confirm or decline; enquiries keep no price), `rooms:write` (machines through the
+  same rules), `sections:write` (Properties units and Our work through the same validation).
+- **Webhooks:** `appointment.created` with job details, `quote.requested` with project fields, `enquiry.created`
+  (unit question or site visit), `rental.requested|confirmed` for machines.
+- **Limits:** client addresses and home photos are personal data (PDPP 1321/2024) and go to a B system only for that
+  job; no money for a project or a unit is held by the platform (escrow stays with a licensed bank); a grade or
+  licence shown by an app follows the same "Expired" rule; the `construction` and `real_estate` publish topics and
+  warnings apply to sites an app publishes.
+- **Open questions:** who answers for a contractor's grade shown through a CRIS link; whether progress-payment
+  milestones need a licence; how long site photos and drawings are kept.
+
 ### Transport & Logistics (review 2026-12-09, `note/2026-12-09-transport-logistics-audit/`)
 
 - **What B would build:** a dispatch system and a driver app (assign rides and deliveries to drivers, accept and

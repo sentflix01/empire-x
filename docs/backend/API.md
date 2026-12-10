@@ -719,6 +719,32 @@ Builder A; `backend/lib/transport.ts`, `backend/routes/directOrders.ts`, `backen
   an unknown number; **503** `FEATURE_OFF` when the flag is off. Pages `/track` and `/track/:ref` are `noindex`.
 - Account deletion clears `transport_details` on the person's orders.
 
+### Job details, project quotes, equipment hire and property enquiries (Construction audit 2026-12-10)
+Builder A; `backend/lib/construction.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessRooms.ts`,
+`backend/lib/roomTypes.ts`, migrate102:
+- `POST /api/direct-orders/appointments` (flag `job_details`): at a trade that comes to the customer (16 types, e.g.
+  Plumbing & Electrical, Cleaning Services, Pest Control) it requires `area` ≤120 and `job` ≤500 and takes `landmark`
+  ≤200 and `urgent`; Cleaning Services also requires `place_kind` (Home, Office, Shop, Other) and `rooms` 1–50.
+  **422** with a plain message when a field is wrong. Stored in `orders.job_details` (JSON, ≤4,000 bytes) and shown in
+  Orders.
+- `POST /api/direct-orders/quote-request` (flag `job_details`): at a building or site business (19 types) it requires
+  `site_area` ≤120, `size_m2` 1–1,000,000, `floors` 0–100, `plans` (No drawings yet, Drawings ready, Drawings and
+  building permit) and takes `site_visit_date` (today to 60 days ahead); budgets may use the project bands up to "Over
+  10,000,000 ETB" (refused at other types). Solar Energy requires `site_area`, `loads` (from a fixed list, at least
+  one), `monthly_bill`, `backup_hours` 1–24 and `roof`. Security Services requires `site_area`, `site_kind`, `guards`
+  1–200 and `shifts` (Day, Night, Day and night (24 h)).
+- Machines (`room_types` with `kind: 'equipment'`, flag `equipment_hire` with `rentals_by_day`) take the rental options
+  of vehicles (`driver_price_per_day` is the operator price per day, `self_drive` means hire without an operator) and
+  `min_days` 1–90 and `delivery_offered`; **422** on other kinds. `GET /api/businesses/:businessId/rooms?kind=equipment` lists
+  them. `POST /api/direct-orders/bookings` on a machine takes `with_operator` (alias of `with_driver`),
+  `deliver_to_site` and `site_location` ≤200 (required when delivering; refused when not offered); **422** below the
+  shortest hire. The operator price is added per day; the deposit is shown, not charged.
+- `POST /api/direct-orders/unit-enquiry` (flag `unit_enquiries`, guest) `{ showroom_id, unit, kind:
+  'question'|'visit', message? ≤1000 (required for a question), preferred_date (visit: today to 60 days ahead),
+  buyer_* }`: only for a unit listed in the site's `properties` section. A `product_type: 'enquiry'` order with no
+  price; nothing is paid or reserved; it closes after 14 days; `set-price` answers **409**.
+- Account deletion clears `job_details` on the person's orders.
+
 ### Gift cards and packages (Beauty & Personal Care audit 2026-11-28, flag `gift_cards`)
 Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftCards.ts`):
 - `GET /gift-offers`: public, active offers (`kind` `gift_card` with `value`, or `package` with `visits` and an optional
