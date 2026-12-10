@@ -44,8 +44,10 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     // ?kind=room | vehicle | equipment (rentals by day, Hospitality F-005; machines, Construction F-008); none = all.
     const kind = req.query.kind === 'room' || req.query.kind === 'vehicle' || req.query.kind === 'equipment' ? req.query.kind : null;
     const { rows } = await pool.query(
-      `SELECT ${ROOM_COLUMNS} FROM room_types WHERE business_id = $1 ${owner ? '' : 'AND active'} AND ($2::text IS NULL OR kind = $2) ORDER BY sort_order, created_at`,
-      [businessId, kind],
+      `SELECT ${ROOM_COLUMNS} FROM room_types WHERE business_id = $1 ${owner ? '' : 'AND active'} AND ($2::text IS NULL OR kind = $2)
+          AND ($3::boolean OR kind <> 'equipment') ORDER BY sort_order, created_at`,
+      // Visitors do not see machines while equipment hire is off (they could not book them) (seventh review).
+      [businessId, kind, owner || await isEnabled('equipment_hire', req.user?.id ?? null)],
     );
     res.json({ rooms: rows.map(publicRoom) });
   } catch (err) {
@@ -109,7 +111,9 @@ router.put('/:roomId', requireAuth, async (req: Request, res: Response) => {
     const { rows: [current] } = await pool.query('SELECT kind, self_drive, driver_price_per_day FROM room_types WHERE id = $1 AND business_id = $2', [req.params.roomId, req.params.businessId]);
     if (!current) { apiError.notFound(res, 'Room not found'); return; }
     if (!(await withRentalOptions(req, res, fields, isRental(current.kind), current))) return;
-    if (!(await withEquipment(req, res, fields, current.kind === 'equipment'))) return;
+    // With equipment hire off an owner can still hide or reorder a machine (seventh review).
+    const onlyHiding = Object.keys(fields).every((k) => k === 'active' || k === 'sort_order');
+    if (!(await withEquipment(req, res, fields, current.kind === 'equipment' && !onlyHiding))) return;
     const keys = Object.keys(fields);
     if (!keys.length) { apiError.validationError(res, 'Nothing to change'); return; }
     const { rows } = await pool.query(

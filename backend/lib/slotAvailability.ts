@@ -27,6 +27,7 @@
 import pool from '../db/pool';
 import { HOLDS_ROOMS_SQL } from './roomAvailability';
 import { TRIP_TYPES } from './transport';
+import { isEnabled } from './featureFlags';
 
 type Queryable = { query: typeof pool.query };
 
@@ -109,7 +110,8 @@ export async function freeSlots(db: Queryable, service: ServiceRow, date: string
   );
   const { rows: biz } = await db.query<{ appointment_parallel: number; business_type: string | null }>('SELECT appointment_parallel, business_type FROM businesses WHERE id=$1', [service.business_id]);
   const parallel = Math.max(1, Number(biz[0]?.appointment_parallel ?? 1));
-  const vehicles = service.capacity === 1 && TRIP_TYPES.has(biz[0]?.business_type ?? '');
+  // Rides: several cars at once, only while the Transport details are on (seventh review); off, one booking per time as before.
+  const vehicles = service.capacity === 1 && TRIP_TYPES.has(biz[0]?.business_type ?? '') && await isEnabled('transport_details', null);
   const duration = service.duration_minutes * 60_000;
   const occupied = (service.duration_minutes + service.buffer_minutes) * 60_000;
   // Places shared by many (tables, classes) start every 30 minutes at most, like restaurant bookings (Food audit F-005);

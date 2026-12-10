@@ -11,6 +11,17 @@ export const DECIMAL_UNITS: ReadonlySet<string> = new Set(['kg', 'quintal', 'ton
 export const MAX_REPEAT_WEEKS = 12;
 export const ORDER_DAY_AHEAD = 60;
 export const PREORDER_DAYS_AHEAD = 365;
+export const MAX_AMOUNT = 100_000;
+
+/** At most `places` decimals, with the server's tolerance: 1.1 × 100 is 110.00000000000001 in floating point. */
+export const maxDecimals = (n: number, places: number) => {
+  const f = 10 ** places;
+  return Number.isFinite(n) && Math.abs(Math.round(n * f) - n * f) < 1e-6;
+};
+
+/** Which farm selling options are switched on (flags farm_units, repeat_orders, export_lots); the server ignores the others. */
+export interface FarmFlags { units: boolean; repeats: boolean; lots: boolean }
+export const ALL_FARM_FLAGS: FarmFlags = { units: true, repeats: true, lots: true };
 
 export const EXPORT_TYPES: ReadonlySet<string> = new Set(['Coffee Farm', 'Flower Export', 'Spice Farm', 'Oilseed Farming', 'Cooperative']);
 export const EXPORT_UNITS = ['kg', 'bag (60 kg)', 'tonne', 'container', 'box', 'stem'] as const;
@@ -139,7 +150,7 @@ export const vetVisitBody = (v: VetVisit): Record<string, unknown> => ({
  */
 export interface FieldFacts { crop: string; hectares: string; area: string }
 export const NO_FIELD: FieldFacts = { crop: '', hectares: '', area: '' };
-const hectaresOk = (h: string) => h.trim() === '' || (Number(h) > 0 && Number(h) <= 100_000 && Math.round(Number(h) * 100) === Number(h) * 100);
+const hectaresOk = (h: string) => h.trim() === '' || (Number(h) > 0 && Number(h) <= 100_000 && maxDecimals(Number(h), 2));
 export const fieldReady = (f: FieldFacts, need: 'visit' | 'work') =>
   hectaresOk(f.hectares) && (need === 'visit' ? !!f.crop.trim() : Number(f.hectares) > 0 && !!f.area.trim());
 export const fieldBody = (f: FieldFacts): Record<string, unknown> => ({
@@ -151,7 +162,9 @@ export const fieldBody = (f: FieldFacts): Record<string, unknown> => ({
 /** An export quote (F-006): the lot, how much, where it goes, on which terms. */
 export interface ExportQuote { lot: string; amount: string; unit: string; country: string; port: string; incoterm: string }
 export const NO_EXPORT: ExportQuote = { lot: '', amount: '', unit: 'bag (60 kg)', country: '', port: '', incoterm: '' };
-export const exportReady = (e: ExportQuote) => Number(e.amount) > 0 && !!e.unit && !!e.country.trim();
+/** An export quantity: 0.01 to 1,000,000 with at most 2 decimals, as the server accepts. */
+export const exportAmountOk = (v: string) => { const n = Number(v); return n >= 0.01 && n <= 1_000_000 && maxDecimals(n, 2); };
+export const exportReady = (e: ExportQuote) => exportAmountOk(e.amount) && !!e.unit && !!e.country.trim();
 export const exportBody = (e: ExportQuote): Record<string, unknown> => ({
   amount: Number(e.amount), unit: e.unit, destination_country: e.country.trim(),
   ...(e.lot.trim() ? { lot: e.lot.trim() } : {}),
@@ -159,8 +172,11 @@ export const exportBody = (e: ExportQuote): Record<string, unknown> => ({
   ...(e.incoterm ? { incoterm: e.incoterm } : {}),
 });
 
-/** Whether stored order details came from a farm form (FarmLines shows them, not JobLines). */
-const FARM_KEYS = ['animal', 'crop', 'hectares', 'destination_country', 'repeat_every', 'order_day', 'order_method', 'unit', 'animal_for_sale', 'product', 'lot_request', 'preorder_from'];
+/**
+ * Whether stored order details came from a farm form (FarmLines shows them, not JobLines).
+ * Not `unit` alone: a property enquiry stores the flat as `unit` (seventh review, 2026-12-10).
+ */
+const FARM_KEYS = ['animal', 'crop', 'hectares', 'destination_country', 'repeat_every', 'order_day', 'order_method', 'amount', 'animal_for_sale', 'product', 'lot_request', 'preorder_from'];
 export const isFarmDetails = (d: unknown): boolean =>
   !!d && typeof d === 'object' && FARM_KEYS.some((k) => (d as Record<string, unknown>)[k] !== undefined && (d as Record<string, unknown>)[k] !== null);
 

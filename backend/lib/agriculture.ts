@@ -16,6 +16,7 @@
  * test in backend/__tests__/agriculture.test.ts).
  */
 import type { JobDetails } from './construction';
+import { parseDay } from './roomAvailability';
 
 export const UNITS = ['kg', 'quintal', 'tonne', 'litre', 'tray', 'dozen', 'piece', 'head', 'bag', 'box', 'bunch', 'crate', 'stem'] as const;
 export type Unit = typeof UNITS[number];
@@ -45,7 +46,6 @@ type Body = Record<string, unknown>;
 type Result = { details: JobDetails } | { error: string };
 
 const addisDay = (plus = 0) => new Date(Date.now() + 3 * 3_600_000 + plus * 86_400_000).toISOString().slice(0, 10);
-const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 function str(v: unknown, max: number): string | null | undefined {
   if (v === undefined || v === null || v === '') return null;
   if (typeof v !== 'string') return undefined;
@@ -90,7 +90,7 @@ export function itemRules(item: Record<string, unknown>): ItemRules {
   const unit = (UNITS as readonly unknown[]).includes(item.unit) ? item.unit as Unit : null;
   const min = Number(item.minOrder);
   const availability = (AVAILABILITY as readonly unknown[]).includes(item.availability) ? item.availability as ItemRules['availability'] : 'now';
-  const from = typeof item.availableFrom === 'string' && DAY_RE.test(item.availableFrom) ? item.availableFrom : null;
+  const from = parseDay(item.availableFrom);
   return {
     unit,
     minOrder: unit && Number.isFinite(min) && min > 0 ? min : null,
@@ -139,7 +139,7 @@ export function requestTerms(body: Body, rules: ItemRules, opts: { units: boolea
   const details: JobDetails = {};
   // A pick-up or delivery day; a pre-order is for its date or later.
   const day = body.order_day === undefined || body.order_day === null || body.order_day === '' ? null
-    : typeof body.order_day === 'string' && DAY_RE.test(body.order_day) ? body.order_day : undefined;
+    : parseDay(body.order_day) ?? undefined; // a real date: not 2026-12-99 (seventh review)
   const preorder = opts.units && rules.availability === 'preorder' && rules.availableFrom && rules.availableFrom > addisDay(0) ? rules.availableFrom : null;
   if (day === undefined) return { status: 422, error: 'Choose a valid day' };
   if (day) {
@@ -149,7 +149,6 @@ export function requestTerms(body: Body, rules: ItemRules, opts: { units: boolea
       return { status: 422, error: preorder ? `This is a pre-order: choose a day from ${preorder}` : `Choose a day from today up to ${ORDER_DAY_AHEAD} days ahead` };
     }
   }
-  if (opts.units && day) details.order_day = day;
   if (preorder) details.preorder_from = preorder;
   const how = pick(body.order_method, ['pickup', 'delivery'] as const);
   if (how === undefined) return { status: 422, error: 'Choose pick-up or delivery' };
@@ -169,6 +168,8 @@ export function requestTerms(body: Body, rules: ItemRules, opts: { units: boolea
     details.repeat_weeks = weeks;
     details.deliveries = deliveries;
   }
+  // The day is kept with the selling options, and always as the first day of a repeat.
+  if (day && (opts.units || deliveries)) details.order_day = day;
   if (unit) details.unit = unit;
   if (amount !== null) details.amount = amount;
   return { quantity, amount, unit, deliveries, details: Object.keys(details).length ? details : null };

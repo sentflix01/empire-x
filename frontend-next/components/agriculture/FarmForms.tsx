@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
-import { EXPORT_UNITS, INCOTERMS, addisDay } from '@/lib/agriculture';
+import { EXPORT_UNITS, INCOTERMS, addisDay, exportAmountOk } from '@/lib/agriculture';
 
 const phoneOk = (v: string) => /^\+?[0-9\s-]{7,20}$/.test(v.trim());
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
@@ -111,7 +111,7 @@ export function LotRequestForm({ lot, kind, showroomId, preview = false }: { lot
   const [token, setToken] = useState('');
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
   const amount = Number(form.amount);
-  const ok = !!form.name.trim() && phoneOk(form.phone) && emailOk(form.email) && amount > 0 && !!form.country.trim();
+  const ok = !!form.name.trim() && phoneOk(form.phone) && emailOk(form.email) && exportAmountOk(form.amount) && !!form.country.trim();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -277,8 +277,11 @@ function RepeaterField({ field, value, onChange }: any) {
               const subs = field.itemFields.filter((f: any) => f.group === g.key);
               if (!subs.length || !groupOn[g.key]) return null;
               const filled = subs.some((f: any) => item[f.key] !== undefined && item[f.key] !== "" && item[f.key] !== false);
+              // Open on first show when something is filled; after that the owner opens and closes it
+              // (a controlled `open` snapped shut when the last field was cleared).
+              const initOpen = (el: HTMLDetailsElement | null) => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.open = filled; } };
               return (
-                <details key={g.key} open={filled} data-testid={`item-group-${g.key}`} className="rounded-lg border border-border/50 bg-card/60 px-2.5 py-1.5">
+                <details key={g.key} ref={initOpen} data-testid={`item-group-${g.key}`} className="rounded-lg border border-border/50 bg-card/60 px-2.5 py-1.5">
                   <summary className="min-h-9 cursor-pointer py-1.5 text-xs font-semibold text-foreground">
                     {g.title} <span className="font-normal text-muted-foreground">· {g.hint}</span>
                   </summary>

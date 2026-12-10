@@ -18,7 +18,7 @@ vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: () => true }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 
 import '@/lib/i18n';
-import { addisDay, farmLines, itemRules } from '@/lib/agriculture';
+import { addisDay, farmLines, fieldReady, itemRules } from '@/lib/agriculture';
 import { farmNoBuy, sectionItemBuyPayload } from '@/lib/sectionItemPurchase';
 import AppointmentSheet from '@/components/appointments/AppointmentSheet';
 import QuoteRequestForm from '@/components/professional/QuoteRequestForm';
@@ -72,9 +72,26 @@ describe('ordering by a unit (F-002 to F-005)', () => {
     fireEvent.click(screen.getByLabelText('Delivery'));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     contact();
+    // Delivery needs an address (seventh review).
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Delivery address'), { target: { value: 'Bole, near Edna Mall' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
-    await waitFor(() => expect(http.post).toHaveBeenCalledWith('/api/direct-orders/requests', expect.objectContaining({ item_title: 'White teff', amount: 2.5, order_method: 'delivery' })));
+    await waitFor(() => expect(http.post).toHaveBeenCalledWith('/api/direct-orders/requests', expect.objectContaining({ item_title: 'White teff', amount: 2.5, order_method: 'delivery', delivery_address: 'Bole, near Edna Mall' })));
     expect(http.post.mock.calls[0][1].quantity).toBeUndefined();
+  });
+
+  it('takes amounts like 1.1 kg that floating point gets wrong; refuses over 100,000 and days out of range', async () => {
+    open({ unit: 'kg' });
+    for (const v of ['1.1', '2.55', '4.35']) {
+      fireEvent.change(await screen.findByLabelText('How many kg'), { target: { value: v } });
+      expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
+    }
+    fireEvent.change(screen.getByLabelText('How many kg'), { target: { value: '100001' } });
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('How many kg'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Day (optional)'), { target: { value: addisDay(90) } });
+    expect(screen.getByText(/Choose a day from/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
   });
 
   it('a whole unit refuses part amounts', async () => {
@@ -257,6 +274,27 @@ describe('export and field-work quotes (F-006, F-010)', () => {
     fireEvent.change(screen.getByLabelText('Where: area, kebele or woreda'), { target: { value: 'Bishoftu' } });
     fireEvent.click(send);
     await waitFor(() => expect(http.post).toHaveBeenCalledWith('/api/direct-orders/quote-request', expect.objectContaining({ hectares: 4, area: 'Bishoftu' })));
+  });
+});
+
+describe('seventh review (2026-12-10)', () => {
+  it('no Buy for ask-first, sold-out and lots even when linked to a product; with the flags off they sell as before', () => {
+    const PRODUCT = '11111111-1111-4111-8111-111111111111';
+    expect(sectionItemBuyPayload({ name: 'Herbicide 1 L', price: '900 ETB', askFirst: true, product_id: PRODUCT })).toBeNull();
+    expect(sectionItemBuyPayload({ name: 'Lot 7', price: '900 ETB', exportLot: true, product_id: PRODUCT })).toBeNull();
+    const off = { units: false, repeats: false, lots: false };
+    expect(sectionItemBuyPayload({ name: 'Herbicide 1 L', price: '900 ETB', askFirst: true }, 'Item', off)).toMatchObject({ title: 'Herbicide 1 L' });
+    expect(sectionItemBuyPayload({ name: 'Milk', price: '85 ETB', unit: 'litre', repeatable: true }, 'Item', off)?.farm).toBeUndefined();
+    expect(sectionItemBuyPayload({ name: 'Milk', price: '85 ETB', unit: 'litre', repeatable: true }, 'Item', { units: true, repeats: false, lots: true })?.farm).toEqual(
+      expect.not.objectContaining({ repeatable: true }));
+  });
+  it('a property enquiry still shows its details in Orders', () => {
+    render(<JobLines details={{ enquiry: 'visit', unit: 'Block B 3-bed' }} />);
+    expect(screen.getByText('Wants a site visit to Block B 3-bed')).toBeInTheDocument();
+  });
+  it('hectares like 1.1 are accepted', () => {
+    expect(fieldReady({ crop: 'Wheat', hectares: '1.1', area: '' }, 'visit')).toBe(true);
+    expect(fieldReady({ crop: 'Wheat', hectares: '1.111', area: '' }, 'visit')).toBe(false);
   });
 });
 

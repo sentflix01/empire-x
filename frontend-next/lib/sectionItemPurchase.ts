@@ -9,9 +9,11 @@
  * Agriculture & Farming audit F-002 to F-006, F-009: an item sold by a unit
  * carries its selling options (`farm`) into the request dialog; an item that is
  * sold out, asks first or is an export lot has no Buy button (the card offers
- * a question, a sample or an offer instead). The server applies the same rules.
+ * a question, a sample or an offer instead), even when it is linked to a
+ * catalogue product. Each rule applies only while its flag is on, as on the
+ * server; with a flag off the item is ordered as before.
  */
-import { itemRules, type FarmItem } from "./agriculture";
+import { ALL_FARM_FLAGS, itemRules, type FarmFlags, type FarmItem } from "./agriculture";
 
 export interface SectionItem extends FarmItem {
   name?: string;
@@ -38,9 +40,12 @@ export interface BuyPayload {
 }
 
 /** Why a website item has no Buy button, if it is one of the farm cases. */
-export function farmNoBuy(item: FarmItem): 'soldout' | 'askFirst' | 'exportLot' | null {
+export function farmNoBuy(item: FarmItem, flags: FarmFlags = ALL_FARM_FLAGS): 'soldout' | 'askFirst' | 'exportLot' | null {
   const r = itemRules(item);
-  return r.exportLot ? 'exportLot' : r.askFirst ? 'askFirst' : r.availability === 'soldout' ? 'soldout' : null;
+  if (flags.lots && r.exportLot) return 'exportLot';
+  if (flags.units && r.askFirst) return 'askFirst';
+  if (flags.units && r.availability === 'soldout') return 'soldout';
+  return null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -49,20 +54,23 @@ export function isGetQuote(item: SectionItem): boolean {
   return item.price === 'Get Quote' || (!item.price && item.cta === 'Get Quote');
 }
 
-export function sectionItemBuyPayload(item: SectionItem, fallbackTitle = 'Item'): BuyPayload | null {
+export function sectionItemBuyPayload(item: SectionItem, fallbackTitle = 'Item', flags: FarmFlags = ALL_FARM_FLAGS): BuyPayload | null {
   const title = item.name || item.title || fallbackTitle;
   const description = item.desc || item.description;
   const priceText = item.price === undefined || item.price === null ? '' : String(item.price).trim();
   const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
+  // Sold out, "Ask before buying" and export lots have no Buy, also when linked to a product (review 2026-12-10).
+  if (farmNoBuy(item, flags)) return null;
   if (typeof item.product_id === 'string' && UUID.test(item.product_id)) {
     return { id: item.product_id, title, description, price, currency: 'ETB' };
   }
   // A price without a number ("Free", "Included") is information, not something to order (audit 2026-11-14).
   if (!priceText || isGetQuote(item) || !/\d/.test(priceText)) return null;
-  if (farmNoBuy(item)) return null;
   const r = itemRules(item);
-  const farm: FarmItem | undefined = r.unit || r.repeatable || r.availability !== 'now'
-    ? { unit: item.unit, minOrder: item.minOrder, availability: item.availability, availableFrom: item.availableFrom, repeatable: item.repeatable }
+  const sell = flags.units && (!!r.unit || r.availability !== 'now');
+  const repeat = flags.repeats && r.repeatable;
+  const farm: FarmItem | undefined = sell || repeat
+    ? { ...(sell ? { unit: item.unit, minOrder: item.minOrder, availability: item.availability, availableFrom: item.availableFrom } : {}), ...(repeat ? { repeatable: true } : {}) }
     : undefined;
   return { title, description, price, currency: 'ETB', listed_price: priceText, ...(farm ? { farm } : {}) };
 }
@@ -72,8 +80,8 @@ export function sectionItemBuyPayload(item: SectionItem, fallbackTitle = 'Item')
  * keeps the period the card shows ("3,000 ETB/month"), so the owner prices
  * the package the visitor saw.
  */
-export function planBuyPayload(plan: SectionItem & { period?: string }): BuyPayload | null {
-  const buy = sectionItemBuyPayload(plan, 'Plan');
+export function planBuyPayload(plan: SectionItem & { period?: string }, flags: FarmFlags = ALL_FARM_FLAGS): BuyPayload | null {
+  const buy = sectionItemBuyPayload(plan, 'Plan', flags);
   const period = typeof plan.period === 'string' ? plan.period.trim() : '';
   if (!buy?.listed_price || !period) return buy;
   return { ...buy, listed_price: period.startsWith('/') ? `${buy.listed_price}${period}` : `${buy.listed_price} ${period}` };

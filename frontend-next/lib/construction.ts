@@ -69,8 +69,10 @@ export const NO_JOB: Job = { siteArea: '', size: '', floors: '', plans: '', site
 export type JobMode = 'project' | 'solar' | 'guards';
 export function jobReady(j: Job, mode: JobMode): boolean {
   if (!j.siteArea.trim()) return false;
-  if (mode === 'project') return !j.siteVisit || !!j.siteVisitDate;
-  if (mode === 'solar') return j.loads.length > 0;
+  // Optional numbers must be whole and in the server's range, or the request is refused after the contact step.
+  const whole = (v: string, min: number, max: number) => v.trim() === '' || (Number.isInteger(Number(v)) && Number(v) >= min && Number(v) <= max);
+  if (mode === 'project') return whole(j.size, 1, 1_000_000) && whole(j.floors, 0, 100) && (!j.siteVisit || !!j.siteVisitDate);
+  if (mode === 'solar') return j.loads.length > 0 && whole(j.bill, 0, 10_000_000) && whole(j.hours, 1, 24);
   return !!j.siteKind && Number(j.guards) >= 1 && !!j.shifts;
 }
 export function jobBody(j: Job, mode: JobMode): Record<string, unknown> {

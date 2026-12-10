@@ -33,7 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { DECIMAL_UNITS, MAX_REPEAT_WEEKS, ORDER_DAY_AHEAD, PREORDER_DAYS_AHEAD, addisDay, amountText, availabilityText, itemRules, unitName, type FarmItem } from "@/lib/agriculture";
+import { DECIMAL_UNITS, MAX_AMOUNT, MAX_REPEAT_WEEKS, maxDecimals, ORDER_DAY_AHEAD, PREORDER_DAYS_AHEAD, addisDay, amountText, availabilityText, itemRules, unitName, type FarmItem } from "@/lib/agriculture";
 
 interface PurchaseModalProps {
   item: {
@@ -147,8 +147,9 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const [amountInput, setAmountInput] = useState(String(farm?.minOrder ?? Math.max(1, Math.floor(initialQuantity ?? 1))));
   const amountValue = Number(amountInput);
   const amountError = !unit ? ''
-    : !(amountValue > 0) || (!decimals && !Number.isInteger(amountValue)) || Math.round(amountValue * 100) !== amountValue * 100
+    : !(amountValue > 0) || (!decimals && !Number.isInteger(amountValue)) || !maxDecimals(amountValue, 2)
       ? (decimals ? `Enter how many ${unitName(unit, 2)} (up to 2 decimals)` : `Enter a whole number of ${unitName(unit, 2)}`)
+      : amountValue > MAX_AMOUNT ? `Up to ${amountText(MAX_AMOUNT, unit)} in one order`
       : farm?.minOrder && amountValue < farm.minOrder ? `The minimum order is ${amountText(farm.minOrder, unit)}` : '';
   const preorderFrom = farm?.availability === 'preorder' && farm.availableFrom && farm.availableFrom > addisDay(0) ? farm.availableFrom : null;
   const [orderDay, setOrderDay] = useState('');
@@ -157,7 +158,11 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const [repeatEvery, setRepeatEvery] = useState<'day' | 'week'>('week');
   const [repeatWeeks, setRepeatWeeks] = useState(4);
   const deliveries = repeatOn ? (repeatEvery === 'day' ? repeatWeeks * 7 : repeatWeeks) : 1;
-  const farmReady = !farm || (!amountError && (!repeatOn || !!orderDay));
+  // The day must be in the range the date picker offers; a typed date outside it is refused by the server.
+  const dayMin = preorderFrom ?? addisDay(0);
+  const dayMax = addisDay(preorderFrom ? PREORDER_DAYS_AHEAD : ORDER_DAY_AHEAD);
+  const dayError = orderDay && (orderDay < dayMin || orderDay > dayMax) ? `Choose a day from ${dayMin} to ${dayMax}` : '';
+  const farmReady = !farm || (!amountError && !dayError && (!repeatOn || !!orderDay));
 
   const router = useRouter();
   const pathname = usePathname();
@@ -251,7 +256,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   // eslint-disable-next-line react-hooks/exhaustive-deps -- lines/delivery are derived from the listed values
   }, [JSON.stringify(lines), couponCode, delivery?.method, delivery?.zoneId, loadingDetails, accounts.length, choicesReady, isProduct, isRequest, isCart]);
   const shownTotal = quote?.total ?? total;
-  const addressNeeded = delivery?.method === 'delivery';
+  const addressNeeded = delivery?.method === 'delivery' || (!!farm && orderMethod === 'delivery');
   const contactValid = !!contact.name.trim()
     && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim())
     && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim())
@@ -444,9 +449,10 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
                     </fieldset>
                     <div className="flex items-center justify-between gap-3">
                       <Label htmlFor="farm-day">{repeatOn ? 'First day' : preorderFrom ? 'Day (from the pre-order date)' : 'Day (optional)'}</Label>
-                      <Input id="farm-day" type="date" value={orderDay} min={preorderFrom ?? addisDay(0)} max={addisDay(preorderFrom ? PREORDER_DAYS_AHEAD : ORDER_DAY_AHEAD)}
-                        onChange={(e) => setOrderDay(e.target.value)} required={repeatOn} className="w-44 h-10" />
+                      <Input id="farm-day" type="date" value={orderDay} min={dayMin} max={dayMax}
+                        onChange={(e) => setOrderDay(e.target.value)} required={repeatOn} aria-invalid={!!dayError} aria-describedby={dayError ? 'farm-day-error' : undefined} className="w-44 h-10" />
                     </div>
+                    {dayError && <p id="farm-day-error" role="alert" className="text-xs text-destructive">{dayError}</p>}
                     {farm.repeatable && (
                       <fieldset className="space-y-2 rounded-xl border border-border/50 p-3" data-testid="farm-repeat">
                         <legend className="sr-only">Repeat</legend>

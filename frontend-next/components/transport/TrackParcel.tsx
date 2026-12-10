@@ -19,7 +19,7 @@ import { REF_RE, TRACKING_STEPS, normaliseRef, prettyRef } from '@/lib/transport
 export interface Tracking {
   ref: string; status: string; label: string; updated_at: string;
   events: Array<{ status: string; label: string; at?: string }>;
-  business: { name: string; phone: string | null };
+  business: { name: string | null; phone: string | null };
 }
 
 const when = (at?: string) => (at ? new Date(at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
@@ -35,7 +35,7 @@ export function TrackForm({ initial = '', compact = false }: { initial?: string;
       onSubmit={(e) => { e.preventDefault(); if (ok) router.push(`/track/${clean}`); }}>
       <Label htmlFor="track-ref" className={compact ? 'sr-only' : ''}>Tracking number</Label>
       <Input id="track-ref" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={14} autoCapitalize="characters" autoComplete="off"
-        placeholder="ABCDE FGHJK" aria-describedby="track-ref-hint" className="h-11 font-mono uppercase" />
+        placeholder="ABCDE FGHJK" aria-describedby={compact ? undefined : 'track-ref-hint'} aria-invalid={clean.length >= 10 && !ok} className="h-11 font-mono uppercase" />
       {!compact && <p id="track-ref-hint" className="text-xs text-muted-foreground">The 10-letter number the business gave you.</p>}
       <Button type="submit" disabled={!ok} className="rounded-full h-11">Track</Button>
     </form>
@@ -66,7 +66,7 @@ export default function TrackParcel({ refParam }: { refParam: string }) {
       ) : t ? (
         <section className="space-y-4" data-testid="tracking-result" aria-live="polite">
           <div className="rounded-2xl border border-border/50 bg-card p-4">
-            <p className="text-sm text-muted-foreground">Number <span className="font-mono">{prettyRef(t.ref)}</span> · {t.business.name}</p>
+            <p className="text-sm text-muted-foreground">Number <span className="font-mono">{prettyRef(t.ref)}</span>{t.business.name ? ` · ${t.business.name}` : ''}</p>
             <p className="mt-1 text-xl font-semibold" data-testid="tracking-status">{t.label}</p>
           </div>
           <ol className="space-y-3">
@@ -88,7 +88,7 @@ export default function TrackParcel({ refParam }: { refParam: string }) {
           </ol>
           {t.business.phone && (
             <a href={`tel:${t.business.phone.replace(/[^+\d]/g, '')}`} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-secondary">
-              <Phone className="w-4 h-4" aria-hidden="true" /> Call {t.business.name}
+              <Phone className="w-4 h-4" aria-hidden="true" /> Call {t.business.name ?? 'the business'}
             </a>
           )}
           <p className="text-xs text-muted-foreground">The business updates this page by hand. For an exact time, call them.</p>

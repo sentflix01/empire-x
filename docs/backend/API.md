@@ -471,7 +471,9 @@ not a catalogue product (a service, package or best seller typed into a website 
   "delivery_address": "optional", "notes": "optional" }
 ```
 The item must appear (by name, case-insensitive) in that seller's published site, Business
-profile or profile business sections; otherwise **404**. **201:** `{ order, access_token,
+profile or profile business sections; otherwise **404**. Cars, flats and animals for sale
+(`vehicles_for_sale`, `properties`, `animals` sections) are enquiry-only and never match (seventh review,
+2026-12-10). **201:** `{ order, access_token,
 order_url, business, payment_accounts }` with `status: "requested"`, no price, and
 `listed_price_text` (the price shown on the website). The private link is emailed. A request
 without an answer expires after 7 days. **422:** invalid contact details, or requesting from
@@ -480,7 +482,8 @@ your own business.
 ### POST /api/direct-orders/:id/set-price `{ "unit_price": 150 }`
 Seller or admin only. Confirms a `requested` order at that unit price (total = price ×
 quantity), moves it to `awaiting_payment` with a new 7-day payment window, and tells the buyer.
-**409 `NO_PAYMENT_ACCOUNTS`:** add a payment account first. **409:** not a request.
+**409 `NO_PAYMENT_ACCOUNTS`:** add a payment account first. **409:** not a request. **422:** the total
+(price × amount × nights × deliveries) would pass 9,999,999,999.99 ETB.
 
 ### POST /api/direct-orders/:id/decline-request
 Seller or admin only. Moves a `requested` order to `cancelled` and tells the buyer.
@@ -712,10 +715,12 @@ Builder A; `backend/lib/transport.ts`, `backend/routes/directOrders.ts`, `backen
 - `GET|POST /api/businesses/:businessId/deliveries`, `PUT|DELETE /api/businesses/:businessId/deliveries/:deliveryId`
   (owner or admin, flag `parcel_tracking`): `{ label? ≤120, order_id? }` creates a delivery with a 10-character
   reference number (no 0, O, 1 or I) at status `booked`; `{ status: booked|picked_up|on_the_way|delivered, label? }`
-  moves it on and records the time. **409** `ALREADY_TRACKED` for an order that has a number; up to 2,000 open
+  moves it on and records the time. **409** `ALREADY_TRACKED` for an order that has a number, also for two taps at
+  once (unique index, migrate104); up to 2,000 open
   deliveries per business.
 - `GET /api/track/:ref` (public, 60 lookups per 15 minutes): the status, its label, the times of each step, the
-  business name and phone. Never the owner's label, the order, the sender or the receiver; no location. **404** for
+  business name and phone (the phone only when the owner made it public; no name or phone for a hidden or private
+  business). Never the owner's label, the order, the sender or the receiver; no location. **404** for
   an unknown number; **503** `FEATURE_OFF` when the flag is off. Pages `/track` and `/track/:ref` are `noindex`.
 - Account deletion clears `transport_details` on the person's orders.
 
@@ -723,7 +728,7 @@ Builder A; `backend/lib/transport.ts`, `backend/routes/directOrders.ts`, `backen
 Builder A; `backend/lib/construction.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessRooms.ts`,
 `backend/lib/roomTypes.ts`, migrate102:
 - `POST /api/direct-orders/appointments` (flag `job_details`): at a trade that comes to the customer (16 types, e.g.
-  Plumbing & Electrical, Cleaning Services, Pest Control) it requires `area` ≤120 and `job` ≤500 and takes `landmark`
+  Plumbing & Electrical, Cleaning Services, Landscaping) it requires `area` ≤120 and `job` ≤500 and takes `landmark`
   ≤200 and `urgent`; Cleaning Services also requires `place_kind` (Home, Office, Shop, Other) and `rooms` 1–50.
   **422** with a plain message when a field is wrong. Stored in `orders.job_details` (JSON, ≤4,000 bytes) and shown in
   Orders.

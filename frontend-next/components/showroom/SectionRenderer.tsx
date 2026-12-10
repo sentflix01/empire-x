@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BookmarkButton from "@/components/ui/BookmarkButton";
 import { isGetQuote, planBuyPayload, sectionItemBuyPayload, type SectionItem } from "@/lib/sectionItemPurchase";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import type { FarmFlags } from "@/lib/agriculture";
 
 /** Free-form section entries stored as JSON; only the fields shown here are read. */
 interface StepItem { name?: string; title?: string; desc?: string }
@@ -234,6 +236,8 @@ export default function SectionRenderer({
   const biz = (profile ?? {}) as Record<string, any>;
   // Tyres: filter a catalogue or item list by the size printed on the tyre (Transport & Logistics audit F-006).
   const [tyre, setTyre] = useState("");
+  // Farm selling rules apply only while their flags are on, as on the server (seventh review, 2026-12-10).
+  const farmFlags: FarmFlags = { units: useFeatureFlag('farm-units', true), repeats: useFeatureFlag('repeat-orders', true), lots: useFeatureFlag('export-lots', true) };
   // Retired types (owner-typed testimonials) never render: reviews come from the platform.
   if (RETIRED_SECTION_TYPES.has(String(s.type))) return null;
   if (!isOwner && !preview && OWNER_CONTENT_TYPES.has(String(s.type)) && !sectionHasOwnerContent(s)
@@ -442,7 +446,7 @@ export default function SectionRenderer({
             const itemName = String(item.name || item.title || "");
             const emergencyVet = EMERGENCY_VET_TYPES.has(String(biz.business_type ?? "")) && /\b(emergency|urgent|24\s*\/\s*7|24 ?h(ours)?)\b/i.test(itemName);
             const callPhone = callAll || emergencyVet || isEmergencyService(biz.business_type, itemName) ? sitePhone : "";
-            const buy = callPhone ? null : sectionItemBuyPayload(item, 'Service');
+            const buy = callPhone ? null : sectionItemBuyPayload(item, 'Service', farmFlags);
             return (
               <div key={i} className="p-4 rounded-xl border border-border/40 hover:border-border transition-colors hover:shadow-sm">
                 <h3 className="text-sm font-semibold">{item.name || item.title}</h3>
@@ -677,7 +681,7 @@ export default function SectionRenderer({
               {/* Unit, minimum, season, registration, export lot or "Ask before buying" (Agriculture & Farming audit F-002 to F-006, F-009). */}
               <FarmItemExtras item={it} name={String(it.name ?? '')} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />
               {(() => {
-                const buy = sectionItemBuyPayload(it, 'Item');
+                const buy = sectionItemBuyPayload(it, 'Item', farmFlags);
                 return buy && onBuy ? <div className="mt-2 flex justify-center"><CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} /></div> : null;
               })()}
             </div>
@@ -706,7 +710,7 @@ export default function SectionRenderer({
               )}
               {(() => {
                 // A package is chosen, not bought on the spot (Professional Services audit F-004).
-                const buy = planBuyPayload(p);
+                const buy = planBuyPayload(p, farmFlags);
                 return buy && onBuy ? <div className="mt-3 flex justify-center"><CardBuyButton themeColor={themeColor} label="Choose package" onClick={() => onBuy(buy)} /></div> : null;
               })()}
             </div>

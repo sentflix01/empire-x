@@ -13,6 +13,7 @@
  * and a landmark, not a full street address; no photos of the customer's home
  * are uploaded here.
  */
+import { parseDay } from './roomAvailability';
 
 /** Jobs at the customer's place: the area, a landmark and what needs doing on a booking (F-006). */
 export const HOME_VISIT_TYPES = new Set([
@@ -104,7 +105,7 @@ export function projectInput(body: Body): Result {
   const plans = pick(body.plans, PLAN_STATUSES);
   if (plans === undefined) return { error: 'Choose whether you have drawings or a permit from the list' };
   const visit = body.site_visit_date === undefined || body.site_visit_date === null || body.site_visit_date === '' ? null
-    : typeof body.site_visit_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.site_visit_date) ? body.site_visit_date : undefined;
+    : parseDay(body.site_visit_date) ?? undefined; // a real date: not 2026-12-45 (seventh review)
   if (visit === undefined || (visit && (visit < addisDay(0) || visit > addisDay(60)))) return { error: 'Choose a site visit day from today up to 60 days ahead' };
   return { details: { site_area: site, size_m2: size, floors, plans, site_visit_date: visit } };
 }

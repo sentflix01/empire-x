@@ -247,8 +247,12 @@ async function primaryBusinessOf(sellerId: string): Promise<string | null> {
  * seller's own website content: published sites, Business profiles and the
  * profile's business sections. Returns the price text shown to buyers, or
  * null when the seller never offered such an item (requests for made-up
- * items are refused).
+ * items are refused). Cars, flats and animals for sale are enquiry-only
+ * (Transport F-005, Construction F-005, Agriculture F-008): their sections are
+ * never searched, so they cannot become priced, payable requests (seventh
+ * review, 2026-12-10).
  */
+const ENQUIRY_ONLY_SECTIONS: ReadonlySet<string> = new Set(['vehicles_for_sale', 'properties', 'animals']);
 export async function findWebsiteItem(sellerId: string, title: string, scope: { showroomId?: string | null; businessId?: string | null }): Promise<{ priceText: string | null; item: Record<string, unknown> } | null> {
   const sources: unknown[] = [];
   const { rows: sites } = await pool.query<{ sections: unknown }>(
@@ -276,6 +280,7 @@ export async function findWebsiteItem(sellerId: string, title: string, scope: { 
     if (Array.isArray(node)) { node.forEach((child) => visit(child, depth + 1)); return; }
     if (typeof node !== 'object') return;
     const item = node as Record<string, unknown>;
+    if (typeof item.type === 'string' && ENQUIRY_ONLY_SECTIONS.has(item.type)) return;
     const name = typeof item.name === 'string' ? item.name : typeof item.title === 'string' ? item.title : null;
     if (name && name.trim().toLowerCase() === wanted && ('price' in item || 'cta' in item)) {
       found = { priceText: typeof item.price === 'string' || typeof item.price === 'number' ? String(item.price).slice(0, 60) : null, item };
@@ -2306,7 +2311,11 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
     void emailBuyer(order, `Price confirmed: ${String(order.product_title)}`,
       `<p>The seller confirmed your request for ${escapeHtml(order.product_title)} at <strong>${escapeHtml(total)}</strong>.</p>
        <p>Open the link we sent when you made the request to see how to pay, then tap "I've paid". Unpaid orders expire after ${PAYMENT_WINDOW_DAYS} days.</p>`);
-  } catch { apiError.serverError(res, 'Could not set the price'); }
+  } catch (err) {
+    // A price × amount × deliveries beyond the total column (about 10 billion ETB) is refused, not a 500 (seventh review).
+    if ((err as { code?: string }).code === '22003') { apiError.validationError(res, 'That price makes the total too large. Check the price for one unit.'); return; }
+    apiError.serverError(res, 'Could not set the price');
+  }
 });
 
 /** POST /:id/decline-request — the seller can't take this request. */
