@@ -105,7 +105,7 @@ const TRUST: Item[] = [
 function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string) => string; onDark?: boolean }) {
   return (
     // On desktop the phone is sized by the screen height (9:16), so the hero never grows past one screen.
-    <div className="mx-auto w-full max-w-[300px] lg:w-[calc(min(54svh,520px)*9/16+1.25rem)] lg:max-w-none">
+    <div className="mx-auto w-full max-w-[300px] lg:w-[calc(min(46svh,460px)*9/16+1.25rem)] lg:max-w-none">
       <div className={`rounded-[2.5rem] bg-inverse p-2.5 shadow-2xl shadow-black/30 ring-1 ${onDark ? 'shadow-black/40 ring-white/15' : 'ring-border dark:shadow-black/40 dark:ring-white/15'}`}>
         <PromoVideo
           clip={PROMO.landing}
@@ -119,6 +119,7 @@ function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string)
         <p className={`${EYEBROW} ${onDark ? 'text-white/75' : 'text-muted-foreground dark:text-white/75'}`}>{tr('watch', 'Watch')}</p>
         <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} meta={tr('guideLength', '3 min')} />
         <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="builder" meta={tr('builderLength', '2 min')} />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" meta={tr('storyLength', '41 s')} />
       </div>
     </div>
   );
