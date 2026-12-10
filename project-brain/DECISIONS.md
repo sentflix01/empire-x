@@ -1709,7 +1709,7 @@ items in the open list until confirmed.
   3. Docs are never removed. Every change updates the docs it affects in the same change, and regenerates generated references, so the docs match the code.
 - **Effect on earlier decisions:**
   - Business-confidential folders (2026-12-09): they stay in the repository; no removal step is carried out.
-  - Generated documentation (2026-12-09): the removal was already done in #336 (`c967a7e0`) before this rule. The files are recoverable from history. **Open for the owner:** restore them or not. The `docs-sync` workflow that regenerated them ran on GitHub Actions minutes, which is a cost, so restoring the pages and restoring the bot are separate choices.
+  - Generated documentation (2026-12-09): the removal was already done in #336 (`c967a7e0`) before this rule. **Owner, 10 Dec 2026: "restore the docs without the workflow".** `docs/log-report/` and `docs/Production/` are restored exactly as they were before `c967a7e0` (nothing had changed them since), with a dated status note at the top of each README. Not restored: `.github/workflows/docs-sync.yml` (it used paid GitHub Actions minutes) and its two generator scripts, so the pages are no longer regenerated. `scripts/check-md-links.mjs` and `scripts/docs-freshness.mjs` treat both folders as generated again (warnings only, not dated), as before. `docs/DOCS_FRESHNESS.md` stays a local report (`npm run docs:freshness`).
   - Merged working branches (`claude/*`) and the remote `docs-sync` branch are kept.
 - **How to reverse:** remove the three bullets dated 2026-12-10 from `AGENTS.md`.
 

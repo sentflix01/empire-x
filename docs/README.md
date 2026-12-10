@@ -2,7 +2,7 @@
 
 > This is the operating manual for Nodbusiness. Treat it as seriously as the source code.
 > Every important decision, system design, and operational procedure lives here.
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-10
 > **Live stack:** Render (backend) · Vercel (frontend) · Supabase (PostgreSQL + Storage) · Upstash Redis (optional) · Gmail SMTP email (Resend when configured) · Gemini AI (OpenAI or Anthropic selectable with `AI_PROVIDER`; backup via `AI_FALLBACK_PROVIDER`). Check `GET /health` → `services` for what is active; see [infrastructure/CURRENT_STATE.md](infrastructure/CURRENT_STATE.md).
 
 For a task-oriented index, document register, source precedence, glossary, and
@@ -32,9 +32,10 @@ The docs freshness report (`DOCS_FRESHNESS.md`) is no longer committed: run
 `npm run docs:freshness` from the repository root to write it locally. For a task-oriented index of every page, use
 [`project-brain/README.md`](../project-brain/README.md).
 
-| Folder | What it holds | Markdown pages (2026-12-05; `Production/` 2026-12-09) |
+| Folder | What it holds | Markdown pages (2026-12-05; `Production/` and `log-report/` 2026-12-10) |
 |---|---|---|
-| [`Production/`](Production/) | 142 hand-written module notes, frozen since 2026-12-09; the code wins (see its README) | 144 |
+| [`Production/`](Production/) | Module notes: about 142 hand-written, the rest generated placeholders. Restored 2026-12-10, no longer regenerated; the code wins (see its README) | 779 |
+| [`log-report/`](log-report/) | One generated page per commit up to 2026-11-24. Restored 2026-12-10, no longer generated; use `git log` for later history | 862 |
 | [`architecture/`](architecture/) | ADRs, C4, sequence diagrams, ERD, threat model, data flow | 10 |
 | [`backend/`](backend/) | API reference (generated), API conventions, database, security | 6 |
 | [`best-practice/`](best-practice/) | Engineering best-practice notes | 7 |

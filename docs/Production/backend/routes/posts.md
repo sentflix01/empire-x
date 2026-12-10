@@ -2,7 +2,7 @@
 
 ## 1. What is this?
 
-**Express API route module.** Hand-written note, frozen on 2026-12-09; the code and the API reference win.
+**Express API route module.** Auto-built endpoint table from backend/api-catalog.json (regenerate via `npm run docs:api`); narrative curated.
 
 ## 2. Why does it exist?
 
@@ -10,7 +10,30 @@ The social feed engine: smart ranked feed (recency + engagement + social boost) 
 
 ## 3. What does it do?
 
-Endpoints, auth and request shapes: see the generated [API reference](../../../backend/API_REFERENCE.md), section `posts` (CI keeps it current; this note no longer copies the table).
+
+### Endpoints (19)
+
+| Method | Path | Auth | Line |
+|---|---|---|---|
+| `GET` | `/api/posts/` | optional | 63 |
+| `GET` | `/api/posts/:id` | optional | 148 |
+| `POST` | `/api/posts/` | auth | 159 |
+| `PUT` | `/api/posts/:id` | auth | 226 |
+| `DELETE` | `/api/posts/:id` | auth | 260 |
+| `GET` | `/api/posts/:id/like` | optional | 281 |
+| `POST` | `/api/posts/:id/like` | auth | 289 |
+| `PUT` | `/api/posts/:id/reaction` | auth | 336 |
+| `DELETE` | `/api/posts/:id/reaction` | auth | 366 |
+| `GET` | `/api/posts/:id/reactions` | auth | 376 |
+| `POST` | `/api/posts/:id/hide` | auth | 396 |
+| `DELETE` | `/api/posts/:id/hide` | auth | 403 |
+| `PUT` | `/api/posts/:id/settings` | auth | 412 |
+| `GET` | `/api/posts/:id/comments` | optional | 451 |
+| `POST` | `/api/posts/:id/comments` | auth | 476 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId` | auth | 531 |
+| `PUT` | `/api/posts/:postId/comments/:commentId` | auth | 546 |
+| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | auth | 559 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | auth | 577 |
 
 ## 4. What does it touch?
 
