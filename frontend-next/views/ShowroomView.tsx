@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QRCodeSVG } from "qrcode.react";
-import SectionRenderer, { resolveCtaTarget, sitePhone, siteWhatsapp, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
+import SectionRenderer, { resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import NewsletterSignupsPanel from "@/components/showroom/NewsletterSignupsPanel";
 import WhatsAppFloat from "@/components/showroom/WhatsAppFloat";
 import { siteFontFamily } from "@/lib/siteFonts";
@@ -423,6 +423,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               onProductCategoryChange={setProductCategory}
               ctaTarget={ctaTarget}
               whatsappNumber={siteWhatsapp(sections)}
+              exportLots={siteExportLots(sections)}
               phoneNumber={sitePhone(sections)}
               isPrimaryProducts={i === productsIdx}
               showroomId={String(showroom.id)}
@@ -455,7 +456,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           <ProSheet title="Request a quote" subtitle={`${quoteItem.name} · ${showroom.title}`} onClose={() => setQuoteItem(null)}>
             {quoteItem.desc && <p className="text-xs text-muted-foreground bg-secondary/40 rounded-xl px-3 py-2">{quoteItem.desc}</p>}
             <QuoteRequestForm showroomId={String(showroom.id)} businessType={(showroom as { business_type?: string | null }).business_type ?? null}
-              initialService={quoteItem.name} idPrefix="quote-sheet" />
+              initialService={quoteItem.name} lots={siteExportLots(sections)} idPrefix="quote-sheet" />
           </ProSheet>
         )}
         {quoteItem && !quoteRequestsOn && (

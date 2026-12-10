@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-10 — Agriculture & Farming audit; units, repeat requests, export lots, animals, farm visits
+
+- Registered the Agriculture & Farming audit (`note/2026-12-10-agriculture-farming-audit/`) and its decision (DECISIONS 2026-12-10, Agriculture). This completes the review of all ten template categories.
+- Added the Agriculture guide topic to the compliance checklist and the builder-B plan (EUDR traceability, ECTA and ECX links, farm and herd management, input marketplaces, price feeds, e-vouchers, sensors) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-12-10 — Construction & Trade audit; project quotes, home visits, equipment hire, property enquiries
 
 - Registered the Construction & Trade audit (`note/2026-12-10-construction-trade-audit/`) and its decision (DECISIONS 2026-12-10, Construction).

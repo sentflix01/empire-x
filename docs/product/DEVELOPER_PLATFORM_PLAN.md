@@ -263,6 +263,29 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
 - **Open questions:** who holds client confidentiality duties for documents in a B system; retention periods for
   applications and quote details; e-signature validity under Ethiopian law.
 
+### Agriculture & Farming (review 2026-12-10, `note/2026-12-10-agriculture-farming-audit/`)
+
+- **What B would build:** EUDR traceability for coffee and other export crops (plot geolocation and polygons,
+  due-diligence statements, lot-to-plot links) and links to the Ethiopian Coffee and Tea Authority's traceability
+  system and the commodity exchange (ECX); export-licence and contract tools (offers, sample tracking, shipping
+  documents); farm management (fields, crop plans, inputs used, harvest records); herd and flock records (animal IDs,
+  vaccinations, milk and egg yields, breeding); input marketplaces with village agents and stock across shops; market
+  price feeds; e-voucher and mobile-money links for subsidised inputs; sensors and irrigation control; cold chain and
+  collection routes for milk and produce.
+- **Scopes (read):** `requests:read` (orders with amount, unit, day, method and deliveries; lot sample and offer
+  requests; animal and item enquiries), `appointments:read` (vet and field visits with their details). **Write:**
+  `requests:write` (price one unit or one delivery, confirm or decline; enquiries keep no price), `sections:write`
+  (items with unit, minimum, availability, lots, registration numbers and animals through the same validation).
+- **Webhooks:** `request.created` with amount, unit and repeat, `lot.requested` (sample or offer), `enquiry.created`
+  (animal question or viewing, "Ask before buying"), `appointment.created` with vet or field details.
+- **Limits:** the server's rules stay in force for apps (minimum order, sold out, "Ask before buying", export lots and
+  animals never paid through Buy); plot coordinates and farmers' locations are personal data (PDPP 1321/2024) and go
+  to a B system only for that purpose; a registration number shown by an app is the owner's statement, not a platform
+  check; the `agriculture` publish topic and warnings apply to sites an app publishes.
+- **Open questions:** who answers for EUDR due-diligence data passed through an app; whether a price feed may be shown
+  next to the owner's price; whether subsidised-input vouchers need a licence; how long herd and plot records are
+  kept.
+
 ### Construction & Trade (review 2026-12-10, `note/2026-12-10-construction-trade-audit/`)
 
 - **What B would build:** project management with a client portal (stages, photos of progress, variations, payment

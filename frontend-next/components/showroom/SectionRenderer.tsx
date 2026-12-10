@@ -128,6 +128,14 @@ export function siteWhatsapp(sections: Array<Record<string, any>>): string {
 }
 
 /** The phone typed in the site's Contact section ('' when none): published sites do not carry the profile's phone. */
+/** Names of the site's export lots, for the exporters' quote form (Agriculture audit F-006). */
+export function siteExportLots(sections: Array<Record<string, any>>): string[] {
+  const list = Array.isArray(sections) ? sections : [];
+  return list.flatMap((sec) => (Array.isArray(sec?.items) ? sec.items : []))
+    .filter((it: Record<string, any>) => it?.exportLot && String(it?.name ?? '').trim())
+    .map((it: Record<string, any>) => String(it.name).trim()).slice(0, 30);
+}
+
 export function sitePhone(sections: Array<Record<string, any>>): string {
   return String(sections.find((sec) => sec?.type === "contact")?.phone ?? "").trim();
 }
@@ -188,6 +196,8 @@ interface SectionRendererProps {
   whatsappNumber?: string;
   /** The site's phone (Contact section), for the hero's and roadside services' Call buttons. */
   phoneNumber?: string;
+  /** The site's export lot names, offered in the exporters' quote form. */
+  exportLots?: string[];
 }
 
 export default function SectionRenderer({
@@ -218,6 +228,7 @@ export default function SectionRenderer({
   preview = false,
   whatsappNumber = '',
   phoneNumber = '',
+  exportLots = [],
 }: SectionRendererProps) {
   const s = section;
   const biz = (profile ?? {}) as Record<string, any>;
@@ -820,7 +831,7 @@ export default function SectionRenderer({
   if (s.type === "quote_request") {
     // Guest quote request: what is needed, a budget range and a deadline (Professional Services audit F-002).
     const quoteServices = String(s.quoteServices ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 20);
-    return <QuoteRequestSection showroomId={showroomId ?? null} businessType={biz.business_type} title={s.quoteTitle || s.title} description={s.quoteDesc} services={quoteServices} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+    return <QuoteRequestSection showroomId={showroomId ?? null} businessType={biz.business_type} title={s.quoteTitle || s.title} description={s.quoteDesc} services={quoteServices} lots={exportLots} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
   }
 
   if (s.type === "vehicles_for_sale") {

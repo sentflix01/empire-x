@@ -27,7 +27,7 @@ import AnimalsSection from '@/components/agriculture/AnimalsSection';
 import FarmLines from '@/components/agriculture/FarmLines';
 import JobLines from '@/components/construction/JobLines';
 import RequestPricing from '@/components/orders/RequestPricing';
-import SectionRenderer from '@/components/showroom/SectionRenderer';
+import SectionRenderer, { siteExportLots } from '@/components/showroom/SectionRenderer';
 
 const SITE = '00000000-0000-4000-8000-000000000001';
 const contact = () => {
@@ -236,6 +236,17 @@ describe('export and field-work quotes (F-006, F-010)', () => {
     await waitFor(() => expect(http.post).toHaveBeenCalledWith('/api/direct-orders/quote-request', expect.objectContaining({
       amount: 320, unit: 'bag (60 kg)', destination_country: 'Japan', incoterm: 'CIF',
     })));
+  });
+  it('an exporter picks one of the site\'s lots', async () => {
+    const lots = siteExportLots([{ type: 'hero' }, { type: 'items', items: [{ name: 'Yirgacheffe Grade 1', exportLot: true }, { name: 'Roasted beans 1 kg' }] }]);
+    expect(lots).toEqual(['Yirgacheffe Grade 1']);
+    render(<QuoteRequestForm showroomId={SITE} businessType="Coffee Farm" lots={lots} idPrefix="l" />);
+    basics();
+    fireEvent.change(screen.getByLabelText('Lot (optional)'), { target: { value: 'Yirgacheffe Grade 1' } });
+    fireEvent.change(screen.getByLabelText('Quantity'), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText('Country it goes to'), { target: { value: 'Germany' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
+    await waitFor(() => expect(http.post).toHaveBeenCalledWith('/api/direct-orders/quote-request', expect.objectContaining({ lot: 'Yirgacheffe Grade 1', amount: 40 })));
   });
   it('a tractor hire asks the hectares and the area', async () => {
     render(<QuoteRequestForm showroomId={SITE} businessType="Farm Machinery" idPrefix="m" />);

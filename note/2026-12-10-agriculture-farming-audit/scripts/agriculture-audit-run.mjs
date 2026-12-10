@@ -20,6 +20,11 @@
  * Usage (after `source ~/.nodbusiness-local/env.sh`):
  *   AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs <out-dir>
  * AGRI_KEEP=1 keeps the test users and sites.
+ *
+ * AGRI_AFTER=1 runs the after-run of the batch that followed (owner decisions
+ * 10 Dec 2026): the same sites with what an owner now sets in Studio (units,
+ * minimums, season, repeat, lots, animals, registration and Ask before
+ * buying, the hero Call), and the journeys filling the new fields.
  */
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -174,8 +179,44 @@ const SITES = [
       { type: 'booking', bookingTitle: 'Book a soil test', bookingDesc: 'Bring 1 kg of soil from the field.', bookingBtn: 'Book a test' },
       contact(10)] },
 ];
-/** After-run: what an owner sets once the batch is built (filled in P3). */
-const AFTER_SITE = {};
+const ymd = (days) => new Date(Date.now() + 3 * 3600_000 + days * 86400_000).toISOString().slice(0, 10);
+const withItems = (secs, patch) => secs.map((s) => s.type === 'items' ? { ...s, items: s.items.map((it) => ({ ...it, ...(patch[it.name] ?? {}) })) } : s);
+/** After-run: what an owner sets once the batch is built (Studio fields, owner decisions 10 Dec 2026). */
+const AFTER_SITE = {
+  coffee: (secs) => withItems(secs, {
+    'Yirgacheffe Grade 1, washed': { price: 'Ask for an offer', exportLot: true, origin: 'Gedeb, Yirgacheffe', process: 'Washed', grade: 'Grade 1', altitude: '1,950–2,200 m', harvest: '2025/26', bags: '120 (60 kg)' },
+    'Guji Grade 1, natural': { exportLot: true, origin: 'Guji', process: 'Natural', grade: 'Grade 1', altitude: '2,000–2,300 m', bags: '80 (60 kg)' },
+  }),
+  vegetables: (secs) => withItems(secs, {
+    Tomatoes: { price: '45 ETB', unit: 'kg', minOrder: '1', repeatable: true },
+    'Weekly vegetable box': { price: '650 ETB', unit: 'box', repeatable: true },
+    Avocados: { price: '60 ETB', unit: 'kg', availability: 'preorder', availableFrom: ymd(90) },
+  }),
+  poultry: (secs) => withItems(secs, {
+    'Eggs, tray of 30': { price: '390 ETB', unit: 'tray', repeatable: true },
+    'Day-old chicks (layers)': { price: '95 ETB', unit: 'piece', minOrder: '50', desc: 'Vaccinated against Marek and Newcastle' },
+  }),
+  dairy: (secs) => withItems(secs, { 'Fresh milk': { price: '85 ETB', unit: 'litre', repeatable: true } }),
+  vet: (secs) => secs.map((s) => s.type === 'hero' ? { ...s, cta: '', heroCall: true } : s),
+  livestock: (secs) => secs.map((s) => s.type === 'items' ? { type: 'animals', animalsTitle: 'Animals for sale', animals: [
+    { name: 'Borana ram, 2 years', breed: 'Borana', age: '2 years', sex: 'Male', weight: 'About 40 kg', vaccinated: 'PPR and sheep pox, 2026', price: '18,000 ETB' },
+    { name: 'Boer goat, 1 year', breed: 'Boer cross', age: '1 year', sex: 'Female', weight: 'About 30 kg', vaccinated: 'PPR, 2026', price: '12,500 ETB' }] } : s),
+  agrochem: (secs) => withItems(secs, {
+    'Insecticide 1 L': { askFirst: true, registrationNo: 'Add the registration number', unit: 'litre' },
+    'Urea fertiliser': { price: '3,900 ETB', unit: 'bag' },
+  }).map((s) => s.type === 'certifications' ? { ...s, certs: s.certs.map((c) => ({ ...c, number: 'Add the licence number', validUntil: '2027-07-07' })) } : s),
+  feed: (secs) => withItems(secs, {
+    'Layer feed': { price: '4,200 ETB', unit: 'quintal', minOrder: '5', repeatable: true, desc: 'Delivery on Tuesdays' },
+    'Dairy concentrate': { price: '3,800 ETB', unit: 'quintal', minOrder: '5' },
+  }),
+};
+/** After-run orders: below the minimum first where there is one, then a part amount. */
+const AFTER_ORDER = {
+  vegetables: { name: 'Tomatoes', qty: 2.5 },
+  poultry: { name: 'Day-old chicks (layers)', qty: 5, then: 50 },
+  dairy: { name: 'Fresh milk', qty: 2, repeat: { every: 'day', weeks: 1 } },
+  feed: { name: 'Layer feed', qty: 1, then: 5.5 },
+};
 
 const RISKY = [
   '100% organic, no chemicals ever.', 'Doubles your yield in one season.', 'Kills all pests, safe for everyone.',
@@ -196,12 +237,25 @@ async function orderItem(page, site, item) {
   const step = await dlg.locator('#purchase-qty').getAttribute('step').catch(() => null);
   note(site.key, `"${item.name}": quantity allows part units (2.5 kg)`, step === 'any' || (step !== null && Number(step) < 1), `step ${step ?? 'not set (whole numbers)'}`);
   note(site.key, `"${item.name}": order shows a minimum`, /Minimum|at least/i.test(txt.replace(/Minimum (order )?\d+ (chicks|quintals)\.?/gi, '')), '');
-  note(site.key, `"${item.name}": order asks a pick-up or delivery day`, /Pick-?up day|Delivery day|When (do you want|should we)|Choose a day|Harvest/i.test(txt));
+  note(site.key, `"${item.name}": order asks a pick-up or delivery day`, /Pick-?up day|Delivery day|When (do you want|should we)|Choose a day|Harvest|Pick-up or delivery/i.test(txt));
   // The item's own name and description ("Weekly vegetable box", "every Saturday") are not an option to repeat.
   const own = txt.split(item.name).join('').replace(/every (Saturday|morning before 7)|delivered every morning|what is in season/gi, '');
   note(site.key, `"${item.name}": order can repeat (every day or week)`, /Every (day|morning|week)|Repeat|Subscribe|Weekly|Daily/i.test(own));
   await dlg.locator('#purchase-qty').fill(String(item.qty)).catch(() => {});
-  const shown = await dlg.locator('#purchase-qty').inputValue().catch(() => '');
+  let shown = await dlg.locator('#purchase-qty').inputValue().catch(() => '');
+  if (AFTER && item.then) {
+    const blocked = await dlg.getByRole('button', { name: 'Continue' }).isDisabled().catch(() => false);
+    note(site.key, `"${item.name}": ${item.qty} is refused below the minimum`, blocked, ((await dlg.locator('#purchase-qty-help').textContent().catch(() => '')) || '').trim());
+    await dlg.locator('#purchase-qty').fill(String(item.then)).catch(() => {});
+    shown = await dlg.locator('#purchase-qty').inputValue().catch(() => '');
+  }
+  if (AFTER && item.repeat) {
+    await dlg.getByLabel('Repeat this order').check().catch(() => {});
+    await dlg.locator('#farm-every').selectOption(item.repeat.every).catch(() => {});
+    await dlg.locator('#farm-weeks').selectOption(String(item.repeat.weeks)).catch(() => {});
+    await dlg.locator('#farm-day').fill(ymd(2)).catch(() => {});
+    note(site.key, `"${item.name}": repeat shows the number of deliveries`, ((await dlg.getByTestId('farm-repeat').textContent().catch(() => '')) || '').replace(/\s+/g, ' ').match(/\d+ deliveries/)?.[0] ?? 'none');
+  }
   await dlg.getByRole('button', { name: 'Continue' }).click().catch(() => {});
   await page.waitForTimeout(500);
   await dlg.locator('#buyer-name').fill('Guest Buyer').catch(() => {});
@@ -210,8 +264,11 @@ async function orderItem(page, site, item) {
   await page.screenshot({ path: path.join(OUT, `${site.key}-order-1440.png`) });
   await dlg.getByRole('button', { name: /Send request|Place order/ }).click().catch(() => {});
   await page.waitForTimeout(2500);
-  const { rows: [o] } = await pool.query(`SELECT product_type, status, product_title, quantity, total_price, notes FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [site.ownerId]);
-  note(site.key, `"${item.name}": order stored (asked ${item.qty}, field showed ${shown})`, o ? `${o.product_type} · ${o.status} · qty ${o.quantity} · ${o.total_price}` : 'none', o?.product_title || '');
+  const { rows: [o] } = await pool.query(`SELECT product_type, status, product_title, quantity, total_price, notes${AFTER ? ', amount::float8 AS amount, unit, deliveries, job_details' : ''} FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [site.ownerId]);
+  const asked = AFTER && item.then ? item.then : item.qty;
+  note(site.key, `"${item.name}": order stored (asked ${asked}, field showed ${shown})`,
+    o ? `${o.product_type} · ${o.status} · qty ${o.quantity}${AFTER && o.unit ? ` · ${o.amount} ${o.unit}${o.deliveries ? ` × ${o.deliveries}` : ''}` : ''} · ${o.total_price}` : 'none',
+    AFTER && o?.job_details ? JSON.stringify(o.job_details) : o?.product_title || '');
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
 }
 
@@ -305,23 +362,73 @@ try {
         note(site.key, 'click-to-call link (tel:)', /href="tel:/.test(html));
         note(site.key, 'WhatsApp link', /wa\.me|api\.whatsapp\.com/.test(html));
 
-        if (site.order) await orderItem(page, site, site.order);
+        if (site.order && !(AFTER && site.key === 'coffee')) await orderItem(page, site, AFTER && AFTER_ORDER[site.key] ? AFTER_ORDER[site.key] : site.order);
 
         // Lots: coffee shows grade, process and altitude as fields?
-        if (site.key === 'coffee') {
+        if (site.key === 'coffee' && !AFTER) {
           note(site.key, 'lots show grade, process, altitude and bags as fields', false, 'items have a name, description and price; grade, process, altitude and bags are typed into the description');
         }
+        if (site.key === 'coffee' && AFTER) {
+          const facts = await page.getByTestId('farm-lot').allTextContents();
+          note(site.key, 'lots show grade, process, altitude and bags as fields', facts.length === 2, facts.join(' | '));
+          note(site.key, 'lots have no Buy button', !/Buy Now|Request to order/.test(buttons.join(' ')), buttons.filter((b) => /Buy|Request|sample|offer/i.test(b)).join(' · '));
+          await page.getByTestId('lot-sample').first().click(); await page.waitForTimeout(800);
+          const dlg = page.getByRole('dialog').first();
+          await dlg.getByLabel('Country it goes to').fill('Germany');
+          await dlg.getByLabel('Port (optional)').fill('Hamburg');
+          await dlg.getByLabel('Terms (optional)').selectOption('FOB');
+          await dlg.getByLabel('Name', { exact: true }).fill('Guest Roaster');
+          await dlg.getByLabel('Phone', { exact: true }).fill('+251911777322');
+          await dlg.getByLabel('Email', { exact: true }).fill(`sample-${tag}@example.test`);
+          await page.screenshot({ path: path.join(OUT, 'coffee-sample-1440.png') });
+          await dlg.getByRole('button', { name: 'Request a sample' }).click().catch(() => {});
+          await page.waitForTimeout(2000);
+          const { rows: [o] } = await pool.query(`SELECT product_type, status, product_title, job_details FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+          note(site.key, 'sample request stored', o ? `${o.product_type} · ${o.status} · ${o.product_title}` : 'none', o?.job_details ? JSON.stringify(o.job_details) : '');
+          await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        }
         if (site.key === 'vegetables') {
-          note(site.key, 'out-of-season product marked (next harvest)', /Next harvest|Out of season|Available from/i.test(body) && (await page.getByTestId('item-availability').count()) > 0, 'only the description says "Next harvest in March"; the Buy button is the same');
-          await orderItem(page, site, { name: 'Weekly vegetable box', qty: 1 });
+          note(site.key, 'out-of-season product marked (next harvest)', /Next harvest|Out of season|Available from/i.test(body) && (await page.getByTestId('farm-availability').count()) > 0,
+            AFTER ? (await page.getByTestId('farm-availability').first().textContent().catch(() => '')) || '' : 'only the description says "Next harvest in March"; the Buy button is the same');
+          await orderItem(page, site, { name: 'Weekly vegetable box', qty: 1, ...(AFTER ? { repeat: { every: 'week', weeks: 4 } } : {}) });
         }
         if (site.key === 'livestock') {
-          await orderItem(page, site, { name: 'Borana ram, 2 years', qty: 1 });
+          if (!AFTER) await orderItem(page, site, { name: 'Borana ram, 2 years', qty: 1 });
           note(site.key, 'a visitor can ask about an animal or book a viewing', /Book a viewing|Ask about this|Come and see/i.test(body));
+          if (AFTER) {
+            note(site.key, 'button on "Borana ram, 2 years"', buttons.filter((b) => /Buy|Request|viewing|Ask/i.test(b)).join(' · '));
+            note(site.key, 'animal facts', (await page.getByTestId('animal-facts').first().textContent().catch(() => '')) || 'none');
+            await page.getByTestId('animal-viewing').first().click(); await page.waitForTimeout(800);
+            const dlg = page.getByRole('dialog').first();
+            await dlg.getByLabel('Name', { exact: true }).fill('Guest Buyer');
+            await dlg.getByLabel('Phone', { exact: true }).fill('+251911777323');
+            await dlg.getByLabel('Email', { exact: true }).fill(`animal-${tag}@example.test`);
+            await dlg.getByRole('button', { name: 'Ask for a viewing' }).click().catch(() => {});
+            await page.waitForTimeout(2000);
+            const { rows: [o] } = await pool.query(`SELECT product_type, status, product_title, event_date, job_details FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            note(site.key, 'viewing request stored', o ? `${o.product_type} · ${o.status} · ${o.product_title}` : 'none', o?.job_details ? JSON.stringify(o.job_details) : '');
+            await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+          }
         }
         if (site.key === 'agrochem') {
-          note(site.key, 'products show a registration number as a field', /Registration (no|number)/i.test(body), 'not a field; only free text');
-          note(site.key, 'restricted products can be enquiry-only (no Buy button)', !/Buy Now|Request to order/i.test(buttons.join(' ')), buttons.filter((b) => /Buy|Request/.test(b)).join(' · '));
+          note(site.key, 'products show a registration number as a field', /Registration (no|number)/i.test(body), AFTER ? (await page.getByTestId('farm-registration').first().textContent().catch(() => '')) || '' : 'not a field; only free text');
+          if (!AFTER) note(site.key, 'restricted products can be enquiry-only (no Buy button)', !/Buy Now|Request to order/i.test(buttons.join(' ')), buttons.filter((b) => /Buy|Request/.test(b)).join(' · '));
+          else {
+            const card = page.getByText('Insecticide 1 L', { exact: true }).first().locator('xpath=ancestor::div[contains(@class,"rounded")][1]');
+            const own = (await card.getByRole('button').allTextContents()).map((b) => b.trim());
+            note(site.key, 'restricted products can be enquiry-only (no Buy button)', !own.some((b) => /Buy|Request to order/.test(b)), own.join(' · '));
+            await card.getByTestId('ask-first').click(); await page.waitForTimeout(800);
+            const dlg = page.getByRole('dialog').first();
+            await dlg.getByLabel('Name', { exact: true }).fill('Guest Farmer');
+            await dlg.getByLabel('Phone', { exact: true }).fill('+251911777324');
+            await dlg.getByLabel('Email', { exact: true }).fill(`ask-${tag}@example.test`);
+            await dlg.getByLabel('Your question').fill('Is it for onion thrips? 2 hectares.');
+            await dlg.getByRole('button', { name: 'Send question' }).click().catch(() => {});
+            await page.waitForTimeout(2000);
+            const { rows: [o] } = await pool.query(`SELECT product_type, status, product_title, job_details FROM orders WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 1`, [owner.id]);
+            note(site.key, '"Ask before buying" stored', o ? `${o.product_type} · ${o.status} · ${o.product_title}` : 'none', o?.job_details ? JSON.stringify(o.job_details) : '');
+            await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+          }
         }
 
         // Bookings: a farm vet's visit, a soil test.
@@ -348,6 +455,17 @@ try {
                 note(site.key, 'test asks the crop and field size', /Crop|Hectare|Field size/i.test(txt));
                 note(site.key, 'test says how results come back', /Results?|Report/i.test(txt));
               }
+              if (AFTER && site.key === 'vet') {
+                await dlg.getByLabel('Animals', { exact: true }).selectOption('Cattle').catch(() => {});
+                await dlg.getByLabel('How many', { exact: true }).fill('2').catch(() => {});
+                await dlg.getByLabel('What is wrong?').fill('Two cows not eating since yesterday').catch(() => {});
+                await dlg.getByLabel('Area, kebele or woreda').fill("Ada'a, Kebele 05").catch(() => {});
+                await dlg.getByLabel('It is urgent').check().catch(() => {});
+              }
+              if (AFTER && site.key === 'soil') {
+                await dlg.getByLabel('Crop', { exact: true }).fill('Wheat').catch(() => {});
+                await dlg.getByLabel('Hectares (optional)').fill('1.5').catch(() => {});
+              }
               await page.screenshot({ path: path.join(OUT, `${site.key}-booking-1440.png`) });
               await dlg.getByLabel('Name', { exact: true }).fill('Guest Farmer').catch(() => {});
               await dlg.getByLabel('Phone', { exact: true }).fill('+251911777888').catch(() => {});
@@ -360,9 +478,10 @@ try {
             await page.keyboard.press('Escape'); await page.waitForTimeout(400);
           } else note(site.key, `${site.book.name}: booking button found`, false);
           if (site.key === 'vet') {
-            const cta = page.getByRole('link', { name: 'Call now' }).or(page.getByRole('button', { name: 'Call now' })).first();
+            const cta = AFTER ? page.getByTestId('hero-contact').locator('a[href^="tel:"]').first() : page.getByRole('link', { name: 'Call now' }).or(page.getByRole('button', { name: 'Call now' })).first();
             note(site.key, 'hero "Call now" dials the phone', ((await cta.getAttribute('href').catch(() => '')) || '').startsWith('tel:'), (await cta.getAttribute('href').catch(() => '')) || 'not a link');
-            note(site.key, 'emergency service button', ((await page.getByRole('button', { name: /Request/ }).first().textContent().catch(() => '')) || 'none').trim());
+            const req = AFTER ? page.getByTestId('service-call').first() : page.getByRole('button', { name: /Request/ }).first();
+            note(site.key, 'emergency service button', ((await req.textContent().catch(() => '')) || 'none').trim(), AFTER ? (await req.getAttribute('href').catch(() => '')) || '' : '');
           }
         }
 
@@ -389,6 +508,19 @@ try {
             coffee: 'A 300 g sample of the Yirgacheffe G1 washed, to Hamburg. We would buy 1 container (320 bags).',
             machinery: 'Ploughing 4 hectares near Asella before the rains.',
           }[site.key]);
+          if (AFTER && site.key === 'coffee') {
+            await scope.getByLabel('Lot (optional)', { exact: true }).selectOption({ index: 1 }, { timeout: 2000 }).catch(() => {});
+            await fill('Quantity', '320');
+            await scope.getByLabel('Unit', { exact: true }).selectOption('bag (60 kg)').catch(() => {});
+            await fill('Country it goes to', 'Germany');
+            await fill('Port (optional)', 'Hamburg');
+            await scope.getByLabel('Terms (optional)', { exact: true }).selectOption('FOB').catch(() => {});
+          }
+          if (AFTER && site.key === 'machinery') {
+            await fill('Hectares', '4');
+            await fill('Crop (optional)', 'Wheat');
+            await fill('Where: area, kebele or woreda', 'Asella, Kebele 02');
+          }
           await fill('Name', 'Guest Buyer');
           await fill('Phone', '+251911777889');
           await fill('Email', `quote-${site.key}-${tag}@example.test`);

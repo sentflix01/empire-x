@@ -745,6 +745,39 @@ Builder A; `backend/lib/construction.ts`, `backend/routes/directOrders.ts`, `bac
   price; nothing is paid or reserved; it closes after 14 days; `set-price` answers **409**.
 - Account deletion clears `job_details` on the person's orders.
 
+### Farm units, repeat orders, export lots, animals and farm visits (Agriculture audit 2026-12-10)
+Builder A; `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, migrate103 (`orders.amount NUMERIC(12,2)`,
+`orders.unit`, `orders.deliveries`). The server reads each item's rules from the published sections, so a client
+cannot skip them:
+- `POST /api/direct-orders/requests` on a website item the owner sells by a unit (flag `farm_units`; `unit` one of kg,
+  quintal, tonne, litre, tray, dozen, piece, head, bag, box, bunch, crate, stem) takes `amount` (kg, quintal, tonne and
+  litre up to 2 decimals; other units whole numbers; up to 100,000) instead of `quantity`; **422** `BELOW_MINIMUM` under
+  the item's `minOrder`. It takes `order_day` (today to 60 days ahead; a pre-order from its `availableFrom` date to
+  365 days ahead) and `order_method` (`pickup` | `delivery`). **409** `SOLD_OUT`, `ASK_FIRST` (the item is "Ask before
+  buying") or `EXPORT_LOT` (flag `export_lots`). Stored: `amount`, `unit`, `quantity` (the amount rounded up) and the
+  details in `orders.job_details`.
+- `repeat: { every: 'day'|'week', weeks: 1–12 }` (flag `repeat_orders`) on an item marked repeatable needs `order_day`
+  (the first day); `deliveries` is weeks × 7 or weeks. **422** on other items.
+- `POST /api/direct-orders/:id/set-price` on such a request prices one unit; the total is price × (amount or quantity) ×
+  nights × deliveries, rounded to 2 decimals.
+- `POST /api/direct-orders/lot-request` (flag `export_lots`, guest) `{ showroom_id, lot, kind: 'sample'|'offer', amount
+  0.01–1,000,000, unit (kg, bag (60 kg), tonne, container, box, stem), destination_country ≤80, port? ≤80, incoterm?
+  (EXW, FCA, FOB, CFR, CIF, DAP), message? ≤1000, buyer_* }`: only for an item marked as an export lot. A
+  `product_type: 'quote'` order titled "Sample: …" or "Offer: …" that the owner prices or declines.
+- `POST /api/direct-orders/animal-enquiry` (flag `animal_enquiries`, guest) `{ showroom_id, animal, kind:
+  'question'|'viewing', message? (required for a question), preferred_date (viewing: today to 60 days ahead), buyer_* }`:
+  only for an animal in the site's `animals` section. `POST /api/direct-orders/item-enquiry` (flag `farm_units`) `{
+  showroom_id, item, message, buyer_* }`: only for an "Ask before buying" item. Both are `product_type: 'enquiry'`
+  orders with no price; they close after 14 days; `set-price` answers **409**.
+- `POST /api/direct-orders/appointments` (flag `farm_details`): Veterinary Services require `animal` (Cattle, Sheep or
+  goats, Poultry, Camels, Horses or donkeys, Bees, Fish, Dogs or cats, Other), `animals_count` 1–100,000, `problem`
+  ≤500 and `area` ≤120, and take `landmark` ≤200 and `urgent`; Soil Testing, Extension Services and Irrigation require
+  `crop` ≤80 and take `hectares` (0.01–100,000, 2 decimals) and `area`.
+- `POST /api/direct-orders/quote-request`: Coffee Farm, Flower Export, Spice Farm, Oilseed Farming and Cooperative
+  (flag `export_lots`) require `amount`, `unit` and `destination_country` and take `lot`, `port` and `incoterm`; Farm
+  Machinery and Irrigation (flag `farm_details`) require `hectares` and `area` and take `crop`.
+- Orders and `GET /api/direct-orders/link/:token` return `amount`, `unit` and `deliveries`.
+
 ### Gift cards and packages (Beauty & Personal Care audit 2026-11-28, flag `gift_cards`)
 Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftCards.ts`):
 - `GET /gift-offers`: public, active offers (`kind` `gift_card` with `value`, or `package` with `visits` and an optional

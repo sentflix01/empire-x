@@ -349,3 +349,26 @@ Ninth batch, same method. Record: `note/2026-12-10-construction-trade-audit/` (R
 - **Checks:** see IMPLEMENTATION "Gates". After-run: 9 of 9 sites, 221 checks, 0 page errors, no sideways scroll.
 - **Left for the owner:** a lawyer's review of the Construction and real-estate v2 guides; how long job details with
   addresses are kept in Orders; the architect's consultation booking; orders of tiles in m².
+
+## Agriculture & Farming batch (10 Dec 2026)
+
+Tenth and last batch, same method. Record: `note/2026-12-10-agriculture-farming-audit/` (REPORT, IMPLEMENTATION).
+- **Built (A):** units on items (kg, quintal, litre, tray, head…) with decimals for weight and volume and a minimum
+  order applied on the server; availability (now, pre-order from a date, sold out) and a pick-up or delivery day;
+  repeat requests every day or week for up to 12 weeks; export lots with facts, "Request a sample" and "Ask for an
+  offer", and export quotes with lot, quantity, destination and Incoterm; an "Animals for sale" section with questions
+  and viewings; registration numbers and "Ask before buying"; vet visits with animals, problem and area, a hero Call
+  and "Call" on emergency services; hectares and crop on ploughing quotes and soil tests; starter content for all 30
+  types; search data; the Agriculture publish topic, guide and wording warnings.
+- **Planned (B):** EUDR traceability, ECTA and ECX links, export contracts, farm and herd management, input
+  marketplaces with agents, price feeds, e-vouchers, sensors, cold chain (`DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Found on the way:** Orders called any untitled enquiry "Question about a vehicle" (construction and transport
+  too); it now says "A question (no price)". The first after-run showed the exporters' quote without a lot to pick:
+  the form was not given the site's lots; fixed and run again. With Agriculture done, the commerce and health starter
+  tests use the "Other" category for "leaves other categories unchanged".
+- **Checks:** see IMPLEMENTATION "Gates". After-run: 10 of 10 sites, 240 checks, 0 page errors, no sideways scroll.
+- **Left for the owner:** a lawyer's review of the Agriculture guide; how long farm visit details are kept in Orders;
+  one order per delivery for repeats; payment per delivery.
+
+This completes the review of all ten template categories for builder A. Builder B's needs for every category are in
+`docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a, to be built later.

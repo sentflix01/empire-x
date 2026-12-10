@@ -44,6 +44,8 @@ export interface QuoteRequestFormProps {
   /** Services the visitor can pick from; free text when empty. */
   services?: string[];
   initialService?: string;
+  /** The site's export lots, offered in the exporters' quote form. */
+  lots?: string[];
   themeColor?: string;
   preview?: boolean;
   idPrefix: string;
@@ -51,7 +53,7 @@ export interface QuoteRequestFormProps {
 
 const addis = (days: number) => new Date(Date.now() + 3 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
 
-export default function QuoteRequestForm({ showroomId, businessType, services = [], initialService = '', themeColor, preview = false, idPrefix }: QuoteRequestFormProps) {
+export default function QuoteRequestForm({ showroomId, businessType, services = [], initialService = '', lots = [], themeColor, preview = false, idPrefix }: QuoteRequestFormProps) {
   const [form, setForm] = useState({ service: initialService, details: '', budget: '', neededBy: '', name: '', phone: '', email: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -119,7 +121,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
         )}
       </div>
       {jobMode && <JobFields value={job} onChange={setJob} mode={jobMode} idPrefix={id('job')} />}
-      {farmMode === 'export' && <div className="sm:col-span-2"><ExportFields value={exp} onChange={setExp} idPrefix={id('export')} /></div>}
+      {farmMode === 'export' && <div className="sm:col-span-2"><ExportFields value={exp} onChange={setExp} lots={lots} idPrefix={id('export')} /></div>}
       {farmMode === 'field' && <div className="sm:col-span-2"><FieldFields value={field} onChange={setField} need="work" idPrefix={id('field')} /></div>}
       {shipping && <ShipmentFields value={shipment} onChange={setShipment} mode={shipping} idPrefix={id('ship')} />}
       <div className="sm:col-span-2">

@@ -149,3 +149,24 @@ All recommended options were chosen:
    - the Agriculture topic and warnings, a registration number on items and "Ask before buying"
    - farm visit details for vets (animal, how many, problem, area, landmark, urgent) with Call
    - hectares and crop on field work and soil tests
+
+## 8. After (10 Dec 2026)
+
+Built for builder A as decided above. Details and the after-run are in [IMPLEMENTATION.md](IMPLEMENTATION.md)
+(`evidence/after/`, 240 checks).
+
+| Subcategory | Before | After |
+|---|---|---|
+| Crops & plantations | 2 / 1 | 4 / 4 (units with decimals and a minimum; pre-order from a date; pick-up or delivery day; weekly boxes; export lots with facts, "Request a sample" and "Ask for an offer"; export quotes with lot, quantity, destination and Incoterm) |
+| Livestock & animal health | 2 / 2 | 4 / 4 (eggs by the tray, chicks with a minimum, daily milk; animals for sale with questions and viewings; vet visits with animals, problem and area; hero Call and "Call" on emergency services) |
+| Inputs & equipment | 2 / 2 | 4 / 4 (feed by the quintal with a minimum; registration numbers and "Ask before buying"; ploughing quotes with hectares, crop and area; tractor hire kept) |
+| Processing & services | 2 / 3 | 3 / 4 (soil tests ask the crop and field size; certificates with numbers and dates; how results come back is left to the owner's text) |
+
+**Still open:**
+- A lawyer's review of `/guide/agriculture` (proclamation numbers, the EUDR date, ECTA rules).
+- How long farm visit details with areas are kept in Orders.
+- Whether a repeat request should become one order per delivery, and payment per delivery.
+- Where the tractor goes on a hire by the day when delivery is not chosen.
+
+Builder B (EUDR traceability, ECTA and ECX links, export contracts, farm and herd management, input marketplaces with
+agents, price feeds, e-vouchers, sensors, cold chain) is planned in `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.

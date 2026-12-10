@@ -76,6 +76,20 @@ price; nothing is paid or reserved. **Status: draft, awaiting legal review; the 
 escrow rule still need checking; retention of job details with addresses in Orders to be decided.** Decision:
 `project-brain/DECISIONS.md` 2026-12-10 (Construction).
 
+**Farm produce, animals and farm inputs (10 Dec 2026):** the topic "Farm produce, animals and farm inputs"
+(`/guide/agriculture`), asked of all 30 Agriculture & Farming types and of any site with an "Animals for sale"
+section, covers pesticide registration and labels (Proclamation 674/2010), veterinary medicines, feed and feed
+additives handled by licensed professionals (Proclamation 728/2011), seed (Proclamation 1288/2023), coffee export
+licences and minimum prices (Ethiopian Coffee and Tea Authority), plot geolocation for coffee sold into the EU from
+30 December 2026 (EU Deforestation Regulation), and price display and misleading advertising (Proclamations 813/2013
+and 759/2012). Owners are warned on "100% organic", "no chemicals", "certified organic", "doubles your yield",
+"guaranteed harvest", "lays every day", "kills all pests", "safe for everyone", "no side effects" and "cures all
+diseases". Items can show a registration number, and "Ask before buying" items, export lots and animals are never paid
+through Buy: they are stored as enquiries or sample and offer requests the owner answers. Vet and field visits store
+the area and an optional landmark, never a full address. **Status: draft, awaiting legal review; the proclamation
+numbers, the EUDR date and the ECTA rules still need checking; retention of farm visit details in Orders to be
+decided.** Decision: `project-brain/DECISIONS.md` 2026-12-10 (Agriculture).
+
 ### Payment Compliance (NBE)
 - Wallet operations may require NBE Payment Instrument Issuer license for balances above ETB 5,000
 - KYC (Know Your Customer) required for wallet top-ups above NBE thresholds
