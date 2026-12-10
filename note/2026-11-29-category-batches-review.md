@@ -372,3 +372,72 @@ Tenth and last batch, same method. Record: `note/2026-12-10-agriculture-farming-
 
 This completes the review of all ten template categories for builder A. Builder B's needs for every category are in
 `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a, to be built later.
+
+## Seventh review, after Transport, Construction and Agriculture (10 Dec 2026)
+
+With all ten categories done, the code of the last three batches was reviewed again by two independent readers (one
+for the frontend, one for the backend), the 300 business types were checked against their templates, and every audit
+script was re-run in after mode.
+
+**Coverage of the 300 business types** (checked with a one-off test over the template data, not committed):
+- all 300 types (10 categories × 30, no duplicates) have their own starter content, none uses the generic "Starter
+  Offer", every type is in a subcategory, and no template names an unknown section;
+- a specific schema.org type for search: Food, Education, Hospitality and Beauty 30 of 30; Professional 29; Business &
+  Commerce 28; Health 27; Construction 25; Transport 16; Agriculture 13 (the rest use the category's general type);
+- the category's publish topic covers every type in Health, Food, Construction, Transport, Agriculture and
+  Hospitality, and only the sensitive types elsewhere (Business & Commerce 3, Education 28, Professional 13, Beauty 8);
+- the first categories' suggested sections are shorter: Health has no booking section by default, Business & Commerce
+  and Beauty have no FAQ or booking; owners can add them.
+- About 67 published sites were run end to end in a browser across the ten audits; the other types are covered by the
+  unit tests only.
+
+**Fixed:**
+
+| Area | Problem | Fix | Test |
+|---|---|---|---|
+| Orders API | Cars, flats and animals (enquiry-only sections) could become priced orders through `/requests` | `/requests` never matches items in those sections | `backend/test/db/seventhReview.db.test.js` |
+| Parcel tracking | The public page showed the business phone even when the owner had hidden it, and showed hidden businesses | The phone follows the contact settings; name and phone are empty when the business is not visible | same |
+| Dates | Impossible dates (31 February) were accepted for farm order days, availability and site visits | Real dates only (422) | same |
+| Repeat orders | The order day was lost on repeat requests | Kept | same |
+| Parcel tracking | Two quick clicks could add two tracking numbers to one order | One per order (`migrate104`, 409 `ALREADY_TRACKED`) | same (parallel requests) |
+| Set price | A huge price gave a server error | 422 with a message | same |
+| Rides | With `transport_details` off, rides could still overlap | One per time when off | — (flag path) |
+| Equipment hire | With `equipment_hire` off, visitors still saw machines and owners could not hide them | Hidden from visitors; owners can still hide or reorder | — (flag path) |
+| Farm amounts | 1.1 kg or 1.1 ha were refused (rounding) | Checked with a small tolerance | `frontend-next/test/agriculture/agricultureSite.test.tsx` |
+| Buy button | "Ask before buying", sold-out and export-lot items linked to a product still showed Buy | Checked before the product link | same |
+| Feature flags | With the farm flags off, items could not be ordered or the dialog sent fields the server refuses | The dialog follows `farm_units` and `repeat_orders` | same |
+| Delivery | Choosing Delivery did not ask for an address | Required | same |
+| Orders | Property enquiry details were hidden | Shown | same |
+| Quote forms | Out-of-range sizes, floors, bills and hours passed the form and failed at the last step | Checked in the form | same |
+| Studio | The section fold-out snapped shut while editing | Opens once, then stays as the owner leaves it | — |
+| Accessibility | The compact tracking box pointed to a missing description | Only when shown; `aria-invalid` | — |
+
+**Fresh runs** (after mode; compared check by check with the committed evidence):
+
+| Script | Checks | Result |
+|---|---|---|
+| Business & Commerce | 84 | as in the sixth review |
+| Health & Medical | 71 | as in the sixth review |
+| Beauty & Personal Care | 110 | identical |
+| Food & Beverage | 73 | identical |
+| Hospitality & Tourism | 107 | dates that move with the calendar only |
+| Professional Services | 147 | dates and hour-dependent times only |
+| Education | 178 | the date only |
+| Transport & Logistics | 196 | hour-dependent times only |
+| Construction & Trade | 221 | hour-dependent times only |
+| Agriculture & Farming | 240 | identical |
+| Publish check | 31 | 0 failed |
+
+Every site had 0 page errors. The evidence files that `cart-shop-check.mjs` and `publish-check-run.mjs` rewrite were
+restored to the committed versions.
+
+**Checks:** backend `tsc`, 130 unit suites / 1,097 tests, 76 DB suites / 587 tests, `npm run docs:api`, `migrate104` run twice;
+frontend lint, `tsc`, 157 files / 2,523 tests, production build and `check:css`; `npm audit` 0 in both.
+
+**Not changed (decisions):**
+- A parcel's status can still move backwards: owners use it to correct a mistake.
+- Hand-made dialogs in the owner tools still lack full focus handling (an accessibility item for a later pass).
+
+**Left for the owner** (decisions, not bugs): a lawyer's review of every guide page; how long job, trip, child and
+farm visit details are kept; repeat orders as one order per delivery and payment per delivery; B2B minimums on
+catalogue products and the cart; and the earlier lists above (unchanged).
