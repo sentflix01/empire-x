@@ -313,3 +313,23 @@ Every site in every script had 0 page errors. The evidence files that `cart-shop
   deposits and child prices, live product grid plan, product limits, property listings, B2B minimums, prescriptions,
   order retention, Premium-only booking, photo consent, alcohol delivery, public profiles, developer-platform
   questions, Amharic).
+
+## Transport & Logistics batch (10 Dec 2026)
+
+Eighth batch, same method. Record: `note/2026-12-09-transport-logistics-audit/` (REPORT, IMPLEMENTATION).
+- **Built (A):** trip details on ride bookings and several rides at the same time by number of vehicles; the vehicle
+  on car-service bookings; from, to and the load on courier and moving quotes; parcel tracking by reference number
+  (owner page "Deliveries", public `/track`); rental options (driver, deposit, licence tick, no licence number); a
+  "Vehicles for sale" section with viewing enquiries; a tyre-size filter; Call and WhatsApp in the hero and "Call"
+  for roadside services; starter content for all 30 types; search data; the Transport publish topic, guide and
+  wording warnings.
+- **Planned (B):** dispatch and driver app, live GPS, fleet and routes, proof of delivery, carrier and customs links
+  (`DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Found on the way:** the showroom profile has no phone, so hero and service Call buttons on published sites now use
+  the phone in the Contact section (falling back to the business profile); the claims test caught "same-day" and
+  "delivery within the city" in the first starter drafts.
+- **Checks:** see IMPLEMENTATION "Gates". After-run: 8 of 8 sites published, 196 checks, 0 page errors, no sideways
+  scroll.
+- **Left for the owner:** a lawyer's review of the Transport guide; how long trip details are kept in Orders; a live
+  location for roadside help; booking a tyre fitting with the tyres.
+

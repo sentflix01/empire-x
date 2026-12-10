@@ -52,6 +52,17 @@ consent; there are no medical or allergy notes. **Status: draft, awaiting legal 
 need checking; retention of enrolments and applications with a child's details in Orders to be decided.** Decision:
 `project-brain/DECISIONS.md` 2026-12-09.
 
+**Transport and logistics (10 Dec 2026):** the topic "Transport and logistics" (`/guide/transport`) covers transport
+licences (Road Transport Proclamation 1274/2022), code-01 taxi plates in Addis Ababa and city limits on Bajaj, vehicle
+import duty and the 2024 restriction on importing petrol and diesel private cars, price display and misleading
+advertising (Proclamations 813/2013 and 759/2012), and pick-up places, addresses and flight numbers as personal data
+(PDPP 1321/2024). Owners are warned on "duty-free", "cheapest", "guaranteed delivery in one hour", "100% safe" and a
+licence "without a test". Car rental asks only "I have a valid driving licence"; **no licence number is stored**; the
+card is checked at pick-up. Public tracking pages show the status and times only (no names, addresses or location).
+**Status: draft, awaiting legal review; the proclamation numbers, plate rules and import rules still need checking;
+retention of trip details (pick-up, drop-off, flight) in Orders to be decided.** Decision: `project-brain/DECISIONS.md`
+2026-12-10.
+
 ### Payment Compliance (NBE)
 - Wallet operations may require NBE Payment Instrument Issuer license for balances above ETB 5,000
 - KYC (Know Your Customer) required for wallet top-ups above NBE thresholds

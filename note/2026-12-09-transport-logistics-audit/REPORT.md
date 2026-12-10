@@ -145,3 +145,25 @@ All recommended options were chosen:
    - starter content, search data and suggested sections
    - the Transport topic and warnings
    - the vehicle field on bookings, the tyre-size filter, and a hero button that can call or WhatsApp
+
+## 8. After (10 Dec 2026)
+
+Built for builder A as decided above. Details and the after-run are in [IMPLEMENTATION.md](IMPLEMENTATION.md)
+(`evidence/after/`, 196 checks).
+
+| Subcategory | Before | After |
+|---|---|---|
+| Passenger transport | 2 / 2 | 4 / 4 (pick-up, drop-off, passengers and flight; several rides at the same time) |
+| Cargo & delivery | 2 / 1 | 4 / 3 (from, to and load on quotes; tracking by number, updated by the owner; no live GPS) |
+| Vehicle sales & leasing | 2 / 1 | 4 / 4 (cars for sale with viewing enquiries; rental with driver, deposit and licence tick) |
+| Repair & parts | 2 / 2 | 4 / 3 (the car on wash bookings; tyre-size filter; fitting is booked separately) |
+| Driver & road services | 2 / 1 | 4 / 3 (hero Call and WhatsApp dial; "Call" on services; location by WhatsApp) |
+
+**Still open:**
+- A lawyer's review of `/guide/transport`.
+- How long trip details are kept in Orders.
+- A location in the roadside form (today by WhatsApp).
+- Booking a tyre fitting with the tyres.
+
+Builder B (dispatch and driver app, live GPS, fleet and routes, proof of delivery, carrier and customs links) is
+planned in `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.

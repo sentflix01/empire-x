@@ -263,6 +263,28 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
 - **Open questions:** who holds client confidentiality duties for documents in a B system; retention periods for
   applications and quote details; e-signature validity under Ethiopian law.
 
+### Transport & Logistics (review 2026-12-09, `note/2026-12-09-transport-logistics-audit/`)
+
+- **What B would build:** a dispatch system and a driver app (assign rides and deliveries to drivers, accept and
+  finish a job, fares by distance); live GPS tracking of vehicles and a live map on the tracking page; fleet
+  management (vehicles, documents, insurance and service dates, fuel); route planning for many stops; proof of delivery
+  (photo, signature, a code from the receiver); links to carriers, freight forwarders and customs (ESL, the Customs
+  Commission) for cargo and imported cars; a dealer stock feed.
+- **Scopes (read):** `appointments:read` (with trip or vehicle details), `requests:read` (quotes with from, to and the
+  load; vehicle enquiries), `deliveries:read` (reference number, status and times), `rooms:read` (vehicles with rental
+  options). **Write:** `deliveries:write` (create and move a delivery through the same statuses; the public page stays
+  status-only), `requests:write` (price a quote, confirm or decline), `rooms:write` (rental options through the same
+  rules).
+- **Webhooks:** `appointment.created` with trip details, `quote.requested`, `enquiry.created`,
+  `delivery.created|status_changed|delivered`, `rental.requested|confirmed`.
+- **Limits:** a live location is shared only while a job is running and only with that job's customer, and is not
+  kept afterwards; drivers' own locations and hours are personal data (PDPP 1321/2024) and need the driver's
+  agreement; no licence numbers or ID scans enter A's forms (a B system that checks licences keeps them under its own
+  access control); the `transport` publish topic and wording warnings apply to sites an app publishes; fares follow
+  the price display rules (Proclamation 813/2013).
+- **Open questions:** who answers for a lost parcel when a B carrier link is used; whether ride fares by distance
+  need a taxi meter rule; how long proof-of-delivery photos are kept.
+
 ### Education (review 2026-12-09, `note/2026-12-09-education-audit/`)
 
 - **What B would build:** a learning platform (LMS: hosted video lessons, quizzes, progress and certificates); school

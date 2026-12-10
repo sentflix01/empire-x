@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-10 — Transport & Logistics audit; trip details, parcel tracking, rental options, cars for sale
+
+- Registered the Transport & Logistics audit (`note/2026-12-09-transport-logistics-audit/`) and its decision (DECISIONS 2026-12-10).
+- Added the Transport guide topic to the compliance checklist and the builder-B plan (dispatch and driver app, live GPS, fleet and routes, proof of delivery, carrier and customs links) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-12-09 — Education audit; enrolments, class sizes, school applications, weekly lessons
 
 - Registered the Education audit (`note/2026-12-09-education-audit/`) and its decision (DECISIONS 2026-12-09).

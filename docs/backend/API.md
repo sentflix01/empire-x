@@ -684,6 +684,41 @@ Builder A; `backend/routes/businessClasses.ts`, `backend/lib/classes.ts`, `backe
 - `GET /api/share-preview/showroom/:slug` adds `courses` (up to 20 upcoming classes, no seat counts) when the site has a Classes
   section.
 
+### Trips, vehicles, shipments, rentals, vehicle enquiries and parcel tracking (Transport audit 2026-12-09)
+Builder A; `backend/lib/transport.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessRooms.ts`,
+`backend/routes/businessDeliveries.ts`, `backend/routes/tracking.ts`, `backend/lib/slotAvailability.ts`, migrate101:
+- `POST /api/direct-orders/appointments` (flag `transport_details`): at a ride business (Taxi Service, Bajaj Service,
+  School Bus, Airport Shuttle, Tour Charter) it requires `pickup` and `dropoff` (≤200 each) and `passengers` 1–60,
+  with optional `bags` 0–60 and `flight` (e.g. `ET 302`). At a car-service business (Car Wash, Auto Body Repair, Tire
+  Shop, Auto Glass, Car Battery, Motorcycle Parts, Roadside Help, Vehicle Tracking) it takes optional
+  `vehicle_type` (Car, SUV or pick-up, Minibus or van, Truck, Motorcycle, Bajaj) and `plate` ≤15. **422** with a
+  plain message when a field is wrong. Stored in `orders.transport_details` (JSON, ≤4,000 bytes) and shown in Orders.
+- Rides share a time across the business's vehicles: for a ride service with capacity 1 at a ride business, a time is
+  free while fewer than the business's "Vehicles at the same time" (`appointment_parallel`) are booked.
+- `POST /api/direct-orders/quote-request` (flag `transport_details`): at a parcel business (Courier Service, Courier
+  Franchise, Air Cargo, Boat Transport, Fuel, Livestock and Refrigerated Transport, Port Handling) it requires
+  `from_place` and `to_place` (≤200) and takes `weight_kg` (>0, ≤100,000) and `size` ≤80; at Moving Service it
+  requires `from_place`, `to_place` and `home_size` (from a fixed list) and takes `floor_from`, `floor_to` 0–60,
+  `lift_from`, `lift_to`. Stored in `transport_details`.
+- Vehicles (`room_types` with `kind: 'vehicle'`) take `self_drive`, `driver_price_per_day` (>0 or `null`),
+  `deposit_amount` (>0 or `null`) and `licence_required` (flag `rental_options`; **422** on other kinds).
+  `POST /api/direct-orders/bookings` on such a vehicle takes `with_driver` and, for self-drive with a licence rule,
+  `licence_confirmed: true` (**422** without it). The driver price is added per day; the deposit is shown, not
+  charged. **No licence number is accepted or stored.**
+- `POST /api/direct-orders/vehicle-enquiry` (flag `vehicle_enquiries`, guest) `{ showroom_id, vehicle, kind:
+  'question'|'viewing', message? ≤1000 (required for a question), preferred_date (viewing: today to 60 days ahead),
+  buyer_* }`: only for a vehicle listed in the site's `vehicles_for_sale` section. A `product_type: 'enquiry'` order
+  with no price; nothing is paid or reserved; it closes after 14 days.
+- `GET|POST /api/businesses/:businessId/deliveries`, `PUT|DELETE /api/businesses/:businessId/deliveries/:deliveryId`
+  (owner or admin, flag `parcel_tracking`): `{ label? ≤120, order_id? }` creates a delivery with a 10-character
+  reference number (no 0, O, 1 or I) at status `booked`; `{ status: booked|picked_up|on_the_way|delivered, label? }`
+  moves it on and records the time. **409** `ALREADY_TRACKED` for an order that has a number; up to 2,000 open
+  deliveries per business.
+- `GET /api/track/:ref` (public, 60 lookups per 15 minutes): the status, its label, the times of each step, the
+  business name and phone. Never the owner's label, the order, the sender or the receiver; no location. **404** for
+  an unknown number; **503** `FEATURE_OFF` when the flag is off. Pages `/track` and `/track/:ref` are `noindex`.
+- Account deletion clears `transport_details` on the person's orders.
+
 ### Gift cards and packages (Beauty & Personal Care audit 2026-11-28, flag `gift_cards`)
 Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftCards.ts`):
 - `GET /gift-offers`: public, active offers (`kind` `gift_card` with `value`, or `package` with `visits` and an optional
