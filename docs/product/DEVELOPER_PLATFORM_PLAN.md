@@ -407,6 +407,13 @@ Left for B: donations (Kennedy Krieger, ProLiteracy, Moody), course stores with 
 (Coursera, QA, CreativeLive, The TEFL Org), student and parent portals (Moody, Top Driver, CIEE), a searchable
 scholarship directory (Fastweb), training finance (ATP) and franchise sales (Huntington, Code Ninjas).
 
+### Professional Services, from the reference websites (review 2026-12-10)
+
+Builder A now has offices and published price lists. Left for B: client portals and case tracking (MyMewburn,
+Companies Made Simple, Boundless), online notarisation by video (Proof, NotaryCam), cost calculators (Rider Levett
+Bucknall), instant quotes by word count (Gengo), print ordering with file upload (PrintingForLess), an online
+mailbox (Anytime Mailbox) and exhibitor ordering (Freeman).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

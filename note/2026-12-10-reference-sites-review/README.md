@@ -39,4 +39,5 @@ owner may replace blocked links with sites that open.
 | Construction & Trade | `comparison/04-construction-trade.md` | done (branches, offers, design visits, models, packages, paint choices, samples) |
 | Transport & Logistics | `comparison/05-transport-logistics.md` | done (branches, plans, gift cards, fuel prices, container choices) |
 | Education & Training | `comparison/06-education.md` | done (centres, trial classes, visits, packages, gift cards, information requests) |
-| The other four | to do | — |
+| Professional Services | `comparison/07-professional-services.md` | done (offices, published prices) |
+| The other three | to do | — |

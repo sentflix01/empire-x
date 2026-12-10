@@ -102,3 +102,24 @@ describe('Professional Services starter content', () => {
     expect(SCHEMA_TYPE_FOR[type]).toBe(schema);
   });
 });
+
+describe('Professional Services: what the reference websites do (comparison/07-professional-services.md)', () => {
+  const prem = (t: string) => sample(t, 'premium');
+  it('firms with offices list them', () => {
+    for (const t of ['Law Firm', 'IP Lawyer', 'Patent Agent', 'Financial Advisor', 'Quantity Surveyor', 'Engineering', 'HR & Recruitment', 'Funeral Services']) {
+      expect(prem(t).activeSections).toContain('branches');
+      expect((prem(t).formData.branches as unknown[]).length).toBeGreaterThan(0);
+    }
+    expect(prem('Funeral Services').formData.branchesTitle).toBe('Our funeral homes');
+  });
+  it('fixed-fee services show their prices', () => {
+    for (const t of ['Notary Public', 'Business Registration', 'Translation', 'Virtual Assistant', 'Mailing Service', 'Funeral Services']) {
+      expect(prem(t).activeSections).toContain('pricing');
+      expect((prem(t).formData.plans as unknown[]).length).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it('keeps the type pack content', () => {
+    expect(prem('Financial Advisor').formData.bookingTitle).toBe('Book a session');
+    expect(prem('HR & Recruitment').activeSections).toContain('job_openings');
+  });
+});
