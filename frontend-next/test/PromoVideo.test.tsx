@@ -113,6 +113,22 @@ describe('PromoGuide', () => {
     expect(screen.getAllByTestId('promo-guide-video')).toHaveLength(1);
   });
 
+  it('plays the story video with its voice-over, muted only if the browser refuses sound', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementationOnce(() => Promise.reject(new Error('NotAllowedError')))
+      .mockImplementation(() => Promise.resolve());
+    render(<PromoGuide video="story" />);
+    fireEvent.click(screen.getByRole('button', { name: 'See it in action: Selam Café' }));
+    screen.getByRole('dialog', { name: 'Selam Café on Nodbusiness' });
+    const video = screen.getByTestId('promo-guide-video') as HTMLVideoElement;
+    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/story-\d+x\d+-v\d+\.mp4$/);
+    expect(video).not.toHaveAttribute('autoplay');
+    expect(play).toHaveBeenCalled();
+    await waitFor(() => expect(video.muted).toBe(true)); // the first play was refused, so it fell back to muted
+    expect(play).toHaveBeenCalledTimes(2);
+    play.mockRestore();
+  });
+
   it('every promo file it names exists in public/', () => {
     for (const clip of Object.values(PROMO)) {
       const files = [clip.small.mp4, clip.small.poster, clip.large.mp4, clip.large.poster, 'captions' in clip ? clip.captions : undefined].filter(Boolean) as string[];

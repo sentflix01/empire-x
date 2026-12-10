@@ -5,7 +5,7 @@
  * "guide" (PROMO.guide, about 170 s: the whole app) or "builder"
  * (PROMO.builder, about 110 s: how anyone builds and keeps changing their
  * website from pieces, with no code) or "story" (PROMO.story, 41 s: Selam
- * Café's story in the real app, Amharic and English captions). The first two have English titles and subtitles. Nothing is downloaded until the button is pressed (decision
+ * Café's story in the real app, Amharic voice-over, Amharic and English captions; it plays with sound). The first two have English titles and subtitles. Nothing is downloaded until the button is pressed (decision
  * "Promo videos load when visible"). The player is a modal dialog: focus
  * stays inside, Esc or the 44 px close button closes it, and focus returns
  * to the button.
@@ -34,7 +34,8 @@ type Props = {
 };
 
 type Words = [key: string, fallback: string];
-const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Words; title: Words; description: Words }> = {
+/** `sound`: the video has a voice-over, so it plays with sound (it only starts after the button is pressed). */
+const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Words; title: Words; description: Words; sound?: boolean }> = {
   guide: {
     clip: PROMO.guide,
     label: ['promo.watch', 'Watch how it works'],
@@ -49,9 +50,10 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
   },
   story: {
     clip: PROMO.story,
+    sound: true,
     label: ['promo.watchStory', 'See it in action: Selam Café'],
     title: ['promo.storyTitle', 'Selam Café on Nodbusiness'],
-    description: ['promo.storyDescription', 'A short video with Amharic and English captions. Illustrated characters use the real Nodbusiness app: Selam, a café owner, updates her website and posts today\'s offer with a photo; Abel sees it on his home feed, reacts with one tap, orders two macchiatos and pays the café directly; Selam sees the new order right away.'],
+    description: ['promo.storyDescription', 'A short video with an Amharic voice-over and Amharic and English captions. Illustrated characters use the real Nodbusiness app: Selam, a café owner, updates her website and posts today\'s offer with a photo; Abel sees it on his home feed, reacts with one tap, orders two macchiatos and pays the café directly; Selam sees the new order right away.'],
   },
 };
 
@@ -69,6 +71,17 @@ function playerWidth(): number {
 
 function prefersReducedMotion(): boolean {
   try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+}
+
+/**
+ * Starts a video that has sound. The press that opened the player normally
+ * allows sound; if the browser still refuses, it plays muted and the viewer
+ * can unmute it with the player's own button.
+ */
+function playWithSound(el: HTMLVideoElement | null) {
+  if (!el || prefersReducedMotion() || !el.paused) return;
+  el.muted = false;
+  el.play()?.catch?.(() => { el.muted = true; el.play()?.catch?.(() => {}); });
 }
 
 export default function PromoGuide({ variant = 'pill', video = 'guide', meta, className, onDark = false }: Props) {
@@ -131,10 +144,11 @@ export default function PromoGuide({ variant = 'pill', video = 'guide', meta, cl
             {clip && (
               <video
                 key={clip.mp4}
+                ref={v.sound ? playWithSound : undefined}
                 controls
-                autoPlay={!prefersReducedMotion()}
+                autoPlay={!v.sound && !prefersReducedMotion()}
                 playsInline
-                muted
+                muted={!v.sound}
                 preload="none"
                 poster={clip.poster}
                 width={clip.width}
