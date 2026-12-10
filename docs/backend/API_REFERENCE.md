@@ -704,18 +704,18 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:23 |
-| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:51 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:77 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:102 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:159 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:188 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:206 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:219 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:252 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:265 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:345 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:429 |
+| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:24 |
+| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:52 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:78 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:103 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:160 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:189 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:207 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:220 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:253 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:266 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:353 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:449 |
 
 ## social — how you relate to another person, and your privacy.
 

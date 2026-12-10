@@ -1,4 +1,5 @@
 import { publishCheck } from '../lib/publishAcknowledgements';
+import { findSamplePhotos } from '../lib/samplePhotos';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
@@ -300,6 +301,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     const ackCheck = requestedStatus === 'published' && !req.user!.is_demo && !!businessId && !subscriptionRequired
       ? await publishCheck(pool, businessId, requestedSections, req.user!.id) : null;
     const acknowledgementRequired = !!ackCheck && ackCheck.missing.length > 0;
+    // Template photos are examples only (owner decision 10 Dec 2026): never published as the business's own.
+    const samplePhotosLeft = requestedStatus === 'published' ? findSamplePhotos(requestedSections) : [];
     // Readable and stable: the title (or "site" for non-Latin titles), with a
     // short random suffix only when that address is taken.
     const base = slugBase(title);
@@ -309,7 +312,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     const fields: Record<string, unknown> = { ...input };
     delete fields.slug;
     fields.business_id = businessId ?? null;
-    const saveAsDraft = businessProfileRequired || businessSelectionRequired || subscriptionRequired || acknowledgementRequired;
+    const saveAsDraft = businessProfileRequired || businessSelectionRequired || subscriptionRequired || acknowledgementRequired || samplePhotosLeft.length > 0;
     fields.status = saveAsDraft ? 'draft' : requestedStatus;
     if (req.user!.is_demo && fields.status === 'published') {
       fields.expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -327,6 +330,11 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     }
     if (subscriptionRequired) {
       res.status(402).json({ error: 'subscription_required', businessId, draftId: showroom.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
+      return;
+    }
+    if (samplePhotosLeft.length) {
+      res.status(409).json({ error: 'sample_photos', draftId: showroom.id, photos: samplePhotosLeft,
+        message: 'Your draft is saved. Replace the sample photos with your own, or remove them, then publish.' });
       return;
     }
     if (acknowledgementRequired) {
@@ -382,6 +390,18 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     // site could be edited to add sections above its plan.
     const publishesSections = updates.status === 'published'
       || (updates.status === undefined && existing.status === 'published' && updates.sections !== undefined);
+    // Template photos are examples only (owner decision 10 Dec 2026), for every account.
+    const samplePhotosLeft = publishesSections ? findSamplePhotos(updates.sections ?? existing.sections) : [];
+    if (samplePhotosLeft.length) {
+      if (existing.status === 'draft') {
+        updates.status = 'draft';
+        updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+        await updateRecord('showrooms', req.params.id, updates);
+      }
+      res.status(409).json({ error: 'sample_photos', draftId: req.params.id, photos: samplePhotosLeft,
+        message: 'Replace the sample photos with your own, or remove them, then publish.' });
+      return;
+    }
     if (publishesSections && !req.user!.is_demo) {
       if (!businessId) { res.status(409).json({ error: 'business_profile_required', draftId: req.params.id, message: 'Create a Business profile before publishing this website.' }); return; }
       const requestedSections = updates.sections ?? existing.sections;
