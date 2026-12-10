@@ -29,6 +29,11 @@ worked around (no disguised browser, no archive copies). Where both sites of a
 type are blocked, public web search fills in and the row says *(search)*. The
 owner may replace blocked links with sites that open.
 
+Final result (all 600 links opened on 10 Dec 2026): **462 opened**, **123 blocked by the site**, **15 not reached**
+(bad URL, name not resolving, timeout or connection refused). Three more opened on the wrong page (a gambling page,
+a domain for sale, a parked page). In 22 types neither site could be viewed. The full list, for the owner to
+replace, is in [`links-to-replace.md`](links-to-replace.md).
+
 ## Status
 
 | Category | Comparison | A fixes |
@@ -42,4 +47,4 @@ owner may replace blocked links with sites that open.
 | Professional Services | `comparison/07-professional-services.md` | done (offices, published prices) |
 | Agriculture & Farming | `comparison/08-agriculture-farming.md` | done (where to buy, farm visits, stores and dealers, gift cards, plans) |
 | Hospitality & Tourism | `comparison/09-hospitality-tourism.md` | done (offers, vouchers, properties, groups, private trips, timetables) |
-| Beauty & Personal Care | to do | — |
+| Beauty & Personal Care | `comparison/10-beauty-personal-care.md` | done (salons, memberships, products with choices, subscriptions) |

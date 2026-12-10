@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-10 — Reference websites review (all ten categories)
+
+- Compared every category with its reference sites (`comparison/01` to `10`) and recorded the links to replace (`links-to-replace.md`); updated the decision (DECISIONS 2026-12-10, Reference websites) and added one builder-B subsection per category to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+- Regenerated `docs/backend/openapi.json` and `API_REFERENCE.md` (route line numbers only).
+
 ## 2026-12-10 — Reference websites review (Business & Commerce first)
 
 - Registered `note/2026-12-10-reference-sites-review/` (capture and brief scripts, per-category comparisons) and its decision (DECISIONS 2026-12-10, Reference websites).

@@ -429,6 +429,13 @@ and accounts (The Hoxton, Intrepid, Discover Cars), loyalty programmes, trip com
 Naturetrek), live flight status (Serengeti Balloon Safaris), service status and webcams (Windermere), instant
 insurance quotes and online visa applications (SafetyWing, iVisa), and chat assistants (Visit Ethiopia, KOA).
 
+### Beauty & Personal Care, from the reference websites (review 2026-12-10)
+
+Builder A now has salon lists, memberships, products next to services (with choices) and subscription and package
+prices. Left for B: online check-in and queues (Sport Clips), quizzes (Silver Mirror, Invisalign, Stitch Fix),
+provider directories (CoolSculpting, Association of Reflexologists), loyalty and accounts (Neal's Yard, Heyday),
+live shopping (Wigs.com) and equipment financing (Minerva, Buy-Rite).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

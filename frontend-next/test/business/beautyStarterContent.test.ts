@@ -102,3 +102,36 @@ describe('client photo consent (F-008)', () => {
     }
   });
 });
+
+const sample = (t: string, id: 'starter' | 'premium') => getShowroomTemplateSamples(t, CAT).find((x) => x.id === id)!;
+
+describe('Beauty: what the reference websites do (comparison/10-beauty-personal-care.md)', () => {
+  const prem = (t: string) => sample(t, 'premium');
+  it('chains list their salons and studios', () => {
+    for (const t of ['Hair Salon', "Men's Salon", 'Skin Care', 'Nail Studio', 'Lash Extensions', 'Waxing Salon', 'Massage Therapy', 'Beauty School']) {
+      expect(prem(t).activeSections).toContain('branches');
+      expect((prem(t).formData.branches as unknown[]).length).toBeGreaterThan(0);
+    }
+  });
+  it('memberships where the sites sell them', () => {
+    for (const t of ['Skin Care', 'Lash Extensions', 'Waxing Salon', 'Massage Therapy']) {
+      expect(prem(t).activeSections).toContain('pricing');
+      expect(prem(t).formData.pricingTitle).toBe('Memberships');
+    }
+  });
+  it('salons and studios that sell products show them, with choices for hair and wigs', () => {
+    for (const t of ['Hair Salon', "Men's Grooming", 'Hair Extensions', 'Wig Shop', 'Skin Care', 'Nail Studio', 'Waxing Salon', 'Henna Art', 'Aromatherapy', 'Image Consultant']) {
+      expect(prem(t).activeSections).toContain('items');
+      expect((prem(t).formData.items as unknown[]).length).toBeGreaterThan(0);
+    }
+    expect(JSON.stringify(prem('Wig Shop').formData.items)).toMatch(/"optionsLabel":"Length"/);
+    expect(prem('Wig Shop').formData.services).toBeTruthy();
+  });
+  it('subscriptions, packages, fit-out quotes and school tours', () => {
+    expect(prem('Beauty Box').formData.pricingTitle).toBe('Subscribe');
+    expect(prem('Personal Stylist').activeSections).toContain('pricing');
+    expect(prem('Beauty Equipment').activeSections).toContain('quote_request');
+    expect(prem('Beauty School').formData.bookingTitle).toBe('Book a school tour');
+    expect(prem('Weight Loss').activeSections).not.toContain('before_after');
+  });
+});

@@ -227,6 +227,150 @@ export function isMedicalAdjacentBeauty(type: string): boolean {
 }
 
 /** Keys of the shared sample that hold invented claims or shop wording; never carried into beauty samples. */
+/** What the reference websites add (note/2026-12-10-reference-sites-review/comparison/10-beauty-personal-care.md). */
+const salons = (title = 'Our salons') => ({
+  branchesTitle: title,
+  branches: [{ name: 'Add the salon name', address: 'Add the address', hours: 'Add the opening hours', phone: '', services: 'Add the services offered here' }],
+});
+const memberships = (plans: Array<[string, string, string]>) => ({
+  pricingTitle: 'Memberships',
+  plans: plans.map(([name, price, features]) => ({ name, price, period: 'month', features })),
+});
+type ShopItem = { name: string; desc: string; price: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
+const shop = (title: string, items: ShopItem[]) => ({ itemsTitle: title, items });
+const HOME_CARE = (what: string): ShopItem[] => [
+  { name: `${what} you use in the salon`, desc: 'Add the brand and size', price: 'Add the price' },
+  { name: 'Gift set', desc: 'Add what is inside', price: 'Add the price' },
+];
+const insertAfter = (list: string[], after: string, add: string[]) => {
+  const i = list.indexOf(after);
+  return [...list.slice(0, i + 1), ...add, ...list.slice(i + 1)];
+};
+const TYPE_PREMIUM = (t: string) => TYPE_PACKS[t]?.premium ?? [];
+const HAIR = SUB_PACKS['hair-barber'].premium;
+const SKIN = SUB_PACKS['skin-nails-makeup'].premium;
+const BODY = SUB_PACKS['body-wellness'].premium;
+const STYLE = SUB_PACKS['style-training'].premium;
+
+/** Sections and content the reference websites show, added over the sub and type packs. */
+const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+  'Hair Salon': {
+    premium: insertAfter(HAIR, 'gift_cards', ['items', 'branches']),
+    extra: () => ({ ...salons(), ...shop('Hair care to take home', HOME_CARE('Shampoo and treatments')) }),
+  },
+  "Men's Salon": { premium: insertAfter(HAIR, 'gift_cards', ['branches']), extra: () => salons('Our barbershops') },
+  "Men's Grooming": {
+    premium: insertAfter(HAIR, 'gift_cards', ['items']),
+    extra: () => shop('Shave and beard care', [
+      { name: 'Shaving kit', desc: 'Razor, cream and brush', price: 'Add the price' },
+      { name: 'Beard oil', desc: 'Add the size', price: 'Add the price', optionsLabel: 'Scent', options: 'Unscented, Cedar, Citrus' },
+    ]),
+  },
+  'Hair Extensions': {
+    premium: insertAfter(HAIR, 'services', ['items']),
+    extra: () => shop('Hair to buy', [
+      { name: 'Human hair bundle', desc: 'Add the origin and weight', price: 'From 3,500 ETB', optionsLabel: 'Length', options: '12 inch, 16 inch, 20 inch, 24 inch', options2Label: 'Texture', options2: 'Straight, Body wave, Curly' },
+      { name: 'Clip-in set', desc: 'Add how many pieces', price: 'Add the price', optionsLabel: 'Colour', options: 'Natural black, Dark brown, Add your colours' },
+    ]),
+  },
+  'Wig Shop': {
+    premium: insertAfter(HAIR, 'services', ['items']),
+    extra: () => shop('Wigs', [
+      { name: 'Lace front wig', desc: 'Human hair', price: 'From 6,000 ETB', optionsLabel: 'Length', options: '14 inch, 18 inch, 22 inch', options2Label: 'Colour', options2: 'Natural black, Brown, Add your colours' },
+      { name: 'Synthetic wig', desc: 'Ready to wear', price: 'Add the price', optionsLabel: 'Style', options: 'Straight, Curly, Bob' },
+    ]),
+  },
+  'Skin Care': {
+    premium: insertAfter(SKIN, 'gift_cards', ['pricing', 'items', 'branches']),
+    extra: () => ({
+      ...memberships([['Monthly facial', '1,800 ETB', 'One facial a month, Member price on extra treatments'], ['Facial plus', '3,200 ETB', 'Two treatments a month, Member price on products']]),
+      ...shop('Skin care to take home', HOME_CARE('Cleansers and creams')), ...salons('Our studios'),
+    }),
+  },
+  'Nail Studio': { premium: insertAfter(SKIN, 'gift_cards', ['items', 'branches']), extra: () => ({ ...shop('Nail care to take home', HOME_CARE('Polish and nail care')), ...salons('Our studios') }) },
+  'Lash Extensions': {
+    premium: insertAfter(SKIN, 'gift_cards', ['pricing', 'branches']),
+    extra: () => ({ ...memberships([['Refill membership', '1,500 ETB', 'One refill a month, Member price on full sets']]), ...salons('Our studios') }),
+  },
+  'Waxing Salon': {
+    premium: insertAfter(SKIN, 'gift_cards', ['pricing', 'items', 'branches']),
+    extra: () => ({
+      ...memberships([['Wax pass', '1,200 ETB', 'One wax a month, Member price on extra services']]),
+      ...shop('Aftercare to take home', HOME_CARE('Aftercare products')), ...salons('Our studios'),
+    }),
+  },
+  'Henna Art': {
+    premium: insertAfter(SKIN, 'services', ['items']),
+    extra: () => shop('Henna to buy', [
+      { name: 'Henna cones', desc: 'Pack of 5', price: 'Add the price' },
+      { name: 'Henna powder', desc: 'Add the weight', price: 'Add the price' },
+    ]),
+  },
+  'Massage Therapy': {
+    premium: insertAfter(BODY, 'gift_cards', ['pricing', 'branches']),
+    extra: () => ({ ...memberships([['Monthly massage', '1,500 ETB', 'One 60-minute massage a month, Member price on extra sessions']]), ...salons('Our locations') }),
+  },
+  'Aromatherapy': {
+    premium: insertAfter(BODY, 'services', ['items']),
+    extra: () => shop('Oils and blends', [
+      { name: 'Essential oil', desc: 'Add the size', price: 'Add the price', optionsLabel: 'Oil', options: 'Lavender, Eucalyptus, Add your oils' },
+      { name: 'Blend for sleep', desc: 'Add what is in it', price: 'Add the price' },
+    ]),
+  },
+  'Reflexology': {
+    premium: insertAfter(BODY, 'team', ['certifications']),
+    extra: () => ({ certsTitle: 'Training and membership', certs: [{ name: 'Add your training certificate', issuer: 'Add who issued it', number: 'Add the number', year: 'Add the year' }] }),
+  },
+  'Weight Loss': {
+    premium: insertAfter(TYPE_PREMIUM('Weight Loss'), 'services', ['pricing']),
+    extra: () => ({
+      pricingTitle: 'Programmes',
+      plans: [
+        { name: 'Coaching', price: 'Add the price', period: 'month', features: 'Weekly check-in, Meal plan' },
+        { name: 'Coaching and group', price: 'Add the price', period: 'month', features: 'Weekly check-in, Meal plan, Group sessions' },
+      ],
+    }),
+  },
+  'Beauty Box': {
+    premium: insertAfter(SUB_PACKS['beauty-products'].premium, 'items', ['pricing']),
+    extra: () => ({
+      pricingTitle: 'Subscribe',
+      plans: [
+        { name: 'Monthly box', price: '1,200 ETB', period: 'month', features: 'Add how many products, Cancel any time' },
+        { name: 'Three months', price: '3,300 ETB', period: 'three months', features: 'Add how many products, Paid up front' },
+      ],
+    }),
+  },
+  'Beauty Equipment': {
+    premium: insertAfter(SUB_PACKS['beauty-products'].premium, 'items', ['quote_request']),
+    extra: () => ({ quoteTitle: 'Fitting out a salon?', quoteDesc: 'Tell us the size of your salon and what you need, and we send you a package price.', quoteServices: 'Chairs and stations, Treatment beds, Full salon package' }),
+  },
+  'Image Consultant': {
+    premium: insertAfter(STYLE, 'services', ['items']),
+    extra: () => shop('Shop', [
+      { name: 'Colour swatch wallet', desc: 'Your colours to carry when you shop', price: 'Add the price', optionsLabel: 'Season', options: 'Spring, Summer, Autumn, Winter' },
+      { name: 'Style guide', desc: 'Printed guide after your session', price: 'Add the price' },
+    ]),
+  },
+  'Beauty School': {
+    premium: insertAfter(TYPE_PREMIUM('Beauty School'), 'event_schedule', ['booking', 'branches']),
+    extra: () => ({
+      bookingTitle: 'Book a school tour', bookingDesc: 'Choose a day and time to visit the school and meet the teachers.', bookingBtn: 'Book a tour',
+      ...salons('Our schools'),
+    }),
+  },
+  'Personal Stylist': {
+    premium: insertAfter(STYLE, 'services', ['pricing']),
+    extra: () => ({
+      pricingTitle: 'Packages',
+      plans: [
+        { name: 'One look', price: 'Add the price', period: 'session', features: 'One consultation, Shopping list' },
+        { name: 'Full wardrobe', price: 'Add the price', period: 'package', features: 'Wardrobe edit, Two shopping trips' },
+      ],
+    }),
+  },
+};
+
 const DROP = ['stats', 'statsTitle', 'plans', 'pricingTitle', 'features', 'featTitle', 'faqs', 'faqTitle', 'items', 'itemsTitle',
   'ctaTitle', 'ctaDesc', 'ctaBtn', 'services', 'servTitle'];
 
@@ -235,7 +379,9 @@ export function beautySample(templateName: string, premium: boolean, base: Recor
   if (!typeKey) return null;
   const sub = SUB_PACKS[SUBCATEGORY_OF[typeKey] ?? ''];
   if (!sub) return null;
-  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const ref = REFERENCE_PACKS[typeKey];
+  const pack: Pack = { ...own, ...ref, extra: () => ({ ...own.extra(), ...(ref?.extra ? ref.extra() : {}) }) };
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];
   const lines = TYPE_LINES[typeKey].map((l) => ({ ...l }));

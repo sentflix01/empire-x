@@ -1350,8 +1350,20 @@ items in the open list until confirmed.
   - **Sold by the metre** joins the units (decimals allowed).
   - **Own starter for each of the 30 types** where the reference sites differ from their subcategory: repair and made-to-order requests, events, beauty services, parties, grooming, rentals by the day, branches, gift cards, how-to video; Real Estate lists in the Properties section.
   - Order tracking already exists (the private `/order/<token>` link); no change.
-- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Business & Commerce, from the reference websites" (stock per branch, rewards, wishlists, recurring billing, business accounts).
-- **Not decided here (owner):** replacing the reference links that block automated visits (listed in the review); the other nine categories follow the same method.
+- **Decision (builder A, the other nine categories, starter content only, no new sections or flags):** each category's starter file gains `REFERENCE_PACKS`, merged over the subcategory and type packs (sections replaced, sample content added). What the reference sites showed and Premium now offers:
+  - **Health:** insurance and payment, branches, offers, own starters for spa, herbal, lab supplies, medical waste.
+  - **Food:** private dining and groups, gift cards, branches, cuts and sizes, food-truck "Where we are this week".
+  - **Construction:** branches, offers, design visits, prefab models, inspection packages, paint choices, tile samples.
+  - **Transport:** branches, plans, gift cards, fuel prices, container condition.
+  - **Education:** centres, free trial classes and visits, lesson packages, gift cards, "Request information".
+  - **Professional:** offices, published price lists (notary, registration, translation, assistants, mailing, funeral packages).
+  - **Agriculture:** "Where to buy", stores, practices and dealers, farm visits, gift cards, software plans, sample instructions, field days.
+  - **Hospitality:** offers and deals, gift vouchers, lists of properties, meetings and groups, private-trip requests, venue tours, cruise timetables, travel-service quotes.
+  - **Beauty:** salon lists, memberships, products next to services with choices, subscriptions and packages.
+  - Starter samples stay at most five Freemium sections; Premium uses no Pro section; the claims test still checks every type.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a, one "from the reference websites" subsection per category (stock per branch, rewards, wishlists, recurring billing, business accounts; portals, online check-in, quizzes, directories, auctions, live status, instant quotes, course stores, donations).
+- **Capture result:** 462 of 600 links opened, 123 blocked by the site, 15 not reached, 3 on the wrong page; neither site viewable for 22 types (`note/2026-12-10-reference-sites-review/links-to-replace.md`).
+- **Not decided here (owner):** replacing the links in `links-to-replace.md`.
 - **Consequences:** Code: `backend/lib/itemChoices.ts`, `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/builderSections.ts`, `frontend-next/components/showroom/SectionRenderer.tsx`, `frontend-next/components/checkout/PurchaseModal.tsx`, `frontend-next/lib/commerceStarterContent.ts`. Tests: `backend/test/itemChoices.test.ts`, `backend/test/db/referenceSites.db.test.js`, `frontend-next/test/referenceSites/shopBasics.test.tsx`, `frontend-next/test/business/commerceStarterContent.test.ts`.
 
 ### 2026-12-10 — Agriculture & Farming: units and minimums, availability, repeat requests, export lots, animals, farm visits
