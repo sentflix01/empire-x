@@ -1745,5 +1745,6 @@ items in the open list until confirmed.
      - The finished video uses **illustrated characters**, drawn and animated here for free (`tools/make-scenes.mjs`).
      - It is labelled "Illustrated characters · real Nodbusiness app".
      - Photo-real AI people stay an option for later, with the "AI-generated people" label.
-- **Consequences:** `note/2026-12-10-promo-ai-people/` holds the kit and how to finish it (`README.md`).
-- **How to reverse:** stop using the kit; nothing in the app depends on it.
+  5. **On the landing page** (owner, 10 Dec 2026: "add the video to the landing page"): the finished video is the third "Watch" row in the landing hero, "See it in action: Selam Café", next to the guide and builder videos. It plays in the same phone-shaped player, is downloaded only when pressed, has English captions and no sound track. The landing videos still explain the features; this one shows the app in use.
+- **Consequences:** `note/2026-12-10-promo-ai-people/` holds the kit and how to finish it (`README.md`). The landing copies are `frontend-next/public/promo/story-{480x854,720x1280}-v1.mp4` (with posters and `story-v1.en.vtt`), made from `build/nodbusiness-promo-am.mp4` with ffmpeg (`-an`, poster at 3 s) and referenced only through `lib/promoAssets.ts` (`PROMO.story`) and `PromoGuide video="story"`. To fit three rows on a 1280×720 laptop, the desktop hero phone is sized `min(46svh,460px)` instead of `min(54svh,520px)`; `e2e/landing-hero-fit.spec.ts` checks it.
+- **How to reverse:** stop using the kit; for the landing page, remove the third `PromoGuide` row in `components/landing/LandingContent.tsx` (the phone size can go back to `54svh`).
