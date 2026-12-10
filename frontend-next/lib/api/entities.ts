@@ -139,6 +139,10 @@ export interface Showroom extends BaseEntity {
  * Money columns are PostgreSQL NUMERIC, which arrive as decimal strings.
  */
 export interface Order extends BaseEntity {
+  /** Agriculture & Farming audit F-002 to F-005: the amount in the item's unit (2.5 kg) and how many repeat deliveries. */
+  amount?: number | null;
+  unit?: string | null;
+  deliveries?: number | null;
   buyer_id?: string | null;
   seller_id: string;
   business_id?: string | null;

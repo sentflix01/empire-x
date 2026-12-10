@@ -14,7 +14,9 @@ interface Props {
     /** 'tour' is priced per person, 'rental' per day, 'room' per night. */
     product_type?: string | null;
     /** Education: on a class's waiting list (no place held yet). */
-    waitlisted?: boolean | null };
+    waitlisted?: boolean | null;
+    /** Agriculture: the amount in the item's unit (2.5 kg) and repeat deliveries; priced per unit, once. */
+    amount?: number | string | null; unit?: string | null; deliveries?: number | null };
   onUpdated: (order: Record<string, unknown>) => void;
 }
 
@@ -44,8 +46,11 @@ export default function RequestPricing({ order, onUpdated }: Props) {
   const unit = Number(price);
   const valid = Number.isFinite(unit) && unit > 0;
   const currency = order.currency ?? 'ETB';
-  const multiplier = order.quantity * (isStay ? Number(order.nights) : 1);
-  const unitLabel = perUnit ? `Price per ${perUnit}` : 'Price per item';
+  // The server's total: price × (amount or quantity) × nights × deliveries (Agriculture audit F-002, F-005).
+  const farmAmount = Number(order.amount) > 0 ? Number(order.amount) : null;
+  const deliveries = Number(order.deliveries) > 1 ? Number(order.deliveries) : 1;
+  const multiplier = (farmAmount ?? order.quantity) * (isStay ? Number(order.nights) : 1) * deliveries;
+  const unitLabel = perUnit ? `Price per ${perUnit}` : order.unit ? `Price per ${order.unit}` : 'Price per item';
 
   const setOrderPrice = async () => {
     if (!valid || busy) return;
@@ -154,7 +159,7 @@ export default function RequestPricing({ order, onUpdated }: Props) {
             className="h-9 w-40 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground"
           />
         </label>
-        {valid && multiplier > 1 && (
+        {valid && multiplier !== 1 && (
           <span className="text-xs text-muted-foreground">Total {(Math.round(unit * multiplier * 100) / 100).toLocaleString()} {currency}</span>
         )}
         <Button size="sm" className="h-8 rounded-full text-xs" onClick={setOrderPrice} disabled={!valid || !!busy}>

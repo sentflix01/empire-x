@@ -120,3 +120,54 @@ export function farmLines(d: Record<string, unknown> | null | undefined): string
   if (d.product) out.push(`Product: ${d.product}`);
   return out;
 }
+
+// ── Booking and quote form state (F-007, F-010, F-011) ──────────────────────
+
+/** A vet's farm visit: which animals, how many, what is wrong, where (F-007). */
+export interface VetVisit { animal: string; count: string; problem: string; area: string; landmark: string; urgent: boolean }
+export const NO_VET_VISIT: VetVisit = { animal: '', count: '', problem: '', area: '', landmark: '', urgent: false };
+export const vetVisitReady = (v: VetVisit) => !!v.animal && Number(v.count) >= 1 && Number.isInteger(Number(v.count)) && !!v.problem.trim() && !!v.area.trim();
+export const vetVisitBody = (v: VetVisit): Record<string, unknown> => ({
+  animal: v.animal, animals_count: Number(v.count), problem: v.problem.trim(), area: v.area.trim(), urgent: v.urgent,
+  ...(v.landmark.trim() ? { landmark: v.landmark.trim() } : {}),
+});
+
+/**
+ * Field facts: the crop, hectares and where. A soil test or adviser's visit
+ * needs the crop (F-011); ploughing, harvesting or irrigation work needs the
+ * hectares and the area (F-010).
+ */
+export interface FieldFacts { crop: string; hectares: string; area: string }
+export const NO_FIELD: FieldFacts = { crop: '', hectares: '', area: '' };
+const hectaresOk = (h: string) => h.trim() === '' || (Number(h) > 0 && Number(h) <= 100_000 && Math.round(Number(h) * 100) === Number(h) * 100);
+export const fieldReady = (f: FieldFacts, need: 'visit' | 'work') =>
+  hectaresOk(f.hectares) && (need === 'visit' ? !!f.crop.trim() : Number(f.hectares) > 0 && !!f.area.trim());
+export const fieldBody = (f: FieldFacts): Record<string, unknown> => ({
+  ...(f.crop.trim() ? { crop: f.crop.trim() } : {}),
+  ...(f.hectares.trim() ? { hectares: Number(f.hectares) } : {}),
+  ...(f.area.trim() ? { area: f.area.trim() } : {}),
+});
+
+/** An export quote (F-006): the lot, how much, where it goes, on which terms. */
+export interface ExportQuote { lot: string; amount: string; unit: string; country: string; port: string; incoterm: string }
+export const NO_EXPORT: ExportQuote = { lot: '', amount: '', unit: 'bag (60 kg)', country: '', port: '', incoterm: '' };
+export const exportReady = (e: ExportQuote) => Number(e.amount) > 0 && !!e.unit && !!e.country.trim();
+export const exportBody = (e: ExportQuote): Record<string, unknown> => ({
+  amount: Number(e.amount), unit: e.unit, destination_country: e.country.trim(),
+  ...(e.lot.trim() ? { lot: e.lot.trim() } : {}),
+  ...(e.port.trim() ? { port: e.port.trim() } : {}),
+  ...(e.incoterm ? { incoterm: e.incoterm } : {}),
+});
+
+/** Whether stored order details came from a farm form (FarmLines shows them, not JobLines). */
+const FARM_KEYS = ['animal', 'crop', 'hectares', 'destination_country', 'repeat_every', 'order_day', 'order_method', 'unit', 'animal_for_sale', 'product', 'lot_request', 'preorder_from'];
+export const isFarmDetails = (d: unknown): boolean =>
+  !!d && typeof d === 'object' && FARM_KEYS.some((k) => (d as Record<string, unknown>)[k] !== undefined && (d as Record<string, unknown>)[k] !== null);
+
+/** "2.5 kg" for an order sold by a unit, else null (the quantity is shown as before). */
+export function orderAmount(order: { amount?: unknown; unit?: unknown; deliveries?: unknown }): string | null {
+  const a = Number(order.amount);
+  if (!(a > 0) || typeof order.unit !== 'string' || !order.unit) return null;
+  const n = Number(order.deliveries);
+  return `${amountText(a, order.unit)}${n > 1 ? ` × ${n} deliveries` : ''}`;
+}

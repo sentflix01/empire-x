@@ -25,6 +25,10 @@
  * Construction & Trade audit F-006 / F-009 (builder A, owner decision 10 Dec 2026):
  * a trade that comes to the customer asks the area, a landmark, what needs
  * doing and "urgent"; cleaning also asks the place and rooms. Flag job_details.
+ *
+ * Agriculture & Farming audit F-007 / F-011 (builder A, owner decision 10 Dec 2026):
+ * a vet asks which animals, how many, what is wrong, the area and "urgent";
+ * a soil test or adviser asks the crop, hectares and area. Flag farm_details.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -43,6 +47,8 @@ import { TripFields, VehicleFields } from '@/components/transport/TripFields';
 import { NO_TRIP, NO_VEHICLE, bookingMode, tripBody, tripReady, vehicleBody, type Trip, type Vehicle } from '@/lib/transport';
 import { VisitFields } from '@/components/construction/JobFields';
 import { NO_VISIT, visitBody, visitMode, visitReady, type Visit } from '@/lib/construction';
+import { VetVisitFields, FieldFields } from '@/components/agriculture/FarmFields';
+import { NO_FIELD, NO_VET_VISIT, fieldBody, fieldReady, vetVisitBody, vetVisitReady, visitKind, type FieldFacts, type VetVisit } from '@/lib/agriculture';
 import { bookAppointment, dayLabel, fetchSlots, nextDates, timeLabel, type AppointmentService, type Slot } from '@/lib/api/appointments';
 
 interface Props {
@@ -70,6 +76,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const [trip, setTrip] = useState<Trip>(NO_TRIP);
   const [vehicle, setVehicle] = useState<Vehicle>(NO_VEHICLE);
   const [visit, setVisit] = useState<Visit>(NO_VISIT);
+  const [vet, setVet] = useState<VetVisit>(NO_VET_VISIT);
+  const [field, setField] = useState<FieldFacts>(NO_FIELD);
   const [weeks, setWeeks] = useState(1);
   const [seriesCount, setSeriesCount] = useState(0);
   const dates = nextDates(14);
@@ -96,6 +104,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const transport = transportOn ? bookingMode(businessType) : null;
   const jobOn = useFeatureFlag('job-details', true);
   const homeVisit = jobOn && !transport && visitMode(businessType) === 'visit';
+  const farmOn = useFeatureFlag('farm-details', true);
+  const farmVisit = farmOn ? visitKind(businessType) : null;
   const service = services.find((s) => s.id === serviceId) ?? null;
   const staff = service?.staff ?? [];
   const deposit = service?.deposit_amount ?? null;
@@ -124,7 +134,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     return () => { live = false; };
   }, [businessId, serviceId, date, staffId, party, reload, t]);
 
-  const contactOk = (!askLearner || learnerReady(learner)) && (transport !== 'trip' || tripReady(trip)) && (!homeVisit || visitReady(visit)) && !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
+  const contactOk = (!askLearner || learnerReady(learner)) && (transport !== 'trip' || tripReady(trip)) && (!homeVisit || visitReady(visit)) && (farmVisit !== 'vet' || vetVisitReady(vet)) && (farmVisit !== 'field' || fieldReady(field, 'visit')) && !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
 
   const book = async () => {
     if (!service || !chosen) return;
@@ -139,6 +149,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
         ...(askLearner ? learnerBody(learner) : {}),
         ...(transport === 'trip' ? tripBody(trip) : transport === 'vehicle' ? vehicleBody(vehicle) : {}),
         ...(homeVisit ? visitBody(visit, businessType) : {}),
+        ...(farmVisit === 'vet' ? vetVisitBody(vet) : farmVisit === 'field' ? fieldBody(field) : {}),
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         notes: contact.notes.trim() || undefined,
       });
@@ -283,6 +294,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
             {transport === 'trip' && <TripFields value={trip} onChange={setTrip} idPrefix="appt-trip" />}
             {transport === 'vehicle' && <VehicleFields value={vehicle} onChange={setVehicle} idPrefix="appt-vehicle" />}
             {homeVisit && <VisitFields value={visit} onChange={setVisit} businessType={businessType} idPrefix="appt-visit" />}
+            {farmVisit === 'vet' && <VetVisitFields value={vet} onChange={setVet} idPrefix="appt-vet" />}
+            {farmVisit === 'field' && <FieldFields value={field} onChange={setField} need="visit" idPrefix="appt-field" />}
             <div className="space-y-3">
               <div><Label htmlFor="appt-name">{t('appointments.name', 'Name')}</Label><Input id="appt-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
               <div><Label htmlFor="appt-phone">{t('appointments.phone', 'Phone')}</Label><Input id="appt-phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>

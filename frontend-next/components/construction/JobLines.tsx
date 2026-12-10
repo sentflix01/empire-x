@@ -5,9 +5,11 @@
  */
 import React from 'react';
 import { jobLines, type JobDetails } from '@/lib/construction';
+import { isFarmDetails } from '@/lib/agriculture';
 
 export default function JobLines({ details, className = 'text-xs text-muted-foreground' }: { details?: unknown; className?: string }) {
-  const lines = details && typeof details === 'object' ? jobLines(details as JobDetails) : [];
+  // Farm orders keep their details in the same column; FarmLines shows them.
+  const lines = details && typeof details === 'object' && !isFarmDetails(details) ? jobLines(details as JobDetails) : [];
   if (!lines.length) return null;
   return (
     <ul className={`space-y-0.5 ${className}`} data-testid="job-details">

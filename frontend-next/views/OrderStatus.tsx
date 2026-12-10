@@ -19,6 +19,8 @@ import { useAuth } from '@/lib/AuthContext';
 import RateBusinessPrompt from '@/components/orders/RateBusinessPrompt';
 import TransportLines from '@/components/transport/TransportLines';
 import JobLines from '@/components/construction/JobLines';
+import FarmLines from '@/components/agriculture/FarmLines';
+import { orderAmount } from '@/lib/agriculture';
 import { formatDay } from '@/lib/roomDates';
 import { PaymentAccountList, type PaymentAccount } from '@/components/checkout/PurchaseModal';
 import OrderBreakdown, { type BreakdownItem, type BreakdownOrder } from '@/components/orders/OrderBreakdown';
@@ -40,6 +42,8 @@ interface OrderView {
     /** Transport audit F-002 to F-006: the trip, vehicle, parcel, move, rental choice or vehicle enquiry. */
     transport_details?: Record<string, string | number | boolean | null> | null;
     job_details?: Record<string, unknown> | null;
+    /** Agriculture audit F-002 to F-005: the amount in the item's unit and the repeat deliveries. */
+    amount?: number | null; unit?: string | null; deliveries?: number | null;
   } & Partial<BreakdownOrder>;
   /** Beauty audit F-005: a gift order's code, shown by its last 4 characters only. */
   gift?: { kind: 'gift_card' | 'package'; code_last4: string; currency: string; balance: number | null; visits_left: number | null; expires_at: string; expired: boolean } | null;
@@ -188,7 +192,7 @@ export default function OrderStatus() {
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-md space-y-4 p-4 outline-none">
       <h1 className="text-xl font-bold">{isStay || isAppointment || isTour ? 'Your booking' : isGift ? 'Your gift card' : isCatering ? 'Your catering request' : isEvent ? 'Your date request' : isQuote ? 'Your quote request' : isApplication ? 'Your job application' : isEnrolment ? 'Your enrolment' : isAdmission ? 'Your application' : isRequest ? 'Your request' : 'Your order'}</h1>
       <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1">
-        <p className="font-medium">{order.check_in || isAppointment || isTour || isEvent || isQuote || isApplication || isEnrolment || isAdmission || (order.item_count ?? 1) > 1 ? order.product_title : `${order.quantity}× ${order.product_title}`}</p>
+        <p className="font-medium">{order.check_in || isAppointment || isTour || isEvent || isQuote || isApplication || isEnrolment || isAdmission || (order.item_count ?? 1) > 1 ? order.product_title : orderAmount(order) ? `${orderAmount(order)} · ${order.product_title}` : `${order.quantity}× ${order.product_title}`}</p>
         {isAppointment && order.starts_at && (
           <p className="text-sm" data-testid="order-appointment">
             {new Date(order.starts_at).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} (Addis Ababa time)
@@ -225,6 +229,7 @@ export default function OrderStatus() {
         )}
         <TransportLines details={order.transport_details} className="text-sm" />
         <JobLines details={order.job_details} className="text-sm" />
+        <FarmLines details={order.job_details} className="text-sm" />
         {isQuote && (order.budget_text || order.needed_by) && (
           <p className="text-sm" data-testid="order-quote">
             {order.budget_text ? `Budget ${order.budget_text}` : ''}{order.budget_text && order.needed_by ? ' · ' : ''}{order.needed_by ? `needed by ${new Date(`${String(order.needed_by).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}

@@ -17,6 +17,10 @@
  * size, floors, drawings and an optional site visit, with budget bands up to
  * and over 10,000,000 ETB (F-002); solar asks what to power, with an estimate
  * only (F-007); security asks the site, guards and shifts (F-009).
+ *
+ * Agriculture & Farming audit: exporters ask the quantity and unit, the
+ * country and port and the terms (F-006, flag export_lots); machinery and
+ * irrigation ask the hectares, crop and area (F-010, flag farm_details).
  */
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -31,6 +35,8 @@ import { ShipmentFields } from '@/components/transport/TripFields';
 import { JobFields } from '@/components/construction/JobFields';
 import { NO_JOB, PROJECT_BUDGETS, jobBody, jobQuoteMode, jobReady, type Job } from '@/lib/construction';
 import { NO_SHIPMENT, quoteMode, shipmentBody, shipmentReady, type Shipment } from '@/lib/transport';
+import { ExportFields, FieldFields } from '@/components/agriculture/FarmFields';
+import { NO_EXPORT, NO_FIELD, exportBody, exportReady, farmQuoteMode, fieldBody, fieldReady, type ExportQuote, type FieldFacts } from '@/lib/agriculture';
 
 export interface QuoteRequestFormProps {
   showroomId: string | null;
@@ -57,9 +63,16 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
   const jobOn = useFeatureFlag('job-details', true);
   const jobMode = jobOn && !shipping ? jobQuoteMode(businessType) : null;
   const [job, setJob] = useState<Job>(NO_JOB);
+  const exportOn = useFeatureFlag('export-lots', true);
+  const farmOn = useFeatureFlag('farm-details', true);
+  const farmKind = !shipping && !jobMode ? farmQuoteMode(businessType) : null;
+  const farmMode = farmKind === 'export' ? (exportOn ? 'export' : null) : farmKind === 'field' ? (farmOn ? 'field' : null) : null;
+  const [exp, setExp] = useState<ExportQuote>(NO_EXPORT);
+  const [field, setField] = useState<FieldFacts>(NO_FIELD);
   const budgets: readonly string[] = jobMode === 'project' ? PROJECT_BUDGETS : BUDGET_RANGES;
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
   const ok = !!form.service.trim() && !!form.details.trim() && !!form.name.trim() && (!shipping || shipmentReady(shipment, shipping)) && (!jobMode || jobReady(job, jobMode))
+    && (farmMode !== 'export' || exportReady(exp)) && (farmMode !== 'field' || fieldReady(field, 'work'))
     && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const id = (k: string) => `${idPrefix}-${k}`;
 
@@ -74,6 +87,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
         ...(form.neededBy ? { needed_by: form.neededBy } : {}),
         ...(shipping ? shipmentBody(shipment, shipping) : {}),
         ...(jobMode ? jobBody(job, jobMode) : {}),
+        ...(farmMode === 'export' ? exportBody(exp) : farmMode === 'field' ? fieldBody(field) : {}),
         buyer_name: form.name.trim(), buyer_phone: form.phone.trim(), buyer_email: form.email.trim(),
       });
       setToken(data.access_token);
@@ -105,6 +119,8 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
         )}
       </div>
       {jobMode && <JobFields value={job} onChange={setJob} mode={jobMode} idPrefix={id('job')} />}
+      {farmMode === 'export' && <div className="sm:col-span-2"><ExportFields value={exp} onChange={setExp} idPrefix={id('export')} /></div>}
+      {farmMode === 'field' && <div className="sm:col-span-2"><FieldFields value={field} onChange={setField} need="work" idPrefix={id('field')} /></div>}
       {shipping && <ShipmentFields value={shipment} onChange={setShipment} mode={shipping} idPrefix={id('ship')} />}
       <div className="sm:col-span-2">
         <Label htmlFor={id('details')}>Tell us a little more</Label>

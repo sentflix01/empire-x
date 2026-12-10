@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { DECIMAL_UNITS, MAX_REPEAT_WEEKS, ORDER_DAY_AHEAD, PREORDER_DAYS_AHEAD, addisDay, amountText, availabilityText, itemRules, unitName, type FarmItem } from "@/lib/agriculture";
 
 interface PurchaseModalProps {
   item: {
@@ -46,6 +47,8 @@ interface PurchaseModalProps {
     product_type?: string;
     /** The price as written on the website, e.g. "From 2,100 ETB" (website items only). */
     listed_price?: string | null;
+    /** Website items sold by a unit (Agriculture & Farming audit F-002 to F-005). */
+    farm?: FarmItem;
   };
   seller: {
     user_id: string;
@@ -136,6 +139,25 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoteError, setQuoteError] = useState('');
   const [quoting, setQuoting] = useState(false);
+
+  // Farm selling options on a website item: unit, minimum, season, day, repeat (Agriculture F-002 to F-005).
+  const farm = !item.id && !isCart && item.farm ? itemRules(item.farm) : null;
+  const unit = farm?.unit ?? null;
+  const decimals = !!unit && DECIMAL_UNITS.has(unit);
+  const [amountInput, setAmountInput] = useState(String(farm?.minOrder ?? Math.max(1, Math.floor(initialQuantity ?? 1))));
+  const amountValue = Number(amountInput);
+  const amountError = !unit ? ''
+    : !(amountValue > 0) || (!decimals && !Number.isInteger(amountValue)) || Math.round(amountValue * 100) !== amountValue * 100
+      ? (decimals ? `Enter how many ${unitName(unit, 2)} (up to 2 decimals)` : `Enter a whole number of ${unitName(unit, 2)}`)
+      : farm?.minOrder && amountValue < farm.minOrder ? `The minimum order is ${amountText(farm.minOrder, unit)}` : '';
+  const preorderFrom = farm?.availability === 'preorder' && farm.availableFrom && farm.availableFrom > addisDay(0) ? farm.availableFrom : null;
+  const [orderDay, setOrderDay] = useState('');
+  const [orderMethod, setOrderMethod] = useState<'' | 'pickup' | 'delivery'>('');
+  const [repeatOn, setRepeatOn] = useState(false);
+  const [repeatEvery, setRepeatEvery] = useState<'day' | 'week'>('week');
+  const [repeatWeeks, setRepeatWeeks] = useState(4);
+  const deliveries = repeatOn ? (repeatEvery === 'day' ? repeatWeeks * 7 : repeatWeeks) : 1;
+  const farmReady = !farm || (!amountError && (!repeatOn || !!orderDay));
 
   const router = useRouter();
   const pathname = usePathname();
@@ -248,7 +270,13 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
       };
       if (isRequest) {
         const scope = showroomId ? { showroom_id: showroomId } : businessId ? { business_id: businessId } : { seller_id: seller.user_id };
-        const { data } = await client.post('/api/direct-orders/requests', { ...scope, item_title: item.title, ...contactFields });
+        const farmFields = farm ? {
+          ...(unit ? { amount: amountValue, quantity: undefined } : {}),
+          order_day: orderDay || undefined,
+          order_method: orderMethod || undefined,
+          repeat: repeatOn ? { every: repeatEvery, weeks: repeatWeeks } : undefined,
+        } : {};
+        const { data } = await client.post('/api/direct-orders/requests', { ...scope, item_title: item.title, ...contactFields, ...farmFields });
         setPlaced({ access_token: data.access_token, details: { business: data.business, payment_accounts: data.payment_accounts } });
         setStep('done');
         onPurchased?.();
@@ -323,7 +351,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
             <>
               <p className="font-medium">{title}</p>
               {isRequest
-                ? <p className="text-sm text-muted-foreground">{item.listed_price ? `Listed: ${item.listed_price} · ` : ''}The seller confirms the price before you pay.</p>
+                ? <p className="text-sm text-muted-foreground">{item.listed_price ? `Listed: ${item.listed_price}${unit ? ` per ${unit}` : ''} · ` : ''}The seller confirms the price{unit ? ` per ${unit}` : ''} before you pay.</p>
                 : unitPrice > 0 && <p className="text-sm text-muted-foreground">{unitPrice.toLocaleString()} {currency} each</p>}
             </>
           )}
@@ -380,11 +408,75 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
             {isRequest && !loadingDetails && (
               <>
                 <p className="text-xs text-muted-foreground">Nothing is charged now. You get a private link; once {sellerName} confirms the price, it shows how to pay them.</p>
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="purchase-qty">Quantity</Label>
-                  <Input id="purchase-qty" type="number" min={1} max={10000} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} className="w-24 h-10" />
-                </div>
-                <Button onClick={() => setStep('contact')} className="w-full rounded-full">Continue</Button>
+                {unit ? (
+                  <div className="space-y-1" data-testid="farm-amount">
+                    <div className="flex items-center justify-between gap-3">
+                      <Label htmlFor="purchase-qty">How many {unitName(unit, 2)}</Label>
+                      <div className="flex items-center gap-2">
+                        <Input id="purchase-qty" type="number" inputMode={decimals ? 'decimal' : 'numeric'} min={farm?.minOrder ?? (decimals ? 0.01 : 1)} step={decimals ? 0.01 : 1}
+                          value={amountInput} onChange={(e) => setAmountInput(e.target.value)} aria-invalid={!!amountError} aria-describedby="purchase-qty-help" className="w-28 h-10" />
+                        <span className="text-sm text-muted-foreground">{unit}</span>
+                      </div>
+                    </div>
+                    <p id="purchase-qty-help" className={`text-xs ${amountError ? 'text-destructive' : 'text-muted-foreground'}`} role={amountError ? 'alert' : undefined}>
+                      {amountError || (farm?.minOrder ? `Minimum order: ${amountText(farm.minOrder, unit)}` : decimals ? 'You can order part amounts, e.g. 2.5' : '')}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="purchase-qty">Quantity</Label>
+                    <Input id="purchase-qty" type="number" min={1} max={10000} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} className="w-24 h-10" />
+                  </div>
+                )}
+                {farm && (
+                  <>
+                    {preorderFrom && <p role="status" className="rounded-lg bg-secondary/50 p-2 text-xs" data-testid="farm-preorder">{availabilityText(farm)}. Choose a day from then.</p>}
+                    <fieldset className="space-y-2">
+                      <legend className="text-sm font-medium">Pick-up or delivery (optional)</legend>
+                      <div className="flex gap-2">
+                        {(['pickup', 'delivery'] as const).map((m) => (
+                          <label key={m} className="flex min-h-11 flex-1 cursor-pointer items-center gap-2 rounded-xl border border-border/60 px-3 text-sm has-[:checked]:border-primary">
+                            <input type="radio" name="farm-method" checked={orderMethod === m} onChange={() => setOrderMethod(m)} />
+                            {m === 'pickup' ? 'Pick up' : 'Delivery'}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    <div className="flex items-center justify-between gap-3">
+                      <Label htmlFor="farm-day">{repeatOn ? 'First day' : preorderFrom ? 'Day (from the pre-order date)' : 'Day (optional)'}</Label>
+                      <Input id="farm-day" type="date" value={orderDay} min={preorderFrom ?? addisDay(0)} max={addisDay(preorderFrom ? PREORDER_DAYS_AHEAD : ORDER_DAY_AHEAD)}
+                        onChange={(e) => setOrderDay(e.target.value)} required={repeatOn} className="w-44 h-10" />
+                    </div>
+                    {farm.repeatable && (
+                      <fieldset className="space-y-2 rounded-xl border border-border/50 p-3" data-testid="farm-repeat">
+                        <legend className="sr-only">Repeat</legend>
+                        <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm font-medium">
+                          <input type="checkbox" checked={repeatOn} onChange={(e) => setRepeatOn(e.target.checked)} />
+                          Repeat this order
+                        </label>
+                        {repeatOn && (
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label htmlFor="farm-every" className="text-xs">Every</Label>
+                              <select id="farm-every" value={repeatEvery} onChange={(e) => setRepeatEvery(e.target.value as 'day' | 'week')} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm">
+                                <option value="day">Day</option>
+                                <option value="week">Week</option>
+                              </select>
+                            </div>
+                            <div>
+                              <Label htmlFor="farm-weeks" className="text-xs">For how many weeks</Label>
+                              <select id="farm-weeks" value={repeatWeeks} onChange={(e) => setRepeatWeeks(Number(e.target.value))} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-2 text-sm">
+                                {Array.from({ length: MAX_REPEAT_WEEKS }, (_, i) => i + 1).map((w) => <option key={w} value={w}>{w} week{w === 1 ? '' : 's'}</option>)}
+                              </select>
+                            </div>
+                            <p className="col-span-2 text-xs text-muted-foreground">{deliveries} deliveries. The seller prices one, and the total covers them all.{!orderDay ? ' Choose the first day above.' : ''}</p>
+                          </div>
+                        )}
+                      </fieldset>
+                    )}
+                  </>
+                )}
+                <Button onClick={() => setStep('contact')} disabled={!farmReady} className="w-full rounded-full">Continue</Button>
               </>
             )}
 

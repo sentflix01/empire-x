@@ -25,6 +25,8 @@ import { formatDay } from '@/lib/roomDates';
 import RequestPricing from '@/components/orders/RequestPricing';
 import TransportLines from '@/components/transport/TransportLines';
 import JobLines from '@/components/construction/JobLines';
+import FarmLines from '@/components/agriculture/FarmLines';
+import { orderAmount } from '@/lib/agriculture';
 import OrderNotes from '@/components/orders/OrderNotes';
 import { MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { MessageCircle, type LucideIcon } from 'lucide-react';
@@ -618,7 +620,7 @@ function Orders() {
                         <p className="text-xs text-muted-foreground" data-testid="order-application">Job application</p>
                       ) : order.product_type === "enquiry" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-enquiry">
-                          {order.event_date ? `Viewing wanted ${new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}` : "Question about a vehicle"}
+                          {order.event_date ? `Viewing wanted ${new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}` : "A question (no price)"}
                         </p>
                       ) : order.product_type === "gift" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-gift">
@@ -632,12 +634,13 @@ function Orders() {
                             : <>{formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}</>}
                         </p>
                       ) : (
-                        <p className="text-xs text-muted-foreground">{Number(order.item_count ?? 1) > 1 ? `${String(order.item_count)} items · ${order.quantity} units` : `Qty: ${order.quantity}`}</p>
+                        <p className="text-xs text-muted-foreground">{Number(order.item_count ?? 1) > 1 ? `${String(order.item_count)} items · ${order.quantity} units` : (orderAmount(order) ?? `Qty: ${order.quantity}`)}</p>
                       )}
                     </div>
                   </div>
                   <TransportLines details={order.transport_details} />
                   <JobLines details={order.job_details} />
+                  <FarmLines details={order.job_details} />
                   <OrderBreakdown order={order} loadItems />
 
                   {/* Status row */}

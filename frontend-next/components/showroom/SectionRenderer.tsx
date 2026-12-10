@@ -42,7 +42,7 @@ export const isCatalogueSection = (type: unknown) => CATALOGUE_TYPES.includes(St
 const OWNER_CONTENT_TYPES = new Set([
   "about", "gallery", "services", "menu", "delivery", "pricing", "team", "faq", "features", "stats",
   "portfolio", "before_after", "job_openings", "process", "caseStudies", "partners", "awards",
-  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale", "properties",
+  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale", "properties", "animals",
 ]);
 
 const filled = (v: unknown): boolean =>
@@ -74,6 +74,9 @@ import { isEmergencyService, licenceLapse } from '@/lib/construction';
 import TileBoxes from '@/components/construction/TileBoxes';
 import VehiclesForSaleSection from '@/components/transport/VehiclesForSaleSection';
 import PropertiesSection from '@/components/construction/PropertiesSection';
+import AnimalsSection from '@/components/agriculture/AnimalsSection';
+import FarmItemExtras from '@/components/agriculture/FarmItemExtras';
+import { EMERGENCY_VET_TYPES } from '@/lib/agriculture';
 import ParcelTrackingSection from '@/components/transport/ParcelTrackingSection';
 import ToursSection from '@/components/tours/ToursSection';
 import ClassesSection from '@/components/education/ClassesSection';
@@ -424,12 +427,16 @@ export default function SectionRenderer({
             const isQuote = isGetQuote(item);
             // Roadside help: "Call" replaces "Request" (Transport & Logistics audit F-007);
             // so does an emergency trade's "emergency" or "urgent" service (Construction & Trade audit F-006).
-            const callPhone = callAll || isEmergencyService(biz.business_type, String(item.name || item.title || "")) ? sitePhone : "";
+            // An emergency vet visit says Call too (Agriculture & Farming audit F-007).
+            const itemName = String(item.name || item.title || "");
+            const emergencyVet = EMERGENCY_VET_TYPES.has(String(biz.business_type ?? "")) && /\b(emergency|urgent|24\s*\/\s*7|24 ?h(ours)?)\b/i.test(itemName);
+            const callPhone = callAll || emergencyVet || isEmergencyService(biz.business_type, itemName) ? sitePhone : "";
             const buy = callPhone ? null : sectionItemBuyPayload(item, 'Service');
             return (
               <div key={i} className="p-4 rounded-xl border border-border/40 hover:border-border transition-colors hover:shadow-sm">
                 <h3 className="text-sm font-semibold">{item.name || item.title}</h3>
                 {(item.desc || item.description) && <p className="text-xs text-muted-foreground mt-1">{item.desc || item.description}</p>}
+                <FarmItemExtras item={item} name={itemName} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />
                 {(item.price || buy) && (
                   <div className="mt-2 flex items-center justify-between gap-2">
                     {/* A service the business takes bookings for books that service (Beauty audit F-007). */}
@@ -656,6 +663,8 @@ export default function SectionRenderer({
               {it.price && <p className="biz-text text-sm font-bold mt-2" style={{ ...themeTextStyle(themeColor) }}>{it.price}</p>}
               {/* Tiles: how many boxes for an area (Construction & Trade audit F-010). */}
               {Number(it.boxCoverage) > 0 && <TileBoxes m2PerBox={Number(it.boxCoverage)} name={String(it.name ?? '')} />}
+              {/* Unit, minimum, season, registration, export lot or "Ask before buying" (Agriculture & Farming audit F-002 to F-006, F-009). */}
+              <FarmItemExtras item={it} name={String(it.name ?? '')} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />
               {(() => {
                 const buy = sectionItemBuyPayload(it, 'Item');
                 return buy && onBuy ? <div className="mt-2 flex justify-center"><CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} /></div> : null;
@@ -824,6 +833,12 @@ export default function SectionRenderer({
     // Flats, houses and plots with "Ask about this unit" and "Book a site visit" (Construction & Trade audit F-005).
     return <PropertiesSection sectionIndex={sectionIndex} title={s.unitsTitle || s.title || "Homes for sale"} description={s.unitsDesc}
       units={Array.isArray(s.units) ? s.units : []} showroomId={showroomId ?? null} businessName={biz.business_name} themeColor={themeColor} preview={preview} />;
+  }
+
+  if (s.type === "animals") {
+    // Animals for sale with "Ask about this animal" and "Book a viewing" (Agriculture & Farming audit F-008).
+    return <AnimalsSection sectionIndex={sectionIndex} title={s.animalsTitle || s.title || "Animals for sale"} description={s.animalsDesc}
+      animals={Array.isArray(s.animals) ? s.animals : []} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />;
   }
 
   if (s.type === "parcel_tracking") {

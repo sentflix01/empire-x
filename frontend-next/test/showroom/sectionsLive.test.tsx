@@ -75,6 +75,7 @@ const FILLED: Record<string, unknown> = {
   tickerText: 'New arrivals this week — browse now!', tickerType: 'promo',
   vehiclesTitle: 'Delivery vans for sale', vehicles: [{ name: 'Isuzu NPR', year: '2018', mileage: '120,000 km', fuel: 'Diesel', gearbox: 'Manual', duty: 'Duty paid', price: '2,400,000 ETB' }],
   unitsTitle: 'Flats above the bakery', units: [{ name: 'Flat 2A', unit_type: 'Apartment', size: '142 m²', bedrooms: '3', ready: 'June 2027 (expected)', title_status: 'Title after handover' }],
+  animalsTitle: 'Our dairy cows', animals: [{ name: 'Holstein heifer', breed: 'Holstein cross', age: '18 months', sex: 'Female', weight: '320 kg', vaccinated: 'Anthrax, LSD (March 2026)', price: '95,000 ETB' }],
   trackTitle: 'Track your bread order', trackDesc: 'Use the number on your receipt',
 };
 
@@ -105,6 +106,8 @@ const SHOWS: Record<string, string> = {
   vehicles_for_sale: '2018 · 120,000 km · Diesel · Manual · Duty paid', parcel_tracking: 'Track your bread order',
   // Construction & Trade audit F-005.
   properties: 'Apartment · 142 m² · 3 bedrooms',
+  // Agriculture & Farming audit F-008.
+  animals: 'Holstein cross · 18 months · Female · 320 kg',
 };
 
 const product = { id: 'p1', title: 'Injera pack', price: 80, currency: 'ETB', stock: 4, category: 'Bread', images: '[]' };
