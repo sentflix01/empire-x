@@ -15,8 +15,16 @@ const clean = (v: unknown, max = MAX_LEN): string => (typeof v === 'string' ? v.
 export function itemChoiceLists(item: Record<string, unknown>): ChoiceList[] {
   const lists: ChoiceList[] = [];
   for (const [labelKey, valuesKey, fallback] of [['optionsLabel', 'options', 'Option'], ['options2Label', 'options2', 'Option 2']] as const) {
-    const values = [...new Set(String(item[valuesKey] ?? '').split(',').map((v) => clean(v)).filter(Boolean))].slice(0, MAX_CHOICES_PER_LIST);
-    if (values.length) lists.push({ label: clean(item[labelKey]) || fallback, values });
+    // One button per value: "s" and "S" are the same pick, as the server matches picks without case.
+    const seen = new Set<string>();
+    const values = String(item[valuesKey] ?? '').split(',').map((v) => clean(v))
+      .filter((v) => v && !seen.has(v.toLowerCase()) && seen.add(v.toLowerCase()))
+      .slice(0, MAX_CHOICES_PER_LIST);
+    if (!values.length) continue;
+    // Picks are keyed by label, so two lists never share one ("Size" and "Size" become "Size" and "Size 2").
+    let label = clean(item[labelKey]) || fallback;
+    if (lists.some((l) => l.label.toLowerCase() === label.toLowerCase())) label = `${label} 2`;
+    lists.push({ label, values });
   }
   return lists;
 }

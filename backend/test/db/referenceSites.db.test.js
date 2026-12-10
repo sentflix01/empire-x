@@ -25,6 +25,15 @@ beforeAll(async () => {
   const sections = [{ type: 'items', items: [
     { name: 'Linen shirt', price: '1,900 ETB', photo: 'https://example.test/shirt.jpg', optionsLabel: 'Size', options: 'S, M, L', options2Label: 'Colour', options2: 'Black, Navy' },
     { name: 'Netela scarf', price: '850 ETB' },
+  ] }, { type: 'services', services: [
+    // The same name twice: once plain, once with sizes (review 2026-12-10).
+    { name: 'Gabi blanket', price: '2,400 ETB' },
+  ] }, { type: 'items', items: [
+    { name: 'Gabi blanket', price: '2,600 ETB', optionsLabel: 'Size', options: 'Single, Double' },
+    // And the other way round: the item with sizes first.
+    { name: 'Kemis dress', price: '3,200 ETB', optionsLabel: 'Size', options: 'S, M' },
+  ] }, { type: 'services', services: [
+    { name: 'Kemis dress', price: '2,900 ETB' },
   ] }];
   const { rows } = await pool.query(
     `INSERT INTO showrooms (owner_id, business_id, title, category, status, slug, sections) VALUES ($1,$2,'Shop','Business & Commerce','published',$3,$4) RETURNING id`,
@@ -64,5 +73,30 @@ describe('sizes and colours on a website item', () => {
     const r = await ask('Netela scarf', { choices: { Size: 'M' } }, 5);
     expect(r.status).toBe(201);
     expect(r.body.order.product_title).toBe('Netela scarf');
+  });
+});
+
+describe('two items with the same name', () => {
+  it('checks the picks against the one whose choices accept them', async () => {
+    const withSize = await ask('Gabi blanket', { choices: { Size: 'Double' } }, 6);
+    expect(withSize.status).toBe(201);
+    expect(withSize.body.order.product_title).toBe('Gabi blanket (Size: Double)');
+    expect(withSize.body.order.listed_price_text).toBe('2,600 ETB');
+  });
+
+  it('orders the plain one when no choice is sent', async () => {
+    const plain = await ask('Gabi blanket', {}, 7);
+    expect(plain.status).toBe(201);
+    expect(plain.body.order.product_title).toBe('Gabi blanket');
+    expect(plain.body.order.listed_price_text).toBe('2,400 ETB');
+  });
+
+  it('in either order', async () => {
+    const plain = await ask('Kemis dress', {}, 8);
+    expect(plain.status).toBe(201);
+    expect(plain.body.order.listed_price_text).toBe('2,900 ETB');
+    const sized = await ask('Kemis dress', { choices: { Size: 'M' } }, 9);
+    expect(sized.body.order.product_title).toBe('Kemis dress (Size: M)');
+    expect(sized.body.order.listed_price_text).toBe('3,200 ETB');
   });
 });

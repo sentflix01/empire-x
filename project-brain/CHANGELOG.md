@@ -9,6 +9,7 @@
 - Third review: a test that Premium keeps each Starter section (or its fuller replacement); farm licences, Marketing Agency packages, Electronics questions and travel-services About restored in Premium.
 - Fourth review: `test/business/samplesRender.test.tsx` renders every section of all 600 sample templates (no crash, React error or leftover value); no new bugs found.
 - Fifth review: all audit scripts re-run in a browser on the local stack and compared with the evidence; results in `note/2026-11-29-category-batches-review.md` (Reference-sites reviews). No new bugs found.
+- Sixth review: independent code review of the reference-sites code; four item-choice bugs fixed (`backend/lib/itemChoices.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/itemChoices.ts`, `BuilderForm.tsx`), tests added, `docs/backend/API.md` updated, OpenAPI regenerated.
 
 ## 2026-12-10 — Reference websites review (Business & Commerce first)
 

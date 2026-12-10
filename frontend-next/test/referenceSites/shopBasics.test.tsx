@@ -19,6 +19,7 @@ import { itemChoiceLists } from '@/lib/itemChoices';
 import { sectionItemBuyPayload } from '@/lib/sectionItemPurchase';
 import PurchaseModal from '@/components/checkout/PurchaseModal';
 import SectionRenderer from '@/components/showroom/SectionRenderer';
+import BuilderForm from '@/components/showroom/BuilderForm';
 
 const SITE = '00000000-0000-4000-8000-000000000001';
 const biz = { business_name: 'Selam Fashion', business_type: 'Fashion & Clothing Store', business_contact_phone: '+251911000111' };
@@ -83,5 +84,14 @@ describe('sizes and colours', () => {
     fireEvent.click(screen.getByRole('button', { name: /Send request|Place order|Request/ }));
     await waitFor(() => expect(http.post).toHaveBeenCalled());
     expect(http.post.mock.calls[0][1]).toMatchObject({ item_title: 'Linen shirt', choices: { Size: 'M', Colour: 'Navy' } });
+  });
+});
+
+describe('choices in the Studio', () => {
+  it('points to the product for an item linked to one, where typed choices would be ignored', () => {
+    render(<BuilderForm activeSections={['items']} onChange={() => {}}
+      formData={{ items: [{ name: 'Linked shirt', price: '1,900 ETB', product_id: SITE }, { name: 'Linen shirt', price: '1,900 ETB' }] }} />);
+    expect(screen.getAllByTestId('item-group-choices')).toHaveLength(2);
+    expect(screen.getAllByTestId('choices-on-product')).toHaveLength(1);
   });
 });

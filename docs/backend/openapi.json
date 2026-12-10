@@ -5306,7 +5306,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:300"
+        "x-source": "backend/routes/directOrders.ts:301"
       }
     },
     "/api/direct-orders/bookings": {
@@ -5334,7 +5334,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:397"
+        "x-source": "backend/routes/directOrders.ts:404"
       }
     },
     "/api/direct-orders/tour-bookings": {
@@ -5362,7 +5362,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:530"
+        "x-source": "backend/routes/directOrders.ts:537"
       }
     },
     "/api/direct-orders": {
@@ -5390,7 +5390,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:731"
+        "x-source": "backend/routes/directOrders.ts:738"
       }
     },
     "/api/direct-orders/cart": {
@@ -5418,7 +5418,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:744"
+        "x-source": "backend/routes/directOrders.ts:751"
       }
     },
     "/api/direct-orders/quote": {
@@ -5446,7 +5446,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:767"
+        "x-source": "backend/routes/directOrders.ts:774"
       }
     },
     "/api/direct-orders/{id}/items": {
@@ -5486,7 +5486,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:801"
+        "x-source": "backend/routes/directOrders.ts:808"
       }
     },
     "/api/direct-orders/link/{token}": {
@@ -5519,7 +5519,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:826"
+        "x-source": "backend/routes/directOrders.ts:833"
       }
     },
     "/api/direct-orders/link/{token}/report-payment": {
@@ -5555,7 +5555,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:867"
+        "x-source": "backend/routes/directOrders.ts:874"
       }
     },
     "/api/direct-orders/{id}/report-payment": {
@@ -5598,7 +5598,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:875"
+        "x-source": "backend/routes/directOrders.ts:882"
       }
     },
     "/api/direct-orders/{id}/confirm-payment": {
@@ -5641,7 +5641,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:885"
+        "x-source": "backend/routes/directOrders.ts:892"
       }
     },
     "/api/direct-orders/{id}/reject-payment": {
@@ -5684,7 +5684,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:912"
+        "x-source": "backend/routes/directOrders.ts:919"
       }
     },
     "/api/direct-orders/menu/times": {
@@ -5704,7 +5704,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:949"
+        "x-source": "backend/routes/directOrders.ts:956"
       }
     },
     "/api/direct-orders/menu/quote": {
@@ -5732,7 +5732,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:963"
+        "x-source": "backend/routes/directOrders.ts:970"
       }
     },
     "/api/direct-orders/menu": {
@@ -5760,7 +5760,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:981"
+        "x-source": "backend/routes/directOrders.ts:988"
       }
     },
     "/api/direct-orders/catering": {
@@ -5788,7 +5788,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1134"
+        "x-source": "backend/routes/directOrders.ts:1141"
       }
     },
     "/api/direct-orders/event-request": {
@@ -5816,7 +5816,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1135"
+        "x-source": "backend/routes/directOrders.ts:1142"
       }
     },
     "/api/direct-orders/quote-request": {
@@ -5844,7 +5844,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1174"
+        "x-source": "backend/routes/directOrders.ts:1181"
       }
     },
     "/api/direct-orders/job-application": {
@@ -5872,7 +5872,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1262"
+        "x-source": "backend/routes/directOrders.ts:1269"
       }
     },
     "/api/direct-orders/vehicle-enquiry": {
@@ -5900,7 +5900,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1326"
+        "x-source": "backend/routes/directOrders.ts:1333"
       }
     },
     "/api/direct-orders/unit-enquiry": {
@@ -5928,7 +5928,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1400"
+        "x-source": "backend/routes/directOrders.ts:1407"
       }
     },
     "/api/direct-orders/animal-enquiry": {
@@ -5956,7 +5956,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1541"
+        "x-source": "backend/routes/directOrders.ts:1548"
       }
     },
     "/api/direct-orders/item-enquiry": {
@@ -5984,7 +5984,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1549"
+        "x-source": "backend/routes/directOrders.ts:1556"
       }
     },
     "/api/direct-orders/lot-request": {
@@ -6012,7 +6012,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1563"
+        "x-source": "backend/routes/directOrders.ts:1570"
       }
     },
     "/api/direct-orders/enrolments": {
@@ -6040,7 +6040,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1657"
+        "x-source": "backend/routes/directOrders.ts:1664"
       }
     },
     "/api/direct-orders/{id}/offer-place": {
@@ -6083,7 +6083,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:1776"
+        "x-source": "backend/routes/directOrders.ts:1783"
       }
     },
     "/api/direct-orders/school-application": {
@@ -6111,7 +6111,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1824"
+        "x-source": "backend/routes/directOrders.ts:1831"
       }
     },
     "/api/direct-orders/gifts": {
@@ -6139,7 +6139,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1904"
+        "x-source": "backend/routes/directOrders.ts:1911"
       }
     },
     "/api/direct-orders/{id}/resend-gift-code": {
@@ -6182,7 +6182,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:1951"
+        "x-source": "backend/routes/directOrders.ts:1958"
       }
     },
     "/api/direct-orders/appointments": {
@@ -6210,7 +6210,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1999"
+        "x-source": "backend/routes/directOrders.ts:2006"
       }
     },
     "/api/direct-orders/link/{token}/cancel": {
@@ -6246,7 +6246,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:2213"
+        "x-source": "backend/routes/directOrders.ts:2220"
       }
     },
     "/api/direct-orders/{id}/cancel-booking": {
@@ -6289,7 +6289,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2221"
+        "x-source": "backend/routes/directOrders.ts:2228"
       }
     },
     "/api/direct-orders/{id}/attended": {
@@ -6332,7 +6332,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2235"
+        "x-source": "backend/routes/directOrders.ts:2242"
       }
     },
     "/api/direct-orders/{id}/no-show": {
@@ -6375,7 +6375,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2250"
+        "x-source": "backend/routes/directOrders.ts:2257"
       }
     },
     "/api/direct-orders/{id}/set-price": {
@@ -6418,7 +6418,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2268"
+        "x-source": "backend/routes/directOrders.ts:2275"
       }
     },
     "/api/direct-orders/{id}/decline-request": {
@@ -6461,7 +6461,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2330"
+        "x-source": "backend/routes/directOrders.ts:2337"
       }
     },
     "/api/direct-orders/link/{token}/receipt": {
@@ -6494,7 +6494,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:2372"
+        "x-source": "backend/routes/directOrders.ts:2379"
       }
     },
     "/api/direct-orders/{id}/receipt": {
@@ -6534,7 +6534,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2380"
+        "x-source": "backend/routes/directOrders.ts:2387"
       }
     },
     "/api/docs": {

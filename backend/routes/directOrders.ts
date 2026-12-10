@@ -254,7 +254,7 @@ async function primaryBusinessOf(sellerId: string): Promise<string | null> {
  * review, 2026-12-10).
  */
 const ENQUIRY_ONLY_SECTIONS: ReadonlySet<string> = new Set(['vehicles_for_sale', 'properties', 'animals']);
-export async function findWebsiteItem(sellerId: string, title: string, scope: { showroomId?: string | null; businessId?: string | null }): Promise<{ priceText: string | null; item: Record<string, unknown> } | null> {
+export async function findWebsiteItem(sellerId: string, title: string, scope: { showroomId?: string | null; businessId?: string | null }, prefer?: (item: Record<string, unknown>) => boolean): Promise<{ priceText: string | null; item: Record<string, unknown> } | null> {
   const sources: unknown[] = [];
   const { rows: sites } = await pool.query<{ sections: unknown }>(
     `SELECT sections FROM showrooms WHERE owner_id=$1 AND status='published' AND ($2::uuid IS NULL OR id=$2) AND ($3::uuid IS NULL OR business_id=$3)`,
@@ -271,9 +271,10 @@ export async function findWebsiteItem(sellerId: string, title: string, scope: { 
     sources.push(...profile.map((r) => r.business_sections));
   }
   const wanted = title.trim().toLowerCase();
-  let found: { priceText: string | null; item: Record<string, unknown> } | null = null;
+  // Every item with this name, in order: the same name can sit on two sites or in two sections.
+  const found: Array<{ priceText: string | null; item: Record<string, unknown> }> = [];
   const visit = (node: unknown, depth: number): void => {
-    if (found || depth > 8 || node === null || node === undefined) return;
+    if (found.length >= 50 || depth > 8 || node === null || node === undefined) return;
     if (typeof node === 'string') {
       if (depth === 0 && node.trim().startsWith('[')) { try { visit(JSON.parse(node), depth + 1); } catch { /* not JSON */ } }
       return;
@@ -284,13 +285,13 @@ export async function findWebsiteItem(sellerId: string, title: string, scope: { 
     if (typeof item.type === 'string' && ENQUIRY_ONLY_SECTIONS.has(item.type)) return;
     const name = typeof item.name === 'string' ? item.name : typeof item.title === 'string' ? item.title : null;
     if (name && name.trim().toLowerCase() === wanted && ('price' in item || 'cta' in item)) {
-      found = { priceText: typeof item.price === 'string' || typeof item.price === 'number' ? String(item.price).slice(0, 60) : null, item };
+      found.push({ priceText: typeof item.price === 'string' || typeof item.price === 'number' ? String(item.price).slice(0, 60) : null, item });
       return;
     }
     Object.values(item).forEach((child) => visit(child, depth + 1));
   };
   sources.forEach((source) => visit(source, 0));
-  return found;
+  return (prefer && found.find((f) => prefer(f.item))) || found[0] || null;
 }
 
 /**
@@ -337,7 +338,13 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
       if (rejectViewGate(res, businessViewGate(access, req), 'This business is not available')) return;
     }
 
-    const item = await findWebsiteItem(sellerId, itemTitle, { showroomId, businessId: showroomId ? null : businessId });
+    // Of two items with the same name, the one the buyer saw: with picks (size, colour), the one whose
+    // choices accept them; without, the one that has no choices.
+    const sentPicks = !!body.choices && typeof body.choices === 'object' && !Array.isArray(body.choices) && Object.keys(body.choices).length > 0;
+    const item = await findWebsiteItem(sellerId, itemTitle, { showroomId, businessId: showroomId ? null : businessId }, (candidate) => {
+      const fit = checkChoices(candidate, body.choices);
+      return !('error' in fit) && (fit.choices.length > 0) === sentPicks;
+    });
     if (!item) { apiError.notFound(res, 'This item is not offered by the seller'); return; }
     // The unit, minimum, availability and repeat the owner set on the item (Agriculture audit F-002 to F-005, F-009).
     const [unitsOn, repeatsOn, lotsOn] = await Promise.all([

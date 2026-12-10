@@ -40,4 +40,12 @@ describe('fabric by the metre (reference-sites review, Dec 2026)', () => {
   it('refuses less than the minimum', () => {
     expect(requestTerms({ amount: 0.5 }, rules, on)).toMatchObject({ status: 422, code: 'BELOW_MINIMUM' });
   });
+
+  it('keeps both picks when two lists share a label, and records the listed value', () => {
+    const shoe = { optionsLabel: 'Size', options: 'S, M', options2Label: 'Size', options2: '38, 40' };
+    expect(itemChoiceLists(shoe).map((l) => l.label)).toEqual(['Size', 'Size 2']);
+    expect(checkChoices(shoe, { Size: 'M', 'Size 2': '40' })).toEqual({ choices: [{ label: 'Size', value: 'M' }, { label: 'Size 2', value: '40' }] });
+    expect(checkChoices({ options: 's, S' }, { Option: 'S' })).toEqual({ choices: [{ label: 'Option', value: 's' }] });
+    expect(itemChoiceLists({ options: 's, S' })).toEqual([{ label: 'Option', values: ['s'] }]);
+  });
 });

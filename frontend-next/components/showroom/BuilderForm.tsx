@@ -288,7 +288,10 @@ function RepeaterField({ field, value, onChange }: any) {
                     {g.title} <span className="font-normal text-muted-foreground">· {g.hint}</span>
                   </summary>
                   <div className="space-y-2 pb-1.5 pt-1">
-                    {subs.map((sub: any) => <ItemField key={sub.key} fieldKey={field.key} idx={idx} sub={sub} item={item} update={update} />)}
+                    {/* A linked catalogue product is bought with its own sizes and colours; choices typed here would be ignored. */}
+                    {g.key === "choices" && typeof item.product_id === "string" && item.product_id
+                      ? <p data-testid="choices-on-product" className="text-xs text-muted-foreground">This item is linked to a product. Set its sizes, colours and other choices on the product in your catalogue.</p>
+                      : subs.map((sub: any) => <ItemField key={sub.key} fieldKey={field.key} idx={idx} sub={sub} item={item} update={update} />)}
                   </div>
                 </details>
               );

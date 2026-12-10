@@ -757,6 +757,10 @@ Builder A; `backend/lib/itemChoices.ts`, `backend/routes/directOrders.ts`. Flag 
   **422** "Choose the size" when one is missing and "XXL is not a size this item comes in" for a value not listed.
   The server reads the lists from the published item, so a client cannot invent one. The stored `product_title`
   carries the picks, for example "Linen shirt (Size: M · Colour: Navy)" (up to 200 characters).
+- Values that differ only in case count once ("s, S" is one value). A second list with the same label as the first
+  is named "<label> 2" ("Size" and "Size 2"), so both picks are kept. When two published items share a name, the
+  request is checked against the one the buyer saw: with `choices`, the one whose lists accept them; without, the
+  one that has no lists. A website item linked to a catalogue product is bought with the product's own options.
 
 ### Farm units, repeat orders, export lots, animals and farm visits (Agriculture audit 2026-12-10)
 Builder A; `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, migrate103 (`orders.amount NUMERIC(12,2)`,
