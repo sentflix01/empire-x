@@ -21,10 +21,15 @@ export interface GuidePage {
 }
 
 export const GUIDE_STATUS = 'Draft – awaiting legal review';
-export const GUIDE_UPDATED = '9 December 2026';
+export const GUIDE_UPDATED = '10 December 2026';
 export const NOT_LEGAL_ADVICE = 'This guide explains the rules in plain words. It is not legal advice: if you are unsure, ask a lawyer or the authority that licenses your business.';
 
 const S = {
+  p1274: { label: 'Road Transport Proclamation No. 1274/2022 (Federal Justice and Law Institute)', url: 'https://fjli.gov.et/' },
+  aaHailing: { label: 'Addis Ababa: ride-hailing reserved for code-01 taxi plates (Addis Fortune, 2022)', url: 'https://addisfortune.news/city-bans-commercial-vehicles-from-taxi-hailing-services-ride-ethiopia/' },
+  aaBajaj: { label: 'Addis Ababa: limits on three-wheelers (Addis Fortune)', url: 'https://addisfortune.news/addis-abeba-bans-three-wheeled-vehicles/' },
+  evImport: { label: 'Vehicle import: petrol and diesel private cars restricted since 2024 (IEA policy summary)', url: 'https://www.iea.org/policies/30386' },
+  p813: { label: 'Trade Competition and Consumers Protection Proclamation No. 813/2013 (prices shown, no misleading statements)', url: 'https://www.tralac.org/' },
   nbe: { label: 'National Bank of Ethiopia: foreign exchange directives (FXD/56/2018 and later)', url: 'https://nbe.gov.et/' },
   mot: { label: 'Ministry of Tourism: licences and hotel star grading', url: 'https://www.mot.gov.et/' },
   p1112: { label: 'Food and Medicine Administration Proclamation No. 1112/2019 (EFDA)', url: 'https://www.efda.gov.et/wp-content/uploads/2020/06/Food-and-Medicine-Administration-Proclamation-1112.pdf' },
@@ -175,6 +180,24 @@ const PAGES: Array<Omit<GuidePage, 'slug' | 'title' | 'version'>> = [
       'Warns you when you type a pass or licence promise, so you can check it.',
     ],
     sources: [S.eta, S.aaFees, S.p1321, S.p759] },
+  { topic: 'transport',
+    rule: 'Carrying people or goods for money needs the transport licence for that service (Road Transport Proclamation 1274/2022), and in Addis Ababa rides for hire use code-01 taxi plates; some cities limit where Bajaj may work. Vehicle import duty and which cars may be imported are set by law: petrol and diesel private cars are restricted since 2024. Prices must be shown and advertising must not mislead (Proclamations 813/2013 and 759/2012). Pick-up places, addresses and flight numbers are personal data (Proclamation 1321/2024).',
+    mustDo: [
+      'Offer only the services your licence and plates allow, and say where you work (for example "within Addis Ababa"); show your licence number in "Licences & certificates".',
+      'Keep your vehicles insured as the law requires, and say what your insurance covers for goods you carry.',
+      'Say what a price is for (per trip, per km, per day, per kg, per wash) and what is extra (fuel, waiting time, tolls, a driver). Show prices in birr.',
+      'For vehicles for sale, give the real year, mileage, fuel and duty status. Never call a car "duty-free" or promise to import one the law does not allow.',
+      'For rentals, say the deposit, when it is returned, and that self-drive renters show a valid driving licence and ID at pick-up. Do not ask for a licence number online.',
+      'Use pick-up places, addresses and parcel details only to do the job, share them only with the driver who needs them, and do not keep them longer than you need.',
+      'Keep tracking numbers up to date: mark a parcel delivered only when it is.',
+    ],
+    platformDoes: [
+      'Ride bookings ask only the pick-up and drop-off places, passengers, bags and an optional flight number; car services only the vehicle type and plate.',
+      'Rental bookings ask the renter to confirm they hold a valid licence; no licence number is stored.',
+      'A tracking number shows only your business name, the status and its times: not the sender, the receiver or the addresses.',
+      'Warns you when you type "duty-free", "cheapest" or "never late", so you can check it.',
+    ],
+    sources: [S.p1274, S.aaHailing, S.aaBajaj, S.evImport, S.p813, S.p759, S.p1321] },
   { topic: 'payments',
     rule: 'Customers pay you directly, by transfer, on collection or on delivery. Nodbusiness never receives their money.',
     mustDo: ['Keep your payment details correct.', 'Confirm a payment in Orders only when you have it.', 'Deliver what was paid for, or return the money.'],

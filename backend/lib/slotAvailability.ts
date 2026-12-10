@@ -9,6 +9,9 @@
  *   same service + the new party ≤ capacity), and
  * - the business has a free "chair": overlapping bookings ≤ appointment_parallel,
  *   where bookings of one group service at the same start share one chair.
+ * At a ride business (Transport audit F-002, decision 10 Dec 2026) the chairs
+ * are vehicles: a one-person service (capacity 1) can be booked again at the
+ * same time while a vehicle is free.
  *
  * With staff (Beauty & Personal Care audit F-003, migrate95; flag
  * appointment_staff), when the service has active staff who do it, the
@@ -23,6 +26,7 @@
  */
 import pool from '../db/pool';
 import { HOLDS_ROOMS_SQL } from './roomAvailability';
+import { TRIP_TYPES } from './transport';
 
 type Queryable = { query: typeof pool.query };
 
@@ -103,8 +107,9 @@ export async function freeSlots(db: Queryable, service: ServiceRow, date: string
       WHERE o.business_id=$1 AND o.starts_at IS NOT NULL AND o.starts_at < $3 AND o.ends_at > $2 AND ${HOLDS_ROOMS_SQL}`,
     [service.business_id, dayStart, dayEnd],
   );
-  const { rows: biz } = await db.query<{ appointment_parallel: number }>('SELECT appointment_parallel FROM businesses WHERE id=$1', [service.business_id]);
+  const { rows: biz } = await db.query<{ appointment_parallel: number; business_type: string | null }>('SELECT appointment_parallel, business_type FROM businesses WHERE id=$1', [service.business_id]);
   const parallel = Math.max(1, Number(biz[0]?.appointment_parallel ?? 1));
+  const vehicles = service.capacity === 1 && TRIP_TYPES.has(biz[0]?.business_type ?? '');
   const duration = service.duration_minutes * 60_000;
   const occupied = (service.duration_minutes + service.buffer_minutes) * 60_000;
   // Places shared by many (tables, classes) start every 30 minutes at most, like restaurant bookings (Food audit F-005);
@@ -119,7 +124,7 @@ export async function freeSlots(db: Queryable, service: ServiceRow, date: string
       if (blocks.some((b) => overlaps(t, t1, new Date(b.starts_at).getTime(), new Date(b.ends_at).getTime()))) continue;
       const near = booked.filter((o) => overlaps(t, t1, new Date(o.starts_at).getTime(), new Date(o.ends_at).getTime()));
       const sameService = near.filter((o) => o.appointment_service_id === service.id);
-      if (sameService.reduce((n, o) => n + Number(o.party_size || 1), 0) + partySize > service.capacity) continue;
+      if (!vehicles && sameService.reduce((n, o) => n + Number(o.party_size || 1), 0) + partySize > service.capacity) continue;
       // Chairs in use: one per booking, except a group service's bookings at one start share one.
       const chairs = new Set(near.map((o, i) => (o.appointment_service_id === service.id && service.capacity > 1
         ? `group:${new Date(o.starts_at).getTime()}` : `one:${i}`)));

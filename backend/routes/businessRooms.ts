@@ -19,6 +19,7 @@ import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { HOLDS_ROOMS_SQL } from '../lib/roomAvailability';
 import { ROOM_COLUMNS, dateRange, isOwnerOrAdmin, publicRoom, roomFields } from '../lib/roomTypes';
+import { rentalFields } from '../lib/transport';
 import { isEnabled } from '../lib/featureFlags';
 
 const router = Router({ mergeParams: true });
@@ -52,11 +53,24 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   }
 });
 
+/** Rental options (Transport audit F-004): a driver for a price per day, a deposit, a licence rule. Ignored when the flag is off. */
+async function withRentalOptions(req: Request, res: Response, fields: Record<string, unknown>, isVehicle: boolean, current: Record<string, unknown> | null): Promise<boolean> {
+  const options = rentalFields((req.body ?? {}) as Record<string, unknown>, isVehicle);
+  if ('error' in options) { apiError.validationError(res, options.error as string); return false; }
+  if (!Object.keys(options).length || !(await isEnabled('rental_options', req.user?.id ?? null))) return true;
+  const selfDrive = options.self_drive ?? current?.self_drive ?? true;
+  const driverPrice = options.driver_price_per_day !== undefined ? options.driver_price_per_day : current?.driver_price_per_day ?? null;
+  if (selfDrive === false && driverPrice === null) { apiError.validationError(res, 'A vehicle that is not self-drive needs a driver price per day'); return false; }
+  Object.assign(fields, options);
+  return true;
+}
+
 router.post('/', requireAuth, async (req: Request, res: Response) => {
   const fields = roomFields((req.body ?? {}) as Record<string, unknown>, false);
   if ('error' in fields) { apiError.validationError(res, fields.error as string); return; }
   try {
     if (!(await ownedBusiness(req, res))) return;
+    if (!(await withRentalOptions(req, res, fields, fields.kind === 'vehicle', null))) return;
     if (fields.kind === 'vehicle' && !(await isEnabled('rentals_by_day', req.user?.id ?? null))) {
       res.status(503).json({ error: 'Rentals by day are not available right now', code: 'FEATURE_OFF' }); return;
     }
@@ -77,10 +91,13 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 router.put('/:roomId', requireAuth, async (req: Request, res: Response) => {
   const fields = roomFields((req.body ?? {}) as Record<string, unknown>, true);
   if ('error' in fields) { apiError.validationError(res, fields.error as string); return; }
-  const keys = Object.keys(fields);
-  if (!keys.length) { apiError.validationError(res, 'Nothing to change'); return; }
   try {
     if (!(await ownedBusiness(req, res))) return;
+    const { rows: [current] } = await pool.query('SELECT kind, self_drive, driver_price_per_day FROM room_types WHERE id = $1 AND business_id = $2', [req.params.roomId, req.params.businessId]);
+    if (!current) { apiError.notFound(res, 'Room not found'); return; }
+    if (!(await withRentalOptions(req, res, fields, current.kind === 'vehicle', current))) return;
+    const keys = Object.keys(fields);
+    if (!keys.length) { apiError.validationError(res, 'Nothing to change'); return; }
     const { rows } = await pool.query(
       `UPDATE room_types SET ${keys.map((k, i) => `${k} = $${i + 3}`).join(', ')}, updated_at = NOW()
         WHERE id = $1 AND business_id = $2 RETURNING ${ROOM_COLUMNS}`,

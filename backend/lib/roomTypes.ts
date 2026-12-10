@@ -7,10 +7,14 @@ import type { Request, Response } from 'express';
 import * as apiError from './apiError';
 import { MAX_CALENDAR_DAYS, addDays, daysBetween, parseDay, today } from './roomAvailability';
 
-export const ROOM_COLUMNS = 'id, business_id, kind, name, description, photo_url, price_per_night, currency, max_guests, units, active, sort_order, created_at, updated_at';
+export const ROOM_COLUMNS = 'id, business_id, kind, name, description, photo_url, price_per_night, currency, max_guests, units, active, sort_order, created_at, updated_at, self_drive, driver_price_per_day, deposit_amount, licence_required';
 
 export function publicRoom(row: Record<string, unknown>): Record<string, unknown> {
-  return { ...row, price_per_night: Number(row.price_per_night) };
+  const money = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  const out: Record<string, unknown> = { ...row, price_per_night: Number(row.price_per_night), driver_price_per_day: money(row.driver_price_per_day), deposit_amount: money(row.deposit_amount) };
+  // Rental options (Transport audit F-004) belong to vehicles only.
+  if (row.kind !== 'vehicle') { delete out.self_drive; delete out.driver_price_per_day; delete out.deposit_amount; delete out.licence_required; }
+  return out;
 }
 
 export const isOwnerOrAdmin = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');

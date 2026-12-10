@@ -48,6 +48,7 @@ import { MAX_PEOPLE_PER_BOOKING, departuresFor } from '../lib/tours';
 import { ENROLMENT_HOLD_DAYS, classOrderTitle } from '../lib/classes';
 import { parseDay } from '../lib/roomAvailability';
 import { EDUCATION_SHOPS } from '../lib/contentRules';
+import { ENQUIRY_KINDS, ENQUIRY_OPEN_DAYS, bookingMode, describeTransport, moveInput, parcelInput, quoteMode, rentalChoice, tripInput, vehicleInput, type Details, type RentalOptions } from '../lib/transport';
 import { MAX_DAYS_AHEAD as BOOKING_DAYS_AHEAD } from '../lib/slotAvailability';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 
@@ -146,7 +147,7 @@ const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, 
   room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
   subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
   product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count, tour_departure_id, meeting_mode, budget_text, to_char(needed_by, 'YYYY-MM-DD') AS needed_by,
-  class_id, waitlisted, learner_name, learner_age, to_char(learner_birth_date, 'YYYY-MM-DD') AS learner_birth_date, start_term, guardian_consent_at, series_id,
+  class_id, waitlisted, learner_name, learner_age, to_char(learner_birth_date, 'YYYY-MM-DD') AS learner_birth_date, start_term, guardian_consent_at, series_id, transport_details,
   (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name,
   gift_offer_id, gift_recipient_name`;
 
@@ -380,7 +381,8 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
 
   try {
     const { rows: [room] } = await pool.query(
-      `SELECT r.id, r.business_id, r.kind, r.name, r.price_per_night, r.currency, r.max_guests, r.units, b.owner_id
+      `SELECT r.id, r.business_id, r.kind, r.name, r.price_per_night, r.currency, r.max_guests, r.units, b.owner_id,
+              r.self_drive, r.driver_price_per_day, r.deposit_amount, r.licence_required
          FROM room_types r JOIN businesses b ON b.id = r.business_id WHERE r.id = $1 AND r.active`,
       [body.room_type_id],
     );
@@ -396,10 +398,25 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
       res.status(503).json({ error: 'Rentals are not available right now', code: 'FEATURE_OFF' }); return;
     }
     const per = car ? 'day' : 'night';
+    // With a driver or self-drive, a deposit and a licence rule (Transport audit F-004).
+    let transport: Details | null = null;
+    let driverPrice = 0;
+    if (car && (await isEnabled('rental_options', req.user?.id ?? null))) {
+      const options: RentalOptions = {
+        self_drive: room.self_drive !== false,
+        driver_price_per_day: room.driver_price_per_day === null ? null : Number(room.driver_price_per_day),
+        deposit_amount: room.deposit_amount === null ? null : Number(room.deposit_amount),
+        licence_required: !!room.licence_required,
+      };
+      const choice = rentalChoice(body, options);
+      if ('error' in choice) { apiError.validationError(res, choice.error); return; }
+      transport = choice.details;
+      if (choice.withDriver) driverPrice = Number(options.driver_price_per_day);
+    }
 
-    const price = Number(room.price_per_night);
+    const price = Number(room.price_per_night) + driverPrice;
     const total = Math.round(price * stay.nights * stay.rooms * 100) / 100;
-    const title = `${String(room.name)} · ${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}`;
+    const title = `${String(room.name)}${driverPrice ? ' with driver' : ''} · ${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}`;
     const token = crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();
     let order: Record<string, unknown>;
@@ -413,13 +430,13 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
       const { rows } = await client.query(
         `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                             room_type_id, check_in, check_out, nights, guests, rooms)
+                             room_type_id, check_in, check_out, nights, guests, rooms, transport_details)
          VALUES (NULL,$1,$2,$3,$4,$21,$5,$6,$7,$8,$9,$10,$11,$12,$13,'requested','direct',$14, NOW() + make_interval(hours => $15),
-                 $16,$17,$18,$19,$20,$5)
+                 $16,$17,$18,$19,$20,$5,$22)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [room.owner_id, room.business_id, title, `${price.toLocaleString('en-US')} ${String(room.currency)} / ${per}`, stay.rooms, price, total, room.currency,
           req.user?.id ?? null, buyerName, buyerPhone, buyerEmail, notes, hashToken(token), ROOM_REQUEST_HOLD_HOURS,
-          room.id, stay.checkIn, stay.checkOut, stay.nights, stay.guests, car ? 'rental' : 'room'],
+          room.id, stay.checkIn, stay.checkOut, stay.nights, stay.guests, car ? 'rental' : 'room', transport],
       );
       await client.query('COMMIT');
       order = rows[0] as Record<string, unknown>;
@@ -440,12 +457,14 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
     const when = `${stay.checkIn} to ${stay.checkOut}`;
     const amount = `${total.toLocaleString('en-US')} ${String(room.currency)}`;
     const unit = car ? 'vehicle' : 'room';
-    void notifyUser(room.owner_id, `New ${car ? 'rental' : 'booking'} request: ${String(room.name)}`, `${buyerName} asks for ${stay.rooms} ${unit}${stay.rooms === 1 ? '' : 's'}, ${when} (${amount}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
+    const rentalNote = describeTransport(transport);
+    void notifyUser(room.owner_id, `New ${car ? 'rental' : 'booking'} request: ${String(room.name)}`, `${buyerName} asks for ${stay.rooms} ${unit}${stay.rooms === 1 ? '' : 's'}, ${when} (${amount}${rentalNote ? `, ${rentalNote}` : ''}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
     void emailUser(room.owner_id, `New booking request: ${String(room.name)}`,
       `<p>${escapeHtml(buyerName)} asks for ${stay.rooms}× ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} (${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}, ${stay.guests} ${car ? 'people' : `guest${stay.guests === 1 ? '' : 's'}`}): ${escapeHtml(amount)}.</p>
-       <p>The ${unit}s are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
+       ${rentalNote ? `<p>${escapeHtml(rentalNote)}</p>` : ''}<p>The ${unit}s are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
     void emailBuyer(order, `Booking request sent: ${String(room.name)}`,
       `<p>Thank you, ${escapeHtml(buyerName)}. Your request for ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} is held for ${ROOM_REQUEST_HOLD_HOURS} hours while the ${car ? 'business' : 'hotel'} confirms it. You will then pay the ${car ? 'business' : 'hotel'} directly.</p>
+       ${transport?.deposit ? `<p>A deposit of ${escapeHtml(Number(transport.deposit).toLocaleString('en-US'))} ${escapeHtml(room.currency)} is paid at pick-up and returned with the vehicle.</p>` : ''}${transport?.licence_confirmed ? '<p>Bring the driver\'s valid driving licence and ID to pick-up.</p>' : ''}
        <p><a href="${escapeHtml(link)}">View your booking</a></p>
        <p>Keep this link private: anyone with it can see your booking.</p>`);
   } catch (err) {
@@ -1079,7 +1098,7 @@ export const BUDGET_RANGES = ['Under 10,000 ETB', '10,000 – 50,000 ETB', '50,0
 /** Applications that get no answer close after this many days. */
 export const APPLICATION_OPEN_DAYS = 30;
 
-type SiteRow = { owner_id: string; business_id: string | null; sections: unknown };
+type SiteRow = { owner_id: string; business_id: string | null; sections: unknown; business_type?: string | null };
 
 /** A published site of a teaching business: Education by the site's or the business's category, not a supply shop. */
 async function isEducationSite(showroomId: string): Promise<boolean> {
@@ -1090,7 +1109,9 @@ async function isEducationSite(showroomId: string): Promise<boolean> {
 }
 /** A published website and its sections, or null; refuses the owner and hidden businesses. */
 async function publishedSite(req: Request, res: Response, showroomId: string, missing: string): Promise<{ site: SiteRow; sections: Array<Record<string, unknown>> } | null> {
-  const { rows } = await pool.query<SiteRow>(`SELECT owner_id, business_id, sections FROM showrooms WHERE id=$1 AND status='published'`, [showroomId]);
+  const { rows } = await pool.query<SiteRow>(
+    `SELECT s.owner_id, s.business_id, s.sections, b.business_type FROM showrooms s LEFT JOIN businesses b ON b.id = s.business_id
+      WHERE s.id=$1 AND s.status='published'`, [showroomId]);
   const site = rows[0];
   if (!site) { apiError.notFound(res, missing); return null; }
   const raw = typeof site.sections === 'string' ? (() => { try { return JSON.parse(site.sections as string); } catch { return []; } })() : site.sections;
@@ -1136,22 +1157,30 @@ router.post('/quote-request', guestLimiter, optionalAuth, async (req: Request, r
     const found = await publishedSite(req, res, showroomId, 'This website is not available');
     if (!found) return;
     const { site } = found;
+    // From where to where, and what (Transport audit F-003): asked by business type.
+    const mode = (await isEnabled('transport_details', req.user?.id ?? null)) ? quoteMode(site.business_type) : null;
+    let transport: Details | null = null;
+    if (mode) {
+      const got = mode === 'parcel' ? parcelInput(body) : moveInput(body);
+      if ('error' in got) { apiError.validationError(res, got.error); return; }
+      transport = got.details;
+    }
     const title = `Quote: ${service}`;
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                           budget_text, needed_by)
-       VALUES ($1,$2,$3,$4,'quote',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13)
+                           budget_text, needed_by, transport_details)
+       VALUES ($1,$2,$3,$4,'quote',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13, $14)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        details, hashToken(token), PAYMENT_WINDOW_DAYS, budget, neededBy],
+        details, hashToken(token), PAYMENT_WINDOW_DAYS, budget, neededBy, transport],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     const by = neededBy ? new Date(`${neededBy}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' }) : null;
-    const extra = [budget ? `budget ${budget}` : null, by ? `needed by ${by}` : null].filter(Boolean).join(', ');
+    const extra = [describeTransport(transport) || null, budget ? `budget ${budget}` : null, by ? `needed by ${by}` : null].filter(Boolean).join(', ');
     void notifyUser(site.owner_id, `Quote request: ${service}`, `${contact.buyerName} asks for a quote${extra ? ` (${extra})` : ''}. Set the price to reply.`, '/orders');
     void emailUser(site.owner_id, `Quote request: ${service}`,
       `<p>${escapeHtml(contact.buyerName)} asks for a quote for <strong>${escapeHtml(service)}</strong>${extra ? ` (${escapeHtml(extra)})` : ''}:</p><p>${escapeHtml(details)}</p><p>Set the price in your Orders to reply, or decline.</p>`);
@@ -1216,6 +1245,79 @@ router.post('/job-application', guestLimiter, optionalAuth, async (req: Request,
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'job application failed');
     apiError.serverError(res, 'Could not send the application');
+  }
+});
+
+// ── Vehicle enquiries (Transport & Logistics audit F-005) ────────────────────
+
+/** The vehicles listed in a site's "Vehicles for sale" sections. */
+function siteVehicles(sections: Array<Record<string, unknown>>): Array<Record<string, unknown>> {
+  return sections.filter((x) => x.type === 'vehicles_for_sale')
+    .flatMap((x) => (Array.isArray(x.vehicles) ? x.vehicles as Array<Record<string, unknown>> : []))
+    .filter((v) => v && typeof v.name === 'string' && v.name.trim());
+}
+
+/**
+ * POST /vehicle-enquiry — a visitor (no account needed) asks about a car listed
+ * in the site's "Vehicles for sale" section, or asks to view or test-drive it
+ * on a preferred day. Stored as an 'enquiry' with no price (not a shop order);
+ * the owner answers by phone or declines, and it closes after ENQUIRY_OPEN_DAYS.
+ */
+router.post('/vehicle-enquiry', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
+  const vehicleName = text(body.vehicle, 120);
+  const kind = (ENQUIRY_KINDS as readonly string[]).find((k) => k === body.kind);
+  const message = body.message === undefined || body.message === null || body.message === '' ? null : text(body.message, 1000);
+  if (!showroomId) { apiError.validationError(res, 'Ask from the website'); return; }
+  if (!vehicleName) { apiError.validationError(res, 'Choose the vehicle'); return; }
+  if (!kind) { apiError.validationError(res, 'Choose a question or a viewing'); return; }
+  if (body.message !== undefined && body.message !== null && body.message !== '' && !message) { apiError.validationError(res, 'The message can be up to 1000 characters'); return; }
+  let preferred: string | null = null;
+  if (kind === 'viewing') {
+    preferred = typeof body.preferred_date === 'string' ? parseDay(body.preferred_date) : null;
+    const today = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
+    const latest = new Date(Date.now() + 3 * 3_600_000 + 60 * 86_400_000).toISOString().slice(0, 10);
+    if (!preferred || preferred < today || preferred > latest) { apiError.validationError(res, 'Choose a day from today up to 60 days ahead'); return; }
+  } else if (!message) { apiError.validationError(res, 'Write your question'); return; }
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  try {
+    if (!(await isEnabled('vehicle_enquiries', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Enquiries are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const found = await publishedSite(req, res, showroomId, 'This website is not available');
+    if (!found) return;
+    const { site, sections } = found;
+    const vehicle = siteVehicles(sections).find((v) => String(v.name).trim().toLowerCase() === vehicleName.toLowerCase());
+    if (!vehicle) { apiError.notFound(res, 'This vehicle is no longer listed'); return; }
+    const name = String(vehicle.name).trim();
+    const title = kind === 'viewing' ? `Viewing: ${name}` : `Question: ${name}`;
+    const listed = typeof vehicle.price === 'string' && vehicle.price.trim() ? vehicle.price.trim().slice(0, 120) : null;
+    const details: Details = { enquiry: kind, vehicle: name };
+    const token = crypto.randomBytes(32).toString('base64url');
+    const { rows } = await pool.query(
+      `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
+                           event_date, transport_details)
+       VALUES ($1,$2,$3,$4,$5,'enquiry',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14)
+       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [site.owner_id, site.business_id, showroomId, title, listed, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
+        message, hashToken(token), ENQUIRY_OPEN_DAYS, preferred, details],
+    );
+    const order = rows[0] as Record<string, unknown>;
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
+    const day = preferred ? new Date(`${preferred}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' }) : null;
+    const what = kind === 'viewing' ? `would like to view ${name} on ${day}` : `has a question about ${name}`;
+    void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
+    void emailUser(site.owner_id, title,
+      `<p>${escapeHtml(contact.buyerName)} ${escapeHtml(what)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Their contact details are in your Orders. Enquiries close after ${ENQUIRY_OPEN_DAYS} days.</p>`);
+    void emailBuyer(order, `Sent: ${title}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The seller will contact you${kind === 'viewing' ? ' to agree a time' : ''}. Nothing is paid or reserved now.</p><p><a href="${escapeHtml(link)}">View your enquiry</a></p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'vehicle enquiry failed');
+    apiError.serverError(res, 'Could not send the enquiry');
   }
 });
 
@@ -1625,11 +1727,11 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     }
     const { rows: services } = await pool.query<ServiceRow & { owner_id: string; business_name: string }>(
       `SELECT s.id, s.business_id, s.name, s.duration_minutes, s.buffer_minutes, s.price, s.currency, s.capacity, s.active,
-              s.deposit_amount, s.deposit_hold_hours, s.is_free, s.start_times, s.meeting_modes, s.weekly_max_weeks, b.owner_id, b.business_name
+              s.deposit_amount, s.deposit_hold_hours, s.is_free, s.start_times, s.meeting_modes, s.weekly_max_weeks, b.owner_id, b.business_name, b.business_type
          FROM appointment_services s JOIN businesses b ON b.id = s.business_id WHERE s.id=$1`,
       [serviceId],
     );
-    const service = services[0] as (ServiceRow & { owner_id: string; business_name: string; deposit_amount: string | null; deposit_hold_hours: number; is_free: boolean; weekly_max_weeks: number | null }) | undefined;
+    const service = services[0] as (ServiceRow & { owner_id: string; business_name: string; business_type: string | null; deposit_amount: string | null; deposit_hold_hours: number; is_free: boolean; weekly_max_weeks: number | null }) | undefined;
     if (!service || !service.active) { apiError.notFound(res, 'This service is not available'); return; }
     if (req.user?.id && service.owner_id === req.user.id) { apiError.validationError(res, 'You cannot book your own business'); return; }
     const access = await getBusinessSubscriptionAccess(service.business_id);
@@ -1649,6 +1751,14 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const [learnerOn, weeklyOn] = await Promise.all([isEnabled('learner_details', req.user?.id ?? null), isEnabled('weekly_lessons', req.user?.id ?? null)]);
     const learner = learnerOn ? learnerInput(res, body) : { learnerName: null, learnerAge: null, consentAt: null };
     if (!learner) return;
+    // A ride's route or the customer's vehicle (Transport audit F-002, F-006): asked by business type.
+    const mode = (await isEnabled('transport_details', req.user?.id ?? null)) ? bookingMode(service.business_type) : null;
+    let transport: Details | null = null;
+    if (mode) {
+      const got = mode === 'trip' ? tripInput(body) : vehicleInput(body);
+      if ('error' in got) { apiError.validationError(res, got.error); return; }
+      transport = mode === 'vehicle' && !got.details.vehicle_type && !got.details.plate ? null : got.details;
+    }
     // The same weekly time for a term (Education, owner decision 9 Dec 2026): every week must be free.
     const weeks = body.weeks === undefined || body.weeks === null || body.weeks === 1 ? 1 : Number(body.weeks);
     if (weeks !== 1) {
@@ -1718,14 +1828,14 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
         `INSERT INTO orders (seller_id, business_id, product_title, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider,
                              access_token_hash, payment_expires_at, appointment_service_id, starts_at, ends_at, party_size, staff_id, deposit_amount, meeting_mode,
-                             learner_name, learner_age, guardian_consent_at, series_id)
-         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$4,$19,$20,$21,$22,$23,$24,$25)
+                             learner_name, learner_age, guardian_consent_at, series_id, transport_details)
+         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$4,$19,$20,$21,$22,$23,$24,$25,$26)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [service.owner_id, service.business_id, `${service.name} · ${when}${weeks > 1 ? ` (week ${week + 1} of ${weeks})` : ''}`, party, price, price === null ? 0 : Math.round(price * party * 100) / 100,
           service.currency ?? 'ETB', req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes,
           weekTerms.status, hashToken(token), weekTerms.expiresAt,
           service.id, startsAt, occupiedEnd, staffId, weekTerms.deposit, meetingMode,
-          learner.learnerName, learner.learnerAge, learner.consentAt, seriesId],
+          learner.learnerName, learner.learnerAge, learner.consentAt, seriesId, transport],
       );
       orders.push(rows[0] as Record<string, unknown>);
       }
@@ -1745,12 +1855,13 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const forWhom = order.learner_name ? ` for ${String(order.learner_name)}` : '';
     const series = weeks > 1 ? `<p>Weekly lessons: ${orders.map((o, i) => `<a href="${escapeHtml(orderUrl(tokens[i]))}">${escapeHtml(String(o.product_title))}</a>`).join('<br>')}</p>` : '';
     const withWhom = order.staff_name ? ` with ${String(order.staff_name)}` : '';
-    void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}${forWhom}${weeks > 1 ? ` and the same time for ${weeks - 1} more weeks` : ''}.`, '/orders');
+    const trip = describeTransport(transport);
+    void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}${forWhom}${weeks > 1 ? ` and the same time for ${weeks - 1} more weeks` : ''}${trip ? ` (${trip})` : ''}.`, '/orders');
     void emailUser(service.owner_id, `New booking: ${String(order.product_title)}`,
-      `<p>${escapeHtml(contact.buyerName)} booked <strong>${escapeHtml(order.product_title)}</strong>${party > 1 ? ` for ${party} people` : ''}.</p><p>See it in your Orders.</p>`);
+      `<p>${escapeHtml(contact.buyerName)} booked <strong>${escapeHtml(order.product_title)}</strong>${party > 1 ? ` for ${party} people` : ''}.</p>${trip ? `<p>${escapeHtml(trip)}</p>` : ''}<p>See it in your Orders.</p>`);
     void emailBuyer(order, `Your booking: ${String(order.product_title)}`,
       `<p>Thank you, ${escapeHtml(contact.buyerName)}. You booked <strong>${escapeHtml(order.product_title)}</strong>${escapeHtml(withWhom)} at ${escapeHtml(service.business_name)}.</p>
-       ${terms.deposit ? `<p>Please pay the deposit of ${escapeHtml(terms.deposit.toLocaleString('en-US'))} ${escapeHtml(service.currency ?? 'ETB')} to the business by ${escapeHtml(terms.expiresAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }))}, or the time is released. The rest is paid at the visit.</p>` : terms.status === 'confirmed' ? '<p>You pay at the visit.</p>' : ''}
+       ${terms.deposit ? `<p>Please pay the deposit of ${escapeHtml(terms.deposit.toLocaleString('en-US'))} ${escapeHtml(service.currency ?? 'ETB')} to the business by ${escapeHtml(terms.expiresAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }))}, or the time is released. The rest is paid at the visit.</p>` : terms.status === 'confirmed' ? (mode === 'trip' ? '<p>You pay the driver.</p>' : '<p>You pay at the visit.</p>') : ''}
        ${series}
        <p><a href="${escapeHtml(link)}">View or cancel your booking</a></p>
        <p>Keep this link private: anyone with it can see your booking.</p>`);
@@ -1859,6 +1970,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
     if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
     if (access.order.product_type === 'application') { res.status(409).json({ error: 'A job application has no price. Contact the applicant, or decline.' }); return; }
     if (access.order.product_type === 'admission') { res.status(409).json({ error: 'A school application has no price. Contact the parent, or decline.' }); return; }
+    if (access.order.product_type === 'enquiry') { res.status(409).json({ error: 'A vehicle enquiry has no price. Call the customer back, or decline.' }); return; }
     if (access.order.waitlisted) { res.status(409).json({ error: 'This learner is on the waiting list. Offer them a place first.', code: 'WAITLISTED' }); return; }
     const unitPrice = Number(req.body?.unit_price);
     if (!Number.isFinite(unitPrice) || unitPrice <= 0 || unitPrice > 10_000_000) { apiError.validationError(res, 'Enter a price greater than 0'); return; }
@@ -1925,6 +2037,12 @@ router.post('/:id/decline-request', requireAuth, async (req: Request, res: Respo
       // A school application (Education audit F-004): no price, so no "nothing was charged".
       void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: no place offered`, 'Thank you for applying. The school cannot offer a place this time.', '/orders');
       void emailBuyer(order, `${String(order.product_title)}: no place offered`, `<p>Thank you for applying. The school cannot offer ${escapeHtml(String(order.learner_name ?? 'your child'))} a place this time.</p>`);
+      return;
+    }
+    if (order.product_type === 'enquiry') {
+      // A vehicle enquiry (Transport audit F-005): nothing was ordered or reserved.
+      void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: closed`, 'The seller closed your enquiry. Nothing was ordered or reserved.', '/orders');
+      void emailBuyer(order, `${String(order.product_title)}: closed`, `<p>The seller closed your enquiry (${escapeHtml(String(order.product_title))}). Nothing was ordered or reserved.</p>`);
       return;
     }
     if (order.product_type === 'application') {
@@ -2015,6 +2133,11 @@ export async function expireStaleDirectOrders(): Promise<number> {
       void notifyUser(String(order.seller_id), `Enrolment closed: ${String(order.product_title)}`, order.class_id ? 'It was not confirmed in time, so the seat is free again.' : 'It was not confirmed in time.', '/orders');
       void notifyUser(order.buyer_id as string | null, `Enrolment closed: ${String(order.product_title)}`, 'The school did not confirm it in time. Nothing was charged.', '/orders');
       void emailBuyer(order, `Enrolment closed: ${String(order.product_title)}`, `<p>Your enrolment in ${escapeHtml(String(order.product_title))} was closed because the school did not confirm it in time. Nothing was charged; you can enrol again.</p>`);
+      continue;
+    }
+    if (order.product_type === 'enquiry') {
+      // A vehicle enquiry closes quietly after ENQUIRY_OPEN_DAYS (Transport audit F-005).
+      void notifyUser(String(order.seller_id), `Enquiry closed: ${String(order.product_title)}`, `It got no answer within ${ENQUIRY_OPEN_DAYS} days.`, '/orders');
       continue;
     }
     if (order.product_type === 'application') {

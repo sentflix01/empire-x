@@ -13,7 +13,7 @@
 export type TopicId =
   | 'responsibility' | 'claims' | 'health' | 'medical_adjacent' | 'alcohol' | 'tobacco' | 'cosmetics'
   | 'client_photos' | 'team' | 'bookings' | 'deposits' | 'gift_cards' | 'offers' | 'newsletter'
-  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'education' | 'payments';
+  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'education' | 'transport' | 'payments';
 
 export interface Topic { id: TopicId; title: string; slug: string; version: number; summary: string }
 
@@ -39,6 +39,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'tourism', title: 'Hotels, tours and travel', slug: 'tourism', version: 1, summary: 'Your tourism licence; only the star grade you hold now; say if VAT and service charge are included; foreign currency only where allowed.' },
   { id: 'professions', title: 'Licensed professional services', slug: 'professions', version: 1, summary: 'Offer only what your licence covers and show it; never promise an outcome (a case won, a visa, a return); keep client information confidential.' },
   { id: 'education', title: 'Schools, courses and children', slug: 'education', version: 1, summary: 'Name only the licence or accreditation you hold and who issues your certificates; a parent agrees before you take a child\'s details or post their photo; clear fees and refunds; never promise a pass or a licence.' },
+  { id: 'transport', title: 'Transport, vehicles and deliveries', slug: 'transport', version: 1, summary: 'Carry people and goods only with the licences, plates and insurance you hold; honest import, duty and price claims; customers\' trip and parcel details used only for the job.' },
   { id: 'payments', title: 'Prices and payments', slug: 'payments', version: 1, summary: 'Customers pay you directly; confirm payments honestly and deliver what was paid for.' },
 ];
 
@@ -60,6 +61,9 @@ export const RISKY_WORDING: ReadonlyArray<{ pattern: RegExp; topic: TopicId; rea
   { pattern: /\b(win|won|winning) (every|all|each)( of our| our)? cases?\b|never lost a case|\b\d{2,3}\s*% (success|win|approval|pass)( rate)?\b|(success|approval|win) rate of \d{2,3}\s*%|(visa|approval|returns?|profit|case) (is |are )?(assured|certain|sure)|\bsure (visa|approval|win)\b/i, topic: 'professions', reason: 'No one can promise how a case, visa or investment will turn out; describe your service and experience instead.' },
   // Exam, licence and recognition promises by schools (Education audit F-008).
   { pattern: /\b(pass|licen[cs]e|certificate|diploma)\w* (is |are )?(guaranteed|assured|certain|sure)\b|\bguaranteed (pass|band|score|grade|licen[cs]e|certificate|job)\b|\blicen[cs]e\w* (in|within) (one|two|three|\d+) (day|week)s?\b|\bno (test|exam)( needed| required)?\b|without (a |any )?(test|exam)|recogni[sz]ed (everywhere|worldwide|internationally|abroad)|\b(internationally|government|ministry)[- ]accredited\b/i, topic: 'education', reason: 'Schools may not promise a pass, a licence without a test or recognition they cannot show; name the licence or accreditation you hold and who issues your certificates.' },
+  // Vehicle import and duty claims, cheapest and on-time promises (Transport & Logistics audit F-009).
+  { pattern: /\bduty[- ]free\b|\b(no|without|zero) (customs |import )?(duty|duties|tax)\b|\btax[- ]free (car|vehicle|import)s?\b|\bimport(ed)? (any|every) (car|vehicle)\b|\b(petrol|diesel|fuel) (car|vehicle)s? (imported )?to order\b/i, topic: 'transport', reason: 'Import duty, tax and which vehicles may be imported are set by law (petrol and diesel imports are restricted since 2024); say only what applies to the vehicle you sell.' },
+  { pattern: /\bcheapest\b|\blowest prices? (in|of) (town|the city|addis|ethiopia|the country)\b|\b(always|never) late\b|\bon[- ]time,? (every time|guaranteed)\b|\bfastest\b/i, topic: 'claims', reason: '"Cheapest", "fastest" or "never late" claims need proof; say what you offer instead.' },
   { pattern: /shisha|hookah|nargile|water ?pipe/i, topic: 'tobacco', reason: 'Selling shisha is banned in Ethiopia (Proclamation 1112/2019).' },
 ];
 
@@ -114,6 +118,7 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
   if (cat === 'Hospitality & Tourism') found.add('tourism');
   if (LICENSED_PROFESSIONS.has(type)) found.add('professions');
   if (cat === 'Education' && !EDUCATION_SHOPS.has(type)) found.add('education');
+  if (cat === 'Transport & Logistics') found.add('transport');
   for (const s of sections) {
     switch (s?.type) {
       case 'gallery': case 'before_after': found.add('client_photos'); break;
@@ -121,6 +126,8 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
       case 'booking': case 'rooms': case 'event_request': found.add('bookings'); break;
       case 'quote_request': found.add('payments'); break;
       case 'school_application': found.add('education'); break;
+      case 'vehicles_for_sale': found.add('transport'); found.add('payments'); break;
+      case 'parcel_tracking': found.add('transport'); break;
       case 'classes': found.add('education'); found.add('payments'); break;
       case 'tours': case 'rentals': found.add('bookings'); found.add('payments'); break;
       case 'gift_cards': found.add('gift_cards'); break;

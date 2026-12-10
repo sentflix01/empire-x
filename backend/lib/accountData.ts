@@ -206,9 +206,10 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
     [userId],
   );
 
-  // Orders stay for accounting; the buyer's contact details do not.
+  // Orders stay for accounting; the buyer's contact details (and trip or parcel places, Transport audit) do not.
   await db.query(
-    `UPDATE orders SET buyer_name = NULL, buyer_phone = NULL, buyer_email = NULL, delivery_address = NULL, notes = NULL
+    `UPDATE orders SET buyer_name = NULL, buyer_phone = NULL, buyer_email = NULL, delivery_address = NULL, notes = NULL,
+                      transport_details = NULL
       WHERE buyer_id = $1`,
     [userId],
   );
