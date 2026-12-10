@@ -224,6 +224,114 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   'Educational Toys': { ...SHOP, hero: { subtitle: 'Toys and books that help children learn.', cta: 'Shop now' } },
 };
 
+/** What the reference websites add for each sub (note/2026-12-10-reference-sites-review/comparison/06-education.md). */
+const branchesOf = (title = 'Our centres') => ({
+  branchesTitle: title,
+  branches: [{ name: 'Add the centre name', address: 'Add the address', hours: 'Add the opening hours', phone: '', services: 'Add the classes taught here' }],
+});
+const giftCards = (desc: string) => ({ giftTitle: 'Gift cards', giftDesc: desc });
+const infoRequest = (desc: string, services: string) => ({ quoteTitle: 'Request information', quoteDesc: desc, quoteServices: services });
+const trialOffer = (title: string, desc: string, btn: string) => ({ offerTitle: title, offerDesc: desc, offerBtn: btn });
+const packages = (title: string, plans: Array<[string, string, string, string]>) => ({
+  pricingTitle: title,
+  plans: plans.map(([name, price, period, features]) => ({ name, price, period, features })),
+});
+
+/** Sections and content the reference websites show, added over the sub and type packs. */
+const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+  'Kindergarten': {
+    premium: ['hero', 'services', 'school_application', 'booking', 'team', 'event_schedule', 'gallery', 'branches', 'faq', 'contact'],
+    extra: () => ({ ...booking('Book a visit'), ...branchesOf('Our centres') }),
+  },
+  'Exam Prep': {
+    premium: ['hero', 'classes', 'services', 'offer', 'booking', 'branches', 'team', 'faq', 'contact'],
+    extra: () => ({ ...trialOffer('Try a free first class', 'Add how a learner joins a free first class before enrolling.', 'Book a free class'), ...branchesOf() }),
+  },
+  'Test Prep Center': {
+    premium: ['hero', 'classes', 'services', 'pricing', 'booking', 'branches', 'team', 'faq', 'contact'],
+    extra: () => ({
+      ...packages('Course packages', [
+        ['Self-study', '3,000 ETB', 'course', 'Practice tests, Study materials'],
+        ['Class course', '9,000 ETB', 'course', 'Eight weeks of classes, Practice tests, Study materials'],
+        ['One-to-one', '1,200 ETB', 'hour', 'Your own teacher, Times that suit you'],
+      ]),
+      ...booking('Book a free level check'), ...branchesOf(),
+    }),
+  },
+  'Language School': {
+    premium: ['hero', 'classes', 'services', 'pricing', 'offer', 'booking', 'branches', 'team', 'faq', 'contact'],
+    extra: () => ({
+      ...packages('Ways to learn', [
+        ['Group class', '3,500 ETB', 'eight weeks', 'Twice a week, Small groups'],
+        ['Private lessons', '800 ETB', 'hour', 'Your own teacher, Times that suit you'],
+        ['Online class', '3,000 ETB', 'eight weeks', 'Live with a teacher, Join from your phone'],
+      ]),
+      ...trialOffer('Try a class', 'Add how a learner joins one class before enrolling.', 'Try a class'), ...branchesOf(),
+    }),
+  },
+  'Driving School': {
+    premium: ['hero', 'services', 'pricing', 'classes', 'booking', 'certifications', 'gift_cards', 'branches', 'team', 'faq', 'contact'],
+    extra: () => ({
+      ...packages('Lesson packages', [
+        ['Single lesson', '450 ETB', 'lesson', '45 minutes with an instructor'],
+        ['Ten lessons', '4,200 ETB', 'package', 'Ten lessons, Book the times that suit you'],
+        ['Full licence course', '8,500 ETB', 'course', 'Theory classes, Driving lessons, Test preparation'],
+      ]),
+      ...giftCards('Give driving lessons as a gift. Add how gift cards are bought and used.'), ...branchesOf('Where we teach'),
+    }),
+  },
+  'Vocational Training': {
+    premium: ['hero', 'classes', 'services', 'certifications', 'quote_request', 'branches', 'team', 'faq', 'contact'],
+    extra: () => ({ ...infoRequest('Tell us which course interests you and we send you the details and next start date.', 'Electrical installation, Welding, Other course'), ...branchesOf('Our campuses') }),
+  },
+  'Nursing School': {
+    premium: ['hero', 'classes', 'services', 'certifications', 'quote_request', 'team', 'faq', 'contact'],
+    extra: () => ({ ...infoRequest('Tell us which program interests you and we send you the entry requirements and fees.', 'Nursing diploma, First aid short course, Other') }),
+  },
+  'Aviation Training': {
+    premium: ['hero', 'classes', 'services', 'certifications', 'quote_request', 'team', 'faq', 'contact'],
+    extra: () => ({ ...infoRequest('Tell us which course interests you and we send you the entry requirements and fees.', 'Cabin crew, Ground handling, Other') }),
+  },
+  'Computer Training': {
+    premium: ['hero', 'classes', 'services', 'certifications', 'quote_request', 'branches', 'team', 'faq', 'contact'],
+    extra: () => ({ ...infoRequest('Training for your staff? Tell us how many people and which course.', 'Basic computer skills, Excel for work, Other'), ...branchesOf() }),
+  },
+  'Teacher Training': {
+    premium: ['hero', 'classes', 'services', 'certifications', 'gift_cards', 'quote_request', 'team', 'faq', 'contact'],
+    extra: () => ({
+      ...giftCards('Give a course as a gift. Add how gift cards are bought and used.'),
+      ...infoRequest('Training for your school? Tell us how many teachers and which course.', 'Classroom management, Early childhood teaching, Other'),
+    }),
+  },
+  'Music School': {
+    premium: ['hero', 'classes', 'booking', 'services', 'gift_cards', 'branches', 'team', 'gallery', 'faq', 'contact'],
+    extra: () => ({ ...giftCards('Give music lessons as a gift. Add how gift cards are bought and used.'), ...branchesOf() }),
+  },
+  'STEM Robotics': {
+    premium: ['hero', 'classes', 'offer', 'booking', 'services', 'branches', 'team', 'gallery', 'faq', 'contact'],
+    extra: () => ({ ...trialOffer('Book a free trial session', 'Add how a child joins one free session before enrolling.', 'Book a free session'), ...booking('Book a free trial session'), ...branchesOf() }),
+  },
+  'Sports Academy': {
+    premium: ['hero', 'classes', 'booking', 'services', 'branches', 'team', 'gallery', 'faq', 'contact'],
+    extra: () => ({ ...branchesOf('Where we train') }),
+  },
+  'Educational Toys': {
+    premium: ['hero', 'offer', 'items', 'delivery', 'gift_cards', 'quote_request', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      ...giftCards('Give a gift card and let them choose. Add how gift cards are bought and used.'),
+      ...infoRequest('Ordering for a school or kindergarten? Tell us what you need and we send you a quote.', 'Classroom sets, Books, Other'),
+      ...branchesOf('Our shops'),
+    }),
+  },
+  'School Supply': {
+    premium: ['hero', 'offer', 'items', 'delivery', 'quote_request', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      ...infoRequest('Ordering for a school? Send us your list and we send you a quote.', 'Exercise books, Uniforms, Other'),
+      ...branchesOf('Our shops'),
+    }),
+  },
+};
+
 const TITLE_CASE = (v: string) => v.replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
 const SUBCATEGORY_OF: Record<string, string> = Object.fromEntries(
@@ -252,7 +360,9 @@ export function educationSample(templateName: string, premium: boolean, base: Re
   if (!typeKey) return null;
   const sub = SUB_PACKS[SUBCATEGORY_OF[typeKey] ?? ''];
   if (!sub) return null;
-  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const ref = REFERENCE_PACKS[typeKey];
+  const pack: Pack = { ...own, ...ref, extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
   const shop = pack.starter.includes('items');
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];

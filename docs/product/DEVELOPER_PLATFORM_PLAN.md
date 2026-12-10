@@ -400,6 +400,13 @@ Builder A now has branches, plans, gift cards, fuel prices and container conditi
 location for parents (First Student), manage-booking and sailing search (Flight Centre, Red Funnel, DFDS), fleet
 portals (Samsara, Cartrack), business accounts (Addison Lee) and rewards (Love's, Pilot, RevZilla).
 
+### Education & Training, from the reference websites (review 2026-12-10)
+
+Builder A now has centres, free trial classes and visits, lesson packages, gift cards and "Request information".
+Left for B: donations (Kennedy Krieger, ProLiteracy, Moody), course stores with a video library and player
+(Coursera, QA, CreativeLive, The TEFL Org), student and parent portals (Moody, Top Driver, CIEE), a searchable
+scholarship directory (Fastweb), training finance (ATP) and franchise sales (Huntington, Code Ninjas).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

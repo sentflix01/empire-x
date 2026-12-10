@@ -133,3 +133,38 @@ describe('Education starter content', () => {
     expect(free.offers).toMatchObject({ price: 0, category: 'Free' });
   });
 });
+
+describe('Education: what the reference websites do (comparison/06-education.md)', () => {
+  const prem = (t: string) => sample(t, 'premium');
+  it('centres list their locations', () => {
+    for (const t of ['Kindergarten', 'Exam Prep', 'Test Prep Center', 'Language School', 'Driving School', 'Vocational Training', 'Computer Training', 'Music School', 'STEM Robotics', 'Sports Academy', 'Educational Toys', 'School Supply']) {
+      expect(prem(t).activeSections).toContain('branches');
+      expect((prem(t).formData.branches as unknown[]).length).toBeGreaterThan(0);
+    }
+  });
+  it('a kindergarten offers a visit, a robotics club a free trial session', () => {
+    expect(prem('Kindergarten').formData.bookingTitle).toBe('Book a visit');
+    expect(prem('STEM Robotics').activeSections).toEqual(expect.arrayContaining(['offer', 'booking']));
+    expect(prem('Language School').activeSections).toContain('offer');
+  });
+  it('driving, test prep and language schools show lesson packages', () => {
+    for (const t of ['Driving School', 'Test Prep Center', 'Language School']) {
+      expect(prem(t).activeSections).toContain('pricing');
+      expect((prem(t).formData.plans as unknown[]).length).toBe(3);
+    }
+  });
+  it('gift cards where the reference sites sell them', () => {
+    for (const t of ['Driving School', 'Teacher Training', 'Music School', 'Educational Toys']) expect(prem(t).activeSections).toContain('gift_cards');
+  });
+  it('colleges take an information request; shops take school orders', () => {
+    for (const t of ['Vocational Training', 'Nursing School', 'Aviation Training', 'Computer Training', 'Educational Toys', 'School Supply']) {
+      expect(prem(t).activeSections).toContain('quote_request');
+      expect(String(prem(t).formData.quoteTitle)).not.toBe('');
+    }
+  });
+  it('keeps the type pack content (driving licence, instructors)', () => {
+    expect(JSON.stringify(prem('Driving School').formData.certs)).toMatch(/driving school licence/);
+    expect(prem('Driving School').formData.teamTitle ?? prem('Driving School').formData.team).toBeTruthy();
+  });
+});
+

@@ -38,4 +38,5 @@ owner may replace blocked links with sites that open.
 | Food & Beverage | `comparison/03-food-beverage.md` | done (gift cards, branches, private dining, cuts and sizes, 13 own starters) |
 | Construction & Trade | `comparison/04-construction-trade.md` | done (branches, offers, design visits, models, packages, paint choices, samples) |
 | Transport & Logistics | `comparison/05-transport-logistics.md` | done (branches, plans, gift cards, fuel prices, container choices) |
-| The other five | to do | — |
+| Education & Training | `comparison/06-education.md` | done (centres, trial classes, visits, packages, gift cards, information requests) |
+| The other four | to do | — |
