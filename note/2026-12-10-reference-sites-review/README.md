@@ -37,4 +37,5 @@ owner may replace blocked links with sites that open.
 | Health & Medical | `comparison/02-health-medical.md` | done (insurance, branches, offers, 9 own starters) |
 | Food & Beverage | `comparison/03-food-beverage.md` | done (gift cards, branches, private dining, cuts and sizes, 13 own starters) |
 | Construction & Trade | `comparison/04-construction-trade.md` | done (branches, offers, design visits, models, packages, paint choices, samples) |
-| The other six | to do | — |
+| Transport & Logistics | `comparison/05-transport-logistics.md` | done (branches, plans, gift cards, fuel prices, container choices) |
+| The other five | to do | — |

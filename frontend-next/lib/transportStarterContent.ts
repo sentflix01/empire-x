@@ -25,7 +25,7 @@
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
 
-type Line = { name: string; desc: string; price: string };
+type Line = { name: string; desc: string; price: string; optionsLabel?: string; options?: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
 
 /** What each type lists in its starter. */
@@ -48,7 +48,7 @@ const LINES: Record<string, Line[]> = {
   'Livestock Transport': [L('Cattle truck to market', 'Add the routes', 'Get Quote'), L('Small animals', 'Sheep and goats, price per trip', 'From 2,500 ETB per trip'), L('Long-distance transport', 'With stops for water and rest', 'Get Quote')],
   'Refrigerated Transport': [L('Cold truck hire', 'For meat, dairy, fruit and flowers', 'Get Quote'), L('Regular cold deliveries', 'Daily or weekly runs', 'Get Quote'), L('Cold storage on arrival', 'Add how long you can keep goods', 'Get Quote')],
   'Port Handling': [L('Container clearing and forwarding', 'Add the ports you work with', 'Get Quote'), L('Inland transport from the port', 'Price per container', 'Get Quote'), L('Warehouse storage', 'Price per day', 'Get Quote')],
-  'Container Sales': [L('20-foot used container', 'Add its condition and where it is', '280,000 ETB'), L('40-foot used container', 'Add its condition and where it is', '420,000 ETB'), L('Container delivery', 'Price depends on the distance', 'Get Quote')],
+  'Container Sales': [{ ...L('20-foot container', 'Add where it is; price for a used one', '280,000 ETB'), optionsLabel: 'Condition', options: 'Used, New' }, { ...L('40-foot container', 'Add where it is; price for a used one', '420,000 ETB'), optionsLabel: 'Condition', options: 'Used, New, High cube' }, L('Container delivery', 'Price depends on the distance', 'Get Quote')],
   // Vehicle Sales & Leasing
   'Vehicle Import': [L('Import on order', 'Tell us the model and budget; we explain the steps, duty and timing', 'Get Quote'), L('Customs and registration help', 'Papers, plates and road permit', 'Get Quote'), L('Pre-purchase inspection', 'A mechanic checks the car before you buy', '2,500 ETB')],
   'Vehicle Leasing': [L('Company car lease', 'Monthly, with service included', 'Get Quote'), L('Pick-up lease', 'For projects and field work', 'Get Quote'), L('Lease with driver', 'Monthly driver and car', 'Get Quote')],
@@ -78,6 +78,8 @@ interface Pack {
 const faq = (title: string, pairs: Array<[string, string]>) => ({ faqTitle: title, faqs: pairs.map(([question, answer]) => ({ question, answer })) });
 const licence = (what: string, issuer = 'Add who issued it') => ({ certsTitle: 'Licences & certificates', certs: [{ name: what, issuer, number: 'Add the licence or permit number', year: 'Add the year' }] });
 const booking = (title: string, desc: string) => ({ bookingTitle: title, bookingDesc: desc, bookingBtn: title });
+const branches = (title = 'Our branches') => ({ branchesTitle: title, branches: [{ name: 'Add a branch name', address: 'Add the address or a landmark', hours: 'Add the opening hours', phone: '', services: '' }] });
+const giftCards = () => ({ giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.' });
 const quote = (title: string, desc: string, services: string) => ({ quoteTitle: title, quoteDesc: desc, quoteServices: services });
 const tracking = { trackTitle: 'Track your delivery', trackDesc: 'Type the 10-letter number on your receipt.' };
 const gallery = (title: string) => ({ galleryTitle: title, galleryImages: [] });
@@ -340,6 +342,42 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
 };
 
+
+/**
+ * What the two reference websites of a type add on top of its pack
+ * (note/2026-12-10-reference-sites-review, comparison/05-transport-logistics.md).
+ */
+const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+  'Courier Franchise': { premium: ['hero', 'quote_request', 'services', 'parcel_tracking', 'delivery', 'branches', 'certifications', 'faq', 'contact'], extra: () => branches('Find a shop') },
+  'Auto Body Repair': { premium: ['hero', 'booking', 'services', 'quote_request', 'gallery', 'branches', 'hours', 'contact'], extra: () => branches() },
+  'Auto Glass': { premium: ['hero', 'booking', 'services', 'quote_request', 'gallery', 'branches', 'hours', 'contact'], extra: () => branches() },
+  'Tire Shop': { premium: ['hero', 'items', 'booking', 'services', 'delivery', 'branches', 'hours', 'contact'], extra: () => branches() },
+  'Bicycle Shop': { premium: ['hero', 'items', 'booking', 'services', 'delivery', 'gift_cards', 'branches', 'hours', 'contact'], extra: () => ({ ...giftCards(), ...branches() }) },
+  'Motorcycle Parts': { premium: ['hero', 'items', 'booking', 'services', 'delivery', 'gift_cards', 'hours', 'contact'], extra: () => giftCards() },
+  'Car Wash': {
+    starter: ['hero', 'services', 'pricing', 'hours', 'contact'],
+    premium: ['hero', 'booking', 'services', 'pricing', 'gift_cards', 'branches', 'hours', 'contact'],
+    extra: () => ({ pricingTitle: 'Monthly wash plans', plans: [{ name: 'Add a plan', price: 'Add the price', period: '/month', features: 'Add the washes included' }], ...giftCards(), ...branches() }),
+  },
+  'Roadside Help': {
+    premium: ['hero', 'services', 'pricing', 'hours', 'certifications', 'faq', 'contact'],
+    extra: () => ({ pricingTitle: 'Membership plans', plans: [{ name: 'Add a plan', price: 'Add the price', period: '/year', features: 'Add the call-outs and towing included' }] }),
+  },
+  'Vehicle Tracking': {
+    premium: ['hero', 'services', 'pricing', 'quote_request', 'booking', 'faq', 'contact'],
+    extra: () => ({ pricingTitle: 'Plans', plans: [{ name: 'Add a plan', price: 'Add the price', period: '/month per vehicle', features: 'Add what is included' }] }),
+  },
+  'Truck Stop': {
+    premium: ['hero', 'items', 'services', 'gift_cards', 'branches', 'hours', 'gallery', 'faq', 'contact'],
+    extra: () => ({ itemsTitle: 'Today’s fuel prices', items: [{ name: 'Benzine', desc: 'Price per litre; change it daily', price: 'Please call' }, { name: 'Diesel', desc: 'Price per litre; change it daily', price: 'Please call' }], ...giftCards(), ...branches('Our stations') }),
+  },
+  'Travel Agency': { premium: ['hero', 'services', 'quote_request', 'gift_cards', 'certifications', 'branches', 'faq', 'contact'], extra: () => ({ ...giftCards(), ...branches() }) },
+  'Bajaj Service': {
+    premium: ['hero', 'booking', 'services', 'tours', 'certifications', 'faq', 'contact'],
+    extra: () => ({ toursTitle: 'City tours by bajaj', toursDesc: 'Add your tours on the Tours page, with dates and prices.' }),
+  },
+};
+
 const TITLE_CASE = (v: string) => v.replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
 const SUBCATEGORY_OF: Record<string, string> = Object.fromEntries(
@@ -368,7 +406,9 @@ export function transportSample(templateName: string, premium: boolean, base: Re
   if (!typeKey) return null;
   const sub = SUB_PACKS[SUBCATEGORY_OF[typeKey] ?? ''];
   if (!sub) return null;
-  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const own = { ...sub, ...TYPE_PACKS[typeKey] };
+  const ref = REFERENCE_PACKS[typeKey];
+  const pack: Pack = { ...own, ...ref, extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
   const shop = pack.starter.includes('items');
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];

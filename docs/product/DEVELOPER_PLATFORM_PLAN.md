@@ -394,6 +394,12 @@ Left for B: instant prices from uploaded drawings (SendCutSend), room and colour
 Empire), paint and ice calculators, customer portals with schedules and bills (WM, KONE, BrightView), pay-as-you-go
 solar (Sun King) and project search across developments (Emaar, Berkeley).
 
+### Transport & Logistics, from the reference websites (review 2026-12-10)
+
+Builder A now has branches, plans, gift cards, fuel prices and container conditions. Left for B: live school-bus
+location for parents (First Student), manage-booking and sailing search (Flight Centre, Red Funnel, DFDS), fleet
+portals (Samsara, Cartrack), business accounts (Addison Lee) and rewards (Love's, Pilot, RevZilla).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

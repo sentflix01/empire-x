@@ -121,4 +121,19 @@ describe('Transport & Logistics starter content', () => {
     expect(topicsFor({}, [{ type: 'vehicles_for_sale' }])).toContain('transport');
     expect(guideBySlug('transport')?.title).toBeTruthy();
   });
+
+  describe('what the reference websites do (reference-sites review, Dec 2026)', () => {
+    const pick = (type: string, premium: boolean) => getShowroomTemplateSamples(type, 'Transport & Logistics')[premium ? 1 : 0];
+    it.each([
+      ['Courier Franchise', 'branches'], ['Auto Body Repair', 'branches'], ['Tire Shop', 'branches'], ['Car Wash', 'gift_cards'],
+      ['Car Wash', 'pricing'], ['Roadside Help', 'pricing'], ['Vehicle Tracking', 'pricing'], ['Truck Stop', 'items'],
+      ['Travel Agency', 'gift_cards'], ['Bicycle Shop', 'gift_cards'], ['Bajaj Service', 'tours'],
+    ] as const)('%s premium has %s', (type, section) => {
+      expect(pick(type, true).activeSections).toContain(section);
+    });
+    it('containers come new or used', () => {
+      const items = (pick('Container Sales', false).formData as { items: Array<Record<string, string>> }).items;
+      expect(items[0]).toMatchObject({ optionsLabel: 'Condition' });
+    });
+  });
 });
