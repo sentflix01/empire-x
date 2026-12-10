@@ -1,6 +1,6 @@
 /**
  * Transport & Logistics on the website (audit note/2026-12-09-transport-logistics-audit,
- * F-001 to F-009; owner decisions 10 Dec 2026), builder A: ride details on
+ * F-001 to F-007; owner decisions 10 Dec 2026), builder A: ride details on
  * bookings, car rental options, cars for sale with enquiries, parcel tracking,
  * the tyre-size filter, and Call buttons. The type groups match the server.
  */
@@ -90,7 +90,7 @@ describe('ride bookings (F-001, F-002)', () => {
   });
 });
 
-describe('car rental options (F-006)', () => {
+describe('car rental options (F-004)', () => {
   const car = { id: 'r1', business_id: 'b1', kind: 'vehicle' as const, name: 'Toyota Corolla', description: null, photo_url: null, price_per_night: 3000, currency: 'ETB', max_guests: 4, units: 2, active: true,
     self_drive: true, driver_price_per_day: 1500, deposit_amount: 10000, licence_required: true };
   beforeEach(() => {
@@ -190,7 +190,7 @@ describe('parcel tracking (F-003)', () => {
   });
 });
 
-describe('on the website (F-007 to F-009)', () => {
+describe('on the website (F-006, F-007)', () => {
   it('the hero can call and open WhatsApp', () => {
     render(<SectionRenderer section={{ type: 'hero', title: 'Selam Taxi', heroCall: true, heroWhatsApp: true }} sectionIndex={0}
       profile={{ business_name: 'Selam Taxi', business_contact_phone: '+251 911 222 333' }} whatsappNumber="251911222333" />);
@@ -207,6 +207,18 @@ describe('on the website (F-007 to F-009)', () => {
     render(<SectionRenderer section={{ type: 'services', servTitle: 'Help on the road', services: [{ name: 'Towing', price: 'From 1,500 ETB' }] }} sectionIndex={1}
       profile={{ business_type: 'Roadside Help', business_contact_phone: '+251 911 222 333' }} />);
     expect(screen.getByTestId('service-call')).toHaveAttribute('href', 'tel:+251911222333');
+  });
+
+  it('items the owner typed with tyre sizes can be filtered too', () => {
+    render(<SectionRenderer section={{ type: 'items', itemsTitle: 'Tyres by size', items: [{ name: 'Car tyre 175/70 R13', price: '5,800 ETB' }, { name: 'Car tyre 195/65 R15', price: '7,200 ETB' }] }} sectionIndex={2} />);
+    fireEvent.change(screen.getByTestId('tyre-size-filter'), { target: { value: '175/70 R13' } });
+    expect(screen.queryByText('Car tyre 195/65 R15')).toBeNull();
+    expect(screen.getByText('Car tyre 175/70 R13')).toBeInTheDocument();
+  });
+
+  it('no size filter for other lists', () => {
+    render(<SectionRenderer section={{ type: 'items', items: [{ name: 'Sourdough' }, { name: 'Injera' }] }} sectionIndex={2} />);
+    expect(screen.queryByTestId('tyre-size-filter')).toBeNull();
   });
 
   it('a tyre shop filters the catalogue by size', () => {

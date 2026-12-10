@@ -100,6 +100,21 @@ const parseImages = (img?: string | string[] | null) => { try { return JSON.pars
  * (`section-{index}`), so they resolve even when multiple products-type
  * sections exist (only the first gets the semantic `section-products` alias).
  */
+/** The distinct tyre sizes found, sorted. */
+const sizesIn = (list: Array<string | null>): string[] => [...new Set(list.filter((x): x is string => !!x))].sort();
+
+/** "All tyre sizes" select; shown only when there are two or more sizes (Transport & Logistics audit F-006). */
+function TyreSizeSelect({ sizes, value, onChange }: { sizes: string[]; value: string; onChange: (v: string) => void }) {
+  if (sizes.length < 2) return null;
+  return (
+    <select aria-label="Filter by tyre size" data-testid="tyre-size-filter" value={value} onChange={(e) => onChange(e.target.value)}
+      className="h-10 rounded-md border border-input bg-background px-3 text-sm sm:w-40">
+      <option value="">All tyre sizes</option>
+      {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+    </select>
+  );
+}
+
 /** The WhatsApp number typed in the site's Contact section, digits only ('' when none). */
 export function siteWhatsapp(sections: Array<Record<string, any>>): string {
   return digits(sections.find((sec) => sec?.type === "contact")?.whatsapp);
@@ -188,7 +203,7 @@ export default function SectionRenderer({
 }: SectionRendererProps) {
   const s = section;
   const biz = (profile ?? {}) as Record<string, any>;
-  // Tyre shops: filter the catalogue by the size printed on the tyre (Transport & Logistics audit F-009).
+  // Tyres: filter a catalogue or item list by the size printed on the tyre (Transport & Logistics audit F-006).
   const [tyre, setTyre] = useState("");
   // Retired types (owner-typed testimonials) never render: reviews come from the platform.
   if (RETIRED_SECTION_TYPES.has(String(s.type))) return null;
@@ -224,7 +239,7 @@ export default function SectionRenderer({
             </Button>
           ))}
           {(heroPhone || heroWa) && (
-            // Call now / WhatsApp for businesses people call rather than browse (Transport & Logistics audit F-008).
+            // Call now / WhatsApp for businesses people call rather than browse (Transport & Logistics audit F-007).
             <div className={`flex flex-wrap justify-center gap-2 ${s.cta && ctaTarget ? 'mt-3' : ''}`} data-testid="hero-contact">
               {heroPhone && (
                 <a href={`tel:${heroPhone}`} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold ${hasCustomBg ? 'border-white/80 text-white hover:bg-white/10' : 'border-border bg-card hover:bg-secondary'}`}>
@@ -244,10 +259,9 @@ export default function SectionRenderer({
   }
 
   if (isCatalogueSection(s.type)) {
-    const tyreShop = biz.business_type === "Tire Shop";
     const sizeOf = (p: { title?: string; description?: string | null }) => tyreSize(`${p.title ?? ""} ${p.description ?? ""}`);
-    const tyreSizes = tyreShop ? [...new Set(products.map(sizeOf).filter((x): x is string => !!x))].sort() : [];
-    const shownProducts = tyreShop && tyre ? products.filter((p) => sizeOf(p) === tyre) : products;
+    const tyreSizes = sizesIn(products.map(sizeOf));
+    const shownProducts = tyreSizes.length > 1 && tyre ? products.filter((p) => sizeOf(p) === tyre) : products;
     const showStock = s.type !== "inventory_catalog" || s.showStock === true || s.showStock === "true";
     return (
       // Index-based id is the PRIMARY anchor for nav links; the semantic
@@ -269,18 +283,7 @@ export default function SectionRenderer({
                 className="pl-9"
               />
             </div>
-            {tyreSizes.length > 1 && (
-              <select
-                aria-label="Filter by tyre size"
-                data-testid="tyre-size-filter"
-                value={tyre}
-                onChange={event => setTyre(event.target.value)}
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm sm:w-40"
-              >
-                <option value="">All tyre sizes</option>
-                {tyreSizes.map(size => <option key={size} value={size}>{size}</option>)}
-              </select>
-            )}
+            <TyreSizeSelect sizes={tyreSizes} value={tyre} onChange={setTyre} />
             {productCategories.length > 1 && onProductCategoryChange && (
               <select
                 aria-label="Filter products by category"
@@ -612,10 +615,15 @@ export default function SectionRenderer({
   // ── Builder-only section types (registry: lib/builderSections.ts) ──────────
 
   if (s.type === "items") {
-    const items = Array.isArray(s.items) ? s.items : [];
+    const allItems: SectionItem[] = Array.isArray(s.items) ? s.items : [];
+    // Tyres listed with their size can be filtered by it (Transport & Logistics audit F-006).
+    const itemSize = (it: SectionItem) => tyreSize(`${it.name ?? ""} ${it.desc ?? ""}`);
+    const tyreSizes = sizesIn(allItems.map(itemSize));
+    const items = tyreSizes.length > 1 && tyre ? allItems.filter((it) => itemSize(it) === tyre) : allItems;
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {(s.itemsTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.itemsTitle || s.title}</h2>}
+        {tyreSizes.length > 1 && <div className="mb-4"><TyreSizeSelect sizes={tyreSizes} value={tyre} onChange={setTyre} /></div>}
         <div className="grid grid-cols-2 gap-3">
           {items.map((it, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 text-center hover:shadow-md transition-all">

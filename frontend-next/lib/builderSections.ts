@@ -61,7 +61,7 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "heroBg2",  label: "Colour 2", type: "hidden" },
       { key: "siteFont", label: "Lettering", type: "hidden" },
       { key: "whatsappButton", label: "WhatsApp button", type: "hidden" },
-      // Transport & Logistics audit F-008: taxis, roadside help and movers are called, not browsed.
+      // Transport & Logistics audit F-007: taxis, roadside help and movers are called, not browsed.
       { key: "heroCall", label: "Add a Call now button", type: "toggle", hint: "Calls the phone number on your business profile." },
       { key: "heroWhatsApp", label: "Add a WhatsApp button", type: "toggle", hint: "Opens a chat with the WhatsApp number in your Contact section." },
     ],
@@ -741,7 +741,8 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Health & Medical":       ["hero", "services", "certifications", "team", "contact"],
   "Food & Beverage":        ["hero", "menu", "gallery", "delivery", "offer", "contact", "social"],
   "Construction & Trade":   ["hero", "services", "before_after", "certifications", "portfolio", "contact"],
-  "Transport & Logistics":  ["hero", "services", "pricing", "contact"],
+  // Transport & Logistics audit F-010: ride booking, quotes, tracking, cars for sale and rentals, licences. Each type's starter picks its own.
+  "Transport & Logistics":  ["hero", "services", "booking", "quote_request", "parcel_tracking", "vehicles_for_sale", "rentals", "certifications", "faq", "contact"],
   // Education audit F-002 to F-004, F-009: classes with places, an application for a place, teachers and licences.
   "Education":              ["hero", "classes", "services", "school_application", "event_schedule", "team", "booking", "certifications", "faq", "contact"],
   // Professional Services audit F-002, F-006: a quote request, licences and the planners' "Check a date".

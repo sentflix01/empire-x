@@ -245,7 +245,8 @@ function ShowroomWizard() {
   const hospitalityStarterOn = useFeatureFlag('hospitality-starter-content', true);
   const professionalStarterOn = useFeatureFlag('professional-starter-content', true);
   const educationStarterOn = useFeatureFlag('education-starter-content', true);
-  const sampleOptions = useMemo<SampleOptions>(() => ({ commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn }), [commerceStarterOn, healthStarterOn, beautyStarterOn, foodStarterOn, hospitalityStarterOn, professionalStarterOn, educationStarterOn]);
+  const transportStarterOn = useFeatureFlag('transport-starter-content', true);
+  const sampleOptions = useMemo<SampleOptions>(() => ({ commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn }), [commerceStarterOn, healthStarterOn, beautyStarterOn, foodStarterOn, hospitalityStarterOn, professionalStarterOn, educationStarterOn, transportStarterOn]);
   const [previewMode, setPreviewMode] = useState<"mobile" | "tablet">("tablet");
 
   const scrollRef = useRef<HTMLDivElement>(null);

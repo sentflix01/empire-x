@@ -91,6 +91,18 @@ const EDUCATION_CLAIMS = [
   /recogni[sz]ed (everywhere|worldwide|internationally|abroad)|\baccredited\b|\bno (test|exam)\b|without (a |any )?(test|exam)/i,
 ];
 
+/**
+ * Transport wording a template must never put in an owner's mouth: cheapest,
+ * fastest or never-late promises, duty-free or tax-free cars, licences
+ * without a test, safety and insurance promises
+ * (audit note/2026-12-09-transport-logistics-audit F-001, F-009).
+ */
+const TRANSPORT_CLAIMS = [
+  /\bbest\b|cheapest|lowest price|fastest|number one|no\.?\s*1\b|leading|top[- ]rated/i,
+  /never late|always on time|on[- ]time guarantee|guarantee|\d{2,3}\s*%|\d+\+|24\/7/i,
+  /duty[- ]free|tax[- ]free|no (customs )?duty|without (a |any )?(test|exam)|\bno (test|exam)\b|fully insured|100% safe|safest/i,
+];
+
 function texts(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach((v) => texts(v, out));
@@ -107,7 +119,7 @@ describe('business templates', () => {
     // Studio samples for every Business & Commerce (audit F-002, 2026-11-27),
     // Health & Medical (audit H-002) and Beauty & Personal Care type (audit F-002,
     // 2026-11-28). Other categories still share the older sample and are a follow-up.
-    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage', 'Hospitality & Tourism', 'Professional Services', 'Education'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
+    ...BUSINESS_TAXONOMY.filter((c) => ['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage', 'Hospitality & Tourism', 'Professional Services', 'Education', 'Transport & Logistics'].includes(c.name)).flatMap((c) => c.subcategories.flatMap((s) => s.types).map((t) => [t, c.name] as const)).flatMap(([t, cat]) =>
       getShowroomTemplateSamples(t, cat).map((sample) => ({
         id: `studio:${cat}:${t}:${sample.id}`,
         health: cat === 'Health & Medical',
@@ -116,6 +128,7 @@ describe('business templates', () => {
         hospitality: cat === 'Hospitality & Tourism',
         professional: cat === 'Professional Services',
         education: cat === 'Education',
+        transport: cat === 'Transport & Logistics',
         // Placeholder contact details are blocked at publish (findSamplePlaceholders).
         strings: texts(Object.fromEntries(Object.entries(sample.formData).filter(([k]) => !['location', 'phone', 'email', 'whatsapp', 'facebook', 'instagram', 'telegram', 'hours'].includes(k)))),
       }))),
@@ -164,5 +177,11 @@ describe('business templates', () => {
   it('checks every Education Studio sample', () => { expect(education).toHaveLength(60); });
   it.each(education.map((t) => [t.id, t.strings] as const))('%s promises no pass, licence, certificate, score or job', (_id, strings) => {
     expect(strings.filter((s) => EDUCATION_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
+  });
+
+  const transport = all.filter((t) => 'transport' in t && t.transport);
+  it('checks every Transport & Logistics Studio sample', () => { expect(transport).toHaveLength(60); });
+  it.each(transport.map((t) => [t.id, t.strings] as const))('%s promises no price, speed, duty, licence or safety claim', (_id, strings) => {
+    expect(strings.filter((s) => TRANSPORT_CLAIMS.some((rx) => rx.test(s)))).toEqual([]);
   });
 });

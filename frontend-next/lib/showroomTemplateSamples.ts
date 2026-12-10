@@ -176,7 +176,8 @@ function categorySample(templateName: string, category: string, premium = false)
   if (cat.includes("Transport") || cat.includes("Logistics")) {
     return {
       ...base,
-      cta: "Request Delivery",
+      // Not every Transport business delivers (Transport & Logistics audit F-001); used only with transport_starter_content off.
+      cta: "Get a price",
       services: [
         { name: "Standard Service", desc: "Reliable scheduled transport", price: "From 400 ETB", icon: "fa-truck" },
         { name: "Express Service", desc: "Priority handling and fast delivery", price: "From 900 ETB", icon: "fa-bolt" },

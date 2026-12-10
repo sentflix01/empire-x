@@ -46,7 +46,7 @@ export const parseStartTimes = (text: string): string[] => [...new Set(text.spli
   .map((t) => (/^\d:\d\d$/.test(t) ? `0${t}` : t)).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
 
 export default function AppointmentSetupManager({ businessId, businessType }: { businessId: string; businessType?: string | null }) {
-  // Taxis and shuttles: each vehicle takes one ride at a time (Transport & Logistics audit F-001).
+  // Taxis and shuttles: each vehicle takes one ride at a time (Transport & Logistics audit F-002).
   const trips = bookingMode(businessType) === 'trip';
   const on = useFeatureFlag('appointment-booking', true);
   const depositsOn = useFeatureFlag('appointment-deposits', true);

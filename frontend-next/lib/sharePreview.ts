@@ -192,6 +192,17 @@ export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Photography Class': 'EducationalOrganization', 'STEM Robotics': 'EducationalOrganization',
   'Entrepreneurship': 'EducationalOrganization', 'Public Speaking': 'EducationalOrganization', 'Parenting Workshop': 'EducationalOrganization',
   'School Supply': 'Store', 'Educational Toys': 'ToyStore',
+  // Transport & Logistics (audit 2026-12-09, F-008). AutomotiveBusiness subtypes and stores where schema.org has them;
+  // rides and carriers have no business subtype (TaxiService is a Service), so they say LocalBusiness on purpose.
+  'Taxi Service': 'LocalBusiness', 'Bajaj Service': 'LocalBusiness', 'School Bus': 'LocalBusiness', 'Airport Shuttle': 'LocalBusiness',
+  'Tour Charter': 'LocalBusiness', 'Car Rental': 'AutoRental', 'Travel Agency': 'TravelAgency',
+  'Courier Service': 'LocalBusiness', 'Courier Franchise': 'LocalBusiness', 'Moving Service': 'MovingCompany', 'Air Cargo': 'LocalBusiness',
+  'Boat Transport': 'LocalBusiness', 'Fuel Transport': 'LocalBusiness', 'Livestock Transport': 'LocalBusiness',
+  'Refrigerated Transport': 'LocalBusiness', 'Port Handling': 'LocalBusiness', 'Container Sales': 'Store',
+  'Vehicle Import': 'AutoDealer', 'Vehicle Leasing': 'AutoRental', 'Bicycle Shop': 'BikeStore',
+  'Auto Body Repair': 'AutoBodyShop', 'Tire Shop': 'TireShop', 'Car Wash': 'AutoWash', 'Motorcycle Parts': 'AutoPartsStore',
+  'Car Battery': 'AutoPartsStore', 'Auto Glass': 'AutoRepair',
+  'License Assistance': 'ProfessionalService', 'Roadside Help': 'AutomotiveBusiness', 'Vehicle Tracking': 'AutomotiveBusiness', 'Truck Stop': 'LocalBusiness',
 };
 
 /**
