@@ -13,7 +13,7 @@
 export type TopicId =
   | 'responsibility' | 'claims' | 'health' | 'medical_adjacent' | 'alcohol' | 'tobacco' | 'cosmetics'
   | 'client_photos' | 'team' | 'bookings' | 'deposits' | 'gift_cards' | 'offers' | 'newsletter'
-  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'education' | 'transport' | 'construction' | 'payments';
+  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'education' | 'transport' | 'construction' | 'agriculture' | 'payments';
 
 export interface Topic { id: TopicId; title: string; slug: string; version: number; summary: string }
 
@@ -41,6 +41,7 @@ export const TOPICS: readonly Topic[] = [
   { id: 'education', title: 'Schools, courses and children', slug: 'education', version: 1, summary: 'Name only the licence or accreditation you hold and who issues your certificates; a parent agrees before you take a child\'s details or post their photo; clear fees and refunds; never promise a pass or a licence.' },
   { id: 'transport', title: 'Transport, vehicles and deliveries', slug: 'transport', version: 1, summary: 'Carry people and goods only with the licences, plates and insurance you hold; honest import, duty and price claims; customers\' trip and parcel details used only for the job.' },
   { id: 'construction', title: 'Building, trades and property services', slug: 'construction', version: 1, summary: 'Show only the contractor grade and licences you hold now; building work needs a permit; warranties in writing and as long as you can honour them; safety on site; ask before posting photos of a client\'s home.' },
+  { id: 'agriculture', title: 'Farm produce, animals and farm inputs', slug: 'agriculture', version: 1, summary: 'Sell only registered pesticides, seed and vet medicines and show the registration; "organic" only with a valid certificate; no promised yields, cures or results; healthy animals with honest age and weight; coffee and export rules for lots.' },
   { id: 'payments', title: 'Prices and payments', slug: 'payments', version: 1, summary: 'Customers pay you directly; confirm payments honestly and deliver what was paid for.' },
 ];
 
@@ -69,6 +70,10 @@ export const RISKY_WORDING: ReadonlyArray<{ pattern: RegExp; topic: TopicId; rea
   { pattern: /\b(lifetime|life-long|lifelong|forever|permanent|unlimited) (warranty|guarantee)\b|\b(warranty|guarantee)d? (for life|forever)\b|\b100\s*% (waterproof|leak[- ]?proof|leak[- ]?free)\b|\b(never|will not|won't) (leak|crack|rust)\b|\bwaterproof forever\b/i, topic: 'construction', reason: 'A warranty must say how long it lasts and what it covers, in writing; "forever" or "never leaks" cannot be promised.' },
   { pattern: /\bnever pay (an? |for )?(electricity|power|EEU) bills?( again)?\b|\b(no|zero) (more )?(electricity|power) bills?\b|\bfree (electricity|power) (forever|for life)\b/i, topic: 'construction', reason: 'Savings from solar depend on the system size and how much power is used; give an estimate, not a promise.' },
   { pattern: /\b(building )?permits? (in|within) (one|two|three|\d+) (day|week)s?\b|\b(permit|approval)s? (is |are )?(guaranteed|assured|certain)\b|\btitle deeds? (is |are )?(guaranteed|assured|by \w+)\b|\bguaranteed (title|rental income|returns?)\b/i, topic: 'construction', reason: 'Building permits and title deeds are issued by the authorities; you may help with the application, not promise the result or the date.' },
+  // Organic, yield, pest-control and animal-health promises (Agriculture & Farming audit F-013).
+  { pattern: /\b100\s*% (organic|natural|chemical[- ]free|pure)\b|\b(no|zero|free of|without) (any )?(chemicals?|pesticides?)( ever)?\b|\bcertified organic\b/i, topic: 'agriculture', reason: '"Organic" and "no chemicals" need a valid organic certificate for that product; name the certificate and its body, or describe how you farm.' },
+  { pattern: /\b(double|triple|doubles|triples|doubling|tripling) (your |the )?(yield|harvest|production|milk|eggs)\b|\b(guaranteed|sure|assured) (yield|harvest|crop|profit)\b|\b\d{2,3}\s*% (more|higher) (yield|harvest|milk|eggs)\b|\blays? every day\b|\b(yield|harvest)s? (is |are )?(guaranteed|assured)\b/i, topic: 'agriculture', reason: 'Yields depend on the soil, rain and care; give results from trials with their conditions, not a promise.' },
+  { pattern: /\bkills? (all|every|100\s*% of) (pests?|insects?|weeds?|diseases?)\b|\b(safe|harmless) for (everyone|everybody|all|people|humans|children)\b|\bno side[- ]effects?\b|\bcures? (all|every|any) (cattle |animal |poultry |livestock )?(diseases?|illness(es)?)\b/i, topic: 'agriculture', reason: 'Pesticides and vet medicines may claim only what their registration and label allow; tell buyers to read the label and follow the safety instructions.' },
   { pattern: /\bcheapest\b|\blowest prices? (in|of) (town|the city|addis|ethiopia|the country)\b|\b(always|never) late\b|\bon[- ]time,? (every time|guaranteed)\b|\bfastest\b/i, topic: 'claims', reason: '"Cheapest", "fastest" or "never late" claims need proof; say what you offer instead.' },
   { pattern: /shisha|hookah|nargile|water ?pipe/i, topic: 'tobacco', reason: 'Selling shisha is banned in Ethiopia (Proclamation 1112/2019).' },
 ];
@@ -126,6 +131,7 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
   if (cat === 'Education' && !EDUCATION_SHOPS.has(type)) found.add('education');
   if (cat === 'Transport & Logistics') found.add('transport');
   if (cat === 'Construction & Trade') found.add('construction');
+  if (cat === 'Agriculture & Farming') found.add('agriculture');
   for (const s of sections) {
     switch (s?.type) {
       case 'gallery': case 'before_after': found.add('client_photos'); break;
@@ -136,6 +142,7 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
       case 'vehicles_for_sale': found.add('transport'); found.add('payments'); break;
       case 'parcel_tracking': found.add('transport'); break;
       case 'properties': found.add('real_estate'); found.add('payments'); break;
+      case 'animals': found.add('agriculture'); found.add('payments'); break;
       case 'classes': found.add('education'); found.add('payments'); break;
       case 'tours': case 'rentals': found.add('bookings'); found.add('payments'); break;
       case 'gift_cards': found.add('gift_cards'); break;

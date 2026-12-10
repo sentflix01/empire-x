@@ -21,6 +21,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'vehicles_for_sale', 'parcel_tracking',
     // flats, houses and plots with enquiries and site visits (Construction & Trade audit F-005)
     'properties',
+    // animals for sale with enquiries and viewings (Agriculture & Farming audit F-008)
+    'animals',
   ]),
   premium: Object.freeze([
     'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',

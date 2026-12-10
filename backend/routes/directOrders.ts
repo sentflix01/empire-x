@@ -49,6 +49,7 @@ import { ENROLMENT_HOLD_DAYS, classOrderTitle } from '../lib/classes';
 import { parseDay } from '../lib/roomAvailability';
 import { EDUCATION_SHOPS } from '../lib/contentRules';
 import { PROJECT_BUDGETS, UNIT_ENQUIRY_KINDS, UNIT_ENQUIRY_OPEN_DAYS, describeJob, equipmentDelivery, guardsInput, jobQuoteMode, projectInput, solarInput, visitInput, visitMode, type JobDetails } from '../lib/construction';
+import { ANIMAL_ENQUIRY_KINDS, LOT_REQUEST_KINDS, describeFarm, exportInput, farmQuoteMode, fieldVisitInput, fieldWorkInput, itemRules, requestTerms, vetVisitInput, visitKind } from '../lib/agriculture';
 import { ENQUIRY_KINDS, ENQUIRY_OPEN_DAYS, bookingMode, describeTransport, moveInput, parcelInput, quoteMode, rentalChoice, tripInput, vehicleInput, type Details, type RentalOptions } from '../lib/transport';
 import { MAX_DAYS_AHEAD as BOOKING_DAYS_AHEAD } from '../lib/slotAvailability';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
@@ -148,7 +149,7 @@ const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, 
   room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
   subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
   product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count, tour_departure_id, meeting_mode, budget_text, to_char(needed_by, 'YYYY-MM-DD') AS needed_by,
-  class_id, waitlisted, learner_name, learner_age, to_char(learner_birth_date, 'YYYY-MM-DD') AS learner_birth_date, start_term, guardian_consent_at, series_id, transport_details, job_details,
+  class_id, waitlisted, learner_name, learner_age, to_char(learner_birth_date, 'YYYY-MM-DD') AS learner_birth_date, start_term, guardian_consent_at, series_id, transport_details, job_details, amount::float8 AS amount, unit, deliveries,
   (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name,
   gift_offer_id, gift_recipient_name`;
 
@@ -248,7 +249,7 @@ async function primaryBusinessOf(sellerId: string): Promise<string | null> {
  * null when the seller never offered such an item (requests for made-up
  * items are refused).
  */
-export async function findWebsiteItem(sellerId: string, title: string, scope: { showroomId?: string | null; businessId?: string | null }): Promise<{ priceText: string | null } | null> {
+export async function findWebsiteItem(sellerId: string, title: string, scope: { showroomId?: string | null; businessId?: string | null }): Promise<{ priceText: string | null; item: Record<string, unknown> } | null> {
   const sources: unknown[] = [];
   const { rows: sites } = await pool.query<{ sections: unknown }>(
     `SELECT sections FROM showrooms WHERE owner_id=$1 AND status='published' AND ($2::uuid IS NULL OR id=$2) AND ($3::uuid IS NULL OR business_id=$3)`,
@@ -265,7 +266,7 @@ export async function findWebsiteItem(sellerId: string, title: string, scope: { 
     sources.push(...profile.map((r) => r.business_sections));
   }
   const wanted = title.trim().toLowerCase();
-  let found: { priceText: string | null } | null = null;
+  let found: { priceText: string | null; item: Record<string, unknown> } | null = null;
   const visit = (node: unknown, depth: number): void => {
     if (found || depth > 8 || node === null || node === undefined) return;
     if (typeof node === 'string') {
@@ -277,7 +278,7 @@ export async function findWebsiteItem(sellerId: string, title: string, scope: { 
     const item = node as Record<string, unknown>;
     const name = typeof item.name === 'string' ? item.name : typeof item.title === 'string' ? item.title : null;
     if (name && name.trim().toLowerCase() === wanted && ('price' in item || 'cta' in item)) {
-      found = { priceText: typeof item.price === 'string' || typeof item.price === 'number' ? String(item.price).slice(0, 60) : null };
+      found = { priceText: typeof item.price === 'string' || typeof item.price === 'number' ? String(item.price).slice(0, 60) : null, item };
       return;
     }
     Object.values(item).forEach((child) => visit(child, depth + 1));
@@ -293,12 +294,11 @@ export async function findWebsiteItem(sellerId: string, title: string, scope: { 
 router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
   const body = (req.body ?? {}) as Record<string, unknown>;
   const itemTitle = text(body.item_title, 200);
-  const quantity = body.quantity === undefined ? 1 : Number(body.quantity);
   const buyerName = text(body.buyer_name, 200);
   const buyerPhone = text(body.buyer_phone, 30);
   const buyerEmail = text(body.buyer_email, 320)?.toLowerCase() ?? null;
   if (!itemTitle) { apiError.validationError(res, 'Choose an item to request'); return; }
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10_000) { apiError.validationError(res, 'A valid quantity is required'); return; }
+  if (body.amount === undefined && body.quantity !== undefined && (!Number.isFinite(Number(body.quantity)) || Number(body.quantity) <= 0)) { apiError.validationError(res, 'A valid quantity is required'); return; }
   if (!buyerName) { apiError.validationError(res, 'Your name is required'); return; }
   if (!buyerPhone || !PHONE_RE.test(buyerPhone)) { apiError.validationError(res, 'A valid phone number is required'); return; }
   if (!buyerEmail || !EMAIL_RE.test(buyerEmail)) { apiError.validationError(res, 'A valid email address is required'); return; }
@@ -333,25 +333,37 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
 
     const item = await findWebsiteItem(sellerId, itemTitle, { showroomId, businessId: showroomId ? null : businessId });
     if (!item) { apiError.notFound(res, 'This item is not offered by the seller'); return; }
+    // The unit, minimum, availability and repeat the owner set on the item (Agriculture audit F-002 to F-005, F-009).
+    const [unitsOn, repeatsOn, lotsOn] = await Promise.all([
+      isEnabled('farm_units', req.user?.id ?? null), isEnabled('repeat_orders', req.user?.id ?? null), isEnabled('export_lots', req.user?.id ?? null)]);
+    const terms = requestTerms(body, itemRules(item.item), { units: unitsOn, repeats: repeatsOn, exportLots: lotsOn });
+    if ('error' in terms) {
+      if (terms.status === 409) res.status(409).json({ error: terms.error, code: terms.code });
+      else apiError.validationError(res, terms.error);
+      return;
+    }
+    const quantity = terms.quantity;
 
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
       `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,
-                           status, payment_provider, access_token_hash, payment_expires_at)
-       VALUES (NULL,$1,$2,$3,$4,'service',$5,NULL,0,'ETB',$6,$7,$8,$9,$10,$11,'requested','direct',$12, NOW() + make_interval(days => $13))
+                           status, payment_provider, access_token_hash, payment_expires_at, amount, unit, deliveries, job_details)
+       VALUES (NULL,$1,$2,$3,$4,'service',$5,NULL,0,'ETB',$6,$7,$8,$9,$10,$11,'requested','direct',$12, NOW() + make_interval(days => $13), $14, $15, $16, $17)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [sellerId, businessId, itemTitle, item.priceText, quantity, req.user?.id ?? null, buyerName, buyerPhone, buyerEmail,
-        deliveryAddress, notes, hashToken(token), PAYMENT_WINDOW_DAYS],
+        deliveryAddress, notes, hashToken(token), PAYMENT_WINDOW_DAYS, terms.amount, terms.unit, terms.deliveries, terms.details],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...(await sellerPaymentDetails(businessId)) });
 
     const listed = item.priceText ? ` (listed as ${item.priceText})` : '';
-    void notifyUser(sellerId, `New request: ${itemTitle}`, `${buyerName} requested ${quantity}× ${itemTitle}${listed}. Set the price to confirm it.`, '/orders');
+    const what = terms.details ? `${itemTitle} (${describeFarm(terms.details) || `${quantity}×`})` : `${quantity}× ${itemTitle}`;
+    const per = terms.unit ? ` Set the price per ${terms.unit} to confirm it${terms.deliveries ? `; the total counts all ${terms.deliveries} deliveries` : ''}.` : ' Set the price to confirm it.';
+    void notifyUser(sellerId, `New request: ${itemTitle}`, `${buyerName} requested ${what}${listed}.${per}`, '/orders');
     void emailUser(sellerId, `New request: ${itemTitle}`,
-      `<p>${escapeHtml(buyerName)} requested ${quantity}× ${escapeHtml(itemTitle)}${escapeHtml(listed)}.</p><p>Open Orders in NodBusiness to set the price and confirm it, or decline it. Requests without an answer expire after ${PAYMENT_WINDOW_DAYS} days.</p>`);
+      `<p>${escapeHtml(buyerName)} requested ${escapeHtml(what)}${escapeHtml(listed)}.${escapeHtml(per)}</p><p>Open Orders in NodBusiness to set the price and confirm it, or decline it. Requests without an answer expire after ${PAYMENT_WINDOW_DAYS} days.</p>`);
     void emailBuyer(order, `Request sent: ${itemTitle}`,
       `<p>Thank you, ${escapeHtml(buyerName)}. The seller will confirm the price of ${escapeHtml(itemTitle)}. You will then pay them directly.</p>
        <p><a href="${escapeHtml(link)}">View your request</a></p>
@@ -1193,6 +1205,13 @@ router.post('/quote-request', guestLimiter, optionalAuth, async (req: Request, r
       if ('error' in got) { apiError.validationError(res, got.error); return; }
       job = got.details;
     }
+    // Export quotes and field work (Agriculture audit F-006, F-010): asked by business type.
+    const farmMode = farmQuoteMode(site.business_type);
+    if (farmMode && await isEnabled(farmMode === 'export' ? 'export_lots' : 'farm_details', req.user?.id ?? null)) {
+      const got = farmMode === 'export' ? exportInput(body) : fieldWorkInput(body);
+      if ('error' in got) { apiError.validationError(res, got.error); return; }
+      job = got.details;
+    }
     const title = `Quote: ${service}`;
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
@@ -1208,7 +1227,7 @@ router.post('/quote-request', guestLimiter, optionalAuth, async (req: Request, r
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     const by = neededBy ? new Date(`${neededBy}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' }) : null;
-    const extra = [describeTransport(transport) || null, describeJob(job) || null, budget ? `budget ${budget}` : null, by ? `needed by ${by}` : null].filter(Boolean).join(', ');
+    const extra = [describeTransport(transport) || null, (farmMode ? describeFarm(job) : describeJob(job)) || null, budget ? `budget ${budget}` : null, by ? `needed by ${by}` : null].filter(Boolean).join(', ');
     void notifyUser(site.owner_id, `Quote request: ${service}`, `${contact.buyerName} asks for a quote${extra ? ` (${extra})` : ''}. Set the price to reply.`, '/orders');
     void emailUser(site.owner_id, `Quote request: ${service}`,
       `<p>${escapeHtml(contact.buyerName)} asks for a quote for <strong>${escapeHtml(service)}</strong>${extra ? ` (${escapeHtml(extra)})` : ''}:</p><p>${escapeHtml(details)}</p><p>Set the price in your Orders to reply, or decline.</p>`);
@@ -1420,6 +1439,159 @@ router.post('/unit-enquiry', guestLimiter, optionalAuth, async (req: Request, re
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'unit enquiry failed');
     apiError.serverError(res, 'Could not send the enquiry');
+  }
+});
+
+// ── Agriculture: animals, ask-first products, export lots (Agriculture audit F-006, F-008, F-009) ──
+
+/** Every item in a site's sections (products, lots, animals), by name. */
+function siteItems(sections: Array<Record<string, unknown>>, key?: string): Array<Record<string, unknown>> {
+  const out: Array<Record<string, unknown>> = [];
+  for (const sec of sections) {
+    for (const [k, v] of Object.entries(sec)) {
+      if (key && k !== key) continue;
+      if (Array.isArray(v)) for (const it of v) if (it && typeof it === 'object' && typeof (it as Record<string, unknown>).name === 'string') out.push(it as Record<string, unknown>);
+    }
+  }
+  return out;
+}
+const byName = (list: Array<Record<string, unknown>>, name: string) => list.find((v) => String(v.name).trim().toLowerCase() === name.toLowerCase());
+
+/**
+ * An enquiry with no price about something listed on the site: an animal for
+ * sale (question or viewing) or a product the owner sells only after a word
+ * ("Ask before buying"). Nothing is paid or reserved; it closes after
+ * ENQUIRY_OPEN_DAYS and set-price answers 409, as for cars and properties.
+ */
+async function storeEnquiry(req: Request, res: Response, opts: {
+  flag: string; kinds: readonly string[]; itemField: string; listed: (sections: Array<Record<string, unknown>>) => Array<Record<string, unknown>>;
+  missing: string; titleFor: (kind: string, name: string) => string; kindKey: string;
+}) {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
+  const itemName = text(body[opts.itemField], 120);
+  const kind = opts.kinds.find((k) => k === (body.kind ?? opts.kinds[0]));
+  const message = body.message === undefined || body.message === null || body.message === '' ? null : text(body.message, 1000);
+  if (!showroomId) { apiError.validationError(res, 'Ask from the website'); return; }
+  if (!itemName) { apiError.validationError(res, 'Choose what you are asking about'); return; }
+  if (!kind) { apiError.validationError(res, 'Choose a question or a viewing'); return; }
+  if (body.message !== undefined && body.message !== null && body.message !== '' && !message) { apiError.validationError(res, 'The message can be up to 1000 characters'); return; }
+  let preferred: string | null = null;
+  if (kind === 'viewing') {
+    preferred = typeof body.preferred_date === 'string' ? parseDay(body.preferred_date) : null;
+    const today = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);
+    const latest = new Date(Date.now() + 3 * 3_600_000 + 60 * 86_400_000).toISOString().slice(0, 10);
+    if (!preferred || preferred < today || preferred > latest) { apiError.validationError(res, 'Choose a day from today up to 60 days ahead'); return; }
+  } else if (!message) { apiError.validationError(res, 'Write your question'); return; }
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  try {
+    if (!(await isEnabled(opts.flag, req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Enquiries are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const found = await publishedSite(req, res, showroomId, 'This website is not available');
+    if (!found) return;
+    const { site, sections } = found;
+    const listedItem = byName(opts.listed(sections), itemName);
+    if (!listedItem) { apiError.notFound(res, opts.missing); return; }
+    const name = String(listedItem.name).trim();
+    const title = opts.titleFor(kind, name);
+    const listed = typeof listedItem.price === 'string' && listedItem.price.trim() ? listedItem.price.trim().slice(0, 120) : null;
+    const details: JobDetails = { enquiry: kind, [opts.kindKey]: name };
+    const token = crypto.randomBytes(32).toString('base64url');
+    const { rows } = await pool.query(
+      `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
+                           event_date, job_details)
+       VALUES ($1,$2,$3,$4,$5,'enquiry',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14)
+       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [site.owner_id, site.business_id, showroomId, title, listed, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
+        message, hashToken(token), ENQUIRY_OPEN_DAYS, preferred, details],
+    );
+    const order = rows[0] as Record<string, unknown>;
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
+    const day = preferred ? new Date(`${preferred}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' }) : null;
+    const what = kind === 'viewing' ? `would like to see ${name} on ${day}` : `has a question about ${name}`;
+    void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
+    void emailUser(site.owner_id, title,
+      `<p>${escapeHtml(contact.buyerName)} ${escapeHtml(what)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Their contact details are in your Orders. Enquiries close after ${ENQUIRY_OPEN_DAYS} days.</p>`);
+    void emailBuyer(order, `Sent: ${title}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The seller will contact you${kind === 'viewing' ? ' to agree a time' : ''}. Nothing is paid or reserved now.</p><p><a href="${escapeHtml(link)}">View your enquiry</a></p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'enquiry failed');
+    apiError.serverError(res, 'Could not send the enquiry');
+  }
+}
+
+/** POST /animal-enquiry — ask about an animal in the site's "Animals for sale" section, or ask to see it (F-008). */
+router.post('/animal-enquiry', guestLimiter, optionalAuth, (req: Request, res: Response) => storeEnquiry(req, res, {
+  flag: 'animal_enquiries', kinds: ANIMAL_ENQUIRY_KINDS, itemField: 'animal', kindKey: 'animal_for_sale',
+  listed: (sections) => siteItems(sections.filter((x) => x.type === 'animals'), 'animals'),
+  missing: 'This animal is no longer listed',
+  titleFor: (kind, name) => (kind === 'viewing' ? `Viewing: ${name}` : `Question: ${name}`),
+}));
+
+/** POST /item-enquiry — a product the owner sells only after a word ("Ask before buying", F-009). */
+router.post('/item-enquiry', guestLimiter, optionalAuth, (req: Request, res: Response) => storeEnquiry(req, res, {
+  flag: 'farm_units', kinds: ['question'], itemField: 'item', kindKey: 'product',
+  listed: (sections) => siteItems(sections).filter((v) => v.askFirst === true),
+  missing: 'This product is not listed with "Ask before buying"',
+  titleFor: (_kind, name) => `Question: ${name}`,
+}));
+
+/**
+ * POST /lot-request — a sample or an offer for an export lot (F-006):
+ * { showroom_id, lot, kind: 'sample'|'offer', amount, unit, destination_country,
+ *   port?, incoterm?, message?, buyer_* }. Stored as a quote the owner prices or
+ *   declines; a sample may be priced for its shipping or sent free (declined
+ *   and handled outside).
+ */
+router.post('/lot-request', guestLimiter, optionalAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
+  const kind = (LOT_REQUEST_KINDS as readonly string[]).find((k) => k === body.kind);
+  const message = body.message === undefined || body.message === null || body.message === '' ? null : text(body.message, 1000);
+  if (!showroomId) { apiError.validationError(res, 'Send the request from the website'); return; }
+  if (!kind) { apiError.validationError(res, 'Choose a sample or an offer'); return; }
+  if (body.message !== undefined && body.message !== null && body.message !== '' && !message) { apiError.validationError(res, 'The message can be up to 1000 characters'); return; }
+  const got = exportInput(body, { lotRequired: true });
+  if ('error' in got) { apiError.validationError(res, got.error); return; }
+  const contact = buyerContact(res, body);
+  if (!contact) return;
+  try {
+    if (!(await isEnabled('export_lots', req.user?.id ?? null))) {
+      res.status(503).json({ error: 'Lot requests are not available right now', code: 'FEATURE_OFF' }); return;
+    }
+    const found = await publishedSite(req, res, showroomId, 'This website is not available');
+    if (!found) return;
+    const { site, sections } = found;
+    const lot = byName(siteItems(sections).filter((v) => v.exportLot === true), String(got.details.lot));
+    if (!lot) { apiError.notFound(res, 'This lot is no longer listed'); return; }
+    const name = String(lot.name).trim();
+    const details: JobDetails = { ...got.details, lot: name, lot_request: kind };
+    const title = kind === 'sample' ? `Sample: ${name}` : `Offer: ${name}`;
+    const token = crypto.randomBytes(32).toString('base64url');
+    const { rows } = await pool.query(
+      `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at, job_details)
+       VALUES ($1,$2,$3,$4,$5,'quote',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13)
+       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [site.owner_id, site.business_id, showroomId, title, typeof lot.price === 'string' ? lot.price.slice(0, 120) : null,
+        req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, message, hashToken(token), PAYMENT_WINDOW_DAYS, details],
+    );
+    const order = rows[0] as Record<string, unknown>;
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
+    const extra = describeFarm(details);
+    void notifyUser(site.owner_id, title, `${contact.buyerName} asks for ${kind === 'sample' ? 'a sample' : 'an offer'} (${extra}). Reply with a price, or decline.`, '/orders');
+    void emailUser(site.owner_id, title,
+      `<p>${escapeHtml(contact.buyerName)} asks for ${kind === 'sample' ? 'a sample' : 'an offer'}: ${escapeHtml(extra)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Set the price in your Orders to reply, or decline.</p>`);
+    void emailBuyer(order, `Sent: ${title}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The seller will reply. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your request</a></p>`);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'lot request failed');
+    apiError.serverError(res, 'Could not send the request');
   }
 });
 
@@ -1868,6 +2040,13 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
       if ('error' in got) { apiError.validationError(res, got.error); return; }
       job = got.details;
     }
+    // Which animals and where the farm is; the crop and field (Agriculture audit F-007, F-011).
+    const farmVisit = visitKind(service.business_type);
+    if (farmVisit && await isEnabled('farm_details', req.user?.id ?? null)) {
+      const got = farmVisit === 'vet' ? vetVisitInput(body) : fieldVisitInput(body);
+      if ('error' in got) { apiError.validationError(res, got.error); return; }
+      job = got.details;
+    }
     // The same weekly time for a term (Education, owner decision 9 Dec 2026): every week must be free.
     const weeks = body.weeks === undefined || body.weeks === null || body.weeks === 1 ? 1 : Number(body.weeks);
     if (weeks !== 1) {
@@ -1964,7 +2143,7 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const forWhom = order.learner_name ? ` for ${String(order.learner_name)}` : '';
     const series = weeks > 1 ? `<p>Weekly lessons: ${orders.map((o, i) => `<a href="${escapeHtml(orderUrl(tokens[i]))}">${escapeHtml(String(o.product_title))}</a>`).join('<br>')}</p>` : '';
     const withWhom = order.staff_name ? ` with ${String(order.staff_name)}` : '';
-    const trip = [describeTransport(transport), describeJob(job)].filter(Boolean).join(' · ');
+    const trip = [describeTransport(transport), farmVisit ? describeFarm(job) : describeJob(job)].filter(Boolean).join(' · ');
     void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}${forWhom}${weeks > 1 ? ` and the same time for ${weeks - 1} more weeks` : ''}${trip ? ` (${trip})` : ''}.`, '/orders');
     void emailUser(service.owner_id, `New booking: ${String(order.product_title)}`,
       `<p>${escapeHtml(contact.buyerName)} booked <strong>${escapeHtml(order.product_title)}</strong>${party > 1 ? ` for ${party} people` : ''}.</p>${trip ? `<p>${escapeHtml(trip)}</p>` : ''}<p>See it in your Orders.</p>`);
@@ -2114,7 +2293,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
       return;
     }
     const { rows } = await pool.query(
-      `UPDATE orders SET unit_price=$2::numeric, total_price=ROUND($2::numeric * quantity * COALESCE(nights, 1), 2), status='awaiting_payment',
+      `UPDATE orders SET unit_price=$2::numeric, total_price=ROUND($2::numeric * COALESCE(amount, quantity) * COALESCE(nights, 1) * COALESCE(deliveries, 1), 2), status='awaiting_payment',
               payment_expires_at=NOW() + make_interval(days => $3), updated_at=NOW()
         WHERE id=$1 AND status='requested' RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [req.params.id, Math.round(unitPrice * 100) / 100, PAYMENT_WINDOW_DAYS],
