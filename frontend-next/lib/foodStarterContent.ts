@@ -26,7 +26,7 @@ import type { CommerceSample } from '@/lib/commerceStarterContent';
 import { ALCOHOL_TAG } from '@/lib/dishTags';
 
 type Dish = { category: string; name: string; desc: string; price: string; tags?: string[] };
-type Line = { name: string; desc: string; price: string };
+type Line = { name: string; desc: string; price: string; unit?: string; minOrder?: string; repeatable?: boolean; optionsLabel?: string; options?: string };
 const D = (category: string, name: string, desc: string, price: string, tags?: string[]): Dish => ({ category, name, desc, price, ...(tags ? { tags } : {}) });
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
 const FAST = 'Fasting (vegan)';
@@ -62,15 +62,15 @@ const MENUS: Record<string, Dish[]> = {
 
 /** Products for shops and suppliers (bought through the checkout or by request). */
 const PRODUCTS: Record<string, Line[]> = {
-  'Butcher Shop': [L('Beef (1 kg)', 'Cut to order', '950 ETB'), L('Minced beef (1 kg)', '', '1,000 ETB'), L('Lamb (1 kg)', '', '1,100 ETB')],
-  'Fish Market': [L('Tilapia (1 kg)', 'From the lake', '520 ETB'), L('Nile perch fillet (1 kg)', '', '780 ETB'), L('Fish for gulash (1 kg)', '', '600 ETB')],
-  'Honey & Organic': [L('White honey (500 g)', 'Ask for the origin', '450 ETB'), L('Forest honey (500 g)', '', '380 ETB'), L('Teff flour (5 kg)', '', '950 ETB')],
-  'Spice Shop': [L('Berbere (500 g)', 'Hot', '320 ETB'), L('Mitmita (250 g)', '', '220 ETB'), L('Shiro powder (1 kg)', '', '280 ETB')],
+  'Butcher Shop': [{ ...L('Beef', 'Cut to order; price per kg', '950 ETB'), unit: 'kg', minOrder: '0.5', optionsLabel: 'Cut', options: 'Steak, Mince, Stew pieces, Ribs' }, L('Minced beef (1 kg)', '', '1,000 ETB'), L('Lamb (1 kg)', '', '1,100 ETB')],
+  'Fish Market': [{ ...L('Tilapia', 'Price per kg', '520 ETB'), unit: 'kg', optionsLabel: 'Prepared as', options: 'Whole, Cleaned, Fillet' }, L('Nile perch fillet (1 kg)', '', '780 ETB'), L('Fish for gulash (1 kg)', '', '600 ETB')],
+  'Honey & Organic': [{ ...L('White honey', 'Ask for the origin', '450 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg' }, L('Forest honey (500 g)', '', '380 ETB'), L('Teff flour (5 kg)', '', '950 ETB')],
+  'Spice Shop': [{ ...L('Berbere', 'Hot', '320 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg' }, L('Mitmita (250 g)', '', '220 ETB'), L('Shiro powder (1 kg)', '', '280 ETB')],
   'Snacks Brand': [L('Kolo (250 g)', 'Roasted barley', '90 ETB'), L('Peanut snack (200 g)', 'Contains nuts', '80 ETB'), L('Snack box (12 packs)', 'For shops', 'Get Quote')],
   'Beverage Distributor': [L('Soft drinks (crate of 24)', 'For shops and hotels', 'Get Quote'), L('Bottled water (pack of 12)', '', 'Get Quote'), L('Juice (case of 12)', '', 'Get Quote')],
   'Coffee Export': [L('Green coffee, washed Yirgacheffe', 'Per 60 kg bag, sample on request', 'Get Quote'), L('Green coffee, natural Sidama', 'Per 60 kg bag', 'Get Quote'), L('Roasted coffee (1 kg)', 'For local buyers', '1,200 ETB')],
   'Oil Distributor': [L('Cooking oil (20 L)', 'For restaurants and shops', 'Get Quote'), L('Cooking oil (5 L)', '', '950 ETB'), L('Bulk order', 'Delivered weekly', 'Get Quote')],
-  'Bottled Water': [L('Water 500 ml (pack of 12)', '', '180 ETB'), L('Water 20 L', 'Refill and delivery', '120 ETB'), L('Office supply', 'Weekly delivery', 'Get Quote')],
+  'Bottled Water': [L('Water 500 ml (pack of 12)', '', '180 ETB'), { ...L('Water 20 L', 'Refill and delivery', '120 ETB'), repeatable: true }, L('Office supply', 'Weekly delivery', 'Get Quote')],
   'Ice Supply': [L('Ice cubes (10 kg bag)', '', '200 ETB'), L('Block ice', 'For events and fish', 'Get Quote'), L('Event supply', 'Delivered on the day', 'Get Quote')],
   'Restaurant Supply': [L('Chef knives set', '', '2,400 ETB'), L('Takeaway boxes (100)', '', '650 ETB'), L('Kitchen equipment', 'Ask for the model', 'Get Quote')],
 };
@@ -88,6 +88,9 @@ const gallery = (title: string) => ({ galleryTitle: title, galleryImages: [] });
 const delivery = () => ({ deliveryTitle: 'Pickup and delivery', deliveryZones: [{ zone: 'Add an area', fee: 'Add the fee', time: 'Add the time' }] });
 const table = () => ({ bookingTitle: 'Book a table', bookingDesc: 'Choose a day, a time and how many people.', bookingBtn: 'Book a table' });
 const catering = (title = 'Ask for a quote') => ({ cateringTitle: title, cateringDesc: 'Tell us the date, the number of guests and what you would like.' });
+const giftCards = () => ({ giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.' });
+const branches = (title = 'Our branches') => ({ branchesTitle: title, branches: [{ name: 'Add a branch name', address: 'Add the address or a landmark', hours: 'Add the opening hours', phone: '', services: '' }] });
+const quote = (title: string, desc: string, services = '') => ({ quoteTitle: title, quoteDesc: desc, quoteServices: services });
 const orderFaq = () => faq('Ordering', [
   ['How do I pay?', 'Add how customers pay you: when they collect, on delivery, or by transfer.'],
   ['How long does an order take?', 'Add how long you usually need to prepare an order.'],
@@ -107,15 +110,23 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Order for pickup or delivery, or book a table.', cta: 'Order now' },
     kind: 'menu', listTitle: 'Menu',
     starter: ['hero', 'menu', 'gallery', 'hours', 'contact'],
-    premium: ['hero', 'menu', 'booking', 'delivery', 'gallery', 'hours', 'map', 'faq', 'contact'],
-    extra: () => ({ ...gallery('Our food'), ...table(), ...delivery(), ...orderFaq(), hoursTitle: 'Opening hours', mapTitle: 'Find us' }),
+    // Gift cards, private dining and every branch: on most reference restaurant sites (reference-sites review, Dec 2026).
+    premium: ['hero', 'menu', 'booking', 'delivery', 'event_request', 'gift_cards', 'gallery', 'branches', 'hours', 'faq', 'contact'],
+    extra: () => ({
+      ...gallery('Our food'), ...table(), ...delivery(), ...orderFaq(), hoursTitle: 'Opening hours', mapTitle: 'Find us',
+      eventTitle: 'Private dining and groups', eventDesc: 'Tell us the date, the occasion and how many guests.',
+      ...giftCards(), ...branches(),
+    }),
   },
   'drinks-desserts': {
     hero: { subtitle: 'Order ahead and collect, or have it delivered.', cta: 'See the menu' },
     kind: 'menu', listTitle: 'Menu',
     starter: ['hero', 'menu', 'gallery', 'hours', 'contact'],
-    premium: ['hero', 'menu', 'offer', 'delivery', 'gallery', 'hours', 'map', 'contact'],
-    extra: () => ({ ...gallery('Our shop'), ...delivery(), offerTitle: 'Add your current offer', offerBtn: 'Order now', hoursTitle: 'Opening hours', mapTitle: 'Find us' }),
+    premium: ['hero', 'menu', 'offer', 'delivery', 'catering', 'gift_cards', 'gallery', 'branches', 'hours', 'contact'],
+    extra: () => ({
+      ...gallery('Our shop'), ...delivery(), offerTitle: 'Add your current offer', offerBtn: 'Order now', hoursTitle: 'Opening hours', mapTitle: 'Find us',
+      ...catering('Order for a party or an office'), ...giftCards(), ...branches('Our shops'),
+    }),
   },
   'catering-delivery-classes': {
     hero: { subtitle: 'Order online or ask for a quote for your event.', cta: 'Order now' },
@@ -131,19 +142,22 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Order online for pickup or delivery.', cta: 'Shop now' },
     kind: 'products', listTitle: 'Products',
     starter: ['hero', 'items', 'delivery', 'hours', 'contact'],
-    premium: ['hero', 'items', 'offer', 'delivery', 'hours', 'map', 'faq', 'contact'],
+    premium: ['hero', 'items', 'offer', 'delivery', 'gift_cards', 'branches', 'hours', 'faq', 'contact'],
     extra: () => ({
       ...delivery(), offerTitle: 'Add your current offer', offerBtn: 'Shop now', hoursTitle: 'Opening hours', mapTitle: 'Find us',
+      ...giftCards(), ...branches('Our shops'),
       ...faq('Questions', [['Where does it come from?', 'Add where your products come from.'], ['Can I order for a date?', 'Add whether customers can order ahead.']]),
     }),
   },
   'wholesale-supply': {
     hero: { subtitle: 'Supply for shops, hotels and restaurants. Ask for a quote.', cta: 'Ask for a quote' },
     kind: 'products', listTitle: 'Products',
-    starter: ['hero', 'items', 'delivery', 'faq', 'contact'],
-    premium: ['hero', 'items', 'delivery', 'certifications', 'faq', 'map', 'contact'],
+    starter: ['hero', 'items', 'quote_request', 'delivery', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'delivery', 'certifications', 'faq', 'branches', 'contact'],
     extra: () => ({
       ...delivery(), mapTitle: 'Our warehouse',
+      ...quote('Ask for a price list', 'Tell us your business, what you need and how often; we reply with prices and delivery days.'),
+      ...branches('Our depots'),
       certsTitle: 'Licences', certs: [{ name: 'Add your licence', issuer: 'Add who issued it', year: 'Add the year' }],
       ...faq('Questions', [['Is there a minimum order?', 'Add your minimum order.'], ['Which areas do you deliver to?', 'Add the areas you deliver to.']]),
     }),
@@ -164,11 +178,101 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
       ...faq('Questions', [['Do you offer fasting dishes?', 'Add which fasting dishes you offer.'], ['Do you ask for a deposit?', 'Add your deposit rule.']]),
     }),
   },
+  'Food Truck': {
+    hero: { subtitle: 'Find out where we are this week, or book us for your event.', cta: 'Where we are' },
+    starter: ['hero', 'menu', 'event_schedule', 'catering', 'contact'],
+    premium: ['hero', 'menu', 'event_schedule', 'catering', 'gallery', 'faq', 'contact'],
+    extra: () => ({
+      eventsTitle: 'Where we are this week', events: [{ title: 'Add a place', date: 'Add the day and hours', price: '' }],
+      ...catering('Book us for your event'), ...gallery('Our truck'),
+      ...faq('Questions', [['How do I know where you are today?', 'Check the list above; add where you post changes.'], ['Do you come to private events?', 'Use the form above with the date and guests.']]),
+    }),
+  },
+  'Bakery & Pastry': {
+    premium: ['hero', 'menu', 'offer', 'delivery', 'catering', 'event_schedule', 'gift_cards', 'branches', 'hours', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['drinks-desserts'].extra(),
+      cateringTitle: 'Order a celebration cake', cateringDesc: 'Tell us the date, how many people and the cake you would like.',
+      eventsTitle: 'Baking classes', events: [{ title: 'Add a class', date: 'Add the date and time', price: 'Add the price', seats: 'Add seats left' }],
+    }),
+  },
+  'Ice Cream Shop': {
+    extra: () => ({ ...SUB_PACKS['drinks-desserts'].extra(), cateringTitle: 'Ice cream cakes and events', cateringDesc: 'Tell us the date, how many people and the flavours you would like.' }),
+  },
+  'Craft Brewery': {
+    premium: ['hero', 'menu', 'event_schedule', 'booking', 'delivery', 'gallery', 'branches', 'hours', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['drinks-desserts'].extra(),
+      eventsTitle: 'What’s on', events: [{ title: 'Add an event, such as a tasting', date: 'Add the date and time', price: 'Add the price', seats: '' }],
+      bookingTitle: 'Book a brewery tour or a table', bookingDesc: 'Choose a day, a time and how many people.', bookingBtn: 'Book',
+    }),
+  },
+  'Tej & Traditional': {
+    premium: ['hero', 'menu', 'booking', 'delivery', 'gallery', 'process', 'hours', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['drinks-desserts'].extra(),
+      bookingTitle: 'Visit us', bookingDesc: 'Choose a day, a time and how many people.', bookingBtn: 'Book a visit',
+      processTitle: 'How we make it', processSteps: [{ title: 'Honey and gesho', desc: 'Add where your honey comes from.' }, { title: 'Fermenting', desc: 'Add how long you ferment.' }, { title: 'Serving', desc: 'Add how you serve it.' }],
+    }),
+  },
+  'Meal Prep Service': {
+    premium: ['hero', 'menu', 'pricing', 'process', 'delivery', 'gift_cards', 'hours', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['catering-delivery-classes'].extra(),
+      processTitle: 'How it works', processSteps: [{ title: 'Choose a plan', desc: 'How many meals a week.' }, { title: 'Pick your meals', desc: 'Add the day you take orders.' }, { title: 'Get them delivered', desc: 'Add your delivery days.' }],
+      ...giftCards(),
+    }),
+  },
+  'Canteen Service': {
+    hero: { subtitle: 'Meals for offices, factories and schools. Ask for a quote.', cta: 'Ask for a quote' },
+    premium: ['hero', 'menu', 'quote_request', 'pricing', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['catering-delivery-classes'].extra(),
+      ...quote('Food service for your organisation', 'Tell us how many people, which meals and the days; we reply with a proposal.'),
+      certsTitle: 'Licences', certs: [{ name: 'Add your food-handling licence', issuer: 'Add who issued it', year: 'Add the year' }],
+    }),
+  },
+  'Street Food Aggregator': {
+    hero: { subtitle: 'Street food markets with many cooks. See where and when.', cta: 'See the markets' },
+    starter: ['hero', 'event_schedule', 'menu', 'quote_request', 'contact'],
+    premium: ['hero', 'event_schedule', 'menu', 'branches', 'quote_request', 'catering', 'gallery', 'faq', 'contact'],
+    extra: () => ({
+      eventsTitle: 'Upcoming markets', events: [{ title: 'Add a market', date: 'Add the date and hours', price: 'Free entry' }],
+      ...branches('Our markets'),
+      ...quote('Trade with us', 'Tell us what you cook and the markets you want; we reply with the next steps.'),
+      ...catering('Street food for your event'), ...gallery('Our markets'),
+      ...faq('Questions', [['How do I get a stall?', 'Use the "Trade with us" form.']]),
+    }),
+  },
+  'Snacks Brand': {
+    premium: ['hero', 'items', 'offer', 'delivery', 'quote_request', 'branches', 'faq', 'contact'],
+    extra: () => ({ ...SUB_PACKS['food-shops'].extra(), ...quote('Stock our snacks', 'Shops and cafés: tell us your shop and how much you need.'), ...branches('Where to buy') }),
+  },
+  'Beverage Distributor': {
+    premium: ['hero', 'items', 'quote_request', 'brands', 'delivery', 'certifications', 'faq', 'branches', 'contact'],
+    extra: () => ({ ...SUB_PACKS['wholesale-supply'].extra(), ...quote('Open a trade account', 'Tell us your business and what you stock; we reply with prices and delivery days.'), brandsTitle: 'Brands we distribute', brands: [{ name: 'Add a brand' }] }),
+  },
+  'Restaurant Supply': {
+    premium: ['hero', 'items', 'quote_request', 'brands', 'delivery', 'certifications', 'faq', 'branches', 'contact'],
+    extra: () => ({ ...SUB_PACKS['wholesale-supply'].extra(), ...quote('Equip your kitchen', 'Send your list or tell us about your kitchen; we reply with a price.'), brandsTitle: 'Brands we sell', brands: [{ name: 'Add a brand' }] }),
+  },
+  'Coffee Export': {
+    premium: ['hero', 'items', 'quote_request', 'about', 'gallery', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['wholesale-supply'].extra(),
+      ...quote('Request a quote or a sample', 'Tell us the coffee, the grade, how many bags and the port.'),
+      ...gallery('Our washing stations'),
+    }),
+  },
+  'Ice Supply': {
+    extra: () => ({ ...SUB_PACKS['wholesale-supply'].extra(), ...quote('Ice for an event or a business', 'Tell us the date, the place and how much ice you need.') }),
+  },
   'Cooking Classes': {
     hero: { subtitle: 'Learn to cook with us. See the next classes.', cta: 'See classes' },
     starter: ['hero', 'menu', 'event_schedule', 'faq', 'contact'],
-    premium: ['hero', 'menu', 'event_schedule', 'gallery', 'faq', 'contact'],
+    premium: ['hero', 'menu', 'event_schedule', 'quote_request', 'gift_cards', 'gallery', 'faq', 'contact'],
     extra: () => ({
+      ...quote('Private classes and team events', 'Tell us the date, how many people and the kind of class.'), ...giftCards(),
       eventsTitle: 'Next classes', events: [{ title: 'Add a class', date: 'Add the date and time', price: 'Add the price', seats: 'Add seats left' }],
       ...gallery('Our kitchen'), ...faq('Questions', [['What should I bring?', 'Add what students should bring.']]),
     }),

@@ -35,4 +35,5 @@ owner may replace blocked links with sites that open.
 |---|---|---|
 | Business & Commerce | `comparison/01-business-commerce.md` | done (photos, choices, branches, metre, 30 starters) |
 | Health & Medical | `comparison/02-health-medical.md` | done (insurance, branches, offers, 9 own starters) |
-| The other eight | to do | — |
+| Food & Beverage | `comparison/03-food-beverage.md` | done (gift cards, branches, private dining, cuts and sizes, 13 own starters) |
+| The other seven | to do | — |

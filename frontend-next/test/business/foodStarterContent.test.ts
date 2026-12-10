@@ -48,7 +48,7 @@ describe('Food & Beverage starter content', () => {
   it('restaurants start on a menu in groups, with labels from the known list and orderable prices', () => {
     const [starter, premium] = getShowroomTemplateSamples('Ethiopian Restaurant', CAT);
     expect(starter.activeSections).toEqual(['hero', 'menu', 'gallery', 'hours', 'contact']);
-    expect(premium.activeSections).toEqual(expect.arrayContaining(['booking', 'delivery', 'map']));
+    expect(premium.activeSections).toEqual(expect.arrayContaining(['booking', 'delivery', 'branches', 'gift_cards', 'event_request']));
     const dishes = (starter.formData as { dishes: Array<{ category: string; price: string; tags: string[] }> }).dishes;
     expect(new Set(dishes.map((d) => d.category)).size).toBeGreaterThan(1);
     for (const d of dishes) for (const tag of d.tags) expect(DISH_TAGS).toContain(tag);
@@ -77,5 +77,31 @@ describe('Food & Beverage starter content', () => {
 
   it('falls back to the older shared sample when the flag is off', () => {
     expect(getShowroomTemplateSamples('Coffee Shop', CAT, { foodStarter: false })[0].activeSections).toEqual(['hero', 'items', 'services', 'features', 'contact', 'social']);
+  });
+
+  describe('what the reference websites do (reference-sites review, Dec 2026)', () => {
+    const sample = (type: string, i = 0) => getShowroomTemplateSamples(type, CAT)[i];
+    const items = (type: string) => (sample(type).formData as { items: Array<Record<string, unknown>> }).items;
+    it('meat and fish are sold by the kg with a cut to choose', () => {
+      expect(items('Butcher Shop')[0]).toMatchObject({ unit: 'kg', optionsLabel: 'Cut' });
+      expect(items('Fish Market')[0]).toMatchObject({ unit: 'kg', optionsLabel: 'Prepared as' });
+    });
+    it('honey and spices come in sizes; water can be ordered every week', () => {
+      expect(items('Honey & Organic')[0].optionsLabel).toBe('Size');
+      expect(items('Spice Shop')[0].optionsLabel).toBe('Size');
+      expect(items('Bottled Water').some((i) => i.repeatable === true)).toBe(true);
+    });
+    it.each([
+      ['Food Truck', 0, 'event_schedule'], ['Food Truck', 0, 'catering'], ['Street Food Aggregator', 0, 'quote_request'],
+      ['Coffee Export', 0, 'quote_request'], ['Ice Supply', 0, 'quote_request'],
+      ['Bakery & Pastry', 1, 'catering'], ['Craft Brewery', 1, 'event_schedule'], ['Tej & Traditional', 1, 'booking'],
+      ['Meal Prep Service', 1, 'process'], ['Canteen Service', 1, 'quote_request'], ['Cooking Classes', 1, 'gift_cards'],
+      ['Juice Bar', 1, 'gift_cards'], ['Snacks Brand', 1, 'branches'], ['Beverage Distributor', 1, 'brands'],
+    ] as const)('%s (%s) has %s', (type, i, section) => {
+      expect(sample(type, i).activeSections).toContain(section);
+    });
+    it('no offer next to alcohol, even with the new sections', () => {
+      for (const t of ['Craft Brewery', 'Tej & Traditional', 'Beverage Distributor']) expect(sample(t, 1).activeSections).not.toContain('offer');
+    });
   });
 });

@@ -378,6 +378,15 @@ own starters for lab suppliers, medical waste, spas and nutrition coaching. Seen
 - **Donations** (hospitals, blood services): the platform holds no money.
 - **Lab supplier business accounts** with quick order by catalogue number (Fisher, Thomas).
 
+### Food & Beverage, from the reference websites (review 2026-12-10)
+
+Builder A now has gift cards, branches, private dining and catering requests, sizes and cuts on products, a food
+truck's weekly places and market dates. Left for B:
+- **Loyalty and rewards apps** (Franco Manca, Wagamama, Jamba, Smoothie King, Salt & Straw): points held by an app.
+- **Recurring subscriptions** (Jeni's Pint Club, Factor, Trifecta, Fiji): billing every period through a provider.
+- **Delivery marketplaces** of many restaurants (Deliveroo, DoorDash) and **trade ordering portals** (Reyes).
+- **Members' clubs** (The Wolseley) and calculators (Arctic Glacier, Reddy Ice).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",
