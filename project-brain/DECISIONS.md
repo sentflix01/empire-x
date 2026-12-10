@@ -1741,5 +1741,9 @@ items in the open list until confirmed.
   1. **AI-made people.** Promo videos may show AI-made people using the app. The video carries the label "AI-generated people · real Nodbusiness app" and never presents them as real customers. This follows the rule against fake reviews and testimonials. No real person's face or likeness is used.
   2. **Real phone screens.** Every phone screen shows the **real app**, recorded from the local stack with demo data. Shots are never faked UI.
   3. **Free first.** The kit (storyboard, prompts, screen recordings, captions, compositor, draft video) is free. Paid AI video generation, for example through the Vercel AI Gateway (Veo, Kling, Seedance, Wan, HeyGen), is used only if the owner approves a budget.
+  4. **Amended the same day** (owner: "do it all by yourself with free"; no AI Gateway balance, no GPU here):
+     - The finished video uses **illustrated characters**, drawn and animated here for free (`tools/make-scenes.mjs`).
+     - It is labelled "Illustrated characters · real Nodbusiness app".
+     - Photo-real AI people stay an option for later, with the "AI-generated people" label.
 - **Consequences:** `note/2026-12-10-promo-ai-people/` holds the kit and how to finish it (`README.md`).
 - **How to reverse:** stop using the kit; nothing in the app depends on it.

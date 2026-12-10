@@ -1,7 +1,7 @@
 # Promo script and storyboard: Selam Café (≈41 s, 9:16)
 
 - **Story:** one real loop of Nodbusiness, from building a website to getting paid. A café owner builds her site and posts an offer. A customer sees it, reacts and orders, and she gets the order.
-- **People:** AI-made, and labelled "AI-generated people" in the video. They are never presented as real customers.
+- **People:** illustrated characters in the finished free video (`tools/make-scenes.mjs`), labelled "Illustrated characters · real Nodbusiness app". Photo-real AI-made people can replace them later, labelled "AI-generated people". Either way, they are never presented as real customers.
 - **Everything on the phone screens** is the real app, recorded from the local stack with demo data (`screens/`).
 - **Settings:** platforms TikTok, Instagram Reels, Telegram; 1080×1920, 30 fps. Language: Amharic voice-over, Amharic and English captions (burned in, and as `captions/am.vtt` and `captions/en.vtt`).
 

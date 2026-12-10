@@ -1,7 +1,23 @@
-# Promo video kit: AI-made people + the real Nodbusiness app
+# Promo video kit: people + the real Nodbusiness app
 
 - **Owner's request (10 Dec 2026):** a promo video where AI-made people use the real app on their phones, with voice-over and captions, so viewers see how it is really used.
 - **Owner's choices:** **free only for now**; TikTok, Reels and Telegram (9:16); Amharic voice-over with Amharic and English captions.
+
+## Update (10 Dec 2026): the finished free video
+- **Owner:** "do it all by yourself with free". There was no AI Gateway balance, and this machine has no GPU, so photo-real AI people could not be made for free.
+- **Free route:** animated, **illustrated characters**, drawn and animated here by `tools/make-scenes.mjs` (SVG, Playwright, ffmpeg):
+  - **Selam:** café owner, in her café.
+  - **Abel:** office worker, on a minibus and at the office.
+  - Each holds a phone whose green screen `compose.mjs` replaces with the real app recording.
+- **Final video:** `build/nodbusiness-promo-am.mp4` (41 s, 1080×1920, Amharic and English captions, about 4 MB).
+- **Label:** "Illustrated characters · real Nodbusiness app".
+- **Still to do:** the voice-over is not recorded yet. Add `audio/voiceover.wav` (and optional licensed music), then run `node note/2026-12-10-promo-ai-people/tools/compose.mjs` again.
+- **Photo-real AI people later:** use `prompts.md`, save the clips as `people/shotN.mp4` (they replace the illustrated ones), set `label` in `shots.json` back to "AI-generated people · real Nodbusiness app", and compose again.
+
+To remake the illustrated shots (from `frontend-next/`):
+```bash
+node ../note/2026-12-10-promo-ai-people/tools/make-scenes.mjs
+```
 
 ## What is ready
 | Part | File(s) | Status |
