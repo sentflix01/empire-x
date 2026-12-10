@@ -1,7 +1,7 @@
 # Nodbusiness — Frontend State Management
 
 > How state is managed in `frontend-next/`. Read this before adding new state.
-> Last updated: 2026-12-05
+> Last updated: 2026-12-10
 
 ---
 
@@ -88,13 +88,20 @@ const { user, isAuthenticated, authChecked, logout, refreshUser } = useAuth()
 | `user` | `Record<string,unknown> \| null` | Current user object from `/api/auth/me` |
 | `isAuthenticated` | `boolean` | True when user is loaded and valid |
 | `authChecked` | `boolean` | True once auth check completes (success or failure) |
-| `isLoadingAuth` | `boolean` | True while `/api/auth/me` is in flight |
+| `isLoadingAuth` | `boolean` | True while the first check runs, but set to `false` after a 4 s grace period (`AUTH_LOADING_UI_TIMEOUT_MS`) even if the check is still running, so a slow API cannot block public pages. Use `authChecked` to know whether the check has finished |
 | `logout(redirectTo?)` | `function` | Clears token and redirects |
 | `refreshUser()` | `function` | Re-fetches `/api/auth/me` |
 
 **Important:**
 - Wait for `authChecked === true` before making auth-dependent decisions
 - `AppLayout` redirects to `/login` when `authChecked && !isAuthenticated`
+- `!authChecked` means "not known yet", never "signed out". Restoring a
+  returning user's session through `/api/auth/refresh` can take seconds while
+  the API wakes up. Until it finishes, `AppLayout` shows neutral placeholders
+  in the header, sidebar and drawer, with no Sign in / Join prompts and no
+  account controls. Sign-in-only pages keep the spinner until the check
+  finishes; public pages (`isGuestBrowsablePath`) render after the grace
+  period. Test: `frontend-next/test/layout/authPendingShell.test.tsx`.
 - Never call `auth.me()` directly in components — always use `useAuth()`
 
 ---
