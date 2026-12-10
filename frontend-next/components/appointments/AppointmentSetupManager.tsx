@@ -11,6 +11,7 @@
  * (appointment_deposits, F-004) and the team who do each service with their
  * own days (appointment_staff, F-003, StaffManager).
  */
+import { bookingMode } from '@/lib/transport';
 import React, { useEffect, useState } from 'react';
 import { CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -44,7 +45,9 @@ export const draftFrom = (s: AppointmentService) => ({
 export const parseStartTimes = (text: string): string[] => [...new Set(text.split(/[\s,;]+/).map((t) => t.trim()).filter(Boolean)
   .map((t) => (/^\d:\d\d$/.test(t) ? `0${t}` : t)).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
 
-export default function AppointmentSetupManager({ businessId }: { businessId: string }) {
+export default function AppointmentSetupManager({ businessId, businessType }: { businessId: string; businessType?: string | null }) {
+  // Taxis and shuttles: each vehicle takes one ride at a time (Transport & Logistics audit F-001).
+  const trips = bookingMode(businessType) === 'trip';
   const on = useFeatureFlag('appointment-booking', true);
   const depositsOn = useFeatureFlag('appointment-deposits', true);
   const staffOn = useFeatureFlag('appointment-staff', true);
@@ -273,10 +276,10 @@ export default function AppointmentSetupManager({ businessId }: { businessId: st
             <h3 className="text-sm font-semibold">Booking hours</h3>
             <HoursField id="booking-hours" value={week} onChange={setWeek} />
             <div className="flex items-center gap-2">
-              <Label htmlFor="appt-parallel" className="text-sm">Bookings at the same time</Label>
+              <Label htmlFor="appt-parallel" className="text-sm">{trips ? 'Vehicles at the same time' : 'Bookings at the same time'}</Label>
               <Input id="appt-parallel" type="number" min={1} max={50} value={parallel} onChange={(e) => setParallel(e.target.value)} className="h-10 w-20" />
             </div>
-            <p className="text-xs text-muted-foreground">For example 2 if two doctors see people at the same time.</p>
+            <p className="text-xs text-muted-foreground">{trips ? 'How many rides you can take at the same time: one per car or driver on duty.' : 'For example 2 if two doctors see people at the same time.'}</p>
             <Button type="button" className="rounded-full" onClick={saveHours} disabled={busy}>Save booking hours</Button>
           </div>
           {staffOn && <StaffManager businessId={businessId} services={services} />}

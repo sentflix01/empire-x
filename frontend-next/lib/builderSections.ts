@@ -61,6 +61,9 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "heroBg2",  label: "Colour 2", type: "hidden" },
       { key: "siteFont", label: "Lettering", type: "hidden" },
       { key: "whatsappButton", label: "WhatsApp button", type: "hidden" },
+      // Transport & Logistics audit F-008: taxis, roadside help and movers are called, not browsed.
+      { key: "heroCall", label: "Add a Call now button", type: "toggle", hint: "Calls the phone number on your business profile." },
+      { key: "heroWhatsApp", label: "Add a WhatsApp button", type: "toggle", hint: "Opens a chat with the WhatsApp number in your Contact section." },
     ],
   },
   {
@@ -411,6 +414,38 @@ export const SECTION_TYPES: SectionType[] = [
     fields: [
       { ...TITLE("Check a date"), key: "eventTitle" },
       { key: "eventDesc", label: "A few words", type: "textarea", placeholder: "Tell us the date, the kind of event and how many guests." },
+    ],
+  },
+  {
+    // Transport & Logistics audit F-005: cars for sale, with an enquiry or a viewing request (never a shop order).
+    key: "vehicles_for_sale", label: "Vehicles for sale", icon: "Car", tier: "freemium",
+    purpose: "Cars you sell, with the year, mileage, fuel, gearbox and duty. Visitors ask about a car or book a viewing; nothing is paid on the website.",
+    fields: [
+      { ...TITLE("Cars for sale"), key: "vehiclesTitle" },
+      { key: "vehiclesDesc", label: "A few words (optional)", type: "textarea", placeholder: "All cars inspected. Test drives on request." },
+      {
+        key: "vehicles", label: "Vehicles", type: "repeater",
+        itemFields: [
+          { key: "name",    label: "Make and model",          type: "text",     placeholder: "Toyota Vitz" },
+          { key: "photo",   label: "Photo",                   type: "image" },
+          { key: "price",   label: "Price (optional)",        type: "text",     placeholder: "1,850,000 ETB or Call for price" },
+          { key: "year",    label: "Year",                    type: "text",     placeholder: "2016" },
+          { key: "mileage", label: "Mileage",                 type: "text",     placeholder: "84,000 km" },
+          { key: "fuel",    label: "Fuel",                    type: "text",     placeholder: "Petrol / Diesel / Electric / Hybrid" },
+          { key: "gearbox", label: "Gearbox",                 type: "text",     placeholder: "Automatic / Manual" },
+          { key: "duty",    label: "Duty and customs",        type: "text",     placeholder: "Duty paid, plate registered" },
+          { key: "desc",    label: "More about it (optional)", type: "textarea", placeholder: "One owner, full service history" },
+        ],
+      },
+    ],
+  },
+  {
+    // Transport & Logistics audit F-003: visitors type the tracking number the business gave them.
+    key: "parcel_tracking", label: "Track a delivery", icon: "PackageSearch", tier: "freemium",
+    purpose: "A box where customers type their tracking number and see whether their delivery is booked, picked up, on the way or delivered.",
+    fields: [
+      { ...TITLE("Track your delivery"), key: "trackTitle", hint: "Create tracking numbers and update each delivery on the Deliveries page (Business → Deliveries)." },
+      { key: "trackDesc", label: "A few words (optional)", type: "textarea", placeholder: "Enter the 10-letter number on your receipt." },
     ],
   },
   {

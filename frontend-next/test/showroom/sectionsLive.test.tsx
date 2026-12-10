@@ -73,6 +73,8 @@ const FILLED: Record<string, unknown> = {
   baTitle: 'Before & After', baPairs: [{ label: 'Kitchen renovation', before: 'https://cdn.example.test/before.jpg', after: 'https://cdn.example.test/after.jpg' }],
   jobsTitle: "We're Hiring", jobs: [{ title: 'Baker', type: 'Full-time', desc: 'Early morning shifts', salary: '8,000 ETB/month' }],
   tickerText: 'New arrivals this week — browse now!', tickerType: 'promo',
+  vehiclesTitle: 'Delivery vans for sale', vehicles: [{ name: 'Isuzu NPR', year: '2018', mileage: '120,000 km', fuel: 'Diesel', gearbox: 'Manual', duty: 'Duty paid', price: '2,400,000 ETB' }],
+  trackTitle: 'Track your bread order', trackDesc: 'Use the number on your receipt',
 };
 
 /** Text each section must show on the live site once filled. */
@@ -98,6 +100,8 @@ const SHOWS: Record<string, string> = {
   quote_request: 'Order a wedding cake',
   // Education audit F-002 to F-004.
   classes: 'Baking classes', school_application: 'Apply for the apprenticeship',
+  // Transport & Logistics audit F-003, F-005.
+  vehicles_for_sale: '2018 · 120,000 km · Diesel · Manual · Duty paid', parcel_tracking: 'Track your bread order',
 };
 
 const product = { id: 'p1', title: 'Injera pack', price: 80, currency: 'ETB', stock: 4, category: 'Bread', images: '[]' };

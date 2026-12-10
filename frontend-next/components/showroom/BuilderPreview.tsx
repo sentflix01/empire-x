@@ -13,7 +13,7 @@ import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
 import { serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { siteFontFamily } from "@/lib/siteFonts";
-import SectionRenderer, { firstProductsIndex, isCatalogueSection, resolveCtaTarget } from "@/components/showroom/SectionRenderer";
+import SectionRenderer, { firstProductsIndex, isCatalogueSection, resolveCtaTarget, siteWhatsapp } from "@/components/showroom/SectionRenderer";
 
 interface Props {
   formData: Record<string, any>;
@@ -98,6 +98,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
           onBuy={explain}
           onGetQuote={explain}
           ctaTarget={ctaTarget}
+              whatsappNumber={siteWhatsapp(sections)}
           isPrimaryProducts={i === productsIdx}
           businessId={businessId}
           preview

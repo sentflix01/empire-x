@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import Link from 'next/link';
 
 import {
-  Clock, ShoppingBag, Mail, Phone, MapPin, PlayCircle, Search,
+  Clock, ShoppingBag, Mail, Phone, MessageCircle, MapPin, PlayCircle, Search,
   Medal, Send, Share2, Bookmark, Truck, BadgeCheck, Tag, CalendarDays, ArrowLeftRight, UserPlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ export const isCatalogueSection = (type: unknown) => CATALOGUE_TYPES.includes(St
 const OWNER_CONTENT_TYPES = new Set([
   "about", "gallery", "services", "menu", "delivery", "pricing", "team", "faq", "features", "stats",
   "portfolio", "before_after", "job_openings", "process", "caseStudies", "partners", "awards",
-  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video",
+  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale",
 ]);
 
 const filled = (v: unknown): boolean =>
@@ -68,6 +68,9 @@ import GiftCardsSection from '@/components/gifts/GiftCardsSection';
 import CateringSection from '@/components/food/CateringSection';
 import QuoteRequestSection from '@/components/professional/QuoteRequestSection';
 import JobApplyButton from '@/components/professional/JobApplyButton';
+import { CALL_FIRST_TYPES, tyreSize } from '@/lib/transport';
+import VehiclesForSaleSection from '@/components/transport/VehiclesForSaleSection';
+import ParcelTrackingSection from '@/components/transport/ParcelTrackingSection';
 import ToursSection from '@/components/tours/ToursSection';
 import ClassesSection from '@/components/education/ClassesSection';
 import SchoolApplicationSection from '@/components/education/SchoolApplicationSection';
@@ -97,6 +100,11 @@ const parseImages = (img?: string | string[] | null) => { try { return JSON.pars
  * (`section-{index}`), so they resolve even when multiple products-type
  * sections exist (only the first gets the semantic `section-products` alias).
  */
+/** The WhatsApp number typed in the site's Contact section, digits only ('' when none). */
+export function siteWhatsapp(sections: Array<Record<string, any>>): string {
+  return digits(sections.find((sec) => sec?.type === "contact")?.whatsapp);
+}
+
 export function resolveCtaTarget(sections: Array<Record<string, any>>): string {
   const list = Array.isArray(sections) ? sections : [];
   const productsIdx = list.findIndex(s => isCatalogueSection(s?.type));
@@ -146,6 +154,8 @@ interface SectionRendererProps {
   businessId?: string | null;
   /** Studio preview: forms explain they work once published instead of sending. */
   preview?: boolean;
+  /** The site's WhatsApp number (digits), for the hero's WhatsApp button. */
+  whatsappNumber?: string;
 }
 
 export default function SectionRenderer({
@@ -174,9 +184,12 @@ export default function SectionRenderer({
   showroomId = null,
   businessId = null,
   preview = false,
+  whatsappNumber = '',
 }: SectionRendererProps) {
   const s = section;
   const biz = (profile ?? {}) as Record<string, any>;
+  // Tyre shops: filter the catalogue by the size printed on the tyre (Transport & Logistics audit F-009).
+  const [tyre, setTyre] = useState("");
   // Retired types (owner-typed testimonials) never render: reviews come from the platform.
   if (RETIRED_SECTION_TYPES.has(String(s.type))) return null;
   if (!isOwner && !preview && OWNER_CONTENT_TYPES.has(String(s.type)) && !sectionHasOwnerContent(s)
@@ -186,6 +199,9 @@ export default function SectionRenderer({
     // Builder heroes may carry their own gradient colors (heroBg/heroBg2);
     // legacy templates fall back to the soft theme-color wash.
     const hasCustomBg = Boolean(s.heroBg);
+    const on = (v: unknown) => v === true || v === "true";
+    const heroPhone = on(s.heroCall) ? String(biz.business_contact_phone ?? "").replace(/[^\d+]/g, "") : "";
+    const heroWa = on(s.heroWhatsApp) ? digits(whatsappNumber) : "";
     const bg = hasCustomBg
       // White text sits on this gradient, so both stops are kept readable (F-041).
       ? `linear-gradient(135deg, ${fillForWhiteText(s.heroBg)}, ${fillForWhiteText(s.heroBg2 || s.heroBg)})`
@@ -207,12 +223,31 @@ export default function SectionRenderer({
               <a href={ctaTarget}>{s.cta}</a>
             </Button>
           ))}
+          {(heroPhone || heroWa) && (
+            // Call now / WhatsApp for businesses people call rather than browse (Transport & Logistics audit F-008).
+            <div className={`flex flex-wrap justify-center gap-2 ${s.cta && ctaTarget ? 'mt-3' : ''}`} data-testid="hero-contact">
+              {heroPhone && (
+                <a href={`tel:${heroPhone}`} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold ${hasCustomBg ? 'border-white/80 text-white hover:bg-white/10' : 'border-border bg-card hover:bg-secondary'}`}>
+                  <Phone className="w-4 h-4" aria-hidden="true" /> Call now
+                </a>
+              )}
+              {heroWa && (
+                <a href={`https://wa.me/${heroWa}`} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold ${hasCustomBg ? 'border-white/80 text-white hover:bg-white/10' : 'border-border bg-card hover:bg-secondary'}`}>
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
   if (isCatalogueSection(s.type)) {
+    const tyreShop = biz.business_type === "Tire Shop";
+    const sizeOf = (p: { title?: string; description?: string | null }) => tyreSize(`${p.title ?? ""} ${p.description ?? ""}`);
+    const tyreSizes = tyreShop ? [...new Set(products.map(sizeOf).filter((x): x is string => !!x))].sort() : [];
+    const shownProducts = tyreShop && tyre ? products.filter((p) => sizeOf(p) === tyre) : products;
     const showStock = s.type !== "inventory_catalog" || s.showStock === true || s.showStock === "true";
     return (
       // Index-based id is the PRIMARY anchor for nav links; the semantic
@@ -234,6 +269,18 @@ export default function SectionRenderer({
                 className="pl-9"
               />
             </div>
+            {tyreSizes.length > 1 && (
+              <select
+                aria-label="Filter by tyre size"
+                data-testid="tyre-size-filter"
+                value={tyre}
+                onChange={event => setTyre(event.target.value)}
+                className="h-10 rounded-md border border-input bg-background px-3 text-sm sm:w-40"
+              >
+                <option value="">All tyre sizes</option>
+                {tyreSizes.map(size => <option key={size} value={size}>{size}</option>)}
+              </select>
+            )}
             {productCategories.length > 1 && onProductCategoryChange && (
               <select
                 aria-label="Filter products by category"
@@ -261,7 +308,7 @@ export default function SectionRenderer({
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3" aria-live="polite">
-            {products.map(p => {
+            {shownProducts.map(p => {
               const imgs = parseImages(p.images);
               const cardContent = (
                 <div className="group">
@@ -349,6 +396,7 @@ export default function SectionRenderer({
     // Builder shape: servTitle + services[]{name,desc}; legacy: title + items[]{name|title,description,price}.
     const servTitle = s.servTitle || s.title;
     const servList: SectionItem[] = s.services || s.items || [];
+    const callPhone = CALL_FIRST_TYPES.has(String(biz.business_type ?? "")) ? String(biz.business_contact_phone ?? "").replace(/[^\d+]/g, "") : "";
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {servTitle && <h2 className="font-display text-lg font-bold mb-4">{servTitle}</h2>}
@@ -391,6 +439,12 @@ export default function SectionRenderer({
                     {buy && onBuy && !isQuote && <CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} label={buy.id ? 'Buy Now' : 'Request'} />}
                     </ServiceCardBook>
                   </div>
+                )}
+                {callPhone && (
+                  // Roadside help is called, not booked (Transport & Logistics audit F-007).
+                  <a href={`tel:${callPhone}`} data-testid="service-call" className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white hover:opacity-90" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
+                    <Phone className="w-3.5 h-3.5" aria-hidden="true" /> Call
+                  </a>
                 )}
               </div>
             );
@@ -725,6 +779,17 @@ export default function SectionRenderer({
     // Guest quote request: what is needed, a budget range and a deadline (Professional Services audit F-002).
     const quoteServices = String(s.quoteServices ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 20);
     return <QuoteRequestSection showroomId={showroomId ?? null} businessType={biz.business_type} title={s.quoteTitle || s.title} description={s.quoteDesc} services={quoteServices} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+  }
+
+  if (s.type === "vehicles_for_sale") {
+    // Cars for sale with "Ask about this car" and "Book a viewing" (Transport & Logistics audit F-005).
+    return <VehiclesForSaleSection sectionIndex={sectionIndex} title={s.vehiclesTitle || s.title || "Cars for sale"} description={s.vehiclesDesc}
+      vehicles={Array.isArray(s.vehicles) ? s.vehicles : []} showroomId={showroomId ?? null} businessName={biz.business_name} themeColor={themeColor} preview={preview} />;
+  }
+
+  if (s.type === "parcel_tracking") {
+    // A tracking-number box (Transport & Logistics audit F-003).
+    return <ParcelTrackingSection sectionIndex={sectionIndex} title={s.trackTitle || s.title || "Track your delivery"} description={s.trackDesc} themeColor={themeColor} />;
   }
 
   if (s.type === "event_request") {

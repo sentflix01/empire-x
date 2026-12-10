@@ -5,7 +5,8 @@ import { entities, type Business, type Order, type Product, type Showroom, type 
 import type { AuthUser } from "@/lib/AuthContext";
 import { sectionList } from "@/lib/showroomSectionsCodec";
 
-import { Mail, Phone, MapPin, ShoppingBag, Plus, Edit2, MessageSquare, ExternalLink, BedDouble, Map as MapIcon, GraduationCap } from "lucide-react";
+import { Mail, Phone, MapPin, ShoppingBag, Plus, Edit2, MessageSquare, ExternalLink, BedDouble, Map as MapIcon, GraduationCap, PackageSearch } from "lucide-react";
+import { quoteMode } from "@/lib/transport";
 import { Button } from "@/components/ui/button";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +14,7 @@ import PurchaseModal from "@/components/checkout/PurchaseModal";
 
 type PurchaseItem = React.ComponentProps<typeof PurchaseModal>['item'];
 import { useStartChat } from "@/lib/messaging";
-import SectionRenderer, { resolveCtaTarget, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
+import SectionRenderer, { resolveCtaTarget, siteWhatsapp, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeImage from "@/components/ui/SafeImage";
 import WebsiteStatusBanner from "@/components/profile/WebsiteStatusBanner";
@@ -142,6 +143,9 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
                 {(sections.some(s => s.type === "tours") || biz.business_category === "Hospitality & Tourism") && business?.id && (
                   <Link href={`/business/tours?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><MapIcon className="w-3 h-3 mr-1" aria-hidden="true" /> Tours</Button></Link>
                 )}
+                {(sections.some(s => s.type === "parcel_tracking") || quoteMode(biz.business_type) !== null) && business?.id && (
+                  <Link href={`/business/deliveries?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><PackageSearch className="w-3 h-3 mr-1" aria-hidden="true" /> Deliveries</Button></Link>
+                )}
                 {(sections.some(s => s.type === "classes") || biz.business_main_category === "Education" || biz.business_category === "Education") && business?.id && (
                   <Link href={`/business/classes?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><GraduationCap className="w-3 h-3 mr-1" aria-hidden="true" /> Classes</Button></Link>
                 )}
@@ -176,6 +180,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
                 onBuy={site && isOwner ? undefined : handleBuy}
                 hours={hours}
                 ctaTarget={ctaTarget}
+              whatsappNumber={siteWhatsapp(sections)}
                 isPrimaryProducts={idx === productsIdx}
                 showroomId={site?.id ?? null}
                 businessId={business?.id ? String(business.id) : null}

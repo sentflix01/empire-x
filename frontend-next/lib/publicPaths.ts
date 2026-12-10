@@ -19,6 +19,7 @@ const PUBLIC_PATHS = new Set([
   '/choose-mode',   // always accessible — handles own auth check via AuthContext
   '/service-agreement',
   '/guide',         // Rules for your website: readable before sign-up (publish acknowledgements, 29 Nov 2026)
+  '/track',         // Parcel tracking by reference number (Transport & Logistics audit F-003)
   '/not-found',
   '/offline',       // served by the service worker when the network is down
   '/sitemap',
@@ -67,6 +68,8 @@ export function isPublicPath(pathname: string): boolean {
   if (pathname.startsWith('/businesses/')) return true;
   if (pathname.startsWith('/hashtag/')) return true;
   if (pathname.startsWith('/guide/')) return true;
+  // Parcel tracking: the reference number is the only key; only the status is shown.
+  if (pathname.startsWith('/track/')) return true;
   // Private order links for guest checkout; access is the token itself.
   if (pathname.startsWith('/order/')) return true;
   return false;

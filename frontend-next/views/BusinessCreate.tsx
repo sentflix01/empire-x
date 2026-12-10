@@ -365,7 +365,7 @@ function BusinessCreate() {
           </Button>
           {isEdit && <PaymentAccountsManager businessId={id} />}
           {isEdit && <DeliveryOptionsManager businessId={id} />}
-          {isEdit && <AppointmentSetupManager businessId={id} />}
+          {isEdit && <AppointmentSetupManager businessId={id} businessType={business.business_type} />}
           {isEdit && <GiftManager businessId={id} />}
         </div>
       </div>

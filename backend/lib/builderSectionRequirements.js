@@ -17,6 +17,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'quote_request',
     // "Apply for a place" for schools and kindergartens (Education audit F-004)
     'school_application',
+    // cars for sale with enquiries, and a tracking-number box (Transport & Logistics audit F-003, F-005)
+    'vehicles_for_sale', 'parcel_tracking',
   ]),
   premium: Object.freeze([
     'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',

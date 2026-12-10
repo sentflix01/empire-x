@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QRCodeSVG } from "qrcode.react";
-import SectionRenderer, { resolveCtaTarget, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
+import SectionRenderer, { resolveCtaTarget, siteWhatsapp, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import NewsletterSignupsPanel from "@/components/showroom/NewsletterSignupsPanel";
 import WhatsAppFloat from "@/components/showroom/WhatsAppFloat";
 import { siteFontFamily } from "@/lib/siteFonts";
@@ -422,6 +422,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               onProductSearchChange={setProductSearch}
               onProductCategoryChange={setProductCategory}
               ctaTarget={ctaTarget}
+              whatsappNumber={siteWhatsapp(sections)}
               isPrimaryProducts={i === productsIdx}
               showroomId={String(showroom.id)}
               businessId={showroom.business_id ?? null}
