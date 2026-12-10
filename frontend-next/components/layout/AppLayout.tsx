@@ -238,6 +238,21 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const router = useRouter();
   const { user, isAuthenticated, authChecked, isLoadingAuth, logout } = useAuth();
   const hasSignedInUser = authChecked && isAuthenticated && Boolean(user);
+  // Until the first session check finishes we do not know who this is. A
+  // returning user's session is restored through /api/auth/refresh, which can
+  // take seconds while the API wakes up; showing "Sign in / Join" meanwhile
+  // made signed-in admins see guest prompts next to their own pages. While the
+  // check is pending the shell shows neutral placeholders instead.
+  const authPending = !authChecked;
+  // Pages that need an account (admin, settings, orders…) wait for the check,
+  // however long it takes, instead of rendering as a guest after the 4 s grace
+  // period (DevOps showed "Read-only" to its admin). Signed-out visitors there
+  // are sent to /login by the effect below, so they never see the page either.
+  // Public pages keep the grace period so a slow API cannot block them.
+  const holdContent = isGuestBrowsablePath(pathname)
+    ? isLoadingAuth && !isServerRenderedPublicPage(pathname)
+    : !hasSignedInUser;
+  const showGuestUi = authChecked && !hasSignedInUser;
   const isDemoSession = user?.demo_session_active === true;
   const { homeFeedMode, setHomeFeedMode, profileViewMode, setProfileViewMode } = useProfileView();
   // Navigation redesign (DECISIONS 2026-11-26): sidebar top Home/Profile/Messages,
@@ -252,7 +267,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const openLanguage = () => { if (languagePickerOn) setLanguageOpen(true); else toggleLanguage(); };
 
   const tr = (key: string) => String(t(key));
-  const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? tr('shell.account') : tr('shell.guest'));
+  const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? tr('shell.account') : authPending ? '\u00a0' : tr('shell.guest'));
   const userEmail = typeof user?.email === 'string' ? user.email : '';
   const userInitial = initialOf(user);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -590,6 +605,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     : userInitial}
                 </Link>
               </>
+            ) : authPending ? (
+              <span aria-hidden="true" data-testid="auth-pending" className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-secondary" />
             ) : (
               <>
                 <Link
@@ -647,7 +664,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <p className="text-xs font-bold truncate text-foreground leading-tight">{displayName}</p>
                   {isDemoSession && <span className="shrink-0 rounded-full bg-primary-subtle px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary-subtle-foreground">{tr('shell.demo')}</span>}
                 </div>
-                <p className="text-[10px] text-muted-foreground truncate">{hasSignedInUser ? (isDemoSession ? tr('shell.practiceSession') : userEmail) : tr('shell.readOnlyGuest')}</p>
+                <p className="text-[10px] text-muted-foreground truncate">{hasSignedInUser ? (isDemoSession ? tr('shell.practiceSession') : userEmail) : authPending ? '\u00a0' : tr('shell.readOnlyGuest')}</p>
               </div>
             </div>
           )}
@@ -763,7 +780,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
             <div className="my-2 border-t border-border/40" />
 
-            {!hasSignedInUser && !sidebarCollapsed && (
+            {showGuestUi && !sidebarCollapsed && (
               <div className="mx-1 my-3 rounded-2xl border border-primary/30 bg-primary-subtle p-3">
                 <p className="text-xs font-bold text-foreground">{tr('shell.browsingAsAGuest')}</p>
                 <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{tr('shell.guestHint')}</p>
@@ -915,6 +932,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     : <LogOut className="w-4 h-4 shrink-0" />}
                   {!sidebarCollapsed && <span>{loggingOut ? tr('shell.signingOut') : tr('shell.logOut')}</span>}
                 </button>
+              ) : authPending ? (
+                <span aria-hidden="true" className={`animate-pulse rounded-xl bg-secondary ${sidebarCollapsed ? 'h-9 w-full' : 'h-8 flex-1'}`} />
               ) : (
                 <>
                   <Link href={`/login?return=${encodeURIComponent(pathname)}`} title={sidebarCollapsed ? tr('shell.signIn') : undefined} aria-label={tr('shell.signIn')} className={`flex min-w-0 items-center rounded-xl text-muted-foreground font-medium hover:bg-secondary hover:text-foreground whitespace-nowrap ${sidebarCollapsed ? 'justify-center gap-2.5 px-0 py-2.5 flex-1 w-full text-sm' : 'justify-center gap-1.5 px-1.5 py-2 flex-1 text-xs'}`}>
@@ -935,7 +954,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             ? 'overflow-hidden'
             : 'app-main-safe-padding px-4 py-4'}`}>
           <WorkspaceSwitcher />
-          {isLoadingAuth && !isServerRenderedPublicPage(pathname) ? (
+          {holdContent ? (
             <div className="flex justify-center py-20">
               <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
             </div>
@@ -1087,7 +1106,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       {badge && <span className="w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span>}
                     </Link>
                   ))}
-                  </> : (
+                  </> : authPending ? null : (
                     <div className="my-3 rounded-2xl border border-primary/30 bg-primary-subtle p-3">
                       <p className="text-xs font-bold text-foreground">{tr('shell.browsingAsAGuest')}</p>
                       <p className="mt-1 text-[11px] text-muted-foreground">{tr('shell.guestHint')}</p>
@@ -1188,7 +1207,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
                       : <LogOut className="w-4 h-4 shrink-0" />}
                     <span>{loggingOut ? tr('shell.signingOut') : tr('shell.logOut')}</span>
-                  </button> : <Link href={`/login?return=${encodeURIComponent(pathname)}`} onClick={() => setDrawerOpen(false)} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground"><User className="h-4 w-4" /><span>{tr('shell.signIn')}</span></Link>}
+                  </button> : authPending ? null : <Link href={`/login?return=${encodeURIComponent(pathname)}`} onClick={() => setDrawerOpen(false)} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground"><User className="h-4 w-4" /><span>{tr('shell.signIn')}</span></Link>}
                 </div>
               </div>
             </>
