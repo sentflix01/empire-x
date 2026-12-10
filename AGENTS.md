@@ -60,6 +60,22 @@ These add to the rules above; they do not replace any of them. See
   providers, anything that spends money). Prepare everything, then list the
   exact steps for the owner. Legal and policy texts record that a lawyer
   should review them before the production clone launches.
+- **Keep everything; delete only when the owner asks (2026-12-10).** Do
+  not delete, remove or move away files, folders, docs, branches, data or
+  history unless the owner explicitly asks for that item. This includes
+  the confidential folders (`docs/investor/`, `docs/patent/`,
+  `docs/people/`, `docs/finance/`), which stay in the repository. Prefer
+  additive changes: mark something outdated instead of removing it.
+- **Cleanup is only for cost.** Something may be cleaned up only if it
+  costs money or paid quota (for example GitHub Actions minutes, storage,
+  hosting, paid API calls) and does not help the project. List each item
+  for the owner first, with what it costs, why it does not help and how to
+  undo the cleanup. Clean it only after the owner approves that item, then
+  report what was done.
+- **Docs are never removed; keep them current.** Do not delete docs.
+  Every change updates the docs it affects in the same change (and
+  regenerates generated references such as the API reference), so the docs
+  always match the code.
 
 ## Validation
 
