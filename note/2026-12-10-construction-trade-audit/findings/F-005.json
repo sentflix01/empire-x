@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-005",
+  "severity": "High",
+  "title": "A developer's apartment is a 'Buy Now' shop card for 6,500,000 ETB; no size, completion, payment plan or viewing",
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx",
+    "frontend-next/lib/contentRules.ts (real_estate)"
+  ],
+  "expected": "A developer lists units with type, m², floor, price, completion date, payment plan and title-deed status, and visitors ask about a unit or book a site visit; off-plan sales are under the new developer law (Proclamation 1357/2024: licence, pre-sale notice, escrow).",
+  "actual": "Apartments are typed as items. 'Buy Now' opens 'Request to order' (a shop order) for a 6,500,000 ETB flat. Size and completion are free text. Nothing books a viewing. The real_estate topic is asked but says nothing about off-plan sales, deposits or escrow.",
+  "evidence": [
+    "evidence/run/developer-item-1440.png"
+  ],
+  "impact": "Buyers are asked to order a flat like a product; developers have no compliant way to describe off-plan sales.",
+  "fix": "A 'Properties' section (unit type, m², bedrooms, floor, price or 'Call for price', ready now / ready in, payment plan text, title-deed status) with 'Ask about this unit' and 'Book a site visit' stored as enquiries, like cars for sale; the real-estate guide covers off-plan sales.",
+  "effort": "M"
+}

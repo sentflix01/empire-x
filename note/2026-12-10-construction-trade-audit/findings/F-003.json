@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-003",
+  "severity": "Medium",
+  "title": "Finished projects have no location, size, year or value, and the projects and before & after sections are Premium only",
+  "location": [
+    "frontend-next/lib/builderSections.ts (portfolio, before_after)",
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "A project card shows the type, the place (area, not the address), the size, the year and optionally the value, as on Houzz and contractor sites; this is the main trust signal for builders.",
+  "actual": "Portfolio items have a name, 'What you did', a photo and 'For'. Location, size, year and value are free text. 'Our work' and 'Before & after' are Premium; the suggested sections include them, so a Freemium builder starts with nothing to show.",
+  "evidence": [
+    "evidence/run/builder-1440.png"
+  ],
+  "impact": "Projects look alike and cannot show scale; small builders on Freemium cannot show work at all.",
+  "fix": "Project fields (type, area, size, year, value optional, status finished / under construction) and a privacy hint (no house numbers or faces without consent). Whether projects go Freemium for this category is an owner decision.",
+  "effort": "S"
+}

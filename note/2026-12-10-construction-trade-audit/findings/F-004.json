@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-004",
+  "severity": "Medium",
+  "title": "A contractor grade or trade licence is free text with no number or expiry; templates show none",
+  "location": [
+    "frontend-next/lib/builderSections.ts (certifications)"
+  ],
+  "expected": "A contractor shows its category and grade (e.g. 'BC-3') with the registration number and the year it was renewed; electricians and solar installers show their Energy Authority competence certificate; the regulator renews grades yearly.",
+  "actual": "'Licences & certificates' has a name, issuer, year and (since the Professional review) a licence number; there is no category or grade, no expiry, and the 30 templates show no licence (0 of 8). 'Grade 1 contractor' in the About text passes as a 'best' claim only.",
+  "evidence": [
+    "evidence/run/builder-1440.png"
+  ],
+  "impact": "Visitors cannot tell a registered contractor from an unregistered one; a stale grade can be shown for years.",
+  "fix": "A contractor registration line (category GC/BC/RC/SC, grade, number, valid until) with a reminder when it lapses; templates show 'Add your licence' where a licence applies. The platform does not verify it.",
+  "effort": "S"
+}

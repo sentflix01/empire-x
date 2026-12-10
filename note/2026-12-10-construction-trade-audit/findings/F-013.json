@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-013",
+  "severity": "Low",
+  "title": "Suggested sections for Construction have no quote request or booking",
+  "location": [
+    "frontend-next/lib/builderSections.ts (CATEGORY_DEFAULT_SECTIONS)"
+  ],
+  "expected": "Defaults lead with how a visitor asks for the job: quote request, site visit or booking, projects, licences, areas served, FAQ.",
+  "actual": "No quote request or booking; two of six defaults are Premium.",
+  "evidence": [
+    "frontend-next/lib/builderSections.ts"
+  ],
+  "impact": "Sites built from defaults have no way to ask for a job.",
+  "fix": "Construction defaults per subcategory through the starter content.",
+  "effort": "S"
+}
