@@ -18,8 +18,9 @@ import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { HOLDS_ROOMS_SQL } from '../lib/roomAvailability';
-import { ROOM_COLUMNS, dateRange, isOwnerOrAdmin, publicRoom, roomFields } from '../lib/roomTypes';
+import { ROOM_COLUMNS, dateRange, isOwnerOrAdmin, isRental, publicRoom, roomFields } from '../lib/roomTypes';
 import { rentalFields } from '../lib/transport';
+import { equipmentFields } from '../lib/construction';
 import { isEnabled } from '../lib/featureFlags';
 
 const router = Router({ mergeParams: true });
@@ -40,8 +41,8 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     const access = await getBusinessSubscriptionAccess(businessId);
     const owner = isOwnerOrAdmin(req, access?.ownerId);
     if (!owner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
-    // ?kind=room | vehicle (rentals by day, Hospitality audit F-005); none = all.
-    const kind = req.query.kind === 'room' || req.query.kind === 'vehicle' ? req.query.kind : null;
+    // ?kind=room | vehicle | equipment (rentals by day, Hospitality F-005; machines, Construction F-008); none = all.
+    const kind = req.query.kind === 'room' || req.query.kind === 'vehicle' || req.query.kind === 'equipment' ? req.query.kind : null;
     const { rows } = await pool.query(
       `SELECT ${ROOM_COLUMNS} FROM room_types WHERE business_id = $1 ${owner ? '' : 'AND active'} AND ($2::text IS NULL OR kind = $2) ORDER BY sort_order, created_at`,
       [businessId, kind],
@@ -60,8 +61,19 @@ async function withRentalOptions(req: Request, res: Response, fields: Record<str
   if (!Object.keys(options).length || !(await isEnabled('rental_options', req.user?.id ?? null))) return true;
   const selfDrive = options.self_drive ?? current?.self_drive ?? true;
   const driverPrice = options.driver_price_per_day !== undefined ? options.driver_price_per_day : current?.driver_price_per_day ?? null;
-  if (selfDrive === false && driverPrice === null) { apiError.validationError(res, 'A vehicle that is not self-drive needs a driver price per day'); return false; }
+  if (selfDrive === false && driverPrice === null) { apiError.validationError(res, fields.kind === 'equipment' || current?.kind === 'equipment' ? 'A machine that always comes with an operator needs an operator price per day' : 'A vehicle that is not self-drive needs a driver price per day'); return false; }
   Object.assign(fields, options);
+  return true;
+}
+
+/** A machine's minimum hire and delivery to the site (Construction audit F-008). Refused when equipment hire is off. */
+async function withEquipment(req: Request, res: Response, fields: Record<string, unknown>, isEquipment: boolean): Promise<boolean> {
+  const extra = equipmentFields((req.body ?? {}) as Record<string, unknown>, isEquipment);
+  if ('error' in extra) { apiError.validationError(res, extra.error as string); return false; }
+  if (isEquipment && !(await isEnabled('equipment_hire', req.user?.id ?? null))) {
+    res.status(503).json({ error: 'Equipment hire is not available right now', code: 'FEATURE_OFF' }); return false;
+  }
+  Object.assign(fields, extra);
   return true;
 }
 
@@ -70,8 +82,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
   if ('error' in fields) { apiError.validationError(res, fields.error as string); return; }
   try {
     if (!(await ownedBusiness(req, res))) return;
-    if (!(await withRentalOptions(req, res, fields, fields.kind === 'vehicle', null))) return;
-    if (fields.kind === 'vehicle' && !(await isEnabled('rentals_by_day', req.user?.id ?? null))) {
+    if (!(await withRentalOptions(req, res, fields, isRental(fields.kind), null))) return;
+    if (!(await withEquipment(req, res, fields, fields.kind === 'equipment'))) return;
+    if (isRental(fields.kind) && !(await isEnabled('rentals_by_day', req.user?.id ?? null))) {
       res.status(503).json({ error: 'Rentals by day are not available right now', code: 'FEATURE_OFF' }); return;
     }
     const { rows: [count] } = await pool.query('SELECT COUNT(*)::int AS n FROM room_types WHERE business_id = $1', [req.params.businessId]);
@@ -95,7 +108,8 @@ router.put('/:roomId', requireAuth, async (req: Request, res: Response) => {
     if (!(await ownedBusiness(req, res))) return;
     const { rows: [current] } = await pool.query('SELECT kind, self_drive, driver_price_per_day FROM room_types WHERE id = $1 AND business_id = $2', [req.params.roomId, req.params.businessId]);
     if (!current) { apiError.notFound(res, 'Room not found'); return; }
-    if (!(await withRentalOptions(req, res, fields, current.kind === 'vehicle', current))) return;
+    if (!(await withRentalOptions(req, res, fields, isRental(current.kind), current))) return;
+    if (!(await withEquipment(req, res, fields, current.kind === 'equipment'))) return;
     const keys = Object.keys(fields);
     if (!keys.length) { apiError.validationError(res, 'Nothing to change'); return; }
     const { rows } = await pool.query(

@@ -13,7 +13,7 @@
 export type TopicId =
   | 'responsibility' | 'claims' | 'health' | 'medical_adjacent' | 'alcohol' | 'tobacco' | 'cosmetics'
   | 'client_photos' | 'team' | 'bookings' | 'deposits' | 'gift_cards' | 'offers' | 'newsletter'
-  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'education' | 'transport' | 'payments';
+  | 'food' | 'real_estate' | 'pharmacy' | 'tourism' | 'professions' | 'education' | 'transport' | 'construction' | 'payments';
 
 export interface Topic { id: TopicId; title: string; slug: string; version: number; summary: string }
 
@@ -34,12 +34,13 @@ export const TOPICS: readonly Topic[] = [
   { id: 'offers', title: 'Offers and discounts', slug: 'offers', version: 1, summary: 'Only real prices and real end dates.' },
   { id: 'newsletter', title: 'Newsletters and customer emails', slug: 'newsletter', version: 1, summary: 'Write only to people who signed up; let them leave.' },
   { id: 'food', title: 'Food, labels and allergens', slug: 'food', version: 1, summary: 'Labels are your statement; no health claims about food; keep your licence.' },
-  { id: 'real_estate', title: 'Property listings', slug: 'property', version: 1, summary: 'Real, available properties with honest prices; your licence.' },
+  { id: 'real_estate', title: 'Property listings', slug: 'property', version: 2, summary: 'Real, available properties with honest prices; your licence; off-plan sales only as the developer law allows (pre-sale notice, buyer money in escrow), never a promised title deed date or return.' },
   { id: 'pharmacy', title: 'Pharmacies and medicines', slug: 'pharmacy', version: 1, summary: 'No prescription medicines without a prescription; licensed products only.' },
   { id: 'tourism', title: 'Hotels, tours and travel', slug: 'tourism', version: 1, summary: 'Your tourism licence; only the star grade you hold now; say if VAT and service charge are included; foreign currency only where allowed.' },
   { id: 'professions', title: 'Licensed professional services', slug: 'professions', version: 1, summary: 'Offer only what your licence covers and show it; never promise an outcome (a case won, a visa, a return); keep client information confidential.' },
   { id: 'education', title: 'Schools, courses and children', slug: 'education', version: 1, summary: 'Name only the licence or accreditation you hold and who issues your certificates; a parent agrees before you take a child\'s details or post their photo; clear fees and refunds; never promise a pass or a licence.' },
   { id: 'transport', title: 'Transport, vehicles and deliveries', slug: 'transport', version: 1, summary: 'Carry people and goods only with the licences, plates and insurance you hold; honest import, duty and price claims; customers\' trip and parcel details used only for the job.' },
+  { id: 'construction', title: 'Building, trades and property services', slug: 'construction', version: 1, summary: 'Show only the contractor grade and licences you hold now; building work needs a permit; warranties in writing and as long as you can honour them; safety on site; ask before posting photos of a client\'s home.' },
   { id: 'payments', title: 'Prices and payments', slug: 'payments', version: 1, summary: 'Customers pay you directly; confirm payments honestly and deliver what was paid for.' },
 ];
 
@@ -64,6 +65,10 @@ export const RISKY_WORDING: ReadonlyArray<{ pattern: RegExp; topic: TopicId; rea
   // Vehicle import and duty claims, cheapest and on-time promises (Transport & Logistics audit F-009).
   { pattern: /\bduty[- ]free\b|\b(no|without|zero) (customs |import )?(duty|duties|tax)\b|\btax[- ]free (car|vehicle|import)s?\b|\bimport(ed)? (any|every) (car|vehicle)\b|\b(petrol|diesel|fuel) (car|vehicle)s? (imported )?to order\b/i, topic: 'transport', reason: 'Import duty, tax and which vehicles may be imported are set by law (petrol and diesel imports are restricted since 2024); say only what applies to the vehicle you sell.' },
   { pattern: /\b(driving )?licen[cs]e without (a |the )?(test|exam)\b|\bno (driving )?(test|exam) (needed|required)\b|\b(guaranteed|100%) (driving )?(licen[cs]e|pass)\b/i, topic: 'transport', reason: 'A driving licence is issued only after the official tests; you may help with the paperwork and training, not promise the licence.' },
+  // Warranty, waterproofing, energy-saving and permit promises by builders and trades (Construction & Trade audit F-012).
+  { pattern: /\b(lifetime|life-long|lifelong|forever|permanent|unlimited) (warranty|guarantee)\b|\b(warranty|guarantee)d? (for life|forever)\b|\b100\s*% (waterproof|leak[- ]?proof|leak[- ]?free)\b|\b(never|will not|won't) (leak|crack|rust)\b|\bwaterproof forever\b/i, topic: 'construction', reason: 'A warranty must say how long it lasts and what it covers, in writing; "forever" or "never leaks" cannot be promised.' },
+  { pattern: /\bnever pay (an? |for )?(electricity|power|EEU) bills?( again)?\b|\b(no|zero) (more )?(electricity|power) bills?\b|\bfree (electricity|power) (forever|for life)\b/i, topic: 'construction', reason: 'Savings from solar depend on the system size and how much power is used; give an estimate, not a promise.' },
+  { pattern: /\b(building )?permits? (in|within) (one|two|three|\d+) (day|week)s?\b|\b(permit|approval)s? (is |are )?(guaranteed|assured|certain)\b|\btitle deeds? (is |are )?(guaranteed|assured|by \w+)\b|\bguaranteed (title|rental income|returns?)\b/i, topic: 'construction', reason: 'Building permits and title deeds are issued by the authorities; you may help with the application, not promise the result or the date.' },
   { pattern: /\bcheapest\b|\blowest prices? (in|of) (town|the city|addis|ethiopia|the country)\b|\b(always|never) late\b|\bon[- ]time,? (every time|guaranteed)\b|\bfastest\b/i, topic: 'claims', reason: '"Cheapest", "fastest" or "never late" claims need proof; say what you offer instead.' },
   { pattern: /shisha|hookah|nargile|water ?pipe/i, topic: 'tobacco', reason: 'Selling shisha is banned in Ethiopia (Proclamation 1112/2019).' },
 ];
@@ -120,6 +125,7 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
   if (LICENSED_PROFESSIONS.has(type)) found.add('professions');
   if (cat === 'Education' && !EDUCATION_SHOPS.has(type)) found.add('education');
   if (cat === 'Transport & Logistics') found.add('transport');
+  if (cat === 'Construction & Trade') found.add('construction');
   for (const s of sections) {
     switch (s?.type) {
       case 'gallery': case 'before_after': found.add('client_photos'); break;
@@ -129,6 +135,7 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
       case 'school_application': found.add('education'); break;
       case 'vehicles_for_sale': found.add('transport'); found.add('payments'); break;
       case 'parcel_tracking': found.add('transport'); break;
+      case 'properties': found.add('real_estate'); found.add('payments'); break;
       case 'classes': found.add('education'); found.add('payments'); break;
       case 'tours': case 'rentals': found.add('bookings'); found.add('payments'); break;
       case 'gift_cards': found.add('gift_cards'); break;

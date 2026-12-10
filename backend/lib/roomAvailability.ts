@@ -67,10 +67,13 @@ export interface StayInput { check_in: unknown; check_out: unknown; guests: unkn
 export interface Stay { checkIn: string; checkOut: string; nights: number; guests: number; rooms: number }
 
 /** Checks the dates and counts against a room type; returns the stay or an error message. */
-export function validateStay(input: StayInput, room: { max_guests: number; units: number; kind?: string }, now = new Date()): Stay | { error: string } {
+export function validateStay(input: StayInput, room: { max_guests: number; units: number; kind?: string; min_days?: number | null }, now = new Date()): Stay | { error: string } {
   // A vehicle is rented by the day: pick-up and return dates (Hospitality audit F-005).
+  // A machine is hired by the day from a start to an end date, maybe with a minimum (Construction audit F-008).
   const car = room.kind === 'vehicle';
-  const [start, end, unit, units, people] = car ? ['Pick-up', 'Return', 'days', 'vehicle', 'people'] : ['Check-in', 'Check-out', 'nights', 'room', 'guests'];
+  const machine = room.kind === 'equipment';
+  const [start, end, unit, units, people] = car ? ['Pick-up', 'Return', 'days', 'vehicle', 'people']
+    : machine ? ['Start', 'End', 'days', 'machine', 'people'] : ['Check-in', 'Check-out', 'nights', 'room', 'guests'];
   const checkIn = parseDay(input.check_in);
   const checkOut = parseDay(input.check_out);
   if (!checkIn || !checkOut) return { error: `Choose ${start.toLowerCase()} and ${end.toLowerCase()} dates` };
@@ -80,6 +83,7 @@ export function validateStay(input: StayInput, room: { max_guests: number; units
   const nights = daysBetween(checkIn, checkOut);
   if (nights < 1) return { error: `${end} must be after ${start.toLowerCase()}` };
   if (nights > MAX_NIGHTS) return { error: `A booking can be at most ${MAX_NIGHTS} ${unit}` };
+  if (machine && room.min_days && nights < room.min_days) return { error: `This machine is hired for at least ${room.min_days} days` };
   const rooms = input.rooms === undefined ? 1 : Number(input.rooms);
   if (!Number.isInteger(rooms) || rooms < 1 || rooms > room.units) return { error: `Choose 1 to ${room.units} ${units}s` };
   const guests = Number(input.guests);

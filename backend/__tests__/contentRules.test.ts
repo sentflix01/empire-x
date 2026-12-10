@@ -23,7 +23,7 @@ describe('topics and risky wording', () => {
   it('always asks for responsibility and finds what the site touches', () => {
     expect(server.topicsFor({ main_category: 'Health & Medical', type: 'Dental Clinic' }, [{ type: 'booking' }, { type: 'gallery' }]))
       .toEqual(['responsibility', 'health', 'client_photos', 'bookings']);
-    expect(server.topicsFor({ main_category: 'Construction & Trade', type: 'Construction Company' }, [{ type: 'hero', title: 'Hello' }])).toEqual(['responsibility']);
+    expect(server.topicsFor({ main_category: 'Construction & Trade', type: 'Construction Company' }, [{ type: 'hero', title: 'Hello' }])).toEqual(['responsibility', 'construction']);
   });
 
   it('turns typed claims into topics', () => {

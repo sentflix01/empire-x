@@ -7,15 +7,22 @@ import type { Request, Response } from 'express';
 import * as apiError from './apiError';
 import { MAX_CALENDAR_DAYS, addDays, daysBetween, parseDay, today } from './roomAvailability';
 
-export const ROOM_COLUMNS = 'id, business_id, kind, name, description, photo_url, price_per_night, currency, max_guests, units, active, sort_order, created_at, updated_at, self_drive, driver_price_per_day, deposit_amount, licence_required';
+export const ROOM_COLUMNS = 'id, business_id, kind, name, description, photo_url, price_per_night, currency, max_guests, units, active, sort_order, created_at, updated_at, self_drive, driver_price_per_day, deposit_amount, licence_required, min_days, delivery_offered';
 
 export function publicRoom(row: Record<string, unknown>): Record<string, unknown> {
   const money = (v: unknown) => (v === null || v === undefined ? null : Number(v));
   const out: Record<string, unknown> = { ...row, price_per_night: Number(row.price_per_night), driver_price_per_day: money(row.driver_price_per_day), deposit_amount: money(row.deposit_amount) };
-  // Rental options (Transport audit F-004) belong to vehicles only.
-  if (row.kind !== 'vehicle') { delete out.self_drive; delete out.driver_price_per_day; delete out.deposit_amount; delete out.licence_required; }
+  // Rental options (Transport audit F-004) belong to vehicles and machines; for a machine the
+  // "driver" is its operator (Construction audit F-008).
+  if (!isRental(row.kind)) { delete out.self_drive; delete out.driver_price_per_day; delete out.deposit_amount; delete out.licence_required; }
+  // A minimum hire and delivery to the site belong to machines only (Construction audit F-008).
+  if (row.kind !== 'equipment') { delete out.min_days; delete out.delivery_offered; }
   return out;
 }
+
+/** Hired by the day: a vehicle (Hospitality F-005) or a machine (Construction F-008). */
+export const isRental = (kind: unknown) => kind === 'vehicle' || kind === 'equipment';
+export const ROOM_KINDS = ['room', 'vehicle', 'equipment'] as const;
 
 export const isOwnerOrAdmin = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
 
@@ -23,12 +30,13 @@ export const isOwnerOrAdmin = (req: Request, ownerId: unknown) => !!req.user && 
 export function roomFields(body: Record<string, unknown>, partial: boolean): Record<string, unknown> | { error: string } {
   const out: Record<string, unknown> = {};
   const has = (k: string) => body[k] !== undefined;
-  // 'room' (a night) or 'vehicle' (a rental day, Hospitality audit F-005); set when created only.
+  // 'room' (a night), 'vehicle' (a rental day, Hospitality audit F-005) or 'equipment' (a machine
+  // hired by the day, Construction audit F-008); set when created only.
   if (!partial) {
     const kind = body.kind === undefined ? 'room' : body.kind;
-    if (kind !== 'room' && kind !== 'vehicle') return { error: 'kind must be room or vehicle' };
+    if (!(ROOM_KINDS as readonly unknown[]).includes(kind)) return { error: 'kind must be room, vehicle or equipment' };
     out.kind = kind;
-  } else if (has('kind')) return { error: 'A room cannot change into a vehicle; add a new one' };
+  } else if (has('kind')) return { error: 'A room cannot change into a vehicle or a machine; add a new one' };
   if (!partial || has('name')) {
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     if (!name || name.length > 120) return { error: 'Give the room a name (up to 120 characters)' };
@@ -51,11 +59,12 @@ export function roomFields(body: Record<string, unknown>, partial: boolean): Rec
   }
   if (!partial || has('price_per_night')) {
     const price = Number(body.price_per_night);
-    if (!Number.isFinite(price) || price <= 0 || price > 10_000_000) return { error: out.kind === 'vehicle' ? 'Enter a price per day greater than 0' : 'Enter a price per night greater than 0' };
+    if (!Number.isFinite(price) || price <= 0 || price > 10_000_000) return { error: isRental(out.kind) ? 'Enter a price per day greater than 0' : 'Enter a price per night greater than 0' };
     out.price_per_night = Math.round(price * 100) / 100;
   }
   const vehicle = out.kind === 'vehicle';
-  for (const [key, min, max, label] of [['max_guests', 1, 20, vehicle ? 'Seats' : 'Guests per room'], ['units', 1, 500, vehicle ? 'Number of vehicles' : 'Number of rooms']] as const) {
+  const machine = out.kind === 'equipment';
+  for (const [key, min, max, label] of [['max_guests', 1, 20, vehicle ? 'Seats' : machine ? 'People per machine' : 'Guests per room'], ['units', 1, 500, vehicle ? 'Number of vehicles' : machine ? 'Number of machines' : 'Number of rooms']] as const) {
     if (!partial || has(key)) {
       const n = Number(body[key]);
       if (!Number.isInteger(n) || n < min || n > max) return { error: `${label} must be ${min} to ${max}` };
