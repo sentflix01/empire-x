@@ -1713,3 +1713,22 @@ items in the open list until confirmed.
   - Merged working branches (`claude/*`) and the remote `docs-sync` branch are kept.
 - **How to reverse:** remove the three bullets dated 2026-12-10 from `AGENTS.md`.
 
+
+### 2026-12-10 — Reactions pop up from the reaction button (hover or click); removed from the ⋯ menus
+
+- **Status:** Accepted. Owner, 17 Nov 2026: "move those reaction emojis from the right-click and the popup page to the front: when the user clicks the reaction button, the emojis pop up and the user selects one."
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **One reaction button** (`components/feed/ReactButton.tsx`) on posts, comments and replies.
+     - Hovering with a mouse (about 350 ms) or clicking/tapping opens the emoji row: the quick reactions plus "+" for every emoji.
+     - Picking an emoji saves it. Picking the current reaction again, or "Remove reaction", removes it.
+  2. **The ⋯ menus** for posts and comments no longer show the emoji row. The long-press and right-click picker on the heart is gone.
+  3. **Accessibility:**
+     - The row is labelled ("Choose a reaction"); Esc closes it and returns focus to the button.
+     - Keyboard users land on the first emoji.
+     - Touch devices open on tap only, never on hover.
+- **Consequences:**
+  - Code: `components/feed/ReactButton.tsx` (new), `PostCard.tsx`, `PostMoreMenu.tsx`, `CommentMenu.tsx`.
+  - Tests: `test/feed/PostInteractions.test.tsx`.
+  - Real-stack check: `note/2026-12-10-reactions/reactions-run.mjs` (12/12; screenshots in `shots/`).
+- **How to reverse:** put the `ReactionPicker` row back at the top of `PostMoreMenu`/`CommentMenu` and restore the heart's quick ❤️ toggle.

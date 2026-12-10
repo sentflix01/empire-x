@@ -63,20 +63,44 @@ beforeEach(() => {
 });
 
 describe('reactions', () => {
-  it('Like saves ❤️, the count shows top reactions and opens who reacted', async () => {
+  // Owner, 17 Nov 2026: clicking the reaction button pops the emojis up; the person picks one.
+  it('clicking the reaction button pops the emojis up; picking ❤️ saves it and opens who reacted', async () => {
     render(<PostCard post={others} />);
-    fireEvent.click(screen.getByRole('button', { name: /Like post by Mewacho/ }));
+    const button = screen.getByRole('button', { name: /React to Mewacho’s post/ });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(await screen.findByRole('button', { name: /love/i }));
     await waitFor(() => expect(http.put).toHaveBeenCalledWith('/api/posts/p1/reaction', { reaction: '❤️' }));
     const count = await screen.findByRole('button', { name: 'See who reacted, 3' });
     fireEvent.click(count);
     expect(await screen.findByText('Hana')).toBeTruthy();
   });
 
-  it('a reaction from the More menu replaces mine', async () => {
-    render(<PostCard post={others} />);
-    openMore();
+  it('picking another emoji replaces mine, and picking mine again removes it', async () => {
+    render(<PostCard post={{ ...others, my_reaction: '😂' }} />);
+    fireEvent.click(screen.getByRole('button', { name: /React to Mewacho’s post/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Fire' }));
     await waitFor(() => expect(http.put).toHaveBeenCalledWith('/api/posts/p1/reaction', { reaction: '🔥' }));
+    fireEvent.click(screen.getByRole('button', { name: /React to Mewacho’s post/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Fire' }));
+    await waitFor(() => expect(http.delete).toHaveBeenCalledWith('/api/posts/p1/reaction'));
+  });
+
+  it('hovering the reaction button with a mouse pops the emojis up', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('hover: hover'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
+    try {
+      render(<PostCard post={others} />);
+      fireEvent.mouseEnter(screen.getByRole('button', { name: /React to Mewacho’s post/ }));
+      expect(await screen.findByRole('dialog', { name: 'Choose a reaction' })).toBeTruthy();
+    } finally { window.matchMedia = original; }
+  });
+
+  it('the More menu no longer holds the emojis', () => {
+    render(<PostCard post={others} />);
+    openMore();
+    expect(screen.queryByRole('group', { name: 'Reactions' })).toBeNull();
   });
 });
 
@@ -161,12 +185,14 @@ describe('comments', () => {
     });
     render(<PostCard post={others} />);
     fireEvent.click(screen.getByRole('button', { name: /View comments/ }));
-    fireEvent.click(await screen.findByRole('button', { name: "More options for Abebe's comment" }));
-    fireEvent.click(screen.getByRole('button', { name: 'Clap' }));
+    // The comment's reaction button pops the emojis up; its ⋯ menu no longer has them.
+    fireEvent.click(await screen.findByRole('button', { name: /React to Abebe’s comment/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Clap' }));
     await waitFor(() => expect(http.put).toHaveBeenCalledWith('/api/posts/p1/comments/c2/reaction', { reaction: '👏' }));
     expect(await screen.findByLabelText('1 reactions')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: "More options for Me's comment" }));
+    expect(screen.queryByRole('group', { name: 'Reactions' })).toBeNull();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
     fireEvent.change(screen.getByLabelText('Edit comment'), { target: { value: 'typo here' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
