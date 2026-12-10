@@ -133,3 +133,24 @@ Each pair of scores is "build a site / take a job online", each out of 4.
    - the Construction topic and warnings, with off-plan rules in the real-estate guide
    - contractor grade with number and expiry, and project fields
    - solar quote fields and estimate, cleaning rooms, security guards and shifts, tiles m² to boxes
+
+## 7. Owner decisions (10 Dec 2026)
+
+All recommended options were chosen:
+
+1. **Quotes and visits:** project fields on Construction quotes (site location, size in m² and floors, drawings and
+   permit status, start), budget bands up to and over 10,000,000 ETB for builders, and an optional "Ask for a site
+   visit" with a preferred day.
+2. **Home visits:** bookings at trade and cleaning businesses ask the area, a landmark and what needs doing, kept only
+   for the job. Trade templates turn the hero Call button on, emergency services say "Call", and sites can say which
+   areas they serve.
+3. **Developers and equipment:** both.
+   - A "Properties" section (unit type, m², bedrooms, ready date, payment plan, title status) with "Ask about this
+     unit" and "Book a site visit" stored as enquiries, not shop orders.
+   - An equipment kind of rental: with or without an operator, a minimum number of days, delivery to the site with
+     its location, and a deposit.
+4. **Batch:**
+   - starter content, search data and suggested sections
+   - the Construction topic and warnings, with off-plan rules in the real-estate guide
+   - contractor category, grade, number and "valid until" with a lapse reminder; project fields
+   - solar quote fields and an estimate, rooms on cleaning, guards and shifts on security, tiles m² to boxes
