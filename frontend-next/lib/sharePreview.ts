@@ -203,6 +203,18 @@ export const SCHEMA_TYPE_FOR: Record<string, string> = {
   'Auto Body Repair': 'AutoBodyShop', 'Tire Shop': 'TireShop', 'Car Wash': 'AutoWash', 'Motorcycle Parts': 'AutoPartsStore',
   'Car Battery': 'AutoPartsStore', 'Auto Glass': 'AutoRepair',
   'License Assistance': 'ProfessionalService', 'Roadside Help': 'AutomotiveBusiness', 'Vehicle Tracking': 'AutomotiveBusiness', 'Truck Stop': 'LocalBusiness',
+  // Construction & Trade (audit 2026-12-10, F-011). HomeAndConstructionBusiness subtypes where schema.org has them;
+  // shops are stores; design and inspection are professional services; the rest say LocalBusiness on purpose.
+  'Construction Company': 'GeneralContractor', 'Real Estate Developer': 'RealEstateAgent', 'Roofing Contractor': 'RoofingContractor',
+  'Prefab Buildings': 'HomeAndConstructionBusiness', 'Pool Construction': 'HomeAndConstructionBusiness', 'Demolition': 'HomeAndConstructionBusiness',
+  'Scaffolding': 'HomeAndConstructionBusiness', 'Concrete Cutting': 'HomeAndConstructionBusiness',
+  'Architect & Interior': 'ProfessionalService', 'Surveying': 'ProfessionalService', 'Building Inspection': 'ProfessionalService',
+  'Plumbing & Electrical': 'Plumber', 'Glass & Aluminum': 'HomeAndConstructionBusiness', 'Tile & Flooring': 'HomeGoodsStore',
+  'Flooring Install': 'HomeAndConstructionBusiness', 'Metal Fabrication': 'HomeAndConstructionBusiness', 'Insulation': 'HomeAndConstructionBusiness',
+  'Waterproofing': 'HomeAndConstructionBusiness', 'Paint Shop': 'HardwareStore', 'Landscaping': 'HomeAndConstructionBusiness',
+  'Solar Energy': 'HomeAndConstructionBusiness', 'Generator Supply': 'Store', 'Elevator Services': 'HomeAndConstructionBusiness',
+  'Heavy Equipment': 'LocalBusiness', 'Event Equipment': 'LocalBusiness', 'Fire Safety': 'Store',
+  'Cleaning Services': 'LocalBusiness', 'Security Services': 'LocalBusiness', 'Water & Sanitation': 'Plumber', 'Waste Management': 'LocalBusiness',
 };
 
 /**

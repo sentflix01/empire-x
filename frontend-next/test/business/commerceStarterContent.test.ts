@@ -74,7 +74,7 @@ describe('Business & Commerce starter content', () => {
   });
 
   it('leaves other categories unchanged', () => {
-    const [starter] = getShowroomTemplateSamples('Construction Company', 'Construction & Trade');
+    const [starter] = getShowroomTemplateSamples('Farm Producer', 'Agriculture & Farming');
     expect(starter.activeSections).toEqual(['hero', 'items', 'services', 'features', 'contact', 'social']);
   });
 });

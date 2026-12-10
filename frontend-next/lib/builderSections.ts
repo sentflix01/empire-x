@@ -780,7 +780,8 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Business & Commerce":    ["hero", "items", "brands", "gallery", "contact", "social"],
   "Health & Medical":       ["hero", "services", "certifications", "team", "contact"],
   "Food & Beverage":        ["hero", "menu", "gallery", "delivery", "offer", "contact", "social"],
-  "Construction & Trade":   ["hero", "services", "before_after", "certifications", "portfolio", "contact"],
+  // Construction & Trade audit F-013: quotes, visits, properties and machines for hire.
+  "Construction & Trade":   ["hero", "services", "quote_request", "booking", "certifications", "portfolio", "properties", "rentals", "before_after", "faq", "contact"],
   // Transport & Logistics audit F-010: ride booking, quotes, tracking, cars for sale and rentals, licences. Each type's starter picks its own.
   "Transport & Logistics":  ["hero", "services", "booking", "quote_request", "parcel_tracking", "vehicles_for_sale", "rentals", "certifications", "faq", "contact"],
   // Education audit F-002 to F-004, F-009: classes with places, an application for a place, teachers and licences.
