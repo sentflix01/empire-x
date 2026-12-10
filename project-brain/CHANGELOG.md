@@ -8,6 +8,7 @@
 - Second review: Business & Commerce reference packs use the same merge rule (`lib/commerceStarterContent.ts`), with a regression test in `test/business/starterMerge.test.ts`; Beauty's duplicate wig and hair-bundle products fixed.
 - Third review: a test that Premium keeps each Starter section (or its fuller replacement); farm licences, Marketing Agency packages, Electronics questions and travel-services About restored in Premium.
 - Fourth review: `test/business/samplesRender.test.tsx` renders every section of all 600 sample templates (no crash, React error or leftover value); no new bugs found.
+- Fifth review: all audit scripts re-run in a browser on the local stack and compared with the evidence; results in `note/2026-11-29-category-batches-review.md` (Reference-sites reviews). No new bugs found.
 
 ## 2026-12-10 — Reference websites review (Business & Commerce first)
 

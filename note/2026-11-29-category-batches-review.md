@@ -441,3 +441,28 @@ frontend lint, `tsc`, 157 files / 2,523 tests, production build and `check:css`;
 **Left for the owner** (decisions, not bugs): a lawyer's review of every guide page; how long job, trip, child and
 farm visit details are kept; repeat orders as one order per delivery and payment per delivery; B2B minimums on
 catalogue products and the cart; and the earlier lists above (unchanged).
+
+## Reference-sites reviews (10 Dec 2026)
+
+After the reference-websites work (`note/2026-12-10-reference-sites-review/`), five review passes (the first two are item 1):
+
+1. Reference packs had dropped Premium sections by accident; `frontend-next/lib/starterMerge.ts` restores them (all categories, Business & Commerce in the second pass). Plan periods normalised.
+2. Premium keeps each Starter section or the fuller section that replaces it (`test/business/starterMerge.test.ts`).
+3. Every section of all 600 sample templates renders without errors (`test/business/samplesRender.test.tsx`).
+4. Every audit script re-run in after mode on the local stack, compared check by check with the committed evidence:
+
+| Script | Checks | Result |
+|---|---|---|
+| Business & Commerce | 84 | as in the seventh review (delivery fee now shown at checkout); `cart-shop-check.mjs` passes |
+| Health & Medical | 71 | as in the seventh review (the date and time picker now opens) |
+| Beauty & Personal Care | 110 | identical |
+| Food & Beverage | 73 | identical |
+| Hospitality & Tourism | 107 | moving dates; the Hotel Premium template now has room booking and a date request (reference work) |
+| Professional Services | 147 | dates and hour-dependent times only |
+| Education | 178 | the date only |
+| Transport & Logistics | 196 | hour-dependent times; the Car Wash Starter shows monthly wash plans instead of questions (reference work), so the descriptive "vehicles or fleet" check no longer matches |
+| Construction & Trade | 221 | hour-dependent times only |
+| Agriculture & Farming | 240 | identical |
+| Publish check | 31 | 0 failed |
+
+Every site had 0 page errors. Evidence files rewritten by `publish-check-run.mjs` and `cart-shop-check.mjs` were restored. Backend: `tsc`, 131 unit suites / 1,103 tests.
