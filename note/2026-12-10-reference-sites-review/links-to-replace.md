@@ -7,6 +7,7 @@ and they will be compared the same way.
 
 | Type | Site | What happened |
 |---|---|---|
+| Butcher Shop | Fleishers Craft Butchery | opens a gambling page, not a butcher |
 | Electronics & Appliances | Best Buy | timed out |
 | Spice Shop | Burlap & Barrel | invalid URL in the list |
 | Scaffolding | BrandSafway | name does not resolve |

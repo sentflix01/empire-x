@@ -189,7 +189,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     }),
   },
   'Bakery & Pastry': {
-    premium: ['hero', 'menu', 'offer', 'delivery', 'catering', 'event_schedule', 'gift_cards', 'branches', 'hours', 'contact'],
+    premium: ['hero', 'menu', 'offer', 'delivery', 'catering', 'event_schedule', 'gallery', 'gift_cards', 'branches', 'hours', 'contact'],
     extra: () => ({
       ...SUB_PACKS['drinks-desserts'].extra(),
       cateringTitle: 'Order a celebration cake', cateringDesc: 'Tell us the date, how many people and the cake you would like.',
@@ -208,7 +208,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     }),
   },
   'Tej & Traditional': {
-    premium: ['hero', 'menu', 'booking', 'delivery', 'gallery', 'process', 'hours', 'faq', 'contact'],
+    premium: ['hero', 'menu', 'booking', 'delivery', 'gallery', 'process', 'hours', 'map', 'faq', 'contact'],
     extra: () => ({
       ...SUB_PACKS['drinks-desserts'].extra(),
       bookingTitle: 'Visit us', bookingDesc: 'Choose a day, a time and how many people.', bookingBtn: 'Book a visit',
@@ -216,7 +216,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     }),
   },
   'Meal Prep Service': {
-    premium: ['hero', 'menu', 'pricing', 'process', 'delivery', 'gift_cards', 'hours', 'faq', 'contact'],
+    premium: ['hero', 'menu', 'pricing', 'process', 'delivery', 'catering', 'gift_cards', 'hours', 'faq', 'contact'],
     extra: () => ({
       ...SUB_PACKS['catering-delivery-classes'].extra(),
       processTitle: 'How it works', processSteps: [{ title: 'Choose a plan', desc: 'How many meals a week.' }, { title: 'Pick your meals', desc: 'Add the day you take orders.' }, { title: 'Get them delivered', desc: 'Add your delivery days.' }],
@@ -225,7 +225,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
   'Canteen Service': {
     hero: { subtitle: 'Meals for offices, factories and schools. Ask for a quote.', cta: 'Ask for a quote' },
-    premium: ['hero', 'menu', 'quote_request', 'pricing', 'certifications', 'faq', 'contact'],
+    premium: ['hero', 'menu', 'quote_request', 'pricing', 'delivery', 'catering', 'certifications', 'hours', 'faq', 'contact'],
     extra: () => ({
       ...SUB_PACKS['catering-delivery-classes'].extra(),
       ...quote('Food service for your organisation', 'Tell us how many people, which meals and the days; we reply with a proposal.'),
@@ -257,7 +257,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     extra: () => ({ ...SUB_PACKS['wholesale-supply'].extra(), ...quote('Equip your kitchen', 'Send your list or tell us about your kitchen; we reply with a price.'), brandsTitle: 'Brands we sell', brands: [{ name: 'Add a brand' }] }),
   },
   'Coffee Export': {
-    premium: ['hero', 'items', 'quote_request', 'about', 'gallery', 'certifications', 'faq', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'about', 'gallery', 'certifications', 'faq', 'map', 'contact'],
     extra: () => ({
       ...SUB_PACKS['wholesale-supply'].extra(),
       ...quote('Request a quote or a sample', 'Tell us the coffee, the grade, how many bags and the port.'),

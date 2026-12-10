@@ -17,6 +17,7 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 type Service = { name: string; desc: string; price: string };
 const S = (name: string, desc: string, price: string): Service => ({ name, desc, price });
@@ -229,7 +230,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
  * Types whose two reference websites (note/2026-12-10-reference-sites-review,
  * comparison/02-health-medical.md) work differently from their subcategory.
  */
-const REFERENCE_PACKS: Record<string, Partial<Pack> & { own?: boolean }> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections & { own?: boolean }> = {
   'Dental Clinic': {
     premium: ['hero', 'offer', 'services', 'booking', 'team', 'brands', 'branches', 'certifications', 'faq', 'contact'],
     extra: () => ({
@@ -296,7 +297,12 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & { own?: boolean }> = {
     premium: ['hero', 'offer', 'services', 'booking', 'process', 'team', 'brands', 'branches', 'certifications', 'faq', 'contact'],
     extra: () => ({ ...SUB_PACKS['therapy-mental-health'].extra(), offerTitle: 'Add a free first assessment, if you offer one', offerBtn: 'Book a session' }),
   },
+  'Blood Bank': {
+    drop: ['brands'], // donations are free: no insurers or payment
+    extra: () => branches('Where to donate'),
+  },
   'Spa & Wellness': {
+    drop: ['event_schedule'], // spas sell treatments and memberships, not a class timetable
     hero: { subtitle: 'Book a treatment or a visit. Gift cards available.', cta: 'Book now' },
     starter: ['hero', 'services', 'pricing', 'hours', 'contact'],
     premium: ['hero', 'offer', 'services', 'pricing', 'booking', 'gift_cards', 'gallery', 'branches', 'hours', 'contact'],
@@ -433,7 +439,8 @@ export function healthSample(templateName: string, premium: boolean, base: Recor
   if (!sub) return null;
   const ref = REFERENCE_PACKS[typeKey];
   const base0 = TYPE_PACKS[typeKey];
-  const pack: Pack = { ...sub, ...base0, ...ref, extra: () => ({ ...(ref?.own ? {} : (base0?.extra ?? sub.extra)()), ...(ref?.extra ? ref.extra() : {}) }) };
+  const ownPremium = base0?.premium ?? sub.premium;
+  const pack: Pack = { ...sub, ...base0, ...ref, premium: ref?.own ? (ref.premium ?? ownPremium) : mergePremium(ownPremium, ref), extra: () => ({ ...(ref?.own ? {} : (base0?.extra ?? sub.extra)()), ...(ref?.extra ? ref.extra() : {}) }) };
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];
   Object.assign(formData, {

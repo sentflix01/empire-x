@@ -26,6 +26,7 @@
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
 import type { FarmItem } from '@/lib/agriculture';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 type Line = FarmItem & { name: string; desc: string; price: string; service?: boolean };
 /** A product sold by a unit. */
@@ -324,7 +325,7 @@ const PRODUCER_PREMIUM = ['hero', 'items', 'about', 'gallery', 'delivery', 'bran
 const farmVisit = booking('Book a farm visit', 'Choose a day to visit the farm. Add what a visit includes and how long it lasts.');
 
 /** Sections and content the reference websites show, added over the sub and type packs. */
-const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Farm Producer': { premium: PRODUCER_PREMIUM, extra: () => WHERE_TO_BUY },
   'Vegetable Farm': { premium: PRODUCER_PREMIUM, extra: () => WHERE_TO_BUY },
   'Poultry Farm': { premium: [...PRODUCER_PREMIUM.slice(0, -2), 'booking', 'map', 'contact'], extra: () => ({ ...WHERE_TO_BUY, ...farmVisit }) },
@@ -381,7 +382,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     extra: () => ({
       pricingTitle: 'Plans',
       plans: [
-        { name: 'Small farm', price: '500 ETB', period: 'month', features: 'One farm, Records and reminders' },
+        { name: 'Small farm', price: '500 ETB', period: '/month', features: 'One farm, Records and reminders' },
         { name: 'Cooperative', price: 'Get Quote', period: '', features: 'Many farms, Member records, Training' },
       ],
     }),
@@ -428,7 +429,7 @@ export function agricultureSample(templateName: string, premium: boolean, base: 
   if (!sub) return null;
   const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
   const ref = REFERENCE_PACKS[typeKey];
-  const pack: Pack = { ...own, ...ref, extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
+  const pack: Pack = { ...own, ...ref, premium: mergePremium(own.premium, ref), extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
   const lines = LINES[typeKey];
   const products = lines.filter((l) => !l.service);
   const services = lines.filter((l) => l.service);

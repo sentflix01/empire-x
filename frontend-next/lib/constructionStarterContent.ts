@@ -24,6 +24,7 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 type Line = { name: string; desc: string; price: string; boxCoverage?: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
@@ -299,7 +300,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
  * What the two reference websites of a type add on top of its pack
  * (note/2026-12-10-reference-sites-review, comparison/04-construction-trade.md).
  */
-const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Pool Construction': {
     premium: ['hero', 'quote_request', 'booking', 'services', 'portfolio', 'gallery', 'certifications', 'branches', 'faq', 'contact'],
     extra: () => ({
@@ -378,7 +379,7 @@ export function constructionSample(templateName: string, premium: boolean, base:
   if (!sub) return null;
   const own = { ...sub, ...TYPE_PACKS[typeKey] };
   const ref = REFERENCE_PACKS[typeKey];
-  const pack: Pack = { ...own, ...ref, extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
+  const pack: Pack = { ...own, ...ref, premium: mergePremium(own.premium, ref), extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
   const sections = premium ? pack.premium : pack.starter;
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];

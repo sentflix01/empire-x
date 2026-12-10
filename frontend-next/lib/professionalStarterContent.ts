@@ -21,6 +21,7 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 type Line = { name: string; desc: string; price: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
@@ -240,24 +241,24 @@ const prices = (title: string, plans: Array<[string, string, string, string]>) =
 });
 
 /** Sections and content the reference websites show, added over the sub and type packs. */
-const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Law Firm': { premium: ['hero', 'services', 'booking', 'team', 'certifications', 'branches', 'faq', 'contact'], extra: () => offices() },
   'IP Lawyer': { premium: ['hero', 'services', 'booking', 'team', 'certifications', 'branches', 'faq', 'contact'], extra: () => offices() },
   'Patent Agent': { premium: ['hero', 'services', 'booking', 'team', 'certifications', 'branches', 'faq', 'contact'], extra: () => offices() },
   'Notary Public': {
     premium: ['hero', 'services', 'pricing', 'booking', 'team', 'certifications', 'faq', 'contact'],
     extra: () => prices('Fees', [
-      ['One signature', '300 ETB', 'document', 'Bring your ID, Signed in front of us'],
-      ['Power of attorney', '800 ETB', 'document', 'Drafting help, Signed in front of us'],
-      ['Home or office visit', '1,000 ETB', 'visit', 'We come to you, Plus the document fee'],
+      ['One signature', '300 ETB', '/document', 'Bring your ID, Signed in front of us'],
+      ['Power of attorney', '800 ETB', '/document', 'Drafting help, Signed in front of us'],
+      ['Home or office visit', '1,000 ETB', '/visit', 'We come to you, Plus the document fee'],
     ]),
   },
   'Business Registration': {
     premium: ['hero', 'services', 'pricing', 'booking', 'team', 'certifications', 'faq', 'contact'],
     extra: () => prices('Packages', [
-      ['Sole trader', '2,500 ETB', 'package', 'Name check, Trade licence application'],
-      ['Private company (PLC)', '8,000 ETB', 'package', 'Name check, Memorandum and articles, Registration, Trade licence application'],
-      ['Yearly renewal', '1,500 ETB', 'year', 'Licence renewal, Reminders before the deadline'],
+      ['Sole trader', '2,500 ETB', '', 'Name check, Trade licence application'],
+      ['Private company (PLC)', '8,000 ETB', '', 'Name check, Memorandum and articles, Registration, Trade licence application'],
+      ['Yearly renewal', '1,500 ETB', '/year', 'Licence renewal, Reminders before the deadline'],
     ]),
   },
   'Financial Advisor': {
@@ -269,9 +270,9 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
   'Translation': {
     premium: ['hero', 'portfolio', 'services', 'pricing', 'process', 'quote_request', 'faq', 'contact'],
     extra: () => prices('Prices', [
-      ['Standard', '2 ETB', 'word', 'One translator, Checked before delivery'],
-      ['Certified', '400 ETB', 'page', 'Stamped for official use'],
-      ['Express', '3 ETB', 'word', 'Same or next day, Add your limits'],
+      ['Standard', '2 ETB', '/word', 'One translator, Checked before delivery'],
+      ['Certified', '400 ETB', '/page', 'Stamped for official use'],
+      ['Express', '3 ETB', '/word', 'Same or next day, Add your limits'],
     ]),
   },
   'HR & Recruitment': {
@@ -281,16 +282,16 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
   'Virtual Assistant': {
     premium: ['hero', 'services', 'pricing', 'process', 'quote_request', 'faq', 'contact'],
     extra: () => prices('Monthly hours', [
-      ['10 hours', '4,000 ETB', 'month', 'One assistant, Email and calendar'],
-      ['20 hours', '7,500 ETB', 'month', 'One assistant, Email, calendar and research'],
-      ['40 hours', '14,000 ETB', 'month', 'One assistant, Add what is included'],
+      ['10 hours', '4,000 ETB', '/month', 'One assistant, Email and calendar'],
+      ['20 hours', '7,500 ETB', '/month', 'One assistant, Email, calendar and research'],
+      ['40 hours', '14,000 ETB', '/month', 'One assistant, Add what is included'],
     ]),
   },
   'Mailing Service': {
     premium: ['hero', 'services', 'pricing', 'process', 'quote_request', 'faq', 'contact'],
     extra: () => prices('Plans', [
-      ['Business address', '1,500 ETB', 'month', 'Use our address for registration and post'],
-      ['Address and mail handling', '2,500 ETB', 'month', 'Your address, We tell you when mail arrives, Forwarding on request'],
+      ['Business address', '1,500 ETB', '/month', 'Use our address for registration and post'],
+      ['Address and mail handling', '2,500 ETB', '/month', 'Your address, We tell you when mail arrives, Forwarding on request'],
     ]),
   },
   'Funeral Services': {
@@ -335,7 +336,7 @@ export function professionalSample(templateName: string, premium: boolean, base:
   if (!sub) return null;
   const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
   const ref = REFERENCE_PACKS[typeKey];
-  const pack: Pack = { ...own, ...ref, extra: () => ({ ...own.extra(), ...(ref?.extra ? ref.extra() : {}) }) };
+  const pack: Pack = { ...own, ...ref, premium: mergePremium(own.premium, ref), extra: () => ({ ...own.extra(), ...(ref?.extra ? ref.extra() : {}) }) };
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];
   Object.assign(formData, {

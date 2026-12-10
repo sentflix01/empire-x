@@ -24,6 +24,7 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 type Line = { name: string; desc: string; price: string; optionsLabel?: string; options?: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
@@ -347,7 +348,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
  * What the two reference websites of a type add on top of its pack
  * (note/2026-12-10-reference-sites-review, comparison/05-transport-logistics.md).
  */
-const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Courier Franchise': { premium: ['hero', 'quote_request', 'services', 'parcel_tracking', 'delivery', 'branches', 'certifications', 'faq', 'contact'], extra: () => branches('Find a shop') },
   'Auto Body Repair': { premium: ['hero', 'booking', 'services', 'quote_request', 'gallery', 'branches', 'hours', 'contact'], extra: () => branches() },
   'Auto Glass': { premium: ['hero', 'booking', 'services', 'quote_request', 'gallery', 'branches', 'hours', 'contact'], extra: () => branches() },
@@ -360,6 +361,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     extra: () => ({ pricingTitle: 'Monthly wash plans', plans: [{ name: 'Add a plan', price: 'Add the price', period: '/month', features: 'Add the washes included' }], ...giftCards(), ...branches() }),
   },
   'Roadside Help': {
+    drop: ['map'], // help comes to the driver; there is no place to visit
     premium: ['hero', 'services', 'pricing', 'hours', 'certifications', 'faq', 'contact'],
     extra: () => ({ pricingTitle: 'Membership plans', plans: [{ name: 'Add a plan', price: 'Add the price', period: '/year', features: 'Add the call-outs and towing included' }] }),
   },
@@ -408,7 +410,7 @@ export function transportSample(templateName: string, premium: boolean, base: Re
   if (!sub) return null;
   const own = { ...sub, ...TYPE_PACKS[typeKey] };
   const ref = REFERENCE_PACKS[typeKey];
-  const pack: Pack = { ...own, ...ref, extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
+  const pack: Pack = { ...own, ...ref, premium: mergePremium(own.premium, ref), extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
   const shop = pack.starter.includes('items');
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];

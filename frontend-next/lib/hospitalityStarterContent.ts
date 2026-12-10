@@ -19,6 +19,7 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 type Line = { name: string; desc: string; price: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
@@ -235,7 +236,7 @@ const DAY_TRIP_PRIVATE_REF: Partial<Pack> = {
 };
 
 /** Sections and content the reference websites show, added over the sub and type packs. */
-const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Hotel & Guesthouse': {
     premium: stay(['event_request', 'gift_cards', 'branches']),
     extra: () => ({ ...STAY_OFFER, ...STAY_GIFT, ...meetings, ...places('Our hotels', 'Add the rooms and services at this hotel') }),
@@ -315,7 +316,7 @@ export function hospitalitySample(templateName: string, premium: boolean, base: 
   else if (DAY_TRIPS.has(typeKey)) sub = { ...SUB_PACKS['adventure-outdoor'], hero: { subtitle: 'Choose a day and a start time, and book your places.', cta: 'Book a tour' } };
   const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
   const ref = REFERENCE_PACKS[typeKey];
-  const pack: Pack = { ...own, ...ref, extra: () => ({ ...own.extra(), ...(ref?.extra ? ref.extra() : {}) }) };
+  const pack: Pack = { ...own, ...ref, premium: mergePremium(own.premium, ref), extra: () => ({ ...own.extra(), ...(ref?.extra ? ref.extra() : {}) }) };
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];
   const lines = LINES[typeKey].map((l) => ({ ...l }));

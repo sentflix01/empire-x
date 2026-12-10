@@ -14,7 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BookmarkButton from "@/components/ui/BookmarkButton";
-import { isGetQuote, planBuyPayload, sectionItemBuyPayload, type SectionItem } from "@/lib/sectionItemPurchase";
+import { isGetQuote, periodSuffix, planBuyPayload, sectionItemBuyPayload, type SectionItem } from "@/lib/sectionItemPurchase";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import type { FarmFlags } from "@/lib/agriculture";
 
@@ -707,7 +707,7 @@ export default function SectionRenderer({
             <div key={i} className="p-4 rounded-xl border border-border/40 bg-card text-center">
               <h3 className="text-sm font-semibold">{p.name}</h3>
               <p className="biz-text text-xl font-bold my-2" style={{ ...themeTextStyle(themeColor) }}>
-                {p.price}<span className="text-xs text-muted-foreground font-normal">{p.period}</span>
+                {p.price}<span className="text-xs text-muted-foreground font-normal">{periodSuffix(p.period)}</span>
               </p>
               {p.features && (
                 <ul className="text-xs text-muted-foreground space-y-1">

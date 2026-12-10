@@ -84,13 +84,24 @@ export function sectionItemBuyPayload(item: SectionItem, fallbackTitle = 'Item',
 }
 
 /**
+ * The text shown after a plan's price: "/month" joins directly
+ * ("3,000 ETB/month"); words get a space ("25,000 ETB per year"). Owners may
+ * type either, so every place that shows a plan uses this.
+ */
+export function periodSuffix(period: unknown): string {
+  const p = typeof period === 'string' ? period.trim() : '';
+  if (!p) return '';
+  return p.startsWith('/') ? p : ` ${p}`;
+}
+
+/**
  * A pricing plan or package (Professional Services audit F-004): the request
  * keeps the period the card shows ("3,000 ETB/month"), so the owner prices
  * the package the visitor saw.
  */
 export function planBuyPayload(plan: SectionItem & { period?: string }, flags: FarmFlags = ALL_FARM_FLAGS): BuyPayload | null {
   const buy = sectionItemBuyPayload(plan, 'Plan', flags);
-  const period = typeof plan.period === 'string' ? plan.period.trim() : '';
-  if (!buy?.listed_price || !period) return buy;
-  return { ...buy, listed_price: period.startsWith('/') ? `${buy.listed_price}${period}` : `${buy.listed_price} ${period}` };
+  const suffix = periodSuffix(plan.period);
+  if (!buy?.listed_price || !suffix) return buy;
+  return { ...buy, listed_price: `${buy.listed_price}${suffix}` };
 }

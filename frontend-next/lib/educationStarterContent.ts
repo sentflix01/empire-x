@@ -24,6 +24,7 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 type Line = { name: string; desc: string; price: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
@@ -167,6 +168,7 @@ const SHOP: Partial<Pack> = {
   premium: ['hero', 'offer', 'items', 'delivery', 'payment_info', 'faq', 'contact'],
   extra: () => ({
     offerTitle: 'Add this month’s offer', offerDesc: 'For example: a back-to-school pack.', offerBtn: 'See the offer',
+    deliveryTitle: 'Delivery', deliveryZones: [{ zone: 'Add an area', fee: 'Add the fee', time: 'Add the delivery days' }],
     ...faq('Questions', [['Do you deliver?', 'Add where you deliver and the fee.'], ['Do you sell to schools?', 'Add how schools can order in bulk.']]),
   }),
 };
@@ -238,7 +240,7 @@ const packages = (title: string, plans: Array<[string, string, string, string]>)
 });
 
 /** Sections and content the reference websites show, added over the sub and type packs. */
-const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Kindergarten': {
     premium: ['hero', 'services', 'school_application', 'booking', 'team', 'event_schedule', 'gallery', 'branches', 'faq', 'contact'],
     extra: () => ({ ...booking('Book a visit'), ...branchesOf('Our centres') }),
@@ -251,9 +253,9 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     premium: ['hero', 'classes', 'services', 'pricing', 'booking', 'branches', 'team', 'faq', 'contact'],
     extra: () => ({
       ...packages('Course packages', [
-        ['Self-study', '3,000 ETB', 'course', 'Practice tests, Study materials'],
-        ['Class course', '9,000 ETB', 'course', 'Eight weeks of classes, Practice tests, Study materials'],
-        ['One-to-one', '1,200 ETB', 'hour', 'Your own teacher, Times that suit you'],
+        ['Self-study', '3,000 ETB', '/course', 'Practice tests, Study materials'],
+        ['Class course', '9,000 ETB', '/course', 'Eight weeks of classes, Practice tests, Study materials'],
+        ['One-to-one', '1,200 ETB', '/hour', 'Your own teacher, Times that suit you'],
       ]),
       ...booking('Book a free level check'), ...branchesOf(),
     }),
@@ -262,9 +264,9 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     premium: ['hero', 'classes', 'services', 'pricing', 'offer', 'booking', 'branches', 'team', 'faq', 'contact'],
     extra: () => ({
       ...packages('Ways to learn', [
-        ['Group class', '3,500 ETB', 'eight weeks', 'Twice a week, Small groups'],
-        ['Private lessons', '800 ETB', 'hour', 'Your own teacher, Times that suit you'],
-        ['Online class', '3,000 ETB', 'eight weeks', 'Live with a teacher, Join from your phone'],
+        ['Group class', '3,500 ETB', 'for eight weeks', 'Twice a week, Small groups'],
+        ['Private lessons', '800 ETB', '/hour', 'Your own teacher, Times that suit you'],
+        ['Online class', '3,000 ETB', 'for eight weeks', 'Live with a teacher, Join from your phone'],
       ]),
       ...trialOffer('Try a class', 'Add how a learner joins one class before enrolling.', 'Try a class'), ...branchesOf(),
     }),
@@ -273,9 +275,9 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     premium: ['hero', 'services', 'pricing', 'classes', 'booking', 'certifications', 'gift_cards', 'branches', 'team', 'faq', 'contact'],
     extra: () => ({
       ...packages('Lesson packages', [
-        ['Single lesson', '450 ETB', 'lesson', '45 minutes with an instructor'],
-        ['Ten lessons', '4,200 ETB', 'package', 'Ten lessons, Book the times that suit you'],
-        ['Full licence course', '8,500 ETB', 'course', 'Theory classes, Driving lessons, Test preparation'],
+        ['Single lesson', '450 ETB', '/lesson', '45 minutes with an instructor'],
+        ['Ten lessons', '4,200 ETB', '', 'Ten lessons, Book the times that suit you'],
+        ['Full licence course', '8,500 ETB', '/course', 'Theory classes, Driving lessons, Test preparation'],
       ]),
       ...giftCards('Give driving lessons as a gift. Add how gift cards are bought and used.'), ...branchesOf('Where we teach'),
     }),
@@ -362,7 +364,7 @@ export function educationSample(templateName: string, premium: boolean, base: Re
   if (!sub) return null;
   const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
   const ref = REFERENCE_PACKS[typeKey];
-  const pack: Pack = { ...own, ...ref, extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
+  const pack: Pack = { ...own, ...ref, premium: mergePremium(own.premium, ref), extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
   const shop = pack.starter.includes('items');
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];

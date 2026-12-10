@@ -21,6 +21,7 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 type Line = { name: string; desc: string; price: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
@@ -155,7 +156,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
   'Tattoo Studio': {
     hero: { subtitle: 'Book a design consultation.', cta: 'Book a consultation' },
-    extra: () => ({ ...gallery('Our work'), ...team('Our artists', 'Add their style'), ...booking('Book a consultation', 'Book a consultation'), ...gifts(),
+    extra: () => ({ ...gallery('Our work'), ...beforeAfter(), ...team('Our artists', 'Add their style'), ...booking('Book a consultation', 'Book a consultation'), ...gifts(),
       ...faq('Before your visit', [['Is there an age limit?', 'Add your age rule.'], ['How do I care for a new tattoo?', 'Add your aftercare advice.']]) }),
   },
   'Body Sculpting': {
@@ -234,7 +235,7 @@ const salons = (title = 'Our salons') => ({
 });
 const memberships = (plans: Array<[string, string, string]>) => ({
   pricingTitle: 'Memberships',
-  plans: plans.map(([name, price, features]) => ({ name, price, period: 'month', features })),
+  plans: plans.map(([name, price, features]) => ({ name, price, period: '/month', features })),
 });
 type ShopItem = { name: string; desc: string; price: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
 const shop = (title: string, items: ShopItem[]) => ({ itemsTitle: title, items });
@@ -253,7 +254,7 @@ const BODY = SUB_PACKS['body-wellness'].premium;
 const STYLE = SUB_PACKS['style-training'].premium;
 
 /** Sections and content the reference websites show, added over the sub and type packs. */
-const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Hair Salon': {
     premium: insertAfter(HAIR, 'gift_cards', ['items', 'branches']),
     extra: () => ({ ...salons(), ...shop('Hair care to take home', HOME_CARE('Shampoo and treatments')) }),
@@ -326,8 +327,8 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     extra: () => ({
       pricingTitle: 'Programmes',
       plans: [
-        { name: 'Coaching', price: 'Add the price', period: 'month', features: 'Weekly check-in, Meal plan' },
-        { name: 'Coaching and group', price: 'Add the price', period: 'month', features: 'Weekly check-in, Meal plan, Group sessions' },
+        { name: 'Coaching', price: 'Add the price', period: '/month', features: 'Weekly check-in, Meal plan' },
+        { name: 'Coaching and group', price: 'Add the price', period: '/month', features: 'Weekly check-in, Meal plan, Group sessions' },
       ],
     }),
   },
@@ -336,8 +337,8 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     extra: () => ({
       pricingTitle: 'Subscribe',
       plans: [
-        { name: 'Monthly box', price: '1,200 ETB', period: 'month', features: 'Add how many products, Cancel any time' },
-        { name: 'Three months', price: '3,300 ETB', period: 'three months', features: 'Add how many products, Paid up front' },
+        { name: 'Monthly box', price: '1,200 ETB', period: '/month', features: 'Add how many products, Cancel any time' },
+        { name: 'Three months', price: '3,300 ETB', period: 'for three months', features: 'Add how many products, Paid up front' },
       ],
     }),
   },
@@ -364,8 +365,8 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     extra: () => ({
       pricingTitle: 'Packages',
       plans: [
-        { name: 'One look', price: 'Add the price', period: 'session', features: 'One consultation, Shopping list' },
-        { name: 'Full wardrobe', price: 'Add the price', period: 'package', features: 'Wardrobe edit, Two shopping trips' },
+        { name: 'One look', price: 'Add the price', period: '/session', features: 'One consultation, Shopping list' },
+        { name: 'Full wardrobe', price: 'Add the price', period: '', features: 'Wardrobe edit, Two shopping trips' },
       ],
     }),
   },
@@ -381,7 +382,7 @@ export function beautySample(templateName: string, premium: boolean, base: Recor
   if (!sub) return null;
   const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
   const ref = REFERENCE_PACKS[typeKey];
-  const pack: Pack = { ...own, ...ref, extra: () => ({ ...own.extra(), ...(ref?.extra ? ref.extra() : {}) }) };
+  const pack: Pack = { ...own, ...ref, premium: mergePremium(own.premium, ref), extra: () => ({ ...own.extra(), ...(ref?.extra ? ref.extra() : {}) }) };
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];
   const lines = TYPE_LINES[typeKey].map((l) => ({ ...l }));
