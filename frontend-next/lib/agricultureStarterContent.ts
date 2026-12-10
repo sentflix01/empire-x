@@ -314,6 +314,84 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
 };
 
+/** What the reference websites add (note/2026-12-10-reference-sites-review/comparison/08-agriculture-farming.md). */
+const places = (title: string, services: string) => ({
+  branchesTitle: title,
+  branches: [{ name: 'Add the shop, market or depot', address: 'Add the address', hours: 'Add the days and hours', phone: '', services }],
+});
+const WHERE_TO_BUY = places('Where to buy', 'Add what is sold here');
+const PRODUCER_PREMIUM = ['hero', 'items', 'about', 'gallery', 'delivery', 'branches', 'faq', 'map', 'contact'];
+const farmVisit = booking('Book a farm visit', 'Choose a day to visit the farm. Add what a visit includes and how long it lasts.');
+
+/** Sections and content the reference websites show, added over the sub and type packs. */
+const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+  'Farm Producer': { premium: PRODUCER_PREMIUM, extra: () => WHERE_TO_BUY },
+  'Vegetable Farm': { premium: PRODUCER_PREMIUM, extra: () => WHERE_TO_BUY },
+  'Poultry Farm': { premium: [...PRODUCER_PREMIUM.slice(0, -2), 'booking', 'map', 'contact'], extra: () => ({ ...WHERE_TO_BUY, ...farmVisit }) },
+  'Fruit Orchard': {
+    premium: ['hero', 'items', 'about', 'gallery', 'delivery', 'gift_cards', 'branches', 'faq', 'map', 'contact'],
+    extra: () => ({ ...WHERE_TO_BUY, giftTitle: 'Fruit as a gift', giftDesc: 'Send a fruit box or a gift card. Add how gift orders are delivered.' }),
+  },
+  'Teff Farming': { premium: PRODUCER_PREMIUM, extra: () => WHERE_TO_BUY },
+  'Cereal Farming': { premium: PRODUCER_PREMIUM, extra: () => WHERE_TO_BUY },
+  'Coffee Farm': {
+    premium: ['hero', 'items', 'quote_request', 'certifications', 'gallery', 'booking', 'faq', 'map', 'contact'],
+    extra: () => farmVisit,
+  },
+  'Cattle Ranch': {
+    premium: ['hero', 'animals', 'items', 'services', 'gallery', 'certifications', 'booking', 'faq', 'map', 'contact'],
+    extra: () => farmVisit,
+  },
+  'Veterinary Services': {
+    premium: ['hero', 'booking', 'services', 'team', 'certifications', 'branches', 'faq', 'map', 'contact'],
+    extra: () => ({
+      teamTitle: 'Our vets', members: [{ name: 'Add a name', role: 'Add their role and licence', bio: 'Add the animals they work with.' }],
+      ...places('Our practices', 'Add the animals seen here and the emergency number'),
+    }),
+  },
+  'Agri Supplies': {
+    premium: ['hero', 'items', 'certifications', 'delivery', 'gift_cards', 'branches', 'faq', 'map', 'contact'],
+    extra: () => ({ ...places('Our stores', 'Add what each store stocks'), giftTitle: 'Gift cards', giftDesc: 'Add how gift cards are bought and used.' }),
+  },
+  'Farm Machinery': {
+    premium: ['hero', 'rentals', 'services', 'quote_request', 'gallery', 'branches', 'faq', 'map', 'contact'],
+    extra: () => places('Our dealers and workshops', 'Add sales, hire, spare parts or repairs'),
+  },
+  'Feed Mill': {
+    premium: ['hero', 'items', 'certifications', 'delivery', 'branches', 'faq', 'map', 'contact'],
+    extra: () => places('Where to buy', 'Add the agents and shops that stock your feed'),
+  },
+  'Cooperative': {
+    premium: ['hero', 'items', 'quote_request', 'certifications', 'gallery', 'branches', 'faq', 'map', 'contact'],
+    extra: () => places('Where to buy', 'Add the shops, markets or member stores'),
+  },
+  'Soil Testing': {
+    premium: ['hero', 'booking', 'services', 'process', 'certifications', 'faq', 'map', 'contact'],
+    extra: () => ({
+      processTitle: 'How to send a sample',
+      processSteps: [
+        { title: 'Take the sample', desc: 'Add how deep and from how many spots in the field.' },
+        { title: 'Bring or send it', desc: 'Add where samples are dropped off, or book a sampling visit.' },
+        { title: 'Get your report', desc: 'Add how long the results take and how you send them.' },
+      ],
+    }),
+  },
+  'Farm Software': {
+    premium: ['hero', 'services', 'pricing', 'booking', 'about', 'faq', 'contact'],
+    extra: () => ({
+      pricingTitle: 'Plans',
+      plans: [
+        { name: 'Small farm', price: '500 ETB', period: 'month', features: 'One farm, Records and reminders' },
+        { name: 'Cooperative', price: 'Get Quote', period: '', features: 'Many farms, Member records, Training' },
+      ],
+    }),
+  },
+  'Extension Services': {
+    premium: ['hero', 'services', 'event_schedule', 'booking', 'about', 'certifications', 'faq', 'map', 'contact'],
+    extra: () => ({ eventsTitle: 'Field days and trainings', events: [{ title: 'Add a field day or training', date: 'Add the date and place', price: 'Add the price, or Free', seats: '' }] }),
+  },
+};
+
 const TITLE_CASE = (v: string) => v.replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
 const SUBCATEGORY_OF: Record<string, string> = Object.fromEntries(
@@ -348,7 +426,9 @@ export function agricultureSample(templateName: string, premium: boolean, base: 
   if (!typeKey) return null;
   const sub = SUB_PACKS[SUBCATEGORY_OF[typeKey] ?? ''];
   if (!sub) return null;
-  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const ref = REFERENCE_PACKS[typeKey];
+  const pack: Pack = { ...own, ...ref, extra: (t) => ({ ...own.extra(t), ...(ref?.extra ? ref.extra(t) : {}) }) };
   const lines = LINES[typeKey];
   const products = lines.filter((l) => !l.service);
   const services = lines.filter((l) => l.service);

@@ -40,4 +40,5 @@ owner may replace blocked links with sites that open.
 | Transport & Logistics | `comparison/05-transport-logistics.md` | done (branches, plans, gift cards, fuel prices, container choices) |
 | Education & Training | `comparison/06-education.md` | done (centres, trial classes, visits, packages, gift cards, information requests) |
 | Professional Services | `comparison/07-professional-services.md` | done (offices, published prices) |
-| The other three | to do | — |
+| Agriculture & Farming | `comparison/08-agriculture-farming.md` | done (where to buy, farm visits, stores and dealers, gift cards, plans) |
+| The other two | to do | — |

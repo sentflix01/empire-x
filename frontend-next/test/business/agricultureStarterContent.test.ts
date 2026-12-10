@@ -142,3 +142,32 @@ describe('Agriculture & Farming starter content', () => {
     expect(guideBySlug('agriculture')?.title).toBeTruthy();
   });
 });
+
+describe('Agriculture: what the reference websites do (comparison/08-agriculture-farming.md)', () => {
+  const prem = (t: string) => sample(t, 'premium');
+  it('producers say where to buy; stores, vets and dealers list their places', () => {
+    for (const t of ['Farm Producer', 'Vegetable Farm', 'Poultry Farm', 'Fruit Orchard', 'Teff Farming', 'Cereal Farming', 'Veterinary Services', 'Agri Supplies', 'Farm Machinery']) {
+      expect(prem(t).activeSections).toContain('branches');
+      expect((prem(t).formData.branches as unknown[]).length).toBeGreaterThan(0);
+    }
+    expect(prem('Vegetable Farm').formData.branchesTitle).toBe('Where to buy');
+  });
+  it('farms that take visitors offer a farm visit', () => {
+    for (const t of ['Coffee Farm', 'Cattle Ranch', 'Poultry Farm']) {
+      expect(prem(t).activeSections).toContain('booking');
+      expect(prem(t).formData.bookingTitle).toBe('Book a farm visit');
+    }
+  });
+  it('gift cards for fruit boxes and farm stores; vets show their team', () => {
+    expect(prem('Fruit Orchard').activeSections).toContain('gift_cards');
+    expect(prem('Agri Supplies').activeSections).toContain('gift_cards');
+    expect(prem('Veterinary Services').activeSections).toContain('team');
+    expect(prem('Veterinary Services').formData.bookingTitle).toBe('Book a farm visit');
+  });
+  it('feed mills and cooperatives say where to buy; labs explain samples; software shows plans; extension lists field days', () => {
+    for (const t of ['Feed Mill', 'Cooperative']) expect(prem(t).formData.branchesTitle).toBe('Where to buy');
+    expect(prem('Soil Testing').activeSections).toContain('process');
+    expect(prem('Farm Software').activeSections).toContain('pricing');
+    expect(prem('Extension Services').activeSections).toContain('event_schedule');
+  });
+});

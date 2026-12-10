@@ -414,6 +414,13 @@ Companies Made Simple, Boundless), online notarisation by video (Proof, NotaryCa
 Bucknall), instant quotes by word count (Gengo), print ordering with file upload (PrintingForLess), an online
 mailbox (Anytime Mailbox) and exhibitor ordering (Freeman).
 
+### Agriculture & Farming, from the reference websites (review 2026-12-10)
+
+Builder A now has "Where to buy", stores, practices and dealers, farm visits, gift cards, software plans, sample
+instructions and field days. Left for B: coffee auctions (Gesha Village, Hacienda La Esmeralda), crop variety
+comparison (East-West Seed), farm data apps (Climate FieldView, Agrivi), dealer, customer and certification portals
+(Purina, ADM, CCOF) and donations (Brooke, One Acre Fund).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

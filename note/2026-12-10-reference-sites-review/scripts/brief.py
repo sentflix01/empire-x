@@ -75,7 +75,7 @@ for cat, types in by_cat.items():
         row['ours'] = {'free': fr.get('activeSections', []), 'premium': pr.get('activeSections', [])}
         summary.append(row)
     slug = re.sub(r'[^a-z]+', '-', cat.lower()).strip('-')
-    open(os.path.join(out_dir, f'{slug}.md'), 'w').write('\n'.join(lines))
+    open(os.path.join(out_dir, f'{slug}.md'), 'w', errors='replace').write('\n'.join(lines))
 json.dump(summary, open(os.path.join(out_dir, 'summary.json'), 'w'), indent=1)
 st = collections.Counter(s['state'].split(':')[0].split(' (')[0] for r in summary for s in r['sites'])
 print(dict(st), 'types', len(summary))
