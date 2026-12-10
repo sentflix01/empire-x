@@ -203,6 +203,55 @@ export function hasHospitalityStarter(templateName: string): boolean {
 }
 
 /** Keys of the shared sample that hold invented claims or generic shop wording; never carried into these samples. */
+/** What the reference websites add (note/2026-12-10-reference-sites-review/comparison/09-hospitality-tourism.md). */
+const places = (title: string, services: string) => ({
+  branchesTitle: title,
+  branches: [{ name: 'Add the place name', address: 'Add the address', hours: 'Add the opening hours', phone: '', services }],
+});
+const offer = (title: string, desc: string, btn: string) => ({ offerTitle: title, offerDesc: desc, offerBtn: btn });
+const giftCards = (desc: string) => ({ giftTitle: 'Gift vouchers', giftDesc: desc });
+const STAY_OFFER = offer('Special offers', 'Add a stay offer, for example: stay three nights, pay for two (add the dates it applies).', 'See the offer');
+const STAY_GIFT = giftCards('Give a night away. Add how gift vouchers are bought and used.');
+const meetings = { eventTitle: 'Meetings, weddings and groups', eventDesc: 'Tell us the date, the kind of event and how many guests.' };
+const stay = (more: string[]) => ['hero', 'rooms', 'offer', 'gallery', 'features', ...more, 'map', 'faq', 'contact'];
+
+/** Sections and content the reference websites show, added over the sub and type packs. */
+const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+  'Hotel & Guesthouse': {
+    premium: stay(['event_request', 'gift_cards', 'branches']),
+    extra: () => ({ ...STAY_OFFER, ...STAY_GIFT, ...meetings, ...places('Our hotels', 'Add the rooms and services at this hotel') }),
+  },
+  'Resort & Spa': {
+    premium: stay(['event_request', 'gift_cards', 'branches']),
+    extra: () => ({ ...STAY_OFFER, ...STAY_GIFT, ...meetings, ...places('Our resorts', 'Add the rooms, spa and activities here') }),
+  },
+  'Eco-Lodge': { premium: stay([]), extra: () => offer('Packages', 'Add a package, for example: three nights with meals and guided walks.', 'See packages') },
+  'Bed & Breakfast': { premium: stay(['gift_cards']), extra: () => ({ ...STAY_OFFER, ...STAY_GIFT }) },
+  'Hostel': {
+    premium: stay(['event_request', 'branches']),
+    extra: () => ({ ...STAY_OFFER, eventTitle: 'Group bookings', eventDesc: 'Travelling as a group? Tell us the dates and how many people.', ...places('Our hostels', 'Add the rooms and beds at this hostel') }),
+  },
+  'Campground': { premium: stay(['branches']), extra: () => ({ ...STAY_OFFER, ...places('Our campgrounds', 'Add the pitches, cabins and facilities here') }) },
+  'Safari Lodge': {
+    premium: stay(['gift_cards', 'branches']),
+    extra: () => ({ ...STAY_OFFER, ...giftCards('Give a safari as a gift. Add how travel vouchers are bought and used.'), ...places('Our lodges and camps', 'Add the rooms and activities at this lodge') }),
+  },
+  'Wedding Venue': {
+    premium: ['hero', 'services', 'pricing', 'event_request', 'booking', 'gallery', 'map', 'faq', 'contact'],
+    extra: () => ({
+      pricingTitle: 'Pricing and packages', plans: [
+        { name: 'Weekday wedding', price: 'Get Quote', period: '', features: 'Garden and hall, Tables and chairs' },
+        { name: 'Weekend wedding', price: 'Get Quote', period: '', features: 'Garden and hall, Decoration and lighting, Coordinator on the day' },
+      ],
+      bookingTitle: 'Book a tour of the venue', bookingDesc: 'Choose a day and time to come and see the venue.', bookingBtn: 'Book a tour',
+    }),
+  },
+  'Hotel Restaurant': {
+    premium: ['hero', 'menu', 'booking', 'gallery', 'hours', 'gift_cards', 'branches', 'map', 'contact'],
+    extra: () => ({ ...giftCards('Give a meal as a gift. Add how gift vouchers are bought and used.'), ...places('Our restaurants', 'Add the opening hours and menu here') }),
+  },
+};
+
 const DROP = ['stats', 'statsTitle', 'plans', 'pricingTitle', 'features', 'featTitle', 'faqs', 'faqTitle', 'items', 'itemsTitle',
   'ctaTitle', 'ctaDesc', 'ctaBtn', 'services', 'servTitle', 'cta'];
 
@@ -215,7 +264,9 @@ export function hospitalitySample(templateName: string, premium: boolean, base: 
   // A multi-day tour in Adventure, or a day trip in Guided tours, works like the other subcategory.
   if (MULTI_DAY.has(typeKey)) sub = SUB_PACKS['guided-cultural-tours'];
   else if (DAY_TRIPS.has(typeKey)) sub = { ...SUB_PACKS['adventure-outdoor'], hero: { subtitle: 'Choose a day and a start time, and book your places.', cta: 'Book a tour' } };
-  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const ref = REFERENCE_PACKS[typeKey];
+  const pack: Pack = { ...own, ...ref, extra: () => ({ ...own.extra(), ...(ref?.extra ? ref.extra() : {}) }) };
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];
   const lines = LINES[typeKey].map((l) => ({ ...l }));

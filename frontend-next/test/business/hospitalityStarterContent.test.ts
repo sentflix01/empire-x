@@ -88,3 +88,23 @@ describe('Hospitality & Tourism starter content', () => {
     expect(SCHEMA_TYPE_FOR[type]).toBe(schema);
   });
 });
+
+describe('Hospitality: what the reference websites do (comparison/09-hospitality-tourism.md)', () => {
+  const prem = (t: string) => sample(t, 'premium');
+  it('stays show offers; chains list their places', () => {
+    for (const t of ['Hotel & Guesthouse', 'Resort & Spa', 'Eco-Lodge', 'Bed & Breakfast', 'Hostel', 'Campground', 'Safari Lodge']) expect(prem(t).activeSections).toContain('offer');
+    for (const t of ['Hotel & Guesthouse', 'Resort & Spa', 'Hostel', 'Campground', 'Safari Lodge', 'Hotel Restaurant']) {
+      expect(prem(t).activeSections).toContain('branches');
+      expect((prem(t).formData.branches as unknown[]).length).toBeGreaterThan(0);
+    }
+  });
+  it('gift vouchers, meetings and group requests where the sites offer them', () => {
+    for (const t of ['Hotel & Guesthouse', 'Resort & Spa', 'Bed & Breakfast', 'Safari Lodge', 'Hotel Restaurant']) expect(prem(t).activeSections).toContain('gift_cards');
+    expect(prem('Hotel & Guesthouse').activeSections).toContain('event_request');
+    expect(prem('Hostel').formData.eventTitle).toBe('Group bookings');
+  });
+  it('a wedding venue shows packages and books a tour, and keeps "Check a date"', () => {
+    expect(prem('Wedding Venue').activeSections).toEqual(expect.arrayContaining(['pricing', 'booking', 'event_request']));
+    expect(prem('Wedding Venue').formData.eventTitle).toBe('Check a date');
+  });
+});
