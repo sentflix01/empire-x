@@ -366,6 +366,18 @@ per-type starters; these stay for B:
 - **Open questions:** who answers for stock shown by an app that is wrong; whether recurring billing is allowed
   for each payment provider used in Ethiopia.
 
+### Health & Medical, from the reference websites (review 2026-12-10)
+
+Builder A now has insurance lists, branches, products for opticians, dermatology, sleep and herbal shops, and
+own starters for lab suppliers, medical waste, spas and nutrition coaching. Seen on the reference sites and left for B:
+- **Patient portals, results and medical records requests** (Quest, Labcorp, CHOP, Upperline): health data under
+  PDPP 1321/2024; an app holds it, the platform never shows results in a no-code form.
+- **Insurance eligibility checks and cost estimates** (Talkspace, Expressable, Quest): need insurer connections.
+- **Symptom checkers, quizzes and calculators** (CHOP, Noom, Precision Nutrition).
+- **Clinical trial search** (MD Anderson, MSK) and **publication libraries** (EPHI, Africa CDC).
+- **Donations** (hospitals, blood services): the platform holds no money.
+- **Lab supplier business accounts** with quick order by catalogue number (Fisher, Thomas).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

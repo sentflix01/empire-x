@@ -34,4 +34,5 @@ owner may replace blocked links with sites that open.
 | Category | Comparison | A fixes |
 |---|---|---|
 | Business & Commerce | `comparison/01-business-commerce.md` | done (photos, choices, branches, metre, 30 starters) |
-| The other nine | to do | — |
+| Health & Medical | `comparison/02-health-medical.md` | done (insurance, branches, offers, 9 own starters) |
+| The other eight | to do | — |

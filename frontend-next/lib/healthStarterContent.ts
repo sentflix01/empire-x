@@ -62,6 +62,10 @@ const booking = (title: string, btn = 'Book a time') => ({
   bookingBtn: btn,
 });
 const licence = (title = 'Licence') => ({ certsTitle: title, certs: [{ name: 'Add your licence', issuer: 'Add who issued it', year: 'Add the year' }] });
+/** "Insurance we accept" in the Brands section: nearly every reference clinic shows it (reference-sites review, Dec 2026). */
+const insurance = (title = 'Insurance and payment') => ({ brandsTitle: title, brands: [{ name: 'Add an insurer or company scheme', note: 'Add what it covers' }, { name: 'Self-pay', note: 'Add how patients pay without insurance' }] });
+const branches = (title = 'Our branches') => ({ branchesTitle: title, branches: [{ name: 'Add a branch name', address: 'Add the address or a landmark', hours: 'Add the opening hours', phone: '', services: '' }] });
+const quote = (title: string, desc: string, services = '') => ({ quoteTitle: title, quoteDesc: desc, quoteServices: services });
 const team = (title: string, role: string) => ({ teamTitle: title, members: [{ name: 'Add a name', role, bio: 'Add their training and languages' }] });
 
 interface Pack {
@@ -77,8 +81,9 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Book a visit with our team.', cta: 'Book a visit' },
     servTitle: 'Services and prices',
     starter: ['hero', 'services', 'team', 'hours', 'contact'],
-    premium: ['hero', 'services', 'booking', 'team', 'certifications', 'hours', 'faq', 'map', 'contact'],
+    premium: ['hero', 'services', 'booking', 'team', 'brands', 'branches', 'certifications', 'hours', 'faq', 'contact'],
     extra: () => ({
+      ...insurance(), ...branches(),
       ...team('Our doctors', 'Add their specialty'),
       ...licence(),
       ...booking('Book an appointment'),
@@ -91,8 +96,9 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Book a session with our therapists.', cta: 'Book a session' },
     servTitle: 'Sessions and prices',
     starter: ['hero', 'services', 'team', 'hours', 'contact'],
-    premium: ['hero', 'services', 'booking', 'process', 'team', 'certifications', 'faq', 'hours', 'contact'],
+    premium: ['hero', 'services', 'booking', 'process', 'team', 'brands', 'branches', 'certifications', 'faq', 'hours', 'contact'],
     extra: () => ({
+      ...insurance(), ...branches(),
       ...team('Our therapists', 'Add their profession'),
       ...licence('Licences'),
       ...booking('Book a session', 'Book a session'),
@@ -106,7 +112,7 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Join us. See the plans and book a session.', cta: 'See the plans' },
     servTitle: 'Sessions',
     starter: ['hero', 'pricing', 'services', 'hours', 'contact'],
-    premium: ['hero', 'offer', 'pricing', 'event_schedule', 'services', 'booking', 'team', 'hours', 'contact'],
+    premium: ['hero', 'offer', 'pricing', 'event_schedule', 'services', 'booking', 'team', 'branches', 'hours', 'contact'],
     extra: () => ({
       pricingTitle: 'Membership',
       plans: [
@@ -119,6 +125,7 @@ const SUB_PACKS: Record<string, Pack> = {
       events: [{ title: 'Add a class', date: 'Add the day and time', price: 'Add the price or "Included"' }],
       ...booking('Book a session', 'Book a session'),
       ...team('Our coaches', 'Add their speciality'),
+      ...branches(),
       hoursTitle: 'Opening hours',
     }),
   },
@@ -126,8 +133,9 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'See our tests and prices, then book a time.', cta: 'See tests and prices' },
     servTitle: 'Tests and prices',
     starter: ['hero', 'services', 'certifications', 'hours', 'contact'],
-    premium: ['hero', 'services', 'booking', 'certifications', 'faq', 'hours', 'map', 'contact'],
+    premium: ['hero', 'services', 'booking', 'brands', 'branches', 'certifications', 'faq', 'hours', 'contact'],
     extra: () => ({
+      ...insurance(), ...branches('Our collection points'),
       ...licence('Licence and accreditation'),
       ...booking('Book a test or home collection'),
       ...faq('Before your test', [['Do I need to fast?', 'Add which tests need fasting and for how long.'], ['How do I get my results?', 'Add how and when patients receive results.']]),
@@ -216,6 +224,185 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
 };
 
+
+/**
+ * Types whose two reference websites (note/2026-12-10-reference-sites-review,
+ * comparison/02-health-medical.md) work differently from their subcategory.
+ */
+const REFERENCE_PACKS: Record<string, Partial<Pack> & { own?: boolean }> = {
+  'Dental Clinic': {
+    premium: ['hero', 'offer', 'services', 'booking', 'team', 'brands', 'branches', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['clinics-specialists'].extra(),
+      offerTitle: 'Add an offer for new patients, if you have one', offerBtn: 'Book a visit',
+      ...faq('Before your visit', [['Do you see emergencies?', 'Add whether you see toothache and broken teeth the same day, and the number to call.'], ['What should I bring?', 'Add what patients should bring, for example earlier X-rays.'], ['How can I pay?', 'Add how patients pay and whether you accept insurance.']]),
+    }),
+  },
+  'Eye Care & Optical': {
+    hero: { subtitle: 'Book an eye test and choose your glasses or contact lenses.', cta: 'Book an eye test' },
+    starter: ['hero', 'services', 'items', 'hours', 'contact'],
+    premium: ['hero', 'services', 'booking', 'items', 'brands', 'branches', 'certifications', 'faq', 'hours', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['clinics-specialists'].extra(),
+      ...booking('Book an eye test', 'Book an eye test'),
+      itemsTitle: 'Glasses and lenses',
+      items: [{ name: 'Add a frame', desc: 'Add the brand and the material', price: 'Add the price', optionsLabel: 'Colour', options: 'Add the colours, separated by commas' }, { name: 'Contact lenses', desc: 'Add the type, for example monthly', price: 'Add the price' }],
+      brandsTitle: 'Frame brands and insurance', brands: [{ name: 'Add a frame brand' }, { name: 'Add an insurer or company scheme', note: 'Add what it covers' }],
+      ...faq('Glasses', [['Do I need a prescription?', 'Add whether you test eyes here or accept a prescription from elsewhere.'], ['How long do new glasses take?', 'Add your usual time once lenses are ordered.']]),
+    }),
+  },
+  'Maternity Clinic': {
+    premium: ['hero', 'services', 'booking', 'team', 'video', 'gallery', 'brands', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['clinics-specialists'].extra(),
+      vidTitle: 'Take a tour', vidUrl: '', vidDesc: 'Add a short video of your rooms and labour ward.',
+      galleryTitle: 'Our rooms', galleryImages: [],
+      ...faq('Having your baby with us', [['Do you offer birth packages?', 'Add your packages and what each includes, with prices.'], ['Can my partner stay?', 'Add your visiting and overnight rules.']]),
+    }),
+  },
+  'Dermatology': {
+    premium: ['hero', 'services', 'booking', 'team', 'items', 'brands', 'branches', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['clinics-specialists'].extra(),
+      itemsTitle: 'Skin care we sell', items: [{ name: 'Add a product', desc: 'Add who it is for', price: 'Add the price' }],
+    }),
+  },
+  'Fertility Clinic': {
+    premium: ['hero', 'services', 'booking', 'quote_request', 'team', 'brands', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['clinics-specialists'].extra(),
+      ...quote('Ask for a call back', 'Tell us when to call you. Leave medical details out of this form; we talk about them on the call.'),
+      ...faq('Before you start', [['How much does treatment cost?', 'Add your prices and any payment plans.'], ['Do I need a referral?', 'Add whether patients need a referral.']]),
+    }),
+  },
+  'Sleep Clinic': {
+    premium: ['hero', 'services', 'booking', 'items', 'team', 'brands', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['clinics-specialists'].extra(),
+      itemsTitle: 'Sleep equipment', items: [{ name: 'Add a device or mask', desc: 'Add the model; say if a prescription is needed', price: 'Add the price' }],
+      ...faq('Sleep tests', [['Can I do the test at home?', 'Add whether you lend a home sleep test and how it works.'], ['Do I need a referral?', 'Add whether patients need a referral.']]),
+    }),
+  },
+  'Chiropractic': {
+    starter: ['hero', 'services', 'pricing', 'hours', 'contact'],
+    premium: ['hero', 'offer', 'services', 'pricing', 'booking', 'team', 'branches', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['therapy-mental-health'].extra(),
+      offerTitle: 'Add an offer for a first visit, if you have one', offerBtn: 'Book a session',
+      pricingTitle: 'Care plans', plans: [{ name: 'Add a plan', price: 'Add the price', period: '/month', features: 'Add the visits included' }],
+    }),
+  },
+  'Occupational Therapy': {
+    premium: ['hero', 'offer', 'services', 'booking', 'process', 'team', 'brands', 'branches', 'certifications', 'faq', 'contact'],
+    extra: () => ({ ...SUB_PACKS['therapy-mental-health'].extra(), offerTitle: 'Add a free first assessment, if you offer one', offerBtn: 'Book a session' }),
+  },
+  'Spa & Wellness': {
+    hero: { subtitle: 'Book a treatment or a visit. Gift cards available.', cta: 'Book now' },
+    starter: ['hero', 'services', 'pricing', 'hours', 'contact'],
+    premium: ['hero', 'offer', 'services', 'pricing', 'booking', 'gift_cards', 'gallery', 'branches', 'hours', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['fitness-wellness'].extra(),
+      pricingTitle: 'Memberships and passes', plans: [{ name: 'Day pass', price: 'Add your price', period: '', features: 'Add what is included' }, { name: 'Monthly membership', price: 'Add your price', period: '/month', features: 'Add what is included' }],
+      ...booking('Book a treatment', 'Book now'),
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
+      galleryTitle: 'Our spa', galleryImages: [],
+    }),
+  },
+  'Gym & Fitness': {
+    premium: ['hero', 'offer', 'pricing', 'event_schedule', 'services', 'booking', 'team', 'gift_cards', 'branches', 'hours', 'contact'],
+    extra: () => ({ ...SUB_PACKS['fitness-wellness'].extra(), ...booking('Book a visit or a session', 'Book a visit'), giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.' }),
+  },
+  'Nutrition Coaching': {
+    hero: { subtitle: 'Coaching for how you eat, in person or online.', cta: 'See the programmes' },
+    starter: ['hero', 'pricing', 'services', 'faq', 'contact'],
+    premium: ['hero', 'pricing', 'services', 'process', 'booking', 'team', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['fitness-wellness'].extra(),
+      pricingTitle: 'Programmes', plans: [{ name: 'Add a programme', price: 'Add your price', period: '', features: 'Add the length and what is included' }],
+      processTitle: 'How coaching works', processSteps: [{ title: 'Book a first call', desc: 'Tell us your goal.' }, { title: 'Get your plan', desc: 'Add what the plan includes.' }, { title: 'Check in', desc: 'Add how often you meet, in person or online.' }],
+      ...booking('Book a first call', 'Book a call'),
+      ...faq('Coaching', [['Do you coach online?', 'Add whether you meet online, in person or both.'], ['Do you treat medical conditions?', 'Add what you do and when you refer to a doctor.']]),
+    }),
+  },
+  'Herbal Medicine': {
+    own: true, // a different kind of business: none of the subcategory's sample
+    hero: { subtitle: 'Herbs, teas and natural products. Ask us before you buy.', cta: 'See our products' },
+    servTitle: 'Consultations',
+    starter: ['hero', 'items', 'services', 'faq', 'contact'],
+    premium: ['hero', 'offer', 'items', 'services', 'booking', 'certifications', 'branches', 'faq', 'contact'],
+    extra: () => ({
+      itemsTitle: 'Our products',
+      items: [{ name: 'Add a tea or herb', desc: 'Add what is in it and how to use it', price: 'Add the price', optionsLabel: 'Size', options: 'Add the sizes, for example 50 g, 100 g' }],
+      offerTitle: 'Add this week’s offer', offerBtn: 'See our products',
+      ...booking('Book a consultation'),
+      ...licence('Licence'),
+      ...branches('Our shops'),
+      ...faq('Before you buy', [['Is it safe with my medicines?', 'Ask your doctor or pharmacist before use, and tell us what you take.'], ['Where do your herbs come from?', 'Add where you buy or grow them.']]),
+    }),
+  },
+  'Lab Supplies': {
+    own: true, // a different kind of business: none of the subcategory's sample
+    hero: { subtitle: 'Laboratory equipment, consumables and reagents. Ask for a price.', cta: 'Ask for a price' },
+    servTitle: 'Services',
+    starter: ['hero', 'items', 'quote_request', 'certifications', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'brands', 'services', 'delivery', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      itemsTitle: 'Our range',
+      items: [{ name: 'Add a product', desc: 'Add the catalogue number and pack size', price: 'Get Quote' }],
+      ...quote('Ask for a price', 'Send your list with catalogue numbers and quantities; we reply with prices and delivery.'),
+      brandsTitle: 'Brands we supply', brands: [{ name: 'Add a brand' }],
+      ...licence('Licence to import and sell'),
+      deliveryTitle: 'Delivery', deliveryZones: [{ zone: 'Add an area', fee: 'Add your fee', time: 'Add how long it takes' }],
+      ...faq('Ordering', [['Do you install and service equipment?', 'Add what you install and service.'], ['Can institutions order on account?', 'Add how hospitals and universities order.']]),
+    }),
+  },
+  'Medical Waste': {
+    own: true, // a different kind of business: none of the subcategory's sample
+    hero: { subtitle: 'Collection and safe disposal of medical waste. Ask for a quote.', cta: 'Get a quote' },
+    starter: ['hero', 'services', 'quote_request', 'certifications', 'contact'],
+    premium: ['hero', 'services', 'quote_request', 'process', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...quote('Get a quote', 'Tell us your facility, the types of waste and how often you need a collection.', 'Sharps, Infectious waste, Pharmaceutical waste'),
+      processTitle: 'How it works', processSteps: [{ title: 'Ask for a quote', desc: 'Tell us your facility and waste.' }, { title: 'Set the collections', desc: 'Add how often you collect.' }, { title: 'Get the records', desc: 'Add the papers you give after each collection.' }],
+      ...licence('Licences and permits'),
+      ...faq('Questions', [['Which areas do you serve?', 'Add your service areas.'], ['Do you supply containers?', 'Add what containers you supply.']]),
+    }),
+  },
+  'Home Healthcare': {
+    starter: ['hero', 'services', 'quote_request', 'certifications', 'contact'],
+    premium: ['hero', 'services', 'quote_request', 'booking', 'team', 'certifications', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['care-support'].extra(),
+      ...quote('Ask about care at home', 'Tell us the area and the kind of care needed; we call you to talk it through. Leave medical details out of this form.', 'Companion care, Personal care, Nursing visits, Live-in care'),
+    }),
+  },
+  'Veterinary Clinic': {
+    premium: ['hero', 'services', 'pricing', 'booking', 'team', 'branches', 'certifications', 'faq', 'hours', 'contact'],
+    extra: () => ({
+      ...licence(),
+      ...booking('Book a visit'),
+      ...team('Our vets', 'Add their role'),
+      pricingTitle: 'Health plans', plans: [{ name: 'Add a plan', price: 'Add the price', period: '/year', features: 'Add the vaccines and checks included' }],
+      ...branches(),
+      ...faq('Questions', [['Do you see emergencies?', 'Add your emergency hours and number.'], ['Do you visit farms?', 'Add whether and where you visit farms.'], ['What should I bring?', 'Add what owners should bring, for example the vaccination card.']]),
+      hoursTitle: 'Opening hours',
+    }),
+  },
+  'Medical Tourism': {
+    starter: ['hero', 'services', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'services', 'quote_request', 'process', 'booking', 'faq', 'contact'],
+    extra: () => quote('Ask for a treatment plan', 'Tell us the treatment you need and the country you prefer; we reply with options. Send medical reports in the chat, not in this form.'),
+  },
+  'Safety Training': {
+    premium: ['hero', 'services', 'event_schedule', 'quote_request', 'booking', 'team', 'certifications', 'faq', 'contact'],
+    extra: () => quote('Training at your workplace', 'Tell us the course, how many people and where; we reply with dates and a price.'),
+  },
+  'Ambulance Service': {
+    premium: ['hero', 'contact', 'services', 'branches', 'certifications', 'faq', 'map'],
+    extra: () => branches('Our stations'),
+  },
+};
+
 const TITLE_CASE = (v: string) => v.replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
 
 const SUBCATEGORY_OF: Record<string, string> = Object.fromEntries(
@@ -244,7 +431,9 @@ export function healthSample(templateName: string, premium: boolean, base: Recor
   if (!typeKey) return null;
   const sub = SUB_PACKS[SUBCATEGORY_OF[typeKey] ?? ''];
   if (!sub) return null;
-  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const ref = REFERENCE_PACKS[typeKey];
+  const base0 = TYPE_PACKS[typeKey];
+  const pack: Pack = { ...sub, ...base0, ...ref, extra: () => ({ ...(ref?.own ? {} : (base0?.extra ?? sub.extra)()), ...(ref?.extra ? ref.extra() : {}) }) };
   const formData: Record<string, unknown> = { ...base };
   for (const key of DROP) delete formData[key];
   Object.assign(formData, {

@@ -86,4 +86,29 @@ describe('Health & Medical starter content', () => {
     const [starter] = getShowroomTemplateSamples('Community Hall', 'Other');
     expect(starter.activeSections).toEqual(['hero', 'items', 'services', 'features', 'contact', 'social']);
   });
+
+  describe('what the reference websites do (reference-sites review, Dec 2026)', () => {
+    const sample = (type: string, i = 0) => getShowroomTemplateSamples(type, CAT)[i];
+    it.each(['Medical Clinic', 'Dental Clinic', 'Pediatric Clinic', 'Physiotherapy', 'Diagnostic Lab'])('%s premium lists insurance and branches', (type) => {
+      const s = sample(type, 1);
+      expect(s.activeSections).toEqual(expect.arrayContaining(['brands', 'branches']));
+      expect((s.formData as { brandsTitle: string }).brandsTitle).toBe('Insurance and payment');
+    });
+    it.each([
+      ['Herbal Medicine', 0, 'items'], ['Eye Care & Optical', 0, 'items'], ['Lab Supplies', 0, 'quote_request'],
+      ['Medical Waste', 0, 'quote_request'], ['Home Healthcare', 0, 'quote_request'], ['Medical Tourism', 0, 'quote_request'],
+      ['Spa & Wellness', 1, 'gift_cards'], ['Gym & Fitness', 1, 'branches'], ['Veterinary Clinic', 1, 'pricing'],
+      ['Maternity Clinic', 1, 'video'], ['Chiropractic', 0, 'pricing'], ['Ambulance Service', 1, 'branches'],
+    ] as const)('%s (%s) has %s', (type, i, section) => {
+      expect(sample(type, i).activeSections).toContain(section);
+    });
+    it('herbal medicine and lab supplies are no longer gyms or test labs', () => {
+      expect(sample('Herbal Medicine', 1).activeSections).not.toContain('event_schedule');
+      expect(String((sample('Lab Supplies', 1).formData as Record<string, unknown>).bookingTitle ?? '')).not.toMatch(/test/i);
+      expect(sample('Lab Supplies', 1).activeSections).not.toContain('booking');
+    });
+    it('the spa has no class timetable', () => {
+      expect(sample('Spa & Wellness', 1).activeSections).not.toContain('event_schedule');
+    });
+  });
 });
