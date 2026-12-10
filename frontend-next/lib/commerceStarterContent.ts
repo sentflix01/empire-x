@@ -18,6 +18,7 @@
  * - Behind the flag commerce_starter_content (docs/product/FEATURE_FLAGS.md).
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
+import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
 export type SampleItem = { name: string; desc: string; price: string; unit?: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
 export interface CommerceSample { activeSections: string[]; formData: Record<string, unknown> }
@@ -300,7 +301,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     hero: { subtitle: 'Medicines, health and personal care products.', cta: 'See our products' },
     itemsTitle: 'Health products',
     starter: ['hero', 'items', 'certifications', 'hours', 'contact'],
-    premium: ['hero', 'items', 'certifications', 'booking', 'delivery', 'branches', 'hours', 'faq', 'contact'],
+    premium: ['hero', 'items', 'certifications', 'booking', 'delivery', 'branches', 'payment_info', 'hours', 'faq', 'contact', 'social'],
     extra: () => ({
       bookingTitle: 'Book a health check', bookingDesc: 'Tell us the service, such as a blood pressure check, and the day that suits you.', bookingBtn: 'Request a booking',
       ...branches(),
@@ -375,7 +376,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
  * comparison/01-business-commerce.md) sell or serve differently from the
  * rest of their subcategory: each gets its own hero, sections and questions.
  */
-const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Fashion & Clothing Store': {
     premium: ['hero', 'offer', 'items', 'features', 'delivery', 'branches', 'payment_info', 'faq', 'contact'],
     extra: () => ({ ...SUB_PACKS['fashion-lifestyle'].extra(''), ...branches('Our shops') }),
@@ -553,6 +554,8 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
     itemsTitle: 'Kits and gear for sale',
     starter: ['hero', 'services', 'faq', 'payment_info', 'contact'],
     premium: ['hero', 'rentals', 'items', 'process', 'faq', 'payment_info', 'contact', 'social'],
+    // Hiring replaces the weekly offer and the shop's "why buy here" block.
+    drop: ['offer', 'features'],
     extra: () => ({
       rentalsTitle: 'Gear to hire', rentalsDesc: 'Add your cameras, lenses and lights on the Rooms page (Vehicles and machines) with a price per day.', rentalPolicy: 'Add your pick-up time, the deposit and what to bring (for example your ID).',
       servTitle: 'Hire by the day', services: [{ name: 'Camera body', desc: 'Add the model; price per day', price: 'Get Quote' }, { name: 'Lens', desc: 'Add the lenses; price per day', price: 'Get Quote' }, { name: 'Video light kit', desc: 'Add what is in the kit', price: 'Get Quote' }],
@@ -689,8 +692,13 @@ export function commerceSample(templateName: string, premium: boolean, base: Rec
   if (!typeKey) return null;
   const sub = SUB_PACKS[SUBCATEGORY_OF[typeKey] ?? ''];
   if (!sub) return null;
-  const pack: Pack = { ...sub, ...REFERENCE_PACKS[typeKey], ...TYPE_PACKS[typeKey] };
-  const extra = pack.extra(typeKey);
+  const own: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const ref = REFERENCE_PACKS[typeKey];
+  const pack: Pack = { ...own, ...ref, ...TYPE_PACKS[typeKey] };
+  // A reference pack adds what the reference websites do; it keeps the sections the type had
+  // unless it drops them by name, and the subcategory's sample text fills any section it restores.
+  pack.premium = TYPE_PACKS[typeKey]?.premium ?? mergePremium(own.premium, ref);
+  const extra = ref?.extra ? { ...own.extra(typeKey), ...ref.extra(typeKey) } : own.extra(typeKey);
   const formData: Record<string, unknown> = { ...base };
   // The shared base has invented numbers and promises (audit F-002): never carry them over.
   for (const key of ['stats', 'statsTitle', 'plans', 'pricingTitle', 'services', 'servTitle', 'features', 'featTitle', 'faqs', 'faqTitle', 'ctaTitle', 'ctaDesc', 'ctaBtn']) delete formData[key];

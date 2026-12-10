@@ -5,6 +5,7 @@
 - Compared every category with its reference sites (`comparison/01` to `10`) and recorded the links to replace (`links-to-replace.md`); updated the decision (DECISIONS 2026-12-10, Reference websites) and added one builder-B subsection per category to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
 - Regenerated `docs/backend/openapi.json` and `API_REFERENCE.md` (route line numbers only).
 - Review: reference packs no longer drop Premium sections by accident (`lib/starterMerge.ts`); plan prices show their period with a separator; Blood Bank, Education shops and Tattoo Studio samples filled in; Fleishers added to `links-to-replace.md`.
+- Second review: Business & Commerce reference packs use the same merge rule (`lib/commerceStarterContent.ts`), with a regression test in `test/business/starterMerge.test.ts`; Beauty's duplicate wig and hair-bundle products fixed.
 
 ## 2026-12-10 — Reference websites review (Business & Commerce first)
 

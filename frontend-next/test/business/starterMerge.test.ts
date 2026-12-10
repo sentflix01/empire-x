@@ -42,3 +42,17 @@ describe('every starter sample', () => {
     expect(empty).toEqual([]);
   });
 });
+
+describe('Business & Commerce reference packs', () => {
+  const premium = (t: string) =>
+    getShowroomTemplateSamples(t, 'Business & Commerce').find((x) => x.id === 'premium')!.activeSections;
+  it('keep the sections a shop had before', () => {
+    expect(premium('Jewelry Shop')).toEqual(expect.arrayContaining(['offer', 'delivery', 'quote_request', 'branches']));
+    expect(premium('Hardware Store')).toEqual(expect.arrayContaining(['services', 'booking', 'hours', 'rentals']));
+    expect(premium('Pharmacy & Drugstore')).toEqual(expect.arrayContaining(['payment_info', 'social', 'booking']));
+  });
+  it('drop only what they name', () => {
+    expect(premium('Camera Rental')).not.toContain('offer');
+    expect(premium('Camera Rental')).toContain('rentals');
+  });
+});

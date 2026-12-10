@@ -33,8 +33,8 @@ const TYPE_LINES: Record<string, Line[]> = {
   "Men's Salon": [L('Haircut', '30 minutes', 'From 300 ETB'), L('Haircut and beard trim', '45 minutes', 'From 450 ETB'), L('Kids haircut', '20 minutes', 'From 200 ETB')],
   "Men's Grooming": [L('Hot towel shave', '30 minutes', 'From 350 ETB'), L('Beard shape-up', '20 minutes', 'From 250 ETB'), L('Face cleanse', '30 minutes', 'From 500 ETB')],
   'Barber Supply': [L('Hair clipper', 'Ask for the model', 'From 2,500 ETB'), L('Barber cape', 'Several colours', 'From 450 ETB'), L('Clipper blades', 'Price per blade', 'Get Quote')],
-  'Hair Extensions': [L('Human hair bundle', 'Choose length and texture', 'From 3,500 ETB'), L('Extension fitting', 'About 2 hours', 'From 1,200 ETB'), L('Extension removal', '45 minutes', 'From 400 ETB')],
-  'Wig Shop': [L('Lace front wig', 'Choose length and colour', 'From 6,000 ETB'), L('Wig styling', '60 minutes', 'From 600 ETB'), L('Wig fitting', '30 minutes', 'From 300 ETB')],
+  'Hair Extensions': [L('Extension consultation', 'Colour and length match, 20 minutes', 'From 200 ETB'), L('Extension fitting', 'About 2 hours', 'From 1,200 ETB'), L('Extension removal', '45 minutes', 'From 400 ETB')],
+  'Wig Shop': [L('Custom wig making', 'Made to your head measurements', 'From 4,000 ETB'), L('Wig styling', '60 minutes', 'From 600 ETB'), L('Wig fitting', '30 minutes', 'From 300 ETB')],
   // Skin, Nails & Makeup
   'Skin Care': [L('Facial', '60 minutes', 'From 1,200 ETB'), L('Skin consultation', '20 minutes', 'From 300 ETB'), L('Deep cleansing facial', '75 minutes', 'From 1,600 ETB')],
   'Nail Studio': [L('Gel manicure', '60 minutes', 'From 900 ETB'), L('Pedicure', '60 minutes', 'From 800 ETB'), L('Nail art', 'Price per design', 'Get Quote')],
