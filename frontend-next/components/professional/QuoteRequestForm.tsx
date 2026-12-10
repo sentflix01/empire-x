@@ -8,6 +8,10 @@
  *
  * Used inline by the "Request a quote" section and inside QuoteRequestSheet
  * (a service card's "Get Quote"). The Studio preview never sends.
+ *
+ * Transport & Logistics audit F-003 (flag transport_details): couriers and
+ * cargo types ask where from, where to, weight and size; movers ask from, to,
+ * what is moved, floors and lifts.
  */
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -17,6 +21,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
 import { BUDGET_RANGES, CONFIDENTIAL_NOTE, isConfidentialType } from '@/lib/professional';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { ShipmentFields } from '@/components/transport/TripFields';
+import { NO_SHIPMENT, quoteMode, shipmentBody, shipmentReady, type Shipment } from '@/lib/transport';
 
 export interface QuoteRequestFormProps {
   showroomId: string | null;
@@ -37,8 +44,11 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
   const confidential = isConfidentialType(businessType);
+  const transportOn = useFeatureFlag('transport-details', true);
+  const shipping = transportOn ? quoteMode(businessType) : null;
+  const [shipment, setShipment] = useState<Shipment>(NO_SHIPMENT);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
-  const ok = !!form.service.trim() && !!form.details.trim() && !!form.name.trim()
+  const ok = !!form.service.trim() && !!form.details.trim() && !!form.name.trim() && (!shipping || shipmentReady(shipment, shipping))
     && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const id = (k: string) => `${idPrefix}-${k}`;
 
@@ -51,6 +61,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
         showroom_id: showroomId, service: form.service.trim(), details: form.details.trim(),
         ...(form.budget ? { budget: form.budget } : {}),
         ...(form.neededBy ? { needed_by: form.neededBy } : {}),
+        ...(shipping ? shipmentBody(shipment, shipping) : {}),
         buyer_name: form.name.trim(), buyer_phone: form.phone.trim(), buyer_email: form.email.trim(),
       });
       setToken(data.access_token);
@@ -78,14 +89,15 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
             {services.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         ) : (
-          <Input id={id('service')} value={form.service} onChange={set('service')} maxLength={120} placeholder="For example: a company audit, a logo, a website" className="mt-1 h-11" />
+          <Input id={id('service')} value={form.service} onChange={set('service')} maxLength={120} placeholder={shipping === 'move' ? 'For example: a house move' : shipping ? 'For example: a parcel to Hawassa' : 'For example: a company audit, a logo, a website'} className="mt-1 h-11" />
         )}
       </div>
+      {shipping && <ShipmentFields value={shipment} onChange={setShipment} mode={shipping} idPrefix={id('ship')} />}
       <div className="sm:col-span-2">
         <Label htmlFor={id('details')}>Tell us a little more</Label>
         <textarea id={id('details')} value={form.details} onChange={set('details')} maxLength={2000} rows={3}
           aria-describedby={confidential ? id('confidential') : undefined}
-          placeholder="What it is for, how big it is, anything we should know" className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+          placeholder={shipping === 'move' ? 'Big items (fridge, piano), packing help, parking near the door' : shipping ? 'What it is, if it is fragile, when it can be collected' : 'What it is for, how big it is, anything we should know'} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
         {confidential && <p id={id('confidential')} data-testid="confidential-note" className="mt-1 text-xs text-muted-foreground">{CONFIDENTIAL_NOTE}</p>}
       </div>
       <div>
@@ -95,7 +107,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
           {BUDGET_RANGES.map((b) => <option key={b} value={b}>{b}</option>)}
         </select>
       </div>
-      <div><Label htmlFor={id('needed')}>Needed by (optional)</Label><Input id={id('needed')} type="date" min={addis(0)} max={addis(730)} value={form.neededBy} onChange={set('neededBy')} className="mt-1 h-11" /></div>
+      <div><Label htmlFor={id('needed')}>{shipping === 'move' ? 'Moving date (optional)' : shipping ? 'Collection date (optional)' : 'Needed by (optional)'}</Label><Input id={id('needed')} type="date" min={addis(0)} max={addis(730)} value={form.neededBy} onChange={set('neededBy')} className="mt-1 h-11" /></div>
       <div><Label htmlFor={id('name')}>Name</Label><Input id={id('name')} autoComplete="name" value={form.name} onChange={set('name')} maxLength={200} className="mt-1 h-11" /></div>
       <div><Label htmlFor={id('phone')}>Phone</Label><Input id={id('phone')} type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
       <div className="sm:col-span-2"><Label htmlFor={id('email')}>Email</Label><Input id={id('email')} type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} className="mt-1 h-11" /></div>

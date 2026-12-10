@@ -5,6 +5,11 @@
  * availability API as they change; the server checks again when sending, so
  * two guests never get the same last room. Nothing is paid here: the hotel
  * confirms, then the guest pays the hotel directly from the order link.
+ *
+ * Car rental options (Transport audit, decision "Cars: rental options"): when
+ * the owner offers a driver, the renter picks self-drive or with a driver; the
+ * deposit is shown; a self-drive renter only ticks "I have a valid driving
+ * licence" when the owner asks for it — no licence number is collected.
  */
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
@@ -17,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { fetchAvailability, requestBooking, type RoomType } from '@/lib/api/rooms';
 import { addDays, formatDay, nightsBetween, todayDay } from '@/lib/roomDates';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
 
 const PHONE_RE = /^\+?[0-9\s-]{7,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -61,6 +67,13 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   const [error, setError] = useState('');
   const [done, setDone] = useState<{ token: string } | null>(null);
   const [mounted, setMounted] = useState(false);
+  const rentalOn = useFeatureFlag('rental-options', true) && car;
+  const driverPrice = rentalOn && typeof room.driver_price_per_day === 'number' ? room.driver_price_per_day : null;
+  const selfDrive = !rentalOn || room.self_drive !== false;
+  const [withDriver, setWithDriver] = useState(!selfDrive);
+  const [licence, setLicence] = useState(false);
+  const needsLicence = rentalOn && !withDriver && room.licence_required !== false;
+  const deposit = rentalOn && typeof room.deposit_amount === 'number' && room.deposit_amount > 0 ? room.deposit_amount : null;
   const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setMounted(true); }, []);
 
@@ -78,7 +91,8 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
     : nights < 1 ? L.after
     : nights > MAX_NIGHTS ? L.tooLong : '';
   const maxGuests = room.max_guests * rooms;
-  const total = useMemo(() => Math.round(room.price_per_night * Math.max(nights, 0) * rooms * 100) / 100, [room.price_per_night, nights, rooms]);
+  const dayPrice = room.price_per_night + (withDriver && driverPrice !== null ? driverPrice : 0);
+  const total = useMemo(() => Math.round(dayPrice * Math.max(nights, 0) * rooms * 100) / 100, [dayPrice, nights, rooms]);
 
   // Free rooms for the chosen nights, as the dates change.
   useEffect(() => {
@@ -93,7 +107,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   }, [room.id, checkIn, checkOut, rooms, datesError]);
 
   const contactValid = !!contact.name.trim() && PHONE_RE.test(contact.phone.trim()) && EMAIL_RE.test(contact.email.trim());
-  const canSend = !datesError && !shortNights.length && !checking && guests >= 1 && guests <= maxGuests && contactValid && !sending;
+  const canSend = !datesError && !shortNights.length && !checking && guests >= 1 && guests <= maxGuests && contactValid && (!needsLicence || licence) && !sending;
 
   const send = async () => {
     setSending(true);
@@ -103,6 +117,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
         room_type_id: room.id, check_in: checkIn, check_out: checkOut, guests, rooms,
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         ...(contact.notes.trim() ? { notes: contact.notes.trim() } : {}),
+        ...(rentalOn ? { with_driver: withDriver, ...(needsLicence ? { licence_confirmed: true } : {}) } : {}),
       });
       setDone({ token: res.access_token });
     } catch (err) {
@@ -132,7 +147,8 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
 
         <div className="rounded-xl bg-secondary/40 p-3">
           <p className="font-medium">{room.name}</p>
-          <p className="text-sm text-muted-foreground">{money(room.price_per_night)} {L.per}{businessName ? ` · ${businessName}` : ''}</p>
+          <p className="text-sm text-muted-foreground">{money(room.price_per_night)} {L.per}{driverPrice !== null ? ` · with a driver +${money(driverPrice)} ${L.per}` : ''}{businessName ? ` · ${businessName}` : ''}</p>
+          {deposit !== null && <p data-testid="rental-deposit" className="text-sm text-muted-foreground">Deposit {money(deposit)}, paid to the business at pick-up and returned with the vehicle.</p>}
         </div>
 
         {done ? (
@@ -168,6 +184,25 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
                 <Input id="booking-rooms" type="number" inputMode="numeric" min={1} max={room.units} value={rooms} onChange={(e) => setRooms(Math.min(room.units, Math.max(1, Math.floor(Number(e.target.value) || 1))))} className="h-11" />
               </div>
             </div>
+
+            {rentalOn && driverPrice !== null && selfDrive && (
+              <fieldset data-testid="rental-driver" className="space-y-1">
+                <legend className="text-sm font-medium">Who drives?</legend>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="radio" name="rental-driver" checked={!withDriver} onChange={() => setWithDriver(false)} /> I drive myself
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="radio" name="rental-driver" checked={withDriver} onChange={() => setWithDriver(true)} /> With a driver (+{money(driverPrice)} {L.per})
+                </label>
+              </fieldset>
+            )}
+            {rentalOn && !selfDrive && <p data-testid="rental-driver-only" className="text-sm text-muted-foreground">This vehicle comes with a driver.</p>}
+            {needsLicence && (
+              <label data-testid="rental-licence" className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1" checked={licence} onChange={(e) => setLicence(e.target.checked)} />
+                <span>I have a valid driving licence. I will show it at pick-up. (We do not ask for the licence number.)</span>
+              </label>
+            )}
 
             <div aria-live="polite" className="text-sm">
               {datesError ? <p className="text-destructive">{datesError}</p>

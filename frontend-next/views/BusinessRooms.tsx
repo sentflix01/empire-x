@@ -36,20 +36,44 @@ const WORDS: Record<Kind, { one: string; many: string; name: string; namePh: str
   vehicle: { one: 'vehicle', many: 'vehicles', name: 'Vehicle', namePh: 'Land Cruiser with driver', per: 'day', people: 'Seats', count: 'How many of these', descPh: 'With driver, fuel extra', photo: 'Vehicle photo (optional)', night: 'day', nights: 'days' },
 };
 
-const EMPTY_FORM = { name: '', description: '', photo_url: '', price_per_night: '', max_guests: '2', units: '1' };
+const EMPTY_FORM = { name: '', description: '', photo_url: '', price_per_night: '', max_guests: '2', units: '1',
+  // Vehicle rental options (Transport audit, decision "Cars: rental options").
+  self_drive: true, driver_price_per_day: '', deposit_amount: '', licence_required: true };
 type RoomForm = typeof EMPTY_FORM;
 
-function toInput(f: RoomForm): RoomInput {
-  return {
+function toInput(f: RoomForm, kind: Kind, rental: boolean): RoomInput {
+  const base: RoomInput = {
     name: f.name.trim(), description: f.description.trim() || null, photo_url: f.photo_url || null,
     price_per_night: Number(f.price_per_night), max_guests: Number(f.max_guests), units: Number(f.units),
   };
+  if (kind !== 'vehicle' || !rental) return base;
+  return {
+    ...base,
+    self_drive: f.self_drive,
+    driver_price_per_day: f.driver_price_per_day.trim() ? Number(f.driver_price_per_day) : null,
+    deposit_amount: f.deposit_amount.trim() ? Number(f.deposit_amount) : null,
+    licence_required: f.licence_required,
+  };
 }
 
-function RoomEditor({ initial, saving, onSave, onCancel, kind = 'room' }: { initial: RoomForm; saving: boolean; onSave: (f: RoomForm) => void; onCancel: () => void; kind?: Kind }) {
+function toForm(room: RoomType): RoomForm {
+  return {
+    name: room.name, description: room.description ?? '', photo_url: room.photo_url ?? '', price_per_night: String(room.price_per_night),
+    max_guests: String(room.max_guests), units: String(room.units),
+    self_drive: room.self_drive !== false,
+    driver_price_per_day: typeof room.driver_price_per_day === 'number' ? String(room.driver_price_per_day) : '',
+    deposit_amount: typeof room.deposit_amount === 'number' ? String(room.deposit_amount) : '',
+    licence_required: room.licence_required !== false,
+  };
+}
+
+function RoomEditor({ initial, saving, onSave, onCancel, kind = 'room', rental = false }: { initial: RoomForm; saving: boolean; onSave: (f: RoomForm) => void; onCancel: () => void; kind?: Kind; rental?: boolean }) {
   const [f, setF] = useState(initial);
   const w = WORDS[kind];
-  const valid = f.name.trim() && Number(f.price_per_night) > 0 && Number(f.units) >= 1 && Number(f.max_guests) >= 1;
+  const showRental = rental && kind === 'vehicle';
+  const money = (v: string) => !v.trim() || (Number(v) >= 0 && Number.isFinite(Number(v)));
+  const rentalOk = !showRental || (money(f.driver_price_per_day) && money(f.deposit_amount) && (f.self_drive || Number(f.driver_price_per_day) > 0));
+  const valid = f.name.trim() && Number(f.price_per_night) > 0 && Number(f.units) >= 1 && Number(f.max_guests) >= 1 && rentalOk;
   return (
     <form className="space-y-3 rounded-2xl border border-border/50 bg-card p-4" onSubmit={(e) => { e.preventDefault(); if (valid) onSave(f); }}>
       <div className="space-y-1">
@@ -76,6 +100,31 @@ function RoomEditor({ initial, saving, onSave, onCancel, kind = 'room' }: { init
           onChange={(e) => setF({ ...f, description: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
       </div>
       <PhotoField id="room-photo" label={w.photo} value={f.photo_url} onChange={(url) => setF({ ...f, photo_url: url })} />
+      {showRental && (
+        <fieldset data-testid="rental-options" className="space-y-2 rounded-xl border border-border/60 p-3">
+          <legend className="px-1 text-sm font-medium">Driver, deposit and licence</legend>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="room-driver">Driver price per day (ETB, optional)</Label>
+              <Input id="room-driver" type="number" inputMode="decimal" min={0} value={f.driver_price_per_day} placeholder="No driver" onChange={(e) => setF({ ...f, driver_price_per_day: e.target.value })} className="h-11" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="room-deposit">Deposit (ETB, optional)</Label>
+              <Input id="room-deposit" type="number" inputMode="decimal" min={0} value={f.deposit_amount} onChange={(e) => setF({ ...f, deposit_amount: e.target.value })} className="h-11" />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={f.self_drive} onChange={(e) => setF({ ...f, self_drive: e.target.checked })} /> Renters can drive it themselves
+          </label>
+          {!f.self_drive && !(Number(f.driver_price_per_day) > 0) && <p className="text-xs text-destructive">Add a driver price, or let renters drive themselves.</p>}
+          {f.self_drive && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={f.licence_required} onChange={(e) => setF({ ...f, licence_required: e.target.checked })} /> Ask renters to confirm they have a valid driving licence
+            </label>
+          )}
+          <p className="text-xs text-muted-foreground">You check the licence at pick-up. NodBusiness never asks for the licence number.</p>
+        </fieldset>
+      )}
       <div className="flex gap-2">
         <Button type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : `Save ${w.one}`}</Button>
         <Button type="button" variant="outline" className="rounded-full" onClick={onCancel}>Cancel</Button>
@@ -170,6 +219,7 @@ export default function BusinessRooms() {
   const [saving, setSaving] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<string | null>(null);
   const rentalsOn = useFeatureFlag('rentals-by-day', true);
+  const rental = useFeatureFlag('rental-options', true);
   const [kind, setKind] = useState<Kind>(params?.get('kind') === 'vehicle' ? 'vehicle' : 'room');
   const w = WORDS[kind];
 
@@ -199,8 +249,8 @@ export default function BusinessRooms() {
   const save = async (f: RoomForm) => {
     setSaving(true);
     try {
-      if (editing === 'new') await createRoom(businessId, { ...toInput(f), kind });
-      else if (editing) await updateRoom(businessId, editing, toInput(f));
+      if (editing === 'new') await createRoom(businessId, { ...toInput(f, kind, rental), kind });
+      else if (editing) await updateRoom(businessId, editing, toInput(f, kind, rental));
       setEditing(null);
       toast.success(kind === 'vehicle' ? 'Vehicle saved' : 'Room saved');
       await load();
@@ -262,7 +312,7 @@ export default function BusinessRooms() {
       )}
 
       {editing === 'new' ? (
-        <RoomEditor kind={kind} initial={EMPTY_FORM} saving={saving} onSave={save} onCancel={() => setEditing(null)} />
+        <RoomEditor kind={kind} rental={rental} initial={EMPTY_FORM} saving={saving} onSave={save} onCancel={() => setEditing(null)} />
       ) : (
         <Button onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> {kind === 'vehicle' ? 'Add a vehicle' : 'Add a room type'}</Button>
       )}
@@ -277,8 +327,8 @@ export default function BusinessRooms() {
         {shown.map((room) => (
           <li key={room.id} data-testid="owner-room" className="rounded-2xl border border-border/50 bg-card p-4 space-y-3">
             {editing === room.id ? (
-              <RoomEditor kind={kind}
-                initial={{ name: room.name, description: room.description ?? '', photo_url: room.photo_url ?? '', price_per_night: String(room.price_per_night), max_guests: String(room.max_guests), units: String(room.units) }}
+              <RoomEditor kind={kind} rental={rental}
+                initial={toForm(room)}
                 saving={saving} onSave={save} onCancel={() => setEditing(null)} />
             ) : (
               <div className="flex items-start justify-between gap-3">

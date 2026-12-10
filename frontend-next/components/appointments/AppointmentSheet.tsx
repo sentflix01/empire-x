@@ -16,6 +16,11 @@
  * optional age and the parent's consent (F-005; flag learner_details), and a
  * service the owner opened for it can be booked at the same time every week
  * for a few weeks (flag weekly_lessons).
+ *
+ * Transport & Logistics audit (builder A, owner decision 10 Dec 2026): a ride
+ * business asks pick-up, drop-off, passengers, bags and an optional flight
+ * (F-002) and says "You pay the driver"; a car wash or repair asks the vehicle
+ * type and plate, both optional (F-006). Flag transport_details.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -30,6 +35,8 @@ import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { CONFIDENTIAL_NOTE, isConfidentialType, MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import LearnerFields, { NO_LEARNER, type Learner } from '@/components/education/LearnerFields';
 import { isTeachingType, learnerBody, learnerReady } from '@/lib/education';
+import { TripFields, VehicleFields } from '@/components/transport/TripFields';
+import { NO_TRIP, NO_VEHICLE, bookingMode, tripBody, tripReady, vehicleBody, type Trip, type Vehicle } from '@/lib/transport';
 import { bookAppointment, dayLabel, fetchSlots, nextDates, timeLabel, type AppointmentService, type Slot } from '@/lib/api/appointments';
 
 interface Props {
@@ -54,6 +61,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const [bookedWith, setBookedWith] = useState<string | null>(null);
   const [mode, setMode] = useState<MeetingMode | ''>('');
   const [learner, setLearner] = useState<Learner>(NO_LEARNER);
+  const [trip, setTrip] = useState<Trip>(NO_TRIP);
+  const [vehicle, setVehicle] = useState<Vehicle>(NO_VEHICLE);
   const [weeks, setWeeks] = useState(1);
   const [seriesCount, setSeriesCount] = useState(0);
   const dates = nextDates(14);
@@ -76,6 +85,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const learnerOn = useFeatureFlag('learner-details', true);
   const weeklyOn = useFeatureFlag('weekly-lessons', true);
   const askLearner = learnerOn && isTeachingType(businessType);
+  const transportOn = useFeatureFlag('transport-details', true);
+  const transport = transportOn ? bookingMode(businessType) : null;
   const service = services.find((s) => s.id === serviceId) ?? null;
   const staff = service?.staff ?? [];
   const deposit = service?.deposit_amount ?? null;
@@ -104,7 +115,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
     return () => { live = false; };
   }, [businessId, serviceId, date, staffId, party, reload, t]);
 
-  const contactOk = (!askLearner || learnerReady(learner)) && !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
+  const contactOk = (!askLearner || learnerReady(learner)) && (transport !== 'trip' || tripReady(trip)) && !!contact.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(contact.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email.trim());
 
   const book = async () => {
     if (!service || !chosen) return;
@@ -117,6 +128,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
         ...(modes.length && mode ? { meeting_mode: mode } : {}),
         ...(weeks > 1 ? { weeks } : {}),
         ...(askLearner ? learnerBody(learner) : {}),
+        ...(transport === 'trip' ? tripBody(trip) : transport === 'vehicle' ? vehicleBody(vehicle) : {}),
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         notes: contact.notes.trim() || undefined,
       });
@@ -253,11 +265,13 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               <p className="text-sm" data-testid="appointment-payment">
                 {deposit
                   ? t('appointments.depositNote', 'Deposit {{amount}} {{currency}}, paid to the business; the rest at the visit. Pay it within {{hours}} hours or the time is released.', { amount: fmt(deposit), currency: service.currency, hours: service.deposit_hold_hours ?? 3 })
-                  : t('appointments.payAtVisit', 'You pay at the visit.')}
+                  : transport === 'trip' ? t('appointments.payDriver', 'You pay the driver.') : t('appointments.payAtVisit', 'You pay at the visit.')}
               </p>
             ) : null}
             <p className="text-sm text-muted-foreground">{t('appointments.noAccount', 'No account needed. We email you a private link to your booking.')}</p>
             {askLearner && <LearnerFields value={learner} onChange={setLearner} idPrefix="appt-learner" />}
+            {transport === 'trip' && <TripFields value={trip} onChange={setTrip} idPrefix="appt-trip" />}
+            {transport === 'vehicle' && <VehicleFields value={vehicle} onChange={setVehicle} idPrefix="appt-vehicle" />}
             <div className="space-y-3">
               <div><Label htmlFor="appt-name">{t('appointments.name', 'Name')}</Label><Input id="appt-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
               <div><Label htmlFor="appt-phone">{t('appointments.phone', 'Phone')}</Label><Input id="appt-phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
@@ -265,7 +279,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               <div>
                 <Label htmlFor="appt-notes">{t('appointments.note', 'Note (optional)')}</Label>
                 <Input id="appt-notes" aria-describedby="appt-notes-hint" value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} maxLength={500} className="mt-1 h-11" />
-                <p id="appt-notes-hint" data-testid={confidential ? 'confidential-note' : undefined} className="mt-1 text-xs text-muted-foreground">{confidential ? CONFIDENTIAL_NOTE : t('appointments.noteHint', "For practical things, like a language you prefer. Please don't include medical details.")}</p>
+                <p id="appt-notes-hint" data-testid={confidential ? 'confidential-note' : undefined} className="mt-1 text-xs text-muted-foreground">{confidential ? CONFIDENTIAL_NOTE : transport ? t('appointments.noteHintTransport', 'For practical things, like a landmark near you or a child seat.') : t('appointments.noteHint', "For practical things, like a language you prefer. Please don't include medical details.")}</p>
               </div>
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

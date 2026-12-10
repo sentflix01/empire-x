@@ -23,6 +23,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { formatDay } from '@/lib/roomDates';
 import RequestPricing from '@/components/orders/RequestPricing';
+import TransportLines from '@/components/transport/TransportLines';
 import OrderNotes from '@/components/orders/OrderNotes';
 import { MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { MessageCircle, type LucideIcon } from 'lucide-react';
@@ -568,7 +569,7 @@ function Orders() {
                       </div>
                     </div>
                     <div className="text-right ml-2 shrink-0">
-                      {order.product_type === "application" || order.product_type === "admission"
+                      {order.product_type === "application" || order.product_type === "admission" || order.product_type === "enquiry"
                         ? <p className="text-sm font-semibold text-primary">No price</p>
                         : order.waitlisted && order.status === "requested"
                         ? <p className="text-sm font-semibold text-primary">Waiting list</p>
@@ -614,6 +615,10 @@ function Orders() {
                         </p>
                       ) : order.product_type === "application" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-application">Job application</p>
+                      ) : order.product_type === "enquiry" ? (
+                        <p className="text-xs text-muted-foreground" data-testid="order-enquiry">
+                          {order.event_date ? `Viewing wanted ${new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}` : "Question about a vehicle"}
+                        </p>
                       ) : order.product_type === "gift" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-gift">
                           Gift card{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}
@@ -630,6 +635,7 @@ function Orders() {
                       )}
                     </div>
                   </div>
+                  <TransportLines details={order.transport_details} />
                   <OrderBreakdown order={order} loadItems />
 
                   {/* Status row */}
@@ -670,7 +676,7 @@ function Orders() {
                         <RequestPricing order={order} onUpdated={(updated) => setOrders(prev => prev.map(o => o.id === order.id ? { ...o, ...updated } : o))} />
                       )}
                       {!isSelling && order.status === "requested" && (
-                        <span className="text-xs text-muted-foreground">{order.waitlisted ? "On the waiting list" : order.product_type === "admission" ? "Waiting for the school's reply" : "Waiting for the seller's price"}</span>
+                        <span className="text-xs text-muted-foreground">{order.waitlisted ? "On the waiting list" : order.product_type === "admission" ? "Waiting for the school's reply" : order.product_type === "enquiry" ? "The seller will call you" : "Waiting for the seller's price"}</span>
                       )}
 
                       {/* Direct payment: seller confirms; buyer reports */}
