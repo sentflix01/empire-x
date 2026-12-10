@@ -14,6 +14,8 @@ export interface SectionItem {
   price?: string | number;
   cta?: string;
   product_id?: string;
+  /** Tiles and flooring: m² one box covers (Construction & Trade audit F-010). */
+  boxCoverage?: string | number;
 }
 
 export interface BuyPayload {

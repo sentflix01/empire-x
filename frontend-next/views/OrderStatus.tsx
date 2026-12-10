@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/lib/AuthContext';
 import RateBusinessPrompt from '@/components/orders/RateBusinessPrompt';
 import TransportLines from '@/components/transport/TransportLines';
+import JobLines from '@/components/construction/JobLines';
 import { formatDay } from '@/lib/roomDates';
 import { PaymentAccountList, type PaymentAccount } from '@/components/checkout/PurchaseModal';
 import OrderBreakdown, { type BreakdownItem, type BreakdownOrder } from '@/components/orders/OrderBreakdown';
@@ -38,6 +39,7 @@ interface OrderView {
     waitlisted?: boolean | null; learner_name?: string | null; learner_age?: string | null; learner_birth_date?: string | null; start_term?: string | null;
     /** Transport audit F-002 to F-006: the trip, vehicle, parcel, move, rental choice or vehicle enquiry. */
     transport_details?: Record<string, string | number | boolean | null> | null;
+    job_details?: Record<string, unknown> | null;
   } & Partial<BreakdownOrder>;
   /** Beauty audit F-005: a gift order's code, shown by its last 4 characters only. */
   gift?: { kind: 'gift_card' | 'package'; code_last4: string; currency: string; balance: number | null; visits_left: number | null; expires_at: string; expired: boolean } | null;
@@ -222,6 +224,7 @@ export default function OrderStatus() {
           </p>
         )}
         <TransportLines details={order.transport_details} className="text-sm" />
+        <JobLines details={order.job_details} className="text-sm" />
         {isQuote && (order.budget_text || order.needed_by) && (
           <p className="text-sm" data-testid="order-quote">
             {order.budget_text ? `Budget ${order.budget_text}` : ''}{order.budget_text && order.needed_by ? ' · ' : ''}{order.needed_by ? `needed by ${new Date(`${String(order.needed_by).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}

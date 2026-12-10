@@ -86,6 +86,8 @@ export const SECTION_TYPES: SectionType[] = [
           { key: "name",  label: "Name",        type: "text", placeholder: "Product name" },
           { key: "desc",  label: "Short description", type: "text", placeholder: "Brief description" },
           { key: "price", label: "Price",       type: "text", placeholder: "250 ETB" },
+          // Construction & Trade audit F-010: tiles and flooring sold by the box.
+          { key: "boxCoverage", label: "m² per box (tiles and flooring, optional)", type: "text", placeholder: "1.44" },
           { key: "product_id", label: "Sell as product (optional)", type: "product" },
         ],
       },
@@ -131,6 +133,8 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "email",    label: "Email",          type: "text", placeholder: "hello@example.com" },
       { key: "hours",    label: "Opening hours",  type: "text", placeholder: "Mon–Sat 8:00–18:00" },
       { key: "whatsapp", label: "WhatsApp number", type: "text", placeholder: "+251 91 234 5678" },
+      // Construction & Trade audit F-006: where a trade travels to.
+      { key: "areas",    label: "Areas we serve (optional)", type: "text", placeholder: "Bole, CMC, Ayat and Summit" },
     ],
   },
   {
@@ -230,11 +234,19 @@ export const SECTION_TYPES: SectionType[] = [
       { ...TITLE("Our Work"), key: "portTitle" },
       {
         key: "portfolio", label: "Projects", type: "repeater",
+        // Construction & Trade audit F-003: project facts, with privacy for clients' homes.
+        hint: "Show the area, not the exact address, and ask the client before you name them or show their home.",
         itemFields: [
           { key: "title",  label: "Project name", type: "text",     placeholder: "Kitchen renovation" },
           { key: "desc",   label: "What you did", type: "textarea", placeholder: "New cabinets and tiles" },
           { key: "image",  label: "Photo",        type: "image" },
           { key: "client", label: "For (optional)", type: "text",   placeholder: "Client name" },
+          { key: "kind",     label: "Type of project (optional)", type: "text", placeholder: "Residential G+2" },
+          { key: "location", label: "Area (optional)",            type: "text", placeholder: "Ayat (area only)" },
+          { key: "size",     label: "Size (optional)",            type: "text", placeholder: "320 m²" },
+          { key: "year",     label: "Year (optional)",            type: "text", placeholder: "2025" },
+          { key: "value",    label: "Contract value (optional)",  type: "text", placeholder: "Only with the client's permission" },
+          { key: "status",   label: "Status (optional)",          type: "text", placeholder: "Finished / In progress" },
         ],
       },
     ],
@@ -440,6 +452,31 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
+    // Construction & Trade audit F-005: flats, houses and plots, with an enquiry or a site visit (never a shop order).
+    key: "properties", label: "Properties", icon: "Building2", tier: "freemium",
+    purpose: "Flats, houses or plots you sell, with the size, bedrooms, ready date, payment plan and title status. Visitors ask a question or book a site visit; nothing is paid on the website.",
+    fields: [
+      { ...TITLE("Homes for sale"), key: "unitsTitle" },
+      { key: "unitsDesc", label: "A few words (optional)", type: "textarea", placeholder: "Apartments in Ayat, ready in 2027. Show flat open on Saturdays." },
+      {
+        key: "units", label: "Units", type: "repeater",
+        itemFields: [
+          { key: "name",         label: "Name",                     type: "text",     placeholder: "Block B, 3-bedroom" },
+          { key: "photo",        label: "Photo",                    type: "image" },
+          { key: "unit_type",    label: "Type",                     type: "text",     placeholder: "Apartment / Villa / Shop / Plot" },
+          { key: "size",         label: "Size",                     type: "text",     placeholder: "142 m²" },
+          { key: "bedrooms",     label: "Bedrooms",                 type: "text",     placeholder: "3" },
+          { key: "floor",        label: "Floor (optional)",         type: "text",     placeholder: "4th floor" },
+          { key: "price",        label: "Price (optional)",         type: "text",     placeholder: "From 9,800,000 ETB or Call for price" },
+          { key: "ready",        label: "Ready date",               type: "text",     placeholder: "Ready now / June 2027 (expected)" },
+          { key: "payment_plan", label: "Payment plan (optional)",  type: "text",     placeholder: "30% on contract, the rest by stage" },
+          { key: "title_status", label: "Title status",             type: "text",     placeholder: "Title deed ready / Title after handover (say exactly where it is)" },
+          { key: "desc",         label: "More about it (optional)", type: "textarea", placeholder: "Two balconies, lift, parking for one car" },
+        ],
+      },
+    ],
+  },
+  {
     // Transport & Logistics audit F-003: visitors type the tracking number the business gave them.
     key: "parcel_tracking", label: "Track a delivery", icon: "PackageSearch", tier: "freemium",
     purpose: "A box where customers type their tracking number and see whether their delivery is booked, picked up, on the way or delivered.",
@@ -572,8 +609,11 @@ export const SECTION_TYPES: SectionType[] = [
         itemFields: [
           { key: "name",   label: "Certificate or licence name", type: "text", placeholder: "Certificate or licence name" },
           { key: "issuer", label: "Issued by",                   type: "text", placeholder: "Issued by" },
+          // Construction & Trade audit F-004: contractor category and grade, and when the licence lapses.
+          { key: "grade",  label: "Category and grade (optional)", type: "text", placeholder: "General Contractor, grade 3" },
           // Professional Services audit F-009: clients can check a licence with the regulator.
           { key: "number", label: "Licence no. (optional)",      type: "text", placeholder: "Licence or registration number" },
+          { key: "validUntil", label: "Valid until (optional)",  type: "text", placeholder: "2027-07-07 (year-month-day)" },
           { key: "year",   label: "Year",                        type: "text", placeholder: "Year" },
         ],
       },

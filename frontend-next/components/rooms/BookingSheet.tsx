@@ -10,12 +10,16 @@
  * the owner offers a driver, the renter picks self-drive or with a driver; the
  * deposit is shown; a self-drive renter only ticks "I have a valid driving
  * licence" when the owner asks for it — no licence number is collected.
+ *
+ * Equipment hire (Construction & Trade audit F-008; flag equipment_hire): a
+ * machine uses Start/End, "with or without an operator", the shortest hire
+ * the owner set, and "deliver to my site" with the site location when offered.
  */
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { BedDouble, Car, Check, Loader2, X } from 'lucide-react';
+import { BedDouble, Car, Check, Construction as Machine, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,8 +46,14 @@ interface Props {
 export default function BookingSheet({ room, businessName, buyer, onClose, policy }: Props) {
   const { t } = useTranslation();
   // A vehicle rented by the day uses the same calendar with its own words (Hospitality audit F-005).
-  const car = room.kind === 'vehicle';
-  const L = car
+  const machine = room.kind === 'equipment';
+  const car = room.kind === 'vehicle' || machine;
+  const L = machine
+    ? { title: 'Hire this machine', in: 'Start', out: 'End', guests: 'People', units: 'Machines', unit: 'machine', unitPl: 'machines', per: '/ day', night: 'day', nights: 'days', who: 'business',
+        past: 'The start cannot be in the past', after: 'The end must be after the start', tooLong: 'A hire can be at most 30 days', sent: 'Hire request sent',
+        held: 'The machine is held for 48 hours while the business confirms. Nothing is paid yet: once confirmed, your booking page shows how to pay the business directly.',
+        notes: 'What the job is, site access or anything else (optional)', tooMany: 'Up to {{n}} people for this many machines' }
+    : car
     ? { title: 'Rent this vehicle', in: 'Pick-up', out: 'Return', guests: 'People', units: 'Vehicles', unit: 'vehicle', unitPl: 'vehicles', per: '/ day', night: 'day', nights: 'days', who: 'business',
         past: 'Pick-up cannot be in the past', after: 'Return must be after pick-up', tooLong: 'A rental can be at most 30 days', sent: 'Rental request sent',
         held: 'The vehicle is held for 48 hours while the business confirms. Nothing is paid yet: once confirmed, your booking page shows how to pay the business directly.',
@@ -73,6 +83,10 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   const [withDriver, setWithDriver] = useState(!selfDrive);
   const [licence, setLicence] = useState(false);
   const needsLicence = rentalOn && !withDriver && room.licence_required !== false;
+  const minDays = machine && typeof room.min_days === 'number' && room.min_days > 1 ? room.min_days : 1;
+  const deliveryOffered = machine && !!room.delivery_offered;
+  const [deliver, setDeliver] = useState(false);
+  const [siteLocation, setSiteLocation] = useState('');
   const deposit = rentalOn && typeof room.deposit_amount === 'number' && room.deposit_amount > 0 ? room.deposit_amount : null;
   const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setMounted(true); }, []);
@@ -89,7 +103,8 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   const datesError = !checkIn || !checkOut ? t('rooms.chooseDates', 'Choose your dates')
     : checkIn < first ? L.past
     : nights < 1 ? L.after
-    : nights > MAX_NIGHTS ? L.tooLong : '';
+    : nights > MAX_NIGHTS ? L.tooLong
+    : nights < minDays ? `This machine is hired for at least ${minDays} days` : '';
   const maxGuests = room.max_guests * rooms;
   const dayPrice = room.price_per_night + (withDriver && driverPrice !== null ? driverPrice : 0);
   const total = useMemo(() => Math.round(dayPrice * Math.max(nights, 0) * rooms * 100) / 100, [dayPrice, nights, rooms]);
@@ -107,7 +122,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   }, [room.id, checkIn, checkOut, rooms, datesError]);
 
   const contactValid = !!contact.name.trim() && PHONE_RE.test(contact.phone.trim()) && EMAIL_RE.test(contact.email.trim());
-  const canSend = !datesError && !shortNights.length && !checking && guests >= 1 && guests <= maxGuests && contactValid && (!needsLicence || licence) && !sending;
+  const canSend = !datesError && !shortNights.length && !checking && guests >= 1 && guests <= maxGuests && contactValid && (!needsLicence || licence) && (!deliver || !!siteLocation.trim()) && !sending;
 
   const send = async () => {
     setSending(true);
@@ -117,7 +132,8 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
         room_type_id: room.id, check_in: checkIn, check_out: checkOut, guests, rooms,
         buyer_name: contact.name.trim(), buyer_phone: contact.phone.trim(), buyer_email: contact.email.trim(),
         ...(contact.notes.trim() ? { notes: contact.notes.trim() } : {}),
-        ...(rentalOn ? { with_driver: withDriver, ...(needsLicence ? { licence_confirmed: true } : {}) } : {}),
+        ...(rentalOn ? { [machine ? 'with_operator' : 'with_driver']: withDriver, ...(needsLicence ? { licence_confirmed: true } : {}) } : {}),
+        ...(deliveryOffered && deliver ? { deliver_to_site: true, site_location: siteLocation.trim() } : {}),
       });
       setDone({ token: res.access_token });
     } catch (err) {
@@ -139,7 +155,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
       <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 id="booking-title" className="font-semibold flex items-center gap-2">
-            {done ? <Check className="w-5 h-5 text-success" aria-hidden="true" /> : car ? <Car className="w-5 h-5 text-primary" aria-hidden="true" /> : <BedDouble className="w-5 h-5 text-primary" aria-hidden="true" />}
+            {done ? <Check className="w-5 h-5 text-success" aria-hidden="true" /> : machine ? <Machine className="w-5 h-5 text-primary" aria-hidden="true" /> : car ? <Car className="w-5 h-5 text-primary" aria-hidden="true" /> : <BedDouble className="w-5 h-5 text-primary" aria-hidden="true" />}
             {done ? L.sent : L.title}
           </h2>
           <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label={t('common.close', 'Close')}><X className="w-5 h-5" /></button>
@@ -147,8 +163,8 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
 
         <div className="rounded-xl bg-secondary/40 p-3">
           <p className="font-medium">{room.name}</p>
-          <p className="text-sm text-muted-foreground">{money(room.price_per_night)} {L.per}{driverPrice !== null ? ` · with a driver +${money(driverPrice)} ${L.per}` : ''}{businessName ? ` · ${businessName}` : ''}</p>
-          {deposit !== null && <p data-testid="rental-deposit" className="text-sm text-muted-foreground">Deposit {money(deposit)}, paid to the business at pick-up and returned with the vehicle.</p>}
+          <p className="text-sm text-muted-foreground">{money(room.price_per_night)} {L.per}{driverPrice !== null ? ` · with ${machine ? 'an operator' : 'a driver'} +${money(driverPrice)} ${L.per}` : ''}{minDays > 1 ? ` · at least ${minDays} days` : ''}{businessName ? ` · ${businessName}` : ''}</p>
+          {deposit !== null && <p data-testid="rental-deposit" className="text-sm text-muted-foreground">Deposit {money(deposit)}, paid to the business {machine ? 'before the hire and returned with the machine' : 'at pick-up and returned with the vehicle'}.</p>}
         </div>
 
         {done ? (
@@ -187,20 +203,33 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
 
             {rentalOn && driverPrice !== null && selfDrive && (
               <fieldset data-testid="rental-driver" className="space-y-1">
-                <legend className="text-sm font-medium">Who drives?</legend>
+                <legend className="text-sm font-medium">{machine ? 'Who operates it?' : 'Who drives?'}</legend>
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="radio" name="rental-driver" checked={!withDriver} onChange={() => setWithDriver(false)} /> I drive myself
+                  <input type="radio" name="rental-driver" checked={!withDriver} onChange={() => setWithDriver(false)} /> {machine ? 'Our own operator' : 'I drive myself'}
                 </label>
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="radio" name="rental-driver" checked={withDriver} onChange={() => setWithDriver(true)} /> With a driver (+{money(driverPrice)} {L.per})
+                  <input type="radio" name="rental-driver" checked={withDriver} onChange={() => setWithDriver(true)} /> With {machine ? 'your operator' : 'a driver'} (+{money(driverPrice)} {L.per})
                 </label>
               </fieldset>
             )}
-            {rentalOn && !selfDrive && <p data-testid="rental-driver-only" className="text-sm text-muted-foreground">This vehicle comes with a driver.</p>}
+            {rentalOn && !selfDrive && <p data-testid="rental-driver-only" className="text-sm text-muted-foreground">{machine ? 'This machine comes with an operator.' : 'This vehicle comes with a driver.'}</p>}
+            {deliveryOffered && (
+              <div data-testid="equipment-delivery" className="space-y-2">
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={deliver} onChange={(e) => setDeliver(e.target.checked)} /> Deliver it to my site (the business tells you the delivery price)
+                </label>
+                {deliver && (
+                  <div className="space-y-1">
+                    <Label htmlFor="booking-site">Where is the site?</Label>
+                    <Input id="booking-site" value={siteLocation} maxLength={200} placeholder="For example: Ayat, behind the condominium site" onChange={(e) => setSiteLocation(e.target.value)} className="h-11" />
+                  </div>
+                )}
+              </div>
+            )}
             {needsLicence && (
               <label data-testid="rental-licence" className="flex items-start gap-2 text-sm">
                 <input type="checkbox" className="mt-1" checked={licence} onChange={(e) => setLicence(e.target.checked)} />
-                <span>I have a valid driving licence. I will show it at pick-up. (We do not ask for the licence number.)</span>
+                <span>{machine ? 'Our operator holds a valid licence for this machine and will show it on site.' : 'I have a valid driving licence. I will show it at pick-up.'} (We do not ask for the licence number.)</span>
               </label>
             )}
 
@@ -209,7 +238,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
                 : guests > maxGuests ? <p className="text-destructive">{L.tooMany.replace('{{n}}', String(maxGuests))}</p>
                 : shortNights.length ? (
                   <p data-testid="booking-unavailable" className="text-destructive">
-                    {t('rooms.notAvailable', 'Not available on')}: {shortNights.map((n) => formatDay(n)).join(', ')}. {car ? 'Try other dates or fewer vehicles.' : t('rooms.tryOther', 'Try other dates or fewer rooms.')}
+                    {t('rooms.notAvailable', 'Not available on')}: {shortNights.map((n) => formatDay(n)).join(', ')}. {machine ? 'Try other dates or fewer machines.' : car ? 'Try other dates or fewer vehicles.' : t('rooms.tryOther', 'Try other dates or fewer rooms.')}
                   </p>
                 ) : checking ? <p className="text-muted-foreground flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> {t('rooms.checking', 'Checking availability…')}</p>
                 : <p data-testid="booking-summary" className="font-medium">{nights} {nights === 1 ? L.night : L.nights} · {rooms} {rooms === 1 ? L.unit : L.unitPl} · {money(total)}</p>}
@@ -217,7 +246,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
 
             {hasPolicy && (
               <div data-testid="stay-policy" className="rounded-xl border border-border/60 p-3 text-sm space-y-1">
-                <p className="font-medium">{car ? 'Rental rules' : 'Before you book'}</p>
+                <p className="font-medium">{machine ? 'Hire rules' : car ? 'Rental rules' : 'Before you book'}</p>
                 {(policy?.checkIn?.trim() || policy?.checkOut?.trim()) && (
                   <p className="text-muted-foreground">
                     {policy?.checkIn?.trim() ? `Check-in from ${policy.checkIn.trim()}` : ''}{policy?.checkIn?.trim() && policy?.checkOut?.trim() ? ' · ' : ''}{policy?.checkOut?.trim() ? `Check-out by ${policy.checkOut.trim()}` : ''}

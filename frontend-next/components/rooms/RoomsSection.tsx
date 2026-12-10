@@ -24,7 +24,7 @@ interface Props {
   themeColor: string;
   isOwner?: boolean;
   preview?: boolean;
-  /** 'vehicle': cars rented by the day (Hospitality audit F-005). */
+  /** 'vehicle': cars rented by the day (Hospitality audit F-005); machines hired by the day show here too (Construction audit F-008). */
   kind?: 'room' | 'vehicle';
   /** Check-in/out times and the cancellation rule, shown before booking (Hospitality audit F-006). */
   policy?: StayPolicy;
@@ -41,13 +41,14 @@ export default function RoomsSection({ sectionIndex, title, description, busines
   useEffect(() => {
     if (!businessId) { setRooms([]); return; }
     let live = true;
-    listRooms(businessId).then((list) => { if (live) setRooms(list.filter((r) => r.active && (r.kind ?? 'room') === kind)); }).catch(() => { if (live) setRooms([]); });
+    listRooms(businessId).then((list) => { if (live) setRooms(list.filter((r) => r.active && (car ? r.kind === 'vehicle' || r.kind === 'equipment' : (r.kind ?? 'room') === 'room'))); }).catch(() => { if (live) setRooms([]); });
     return () => { live = false; };
-  }, [businessId, kind]);
+  }, [businessId, kind, car]);
+  const machines = !!rooms?.length && rooms.every((r) => r.kind === 'equipment');
 
   const manage = (isOwner || preview) && (
-    <Link href={`/business/rooms?${new URLSearchParams({ ...(businessId ? { business: businessId } : {}), ...(car ? { kind: 'vehicle' } : {}) })}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-      {car ? 'Manage vehicles' : t('rooms.manage', 'Manage rooms')}
+    <Link href={`/business/rooms?${new URLSearchParams({ ...(businessId ? { business: businessId } : {}), ...(car ? { kind: machines ? 'equipment' : 'vehicle' } : {}) })}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+      {machines ? 'Manage equipment' : car ? 'Manage vehicles' : t('rooms.manage', 'Manage rooms')}
     </Link>
   );
 
@@ -80,7 +81,7 @@ export default function RoomsSection({ sectionIndex, title, description, busines
                   <h3 className="font-semibold">{room.name}</h3>
                   {room.description && <p className="text-sm text-muted-foreground line-clamp-2">{room.description}</p>}
                   <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Users className="w-3.5 h-3.5" aria-hidden="true" /> {car ? `${room.max_guests} seat${room.max_guests === 1 ? '' : 's'}` : <>{t('rooms.upTo', 'Up to')} {room.max_guests} {room.max_guests === 1 ? t('rooms.guest', 'guest') : t('rooms.guestsLower', 'guests')}</>}
+                    <Users className="w-3.5 h-3.5" aria-hidden="true" /> {room.kind === 'equipment' ? (room.min_days && room.min_days > 1 ? `From ${room.min_days} days` : 'By the day') + (room.delivery_offered ? ' · delivered to your site' : '') : car ? `${room.max_guests} seat${room.max_guests === 1 ? '' : 's'}` : <>{t('rooms.upTo', 'Up to')} {room.max_guests} {room.max_guests === 1 ? t('rooms.guest', 'guest') : t('rooms.guestsLower', 'guests')}</>}
                   </p>
                   <div className="mt-auto flex items-center justify-between gap-2 pt-2">
                     <p className="text-sm"><strong>{room.price_per_night.toLocaleString()} {room.currency}</strong> <span className="text-muted-foreground">{car ? '/ day' : t('rooms.perNight', '/ night')}</span></p>

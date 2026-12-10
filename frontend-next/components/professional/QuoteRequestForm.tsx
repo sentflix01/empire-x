@@ -12,6 +12,11 @@
  * Transport & Logistics audit F-003 (flag transport_details): couriers and
  * cargo types ask where from, where to, weight and size; movers ask from, to,
  * what is moved, floors and lifts.
+ *
+ * Construction & Trade audit (flag job_details): building types ask the site,
+ * size, floors, drawings and an optional site visit, with budget bands up to
+ * and over 10,000,000 ETB (F-002); solar asks what to power, with an estimate
+ * only (F-007); security asks the site, guards and shifts (F-009).
  */
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -23,6 +28,8 @@ import client from '@/lib/api/client';
 import { BUDGET_RANGES, CONFIDENTIAL_NOTE, isConfidentialType } from '@/lib/professional';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { ShipmentFields } from '@/components/transport/TripFields';
+import { JobFields } from '@/components/construction/JobFields';
+import { NO_JOB, PROJECT_BUDGETS, jobBody, jobQuoteMode, jobReady, type Job } from '@/lib/construction';
 import { NO_SHIPMENT, quoteMode, shipmentBody, shipmentReady, type Shipment } from '@/lib/transport';
 
 export interface QuoteRequestFormProps {
@@ -47,8 +54,12 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
   const transportOn = useFeatureFlag('transport-details', true);
   const shipping = transportOn ? quoteMode(businessType) : null;
   const [shipment, setShipment] = useState<Shipment>(NO_SHIPMENT);
+  const jobOn = useFeatureFlag('job-details', true);
+  const jobMode = jobOn && !shipping ? jobQuoteMode(businessType) : null;
+  const [job, setJob] = useState<Job>(NO_JOB);
+  const budgets: readonly string[] = jobMode === 'project' ? PROJECT_BUDGETS : BUDGET_RANGES;
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
-  const ok = !!form.service.trim() && !!form.details.trim() && !!form.name.trim() && (!shipping || shipmentReady(shipment, shipping))
+  const ok = !!form.service.trim() && !!form.details.trim() && !!form.name.trim() && (!shipping || shipmentReady(shipment, shipping)) && (!jobMode || jobReady(job, jobMode))
     && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const id = (k: string) => `${idPrefix}-${k}`;
 
@@ -62,6 +73,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
         ...(form.budget ? { budget: form.budget } : {}),
         ...(form.neededBy ? { needed_by: form.neededBy } : {}),
         ...(shipping ? shipmentBody(shipment, shipping) : {}),
+        ...(jobMode ? jobBody(job, jobMode) : {}),
         buyer_name: form.name.trim(), buyer_phone: form.phone.trim(), buyer_email: form.email.trim(),
       });
       setToken(data.access_token);
@@ -92,6 +104,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
           <Input id={id('service')} value={form.service} onChange={set('service')} maxLength={120} placeholder={shipping === 'move' ? 'For example: a house move' : shipping ? 'For example: a parcel to Hawassa' : 'For example: a company audit, a logo, a website'} className="mt-1 h-11" />
         )}
       </div>
+      {jobMode && <JobFields value={job} onChange={setJob} mode={jobMode} idPrefix={id('job')} />}
       {shipping && <ShipmentFields value={shipment} onChange={setShipment} mode={shipping} idPrefix={id('ship')} />}
       <div className="sm:col-span-2">
         <Label htmlFor={id('details')}>Tell us a little more</Label>
@@ -104,7 +117,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
         <Label htmlFor={id('budget')}>Budget (optional)</Label>
         <select id={id('budget')} value={form.budget} onChange={set('budget')} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
           <option value="">Choose…</option>
-          {BUDGET_RANGES.map((b) => <option key={b} value={b}>{b}</option>)}
+          {budgets.map((b) => <option key={b} value={b}>{b}</option>)}
         </select>
       </div>
       <div><Label htmlFor={id('needed')}>{shipping === 'move' ? 'Moving date (optional)' : shipping ? 'Collection date (optional)' : 'Needed by (optional)'}</Label><Input id={id('needed')} type="date" min={addis(0)} max={addis(730)} value={form.neededBy} onChange={set('neededBy')} className="mt-1 h-11" /></div>

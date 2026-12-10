@@ -9,6 +9,7 @@ import Link from 'next/link';
 import {
   Clock, ShoppingBag, Mail, Phone, MessageCircle, MapPin, PlayCircle, Search,
   Medal, Send, Share2, Bookmark, Truck, BadgeCheck, Tag, CalendarDays, ArrowLeftRight, UserPlus,
+  Navigation,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,7 @@ export const isCatalogueSection = (type: unknown) => CATALOGUE_TYPES.includes(St
 const OWNER_CONTENT_TYPES = new Set([
   "about", "gallery", "services", "menu", "delivery", "pricing", "team", "faq", "features", "stats",
   "portfolio", "before_after", "job_openings", "process", "caseStudies", "partners", "awards",
-  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale",
+  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale", "properties",
 ]);
 
 const filled = (v: unknown): boolean =>
@@ -69,7 +70,10 @@ import CateringSection from '@/components/food/CateringSection';
 import QuoteRequestSection from '@/components/professional/QuoteRequestSection';
 import JobApplyButton from '@/components/professional/JobApplyButton';
 import { CALL_FIRST_TYPES, tyreSize } from '@/lib/transport';
+import { isEmergencyService, licenceLapse } from '@/lib/construction';
+import TileBoxes from '@/components/construction/TileBoxes';
 import VehiclesForSaleSection from '@/components/transport/VehiclesForSaleSection';
+import PropertiesSection from '@/components/construction/PropertiesSection';
 import ParcelTrackingSection from '@/components/transport/ParcelTrackingSection';
 import ToursSection from '@/components/tours/ToursSection';
 import ClassesSection from '@/components/education/ClassesSection';
@@ -410,14 +414,17 @@ export default function SectionRenderer({
     // Builder shape: servTitle + services[]{name,desc}; legacy: title + items[]{name|title,description,price}.
     const servTitle = s.servTitle || s.title;
     const servList: SectionItem[] = s.services || s.items || [];
-    const callPhone = CALL_FIRST_TYPES.has(String(biz.business_type ?? "")) ? dialable(phoneNumber, biz) : "";
+    const callAll = CALL_FIRST_TYPES.has(String(biz.business_type ?? ""));
+    const sitePhone = dialable(phoneNumber, biz);
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {servTitle && <h2 className="font-display text-lg font-bold mb-4">{servTitle}</h2>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {servList.map((item, i) => {
             const isQuote = isGetQuote(item);
-            // Roadside help: "Call" replaces "Request" (Transport & Logistics audit F-007).
+            // Roadside help: "Call" replaces "Request" (Transport & Logistics audit F-007);
+            // so does an emergency trade's "emergency" or "urgent" service (Construction & Trade audit F-006).
+            const callPhone = callAll || isEmergencyService(biz.business_type, String(item.name || item.title || "")) ? sitePhone : "";
             const buy = callPhone ? null : sectionItemBuyPayload(item, 'Service');
             return (
               <div key={i} className="p-4 rounded-xl border border-border/40 hover:border-border transition-colors hover:shadow-sm">
@@ -456,7 +463,7 @@ export default function SectionRenderer({
                   </div>
                 )}
                 {callPhone && (
-                  // Roadside help is called, not booked (Transport & Logistics audit F-007).
+                  // Roadside help and emergency call-outs are called, not booked (Transport F-007, Construction F-006).
                   <a href={`tel:${callPhone}`} data-testid="service-call" className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white hover:opacity-90" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
                     <Phone className="w-3.5 h-3.5" aria-hidden="true" /> Call
                   </a>
@@ -589,7 +596,7 @@ export default function SectionRenderer({
   }
 
   if (s.type === "contact") {
-    const hasContact = [s.email, biz.business_contact_email, s.phone, biz.business_contact_phone, s.location, biz.business_address, s.hours].some(filled) || !!digits(s.whatsapp);
+    const hasContact = [s.email, biz.business_contact_email, s.phone, biz.business_contact_phone, s.location, biz.business_address, s.hours, s.areas].some(filled) || !!digits(s.whatsapp);
     if (!hasContact) {
       if (!isOwner && !preview) return null;
       return (
@@ -612,6 +619,8 @@ export default function SectionRenderer({
             {(s.phone || biz.business_contact_phone) && <a href={`tel:${String(s.phone || biz.business_contact_phone).replace(/[^\d+]/g, "")}`} className="flex min-h-10 items-center justify-center gap-2 hover:text-foreground"><Phone className="w-4 h-4" /> {s.phone || biz.business_contact_phone}</a>}
             {(s.location || biz.business_address) && <p className="flex items-center justify-center gap-2"><MapPin className="w-4 h-4" /> {s.location || biz.business_address}</p>}
             {s.hours && <p className="flex items-center justify-center gap-2"><Clock className="w-4 h-4" /> {s.hours}</p>}
+            {/* Where a trade travels to (Construction & Trade audit F-006). */}
+            {filled(s.areas) && <p data-testid="areas-served" className="flex items-center justify-center gap-2"><Navigation className="w-4 h-4" aria-hidden="true" /> We serve: {s.areas}</p>}
             {digits(s.whatsapp) && (
               <a href={`https://wa.me/${digits(s.whatsapp)}`} target="_blank" rel="noopener noreferrer"
                 className="mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#127a45] px-5 text-sm font-semibold text-white">
@@ -645,6 +654,8 @@ export default function SectionRenderer({
               <h3 className="text-sm font-semibold">{it.name}</h3>
               {it.desc && <p className="text-xs text-muted-foreground mt-1">{it.desc}</p>}
               {it.price && <p className="biz-text text-sm font-bold mt-2" style={{ ...themeTextStyle(themeColor) }}>{it.price}</p>}
+              {/* Tiles: how many boxes for an area (Construction & Trade audit F-010). */}
+              {Number(it.boxCoverage) > 0 && <TileBoxes m2PerBox={Number(it.boxCoverage)} name={String(it.name ?? '')} />}
               {(() => {
                 const buy = sectionItemBuyPayload(it, 'Item');
                 return buy && onBuy ? <div className="mt-2 flex justify-center"><CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} /></div> : null;
@@ -718,6 +729,8 @@ export default function SectionRenderer({
               <div className="p-3">
                 <h3 className="text-sm font-semibold">{p.title}</h3>
                 {p.client && <p className="biz-text text-xs mt-0.5" style={{ ...themeTextStyle(themeColor) }}>{p.client}</p>}
+                {/* Project facts a buyer compares (Construction & Trade audit F-003). */}
+                {(() => { const facts = [p.kind, p.location, p.size, p.year, p.value, p.status].map((x: unknown) => String(x ?? '').trim()).filter(Boolean); return facts.length ? <p data-testid="project-facts" className="text-xs text-muted-foreground mt-1">{facts.join(' · ')}</p> : null; })()}
                 {p.desc && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.desc}</p>}
               </div>
             </div>
@@ -805,6 +818,12 @@ export default function SectionRenderer({
     // Cars for sale with "Ask about this car" and "Book a viewing" (Transport & Logistics audit F-005).
     return <VehiclesForSaleSection sectionIndex={sectionIndex} title={s.vehiclesTitle || s.title || "Cars for sale"} description={s.vehiclesDesc}
       vehicles={Array.isArray(s.vehicles) ? s.vehicles : []} showroomId={showroomId ?? null} businessName={biz.business_name} themeColor={themeColor} preview={preview} />;
+  }
+
+  if (s.type === "properties") {
+    // Flats, houses and plots with "Ask about this unit" and "Book a site visit" (Construction & Trade audit F-005).
+    return <PropertiesSection sectionIndex={sectionIndex} title={s.unitsTitle || s.title || "Homes for sale"} description={s.unitsDesc}
+      units={Array.isArray(s.units) ? s.units : []} showroomId={showroomId ?? null} businessName={biz.business_name} themeColor={themeColor} preview={preview} />;
   }
 
   if (s.type === "parcel_tracking") {
@@ -1081,14 +1100,17 @@ export default function SectionRenderer({
           <h2 className="font-display text-lg font-bold">{s.certsTitle || s.title || "Our Credentials"}</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {certs.map((c: { name?: string; issuer?: string; year?: string; number?: string }, i: number) => (
+          {certs.map((c: { name?: string; issuer?: string; year?: string; number?: string; grade?: string; validUntil?: string }, i: number) => (
             <div key={i} className="flex items-start gap-3 rounded-xl border border-border/40 bg-card p-4">
               <BadgeCheck className="biz-text w-5 h-5 mt-0.5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
               <div>
                 <p className="text-sm font-semibold">{c.name}</p>
                 {c.issuer && <p className="text-xs text-muted-foreground">{c.issuer}</p>}
                 {/* A licence number lets a client check it with the regulator (Professional Services audit F-009). */}
+                {c.grade && <p className="text-xs text-muted-foreground">{c.grade}</p>}
                 {c.number && <p className="text-xs text-muted-foreground">Licence no. {c.number}</p>}
+                {/* Never show a lapsed licence as current (Construction & Trade audit F-004). */}
+                {c.validUntil && <p data-testid="cert-valid-until" className="text-xs text-muted-foreground">{licenceLapse(c.validUntil) === 'expired' ? `Expired ${c.validUntil}` : `Valid until ${c.validUntil}`}</p>}
                 {c.year && <p className="text-xs text-muted-foreground">{c.year}</p>}
               </div>
             </div>

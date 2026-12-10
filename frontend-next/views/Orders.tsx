@@ -24,6 +24,7 @@ import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { formatDay } from '@/lib/roomDates';
 import RequestPricing from '@/components/orders/RequestPricing';
 import TransportLines from '@/components/transport/TransportLines';
+import JobLines from '@/components/construction/JobLines';
 import OrderNotes from '@/components/orders/OrderNotes';
 import { MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { MessageCircle, type LucideIcon } from 'lucide-react';
@@ -636,6 +637,7 @@ function Orders() {
                     </div>
                   </div>
                   <TransportLines details={order.transport_details} />
+                  <JobLines details={order.job_details} />
                   <OrderBreakdown order={order} loadItems />
 
                   {/* Status row */}

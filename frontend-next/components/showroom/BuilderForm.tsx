@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import type { BuilderField, SectionType } from "@/lib/builderSections";
 import { checkField, fieldRule, normaliseUrl } from "@/lib/builderFieldRules";
 import { riskyPhrases } from "@/lib/contentRules";
+import { licenceLapse } from "@/lib/construction";
 import { guideHref } from "@/lib/sellerGuide";
 
 // 16 px text on phones: iOS Safari zooms the page into any smaller field on focus.
@@ -160,6 +161,20 @@ interface Props {
 /** Tab identifiers for the builder top-level tabs */
 type BuilderTab = "content" | "data-sources";
 
+/** Licence "valid until": a lapse reminder in Studio (Construction & Trade audit F-004). */
+function LicenceLapseNote({ value }: { value: string }) {
+  const v = value.trim();
+  if (!v) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return <p className="mt-1 text-[11px] text-muted-foreground">Write the date as year-month-day, for example 2027-07-07.</p>;
+  const lapse = licenceLapse(v);
+  if (!lapse) return null;
+  return (
+    <p role="status" data-testid="licence-lapse" className="mt-1 text-[11px] text-warning-subtle-foreground">
+      {lapse === 'expired' ? 'This licence has expired. Renew it and update the date: your site shows it as expired.' : 'This licence expires within 60 days. Renew it in time and update the date.'}
+    </p>
+  );
+}
+
 function RepeaterField({ field, value, onChange }: any) {
   const items: any[] = value || [];
 
@@ -229,6 +244,7 @@ function RepeaterField({ field, value, onChange }: any) {
                   <TextInput id={`${field.key}-${idx}-${sub.key}`} fieldKey={sub.key} label={sub.label} value={String(item[sub.key] ?? "")}
                     onChange={(v) => update(idx, sub.key, v)} placeholder={sub.placeholder} />
                 )}
+                {sub.key === "validUntil" && <LicenceLapseNote value={String(item[sub.key] ?? "")} />}
               </div>
             ))}
           </div>
