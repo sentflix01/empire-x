@@ -182,7 +182,7 @@ jobs:
         run: npm test
 
   # ── Security audit ───────────────────────────────────────────────────────────
-  # Hard gate at --audit-level=high for both packages.
+  # Hard gate at --audit-level=high for both packages and the pinned Vercel CLI.
   # "high" catches CVSS ≥7.0. Critical and high severity vulnerabilities
   # must be resolved before a merge to main can land.
   # Uses --package-lock-only so no npm ci needed — saves ~2 min per run.
@@ -483,3 +483,13 @@ jobs:
         run: |
           npm audit --json --package-lock-only --legacy-peer-deps > audit.json || true
           node ../backend/scripts/audit-ignore-list.cjs audit.json "[]" || exit 1
+
+      # The Vercel CLI that deploy.yml runs with the production token. It was
+      # not audited, and its bundled tar/undici/path-to-regexp accumulated a
+      # critical and 20 high advisories (2026-12-10); overrides in its
+      # package.json pin patched versions.
+      - name: Audit pinned Vercel CLI (deploy tool)
+        working-directory: .github/tools/vercel-cli
+        run: |
+          npm audit --json --package-lock-only > audit.json || true
+          node ../../../backend/scripts/audit-ignore-list.cjs audit.json "[]" || exit 1

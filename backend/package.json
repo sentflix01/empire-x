@@ -17,7 +17,9 @@
     "browserslist": ">=4.25.0",
     "proxy-addr": ">=2.0.8",
     "fast-copy": ">=4.0.5",
-    "ws": ">=8.23.1"
+    "ws": ">=8.23.1",
+    "glob@>=9": "^14.0.9",
+    "minimatch@>=7": "^11.0.12"
   },
   "scripts": {
     "dev": "tsx watch index.ts",
