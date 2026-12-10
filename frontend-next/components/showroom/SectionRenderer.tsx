@@ -44,7 +44,7 @@ export const isCatalogueSection = (type: unknown) => CATALOGUE_TYPES.includes(St
 const OWNER_CONTENT_TYPES = new Set([
   "about", "gallery", "services", "menu", "delivery", "pricing", "team", "faq", "features", "stats",
   "portfolio", "before_after", "job_openings", "process", "caseStudies", "partners", "awards",
-  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale", "properties", "animals",
+  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale", "properties", "animals", "branches",
 ]);
 
 const filled = (v: unknown): boolean =>
@@ -449,6 +449,7 @@ export default function SectionRenderer({
             const buy = callPhone ? null : sectionItemBuyPayload(item, 'Service', farmFlags);
             return (
               <div key={i} className="p-4 rounded-xl border border-border/40 hover:border-border transition-colors hover:shadow-sm">
+                {typeof item.photo === "string" && item.photo && <SafeImage fill={false} width={800} height={600} loading="lazy" src={item.photo} alt={itemName} className="-mx-4 -mt-4 mb-3 aspect-[4/3] w-[calc(100%+2rem)] max-w-none rounded-t-xl object-cover" />}
                 <h3 className="text-sm font-semibold">{item.name || item.title}</h3>
                 {(item.desc || item.description) && <p className="text-xs text-muted-foreground mt-1">{item.desc || item.description}</p>}
                 <FarmItemExtras item={item} name={itemName} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />
@@ -670,9 +671,14 @@ export default function SectionRenderer({
         <div className="grid grid-cols-2 gap-3">
           {items.map((it, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 text-center hover:shadow-md transition-all">
+              {/* A photo of the product when the owner adds one (reference-sites review, Dec 2026). */}
+              {typeof it.photo === "string" && it.photo ? (
+                <SafeImage fill={false} width={800} height={800} loading="lazy" src={it.photo} alt={String(it.name ?? "")} className="-mx-4 -mt-4 mb-3 aspect-square w-[calc(100%+2rem)] max-w-none rounded-t-xl object-cover" />
+              ) : (
               <div className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center" style={{ backgroundColor: themeColor + "15" }}>
                 <ShoppingBag className="biz-text w-5 h-5" style={{ ...themeTextStyle(themeColor) }} />
               </div>
+              )}
               <h3 className="text-sm font-semibold">{it.name}</h3>
               {it.desc && <p className="text-xs text-muted-foreground mt-1">{it.desc}</p>}
               {it.price && <p className="biz-text text-sm font-bold mt-2" style={{ ...themeTextStyle(themeColor) }}>{it.price}</p>}
@@ -780,6 +786,33 @@ export default function SectionRenderer({
           </div>
         )}
         {s.vidDesc && <p className="text-xs text-muted-foreground text-center mt-2">{s.vidDesc}</p>}
+      </div>
+    );
+  }
+
+  if (s.type === "branches") {
+    // Every branch with Call and Directions (reference-sites review, Dec 2026).
+    const branches: Array<Record<string, string>> = (Array.isArray(s.branches) ? s.branches : []).filter((b: Record<string, string>) => b && (b.name || b.address));
+    return (
+      <div id={`section-${sectionIndex}`} className="px-5 py-10">
+        {(s.branchesTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.branchesTitle || s.title}</h2>}
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {branches.map((b, i) => {
+            const phone = String(b.phone || "").replace(/[^\d+]/g, "");
+            return (
+              <li key={i} className="rounded-xl border border-border/40 bg-card p-4">
+                <h3 className="text-sm font-semibold">{b.name || b.address}</h3>
+                {b.name && b.address && <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{b.address}</p>}
+                {b.hours && <p className="mt-1 text-xs text-muted-foreground">{b.hours}</p>}
+                {b.services && <p className="mt-1 text-xs">{b.services}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {phone.length >= 6 && <a href={`tel:${phone}`} className="inline-flex min-h-9 items-center rounded-full border border-border px-4 text-xs font-semibold hover:bg-secondary">Call</a>}
+                  {b.address && <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full px-4 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}><MapPin className="h-3.5 w-3.5" aria-hidden="true" />Directions<span className="sr-only"> to {b.name || b.address}</span></a>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     );
   }

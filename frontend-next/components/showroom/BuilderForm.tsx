@@ -180,6 +180,7 @@ function LicenceLapseNote({ value }: { value: string }) {
 const OPTION_LABELS: Record<string, string> = { "": "Choose…", now: "Available now", preorder: "Pre-order (from a date)", soldout: "Sold out" };
 // Item field fold-outs (lib/builderSections.ts `group`) and the flag that shows each.
 const GROUPS = [
+  { key: "choices", title: "Sizes, colours or other choices", hint: "The buyer picks one when ordering" },
   { key: "sell", title: "More selling options", hint: "Sold by kg, minimum order, season, repeat orders" },
   { key: "lot", title: "Export lot details", hint: "Origin, process, grade and a sample or offer instead of Buy" },
 ] as const;
@@ -240,7 +241,8 @@ function RepeaterField({ field, value, onChange }: any) {
   const items: any[] = value || [];
   const farmUnits = useFeatureFlag("farm-units", true);
   const exportLots = useFeatureFlag("export-lots", true);
-  const groupOn: Record<string, boolean> = { sell: farmUnits, lot: exportLots };
+  const itemChoices = useFeatureFlag("item-choices", true);
+  const groupOn: Record<string, boolean> = { choices: itemChoices, sell: farmUnits, lot: exportLots };
   const plain = field.itemFields.filter((f: any) => !f.group);
 
   const add = () => {

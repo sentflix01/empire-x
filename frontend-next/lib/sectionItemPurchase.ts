@@ -1,3 +1,4 @@
+import { itemChoiceLists, type ChoiceList } from '@/lib/itemChoices';
 /**
  * What "Buy Now" does on a website card (Products/Items, Services, Pricing
  * Plans, template services and packages):
@@ -25,6 +26,10 @@ export interface SectionItem extends FarmItem {
   product_id?: string;
   /** Tiles and flooring: m² one box covers (Construction & Trade audit F-010). */
   boxCoverage?: string | number;
+  /** Up to two choice lists (reference-sites review, Dec 2026). */
+  optionsLabel?: string; options?: string; options2Label?: string; options2?: string;
+  /** A photo of the product or service (reference-sites review, Dec 2026). */
+  photo?: string;
 }
 
 export interface BuyPayload {
@@ -37,6 +42,8 @@ export interface BuyPayload {
   listed_price?: string;
   /** The item's selling options (requests only): unit, minimum, season, repeat. */
   farm?: FarmItem;
+  /** Sizes, colours or other choices the buyer picks (requests only). */
+  choices?: ChoiceList[];
 }
 
 /** Why a website item has no Buy button, if it is one of the farm cases. */
@@ -72,7 +79,8 @@ export function sectionItemBuyPayload(item: SectionItem, fallbackTitle = 'Item',
   const farm: FarmItem | undefined = sell || repeat
     ? { ...(sell ? { unit: item.unit, minOrder: item.minOrder, availability: item.availability, availableFrom: item.availableFrom } : {}), ...(repeat ? { repeatable: true } : {}) }
     : undefined;
-  return { title, description, price, currency: 'ETB', listed_price: priceText, ...(farm ? { farm } : {}) };
+  const choices = itemChoiceLists(item as Record<string, unknown>);
+  return { title, description, price, currency: 'ETB', listed_price: priceText, ...(farm ? { farm } : {}), ...(choices.length ? { choices } : {}) };
 }
 
 /**

@@ -77,6 +77,7 @@ const PUBLIC_FLAG_ROUTES: Record<string, Parameters<typeof isEnabled>[0]> = {
   'export-lots': 'export_lots',
   'animal-enquiries': 'animal_enquiries',
   'farm-details': 'farm_details',
+  'item-choices': 'item_choices',
   'appointment-reminders': 'appointment_reminders',
 };
 for (const [route, name] of Object.entries(PUBLIC_FLAG_ROUTES)) {

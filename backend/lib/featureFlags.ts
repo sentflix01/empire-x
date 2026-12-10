@@ -109,6 +109,7 @@ const DEFAULT_FLAGS = {
   export_lots: { enabled: true, rollout: 100, description: 'Export lots show origin, process, grade, altitude, harvest, bags and score with Request a sample and Ask for an offer; export quotes ask the lot, quantity and unit, destination and Incoterm (Agriculture F-006). Off: lots are ordinary items and quotes are generic' },
   animal_enquiries: { enabled: true, rollout: 100, description: 'The Animals for sale section: breed, age, sex, weight and vaccinations; Ask about this animal and Book a viewing are stored as enquiries with no price (Agriculture F-008). Off: the animals are shown without the enquiry form' },
   farm_details: { enabled: true, rollout: 100, description: 'Farm vet visits ask which animals, how many, what is wrong and where the farm is; soil tests and adviser visits the crop and field size; ploughing and irrigation quotes the hectares, crop and place (Agriculture F-007, F-010, F-011). Off: not asked' },
+  item_choices: { enabled: true, rollout: 100, description: 'Website items can list up to two choices (for example Size: S, M, L and Colour: Black, Navy); the buyer picks one of each in the order dialog and the server checks it against the item and adds it to the order title (reference-sites review, Dec 2026). Off: no choices are shown or accepted' },
   appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
 } as const satisfies Record<string, FlagDefinition>;
 

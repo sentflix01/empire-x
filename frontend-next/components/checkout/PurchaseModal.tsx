@@ -21,6 +21,8 @@
  * content with transforms, which would otherwise trap this fixed overlay
  * inside the page column instead of covering the screen.
  */
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import type { ChoiceList } from '@/lib/itemChoices';
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { createPortal } from "react-dom";
@@ -49,6 +51,8 @@ interface PurchaseModalProps {
     listed_price?: string | null;
     /** Website items sold by a unit (Agriculture & Farming audit F-002 to F-005). */
     farm?: FarmItem;
+    /** Sizes, colours or other choices on a website item (reference-sites review, Dec 2026). */
+    choices?: ChoiceList[];
   };
   seller: {
     user_id: string;
@@ -163,6 +167,11 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const dayMax = addisDay(preorderFrom ? PREORDER_DAYS_AHEAD : ORDER_DAY_AHEAD);
   const dayError = orderDay && (orderDay < dayMin || orderDay > dayMax) ? `Choose a day from ${dayMin} to ${dayMax}` : '';
   const farmReady = !farm || (!amountError && !dayError && (!repeatOn || !!orderDay));
+  // Sizes, colours or other choices: one of each before Continue (reference-sites review, Dec 2026).
+  const choicesOn = useFeatureFlag('item-choices', true);
+  const choiceLists = choicesOn && !item.id && !isCart ? item.choices ?? [] : [];
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  const picksReady = choiceLists.every((l) => !!picks[l.label]);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -281,7 +290,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
           order_method: orderMethod || undefined,
           repeat: repeatOn ? { every: repeatEvery, weeks: repeatWeeks } : undefined,
         } : {};
-        const { data } = await client.post('/api/direct-orders/requests', { ...scope, item_title: item.title, ...contactFields, ...farmFields });
+        const { data } = await client.post('/api/direct-orders/requests', { ...scope, item_title: item.title, ...contactFields, ...farmFields, ...(choiceLists.length ? { choices: picks } : {}) });
         setPlaced({ access_token: data.access_token, details: { business: data.business, payment_accounts: data.payment_accounts } });
         setStep('done');
         onPurchased?.();
@@ -413,6 +422,22 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
             {isRequest && !loadingDetails && (
               <>
                 <p className="text-xs text-muted-foreground">Nothing is charged now. You get a private link; once {sellerName} confirms the price, it shows how to pay them.</p>
+                {choiceLists.map((list, li) => (
+                  <fieldset key={list.label} className="space-y-1.5" data-testid="item-choice">
+                    <legend className="text-sm font-medium">{list.label}</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {list.values.map((v) => {
+                        const on = picks[list.label] === v;
+                        return (
+                          <label key={v} className={`inline-flex min-h-10 cursor-pointer items-center rounded-full border px-4 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-secondary'}`}>
+                            <input type="radio" className="sr-only" name={`item-choice-${li}`} value={v} checked={on} onChange={() => setPicks((p) => ({ ...p, [list.label]: v }))} />
+                            {v}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                ))}
                 {unit ? (
                   <div className="space-y-1" data-testid="farm-amount">
                     <div className="flex items-center justify-between gap-3">
@@ -482,7 +507,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
                     )}
                   </>
                 )}
-                <Button onClick={() => setStep('contact')} disabled={!farmReady} className="w-full rounded-full">Continue</Button>
+                <Button onClick={() => setStep('contact')} disabled={!farmReady || !picksReady} className="w-full rounded-full">Continue</Button>
               </>
             )}
 

@@ -23,6 +23,8 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'properties',
     // animals for sale with enquiries and viewings (Agriculture & Farming audit F-008)
     'animals',
+    // every branch with address, hours and phone (reference-sites review, Dec 2026)
+    'branches',
   ]),
   premium: Object.freeze([
     'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',

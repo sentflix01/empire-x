@@ -46,6 +46,7 @@ import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '
 import { isEnabled } from '../lib/featureFlags';
 import { MAX_PEOPLE_PER_BOOKING, departuresFor } from '../lib/tours';
 import { ENROLMENT_HOLD_DAYS, classOrderTitle } from '../lib/classes';
+import { checkChoices, titleWithChoices } from '../lib/itemChoices';
 import { parseDay } from '../lib/roomAvailability';
 import { EDUCATION_SHOPS } from '../lib/contentRules';
 import { PROJECT_BUDGETS, UNIT_ENQUIRY_KINDS, UNIT_ENQUIRY_OPEN_DAYS, describeJob, equipmentDelivery, guardsInput, jobQuoteMode, projectInput, solarInput, visitInput, visitMode, type JobDetails } from '../lib/construction';
@@ -348,6 +349,13 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
       return;
     }
     const quantity = terms.quantity;
+    // Size, colour or other choices the item lists (reference-sites review, Dec 2026).
+    let requestTitle = itemTitle;
+    if (await isEnabled('item_choices', req.user?.id ?? null)) {
+      const picked = checkChoices(item.item, body.choices);
+      if ('error' in picked) { apiError.validationError(res, picked.error); return; }
+      requestTitle = titleWithChoices(itemTitle, picked.choices);
+    }
 
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
@@ -356,7 +364,7 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
                            status, payment_provider, access_token_hash, payment_expires_at, amount, unit, deliveries, job_details)
        VALUES (NULL,$1,$2,$3,$4,'service',$5,NULL,0,'ETB',$6,$7,$8,$9,$10,$11,'requested','direct',$12, NOW() + make_interval(days => $13), $14, $15, $16, $17)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
-      [sellerId, businessId, itemTitle, item.priceText, quantity, req.user?.id ?? null, buyerName, buyerPhone, buyerEmail,
+      [sellerId, businessId, requestTitle, item.priceText, quantity, req.user?.id ?? null, buyerName, buyerPhone, buyerEmail,
         deliveryAddress, notes, hashToken(token), PAYMENT_WINDOW_DAYS, terms.amount, terms.unit, terms.deliveries, terms.details],
     );
     const order = rows[0] as Record<string, unknown>;
@@ -364,7 +372,7 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...(await sellerPaymentDetails(businessId)) });
 
     const listed = item.priceText ? ` (listed as ${item.priceText})` : '';
-    const what = terms.details ? `${itemTitle} (${describeFarm(terms.details) || `${quantity}×`})` : `${quantity}× ${itemTitle}`;
+    const what = terms.details ? `${requestTitle} (${describeFarm(terms.details) || `${quantity}×`})` : `${quantity}× ${requestTitle}`;
     const per = terms.unit ? ` Set the price per ${terms.unit} to confirm it${terms.deliveries ? `; the total counts all ${terms.deliveries} deliveries` : ''}.` : ' Set the price to confirm it.';
     void notifyUser(sellerId, `New request: ${itemTitle}`, `${buyerName} requested ${what}${listed}.${per}`, '/orders');
     void emailUser(sellerId, `New request: ${itemTitle}`,

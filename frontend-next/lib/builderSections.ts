@@ -23,9 +23,10 @@ export interface RepeaterItemField {
   /**
    * Fields shown in a fold-out under each item (Agriculture audit F-002 to F-006, F-009):
    * "sell" = More selling options (unit, minimum, season, repeat, ask first, registration);
-   * "lot" = Export lot details.
+   * "lot" = Export lot details;
+   * "choices" = Sizes, colours or other choices the buyer picks.
    */
-  group?: "sell" | "lot";
+  group?: "sell" | "lot" | "choices";
 }
 
 export interface BuilderField {
@@ -93,6 +94,13 @@ export const SECTION_TYPES: SectionType[] = [
           { key: "name",  label: "Name",        type: "text", placeholder: "Product name" },
           { key: "desc",  label: "Short description", type: "text", placeholder: "Brief description" },
           { key: "price", label: "Price",       type: "text", placeholder: "250 ETB" },
+          // Reference-sites review (Dec 2026): every reference shop shows a photo of each product.
+          { key: "photo", label: "Photo (optional)", type: "image" },
+          // Reference-sites review (Dec 2026): sizes and colours the buyer picks.
+          { key: "optionsLabel", label: "Choice name (optional)", type: "text", placeholder: "Size", group: "choices" },
+          { key: "options", label: "Choices, separated by commas", type: "text", placeholder: "S, M, L, XL", group: "choices" },
+          { key: "options2Label", label: "Second choice name (optional)", type: "text", placeholder: "Colour", group: "choices" },
+          { key: "options2", label: "Second choices, separated by commas", type: "text", placeholder: "Black, Navy, White", group: "choices" },
           // Construction & Trade audit F-010: tiles and flooring sold by the box.
           { key: "boxCoverage", label: "m² per box (tiles and flooring, optional)", type: "text", placeholder: "1.44" },
           { key: "product_id", label: "Sell as product (optional)", type: "product" },
@@ -143,6 +151,7 @@ export const SECTION_TYPES: SectionType[] = [
           { key: "name", label: "Service name", type: "text",     placeholder: "Haircut" },
           { key: "desc", label: "What's included", type: "textarea", placeholder: "Wash, cut and style" },
           { key: "price", label: "Price (optional)", type: "text", placeholder: "From 500 ETB" },
+          { key: "photo", label: "Photo (optional)", type: "image" },
           { key: "product_id", label: "Sell as product (optional)", type: "product" },
         ],
       },
@@ -332,6 +341,24 @@ export const SECTION_TYPES: SectionType[] = [
       { ...TITLE("Watch Our Story"), key: "vidTitle" },
       { key: "vidUrl",   label: "YouTube link", type: "text", placeholder: "https://youtu.be/…", hint: "On YouTube tap Share, then Copy link, and paste it here." },
       { key: "vidDesc",  label: "Caption (optional)", type: "text", placeholder: "How we make our coffee" },
+    ],
+  },
+  {
+    // Reference-sites review (Dec 2026): shops, pharmacies, fuel stations and clinics list every branch.
+    key: "branches", label: "Our branches", icon: "MapPinned", tier: "freemium",
+    purpose: "Each branch with its address, hours and phone. Visitors tap Call or Directions for the one near them.",
+    fields: [
+      { ...TITLE("Our branches"), key: "branchesTitle" },
+      {
+        key: "branches", label: "Branches", type: "repeater",
+        itemFields: [
+          { key: "name",     label: "Branch name",            type: "text", placeholder: "Bole branch" },
+          { key: "address",  label: "Address or landmark",    type: "text", placeholder: "Bole Road, near Edna Mall"},
+          { key: "hours",    label: "Opening hours",          type: "text", placeholder: "Mon–Sat 8:00–20:00" },
+          { key: "phone",    label: "Phone (optional)",       type: "text", placeholder: "+251 91 234 5678" },
+          { key: "services", label: "What this branch offers (optional)", type: "text", placeholder: "Car wash, shop, diesel" },
+        ],
+      },
     ],
   },
   {
