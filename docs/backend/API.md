@@ -750,13 +750,21 @@ Builder A; `backend/lib/construction.ts`, `backend/routes/directOrders.ts`, `bac
   price; nothing is paid or reserved; it closes after 14 days; `set-price` answers **409**.
 - Account deletion clears `job_details` on the person's orders.
 
+### Item choices (reference-sites review 2026-12-10)
+Builder A; `backend/lib/itemChoices.ts`, `backend/routes/directOrders.ts`. Flag `item_choices`.
+- A website item may list `optionsLabel`/`options` and `options2Label`/`options2` (comma-separated, up to 30 values
+  each). `POST /api/direct-orders/requests` then needs `choices: { "<label>": "<value>" }` (for example `{ "Size": "M", "Colour": "Navy" }`) with one value from each list;
+  **422** "Choose the size" when one is missing and "XXL is not a size this item comes in" for a value not listed.
+  The server reads the lists from the published item, so a client cannot invent one. The stored `product_title`
+  carries the picks, for example "Linen shirt (Size: M · Colour: Navy)" (up to 200 characters).
+
 ### Farm units, repeat orders, export lots, animals and farm visits (Agriculture audit 2026-12-10)
 Builder A; `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, migrate103 (`orders.amount NUMERIC(12,2)`,
 `orders.unit`, `orders.deliveries`). The server reads each item's rules from the published sections, so a client
 cannot skip them:
 - `POST /api/direct-orders/requests` on a website item the owner sells by a unit (flag `farm_units`; `unit` one of kg,
-  quintal, tonne, litre, tray, dozen, piece, head, bag, box, bunch, crate, stem) takes `amount` (kg, quintal, tonne and
-  litre up to 2 decimals; other units whole numbers; up to 100,000) instead of `quantity`; **422** `BELOW_MINIMUM` under
+  quintal, tonne, litre, tray, dozen, piece, head, bag, box, bunch, crate, stem, metre) takes `amount` (kg, quintal, tonne,
+  litre and metre up to 2 decimals; other units whole numbers; up to 100,000) instead of `quantity`; **422** `BELOW_MINIMUM` under
   the item's `minOrder`. It takes `order_day` (today to 60 days ahead; a pre-order from its `availableFrom` date to
   365 days ahead) and `order_method` (`pickup` | `delivery`). **409** `SOLD_OUT`, `ASK_FIRST` (the item is "Ask before
   buying") or `EXPORT_LOT` (flag `export_lots`). Stored: `amount`, `unit`, `quantity` (the amount rounded up) and the

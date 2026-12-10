@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-10 — Reference websites review (Business & Commerce first)
+
+- Registered `note/2026-12-10-reference-sites-review/` (capture and brief scripts, per-category comparisons) and its decision (DECISIONS 2026-12-10, Reference websites).
+- Added the `item_choices` flag (`docs/product/FEATURE_FLAGS.md`), item choices and the metre unit to `docs/backend/API.md`, and the Business & Commerce builder-B items to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-12-10 — Agriculture & Farming audit; units, repeat requests, export lots, animals, farm visits
 
 - Registered the Agriculture & Farming audit (`note/2026-12-10-agriculture-farming-audit/`) and its decision (DECISIONS 2026-12-10, Agriculture). This completes the review of all ten template categories.

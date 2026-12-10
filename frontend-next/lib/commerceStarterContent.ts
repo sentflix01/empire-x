@@ -19,14 +19,14 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 
-export type SampleItem = { name: string; desc: string; price: string };
+export type SampleItem = { name: string; desc: string; price: string; unit?: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
 export interface CommerceSample { activeSections: string[]; formData: Record<string, unknown> }
 
 /** Three sample items per type: what a real store of that type puts first. */
 const TYPE_ITEMS: Record<string, SampleItem[]> = {
   'Fashion & Clothing Store': [
-    { name: 'Hand-woven cotton dress', desc: 'Sizes S–XL', price: '2,400 ETB' },
-    { name: 'Linen shirt', desc: 'Sizes S–XXL', price: '1,900 ETB' },
+    { name: 'Hand-woven cotton dress', desc: 'Sizes S–XL', price: '2,400 ETB', optionsLabel: 'Size', options: 'S, M, L, XL', options2Label: 'Colour', options2: 'White, Green, Blue' },
+    { name: 'Linen shirt', desc: 'Sizes S–XXL', price: '1,900 ETB', optionsLabel: 'Size', options: 'S, M, L, XL, XXL' },
     { name: 'Netela scarf', desc: 'One size', price: '850 ETB' },
   ],
   'Jewelry Shop': [
@@ -42,7 +42,7 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
   'Baby & Maternity': [
     { name: 'Newborn starter set', desc: 'Bodysuits, hat and blanket', price: '2,200 ETB' },
     { name: 'Baby carrier', desc: 'For 3–18 months', price: '3,800 ETB' },
-    { name: 'Maternity dress', desc: 'Sizes S–XL', price: '1,800 ETB' },
+    { name: 'Maternity dress', desc: 'Sizes S–XL', price: '1,800 ETB', optionsLabel: 'Size', options: 'S, M, L, XL' },
   ],
   'Thrift Store': [
     { name: 'Denim jacket (pre-loved)', desc: 'Size M, good condition', price: '900 ETB' },
@@ -50,13 +50,13 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
     { name: 'Clothing bundle', desc: '5 items, choose your size', price: '1,500 ETB' },
   ],
   'Luggage Store': [
-    { name: 'Cabin suitcase', desc: '55 cm, four wheels', price: '6,500 ETB' },
+    { name: 'Cabin suitcase', desc: '55 cm, four wheels', price: '6,500 ETB', optionsLabel: 'Colour', options: 'Black, Navy, Red' },
     { name: 'Large suitcase', desc: '75 cm, four wheels', price: '8,900 ETB' },
     { name: 'Travel backpack', desc: '35 litres', price: '3,400 ETB' },
   ],
   'Textile & Fabric': [
-    { name: 'Cotton fabric', desc: 'Price per metre, 12 colours', price: '350 ETB' },
-    { name: 'Habesha kemis fabric', desc: 'Price per metre, hand-woven', price: '900 ETB' },
+    { name: 'Cotton fabric', desc: 'Price per metre', price: '350 ETB', unit: 'metre', optionsLabel: 'Colour', options: 'Add your colours, separated by commas' },
+    { name: 'Habesha kemis fabric', desc: 'Price per metre, hand-woven', price: '900 ETB', unit: 'metre' },
     { name: 'Bulk fabric order', desc: 'Rolls for tailors and factories', price: 'Get Quote' },
   ],
   'Electronics & Appliances': [
@@ -188,6 +188,15 @@ const delivery = (title = 'Delivery') => ({
 });
 const faq = (title: string, pairs: Array<[string, string]>) => ({ faqTitle: title, faqs: pairs.map(([question, answer]) => ({ question, answer })) });
 
+
+/** A branch placeholder for the Our branches section (reference-sites review, Dec 2026). */
+const branches = (title = 'Our branches') => ({
+  branchesTitle: title,
+  branches: [{ name: 'Add a branch name', address: 'Add the address or a landmark', hours: 'Add the opening hours', phone: '', services: '' }],
+});
+/** A quote or request form: what the buyer needs, with optional choices. */
+const quote = (title: string, desc: string, services = '') => ({ quoteTitle: title, quoteDesc: desc, quoteServices: services });
+
 interface Pack {
   hero: { subtitle: string; cta: string };
   itemsTitle: string;
@@ -291,8 +300,10 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     hero: { subtitle: 'Medicines, health and personal care products.', cta: 'See our products' },
     itemsTitle: 'Health products',
     starter: ['hero', 'items', 'certifications', 'hours', 'contact'],
-    premium: ['hero', 'items', 'certifications', 'delivery', 'payment_info', 'hours', 'faq', 'contact', 'social'],
+    premium: ['hero', 'items', 'certifications', 'booking', 'delivery', 'branches', 'hours', 'faq', 'contact'],
     extra: () => ({
+      bookingTitle: 'Book a health check', bookingDesc: 'Tell us the service, such as a blood pressure check, and the day that suits you.', bookingBtn: 'Request a booking',
+      ...branches(),
       certsTitle: 'Our licence',
       certs: [{ name: 'Add your pharmacy licence', issuer: 'Add who issued it', year: 'Add the year' }],
       hoursTitle: 'Opening hours',
@@ -305,8 +316,10 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     hero: { subtitle: 'Fuel, car care and a shop on the way.', cta: 'See today’s prices' },
     itemsTitle: 'Today’s prices',
     starter: ['hero', 'items', 'services', 'hours', 'contact'],
-    premium: ['hero', 'items', 'services', 'hours', 'map', 'payment_info', 'contact'],
+    premium: ['hero', 'items', 'services', 'branches', 'hours', 'map', 'payment_info', 'contact'],
     extra: () => ({
+      branchesTitle: 'Our stations',
+      branches: [{ name: 'Add a station name', address: 'Add the address or a landmark', hours: 'Add the opening hours', phone: '', services: 'Add the fuels and services, for example Benzine, Diesel, Car wash' }],
       servTitle: 'At our station',
       services: [{ name: 'Car wash', desc: 'Add your price', price: '' }, { name: 'Tyre air and repair', desc: 'Add your price', price: '' }, { name: 'Shop', desc: 'Add what you sell', price: '' }],
       hoursTitle: 'Opening hours',
@@ -317,9 +330,16 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   'Real Estate Agency': {
     hero: { subtitle: 'Homes and offices for sale and rent.', cta: 'See listings' },
     itemsTitle: 'Featured listings',
-    starter: ['hero', 'items', 'team', 'faq', 'contact'],
-    premium: ['hero', 'items', 'team', 'booking', 'certifications', 'faq', 'map', 'contact', 'social'],
+    starter: ['hero', 'properties', 'team', 'faq', 'contact'],
+    premium: ['hero', 'properties', 'team', 'booking', 'certifications', 'faq', 'map', 'contact', 'social'],
     extra: () => ({
+      // Listings with sale/rent, size, bedrooms and a viewing enquiry, as the
+      // reference agency sites show them (reference-sites review, Dec 2026).
+      unitsTitle: 'Featured listings', unitsDesc: 'Ask about a property or book a viewing. Nothing is paid or reserved on the website.',
+      units: [
+        { name: '3-bedroom apartment, Bole', photo: '', unit_type: 'Apartment for sale', size: '145 m²', bedrooms: '3', floor: '', price: 'Add the price, or Call for price', ready: 'Ready now', payment_plan: '', title_status: 'Add where the title deed is', desc: '2 bathrooms' },
+        { name: 'Office space, Kazanchis', photo: '', unit_type: 'Office for rent', size: '120 m²', bedrooms: '', floor: 'Add the floor', price: 'Add the monthly rent', ready: 'Ready now', payment_plan: '', title_status: '', desc: '' },
+      ],
       teamTitle: 'Our agents',
       members: [{ name: 'Add an agent', role: 'Add their role', bio: 'Add the areas they cover' }],
       bookingTitle: 'Book a viewing',
@@ -334,9 +354,10 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   'Printing & Branding': {
     hero: { subtitle: 'Print and branding for businesses and events. Send your design.', cta: 'Ask for a price' },
     itemsTitle: 'Popular print jobs',
-    starter: ['hero', 'items', 'about', 'faq', 'contact'],
-    premium: ['hero', 'items', 'portfolio', 'process', 'faq', 'payment_info', 'contact', 'social'],
+    starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'portfolio', 'process', 'faq', 'payment_info', 'contact', 'social'],
     extra: (name) => ({
+      ...quote('Ask for a price', 'Tell us what to print, the size, the quantity and when you need it. Attach your design in the chat.', 'Business cards, Flyers, Banners, T-shirts'),
       aboutTitle: `About ${name}`,
       aboutDesc: 'Add what you print, the machines you use and how to order.',
       portTitle: 'Our work',
@@ -348,6 +369,297 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     }),
   },
 };
+
+/**
+ * Types whose reference websites (note/2026-12-10-reference-sites-review,
+ * comparison/01-business-commerce.md) sell or serve differently from the
+ * rest of their subcategory: each gets its own hero, sections and questions.
+ */
+const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
+  'Fashion & Clothing Store': {
+    premium: ['hero', 'offer', 'items', 'features', 'delivery', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({ ...SUB_PACKS['fashion-lifestyle'].extra(''), ...branches('Our shops') }),
+  },
+  'Jewelry Shop': {
+    hero: { subtitle: 'Rings, necklaces and gifts. Ask us about sizing and engraving.', cta: 'See the collection' },
+    itemsTitle: 'Our collection',
+    starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'gift_cards', 'branches', 'payment_info', 'faq', 'contact', 'social'],
+    extra: () => ({
+      ...quote('Repairs, resizing and engraving', 'Tell us the piece and what you need; we reply with the price.', 'Ring resizing, Repair, Engraving, Cleaning'),
+      ...faq('Before you buy', [['How do I find my ring size?', 'Add how buyers can measure, or invite them to the shop.'], ['What is it made of?', 'Add the metal and purity of each piece in its description.'], ['Can you engrave it?', 'Add whether you engrave and its price.']]),
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
+      ...branches('Visit us'), payTitle: 'How to pay',
+    }),
+  },
+  'Cosmetics Store': {
+    hero: { subtitle: 'Make-up, skin care and fragrance from the brands we stock.', cta: 'Shop now' },
+    itemsTitle: 'Best sellers',
+    starter: ['hero', 'items', 'brands', 'faq', 'contact'],
+    premium: ['hero', 'offer', 'items', 'brands', 'services', 'gift_cards', 'branches', 'faq', 'contact'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      brandsTitle: 'Brands we stock', brands: [{ name: 'Add a brand' }, { name: 'Add a brand' }],
+      servTitle: 'Beauty services', services: [{ name: 'Make-up session', desc: 'Add what is included', price: 'Get Quote' }, { name: 'Skin consultation', desc: 'Add what you check', price: 'Get Quote' }],
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
+      ...faq('Before you buy', [['Which shade or skin type is right for me?', 'Add how buyers can ask, or invite them to try in the shop.'], ['Are your products genuine?', 'Add where you buy your stock.'], ['Can I return an opened product?', 'Add your return rules.']]),
+      ...branches(),
+    }),
+  },
+  'Baby & Maternity': {
+    hero: { subtitle: 'For mums-to-be, babies and toddlers, from the first days on.', cta: 'Shop by age' },
+    itemsTitle: 'Shop by age and stage',
+    premium: ['hero', 'offer', 'items', 'features', 'delivery', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      featTitle: 'Why shop with us', features: [{ name: 'Add a reason', desc: 'For example how you choose safe products' }, { name: 'Add a reason', desc: 'For example gift wrapping' }],
+      ...faq('Sizes and safety', [['Which size for my baby’s age?', 'Add your size chart by age.'], ['Can I exchange a gift?', 'Add your exchange rules.']]),
+      ...delivery('Delivery and pickup'), ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Thrift Store': {
+    hero: { subtitle: 'Pre-loved clothes and finds. New pieces every week.', cta: 'See what’s new' },
+    itemsTitle: 'Just in',
+    starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'branches', 'payment_info', 'faq', 'contact', 'social'],
+    extra: () => ({
+      ...quote('Bring or sell us your clothes', 'Tell us what you have; we reply whether we take it and what we offer.', 'Donate, Sell to us'),
+      ...faq('Pre-loved', [['What condition are the items in?', 'Add how you check and describe condition.'], ['Can I return an item?', 'Add your return rules.']]),
+      ...branches('Our shops and drop-off points'), payTitle: 'How to pay',
+    }),
+  },
+  'Luggage Store': {
+    hero: { subtitle: 'Suitcases and bags for every trip. Choose your size and colour.', cta: 'Shop luggage' },
+    itemsTitle: 'Luggage',
+    premium: ['hero', 'offer', 'items', 'features', 'delivery', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      featTitle: 'Why buy here', features: [{ name: 'Add your warranty terms', desc: 'What is covered and for how long' }, { name: 'Add repairs', desc: 'Wheels, handles and zips' }],
+      ...faq('Before you buy', [['Which size fits as cabin luggage?', 'Add the sizes and the airlines’ limits you know.'], ['Is there a warranty?', 'Add your warranty and repair terms.']]),
+      ...delivery('Delivery and pickup'), ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Textile & Fabric': {
+    hero: { subtitle: 'Fabric by the metre for dresses, suits and the home.', cta: 'See our fabrics' },
+    itemsTitle: 'Fabrics',
+    premium: ['hero', 'offer', 'items', 'features', 'delivery', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      featTitle: 'Why buy here', features: [{ name: 'Add swatches', desc: 'Whether buyers can get a small sample first' }, { name: 'Add cutting', desc: 'The smallest length you cut' }],
+      ...faq('Buying fabric', [['How many metres do I need?', 'Add a guide, or invite buyers to message the pattern.'], ['Can I get a swatch first?', 'Add whether you send samples and their price.']]),
+      ...delivery('Delivery and pickup'), ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Electronics & Appliances': {
+    hero: { subtitle: 'Phones, TVs and home appliances, with delivery and installation.', cta: 'See best sellers' },
+    starter: ['hero', 'items', 'services', 'faq', 'contact'],
+    premium: ['hero', 'offer', 'items', 'brands', 'services', 'quote_request', 'branches', 'payment_info', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['home-tech-hobbies'].extra(''),
+      servTitle: 'Services', services: [{ name: 'Delivery and installation', desc: 'Add what you install and the areas', price: 'Get Quote' }, { name: 'Repair', desc: 'Add what you repair', price: 'Get Quote' }],
+      ...quote('Trade in your old device', 'Tell us the model and its condition; we reply with an offer.'),
+      ...branches(),
+    }),
+  },
+  'Furniture & Decor': {
+    hero: { subtitle: 'Furniture and decor for every room, delivered and assembled.', cta: 'Shop by room' },
+    itemsTitle: 'Shop by room',
+    starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'offer', 'items', 'gallery', 'quote_request', 'delivery', 'branches', 'faq', 'contact'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'See the offer',
+      galleryTitle: 'Our showroom', galleryImages: [],
+      ...quote('Made to measure', 'Tell us the piece, the size and the material; we reply with the price and time.', 'Sofa, Bed, Kitchen, Wardrobe'),
+      ...faq('Delivery and assembly', [['Do you assemble the furniture?', 'Add whether assembly is included and its price.'], ['Can I see it before buying?', 'Add your showroom address and hours.']]),
+      ...delivery('Delivery'), ...branches('Our showrooms'),
+    }),
+  },
+  'Bookshop & Stationery': {
+    hero: { subtitle: 'Books, school guides and stationery. Ask us for any title.', cta: 'See our books' },
+    itemsTitle: 'New and popular',
+    starter: ['hero', 'items', 'quote_request', 'event_schedule', 'contact'],
+    premium: ['hero', 'items', 'event_schedule', 'quote_request', 'gift_cards', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      ...quote('Order a book we don’t stock', 'Tell us the title and author; we reply with the price and when it arrives.'),
+      eventsTitle: 'Readings and events', events: [{ title: 'Add an event, such as a book signing', date: '', price: 'Free', seats: '' }],
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
+      ...faq('Ordering', [['Can you get a book for me?', 'Use the form above with the title and author.'], ['Do you sell to schools?', 'Add how schools can order in bulk.']]),
+      ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Toys & Children': {
+    hero: { subtitle: 'Toys and games for every age. Gift wrapping on request.', cta: 'Shop by age' },
+    itemsTitle: 'Shop by age',
+    starter: ['hero', 'items', 'faq', 'branches', 'contact'],
+    premium: ['hero', 'offer', 'items', 'booking', 'gift_cards', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      bookingTitle: 'Birthday parties and play sessions', bookingDesc: 'Tell us the date, the children’s ages and how many.', bookingBtn: 'Request a booking',
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
+      ...faq('Before you buy', [['Which age is this toy for?', 'Add the age on each toy’s description.'], ['Do you wrap gifts?', 'Add whether you wrap and its price.']]),
+      ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Sports Equipment': {
+    hero: { subtitle: 'Gear for football, running, the gym and more.', cta: 'Shop by sport' },
+    itemsTitle: 'Shop by sport',
+    starter: ['hero', 'items', 'brands', 'services', 'contact'],
+    premium: ['hero', 'offer', 'items', 'brands', 'services', 'booking', 'branches', 'payment_info', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['home-tech-hobbies'].extra(''),
+      servTitle: 'Repairs and fitting', services: [{ name: 'Bike service', desc: 'Add what is checked', price: 'Get Quote' }, { name: 'Racket stringing', desc: 'Add the strings you use', price: 'Get Quote' }],
+      bookingTitle: 'Book a repair', bookingDesc: 'Tell us what needs fixing and the day that suits you.', bookingBtn: 'Request a booking',
+      ...branches(),
+    }),
+  },
+  'Music Instruments': {
+    hero: { subtitle: 'Instruments, sound gear, lessons and repairs.', cta: 'See instruments' },
+    itemsTitle: 'Instruments',
+    starter: ['hero', 'items', 'brands', 'services', 'contact'],
+    premium: ['hero', 'items', 'brands', 'services', 'booking', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['home-tech-hobbies'].extra(''),
+      servTitle: 'Lessons and repairs', services: [{ name: 'Guitar or krar lesson', desc: 'Add the length and level', price: 'Get Quote' }, { name: 'Repair and set-up', desc: 'Add the instruments you repair', price: 'Get Quote' }],
+      bookingTitle: 'Book a lesson or a repair', bookingDesc: 'Tell us the instrument and the day that suits you.', bookingBtn: 'Request a booking',
+      ...branches(),
+    }),
+  },
+  'Pet Shop': {
+    hero: { subtitle: 'Food, care and accessories for dogs, cats, birds and fish.', cta: 'Shop by pet' },
+    itemsTitle: 'Shop by pet',
+    starter: ['hero', 'items', 'services', 'delivery', 'contact'],
+    premium: ['hero', 'offer', 'items', 'services', 'booking', 'delivery', 'branches', 'payment_info', 'contact'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      servTitle: 'Pet care', services: [{ name: 'Dog grooming', desc: 'Add the size and what is included', price: 'Get Quote' }, { name: 'Nail clipping', desc: 'Add the animals you serve', price: 'Get Quote' }],
+      bookingTitle: 'Book grooming', bookingDesc: 'Tell us the pet, its size and the day that suits you.', bookingBtn: 'Request a booking',
+      ...delivery('Delivery'), ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Gift Shop': {
+    hero: { subtitle: 'Gifts for every person and occasion. Ask for a personal message.', cta: 'Find a gift' },
+    itemsTitle: 'Gifts by occasion',
+    starter: ['hero', 'items', 'delivery', 'faq', 'contact'],
+    premium: ['hero', 'offer', 'items', 'gift_cards', 'delivery', 'payment_info', 'faq', 'contact', 'social'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
+      ...faq('Gifts', [['Can you add a name or message?', 'Add which gifts you personalise; write the message in the note when ordering.'], ['Can you deliver on a set day?', 'Add your delivery days; choose the day in the note when ordering.'], ['Do you wrap gifts?', 'Add whether you wrap and its price.']]),
+      ...delivery('Delivery'), payTitle: 'How to pay',
+    }),
+  },
+  'Camera Rental': {
+    hero: { subtitle: 'Cameras, lenses and lights to hire by the day.', cta: 'See what you can hire' },
+    itemsTitle: 'Kits and gear for sale',
+    starter: ['hero', 'services', 'faq', 'payment_info', 'contact'],
+    premium: ['hero', 'rentals', 'items', 'process', 'faq', 'payment_info', 'contact', 'social'],
+    extra: () => ({
+      rentalsTitle: 'Gear to hire', rentalsDesc: 'Add your cameras, lenses and lights on the Rooms page (Vehicles and machines) with a price per day.', rentalPolicy: 'Add your pick-up time, the deposit and what to bring (for example your ID).',
+      servTitle: 'Hire by the day', services: [{ name: 'Camera body', desc: 'Add the model; price per day', price: 'Get Quote' }, { name: 'Lens', desc: 'Add the lenses; price per day', price: 'Get Quote' }, { name: 'Video light kit', desc: 'Add what is in the kit', price: 'Get Quote' }],
+      processTitle: 'How hiring works', processSteps: [{ title: 'Choose your dates', desc: 'Pick-up and return days.' }, { title: 'Collect', desc: 'Add the deposit and what to bring.' }, { title: 'Return', desc: 'On the last day, in the same case.' }],
+      ...faq('Hiring', [['Is there a deposit?', 'Add your deposit and how it is returned.'], ['What if something breaks?', 'Add your rules for damage.']]),
+      payTitle: 'How to pay',
+    }),
+  },
+  'Religious Products': {
+    hero: { subtitle: 'Icons, crosses, prayer books and church supplies.', cta: 'See our products' },
+    itemsTitle: 'Our products',
+    starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'delivery', 'branches', 'payment_info', 'faq', 'contact', 'social'],
+    extra: () => ({
+      ...quote('Orders for churches and gifts', 'Tell us what you need and how many; we reply with the price.', 'Church supplies, Baptism gifts, Wedding gifts'),
+      ...faq('Ordering', [['Do you make items to order?', 'Add what you make to order and how long it takes.'], ['Can churches order in bulk?', 'Use the form above.']]),
+      ...delivery('Delivery'), ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Supermarket & Grocery': {
+    premium: ['hero', 'offer', 'items', 'delivery', 'branches', 'payment_info', 'hours', 'faq', 'contact'],
+    extra: () => ({ ...SUB_PACKS['daily-essentials'].extra(''), deliveryNote: 'Add your delivery days and times and any minimum order.', ...branches() }),
+  },
+  'Cleaning Supplies': {
+    hero: { subtitle: 'Cleaning products for homes and offices. Order again every week or month.', cta: 'Start shopping' },
+    premium: ['hero', 'offer', 'items', 'quote_request', 'delivery', 'payment_info', 'faq', 'contact', 'social'],
+    extra: () => ({
+      ...SUB_PACKS['daily-essentials'].extra(''),
+      ...quote('Supplies for your office or building', 'Tell us what you use each month; we reply with a price.'),
+      ...faq('Ordering', [['Can I order the same every week?', 'Add which products can be ordered again and how.'], ['Which areas do you deliver to?', 'Add your delivery areas above.']]),
+    }),
+  },
+  'Auto Parts & Garage': {
+    hero: { subtitle: 'Parts and servicing for your car. Tell us the make, model and year.', cta: 'Find your part' },
+    starter: ['hero', 'items', 'services', 'quote_request', 'contact'],
+    premium: ['hero', 'items', 'services', 'booking', 'quote_request', 'brands', 'branches', 'payment_info', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['auto-hardware'].extra(''),
+      services: [{ name: 'Car service', desc: 'Add what is checked and changed', price: 'Get Quote' }, { name: 'Brake check', desc: 'Add what is included', price: 'Get Quote' }, { name: 'Fitting parts you buy here', desc: 'Add the parts you fit', price: 'Get Quote' }],
+      bookingTitle: 'Book a service', bookingDesc: 'Tell us the make, model, year and the day that suits you.', bookingBtn: 'Request a booking',
+      ...quote('Find a part for my car', 'Tell us the make, model, year and the part (a photo of the old part helps in the chat).'),
+      ...branches(),
+    }),
+  },
+  'Hardware Store': {
+    hero: { subtitle: 'Tools, building materials and paint. Send us your list.', cta: 'Send your list' },
+    starter: ['hero', 'items', 'quote_request', 'delivery', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'rentals', 'delivery', 'brands', 'branches', 'payment_info', 'contact'],
+    extra: () => ({
+      ...SUB_PACKS['auto-hardware'].extra(''),
+      ...quote('Send your materials list', 'Tell us the items and quantities; we reply with the price and delivery.'),
+      rentalsTitle: 'Tools to hire', rentalsDesc: 'Add the tools you hire on the Rooms page (Vehicles and machines) with a price per day.', rentalPolicy: 'Add the deposit and what to bring.',
+      ...delivery('Delivery to your site'), ...branches(),
+    }),
+  },
+  'Car Care Products': {
+    hero: { subtitle: 'Shampoos, polishes and kits to keep your car clean.', cta: 'Shop kits' },
+    itemsTitle: 'Kits and best sellers',
+    starter: ['hero', 'items', 'faq', 'delivery', 'contact'],
+    premium: ['hero', 'offer', 'items', 'video', 'delivery', 'branches', 'payment_info', 'faq', 'contact'],
+    extra: () => ({
+      offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      vidTitle: 'How to use our products', vidUrl: '', vidDesc: 'Add a short video showing a wash or a polish.',
+      ...faq('Using our products', [['Which product for my paint?', 'Add a short guide.'], ['Do you sell to car washes?', 'Add your prices for larger orders.']]),
+      ...delivery('Delivery'), ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Chemical Supplies': {
+    hero: { subtitle: 'Industrial, laboratory and water-treatment chemicals. Ask for a price.', cta: 'Ask for a price' },
+    itemsTitle: 'Our range',
+    starter: ['hero', 'items', 'quote_request', 'certifications', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'certifications', 'delivery', 'faq', 'branches', 'payment_info', 'contact'],
+    extra: () => ({
+      ...quote('Ask for a price', 'Tell us the product, grade, quantity and where to deliver.'),
+      certsTitle: 'Licences', certs: [{ name: 'Add your import or trade licence', issuer: 'Add who issued it', year: '' }],
+      ...faq('Ordering', [['Do you send safety data sheets?', 'Add how buyers get the safety data sheet for each product.'], ['Is there a minimum order?', 'Add your minimum order.']]),
+      ...delivery('Delivery'), ...branches(), payTitle: 'How to pay',
+    }),
+  },
+  'Wholesale Supplier': {
+    starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'about', 'process', 'faq', 'branches', 'payment_info', 'contact'],
+    extra: (name) => ({ ...SUB_PACKS['trade-b2b-property'].extra(name), ...quote('Ask for our price list', 'Tell us what you buy and how much; we send our prices.'), ...branches('Our warehouses') }),
+  },
+  'Import/Export': {
+    hero: { subtitle: 'We source, move and clear goods for businesses. Ask for a quote.', cta: 'Get a quote' },
+    itemsTitle: 'What we handle',
+    starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'process', 'certifications', 'faq', 'payment_info', 'contact', 'social'],
+    extra: (name) => ({
+      ...SUB_PACKS['trade-b2b-property'].extra(name),
+      ...quote('Get a quote', 'Tell us the goods, the quantity, where from and where to.', 'Sourcing, Freight, Customs paperwork'),
+      processSteps: [{ title: 'Tell us the goods', desc: 'What, how much, from where and to where.' }, { title: 'Get a quote', desc: 'We reply with the price and the steps.' }, { title: 'We move and clear the goods', desc: 'Add how you keep buyers informed.' }],
+      certsTitle: 'Licences', certs: [{ name: 'Add your import/export licence', issuer: 'Add who issued it', year: '' }],
+    }),
+  },
+  'Office Supplies': {
+    starter: ['hero', 'items', 'quote_request', 'delivery', 'contact'],
+    premium: ['hero', 'items', 'quote_request', 'delivery', 'about', 'faq', 'payment_info', 'contact', 'social'],
+    extra: (name) => ({
+      ...SUB_PACKS['trade-b2b-property'].extra(name),
+      ...quote('Send your office list', 'Tell us the items and quantities you need each month; we reply with a price.'),
+      ...delivery('Delivery to your office'),
+    }),
+  },
+};
+
 /** Subcategory key of each Business & Commerce type, from the shared taxonomy. */
 const SUBCATEGORY_OF: Record<string, string> = Object.fromEntries(
   (BUSINESS_TAXONOMY.find((c) => c.name === 'Business & Commerce')?.subcategories ?? [])
@@ -377,7 +689,7 @@ export function commerceSample(templateName: string, premium: boolean, base: Rec
   if (!typeKey) return null;
   const sub = SUB_PACKS[SUBCATEGORY_OF[typeKey] ?? ''];
   if (!sub) return null;
-  const pack: Pack = { ...sub, ...TYPE_PACKS[typeKey] };
+  const pack: Pack = { ...sub, ...REFERENCE_PACKS[typeKey], ...TYPE_PACKS[typeKey] };
   const extra = pack.extra(typeKey);
   const formData: Record<string, unknown> = { ...base };
   // The shared base has invented numbers and promises (audit F-002): never carry them over.

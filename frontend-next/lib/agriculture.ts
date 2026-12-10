@@ -5,9 +5,9 @@
  * every rule again from the published item.
  */
 
-export const UNITS = ['kg', 'quintal', 'tonne', 'litre', 'tray', 'dozen', 'piece', 'head', 'bag', 'box', 'bunch', 'crate', 'stem'] as const;
+export const UNITS = ['kg', 'quintal', 'tonne', 'litre', 'tray', 'dozen', 'piece', 'head', 'bag', 'box', 'bunch', 'crate', 'stem', 'metre'] as const;
 export type Unit = typeof UNITS[number];
-export const DECIMAL_UNITS: ReadonlySet<string> = new Set(['kg', 'quintal', 'tonne', 'litre']);
+export const DECIMAL_UNITS: ReadonlySet<string> = new Set(['kg', 'quintal', 'tonne', 'litre', 'metre']);
 export const MAX_REPEAT_WEEKS = 12;
 export const ORDER_DAY_AHEAD = 60;
 export const PREORDER_DAYS_AHEAD = 365;

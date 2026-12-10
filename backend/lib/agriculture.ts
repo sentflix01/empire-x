@@ -18,10 +18,10 @@
 import type { JobDetails } from './construction';
 import { parseDay } from './roomAvailability';
 
-export const UNITS = ['kg', 'quintal', 'tonne', 'litre', 'tray', 'dozen', 'piece', 'head', 'bag', 'box', 'bunch', 'crate', 'stem'] as const;
+export const UNITS = ['kg', 'quintal', 'tonne', 'litre', 'tray', 'dozen', 'piece', 'head', 'bag', 'box', 'bunch', 'crate', 'stem', 'metre'] as const;
 export type Unit = typeof UNITS[number];
 /** Weight and volume take part amounts (2.5 kg); the rest are counted. */
-export const DECIMAL_UNITS: ReadonlySet<string> = new Set(['kg', 'quintal', 'tonne', 'litre']);
+export const DECIMAL_UNITS: ReadonlySet<string> = new Set(['kg', 'quintal', 'tonne', 'litre', 'metre']);
 export const MAX_AMOUNT = 100_000;
 export const AVAILABILITY = ['now', 'preorder', 'soldout'] as const;
 export const REPEAT_EVERY = ['day', 'week'] as const;

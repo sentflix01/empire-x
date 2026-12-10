@@ -62,9 +62,13 @@ describe('Business & Commerce starter content', () => {
     expect(JSON.stringify(data)).not.toMatch(/500\+|24h|Fast local delivery/);
   });
 
-  it('sells real estate by enquiry, never by a Buy price', () => {
-    const items = (getShowroomTemplateSamples('Real Estate Agency', CAT)[0].formData as { items: Array<{ price: string }> }).items;
-    expect(items.every((i) => i.price === 'Get Quote')).toBe(true);
+  it('lists real estate in the Properties section (enquiry and viewing), never with a Buy button', () => {
+    const [starter, premium] = getShowroomTemplateSamples('Real Estate Agency', CAT);
+    expect(starter.activeSections).toContain('properties');
+    expect(starter.activeSections).not.toContain('items');
+    expect(premium.activeSections).toContain('properties');
+    const units = (starter.formData as { units: Array<{ name: string; size: string }> }).units;
+    expect(units[0]).toMatchObject({ name: '3-bedroom apartment, Bole', size: '145 m²' });
   });
 
   it('falls back to the older shared sample when the flag is off', () => {
@@ -76,5 +80,33 @@ describe('Business & Commerce starter content', () => {
   it('leaves other categories unchanged', () => {
     const [starter] = getShowroomTemplateSamples('Community Hall', 'Other');
     expect(starter.activeSections).toEqual(['hero', 'items', 'services', 'features', 'contact', 'social']);
+  });
+
+  describe('what the reference websites do (reference-sites review, Dec 2026)', () => {
+    const sample = (type: string, i = 0) => getShowroomTemplateSamples(type, CAT)[i];
+    const items = (type: string) => (sample(type).formData as { items: Array<Record<string, string>> }).items;
+    it('clothes carry sizes and colours the buyer picks', () => {
+      expect(items('Fashion & Clothing Store')[0]).toMatchObject({ optionsLabel: 'Size', options: 'S, M, L, XL', options2Label: 'Colour' });
+    });
+    it('fabric is sold by the metre', () => {
+      expect(items('Textile & Fabric')[0].unit).toBe('metre');
+    });
+    it.each([
+      ['Jewelry Shop', 'quote_request'], ['Bookshop & Stationery', 'event_schedule'], ['Bookshop & Stationery', 'quote_request'],
+      ['Auto Parts & Garage', 'quote_request'], ['Hardware Store', 'quote_request'], ['Chemical Supplies', 'quote_request'],
+      ['Import/Export', 'quote_request'], ['Office Supplies', 'quote_request'], ['Cosmetics Store', 'brands'],
+    ])('%s starter has %s', (type, section) => {
+      expect(sample(type).activeSections).toContain(section);
+    });
+    it.each([
+      ['Camera Rental', 'rentals'], ['Toys & Children', 'booking'], ['Pet Shop', 'booking'], ['Music Instruments', 'booking'],
+      ['Auto Parts & Garage', 'booking'], ['Supermarket & Grocery', 'branches'], ['Fashion & Clothing Store', 'branches'],
+      ['Gift Shop', 'gift_cards'], ['Car Care Products', 'video'], ['Pharmacy & Drugstore', 'booking'], ['Pharmacy & Drugstore', 'branches'], ['Gas Station', 'branches'], ['Printing & Branding', 'quote_request'],
+    ])('%s premium has %s', (type, section) => {
+      expect(sample(type, 1).activeSections).toContain(section);
+    });
+    it('the garage booking asks for the car', () => {
+      expect(String((sample('Auto Parts & Garage', 1).formData as Record<string, unknown>).bookingDesc)).toMatch(/make, model, year/);
+    });
   });
 });

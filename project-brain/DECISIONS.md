@@ -1339,6 +1339,21 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-10 — Reference websites: each template is checked against the owner's 600 reference sites
+
+- **Status:** Accepted (owner, 10 Dec 2026: "the point is you check and view and open each website as a user in exact detail and strictly then check how our platform user accurate build it")
+- **Decision owner:** Project owner
+- **Method:** `note/2026-12-10-reference-sites-review/` opens each site in `note/template-reference-sites/sites.csv` in a real browser (desktop and phone), records menus, buttons, forms and features, and compares each type with what builder A can build. Sites that refuse automated visits are recorded as **blocked by the site** and are not worked around; public web search fills in, marked *(search)*.
+- **Decision (builder A, implemented for Business & Commerce):**
+  - **Photos** on items and service cards; **sizes and colours** (up to two choice lists) on items, picked by the buyer and checked by the server (flag `item_choices`).
+  - **"Our branches"** section (Freemium): name, address, hours, phone, services, with Call and Directions.
+  - **Sold by the metre** joins the units (decimals allowed).
+  - **Own starter for each of the 30 types** where the reference sites differ from their subcategory: repair and made-to-order requests, events, beauty services, parties, grooming, rentals by the day, branches, gift cards, how-to video; Real Estate lists in the Properties section.
+  - Order tracking already exists (the private `/order/<token>` link); no change.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Business & Commerce, from the reference websites" (stock per branch, rewards, wishlists, recurring billing, business accounts).
+- **Not decided here (owner):** replacing the reference links that block automated visits (listed in the review); the other nine categories follow the same method.
+- **Consequences:** Code: `backend/lib/itemChoices.ts`, `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/builderSections.ts`, `frontend-next/components/showroom/SectionRenderer.tsx`, `frontend-next/components/checkout/PurchaseModal.tsx`, `frontend-next/lib/commerceStarterContent.ts`. Tests: `backend/test/itemChoices.test.ts`, `backend/test/db/referenceSites.db.test.js`, `frontend-next/test/referenceSites/shopBasics.test.tsx`, `frontend-next/test/business/commerceStarterContent.test.ts`.
+
 ### 2026-12-10 — Agriculture & Farming: units and minimums, availability, repeat requests, export lots, animals, farm visits
 
 - **Status:** Accepted (owner, 10 Dec 2026: "Units + minimum + availability", "Repeat requests", "Both", batch "Content + search + sections, Topic + registration, Vet visits + Call, Hectares + crop")

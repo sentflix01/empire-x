@@ -28,3 +28,16 @@ describe('item choices (reference-sites review, Dec 2026)', () => {
     expect(titleWithChoices('Plain', [])).toBe('Plain');
   });
 });
+
+import { itemRules, requestTerms } from '../lib/agriculture';
+
+describe('fabric by the metre (reference-sites review, Dec 2026)', () => {
+  const rules = itemRules({ unit: 'metre', minOrder: '1' });
+  const on = { units: true, repeats: false, exportLots: false };
+  it('accepts 2.5 metres', () => {
+    expect(requestTerms({ amount: 2.5 }, rules, on)).toMatchObject({ amount: 2.5 });
+  });
+  it('refuses less than the minimum', () => {
+    expect(requestTerms({ amount: 0.5 }, rules, on)).toMatchObject({ status: 422, code: 'BELOW_MINIMUM' });
+  });
+});

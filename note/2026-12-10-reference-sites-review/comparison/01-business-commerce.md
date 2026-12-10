@@ -17,7 +17,7 @@ noted); **B** = skilled-developer or enterprise need (plan only, `docs/product/D
 | All 30 types that opened | Sees a photo of every product | "Things you sell" cards showed an icon, never a photo (photos only in the Pro catalogue) | **A** — photo on items and services |
 | Tiffany, Ulta, Savers, Pets at Home, Halfords, Walgreens, Buc-ee's, Mood, Zara *(search)*, Waterstones *(search)* | Finds the nearest branch with its hours | One address only | **A** — "Our branches" section |
 | Zara *(search)*, Away (colours), Decathlon (colour swatches), Mood | Picks a size or colour before buying | No choice on a card; the buyer types it in a note | **A** — options on an item (size, colour) chosen in the order dialog |
-| Tiffany, Ulta, Mood, Method, Halfords, Decathlon | Tracks an order | The buyer's Orders page on the platform shows the status | — (exists; a site link to it is added) |
+| Tiffany, Ulta, Mood, Method, Halfords, Decathlon | Tracks an order | Each request sends the buyer a private order-status link (`/order/<token>`) by email; signed-in buyers also see it under Orders | — (exists; no change) |
 | Tiffany, Ulta, Savers, Halfords, Christianbook, Minerva, Waterstones *(search)* | Buys a gift card | Gift cards section exists but no shop starter used it | **A** — in the starters where the reference sites sell them |
 | Nearly all | Signs up for news and offers | Email sign-up section exists (Premium) | — |
 | Ulta, Away, Decathlon, Uncommon Goods | Wishlist / favourites, loyalty points, app | — | **B** |

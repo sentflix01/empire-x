@@ -349,6 +349,23 @@ is built yet. It reuses the data A already has, through `/api/v1` scopes, so B n
 - **Open questions:** who answers for children's records held in a B system; instalment plans and late fees under NBE
   rules; whether certificates issued by an LMS need the school's accreditation shown.
 
+### Business & Commerce, from the reference websites (review 2026-12-10, `note/2026-12-10-reference-sites-review/`)
+
+The two reference sites per type (`note/template-reference-sites/`) do some things a no-code owner cannot do and that
+need an app (builder B). Builder A now has photos on items, sizes and colours, branches, sale by the metre and
+per-type starters; these stay for B:
+- **Stock per branch** ("in stock at this shop", click and collect): `inventory:read/write` per branch, webhook
+  `stock.low`. Seen at Zara, Uniqlo, Halfords, Pets at Home.
+- **Rewards and loyalty** (Ulta, Savers, Method): points kept by an app; the platform stores no balance.
+- **Wishlists and back-in-stock alerts**: buyer lists and alerts sent by an app, with the buyer's consent.
+- **Subscriptions billed every period** ("subscribe and save", Method, Grove): builder A has repeat orders the owner
+  prices; recurring card billing is B and depends on a payment provider that supports it.
+- **Business accounts** with credit terms and quick order by item number (Staples, Viking): `orders:write` for
+  a buyer's ERP, net-30 terms recorded by the app.
+- **Live chat with an agent** (Away, Christianbook): the platform chat stays; outside chat tools are B.
+- **Open questions:** who answers for stock shown by an app that is wrong; whether recurring billing is allowed
+  for each payment provider used in Ethiopia.
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",
