@@ -454,7 +454,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Electronics & Appliances': {
     hero: { subtitle: 'Phones, TVs and home appliances, with delivery and installation.', cta: 'See best sellers' },
     starter: ['hero', 'items', 'services', 'faq', 'contact'],
-    premium: ['hero', 'offer', 'items', 'brands', 'services', 'quote_request', 'branches', 'payment_info', 'contact'],
+    premium: ['hero', 'offer', 'items', 'brands', 'services', 'quote_request', 'branches', 'payment_info', 'faq', 'contact'],
     extra: () => ({
       ...SUB_PACKS['home-tech-hobbies'].extra(''),
       servTitle: 'Services', services: [{ name: 'Delivery and installation', desc: 'Add what you install and the areas', price: 'Get Quote' }, { name: 'Repair', desc: 'Add what you repair', price: 'Get Quote' }],

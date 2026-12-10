@@ -197,6 +197,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
   'Marketing Agency': {
     starter: ['hero', 'services', 'pricing', 'quote_request', 'contact'],
+    premium: ['hero', 'portfolio', 'services', 'pricing', 'process', 'quote_request', 'faq', 'contact'],
     extra: () => ({
       ...SUB_PACKS['creative-marketing'].extra(),
       pricingTitle: 'Monthly packages', plans: [
@@ -290,8 +291,8 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Mailing Service': {
     premium: ['hero', 'services', 'pricing', 'process', 'quote_request', 'faq', 'contact'],
     extra: () => prices('Plans', [
-      ['Business address', '1,500 ETB', '/month', 'Use our address for registration and post'],
-      ['Address and mail handling', '2,500 ETB', '/month', 'Your address, We tell you when mail arrives, Forwarding on request'],
+      ['Address only', '1,500 ETB', '/month', 'Use our address for registration and post'],
+      ['Address and mail', '2,500 ETB', '/month', 'Your address, We tell you when mail arrives, Forwarding on request'],
     ]),
   },
   'Funeral Services': {

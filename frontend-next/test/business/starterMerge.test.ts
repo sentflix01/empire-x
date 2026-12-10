@@ -41,6 +41,26 @@ describe('every starter sample', () => {
     }
     expect(empty).toEqual([]);
   });
+
+  // Premium keeps every Starter section, or shows the fuller section that replaces it.
+  const REPLACED_BY: Record<string, string[]> = {
+    event_schedule: ['classes'],
+    services: ['rooms', 'tours', 'rentals'],
+    gallery: ['portfolio', 'rentals'],
+    quote_request: ['booking', 'rentals'],
+  };
+  it('keeps its Starter sections in Premium', () => {
+    const lost: string[] = [];
+    for (const c of BUSINESS_TAXONOMY) for (const t of c.subcategories.flatMap((s) => s.types)) {
+      const samples = getShowroomTemplateSamples(t, c.name);
+      const starter = samples.find((x) => x.id === 'starter')?.activeSections ?? [];
+      const premium = samples.find((x) => x.id === 'premium')?.activeSections ?? [];
+      for (const sec of starter) {
+        if (!premium.includes(sec) && !(REPLACED_BY[sec] ?? []).some((r) => premium.includes(r))) lost.push(`${c.name} / ${t}: ${sec}`);
+      }
+    }
+    expect(lost).toEqual([]);
+  });
 });
 
 describe('Business & Commerce reference packs', () => {

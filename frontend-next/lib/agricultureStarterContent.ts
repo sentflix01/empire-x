@@ -103,7 +103,7 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Fresh from our farm. Order by the kg or the quintal, for pick-up or delivery.', cta: 'See what we sell' },
     listTitle: 'Services',
     starter: ['hero', 'items', 'about', 'certifications', 'contact'],
-    premium: ['hero', 'items', 'about', 'gallery', 'delivery', 'faq', 'map', 'contact'],
+    premium: ['hero', 'items', 'about', 'certifications', 'gallery', 'delivery', 'faq', 'map', 'contact'],
     extra: () => ({
       itemsTitle: 'What we sell',
       ...licence('Add your trade licence or producer registration'),
@@ -120,7 +120,7 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Order eggs, milk, honey or fish by the unit, for pick-up or delivery.', cta: 'See what we sell' },
     listTitle: 'Services',
     starter: ['hero', 'items', 'about', 'certifications', 'contact'],
-    premium: ['hero', 'items', 'about', 'gallery', 'delivery', 'faq', 'map', 'contact'],
+    premium: ['hero', 'items', 'about', 'certifications', 'gallery', 'delivery', 'faq', 'map', 'contact'],
     extra: () => ({
       itemsTitle: 'What we sell',
       ...licence('Add your trade licence', 'Add your health or veterinary certificate'),

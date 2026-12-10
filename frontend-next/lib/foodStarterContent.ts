@@ -245,6 +245,8 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     }),
   },
   'Snacks Brand': {
+    // Sold through shops: no opening hours of its own.
+    starter: ['hero', 'items', 'delivery', 'quote_request', 'contact'],
     premium: ['hero', 'items', 'offer', 'delivery', 'quote_request', 'branches', 'faq', 'contact'],
     extra: () => ({ ...SUB_PACKS['food-shops'].extra(), ...quote('Stock our snacks', 'Shops and cafés: tell us your shop and how much you need.'), ...branches('Where to buy') }),
   },
@@ -257,6 +259,8 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     extra: () => ({ ...SUB_PACKS['wholesale-supply'].extra(), ...quote('Equip your kitchen', 'Send your list or tell us about your kitchen; we reply with a price.'), brandsTitle: 'Brands we sell', brands: [{ name: 'Add a brand' }] }),
   },
   'Coffee Export': {
+    // Ships by the bag to buyers abroad: no local delivery areas.
+    starter: ['hero', 'items', 'quote_request', 'certifications', 'contact'],
     premium: ['hero', 'items', 'quote_request', 'about', 'gallery', 'certifications', 'faq', 'map', 'contact'],
     extra: () => ({
       ...SUB_PACKS['wholesale-supply'].extra(),

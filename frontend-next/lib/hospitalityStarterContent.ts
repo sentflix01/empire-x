@@ -128,7 +128,7 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Help for your trip. Tell us what you need.', cta: 'Contact us' },
     list: 'services', listTitle: 'Services',
     starter: ['hero', 'services', 'faq', 'about', 'contact'],
-    premium: ['hero', 'services', 'process', 'faq', 'map', 'contact'],
+    premium: ['hero', 'services', 'process', 'faq', 'about', 'map', 'contact'],
     extra: () => ({
       processTitle: 'How it works', processSteps: [{ title: 'Tell us what you need', desc: 'Send a request or message us.' }, { title: 'Get a price', desc: 'Add how you confirm the price.' }, { title: 'We help you', desc: 'Add what happens next.' }],
       ...faq('Questions', [['How do I pay?', 'Add how customers pay you.'], ['Do prices include VAT?', 'Add whether your prices include VAT.']]),
