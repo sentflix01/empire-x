@@ -1,0 +1,7 @@
+# Rebuilt by tools/make-frames.mjs and tools/compose.mjs; only the draft video is kept.
+build/*
+!build/nodbusiness-promo-am-DRAFT.mp4
+# The owner's own media (AI people clips, voice-over, music) stay out of Git unless they choose to add them.
+people/*.mp4
+audio/*
+!audio/.gitkeep

@@ -1732,3 +1732,14 @@ items in the open list until confirmed.
   - Tests: `test/feed/PostInteractions.test.tsx`.
   - Real-stack check: `note/2026-12-10-reactions/reactions-run.mjs` (12/12; screenshots in `shots/`).
 - **How to reverse:** put the `ReactionPicker` row back at the top of `PostMoreMenu`/`CommentMenu` and restore the heart's quick ❤️ toggle.
+
+### 2026-12-10 — Promo videos with AI-made people: labelled, free first, real app screens
+
+- **Status:** Accepted (owner, 10 Dec 2026: "AI-made people + the real app screens placed on their phones + voice-over and captions… free only for now"; TikTok, Reels and Telegram, Amharic).
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **AI-made people.** Promo videos may show AI-made people using the app. The video carries the label "AI-generated people · real Nodbusiness app" and never presents them as real customers. This follows the rule against fake reviews and testimonials. No real person's face or likeness is used.
+  2. **Real phone screens.** Every phone screen shows the **real app**, recorded from the local stack with demo data. Shots are never faked UI.
+  3. **Free first.** The kit (storyboard, prompts, screen recordings, captions, compositor, draft video) is free. Paid AI video generation, for example through the Vercel AI Gateway (Veo, Kling, Seedance, Wan, HeyGen), is used only if the owner approves a budget.
+- **Consequences:** `note/2026-12-10-promo-ai-people/` holds the kit and how to finish it (`README.md`).
+- **How to reverse:** stop using the kit; nothing in the app depends on it.
