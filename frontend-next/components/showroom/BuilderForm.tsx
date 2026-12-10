@@ -16,6 +16,7 @@ import { checkField, fieldRule, normaliseUrl } from "@/lib/builderFieldRules";
 import { riskyPhrases } from "@/lib/contentRules";
 import { licenceLapse } from "@/lib/construction";
 import { guideHref } from "@/lib/sellerGuide";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
 
 // 16 px text on phones: iOS Safari zooms the page into any smaller field on focus.
 const inputClass = "w-full text-base sm:text-sm px-3 py-2 min-h-11 rounded-xl border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive";
@@ -175,12 +176,76 @@ function LicenceLapseNote({ value }: { value: string }) {
   );
 }
 
+// Readable names for select options stored as short codes.
+const OPTION_LABELS: Record<string, string> = { "": "Choose…", now: "Available now", preorder: "Pre-order (from a date)", soldout: "Sold out" };
+// Item field fold-outs (lib/builderSections.ts `group`) and the flag that shows each.
+const GROUPS = [
+  { key: "sell", title: "More selling options", hint: "Sold by kg, minimum order, season, repeat orders" },
+  { key: "lot", title: "Export lot details", hint: "Origin, process, grade and a sample or offer instead of Buy" },
+] as const;
+
+function ItemFieldInput({ id, sub, value, set }: { id: string; sub: any; value: any; set: (v: any) => void }) {
+  if (sub.type === "product") return <ProductPicker id={id} value={value || ""} onChange={(productId) => set(productId)} />;
+  if (sub.type === "image") return <PhotoField id={id} label={sub.label} value={value || ""} onChange={(url) => set(url)} />;
+  if (sub.type === "select") {
+    return (
+      <select id={id} className={inputClass} value={String(value ?? "")} onChange={(e) => set(e.target.value)}>
+        {(sub.options ?? []).map((opt: string) => <option key={opt} value={opt}>{OPTION_LABELS[opt] ?? opt}</option>)}
+      </select>
+    );
+  }
+  if (sub.type === "date") return <input id={id} type="date" className={inputClass} value={String(value ?? "")} onChange={(e) => set(e.target.value)} />;
+  if (sub.type === "tags") {
+    const chosen: string[] = Array.isArray(value) ? value : [];
+    return (
+      <div id={id} role="group" aria-label={sub.label} className="flex flex-wrap gap-1.5">
+        {(sub.options ?? []).map((opt: string) => {
+          const on = chosen.includes(opt);
+          return (
+            <label key={opt} className={`flex min-h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs ${on ? "border-primary bg-primary-subtle text-primary" : "border-border"}`}>
+              <input type="checkbox" className="sr-only" checked={on} onChange={() => set(on ? chosen.filter((x) => x !== opt) : [...chosen, opt])} />
+              {opt}
+            </label>
+          );
+        })}
+      </div>
+    );
+  }
+  if (sub.type === "textarea") {
+    return <TextInput id={id} fieldKey={sub.key} label={sub.label} value={String(value ?? "")} onChange={set} placeholder={sub.placeholder} multiline rows={2} />;
+  }
+  return <TextInput id={id} fieldKey={sub.key} label={sub.label} value={String(value ?? "")} onChange={set} placeholder={sub.placeholder} />;
+}
+
+function ItemField({ fieldKey, idx, sub, item, update }: { fieldKey: string; idx: number; sub: any; item: Record<string, any>; update: (idx: number, key: string, val: unknown) => void }) {
+  const id = `${fieldKey}-${idx}-${sub.key}`;
+  if (sub.type === "toggle") {
+    return (
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <label htmlFor={id} className="text-xs font-semibold text-muted-foreground">{sub.label}</label>
+        <Switch id={id} checked={item[sub.key] === true} onCheckedChange={(on) => update(idx, sub.key, on)} />
+      </div>
+    );
+  }
+  return (
+    <div>
+      <label htmlFor={id} className="text-xs font-semibold text-muted-foreground block mb-0.5">{sub.label}</label>
+      <ItemFieldInput id={id} sub={sub} value={item[sub.key]} set={(v) => update(idx, sub.key, v)} />
+      {sub.key === "validUntil" && <LicenceLapseNote value={String(item[sub.key] ?? "")} />}
+    </div>
+  );
+}
+
 function RepeaterField({ field, value, onChange }: any) {
   const items: any[] = value || [];
+  const farmUnits = useFeatureFlag("farm-units", true);
+  const exportLots = useFeatureFlag("export-lots", true);
+  const groupOn: Record<string, boolean> = { sell: farmUnits, lot: exportLots };
+  const plain = field.itemFields.filter((f: any) => !f.group);
 
   const add = () => {
-    const item: Record<string, string> = {};
-    field.itemFields.forEach((f: any) => { item[f.key] = ""; });
+    const item: Record<string, unknown> = {};
+    field.itemFields.forEach((f: any) => { if (f.type !== "toggle") item[f.key] = ""; });
     onChange([...items, item]);
   };
 
@@ -188,7 +253,7 @@ function RepeaterField({ field, value, onChange }: any) {
     const next = [...items]; next.splice(idx, 1); onChange(next);
   };
 
-  const update = (idx: number, key: string, val: string | string[]) => {
+  const update = (idx: number, key: string, val: unknown) => {
     const next = [...items];
     next[idx] = { ...next[idx], [key]: val };
     onChange(next);
@@ -207,46 +272,22 @@ function RepeaterField({ field, value, onChange }: any) {
             <X className="w-3 h-3" />
           </button>
           <div className="pr-9 space-y-2">
-            {field.itemFields.map((sub: any) => (
-              <div key={sub.key}>
-                <label htmlFor={`${field.key}-${idx}-${sub.key}`} className="text-xs font-semibold text-muted-foreground block mb-0.5">{sub.label}</label>
-                {sub.type === "product" ? (
-                  <ProductPicker
-                    id={`${field.key}-${idx}-${sub.key}`}
-                    value={item[sub.key] || ""}
-                    onChange={(productId) => update(idx, sub.key, productId)}
-                  />
-                ) : sub.type === "image" ? (
-                  <PhotoField
-                    id={`${field.key}-${idx}-${sub.key}`}
-                    label={sub.label}
-                    value={item[sub.key] || ""}
-                    onChange={(url) => update(idx, sub.key, url)}
-                  />
-                ) : sub.type === "tags" ? (
-                  <div id={`${field.key}-${idx}-${sub.key}`} role="group" aria-label={sub.label} className="flex flex-wrap gap-1.5">
-                    {(sub.options ?? []).map((opt: string) => {
-                      const chosen: string[] = Array.isArray(item[sub.key]) ? item[sub.key] : [];
-                      const on = chosen.includes(opt);
-                      return (
-                        <label key={opt} className={`flex min-h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs ${on ? "border-primary bg-primary-subtle text-primary" : "border-border"}`}>
-                          <input type="checkbox" className="sr-only" checked={on}
-                            onChange={() => update(idx, sub.key, on ? chosen.filter((x) => x !== opt) : [...chosen, opt])} />
-                          {opt}
-                        </label>
-                      );
-                    })}
+            {plain.map((sub: any) => <ItemField key={sub.key} fieldKey={field.key} idx={idx} sub={sub} item={item} update={update} />)}
+            {GROUPS.map((g) => {
+              const subs = field.itemFields.filter((f: any) => f.group === g.key);
+              if (!subs.length || !groupOn[g.key]) return null;
+              const filled = subs.some((f: any) => item[f.key] !== undefined && item[f.key] !== "" && item[f.key] !== false);
+              return (
+                <details key={g.key} open={filled} data-testid={`item-group-${g.key}`} className="rounded-lg border border-border/50 bg-card/60 px-2.5 py-1.5">
+                  <summary className="min-h-9 cursor-pointer py-1.5 text-xs font-semibold text-foreground">
+                    {g.title} <span className="font-normal text-muted-foreground">· {g.hint}</span>
+                  </summary>
+                  <div className="space-y-2 pb-1.5 pt-1">
+                    {subs.map((sub: any) => <ItemField key={sub.key} fieldKey={field.key} idx={idx} sub={sub} item={item} update={update} />)}
                   </div>
-                ) : sub.type === "textarea" ? (
-                  <TextInput id={`${field.key}-${idx}-${sub.key}`} fieldKey={sub.key} label={sub.label} value={String(item[sub.key] ?? "")}
-                    onChange={(v) => update(idx, sub.key, v)} placeholder={sub.placeholder} multiline rows={2} />
-                ) : (
-                  <TextInput id={`${field.key}-${idx}-${sub.key}`} fieldKey={sub.key} label={sub.label} value={String(item[sub.key] ?? "")}
-                    onChange={(v) => update(idx, sub.key, v)} placeholder={sub.placeholder} />
-                )}
-                {sub.key === "validUntil" && <LicenceLapseNote value={String(item[sub.key] ?? "")} />}
-              </div>
-            ))}
+                </details>
+              );
+            })}
           </div>
         </div>
       ))}

@@ -1,3 +1,4 @@
+import { UNITS } from "./agriculture";
 /**
  * builderSections.ts
  * The Showroom Studio section catalogue: what each section is called, which
@@ -16,9 +17,15 @@ export interface RepeaterItemField {
   key: string;
   label: string;
   /** "product": pick one of the owner's catalogue products; Buy Now then sells it. "image": Add photo. "tags": tick labels from `options`. */
-  type: "text" | "textarea" | "product" | "image" | "tags";
+  type: "text" | "textarea" | "product" | "image" | "tags" | "select" | "toggle" | "date";
   options?: readonly string[];
   placeholder?: string;
+  /**
+   * Fields shown in a fold-out under each item (Agriculture audit F-002 to F-006, F-009):
+   * "sell" = More selling options (unit, minimum, season, repeat, ask first, registration);
+   * "lot" = Export lot details.
+   */
+  group?: "sell" | "lot";
 }
 
 export interface BuilderField {
@@ -89,6 +96,23 @@ export const SECTION_TYPES: SectionType[] = [
           // Construction & Trade audit F-010: tiles and flooring sold by the box.
           { key: "boxCoverage", label: "m² per box (tiles and flooring, optional)", type: "text", placeholder: "1.44" },
           { key: "product_id", label: "Sell as product (optional)", type: "product" },
+          // Agriculture & Farming audit F-002 to F-005, F-009: selling by weight, season and repeat.
+          { key: "unit", label: "Sold by", type: "select", options: ["", ...UNITS], group: "sell" },
+          { key: "minOrder", label: "Minimum order (optional)", type: "text", placeholder: "50", group: "sell" },
+          { key: "availability", label: "Availability", type: "select", options: ["now", "preorder", "soldout"], group: "sell" },
+          { key: "availableFrom", label: "Available from (pre-orders)", type: "date", group: "sell" },
+          { key: "repeatable", label: "Can be ordered every day or week", type: "toggle", group: "sell" },
+          { key: "askFirst", label: "Ask before buying (no Buy button)", type: "toggle", group: "sell" },
+          { key: "registrationNo", label: "Registration no. (pesticides, seed, vet medicines)", type: "text", placeholder: "Registration number", group: "sell" },
+          // Agriculture & Farming audit F-006: export lots take a sample or an offer, not Buy.
+          { key: "exportLot", label: "This is an export lot (sample or offer instead of Buy)", type: "toggle", group: "lot" },
+          { key: "origin", label: "Origin", type: "text", placeholder: "Gedeb, Yirgacheffe", group: "lot" },
+          { key: "process", label: "Process", type: "text", placeholder: "Washed / Natural / Honey", group: "lot" },
+          { key: "grade", label: "Grade", type: "text", placeholder: "Grade 1", group: "lot" },
+          { key: "altitude", label: "Altitude", type: "text", placeholder: "1,950–2,200 m", group: "lot" },
+          { key: "harvest", label: "Harvest", type: "text", placeholder: "2025/26", group: "lot" },
+          { key: "bags", label: "Bags available", type: "text", placeholder: "120 (60 kg)", group: "lot" },
+          { key: "score", label: "Cup score (optional)", type: "text", placeholder: "87.5", group: "lot" },
         ],
       },
     ],
@@ -447,6 +471,29 @@ export const SECTION_TYPES: SectionType[] = [
           { key: "gearbox", label: "Gearbox",                 type: "text",     placeholder: "Automatic / Manual" },
           { key: "duty",    label: "Duty and customs",        type: "text",     placeholder: "Duty paid, plate registered" },
           { key: "desc",    label: "More about it (optional)", type: "textarea", placeholder: "One owner, full service history" },
+        ],
+      },
+    ],
+  },
+  {
+    // Agriculture & Farming audit F-008: animals for sale, with a question or a viewing (never a shop order).
+    key: "animals", label: "Animals for sale", icon: "PawPrint", tier: "freemium",
+    purpose: "Cattle, sheep, goats or other animals you sell, with the breed, age, sex, weight and vaccinations. Visitors ask about an animal or book a viewing; nothing is paid on the website.",
+    fields: [
+      { ...TITLE("Animals for sale"), key: "animalsTitle" },
+      { key: "animalsDesc", label: "A few words (optional)", type: "textarea", placeholder: "All animals vaccinated. Viewing at the farm on weekdays." },
+      {
+        key: "animals", label: "Animals", type: "repeater",
+        itemFields: [
+          { key: "name",       label: "Name",                     type: "text",     placeholder: "Borana ram, 2 years" },
+          { key: "photo",      label: "Photo",                    type: "image" },
+          { key: "breed",      label: "Breed",                    type: "text",     placeholder: "Borana" },
+          { key: "age",        label: "Age",                      type: "text",     placeholder: "2 years" },
+          { key: "sex",        label: "Sex",                      type: "text",     placeholder: "Male / Female" },
+          { key: "weight",     label: "Weight (about)",           type: "text",     placeholder: "40 kg" },
+          { key: "vaccinated", label: "Vaccinations",             type: "text",     placeholder: "Vaccinated against anthrax and PPR (say which, and when)" },
+          { key: "price",      label: "Price (optional)",         type: "text",     placeholder: "18,000 ETB or Call for price" },
+          { key: "desc",       label: "More about it (optional)", type: "textarea", placeholder: "Good for breeding" },
         ],
       },
     ],
