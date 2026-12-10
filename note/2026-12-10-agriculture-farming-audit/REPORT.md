@@ -129,3 +129,23 @@ Each pair of scores is "build a site / take an order or job online", each out of
    - starter content, search data and suggested sections
    - the Agriculture topic and warnings, registration number and "Ask before buying"
    - farm visit details for vets with Call; hectares and crop on field work and soil tests
+
+## 7. Owner decisions (10 Dec 2026)
+
+All recommended options were chosen:
+
+1. **Selling by weight:** a unit on items (kg, quintal, tray, litre, head, bag, bunch, piece) shown on the card and the
+   order; decimals for weight and volume; a minimum order applied on the server; availability (available now,
+   pre-order from a date, sold out) with an optional pick-up or delivery day.
+2. **Repeat orders:** on items the owner marks repeatable, visitors ask for every day or every week, from a start
+   date, for up to 12 weeks; stored with the request; the owner prices it once.
+3. **Exporters and animals:** both.
+   - Lot fields for export crops (origin, process, grade, altitude, harvest, bags, score) with "Request a sample" and
+     "Ask for an offer"; export quote fields (lot, quantity and unit, destination, Incoterm).
+   - An "Animals for sale" section (breed, age, sex, weight, vaccinated) with "Ask about this animal" and "Book a
+     viewing" stored as enquiries with no price.
+4. **Batch:**
+   - starter content, search data and suggested sections
+   - the Agriculture topic and warnings, a registration number on items and "Ask before buying"
+   - farm visit details for vets (animal, how many, problem, area, landmark, urgent) with Call
+   - hectares and crop on field work and soil tests
