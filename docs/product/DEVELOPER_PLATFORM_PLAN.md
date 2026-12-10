@@ -421,6 +421,14 @@ instructions and field days. Left for B: coffee auctions (Gesha Village, Haciend
 comparison (East-West Seed), farm data apps (Climate FieldView, Agrivi), dealer, customer and certification portals
 (Purina, ADM, CCOF) and donations (Brooke, One Acre Fund).
 
+### Hospitality & Tourism, from the reference websites (review 2026-12-10)
+
+Builder A now has offers, deals and packages, gift vouchers, lists of properties, meetings and group requests,
+tailor-made trip requests, venue tours, cruise timetables and travel-service quotes. Left for B: manage-my-booking
+and accounts (The Hoxton, Intrepid, Discover Cars), loyalty programmes, trip comparison and wish lists (G Adventures,
+Naturetrek), live flight status (Serengeti Balloon Safaris), service status and webcams (Windermere), instant
+insurance quotes and online visa applications (SafetyWing, iVisa), and chat assistants (Visit Ethiopia, KOA).
+
 ### Publishing rules (all categories, owner decision 29 Nov 2026)
 
 Builder A confirms the legal and sensitive topics a site touches before it goes live ("Before you publish",

@@ -41,4 +41,5 @@ owner may replace blocked links with sites that open.
 | Education & Training | `comparison/06-education.md` | done (centres, trial classes, visits, packages, gift cards, information requests) |
 | Professional Services | `comparison/07-professional-services.md` | done (offices, published prices) |
 | Agriculture & Farming | `comparison/08-agriculture-farming.md` | done (where to buy, farm visits, stores and dealers, gift cards, plans) |
-| The other two | to do | — |
+| Hospitality & Tourism | `comparison/09-hospitality-tourism.md` | done (offers, vouchers, properties, groups, private trips, timetables) |
+| Beauty & Personal Care | to do | — |

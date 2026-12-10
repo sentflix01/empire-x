@@ -107,4 +107,16 @@ describe('Hospitality: what the reference websites do (comparison/09-hospitality
     expect(prem('Wedding Venue').activeSections).toEqual(expect.arrayContaining(['pricing', 'booking', 'event_request']));
     expect(prem('Wedding Venue').formData.eventTitle).toBe('Check a date');
   });
+  it('tours sell gift vouchers; multi-day tours show deals and take tailor-made requests', () => {
+    for (const t of ['Tour Operator', 'Historical Tour', 'Mountain Climb', 'Cultural Guide', 'Balloon Tour', 'Bike Tour', 'Lake Cruise', 'Helicopter Tour']) expect(prem(t).activeSections).toContain('gift_cards');
+    for (const t of ['Tour Operator', 'Pilgrimage Tour']) expect(prem(t).activeSections).toEqual(expect.arrayContaining(['tours', 'offer', 'quote_request']));
+    expect(prem('Bird Watching').formData.quoteTitle).toBe('Plan a private trip');
+    expect(prem('Bike Tour').formData.bookingTitle).toBe('Book a tour');
+  });
+  it('cruises show a timetable and private hire; travel services take a quote; info centres list events', () => {
+    expect(prem('Lake Cruise').activeSections).toEqual(expect.arrayContaining(['event_schedule', 'event_request']));
+    for (const t of ['Travel Insurance', 'Visa Service', 'Airport Greet']) expect(prem(t).activeSections).toContain('quote_request');
+    expect(prem('Tourist Info').activeSections).toContain('event_schedule');
+    expect(prem('Souvenir Shop').activeSections).toContain('gift_cards');
+  });
 });

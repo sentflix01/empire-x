@@ -215,6 +215,25 @@ const STAY_GIFT = giftCards('Give a night away. Add how gift vouchers are bought
 const meetings = { eventTitle: 'Meetings, weddings and groups', eventDesc: 'Tell us the date, the kind of event and how many guests.' };
 const stay = (more: string[]) => ['hero', 'rooms', 'offer', 'gallery', 'features', ...more, 'map', 'faq', 'contact'];
 
+const TOUR_GIFT = giftCards('Give a trip as a gift. Add how gift vouchers are bought and used.');
+const privateTrip = (title: string, desc: string, services: string) => ({ quoteTitle: title, quoteDesc: desc, quoteServices: services });
+const PRIVATE = privateTrip('Plan a private trip', 'Tell us your dates, how many people and what you would like to see, and we send you a price.', 'Private tour, Group trip, Other');
+/** Multi-day tours: deals and a tailor-made trip request (G Adventures, Intrepid, Naturetrek, Andante). */
+const MULTI_DAY_REF: Partial<Pack> = {
+  premium: ['hero', 'tours', 'offer', 'quote_request', 'gift_cards', 'gallery', 'faq', 'map', 'contact'],
+  extra: () => ({ ...offer('Deals', 'Add a deal, for example: early booking price on next season\'s departures.', 'See the deal'), ...PRIVATE, ...TOUR_GIFT }),
+};
+/** Day trips: gift vouchers (Backroads, Withlocals, balloon and rafting sites). */
+const DAY_TRIP_REF: Partial<Pack> = {
+  premium: ['hero', 'services', 'booking', 'gift_cards', 'gallery', 'faq', 'map', 'contact'],
+  extra: () => TOUR_GIFT,
+};
+/** Birding, riding and cycling trips: also tailor-made trips (Rockjumper, Unicorn Trails, Backroads). */
+const DAY_TRIP_PRIVATE_REF: Partial<Pack> = {
+  premium: ['hero', 'services', 'booking', 'quote_request', 'gift_cards', 'gallery', 'faq', 'map', 'contact'],
+  extra: () => ({ ...TOUR_GIFT, ...PRIVATE }),
+};
+
 /** Sections and content the reference websites show, added over the sub and type packs. */
 const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
   'Hotel & Guesthouse': {
@@ -245,6 +264,36 @@ const REFERENCE_PACKS: Record<string, Partial<Pack>> = {
       ],
       bookingTitle: 'Book a tour of the venue', bookingDesc: 'Choose a day and time to come and see the venue.', bookingBtn: 'Book a tour',
     }),
+  },
+  ...Object.fromEntries(['Tour Operator', 'Historical Tour', 'Pilgrimage Tour', 'Mountain Climb'].map((t) => [t, MULTI_DAY_REF])),
+  ...Object.fromEntries(['Cultural Guide', 'Coffee Tour', 'Photo Tour', 'Balloon Tour', 'Rafting'].map((t) => [t, DAY_TRIP_REF])),
+  ...Object.fromEntries(['Bird Watching', 'Horse Riding', 'Bike Tour'].map((t) => [t, DAY_TRIP_PRIVATE_REF])),
+  'Helicopter Tour': {
+    premium: ['hero', 'services', 'booking', 'quote_request', 'gift_cards', 'gallery', 'faq', 'map', 'contact'],
+    extra: () => ({ ...TOUR_GIFT, ...privateTrip('Charters', 'Tell us your route, date and how many passengers, and we send you a price.', 'Charter, Photo flight, Transfer') }),
+  },
+  'Lake Cruise': {
+    premium: ['hero', 'services', 'event_schedule', 'booking', 'event_request', 'gift_cards', 'gallery', 'faq', 'map', 'contact'],
+    extra: () => ({
+      eventsTitle: 'Timetable', events: [{ title: 'Add a cruise', date: 'Add the days and departure times', price: 'Add the fare', seats: '' }],
+      eventTitle: 'Private hire and groups', eventDesc: 'Tell us the date, the occasion and how many people.', ...TOUR_GIFT,
+    }),
+  },
+  'Tourist Info': {
+    premium: ['hero', 'services', 'event_schedule', 'process', 'faq', 'map', 'contact'],
+    extra: () => ({ eventsTitle: 'Events and festivals', events: [{ title: 'Add an event', date: 'Add the date and place', price: 'Add the price, or Free', seats: '' }] }),
+  },
+  ...Object.fromEntries(([
+    ['Travel Insurance', 'Get a quote', 'Tell us where you are going, your dates and how many travellers.', 'Trip cover, Medical cover, Group cover'],
+    ['Visa Service', 'Start your application', 'Tell us your nationality, where you are going and when. Do not send passport copies yet.', 'e-Visa help, Visa extension help, Document check'],
+    ['Airport Greet', 'Request a quote', 'Tell us the airport, your flight date and how many travellers.', 'Meet and greet, Transfer, Fast-track help'],
+  ] as const).map(([t, title, desc, services]) => [t, {
+    premium: ['hero', 'services', 'quote_request', 'process', 'faq', 'map', 'contact'],
+    extra: () => privateTrip(title, desc, services),
+  }])),
+  'Souvenir Shop': {
+    premium: ['hero', 'items', 'delivery', 'gift_cards', 'gallery', 'hours', 'map', 'contact'],
+    extra: () => ({ giftTitle: 'Gift cards', giftDesc: 'Add how gift cards are bought and used.' }),
   },
   'Hotel Restaurant': {
     premium: ['hero', 'menu', 'booking', 'gallery', 'hours', 'gift_cards', 'branches', 'map', 'contact'],
