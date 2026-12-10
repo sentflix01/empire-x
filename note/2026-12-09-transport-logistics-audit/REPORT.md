@@ -125,3 +125,23 @@ Each pair of scores is "build a site / take a job online", each out of 4.
    - starter content, search data and suggested sections
    - the Transport topic and warnings
    - the vehicle and tyre-size fields on bookings and items, and the hero "Call now"
+
+## 7. Owner decisions (10 Dec 2026)
+
+All recommended options were chosen:
+
+1. **Ride bookings:** pick-up, drop-off, passengers, bags and an optional flight number on Transport bookings, shown
+   in Orders, with "You pay the driver" wording. The owner sets how many vehicles there are, so several rides can be
+   booked at the same time.
+2. **Delivery and moving:** Transport quote fields (from and to; weight and size for parcels; home size, floors and
+   lift for moves), plus parcel tracking by a reference number that the owner moves through picked up → on the way →
+   delivered, on a public status page. Live GPS stays builder B.
+3. **Cars:**
+   - A "Vehicles for sale" section with year, mileage, fuel, gearbox and duty status. "Ask about this car" and
+     "Book a viewing" are stored as enquiries, not shop orders.
+   - Rental options per car: with a driver and its price, a deposit, and a licence requirement.
+   - Renters only tick "I have a valid licence"; the card is checked at pick-up, and no licence numbers are stored.
+4. **Batch:**
+   - starter content, search data and suggested sections
+   - the Transport topic and warnings
+   - the vehicle field on bookings, the tyre-size filter, and a hero button that can call or WhatsApp
