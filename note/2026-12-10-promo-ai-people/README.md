@@ -74,3 +74,19 @@ Run everything on the **local stack only** (`bash note/2026-11-05-international-
 - The recorder hides the help, AI and developer bubbles and the notification prompt, as a real phone wouldn't show them.
 - Next.js refuses to optimise images from `localhost`, so locally uploaded photos would not show. The recorder answers those image requests with the original file. On production, photos come from HTTPS storage and are optimised normally.
 - Recording uses Chromium's screencast and the system ffmpeg, because Playwright's own video add-on isn't installed here.
+
+## On the landing page
+
+The finished video also plays on the landing page, as the third "Watch" row
+("See it in action: Selam Café"). The web copies live in
+`frontend-next/public/promo/story-*-v1.*`. To update them after a new render:
+
+```bash
+cd note/2026-12-10-promo-ai-people
+for s in 480x854 720x1280; do
+  ffmpeg -y -i build/nodbusiness-promo-am.mp4 -an -vf scale=${s/x/:} -c:v libx264 -crf 26 -preset slow -movflags +faststart ../../frontend-next/public/promo/story-$s-v1.mp4
+  ffmpeg -y -ss 3 -i build/nodbusiness-promo-am.mp4 -frames:v 1 -vf scale=${s/x/:} ../../frontend-next/public/promo/story-$s-v1-poster.webp
+done
+```
+
+Bump `v1` to `v2` (file names and `lib/promoAssets.ts`) when the video changes, so browsers do not keep the old copy.

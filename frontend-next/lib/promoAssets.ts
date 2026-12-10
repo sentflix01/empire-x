@@ -45,6 +45,18 @@ export const PROMO = {
     large: rendition('builder', 720, 1280, 'v2'),
     captions: '/promo/builder-v2.en.vtt',
   },
+  /**
+   * 41 s, 9:16, Amharic and English captions drawn in: a short story with
+   * illustrated characters (Selam, a café owner; Abel, a customer) using the
+   * real app, recorded from a local copy with demo data. Built by
+   * note/2026-12-10-promo-ai-people/tools/compose.mjs, not render.mjs. The
+   * landing page's third video; loads only when opened.
+   */
+  story: {
+    small: rendition('story', 480, 854, 'v1'),
+    large: rendition('story', 720, 1280, 'v1'),
+    captions: '/promo/story-v1.en.vtt',
+  },
 } as const satisfies Record<string, PromoClip>;
 
 /**

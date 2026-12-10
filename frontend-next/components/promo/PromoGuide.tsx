@@ -4,7 +4,8 @@
  * phone-shaped player with the browser's own controls. `video` picks which:
  * "guide" (PROMO.guide, about 170 s: the whole app) or "builder"
  * (PROMO.builder, about 110 s: how anyone builds and keeps changing their
- * website from pieces, with no code). Both have English titles and subtitles. Nothing is downloaded until the button is pressed (decision
+ * website from pieces, with no code) or "story" (PROMO.story, 41 s: Selam
+ * Café's story in the real app, Amharic and English captions). The first two have English titles and subtitles. Nothing is downloaded until the button is pressed (decision
  * "Promo videos load when visible"). The player is a modal dialog: focus
  * stays inside, Esc or the 44 px close button closes it, and focus returns
  * to the button.
@@ -26,7 +27,7 @@ type Props = {
   /** Second line of a "row", such as "3 min". */
   meta?: string;
   /** Which video the button opens. */
-  video?: 'guide' | 'builder';
+  video?: 'guide' | 'builder' | 'story';
   className?: string;
   /** A "row" on a dark background in both themes (the landing hero): white meta text and play circle. */
   onDark?: boolean;
@@ -45,6 +46,12 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
     label: ['promo.watchBuilder', 'Build, edit & sell your way'],
     title: ['promo.builderTitle', 'Build, edit & sell your way, no code'],
     description: ['promo.builderDescription', 'An animation with subtitles, in seven steps. Many website makers build a site quickly, but changing it later needs code. On Nodbusiness a website is made of pieces: choose what you are building, such as a hotel, a shop, a city office or a company; start from a ready template or from scratch; add pieces such as a cover, rooms, photos and prices with +; tap a piece to fill a simple form with photos, words and prices while the preview updates; edit, move up or down, delete or add any piece at any time; pick a colour and see it on computer, tablet and phone; publish and sell, as booking requests and orders arrive; later change a photo and tap Update. A city office, a company, a child and a grandmother build their own sites the same way.'],
+  },
+  story: {
+    clip: PROMO.story,
+    label: ['promo.watchStory', 'See it in action: Selam Café'],
+    title: ['promo.storyTitle', 'Selam Café on Nodbusiness'],
+    description: ['promo.storyDescription', 'A short video with Amharic and English captions. Illustrated characters use the real Nodbusiness app: Selam, a café owner, updates her website and posts today\'s offer with a photo; Abel sees it on his home feed, reacts with one tap, orders two macchiatos and pays the café directly; Selam sees the new order right away.'],
   },
 };
 
