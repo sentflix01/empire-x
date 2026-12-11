@@ -65,6 +65,9 @@ const RETURN_REASONS = [
 ];
 
 /* ── Delivery Timeline ──────────────────────────────────────────────────── */
+// Requests that never get a price: the badge must not say "price to confirm".
+const NO_PRICE_KINDS = new Set(["application", "admission", "enquiry"]);
+
 function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: boolean }) {
   const { t } = useTranslation();
   const [updates, setUpdates]     = useState<any[]>([]);
@@ -571,7 +574,8 @@ function Orders() {
                         <p className="text-xs text-muted-foreground">{fromNow(order.created_at)}</p>
                       </div>
                     </div>
-                    <div className="text-right ml-2 shrink-0">
+                    {/* Capped so long details wrap instead of squeezing the title column on a phone. */}
+                    <div className="text-right ml-2 shrink-0 max-w-[50%] break-words">
                       {order.product_type === "application" || order.product_type === "admission" || order.product_type === "enquiry"
                         ? <p className="text-sm font-semibold text-primary">No price</p>
                         : order.waitlisted && order.status === "requested"
@@ -600,7 +604,7 @@ function Orders() {
                         </p>
                       ) : (order.product_type === "catering" || order.product_type === "event") && order.event_date ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-catering">
-                          Event {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}{order.guest_count ? ` · ${String(order.guest_count)} guests` : ""}
+                          Event {new Date(`${String(order.event_date).slice(0, 10)}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}{order.guest_count ? ` · ${String(order.guest_count)} ${Number(order.guest_count) === 1 ? "guest" : "guests"}` : ""}
                         </p>
                       ) : order.product_type === "quote" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-quote">
@@ -646,7 +650,7 @@ function Orders() {
                   {/* Status row */}
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge data-page-guide="orders-status-badge" variant="outline" className={`text-xs ${cfg.color}`}>
-                      <Icon className="w-3 h-3 mr-1" />{cfg.label}
+                      <Icon className="w-3 h-3 mr-1" />{order.status === "requested" && NO_PRICE_KINDS.has(String(order.product_type)) ? "Request: awaiting reply" : cfg.label}
                     </Badge>
 
                     <ReturnBadge orderId={order.id} isSeller={isSelling} />

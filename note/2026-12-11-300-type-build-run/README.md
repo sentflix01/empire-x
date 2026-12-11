@@ -133,3 +133,29 @@ Kept as decided by the owner:
   and numbers, never O, 0, I or 1." in a polite live region
   (`components/transport/TrackParcel.tsx`, test in
   `test/transport/transportSite.test.tsx`).
+
+## Owner's side: Orders (signed in as 10 run owners)
+
+One owner for each kind of request (school application, job application, catering,
+event, menu order, quote, enrolment, enquiry, service request, farm order by the metre),
+at 375 and 1440 px. Every request in the database showed as a card, with no broken text
+and no sideways scroll. The owner then acted on one request of each kind on the phone:
+set a price, confirm a payment, offer an enrolment place, close an enquiry, "No place
+available", "Not taken forward". Each action gave its message, and the database moved
+to the right status (`requested` to `awaiting_payment`, `paid` or `cancelled`).
+
+Fixed:
+- **F9: on a phone, a school-application card hid its title.** The long "Application
+  for …, born …, starts …" line sat in a right-hand column that could not shrink, so
+  the title column was squeezed to one word per line. The column is now capped at half
+  the card and wraps (`views/Orders.tsx`).
+- **F10: no-price requests were badged "Request: price to confirm".** School
+  applications, job applications and enquiries never get a price; their badge now says
+  "Request: awaiting reply".
+- **F11: "1 guests".** Catering and event requests with one guest now say "1 guest" in
+  the request title, the owner's notification and email (`backend/routes/directOrders.ts`)
+  and on the card.
+
+Tests: `frontend-next/test/orders/ownerOrderCards.test.tsx`,
+`backend/test/db/foodRequests.db.test.js` (one guest). Frontend lint, tsc and all
+3,063 tests pass; backend typecheck and the food and hospitality DB tests pass.

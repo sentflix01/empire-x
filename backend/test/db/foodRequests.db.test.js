@@ -88,6 +88,11 @@ describe('catering requests', () => {
     const res = await request(app).post('/api/direct-orders/catering').send(guest(5, { showroom_id: site.id, event_date: date, guest_count: 120, details: 'Wedding buffet' }));
     expect(res.status).toBe(201);
     expect(res.body.order).toMatchObject({ product_type: 'catering', status: 'requested', guest_count: 120 });
+    expect(res.body.order.product_title).toMatch(/ · 120 guests$/);
+    // One guest reads "1 guest" (300-type run, owner check).
+    const one = await request(app).post('/api/direct-orders/catering').send(guest(7, { showroom_id: site.id, event_date: date, guest_count: 1, details: 'Tasting' }));
+    expect(one.status).toBe(201);
+    expect(one.body.order.product_title).toMatch(/ · 1 guest$/);
     // Pricing a request needs a payment account, so the guest knows how to pay.
     await pool.query(`INSERT INTO business_payment_accounts (business_id, method, provider_name, account_name, account_number) VALUES ($1,'mobile_money','telebirr','Habesha','0911000666')`, [biz]);
     const priced = await request(app).post(`/api/direct-orders/${res.body.order.id}/set-price`).set(auth(owner)).send({ unit_price: 48000 });

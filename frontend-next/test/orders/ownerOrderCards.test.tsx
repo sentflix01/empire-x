@@ -1,0 +1,37 @@
+/**
+ * The owner's Orders cards (300-type build run, owner check): a request that never gets
+ * a price does not say "price to confirm", long details wrap inside a capped column so the
+ * title stays readable on a phone, and one guest reads "1 guest".
+ */
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import React from 'react';
+
+const client = vi.hoisted(() => ({ get: vi.fn(() => Promise.resolve({ data: [] })), post: vi.fn() }));
+vi.mock('@/lib/api/client', () => ({ default: client }));
+const filter = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/api/entities', () => ({ entities: { Order: { filter, update: vi.fn() } } }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'seller-1' } }) }));
+vi.mock('@/lib/messaging', () => ({ useStartChat: () => vi.fn() }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('next/link', () => ({ default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => <a href={href} {...p}>{children}</a> }));
+
+import Orders from '@/views/Orders';
+
+const base = { seller_id: 'seller-1', buyer_id: null, buyer_name: 'Guest Tester', quantity: 1, currency: 'ETB', status: 'requested', created_at: new Date().toISOString() };
+
+describe("owner's Orders cards", () => {
+  it('no-price requests say "awaiting reply"; priced ones keep "price to confirm"; 1 guest is singular', async () => {
+    filter.mockResolvedValue([
+      { ...base, id: 'a1', product_type: 'admission', product_title: 'Application: First meeting', learner_name: 'Abebe Kebede', learner_birth_date: '2020-12-12', start_term: 'September 2027 intake' },
+      { ...base, id: 'c1', product_type: 'catering', product_title: 'Catering · 23 Dec 2026 · 1 guest', event_date: '2026-12-23', guest_count: 1 },
+    ]);
+    render(<Orders />);
+    const details = await screen.findByTestId('order-admission');
+    expect(details.parentElement).toHaveClass('max-w-[50%]');
+    expect(screen.getByText('Request: awaiting reply')).toBeInTheDocument();
+    expect(screen.getAllByText('Request: price to confirm')).toHaveLength(1);
+    expect(screen.getByTestId('order-catering')).toHaveTextContent(/· 1 guest$/);
+  });
+});

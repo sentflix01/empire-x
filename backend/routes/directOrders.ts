@@ -1113,7 +1113,8 @@ function dateRequestHandler(kind: 'catering' | 'event') {
     }
     const pretty = new Date(`${eventDate}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' });
     const what = kind === 'catering' ? 'Catering' : String(eventType);
-    const title = `${what} · ${pretty} · ${guests} guests`;
+    const guestWord = Number(guests) === 1 ? 'guest' : 'guests';
+    const title = `${what} · ${pretty} · ${guests} ${guestWord}`;
     const notes = details ?? null;
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
@@ -1129,10 +1130,10 @@ function dateRequestHandler(kind: 'catering' | 'event') {
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     const subject = kind === 'catering' ? `Catering request: ${pretty}` : `Date request: ${what}, ${pretty}`;
-    const asks = kind === 'catering' ? `asks for catering for ${guests} guests` : `asks about ${pretty} for a ${what.toLowerCase()} with ${guests} guests`;
+    const asks = kind === 'catering' ? `asks for catering for ${guests} ${guestWord}` : `asks about ${pretty} for a ${what.toLowerCase()} with ${guests} ${guestWord}`;
     void notifyUser(site.owner_id, subject, `${contact.buyerName} ${asks}. Set the price to reply.`, '/orders');
     void emailUser(site.owner_id, subject,
-      `<p>${escapeHtml(contact.buyerName)} ${kind === 'catering' ? 'asks for catering' : `asks about a <strong>${escapeHtml(what.toLowerCase())}</strong>`} on <strong>${escapeHtml(pretty)}</strong> for <strong>${guests}</strong> guests${notes ? ':' : '.'}</p>${notes ? `<p>${escapeHtml(notes)}</p>` : ''}<p>Set the price in your Orders to reply.</p>`);
+      `<p>${escapeHtml(contact.buyerName)} ${kind === 'catering' ? 'asks for catering' : `asks about a <strong>${escapeHtml(what.toLowerCase())}</strong>`} on <strong>${escapeHtml(pretty)}</strong> for <strong>${guests}</strong> ${guestWord}${notes ? ':' : '.'}</p>${notes ? `<p>${escapeHtml(notes)}</p>` : ''}<p>Set the price in your Orders to reply.</p>`);
     void emailBuyer(order, kind === 'catering' ? `Your catering request: ${pretty}` : `Your date request: ${pretty}`,
       `<p>Thank you, ${escapeHtml(contact.buyerName)}. The business will reply with a price. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your request</a></p>`);
   } catch (err) {
