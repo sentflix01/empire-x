@@ -834,3 +834,95 @@ P['Waste Management'] = dict(hero='recycling#19', about='recycling#4',
 P['Building Inspection'] = dict(hero='construction-site#22', about='engineering-blueprint#27',
   gallery=['construction-site#14','engineering-blueprint#28','construction-site#26'],
   items={'Crack and damp check':'demolition#2','Inspection before you buy':'house-exterior#13','Stage inspection during building':'construction-site#11'})
+
+# ---- Agriculture & Farming ----
+P['Farm Producer'] = dict(hero='vegetable-market#3', about='drip-irrigation#10',
+  gallery=['vegetable-market#9','vegetable-market#18','vegetable-market#24'],
+  items={'Mixed vegetable box':'vegetable-market#1','Onions':'grain-sacks#10','Tomatoes':'vegetable-market#12'})
+P['Agri Supplies'] = dict(hero='seeds#16', about='seeds#13',
+  gallery=['seeds#23','drip-irrigation#7','plant-nursery#9'],
+  items={'Fertiliser (NPS)':'soil-sample#4','Hand sprayer, 16 L':'crop-spraying#25','Shade net':'plant-nursery#2'})
+P['Veterinary Services'] = dict(hero='cattle-herd#4', about='goats#17',
+  gallery=['cattle-herd#13','sheep-flock#9','goats#8'],
+  items={'Farm visit and check-up':'cattle-herd#22'})
+P['Coffee Farm'] = dict(hero='coffee-farm#21', about='coffee-farm#22',
+  gallery=['coffee-farm#6','coffee-farm#28','coffee-farm#14','coffee-farm#25','coffee-farm#2','coffee-farm#15'],
+  items={'Natural (sun-dried) coffee lot':'coffee-farm#29','Roasted coffee for local buyers':'coffee-farm#10','Washed coffee lot':'green-coffee-beans-sacks#13'})
+P['Flower Export'] = dict(hero='rose-greenhouse#6', about='rose-greenhouse#11',
+  gallery=['rose-greenhouse#12','rose-greenhouse#8','plant-nursery#1'],
+  items={'Roses (50 cm stems)':'rose-greenhouse#7','Summer flowers mix':'vegetable-market#15'})
+P['Spice Farm'] = dict(hero='ginger-turmeric#12', about='ginger-turmeric#3',
+  gallery=['ginger-turmeric#17','ginger-turmeric#16','spices-market#5'],
+  items={'Dried ginger':'ginger-turmeric#5','Turmeric':'ginger-turmeric#15'})
+P['Fruit Orchard'] = dict(hero='mango-avocado#4', about='mango-avocado#18',
+  gallery=['mango-avocado#24','mango-avocado#28','plant-nursery#29'],
+  items={'Avocados':'mango-avocado#2','Seedlings':'seeds#13'})
+P['Vegetable Farm'] = dict(hero='drip-irrigation#11', about='drip-irrigation#4',
+  gallery=['drip-irrigation#27','vegetable-market#5','vegetable-market#23'],
+  items={'Cabbage':'vegetable-market#26','Green peppers':'vegetable-market#9','Potatoes':'vegetable-market#6'})
+P['Poultry Farm'] = dict(hero='chicken-farm#12', about='chicken-farm#4',
+  gallery=['chicken-farm#3','chicken-farm#13','chicken-farm#11'],
+  items={'Broilers':'chicken-farm#2','Day-old chicks':'chicken-farm#10','Eggs':'fresh-eggs#20'})
+P['Fish Farm'] = dict(hero='tilapia-fish#0', about='tilapia-fish#10',
+  gallery=['tilapia-fish#2','tilapia-fish#6','tilapia-fish#13'],
+  items={'Fingerlings':'tilapia-fish#1','Tilapia, whole':'tilapia-fish#15'})
+P['Goat & Sheep'] = dict(hero='goats#7', about='sheep-flock#2',
+  gallery=['goats#14','sheep-flock#8','goats#3'],
+  items={'Goats':'goats#12','Sheep for holidays':'sheep-flock#1'})
+P['Cattle Ranch'] = dict(hero='cattle-herd#28', about='cattle-herd#8',
+  gallery=['cattle-herd#18','cattle-herd#15','cattle-herd#0'],
+  items={'Fattened cattle':'cattle-herd#1','Heifers':'cattle-herd#13','Fattening on contract':'cattle-herd#22'})
+P['Beekeeping'] = dict(hero='beehive#13', about='beehive#15',
+  gallery=['beehive#9','beehive#18','honey-jar#3'],
+  items={'Beeswax':'beehive#6','Modern beehive':'beehive#4'})
+P['Teff Farming'] = dict(hero='wheat-field#12', about='seeds#26',
+  gallery=['grain-sacks#6','seeds#16','seeds#2'],
+  items={'Teff by the kg':'grain-sacks#7'})
+P['Oilseed Farming'] = dict(hero='crop-spraying#10', about='sesame-seeds#3',
+  gallery=['sesame-seeds#7','sesame-seeds#5','cooking-oil-bottles#2'],
+  items={'Niger seed (noug)':'sesame-seeds#14','Sesame':'sesame-seeds#4'})
+P['Cereal Farming'] = dict(hero='wheat-field#7', about='wheat-field#1',
+  gallery=['wheat-field#21','wheat-field#9','tractor#27'],
+  items={'Barley':'wheat-field#20','Wheat':'wheat-field#15','Maize':'seeds#12'})
+P['Horticulture'] = dict(hero='plant-nursery#9', about='plant-nursery#7',
+  gallery=['plant-nursery#24','plant-nursery#14','plant-nursery#6'],
+  items={'Potted plants':'plant-nursery#17','Seedlings tray':'seeds#13','Garden setup':'garden-landscaping#1'})
+P['Agro-Processing'] = dict(hero='grain-sacks#10', about='green-coffee-beans-sacks#20',
+  gallery=['seeds#16','grain-sacks#7','sesame-seeds#3'],
+  items={'Edible oil':'cooking-oil-bottles#2','Packed teff flour':'seeds#26','Milling for you':'seeds#2'})
+P['Organic Certification'] = dict(hero='drip-irrigation#10', about='farm-tablet#16',
+  gallery=['soil-sample#5','vegetable-market#3','coffee-farm#21'],
+  items={'Farm inspection':'farm-tablet#4','Help with the paperwork':'farm-tablet#29'})
+P['Farm Machinery'] = dict(hero='tractor#9', about='tractor#8',
+  gallery=['tractor#15','tractor#2','tractor#11'],
+  items={'Combine harvesting':'tractor#20','Ploughing':'tractor#4','Tractor hire by the day':'tractor#29'})
+P['Irrigation'] = dict(hero='drip-irrigation#14', about='drip-irrigation#0',
+  gallery=['drip-irrigation#26','drip-irrigation#13','drip-irrigation#6'],
+  items={'Drip irrigation setup':'drip-irrigation#4','Drip line (16 mm)':'drip-irrigation#7','Water pump installation':'drip-irrigation#29'})
+P['Soil Testing'] = dict(hero='soil-sample#6', about='soil-sample#13',
+  gallery=['soil-sample#1','soil-sample#24','soil-sample#16'],
+  items={'Sampling at your farm':'soil-sample#5','Soil test with advice':'soil-sample#26','Water test for irrigation':'drip-irrigation#19'})
+P['Seed Multiplication'] = dict(hero='wheat-field#0', about='seeds#2',
+  gallery=['seeds#29','seeds#1','seeds#17'],
+  items={'Maize seed':'seeds#12','Teff seed':'seeds#26','Wheat seed':'wheat-field#16'})
+P['Agrochemical'] = dict(hero='crop-spraying#16', about='crop-spraying#0',
+  gallery=['crop-spraying#13','crop-spraying#6','crop-spraying#11'],
+  items={'Insecticide, 1 L':'crop-spraying#25'})
+P['Farm Software'] = dict(hero='farm-tablet#4', about='farm-tablet#16',
+  gallery=['farm-tablet#29','farm-tablet#23','drip-irrigation#10'],
+  items={'Farm records app':'farm-tablet#28','Setup and training':'farm-tablet#10'})
+P['Cooperative'] = dict(hero='grain-sacks#7', about='coffee-farm#6',
+  gallery=['coffee-farm#29','honey-jar#29','grain-sacks#6'],
+  items={'Grain for buyers':'grain-sacks#10','Honey from our members':'honey-jar#10','Washed coffee from our members':'green-coffee-beans-sacks#6'})
+P['Feed Mill'] = dict(hero='grain-sacks#2', about='seeds#16',
+  gallery=['chicken-farm#13','cattle-herd#18','seeds#12'],
+  items={'Broiler feed':'chicken-farm#3','Layer feed':'fresh-eggs#2','Dairy concentrate':'cattle-herd#22'})
+P['Vet Pharmacy'] = dict(hero='goats#17', about='cattle-herd#13',
+  gallery=['chicken-farm#11','sheep-flock#9','goats#8'],
+  items={'Vitamins for poultry':'chicken-farm#4'})
+P['Dairy Processing'] = dict(hero='dairy-milk#29', about='dairy-milk#23',
+  gallery=['dairy-milk#25','dairy-milk#17','dairy-milk#4'],
+  items={'Fresh milk':'dairy-milk#1'})
+P['Extension Services'] = dict(hero='drip-irrigation#27', about='farm-tablet#10',
+  gallery=['soil-sample#5','coffee-farm#21','wheat-field#9'],
+  items={'Farm visit and advice':'farm-tablet#4'})
