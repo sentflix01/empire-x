@@ -579,7 +579,7 @@ P['Vocational Training'] = dict(hero='welding#14', about='welding#22',
   items={'Welding':'welding#2','Plumbing':'plumbing#9'})
 P['Music School'] = dict(hero='piano#11', about='piano#3',
   gallery=['piano#14','piano#24','guitar#2'],
-  items={'Piano lessons':'piano#12','Trial lesson':'piano#0'})
+  items={'Piano lessons':'hands-playing-piano--landscape#22','Trial lesson':'piano#0'})
 P['Art School'] = dict(hero='art-class#13', about='art-class#0',
   gallery=['art-class#2','art-class#11','art-class#29'],
   items={'Drawing for beginners':'art-class#9','Painting class':'art-class#3','Weekend art club for children':'art-class#12'})
