@@ -2,7 +2,7 @@
 
 ## 2026-12-11 — Template sample photos for all 300 types
 
-- Every template type now shows matching Unsplash example photos (1,906, each marked `nb-sample=1` and credited); a Starter sample no longer carries a hidden About photo as its share picture. Recorded in DECISIONS 2026-12-11 (sample photos, "All 300 types filled"); method, per-category table and unmatched items in `note/2026-12-11-sample-photos/README.md`.
+- Every template type now shows matching Unsplash example photos (1,912, each marked `nb-sample=1` and credited); a Starter sample no longer carries a hidden About photo as its share picture. Recorded in DECISIONS 2026-12-11 (sample photos, "All 300 types filled"); method, per-category table and unmatched items in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-11 — Ninth review: sample photos, price per size, payment publish
 

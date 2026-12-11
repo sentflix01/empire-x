@@ -1374,7 +1374,7 @@ items in the open list until confirmed.
     types (`frontend-next/test/business/templateNames.test.ts`).
   - Unsplash photos load straight from Unsplash, not through the Next image optimizer (their hotlinking rule).
   - **All 300 types filled (11 Dec 2026):** every type has a top-of-page photo; About, gallery (3 or 6) and item
-    photos where a matching photo was found, 1,906 photos in total. Each was viewed before it was chosen: no logos,
+    photos where a matching photo was found, 1,912 photos in total (after the tenth review). Each was viewed before it was chosen: no logos,
     text or watermarks, no recognisable person as the subject, Team photos left empty. The photos are data in
     `frontend-next/lib/samplePhotoLibrary.ts`, generated from `note/2026-12-11-sample-photos/scripts/picks.py`;
     the per-category table and the items left without a photo are in `note/2026-12-11-sample-photos/README.md`.

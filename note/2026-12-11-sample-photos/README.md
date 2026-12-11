@@ -29,9 +29,17 @@ photos where a matching photo was found. Decision: `project-brain/DECISIONS.md` 
 - `scripts/ping.py` — calls each chosen photo's `download_location` once (Unsplash's rule), paced under the
   hourly limit.
 
+## Tenth review (11 Dec 2026)
+
+Two reviewers looked at every visible sample photo. 43 flagged photos were fixed: wrong subject (for example
+onions shown as grain sacks, maize as round seeds, layer feed as eggs), a face or children as the subject, or a
+readable brand (In-N-Out, Wahl, Mobil 1, Steinway, Komatsu, PODS and others). Each replacement was viewed at full
+size first. Two items now have no photo because no correct, brand-free photo was found: Barber Supply "Clipper
+blades" and Teff Farming "Teff by the kg" (searches returned none, or only spices or other grains).
+
 ## Totals
 
-- 300 of 300 types have a top-of-page photo; 1,906 different photos; 2,250 photo places filled across types.
+- 300 of 300 types have a top-of-page photo; 1,912 different photos; 2,247 photo places filled across types.
 - Tests: `frontend-next/test/business/samplePhotoLibrary.test.ts` (marked, credited, from images.unsplash.com,
   each item photo matches a real item, samples cannot be published, no hidden About or gallery photo) and
   `frontend-next/test/showroom/samplePhotos.test.tsx`.
@@ -140,7 +148,7 @@ picture, returns `409 sample_photos`.
 | Hair Salon | 9 (1 / 1 / 3 / 4) | Gift set |
 | Men's Salon | 7 (1 / 1 / 3 / 2) | Kids haircut |
 | Men's Grooming | 10 (1 / 1 / 3 / 5) | — |
-| Barber Supply | 7 (1 / 1 / 3 / 2) | Barber cape |
+| Barber Supply | 6 (1 / 1 / 3 / 1) | Barber cape, Clipper blades |
 | Hair Extensions | 9 (1 / 1 / 3 / 4) | Extension removal |
 | Wig Shop | 8 (1 / 1 / 3 / 3) | Wig styling, Wig fitting |
 | Skin Care | 9 (1 / 1 / 3 / 4) | Gift set |
@@ -402,7 +410,7 @@ picture, returns `409 sample_photos`.
 | Spice Farm | 7 (1 / 1 / 3 / 2) | Korarima (Ethiopian cardamom) |
 | Fruit Orchard | 7 (1 / 1 / 3 / 2) | Mangoes |
 | Vegetable Farm | 8 (1 / 1 / 3 / 3) | — |
-| Teff Farming | 6 (1 / 1 / 3 / 1) | White teff (magna), Mixed teff (sergegna) |
+| Teff Farming | 5 (1 / 1 / 3 / 0) | White teff (magna), Mixed teff (sergegna), Teff by the kg |
 | Oilseed Farming | 7 (1 / 1 / 3 / 2) | Sesame for local buyers |
 | Cereal Farming | 8 (1 / 1 / 3 / 3) | — |
 | Horticulture | 8 (1 / 1 / 3 / 3) | — |

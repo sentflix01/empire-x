@@ -234,7 +234,7 @@ P['Lash Extensions'] = dict(hero='eyelash-extensions#12', about='eyelash-extensi
   items={'Classic full set':'eyelash-extensions#19','Lash fill':'eyelash-extensions#4','Lash removal':'eyelash-extensions#6'})
 P['Barber Supply'] = dict(hero='barbershop#8', about='hair-clipper#26',
   gallery=['barbershop#27','hair-clipper#4','barbershop#22'],
-  items={'Hair clipper':'hair-clipper#24','Clipper blades':'hair-clipper#15'})
+  items={'Hair clipper':'hair-clipper#24'})
 P['Beauty School'] = dict(hero='makeup-palette#9', about='makeup-palette#12',
   gallery=['makeup-palette#28','box-braids#1','manicure#3'],
   items={'Braiding course':'box-braids#0','Makeup course':'makeup-palette#2','Nail technician course':'manicure#0'})
@@ -304,10 +304,10 @@ P['Supermarket & Grocery'] = dict(hero='supermarket#3', about='supermarket#1',
   gallery=['supermarket#8','supermarket#25','supermarket#10'], items={})
 P['Real Estate Agency'] = dict(hero='apartment-interior#11', about='apartment-interior#0',
   gallery=['apartment-interior#14','apartment-interior#9','apartment-interior#22'],
-  items={'3-bedroom apartment, Bole':'apartment-interior#24','Office space, Kazanchis':'apartment-interior#8'})
+  items={'3-bedroom apartment, Bole':'apartment-interior#24','Office space, Kazanchis':'office-interior#22'})
 P['Auto Parts & Garage'] = dict(hero='auto-parts#8', about='auto-parts#14',
   gallery=['auto-parts#7','auto-parts#11','auto-parts#24'],
-  items={'Brake pads':'auto-parts#20','Engine oil 5W-30, 4 L':'auto-parts#5','Car service':'auto-parts#10','Fitting parts you buy here':'auto-parts#17'})
+  items={'Brake pads':'auto-parts#20','Engine oil 5W-30, 4 L':'motor-oil#3','Car service':'auto-parts#10','Fitting parts you buy here':'auto-parts#17'})
 P['Wholesale Supplier'] = dict(hero='warehouse#21', about='warehouse#9',
   gallery=['warehouse#19','warehouse#11','warehouse#24'],
   items={'Large orders':'warehouse#0'})
@@ -345,7 +345,7 @@ P['Music Instruments'] = dict(hero='guitar#2', about='guitar#13',
   items={'Acoustic guitar':'guitar#4','Guitar or krar lesson':'guitar#1'})
 P['Gas Station'] = dict(hero='gas-station#10', about='gas-station#4',
   gallery=['gas-station#2','gas-station#15','gas-station#24'],
-  items={'Benzine':'gas-station#13','Diesel':'gas-station#8','Engine oil 4 L':'auto-parts#5','Car wash':'car-wash#19'})
+  items={'Benzine':'gas-station#13','Diesel':'gas-station#8','Engine oil 4 L':'motor-oil#3','Car wash':'car-wash#19'})
 P['Cleaning Supplies'] = dict(hero='cleaning-supplies#18', about='cleaning-supplies#10',
   gallery=['cleaning-supplies#6','cleaning-supplies#28','cleaning-supplies#16'],
   items={'Floor cleaner 5 L':'cleaning-supplies#29','Office cleaning pack':'cleaning-supplies#0'})
@@ -378,7 +378,7 @@ P['Religious Products'] = dict(hero='orthodox-church-candles#3', about='orthodox
   items={'Wedding icon':'orthodox-church-candles#14'})
 P['Car Care Products'] = dict(hero='car-wash#2', about='car-wash#13',
   gallery=['car-wash#6','car-wash#21','car-wash#8'],
-  items={'Microfibre cloths':'car-wash#5','Tyre shine':'car-wash#16'})
+  items={'Microfibre cloths':'microfiber-cloth#26','Tyre shine':'car-wash#16'})
 # --- Health & Medical ---
 P['Medical Clinic'] = dict(hero='medical-clinic#5', about='medical-clinic#2',
   gallery=['medical-clinic#14','medical-clinic#28','stethoscope#0'],
@@ -421,7 +421,7 @@ P['Blood Bank'] = dict(hero='blood-donation#1', about='blood-donation#17',
   items={'Blood group test':'blood-donation#14','Book a blood donation':'blood-donation#7','Group donation day':'blood-donation#15'})
 P['Maternity Clinic'] = dict(hero='ultrasound#5', about='ultrasound#12',
   gallery=['ultrasound#17','ultrasound#19','ultrasound#22'],
-  items={'Antenatal visit':'ultrasound#28','Postnatal check-up':'ultrasound#14','Ultrasound scan':'ultrasound#2'})
+  items={'Antenatal visit':'ultrasound#28','Postnatal check-up':'baby-feet#2','Ultrasound scan':'ultrasound#2'})
 P['Oncology Center'] = dict(hero='hospital-room#14', about='hospital-room#13',
   gallery=['hospital-room#6','hospital-corridor#29','medical-clinic#12'],
   items={'Specialist consultation':'stethoscope#27','Second-opinion review':'stethoscope#15'})
@@ -585,7 +585,7 @@ P['Art School'] = dict(hero='art-class#13', about='art-class#0',
   items={'Drawing for beginners':'art-class#9','Painting class':'art-class#3','Weekend art club for children':'art-class#12'})
 P['Sports Academy'] = dict(hero='football-training#5', about='football-training#17',
   gallery=['football-training#2','football-training#19','football-training#7'],
-  items={'Football training, ages 8 to 14':'football-training#17','Swimming lessons':'swimming-pool#9'})
+  items={'Football training, ages 8 to 14':'football-training#10','Swimming lessons':'swimming-pool#9'})
 P['Test Prep Center'] = dict(hero='classroom#22', about='dictionary#8',
   gallery=['dictionary#20','exam-students#7','school-supplies#26'],
   items={'IELTS preparation':'online-class#29','TOEFL preparation':'dictionary#14'})
@@ -594,7 +594,7 @@ P['Online Learning'] = dict(hero='online-class#0', about='online-class#9',
   items={'Live online class':'online-class#4','One-to-one online tutoring':'online-class#26','Recorded course':'online-class#10'})
 P['Adult Literacy'] = dict(hero='classroom#2', about='dictionary#11',
   gallery=['school-supplies#26','classroom#23','school-supplies#29'],
-  items={'Everyday numbers':'calculator-documents#1','Next level reading':'dictionary#16','Reading and writing for beginners':'kindergarten#22'})
+  items={'Everyday numbers':'calculator-documents#1','Next level reading':'dictionary#16','Reading and writing for beginners':'adult-education#24'})
 P['Special Needs'] = dict(hero='classroom#18', about='kindergarten#10',
   gallery=['kindergarten#25','toys#17','kindergarten#21'],
   items={'First meeting with the family':'therapy-office#4','Parent support group':'therapy-office#17','Small-group class':'kindergarten#6'})
@@ -706,7 +706,7 @@ P['Truck Stop'] = dict(hero='truck-parking#14', about='truck-parking#8',
   items={'Benzine':'gas-station#13','Diesel':'gas-station#8','Parking for trucks':'truck-parking#1'})
 P['Fuel Transport'] = dict(hero='fuel-tanker-truck#3', about='fuel-tanker-truck#1',
   gallery=['fuel-tanker-truck#17','fuel-tanker-truck#23','fuel-tanker-truck#25'],
-  items={'Fuel delivery by tanker':'fuel-tanker-truck#24','Regular supply contract':'fuel-tanker-truck#24','Tanker hire':'fuel-tanker-truck#28'})
+  items={'Fuel delivery by tanker':'fuel-tanker-truck#10','Regular supply contract':'fuel-tanker-truck#24','Tanker hire':'fuel-tanker-truck#28'})
 P['Livestock Transport'] = dict(hero='cattle-truck#9', about='cattle-truck#0',
   gallery=['cattle-truck#15','cattle-truck#18','cattle-truck#8'],
   items={'Cattle truck to market':'cattle-truck#12','Long-distance transport':'cattle-truck#11'})
@@ -715,7 +715,7 @@ P['Refrigerated Transport'] = dict(hero='refrigerated-truck#0', about='refrigera
   items={'Cold storage on arrival':'refrigerated-truck#2','Cold truck hire':'refrigerated-truck#18','Regular cold deliveries':'refrigerated-truck#10'})
 P['Motorcycle Parts'] = dict(hero='motorcycle-parts#5', about='motorcycle-parts#29',
   gallery=['motorcycle-parts#3','motorcycle-parts#11','motorcycle-parts#23'],
-  items={'Brake pads':'motorcycle-parts#19','Chain and sprocket set':'motorcycle-parts#0','Fitting':'motorcycle-parts#21'})
+  items={'Brake pads':'motorcycle-disc-brake#7','Chain and sprocket set':'motorcycle-parts#0','Fitting':'motorcycle-parts#21'})
 P['Car Battery'] = dict(hero='car-battery#12', about='car-battery#11',
   gallery=['car-battery#13','car-battery#1','car-battery#27'],
   items={'Car battery 45 Ah':'car-battery#4','Battery test and fitting':'car-battery#6'})
@@ -755,10 +755,10 @@ P['Solar Energy'] = dict(hero='solar-panels#2', about='solar-panels#14',
   items={'Home solar system':'solar-panels#9','Solar water heater':'solar-panels#5','Solar water pump':'solar-panels#0'})
 P['Cleaning Services'] = dict(hero='cleaning-supplies#12', about='cleaning-supplies#23',
   gallery=['cleaning-supplies#22','cleaning-supplies#24','cleaning-supplies#19'],
-  items={'Home deep clean':'cleaning-supplies#2','Move-in or move-out clean':'cleaning-supplies#24','Office cleaning':'cleaning-supplies#0'})
+  items={'Home deep clean':'cleaning-supplies#2','Move-in or move-out clean':'cleaning-supplies#29','Office cleaning':'cleaning-supplies#0'})
 P['Security Services'] = dict(hero='security-gate#18', about='cctv-camera#2',
   gallery=['security-gate#7','cctv-camera#17','security-gate#13'],
-  items={'Event security':'event-tent#0','Guards for building sites':'security-gate#26','Guards for homes and offices':'security-gate#16'})
+  items={'Event security':'crowd-barrier#9','Guards for building sites':'security-gate#26','Guards for homes and offices':'security-gate#16'})
 P['Plumbing & Electrical'] = dict(hero='electrician#7', about='plumbing#7',
   gallery=['electrician#25','plumbing#29','electrician#13'],
   items={'Bathroom and kitchen fitting':'plumbing#25','Emergency plumber':'plumbing#9','Wiring and sockets':'electrician#2'})
@@ -767,7 +767,7 @@ P['Real Estate Developer'] = dict(hero='construction-site#5', about='apartment-i
   items={'Apartments for sale':'apartment-interior#0','Payment plans':'calculator-documents#24','Site visits':'construction-site#10'})
 P['Glass & Aluminum'] = dict(hero='aluminium-windows#12', about='aluminium-windows#26',
   gallery=['aluminium-windows#5','aluminium-windows#27','aluminium-windows#0'],
-  items={'Aluminium windows and doors':'aluminium-windows#6','Broken glass replacement':'windshield#19','Shower screens':'aluminium-windows#14'})
+  items={'Aluminium windows and doors':'aluminium-windows#6','Broken glass replacement':'glass-repair#21','Shower screens':'glass-shower#2'})
 P['Tile & Flooring'] = dict(hero='ceramic-tiles#14', about='ceramic-tiles#7',
   gallery=['ceramic-tiles#9','ceramic-tiles#16','ceramic-tiles#2'],
   items={'Ceramic wall tile 30×60':'ceramic-tiles#1','Porcelain tile 60×60':'ceramic-tiles#0','Tile sample':'ceramic-tiles#10'})
@@ -785,7 +785,7 @@ P['Roofing Contractor'] = dict(hero='roofing#16', about='roofing#13',
   items={'New roof':'roofing#9','Roof repair and leaks':'roofing#18'})
 P['Generator Supply'] = dict(hero='generator#1', about='generator#2',
   gallery=['generator#7','generator#26','generator#3'],
-  items={'Emergency generator repair':'generator#19','Generator sale':'generator#29','Generator service':'generator#9'})
+  items={'Emergency generator repair':'generator#19','Generator sale':'generator#29','Generator service':'generator-maintenance#24'})
 P['Landscaping'] = dict(hero='garden-landscaping#1', about='garden-landscaping#4',
   gallery=['garden-landscaping#20','garden-landscaping#5','garden-landscaping#22'],
   items={'Garden design and planting':'garden-landscaping#25','Lawn and garden care':'garden-landscaping#2','Paving and walkways':'garden-landscaping#13'})
@@ -827,13 +827,13 @@ P['Fire Safety'] = dict(hero='fire-extinguisher#6', about='fire-extinguisher#5',
   items={'Fire extinguisher (6 kg)':'fire-extinguisher#4','Extinguisher refill and check':'fire-extinguisher#12','Fire alarm installation':'fire-extinguisher#14'})
 P['Waterproofing'] = dict(hero='roofing#29', about='water-tank#17',
   gallery=['roofing#20','water-tank#0','construction-site#16'],
-  items={'Basement and water tank':'water-tank#24','Leak inspection':'roofing#18','Roof and terrace waterproofing':'roofing#28'})
+  items={'Basement and water tank':'water-tank#24','Leak inspection':'roofing#18','Roof and terrace waterproofing':'roof-waterproofing#2'})
 P['Waste Management'] = dict(hero='recycling#19', about='recycling#4',
   gallery=['recycling#1','recycling#29','recycling#16'],
   items={'Business collection contract':'recycling#14','Construction waste removal':'demolition#25','Household waste collection':'recycling#0'})
 P['Building Inspection'] = dict(hero='construction-site#22', about='engineering-blueprint#27',
   gallery=['construction-site#14','engineering-blueprint#28','construction-site#26'],
-  items={'Crack and damp check':'demolition#2','Inspection before you buy':'house-exterior#13','Stage inspection during building':'construction-site#11'})
+  items={'Crack and damp check':'wall-crack#10','Inspection before you buy':'house-exterior#13','Stage inspection during building':'construction-site#11'})
 
 # ---- Agriculture & Farming ----
 P['Farm Producer'] = dict(hero='vegetable-market#3', about='drip-irrigation#10',
@@ -877,13 +877,13 @@ P['Beekeeping'] = dict(hero='beehive#13', about='beehive#15',
   items={'Beeswax':'beehive#6','Modern beehive':'beehive#4'})
 P['Teff Farming'] = dict(hero='wheat-field#12', about='seeds#26',
   gallery=['grain-sacks#6','seeds#16','seeds#2'],
-  items={'Teff by the kg':'grain-sacks#7'})
+  items={})
 P['Oilseed Farming'] = dict(hero='crop-spraying#10', about='sesame-seeds#3',
   gallery=['sesame-seeds#7','sesame-seeds#5','cooking-oil-bottles#2'],
   items={'Niger seed (noug)':'sesame-seeds#14','Sesame':'sesame-seeds#4'})
 P['Cereal Farming'] = dict(hero='wheat-field#7', about='wheat-field#1',
   gallery=['wheat-field#21','wheat-field#9','tractor#27'],
-  items={'Barley':'wheat-field#20','Wheat':'wheat-field#15','Maize':'seeds#12'})
+  items={'Barley':'wheat-field#20','Wheat':'wheat-field#15','Maize':'corn-cobs#8'})
 P['Horticulture'] = dict(hero='plant-nursery#9', about='plant-nursery#7',
   gallery=['plant-nursery#24','plant-nursery#14','plant-nursery#6'],
   items={'Potted plants':'plant-nursery#17','Seedlings tray':'seeds#13','Garden setup':'garden-landscaping#1'})
@@ -904,7 +904,7 @@ P['Soil Testing'] = dict(hero='soil-sample#6', about='soil-sample#13',
   items={'Sampling at your farm':'soil-sample#5','Soil test with advice':'soil-sample#26','Water test for irrigation':'drip-irrigation#19'})
 P['Seed Multiplication'] = dict(hero='wheat-field#0', about='seeds#2',
   gallery=['seeds#29','seeds#1','seeds#17'],
-  items={'Maize seed':'seeds#12','Teff seed':'seeds#26','Wheat seed':'wheat-field#16'})
+  items={'Maize seed':'corn-kernels#2','Teff seed':'seeds#26','Wheat seed':'wheat-field#16'})
 P['Agrochemical'] = dict(hero='crop-spraying#16', about='crop-spraying#0',
   gallery=['crop-spraying#13','crop-spraying#6','crop-spraying#11'],
   items={'Insecticide, 1 L':'crop-spraying#25'})
