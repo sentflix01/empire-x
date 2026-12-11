@@ -1,5 +1,18 @@
 # Project Brain Changelog
 
+## 2026-12-11 — 300-type build run
+
+- Built all 600 samples on the local stack the way a no-code owner does, then visited and used each site
+  (`note/2026-12-11-300-type-build-run/README.md`).
+- Fixed:
+  - template example text going live;
+  - 20 section types missing from the Sections panel;
+  - "Add dishe"-style labels;
+  - empty Opening hours sections going live;
+  - silent grey Send buttons on 11 visitor forms.
+- Recorded in DECISIONS 2026-12-11 (300-type build run); builder-B server checks planned in
+  `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
 ## 2026-12-11 — Template sample photos for all 300 types
 
 - Every template type now shows matching Unsplash example photos (1,912, each marked `nb-sample=1` and credited); a Starter sample no longer carries a hidden About photo as its share picture. Recorded in DECISIONS 2026-12-11 (sample photos, "All 300 types filled"); method, per-category table and unmatched items in `note/2026-12-11-sample-photos/README.md`.

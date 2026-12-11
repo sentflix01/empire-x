@@ -1339,6 +1339,38 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-11 — 300-type build run: Studio stops example text and empty opening hours; forms say what is missing
+
+- **Status:** Accepted. This applies the owner's existing rule that a sample's made-up details never go live
+  (2026-11-14 placeholders, 2026-12-11 sample photos) to template text and empty sections. The owner may revise
+  it.
+- **Decision owner:** Project owner
+- **Finding:** the 300-type build run (`note/2026-12-11-300-type-build-run/README.md`) built all 600 samples on
+  the local stack as a no-code owner would. Every site published and worked for visitors, with 3,209 requests and
+  all 2xx. But:
+  - template instructions ("Add a name", "Add the price") went live on 578 sites;
+  - 137 sites had an Opening hours section that the public page hides;
+  - 20 section types could not be added from the Sections panel;
+  - 11 visitor forms kept Send grey with no reason.
+- **Decision (builder A):**
+  - **Example text:** Studio marks it in the form ("Example text") and refuses to publish until it is written
+    over or its row deleted. The check is in Studio only (`lib/sampleText.ts`, imported only by
+    `ShowroomCreate`).
+  - **Opening hours:** a section without days and times stops Publish, with "Use these hours" or "remove the
+    section" as the way out (`unsetHoursSection`).
+  - **Sections panel:** lists every section type.
+  - **Visitor forms:** a disabled Send button shows "To send, add …" in a polite live region
+    (`components/ui/MissingHint.tsx`).
+- **Builder B (plan only):** these Studio checks, and the placeholder check, move to the server before developer
+  write scopes open (`docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Consequences:**
+  - Code: `frontend-next/lib/sampleText.ts`, `views/ShowroomCreate.tsx`, `components/showroom/BuilderForm.tsx`,
+    `components/showroom/studio/SectionsPanel.tsx`, `lib/openingHours.ts`, `components/ui/MissingHint.tsx` and
+    the 11 forms.
+  - Tests: `test/showroom/sampleText.test.tsx`, `sectionsCatalogue.test.tsx`, `hoursOnPublish.test.tsx`,
+    `missingHint.test.tsx`, `test/education/educationSite.test.tsx`,
+    `test/construction/constructionSite.test.tsx`.
+
 ### 2026-12-11 — Template sample photos are examples only; publishing is blocked until they are replaced
 
 - **Status:** Accepted (amends the 2026-11-14 builder-audit rule "no stock photos")

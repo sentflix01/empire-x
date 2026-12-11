@@ -1,0 +1,82 @@
+# 300-type build run (11 Dec 2026)
+
+**Question (owner):** can a no-code business owner (builder A) build a working site for each of the 300 business
+types with Showroom Studio, and does each site's layout and functional system work for a visitor? Photos were out
+of scope; they were handled in a separate photo session.
+
+**Where:** local stack only (`local-stack.sh up`), with the frontend as a production build (`next start`).
+No hosted service or production data was used.
+
+## How the run works
+
+`scripts/build-run.mjs <samples.json> <out> [workers] [filter]` builds both samples of every type, 600 sites in all.
+
+- **Owner set-up:** each site gets a fresh owner and business (Pro plan, telebirr payment account), created in the
+  local database.
+- **Starter sample (300 sites), built in the Studio UI as an owner would:**
+  1. sign in and open the template;
+  2. press Publish first, which must stop on the sample contact details;
+  3. replace the name and contact details;
+  4. write over the template's example text;
+  5. set opening hours;
+  6. remove the sample photos;
+  7. press Publish and confirm "Before you publish".
+- **Premium sample (300 sites):** built through the same API Studio uses, with the same owner edits.
+- **Visitor checks on every site, at 1440 px and 375 px:**
+  - page status and sections shown;
+  - sideways scrolling, broken text (`undefined`, `NaN`, …) and empty headings;
+  - dead links, call and WhatsApp links, the hero button's target;
+  - page and console errors, 5xx responses.
+- **Action checks:** every action button is pressed, its dialog or inline form is filled in, and it is sent. The
+  server's answer is recorded.
+
+`scripts/dump.ts` writes the 600 samples to JSON. It checks them offline first: unknown sections, field rules,
+risky wording, placeholders and photos.
+
+Results, screenshots and the log stay in the session scratchpad (they hold generated test accounts). This note
+keeps the summary.
+
+## Run 1 (old build, before the fixes below)
+
+| Check | Result |
+|---|---|
+| Sites published | 597 / 600. The other 3 Studio sign-ins timed out: the harness clicked Sign in before the page was interactive, so it was not a product fault |
+| Visitor page status | 200 on all 597, at both widths |
+| Sideways scroll, broken text, empty headings, dead links, page errors | none |
+| Action buttons pressed | 1,814 |
+| Requests that reached the server | 3,209. All 2xx: orders, quote requests, enrolments, lot requests, unit, animal and vehicle enquiries, event requests, catering, job applications |
+| 5xx | 1. A `GET /api/flags/repeat-orders` returned 500 once, through the proxy, with no backend error. Over 7,500 other requests were fine |
+
+## Findings and fixes (builder A)
+
+| # | Finding | Fix |
+|---|---|---|
+| F1 | Template example text ("Add a name", "Add the price", "Add who issued it") went live on 578 of 600 sites. A class was even orderable at "Add the price" | Studio marks example text in the form ("Example text") and refuses to publish until it is written over or the row is deleted (`lib/sampleText.ts`) |
+| F2 | 20 section types were not addable from the Sections panel (quote request, rooms, tours, classes, delivery, branches, …) | The panel lists every section type (`SectionsPanel.tsx`, `test/showroom/sectionsCatalogue.test.tsx`) |
+| F3 | Buttons read "Add dishe", "Add branche", "Add classe", "Add people" | `singular()` in `BuilderForm.tsx` |
+| F4 | The solar quote Send button stayed grey with no reason; the "what should it power" checkboxes had no group label | "To send, add …" under the button; the group is a `fieldset` with a legend |
+| F5 | The same silent grey button on 10 more visitor forms (school application consent, catering, property and vehicle enquiries, job applications, farm forms, gift cards, tour, room and class bookings) | Shared `components/ui/MissingHint.tsx` |
+| F6 | 137 of 600 samples include an Opening hours section with no days and times. The public page hides it, so the site went live without hours and nobody was told | Studio stops Publish and points to "Use these hours" or removing the section (`unsetHoursSection` in `lib/openingHours.ts`) |
+| F7 | The school application said "add the child's date of birth" when a date was filled in but impossible | It now asks for "a date of birth before today, for a child under 19" |
+
+### Not product faults
+
+These were harness limits, fixed in the script:
+- the menu basket's "Add" button;
+- "Buy Now" with size or colour choices;
+- the consent box;
+- signing in before hydration;
+- example text in list items.
+
+Parcel tracking ("Track") needs a real tracking code and was not exercised. The signing-in case is safe: the
+login inputs have no `name`, so an early native submit sends nothing.
+
+## Builder B (skilled developer)
+
+Nothing to build now. The plan lives in `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a. Apps that publish sites
+through the API must pass the same publish checks: sample photos and topic acknowledgements on the server; example
+text and empty opening hours are Studio checks to be added to the server before the API opens.
+
+## Run 2 (new build with F1–F7)
+
+See below; filled in when the run finishes.

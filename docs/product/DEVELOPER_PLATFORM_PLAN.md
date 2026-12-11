@@ -459,6 +459,18 @@ Builder A confirms the legal and sensitive topics a site touches before it goes 
 - **Open questions:** whether agencies building for clients may hold a delegated "confirm" right with the client's
   written consent; how long confirmations are kept.
 
+### Studio-only publish checks to move to the server (300-type build run, 2026-12-11)
+
+The 300-type build run (`note/2026-12-11-300-type-build-run/`) added two Studio checks before builder A publishes:
+- template **example text** ("Add the price") must be written over or deleted (`lib/sampleText.ts`);
+- an **Opening hours** section needs days and times (`unsetHoursSection`).
+
+Sample contact placeholders are a Studio check too. The server already refuses sample photos and missing topic
+acknowledgements. Before the developer API opens (B3 write scopes), all three Studio checks move to the server with
+a typed error per check (for example `409 sample_text_left` with the section and text), so an app gets the same
+answer as Studio. Until then an API client could publish example text. The public site hides an empty Opening hours
+section, so that case only loses information.
+
 ### Phase placement
 
 These scopes and webhooks land in **B1** (read) and **B3** (write, consent) of §5. They need nothing new in the
