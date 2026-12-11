@@ -1,4 +1,3 @@
-import { SAMPLE_PHOTO_CREDITS } from './samplePhotoCredits';
 import { getSectionType } from './builderSections';
 
 /**
@@ -57,12 +56,6 @@ export function samplePhotoId(value: unknown): string | null {
   if (!isSamplePhoto(value)) return null;
   const m = /^https:\/\/images\.unsplash\.com\/(?:flagged\/)?([A-Za-z0-9_-]+)/.exec(String(value));
   return m ? m[1] : null;
-}
-
-/** The photographer to credit for a sample photo (Unsplash guidelines), when known. */
-export function samplePhotoCredit(value: unknown): { name: string; username: string } | null {
-  const id = samplePhotoId(value);
-  return id ? SAMPLE_PHOTO_CREDITS[id] ?? null : null;
 }
 
 /** What the owner reads when Publish finds sample photos still in place. */

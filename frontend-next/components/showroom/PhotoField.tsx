@@ -4,7 +4,8 @@ import { ImagePlus, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { uploadFile } from '@/lib/uploadFile';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import SafeImage from '@/components/ui/SafeImage';
-import { isSamplePhoto, samplePhotoCredit } from '@/lib/samplePhotos';
+import { isSamplePhoto } from '@/lib/samplePhotos';
+import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 

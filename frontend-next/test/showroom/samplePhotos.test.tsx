@@ -10,7 +10,8 @@ import React from 'react';
 vi.mock('@/lib/uploadFile', () => ({ uploadFile: vi.fn() }));
 vi.mock('@/lib/samplePhotoCredits', () => ({ SAMPLE_PHOTO_CREDITS: { 'photo-1504674900247-0877df9cc836': { name: 'Brooke Lark', username: 'brookelark' } } }));
 
-import { findSamplePhotos, isSamplePhoto, samplePhotoCredit, samplePhotoMessage } from '@/lib/samplePhotos';
+import { findSamplePhotos, isSamplePhoto, samplePhotoMessage } from '@/lib/samplePhotos';
+import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
 import { findSamplePhotos as serverFind, isSamplePhoto as serverIs } from '../../../backend/lib/samplePhotos';
 import PhotoField from '@/components/showroom/PhotoField';
 import SafeImage from '@/components/ui/SafeImage';
@@ -35,6 +36,12 @@ describe('sample photos', () => {
   it('loads Unsplash photos straight from Unsplash, not through the image optimizer', () => {
     const { container } = render(<div style={{ position: 'relative' }}><SafeImage src={SAMPLE} alt="" /></div>);
     expect(container.querySelector('img')!.getAttribute('src')).toBe(SAMPLE);
+  });
+
+  // Tenth review: public website pages load lib/samplePhotos.ts, so it must not pull in the photo data.
+  it('keeps the photo credits and library out of the module public pages load', async () => {
+    const src = (await import('node:fs')).readFileSync('lib/samplePhotos.ts', 'utf8');
+    expect(src).not.toMatch(/samplePhotoCredits|samplePhotoLibrary/);
   });
 
   // Ninth review (11 Dec 2026): the server names every section as Studio does.

@@ -9,7 +9,8 @@ import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import { getShowroomTemplateSamples } from '@/lib/showroomTemplateSamples';
 import { SAMPLE_PHOTO_LIBRARY, SAMPLE_PHOTO_IDS, samplePhotoUrl, withSamplePhotos } from '@/lib/samplePhotoLibrary';
 import { SAMPLE_PHOTO_CREDITS } from '@/lib/samplePhotoCredits';
-import { findSamplePhotos, isSamplePhoto, samplePhotoCredit, samplePhotoId } from '@/lib/samplePhotos';
+import { findSamplePhotos, isSamplePhoto, samplePhotoId } from '@/lib/samplePhotos';
+import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
 import { serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 
 /** Categories whose 30 types all have their photos (grows as categories are done). */
