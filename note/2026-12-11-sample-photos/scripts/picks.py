@@ -131,3 +131,65 @@ P['Hotel & Guesthouse'] = dict(hero='hotel-room#1', about='hotel-room#6',
 P['Bed & Breakfast'] = dict(hero='hotel-room#11', about='hotel-room#15',
   gallery=['hotel-room#24','hotel-room#14','hotel-room#21'],
   items={'Double room':'hotel-room#4','Twin room':'hotel-room#26'})
+P['Resort & Spa'] = dict(hero='resort-pool#1', about='spa-massage#11',
+  gallery=['resort-pool#4','spa-massage#25','resort-pool#17'],
+  items={'Spa day':'spa-massage#23','Lake-view room':'hotel-room#18','Garden room':'eco-lodge#15'})
+P['Wedding Venue'] = dict(hero='wedding-reception-venue#1', about='wedding-reception-venue#4',
+  gallery=['wedding-reception-venue#6','wedding-reception-venue#15','wedding-reception-venue#29'],
+  items={'Garden and hall':'wedding-reception-venue#20','Decoration and lighting':'wedding-reception-venue#0','Engagement party':'wedding-reception-venue#5'})
+P['Eco-Lodge'] = dict(hero='eco-lodge#0', about='eco-lodge#23',
+  gallery=['eco-lodge#1','eco-lodge#12','eco-lodge#25'],
+  items={'Tukul':'eco-lodge#29','Guided nature walk':'eco-lodge#27'})
+P['Hostel'] = dict(hero='hostel-dorm#25', about='hostel-dorm#14',
+  gallery=['hostel-dorm#12','hostel-dorm#26','hostel-dorm#3'],
+  items={'Bed in a shared room':'hostel-dorm#1','Private room':'hotel-room#16'})
+P['Campground'] = dict(hero='camping-tent#1', about='camping-tent#19',
+  gallery=['camping-tent#5','camping-tent#21','camping-tent#26'],
+  items={'Tent pitch':'camping-tent#17','Tent with bedding':'camping-tent#0'})
+P['Hotel Restaurant'] = dict(hero='hotel-breakfast-buffet#9', about='hotel-breakfast-buffet#28',
+  gallery=['hotel-breakfast-buffet#19','hotel-breakfast-buffet#15','hotel-breakfast-buffet#7'],
+  items={'Breakfast buffet':'hotel-breakfast-buffet#6'})
+P['Tourist Info'] = dict(hero='travel-map-planning#3', about='travel-map-planning#20',
+  gallery=['travel-map-planning#9','travel-map-planning#13','travel-map-planning#16'],
+  items={'City map':'travel-map-planning#0','Trip planning':'travel-map-planning#7'})
+P['Tourist Car Rental'] = dict(hero='land-cruiser#4', about='land-cruiser#18',
+  gallery=['land-cruiser#14','land-cruiser#22','land-cruiser#24'],
+  items={'Land Cruiser with driver':'land-cruiser#6'})
+P['Cultural Guide'] = dict(hero='addis-ababa#24', about='ethiopian-coffee-ceremony#1',
+  gallery=['addis-ababa#7','addis-ababa#18','addis-ababa#25'],
+  items={'City walk':'addis-ababa#11','Coffee ceremony visit':'ethiopian-coffee-ceremony#7'})
+P['Bird Watching'] = dict(hero='african-birds#14', about='african-birds#21',
+  gallery=['african-birds#2','african-birds#22','african-birds#5'],
+  items={'Lake birding':'african-birds#17','Morning birding':'african-birds#4'})
+P['Coffee Tour'] = dict(hero='coffee-farm#21', about='coffee-farm#29',
+  gallery=['coffee-farm#22','coffee-farm#27','coffee-farm#26'],
+  items={'Coffee farm morning':'coffee-farm#14','Roasting class':'coffee-farm#17','Private group visit':'coffee-farm#16'})
+P['Safari Lodge'] = dict(hero='safari#1', about='eco-lodge#9',
+  gallery=['safari#3','safari#16','safari#11'],
+  items={'Game drive':'safari#14','Lodge room':'eco-lodge#3'})
+P['Horse Riding'] = dict(hero='horse-riding#11', about='horse-riding#28',
+  gallery=['horse-riding#1','horse-riding#3','horse-riding#24'],
+  items={'One-hour ride':'horse-riding#21','Half-day ride':'horse-riding#29','Riding lesson':'horse-riding#0'})
+P['Bike Tour'] = dict(hero='mountain-bike-trail#7', about='mountain-bike-trail#17',
+  gallery=['mountain-bike-trail#5','mountain-bike-trail#14','mountain-bike-trail#29'],
+  items={'Hill ride':'mountain-bike-trail#24','Bike hire':'mountain-bike-trail#23'})
+P['Photo Tour'] = dict(hero='photographer-travel#1', about='photographer-travel#4',
+  gallery=['photographer-travel#14','photographer-travel#22','photographer-travel#26'],
+  items={'Sunrise photo walk':'photographer-travel#23','Multi-day photo trip':'photographer-travel#15'})
+P['Souvenir Shop'] = dict(hero='handicraft-market#2', about='handicraft-market#9',
+  gallery=['handicraft-market#7','handicraft-market#19','handicraft-market#8'],
+  items={'Handwoven scarf':'handicraft-market#26','Coffee pot (jebena)':'ethiopian-coffee-ceremony#3'})
+P['Visa Service'] = dict(hero='passport#0', about='passport#20',
+  gallery=['passport#9','passport#29','airport-arrivals#1'],
+  items={'Document check':'passport#3'})
+P['Travel Insurance'] = dict(hero='airport-arrivals#1', about='travel-map-planning#5',
+  gallery=['airport-arrivals#10','passport#29','travel-map-planning#26'], items={})
+P['Airport Greet'] = dict(hero='airport-arrivals#20', about='airport-arrivals#0',
+  gallery=['airport-arrivals#17','airport-arrivals#6','airport-arrivals#21'],
+  items={'Meet and greet':'airport-arrivals#4','Transfer to your hotel':'land-cruiser#13','Fast-track help':'airport-arrivals#22'})
+P['Lake Cruise'] = dict(hero='boat-on-lake#20', about='boat-on-lake#25',
+  gallery=['boat-on-lake#14','boat-on-lake#17','boat-on-lake#8'],
+  items={'Sunset cruise':'boat-on-lake#22','Private boat':'boat-on-lake#21'})
+P['Helicopter Tour'] = dict(hero='helicopter#21', about='helicopter#13',
+  gallery=['helicopter#22','helicopter#8','helicopter#2'],
+  items={'Scenic flight':'helicopter#14','Photo flight':'helicopter#7','Charter':'helicopter#10'})
