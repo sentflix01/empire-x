@@ -347,6 +347,9 @@ async function visit(browser, job, slug, rec) {
           await btn.click({ timeout: 4000 }).catch(() => {});
           await page.waitForTimeout(900);
           const act = { label: a.label };
+          // Menu basket: "Add" fills the basket; the basket bar opens the order sheet.
+          const bar = page.getByTestId('menu-basket-bar');
+          if (a.label === 'Add' && (await visible(bar, 1500))) { await bar.click().catch(() => {}); await page.waitForTimeout(800); act.basket = true; }
           if (page.url() !== url0) { act.navigated = page.url().replace(WEB, ''); await page.goto(url0, { waitUntil: 'networkidle' }); v.actions.push(act); continue; }
           if (await page.locator('[role="dialog"]:visible').count()) {
             Object.assign(act, await runDialog(page, job, posts));
