@@ -743,3 +743,94 @@ P['Tour Charter'] = dict(hero='tour-bus#3', about='tour-bus#13',
 P['Airport Shuttle'] = dict(hero='minibus#3', about='airport-arrivals#14',
   gallery=['minibus#1','airport-arrivals#5','airport-arrivals#8'],
   items={'Airport to hotel':'minibus#0','Hotel to airport':'hotel-reception#9','Private airport transfer':'car-rental#20'})
+# --- Construction & Trade ---
+P['Construction Company'] = dict(hero='construction-site#12', about='construction-site#5',
+  gallery=['construction-site#9','construction-site#16','construction-site#28'],
+  items={'Commercial and apartment buildings':'construction-site#13','House construction':'construction-site#1','Renovation and extensions':'demolition#5'})
+P['Architect & Interior'] = dict(hero='architecture-model#4', about='engineering-blueprint#19',
+  gallery=['architecture-model#1','apartment-interior#14','engineering-blueprint#1'],
+  items={'House design and drawings':'engineering-blueprint#0','Interior design':'apartment-interior#9','Site supervision':'construction-site#22'})
+P['Solar Energy'] = dict(hero='solar-panels#2', about='solar-panels#14',
+  gallery=['solar-panels#6','solar-panels#15','solar-panels#28'],
+  items={'Home solar system':'solar-panels#9','Solar water heater':'solar-panels#5','Solar water pump':'solar-panels#0'})
+P['Cleaning Services'] = dict(hero='cleaning-supplies#12', about='cleaning-supplies#23',
+  gallery=['cleaning-supplies#22','cleaning-supplies#24','cleaning-supplies#19'],
+  items={'Home deep clean':'cleaning-supplies#2','Move-in or move-out clean':'moving-boxes#10','Office cleaning':'cleaning-supplies#0'})
+P['Security Services'] = dict(hero='security-gate#18', about='cctv-camera#2',
+  gallery=['security-gate#7','cctv-camera#17','security-gate#13'],
+  items={'Event security':'event-tent#0','Guards for building sites':'security-gate#26','Guards for homes and offices':'security-gate#16'})
+P['Plumbing & Electrical'] = dict(hero='electrician#7', about='plumbing#7',
+  gallery=['electrician#25','plumbing#29','electrician#13'],
+  items={'Bathroom and kitchen fitting':'plumbing#25','Emergency plumber':'plumbing#9','Wiring and sockets':'electrician#2'})
+P['Real Estate Developer'] = dict(hero='construction-site#5', about='apartment-interior#11',
+  gallery=['house-exterior#17','apartment-interior#22','construction-site#23'],
+  items={'Apartments for sale':'apartment-interior#0','Payment plans':'calculator-documents#24','Site visits':'construction-site#10'})
+P['Glass & Aluminum'] = dict(hero='aluminium-windows#12', about='aluminium-windows#26',
+  gallery=['aluminium-windows#5','aluminium-windows#27','aluminium-windows#0'],
+  items={'Aluminium windows and doors':'aluminium-windows#6','Broken glass replacement':'windshield#19','Shower screens':'aluminium-windows#14'})
+P['Tile & Flooring'] = dict(hero='ceramic-tiles#14', about='ceramic-tiles#7',
+  gallery=['ceramic-tiles#9','ceramic-tiles#16','ceramic-tiles#2'],
+  items={'Ceramic wall tile 30×60':'ceramic-tiles#1','Porcelain tile 60×60':'ceramic-tiles#0','Tile sample':'ceramic-tiles#10'})
+P['Paint Shop'] = dict(hero='paint-cans#17', about='paint-cans#26',
+  gallery=['paint-cans#6','paint-cans#4','paint-cans#0'],
+  items={'Exterior paint':'paint-cans#10','Interior emulsion':'paint-cans#2','Painting service':'paint-cans#12'})
+P['Water & Sanitation'] = dict(hero='water-tank#21', about='water-tank#4',
+  gallery=['water-tank#11','water-tank#24','plumbing#11'],
+  items={'Borehole and pump service':'plumbing#6','Water tank cleaning':'water-tank#2'})
+P['Metal Fabrication'] = dict(hero='welding#7', about='welding#22',
+  gallery=['welding#20','security-gate#1','welding#29'],
+  items={'Gates and doors':'security-gate#12','Steel structures':'scaffolding#28','Window grills and railings':'security-gate#11'})
+P['Roofing Contractor'] = dict(hero='roofing#16', about='roofing#13',
+  gallery=['roofing#5','roofing#14','roofing#25'],
+  items={'New roof':'roofing#9','Roof repair and leaks':'roofing#18'})
+P['Generator Supply'] = dict(hero='generator#1', about='generator#2',
+  gallery=['generator#7','generator#26','generator#3'],
+  items={'Emergency generator repair':'generator#19','Generator sale':'generator#29','Generator service':'generator#9'})
+P['Landscaping'] = dict(hero='garden-landscaping#1', about='garden-landscaping#4',
+  gallery=['garden-landscaping#20','garden-landscaping#5','garden-landscaping#22'],
+  items={'Garden design and planting':'garden-landscaping#25','Lawn and garden care':'garden-landscaping#2','Paving and walkways':'garden-landscaping#13'})
+P['Elevator Services'] = dict(hero='elevator#1', about='elevator#9',
+  gallery=['elevator#20','elevator#17','elevator#13'],
+  items={'Emergency lift call-out':'elevator#5','Lift maintenance contract':'elevator#24','New lift installation':'elevator#22'})
+P['Pool Construction'] = dict(hero='swimming-pool#17', about='swimming-pool#20',
+  gallery=['swimming-pool#4','swimming-pool#6','swimming-pool#27'],
+  items={'New swimming pool':'swimming-pool#10','Pool repair and tiling':'swimming-pool#8','Pumps and filters':'swimming-pool#5'})
+P['Event Equipment'] = dict(hero='event-tent#27', about='event-tent#0',
+  gallery=['event-tent#3','event-tent#29','wedding-decoration#19'],
+  items={'Chairs and tables':'wedding-decoration#3','Sound and lights':'event-tent#24','Tent hire':'event-tent#12'})
+P['Prefab Buildings'] = dict(hero='construction-site#23', about='shipping-containers-port#25',
+  gallery=['construction-site#21','scaffolding#24','construction-site#29'],
+  items={'Prefab site office':'shipping-containers-port#9','Delivery and assembly':'construction-site#2'})
+P['Scaffolding'] = dict(hero='scaffolding#8', about='scaffolding#13',
+  gallery=['scaffolding#10','scaffolding#14','scaffolding#26'],
+  items={'Erection and removal':'scaffolding#12','Safety nets and boards':'scaffolding#20','Scaffolding hire':'scaffolding#2'})
+P['Demolition'] = dict(hero='demolition#22', about='demolition#1',
+  gallery=['demolition#17','demolition#21','demolition#28'],
+  items={'Building demolition':'demolition#14','Interior strip-out':'demolition#4','Rubble removal':'demolition#25'})
+P['Flooring Install'] = dict(hero='ceramic-tiles#2', about='ceramic-tiles#12',
+  gallery=['ceramic-tiles#18','apartment-interior#12','ceramic-tiles#22'],
+  items={'Tile laying':'ceramic-tiles#6','Wooden and vinyl floors':'aluminium-windows#12'})
+P['Insulation'] = dict(hero='roofing#7', about='roofing#26',
+  gallery=['roofing#20','construction-site#15','roofing#12'],
+  items={'Roof insulation':'roofing#3','Site check':'construction-site#14'})
+P['Concrete Cutting'] = dict(hero='construction-site#27', about='construction-site#20',
+  gallery=['construction-site#19','construction-site#7','demolition#24'],
+  items={'Core drilling':'construction-site#3','Wall and slab cutting':'welding#12'})
+P['Surveying'] = dict(hero='land-surveyor#0', about='land-surveyor#11',
+  gallery=['land-surveyor#3','land-surveyor#23','land-surveyor#14'],
+  items={'Plot survey':'land-surveyor#2','Setting out on site':'land-surveyor#1','Topographic survey':'engineering-blueprint#16'})
+P['Heavy Equipment'] = dict(hero='excavator#0', about='excavator#6',
+  gallery=['excavator#13','excavator#14','excavator#26'],
+  items={'Dump truck hire':'construction-site#28','Excavator hire':'excavator#3','Loader hire':'excavator#21'})
+P['Fire Safety'] = dict(hero='fire-extinguisher#6', about='fire-extinguisher#5',
+  gallery=['fire-extinguisher#8','fire-extinguisher#16','fire-extinguisher#19'],
+  items={'Fire extinguisher (6 kg)':'fire-extinguisher#3','Extinguisher refill and check':'fire-extinguisher#12','Fire alarm installation':'fire-extinguisher#14'})
+P['Waterproofing'] = dict(hero='roofing#29', about='water-tank#17',
+  gallery=['roofing#20','water-tank#0','construction-site#16'],
+  items={'Basement and water tank':'water-tank#24','Leak inspection':'roofing#18','Roof and terrace waterproofing':'roofing#28'})
+P['Waste Management'] = dict(hero='recycling#19', about='recycling#4',
+  gallery=['recycling#1','recycling#29','recycling#16'],
+  items={'Business collection contract':'recycling#14','Construction waste removal':'demolition#25','Household waste collection':'recycling#0'})
+P['Building Inspection'] = dict(hero='construction-site#22', about='engineering-blueprint#27',
+  gallery=['construction-site#14','engineering-blueprint#28','construction-site#26'],
+  items={'Crack and damp check':'demolition#2','Inspection before you buy':'house-exterior#13','Stage inspection during building':'construction-site#11'})
