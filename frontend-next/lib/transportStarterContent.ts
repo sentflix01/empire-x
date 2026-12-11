@@ -26,7 +26,7 @@ import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
 import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
-type Line = { name: string; desc: string; price: string; optionsLabel?: string; options?: string };
+type Line = { name: string; desc: string; price: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
 
 /** What each type lists in its starter. */
@@ -36,8 +36,8 @@ const LINES: Record<string, Line[]> = {
   'Bajaj Service': [L('Short trip', 'Inside your area', 'From 60 ETB'), L('Market run', 'We wait while you shop', '200 ETB'), L('Small parcel delivery', 'Inside your area', '100 ETB')],
   'School Bus': [L('Morning and afternoon trips', 'Add the areas and schools you cover', '3,000 ETB per month'), L('Morning trip only', 'Add the pick-up times', '1,800 ETB per month'), L('School trips and events', 'A bus for a day out', 'Get Quote')],
   'Airport Shuttle': [L('Airport to hotel', 'Shared shuttle, add your hotels', '500 ETB per person'), L('Private airport transfer', 'Up to 4 passengers with bags', '1,200 ETB per trip'), L('Hotel to airport', 'Tell us your flight time', '500 ETB per person')],
-  'Tour Charter': [L('Minibus with driver, full day', 'Up to 12 passengers, fuel included in the city', '9,000 ETB per day'), L('Bus for a group trip', 'Add the seats and where you go', 'Get Quote'), L('Wedding cars', 'Decorated car with driver', 'Get Quote')],
-  'Car Rental': [L('Small car, self-drive', 'Per day, fuel not included', '3,000 ETB per day'), L('SUV with driver', 'Per day, driver included', '6,500 ETB per day'), L('Car for a week', 'Ask for a weekly price', 'Get Quote')],
+  'Tour Charter': [L('Minibus with driver (full day)', 'Up to 12 passengers, fuel included in the city', '9,000 ETB per day'), L('Bus for a group trip', 'Add the seats and where you go', 'Get Quote'), L('Wedding cars', 'Decorated car with driver', 'Get Quote')],
+  'Car Rental': [L('Small car (self-drive)', 'Per day, fuel not included', '3,000 ETB per day'), L('SUV with driver', 'Per day, driver included', '6,500 ETB per day'), L('Car for a week', 'Ask for a weekly price', 'Get Quote')],
   'Travel Agency': [L('Flight tickets', 'Tell us where and when', 'Get Quote'), L('Visa document help', 'What to prepare and where to apply', '1,500 ETB'), L('Holiday packages', 'Flights, hotel and transfers together', 'Get Quote')],
   // Cargo & Delivery
   'Courier Service': [L('City delivery', 'Documents and small parcels; add how fast you deliver', 'From 150 ETB per parcel'), L('Delivery to other cities', 'Add the cities you reach and how long it takes', 'From 350 ETB per parcel'), L('Business pick-ups', 'Regular collections from your shop or office', 'Get Quote')],
@@ -49,7 +49,7 @@ const LINES: Record<string, Line[]> = {
   'Livestock Transport': [L('Cattle truck to market', 'Add the routes', 'Get Quote'), L('Small animals', 'Sheep and goats, price per trip', 'From 2,500 ETB per trip'), L('Long-distance transport', 'With stops for water and rest', 'Get Quote')],
   'Refrigerated Transport': [L('Cold truck hire', 'For meat, dairy, fruit and flowers', 'Get Quote'), L('Regular cold deliveries', 'Daily or weekly runs', 'Get Quote'), L('Cold storage on arrival', 'Add how long you can keep goods', 'Get Quote')],
   'Port Handling': [L('Container clearing and forwarding', 'Add the ports you work with', 'Get Quote'), L('Inland transport from the port', 'Price per container', 'Get Quote'), L('Warehouse storage', 'Price per day', 'Get Quote')],
-  'Container Sales': [{ ...L('20-foot container', 'Add where it is; price for a used one', '280,000 ETB'), optionsLabel: 'Condition', options: 'Used, New' }, { ...L('40-foot container', 'Add where it is; price for a used one', '420,000 ETB'), optionsLabel: 'Condition', options: 'Used, New, High cube' }, L('Container delivery', 'Price depends on the distance', 'Get Quote')],
+  'Container Sales': [{ ...L('20-foot container', 'Add where it is. The price shown is for a used one; ask for the price of a new one', '280,000 ETB'), optionsLabel: 'Condition', options: 'Used, New' }, { ...L('40-foot container', 'Add where it is. The price shown is for a used standard one; ask for the price of a new or high cube one', '420,000 ETB'), optionsLabel: 'Condition', options: 'Used, New', options2Label: 'Type', options2: 'Standard, High cube' }, L('Container delivery', 'Price depends on the distance', 'Get Quote')],
   // Vehicle Sales & Leasing
   'Vehicle Import': [L('Import on order', 'Tell us the model and budget; we explain the steps, duty and timing', 'Get Quote'), L('Customs and registration help', 'Papers, plates and road permit', 'Get Quote'), L('Pre-purchase inspection', 'A mechanic checks the car before you buy', '2,500 ETB')],
   'Vehicle Leasing': [L('Company car lease', 'Monthly, with service included', 'Get Quote'), L('Pick-up lease', 'For projects and field work', 'Get Quote'), L('Lease with driver', 'Monthly driver and car', 'Get Quote')],
@@ -57,7 +57,7 @@ const LINES: Record<string, Line[]> = {
   // Repair & Parts
   'Auto Body Repair': [L('Dent and scratch repair', 'Send a photo for a price', 'Get Quote'), L('Full respray', 'Price depends on the car and colour', 'Get Quote'), L('Accident repair estimate', 'We look at the car and give a written estimate', 'Free')],
   'Tire Shop': [L('Car tyre 175/70 R13', 'Add the brand', '5,800 ETB'), L('Car tyre 185/65 R14', 'Add the brand', '6,400 ETB'), L('Car tyre 195/65 R15', 'Add the brand', '7,200 ETB')],
-  'Car Wash': [L('Outside wash', 'Small car', '250 ETB per wash'), L('Full wash, inside and out', 'Small car', '450 ETB per wash'), L('Engine wash', 'Add the car sizes', '300 ETB per wash')],
+  'Car Wash': [L('Outside wash', 'Small car', '250 ETB per wash'), L('Full wash (inside and out)', 'Small car', '450 ETB per wash'), L('Engine wash', 'Add the car sizes', '300 ETB per wash')],
   'Motorcycle Parts': [L('Brake pads', 'Add the models they fit', '650 ETB'), L('Chain and sprocket set', 'Add the models they fit', '2,200 ETB'), L('Fitting', 'We fit the parts you buy', 'From 200 ETB')],
   'Car Battery': [L('Car battery 45 Ah', 'Add the brand', '6,500 ETB'), L('Car battery 70 Ah', 'Add the brand', '9,800 ETB'), L('Battery test and fitting', 'At our shop', 'Free with a new battery')],
   'Auto Glass': [L('Windscreen replacement', 'Price depends on the car', 'Get Quote'), L('Chip repair', 'Small chips before they spread', '800 ETB'), L('Side window replacement', 'Add the cars you work on', 'Get Quote')],
@@ -177,6 +177,16 @@ const SHOP = (subtitle: string, fit: string): Partial<Pack> => ({
 
 /** Types whose site works differently from their subcategory. */
 const TYPE_PACKS: Record<string, Partial<Pack>> = {
+  'Bajaj Service': {
+    extra: (type) => ({
+      ...SUB_PACKS['passenger-transport'].extra(type),
+      ...faq('Questions', [
+        ['How do I pay?', 'Add how riders pay: cash to the driver or mobile money.'],
+        ['Can I book for someone else?', 'Yes: give their name and phone number in the note.'],
+        ['Which areas do you go to?', 'Add the areas you cover and any roads you do not use.'],
+      ]),
+    }),
+  },
   'School Bus': {
     hero: { subtitle: 'Safe trips to school. Ask about your area.', cta: 'Ask about a route', call: true },
     listTitle: 'Routes and fees',
@@ -199,7 +209,13 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     premium: ['hero', 'quote_request', 'booking', 'services', 'gallery', 'faq', 'contact'],
     extra: (type) => ({
       ...SUB_PACKS['passenger-transport'].extra(type),
+      ...booking('Book a vehicle', 'Choose the date and start time, then tell us where you go and how many people travel.'),
       ...quote('Get a price', 'Tell us the date, where you go and how many people.', names(type)),
+      ...faq('Questions', [
+        ['How do I pay?', 'Add how groups pay, for example a deposit to book and the rest before the trip.'],
+        ['What does the price include?', 'Add what is included: fuel, the driver, and the driver’s meals and room on trips outside the city.'],
+        ['Can we change the date?', 'Add your rule for changes and cancellations.'],
+      ]),
       ...gallery('Our vehicles'),
     }),
   },
@@ -249,19 +265,55 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
   'Fuel Transport': {
     starter: ['hero', 'services', 'quote_request', 'certifications', 'contact'],
-    extra: (type) => ({ ...SUB_PACKS['cargo-delivery'].extra(type), ...licence('Add your fuel transport permit', 'Add who issued it') }),
+    extra: (type) => ({
+      ...SUB_PACKS['cargo-delivery'].extra(type), ...licence('Add your fuel transport permit', 'Add who issued it'),
+      ...faq('Questions', [
+        ['Which fuels do you carry?', 'Add the fuels you carry, for example diesel and benzine, and the tanker sizes.'],
+        ['Who receives the delivery?', 'Add who must be on site to check the meter reading and sign for the fuel.'],
+        ['How do I follow my delivery?', 'Use the number on your receipt in the "Track your delivery" box.'],
+      ]),
+    }),
   },
   'Livestock Transport': {
+    hero: { subtitle: 'Tell us the animals, how many, and from where to where. We reply with a price.', cta: 'Get a price' },
     starter: ['hero', 'services', 'quote_request', 'certifications', 'contact'],
-    extra: (type) => ({ ...SUB_PACKS['cargo-delivery'].extra(type), ...licence('Add your animal transport permit', 'Add who issued it') }),
+    premium: ['hero', 'quote_request', 'services', 'delivery', 'certifications', 'faq', 'contact'],
+    extra: (type) => ({
+      ...SUB_PACKS['cargo-delivery'].extra(type), ...licence('Add your animal transport permit', 'Add who issued it'),
+      ...quote('Get a price', 'Tell us the animals, how many, and from where to where.', names(type)),
+      deliveryTitle: 'Routes we cover', deliveryZones: [{ zone: 'Add a route or market', fee: 'Add the price per trip', time: 'Add how long it takes' }], deliveryNote: 'Add the days you load animals.',
+      ...faq('Questions', [
+        ['Which animals do you carry?', 'Add the animals you take, for example cattle, sheep and goats, and how many fit on a truck.'],
+        ['Do the animals get water and rest?', 'Add how often you stop on long trips.'],
+        ['What papers do the animals need?', 'Add the health or movement papers the owner must bring.'],
+      ]),
+    }),
+  },
+  'Boat Transport': {
+    hero: { subtitle: 'Boat crossings for passengers and goods. See the prices or ask for a price.', cta: 'Get a price' },
+    listTitle: 'Crossings and prices',
+    starter: ['hero', 'services', 'quote_request', 'faq', 'contact'],
+    premium: ['hero', 'services', 'quote_request', 'certifications', 'gallery', 'faq', 'map', 'contact'],
+    extra: (type) => ({
+      ...quote('Get a price', 'Tell us the date, how many people or what goods, and from where to where.', names(type)),
+      ...licence('Add your boat operating licence'), ...gallery('Our boats'),
+      ...faq('Questions', [
+        ['When do the boats leave?', 'Add the crossing times and the days you run.'],
+        ['Are there life jackets?', 'Add whether every passenger gets a life jacket.'],
+        ['What goods can you carry?', 'Add the goods you take and the largest load.'],
+        ['What if the weather is bad?', 'Add what happens to crossings in bad weather.'],
+      ]),
+      mapTitle: 'Where we leave from', address: 'Add the landing place or a landmark',
+    }),
   },
   'Container Sales': {
-    hero: { subtitle: 'Used containers for sale, with delivery.', cta: 'Get a price' },
+    hero: { subtitle: 'Containers for sale, used and new, with delivery.', cta: 'Get a price' },
     starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
     premium: ['hero', 'items', 'quote_request', 'gallery', 'delivery', 'faq', 'map', 'contact'],
     extra: (type) => ({
       ...SUB_PACKS['cargo-delivery'].extra(type),
       ...quote('Get a price', 'Tell us the size you need and where to deliver it.', names(type)),
+      deliveryNote: 'Add how the container is unloaded at your site, for example by crane or tilt truck.',
       ...gallery('Containers in stock'), ...map,
       ...faq('Questions', [['Can I see a container before buying?', 'Add where and when buyers can look.'], ['Do you deliver?', 'Add the areas and the fee.']]),
     }),
@@ -281,6 +333,10 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   'Bicycle Shop': {
     ...SHOP('Bicycles, parts and repairs.', 'Book a service'),
     listTitle: 'Repairs',
+    extra: (type) => ({
+      ...SHOP('', 'Book a service').extra!(type),
+      ...booking('Book a service', 'Choose a time. You can add the bicycle type and what needs fixing on the next step.'),
+    }),
   },
   'Tire Shop': SHOP('Tyres listed by size, with fitting.', 'Book a fitting'),
   'Motorcycle Parts': SHOP('Parts for your motorcycle, and fitting.', 'Book a fitting'),
@@ -371,7 +427,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   },
   'Truck Stop': {
     premium: ['hero', 'items', 'services', 'gift_cards', 'branches', 'hours', 'gallery', 'faq', 'contact'],
-    extra: () => ({ itemsTitle: 'Today’s fuel prices', items: [{ name: 'Benzine', desc: 'Price per litre; change it daily', price: 'Please call' }, { name: 'Diesel', desc: 'Price per litre; change it daily', price: 'Please call' }], ...giftCards(), ...branches('Our stations') }),
+    extra: () => ({ itemsTitle: 'Today’s fuel prices', items: [{ name: 'Benzine', desc: 'Example price per litre; update it every day', price: '120 ETB', unit: 'litre' }, { name: 'Diesel', desc: 'Example price per litre; update it every day', price: '118 ETB', unit: 'litre' }], ...giftCards(), ...branches('Our stations') }),
   },
   'Travel Agency': { premium: ['hero', 'services', 'quote_request', 'gift_cards', 'certifications', 'branches', 'faq', 'contact'], extra: () => ({ ...giftCards(), ...branches() }) },
   'Bajaj Service': {

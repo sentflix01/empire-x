@@ -45,7 +45,7 @@ const LINES: Record<string, Line[]> = {
   'Study Abroad': [L('First advice session', 'Your options, costs and steps', '1,000 ETB'), L('University application help', 'Add the countries you advise on', 'Get Quote'), L('Visa document checklist', 'What to prepare and when', '1,500 ETB')],
   'Scholarship Info': [L('Scholarship search session', 'Which scholarships fit you', '800 ETB'), L('Application review', 'We read your application with you', '1,500 ETB'), L('Essay feedback', 'Two rounds of comments', '1,200 ETB')],
   // Vocational & Professional
-  'Driving School': [L('Automobile licence course', 'Theory classes and driving lessons', '8,500 ETB'), L('Extra driving lesson', '45 minutes with an instructor', '800 ETB'), L('Refresher lessons', 'For licence holders who want practice', '700 ETB')],
+  'Driving School': [L('Automobile licence course', 'Theory classes and driving lessons', '8,500 ETB'), L('Extra driving lesson', '45 minutes with an instructor', '450 ETB'), L('Refresher lessons', 'For licence holders who want practice', '700 ETB')],
   'Vocational Training': [L('Electrical installation', 'Add the course length and level', 'Add the fee'), L('Welding', 'Add the course length and level', 'Add the fee'), L('Plumbing', 'Add the course length and level', 'Add the fee')],
   'Nursing School': [L('Nursing diploma program', 'Add the length and entry requirements', 'Ask for fees'), L('First aid short course', 'Two days', '1,500 ETB'), L('Caregiver course', 'Add the length', 'Add the fee')],
   'Aviation Training': [L('Cabin crew course', 'Add the length and entry requirements', 'Add the fee'), L('Ground handling course', 'Add the length', 'Add the fee'), L('Ticketing and reservations', 'Add the length', 'Add the fee')],
@@ -79,9 +79,10 @@ interface Pack {
 const faq = (title: string, pairs: Array<[string, string]>) => ({ faqTitle: title, faqs: pairs.map(([question, answer]) => ({ question, answer })) });
 const licence = (what: string, issuer = 'Add who issued it') => ({ certsTitle: 'Licences & accreditation', certs: [{ name: what, issuer, number: 'Add the licence or accreditation number', year: 'Add the year' }] });
 const team = (title = 'Our teachers') => ({ teamTitle: title, members: [{ name: 'Add a name', role: 'Add what they teach', bio: 'Add their training and experience in a sentence.' }] });
-const booking = (title: string) => ({ bookingTitle: title, bookingDesc: 'Choose a day and time. Booking for your child? You can say so on the next step.', bookingBtn: title });
-const schedule = (title = 'Next courses') => ({ eventsTitle: title, events: [{ title: 'Add a course name', date: 'Add the start date and time', price: 'Add the price, or Free', seats: '' }] });
-const classes = (desc: string) => ({ classesTitle: 'Next courses', classesDesc: desc });
+const booking = (title: string, desc = 'Choose a day and time. Booking for your child? You can say so on the next step.') => ({ bookingTitle: title, bookingDesc: desc, bookingBtn: title });
+const ADULT_BOOKING = 'Choose a day and time. You can add a note on the next step.';
+const schedule = (title = 'Next courses', item = 'Add a course name') => ({ eventsTitle: title, events: [{ title: item, date: 'Add the start date and time', price: 'Add the price, or Free', seats: '' }] });
+const classes = (desc: string, title = 'Next courses') => ({ classesTitle: title, classesDesc: desc });
 const PHOTO_RULE: [string, string] = ['Do you share photos of the children?', "Add your photo rule, for example: only with a parent's written permission, and never with a child's full name."];
 
 const SUB_PACKS: Record<string, Pack> = {
@@ -93,7 +94,7 @@ const SUB_PACKS: Record<string, Pack> = {
     extra: (type) => ({
       applyTitle: 'Apply for a place', applyDesc: 'Tell us about your child and when they would start. We reply to arrange a visit.',
       programs: LINES[type].filter((l) => !/bus/i.test(l.name)).map((l) => l.name).join(', '), terms: '',
-      ...schedule('Open days and events'), ...team(),
+      ...schedule('Open days and events', 'Add an open day or event'), ...team(),
       galleryTitle: 'Our classrooms', galleryImages: [],
       ...faq('Questions parents ask', [
         ['What ages do you take?', 'Add the ages for each program.'],
@@ -173,6 +174,26 @@ const SHOP: Partial<Pack> = {
   }),
 };
 
+/** Advice services (Study Abroad, Scholarship Info): consultations with advisers, not courses. */
+const ADVICE = (subtitle: string, ask: string, decides: string): Partial<Pack> => ({
+  hero: { subtitle, cta: 'Book a consultation' },
+  listTitle: 'Services and fees',
+  starter: ['hero', 'services', 'event_schedule', 'faq', 'contact'],
+  premium: ['hero', 'services', 'booking', 'event_schedule', 'quote_request', 'team', 'faq', 'contact'],
+  extra: (type) => ({
+    quoteTitle: 'Ask for advice', quoteDesc: 'Tell us what you want to study, where, and when you hope to start. We reply to arrange a consultation.', quoteServices: LINES[type].map((l) => l.name).join(', '),
+    ...booking('Book a consultation', ADULT_BOOKING),
+    ...schedule('Information sessions', 'Add an information session'),
+    ...team('Our advisers'), members: [{ name: 'Add a name', role: 'Adviser', bio: 'Add the countries or programs they advise on in a sentence.' }],
+    ...faq('Questions', [
+      ['How much does advice cost?', 'Add the fee for each service and when it is paid.'],
+      ['What documents should I bring?', 'Add the documents to bring, for example transcripts, certificates and a passport.'],
+      ['How long does the process take?', 'Add the usual steps and how long each one takes.'],
+      [ask, `No: ${decides}. We help you prepare.`],
+    ]),
+  }),
+});
+
 /** Types whose site works differently from their subcategory. */
 const TYPE_PACKS: Record<string, Partial<Pack>> = {
   'Kindergarten': {
@@ -183,7 +204,21 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     listTitle: 'Camp weeks',
     starter: ['hero', 'services', 'event_schedule', 'faq', 'contact'],
     premium: ['hero', 'classes', 'services', 'team', 'gallery', 'faq', 'contact'],
-    extra: (type) => ({ ...SUB_PACKS['schools-programs'].extra(type), ...schedule('Camp weeks'), ...classes('Each camp week shows its dates and places left. A parent enrols each child.'), ...team('Our camp leaders') }),
+    extra: (type) => ({
+      ...SUB_PACKS['schools-programs'].extra(type),
+      ...schedule('Camp dates', 'Add a camp week'), ...classes('Each camp week shows its dates and places left. A parent enrols each child.', 'Dates and places'), ...team('Our camp leaders'),
+      galleryTitle: 'At camp',
+      ...faq('Questions parents ask', [
+        ['What ages do you take?', 'Add the ages for each camp week.'],
+        ['What are the hours?', 'Add the start and finish times each day, and who may collect a child.'],
+        ['What should my child bring?', 'Add what to bring, for example a water bottle, a hat and sports clothes.'],
+        ['How are fees paid?', 'Add how and when fees are paid, and what they include.'],
+        PHOTO_RULE,
+      ]),
+    }),
+  },
+  'Special Needs': {
+    hero: { subtitle: 'Programs for children with additional needs, how we work with families and how to apply.', cta: 'Apply for a place' },
   },
   'Adult Literacy': {
     hero: { subtitle: 'Free reading and writing classes for adults. Sign up for the next class.', cta: 'Sign up' },
@@ -222,14 +257,22 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
       ...faq('Questions', [['Can I book the same lesson every week?', 'Yes: choose the same time every week when you book.'], ['Do I need my own instrument?', 'Add whether you lend instruments.'], PHOTO_RULE]),
     }),
   },
+  'Study Abroad': ADVICE('Advice on studying abroad: your options, costs, applications and documents. Book a consultation.', 'Can you get me a place or a visa?', 'universities and embassies decide'),
+  'Scholarship Info': ADVICE('Help finding scholarships and preparing your application. Book a consultation.', 'Can you get me a scholarship?', 'the scholarship provider decides'),
+  'Entrepreneurship': { extra: (type) => ({ ...SUB_PACKS['workshops-supplies'].extra(type), ...booking('Book a session', ADULT_BOOKING) }) },
+  'Public Speaking': { extra: (type) => ({ ...SUB_PACKS['workshops-supplies'].extra(type), ...booking('Book a session', ADULT_BOOKING) }) },
   'School Supply': SHOP,
-  'Educational Toys': { ...SHOP, hero: { subtitle: 'Toys and books that help children learn.', cta: 'Shop now' } },
+  'Educational Toys': {
+    ...SHOP,
+    hero: { subtitle: 'Toys and books that help children learn.', cta: 'Shop now' },
+    extra: (type) => ({ ...SHOP.extra!(type), offerDesc: 'For example: a puzzle and a picture book together for a birthday gift.' }),
+  },
 };
 
 /** What the reference websites add for each sub (note/2026-12-10-reference-sites-review/comparison/06-education.md). */
-const branchesOf = (title = 'Our centres') => ({
+const branchesOf = (title = 'Our centres', services = 'Add the classes taught here', name = 'Add the centre name') => ({
   branchesTitle: title,
-  branches: [{ name: 'Add the centre name', address: 'Add the address', hours: 'Add the opening hours', phone: '', services: 'Add the classes taught here' }],
+  branches: [{ name, address: 'Add the address', hours: 'Add the opening hours', phone: '', services }],
 });
 const giftCards = (desc: string) => ({ giftTitle: 'Gift cards', giftDesc: desc });
 const infoRequest = (desc: string, services: string) => ({ quoteTitle: 'Request information', quoteDesc: desc, quoteServices: services });
@@ -311,7 +354,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   },
   'STEM Robotics': {
     premium: ['hero', 'classes', 'offer', 'booking', 'services', 'branches', 'team', 'gallery', 'faq', 'contact'],
-    extra: () => ({ ...trialOffer('Book a free trial session', 'Add how a child joins one free session before enrolling.', 'Book a free session'), ...booking('Book a free trial session'), ...branchesOf() }),
+    extra: () => ({ ...trialOffer('First session free', 'Add how a child joins one free session before enrolling, and the days trial sessions run.', 'Choose a time'), ...booking('Book a free trial session'), ...branchesOf() }),
   },
   'Sports Academy': {
     premium: ['hero', 'classes', 'booking', 'services', 'branches', 'team', 'gallery', 'faq', 'contact'],
@@ -322,14 +365,14 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     extra: () => ({
       ...giftCards('Give a gift card and let them choose. Add how gift cards are bought and used.'),
       ...infoRequest('Ordering for a school or kindergarten? Tell us what you need and we send you a quote.', 'Classroom sets, Books, Other'),
-      ...branchesOf('Our shops'),
+      ...branchesOf('Our shops', 'Add what this shop stocks', 'Add the shop name'),
     }),
   },
   'School Supply': {
     premium: ['hero', 'offer', 'items', 'delivery', 'quote_request', 'branches', 'payment_info', 'faq', 'contact'],
     extra: () => ({
       ...infoRequest('Ordering for a school? Send us your list and we send you a quote.', 'Exercise books, Uniforms, Other'),
-      ...branchesOf('Our shops'),
+      ...branchesOf('Our shops', 'Add what this shop stocks', 'Add the shop name'),
     }),
   },
 };
