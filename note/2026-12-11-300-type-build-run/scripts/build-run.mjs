@@ -199,6 +199,14 @@ const SKIP = /^(Copy|Share|Save|Bookmark|Follow|Like|Close|Open menu|Menu|Search
 
 async function fillDialog(dlg, page, job) {
   const filled = [];
+  // Choice chips (size, colour) are visually hidden radios: pick the first of each group by its label.
+  for (const r of await dlg.locator('input[type="radio"]').all()) {
+    const name = await r.getAttribute('name');
+    if (name && !(await dlg.locator(`input[type="radio"][name="${name}"]:checked`).count())) {
+      await r.check({ force: true }).catch(async () => { await r.evaluate((e) => e.labels?.[0]?.click()); });
+      filled.push(`choice ${name}`);
+    }
+  }
   for (const el of await dlg.locator('input:visible, textarea:visible, select:visible').all()) {
     const tagName = await el.evaluate((e) => e.tagName.toLowerCase());
     const type = (await el.getAttribute('type')) || '';
