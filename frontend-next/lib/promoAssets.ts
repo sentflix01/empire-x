@@ -50,7 +50,7 @@ export const PROMO = {
     captions: '/promo/builder-v3.en.vtt',
   },
   /**
-   * 45 s, 9:16, English titles and subtitles: Selam's café and her customer
+   * 55 s, 9:16, English titles and subtitles: Selam's café and her customer
    * Abel, told on real app screenshots in the same animated style as the
    * guide (no illustrated people; scenes/story.html via render.mjs). The
    * landing page's third video; loads only when opened.
