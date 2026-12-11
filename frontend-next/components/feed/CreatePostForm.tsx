@@ -86,7 +86,7 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
         </div>
 
         {/* Input with icons inside on the right */}
-        <div className="flex-1 flex items-center bg-secondary/50 rounded-full px-3 py-1.5 gap-2 border border-border/30 focus-within:border-primary/30 transition-colors">
+        <div className="flex-1 min-w-0 flex items-center bg-secondary/50 rounded-full px-3 py-1.5 gap-2 border border-border/30 focus-within:border-primary/30 transition-colors">
           <input
             value={content}
             maxLength={TEXT_LIMITS.content}

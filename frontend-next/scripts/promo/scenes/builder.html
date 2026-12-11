@@ -5,7 +5,9 @@
   and change your website" button; never autoplays. It shows only the owner's
   side: anyone builds a website from pieces by filling forms, and can edit,
   move, delete or add any piece at any time without code. Title cards, full
-  subtitles and tap callouts as in guide.html. Shots are in builderShots.js.
+  subtitles and tap callouts as in guide.html. App screens are real
+  (builderReal.js: stills of the real app, scripts/promo/real/capture-guide.mjs);
+  bProblem, bAnyone and bFinale are drawn (builderShots.js).
   Rendered by scripts/promo/render.mjs (?lang=en).
 -->
 <html>
@@ -17,11 +19,14 @@
 <script src="engine.js"></script>
 <script src="shots.js"></script>
 <script src="builderShots.js"></script>
+<script src="../real/shots/taps.js"></script>
+<script src="real.js"></script>
+<script src="builderReal.js"></script>
 </head>
 <body>
 <svg id="svg" width="360" height="640" viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg"></svg>
 <script>
-const S = window.BUILDER_SHOTS;
+const S = { ...window.BUILDER_SHOTS, ...window.REAL_BUILDER };
 window.ENGINE.run([S.bProblem(), S.bStart(), S.bPuzzle(), S.bFill(), S.bChange(), S.bStyle(), S.bPublish(), S.bAnyone(), S.bFinale()],
   { titleCards: true, captions: 'full' });
 </script>

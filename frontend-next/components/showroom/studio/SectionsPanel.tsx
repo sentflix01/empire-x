@@ -19,6 +19,8 @@ export const SECTION_GROUPS = [
       'about', 'features', 'items', 'menu', 'gallery', 'team', 'faq', 'pricing', 'services', 'portfolio',
       'stats', 'process', 'caseStudies', 'partners', 'awards', 'booking', 'industries', 'inventory_catalog',
       'live_location_tracking',
+      // Every section type needs a group, or once removed it can never be added back (2026-12-11).
+      'rooms', 'event_schedule', 'brands', 'delivery', 'certifications', 'before_after', 'job_openings',
     ],
   },
   { title: 'Bottom of the page', desc: 'How people reach, pay and follow you', keys: ['payment_info', 'hours', 'map', 'contact', 'social', 'newsletter', 'save_showroom', 'feed_ticker'] },

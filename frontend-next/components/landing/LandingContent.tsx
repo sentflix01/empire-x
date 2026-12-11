@@ -119,7 +119,7 @@ function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string)
         <p className={`${EYEBROW} ${onDark ? 'text-white/75' : 'text-muted-foreground dark:text-white/75'}`}>{tr('watch', 'Watch')}</p>
         <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} meta={tr('guideLength', '3 min')} />
         <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="builder" meta={tr('builderLength', '2 min')} />
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" meta={tr('storyLength', '41 s')} />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" meta={tr('storyLength', '55 s')} />
       </div>
     </div>
   );
