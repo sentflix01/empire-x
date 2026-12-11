@@ -77,6 +77,24 @@ Nothing to build now. The plan lives in `docs/product/DEVELOPER_PLATFORM_PLAN.md
 through the API must pass the same publish checks: sample photos and topic acknowledgements on the server; example
 text and empty opening hours are Studio checks to be added to the server before the API opens.
 
-## Run 2 (new build with F1–F7)
+## Run 2 (new production build with F1–F7, run 9d106a)
 
-See below; filled in when the run finishes.
+| Check | Result |
+|---|---|
+| Sites published | **600 / 600**. All 300 starters through the Studio UI |
+| Studio's first Publish | Stopped on the sample contact details on all 300 starters |
+| Owner edits | 1,312 example-text fields written over; "Use these hours" pressed on 56 Studio sites; all sample photos removed. Every site then published |
+| Visitor page status | 200 on all 600, at 1440 px and 375 px |
+| Sideways scroll, broken text, empty headings, dead links, page errors, missing sections | none |
+| Action buttons pressed | 1,877 |
+| Requests that reached the server | 3,536, all 2xx. Menu basket orders, orders with size or colour choices, the solar quote and school applications now complete too |
+| Forms that sent nothing | Only "Track" (parcel tracking), on 11 sites. It needs a real tracking code |
+| 5xx | 1. The local frontend proxy lost its connection to the backend once (ECONNRESET); the backend logged no error. Same one-off as in run 1 |
+
+**Gates after the fixes** (`frontend-next/`):
+- `npm run lint` passes;
+- `npx tsc --noEmit` is clean;
+- `npm test`: 170 files, 3,059 tests pass;
+- `npm run build` and `npm run check:css` pass.
+
+No backend code changed.
