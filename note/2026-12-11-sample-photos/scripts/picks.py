@@ -561,3 +561,94 @@ P['Data Entry'] = dict(hero='filing-cabinet#9', about='filing-cabinet#2',
 P['Voice Over'] = dict(hero='microphone-studio#28', about='microphone-studio#6',
   gallery=['microphone-studio#8','microphone-studio#25','microphone-studio#19'],
   items={'Phone menu recording':'microphone-studio#2','Radio advert':'microphone-studio#24','Video narration':'microphone-studio#1'})
+# --- Education ---
+P['Driving School'] = dict(hero='driving-lesson#24', about='driving-lesson#7',
+  gallery=['driving-lesson#12','driving-lesson#21','driving-lesson#13'],
+  items={'Automobile licence course':'driving-lesson#18','Extra driving lesson':'driving-lesson#22','Refresher lessons':'driving-lesson#17'})
+P['Language School'] = dict(hero='classroom#5', about='classroom#18',
+  gallery=['classroom#4','classroom#11','classroom#2'],
+  items={'Conversation class':'classroom#7','English for beginners':'dictionary#2','Placement test':'exam-students#1'})
+P['Kindergarten'] = dict(hero='kindergarten#7', about='kindergarten#14',
+  gallery=['kindergarten#18','kindergarten#26','kindergarten#12'],
+  items={'KG 1 to KG 3':'kindergarten#19','Nursery':'kindergarten#21','School bus':'school-bus#0'})
+P['Exam Prep'] = dict(hero='exam-students#17', about='exam-students#2',
+  gallery=['exam-students#3','classroom#12','classroom#9'],
+  items={'Grade 12 national exam preparation':'exam-students#1','Grade 8 exam preparation':'exam-students#6','Practice exams':'exam-students#10'})
+P['Vocational Training'] = dict(hero='welding#14', about='welding#22',
+  gallery=['welding#19','welding#12','welding#17'],
+  items={'Welding':'welding#2','Plumbing':'plumbing#9'})
+P['Music School'] = dict(hero='piano#11', about='piano#3',
+  gallery=['piano#14','piano#24','guitar#2'],
+  items={'Piano lessons':'piano#16','Trial lesson':'piano#0'})
+P['Art School'] = dict(hero='art-class#13', about='art-class#0',
+  gallery=['art-class#2','art-class#11','art-class#29'],
+  items={'Drawing for beginners':'art-class#9','Painting class':'art-class#3','Weekend art club for children':'art-class#12'})
+P['Sports Academy'] = dict(hero='football-training#5', about='football-training#17',
+  gallery=['football-training#2','football-training#19','football-training#7'],
+  items={'Football training, ages 8 to 14':'football-training#11','Swimming lessons':'swimming-pool#9'})
+P['Test Prep Center'] = dict(hero='classroom#22', about='dictionary#8',
+  gallery=['dictionary#20','exam-students#7','school-supplies#26'],
+  items={'IELTS preparation':'online-class#29','TOEFL preparation':'dictionary#14'})
+P['Online Learning'] = dict(hero='online-class#0', about='online-class#9',
+  gallery=['online-class#8','online-class#29','online-class#11'],
+  items={'Live online class':'online-class#4','One-to-one online tutoring':'online-class#26','Recorded course':'online-class#10'})
+P['Adult Literacy'] = dict(hero='classroom#2', about='dictionary#11',
+  gallery=['school-supplies#26','classroom#23','school-supplies#29'],
+  items={'Everyday numbers':'calculator-documents#1','Next level reading':'dictionary#16','Reading and writing for beginners':'kindergarten#22'})
+P['Special Needs'] = dict(hero='classroom#18', about='kindergarten#10',
+  gallery=['kindergarten#25','toys#17','kindergarten#21'],
+  items={'First meeting with the family':'therapy-office#4','Parent support group':'therapy-office#17','Small-group class':'kindergarten#6'})
+P['Religious School'] = dict(hero='orthodox-church-candles#9', about='dictionary#5',
+  gallery=['orthodox-church-candles#1','classroom#4','dictionary#18'],
+  items={'Adult classes':'classroom#11','Weekend classes':'classroom#17','Holiday program':'kindergarten#26'})
+P['Study Abroad'] = dict(hero='graduation#2', about='passport#9',
+  gallery=['graduation#5','graduation#18','graduation#26'],
+  items={'First advice session':'online-class#11','University application help':'signing-contract#3','Visa document checklist':'passport#20'})
+P['Scholarship Info'] = dict(hero='graduation#27', about='graduation#13',
+  gallery=['graduation#8','graduation#25','school-supplies#1'],
+  items={'Application review':'signing-contract#10','Essay feedback':'exam-students#2','Scholarship search session':'online-class#8'})
+P['Entrepreneurship'] = dict(hero='marketing-strategy#12', about='marketing-strategy#25',
+  gallery=['marketing-strategy#15','financial-planning#8','marketing-strategy#2'],
+  items={'Business plan clinic':'financial-planning#22','Start your business workshop':'conference-event#14'})
+P['Public Speaking'] = dict(hero='microphone-studio#3', about='conference-event#14',
+  gallery=['microphone-studio#22','conference-event#24','conference-event#29'],
+  items={'One-to-one coaching':'microphone-studio#13','Speak with confidence workshop':'conference-event#26'})
+P['Summer Camp'] = dict(hero='football-training#1', about='art-class#26',
+  gallery=['swimming-pool#2','art-class#5','football-training#5'],
+  items={'Art and science week':'art-class#4','Day camp, ages 6 to 12':'kindergarten#2','Sports week':'football-training#19'})
+P['School Supply'] = dict(hero='school-supplies#6', about='school-supplies#3',
+  gallery=['school-supplies#8','school-supplies#11','school-supplies#25'],
+  items={'Exercise books':'school-supplies#29','School bags':'school-supplies#9'})
+P['Educational Toys'] = dict(hero='toys#5', about='kindergarten#6',
+  gallery=['kindergarten#10','toys#7','kindergarten#13'],
+  items={'Building blocks':'toys#29','Early reading books':'kindergarten#0','Puzzles':'puzzle#10'})
+P['Teacher Training'] = dict(hero='classroom#0', about='classroom#15',
+  gallery=['classroom#14','classroom#28','school-supplies#7'],
+  items={'Classroom management workshop':'classroom#9','Early childhood teaching':'kindergarten#19','Teaching with technology':'computer-lab#25'})
+P['Parenting Workshop'] = dict(hero='therapy-office#2', about='kindergarten#4',
+  gallery=['kindergarten#24','kindergarten#5','toys#0'],
+  items={'Early years talk':'kindergarten#13','Parents of teenagers':'online-class#15','Positive parenting workshop':'therapy-office#13'})
+P['STEM Robotics'] = dict(hero='robotics#28', about='robotics#27',
+  gallery=['robotics#17','robotics#5','robotics#22'],
+  items={'Coding for kids':'web-developer-code#12','Holiday tech camp':'robotics#23','Robotics club, ages 9 to 14':'robotics#12'})
+P['Agri Training'] = dict(hero='beehive#13', about='chicken-farm#1',
+  gallery=['beehive#25','chicken-farm#13','beehive#0'],
+  items={'Beekeeping':'beehive#18','Poultry keeping':'chicken-farm#6'})
+P['Nursing School'] = dict(hero='hospital-room#4', about='stethoscope#26',
+  gallery=['stethoscope#3','hospital-room#24','first-aid-kit#8'],
+  items={'Caregiver course':'stethoscope#14','First aid short course':'first-aid-kit#1','Nursing diploma program':'graduation#5'})
+P['Aviation Training'] = dict(hero='airplane-cabin#3', about='airplane-cabin#12',
+  gallery=['airplane-cabin#15','airplane-cabin#8','airplane-cabin#19'],
+  items={'Cabin crew course':'airplane-cabin#25'})
+P['Hospitality Training'] = dict(hero='hotel-reception#6', about='hotel-reception#15',
+  gallery=['hotel-reception#14','hotel-reception#9','hotel-reception#24'],
+  items={'Front office':'hotel-reception#23','Housekeeping':'cleaning-supplies#4','Food and beverage service':'wedding-decoration#22'})
+P['Computer Training'] = dict(hero='computer-lab#14', about='computer-lab#18',
+  gallery=['computer-lab#9','computer-lab#1','computer-lab#6'],
+  items={'Basic computer skills':'computer-lab#16','Excel for work':'financial-planning#2','Graphic design basics':'graphic-design#7'})
+P['Photography Class'] = dict(hero='camera-lens#15', about='camera-lens#24',
+  gallery=['camera-lens#26','camera-lens#13','camera-lens#5'],
+  items={'Beginner photography':'camera-lens#2','Phone photography':'cooking-class#29','Photo editing':'graphic-design#18'})
+P['Culinary School'] = dict(hero='cooking-class#13', about='cooking-class#6',
+  gallery=['cooking-class#2','cooking-class#3','cooking-class#18'],
+  items={'Pastry and baking':'cooking-class#27','Professional cooking course':'cooking-class#25'})
