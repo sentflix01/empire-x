@@ -65,6 +65,7 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "title",    label: "Business name",          type: "text", placeholder: "Your Business Name" },
       { key: "subtitle", label: "One line about you",     type: "text", placeholder: "Fresh bread every morning" },
       { key: "cta",      label: "Button words",           type: "text", placeholder: "Contact Us", hint: "The button takes visitors to what you sell." },
+      { key: "heroImage", label: "Background photo", type: "image", hint: "A wide photo of your shop, work or products. Text stays readable on top of it." },
       { key: "heroBg",   label: "Colour 1", type: "hidden" },
       { key: "heroBg2",  label: "Colour 2", type: "hidden" },
       { key: "siteFont", label: "Lettering", type: "hidden" },

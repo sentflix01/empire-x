@@ -1,5 +1,9 @@
 # Project Brain Changelog
 
+## 2026-12-11 — Template sample photos
+
+- New decision (DECISIONS 2026-12-11): template photos are examples only; the server refuses to publish a site that still has one (`409 sample_photos`), Studio marks each one and credits the photographer, and the top of the page can take a background photo. API docs updated (`docs/backend/API.md`, regenerated `openapi.json`).
+
 ## 2026-12-10 — Reference websites review (all ten categories)
 
 - Compared every category with its reference sites (`comparison/01` to `10`) and recorded the links to replace (`links-to-replace.md`); updated the decision (DECISIONS 2026-12-10, Reference websites) and added one builder-B subsection per category to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.

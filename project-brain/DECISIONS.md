@@ -1339,6 +1339,31 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-11 — Template sample photos are examples only; publishing is blocked until they are replaced
+
+- **Status:** Accepted (amends the 2026-11-14 builder-audit rule "no stock photos")
+- **Decision owner:** Project owner (@Sent), 10 Dec 2026
+- **Context:** The owner asked for every one of the 300 templates to show real, matching photos (cover, products,
+  rooms, work) so a template looks like a real business of its type. The 2026-11-14 audit had removed stock photos
+  because a visitor could take them for the business's own.
+- **Decision:**
+  - Templates show sample photos from Unsplash in the gallery, preview and Studio. Each address carries the marker
+    `nb-sample=1`.
+  - Studio marks each one "Sample photo", with the photographer's credit.
+  - A site cannot be published while any sample photo remains, for every account (demo included). The server returns
+    `409 sample_photos` naming each place; Studio says the same before sending. This is the same rule as the sample
+    contact details.
+  - The top of the page gains an optional background photo (`heroImage`), shown under a dark wash so white text
+    stays readable.
+  - Photos are found and checked one by one with the owner's own Unsplash API key, saved as a network secret on the
+    environment; the key is never in Git.
+- **Builder B (skilled developers, future):** apps that create sites through the API meet the same `sample_photos`
+  refusal; there is no bypass (`docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Consequences:** `backend/lib/samplePhotos.ts` and its frontend copy `frontend-next/lib/samplePhotos.ts` (parity
+  test); `routes/showrooms.ts` create and update; `PhotoField`, `SectionRenderer` hero, `builderSections` hero field;
+  tests `backend/__tests__/samplePhotos.test.ts`, `backend/test/db/samplePhotos.db.test.js`,
+  `frontend-next/test/showroom/samplePhotos.test.tsx`.
+
 ### 2026-12-10 — Reference websites: each template is checked against the owner's 600 reference sites
 
 - **Status:** Accepted (owner, 10 Dec 2026: "the point is you check and view and open each website as a user in exact detail and strictly then check how our platform user accurate build it")

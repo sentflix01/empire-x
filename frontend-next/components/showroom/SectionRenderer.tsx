@@ -246,24 +246,32 @@ export default function SectionRenderer({
   if (s.type === "hero" || s.type === "banner") {
     // Builder heroes may carry their own gradient colors (heroBg/heroBg2);
     // legacy templates fall back to the soft theme-color wash.
-    const hasCustomBg = Boolean(s.heroBg);
+    // A background photo (owner decision 10 Dec 2026) sits under a dark wash so white text stays readable.
+    const heroPhoto = typeof s.heroImage === "string" && s.heroImage ? s.heroImage : "";
+    const hasCustomBg = Boolean(s.heroBg) || Boolean(heroPhoto);
     const on = (v: unknown) => v === true || v === "true";
     const heroPhone = on(s.heroCall) ? dialable(phoneNumber, biz) : "";
     const heroWa = on(s.heroWhatsApp) ? digits(whatsappNumber) : "";
     const bg = hasCustomBg
       // White text sits on this gradient, so both stops are kept readable (F-041).
-      ? `linear-gradient(135deg, ${fillForWhiteText(s.heroBg)}, ${fillForWhiteText(s.heroBg2 || s.heroBg)})`
+      ? `linear-gradient(135deg, ${fillForWhiteText(s.heroBg || themeColor)}, ${fillForWhiteText(s.heroBg2 || s.heroBg || themeColor)})`
       : `linear-gradient(135deg, ${themeColor}15, ${themeColor}05)`;
     return (
-      <div id={`section-${sectionIndex}`} className="relative px-5 py-12 text-center" style={{ background: bg }}>
-        <div className="max-w-md mx-auto">
+      <div id={`section-${sectionIndex}`} className={`relative overflow-hidden px-5 text-center ${heroPhoto ? "py-20" : "py-12"}`} style={{ background: bg }} data-hero-photo={heroPhoto ? "" : undefined}>
+        {heroPhoto && (
+          <>
+            <SafeImage src={heroPhoto} alt="" sizes="100vw" priority className="object-cover" />
+            <div className="absolute inset-0 bg-black/55" aria-hidden="true" />
+          </>
+        )}
+        <div className="relative max-w-md mx-auto">
           <h1 className={`font-display text-2xl font-bold mb-2 ${hasCustomBg ? "text-white" : "biz-text"}`} style={hasCustomBg ? undefined : themeTextStyle(themeColor)}>{s.title || biz.business_name || biz.title || "Welcome"}</h1>
           {(s.subtitle || biz.description || biz.business_description) && (
             <p className={`text-sm mb-4 ${hasCustomBg ? "text-white/85" : "text-muted-foreground"}`}>{s.subtitle || biz.description || biz.business_description}</p>
           )}
           {/* One link styled as a button (a button inside a link is invalid and confuses screen readers). */}
           {s.cta && ctaTarget && (hasCustomBg ? (
-            <Button asChild className="rounded-full px-6 bg-white/90 hover:bg-white" style={{ color: fillForWhiteText(s.heroBg) }}>
+            <Button asChild className="rounded-full px-6 bg-white/90 hover:bg-white" style={{ color: fillForWhiteText(s.heroBg || themeColor) }}>
               <a href={ctaTarget}>{s.cta}</a>
             </Button>
           ) : (

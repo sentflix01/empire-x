@@ -17,6 +17,7 @@ import { MoreMenu, StyleMenu, type PreviewMode } from "@/components/showroom/stu
 import { useStudioLayout } from "@/hooks/useStudioLayout";
 import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
+import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
 import { findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { hasCategoryStarter } from "@/lib/starterContent";
@@ -715,6 +716,12 @@ function ShowroomCreate({
       toast.error(`Replace the sample ${placeholders.join(', ')} with your own before publishing, or clear ${placeholders.length === 1 ? 'it' : 'them'}.`);
       return;
     }
+    // Template photos are examples only (owner decision 10 Dec 2026); the server refuses them too.
+    const samplePhotos = findSamplePhotos(serializeShowroomSections(activeSections, formData));
+    if (samplePhotos.length) {
+      toast.error(samplePhotoMessage(samplePhotos));
+      return;
+    }
     // Same rules the form shows under each field (lib/builderFieldRules.ts).
     const wrong = activeSections.flatMap((key) => getSectionType(key)?.fields ?? [])
       .filter((f) => f.type === 'text' || f.type === 'textarea')
@@ -768,9 +775,15 @@ function ShowroomCreate({
       router.push(`/showrooms/${showroom.id}`);
     } catch (error) {
       // The API client rejects with the response body itself (see api/client.ts).
-      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'normal' | 'premium' | 'pro'; topics?: ChecklistTopic[] };
+      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'normal' | 'premium' | 'pro'; topics?: ChecklistTopic[]; photos?: string[] };
       const apiError = error as PublishError & { response?: { data?: PublishError } };
       const details: PublishError | undefined = apiError.response?.data ?? apiError;
+      if (details?.error === 'sample_photos') {
+        if (!editId && details.draftId) { localStorage.setItem(serverDraftKey, details.draftId); setServerDraftId(details.draftId); }
+        toast.error(samplePhotoMessage(details.photos ?? []));
+        setSaving(false);
+        return;
+      }
       if (details?.error === 'acknowledgement_required' && details.businessId) {
         // The server kept the site as a draft: publish into that draft next time.
         if (!editId && details.draftId) { localStorage.setItem(serverDraftKey, details.draftId); setServerDraftId(details.draftId); }

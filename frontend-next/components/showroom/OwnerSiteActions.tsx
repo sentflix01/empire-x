@@ -12,6 +12,7 @@
  *   Copy link            the public address
  *   Delete               permanent, after a confirmation dialog
  */
+import { samplePhotoMessage } from '@/lib/samplePhotos';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -50,6 +51,7 @@ export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Pr
       toast.success(next === 'published' ? 'Your website is live again.' : 'Your website is unpublished. Visitors can no longer open it.');
     } catch (err) {
       const e = err as ApiError;
+      if (e?.error === 'sample_photos') { toast.error(samplePhotoMessage((e as { photos?: string[] }).photos ?? [])); return; }
       if (e?.error === 'acknowledgement_required' && e.businessId) {
         setAckPrompt({ businessId: String(e.businessId), topics: ((e as { topics?: ChecklistTopic[] }).topics) ?? [] });
         return;

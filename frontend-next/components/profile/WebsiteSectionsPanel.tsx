@@ -1,4 +1,5 @@
 'use client';
+import { samplePhotoMessage } from '@/lib/samplePhotos';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Loader2, Save, Undo2 } from 'lucide-react';
@@ -93,7 +94,8 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
       toast.success('Website updated');
     } catch (err) {
       // The API client rejects with the response body, e.g. { error, message } for a plan limit (402).
-      const body = err as { message?: string; error?: string; businessId?: string; topics?: ChecklistTopic[] } | null;
+      const body = err as { message?: string; error?: string; businessId?: string; topics?: ChecklistTopic[]; photos?: string[] } | null;
+      if (body?.error === 'sample_photos') { toast.error(samplePhotoMessage(body.photos ?? [])); return; }
       if (body?.error === 'acknowledgement_required' && body.businessId) {
         setAckPrompt({ businessId: body.businessId, topics: body.topics ?? [] });
         return;
