@@ -4,7 +4,9 @@
  * Reference-sites review (2026-12-10, note/2026-12-10-reference-sites-review), real Postgres:
  * - an item with sizes and colours needs one of each; the pick is checked against
  *   the saved item and shown in the order title;
- * - an item without choices orders as before.
+ * - an item without choices orders as before;
+ * - price per size (owner decision 11 Dec 2026): the request records the price
+ *   the owner set for the picked size, read from the saved item.
  */
 const request = require('supertest');
 const express = require('express');
@@ -25,6 +27,7 @@ beforeAll(async () => {
   const sections = [{ type: 'items', items: [
     { name: 'Linen shirt', price: '1,900 ETB', photo: 'https://example.test/shirt.jpg', optionsLabel: 'Size', options: 'S, M, L', options2Label: 'Colour', options2: 'Black, Navy' },
     { name: 'Netela scarf', price: '850 ETB' },
+    { name: 'Interior emulsion', price: 'From 1,100 ETB', optionsLabel: 'Size', options: '4 L, 20 L', optionPrices: { '4 L': '1,100 ETB', '20 L': '4,800 ETB' }, options2Label: 'Colour', options2: 'White, Cream' },
   ] }, { type: 'services', services: [
     // The same name twice: once plain, once with sizes (review 2026-12-10).
     { name: 'Gabi blanket', price: '2,400 ETB' },
@@ -98,5 +101,22 @@ describe('two items with the same name', () => {
     const sized = await ask('Kemis dress', { choices: { Size: 'M' } }, 9);
     expect(sized.body.order.product_title).toBe('Kemis dress (Size: M)');
     expect(sized.body.order.listed_price_text).toBe('3,200 ETB');
+  });
+});
+
+describe('price per size', () => {
+  it('records the price of the size picked, not one the browser sends', async () => {
+    // A fresh copy of the router, so its per-connection order limit (10) starts again.
+    const fresh = express();
+    fresh.use(express.json());
+    jest.isolateModules(() => { fresh.use('/api/direct-orders', require('../../routes/directOrders')); });
+    const ask = (item_title, extra, n) => request(fresh).post('/api/direct-orders/requests').send({ showroom_id: siteId, item_title, quantity: 1, ...guest(n), ...extra });
+    const big = await ask('Interior emulsion', { choices: { Size: '20 l', Colour: 'White' }, listed_price: '1 ETB' }, 10);
+    expect(big.status).toBe(201);
+    expect(big.body.order.product_title).toBe('Interior emulsion (Size: 20 L · Colour: White)');
+    expect(big.body.order.listed_price_text).toBe('4,800 ETB');
+    const small = await ask('Interior emulsion', { choices: { Size: '4 L', Colour: 'Cream' } }, 11);
+    expect(small.status).toBe(201);
+    expect(small.body.order.listed_price_text).toBe('1,100 ETB');
   });
 });

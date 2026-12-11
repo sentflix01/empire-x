@@ -1,5 +1,9 @@
 # Project Brain Changelog
 
+## 2026-12-11 — Price per size on website items
+
+- Owner decision recorded in DECISIONS 2026-12-10 (Reference websites, "Price per size"): an item's first choice list can carry a price per value; Studio field, site card, order dialog and server (`listed_price_text`) use it. API docs (`docs/backend/API.md`, regenerated `openapi.json`), FEATURE_FLAGS `item_choices`, the reference-sites review note and the developer plan §7a updated.
+
 ## 2026-12-11 — Eighth review: reference-site promises checked in all 600 samples
 
 - Fixed the missing Concrete Cutting branches and offer and about 120 wrong-for-type texts, price disagreements, missing units and broken choices across all ten categories; new `test/business/sampleChoices.test.ts`; review recorded in `note/2026-12-10-reference-sites-review/README.md` and DECISIONS 2026-12-10 (Reference websites).

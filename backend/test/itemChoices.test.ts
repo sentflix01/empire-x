@@ -1,4 +1,4 @@
-import { checkChoices, itemChoiceLists, titleWithChoices } from '../lib/itemChoices';
+import { checkChoices, itemChoiceLists, priceForPicks, titleWithChoices } from '../lib/itemChoices';
 
 describe('item choices (reference-sites review, Dec 2026)', () => {
   const shirt = { name: 'Linen shirt', optionsLabel: 'Size', options: 'S, M, L, M, ', options2Label: 'Colour', options2: 'Black,Navy' };
@@ -47,5 +47,16 @@ describe('fabric by the metre (reference-sites review, Dec 2026)', () => {
     expect(checkChoices(shoe, { Size: 'M', 'Size 2': '40' })).toEqual({ choices: [{ label: 'Size', value: 'M' }, { label: 'Size 2', value: '40' }] });
     expect(checkChoices({ options: 's, S' }, { Option: 'S' })).toEqual({ choices: [{ label: 'Option', value: 's' }] });
     expect(itemChoiceLists({ options: 's, S' })).toEqual([{ label: 'Option', values: ['s'] }]);
+  });
+});
+
+describe('price per size (owner decision 11 Dec 2026)', () => {
+  const paint = { optionsLabel: 'Size', options: '4 L, 20 L', optionPrices: { '20 l': '4,800 ETB', '4 L': '', '50 L': '9,000 ETB' }, options2Label: 'Colour', options2: 'White' };
+  it('reads prices for listed sizes of the first list only', () => {
+    const lists = itemChoiceLists(paint);
+    expect(lists[0].prices).toEqual({ '20 L': '4,800 ETB' });
+    expect(lists[1].prices).toBeUndefined();
+    expect(priceForPicks(lists, { Size: '20 L' })).toBe('4,800 ETB');
+    expect(priceForPicks(lists, { Size: '4 L' })).toBeNull();
   });
 });

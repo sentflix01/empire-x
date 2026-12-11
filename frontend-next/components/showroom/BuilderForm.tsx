@@ -17,6 +17,7 @@ import { riskyPhrases } from "@/lib/contentRules";
 import { licenceLapse } from "@/lib/construction";
 import { guideHref } from "@/lib/sellerGuide";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import { itemChoiceLists } from "@/lib/itemChoices";
 
 // 16 px text on phones: iOS Safari zooms the page into any smaller field on focus.
 const inputClass = "w-full text-base sm:text-sm px-3 py-2 min-h-11 rounded-xl border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive";
@@ -218,8 +219,37 @@ function ItemFieldInput({ id, sub, value, set }: { id: string; sub: any; value: 
   return <TextInput id={id} fieldKey={sub.key} label={sub.label} value={String(value ?? "")} onChange={set} placeholder={sub.placeholder} />;
 }
 
+/**
+ * Price per size (owner decision 11 Dec 2026): one price box for each value of
+ * the item's first choice list. Empty boxes use the item's own price.
+ */
+function ChoicePricesField({ id, item, set }: { id: string; item: Record<string, any>; set: (v: Record<string, string>) => void }) {
+  const first = itemChoiceLists(item)[0];
+  const prices: Record<string, string> = item.optionPrices && typeof item.optionPrices === "object" && !Array.isArray(item.optionPrices) ? item.optionPrices : {};
+  if (!first) return null;
+  return (
+    <fieldset id={id} data-testid="choice-prices-field" className="space-y-1.5">
+      <legend className="text-xs font-semibold text-muted-foreground">Price for each {first.label.toLowerCase()} (optional)</legend>
+      <p className="text-xs text-muted-foreground">Leave a box empty to use the item&apos;s price.</p>
+      {first.values.map((v, i) => (
+        <div key={v} className="flex items-center gap-2">
+          <label htmlFor={`${id}-${i}`} className="w-24 shrink-0 truncate text-xs">{v}</label>
+          <input id={`${id}-${i}`} className={inputClass} value={String(prices[v] ?? "")} placeholder={String(item.price || "250 ETB")}
+            onChange={(e) => {
+              // Keep only prices for values still listed, so a removed size leaves no stray price.
+              const next: Record<string, string> = {};
+              for (const val of first.values) { const p = val === v ? e.target.value : prices[val]; if (p) next[val] = p; }
+              set(next);
+            }} />
+        </div>
+      ))}
+    </fieldset>
+  );
+}
+
 function ItemField({ fieldKey, idx, sub, item, update }: { fieldKey: string; idx: number; sub: any; item: Record<string, any>; update: (idx: number, key: string, val: unknown) => void }) {
   const id = `${fieldKey}-${idx}-${sub.key}`;
+  if (sub.type === "choicePrices") return <ChoicePricesField id={id} item={item} set={(v) => update(idx, sub.key, v)} />;
   if (sub.type === "toggle") {
     return (
       <div className="flex min-h-11 items-center justify-between gap-3">
@@ -278,7 +308,8 @@ function RepeaterField({ field, value, onChange }: any) {
             {GROUPS.map((g) => {
               const subs = field.itemFields.filter((f: any) => f.group === g.key);
               if (!subs.length || !groupOn[g.key]) return null;
-              const filled = subs.some((f: any) => item[f.key] !== undefined && item[f.key] !== "" && item[f.key] !== false);
+              const filled = subs.some((f: any) => item[f.key] !== undefined && item[f.key] !== "" && item[f.key] !== false
+                && !(typeof item[f.key] === "object" && item[f.key] !== null && !Object.keys(item[f.key]).length));
               // Open on first show when something is filled; after that the owner opens and closes it
               // (a controlled `open` snapped shut when the last field was cleared).
               const initOpen = (el: HTMLDetailsElement | null) => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.open = filled; } };

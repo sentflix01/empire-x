@@ -26,7 +26,7 @@ import type { CommerceSample } from '@/lib/commerceStarterContent';
 import { ALCOHOL_TAG } from '@/lib/dishTags';
 
 type Dish = { category: string; name: string; desc: string; price: string; tags?: string[] };
-type Line = { name: string; desc: string; price: string; unit?: string; minOrder?: string; repeatable?: boolean; optionsLabel?: string; options?: string };
+type Line = { name: string; desc: string; price: string; unit?: string; minOrder?: string; repeatable?: boolean; optionsLabel?: string; options?: string; optionPrices?: Record<string, string> };
 const D = (category: string, name: string, desc: string, price: string, tags?: string[]): Dish => ({ category, name, desc, price, ...(tags ? { tags } : {}) });
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
 const FAST = 'Fasting (vegan)';
@@ -63,8 +63,8 @@ const MENUS: Record<string, Dish[]> = {
 const PRODUCTS: Record<string, Line[]> = {
   'Butcher Shop': [{ ...L('Beef', 'Cut to order; price per kg', '950 ETB'), unit: 'kg', minOrder: '0.5', optionsLabel: 'Cut', options: 'Steak, Stew pieces, Ribs' }, L('Minced beef (1 kg)', '', '1,000 ETB'), L('Lamb (1 kg)', '', '1,100 ETB')],
   'Fish Market': [{ ...L('Tilapia', 'Price per kg', '520 ETB'), unit: 'kg', optionsLabel: 'Prepared as', options: 'Whole, Cleaned, Fillet' }, L('Nile perch fillet (1 kg)', '', '780 ETB'), L('Fish for gulash (1 kg)', '', '600 ETB')],
-  'Honey & Organic': [{ ...L('White honey', 'Ask for the origin. Price for 500 g; 250 g is 240 ETB and 1 kg is 880 ETB', '450 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg' }, L('Forest honey (500 g)', '', '380 ETB'), L('Teff flour (5 kg)', '', '950 ETB')],
-  'Spice Shop': [{ ...L('Berbere', 'Hot. Price for 500 g; 250 g is 170 ETB and 1 kg is 620 ETB', '320 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg' }, L('Mitmita (250 g)', '', '220 ETB'), L('Shiro powder (1 kg)', '', '280 ETB')],
+  'Honey & Organic': [{ ...L('White honey', 'Ask for the origin', 'From 240 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg', optionPrices: { '250 g': '240 ETB', '500 g': '450 ETB', '1 kg': '880 ETB' } }, L('Forest honey (500 g)', '', '380 ETB'), L('Teff flour (5 kg)', '', '950 ETB')],
+  'Spice Shop': [{ ...L('Berbere', 'Hot', 'From 170 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg', optionPrices: { '250 g': '170 ETB', '500 g': '320 ETB', '1 kg': '620 ETB' } }, L('Mitmita (250 g)', '', '220 ETB'), L('Shiro powder (1 kg)', '', '280 ETB')],
   'Snacks Brand': [L('Kolo (250 g)', 'Roasted barley', '90 ETB'), L('Peanut snack (200 g)', 'Contains nuts', '80 ETB'), L('Snack box (12 packs)', 'For shops', 'Get Quote')],
   'Beverage Distributor': [L('Soft drinks (crate of 24)', 'For shops and hotels', 'Get Quote'), L('Bottled water (pack of 12)', '', 'Get Quote'), L('Juice (case of 12)', '', 'Get Quote')],
   'Coffee Export': [L('Green coffee, washed Yirgacheffe', 'Per 60 kg bag, sample on request', 'Get Quote'), L('Green coffee, natural Sidama', 'Per 60 kg bag', 'Get Quote'), L('Roasted coffee (1 kg)', 'For local buyers', '1,200 ETB')],

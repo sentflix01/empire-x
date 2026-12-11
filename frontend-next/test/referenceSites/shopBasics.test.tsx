@@ -95,3 +95,31 @@ describe('choices in the Studio', () => {
     expect(screen.getAllByTestId('choices-on-product')).toHaveLength(1);
   });
 });
+
+describe('price per size (owner decision 11 Dec 2026)', () => {
+  const paint = { name: 'Interior emulsion', price: 'From 1,100 ETB', optionsLabel: 'Size', options: '4 L, 20 L', optionPrices: { '4 L': '1,100 ETB', '20 L': '4,800 ETB' } };
+
+  it('the card lists the price of each size', () => {
+    render(<SectionRenderer section={{ type: 'items', items: [paint] } as never} sectionIndex={0} profile={biz as never} />);
+    expect(screen.getByTestId('choice-prices').textContent).toBe('4 L: 1,100 ETB · 20 L: 4,800 ETB');
+  });
+
+  it('the order dialog shows the price of the size picked', async () => {
+    render(<PurchaseModal item={sectionItemBuyPayload(paint)!} seller={{ user_id: 'u1' }} showroomId={SITE} onClose={() => {}} />);
+    await screen.findByRole('button', { name: 'Continue' });
+    expect(screen.getByTestId('request-listed').textContent).toContain('Listed: From 1,100 ETB');
+    fireEvent.click(screen.getByRole('radio', { name: '20 L' }));
+    expect(screen.getByTestId('request-listed').textContent).toContain('Listed: 4,800 ETB');
+  });
+
+  it('the Studio offers a price box for each size and keeps only listed sizes', () => {
+    const onChange = vi.fn();
+    render(<BuilderForm activeSections={['items']} onChange={onChange}
+      formData={{ items: [{ ...paint, optionPrices: { '4 L': '1,100 ETB', '50 L': '9,000 ETB' } }] }} />);
+    const field = screen.getByTestId('choice-prices-field');
+    expect(field.textContent).toContain('Price for each size');
+    fireEvent.change(screen.getByLabelText('20 L'), { target: { value: '4,800 ETB' } });
+    const items = onChange.mock.calls.at(-1)![1] ?? onChange.mock.calls.at(-1)![0];
+    expect(JSON.stringify(items)).toContain('"optionPrices":{"4 L":"1,100 ETB","20 L":"4,800 ETB"}');
+  });
+});

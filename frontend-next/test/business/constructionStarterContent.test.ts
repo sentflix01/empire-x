@@ -140,9 +140,10 @@ describe('Construction & Trade starter content', () => {
     ] as const)('%s premium has %s', (type, section) => {
       expect(sample(type, 'premium').activeSections).toContain(section);
     });
-    it('paint comes in colours and sizes; tiles can be tried with a sample', () => {
-      const paint = sample('Paint Shop', 'starter').formData.items as Array<Record<string, string>>;
-      expect(paint[0]).toMatchObject({ optionsLabel: 'Colour', options2Label: 'Size' });
+    it('paint comes in sizes, each with its price, and colours; tiles can be tried with a sample', () => {
+      const paint = sample('Paint Shop', 'starter').formData.items as Array<Record<string, unknown>>;
+      // Size first: the price per size belongs to the first list (owner decision 11 Dec 2026).
+      expect(paint[0]).toMatchObject({ optionsLabel: 'Size', options2Label: 'Colour', optionPrices: { '4 L': '1,100 ETB', '20 L': '4,800 ETB' } });
       expect((sample('Tile & Flooring', 'starter').formData.items as Array<{ name: string }>).some((i) => i.name === 'Tile sample')).toBe(true);
     });
   });

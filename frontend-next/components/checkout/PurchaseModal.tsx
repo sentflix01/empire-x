@@ -22,7 +22,7 @@
  * inside the page column instead of covering the screen.
  */
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
-import type { ChoiceList } from '@/lib/itemChoices';
+import { priceForPicks, type ChoiceList } from '@/lib/itemChoices';
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { createPortal } from "react-dom";
@@ -172,6 +172,8 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const choiceLists = choicesOn && !item.id && !isCart ? item.choices ?? [] : [];
   const [picks, setPicks] = useState<Record<string, string>>({});
   const picksReady = choiceLists.every((l) => !!picks[l.label]);
+  // Price per size (owner decision 11 Dec 2026): the price of the picked size, else the item's price.
+  const listedPrice = priceForPicks(choiceLists, picks) ?? item.listed_price;
 
   const router = useRouter();
   const pathname = usePathname();
@@ -365,7 +367,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
             <>
               <p className="font-medium">{title}</p>
               {isRequest
-                ? <p className="text-sm text-muted-foreground">{item.listed_price ? `Listed: ${item.listed_price}${unit ? ` per ${unit}` : ''} · ` : ''}The seller confirms the price{unit ? ` per ${unit}` : ''} before you pay.</p>
+                ? <p className="text-sm text-muted-foreground" data-testid="request-listed">{listedPrice ? `Listed: ${listedPrice}${unit ? ` per ${unit}` : ''} · ` : ''}The seller confirms the price{unit ? ` per ${unit}` : ''} before you pay.</p>
                 : unitPrice > 0 && <p className="text-sm text-muted-foreground">{unitPrice.toLocaleString()} {currency} each</p>}
             </>
           )}

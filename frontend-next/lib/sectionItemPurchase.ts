@@ -28,6 +28,8 @@ export interface SectionItem extends FarmItem {
   boxCoverage?: string | number;
   /** Up to two choice lists (reference-sites review, Dec 2026). */
   optionsLabel?: string; options?: string; options2Label?: string; options2?: string;
+  /** Price per value of the first choice list (owner decision 11 Dec 2026). */
+  optionPrices?: Record<string, string>;
   /** A photo of the product or service (reference-sites review, Dec 2026). */
   photo?: string;
 }

@@ -1,4 +1,5 @@
 import SafeImage from '@/components/ui/SafeImage';
+import { itemChoiceLists } from '@/lib/itemChoices';
 /**
  * Shared section renderer for business mini-websites and showrooms.
  */
@@ -690,6 +691,15 @@ export default function SectionRenderer({
               <h3 className="text-sm font-semibold">{it.name}</h3>
               {it.desc && <p className="text-xs text-muted-foreground mt-1">{it.desc}</p>}
               {it.price && <p className="biz-text text-sm font-bold mt-2" style={{ ...themeTextStyle(themeColor) }}>{it.price}</p>}
+              {/* Price per size (owner decision 11 Dec 2026): "4 L: 1,100 ETB · 20 L: 4,800 ETB". */}
+              {(() => {
+                const first = itemChoiceLists(it as Record<string, unknown>)[0];
+                return first?.prices ? (
+                  <p data-testid="choice-prices" className="mt-1 text-xs text-muted-foreground">
+                    {first.values.filter((v) => first.prices![v]).map((v) => `${v}: ${first.prices![v]}`).join(" · ")}
+                  </p>
+                ) : null;
+              })()}
               {/* Tiles: how many boxes for an area (Construction & Trade audit F-010). */}
               {Number(it.boxCoverage) > 0 && <TileBoxes m2PerBox={Number(it.boxCoverage)} name={String(it.name ?? '')} />}
               {/* Unit, minimum, season, registration, export lot or "Ask before buying" (Agriculture & Farming audit F-002 to F-006, F-009). */}

@@ -3,7 +3,7 @@
  * exactly as the server checks them (backend/lib/itemChoices.ts).
  */
 import { describe, it, expect } from 'vitest';
-import { itemChoiceLists } from '@/lib/itemChoices';
+import { itemChoiceLists, priceForPicks } from '@/lib/itemChoices';
 import { itemChoiceLists as serverLists } from '../../../backend/lib/itemChoices';
 
 const ITEMS: Array<Record<string, unknown>> = [
@@ -15,6 +15,9 @@ const ITEMS: Array<Record<string, unknown>> = [
   { optionsLabel: '  Fit  ', options: 's, S, m , M', options2Label: '', options2: '' },
   { optionsLabel: 'Length', options: Array.from({ length: 40 }, (_, i) => `${i + 1} m`).join(', ') },
   { name: 'Plain' },
+  { optionsLabel: 'Size', options: '4 L, 20 L', optionPrices: { '4 l': ' 1,100  ETB ', '20 L': '4,800 ETB', '50 L': '9,000 ETB' }, options2Label: 'Colour', options2: 'White', },
+  { options: 'Small, Large', optionPrices: 'not an object' },
+  { options: 'A', options2: 'B', optionPrices: { B: '10 ETB' } },
 ];
 
 describe('item choices', () => {
@@ -29,5 +32,21 @@ describe('item choices', () => {
 
   it('shows one button for values that differ only in case', () => {
     expect(itemChoiceLists(ITEMS[5])).toEqual([{ label: 'Fit', values: ['s', 'm'] }]);
+  });
+});
+
+describe('price per size (owner decision 11 Dec 2026)', () => {
+  it('attaches the prices to the first list only, for values still listed', () => {
+    expect(itemChoiceLists(ITEMS[8])[0]).toEqual({ label: 'Size', values: ['4 L', '20 L'], prices: { '4 L': '1,100 ETB', '20 L': '4,800 ETB' } });
+    expect(itemChoiceLists(ITEMS[8])[1].prices).toBeUndefined();
+    expect(itemChoiceLists(ITEMS[9])[0].prices).toBeUndefined();
+    expect(itemChoiceLists(ITEMS[10]).every((l) => !l.prices)).toBe(true);
+  });
+
+  it('gives the price of the picked size, or nothing when none is set', () => {
+    const lists = itemChoiceLists(ITEMS[8]);
+    expect(priceForPicks(lists, { Size: '20 L', Colour: 'White' })).toBe('4,800 ETB');
+    expect(priceForPicks(lists, {})).toBeNull();
+    expect(priceForPicks(itemChoiceLists(ITEMS[0]), { Size: 'S' })).toBeNull();
   });
 });

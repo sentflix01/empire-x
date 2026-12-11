@@ -174,6 +174,10 @@ Each category review (`project-brain/DECISIONS.md`, "Category template reviews: 
 no-code owner (A) needs and records here what a skilled developer or enterprise (B) would need. Nothing in this section
 is built yet. It reuses the data A already has, through `/api/v1` scopes, so B never gets a second set of rules.
 
+**Price per size (2026-12-11, all categories).** An app that writes website items through the API may set
+`optionPrices` on the first choice list, with the same limits as A. The order request records the price from the saved
+item, so an app cannot set the listed price of an order; a later checkout API would read the same field.
+
 **Sample photos (2026-12-11, all categories).** Template photos are examples only. A site an app creates or updates
 through the API is refused with `409 sample_photos` while any address carries `nb-sample=1`, the same as for A; there
 is no bypass. An app that offers its own photo library must use photos the business has the right to publish.

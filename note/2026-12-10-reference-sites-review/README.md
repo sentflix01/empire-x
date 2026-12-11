@@ -70,5 +70,7 @@ independent reviewers, then fixed category by category.
 Guard: `frontend-next/test/business/sampleChoices.test.ts` fails if any sample choice is placeholder text or a fragment
 of a choice split by a comma.
 
-Open (owner decision): an item has a single price whatever size is chosen. Samples now say which size the price is for;
-a price per choice would change the order dialog, checkout and the server's price check.
+Resolved (owner decision, 11 Dec 2026): an item can now hold a price for each value of its first choice list
+("Price for each choice" in Studio). The order dialog shows the picked size's price and the server records it from the
+published item. Paint, white honey and berbere samples use it. Tests: `backend/test/itemChoices.test.ts`,
+`backend/test/db/referenceSites.db.test.js` ("price per size"), `frontend-next/test/referenceSites/shopBasics.test.tsx`.

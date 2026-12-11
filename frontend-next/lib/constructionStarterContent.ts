@@ -26,7 +26,7 @@ import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
 import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
-type Line = { name: string; desc: string; price: string; boxCoverage?: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
+type Line = { name: string; desc: string; price: string; boxCoverage?: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string; optionPrices?: Record<string, string> };
 const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
 const Q = 'Get Quote';
 
@@ -53,7 +53,7 @@ const LINES: Record<string, Line[]> = {
   'Metal Fabrication': [L('Gates and doors', 'Made to measure', Q), L('Steel structures', 'Roof trusses, mezzanines and stairs', Q), L('Window grills and railings', 'Add the designs you make', 'From 2,800 ETB per m²')],
   'Insulation': [L('Roof insulation', 'Add the materials you use', 'From 450 ETB per m²'), L('Wall insulation', 'For heat and noise', Q), L('Site check', 'We look and send a price', 'Free')],
   'Waterproofing': [L('Roof and terrace waterproofing', 'Priced per m² after a site visit', 'From 650 ETB per m²'), L('Basement and water tank', 'Add the systems you use', Q), L('Leak inspection', 'We find where the water comes in', '1,500 ETB per visit')],
-  'Paint Shop': [{ ...L('Interior emulsion', 'Add the brand. Price for 20 L; the 4 L tin is 1,100 ETB', '4,800 ETB'), optionsLabel: 'Colour', options: 'White, Cream, Light grey', options2Label: 'Size', options2: '4 L, 20 L' }, { ...L('Exterior paint', 'Add the brand. Price for 20 L; the 4 L tin is 1,400 ETB', '6,200 ETB'), optionsLabel: 'Colour', options: 'White, Cream, Terracotta, Light grey', options2Label: 'Size', options2: '4 L, 20 L' }, L('Painting service', 'Our painters; priced per m²', 'From 120 ETB per m²')],
+  'Paint Shop': [{ ...L('Interior emulsion', 'Add the brand', 'From 1,100 ETB'), optionsLabel: 'Size', options: '4 L, 20 L', optionPrices: { '4 L': '1,100 ETB', '20 L': '4,800 ETB' }, options2Label: 'Colour', options2: 'White, Cream, Light grey' }, { ...L('Exterior paint', 'Add the brand', 'From 1,400 ETB'), optionsLabel: 'Size', options: '4 L, 20 L', optionPrices: { '4 L': '1,400 ETB', '20 L': '6,200 ETB' }, options2Label: 'Colour', options2: 'White, Cream, Terracotta, Light grey' }, L('Painting service', 'Our painters; priced per m²', 'From 120 ETB per m²')],
   'Landscaping': [L('Garden design and planting', 'Add the plants you supply', Q), L('Lawn and garden care', 'Monthly visits', 'From 2,500 ETB per month'), L('Paving and walkways', 'Priced per m²', 'From 900 ETB per m²')],
   // Energy, Equipment & Safety
   'Solar Energy': [L('Home solar system', 'Panels, battery and inverter; sized after a site visit', Q), L('Solar water pump', 'For farms and compounds', Q), L('Solar water heater', 'Add the sizes you fit', Q)],

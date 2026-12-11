@@ -761,6 +761,11 @@ Builder A; `backend/lib/itemChoices.ts`, `backend/routes/directOrders.ts`. Flag 
   is named "<label> 2" ("Size" and "Size 2"), so both picks are kept. When two published items share a name, the
   request is checked against the one the buyer saw: with `choices`, the one whose lists accept them; without, the
   one that has no lists. A website item linked to a catalogue product is bought with the product's own options.
+- **Price per size (owner decision 2026-12-11):** an item may also hold `optionPrices: { "<first-list value>": "<price>" }`
+  (for example `{ "4 L": "1,100 ETB", "20 L": "4,800 ETB" }`, up to 60 characters each). Only the first list takes
+  prices; keys match its values ignoring case, and keys it does not list are dropped. The stored `listed_price_text`
+  is the price for the picked value, read from the published item (a `listed_price` the client sends is ignored);
+  a value with no price falls back to the item's own `price`. Nothing is charged: the seller still confirms the price.
 
 ### Farm units, repeat orders, export lots, animals and farm visits (Agriculture audit 2026-12-10)
 Builder A; `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, migrate103 (`orders.amount NUMERIC(12,2)`,

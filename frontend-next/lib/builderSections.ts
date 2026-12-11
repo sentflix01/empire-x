@@ -17,7 +17,8 @@ export interface RepeaterItemField {
   key: string;
   label: string;
   /** "product": pick one of the owner's catalogue products; Buy Now then sells it. "image": Add photo. "tags": tick labels from `options`. */
-  type: "text" | "textarea" | "product" | "image" | "tags" | "select" | "toggle" | "date";
+  /** "choicePrices": a price box for each value of the item's first choice list (price per size). */
+  type: "text" | "textarea" | "product" | "image" | "tags" | "select" | "toggle" | "date" | "choicePrices";
   options?: readonly string[];
   placeholder?: string;
   /**
@@ -100,6 +101,8 @@ export const SECTION_TYPES: SectionType[] = [
           // Reference-sites review (Dec 2026): sizes and colours the buyer picks.
           { key: "optionsLabel", label: "Choice name (optional)", type: "text", placeholder: "Size", group: "choices" },
           { key: "options", label: "Choices, separated by commas", type: "text", placeholder: "S, M, L, XL", group: "choices" },
+          // Owner decision 11 Dec 2026: a price for each size (4 L and 20 L paint, 250 g and 1 kg honey).
+          { key: "optionPrices", label: "Price for each choice (optional)", type: "choicePrices", group: "choices" },
           { key: "options2Label", label: "Second choice name (optional)", type: "text", placeholder: "Colour", group: "choices" },
           { key: "options2", label: "Second choices, separated by commas", type: "text", placeholder: "Black, Navy, White", group: "choices" },
           // Construction & Trade audit F-010: tiles and flooring sold by the box.
