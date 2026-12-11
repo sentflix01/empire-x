@@ -469,3 +469,95 @@ P['Medical Tourism'] = dict(hero='hospital-corridor#29', about='hospital-room#0'
 P['Public Health'] = dict(hero='blood-donation#9', about='stethoscope#9',
   gallery=['first-aid-kit#3','stethoscope#1','medical-clinic#11'],
   items={'Screening day':'stethoscope#4','Health worker training':'first-aid-kit#9'})
+# --- Professional Services ---
+P['Law Firm'] = dict(hero='law-office#3', about='law-office#9',
+  gallery=['law-office#6','law-office#14','law-office#11'],
+  items={'Contract review':'law-office#2','Court representation':'law-office#8','First consultation':'law-office#16'})
+P['Accounting & Tax'] = dict(hero='calculator-documents#24', about='calculator-documents#6',
+  gallery=['calculator-documents#3','calculator-documents#20','calculator-documents#27'],
+  items={'Annual audit':'calculator-documents#16','Monthly bookkeeping':'calculator-documents#14','Tax filing':'calculator-documents#4'})
+P['Marketing Agency'] = dict(hero='marketing-strategy#10', about='marketing-strategy#4',
+  gallery=['marketing-strategy#3','marketing-strategy#18','marketing-strategy#21'],
+  items={'Campaign':'marketing-strategy#8','Photo and video shoot':'camera-lens#14','Social media management':'marketing-strategy#14'})
+P['Printing & Design'] = dict(hero='printing-press#24', about='business-cards#2',
+  gallery=['business-cards#11','printing-press#1','color-swatches#2'],
+  items={'Business cards':'business-cards#17'})
+P['HR & Recruitment'] = dict(hero='law-office#11', about='signing-contract#2',
+  gallery=['filing-cabinet#29','marketing-strategy#4','law-office#29'],
+  items={'HR policies':'law-office#17','Payroll':'calculator-documents#29','Recruitment':'signing-contract#28'})
+P['IT Support'] = dict(hero='server-room#5', about='server-room#11',
+  gallery=['server-room#2','server-room#21','server-room#25'],
+  items={'Network setup':'server-room#10','Office support plan':'server-room#17'})
+P['Architecture Firm'] = dict(hero='architecture-model#1', about='architecture-model#4',
+  gallery=['architecture-model#7','architecture-model#20','architecture-model#24'],
+  items={'Building design':'architecture-model#22','Design consultation':'engineering-blueprint#19','Interior design':'apartment-interior#11'})
+P['Engineering'] = dict(hero='engineering-blueprint#4', about='engineering-blueprint#7',
+  gallery=['engineering-blueprint#0','engineering-blueprint#22','engineering-blueprint#10'],
+  items={'Building assessment':'engineering-blueprint#27','Structural design':'engineering-blueprint#16'})
+P['Business Registration'] = dict(hero='signing-contract#9', about='calculator-documents#1',
+  gallery=['signing-contract#26','filing-cabinet#2','rubber-stamp-documents#5'],
+  items={'Private company (PLC) registration':'signing-contract#7','Sole trader registration':'signing-contract#0',
+         'Licence renewal':'rubber-stamp-documents#7','Company amendments':'signing-contract#23'})
+P['IP Lawyer'] = dict(hero='law-office#1', about='law-office#10',
+  gallery=['law-office#6','graphic-design#13','law-office#14'],
+  items={'Trademark registration':'rubber-stamp-documents#9','Trademark search':'financial-planning#15'})
+P['Patent Agent'] = dict(hero='engineering-blueprint#13', about='engineering-blueprint#10',
+  gallery=['engineering-blueprint#21','engineering-blueprint#1','engineering-blueprint#9'],
+  items={'Patent application':'signing-contract#24','Patentability check':'engineering-blueprint#14','Utility model filing':'engineering-blueprint#3'})
+P['Immigration'] = dict(hero='passport#3', about='passport#20',
+  gallery=['passport#0','passport#9','signing-contract#11'],
+  items={'Document translation':'dictionary#10','Residence permit advice':'signing-contract#15','Work permit application':'signing-contract#22'})
+P['Notary Public'] = dict(hero='signing-contract#16', about='rubber-stamp-documents#6',
+  gallery=['signing-contract#10','signing-contract#3','rubber-stamp-documents#1'],
+  items={'Certified copies':'rubber-stamp-documents#8','Power of attorney':'signing-contract#17','Signature witnessing':'signing-contract#14'})
+P['Financial Advisor'] = dict(hero='financial-planning#1', about='financial-planning#12',
+  gallery=['financial-planning#8','financial-planning#21','financial-planning#24'],
+  items={'Business plan and loan file':'financial-planning#4','Planning session':'financial-planning#13','Savings plan review':'financial-planning#16'})
+P['Insurance'] = dict(hero='house-exterior#21', about='signing-contract#1',
+  gallery=['car-keys#6','house-exterior#18','financial-planning#22'],
+  items={'Motor insurance':'car-keys#2','Property insurance':'house-exterior#10','Health insurance for staff':'stethoscope#1'})
+P['Real Estate Appraisal'] = dict(hero='house-exterior#5', about='calculator-documents#9',
+  gallery=['house-exterior#2','house-exterior#11','engineering-blueprint#18'],
+  items={'Property valuation':'house-exterior#13','Rental value report':'apartment-interior#12'})
+P['Quantity Surveyor'] = dict(hero='engineering-blueprint#24', about='calculator-documents#18',
+  gallery=['engineering-blueprint#6','engineering-blueprint#18','calculator-documents#0'],
+  items={'Bill of quantities':'calculator-documents#15','Cost estimate':'calculator-documents#21','Payment certificate review':'calculator-documents#25'})
+P['Environmental'] = dict(hero='recycling#4', about='recycling#9',
+  gallery=['recycling#23','recycling#16','recycling#12'],
+  items={'Environmental audit':'recycling#17','Environmental impact assessment':'recycling#14','Waste plan':'recycling#19'})
+P['Translation'] = dict(hero='dictionary#1', about='dictionary#12',
+  gallery=['dictionary#2','dictionary#25','dictionary#6'],
+  items={'Certified translation':'dictionary#10','Document translation':'dictionary#4','Interpreting':'call-center-headset#1'})
+P['Virtual Assistant'] = dict(hero='financial-planning#27', about='marketing-strategy#17',
+  gallery=['marketing-strategy#23','financial-planning#15','office-supplies#4'],
+  items={'Data clean-up':'marketing-strategy#19','Email and calendar':'financial-planning#11','Monthly assistant':'marketing-strategy#22'})
+P['Call Center'] = dict(hero='call-center-headset#7', about='call-center-headset#1',
+  gallery=['server-room#15','marketing-strategy#24','office-supplies#9'],
+  items={'Customer service line':'call-center-headset#8'})
+P['Mailing Service'] = dict(hero='mailbox#22', about='mailbox#25',
+  gallery=['mailbox#3','mailbox#27','mailbox#7'],
+  items={'Bulk mailing':'mailbox#12','Business address':'mailbox#21','Mail handling':'mailbox#11'})
+P['Event Management'] = dict(hero='conference-event#5', about='conference-event#16',
+  gallery=['conference-event#14','conference-event#24','conference-event#8'],
+  items={'Corporate event':'conference-event#4','Day coordination':'wedding-decoration#11','Party planning':'wedding-decoration#23'})
+P['Wedding Planner'] = dict(hero='wedding-decoration#3', about='wedding-decoration#6',
+  gallery=['wedding-decoration#15','wedding-decoration#21','wedding-decoration#29'],
+  items={'Day coordination':'wedding-decoration#4','Decoration':'wedding-decoration#2','Full wedding planning':'wedding-decoration#12'})
+P['Funeral Services'] = dict(hero='funeral-flowers#17', about='funeral-flowers#0',
+  gallery=['funeral-flowers#1','funeral-flowers#9','funeral-flowers#16'],
+  items={'Funeral arrangements':'funeral-flowers#4','Transport':'funeral-flowers#8'})
+P['Security Consulting'] = dict(hero='cctv-camera#17', about='cctv-camera#2',
+  gallery=['cctv-camera#11','cctv-camera#5','cctv-camera#24'],
+  items={'CCTV planning':'cctv-camera#21','Security assessment':'cctv-camera#14'})
+P['Graphic Design'] = dict(hero='graphic-design#7', about='graphic-design#1',
+  gallery=['graphic-design#13','graphic-design#28','graphic-design#8'],
+  items={'Logo':'graphic-design#2','Social media templates':'graphic-design#21'})
+P['Web Development'] = dict(hero='web-developer-code#6', about='web-developer-code#24',
+  gallery=['web-developer-code#0','web-developer-code#12','web-developer-code#20'],
+  items={'Business website':'web-developer-code#8','Online shop':'web-developer-code#5','Website care':'web-developer-code#3'})
+P['Data Entry'] = dict(hero='filing-cabinet#9', about='filing-cabinet#2',
+  gallery=['filing-cabinet#4','filing-cabinet#16','filing-cabinet#1'],
+  items={'Data entry':'marketing-strategy#24','Form processing':'signing-contract#6','Scanning and indexing':'filing-cabinet#14'})
+P['Voice Over'] = dict(hero='microphone-studio#28', about='microphone-studio#6',
+  gallery=['microphone-studio#8','microphone-studio#25','microphone-studio#19'],
+  items={'Phone menu recording':'microphone-studio#2','Radio advert':'microphone-studio#24','Video narration':'microphone-studio#1'})
