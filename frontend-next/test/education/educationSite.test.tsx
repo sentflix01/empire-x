@@ -148,8 +148,11 @@ describe('Apply for a place (F-004)', () => {
     fireEvent.change(within(form).getByLabelText('Email'), { target: { value: 'hanna@example.test' } });
     expect(within(form).getByLabelText('Start')).toHaveValue('September 2027');
     expect(send).toBeDisabled();
+    // The 300-type build run: say why the button is grey (here, only the consent box is left).
+    expect(within(form).getByTestId('form-missing')).toHaveTextContent(/^To send, add .*consent[^,]*\.$/);
     fireEvent.click(within(form).getByRole('checkbox'));
     expect(send).toBeEnabled();
+    expect(within(form).getByTestId('form-missing')).toBeEmptyDOMElement();
     fireEvent.click(send);
     expect(await screen.findByText('Application sent')).toBeInTheDocument();
     expect(http.post).toHaveBeenCalledWith('/api/direct-orders/school-application', expect.objectContaining({
@@ -160,6 +163,7 @@ describe('Apply for a place (F-004)', () => {
   it('never sends from the Studio preview', () => {
     render(<SchoolApplicationSection showroomId="s1" programs={[]} terms={[]} themeColor="#be185d" sectionIndex={3} preview />);
     expect(screen.getByRole('button', { name: 'Send application (works once published)' })).toBeDisabled();
+    expect(screen.getByTestId('form-missing')).toBeEmptyDOMElement();
   });
 });
 

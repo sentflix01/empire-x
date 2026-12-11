@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 
 /** Kinds of event a venue request names; the server accepts the same list. */
 export const EVENT_TYPES = ['Wedding', 'Engagement', 'Birthday', 'Meeting or conference', 'Holiday party', 'Other'] as const;
@@ -38,6 +39,11 @@ export default function CateringSection({ kind = 'catering', showroomId, title, 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
   const ok = !!form.date && Number(form.guests) >= 1 && (event ? !!form.eventType : !!form.details.trim()) && !!form.name.trim()
     && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
+  const gaps = missing([
+    [!form.date, 'the date'], [!(Number(form.guests) >= 1), 'the number of guests'],
+    [event ? !form.eventType : !form.details.trim(), event ? 'the kind of event' : 'what you would like'],
+    [!form.name.trim(), 'your name'], [!/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()), 'a phone number'], [!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()), 'an email address'],
+  ]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,6 +92,7 @@ export default function CateringSection({ kind = 'catering', showroomId, title, 
           <div><Label htmlFor={`cater-phone-${sectionIndex}`}>Phone</Label><Input id={`cater-phone-${sectionIndex}`} type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} maxLength={20} className="mt-1 h-11" /></div>
           <div className="sm:col-span-2"><Label htmlFor={`cater-email-${sectionIndex}`}>Email</Label><Input id={`cater-email-${sectionIndex}`} type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} className="mt-1 h-11" /></div>
           {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
+          <MissingHint items={(ok || preview) ? [] : gaps} className="sm:col-span-2" />
           <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={{ backgroundColor: themeColor }}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send request (works once published)' : 'Send request'}
           </Button>

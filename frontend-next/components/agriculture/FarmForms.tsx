@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { EXPORT_UNITS, INCOTERMS, addisDay, exportAmountOk } from '@/lib/agriculture';
 
 const phoneOk = (v: string) => /^\+?[0-9\s-]{7,20}$/.test(v.trim());
@@ -56,6 +57,7 @@ export function FarmEnquiryForm({ endpoint, field, name, kind, showroomId, previ
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
   const dateOk = kind !== 'viewing' || (form.date >= addisDay(0) && form.date <= addisDay(60));
   const ok = !!form.name.trim() && phoneOk(form.phone) && emailOk(form.email) && dateOk && (kind === 'viewing' || !!form.message.trim());
+  const gaps = missing([[!form.name.trim(), 'your name'], [!phoneOk(form.phone), 'a phone number'], [!emailOk(form.email), 'an email address'], [!dateOk, 'a date'], [kind !== 'viewing' && !form.message.trim(), 'your question']]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +93,7 @@ export function FarmEnquiryForm({ endpoint, field, name, kind, showroomId, previ
           className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <MissingHint items={(ok || preview) ? [] : gaps} />
       <Button type="submit" className="w-full rounded-full" disabled={!ok || busy || preview}>
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send (works once published)' : kind === 'viewing' ? 'Ask for a viewing' : 'Send question'}
       </Button>
@@ -112,6 +115,7 @@ export function LotRequestForm({ lot, kind, showroomId, preview = false }: { lot
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
   const amount = Number(form.amount);
   const ok = !!form.name.trim() && phoneOk(form.phone) && emailOk(form.email) && exportAmountOk(form.amount) && !!form.country.trim();
+  const gaps = missing([[!form.name.trim(), 'your name'], [!phoneOk(form.phone), 'a phone number'], [!emailOk(form.email), 'an email address'], [!exportAmountOk(form.amount), 'an amount'], [!form.country.trim(), 'the destination country']]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,6 +173,7 @@ export function LotRequestForm({ lot, kind, showroomId, preview = false }: { lot
           className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <MissingHint items={(ok || preview) ? [] : gaps} />
       <Button type="submit" className="w-full rounded-full" disabled={!ok || busy || preview}>
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send (works once published)' : kind === 'sample' ? 'Request a sample' : 'Ask for an offer'}
       </Button>

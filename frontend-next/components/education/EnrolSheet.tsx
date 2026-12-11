@@ -18,6 +18,7 @@ import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { enrol, type SchoolClass } from '@/lib/api/classes';
 import { classPrice, learnerBody, learnerReady } from '@/lib/education';
 import { formatDay } from '@/lib/roomDates';
@@ -66,6 +67,7 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
   const price = cls ? classPrice(cls) : target.kind === 'row' ? (target.price?.trim() || 'Free') : '';
   const contactValid = !!contact.name.trim() && PHONE_RE.test(contact.phone.trim()) && EMAIL_RE.test(contact.email.trim());
   const canSend = contactValid && learnerReady(learner, !!cls?.for_children) && !sending;
+  const gaps = missing([[!learnerReady(learner, !!cls?.for_children), "the learner's details"], [!contact.name.trim(), 'your name'], [!PHONE_RE.test(contact.phone.trim()), 'a phone number'], [!EMAIL_RE.test(contact.email.trim()), 'an email address']]);
 
   const send = async () => {
     setSending(true); setError('');
@@ -131,6 +133,7 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
                 onChange={(e) => setContact({ ...contact, notes: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
             </fieldset>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            <MissingHint items={(canSend || sending) ? [] : gaps} />
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
               {sending ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /><span className="sr-only">Sending</span></> : full ? 'Join the waiting list' : free ? 'Sign up' : 'Send enrolment'}
             </Button>

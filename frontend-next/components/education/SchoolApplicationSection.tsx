@@ -19,6 +19,7 @@ import { applyForPlace } from '@/lib/api/classes';
 import { GUARDIAN_CONSENT } from '@/lib/education';
 import { fillForWhiteText } from '@/lib/contrast';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 
 interface Props { showroomId: string | null; title?: string; description?: string; programs: string[]; terms: string[]; themeColor: string; preview?: boolean; sectionIndex: number }
 
@@ -39,6 +40,12 @@ export default function SchoolApplicationSection({ showroomId, title, descriptio
   const oldest = addis(-19 * 365);
   const ok = !!form.program.trim() && !!form.term.trim() && !!form.child.trim() && !!form.birth && form.birth < addis(0) && form.birth > oldest
     && !!form.name.trim() && PHONE_RE.test(form.phone.trim()) && EMAIL_RE.test(form.email.trim()) && form.consent;
+  const gaps = missing([
+    [!form.program.trim(), 'the program'], [!form.term.trim(), 'when the child starts'], [!form.child.trim(), "the child's first name"],
+    [!(form.birth && form.birth < addis(0) && form.birth > oldest), "the child's date of birth"],
+    [!form.name.trim(), 'your name'], [!PHONE_RE.test(form.phone.trim()), 'a phone number'], [!EMAIL_RE.test(form.email.trim()), 'an email address'],
+    [!form.consent, 'a tick in the consent box'],
+  ]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,6 +104,7 @@ export default function SchoolApplicationSection({ showroomId, title, descriptio
           </label>
           <p className="text-xs text-muted-foreground sm:col-span-2">No account needed. We email you a private link to your application.</p>
           {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
+          <MissingHint items={(ok || preview) ? [] : gaps} className="sm:col-span-2" />
           <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
             {busy ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /><span className="sr-only">Sending</span></> : preview ? 'Send application (works once published)' : 'Send application'}
           </Button>

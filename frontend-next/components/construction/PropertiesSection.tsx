@@ -18,6 +18,7 @@ import client from '@/lib/api/client';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { fillForWhiteText, themeTextStyle } from '@/lib/contrast';
 import ProSheet from '@/components/professional/ProSheet';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 
 export interface PropertyUnit {
   name?: string; photo?: string; unit_type?: string; size?: string; bedrooms?: string; floor?: string;
@@ -43,6 +44,7 @@ export function UnitEnquiryForm({ showroomId, unit, kind, preview = false }: { s
   const contactOk = !!form.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const dateOk = kind !== 'visit' || (form.date >= day(0) && form.date <= day(60));
   const ok = contactOk && dateOk && (kind === 'visit' || !!form.message.trim());
+  const gaps = missing([[!form.name.trim(), 'your name'], [!/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()), 'a phone number'], [!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()), 'an email address'], [!dateOk, 'a date in the next 60 days'], [kind !== 'visit' && !form.message.trim(), 'your message']]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,6 +90,7 @@ export function UnitEnquiryForm({ showroomId, unit, kind, preview = false }: { s
           className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <MissingHint items={(ok || preview) ? [] : gaps} />
       <Button type="submit" className="w-full rounded-full" disabled={!ok || busy || preview}>
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send (works once published)' : kind === 'visit' ? 'Ask for a site visit' : 'Send question'}
       </Button>

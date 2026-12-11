@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { buyGift, listGiftOffers, type GiftOffer } from '@/lib/api/gifts';
 
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -97,6 +98,7 @@ function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }
   }, [onClose]);
 
   const ok = !!form.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
+  const gaps = missing([[!form.name.trim(), 'your name'], [!/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()), 'a phone number'], [!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()), 'an email address']]);
   const submit = async () => {
     setBusy(true); setError('');
     try {
@@ -136,6 +138,7 @@ function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }
               <div><Label htmlFor="gift-for">{t('gifts.for', 'For (optional)')}</Label><Input id="gift-for" value={form.recipient} onChange={(e) => setForm({ ...form, recipient: e.target.value })} maxLength={80} className="mt-1 h-11" /></div>
             </div>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            <MissingHint items={ok ? [] : gaps} />
             <Button className="w-full rounded-full" onClick={submit} disabled={!ok || busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('gifts.order', 'Order and pay the business')}</Button>
           </>
         )}

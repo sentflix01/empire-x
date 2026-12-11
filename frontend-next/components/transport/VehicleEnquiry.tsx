@@ -16,6 +16,7 @@ import client from '@/lib/api/client';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { fillForWhiteText } from '@/lib/contrast';
 import ProSheet from '@/components/professional/ProSheet';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 
 export type EnquiryKind = 'question' | 'viewing';
 
@@ -30,6 +31,7 @@ export function VehicleEnquiryForm({ showroomId, vehicle, kind, preview = false 
   const contactOk = !!form.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   const dateOk = kind !== 'viewing' || (form.date >= day(0) && form.date <= day(60));
   const ok = contactOk && dateOk && (kind === 'viewing' || !!form.message.trim());
+  const gaps = missing([[!form.name.trim(), 'your name'], [!/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()), 'a phone number'], [!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()), 'an email address'], [!dateOk, 'a date in the next 60 days'], [kind !== 'viewing' && !form.message.trim(), 'your message']]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,6 +77,7 @@ export function VehicleEnquiryForm({ showroomId, vehicle, kind, preview = false 
           className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <MissingHint items={(ok || preview) ? [] : gaps} />
       <Button type="submit" className="w-full rounded-full" disabled={!ok || busy || preview}>
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send (works once published)' : kind === 'viewing' ? 'Ask for a viewing' : 'Send question'}
       </Button>

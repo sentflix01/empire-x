@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { fetchAvailability, requestBooking, type RoomType } from '@/lib/api/rooms';
 import { addDays, formatDay, nightsBetween, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
@@ -123,6 +124,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
 
   const contactValid = !!contact.name.trim() && PHONE_RE.test(contact.phone.trim()) && EMAIL_RE.test(contact.email.trim());
   const canSend = !datesError && !shortNights.length && !checking && guests >= 1 && guests <= maxGuests && contactValid && (!needsLicence || licence) && (!deliver || !!siteLocation.trim()) && !sending;
+  const gaps = missing([[guests < 1 || guests > maxGuests, 'a number of guests that fits'], [!contact.name.trim(), 'your name'], [!PHONE_RE.test(contact.phone.trim()), 'a phone number'], [!EMAIL_RE.test(contact.email.trim()), 'an email address'], [needsLicence && !licence, 'the licence confirmation'], [deliver && !siteLocation.trim(), 'the site location']]);
 
   const send = async () => {
     setSending(true);
@@ -270,6 +272,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
             </fieldset>
 
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            <MissingHint items={(canSend || sending) ? [] : gaps} />
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
               {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : t('rooms.sendRequest', 'Send booking request')}
             </Button>

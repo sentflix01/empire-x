@@ -13,6 +13,7 @@ import { Check, Loader2, Map as MapIcon, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { requestTourBooking, type Tour } from '@/lib/api/tours';
 import { formatDay } from '@/lib/roomDates';
 
@@ -55,6 +56,7 @@ export default function TourBookingSheet({ tour, policy, businessName, buyer, on
   const money = (n: number) => `${n.toLocaleString()} ${tour.currency}`;
   const contactValid = !!contact.name.trim() && PHONE_RE.test(contact.phone.trim()) && EMAIL_RE.test(contact.email.trim());
   const canSend = !!departure && people >= 1 && people <= max && contactValid && !sending;
+  const gaps = missing([[!departure, 'a departure date'], [!!departure && (people < 1 || people > max), 'a number of people that fits the seats left'], [!contact.name.trim(), 'your name'], [!PHONE_RE.test(contact.phone.trim()), 'a phone number'], [!EMAIL_RE.test(contact.email.trim()), 'an email address']]);
 
   const send = async () => {
     setSending(true); setError('');
@@ -134,6 +136,7 @@ export default function TourBookingSheet({ tour, policy, businessName, buyer, on
                 onChange={(e) => setContact({ ...contact, notes: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
             </fieldset>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            <MissingHint items={(canSend || sending) ? [] : gaps} />
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
               {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Send booking request'}
             </Button>

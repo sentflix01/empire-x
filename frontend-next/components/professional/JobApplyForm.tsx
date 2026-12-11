@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
+import MissingHint, { missing } from '@/components/ui/MissingHint';
 
 export default function JobApplyForm({ showroomId, jobTitle, preview = false }: { showroomId: string | null; jobTitle: string; preview?: boolean }) {
   const [form, setForm] = useState({ name: '', phone: '', email: '', note: '', link: '' });
@@ -22,6 +23,7 @@ export default function JobApplyForm({ showroomId, jobTitle, preview = false }: 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
   const linkOk = !form.link.trim() || /^https:\/\/[^\s]+\.[^\s]{2,}/i.test(form.link.trim());
   const ok = !!form.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) && linkOk;
+  const gaps = missing([[!form.name.trim(), 'your name'], [!/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()), 'a phone number'], [!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()), 'an email address'], [!linkOk, 'a link that starts with https://']]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +67,7 @@ export default function JobApplyForm({ showroomId, jobTitle, preview = false }: 
         <p id="apply-link-hint" className={`mt-1 text-xs ${linkOk ? 'text-muted-foreground' : 'text-destructive'}`}>{linkOk ? 'No CV upload: share a link if you have one.' : 'Use a link that starts with https://'}</p>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <MissingHint items={(ok || preview) ? [] : gaps} />
       <Button type="submit" className="w-full rounded-full" disabled={!ok || busy || preview}>
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Apply (works once published)' : 'Send application'}
       </Button>
