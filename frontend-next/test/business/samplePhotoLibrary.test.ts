@@ -13,7 +13,7 @@ import { findSamplePhotos, isSamplePhoto, samplePhotoCredit, samplePhotoId } fro
 import { serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 
 /** Categories whose 30 types all have their photos (grows as categories are done). */
-const COVERED = ['Food & Beverage', 'Hospitality & Tourism', 'Beauty & Personal Care', 'Business & Commerce', 'Health & Medical', 'Professional Services', 'Education'];
+const COVERED = ['Food & Beverage', 'Hospitality & Tourism', 'Beauty & Personal Care', 'Business & Commerce', 'Health & Medical', 'Professional Services', 'Education', 'Transport & Logistics'];
 
 const TYPES = BUSINESS_TAXONOMY.flatMap((c) => c.subcategories.flatMap((s) => s.types.map((t) => ({ category: c.name, type: t }))));
 

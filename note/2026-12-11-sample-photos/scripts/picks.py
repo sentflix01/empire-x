@@ -652,3 +652,94 @@ P['Photography Class'] = dict(hero='camera-lens#15', about='camera-lens#24',
 P['Culinary School'] = dict(hero='cooking-class#13', about='cooking-class#6',
   gallery=['cooking-class#2','cooking-class#3','cooking-class#18'],
   items={'Pastry and baking':'cooking-class#27','Professional cooking course':'cooking-class#25'})
+# --- Transport & Logistics ---
+P['Courier Service'] = dict(hero='courier-delivery#3', about='courier-delivery#21',
+  gallery=['courier-delivery#14','courier-delivery#18','courier-delivery#24'],
+  items={'Business pick-ups':'courier-delivery#12','City delivery':'courier-delivery#7','Delivery to other cities':'courier-delivery#1'})
+P['Car Rental'] = dict(hero='car-rental#20', about='car-rental#22',
+  gallery=['car-rental#4','car-rental#26','car-rental#17'],
+  items={'Car for a week':'car-rental#13','SUV with driver':'car-rental#11','Small car (self-drive)':'car-rental#21'})
+P['Travel Agency'] = dict(hero='airport-arrivals#12', about='passport#0',
+  gallery=['airplane-cabin#17','suitcase#3','airport-arrivals#7'],
+  items={'Flight tickets':'airplane-cabin#8','Holiday packages':'suitcase#0','Visa document help':'passport#3'})
+P['Moving Service'] = dict(hero='moving-boxes#18', about='moving-boxes#19',
+  gallery=['moving-boxes#2','moving-boxes#13','moving-boxes#10'],
+  items={'Home move in the city':'moving-boxes#0','Office move':'moving-boxes#29','Packing materials':'moving-boxes#9'})
+P['Taxi Service'] = dict(hero='taxi#0', about='taxi#9',
+  gallery=['taxi#15','taxi#5','taxi#20'],
+  items={'Airport pick-up':'airport-arrivals#20','Car with driver by the hour':'taxi#11','Ride in the city':'taxi#16'})
+P['Bajaj Service'] = dict(hero='tuk-tuk#21', about='tuk-tuk#16',
+  gallery=['tuk-tuk#3','tuk-tuk#14','tuk-tuk#4'],
+  items={'Market run':'tuk-tuk#23','Short trip':'tuk-tuk#20','Small parcel delivery':'courier-delivery#0'})
+P['Vehicle Import'] = dict(hero='car-rental#14', about='tow-truck#15',
+  gallery=['shipping-containers-port#18','tow-truck#2','shipping-containers-port#1'],
+  items={'Customs and registration help':'signing-contract#10','Pre-purchase inspection':'auto-parts#10'})
+P['Auto Body Repair'] = dict(hero='car-body-repair#0', about='car-body-repair#25',
+  gallery=['car-body-repair#14','car-body-repair#9','car-body-repair#24'],
+  items={'Accident repair estimate':'car-body-repair#13','Dent and scratch repair':'car-body-repair#10','Full respray':'car-body-repair#2'})
+P['Tire Shop'] = dict(hero='tires#28', about='tires#9',
+  gallery=['tires#4','tires#13','tires#23'],
+  items={'Car tyre 175/70 R13':'tires#0','Car tyre 185/65 R14':'tires#6','Car tyre 195/65 R15':'tires#15','Fitting':'tires#1'})
+P['Car Wash'] = dict(hero='car-wash#10', about='car-wash#0',
+  gallery=['car-wash#22','car-wash#23','car-wash#14'],
+  items={'Engine wash':'car-battery#10','Full wash (inside and out)':'car-wash#12','Outside wash':'car-wash#7'})
+P['License Assistance'] = dict(hero='windshield#6', about='signing-contract#6',
+  gallery=['driving-lesson#5','driving-lesson#29','car-keys#20'],
+  items={'Driver document check':'signing-contract#11','Licence class upgrade advice':'driving-lesson#28','Licence renewal help':'rubber-stamp-documents#5'})
+P['Roadside Help'] = dict(hero='tow-truck#16', about='tow-truck#9',
+  gallery=['tow-truck#1','tow-truck#28','tow-truck#11'],
+  items={'Battery jump start':'car-battery#1','Flat tyre change':'tires#16','Towing':'tow-truck#10'})
+P['Vehicle Tracking'] = dict(hero='gps-map#9', about='gps-map#2',
+  gallery=['gps-map#3','gps-map#21','gps-map#26'],
+  items={'Fleet setup':'car-rental#22','GPS tracker with installation':'gps-map#12','Monthly tracking service':'gps-map#25'})
+P['Boat Transport'] = dict(hero='ferry-boat#2', about='ferry-boat#23',
+  gallery=['ferry-boat#0','ferry-boat#12','ferry-boat#24'],
+  items={'Boat hire for groups':'boat-on-lake#21','Goods by boat':'ferry-boat#17','Passenger crossing':'ferry-boat#21'})
+P['Air Cargo'] = dict(hero='cargo-plane#29', about='cargo-plane#19',
+  gallery=['cargo-plane#1','cargo-plane#13','cargo-plane#25'],
+  items={'Air freight':'cargo-plane#10','Customs papers':'signing-contract#9','Small packages by air':'parcel#6'})
+P['Bicycle Shop'] = dict(hero='bicycle-shop#2', about='bicycle-shop#18',
+  gallery=['bicycle-shop#14','bicycle-shop#22','bicycle-shop#0'],
+  items={'City bicycle':'bicycle-shop#25','Bicycle service':'bicycle-shop#9'})
+P['Truck Stop'] = dict(hero='truck-parking#14', about='truck-parking#8',
+  gallery=['truck-parking#11','truck-parking#3','truck-parking#2'],
+  items={'Benzine':'gas-station#13','Diesel':'gas-station#8','Parking for trucks':'truck-parking#1'})
+P['Fuel Transport'] = dict(hero='fuel-tanker-truck#3', about='fuel-tanker-truck#1',
+  gallery=['fuel-tanker-truck#17','fuel-tanker-truck#23','fuel-tanker-truck#25'],
+  items={'Fuel delivery by tanker':'fuel-tanker-truck#7','Regular supply contract':'fuel-tanker-truck#24','Tanker hire':'fuel-tanker-truck#28'})
+P['Livestock Transport'] = dict(hero='cattle-truck#9', about='cattle-truck#0',
+  gallery=['cattle-truck#15','cattle-truck#18','cattle-truck#8'],
+  items={'Cattle truck to market':'cattle-truck#12','Long-distance transport':'cattle-truck#11'})
+P['Refrigerated Transport'] = dict(hero='refrigerated-truck#0', about='refrigerated-truck#4',
+  gallery=['refrigerated-truck#15','refrigerated-truck#6','refrigerated-truck#19'],
+  items={'Cold storage on arrival':'refrigerated-truck#2','Cold truck hire':'refrigerated-truck#18','Regular cold deliveries':'refrigerated-truck#10'})
+P['Motorcycle Parts'] = dict(hero='motorcycle-parts#5', about='motorcycle-parts#29',
+  gallery=['motorcycle-parts#3','motorcycle-parts#11','motorcycle-parts#23'],
+  items={'Brake pads':'motorcycle-parts#19','Chain and sprocket set':'motorcycle-parts#0','Fitting':'motorcycle-parts#21'})
+P['Car Battery'] = dict(hero='car-battery#12', about='car-battery#11',
+  gallery=['car-battery#13','car-battery#1','car-battery#27'],
+  items={'Car battery 45 Ah':'car-battery#4','Battery test and fitting':'car-battery#6'})
+P['Vehicle Leasing'] = dict(hero='car-rental#17', about='car-rental#23',
+  gallery=['car-rental#8','car-rental#0','car-rental#25'],
+  items={'Company car lease':'car-rental#7','Lease with driver':'car-rental#27'})
+P['Auto Glass'] = dict(hero='windshield#3', about='windshield#8',
+  gallery=['windshield#2','windshield#13','windshield#9'],
+  items={'Chip repair':'windshield#4','Side window replacement':'windshield#19','Windscreen replacement':'windshield#20'})
+P['Container Sales'] = dict(hero='shipping-containers-port#5', about='shipping-containers-port#25',
+  gallery=['shipping-containers-port#8','shipping-containers-port#17','shipping-containers-port#6'],
+  items={'20-foot container':'shipping-containers-port#9','40-foot container':'shipping-containers-port#15','Container delivery':'truck-parking#25'})
+P['Port Handling'] = dict(hero='shipping-containers-port#13', about='shipping-containers-port#26',
+  gallery=['shipping-containers-port#29','shipping-containers-port#27','shipping-containers-port#21'],
+  items={'Container clearing and forwarding':'signing-contract#9','Inland transport from the port':'truck-parking#25','Warehouse storage':'warehouse#7'})
+P['Courier Franchise'] = dict(hero='parcel#1', about='parcel#14',
+  gallery=['parcel#6','parcel#21','parcel#17'],
+  items={'Collect a parcel':'parcel#8','Send a parcel':'parcel#24'})
+P['School Bus'] = dict(hero='minibus#14', about='school-bus#7',
+  gallery=['school-bus#16','school-bus#25','school-bus#13'],
+  items={'Morning and afternoon trips':'school-bus#27','Morning trip only':'school-bus#28','School trips and events':'school-bus#2'})
+P['Tour Charter'] = dict(hero='tour-bus#3', about='tour-bus#13',
+  gallery=['tour-bus#10','tour-bus#16','tour-bus#5'],
+  items={'Bus for a group trip':'tour-bus#2','Minibus with driver (full day)':'minibus#7','Wedding cars':'car-rental#29'})
+P['Airport Shuttle'] = dict(hero='minibus#3', about='airport-arrivals#14',
+  gallery=['minibus#1','airport-arrivals#5','airport-arrivals#8'],
+  items={'Airport to hotel':'minibus#0','Hotel to airport':'hotel-reception#9','Private airport transfer':'car-rental#20'})
