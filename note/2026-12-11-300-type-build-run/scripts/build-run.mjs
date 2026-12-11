@@ -149,6 +149,10 @@ async function buildInStudio(browser, job, owner, rec) {
       const v = (await el.inputValue().catch(() => '')).trim();
       if (/^Add\s/.test(v)) { await el.fill(ownText(v)).catch(() => {}); rec.studio.exampleTextFilled++; }
     }
+    // 2c. Opening hours: take the usual hours offered.
+    const useHours = page.getByRole('button', { name: 'Use these hours' });
+    rec.studio.hoursSet = 0;
+    while (await useHours.count()) { await useHours.first().click().catch(() => {}); rec.studio.hoursSet++; if (rec.studio.hoursSet > 3) break; }
     // 3. Remove the sample photos.
     let removed = 0;
     for (let guard = 0; guard < 80; guard++) {
@@ -199,7 +203,9 @@ async function buildInStudio(browser, job, owner, rec) {
 
 /* ───────────── Owner: API (Premium) ───────────── */
 async function buildByApi(job, owner, rec) {
-  const sections = ownerEdits(job.sections);
+  // The owner sets their days and times (Studio refuses an empty Opening hours section).
+  const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day, i) => ({ day, open: i < 6, from: '08:00', to: '18:00' }));
+  const sections = ownerEdits(job.sections).map((s) => (s && s.type === 'hours' && !Array.isArray(s.openingHours) ? { ...s, openingHours: WEEK } : s));
   sections[0].title = `${job.type} ${tag}`;
   const res = await api(owner.user, 'POST', '/api/showrooms', {
     title: sections[0].title, category: job.category, business_id: owner.businessId, sections: JSON.stringify(sections), status: 'published',

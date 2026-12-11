@@ -18,6 +18,15 @@ export function readOpeningHours(raw: unknown): DayHours[] | null {
   });
 }
 
+/**
+ * True when a site has an Opening hours section without days and times: the
+ * public page hides it, so Studio asks the owner before publishing
+ * (300-type build run, 11 Dec 2026: 137 of 600 samples).
+ */
+export function unsetHoursSection(sections: ReadonlyArray<Record<string, unknown>>): boolean {
+  return sections.some((s) => s?.type === 'hours' && !readOpeningHours(s.openingHours));
+}
+
 const minutes = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return (h || 0) * 60 + (m || 0);

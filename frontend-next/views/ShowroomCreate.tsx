@@ -18,6 +18,7 @@ import { useStudioLayout } from "@/hooks/useStudioLayout";
 import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
+import { unsetHoursSection } from '@/lib/openingHours';
 import { allSampleText, findSampleText, sampleTextFor, sampleTextMessage } from "@/lib/sampleText";
 import { canonicalTypeName, findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
@@ -730,6 +731,11 @@ function ShowroomCreate({
     const sampleText = findSampleText(serializeShowroomSections(activeSections, formData), allSampleText());
     if (sampleText.length) {
       toast.error(sampleTextMessage(sampleText));
+      return;
+    }
+    // An Opening hours section without days and times is hidden from visitors (300-type build run, 11 Dec 2026).
+    if (unsetHoursSection(serializeShowroomSections(activeSections, formData))) {
+      toast.error('Set your days and times in Opening hours (“Use these hours” fills in usual hours), or remove the section. Visitors do not see it while it is empty.');
       return;
     }
     // Same rules the form shows under each field (lib/builderFieldRules.ts).
