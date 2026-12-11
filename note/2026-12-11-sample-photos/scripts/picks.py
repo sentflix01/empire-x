@@ -379,3 +379,93 @@ P['Religious Products'] = dict(hero='orthodox-church-candles#3', about='orthodox
 P['Car Care Products'] = dict(hero='car-wash#2', about='car-wash#13',
   gallery=['car-wash#6','car-wash#21','car-wash#8'],
   items={'Microfibre cloths':'car-wash#5','Tyre shine':'car-wash#16'})
+# --- Health & Medical ---
+P['Medical Clinic'] = dict(hero='medical-clinic#5', about='medical-clinic#2',
+  gallery=['medical-clinic#14','medical-clinic#28','stethoscope#0'],
+  items={'Blood pressure and sugar check':'stethoscope#4','Child check-up':'pediatric#5','General consultation':'stethoscope#24'})
+P['Dental Clinic'] = dict(hero='dental-clinic#21', about='dental-clinic#10',
+  gallery=['dental-clinic#26','dental-clinic#7','dental-clinic#16'],
+  items={'Dental check-up':'dental-clinic#15','Scaling and polishing':'dental-clinic#28'})
+P['Gym & Fitness'] = dict(hero='gym#9', about='gym#24',
+  gallery=['gym#7','gym#13','gym#11'],
+  items={'Day pass':'gym#1','Fitness assessment':'gym#20','Personal training session':'gym#21'})
+P['Spa & Wellness'] = dict(hero='spa#12', about='spa#5',
+  gallery=['spa#21','spa#19','spa#3'],
+  items={'Steam and sauna':'spa#20','Relaxation massage':'massage-therapy#2'})
+P['Mental Health'] = dict(hero='therapy-office#13', about='therapy-office#4',
+  gallery=['therapy-office#2','therapy-office#7','therapy-office#5'],
+  items={'Family session':'therapy-office#17','First counselling session':'therapy-office#11','Follow-up session':'therapy-office#24'})
+P['Nutrition Coaching'] = dict(hero='meal-prep#2', about='meal-prep#7',
+  gallery=['meal-prep#9','meal-prep#11','meal-prep#20'],
+  items={'First nutrition consultation':'meal-prep#12','Meal plan':'meal-prep#0'})
+P['Veterinary Clinic'] = dict(hero='veterinary#3', about='veterinary#10',
+  gallery=['veterinary#15','veterinary#21','veterinary#7'],
+  items={'Vaccination':'veterinary#6','Vet consultation':'veterinary#16'})
+P['Eye Care & Optical'] = dict(hero='eyeglasses#13', about='eyeglasses#11',
+  gallery=['eyeglasses#5','eyeglasses#21','eyeglasses#9'],
+  items={'Eye test':'eyeglasses#2','Glasses frames':'eyeglasses#12'})
+P['Physiotherapy'] = dict(hero='physiotherapy#17', about='physiotherapy#21',
+  gallery=['physiotherapy#5','physiotherapy#11','physiotherapy#28'],
+  items={'First assessment':'physiotherapy#22','Physiotherapy session':'physiotherapy#12'})
+P['Diagnostic Lab'] = dict(hero='blood-sample-tubes#9', about='blood-sample-tubes#1',
+  gallery=['blood-sample-tubes#7','blood-sample-tubes#28','blood-sample-tubes#4'],
+  items={'Complete blood count':'blood-sample-tubes#6','Home sample collection':'blood-sample-tubes#0','Lipid profile':'blood-sample-tubes#2'})
+P['Herbal Medicine'] = dict(hero='herbal-tea#10', about='herbal-tea#29',
+  gallery=['herbal-tea#5','herbal-tea#24','herbal-tea#13'],
+  items={'Herbal consultation':'herbal-tea#4','Herbal teas':'herbal-tea#21'})
+P['Home Healthcare'] = dict(hero='stethoscope#23', about='first-aid-kit#1',
+  gallery=['stethoscope#10','medical-clinic#3','stethoscope#20'],
+  items={'Nurse home visit':'stethoscope#13','Wound dressing at home':'first-aid-kit#8'})
+P['Blood Bank'] = dict(hero='blood-donation#1', about='blood-donation#17',
+  gallery=['blood-donation#11','blood-donation#12','blood-donation#16'],
+  items={'Blood group test':'blood-donation#14','Book a blood donation':'blood-donation#7','Group donation day':'blood-donation#15'})
+P['Maternity Clinic'] = dict(hero='ultrasound#5', about='ultrasound#12',
+  gallery=['ultrasound#17','ultrasound#19','ultrasound#22'],
+  items={'Antenatal visit':'ultrasound#28','Postnatal check-up':'ultrasound#14','Ultrasound scan':'ultrasound#2'})
+P['Oncology Center'] = dict(hero='hospital-room#14', about='hospital-room#13',
+  gallery=['hospital-room#6','hospital-corridor#29','medical-clinic#12'],
+  items={'Specialist consultation':'stethoscope#27','Second-opinion review':'stethoscope#15'})
+P['Dermatology'] = dict(hero='hospital-room#1', about='skincare-products#24',
+  gallery=['skincare-products#26','skincare-products#14','skincare-products#5'], items={})
+P['Pediatric Clinic'] = dict(hero='pediatric#20', about='pediatric#5',
+  gallery=['pediatric#3','toys#17','hospital-room#13'],
+  items={'Child consultation':'pediatric#21','Vaccination visit':'medical-clinic#11'})
+P['Speech Therapy'] = dict(hero='therapy-office#5', about='therapy-office#14',
+  gallery=['toys#17','therapy-office#7','office-supplies#18'],
+  items={'Speech assessment':'therapy-office#8','Therapy session':'toys#5'})
+P['Occupational Therapy'] = dict(hero='therapy-office#6', about='physiotherapy#3',
+  gallery=['physiotherapy#4','physiotherapy#16','toys#29'],
+  items={'Assessment':'physiotherapy#10','Therapy session':'physiotherapy#11'})
+P['Chiropractic'] = dict(hero='physiotherapy#15', about='physiotherapy#28',
+  gallery=['physiotherapy#7','physiotherapy#18','physiotherapy#27'],
+  items={'Posture assessment':'physiotherapy#26','First visit':'physiotherapy#1','Follow-up session':'physiotherapy#13'})
+P['Lab Supplies'] = dict(hero='microscope#13', about='laboratory-chemicals#19',
+  gallery=['microscope#29','blood-sample-tubes#13','laboratory-chemicals#2'],
+  items={'Microscope':'microscope#0','Reagents':'laboratory-chemicals#12','Test tubes and vacutainers':'blood-sample-tubes#7',
+         'Servicing and calibration':'microscope#4','Installation and training':'microscope#10'})
+P['Ambulance Service'] = dict(hero='ambulance#11', about='ambulance#17',
+  gallery=['ambulance#1','ambulance#18','ambulance#23'],
+  items={'Event standby':'ambulance#4','Hospital transfer':'ambulance#15','Long-distance transfer':'ambulance#3'})
+P['Medical Waste'] = dict(hero='hospital-corridor#5', about='first-aid-kit#10',
+  gallery=['medical-clinic#11','hospital-corridor#9','stethoscope#7'], items={})
+P['Safety Training'] = dict(hero='first-aid-kit#0', about='first-aid-kit#20',
+  gallery=['first-aid-kit#8','first-aid-kit#1','first-aid-kit#3'],
+  items={'First aid course':'first-aid-kit#9'})
+P['Fertility Clinic'] = dict(hero='ultrasound#7', about='hospital-room#7',
+  gallery=['ultrasound#25','ultrasound#9','medical-clinic#14'],
+  items={'Couple consultation':'ultrasound#12','First consultation':'stethoscope#9'})
+P['Sleep Clinic'] = dict(hero='sleep#24', about='sleep#9',
+  gallery=['sleep#5','sleep#17','sleep#11'],
+  items={'Overnight sleep study':'hospital-room#11','Sleep consultation':'sleep#25'})
+P['Podiatry'] = dict(hero='physiotherapy#28', about='pedicure#7',
+  gallery=['massage-therapy#13','pedicure#24','physiotherapy#12'],
+  items={'Foot assessment':'massage-therapy#10','Nail care':'pedicure#13'})
+P['Addiction Treatment'] = dict(hero='therapy-office#17', about='therapy-office#0',
+  gallery=['therapy-office#14','therapy-office#6','therapy-office#11'],
+  items={'Confidential first talk':'therapy-office#16','Counselling session':'therapy-office#13','Family support session':'therapy-office#2'})
+P['Medical Tourism'] = dict(hero='hospital-corridor#29', about='hospital-room#0',
+  gallery=['suitcase#16','hospital-room#11','airport-arrivals#1'],
+  items={'Hospital appointment arrangement':'hospital-corridor#5','Travel and stay arrangement':'suitcase#1','Treatment planning call':'office-supplies#4'})
+P['Public Health'] = dict(hero='blood-donation#9', about='stethoscope#9',
+  gallery=['first-aid-kit#3','stethoscope#1','medical-clinic#11'],
+  items={'Screening day':'stethoscope#4','Health worker training':'first-aid-kit#9'})
