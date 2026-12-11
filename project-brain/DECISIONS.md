@@ -1373,6 +1373,14 @@ items in the open list until confirmed.
     with "&", no own sample text) reached the builder; `canonicalTypeName` restores the type's own name for all 300
     types (`frontend-next/test/business/templateNames.test.ts`).
   - Unsplash photos load straight from Unsplash, not through the Next image optimizer (their hotlinking rule).
+  - **All 300 types filled (11 Dec 2026):** every type has a top-of-page photo; About, gallery (3 or 6) and item
+    photos where a matching photo was found, 1,906 photos in total. Each was viewed before it was chosen: no logos,
+    text or watermarks, no recognisable person as the subject, Team photos left empty. The photos are data in
+    `frontend-next/lib/samplePhotoLibrary.ts`, generated from `note/2026-12-11-sample-photos/scripts/picks.py`;
+    the per-category table and the items left without a photo are in `note/2026-12-11-sample-photos/README.md`.
+    About and gallery photos go only into a sample that shows those sections, so the share picture is never a
+    sample photo the owner cannot see in Studio (found in the local-stack check;
+    `frontend-next/test/business/samplePhotoLibrary.test.ts`).
 
 ### 2026-12-10 — Reference websites: each template is checked against the owner's 600 reference sites
 

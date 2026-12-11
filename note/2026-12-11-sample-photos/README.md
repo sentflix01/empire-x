@@ -1,0 +1,427 @@
+# Template sample photos (11 Dec 2026)
+
+Every one of the 300 Showroom Studio types (10 categories × 30, each with a Starter and a Premium sample) now
+shows matching example photos from Unsplash: a top-of-page photo for every type, and About, gallery and item
+photos where a matching photo was found. Decision: `project-brain/DECISIONS.md` 2026-12-11 (sample photos).
+
+## Rules followed
+
+- Every address is `https://images.unsplash.com/…` (the photo's `urls.raw` with its `ixid`) plus
+  `&auto=format&fit=crop&w=<w>&q=80&nb-sample=1`; widths 1600 (top of page), 1200 (About, gallery), 800 (items).
+- The server refuses to publish while one is left (`409 sample_photos`); Studio labels each one "Sample photo"
+  and credits the photographer (`frontend-next/lib/samplePhotoCredits.ts`).
+- Each photo was viewed on a contact sheet (and the uncertain ones again, larger) before it was chosen: no logos,
+  text or watermarks; no recognisable person as the subject (hands, backs and small figures only); Team photos
+  are left empty. Ethiopian or East African context was preferred, but accuracy came first.
+- A photo is used at most once per type. Galleries hold 3 or 6 photos (the grid has 3 columns).
+- About and gallery photos go only into samples that show those sections (see "Found in the local-stack check").
+
+## How it is built
+
+- `scripts/us.py` — cached Unsplash search (30 per page, `content_filter=high`, `Accept-Version: v1`) and a
+  numbered contact sheet; the key is the environment's network secret, never in Git or the scripts.
+- `scripts/look.py` — larger previews of chosen photos.
+- `scripts/picks.py` — **the source of truth**: per type, `hero`, `about`, `gallery` and `items` as
+  `search-slug#index`.
+- `scripts/gen.py` — writes `frontend-next/lib/samplePhotoLibrary.ts` (photos as data, from `lib.tail.ts`) and
+  `samplePhotoCredits.ts`; it fails on a photo used twice in one type.
+  Run: `cd frontend-next && S=<cache folder> python3 -I ../note/2026-12-11-sample-photos/scripts/gen.py`.
+- `scripts/ping.py` — calls each chosen photo's `download_location` once (Unsplash's rule), paced under the
+  hourly limit.
+
+## Totals
+
+- 300 of 300 types have a top-of-page photo; 1,906 different photos; 2,250 photo places filled across types.
+- Tests: `frontend-next/test/business/samplePhotoLibrary.test.ts` (marked, credited, from images.unsplash.com,
+  each item photo matches a real item, samples cannot be published, no hidden About or gallery photo) and
+  `frontend-next/test/showroom/samplePhotos.test.tsx`.
+
+## Download pings (to finish)
+
+Unsplash asks for one `download_location` call per chosen photo. The demo key allows 50 requests an hour, shared
+with searches, so on 11 Dec 2026 only about 90 of 1,906 had been sent. `scripts/ping.py` resumes from its log
+(`pinged.txt` in the cache folder, not in Git). **Recommendation:** apply for Unsplash production access
+(5,000 requests an hour), then run `ping.py` once to finish.
+
+## Found in the local-stack check
+
+Starter samples without an About section still got an About sample photo, and Studio uses the About (or first
+gallery) photo as the site's share picture (`cover_image`). The owner could not see or remove it, so the server
+would have refused to publish with "Share picture". Fixed: `withSamplePhotos` takes the sample's sections.
+Browser check on the local stack (Coffee Farm, Starter): photos show in the template preview and Studio, each
+labelled and credited; Publish is refused first for the sample contact details, then for the four sample photos;
+after removing them the site publishes. A direct API call with a sample photo in a section, or as the share
+picture, returns `409 sample_photos`.
+
+## Per category
+
+
+### Food & Beverage (219 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Ethiopian Restaurant | 7 (1 / 1 / 3 / 2) | Special kitfo, Beyaynetu, Shiro |
+| Pizza & Italian | 8 (1 / 1 / 3 / 3) | Soft drink |
+| Chinese & Asian | 8 (1 / 1 / 3 / 3) | Sweet and sour chicken |
+| Vegan Restaurant | 9 (1 / 1 / 3 / 4) | — |
+| Coffee Shop | 9 (1 / 1 / 3 / 4) | Chechebsa |
+| Lounge & Café | 9 (1 / 1 / 3 / 4) | — |
+| Food Truck | 7 (1 / 1 / 3 / 2) | Veggie wrap, Soft drink |
+| Juice Bar | 9 (1 / 1 / 3 / 4) | — |
+| Smoothie Bar | 9 (1 / 1 / 3 / 4) | — |
+| Ice Cream Shop | 9 (1 / 1 / 3 / 4) | — |
+| Bakery & Pastry | 8 (1 / 1 / 3 / 3) | Dabo |
+| Craft Brewery | 7 (1 / 1 / 3 / 2) | Ginger soda, Beef sliders |
+| Tej & Traditional | 6 (1 / 1 / 3 / 1) | Tej (bottle), Birz, Shiro |
+| Catering Business | 8 (1 / 1 / 3 / 3) | — |
+| Food Delivery | 7 (1 / 1 / 3 / 2) | Fasting lunch box, Bottled water |
+| Meal Prep Service | 9 (1 / 1 / 3 / 4) | — |
+| Canteen Service | 8 (1 / 1 / 3 / 3) | — |
+| Street Food Aggregator | 7 (1 / 1 / 3 / 2) | Ertib, Kolo |
+| Cooking Classes | 7 (1 / 1 / 3 / 2) | Ethiopian cooking class |
+| Butcher Shop | 7 (1 / 1 / 3 / 2) | Minced beef (1 kg) |
+| Fish Market | 6 (1 / 1 / 3 / 1) | Nile perch fillet (1 kg), Fish for gulash (1 kg) |
+| Honey & Organic | 6 (1 / 1 / 3 / 1) | White honey, Teff flour (5 kg) |
+| Spice Shop | 6 (1 / 1 / 3 / 1) | Mitmita (250 g), Shiro powder (1 kg) |
+| Snacks Brand | 6 (1 / 1 / 3 / 1) | Kolo (250 g), Snack box (12 packs) |
+| Beverage Distributor | 5 (1 / 1 / 3 / 0) | Soft drinks (crate of 24), Bottled water (pack of 12), Juice (case of 12) |
+| Coffee Export | 8 (1 / 1 / 3 / 3) | — |
+| Oil Distributor | 6 (1 / 1 / 3 / 1) | Cooking oil (20 L), Bulk order |
+| Bottled Water | 6 (1 / 1 / 3 / 1) | Water 20 L, Office supply |
+| Ice Supply | 6 (1 / 1 / 3 / 1) | Block ice, Event supply |
+| Restaurant Supply | 6 (1 / 1 / 3 / 1) | Chef knives set, Takeaway boxes (100) |
+
+**Why some items have no photo:** Ethiopian dishes and ingredients (special kitfo, shiro, beyaynetu, tej, birz, kolo, mitmita, white honey, teff flour) had no Unsplash photo that clearly showed that exact dish or product; a near-miss would mislabel it.
+
+### Hospitality & Tourism (215 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Hotel & Guesthouse | 8 (1 / 1 / 3 / 3) | — |
+| Resort & Spa | 8 (1 / 1 / 3 / 3) | — |
+| Eco-Lodge | 7 (1 / 1 / 3 / 2) | Family tukul |
+| Bed & Breakfast | 7 (1 / 1 / 3 / 2) | Airport pickup |
+| Hostel | 7 (1 / 1 / 3 / 2) | Laundry |
+| Campground | 7 (1 / 1 / 3 / 2) | Campfire and dinner |
+| Safari Lodge | 7 (1 / 1 / 3 / 2) | Walking safari |
+| Desert Camp | 6 (1 / 1 / 3 / 1) | Camp bed, Hut with bedding |
+| Wedding Venue | 8 (1 / 1 / 3 / 3) | — |
+| Hotel Restaurant | 6 (1 / 1 / 3 / 1) | Lunch set menu, Fasting platter |
+| Tour Operator | 10 (1 / 1 / 6 / 2) | Private tour |
+| Cultural Guide | 7 (1 / 1 / 3 / 2) | Private guiding |
+| Historical Tour | 7 (1 / 1 / 3 / 2) | Private tour |
+| Coffee Tour | 8 (1 / 1 / 3 / 3) | — |
+| Photo Tour | 7 (1 / 1 / 3 / 2) | Market photo tour |
+| Bird Watching | 7 (1 / 1 / 3 / 2) | Endemics trip |
+| Pilgrimage Tour | 6 (1 / 1 / 3 / 1) | Axum pilgrimage, Group pilgrimage |
+| Balloon Tour | 8 (1 / 1 / 3 / 3) | — |
+| Horse Riding | 8 (1 / 1 / 3 / 3) | — |
+| Bike Tour | 7 (1 / 1 / 3 / 2) | City bike tour |
+| Lake Cruise | 7 (1 / 1 / 3 / 2) | Island monasteries trip |
+| Rafting | 8 (1 / 1 / 3 / 3) | — |
+| Helicopter Tour | 8 (1 / 1 / 3 / 3) | — |
+| Mountain Climb | 7 (1 / 1 / 3 / 2) | Private expedition |
+| Tourist Info | 7 (1 / 1 / 3 / 2) | Guide booking |
+| Tourist Car Rental | 6 (1 / 1 / 3 / 1) | Minibus with driver, Airport transfer |
+| Travel Insurance | 5 (1 / 1 / 3 / 0) | Trip cover, Medical cover, Group cover |
+| Visa Service | 6 (1 / 1 / 3 / 1) | e-Visa help, Visa extension help |
+| Airport Greet | 8 (1 / 1 / 3 / 3) | — |
+| Souvenir Shop | 7 (1 / 1 / 3 / 2) | Wooden cross |
+
+**Why some items have no photo:** Site-specific trips (Axum, the Lake Tana island monasteries), Ethiopian endemic birds, a family tukul and plain services (laundry, minibus) had no accurate photo, or only photos with recognisable people or branded buses.
+
+### Beauty & Personal Care (238 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Hair Salon | 9 (1 / 1 / 3 / 4) | Gift set |
+| Men's Salon | 7 (1 / 1 / 3 / 2) | Kids haircut |
+| Men's Grooming | 10 (1 / 1 / 3 / 5) | — |
+| Barber Supply | 7 (1 / 1 / 3 / 2) | Barber cape |
+| Hair Extensions | 9 (1 / 1 / 3 / 4) | Extension removal |
+| Wig Shop | 8 (1 / 1 / 3 / 3) | Wig styling, Wig fitting |
+| Skin Care | 9 (1 / 1 / 3 / 4) | Gift set |
+| Nail Studio | 9 (1 / 1 / 3 / 4) | Gift set |
+| Lash Extensions | 8 (1 / 1 / 3 / 3) | — |
+| Permanent Makeup | 6 (1 / 1 / 3 / 1) | Consultation and patch test, Touch-up visit |
+| Waxing Salon | 7 (1 / 1 / 3 / 2) | Gift set, Full leg wax, Underarm wax |
+| Henna Art | 9 (1 / 1 / 3 / 4) | Henna powder |
+| Bridal Services | 8 (1 / 1 / 3 / 3) | — |
+| Makeup Agency | 8 (1 / 1 / 3 / 3) | — |
+| Tattoo Studio | 8 (1 / 1 / 3 / 3) | — |
+| Massage Therapy | 8 (1 / 1 / 3 / 3) | — |
+| Aromatherapy | 10 (1 / 1 / 3 / 5) | — |
+| Reflexology | 8 (1 / 1 / 3 / 3) | — |
+| Body Sculpting | 6 (1 / 1 / 3 / 1) | Consultation, Follow-up visit |
+| Weight Loss | 6 (1 / 1 / 3 / 1) | First consultation, Weekly check-in |
+| Cosmetic Dentistry | 8 (1 / 1 / 3 / 3) | — |
+| Perfume Shop | 7 (1 / 1 / 3 / 2) | Gift set |
+| Natural Soap | 8 (1 / 1 / 3 / 3) | — |
+| Herbal Beauty | 8 (1 / 1 / 3 / 3) | — |
+| Beauty Box | 8 (1 / 1 / 3 / 3) | — |
+| Beauty Equipment | 7 (1 / 1 / 3 / 2) | Facial steamer |
+| Fitness Wear | 8 (1 / 1 / 3 / 3) | — |
+| Personal Stylist | 8 (1 / 1 / 3 / 3) | — |
+| Image Consultant | 8 (1 / 1 / 3 / 3) | Style guide, Team workshop |
+| Beauty School | 8 (1 / 1 / 3 / 3) | — |
+
+**Why some items have no photo:** Gift sets, barber capes, waxing areas, henna powder, facial steamers and consultations: the candidates showed faces, brand packaging or the wrong thing.
+
+### Business & Commerce (210 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Fashion & Clothing Store | 7 (1 / 1 / 3 / 2) | Netela scarf |
+| Jewelry Shop | 7 (1 / 1 / 3 / 2) | Silver Meskel cross |
+| Cosmetics Store | 9 (1 / 1 / 3 / 4) | Matte lipstick |
+| Baby & Maternity | 7 (1 / 1 / 3 / 2) | Baby carrier, Maternity dress |
+| Thrift Store | 7 (1 / 1 / 3 / 2) | Denim jacket (pre-loved) |
+| Luggage Store | 7 (1 / 1 / 3 / 2) | Travel backpack |
+| Textile & Fabric | 8 (1 / 1 / 3 / 3) | Habesha kemis fabric |
+| Electronics & Appliances | 5 (1 / 1 / 3 / 0) | Smartphone 128 GB, 43" LED TV, Blender 1.5 L, Delivery and installation, Repair |
+| Furniture & Decor | 8 (1 / 1 / 3 / 3) | — |
+| Bookshop & Stationery | 6 (1 / 1 / 3 / 1) | Grade 12 exam guide, Amharic novel |
+| Toys & Children | 7 (1 / 1 / 3 / 2) | Picture book |
+| Sports Equipment | 9 (1 / 1 / 3 / 4) | Football jersey, Bike service |
+| Music Instruments | 7 (1 / 1 / 3 / 2) | Krar, Keyboard 61 keys, Repair and set-up |
+| Pet Shop | 7 (1 / 1 / 3 / 2) | Dog food 10 kg, Cat litter 5 L, Nail clipping |
+| Gift Shop | 5 (1 / 1 / 3 / 0) | Gift box, Personalised mug, Custom gift hamper |
+| Camera Rental | 7 (1 / 1 / 3 / 2) | Video light kit, Wedding shoot kit, Camera body |
+| Religious Products | 6 (1 / 1 / 3 / 1) | Baptism gift set, Wooden cross for the home, Prayer book |
+| Pharmacy & Drugstore | 8 (1 / 1 / 3 / 3) | — |
+| Supermarket & Grocery | 5 (1 / 1 / 3 / 0) | Teff flour 5 kg, Cooking oil 3 L, Fresh milk 1 L |
+| Cleaning Supplies | 7 (1 / 1 / 3 / 2) | Laundry soap 3 kg |
+| Gas Station | 9 (1 / 1 / 3 / 4) | Tyre air and repair, Shop |
+| Auto Parts & Garage | 9 (1 / 1 / 3 / 4) | Car battery 70Ah, Brake check |
+| Hardware Store | 7 (1 / 1 / 3 / 2) | Cement 50 kg, Fitting or installation, Add a service |
+| Car Care Products | 7 (1 / 1 / 3 / 2) | Car shampoo 1 L, Wash kit, Fitting or installation, Add a service |
+| Chemical Supplies | 6 (1 / 1 / 3 / 1) | Industrial detergent 20 L, Water treatment chemicals, Safety data sheets, Delivery to your site |
+| Wholesale Supplier | 6 (1 / 1 / 3 / 1) | Rice, 50 kg bag, Soft drinks, crate of 24 |
+| Import/Export | 7 (1 / 1 / 3 / 2) | Customs paperwork |
+| Office Supplies | 8 (1 / 1 / 3 / 3) | — |
+| Printing & Branding | 5 (1 / 1 / 3 / 0) | Business cards, Roll-up banner, Branded T-shirts and caps, Add a job you printed |
+| Real Estate Agency | 7 (1 / 1 / 3 / 2) | Villa with garden, CMC |
+
+**Why some items have no photo:** Ethiopian goods (teff flour, krar, silver Meskel cross, netela, habesha kemis fabric, Amharic books, Grade 12 guides), branded electronics (TVs, blenders, phones) and branded packs (oil, milk, pet food, car shampoo) showed logos, text or the wrong product.
+
+### Health & Medical (218 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Medical Clinic | 8 (1 / 1 / 3 / 3) | — |
+| Dental Clinic | 7 (1 / 1 / 3 / 2) | Filling |
+| Eye Care & Optical | 7 (1 / 1 / 3 / 2) | Add a frame, Contact lenses, Contact lens fitting |
+| Maternity Clinic | 8 (1 / 1 / 3 / 3) | — |
+| Oncology Center | 7 (1 / 1 / 3 / 2) | Follow-up visit |
+| Dermatology | 5 (1 / 1 / 3 / 0) | Add a product, Skin consultation, Acne follow-up, Mole check |
+| Pediatric Clinic | 7 (1 / 1 / 3 / 2) | Growth check-up |
+| Fertility Clinic | 7 (1 / 1 / 3 / 2) | Follow-up visit |
+| Sleep Clinic | 7 (1 / 1 / 3 / 2) | Add a device or mask, Follow-up visit |
+| Podiatry | 7 (1 / 1 / 3 / 2) | Insoles fitting |
+| Mental Health | 8 (1 / 1 / 3 / 3) | — |
+| Physiotherapy | 7 (1 / 1 / 3 / 2) | Home visit |
+| Speech Therapy | 7 (1 / 1 / 3 / 2) | Parent guidance session |
+| Occupational Therapy | 7 (1 / 1 / 3 / 2) | Home or school visit |
+| Chiropractic | 8 (1 / 1 / 3 / 3) | — |
+| Addiction Treatment | 8 (1 / 1 / 3 / 3) | — |
+| Gym & Fitness | 8 (1 / 1 / 3 / 3) | — |
+| Spa & Wellness | 7 (1 / 1 / 3 / 2) | Couple package |
+| Nutrition Coaching | 7 (1 / 1 / 3 / 2) | Follow-up session |
+| Herbal Medicine | 7 (1 / 1 / 3 / 2) | Add a tea or herb, Follow-up visit |
+| Diagnostic Lab | 8 (1 / 1 / 3 / 3) | — |
+| Lab Supplies | 10 (1 / 1 / 3 / 5) | Delivery to your lab |
+| Blood Bank | 8 (1 / 1 / 3 / 3) | — |
+| Medical Waste | 5 (1 / 1 / 3 / 0) | Collection from clinics, Sharps containers, Staff handling briefing |
+| Home Healthcare | 7 (1 / 1 / 3 / 2) | Elderly care day |
+| Ambulance Service | 8 (1 / 1 / 3 / 3) | — |
+| Veterinary Clinic | 7 (1 / 1 / 3 / 2) | Farm visit |
+| Safety Training | 6 (1 / 1 / 3 / 1) | Fire safety training, Workplace safety briefing |
+| Medical Tourism | 8 (1 / 1 / 3 / 3) | — |
+| Public Health | 7 (1 / 1 / 3 / 2) | Community health talk |
+
+**Why some items have no photo:** Dermatology and medical-waste items, follow-up visits and contact lenses: candidates showed patients' faces, brands or nothing specific to the service.
+
+### Professional Services (230 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Law Firm | 8 (1 / 1 / 3 / 3) | — |
+| IP Lawyer | 7 (1 / 1 / 3 / 2) | Copyright advice |
+| Patent Agent | 8 (1 / 1 / 3 / 3) | — |
+| Immigration | 8 (1 / 1 / 3 / 3) | — |
+| Notary Public | 8 (1 / 1 / 3 / 3) | — |
+| Business Registration | 9 (1 / 1 / 3 / 4) | — |
+| Accounting & Tax | 8 (1 / 1 / 3 / 3) | — |
+| Financial Advisor | 8 (1 / 1 / 3 / 3) | — |
+| Insurance | 8 (1 / 1 / 3 / 3) | — |
+| Real Estate Appraisal | 7 (1 / 1 / 3 / 2) | Machinery valuation |
+| Quantity Surveyor | 8 (1 / 1 / 3 / 3) | — |
+| Marketing Agency | 8 (1 / 1 / 3 / 3) | Add a project |
+| Printing & Design | 6 (1 / 1 / 3 / 1) | Banner and roll-up, Branded T-shirts, Add a project |
+| Graphic Design | 7 (1 / 1 / 3 / 2) | Brand book, Add a project |
+| Web Development | 8 (1 / 1 / 3 / 3) | Add a project |
+| Voice Over | 8 (1 / 1 / 3 / 3) | Add a project |
+| Translation | 8 (1 / 1 / 3 / 3) | Add a project |
+| Architecture Firm | 8 (1 / 1 / 3 / 3) | Add a project |
+| Engineering | 7 (1 / 1 / 3 / 2) | Site supervision, Add a project |
+| Environmental | 8 (1 / 1 / 3 / 3) | Add a project |
+| Security Consulting | 7 (1 / 1 / 3 / 2) | Staff training, Add a project |
+| IT Support | 7 (1 / 1 / 3 / 2) | Computer repair, Add a project |
+| HR & Recruitment | 8 (1 / 1 / 3 / 3) | — |
+| Virtual Assistant | 8 (1 / 1 / 3 / 3) | — |
+| Call Center | 6 (1 / 1 / 3 / 1) | Outbound calls, After-hours answering |
+| Mailing Service | 8 (1 / 1 / 3 / 3) | — |
+| Data Entry | 8 (1 / 1 / 3 / 3) | — |
+| Event Management | 8 (1 / 1 / 3 / 3) | Add an event |
+| Wedding Planner | 8 (1 / 1 / 3 / 3) | Add an event |
+| Funeral Services | 7 (1 / 1 / 3 / 2) | Mourning tent and chairs |
+
+**Why some items have no photo:** HR, after-hours or outbound calls, mourning tents, patents and brand books are services with no honest single photo; candidates were faces, screens of text or logos.
+
+### Education (229 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Kindergarten | 8 (1 / 1 / 3 / 3) | — |
+| Special Needs | 8 (1 / 1 / 3 / 3) | — |
+| Religious School | 8 (1 / 1 / 3 / 3) | — |
+| Adult Literacy | 8 (1 / 1 / 3 / 3) | — |
+| Summer Camp | 8 (1 / 1 / 3 / 3) | — |
+| Exam Prep | 8 (1 / 1 / 3 / 3) | — |
+| Test Prep Center | 7 (1 / 1 / 3 / 2) | SAT preparation |
+| Language School | 8 (1 / 1 / 3 / 3) | — |
+| Online Learning | 8 (1 / 1 / 3 / 3) | — |
+| Study Abroad | 8 (1 / 1 / 3 / 3) | — |
+| Scholarship Info | 8 (1 / 1 / 3 / 3) | — |
+| Driving School | 8 (1 / 1 / 3 / 3) | — |
+| Vocational Training | 7 (1 / 1 / 3 / 2) | Electrical installation |
+| Nursing School | 8 (1 / 1 / 3 / 3) | — |
+| Aviation Training | 6 (1 / 1 / 3 / 1) | Ground handling course, Ticketing and reservations |
+| Hospitality Training | 8 (1 / 1 / 3 / 3) | — |
+| Computer Training | 8 (1 / 1 / 3 / 3) | — |
+| Teacher Training | 8 (1 / 1 / 3 / 3) | — |
+| Agri Training | 7 (1 / 1 / 3 / 2) | Vegetable growing |
+| Culinary School | 7 (1 / 1 / 3 / 2) | Ethiopian cuisine short course |
+| Music School | 7 (1 / 1 / 3 / 2) | Krar or masinko lessons |
+| Art School | 8 (1 / 1 / 3 / 3) | — |
+| Sports Academy | 7 (1 / 1 / 3 / 2) | Taekwondo |
+| Photography Class | 8 (1 / 1 / 3 / 3) | — |
+| STEM Robotics | 8 (1 / 1 / 3 / 3) | — |
+| Entrepreneurship | 7 (1 / 1 / 3 / 2) | Mentoring session |
+| Public Speaking | 7 (1 / 1 / 3 / 2) | Presentation practice |
+| Parenting Workshop | 8 (1 / 1 / 3 / 3) | — |
+| School Supply | 7 (1 / 1 / 3 / 2) | School uniforms |
+| Educational Toys | 8 (1 / 1 / 3 / 3) | — |
+
+**Why some items have no photo:** Krar and masinko lessons, taekwondo, an Ethiopian cuisine course, uniforms, aviation ground handling and ticketing, SAT, mentoring and presentation practice: no accurate photo without a recognisable student or text.
+
+### Transport & Logistics (235 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Taxi Service | 8 (1 / 1 / 3 / 3) | — |
+| Bajaj Service | 8 (1 / 1 / 3 / 3) | — |
+| School Bus | 8 (1 / 1 / 3 / 3) | — |
+| Airport Shuttle | 8 (1 / 1 / 3 / 3) | — |
+| Tour Charter | 8 (1 / 1 / 3 / 3) | — |
+| Car Rental | 8 (1 / 1 / 3 / 3) | — |
+| Travel Agency | 8 (1 / 1 / 3 / 3) | — |
+| Courier Service | 8 (1 / 1 / 3 / 3) | — |
+| Courier Franchise | 7 (1 / 1 / 3 / 2) | International documents |
+| Moving Service | 8 (1 / 1 / 3 / 3) | — |
+| Air Cargo | 8 (1 / 1 / 3 / 3) | — |
+| Boat Transport | 8 (1 / 1 / 3 / 3) | — |
+| Fuel Transport | 8 (1 / 1 / 3 / 3) | — |
+| Livestock Transport | 7 (1 / 1 / 3 / 2) | Small animals |
+| Refrigerated Transport | 8 (1 / 1 / 3 / 3) | — |
+| Port Handling | 8 (1 / 1 / 3 / 3) | — |
+| Container Sales | 8 (1 / 1 / 3 / 3) | Fitting |
+| Vehicle Import | 7 (1 / 1 / 3 / 2) | Import on order, Add the make and model |
+| Vehicle Leasing | 7 (1 / 1 / 3 / 2) | Pick-up lease |
+| Bicycle Shop | 7 (1 / 1 / 3 / 2) | Children’s bicycle |
+| Auto Body Repair | 8 (1 / 1 / 3 / 3) | — |
+| Tire Shop | 9 (1 / 1 / 3 / 4) | — |
+| Car Wash | 8 (1 / 1 / 3 / 3) | — |
+| Motorcycle Parts | 8 (1 / 1 / 3 / 3) | — |
+| Car Battery | 7 (1 / 1 / 3 / 2) | Car battery 70 Ah |
+| Auto Glass | 8 (1 / 1 / 3 / 3) | — |
+| License Assistance | 8 (1 / 1 / 3 / 3) | — |
+| Roadside Help | 8 (1 / 1 / 3 / 3) | — |
+| Vehicle Tracking | 8 (1 / 1 / 3 / 3) | — |
+| Truck Stop | 8 (1 / 1 / 3 / 3) | Meals for drivers, Shower and rest room |
+
+**Why some items have no photo:** A children's bicycle, a 70 Ah car battery, truck-stop meals and showers, small animals in transport, air-cargo extras, international courier documents and vehicles on order: candidates showed brands, faces or a different thing.
+
+### Construction & Trade (234 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Construction Company | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Real Estate Developer | 8 (1 / 1 / 3 / 3) | Add a finished project, Add a unit, for example Block B, 3-bedroom |
+| Roofing Contractor | 7 (1 / 1 / 3 / 2) | Gutters and downpipes, Add a finished project |
+| Prefab Buildings | 7 (1 / 1 / 3 / 2) | Prefab house, Add a finished project |
+| Pool Construction | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Demolition | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Scaffolding | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Concrete Cutting | 7 (1 / 1 / 3 / 2) | Floor sawing, Add a finished project |
+| Architect & Interior | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Surveying | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Building Inspection | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Plumbing & Electrical | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Glass & Aluminum | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Tile & Flooring | 8 (1 / 1 / 3 / 3) | Tile fitting |
+| Flooring Install | 7 (1 / 1 / 3 / 2) | Floor levelling, Add a finished project |
+| Metal Fabrication | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Insulation | 7 (1 / 1 / 3 / 2) | Wall insulation, Add a finished project |
+| Waterproofing | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Paint Shop | 8 (1 / 1 / 3 / 3) | — |
+| Landscaping | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Solar Energy | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Generator Supply | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Elevator Services | 8 (1 / 1 / 3 / 3) | Add a finished project |
+| Heavy Equipment | 8 (1 / 1 / 3 / 3) | — |
+| Event Equipment | 8 (1 / 1 / 3 / 3) | — |
+| Fire Safety | 8 (1 / 1 / 3 / 3) | — |
+| Cleaning Services | 8 (1 / 1 / 3 / 3) | — |
+| Security Services | 8 (1 / 1 / 3 / 3) | — |
+| Water & Sanitation | 7 (1 / 1 / 3 / 2) | Emergency septic emptying |
+| Waste Management | 8 (1 / 1 / 3 / 3) | — |
+
+**Why some items have no photo:** Emergency septic work, safety items, floor levelling and sawing, wall insulation, showers, gutters and downpipes had no accurate photo; the "Add a finished project" portfolio placeholders are left empty on purpose so the owner adds their own work.
+
+### Agriculture & Farming (222 photo places)
+
+| Type | Photos (top / About / gallery / items) | Items without a photo |
+|---|---|---|
+| Farm Producer | 8 (1 / 1 / 3 / 3) | — |
+| Coffee Farm | 11 (1 / 1 / 6 / 3) | — |
+| Flower Export | 7 (1 / 1 / 3 / 2) | Bouquets for local buyers |
+| Spice Farm | 7 (1 / 1 / 3 / 2) | Korarima (Ethiopian cardamom) |
+| Fruit Orchard | 7 (1 / 1 / 3 / 2) | Mangoes |
+| Vegetable Farm | 8 (1 / 1 / 3 / 3) | — |
+| Teff Farming | 6 (1 / 1 / 3 / 1) | White teff (magna), Mixed teff (sergegna) |
+| Oilseed Farming | 7 (1 / 1 / 3 / 2) | Sesame for local buyers |
+| Cereal Farming | 8 (1 / 1 / 3 / 3) | — |
+| Horticulture | 8 (1 / 1 / 3 / 3) | — |
+| Poultry Farm | 8 (1 / 1 / 3 / 3) | — |
+| Fish Farm | 7 (1 / 1 / 3 / 2) | Tilapia fillet |
+| Goat & Sheep | 7 (1 / 1 / 3 / 2) | Delivery to your home, Add an animal, for example Menz ram |
+| Cattle Ranch | 8 (1 / 1 / 3 / 3) | Add an animal, for example Borana bull |
+| Beekeeping | 7 (1 / 1 / 3 / 2) | White honey |
+| Dairy Processing | 6 (1 / 1 / 3 / 1) | Yoghurt (ergo), Butter (kibe) |
+| Veterinary Services | 6 (1 / 1 / 3 / 1) | Emergency farm visit, Vaccination day |
+| Vet Pharmacy | 6 (1 / 1 / 3 / 1) | Dewormer, Wound spray |
+| Agri Supplies | 8 (1 / 1 / 3 / 3) | — |
+| Farm Machinery | 8 (1 / 1 / 3 / 3) | — |
+| Irrigation | 8 (1 / 1 / 3 / 3) | — |
+| Seed Multiplication | 8 (1 / 1 / 3 / 3) | — |
+| Agrochemical | 6 (1 / 1 / 3 / 1) | Herbicide, 1 L, Fungicide, 1 kg |
+| Feed Mill | 8 (1 / 1 / 3 / 3) | — |
+| Agro-Processing | 8 (1 / 1 / 3 / 3) | — |
+| Organic Certification | 7 (1 / 1 / 3 / 2) | Group certification for cooperatives |
+| Soil Testing | 8 (1 / 1 / 3 / 3) | — |
+| Farm Software | 7 (1 / 1 / 3 / 2) | Free demo |
+| Cooperative | 8 (1 / 1 / 3 / 3) | — |
+| Extension Services | 6 (1 / 1 / 3 / 1) | Training for farmer groups, Business plan for your farm |
+
+**Why some items have no photo:** Ethiopian produce and processed goods (teff grain types, korarima, white honey, kibe butter, ergo, tilapia fillet, noug as such), branded farm inputs (fertiliser bags, agrochemicals, feed, vet drugs), live-animal placeholders ("Add an animal") and vet services with animals on a table (pets only on Unsplash) had no accurate photo. Teff fields and grain are shown with a field and close-up grain photo, never claimed as teff in an item.

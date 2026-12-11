@@ -1,5 +1,9 @@
 # Project Brain Changelog
 
+## 2026-12-11 — Template sample photos for all 300 types
+
+- Every template type now shows matching Unsplash example photos (1,906, each marked `nb-sample=1` and credited); a Starter sample no longer carries a hidden About photo as its share picture. Recorded in DECISIONS 2026-12-11 (sample photos, "All 300 types filled"); method, per-category table and unmatched items in `note/2026-12-11-sample-photos/README.md`.
+
 ## 2026-12-11 — Ninth review: sample photos, price per size, payment publish
 
 - Fixed: Food photos never reached the builder (type name read from the page address); paying for a plan published a draft with sample photos or unconfirmed topics; a sample share picture could stay; price-per-size edge cases. Recorded in DECISIONS 2026-12-11 (sample photos, "Ninth review") and 2026-12-10 (price per size); API docs updated (`docs/backend/API.md`, regenerated `openapi.json`).
