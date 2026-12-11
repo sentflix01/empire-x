@@ -94,12 +94,12 @@ export function JobFields({ value, onChange, mode, idPrefix = 'job' }: { value: 
       <fieldset className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2" data-testid="solar-fields">
         <legend className="text-sm font-medium sm:col-span-2">About the system</legend>
         {site}
-        <div className="sm:col-span-2">
-          <p className="text-sm font-medium">What should it power?</p>
+        <fieldset className="sm:col-span-2">
+          <legend className="text-sm font-medium">What should it power?</legend>
           <div className="mt-1 grid grid-cols-2 gap-1">
             {SOLAR_LOADS.map((l) => <label key={l} className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={value.loads.includes(l)} onChange={() => toggle(l)} /> {l}</label>)}
           </div>
-        </div>
+        </fieldset>
         <div><Label htmlFor={id('bill')}>Electricity bill per month, ETB (optional)</Label><Input id={id('bill')} type="number" inputMode="numeric" min={0} value={value.bill} onChange={set('bill')} className="mt-1 h-11" /></div>
         <div>
           <Label htmlFor={id('hours')}>Backup hours (optional)</Label>
