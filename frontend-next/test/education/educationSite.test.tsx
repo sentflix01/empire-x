@@ -85,11 +85,14 @@ describe('classes with places left and a waiting list (F-002, F-003)', () => {
     fillContact(dlg);
     const send = within(dlg).getByRole('button', { name: 'Sign up' });
     expect(send).toBeDisabled();
+    expect(within(dlg).getByTestId('form-missing')).toHaveTextContent("To send, add the child's first name, a tick in the consent box.");
     fireEvent.change(within(dlg).getByLabelText("Child's first name"), { target: { value: 'Liya' } });
     fireEvent.change(within(dlg).getByLabelText('Age (optional)'), { target: { value: '7' } });
     expect(send).toBeDisabled();
+    expect(within(dlg).getByTestId('form-missing')).toHaveTextContent('To send, add a tick in the consent box.');
     fireEvent.click(within(dlg).getByRole('checkbox'));
     expect(send).toBeEnabled();
+    expect(within(dlg).getByTestId('form-missing')).toBeEmptyDOMElement();
     expect(within(dlg).getByText(/do not add medical or allergy details/)).toBeInTheDocument();
     fireEvent.click(send);
     await within(dlg).findByText('Signed up');

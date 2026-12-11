@@ -12,10 +12,10 @@
  * Only Studio imports this file (it loads every template); public pages never do.
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
-import { getSectionType } from '@/lib/builderSections';
+import { SECTION_TYPES, getSectionType } from '@/lib/builderSections';
 import { getShowroomTemplateSamples, type SampleOptions } from '@/lib/showroomTemplateSamples';
 
-/** Every template instruction starts with "Add " (checked by test/business/sampleText.test.ts). */
+/** Every template instruction starts with "Add " (checked by test/showroom/sampleText.test.tsx). */
 const INSTRUCTION = /^Add\s/;
 
 /** Adds every instruction string found in `value` to `out`. */
@@ -26,21 +26,15 @@ export function collectSampleText(value: unknown, out: Set<string> = new Set()):
   return out;
 }
 
-/** The instructions in one type's Starter and Premium samples (inline marks in the Studio form). */
-export function sampleTextFor(templateName: string, category: string, options: SampleOptions = {}): Set<string> {
-  const out = new Set<string>();
-  if (!templateName) return out;
-  for (const sample of getShowroomTemplateSamples(templateName, category, options)) collectSampleText(sample.formData, out);
-  return out;
-}
-
 let everyTemplate: Set<string> | null = null;
 /** The instructions in all 600 samples: what publishing checks, whatever template the site started from. */
 export function allSampleText(): Set<string> {
   if (everyTemplate) return everyTemplate;
   const out = new Set<string>();
+  // With a category's starter content switched off, Studio falls back to the generic samples: check both.
+  const off: SampleOptions = { commerceStarter: false, healthStarter: false, beautyStarter: false, foodStarter: false, hospitalityStarter: false, professionalStarter: false, educationStarter: false, transportStarter: false, constructionStarter: false, agricultureStarter: false };
   for (const cat of BUSINESS_TAXONOMY) for (const sub of cat.subcategories) for (const type of sub.types) {
-    for (const sample of getShowroomTemplateSamples(type, cat.name)) collectSampleText(sample.formData, out);
+    for (const options of [{}, off]) for (const sample of getShowroomTemplateSamples(type, cat.name, options)) collectSampleText(sample.formData, out);
   }
   everyTemplate = out;
   return out;
@@ -48,12 +42,36 @@ export function allSampleText(): Set<string> {
 
 export interface SampleTextHit { section: string; text: string }
 
+/**
+ * The list-item fields of fold-out groups ("Export lot details", "More selling options") that Studio hides
+ * while their feature flag is off, as "section.field.item" paths: the owner cannot see or clear them,
+ * and the public page hides them too.
+ */
+export function groupFieldKeys(groups: ReadonlyArray<string>): Set<string> {
+  const out = new Set<string>();
+  if (!groups.length) return out;
+  for (const t of SECTION_TYPES) for (const f of t.fields) for (const sub of f.itemFields ?? []) {
+    if (sub.group && groups.includes(sub.group)) out.add(`${t.key}.${f.key}.${sub.key}`);
+  }
+  return out;
+}
+
+/** A list field without the item keys the owner cannot see. */
+function visible(section: string, field: string, value: unknown, hidden: ReadonlySet<string>): unknown {
+  if (!hidden.size || !Array.isArray(value)) return value;
+  return value.map((v) => (v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).filter(([k]) => !hidden.has(`${section}.${field}.${k}`)))
+    : v));
+}
+
 /** Published sections still holding template instructions, one hit per section (in page order). */
-export function findSampleText(sections: ReadonlyArray<Record<string, unknown>>, known: ReadonlySet<string>): SampleTextHit[] {
+export function findSampleText(sections: ReadonlyArray<Record<string, unknown>>, known: ReadonlySet<string>, hiddenItemFields: ReadonlySet<string> = new Set()): SampleTextHit[] {
   const hits: SampleTextHit[] = [];
   for (const s of sections) {
-    const found = [...collectSampleText(Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'type')))].find((t) => known.has(t));
-    if (found) hits.push({ section: getSectionType(String(s.type))?.label ?? String(s.type), text: found });
+    const type = String(s.type);
+    const shown = Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'type').map(([k, v]) => [k, visible(type, k, v, hiddenItemFields)]));
+    const found = [...collectSampleText(shown)].find((t) => known.has(t));
+    if (found) hits.push({ section: getSectionType(type)?.label ?? type, text: found });
   }
   return hits;
 }

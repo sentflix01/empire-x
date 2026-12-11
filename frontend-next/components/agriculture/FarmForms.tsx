@@ -57,7 +57,7 @@ export function FarmEnquiryForm({ endpoint, field, name, kind, showroomId, previ
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
   const dateOk = kind !== 'viewing' || (form.date >= addisDay(0) && form.date <= addisDay(60));
   const ok = !!form.name.trim() && phoneOk(form.phone) && emailOk(form.email) && dateOk && (kind === 'viewing' || !!form.message.trim());
-  const gaps = missing([[!form.name.trim(), 'your name'], [!phoneOk(form.phone), 'a phone number'], [!emailOk(form.email), 'an email address'], [!dateOk, 'a date'], [kind !== 'viewing' && !form.message.trim(), 'your question']]);
+  const gaps = missing([[!form.name.trim(), 'your name'], [!phoneOk(form.phone), 'a phone number'], [!emailOk(form.email), 'an email address'], [!dateOk, 'a date in the next 60 days'], [kind !== 'viewing' && !form.message.trim(), 'your question']]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

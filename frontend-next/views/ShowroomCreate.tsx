@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useEffectEvent, useRef, useCallback, useDeferredValue, useMemo } from "react";
+import React, { useState, useEffect, useEffectEvent, useRef, useCallback, useDeferredValue } from "react";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from "@/lib/AuthContext";
 import { entities } from "@/lib/api/entities";
@@ -19,7 +19,7 @@ import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
 import { unsetHoursSection } from '@/lib/openingHours';
-import { allSampleText, findSampleText, sampleTextFor, sampleTextMessage } from "@/lib/sampleText";
+import { allSampleText, findSampleText, groupFieldKeys, sampleTextMessage } from "@/lib/sampleText";
 import { canonicalTypeName, findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { hasCategoryStarter } from "@/lib/starterContent";
@@ -173,6 +173,10 @@ function ShowroomCreate({
   // to the next template opened in this session.
   const commerceStarterOn = useFeatureFlag("commerce-starter-content", true);
   const healthStarterOn = useFeatureFlag("health-starter-content", true);
+  // Item fold-outs Studio hides while their flag is off (BuilderForm); their example text is not checked.
+  const itemChoicesOn = useFeatureFlag("item-choices", true);
+  const farmUnitsOn = useFeatureFlag("farm-units", true);
+  const exportLotsOn = useFeatureFlag("export-lots", true);
   const beautyStarterOn = useFeatureFlag("beauty-starter-content", true);
   const foodStarterOn = useFeatureFlag("food-starter-content", true);
   const hospitalityStarterOn = useFeatureFlag("hospitality-starter-content", true);
@@ -701,6 +705,8 @@ function ShowroomCreate({
       setSelectedBusinessId(String(created.id));
       setBusinessDialog(null);
       toast.success('Business profile created.');
+      // handlePublish sets "saving" again once it starts; a check that stops it early must not leave Studio stuck.
+      setSaving(false);
       await handlePublish(String(created.id));
     } catch (error) {
       const body = error as { error?: string; message?: string } | null;
@@ -728,14 +734,15 @@ function ShowroomCreate({
       return;
     }
     // Template instructions ("Add who issued it") must be filled in or deleted (300-type build run, 11 Dec 2026).
-    const sampleText = findSampleText(serializeShowroomSections(activeSections, formData), allSampleText());
+    const hiddenGroups = [...(itemChoicesOn ? [] : ['choices']), ...(farmUnitsOn ? [] : ['sell']), ...(exportLotsOn ? [] : ['lot'])];
+    const sampleText = findSampleText(serializeShowroomSections(activeSections, formData), allSampleText(), groupFieldKeys(hiddenGroups));
     if (sampleText.length) {
       toast.error(sampleTextMessage(sampleText));
       return;
     }
     // An Opening hours section without days and times is hidden from visitors (300-type build run, 11 Dec 2026).
     if (unsetHoursSection(serializeShowroomSections(activeSections, formData))) {
-      toast.error('Set your days and times in Opening hours (“Use these hours” fills in usual hours), or remove the section. Visitors do not see it while it is empty.');
+      toast.error('Set your days and times in Opening hours (“Use these hours” fills in usual hours), or remove the section. Your website hides it while it is empty.');
       return;
     }
     // Same rules the form shows under each field (lib/builderFieldRules.ts).
@@ -893,8 +900,13 @@ function ShowroomCreate({
   // instant on slower phones (React renders the field first, the preview after).
   const previewData = useDeferredValue(formData);
   // The type's own template instructions, marked "Example text" in the form (lib/sampleText.ts).
-  const starterFlags = JSON.stringify(starterOptions);
-  const sampleTextMarks = useMemo(() => sampleTextFor(templateName, categoryParam, JSON.parse(starterFlags) as SampleOptions), [templateName, categoryParam, starterFlags]);
+  // The form marks exactly what Publish refuses (all templates' example text), also when editing a saved
+  // site that has no template in its address. Built once, just after the first paint.
+  const [sampleTextMarks, setSampleTextMarks] = useState<ReadonlySet<string> | undefined>(undefined);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSampleTextMarks(allSampleText()), 0);
+    return () => window.clearTimeout(t);
+  }, []);
   const siteName = String(formData.title ?? "").trim() || templateName || "Your website";
   const saved = version === savedVersion;
   // One status for the owner: the account copy wins over the device copy.

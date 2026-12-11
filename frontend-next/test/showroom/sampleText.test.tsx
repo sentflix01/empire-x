@@ -10,7 +10,7 @@ import React from 'react';
 
 vi.mock('@/lib/uploadFile', () => ({ uploadFile: vi.fn() }));
 
-import { allSampleText, collectSampleText, findSampleText, sampleTextFor, sampleTextMessage } from '@/lib/sampleText';
+import { allSampleText, collectSampleText, findSampleText, groupFieldKeys, sampleTextMessage } from '@/lib/sampleText';
 import { getShowroomTemplateSamples } from '@/lib/showroomTemplateSamples';
 import { serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
@@ -47,6 +47,20 @@ describe('template fill-in text', () => {
     expect(findSampleText(sections, allSampleText())).toEqual([]);
   });
 
+  it('does not check list-item fields the owner cannot see while their fold-out is switched off', () => {
+    const lot = groupFieldKeys(['lot']);
+    expect(lot.has('items.items.grade')).toBe(true);
+    expect([...lot].filter((k) => k.endsWith('.grade'))).toEqual(['items.items.grade']);
+    const sections = [{ type: 'items', items: [{ name: 'Yirgacheffe grade 1', price: '900 ETB', grade: 'Add the grade' }] }];
+    expect(findSampleText(sections, allSampleText())).toHaveLength(1);
+    expect(findSampleText(sections, allSampleText(), lot)).toEqual([]);
+  });
+
+  it('also knows the generic samples used when a category\'s starter content is switched off', () => {
+    const generic = collectSampleText(getShowroomTemplateSamples('Law Firm', 'Professional Services', { professionalStarter: false }).map((x) => x.formData));
+    for (const t of generic) expect(allSampleText().has(t)).toBe(true);
+  });
+
   it('names the sections and gives one example', () => {
     const msg = sampleTextMessage([{ section: 'Licences & certificates', text: 'Add who issued it' }, { section: 'Our team', text: 'Add a name' }]);
     expect(msg).toContain('“Add who issued it”');
@@ -55,7 +69,8 @@ describe('template fill-in text', () => {
   });
 
   it('marks example text in the Studio form, and not the owner\'s own words', () => {
-    const marks = sampleTextFor('Law Firm', 'Professional Services');
+    // Studio marks with the same list Publish checks, so a blocked field is always marked (review: edit links carry no template).
+    const marks = allSampleText();
     expect(marks.has('Add a name')).toBe(true);
     const { rerender } = render(<BuilderForm activeSections={['team']} formData={{ members: [{ name: 'Add a name', role: 'Partner' }] }} onChange={() => {}} sampleText={marks} />);
     expect(screen.getAllByTestId('sample-text')).toHaveLength(1);

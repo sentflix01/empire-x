@@ -98,3 +98,19 @@ text and empty opening hours are Studio checks to be added to the server before 
 - `npm run build` and `npm run check:css` pass.
 
 No backend code changed.
+
+## Review after run 2 (owner: "keep both blocks", then review once again)
+
+An independent code review of the changes found these, all fixed:
+
+| Finding | Fix |
+|---|---|
+| **Unmarked blocked fields when editing.** Edit and continue links (`?edit=<id>`) carry no template, so Studio marked no field while Publish still refused the example text | The form now marks with the same list Publish checks (all templates), built once after the first paint |
+| **Hidden fields could block Publish.** With the `export-lots`, `farm-units` or `item-choices` flag off, example text in the hidden list-item fields blocked Publish, though the owner could not see or clear it | Those fields are not checked while hidden (`groupFieldKeys`, per section and field) |
+| **Missing generic samples.** The full list did not include the generic samples used when a category's starter content is switched off | Both sets are collected |
+| **Vague or misleading hints** | Class enrolment now names the child's first name or the consent box (not "the learner's details"); the farm viewing hint says "a date in the next 60 days"; the quote form uses the shared hint, whose live region is always present, and no longer lists an item twice |
+| **Studio could stay stuck on "Working…".** A publish check that stopped early after "create your Business profile" left it there | Fixed |
+
+Kept as decided by the owner:
+- **Live sites.** Updating a site published before these checks also needs its example text cleared. The fields are now marked, so the owner sees where.
+- **Business-profile hours.** The Opening hours check stays when only the business profile has hours. The website page hides an empty section; only the business profile page shows the profile's hours. The message now says "your website hides it while it is empty".

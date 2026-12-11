@@ -36,6 +36,7 @@ import { JobFields } from '@/components/construction/JobFields';
 import { NO_JOB, PROJECT_BUDGETS, jobBody, jobQuoteMode, jobReady, type Job } from '@/lib/construction';
 import { NO_SHIPMENT, quoteMode, shipmentBody, shipmentReady, type Shipment } from '@/lib/transport';
 import { ExportFields, FieldFields } from '@/components/agriculture/FarmFields';
+import MissingHint from '@/components/ui/MissingHint';
 import { NO_EXPORT, NO_FIELD, exportBody, exportReady, farmQuoteMode, fieldBody, fieldReady, type ExportQuote, type FieldFacts } from '@/lib/agriculture';
 
 export interface QuoteRequestFormProps {
@@ -86,7 +87,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
     !form.name.trim() && 'your name',
     !/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && 'a phone number',
     !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) && 'an email address',
-  ].filter((x): x is string => !!x);
+  ].filter((x, i, all): x is string => !!x && all.indexOf(x) === i);
   const id = (k: string) => `${idPrefix}-${k}`;
 
   const submit = async (e: React.FormEvent) => {
@@ -155,10 +156,8 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
       <div className="sm:col-span-2"><Label htmlFor={id('email')}>Email</Label><Input id={id('email')} type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} className="mt-1 h-11" /></div>
       <p className="text-xs text-muted-foreground sm:col-span-2">No account needed. We email you a private link to your request.</p>
       {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
-      {!ok && !preview && missing.length > 0 && (
-        <p id={id('missing')} aria-live="polite" data-testid="quote-missing" className="text-xs text-muted-foreground sm:col-span-2">To send, add {missing.join(', ')}.</p>
-      )}
-      <Button type="submit" disabled={!ok || busy || preview} aria-describedby={!ok && missing.length ? id('missing') : undefined} className="rounded-full text-white sm:col-span-2" style={themeColor ? { backgroundColor: themeColor } : undefined}>
+      <MissingHint items={ok || preview ? [] : missing} className="sm:col-span-2" />
+      <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={themeColor ? { backgroundColor: themeColor } : undefined}>
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send request (works once published)' : 'Send request'}
       </Button>
     </form>

@@ -67,7 +67,7 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
   const price = cls ? classPrice(cls) : target.kind === 'row' ? (target.price?.trim() || 'Free') : '';
   const contactValid = !!contact.name.trim() && PHONE_RE.test(contact.phone.trim()) && EMAIL_RE.test(contact.email.trim());
   const canSend = contactValid && learnerReady(learner, !!cls?.for_children) && !sending;
-  const gaps = missing([[!learnerReady(learner, !!cls?.for_children), "the learner's details"], [!contact.name.trim(), 'your name'], [!PHONE_RE.test(contact.phone.trim()), 'a phone number'], [!EMAIL_RE.test(contact.email.trim()), 'an email address']]);
+  const gaps = missing([[!!cls?.for_children && !learner.forChild, '“For my child”'], [learner.forChild && !learner.name.trim(), "the child's first name"], [learner.forChild && !learner.consent, 'a tick in the consent box'], [!contact.name.trim(), 'your name'], [!PHONE_RE.test(contact.phone.trim()), 'a phone number'], [!EMAIL_RE.test(contact.email.trim()), 'an email address']]);
 
   const send = async () => {
     setSending(true); setError('');
