@@ -1,5 +1,6 @@
 
 import { categoryStarterSample, type StarterFlags } from "@/lib/starterContent";
+import { withSamplePhotos } from "@/lib/samplePhotoLibrary";
 
 export type ShowroomSampleId = "starter" | "premium";
 
@@ -218,14 +219,15 @@ export function getShowroomTemplateSamples(templateName: string, category: strin
       name: "Starter sample",
       desc: "Clean practical layout with ready-to-edit content.",
       activeSections: commerce?.starter?.activeSections ?? ["hero", "items", "services", "features", "contact", "social"],
-      formData: commerce?.starter?.formData ?? starter,
+      // Real example photos for the type (DECISIONS 2026-12-11): marked, credited, never published.
+      formData: withSamplePhotos(templateName, commerce?.starter?.formData ?? starter),
     },
     {
       id: "premium",
       name: "Premium sample",
       desc: "More complete business layout with packages, proof, and CTA.",
       activeSections: commerce?.premium?.activeSections ?? ["hero", "about", "items", "services", "pricing", "stats", "faq", "contact", "social"],
-      formData: commerce?.premium?.formData ?? premium,
+      formData: withSamplePhotos(templateName, commerce?.premium?.formData ?? premium),
     },
   ];
 }
