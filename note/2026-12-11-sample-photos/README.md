@@ -42,6 +42,9 @@ Unsplash asks for one `download_location` call per chosen photo. The demo key al
 with searches, so on 11 Dec 2026 only about 90 of 1,906 had been sent. `scripts/ping.py` resumes from its log
 (`pinged.txt` in the cache folder, not in Git). **Recommendation:** apply for Unsplash production access
 (5,000 requests an hour), then run `ping.py` once to finish.
+If the cache folder is lost, rebuild the queue from the committed library with
+`S=<cache folder> python3 -I scripts/rebuild_pings.py` (run from the repo root), then run `ping.py`;
+without `pinged.txt` every photo is pinged again, which is harmless.
 
 ## Found in the local-stack check
 
