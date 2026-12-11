@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -298,6 +298,7 @@ server**. Never point them at a hosted database.
 | `E2E_ALLOW_API_MOCKS` | `frontend-next/proxy.ts` | `1` lets E2E tests mock the API with a cookie; never set on Vercel. |
 | `SMOKE_ADMIN_TOKEN` | `scripts/smoke-test.js` | Admin token to see admin-only `/health` fields. |
 | `PROMO_CHROMIUM` | `frontend-next/scripts/promo/render.mjs` | Chromium binary for promo renders. |
+| `PROMO_DEBUG` | `frontend-next/scripts/promo/real/capture-guide.mjs` | Optional local folder; a capture step that fails saves a screenshot there. |
 
 ### Set by the platform (do not set)
 
