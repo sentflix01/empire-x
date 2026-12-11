@@ -23,8 +23,8 @@ import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import type { CommerceSample } from '@/lib/commerceStarterContent';
 import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
-type Line = { name: string; desc: string; price: string };
-const L = (name: string, desc: string, price: string): Line => ({ name, desc, price });
+type Line = { name: string; desc: string; price: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
+const L = (name: string, desc: string, price: string, more: Partial<Line> = {}): Line => ({ name, desc, price, ...more });
 
 /** Three sample services (or products for shops) per type. */
 const TYPE_LINES: Record<string, Line[]> = {
@@ -56,9 +56,13 @@ const TYPE_LINES: Record<string, Line[]> = {
   'Perfume Shop': [L('Oud oil 12 ml', 'Long-lasting oil', 'From 1,200 ETB'), L('Eau de parfum 100 ml', 'Ask which scents are in stock', 'From 3,500 ETB'), L('Gift set', 'Perfume and body lotion', 'From 2,800 ETB')],
   'Natural Soap': [L('Shea butter soap', '120 g bar', 'From 180 ETB'), L('Coffee scrub soap', '120 g bar', 'From 200 ETB'), L('Soap gift box', 'Four bars', 'From 750 ETB')],
   'Herbal Beauty': [L('Hair oil', '100 ml', 'From 350 ETB'), L('Body butter', '200 g', 'From 450 ETB'), L('Face mask powder', '100 g', 'From 300 ETB')],
-  'Beauty Box': [L('Monthly beauty box', 'Five products', 'From 1,500 ETB'), L('Gift box', 'Choose the products', 'Get Quote'), L('Mini sample box', 'Three samples', 'From 600 ETB')],
+  'Beauty Box': [L('Monthly beauty box', 'Five products, delivered every month', '1,200 ETB / month'), L('Gift box', 'Choose the products', 'Get Quote'), L('Mini sample box', 'Three samples', 'From 600 ETB')],
   'Beauty Equipment': [L('Salon chair', 'Ask for colours', 'From 18,000 ETB'), L('Hair dryer', 'Professional', 'From 4,500 ETB'), L('Facial steamer', 'Ask for the model', 'Get Quote')],
-  'Fitness Wear': [L('Leggings', 'Sizes S–XL', 'From 900 ETB'), L('Sports top', 'Sizes S–XL', 'From 650 ETB'), L('Running shoes', 'Ask for sizes', 'From 3,200 ETB')],
+  'Fitness Wear': [
+    L('Leggings', 'Stretch fabric with a high waist', 'From 900 ETB', { optionsLabel: 'Size', options: 'S, M, L, XL', options2Label: 'Colour', options2: 'Black, Navy, Grey' }),
+    L('Sports top', 'Light fabric that dries quickly', 'From 650 ETB', { optionsLabel: 'Size', options: 'S, M, L, XL', options2Label: 'Colour', options2: 'Black, White, Green' }),
+    L('Running shoes', 'For road and track', 'From 3,200 ETB', { optionsLabel: 'Size', options: '38, 39, 40, 41, 42, 43, 44' }),
+  ],
   // Style & Training
   'Personal Stylist': [L('Style consultation', '60 minutes', 'From 1,500 ETB'), L('Wardrobe review', 'At your home', 'Get Quote'), L('Shopping session', 'Half day', 'Get Quote')],
   'Image Consultant': [L('Personal image session', '90 minutes', 'From 2,000 ETB'), L('Colour analysis', '60 minutes', 'From 1,500 ETB'), L('Team workshop', 'For companies', 'Get Quote')],
@@ -125,7 +129,7 @@ const SUB_PACKS: Record<string, Pack> = {
       deliveryZones: [{ zone: 'Add an area', fee: 'Add the fee', time: 'Add the time' }],
       offerTitle: 'Add your current offer',
       offerBtn: 'Shop now',
-      ...gifts(),
+      giftTitle: 'Gift cards', giftDesc: 'Add how gift cards are bought and used, in the shop or online.',
       ...faq('Questions', [['Are your products registered?', 'Add the registration of the products you sell.'], ['Can I return a product?', 'Add your return rule.']]),
     }),
   },
@@ -147,7 +151,7 @@ const SUB_PACKS: Record<string, Pack> = {
 /** Types whose site works differently from their subcategory. */
 const TYPE_PACKS: Record<string, Partial<Pack>> = {
   'Barber Supply': { hero: { subtitle: 'Tools and products for barbers and salons.', cta: 'Shop now' }, listTitle: 'Products', shop: true, starter: SUB_PACKS['beauty-products'].starter, premium: SUB_PACKS['beauty-products'].premium, extra: SUB_PACKS['beauty-products'].extra },
-  'Wig Shop': { hero: { subtitle: 'Wigs to buy, and fitting and styling by appointment.', cta: 'See wigs' }, listTitle: 'Wigs and services' },
+  'Wig Shop': { hero: { subtitle: 'Wigs to buy, and fitting and styling by appointment.', cta: 'See wigs' }, listTitle: 'Wig services', starter: ['hero', 'items', 'services', 'gallery', 'contact'] },
   'Bridal Services': {
     hero: { subtitle: 'Tell us your wedding date and book a trial.', cta: 'Book a trial' },
     premium: ['hero', 'services', 'booking', 'gallery', 'team', 'faq', 'contact'],
@@ -156,6 +160,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
   'Tattoo Studio': {
     hero: { subtitle: 'Book a design consultation.', cta: 'Book a consultation' },
+    listTitle: 'Tattoos and prices',
     extra: () => ({ ...gallery('Our work'), ...beforeAfter(), ...team('Our artists', 'Add their style'), ...booking('Book a consultation', 'Book a consultation'), ...gifts(),
       ...faq('Before your visit', [['Is there an age limit?', 'Add your age rule.'], ['How do I care for a new tattoo?', 'Add your aftercare advice.']]) }),
   },
@@ -163,7 +168,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     hero: { subtitle: 'Start with a consultation.', cta: 'Book a consultation' },
     starter: ['hero', 'services', 'team', 'faq', 'contact'],
     premium: ['hero', 'services', 'booking', 'process', 'team', 'certifications', 'faq', 'contact'],
-    extra: () => consultationFirst('Our team'),
+    extra: () => consultationFirst('Our team', 'Yes, the first consultation is free. Add how long it takes and what you look at.'),
   },
   'Weight Loss': {
     hero: { subtitle: 'Start with a consultation.', cta: 'Book a consultation' },
@@ -192,14 +197,14 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
 };
 
-function consultationFirst(teamTitle: string) {
+function consultationFirst(teamTitle: string, firstConsultation = 'Add the price of the first consultation.') {
   return {
     ...booking('Book a consultation', 'Book a consultation'),
     processTitle: 'How it works',
     processSteps: [{ title: 'Consultation', desc: 'We listen and explain the options.' }, { title: 'Your plan', desc: 'Add how you agree on a plan and its price.' }, { title: 'Follow-up', desc: 'Add how you follow up.' }],
     ...team(teamTitle, 'Add their qualification'),
     certsTitle: 'Licence', certs: [{ name: 'Add your licence', issuer: 'Add who issued it', year: 'Add the year' }],
-    ...faq('Questions', [['Is the first consultation free?', 'Add the price of the first consultation.'], ['What should I bring?', 'Add what clients should bring.']]),
+    ...faq('Questions', [['Is the first consultation free?', firstConsultation], ['What should I bring?', 'Add what clients should bring.']]),
   };
 }
 
@@ -229,9 +234,9 @@ export function isMedicalAdjacentBeauty(type: string): boolean {
 
 /** Keys of the shared sample that hold invented claims or shop wording; never carried into beauty samples. */
 /** What the reference websites add (note/2026-12-10-reference-sites-review/comparison/10-beauty-personal-care.md). */
-const salons = (title = 'Our salons') => ({
+const salons = (title = 'Our salons', name = 'Add the salon name', services = 'Add the services offered here') => ({
   branchesTitle: title,
-  branches: [{ name: 'Add the salon name', address: 'Add the address', hours: 'Add the opening hours', phone: '', services: 'Add the services offered here' }],
+  branches: [{ name, address: 'Add the address', hours: 'Add the opening hours', phone: '', services }],
 });
 const memberships = (plans: Array<[string, string, string]>) => ({
   pricingTitle: 'Memberships',
@@ -271,14 +276,14 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     premium: insertAfter(HAIR, 'services', ['items']),
     extra: () => shop('Hair to buy', [
       { name: 'Human hair bundle', desc: 'Add the origin and weight', price: 'From 3,500 ETB', optionsLabel: 'Length', options: '12 inch, 16 inch, 20 inch, 24 inch', options2Label: 'Texture', options2: 'Straight, Body wave, Curly' },
-      { name: 'Clip-in set', desc: 'Add how many pieces', price: 'Add the price', optionsLabel: 'Colour', options: 'Natural black, Dark brown, Add your colours' },
+      { name: 'Clip-in set', desc: 'Add how many pieces', price: 'Add the price', optionsLabel: 'Colour', options: 'Natural black, Dark brown, Burgundy' },
     ]),
   },
   'Wig Shop': {
     premium: insertAfter(HAIR, 'services', ['items']),
     extra: () => shop('Wigs', [
-      { name: 'Lace front wig', desc: 'Human hair', price: 'From 6,000 ETB', optionsLabel: 'Length', options: '14 inch, 18 inch, 22 inch', options2Label: 'Colour', options2: 'Natural black, Brown, Add your colours' },
-      { name: 'Synthetic wig', desc: 'Ready to wear', price: 'Add the price', optionsLabel: 'Style', options: 'Straight, Curly, Bob' },
+      { name: 'Lace front wig', desc: 'Human hair', price: 'From 6,000 ETB', optionsLabel: 'Length', options: '14 inch, 18 inch, 22 inch', options2Label: 'Colour', options2: 'Natural black, Dark brown, Burgundy' },
+      { name: 'Synthetic wig', desc: 'Ready to wear', price: 'From 2,500 ETB', optionsLabel: 'Style', options: 'Straight, Curly, Bob' },
     ]),
   },
   'Skin Care': {
@@ -309,12 +314,12 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   },
   'Massage Therapy': {
     premium: insertAfter(BODY, 'gift_cards', ['pricing', 'branches']),
-    extra: () => ({ ...memberships([['Monthly massage', '1,500 ETB', 'One 60-minute massage a month, Member price on extra sessions']]), ...salons('Our locations') }),
+    extra: () => ({ ...memberships([['Monthly massage', '1,500 ETB', 'One 60-minute massage a month, Member price on extra sessions']]), ...salons('Our locations', 'Add the location name', 'Add the sessions offered here') }),
   },
   'Aromatherapy': {
     premium: insertAfter(BODY, 'services', ['items']),
     extra: () => shop('Oils and blends', [
-      { name: 'Essential oil', desc: 'Add the size', price: 'Add the price', optionsLabel: 'Oil', options: 'Lavender, Eucalyptus, Add your oils' },
+      { name: 'Essential oil', desc: 'Add the size', price: 'Add the price', optionsLabel: 'Oil', options: 'Lavender, Eucalyptus, Rosemary' },
       { name: 'Blend for sleep', desc: 'Add what is in it', price: 'Add the price' },
     ]),
   },
@@ -337,8 +342,8 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     extra: () => ({
       pricingTitle: 'Subscribe',
       plans: [
-        { name: 'Monthly box', price: '1,200 ETB', period: '/month', features: 'Add how many products, Cancel any time' },
-        { name: 'Three months', price: '3,300 ETB', period: 'for three months', features: 'Add how many products, Paid up front' },
+        { name: 'Monthly box', price: '1,200 ETB', period: '/month', features: 'Five products, Cancel any time' },
+        { name: 'Three months', price: '3,300 ETB', period: 'for three months', features: 'Five products a month, Paid up front' },
       ],
     }),
   },
@@ -357,7 +362,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     premium: insertAfter(TYPE_PREMIUM('Beauty School'), 'event_schedule', ['booking', 'branches']),
     extra: () => ({
       bookingTitle: 'Book a school tour', bookingDesc: 'Choose a day and time to visit the school and meet the teachers.', bookingBtn: 'Book a tour',
-      ...salons('Our schools'),
+      ...salons('Our schools', 'Add the school name', 'Add the courses taught here'),
     }),
   },
   'Personal Stylist': {
@@ -369,6 +374,31 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
         { name: 'Full wardrobe', price: 'Add the price', period: '', features: 'Wardrobe edit, Two shopping trips' },
       ],
     }),
+  },
+};
+
+/** Per-type wording laid over the packs (reference review comparison/10-beauty-personal-care.md). */
+const TYPE_EXTRA: Record<string, Record<string, unknown>> = {
+  'Barber Supply': { offerTitle: 'Clipper and blades bundle', offerDesc: 'A hair clipper with a spare blade at a bundle price. Add the price and the end date.' },
+  'Perfume Shop': { offerTitle: 'Holiday gift sets', offerDesc: 'A free gift bag with every gift set before Genna. Add the end date.' },
+  'Natural Soap': { offerTitle: 'Buy three bars, get one free', offerDesc: 'Mix any scents. Add the end date.' },
+  'Herbal Beauty': { offerTitle: 'Hair oil and body butter set', offerDesc: 'Both for 700 ETB instead of 800 ETB. Add the end date.' },
+  'Beauty Box': { offerTitle: 'Your first box for less', offerDesc: 'Your first monthly box for 1,000 ETB, then 1,200 ETB a month. Add the end date.' },
+  'Beauty Equipment': {
+    offerTitle: 'Salon starter set', offerDesc: 'A salon chair, a hair dryer and a facial steamer together at a package price. Ask us for a quote.',
+    ...faq('Questions', [['Is there a warranty?', 'Add the warranty on each machine and who repairs it.'], ['Do you deliver and set up?', 'Add whether you deliver and install equipment, and the fee.'], ['Can I return a product?', 'Add your return rule.']]),
+  },
+  'Fitness Wear': {
+    offerTitle: 'Leggings and top set', offerDesc: 'Leggings and a sports top for 1,400 ETB instead of 1,550 ETB. Add the end date.',
+    ...faq('Questions', [['How do I choose my size?', 'Add your size guide in centimetres.'], ['Can I exchange a size?', 'Add your exchange and return rule.']]),
+  },
+  'Makeup Agency': {
+    ...booking('Book an artist for your event', 'Book an artist'),
+    ...faq('Before we come to you', [
+      ['Do I pay when I book?', 'Add whether you ask for a deposit.'],
+      ['Do you charge for travel?', 'Add your travel fee and the areas you cover.'],
+      ['What if I need to cancel?', 'Add your cancellation rule.'],
+    ]),
   },
 };
 
@@ -394,6 +424,7 @@ export function beautySample(templateName: string, premium: boolean, base: Recor
     aboutDesc: 'Add who you are, what you do and where to find you.',
     ...(pack.shop ? { itemsTitle: pack.listTitle, items: lines } : { servTitle: pack.listTitle, services: lines }),
     ...pack.extra(),
+    ...TYPE_EXTRA[typeKey],
   });
   let sections = premium ? pack.premium : pack.starter;
   if (MEDICAL_ADJACENT.has(typeKey)) sections = sections.filter((s) => s !== 'before_after');

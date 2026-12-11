@@ -27,10 +27,10 @@ const L = (name: string, desc: string, price: string): Line => ({ name, desc, pr
 /** What each type lists in its starter (services, or products for the shop). */
 const LINES: Record<string, Line[]> = {
   'Hotel & Guesthouse': [L('Single room', 'Breakfast included', 'From 1,800 ETB / night'), L('Double room', 'Breakfast included', 'From 2,400 ETB / night'), L('Family room', 'Up to 4 guests', 'From 3,800 ETB / night')],
-  'Resort & Spa': [L('Garden room', 'Breakfast and pool', 'From 6,500 ETB / night'), L('Lake-view room', 'Breakfast and pool', 'From 8,000 ETB / night'), L('Spa day', 'Massage and pool access', '2,500 ETB')],
+  'Resort & Spa': [L('Garden room', 'Breakfast and pool', 'From 6,500 ETB / night'), L('Lake-view room', 'Breakfast and pool', 'From 8,000 ETB / night'), L('Spa day', 'Massage and pool access', '2,500 ETB per person')],
   'Eco-Lodge': [L('Tukul', 'Traditional round house', 'From 3,200 ETB / night'), L('Family tukul', 'Up to 4 guests', 'From 4,800 ETB / night'), L('Guided nature walk', '2 hours', '600 ETB per person')],
   'Bed & Breakfast': [L('Double room', 'Home-cooked breakfast', 'From 1,900 ETB / night'), L('Twin room', 'Two beds', 'From 1,900 ETB / night'), L('Airport pickup', 'On request', 'Get Quote')],
-  'Hostel': [L('Bed in a shared room', '6 beds, lockers', 'From 450 ETB / night'), L('Private room', 'Shared bathroom', 'From 1,200 ETB / night'), L('Laundry', 'Washed and folded', '150 ETB')],
+  'Hostel': [L('Bed in a shared room', '6 beds, lockers', 'From 450 ETB / night'), L('Private room', 'Shared bathroom', 'From 1,200 ETB / night'), L('Laundry', 'Washed and folded', '150 ETB per load')],
   'Campground': [L('Tent pitch', 'Bring your own tent', 'From 300 ETB / night'), L('Tent with bedding', 'Ready when you arrive', 'From 900 ETB / night'), L('Campfire and dinner', 'For groups', 'Get Quote')],
   'Safari Lodge': [L('Lodge room', 'All meals included', 'From 7,500 ETB / night'), L('Game drive', 'With a ranger', '2,200 ETB per person'), L('Walking safari', 'Morning, with a scout', '1,500 ETB per person')],
   'Desert Camp': [L('Camp bed', 'Under the stars', 'From 1,500 ETB / night'), L('Hut with bedding', 'Shared facilities', 'From 2,500 ETB / night'), L('Sunrise walk', 'With a local guide', '800 ETB per person')],
@@ -43,8 +43,8 @@ const LINES: Record<string, Line[]> = {
   'Photo Tour': [L('Sunrise photo walk', '3 hours with a photographer', '1,400 ETB per person'), L('Market photo tour', 'Half day', '1,600 ETB per person'), L('Multi-day photo trip', 'Your dates', 'Get Quote')],
   'Bird Watching': [L('Morning birding', '4 hours with a birding guide', '1,800 ETB per person'), L('Lake birding', 'By boat', '2,200 ETB per person'), L('Endemics trip', 'Several days', 'Get Quote')],
   'Pilgrimage Tour': [L('Lalibela pilgrimage', '3 days, for the holiday', '9,500 ETB per person'), L('Axum pilgrimage', '4 days', '12,000 ETB per person'), L('Group pilgrimage', 'For parishes and groups', 'Get Quote')],
-  'Balloon Tour': [L('Sunrise flight', 'About 1 hour in the air', '9,000 ETB per person'), L('Private basket', 'For two', 'Get Quote'), L('Photo package', 'Photos of your flight', '1,500 ETB')],
-  'Horse Riding': [L('One-hour ride', 'With a guide', '700 ETB per person'), L('Half-day ride', 'To the viewpoint', '1,600 ETB per person'), L('Riding lesson', 'For beginners', '900 ETB')],
+  'Balloon Tour': [L('Sunrise flight', 'About 1 hour in the air', '9,000 ETB per person'), L('Private basket', 'For two', 'Get Quote'), L('Photo package', 'Photos of your flight', '1,500 ETB per booking')],
+  'Horse Riding': [L('One-hour ride', 'With a guide', '700 ETB per person'), L('Half-day ride', 'To the viewpoint', '1,600 ETB per person'), L('Riding lesson', 'One hour, for beginners', '900 ETB per person')],
   'Bike Tour': [L('City bike tour', '3 hours, bike and helmet', '1,100 ETB per person'), L('Hill ride', 'Half day', '1,700 ETB per person'), L('Bike hire', 'Per day', '800 ETB')],
   'Lake Cruise': [L('Island monasteries trip', 'Half day by boat', '1,800 ETB per person'), L('Sunset cruise', '2 hours', '1,200 ETB per person'), L('Private boat', 'For groups', 'Get Quote')],
   'Rafting': [L('Half-day rafting', 'Guide and safety gear', '2,500 ETB per person'), L('Full-day rafting', 'Lunch included', '4,200 ETB per person'), L('Group trip', 'For groups', 'Get Quote')],
@@ -97,7 +97,7 @@ const SUB_PACKS: Record<string, Pack> = {
     premium: ['hero', 'rooms', 'gallery', 'features', 'map', 'faq', 'contact'],
     extra: () => ({
       ...stayRules(), ...gallery('Our place'), ...stayFaq(), mapTitle: 'How to find us',
-      featTitle: 'Facilities', features: [{ title: 'Add a facility', desc: 'For example Wi-Fi, parking or a restaurant' }, { title: 'Add a facility', desc: 'For example airport pickup on request' }],
+      featTitle: 'Facilities', features: [{ title: 'Wi-Fi', desc: 'Add where it works and whether it is free' }, { title: 'Parking', desc: 'Add where guests park and whether it is guarded' }],
     }),
   },
   'guided-cultural-tours': {
@@ -137,8 +137,26 @@ const SUB_PACKS: Record<string, Pack> = {
   },
 };
 
+/** Stays that are not hotels: their own words for rooms and facilities. */
+const stayWording = (subtitle: string, cta: string, listTitle: string, roomsTitle: string, roomsDesc: string, features: Array<{ title: string; desc: string }>): Partial<Pack> => ({
+  hero: { subtitle, cta }, listTitle,
+  extra: () => ({ ...SUB_PACKS['stays-venues'].extra(), roomsTitle, roomsDesc, features }),
+});
+
 /** Types whose site works differently from their subcategory. */
 const TYPE_PACKS: Record<string, Partial<Pack>> = {
+  'Eco-Lodge': stayWording('Stay in a tukul close to nature. Book directly with us.', 'Book your stay', 'Tukuls and walks', 'Our tukuls',
+    'Add what every tukul has, for example meals and hot water.',
+    [{ title: 'Restaurant', desc: 'Add the meals you serve and when' }, { title: 'Hot water', desc: 'Add how water is heated and when it is available' }]),
+  'Campground': stayWording('Pitch your own tent or stay in one of ours. Book directly with us.', 'Book a pitch', 'Pitches and tents', 'Pitches and tents',
+    'Add what every pitch has, for example water, toilets and a fire place.',
+    [{ title: 'Showers and toilets', desc: 'Add where they are and the hot water hours' }, { title: 'Fire places', desc: 'Add where fires are allowed and whether you sell firewood' }]),
+  'Safari Lodge': stayWording('Stay at the lodge and join a game drive. Book directly with us.', 'Book your stay', 'Rooms and safaris', 'Our rooms',
+    'Add what every room has, for example all meals and hot water.',
+    [{ title: 'Restaurant and bar', desc: 'Add the meals you serve and when' }, { title: 'Viewing deck', desc: 'Add what guests can see from the lodge' }]),
+  'Desert Camp': stayWording('Sleep under the desert sky. Book your bed directly with us.', 'Book your stay', 'Beds, huts and walks', 'Beds and huts',
+    'Add what every bed and hut has, for example bedding, meals and drinking water.',
+    [{ title: 'Drinking water', desc: 'Add how much water guests get and whether it is included' }, { title: 'Shade and meals', desc: 'Add where guests rest in the heat and the meals you serve' }]),
   'Wedding Venue': {
     hero: { subtitle: 'Weddings and celebrations. Ask about your date.', cta: 'Check a date' },
     listTitle: 'Packages',
@@ -164,7 +182,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     hero: { subtitle: 'Cars with a driver for your trip. Choose your dates.', cta: 'Rent a car' },
     listTitle: 'Cars and prices',
     starter: ['hero', 'services', 'faq', 'gallery', 'contact'],
-    premium: ['hero', 'rentals', 'services', 'faq', 'map', 'contact'],
+    premium: ['hero', 'rentals', 'gallery', 'faq', 'map', 'contact'],
     extra: () => ({
       rentalsTitle: 'Our cars', rentalsDesc: 'Add what every rental includes, for example a driver.',
       rentalPolicy: 'Add your pick-up time, what is included and your cancellation rule.',
@@ -298,8 +316,20 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   },
   'Hotel Restaurant': {
     premium: ['hero', 'menu', 'booking', 'gallery', 'hours', 'gift_cards', 'branches', 'map', 'contact'],
-    extra: () => ({ ...giftCards('Give a meal as a gift. Add how gift vouchers are bought and used.'), ...places('Our restaurants', 'Add the opening hours and menu here') }),
+    extra: () => ({ ...giftCards('Give a meal as a gift. Add how gift vouchers are bought and used.'), ...places('Our restaurants', 'Add what this restaurant serves, for example a breakfast buffet and fasting dishes') }),
   },
+};
+
+/** Stays whose Starter lists activities or extras next to the rooms; Premium keeps them under the rooms. */
+const STAY_EXTRAS = new Set(['Resort & Spa', 'Eco-Lodge', 'Bed & Breakfast', 'Hostel', 'Campground', 'Safari Lodge', 'Desert Camp']);
+/** Day trips where "Can beginners take part?" does not fit: their own first question. */
+const DAY_TRIP_FIRST_FAQ: Record<string, [string, string]> = {
+  'Cultural Guide': ['Can children come along?', 'Add any age limit and whether children pay less.'],
+  'Coffee Tour': ['Can children come along?', 'Add any age limit and whether children pay less.'],
+  'Photo Tour': ['Do I need a professional camera?', 'Add which cameras or phones work for the tour.'],
+  'Balloon Tour': ['Who can fly?', 'Add any age, height or health limits for passengers.'],
+  'Lake Cruise': ['Are life jackets provided?', 'Add the safety gear on board and any age limit.'],
+  'Helicopter Tour': ['Who can fly?', 'Add any age, weight or health limits for passengers.'],
 };
 
 const DROP = ['stats', 'statsTitle', 'plans', 'pricingTitle', 'features', 'featTitle', 'faqs', 'faqTitle', 'items', 'itemsTitle',
@@ -332,6 +362,16 @@ export function hospitalitySample(templateName: string, premium: boolean, base: 
     ...(pack.list === 'menu' ? { menuTitle: pack.listTitle, dishes: lines.map((l) => ({ category: 'Menu', name: l.name, desc: l.desc, price: l.price, tags: [] })) } : {}),
   });
   if (DAY_TRIPS.has(typeKey)) Object.assign(formData, { bookingTitle: 'Book a tour', bookingBtn: 'Book a tour' });
-  const sections = premium ? pack.premium : pack.starter;
+  const firstFaq = DAY_TRIP_FIRST_FAQ[typeKey];
+  if (firstFaq && Array.isArray(formData.faqs)) {
+    formData.faqs = [{ question: firstFaq[0], answer: firstFaq[1] }, ...(formData.faqs as unknown[]).slice(1)];
+  }
+  let sections = premium ? pack.premium : pack.starter;
+  if (premium && STAY_EXTRAS.has(typeKey)) {
+    // Rooms replace the nightly lines; the activities and extras stay.
+    const at = sections.indexOf('rooms') + 1;
+    sections = [...sections.slice(0, at), 'services', ...sections.slice(at)];
+    Object.assign(formData, { servTitle: 'Activities and extras', services: lines.filter((l) => !/\/\s*night/.test(l.price)) });
+  }
   return { activeSections: [...new Set(sections)], formData };
 }
