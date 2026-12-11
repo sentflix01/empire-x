@@ -4,8 +4,10 @@
  * phone-shaped player with the browser's own controls. `video` picks which:
  * "guide" (PROMO.guide, about 170 s: the whole app) or "builder"
  * (PROMO.builder, about 110 s: how anyone builds and keeps changing their
- * website from pieces, with no code) or "story" (PROMO.story, 41 s: Selam
- * Café's story in the real app, Amharic and English captions). The first two have English titles and subtitles. Nothing is downloaded until the button is pressed (decision
+ * website from pieces, with no code) or "story" (PROMO.story: Selam Café's
+ * story). All three show the real app with English titles and subtitles
+ * (decision "Promo videos show the real app in the animated style").
+ * Nothing is downloaded until the button is pressed (decision
  * "Promo videos load when visible"). The player is a modal dialog: focus
  * stays inside, Esc or the 44 px close button closes it, and focus returns
  * to the button.
@@ -39,19 +41,19 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
     clip: PROMO.guide,
     label: ['promo.watch', 'Watch how it works'],
     title: ['promo.guideTitle', 'How Nodbusiness works'],
-    description: ['promo.guideDescription', 'An animation with subtitles, in eight steps: post your life on the Personal feed; explore the feeds, zoom into photos and peek at a friend\'s business without leaving the page; search for what you need near you, such as a hotel room, compare the closest places by price and reviews, and book; start a website from a ready-made template or from blank sections; fill it by adding photos, pasting links and filling simple forms; pick a colour and see it on computer, tablet and phone; publish it to the Business feed, where people find it and scan its QR code; customers order, message you and pay you directly. One account holds your personal life and your business.'],
+    description: ['promo.guideDescription', 'The real Nodbusiness app, with subtitles, in eight steps: post a photo on your Personal feed, where friends like, comment and chat; scroll the feeds, open a photo full screen and peek at a friend\'s business without leaving the page; search for a hotel near you, nearest first, open its own website, see the rooms and prices, and send a booking request; start a website from a ready-made template or from scratch; add a photo, your name, a link, your opening days and your products; pick a colour and see it on computer, tablet and phone; publish it to the Business feed, with its QR code; customers send an order request and pay you directly, and you confirm. One account holds your personal life and your business.'],
   },
   builder: {
     clip: PROMO.builder,
     label: ['promo.watchBuilder', 'Build, edit & sell your way'],
     title: ['promo.builderTitle', 'Build, edit & sell your way, no code'],
-    description: ['promo.builderDescription', 'An animation with subtitles, in seven steps. Many website makers build a site quickly, but changing it later needs code. On Nodbusiness a website is made of pieces: choose what you are building, such as a hotel, a shop, a city office or a company; start from a ready template or from scratch; add pieces such as a cover, rooms, photos and prices with +; tap a piece to fill a simple form with photos, words and prices while the preview updates; edit, move up or down, delete or add any piece at any time; pick a colour and see it on computer, tablet and phone; publish and sell, as booking requests and orders arrive; later change a photo and tap Update. A city office, a company, a child and a grandmother build their own sites the same way.'],
+    description: ['promo.builderDescription', 'The real Nodbusiness app, with subtitles, in seven steps. Many website makers build a site quickly, but changing it later needs code. On Nodbusiness a website is made of pieces: choose what you are building, such as a hotel; start from a ready template or from scratch; add pieces such as the top of the page, rooms, photos and prices; add a photo and type your name while the preview updates, and add rooms with a photo and a price; change a price, move a piece up, delete one or add a new one at any time; pick a colour and see it on computer, tablet and phone; publish, and guests book from your website; later change a photo and tap Update. A city office, a company, a child and a grandmother build their own sites the same way.'],
   },
   story: {
     clip: PROMO.story,
     label: ['promo.watchStory', 'See it in action: Selam Café'],
     title: ['promo.storyTitle', 'Selam Café on Nodbusiness'],
-    description: ['promo.storyDescription', 'A short video with Amharic and English captions. Illustrated characters use the real Nodbusiness app: Selam, a café owner, updates her website and posts today\'s offer with a photo; Abel sees it on his home feed, reacts with one tap, orders two macchiatos and pays the café directly; Selam sees the new order right away.'],
+    description: ['promo.storyDescription', 'A short video of the real Nodbusiness app, with subtitles: Selam, a café owner, updates her website and posts today\'s offer with a photo; Abel sees it on his home feed, reacts with one tap, orders two macchiatos and pays the café directly; Selam sees the new order right away.'],
   },
 };
 
