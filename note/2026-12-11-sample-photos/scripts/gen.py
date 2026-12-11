@@ -14,12 +14,12 @@ def res(ref):
 photos={}; credits={}; pings={}
 def use(ref):
     r=res(ref); raw=r['urls']['raw']
-    m=re.match(r'https://images\.unsplash\.com/([A-Za-z0-9_-]+)\?ixid=([A-Za-z0-9_-]+)',raw)
-    path,ixid=m.group(1),m.group(2)
+    m=re.match(r'https://images\.unsplash\.com/((?:flagged/)?([A-Za-z0-9_-]+))\?ixid=([A-Za-z0-9_-]+)',raw)
+    path,pid,ixid=m.group(1),m.group(2),m.group(3)
     assert ixid.startswith(PREFIX), ixid
-    assert path.startswith('photo-'), ('not a plain photo path', ref, path)
+    assert pid.startswith('photo-'), ('not a plain photo path', ref, path)
     photos[r['id']]=f"{path}|{ixid[len(PREFIX):]}"
-    credits[path]=(r['user']['name'].strip(), r['user']['username'])
+    credits[pid]=(r['user']['name'].strip(), r['user']['username'])
     pings[r['id']]=r['links']['download_location']
     return r['id']
 lib={}

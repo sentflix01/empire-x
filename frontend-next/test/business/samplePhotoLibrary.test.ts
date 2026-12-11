@@ -32,7 +32,7 @@ describe('sample photo library', () => {
         for (const s of strings(sample.formData)) {
           if (!/unsplash|nb-sample/i.test(s)) continue;
           const where = `${type} / ${sample.id}: ${s.slice(0, 80)}`;
-          if (!s.startsWith('https://images.unsplash.com/photo-')) bad.push(`${where}: not an images.unsplash.com photo`);
+          if (!/^https:\/\/images\.unsplash\.com\/(flagged\/)?photo-/.test(s)) bad.push(`${where}: not an images.unsplash.com photo`);
           if (!isSamplePhoto(s) || !s.includes('nb-sample=1')) bad.push(`${where}: no nb-sample=1 marker`);
           if (!/[?&]ixid=/.test(s)) bad.push(`${where}: no ixid`);
           if (!samplePhotoCredit(s)) bad.push(`${where}: no credit`);
