@@ -2253,14 +2253,18 @@ const norm = (s: unknown) => String(s ?? '').trim().toLowerCase();
  * The sample's form data with the type's example photos in place: the top of
  * the page, About, the gallery, and each item the library has a photo for
  * (matched by its sample name). Photos the sample already has are kept.
+ * About and gallery photos go only into a sample that shows those sections:
+ * the share picture is taken from them, and a sample photo the owner cannot
+ * see in Studio could not be replaced and would block publishing.
  */
-export function withSamplePhotos(templateName: string, formData: Record<string, any>): Record<string, any> {
+export function withSamplePhotos(templateName: string, formData: Record<string, any>, activeSections?: readonly string[]): Record<string, any> {
   const lib = SAMPLE_PHOTO_LIBRARY[templateName];
   if (!lib) return formData;
   const out: Record<string, any> = { ...formData };
   if (lib.hero && !out.heroImage) out.heroImage = samplePhotoUrl(lib.hero, WIDTH.hero);
-  if (lib.about && !out.aboutImage) out.aboutImage = samplePhotoUrl(lib.about, WIDTH.about);
-  if (lib.gallery?.length && !(Array.isArray(out.galleryImages) && out.galleryImages.length)) {
+  const shows = (key: string) => !activeSections || activeSections.includes(key);
+  if (lib.about && shows('about') && !out.aboutImage) out.aboutImage = samplePhotoUrl(lib.about, WIDTH.about);
+  if (lib.gallery?.length && shows('gallery') && !(Array.isArray(out.galleryImages) && out.galleryImages.length)) {
     out.galleryImages = lib.gallery.map((id) => ({ url: samplePhotoUrl(id, WIDTH.gallery), caption: '' }));
   }
   const byName = new Map(Object.entries(lib.items ?? {}).map(([name, id]) => [norm(name), id]));

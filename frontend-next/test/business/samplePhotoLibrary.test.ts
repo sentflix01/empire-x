@@ -87,4 +87,22 @@ describe('sample photo library', () => {
     expect(input.galleryImages).toEqual([]);
     expect(withSamplePhotos('Not a type', input)).toBe(input);
   });
+
+  // Local-stack check, 11 Dec 2026: a Starter sample without an About section
+  // still carried an About sample photo, which became the share picture
+  // (cover_image) that the owner could neither see nor remove in Studio.
+  it('puts About and gallery photos only into samples that show those sections', () => {
+    const hidden: string[] = [];
+    for (const { category, type } of TYPES) {
+      for (const sample of getShowroomTemplateSamples(type, category)) {
+        const gallery = Array.isArray(sample.formData.galleryImages) ? sample.formData.galleryImages : [];
+        if (isSamplePhoto(sample.formData.aboutImage) && !sample.activeSections.includes('about')) hidden.push(`${type} ${sample.id}: About`);
+        if (gallery.some((g: { url?: unknown }) => isSamplePhoto(g?.url)) && !sample.activeSections.includes('gallery')) hidden.push(`${type} ${sample.id}: gallery`);
+      }
+    }
+    expect(hidden).toEqual([]);
+    const type = Object.keys(SAMPLE_PHOTO_LIBRARY).find((t) => SAMPLE_PHOTO_LIBRARY[t].about && SAMPLE_PHOTO_LIBRARY[t].gallery?.length)!;
+    expect(withSamplePhotos(type, {}, ['hero']).aboutImage).toBeUndefined();
+    expect(isSamplePhoto(withSamplePhotos(type, {}, ['hero', 'about', 'gallery']).aboutImage)).toBe(true);
+  });
 });
