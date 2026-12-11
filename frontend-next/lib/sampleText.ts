@@ -1,5 +1,5 @@
 /**
- * Template fill-in text ("Add who issued it", "Add a name", "Add the price").
+ * Template example text ("Add who issued it", "Add a name", "Add the price").
  *
  * The starter templates write instructions where a real fact belongs, instead
  * of inventing one (DECISIONS, Health & Medical audit F-002). The 300-type build

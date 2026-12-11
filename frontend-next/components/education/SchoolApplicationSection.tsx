@@ -42,7 +42,7 @@ export default function SchoolApplicationSection({ showroomId, title, descriptio
     && !!form.name.trim() && PHONE_RE.test(form.phone.trim()) && EMAIL_RE.test(form.email.trim()) && form.consent;
   const gaps = missing([
     [!form.program.trim(), 'the program'], [!form.term.trim(), 'when the child starts'], [!form.child.trim(), "the child's first name"],
-    [!(form.birth && form.birth < addis(0) && form.birth > oldest), "the child's date of birth"],
+    [!(form.birth && form.birth < addis(0) && form.birth > oldest), form.birth ? "a date of birth before today, for a child under 19" : "the child's date of birth"],
     [!form.name.trim(), 'your name'], [!PHONE_RE.test(form.phone.trim()), 'a phone number'], [!EMAIL_RE.test(form.email.trim()), 'an email address'],
     [!form.consent, 'a tick in the consent box'],
   ]);

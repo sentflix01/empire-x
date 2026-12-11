@@ -114,11 +114,16 @@ async function buildInStudio(browser, job, owner, rec) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
   try {
-    await page.goto(`${WEB}/login`, { waitUntil: 'domcontentloaded' });
-    await page.getByLabel(/email/i).first().fill(owner.user.email);
-    await page.getByLabel(/^password/i).first().fill(PASSWORD);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000, waitUntil: 'commit' });
+    // Sign in once the page is interactive; a click before hydration only reloads /login (no fields are sent).
+    for (let attempt = 1; ; attempt++) {
+      await page.goto(`${WEB}/login`, { waitUntil: 'networkidle' }).catch(() => {});
+      await page.getByLabel(/email/i).first().fill(owner.user.email);
+      await page.getByLabel(/^password/i).first().fill(PASSWORD);
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      const ok = await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20000, waitUntil: 'commit' }).then(() => true).catch(() => false);
+      if (ok) break;
+      if (attempt >= 3) throw new Error('login did not leave /login after 3 tries');
+    }
     const q = new URLSearchParams({ step: '3', category: job.category, template: job.type, sample: 'starter' });
     const t0 = Date.now();
     await page.goto(`${WEB}/showroom/create?${q}`, { waitUntil: 'domcontentloaded' });
@@ -145,7 +150,7 @@ async function buildInStudio(browser, job, owner, rec) {
     }
     // 2b. Write over the template's example text (Studio marks it "Example text").
     rec.studio.exampleTextFilled = 0;
-    for (const el of await page.locator('input[id^="builder-"], textarea[id^="builder-"]').all()) {
+    for (const el of await page.locator('input[type="text"], input:not([type]), textarea').all()) {
       const v = (await el.inputValue().catch(() => '')).trim();
       if (/^Add\s/.test(v)) { await el.fill(ownText(v)).catch(() => {}); rec.studio.exampleTextFilled++; }
     }
@@ -172,6 +177,7 @@ async function buildInStudio(browser, job, owner, rec) {
     const before = (await toasts.allTextContents()).length;
     await page.getByRole('button', { name: 'Publish', exact: true }).first().click();
     const dlg = page.getByTestId('publish-checklist');
+    page.waitForTimeout(1200).then(async () => { rec.studio.publishToast = ((await toasts.allTextContents().catch(() => [])).slice(before).join(' | ')).slice(0, 400); }).catch(() => {});
     const landed = page.waitForURL(/\/showrooms\/[0-9a-f-]{36}/, { timeout: 45000 }).then(() => 'site').catch(() => null);
     const asked = dlg.waitFor({ state: 'visible', timeout: 45000 }).then(() => 'checklist').catch(() => null);
     let where = await Promise.race([landed, asked]);
@@ -245,13 +251,14 @@ async function fillDialog(dlg, page, job) {
         continue;
       }
       if (['hidden', 'file', 'submit', 'button', 'search', 'range'].includes(type)) continue;
-      if (type === 'checkbox') { if (required && !(await el.isChecked())) await el.check(); continue; }
+      if (type === 'checkbox') { if ((required || /consent|agree|confirm|I am the|I have/i.test(label)) && !(await el.isChecked())) { await el.check({ force: true }).catch(() => {}); filled.push(label.slice(0, 40)); } continue; }
       if (type === 'radio') { const name = await el.getAttribute('name'); if (name && !(await dlg.locator(`input[name="${name}"]:checked`).count())) await el.check(); continue; }
       if (await el.isDisabled()) continue;
       if ((await el.inputValue()).trim()) continue;
       let v = 'Test details';
       if (type === 'email' || /e-?mail/i.test(label)) v = `guest-${tag}@example.test`;
       else if (type === 'tel' || /phone|whatsapp|mobile/i.test(label)) v = '+251911777000';
+      else if (type === 'date' && /birth/i.test(label)) v = ymd(-6 * 365);
       else if (type === 'date') v = ymd(12);
       else if (type === 'datetime-local') v = `${ymd(12)}T10:00`;
       else if (type === 'time') v = '10:00';
@@ -389,6 +396,8 @@ async function visit(browser, job, slug, rec) {
               const submit = form.locator('button[type="submit"]:visible').last();
               if (await submit.count()) { await submit.click().catch(() => {}); await page.waitForTimeout(1300); }
               act.form = { filled };
+              const gap = ((await form.locator('[data-testid="form-missing"], [data-testid="quote-missing"]').first().textContent().catch(() => '')) || '').trim();
+              if (gap) act.form.missing = gap;
               const alerts = (await form.locator('[role="alert"]:visible').allTextContents().catch(() => [])).map((s) => s.trim()).filter(Boolean);
               if (alerts.length) act.alerts = alerts.slice(0, 3);
             }

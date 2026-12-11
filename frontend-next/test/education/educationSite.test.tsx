@@ -160,6 +160,13 @@ describe('Apply for a place (F-004)', () => {
     }));
   });
 
+  it('says when the date of birth is there but not possible', () => {
+    render(<SchoolApplicationSection showroomId="s1" programs={['KG 1']} terms={['September 2027']} themeColor="#be185d" sectionIndex={3} />);
+    const form = screen.getByTestId('school-application-form');
+    fireEvent.change(within(form).getByLabelText("Child's date of birth"), { target: { value: addDays(todayDay(), 30) } });
+    expect(within(form).getByTestId('form-missing')).toHaveTextContent('a date of birth before today, for a child under 19');
+  });
+
   it('never sends from the Studio preview', () => {
     render(<SchoolApplicationSection showroomId="s1" programs={[]} terms={[]} themeColor="#be185d" sectionIndex={3} preview />);
     expect(screen.getByRole('button', { name: 'Send application (works once published)' })).toBeDisabled();

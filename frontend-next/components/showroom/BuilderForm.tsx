@@ -19,7 +19,7 @@ import { guideHref } from "@/lib/sellerGuide";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { itemChoiceLists } from "@/lib/itemChoices";
 
-/** Template fill-in text in this form ("Add who issued it"), passed in by Studio. */
+/** Template example text in this form ("Add who issued it"), passed in by Studio. */
 const SampleTextContext = createContext<ReadonlySet<string> | null>(null);
 
 // 16 px text on phones: iOS Safari zooms the page into any smaller field on focus.
@@ -178,7 +178,7 @@ interface Props {
   onChange: (key: string, value: any) => void;
   /** Optional — only available for saved/existing showrooms */
   showroomId?: string;
-  /** Template fill-in text to mark as "Example text". */
+  /** Template example text to mark as "Example text". */
   sampleText?: ReadonlySet<string>;
 }
 
