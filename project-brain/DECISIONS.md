@@ -1341,9 +1341,9 @@ items in the open list until confirmed.
 
 ### 2026-12-11 — 300-type build run: Studio stops example text and empty opening hours; forms say what is missing
 
-- **Status:** Accepted. This applies the owner's existing rule that a sample's made-up details never go live
-  (2026-11-14 placeholders, 2026-12-11 sample photos) to template text and empty sections. The owner may revise
-  it.
+- **Status:** Accepted (owner, 11 Dec 2026: "keep both blocks"). This applies the owner's existing rule that a
+  sample's made-up details never go live (2026-11-14 placeholders, 2026-12-11 sample photos) to template text and
+  empty sections.
 - **Decision owner:** Project owner
 - **Finding:** the 300-type build run (`note/2026-12-11-300-type-build-run/README.md`) built all 600 samples on
   the local stack as a no-code owner would. Every site published and worked for visitors, with 3,209 requests and
