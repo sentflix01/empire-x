@@ -193,3 +193,100 @@ P['Lake Cruise'] = dict(hero='boat-on-lake#20', about='boat-on-lake#25',
 P['Helicopter Tour'] = dict(hero='helicopter#21', about='helicopter#13',
   gallery=['helicopter#22','helicopter#8','helicopter#2'],
   items={'Scenic flight':'helicopter#14','Photo flight':'helicopter#7','Charter':'helicopter#10'})
+# --- Beauty & Personal Care ---
+P['Hair Salon'] = dict(hero='salon-chair#13', about='hair-salon-interior#19',
+  gallery=['hair-salon-interior#14','hair-salon-interior#9','hair-salon-interior#10'],
+  items={'Box braids':'box-braids#0','Colour':'hair-extensions#14','Wash and blow-dry':'hair-dryer#1',
+         'Shampoo and treatments you use in the salon':'hair-salon-interior#1'})
+P['Nail Studio'] = dict(hero='manicure#21', about='nail-polish#4',
+  gallery=['manicure#27','manicure#11','nail-polish#22'],
+  items={'Gel manicure':'manicure#19','Nail art':'manicure#13','Pedicure':'pedicure#13',
+         'Polish and nail care you use in the salon':'nail-polish#13'})
+P['Bridal Services'] = dict(hero='makeup-brushes#18', about='makeup-brushes#21',
+  gallery=['makeup-palette#13','makeup-brushes#26','henna-hand#3'],
+  items={'Bridal makeup':'makeup-brushes#3','Bridal party makeup':'makeup-palette#4','Trial session':'makeup-palette#14'})
+P["Men's Grooming"] = dict(hero='barbershop#0', about='barbershop#21',
+  gallery=['barbershop#22','straight-razor-shave#10','barbershop#20'],
+  items={'Beard oil':'essential-oils#12','Shaving kit':'straight-razor-shave#16','Beard shape-up':'straight-razor-shave#4',
+         'Face cleanse':'facial-treatment#16','Hot towel shave':'straight-razor-shave#2'})
+P['Skin Care'] = dict(hero='skincare-products#16', about='skincare-products#2',
+  gallery=['skincare-products#18','skincare-products#7','skincare-products#20'],
+  items={'Cleansers and creams you use in the salon':'skincare-products#1','Deep cleansing facial':'facial-treatment#2',
+         'Facial':'facial-treatment#19','Skin consultation':'skincare-products#3'})
+P['Waxing Salon'] = dict(hero='wax#2', about='spa#1',
+  gallery=['wax#6','spa#27','skincare-products#26'],
+  items={'Aftercare products you use in the salon':'skincare-products#9','Brow shaping':'eyebrow#9'})
+P['Massage Therapy'] = dict(hero='massage-therapy#2', about='massage-therapy#25',
+  gallery=['massage-therapy#0','massage-therapy#6','massage-therapy#17'],
+  items={'Deep-tissue massage':'massage-therapy#8','Massage':'massage-therapy#5','Relaxation massage':'massage-therapy#23'})
+P['Aromatherapy'] = dict(hero='aromatherapy#17', about='aromatherapy#2',
+  gallery=['aromatherapy#10','aromatherapy#12','aromatherapy#20'],
+  items={'Blend for sleep':'aromatherapy#6','Essential oil':'aromatherapy#13','Aromatherapy massage':'aromatherapy#0',
+         'Oil blend':'aromatherapy#3','Steam with oils':'aromatherapy#29'})
+P['Henna Art'] = dict(hero='henna-hand#16', about='henna-hand#19',
+  gallery=['henna-hand#17','henna-hand#11','henna-hand#21'],
+  items={'Henna cones':'henna-hand#24','Bridal henna':'henna-hand#3','Event henna':'henna-hand#26','Hand henna':'henna-hand#12'})
+P['Permanent Makeup'] = dict(hero='makeup-brushes#10', about='eyelash-extensions#14',
+  gallery=['eyebrow#7','eyebrow#29','makeup-brushes#16'],
+  items={'Brow microblading':'eyelash-extensions#8'})
+P['Lash Extensions'] = dict(hero='eyelash-extensions#12', about='eyelash-extensions#1',
+  gallery=['eyelash-extensions#2','eyelash-extensions#29','eyelash-extensions#7'],
+  items={'Classic full set':'eyelash-extensions#19','Lash fill':'eyelash-extensions#4','Lash removal':'eyelash-extensions#6'})
+P['Barber Supply'] = dict(hero='barbershop#8', about='hair-clipper#26',
+  gallery=['barbershop#27','hair-clipper#4','barbershop#22'],
+  items={'Hair clipper':'hair-clipper#24','Clipper blades':'hair-clipper#15'})
+P['Beauty School'] = dict(hero='makeup-palette#9', about='makeup-palette#12',
+  gallery=['makeup-palette#28','box-braids#1','manicure#3'],
+  items={'Braiding course':'box-braids#0','Makeup course':'makeup-palette#2','Nail technician course':'manicure#0'})
+P['Fitness Wear'] = dict(hero='leggings#8', about='running-shoes#17',
+  gallery=['leggings#7','leggings#16','leggings#9'],
+  items={'Leggings':'leggings#12','Running shoes':'running-shoes#3','Sports top':'sports-bra#1'})
+P['Herbal Beauty'] = dict(hero='shea-butter#1', about='shea-butter#3',
+  gallery=['essential-oils#14','shea-butter#2','clay-mask#4'],
+  items={'Body butter':'shea-butter#14','Face mask powder':'clay-mask#0','Hair oil':'essential-oils#24'})
+P['Hair Extensions'] = dict(hero='hair-extensions#15', about='hair-extensions#22',
+  gallery=['hair-extensions#19','hair-extensions#9','hair-extensions#10'],
+  items={'Clip-in set':'hair-extensions#13','Human hair bundle':'hair-extensions#11',
+         'Extension consultation':'hair-extensions#12','Extension fitting':'hair-extensions#21'})
+P['Wig Shop'] = dict(hero='wig#10', about='wig#26',
+  gallery=['wig#11','wig#13','wig#0'],
+  items={'Lace front wig':'wig#5','Synthetic wig':'wig#23','Custom wig making':'wig#21'})
+P['Cosmetic Dentistry'] = dict(hero='dental-clinic#25', about='dental-clinic#0',
+  gallery=['dental-clinic#2','dental-clinic#24','dental-clinic#28'],
+  items={'Smile consultation':'dental-clinic#11','Teeth cleaning':'dental-clinic#1','Veneers':'dental-clinic#6'})
+P['Weight Loss'] = dict(hero='meal-prep#0', about='meal-prep#1',
+  gallery=['meal-prep#13','meal-prep#3','meal-prep#27'],
+  items={'Meal planning session':'meal-prep#10'})
+P['Tattoo Studio'] = dict(hero='tattoo-studio#7', about='tattoo-studio#3',
+  gallery=['tattoo-studio#1','tattoo-studio#11','tattoo-studio#4'],
+  items={'Design consultation':'tattoo-studio#15','Small tattoo':'tattoo-studio#0','Touch-up':'tattoo-studio#20'})
+P["Men's Salon"] = dict(hero='barbershop#29', about='barbershop#6',
+  gallery=['hair-salon-interior#28','hair-salon-interior#20','barbershop#24'],
+  items={'Haircut':'hair-clipper#2','Haircut and beard trim':'straight-razor-shave#5'})
+P['Personal Stylist'] = dict(hero='clothing-rack#1', about='clothing-rack#0',
+  gallery=['clothing-rack#14','clothing-rack#24','clothing-rack#28'],
+  items={'Shopping session':'clothing-rack#22','Style consultation':'clothing-rack#13','Wardrobe review':'clothing-rack#3'})
+P['Image Consultant'] = dict(hero='color-swatches#10', about='clothing-rack#5',
+  gallery=['color-swatches#3','clothing-rack#20','color-swatches#8'],
+  items={'Colour swatch wallet':'color-swatches#23','Colour analysis':'color-swatches#5','Personal image session':'clothing-rack#17'})
+P['Perfume Shop'] = dict(hero='perfume-bottle#6', about='perfume-bottle#12',
+  gallery=['perfume-bottle#15','perfume-bottle#16','perfume-bottle#4'],
+  items={'Eau de parfum 100 ml':'perfume-bottle#14','Oud oil 12 ml':'perfume-bottle#9'})
+P['Natural Soap'] = dict(hero='handmade-soap#0', about='handmade-soap#8',
+  gallery=['handmade-soap#15','handmade-soap#2','handmade-soap#3'],
+  items={'Coffee scrub soap':'handmade-soap#18','Shea butter soap':'handmade-soap#11','Soap gift box':'handmade-soap#27'})
+P['Beauty Box'] = dict(hero='skincare-products#7', about='handmade-soap#19',
+  gallery=['makeup-palette#5','skincare-products#24','nail-polish#28'],
+  items={'Gift box':'handmade-soap#27','Mini sample box':'skincare-products#15','Monthly beauty box':'makeup-brushes#0'})
+P['Makeup Agency'] = dict(hero='makeup-brushes#9', about='makeup-brushes#24',
+  gallery=['makeup-palette#15','makeup-brushes#12','makeup-palette#17'],
+  items={'Event makeup':'makeup-brushes#5','Makeup lesson':'makeup-palette#21','Photo shoot makeup':'makeup-brushes#17'})
+P['Beauty Equipment'] = dict(hero='salon-chair#14', about='hair-salon-interior#23',
+  gallery=['salon-chair#21','hair-dryer#3','hair-salon-interior#11'],
+  items={'Hair dryer':'hair-dryer#10','Salon chair':'salon-chair#22'})
+P['Reflexology'] = dict(hero='massage-therapy#10', about='spa#27',
+  gallery=['massage-therapy#13','pedicure#7','spa#21'],
+  items={'Foot reflexology':'massage-therapy#28','Hand and foot session':'massage-therapy#15','Package of 5 sessions':'spa#19'})
+P['Body Sculpting'] = dict(hero='spa#16', about='spa#12',
+  gallery=['spa#3','spa#18','spa#20'],
+  items={'Body treatment session':'massage-therapy#9'})
