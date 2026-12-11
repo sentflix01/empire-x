@@ -57,15 +57,14 @@ const MENUS: Record<string, Dish[]> = {
   'Meal Prep Service': [D('Meals', 'High-protein meal', 'Chicken, rice, vegetables', '260 ETB'), D('Meals', 'Fasting meal', 'Lentils, rice, salad', '220 ETB', [FAST]), D('Meals', 'Vegetarian meal', '', '230 ETB', [VEG]), D('Snacks', 'Fruit box', '', '120 ETB', [FAST])],
   'Canteen Service': [D('Today', 'Lunch plate', 'Changes daily', '150 ETB'), D('Today', 'Fasting plate', '', '120 ETB', [FAST]), D('Drinks', 'Tea or coffee', '', '25 ETB', [FAST])],
   'Street Food Aggregator': [D('Street food', 'Sambusa', 'Three pieces', '90 ETB', [FAST]), D('Street food', 'Ertib', 'Egg and tomato roll', '120 ETB', [EGG, GLUTEN]), D('Street food', 'Kolo', 'Roasted barley snack', '50 ETB', [FAST, GLUTEN]), D('Drinks', 'Fresh juice', '', '90 ETB', [FAST])],
-  'Cooking Classes': [D('Classes', 'Ethiopian cooking class', '3 hours, ingredients included', '1,800 ETB'), D('Classes', 'Baking class', '3 hours', '1,500 ETB', [GLUTEN]), D('Classes', 'Private class', 'For groups', 'Get Quote')],
 };
 
 /** Products for shops and suppliers (bought through the checkout or by request). */
 const PRODUCTS: Record<string, Line[]> = {
-  'Butcher Shop': [{ ...L('Beef', 'Cut to order; price per kg', '950 ETB'), unit: 'kg', minOrder: '0.5', optionsLabel: 'Cut', options: 'Steak, Mince, Stew pieces, Ribs' }, L('Minced beef (1 kg)', '', '1,000 ETB'), L('Lamb (1 kg)', '', '1,100 ETB')],
+  'Butcher Shop': [{ ...L('Beef', 'Cut to order; price per kg', '950 ETB'), unit: 'kg', minOrder: '0.5', optionsLabel: 'Cut', options: 'Steak, Stew pieces, Ribs' }, L('Minced beef (1 kg)', '', '1,000 ETB'), L('Lamb (1 kg)', '', '1,100 ETB')],
   'Fish Market': [{ ...L('Tilapia', 'Price per kg', '520 ETB'), unit: 'kg', optionsLabel: 'Prepared as', options: 'Whole, Cleaned, Fillet' }, L('Nile perch fillet (1 kg)', '', '780 ETB'), L('Fish for gulash (1 kg)', '', '600 ETB')],
-  'Honey & Organic': [{ ...L('White honey', 'Ask for the origin', '450 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg' }, L('Forest honey (500 g)', '', '380 ETB'), L('Teff flour (5 kg)', '', '950 ETB')],
-  'Spice Shop': [{ ...L('Berbere', 'Hot', '320 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg' }, L('Mitmita (250 g)', '', '220 ETB'), L('Shiro powder (1 kg)', '', '280 ETB')],
+  'Honey & Organic': [{ ...L('White honey', 'Ask for the origin. Price for 500 g; 250 g is 240 ETB and 1 kg is 880 ETB', '450 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg' }, L('Forest honey (500 g)', '', '380 ETB'), L('Teff flour (5 kg)', '', '950 ETB')],
+  'Spice Shop': [{ ...L('Berbere', 'Hot. Price for 500 g; 250 g is 170 ETB and 1 kg is 620 ETB', '320 ETB'), optionsLabel: 'Size', options: '250 g, 500 g, 1 kg' }, L('Mitmita (250 g)', '', '220 ETB'), L('Shiro powder (1 kg)', '', '280 ETB')],
   'Snacks Brand': [L('Kolo (250 g)', 'Roasted barley', '90 ETB'), L('Peanut snack (200 g)', 'Contains nuts', '80 ETB'), L('Snack box (12 packs)', 'For shops', 'Get Quote')],
   'Beverage Distributor': [L('Soft drinks (crate of 24)', 'For shops and hotels', 'Get Quote'), L('Bottled water (pack of 12)', '', 'Get Quote'), L('Juice (case of 12)', '', 'Get Quote')],
   'Coffee Export': [L('Green coffee, washed Yirgacheffe', 'Per 60 kg bag, sample on request', 'Get Quote'), L('Green coffee, natural Sidama', 'Per 60 kg bag', 'Get Quote'), L('Roasted coffee (1 kg)', 'For local buyers', '1,200 ETB')],
@@ -78,6 +77,8 @@ const PRODUCTS: Record<string, Line[]> = {
 /** Catering packages: priced by request. */
 const PACKAGES: Record<string, Line[]> = {
   'Catering Business': [L('Wedding buffet', 'Per guest, fasting dishes available', 'Get Quote'), L('Office lunch', 'Per box', '250 ETB'), L('Coffee ceremony for events', 'With snacks', 'Get Quote')],
+  // Classes are sold as services, not as dishes on a menu.
+  'Cooking Classes': [L('Ethiopian cooking class', '3 hours, ingredients included', '1,800 ETB'), L('Baking class', '3 hours, ingredients included', '1,500 ETB'), L('Private class', 'For groups', 'Get Quote')],
 };
 
 const ALCOHOL_TYPES = new Set(['Craft Brewery', 'Tej & Traditional', 'Beverage Distributor']);
@@ -266,6 +267,12 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
       ...SUB_PACKS['wholesale-supply'].extra(),
       ...quote('Request a quote or a sample', 'Tell us the coffee, the grade, how many bags and the port.'),
       ...gallery('Our washing stations'),
+      aboutDesc: 'Add who you are, the regions and washing stations you buy from, and the export licence you hold.',
+      ...faq('Questions buyers ask', [
+        ['Is there a minimum order?', 'Add your minimum, for example a number of 60 kg bags or a full container.'],
+        ['Can I get a sample before I order?', 'Add how buyers ask for a sample and who pays for sending it.'],
+        ['Which port do you ship from?', 'Add the port, for example Djibouti, and the sale terms you offer, for example FOB.'],
+      ]),
     }),
   },
   'Ice Supply': {
@@ -273,6 +280,7 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
   'Cooking Classes': {
     hero: { subtitle: 'Learn to cook with us. See the next classes.', cta: 'See classes' },
+    kind: 'packages', listTitle: 'Classes',
     starter: ['hero', 'menu', 'event_schedule', 'faq', 'contact'],
     premium: ['hero', 'menu', 'event_schedule', 'quote_request', 'gift_cards', 'gallery', 'faq', 'contact'],
     extra: () => ({
