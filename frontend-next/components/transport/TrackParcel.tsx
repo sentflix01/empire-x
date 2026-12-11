@@ -30,14 +30,19 @@ export function TrackForm({ initial = '', compact = false }: { initial?: string;
   const [ref, setRef] = useState(initial);
   const clean = normaliseRef(ref);
   const ok = REF_RE.test(clean);
+  // Say why Track stays grey once the number cannot be right (300-type build run: a mistyped O or 1 gave no reason).
+  const wrong = !ok && (clean.length >= 10 || /[^A-HJ-NP-Z2-9]/.test(clean));
   return (
-    <form className={compact ? 'flex gap-2' : 'space-y-2'} data-testid="track-form"
+    <form className={compact ? 'flex flex-wrap gap-2' : 'space-y-2'} data-testid="track-form"
       onSubmit={(e) => { e.preventDefault(); if (ok) router.push(`/track/${clean}`); }}>
       <Label htmlFor="track-ref" className={compact ? 'sr-only' : ''}>Tracking number</Label>
       <Input id="track-ref" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={14} autoCapitalize="characters" autoComplete="off"
-        placeholder="ABCDE FGHJK" aria-describedby={compact ? undefined : 'track-ref-hint'} aria-invalid={clean.length >= 10 && !ok} className="h-11 font-mono uppercase" />
+        placeholder="ABCDE FGHJK" aria-describedby={[compact ? '' : 'track-ref-hint', wrong ? 'track-ref-wrong' : ''].filter(Boolean).join(' ') || undefined} aria-invalid={wrong} className={`h-11 font-mono uppercase${compact ? ' w-auto min-w-0 flex-1' : ''}`} />
       {!compact && <p id="track-ref-hint" className="text-xs text-muted-foreground">The 10-letter number the business gave you.</p>}
       <Button type="submit" disabled={!ok} className="rounded-full h-11">Track</Button>
+      <p id="track-ref-wrong" aria-live="polite" data-testid="track-ref-wrong" className={`text-xs text-destructive empty:hidden${compact ? ' basis-full' : ''}`}>
+        {wrong ? 'A tracking number has 10 letters and numbers, never O, 0, I or 1.' : ''}
+      </p>
     </form>
   );
 }

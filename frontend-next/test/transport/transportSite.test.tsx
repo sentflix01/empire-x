@@ -21,7 +21,7 @@ import * as transport from '@/lib/transport';
 import AppointmentSheet from '@/components/appointments/AppointmentSheet';
 import BookingSheet from '@/components/rooms/BookingSheet';
 import VehiclesForSaleSection from '@/components/transport/VehiclesForSaleSection';
-import TrackParcel from '@/components/transport/TrackParcel';
+import TrackParcel, { TrackForm } from '@/components/transport/TrackParcel';
 import SectionRenderer from '@/components/showroom/SectionRenderer';
 import TransportLines from '@/components/transport/TransportLines';
 import { addDays, todayDay } from '@/lib/roomDates';
@@ -187,6 +187,21 @@ describe('parcel tracking (F-003)', () => {
     render(<TrackParcel refParam="hello" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('not a tracking number');
     expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it('the Track box says why a mistyped number cannot be tracked', () => {
+    render(<TrackForm compact />);
+    const box = screen.getByRole('textbox');
+    const track = screen.getByRole('button', { name: 'Track' });
+    fireEvent.change(box, { target: { value: 'WRONG12345' } });
+    expect(track).toBeDisabled();
+    expect(box).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByTestId('track-ref-wrong')).toHaveTextContent('never O, 0, I or 1');
+    fireEvent.change(box, { target: { value: 'abcde-fghjk' } });
+    expect(track).toBeEnabled();
+    expect(screen.getByTestId('track-ref-wrong')).toBeEmptyDOMElement();
+    fireEvent.change(box, { target: { value: 'ABC' } });
+    expect(screen.getByTestId('track-ref-wrong')).toBeEmptyDOMElement();
   });
 });
 

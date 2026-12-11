@@ -114,3 +114,22 @@ An independent code review of the changes found these, all fixed:
 Kept as decided by the owner:
 - **Live sites.** Updating a site published before these checks also needs its example text cleared. The fields are now marked, so the owner sees where.
 - **Business-profile hours.** The Opening hours check stays when only the business profile has hours. The website page hides an empty section; only the business profile page shows the profile's hours. The message now says "your website hides it while it is empty".
+
+## Checks after the review (what the run did not cover)
+
+- **Owners receive what visitors send.** For all 600 run-2 sites, the number of
+  requests in the owner's orders list equals the number of visitor POSTs the run
+  sent (orders, quotes, enrolments, applications, enquiries, event and catering
+  requests, job applications; the menu price check `menu/quote` is not an order).
+  Mismatches: 0.
+- **Parcel tracking** on all 11 sites with the tracking section, at 375 px: the
+  owner creates a delivery (201) and sets "On the way" (200); the visitor's
+  number typed in lower case finds it, and `/track/REF` shows "On the way" with
+  times; an unknown number in the right format shows "No delivery has this
+  number"; no sideways scroll.
+- **F8 (fixed): Track stayed grey with no reason** when the number was mistyped
+  (10 characters, or any O, 0, I, 1 or other character a number never has). The
+  Track box now marks itself invalid and says "A tracking number has 10 letters
+  and numbers, never O, 0, I or 1." in a polite live region
+  (`components/transport/TrackParcel.tsx`, test in
+  `test/transport/transportSite.test.tsx`).
