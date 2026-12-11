@@ -45,7 +45,7 @@ const TYPE_SERVICES: Record<string, Service[]> = {
   'Nutrition Coaching': [S('First nutrition consultation', '60 minutes', '1,000 ETB'), S('Follow-up session', '30 minutes', '600 ETB'), S('Meal plan', 'Prepared for you', 'Get Quote')],
   'Herbal Medicine': [S('Herbal consultation', '30 minutes', '500 ETB'), S('Herbal teas', 'Ask which are in stock', 'From 150 ETB'), S('Follow-up visit', '20 minutes', '300 ETB')],
   'Diagnostic Lab': [S('Complete blood count', 'No fasting needed', '350 ETB'), S('Lipid profile', 'Fast 10–12 hours before', '600 ETB'), S('Home sample collection', 'Within your area', '300 ETB')],
-  'Lab Supplies': [S('Test tubes and vacutainers', 'Price per box', 'Get Quote'), S('Reagents', 'Send your list', 'Get Quote'), S('Microscope', 'Ask for the model', 'Get Quote')],
+  'Lab Supplies': [S('Installation and training', 'For equipment bought here', 'Get Quote'), S('Servicing and calibration', 'Add the equipment you service', 'Get Quote'), S('Delivery to your lab', 'Add the areas you deliver to', 'Get Quote')],
   'Blood Bank': [S('Book a blood donation', '45 minutes', 'Free'), S('Blood group test', '10 minutes', 'Free'), S('Group donation day', 'For schools and companies', 'Free')],
   'Medical Waste': [S('Collection from clinics', 'Weekly or monthly', 'Get Quote'), S('Sharps containers', 'Price per box', 'Get Quote'), S('Staff handling briefing', 'At your site', 'Get Quote')],
   'Home Healthcare': [S('Nurse home visit', '60 minutes', '1,200 ETB'), S('Wound dressing at home', '30 minutes', '700 ETB'), S('Elderly care day', '8 hours', 'Get Quote')],
@@ -247,7 +247,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections & { own?
       ...SUB_PACKS['clinics-specialists'].extra(),
       ...booking('Book an eye test', 'Book an eye test'),
       itemsTitle: 'Glasses and lenses',
-      items: [{ name: 'Add a frame', desc: 'Add the brand and the material', price: 'Add the price', optionsLabel: 'Colour', options: 'Add the colours, separated by commas' }, { name: 'Contact lenses', desc: 'Add the type, for example monthly', price: 'Add the price' }],
+      items: [{ name: 'Add a frame', desc: 'Add the brand and the material', price: 'Add the price', optionsLabel: 'Colour', options: 'Black, Brown, Gold, Silver' }, { name: 'Contact lenses', desc: 'Add the type, for example monthly', price: 'Add the price' }],
       brandsTitle: 'Frame brands and insurance', brands: [{ name: 'Add a frame brand' }, { name: 'Add an insurer or company scheme', note: 'Add what it covers' }],
       ...faq('Glasses', [['Do I need a prescription?', 'Add whether you test eyes here or accept a prescription from elsewhere.'], ['How long do new glasses take?', 'Add your usual time once lenses are ordered.']]),
     }),
@@ -291,13 +291,18 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections & { own?
       ...SUB_PACKS['therapy-mental-health'].extra(),
       offerTitle: 'Add an offer for a first visit, if you have one', offerBtn: 'Book a session',
       pricingTitle: 'Care plans', plans: [{ name: 'Add a plan', price: 'Add the price', period: '/month', features: 'Add the visits included' }],
+      ...faq('Before your visit', [['What happens on the first visit?', 'Add what you check and how long it takes.'], ['Do I need a referral?', 'Add whether patients need a referral.'], ['What should I wear?', 'Add what to wear or bring.']]),
     }),
+  },
+  'Physiotherapy': {
+    extra: () => faq('Before your session', [['Do I need a doctor’s referral?', 'Add whether patients need a referral.'], ['What should I wear?', 'Add what to wear or bring to a session.'], ['Do you offer home visits?', 'Add whether you visit patients at home and the areas.']]),
   },
   'Occupational Therapy': {
     premium: ['hero', 'offer', 'services', 'booking', 'process', 'team', 'brands', 'branches', 'certifications', 'faq', 'contact'],
     extra: () => ({ ...SUB_PACKS['therapy-mental-health'].extra(), offerTitle: 'Add a free first assessment, if you offer one', offerBtn: 'Book a session' }),
   },
   'Blood Bank': {
+    servTitle: 'Ways to give',
     drop: ['brands'], // donations are free: no insurers or payment
     extra: () => branches('Where to donate'),
   },
@@ -327,6 +332,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections & { own?
       pricingTitle: 'Programmes', plans: [{ name: 'Add a programme', price: 'Add your price', period: '', features: 'Add the length and what is included' }],
       processTitle: 'How coaching works', processSteps: [{ title: 'Book a first call', desc: 'Tell us your goal.' }, { title: 'Get your plan', desc: 'Add what the plan includes.' }, { title: 'Check in', desc: 'Add how often you meet, in person or online.' }],
       ...booking('Book a first call', 'Book a call'),
+      eventsTitle: 'Workshops and group sessions', events: [{ title: 'Add a workshop, such as cooking for the family', date: 'Add the day and time', price: 'Add the price' }],
       ...faq('Coaching', [['Do you coach online?', 'Add whether you meet online, in person or both.'], ['Do you treat medical conditions?', 'Add what you do and when you refer to a doctor.']]),
     }),
   },
@@ -338,7 +344,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections & { own?
     premium: ['hero', 'offer', 'items', 'services', 'booking', 'certifications', 'branches', 'faq', 'contact'],
     extra: () => ({
       itemsTitle: 'Our products',
-      items: [{ name: 'Add a tea or herb', desc: 'Add what is in it and how to use it', price: 'Add the price', optionsLabel: 'Size', options: 'Add the sizes, for example 50 g, 100 g' }],
+      items: [{ name: 'Add a tea or herb', desc: 'Add what is in it and how to use it', price: 'Add the price', optionsLabel: 'Size', options: '50 g, 100 g' }],
       offerTitle: 'Add this week’s offer', offerBtn: 'See our products',
       ...booking('Book a consultation'),
       ...licence('Licence'),
@@ -354,7 +360,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections & { own?
     premium: ['hero', 'items', 'quote_request', 'brands', 'services', 'delivery', 'certifications', 'faq', 'contact'],
     extra: () => ({
       itemsTitle: 'Our range',
-      items: [{ name: 'Add a product', desc: 'Add the catalogue number and pack size', price: 'Get Quote' }],
+      items: [{ name: 'Test tubes and vacutainers', desc: 'Add the catalogue number; price per box', price: 'Get Quote' }, { name: 'Reagents', desc: 'Add the catalogue number and pack size', price: 'Get Quote' }, { name: 'Microscope', desc: 'Add the model', price: 'Get Quote' }],
       ...quote('Ask for a price', 'Send your list with catalogue numbers and quantities; we reply with prices and delivery.'),
       brandsTitle: 'Brands we supply', brands: [{ name: 'Add a brand' }],
       ...licence('Licence to import and sell'),
@@ -365,6 +371,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections & { own?
   'Medical Waste': {
     own: true, // a different kind of business: none of the subcategory's sample
     hero: { subtitle: 'Collection and safe disposal of medical waste. Ask for a quote.', cta: 'Get a quote' },
+    servTitle: 'Collection services',
     starter: ['hero', 'services', 'quote_request', 'certifications', 'contact'],
     premium: ['hero', 'services', 'quote_request', 'process', 'certifications', 'faq', 'contact'],
     extra: () => ({

@@ -48,3 +48,27 @@ replace, is in [`links-to-replace.md`](links-to-replace.md).
 | Agriculture & Farming | `comparison/08-agriculture-farming.md` | done (where to buy, farm visits, stores and dealers, gift cards, plans) |
 | Hospitality & Tourism | `comparison/09-hospitality-tourism.md` | done (offers, vouchers, properties, groups, private trips, timetables) |
 | Beauty & Personal Care | `comparison/10-beauty-personal-care.md` | done (salons, memberships, products with choices, subscriptions) |
+
+## Eighth review (11 Dec 2026)
+
+Every row of the ten comparison files was checked against a fresh dump of all 600 samples (Starter and Premium) by four
+independent reviewers, then fixed category by category.
+
+| Category | Promised A fixes missing | Content faults fixed (examples) |
+|---|---|---|
+| Business & Commerce | 0 (gift cards added to Thrift, Textile, Pet, Religious and Auto Parts per the category header) | Cosmetics booking; baby gift set and safety FAQ; fabric swatch and real colours; sports sizes; camera hire by the day; occasions for religious goods; repeat orders and minimums on supplies; no car questions at hardware, car care or chemical shops; Incoterm on import/export quotes |
+| Health & Medical | 0 | Frame colours and herb sizes were placeholder text shown as choices; lab supplies as items; blood bank and medical waste titles; physiotherapy and chiropractic FAQs |
+| Food & Beverage | 0 | Cooking classes out of the menu; no double mince; honey and spice size per price; Coffee Export About and FAQ |
+| Construction & Trade | 1 (Concrete Cutting branches and offer, added) | Fire extinguisher quote choice split by a comma; own heroes and FAQs for architect, surveyor, inspector, demolition, scaffolding, pool, security, waste; paint sizes and colours; visitor wording for hire |
+| Transport & Logistics | 0 | Example fuel prices per litre; charter, rental and car-wash choices split by commas; fuel, livestock, boat, Bajaj, charter, container and bicycle texts |
+| Education & Training | 0 | Study Abroad and Scholarship Info rewritten as advice services; driving lesson prices agree; camp, open-day, shop and adult-course wording |
+| Professional Services | 0 | Premium quote forms back for legal and advisory types; notary, registration, translation and assistant prices agree; translation and voice-over steps |
+| Agriculture & Farming | 0 | Flower, spice and oilseed exporters no longer use coffee text; own heroes for poultry, fish, bees, dairy, seed and feed; drip line per roll; shade net per metre; weekly-order FAQ only where items repeat |
+| Hospitality & Tourism | 0 | Camp and lodge wording; Premium stays keep activities; tour FAQs per tour; car rental not listed twice; units on prices; distinct facilities |
+| Beauty & Personal Care | 0 | Wig Shop starter lists wigs; Beauty Box prices agree; hair and oil choices were placeholder text; shop FAQs, gift text and offers; tattoo and makeup-agency wording |
+
+Guard: `frontend-next/test/business/sampleChoices.test.ts` fails if any sample choice is placeholder text or a fragment
+of a choice split by a comma.
+
+Open (owner decision): an item has a single price whatever size is chosen. Samples now say which size the price is for;
+a price per choice would change the order dialog, checkout and the server's price check.

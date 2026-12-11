@@ -1,5 +1,9 @@
 # Project Brain Changelog
 
+## 2026-12-11 — Eighth review: reference-site promises checked in all 600 samples
+
+- Fixed the missing Concrete Cutting branches and offer and about 120 wrong-for-type texts, price disagreements, missing units and broken choices across all ten categories; new `test/business/sampleChoices.test.ts`; review recorded in `note/2026-12-10-reference-sites-review/README.md` and DECISIONS 2026-12-10 (Reference websites).
+
 ## 2026-12-11 — Template sample photos
 
 - New decision (DECISIONS 2026-12-11): template photos are examples only; the server refuses to publish a site that still has one (`409 sample_photos`), Studio marks each one and credits the photographer, and the top of the page can take a background photo. API docs updated (`docs/backend/API.md`, regenerated `openapi.json`).

@@ -20,7 +20,7 @@
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import { mergePremium, type ReferenceSections } from '@/lib/starterMerge';
 
-export type SampleItem = { name: string; desc: string; price: string; unit?: string; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
+export type SampleItem = { name: string; desc: string; price: string; unit?: string; minOrder?: string; repeatable?: boolean; optionsLabel?: string; options?: string; options2Label?: string; options2?: string };
 export interface CommerceSample { activeSections: string[]; formData: Record<string, unknown> }
 
 /** Three sample items per type: what a real store of that type puts first. */
@@ -44,6 +44,7 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
     { name: 'Newborn starter set', desc: 'Bodysuits, hat and blanket', price: '2,200 ETB' },
     { name: 'Baby carrier', desc: 'For 3–18 months', price: '3,800 ETB' },
     { name: 'Maternity dress', desc: 'Sizes S–XL', price: '1,800 ETB', optionsLabel: 'Size', options: 'S, M, L, XL' },
+    { name: 'Baby gift set', desc: 'Gift-wrapped; add what is inside', price: '2,900 ETB' },
   ],
   'Thrift Store': [
     { name: 'Denim jacket (pre-loved)', desc: 'Size M, good condition', price: '900 ETB' },
@@ -56,9 +57,10 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
     { name: 'Travel backpack', desc: '35 litres', price: '3,400 ETB' },
   ],
   'Textile & Fabric': [
-    { name: 'Cotton fabric', desc: 'Price per metre', price: '350 ETB', unit: 'metre', optionsLabel: 'Colour', options: 'Add your colours, separated by commas' },
+    { name: 'Cotton fabric', desc: 'Price per metre', price: '350 ETB', unit: 'metre', optionsLabel: 'Colour', options: 'White, Black, Navy, Red' },
     { name: 'Habesha kemis fabric', desc: 'Price per metre, hand-woven', price: '900 ETB', unit: 'metre' },
     { name: 'Bulk fabric order', desc: 'Rolls for tailors and factories', price: 'Get Quote' },
+    { name: 'Fabric swatch', desc: 'A small sample, about 10 × 10 cm', price: '50 ETB' },
   ],
   'Electronics & Appliances': [
     { name: 'Smartphone 128 GB', desc: 'Dual SIM, black or blue', price: '18,500 ETB' },
@@ -82,7 +84,8 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
   ],
   'Sports Equipment': [
     { name: 'Football', desc: 'Size 5', price: '1,200 ETB' },
-    { name: 'Running shoes', desc: 'Sizes 38–46', price: '4,500 ETB' },
+    { name: 'Running shoes', desc: 'Sizes 38–46', price: '4,500 ETB', optionsLabel: 'Size', options: '38, 39, 40, 41, 42, 43, 44, 45, 46' },
+    { name: 'Football jersey', desc: 'Sizes S–XL', price: '1,500 ETB', optionsLabel: 'Size', options: 'S, M, L, XL', options2Label: 'Colour', options2: 'Red, Blue, White' },
     { name: 'Dumbbell pair', desc: '2 × 5 kg', price: '2,800 ETB' },
   ],
   'Music Instruments': [
@@ -106,9 +109,10 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
     { name: 'Wedding shoot kit', desc: 'Camera, lenses and lights', price: 'Get Quote' },
   ],
   'Religious Products': [
-    { name: 'Hand-painted icon', desc: '20 × 30 cm', price: '2,800 ETB' },
-    { name: 'Prayer book', desc: 'Ge’ez and Amharic', price: '450 ETB' },
-    { name: 'Wooden cross', desc: 'Hand-carved', price: '700 ETB' },
+    { name: 'Baptism gift set', desc: 'Neck cross (mateb), candle and prayer book', price: '1,800 ETB' },
+    { name: 'Wedding icon', desc: 'Hand-painted, 20 × 30 cm', price: '2,800 ETB' },
+    { name: 'Wooden cross for the home', desc: 'Hand-carved', price: '700 ETB' },
+    { name: 'Prayer book', desc: 'Ge’ez and Amharic, for every day', price: '450 ETB' },
   ],
   'Pharmacy & Drugstore': [
     { name: 'Paracetamol 500 mg', desc: 'Pack of 20', price: '60 ETB' },
@@ -121,8 +125,8 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
     { name: 'Fresh milk 1 L', desc: 'Pasteurised', price: '95 ETB' },
   ],
   'Cleaning Supplies': [
-    { name: 'Floor cleaner 5 L', desc: 'Pine scent', price: '650 ETB' },
-    { name: 'Laundry soap 3 kg', desc: 'Powder', price: '520 ETB' },
+    { name: 'Floor cleaner 5 L', desc: 'Pine scent', price: '650 ETB', repeatable: true },
+    { name: 'Laundry soap 3 kg', desc: 'Powder', price: '520 ETB', repeatable: true },
     { name: 'Office cleaning pack', desc: 'For offices and hotels', price: 'Get Quote' },
   ],
   'Gas Station': [
@@ -144,6 +148,7 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
     { name: 'Car shampoo 1 L', desc: 'Concentrate', price: '550 ETB' },
     { name: 'Tyre shine', desc: '500 ml spray', price: '480 ETB' },
     { name: 'Microfibre cloths', desc: 'Pack of 6', price: '420 ETB' },
+    { name: 'Wash kit', desc: 'Shampoo, sponge, cloths and tyre shine', price: '1,600 ETB' },
   ],
   'Chemical Supplies': [
     { name: 'Industrial detergent 20 L', desc: 'For factories', price: 'Get Quote' },
@@ -151,8 +156,8 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
     { name: 'Water treatment chemicals', desc: 'Tell us the volume', price: 'Get Quote' },
   ],
   'Wholesale Supplier': [
-    { name: 'Rice, carton of 10 × 5 kg', desc: 'For shops and hotels', price: '7,800 ETB' },
-    { name: 'Soft drinks, crate of 24', desc: 'Mixed flavours', price: '1,200 ETB' },
+    { name: 'Rice, 50 kg bag', desc: 'For shops and hotels; price per bag', price: '7,800 ETB', unit: 'bag', minOrder: '5' },
+    { name: 'Soft drinks, crate of 24', desc: 'Mixed flavours; price per crate', price: '1,200 ETB', unit: 'crate', minOrder: '10' },
     { name: 'Large orders', desc: 'Send your list for a price', price: 'Get Quote' },
   ],
   'Import/Export': [
@@ -161,7 +166,7 @@ const TYPE_ITEMS: Record<string, SampleItem[]> = {
     { name: 'Freight coordination', desc: 'Add the routes you handle', price: 'Get Quote' },
   ],
   'Office Supplies': [
-    { name: 'A4 paper, box of 5 reams', desc: '80 g', price: '1,900 ETB' },
+    { name: 'A4 paper, box of 5 reams', desc: '80 g', price: '1,900 ETB', repeatable: true },
     { name: 'Office chair', desc: 'Adjustable', price: '6,500 ETB' },
     { name: 'Monthly office supply', desc: 'For companies', price: 'Get Quote' },
   ],
@@ -390,6 +395,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
       ...quote('Repairs, resizing and engraving', 'Tell us the piece and what you need; we reply with the price.', 'Ring resizing, Repair, Engraving, Cleaning'),
       ...faq('Before you buy', [['How do I find my ring size?', 'Add how buyers can measure, or invite them to the shop.'], ['What is it made of?', 'Add the metal and purity of each piece in its description.'], ['Can you engrave it?', 'Add whether you engrave and its price.']]),
       giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
+      featTitle: 'Why buy here', features: [{ name: 'Add how you mark the metal', desc: 'For example the purity stamp on gold and silver' }, { name: 'Add your aftercare', desc: 'Cleaning, repairs and resizing' }],
       ...branches('Visit us'), payTitle: 'How to pay',
     }),
   },
@@ -397,11 +403,13 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     hero: { subtitle: 'Make-up, skin care and fragrance from the brands we stock.', cta: 'Shop now' },
     itemsTitle: 'Best sellers',
     starter: ['hero', 'items', 'brands', 'faq', 'contact'],
-    premium: ['hero', 'offer', 'items', 'brands', 'services', 'gift_cards', 'branches', 'faq', 'contact'],
+    premium: ['hero', 'offer', 'items', 'brands', 'services', 'booking', 'gift_cards', 'branches', 'faq', 'contact'],
     extra: () => ({
       offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
       brandsTitle: 'Brands we stock', brands: [{ name: 'Add a brand' }, { name: 'Add a brand' }],
       servTitle: 'Beauty services', services: [{ name: 'Make-up session', desc: 'Add what is included', price: 'Get Quote' }, { name: 'Skin consultation', desc: 'Add what you check', price: 'Get Quote' }],
+      bookingTitle: 'Book a beauty service', bookingDesc: 'Tell us the service, such as a make-up session, and the day that suits you.', bookingBtn: 'Request a booking',
+      featTitle: 'Why buy here', features: [{ name: 'Add testers', desc: 'Whether buyers can try a shade in the shop' }, { name: 'Add how you store products', desc: 'For example away from heat and sun' }],
       giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
       ...faq('Before you buy', [['Which shade or skin type is right for me?', 'Add how buyers can ask, or invite them to try in the shop.'], ['Are your products genuine?', 'Add where you buy your stock.'], ['Can I return an opened product?', 'Add your return rules.']]),
       ...branches(),
@@ -414,7 +422,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     extra: () => ({
       offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
       featTitle: 'Why shop with us', features: [{ name: 'Add a reason', desc: 'For example how you choose safe products' }, { name: 'Add a reason', desc: 'For example gift wrapping' }],
-      ...faq('Sizes and safety', [['Which size for my baby’s age?', 'Add your size chart by age.'], ['Can I exchange a gift?', 'Add your exchange rules.']]),
+      ...faq('Sizes and safety', [['Which size for my baby’s age?', 'Add your size chart by age.'], ['Do your car seats and cots meet a safety standard?', 'Add the safety standard each product meets in its description.'], ['Can I exchange a gift?', 'Add your exchange rules.']]),
       ...delivery('Delivery and pickup'), ...branches(), payTitle: 'How to pay',
     }),
   },
@@ -422,8 +430,10 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     hero: { subtitle: 'Pre-loved clothes and finds. New pieces every week.', cta: 'See what’s new' },
     itemsTitle: 'Just in',
     starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
-    premium: ['hero', 'items', 'quote_request', 'branches', 'payment_info', 'faq', 'contact', 'social'],
+    premium: ['hero', 'items', 'quote_request', 'gift_cards', 'branches', 'payment_info', 'faq', 'contact', 'social'],
     extra: () => ({
+      featTitle: 'Why buy here', features: [{ name: 'Add how you check each item', desc: 'For example washing and small repairs' }, { name: 'Add when new pieces arrive', desc: 'So buyers know when to come back' }],
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
       ...quote('Bring or sell us your clothes', 'Tell us what you have; we reply whether we take it and what we offer.', 'Donate, Sell to us'),
       ...faq('Pre-loved', [['What condition are the items in?', 'Add how you check and describe condition.'], ['Can I return an item?', 'Add your return rules.']]),
       ...branches('Our shops and drop-off points'), payTitle: 'How to pay',
@@ -443,8 +453,9 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Textile & Fabric': {
     hero: { subtitle: 'Fabric by the metre for dresses, suits and the home.', cta: 'See our fabrics' },
     itemsTitle: 'Fabrics',
-    premium: ['hero', 'offer', 'items', 'features', 'delivery', 'branches', 'payment_info', 'faq', 'contact'],
+    premium: ['hero', 'offer', 'items', 'features', 'delivery', 'gift_cards', 'branches', 'payment_info', 'faq', 'contact'],
     extra: () => ({
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
       offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
       featTitle: 'Why buy here', features: [{ name: 'Add swatches', desc: 'Whether buyers can get a small sample first' }, { name: 'Add cutting', desc: 'The smallest length you cut' }],
       ...faq('Buying fabric', [['How many metres do I need?', 'Add a guide, or invite buyers to message the pattern.'], ['Can I get a swatch first?', 'Add whether you send samples and their price.']]),
@@ -482,6 +493,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     premium: ['hero', 'items', 'event_schedule', 'quote_request', 'gift_cards', 'branches', 'payment_info', 'faq', 'contact'],
     extra: () => ({
       ...quote('Order a book we don’t stock', 'Tell us the title and author; we reply with the price and when it arrives.'),
+      featTitle: 'Why buy here', features: [{ name: 'Add special orders', desc: 'The titles you can order in' }, { name: 'Add school lists', desc: 'Whether you prepare a class book list' }],
       eventsTitle: 'Readings and events', events: [{ title: 'Add an event, such as a book signing', date: '', price: 'Free', seats: '' }],
       giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
       ...faq('Ordering', [['Can you get a book for me?', 'Use the form above with the title and author.'], ['Do you sell to schools?', 'Add how schools can order in bulk.']]),
@@ -495,6 +507,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     premium: ['hero', 'offer', 'items', 'booking', 'gift_cards', 'branches', 'payment_info', 'faq', 'contact'],
     extra: () => ({
       offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
+      featTitle: 'Why buy here', features: [{ name: 'Add how you choose toys', desc: 'For example age labels and materials' }, { name: 'Add gift wrapping', desc: 'Whether you wrap and its price' }],
       bookingTitle: 'Birthday parties and play sessions', bookingDesc: 'Tell us the date, the children’s ages and how many.', bookingBtn: 'Request a booking',
       giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
       ...faq('Before you buy', [['Which age is this toy for?', 'Add the age on each toy’s description.'], ['Do you wrap gifts?', 'Add whether you wrap and its price.']]),
@@ -529,10 +542,12 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     hero: { subtitle: 'Food, care and accessories for dogs, cats, birds and fish.', cta: 'Shop by pet' },
     itemsTitle: 'Shop by pet',
     starter: ['hero', 'items', 'services', 'delivery', 'contact'],
-    premium: ['hero', 'offer', 'items', 'services', 'booking', 'delivery', 'branches', 'payment_info', 'contact'],
+    premium: ['hero', 'offer', 'items', 'services', 'booking', 'delivery', 'gift_cards', 'branches', 'payment_info', 'contact'],
     extra: () => ({
       offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
       servTitle: 'Pet care', services: [{ name: 'Dog grooming', desc: 'Add the size and what is included', price: 'Get Quote' }, { name: 'Nail clipping', desc: 'Add the animals you serve', price: 'Get Quote' }],
+      featTitle: 'Why buy here', features: [{ name: 'Add help choosing food', desc: 'Whether staff advise on food for each pet' }, { name: 'Add the animals you groom', desc: 'Dogs, cats and their sizes' }],
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
       bookingTitle: 'Book grooming', bookingDesc: 'Tell us the pet, its size and the day that suits you.', bookingBtn: 'Request a booking',
       ...delivery('Delivery'), ...branches(), payTitle: 'How to pay',
     }),
@@ -545,13 +560,14 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     extra: () => ({
       offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
       giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
+      featTitle: 'Why buy here', features: [{ name: 'Add personalised gifts', desc: 'The names, photos or messages you add' }, { name: 'Add gift wrapping', desc: 'Whether you wrap and its price' }],
       ...faq('Gifts', [['Can you add a name or message?', 'Add which gifts you personalise; write the message in the note when ordering.'], ['Can you deliver on a set day?', 'Add your delivery days; choose the day in the note when ordering.'], ['Do you wrap gifts?', 'Add whether you wrap and its price.']]),
       ...delivery('Delivery'), payTitle: 'How to pay',
     }),
   },
   'Camera Rental': {
     hero: { subtitle: 'Cameras, lenses and lights to hire by the day.', cta: 'See what you can hire' },
-    itemsTitle: 'Kits and gear for sale',
+    itemsTitle: 'Kits to hire by the day',
     starter: ['hero', 'services', 'faq', 'payment_info', 'contact'],
     premium: ['hero', 'rentals', 'items', 'process', 'faq', 'payment_info', 'contact', 'social'],
     // Hiring replaces the weekly offer and the shop's "why buy here" block.
@@ -560,16 +576,18 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
       rentalsTitle: 'Gear to hire', rentalsDesc: 'Add your cameras, lenses and lights on the Rooms page (Vehicles and machines) with a price per day.', rentalPolicy: 'Add your pick-up time, the deposit and what to bring (for example your ID).',
       servTitle: 'Hire by the day', services: [{ name: 'Camera body', desc: 'Add the model; price per day', price: 'Get Quote' }, { name: 'Lens', desc: 'Add the lenses; price per day', price: 'Get Quote' }, { name: 'Video light kit', desc: 'Add what is in the kit', price: 'Get Quote' }],
       processTitle: 'How hiring works', processSteps: [{ title: 'Choose your dates', desc: 'Pick-up and return days.' }, { title: 'Collect', desc: 'Add the deposit and what to bring.' }, { title: 'Return', desc: 'On the last day, in the same case.' }],
-      ...faq('Hiring', [['Is there a deposit?', 'Add your deposit and how it is returned.'], ['What if something breaks?', 'Add your rules for damage.']]),
+      ...faq('Hiring', [['Is there a deposit?', 'Add your deposit and how it is returned.'], ['Do I need to bring ID?', 'Add which ID you ask for when gear is collected.'], ['What if something breaks?', 'Add your rules for damage.']]),
       payTitle: 'How to pay',
     }),
   },
   'Religious Products': {
     hero: { subtitle: 'Icons, crosses, prayer books and church supplies.', cta: 'See our products' },
-    itemsTitle: 'Our products',
+    itemsTitle: 'Shop by occasion: baptism, wedding and every day',
     starter: ['hero', 'items', 'quote_request', 'faq', 'contact'],
-    premium: ['hero', 'items', 'quote_request', 'delivery', 'branches', 'payment_info', 'faq', 'contact', 'social'],
+    premium: ['hero', 'items', 'quote_request', 'gift_cards', 'delivery', 'branches', 'payment_info', 'faq', 'contact', 'social'],
     extra: () => ({
+      featTitle: 'Why buy here', features: [{ name: 'Add who makes your icons and crosses', desc: 'For example the workshop or the painter' }, { name: 'Add orders for churches', desc: 'Bulk orders and items made to order' }],
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
       ...quote('Orders for churches and gifts', 'Tell us what you need and how many; we reply with the price.', 'Church supplies, Baptism gifts, Wedding gifts'),
       ...faq('Ordering', [['Do you make items to order?', 'Add what you make to order and how long it takes.'], ['Can churches order in bulk?', 'Use the form above.']]),
       ...delivery('Delivery'), ...branches(), payTitle: 'How to pay',
@@ -591,11 +609,12 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   'Auto Parts & Garage': {
     hero: { subtitle: 'Parts and servicing for your car. Tell us the make, model and year.', cta: 'Find your part' },
     starter: ['hero', 'items', 'services', 'quote_request', 'contact'],
-    premium: ['hero', 'items', 'services', 'booking', 'quote_request', 'brands', 'branches', 'payment_info', 'contact'],
+    premium: ['hero', 'items', 'services', 'booking', 'quote_request', 'brands', 'gift_cards', 'branches', 'payment_info', 'contact'],
     extra: () => ({
       ...SUB_PACKS['auto-hardware'].extra(''),
       services: [{ name: 'Car service', desc: 'Add what is checked and changed', price: 'Get Quote' }, { name: 'Brake check', desc: 'Add what is included', price: 'Get Quote' }, { name: 'Fitting parts you buy here', desc: 'Add the parts you fit', price: 'Get Quote' }],
       bookingTitle: 'Book a service', bookingDesc: 'Tell us the make, model, year and the day that suits you.', bookingBtn: 'Request a booking',
+      giftTitle: 'Gift cards', giftDesc: 'Add the amounts you offer.',
       ...quote('Find a part for my car', 'Tell us the make, model, year and the part (a photo of the old part helps in the chat).'),
       ...branches(),
     }),
@@ -606,6 +625,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     premium: ['hero', 'items', 'quote_request', 'rentals', 'delivery', 'brands', 'branches', 'payment_info', 'contact'],
     extra: () => ({
       ...SUB_PACKS['auto-hardware'].extra(''),
+      bookingDesc: 'Tell us your project, such as cutting timber or mixing paint, and the day that suits you.',
       ...quote('Send your materials list', 'Tell us the items and quantities; we reply with the price and delivery.'),
       rentalsTitle: 'Tools to hire', rentalsDesc: 'Add the tools you hire on the Rooms page (Vehicles and machines) with a price per day.', rentalPolicy: 'Add the deposit and what to bring.',
       ...delivery('Delivery to your site'), ...branches(),
@@ -616,6 +636,8 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     itemsTitle: 'Kits and best sellers',
     starter: ['hero', 'items', 'faq', 'delivery', 'contact'],
     premium: ['hero', 'offer', 'items', 'video', 'delivery', 'branches', 'payment_info', 'faq', 'contact'],
+    // A products shop: no fitting service or car booking from the subcategory.
+    drop: ['services', 'booking'],
     extra: () => ({
       offerTitle: 'Add this week’s offer', offerBtn: 'Shop now',
       vidTitle: 'How to use our products', vidUrl: '', vidDesc: 'Add a short video showing a wash or a polish.',
@@ -628,7 +650,10 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     itemsTitle: 'Our range',
     starter: ['hero', 'items', 'quote_request', 'certifications', 'contact'],
     premium: ['hero', 'items', 'quote_request', 'certifications', 'delivery', 'faq', 'branches', 'payment_info', 'contact'],
+    // No fitting service or car booking from the subcategory.
+    drop: ['booking'],
     extra: () => ({
+      servTitle: 'Services', services: [{ name: 'Safety data sheets', desc: 'Sent on request for each product', price: '' }, { name: 'Delivery to your site', desc: 'Add the areas and the vehicles you use', price: 'Get Quote' }],
       ...quote('Ask for a price', 'Tell us the product, grade, quantity and where to deliver.'),
       certsTitle: 'Licences', certs: [{ name: 'Add your import or trade licence', issuer: 'Add who issued it', year: '' }],
       ...faq('Ordering', [['Do you send safety data sheets?', 'Add how buyers get the safety data sheet for each product.'], ['Is there a minimum order?', 'Add your minimum order.']]),
@@ -647,7 +672,10 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     premium: ['hero', 'items', 'quote_request', 'process', 'certifications', 'faq', 'payment_info', 'contact', 'social'],
     extra: (name) => ({
       ...SUB_PACKS['trade-b2b-property'].extra(name),
-      ...quote('Get a quote', 'Tell us the goods, the quantity, where from and where to.', 'Sourcing, Freight, Customs paperwork'),
+      aboutDesc: 'Add the goods you import or export, the countries and ports you work with and the licences you hold.',
+      featTitle: 'Who we work with', features: [{ name: 'Add a kind of client', desc: 'For example importers, exporters or factories' }, { name: 'Add a kind of client', desc: 'And how you help them' }],
+      ...faq('Freight and customs', [['Which Incoterms do you quote?', 'Add the terms you work with, for example FOB, CIF or DAP.'], ['Do you handle customs clearance?', 'Add which documents you prepare and where you clear goods.']]),
+      ...quote('Get a quote', 'Tell us the goods, the quantity, the origin, the destination and the Incoterm (for example FOB or CIF).', 'Sourcing, Freight, Customs paperwork'),
       processSteps: [{ title: 'Tell us the goods', desc: 'What, how much, from where and to where.' }, { title: 'Get a quote', desc: 'We reply with the price and the steps.' }, { title: 'We move and clear the goods', desc: 'Add how you keep buyers informed.' }],
       certsTitle: 'Licences', certs: [{ name: 'Add your import/export licence', issuer: 'Add who issued it', year: '' }],
     }),
