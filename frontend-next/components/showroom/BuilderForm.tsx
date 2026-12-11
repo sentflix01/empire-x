@@ -166,6 +166,7 @@ function SectionFields({ sec, secKey, formData, onChange, hideRepeater = false }
 
 /** "Dishes" → "dish", "Classes" → "class", "Services" → "service" for the "Add …" button. */
 export function singular(label: string): string {
+  if (/^people$/i.test(label)) return label[0] === "P" ? "Person" : "person";
   if (/(ss|sh|ch|x)es$/i.test(label)) return label.slice(0, -2);
   if (/ies$/i.test(label)) return label.slice(0, -3) + "y";
   return label.replace(/s$/, "");

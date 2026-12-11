@@ -80,7 +80,7 @@ describe('template fill-in text', () => {
 });
 
 describe('"Add …" button names', () => {
-  it.each([['Dishes', 'Dish'], ['Classes', 'Class'], ['Branches', 'Branch'], ['Services', 'Service'], ['Boxes', 'Box'], ['Categories', 'Category'], ['Packages', 'Package'], ['Items', 'Item']])('%s → %s', (plural, one) => {
+  it.each([['Dishes', 'Dish'], ['Classes', 'Class'], ['Branches', 'Branch'], ['Services', 'Service'], ['Boxes', 'Box'], ['Categories', 'Category'], ['Packages', 'Package'], ['Items', 'Item'], ['People', 'Person']])('%s → %s', (plural, one) => {
     expect(singular(plural)).toBe(one);
   });
 });
