@@ -2,8 +2,8 @@
 """Build frontend-next/lib/samplePhotoLibrary.ts and samplePhotoCredits.ts from picks.py
 and the cached Unsplash search results. Also writes pings.txt (download_location of every chosen photo)."""
 import json, re, sys, os
-S=os.environ['S']  # working folder holding picks.py and cache/ (Unsplash search responses)
-REPO=os.environ.get('REPO','/workspace/empire-x')
+S=os.environ['S']  # working folder holding cache/ (the Unsplash search responses picks.py refers to)
+REPO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..'))
 ns={}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'picks.py')).read(), ns); P=ns['P']
 PREFIX='M3wxMTU5MzQ2fDB8MXxzZWFyY2h8'
 cache={}
@@ -22,7 +22,7 @@ def use(ref):
     credits[pid]=(r['user']['name'].strip(), r['user']['username'])
     pings[r['id']]=r['links']['download_location']
     return r['id']
-lib={}
+lib={}; dups=[]
 for t in sorted(P):
     v=P[t]; e={}
     if v.get('hero'): e['hero']=use(v['hero'])
@@ -32,7 +32,10 @@ for t in sorted(P):
     if g: e['gallery']=g
     it={k:use(x) for k,x in v.get('items',{}).items()}
     if it: e['items']=it
+    ids=[e.get('hero'),e.get('about'),*e.get('gallery',[]),*e.get('items',{}).values()]; ids=[i for i in ids if i]
+    if len(ids)!=len(set(ids)): dups.append(t)
     lib[t]=e
+assert not dups, ('a photo is used twice in', dups)
 def js(s): return json.dumps(s, ensure_ascii=False)
 L=[]
 L.append('''/**

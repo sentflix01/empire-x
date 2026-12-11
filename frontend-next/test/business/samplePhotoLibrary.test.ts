@@ -61,6 +61,8 @@ describe('sample photo library', () => {
       for (const item of Object.keys(lib.items ?? {})) if (!itemNames.has(item.toLowerCase())) problems.push(`${type}: no item "${item}"`);
       for (const id of [lib.hero, lib.about, ...(lib.gallery ?? []), ...Object.values(lib.items ?? {})]) if (id && !SAMPLE_PHOTO_IDS.includes(id)) problems.push(`${type}: unknown photo ${id}`);
       if (lib.gallery && lib.gallery.length % 3) problems.push(`${type}: gallery of ${lib.gallery.length} (the grid has 3 columns)`);
+      const ids = [lib.hero, lib.about, ...(lib.gallery ?? []), ...Object.values(lib.items ?? {})].filter(Boolean);
+      if (new Set(ids).size !== ids.length) problems.push(`${type}: a photo is used twice`);
     }
     expect(problems).toEqual([]);
   });

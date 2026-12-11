@@ -1,6 +1,7 @@
 import sys,json,subprocess,os
 from PIL import Image, ImageDraw
-S='/tmp/claude-0/s/455628333540/scratchpad'
+import os
+S=os.environ['S']  # working folder: cache/, thumbs/, sheets/ (not in Git)
 refs=sys.argv[2:]; out=sys.argv[1]; ims=[]
 for r in refs:
     slug,i=r.split('#'); res=json.load(open(f'{S}/cache/{slug}.json'))['results'][int(i)]

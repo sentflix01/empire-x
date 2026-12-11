@@ -3,7 +3,8 @@
 Prints remaining rate limit; writes cache/<slug>.json and sheets/<slug>.jpg"""
 import sys, json, os, re, subprocess, urllib.parse, concurrent.futures as cf
 from PIL import Image, ImageDraw, ImageFont
-S='/tmp/claude-0/s/455628333540/scratchpad'
+import os
+S=os.environ['S']  # working folder: cache/, thumbs/, sheets/ (not in Git)
 def slug(q): return re.sub(r'[^a-z0-9]+','-',q.lower()).strip('-')
 def api(url):
     hf=f'{S}/cache/_h.txt'; bf=f'{S}/cache/_b.json'

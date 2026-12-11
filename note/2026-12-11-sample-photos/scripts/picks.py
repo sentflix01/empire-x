@@ -3,7 +3,7 @@
 # type -> dict(hero, about, gallery[], items{name: ref}); ref = "cacheslug#index"
 P = {}
 P['Bakery & Pastry'] = dict(hero='bakery-bread-display#10', about='bakery-bread-display#1',
-  gallery=['bakery-bread-display#3','bakery-bread-display#13','bakery-bread-display#19','croissant#25'],
+  gallery=['bakery-bread-display#3','bakery-bread-display#19','croissant#25'],
   items={'Sourdough loaf':'bakery-bread-display#13','Croissant':'croissant#3','Birthday cake':'birthday-cake#16'})
 P['Coffee Shop'] = dict(hero='cappuccino-latte-art#17', about='cappuccino-latte-art#11',
   gallery=['cappuccino-latte-art#7','croissant#20','ethiopian-coffee-ceremony#4'],
@@ -55,7 +55,7 @@ P['Cooking Classes'] = dict(hero='cooking-class#1', about='cooking-class#7',
   items={'Baking class':'cooking-class#22','Private class':'cooking-class#21'})
 P['Ethiopian Restaurant'] = dict(hero='ethiopian-food-injera--landscape#5', about='ethiopian-food#2',
   gallery=['ethiopian-food#23','ethiopian-coffee-ceremony#20','ethiopian-coffee-ceremony#7','ethiopian-food#19'],
-  items={'Beef tibs':'ethiopian-food-injera--landscape#10','Beyaynetu':'ethiopian-food#4','Ethiopian coffee':'ethiopian-coffee-ceremony#4'})
+  items={'Beef tibs':'ethiopian-food-injera--landscape#10','Ethiopian coffee':'ethiopian-coffee-ceremony#4'})
 P['Tej & Traditional'] = dict(hero='ethiopian-food#23', about='ethiopian-coffee-ceremony#20',
   gallery=['ethiopian-food#2','ethiopian-coffee-ceremony#7','ethiopian-food-injera--landscape#5'],
   items={'Tibs':'ethiopian-food-injera--landscape#10'})
@@ -105,19 +105,19 @@ P['Food Delivery']['gallery'] += ['meal-prep-containers#14','burger-and-fries#25
 P['Oil Distributor']['gallery'] += ['cooking-oil-bottles#7']
 # --- Hospitality & Tourism ---
 P['Tour Operator'] = dict(hero='ethiopia#0', about='ethiopia#2',
-  gallery=['ethiopia#3','ethiopia#4','ethiopia#8','ethiopia#13','ethiopia#14','ethiopia#24'],
-  items={'4-day Simien trek':'ethiopia#10','Lalibela day trip':'lalibela#0'})
+  gallery=['ethiopia#3','ethiopia#21','ethiopia#8','ethiopia#13','ethiopia#14','ethiopia#24'],
+  items={'4-day Simien trek':'ethiopia#10','Lalibela day trip':'ethiopia#4'})
 P['Historical Tour'] = dict(hero='ethiopia#4', about='ethiopia#18',
-  gallery=['lalibela#0','ethiopia#9','lalibela#2'],
+  gallery=['ethiopia#9','lalibela#2','ethiopia#13'],
   items={'Gondar castles':'ethiopia#3','Northern circuit':'lalibela#4'})
 P['Pilgrimage Tour'] = dict(hero='ethiopia#17', about='lalibela#19',
-  gallery=['lalibela#0','ethiopia#18','lalibela#5'],
+  gallery=['ethiopia#18','lalibela#5','ethiopia#2'],
   items={'Lalibela pilgrimage':'ethiopia#4'})
 P['Desert Camp'] = dict(hero='ethiopia#8', about='ethiopia#22',
-  gallery=['ethiopia#14','ethiopia#16','ethiopia#26'],
+  gallery=['ethiopia#14','ethiopia#16','ethiopia#28'],
   items={'Sunrise walk':'ethiopia#26'})
 P['Mountain Climb'] = dict(hero='ethiopia#21', about='lalibela#7',
-  gallery=['ethiopia#0','lalibela#2','lalibela#1'],
+  gallery=['ethiopia#0','ethiopia#1','lalibela#1'],
   items={'Ras Dashen climb':'ethiopia#10','Day hike':'ethiopia#24'})
 P['Balloon Tour'] = dict(hero='hot-air-balloon#15', about='hot-air-balloon#9',
   gallery=['hot-air-balloon#2','hot-air-balloon#12','hot-air-balloon#22'],
