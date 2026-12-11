@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cached Unsplash search + contact sheet.  usage: us.py search "<query>" [orientation]
+"""Cached Unsplash search + contact sheet.  usage: us.py "<query>" [orientation] [page]
 Prints remaining rate limit; writes cache/<slug>.json and sheets/<slug>.jpg"""
 import sys, json, os, re, subprocess, urllib.parse, concurrent.futures as cf
 from PIL import Image, ImageDraw, ImageFont

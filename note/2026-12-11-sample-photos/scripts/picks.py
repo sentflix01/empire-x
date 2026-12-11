@@ -24,7 +24,7 @@ P['Ice Cream Shop'] = dict(hero='ice-cream-scoops#15', about='ice-cream-scoops#2
   gallery=['ice-cream-scoops#7','ice-cream-scoops#14','ice-cream-scoops#9','ice-cream-scoops#22'],
   items={'Two scoops':'ice-cream-scoops#3','Sundae':'ice-cream-scoops#19','Fruit sorbet':'ice-cream-scoops#4','Milkshake':'smoothie#29'})
 P['Food Truck'] = dict(hero='burger-and-fries#0', about='burger-and-fries#23',
-  gallery=['burger-and-fries#7','burger-and-fries#17','burger-and-fries#27'],
+  gallery=['burger-and-fries#13','burger-and-fries#17','burger-and-fries#27'],
   items={'Beef burger':'burger-and-fries#2'})
 P['Food Delivery'] = dict(hero='burger-and-fries#18', about='meal-prep-containers#4',
   gallery=['burger-and-fries#15'],
@@ -52,7 +52,7 @@ P['Catering Business'] = dict(hero='catering-buffet#3', about='catering-buffet#1
   items={'Wedding buffet':'catering-buffet#16','Office lunch':'meal-prep-containers#9','Coffee ceremony for events':'ethiopian-coffee-ceremony#1'})
 P['Cooking Classes'] = dict(hero='cooking-class#1', about='cooking-class#7',
   gallery=['cooking-class#0','cooking-class#13','cooking-class#27','cooking-class#6'],
-  items={'Baking class':'cooking-class#22','Private class':'cooking-class#21'})
+  items={'Baking class':'cooking-class#22','Private class':'cooking-class#4'})
 P['Ethiopian Restaurant'] = dict(hero='ethiopian-food-injera--landscape#5', about='ethiopian-food#2',
   gallery=['ethiopian-food#23','ethiopian-coffee-ceremony#20','ethiopian-coffee-ceremony#7','ethiopian-food#19'],
   items={'Beef tibs':'ethiopian-food-injera--landscape#10','Ethiopian coffee':'ethiopian-coffee-ceremony#4'})
@@ -70,7 +70,7 @@ P['Food Truck']['gallery'].append('samosa#24')
 P['Juice Bar']['items']['Fruit salad']='fruit-salad#17'
 P['Meal Prep Service']['items']['Fruit box']='fruit-salad#16'
 P['Street Food Aggregator'] = dict(hero='street-food-vendor-africa#18', about='street-food-vendor-africa#1',
-  gallery=['samosa#12','roasted-peanuts-snack#23','street-food-vendor-africa#7','samosa#21'],
+  gallery=['samosa#12','roasted-peanuts-snack#23','samosa#21'],
   items={'Sambusa':'samosa#13','Fresh juice':'smoothie#21'})
 P['Snacks Brand'] = dict(hero='roasted-peanuts-snack#16', about='roasted-peanuts-snack#13',
   gallery=['roasted-peanuts-snack#0','roasted-peanuts-snack#22','roasted-peanuts-snack#29'],
@@ -215,7 +215,7 @@ P['Skin Care'] = dict(hero='skincare-products#16', about='skincare-products#2',
          'Facial':'facial-treatment#19','Skin consultation':'skincare-products#3'})
 P['Waxing Salon'] = dict(hero='wax#2', about='spa#1',
   gallery=['wax#6','spa#27','skincare-products#26'],
-  items={'Aftercare products you use in the salon':'skincare-products#9','Brow shaping':'eyebrow#9'})
+  items={'Aftercare products you use in the salon':'skincare-products#1','Brow shaping':'eyebrow#9'})
 P['Massage Therapy'] = dict(hero='massage-therapy#2', about='massage-therapy#25',
   gallery=['massage-therapy#0','massage-therapy#6','massage-therapy#17'],
   items={'Deep-tissue massage':'massage-therapy#8','Massage':'massage-therapy#5','Relaxation massage':'massage-therapy#23'})
@@ -243,7 +243,7 @@ P['Fitness Wear'] = dict(hero='leggings#8', about='running-shoes#17',
   items={'Leggings':'leggings#12','Running shoes':'running-shoes#3','Sports top':'sports-bra#1'})
 P['Herbal Beauty'] = dict(hero='shea-butter#1', about='shea-butter#3',
   gallery=['essential-oils#14','shea-butter#2','clay-mask#4'],
-  items={'Body butter':'shea-butter#14','Face mask powder':'clay-mask#0','Hair oil':'essential-oils#24'})
+  items={'Body butter':'shea-butter#4','Face mask powder':'clay-mask#0','Hair oil':'essential-oils#24'})
 P['Hair Extensions'] = dict(hero='hair-extensions#15', about='hair-extensions#22',
   gallery=['hair-extensions#19','hair-extensions#9','hair-extensions#10'],
   items={'Clip-in set':'hair-extensions#13','Human hair bundle':'hair-extensions#11',
@@ -319,10 +319,10 @@ P['Furniture & Decor'] = dict(hero='furniture-showroom#0', about='furniture-show
   items={'Dining table set':'furniture-showroom#3','Three-seat sofa':'furniture-showroom#11','Made-to-measure furniture':'furniture-showroom#28'})
 P['Bookshop & Stationery'] = dict(hero='bookstore#27', about='bookstore#4',
   gallery=['bookstore#3','bookstore#14','bookstore#29'],
-  items={'Notebook pack':'office-supplies#28'})
+  items={'Notebook pack':'office-supplies#19'})
 P['Hardware Store'] = dict(hero='hardware-store#18', about='hardware-store#3',
   gallery=['hardware-store#10','hardware-store#7','hardware-store#0'],
-  items={'Wall paint 20 L':'hardware-store#16','Building materials order':'hardware-store#9'})
+  items={'Wall paint 20 L':'paint-cans#6','Building materials order':'hardware-store#9'})
 P['Toys & Children'] = dict(hero='toys#0', about='toys#5',
   gallery=['toys#7','toys#17','toys#14'],
   items={'Building blocks set':'toys#29','Remote-control car':'toys#21'})
@@ -478,7 +478,7 @@ P['Accounting & Tax'] = dict(hero='calculator-documents#24', about='calculator-d
   items={'Annual audit':'calculator-documents#16','Monthly bookkeeping':'calculator-documents#14','Tax filing':'calculator-documents#4'})
 P['Marketing Agency'] = dict(hero='marketing-strategy#10', about='marketing-strategy#4',
   gallery=['marketing-strategy#3','marketing-strategy#18','marketing-strategy#21'],
-  items={'Campaign':'marketing-strategy#8','Photo and video shoot':'camera-lens#14','Social media management':'marketing-strategy#14'})
+  items={'Campaign':'marketing-strategy#8','Photo and video shoot':'camera-lens#22','Social media management':'marketing-strategy#14'})
 P['Printing & Design'] = dict(hero='printing-press#24', about='business-cards#2',
   gallery=['business-cards#11','printing-press#1','color-swatches#2'],
   items={'Business cards':'business-cards#17'})
@@ -562,7 +562,7 @@ P['Voice Over'] = dict(hero='microphone-studio#28', about='microphone-studio#6',
   gallery=['microphone-studio#8','microphone-studio#25','microphone-studio#19'],
   items={'Phone menu recording':'microphone-studio#2','Radio advert':'microphone-studio#24','Video narration':'microphone-studio#1'})
 # --- Education ---
-P['Driving School'] = dict(hero='driving-lesson#24', about='driving-lesson#7',
+P['Driving School'] = dict(hero='driving-lesson#27', about='driving-lesson#7',
   gallery=['driving-lesson#12','driving-lesson#21','driving-lesson#13'],
   items={'Automobile licence course':'driving-lesson#18','Extra driving lesson':'driving-lesson#22','Refresher lessons':'driving-lesson#17'})
 P['Language School'] = dict(hero='classroom#5', about='classroom#18',
@@ -579,13 +579,13 @@ P['Vocational Training'] = dict(hero='welding#14', about='welding#22',
   items={'Welding':'welding#2','Plumbing':'plumbing#9'})
 P['Music School'] = dict(hero='piano#11', about='piano#3',
   gallery=['piano#14','piano#24','guitar#2'],
-  items={'Piano lessons':'piano#16','Trial lesson':'piano#0'})
+  items={'Piano lessons':'piano#12','Trial lesson':'piano#0'})
 P['Art School'] = dict(hero='art-class#13', about='art-class#0',
   gallery=['art-class#2','art-class#11','art-class#29'],
   items={'Drawing for beginners':'art-class#9','Painting class':'art-class#3','Weekend art club for children':'art-class#12'})
 P['Sports Academy'] = dict(hero='football-training#5', about='football-training#17',
   gallery=['football-training#2','football-training#19','football-training#7'],
-  items={'Football training, ages 8 to 14':'football-training#11','Swimming lessons':'swimming-pool#9'})
+  items={'Football training, ages 8 to 14':'football-training#17','Swimming lessons':'swimming-pool#9'})
 P['Test Prep Center'] = dict(hero='classroom#22', about='dictionary#8',
   gallery=['dictionary#20','exam-students#7','school-supplies#26'],
   items={'IELTS preparation':'online-class#29','TOEFL preparation':'dictionary#14'})
@@ -648,7 +648,7 @@ P['Computer Training'] = dict(hero='computer-lab#14', about='computer-lab#18',
   items={'Basic computer skills':'computer-lab#16','Excel for work':'financial-planning#2','Graphic design basics':'graphic-design#7'})
 P['Photography Class'] = dict(hero='camera-lens#15', about='camera-lens#24',
   gallery=['camera-lens#26','camera-lens#13','camera-lens#5'],
-  items={'Beginner photography':'camera-lens#2','Phone photography':'cooking-class#29','Photo editing':'graphic-design#18'})
+  items={'Beginner photography':'camera-lens#7','Phone photography':'cooking-class#29','Photo editing':'graphic-design#18'})
 P['Culinary School'] = dict(hero='cooking-class#13', about='cooking-class#6',
   gallery=['cooking-class#2','cooking-class#3','cooking-class#18'],
   items={'Pastry and baking':'cooking-class#27','Professional cooking course':'cooking-class#25'})
@@ -658,11 +658,11 @@ P['Courier Service'] = dict(hero='courier-delivery#3', about='courier-delivery#2
   items={'Business pick-ups':'courier-delivery#12','City delivery':'courier-delivery#7','Delivery to other cities':'courier-delivery#1'})
 P['Car Rental'] = dict(hero='car-rental#20', about='car-rental#22',
   gallery=['car-rental#4','car-rental#26','car-rental#17'],
-  items={'Car for a week':'car-rental#13','SUV with driver':'car-rental#11','Small car (self-drive)':'car-rental#21'})
+  items={'Car for a week':'car-rental#13','SUV with driver':'car-rental#11','Small car (self-drive)':'car-keys#8'})
 P['Travel Agency'] = dict(hero='airport-arrivals#12', about='passport#0',
   gallery=['airplane-cabin#17','suitcase#3','airport-arrivals#7'],
   items={'Flight tickets':'airplane-cabin#8','Holiday packages':'suitcase#0','Visa document help':'passport#3'})
-P['Moving Service'] = dict(hero='moving-boxes#18', about='moving-boxes#19',
+P['Moving Service'] = dict(hero='moving-boxes#4', about='moving-boxes#19',
   gallery=['moving-boxes#2','moving-boxes#13','moving-boxes#10'],
   items={'Home move in the city':'moving-boxes#0','Office move':'moving-boxes#29','Packing materials':'moving-boxes#9'})
 P['Taxi Service'] = dict(hero='taxi#0', about='taxi#9',
@@ -706,7 +706,7 @@ P['Truck Stop'] = dict(hero='truck-parking#14', about='truck-parking#8',
   items={'Benzine':'gas-station#13','Diesel':'gas-station#8','Parking for trucks':'truck-parking#1'})
 P['Fuel Transport'] = dict(hero='fuel-tanker-truck#3', about='fuel-tanker-truck#1',
   gallery=['fuel-tanker-truck#17','fuel-tanker-truck#23','fuel-tanker-truck#25'],
-  items={'Fuel delivery by tanker':'fuel-tanker-truck#7','Regular supply contract':'fuel-tanker-truck#24','Tanker hire':'fuel-tanker-truck#28'})
+  items={'Fuel delivery by tanker':'fuel-tanker-truck#24','Regular supply contract':'fuel-tanker-truck#24','Tanker hire':'fuel-tanker-truck#28'})
 P['Livestock Transport'] = dict(hero='cattle-truck#9', about='cattle-truck#0',
   gallery=['cattle-truck#15','cattle-truck#18','cattle-truck#8'],
   items={'Cattle truck to market':'cattle-truck#12','Long-distance transport':'cattle-truck#11'})
@@ -738,7 +738,7 @@ P['School Bus'] = dict(hero='minibus#14', about='school-bus#7',
   gallery=['school-bus#16','school-bus#25','school-bus#13'],
   items={'Morning and afternoon trips':'school-bus#27','Morning trip only':'school-bus#28','School trips and events':'school-bus#2'})
 P['Tour Charter'] = dict(hero='tour-bus#3', about='tour-bus#13',
-  gallery=['tour-bus#10','tour-bus#16','tour-bus#5'],
+  gallery=['tour-bus#10','tour-bus#16','tour-bus#1'],
   items={'Bus for a group trip':'tour-bus#2','Minibus with driver (full day)':'minibus#7','Wedding cars':'car-rental#29'})
 P['Airport Shuttle'] = dict(hero='minibus#3', about='airport-arrivals#14',
   gallery=['minibus#1','airport-arrivals#5','airport-arrivals#8'],
@@ -755,7 +755,7 @@ P['Solar Energy'] = dict(hero='solar-panels#2', about='solar-panels#14',
   items={'Home solar system':'solar-panels#9','Solar water heater':'solar-panels#5','Solar water pump':'solar-panels#0'})
 P['Cleaning Services'] = dict(hero='cleaning-supplies#12', about='cleaning-supplies#23',
   gallery=['cleaning-supplies#22','cleaning-supplies#24','cleaning-supplies#19'],
-  items={'Home deep clean':'cleaning-supplies#2','Move-in or move-out clean':'moving-boxes#10','Office cleaning':'cleaning-supplies#0'})
+  items={'Home deep clean':'cleaning-supplies#2','Move-in or move-out clean':'cleaning-supplies#24','Office cleaning':'cleaning-supplies#0'})
 P['Security Services'] = dict(hero='security-gate#18', about='cctv-camera#2',
   gallery=['security-gate#7','cctv-camera#17','security-gate#13'],
   items={'Event security':'event-tent#0','Guards for building sites':'security-gate#26','Guards for homes and offices':'security-gate#16'})
@@ -820,11 +820,11 @@ P['Surveying'] = dict(hero='land-surveyor#0', about='land-surveyor#11',
   gallery=['land-surveyor#3','land-surveyor#23','land-surveyor#14'],
   items={'Plot survey':'land-surveyor#2','Setting out on site':'land-surveyor#1','Topographic survey':'engineering-blueprint#16'})
 P['Heavy Equipment'] = dict(hero='excavator#0', about='excavator#6',
-  gallery=['excavator#13','excavator#14','excavator#26'],
-  items={'Dump truck hire':'construction-site#28','Excavator hire':'excavator#3','Loader hire':'excavator#21'})
+  gallery=['excavator#23','excavator#14','excavator#26'],
+  items={'Dump truck hire':'construction-site#28','Excavator hire':'excavator#7','Loader hire':'excavator#21'})
 P['Fire Safety'] = dict(hero='fire-extinguisher#6', about='fire-extinguisher#5',
   gallery=['fire-extinguisher#8','fire-extinguisher#16','fire-extinguisher#19'],
-  items={'Fire extinguisher (6 kg)':'fire-extinguisher#3','Extinguisher refill and check':'fire-extinguisher#12','Fire alarm installation':'fire-extinguisher#14'})
+  items={'Fire extinguisher (6 kg)':'fire-extinguisher#4','Extinguisher refill and check':'fire-extinguisher#12','Fire alarm installation':'fire-extinguisher#14'})
 P['Waterproofing'] = dict(hero='roofing#29', about='water-tank#17',
   gallery=['roofing#20','water-tank#0','construction-site#16'],
   items={'Basement and water tank':'water-tank#24','Leak inspection':'roofing#18','Roof and terrace waterproofing':'roofing#28'})
@@ -838,7 +838,7 @@ P['Building Inspection'] = dict(hero='construction-site#22', about='engineering-
 # ---- Agriculture & Farming ----
 P['Farm Producer'] = dict(hero='vegetable-market#3', about='drip-irrigation#10',
   gallery=['vegetable-market#9','vegetable-market#18','vegetable-market#24'],
-  items={'Mixed vegetable box':'vegetable-market#1','Onions':'grain-sacks#10','Tomatoes':'vegetable-market#12'})
+  items={'Mixed vegetable box':'vegetable-market#1','Onions':'onions#23','Tomatoes':'vegetable-market#12'})
 P['Agri Supplies'] = dict(hero='seeds#16', about='seeds#13',
   gallery=['seeds#23','drip-irrigation#7','plant-nursery#9'],
   items={'Fertiliser (NPS)':'soil-sample#4','Hand sprayer, 16 L':'crop-spraying#25','Shade net':'plant-nursery#2'})
@@ -859,7 +859,7 @@ P['Fruit Orchard'] = dict(hero='mango-avocado#4', about='mango-avocado#18',
   items={'Avocados':'mango-avocado#2','Seedlings':'seeds#13'})
 P['Vegetable Farm'] = dict(hero='drip-irrigation#11', about='drip-irrigation#4',
   gallery=['drip-irrigation#27','vegetable-market#5','vegetable-market#23'],
-  items={'Cabbage':'vegetable-market#26','Green peppers':'vegetable-market#9','Potatoes':'vegetable-market#6'})
+  items={'Cabbage':'cabbage#3','Green peppers':'vegetable-market#9','Potatoes':'potatoes#2'})
 P['Poultry Farm'] = dict(hero='chicken-farm#12', about='chicken-farm#4',
   gallery=['chicken-farm#3','chicken-farm#13','chicken-farm#11'],
   items={'Broilers':'chicken-farm#2','Day-old chicks':'chicken-farm#10','Eggs':'fresh-eggs#20'})
@@ -916,7 +916,7 @@ P['Cooperative'] = dict(hero='grain-sacks#7', about='coffee-farm#6',
   items={'Grain for buyers':'grain-sacks#10','Honey from our members':'honey-jar#10','Washed coffee from our members':'green-coffee-beans-sacks#6'})
 P['Feed Mill'] = dict(hero='grain-sacks#2', about='seeds#16',
   gallery=['chicken-farm#13','cattle-herd#18','seeds#12'],
-  items={'Broiler feed':'chicken-farm#3','Layer feed':'fresh-eggs#2','Dairy concentrate':'cattle-herd#22'})
+  items={'Broiler feed':'animal-feed-pellets#9','Layer feed':'animal-feed-pellets#7','Dairy concentrate':'animal-feed-pellets#22'})
 P['Vet Pharmacy'] = dict(hero='goats#17', about='cattle-herd#13',
   gallery=['chicken-farm#11','sheep-flock#9','goats#8'],
   items={'Vitamins for poultry':'chicken-farm#4'})
