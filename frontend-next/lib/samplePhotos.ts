@@ -53,10 +53,10 @@ export function findSamplePhotos(sections: unknown): string[] {
   return [...found];
 }
 
-/** The Unsplash photo id in a sample photo's address ("photo-1504674900247-…"). */
+/** The Unsplash photo id in a sample photo's address ("photo-1504674900247-…"; some sit under "flagged/"). */
 export function samplePhotoId(value: unknown): string | null {
   if (!isSamplePhoto(value)) return null;
-  const m = /^https:\/\/images\.unsplash\.com\/([A-Za-z0-9_-]+)/.exec(String(value));
+  const m = /^https:\/\/images\.unsplash\.com\/(?:flagged\/)?([A-Za-z0-9_-]+)/.exec(String(value));
   return m ? m[1] : null;
 }
 

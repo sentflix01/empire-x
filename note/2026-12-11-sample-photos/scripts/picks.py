@@ -103,3 +103,31 @@ P['Canteen Service'] = dict(hero='school-canteen-lunch#27', about='school-cantee
 P['Beverage Distributor']['gallery'] += ['beverage-warehouse-crates#4','water-bottles#4']
 P['Food Delivery']['gallery'] += ['meal-prep-containers#14','burger-and-fries#25']
 P['Oil Distributor']['gallery'] += ['cooking-oil-bottles#7']
+# --- Hospitality & Tourism ---
+P['Tour Operator'] = dict(hero='ethiopia#0', about='ethiopia#2',
+  gallery=['ethiopia#3','ethiopia#4','ethiopia#8','ethiopia#13','ethiopia#14','ethiopia#24'],
+  items={'4-day Simien trek':'ethiopia#10','Lalibela day trip':'lalibela#0'})
+P['Historical Tour'] = dict(hero='ethiopia#4', about='ethiopia#18',
+  gallery=['lalibela#0','ethiopia#9','lalibela#2'],
+  items={'Gondar castles':'ethiopia#3','Northern circuit':'lalibela#4'})
+P['Pilgrimage Tour'] = dict(hero='ethiopia#17', about='lalibela#19',
+  gallery=['lalibela#0','ethiopia#18','lalibela#5'],
+  items={'Lalibela pilgrimage':'ethiopia#4'})
+P['Desert Camp'] = dict(hero='ethiopia#8', about='ethiopia#22',
+  gallery=['ethiopia#14','ethiopia#16','ethiopia#26'],
+  items={'Sunrise walk':'ethiopia#26'})
+P['Mountain Climb'] = dict(hero='ethiopia#21', about='lalibela#7',
+  gallery=['ethiopia#0','lalibela#2','lalibela#1'],
+  items={'Ras Dashen climb':'ethiopia#10','Day hike':'ethiopia#24'})
+P['Balloon Tour'] = dict(hero='hot-air-balloon#15', about='hot-air-balloon#9',
+  gallery=['hot-air-balloon#2','hot-air-balloon#12','hot-air-balloon#22'],
+  items={'Sunrise flight':'hot-air-balloon#13','Photo package':'hot-air-balloon#14','Private basket':'hot-air-balloon#25'})
+P['Rafting'] = dict(hero='white-water-rafting#0', about='white-water-rafting#23',
+  gallery=['white-water-rafting#2','white-water-rafting#5','white-water-rafting#9'],
+  items={'Full-day rafting':'white-water-rafting#8','Half-day rafting':'white-water-rafting#10','Group trip':'white-water-rafting#1'})
+P['Hotel & Guesthouse'] = dict(hero='hotel-room#1', about='hotel-room#6',
+  gallery=['hotel-room#2','hotel-room#15','hotel-room#17'],
+  items={'Double room':'hotel-room#0','Single room':'hotel-room#5','Family room':'hotel-room#26'})
+P['Bed & Breakfast'] = dict(hero='hotel-room#11', about='hotel-room#15',
+  gallery=['hotel-room#24','hotel-room#14','hotel-room#21'],
+  items={'Double room':'hotel-room#4','Twin room':'hotel-room#26'})
