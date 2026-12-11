@@ -14,14 +14,75 @@ export const SAMPLE_PHOTO_MARKER = 'nb-sample=1';
 
 /** True for an address that is one of the templates' sample photos. */
 export function isSamplePhoto(value: unknown): boolean {
-  return typeof value === 'string' && /^https:\/\//.test(value) && value.includes(SAMPLE_PHOTO_MARKER);
+  // The marker as its own address parameter, in any case: "nb-sample=10" or "xnb-sample=1" is not it (ninth review).
+  return typeof value === 'string' && /^https:\/\//.test(value) && /[?&]nb-sample=1(?=$|[&#])/i.test(value);
 }
 
+/** The section names owners see in Studio (frontend-next/lib/builderSections.ts); a frontend test keeps them equal. */
 const SECTION_NAMES: Record<string, string> = {
-  hero: 'Top of your page', about: 'About us', gallery: 'Photo gallery', items: 'Products', services: 'Services',
-  menu: 'Menu', rooms: 'Rooms', tours: 'Tours', team: 'Team', portfolio: 'Our work', before_after: 'Before and after',
-  offer: 'Offer', properties: 'Properties', vehicles_for_sale: 'Vehicles for sale', animals: 'Animals',
+  hero: 'Top of your page',
+  about: 'About us',
+  items: 'Things you sell',
+  gallery: 'Photos',
+  services: 'Services',
+  contact: 'Contact',
+  social: 'Social links',
+  pricing: 'Price list',
+  team: 'Our team',
+  faq: 'Questions & answers',
+  features: 'Why choose us',
+  stats: 'Our numbers',
+  portfolio: 'Our work',
+  before_after: 'Before & after',
+  job_openings: "We're hiring",
+  newsletter: 'Email sign-up',
+  video: 'Video',
+  branches: 'Our branches',
+  map: 'Map',
+  cta: 'Big button',
+  process: 'Steps',
+  booking: 'Book or request',
+  catering: 'Catering request',
+  gift_cards: 'Gift cards & packages',
+  rooms: 'Rooms & booking',
+  tours: 'Tours & departures',
+  rentals: 'Rentals by day',
+  event_request: 'Check a date',
+  vehicles_for_sale: 'Vehicles for sale',
+  animals: 'Animals for sale',
+  properties: 'Properties',
+  parcel_tracking: 'Track a delivery',
+  quote_request: 'Request a quote',
+  classes: 'Classes & courses',
+  school_application: 'Apply for a place',
+  caseStudies: 'Success stories',
+  partners: 'Partners & clients',
+  awards: 'Awards & certificates',
+  industries: 'Who we serve',
+  delivery: 'Delivery options',
+  certifications: 'Licences & certificates',
+  brands: 'Brands we carry',
+  event_schedule: 'Events & schedule',
+  menu: 'Menu',
+  offer: "Today's offer",
+  hours: 'Opening hours',
+  payment_info: 'How to pay me',
+  inventory_catalog: 'Product catalogue',
+  live_location_tracking: 'Live location',
+  save_showroom: 'Save button',
+  feed_ticker: 'Feed announcement bar',
 };
+
+/**
+ * The site's share picture and logo (ninth review, 11 Dec 2026): Studio takes the share picture from About or
+ * the gallery, so a sample there must not stay the picture shown when the site is shared.
+ */
+export function findSampleSiteImages(images: { cover_image?: unknown; logo_url?: unknown }): string[] {
+  return [
+    ...(isSamplePhoto(images.cover_image) ? ['Share picture (from About or the gallery)'] : []),
+    ...(isSamplePhoto(images.logo_url) ? ['Logo'] : []),
+  ];
+}
 
 /**
  * Where sample photos are still in place, in words for the owner: "Top of

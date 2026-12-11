@@ -140,13 +140,17 @@ router.get('/payments/:ref/status', ...ownerOnly, async (req: Request, res: Resp
     if (!payment) { res.status(404).json({ error: 'payment_not_found' }); return; }
     const outcome = payment.status === 'paid' ? 'already_paid' : (await confirmPayment(req.params.ref)).outcome;
     const fresh = await ownedPayment(req.user!.id, 'provider_ref', req.params.ref);
+    // Whether the saved draft went live: paying never skips sample photos or "Before you publish" (ninth review).
+    const draftStatus = fresh.draft_id
+      ? (await pool.query<{ status: string }>('SELECT status FROM showrooms WHERE id = $1 AND owner_id = $2', [fresh.draft_id, req.user!.id])).rows[0]?.status ?? null
+      : null;
     res.set('Cache-Control', 'private, no-store');
     res.json({
       outcome, status: fresh.status, amount: fresh.amount, currency: fresh.currency, tier: fresh.tier,
       months: fresh.months, kind: fresh.kind, receipt_number: fresh.receipt_number, period_end: fresh.period_end,
       // Lets the owner go back to Chapa's page for an unfinished payment (Chapa links expire, so only for a day).
       checkout_url: fresh.status === 'pending' && Date.now() - new Date(fresh.created_at).getTime() < 86_400_000 ? fresh.checkout_url : null,
-      business_id: fresh.business_id, payment_id: fresh.id, draft_id: fresh.draft_id,
+      business_id: fresh.business_id, payment_id: fresh.id, draft_id: fresh.draft_id, draft_status: draftStatus,
     });
   } catch (err) { sendError(res, err, 'Could not check this payment'); }
 });

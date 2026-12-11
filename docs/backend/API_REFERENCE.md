@@ -715,7 +715,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:253 |
 | `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:266 |
 | `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:353 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:449 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:452 |
 
 ## social — how you relate to another person, and your privacy.
 
@@ -765,9 +765,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/subscriptions/chapa/callback` | 🌐 public | routes/subscriptionsEtb.ts:105 |
 | `GET` | `/api/subscriptions/payments` | 🌐 public | routes/subscriptionsEtb.ts:127 |
 | `GET` | `/api/subscriptions/payments/:ref/status` | 🌐 public | routes/subscriptionsEtb.ts:137 |
-| `GET` | `/api/subscriptions/payments/:id/receipt` | 🌐 public | routes/subscriptionsEtb.ts:154 |
-| `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:172 |
-| `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:189 |
+| `GET` | `/api/subscriptions/payments/:id/receipt` | 🌐 public | routes/subscriptionsEtb.ts:158 |
+| `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:176 |
+| `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:193 |
 
 ## suggestions — suggestions
 

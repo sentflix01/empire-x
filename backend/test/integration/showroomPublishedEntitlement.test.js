@@ -41,7 +41,7 @@ function buildApp() {
 
 function publishedShowroom() {
   pool.query.mockImplementation(async (sql) => {
-    if (/SELECT owner_id, status, expires_at, business_id, sections FROM showrooms/.test(sql)) {
+    if (/SELECT owner_id, status, expires_at, business_id, sections(, cover_image, logo_url)? FROM showrooms/.test(sql)) {
       return { rows: [{ owner_id: 'owner-1', status: 'published', expires_at: null, business_id: 'biz-1', sections: '[]' }] };
     }
     if (/SELECT id FROM businesses WHERE id=\$1 AND owner_id=\$2/.test(sql)) return { rows: [{ id: 'biz-1' }], rowCount: 1 };

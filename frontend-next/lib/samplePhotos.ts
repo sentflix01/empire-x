@@ -1,4 +1,5 @@
 import { SAMPLE_PHOTO_CREDITS } from './samplePhotoCredits';
+import { getSectionType } from './builderSections';
 
 /**
  * Sample photos in templates (owner decision, 10 Dec 2026): each of the 300
@@ -17,14 +18,12 @@ export const SAMPLE_PHOTO_MARKER = 'nb-sample=1';
 
 /** True for an address that is one of the templates' sample photos. */
 export function isSamplePhoto(value: unknown): boolean {
-  return typeof value === 'string' && /^https:\/\//.test(value) && value.includes(SAMPLE_PHOTO_MARKER);
+  // The marker as its own address parameter, in any case: "nb-sample=10" or "xnb-sample=1" is not it (ninth review).
+  return typeof value === 'string' && /^https:\/\//.test(value) && /[?&]nb-sample=1(?=$|[&#])/i.test(value);
 }
 
-const SECTION_NAMES: Record<string, string> = {
-  hero: 'Top of your page', about: 'About us', gallery: 'Photo gallery', items: 'Products', services: 'Services',
-  menu: 'Menu', rooms: 'Rooms', tours: 'Tours', team: 'Team', portfolio: 'Our work', before_after: 'Before and after',
-  offer: 'Offer', properties: 'Properties', vehicles_for_sale: 'Vehicles for sale', animals: 'Animals',
-};
+// The section names owners see in Studio.
+const sectionName = (type: string) => getSectionType(type)?.label;
 
 /**
  * Where sample photos are still in place, in words for the owner: "Top of
@@ -48,7 +47,7 @@ export function findSamplePhotos(sections: unknown): string[] {
   list.forEach((section) => {
     if (!section || typeof section !== 'object') return;
     const type = String((section as Record<string, unknown>).type ?? '');
-    visit(section, SECTION_NAMES[type] ?? (type.replace(/_/g, ' ') || 'A section'), 0);
+    visit(section, sectionName(type) ?? (type.replace(/_/g, ' ') || 'A section'), 0);
   });
   return [...found];
 }

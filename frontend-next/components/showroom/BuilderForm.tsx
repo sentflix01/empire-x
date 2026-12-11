@@ -224,9 +224,13 @@ function ItemFieldInput({ id, sub, value, set }: { id: string; sub: any; value: 
  * the item's first choice list. Empty boxes use the item's own price.
  */
 function ChoicePricesField({ id, item, set }: { id: string; item: Record<string, any>; set: (v: Record<string, string>) => void }) {
-  const first = itemChoiceLists(item)[0];
-  const prices: Record<string, string> = item.optionPrices && typeof item.optionPrices === "object" && !Array.isArray(item.optionPrices) ? item.optionPrices : {};
+  // Prices go on the first list only (`options`), as the site and the server read them.
+  const first = itemChoiceLists({ ...item, options2: "" })[0];
+  const raw: Record<string, unknown> = item.optionPrices && typeof item.optionPrices === "object" && !Array.isArray(item.optionPrices) ? item.optionPrices : {};
+  // Match sizes without case, as the site does: "4 l" saved earlier still shows under "4 L".
+  const byLower = new Map(Object.entries(raw).map(([k, p]) => [k.replace(/\s+/g, " ").trim().toLowerCase(), typeof p === "string" ? p : ""]));
   if (!first) return null;
+  const prices: Record<string, string> = Object.fromEntries(first.values.map((v) => [v, byLower.get(v.toLowerCase()) ?? ""]));
   return (
     <fieldset id={id} data-testid="choice-prices-field" className="space-y-1.5">
       <legend className="text-xs font-semibold text-muted-foreground">Price for each {first.label.toLowerCase()} (optional)</legend>
@@ -234,7 +238,7 @@ function ChoicePricesField({ id, item, set }: { id: string; item: Record<string,
       {first.values.map((v, i) => (
         <div key={v} className="flex items-center gap-2">
           <label htmlFor={`${id}-${i}`} className="w-24 shrink-0 truncate text-xs">{v}</label>
-          <input id={`${id}-${i}`} className={inputClass} value={String(prices[v] ?? "")} placeholder={String(item.price || "250 ETB")}
+          <input id={`${id}-${i}`} maxLength={60} className={inputClass} value={prices[v]} placeholder={String(item.price || "250 ETB")}
             onChange={(e) => {
               // Keep only prices for values still listed, so a removed size leaves no stray price.
               const next: Record<string, string> = {};

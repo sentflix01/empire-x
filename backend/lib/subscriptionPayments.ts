@@ -21,6 +21,8 @@ import { getPrimaryFrontendUrl } from './frontendUrl';
 import { addMonths, planForTier, quote, QUOTE_ERROR_MESSAGES, type CurrentSubscription, type PaidTier, type Quote } from './subscriptionBilling';
 import { apiBaseUrl, initializeCheckout, verifyTransaction } from './chapaClient';
 import { canPublishBusinessSite } from './businessSubscriptionPolicy';
+import { publishCheck } from './publishAcknowledgements';
+import { findSamplePhotos, findSampleSiteImages } from './samplePhotos';
 import { announceShowroomPublished, type PublishedShowroom } from './showroomAnnouncement';
 import { invalidateSubCache } from '../middleware/tierLimit';
 import { personProfileJoin } from './personProfile';
@@ -237,11 +239,16 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
   // Publish the draft the owner was publishing when the plan was required.
   if (draftToPublish) {
     try {
-      const { rows: [draft] } = await pool.query<{ sections: unknown }>(
-        `SELECT sections FROM showrooms WHERE id = $1 AND owner_id = $2 AND business_id = $3 AND status = 'draft'`,
+      const { rows: [draft] } = await pool.query<{ sections: unknown; cover_image: string | null; logo_url: string | null }>(
+        `SELECT sections, cover_image, logo_url FROM showrooms WHERE id = $1 AND owner_id = $2 AND business_id = $3 AND status = 'draft'`,
         [draftToPublish.id, draftToPublish.ownerId, draftToPublish.businessId],
       );
-      if (draft && await canPublishBusinessSite(draftToPublish.businessId, draftToPublish.ownerId, draft.sections)) {
+      // The plan was the only thing checked before payment (ninth review, 11 Dec 2026): sample photos and the
+      // "Before you publish" topics must pass too, or the draft stays a draft for the owner to finish and publish.
+      const ready = !!draft && await canPublishBusinessSite(draftToPublish.businessId, draftToPublish.ownerId, draft.sections)
+        && !findSamplePhotos(draft.sections).length && !findSampleSiteImages(draft).length
+        && !(await publishCheck(pool, draftToPublish.businessId, draft.sections, draftToPublish.ownerId)).missing.length;
+      if (ready) {
         const { rows: [site] } = await pool.query<PublishedShowroom>(
           `UPDATE showrooms SET status = 'published', expires_at = NULL, updated_at = NOW()
             WHERE id = $1 AND status = 'draft' RETURNING id, owner_id, slug, title, description, cover_image`,

@@ -47,7 +47,8 @@ export function itemChoiceLists(item: Record<string, unknown>): ChoiceList[] {
     // Picks are keyed by label, so two lists never share one ("Size" and "Size" become "Size" and "Size 2").
     let label = clean(item[labelKey]) || fallback;
     if (lists.some((l) => l.label.toLowerCase() === label.toLowerCase())) label = `${label} 2`;
-    const prices = lists.length === 0 ? pricesFor(item, values) : undefined;
+    // Only the first list (`options`) takes prices; a lone second list never does.
+    const prices = valuesKey === 'options' ? pricesFor(item, values) : undefined;
     lists.push(prices ? { label, values, prices } : { label, values });
   }
   return lists;

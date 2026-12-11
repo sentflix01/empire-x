@@ -1,5 +1,5 @@
 import { publishCheck } from '../lib/publishAcknowledgements';
-import { findSamplePhotos } from '../lib/samplePhotos';
+import { findSamplePhotos, findSampleSiteImages } from '../lib/samplePhotos';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
@@ -302,7 +302,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       ? await publishCheck(pool, businessId, requestedSections, req.user!.id) : null;
     const acknowledgementRequired = !!ackCheck && ackCheck.missing.length > 0;
     // Template photos are examples only (owner decision 10 Dec 2026): never published as the business's own.
-    const samplePhotosLeft = requestedStatus === 'published' ? findSamplePhotos(requestedSections) : [];
+    const samplePhotosLeft = requestedStatus === 'published' ? [...findSamplePhotos(requestedSections), ...findSampleSiteImages(input)] : [];
     // Readable and stable: the title (or "site" for non-Latin titles), with a
     // short random suffix only when that address is taken.
     const base = slugBase(title);
@@ -352,7 +352,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 
 router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown }>('SELECT owner_id, status, expires_at, business_id, sections FROM showrooms WHERE id=$1', [req.params.id]);
+    const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown; cover_image: string | null; logo_url: string | null }>('SELECT owner_id, status, expires_at, business_id, sections, cover_image, logo_url FROM showrooms WHERE id=$1', [req.params.id]);
     const existing = currentRows[0];
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
@@ -391,7 +391,10 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     const publishesSections = updates.status === 'published'
       || (updates.status === undefined && existing.status === 'published' && updates.sections !== undefined);
     // Template photos are examples only (owner decision 10 Dec 2026), for every account.
-    const samplePhotosLeft = publishesSections ? findSamplePhotos(updates.sections ?? existing.sections) : [];
+    const samplePhotosLeft = publishesSections ? [...findSamplePhotos(updates.sections ?? existing.sections), ...findSampleSiteImages({
+      cover_image: updates.cover_image !== undefined ? updates.cover_image : existing.cover_image,
+      logo_url: updates.logo_url !== undefined ? updates.logo_url : existing.logo_url,
+    })] : [];
     if (samplePhotosLeft.length) {
       if (existing.status === 'draft') {
         updates.status = 'draft';

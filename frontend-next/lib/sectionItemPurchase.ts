@@ -73,8 +73,11 @@ export function sectionItemBuyPayload(item: SectionItem, fallbackTitle = 'Item',
   if (typeof item.product_id === 'string' && UUID.test(item.product_id)) {
     return { id: item.product_id, title, description, price, currency: 'ETB' };
   }
-  // A price without a number ("Free", "Included") is information, not something to order (audit 2026-11-14).
-  if (!priceText || isGetQuote(item) || !/\d/.test(priceText)) return null;
+  // A price without a number ("Free", "Included") is information, not something to order (audit 2026-11-14),
+  // unless the owner priced each size (price per size, 11 Dec 2026): then the lowest size price stands in.
+  const sizePrices = Object.values(itemChoiceLists(item as Record<string, unknown>)[0]?.prices ?? {}).filter((p) => /\d/.test(p));
+  const hasPrice = !!priceText && /\d/.test(priceText);
+  if (isGetQuote(item) || (!hasPrice && !sizePrices.length)) return null;
   const r = itemRules(item);
   const sell = flags.units && (!!r.unit || r.availability !== 'now');
   const repeat = flags.repeats && r.repeatable;
@@ -82,7 +85,8 @@ export function sectionItemBuyPayload(item: SectionItem, fallbackTitle = 'Item',
     ? { ...(sell ? { unit: item.unit, minOrder: item.minOrder, availability: item.availability, availableFrom: item.availableFrom } : {}), ...(repeat ? { repeatable: true } : {}) }
     : undefined;
   const choices = itemChoiceLists(item as Record<string, unknown>);
-  return { title, description, price, currency: 'ETB', listed_price: priceText, ...(farm ? { farm } : {}), ...(choices.length ? { choices } : {}) };
+  const fromPrice = hasPrice ? price : Math.min(...sizePrices.map((p) => parseFloat(p.replace(/[^0-9.]/g, '')) || 0));
+  return { title, description, price: fromPrice, currency: 'ETB', listed_price: hasPrice ? priceText : '', ...(farm ? { farm } : {}), ...(choices.length ? { choices } : {}) };
 }
 
 /**

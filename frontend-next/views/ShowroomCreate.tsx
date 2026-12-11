@@ -18,7 +18,7 @@ import { useStudioLayout } from "@/hooks/useStudioLayout";
 import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
-import { findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
+import { canonicalTypeName, findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { hasCategoryStarter } from "@/lib/starterContent";
 import BuilderForm from "@/components/showroom/BuilderForm";
@@ -164,7 +164,8 @@ function ShowroomCreate({
   const sampleParam = sampleParamOverride ?? (searchParams.get("sample") || "");
   const editId = searchParams.get("edit") || "";
   const addSectionsParam = searchParams.get("add") || "";
-  const templateName = templateParam.replace(/-/g, " ");
+  // The type's own name ("Bakery & Pastry"), not the address form ("bakery pastry"), so its sample text and photos load (ninth review).
+  const templateName = canonicalTypeName(templateParam.replace(/-/g, " "), categoryParam);
   // Starter content flags (lib/starterContent.ts). Read through a ref so a late
   // flag answer never resets a site the owner has started editing; it applies
   // to the next template opened in this session.
@@ -558,7 +559,8 @@ function ShowroomCreate({
       sections: JSON.stringify(sections),
       ...(businessId ? { business_id: businessId } : {}),
       ...(hex ? { theme_color: hex } : {}),
-      ...(cover ? { cover_image: cover } : {}),
+      // No photo left: clear the share picture, so an old (or sample) one does not stay (ninth review).
+      cover_image: cover ?? null,
       // The Feed Spotlight choice travels with the site, so a choice made
       // before the first save is not lost (owner, 14 Nov 2026).
       spotlight_mode: spotlightMode,

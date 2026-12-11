@@ -41,6 +41,8 @@ describe('price per size (owner decision 11 Dec 2026)', () => {
     expect(itemChoiceLists(ITEMS[8])[1].prices).toBeUndefined();
     expect(itemChoiceLists(ITEMS[9])[0].prices).toBeUndefined();
     expect(itemChoiceLists(ITEMS[10]).every((l) => !l.prices)).toBe(true);
+    // A lone second list never takes prices (ninth review).
+    expect(itemChoiceLists({ options2Label: 'Size', options2: '4 L', optionPrices: { '4 L': '1 ETB' } })[0].prices).toBeUndefined();
   });
 
   it('gives the price of the picked size, or nothing when none is set', () => {

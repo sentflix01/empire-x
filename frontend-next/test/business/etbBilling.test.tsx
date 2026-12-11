@@ -98,7 +98,7 @@ describe('SubscriptionReturn', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('waits while Chapa confirms, then shows the receipt and the published site', async () => {
-    const paid = { status: 'paid', tier: 'premium', amount: '500.00', receipt_number: 'NB-2026-000007', period_end: '2027-01-01T00:00:00Z', business_id: 'biz-1', payment_id: 'pay-1', draft_id: 'site-3' };
+    const paid = { status: 'paid', tier: 'premium', amount: '500.00', receipt_number: 'NB-2026-000007', period_end: '2027-01-01T00:00:00Z', business_id: 'biz-1', payment_id: 'pay-1', draft_id: 'site-3', draft_status: 'published' };
     api.getPaymentStatus.mockResolvedValueOnce({ ...paid, status: 'pending' }).mockResolvedValue(paid);
     render(<SubscriptionReturn />);
     expect(await screen.findByText('Checking your payment…')).toBeTruthy();
@@ -107,6 +107,15 @@ describe('SubscriptionReturn', () => {
     expect(screen.getByText('NB-2026-000007')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'View your website' }).getAttribute('href')).toBe('/showrooms/site-3');
     expect(screen.getByRole('link', { name: 'View receipt' }).getAttribute('href')).toBe('/business/subscription/receipt/pay-1');
+  });
+
+  // Ninth review (11 Dec 2026): paying does not skip sample photos or "Before you publish".
+  it('says so when the draft was not published, and links to Studio', async () => {
+    api.getPaymentStatus.mockResolvedValue({ status: 'paid', tier: 'normal', amount: '200.00', receipt_number: 'NB-2026-000008', period_end: '2027-01-01T00:00:00Z', business_id: 'biz-1', payment_id: 'pay-2', draft_id: 'site-4', draft_status: 'draft' });
+    render(<SubscriptionReturn />);
+    expect(await screen.findByTestId('draft-not-published')).toBeTruthy();
+    expect(screen.queryByText('Your website has been published.')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Finish in Studio' }).getAttribute('href')).toBe('/showroom/create?edit=site-4');
   });
 
   it('lets the owner go back to an unfinished Chapa payment', async () => {

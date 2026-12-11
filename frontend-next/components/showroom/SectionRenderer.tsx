@@ -238,6 +238,7 @@ export default function SectionRenderer({
   // Tyres: filter a catalogue or item list by the size printed on the tyre (Transport & Logistics audit F-006).
   const [tyre, setTyre] = useState("");
   // Farm selling rules apply only while their flags are on, as on the server (seventh review, 2026-12-10).
+  const choicesOn = useFeatureFlag('item-choices', true);
   const farmFlags: FarmFlags = { units: useFeatureFlag('farm-units', true), repeats: useFeatureFlag('repeat-orders', true), lots: useFeatureFlag('export-lots', true) };
   // Retired types (owner-typed testimonials) never render: reviews come from the platform.
   if (RETIRED_SECTION_TYPES.has(String(s.type))) return null;
@@ -694,7 +695,7 @@ export default function SectionRenderer({
               {/* Price per size (owner decision 11 Dec 2026): "4 L: 1,100 ETB · 20 L: 4,800 ETB". */}
               {(() => {
                 const first = itemChoiceLists(it as Record<string, unknown>)[0];
-                return first?.prices ? (
+                return choicesOn && first?.prices ? (
                   <p data-testid="choice-prices" className="mt-1 text-xs text-muted-foreground">
                     {first.values.filter((v) => first.prices![v]).map((v) => `${v}: ${first.prices![v]}`).join(" · ")}
                   </p>

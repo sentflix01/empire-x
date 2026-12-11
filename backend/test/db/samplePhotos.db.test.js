@@ -51,7 +51,7 @@ describe('sample photos block publishing', () => {
       status: 'published', sections: site(SAMPLE),
     });
     expect(res.status).toBe(409);
-    expect(res.body).toMatchObject({ error: 'sample_photos', photos: ['Photo gallery'] });
+    expect(res.body).toMatchObject({ error: 'sample_photos', photos: ['Photos'] });
     siteId = res.body.draftId;
     expect(await status(siteId)).toBe('draft');
   });
@@ -80,5 +80,14 @@ describe('sample photos block publishing', () => {
     expect(await status(siteId)).toBe('published');
     const { rows } = await pool.query('SELECT sections FROM showrooms WHERE id=$1', [siteId]);
     expect(JSON.stringify(rows[0].sections)).not.toContain('nb-sample=1');
+  });
+
+  // Ninth review (11 Dec 2026): the share picture must not stay a sample either.
+  it('refuses a sample share picture, and takes the site once it is cleared', async () => {
+    const res = await request(app).put(`/api/showrooms/${siteId}`).set(auth(owner)).send({ sections: site(OWN), cover_image: SAMPLE });
+    expect(res.status).toBe(409);
+    expect(res.body.photos).toEqual(['Share picture (from About or the gallery)']);
+    const ok = await request(app).put(`/api/showrooms/${siteId}`).set(auth(owner)).send({ sections: site(OWN), cover_image: null });
+    expect(ok.status).toBe(200);
   });
 });

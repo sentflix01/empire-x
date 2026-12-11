@@ -1,6 +1,22 @@
 
 import { categoryStarterSample, type StarterFlags } from "@/lib/starterContent";
 import { withSamplePhotos } from "@/lib/samplePhotoLibrary";
+import { BUSINESS_TAXONOMY } from "@/lib/businessTaxonomy";
+
+/** "Lounge & Café", "lounge caf" and "Lounge Caf" all give "loungecaf", the same as the page address slug. */
+const typeKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/**
+ * The type's own name, as the starter content and photo library list it (ninth review, 11 Dec 2026).
+ * Studio gets the name from the page address ("coffee shop", "bakery pastry"), which loses case, "&" and accents.
+ */
+export function canonicalTypeName(templateName: string, category = ""): string {
+  const key = typeKey(templateName);
+  if (!key) return templateName;
+  const ordered = [...BUSINESS_TAXONOMY].sort((a, b) => Number(b.name === category) - Number(a.name === category));
+  for (const cat of ordered) for (const sub of cat.subcategories) for (const type of sub.types) if (typeKey(type) === key) return type;
+  return templateName;
+}
 
 export type ShowroomSampleId = "starter" | "premium";
 
@@ -208,7 +224,8 @@ function categorySample(templateName: string, category: string, premium = false)
  */
 export type SampleOptions = StarterFlags;
 
-export function getShowroomTemplateSamples(templateName: string, category: string, options: SampleOptions = {}): ShowroomTemplateSample[] {
+export function getShowroomTemplateSamples(name: string, category: string, options: SampleOptions = {}): ShowroomTemplateSample[] {
+  const templateName = canonicalTypeName(name, category);
   const starter = categorySample(templateName, category, false);
   const premium = categorySample(templateName, category, true);
   const own = { starter: categoryStarterSample(templateName, category, false, starter, options), premium: categoryStarterSample(templateName, category, true, premium, options) };

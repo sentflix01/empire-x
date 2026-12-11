@@ -53,6 +53,8 @@ export interface PaymentStatusResult {
   business_id: string;
   payment_id: string;
   draft_id: string | null;
+  /** 'published' once the saved draft went live; 'draft' while the owner still has to finish it. */
+  draft_status?: string | null;
   checkout_url?: string | null;
 }
 

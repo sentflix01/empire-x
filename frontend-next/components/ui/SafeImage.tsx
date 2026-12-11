@@ -66,11 +66,14 @@ export default function SafeImage({
     );
   }
 
+  // Unsplash photos load straight from Unsplash (their hotlinking rule) and are already sized by its `w=` (ninth review).
+  const hotlinked = typeof resolvedSrc === 'string' && resolvedSrc.startsWith('https://images.unsplash.com/');
   return (
     <Image
       src={resolvedSrc}
       alt={alt || ''}
       fill={fill}
+      unoptimized={hotlinked}
       sizes={sizes}
       priority={priority}
       loading={priority ? 'eager' : 'lazy'}

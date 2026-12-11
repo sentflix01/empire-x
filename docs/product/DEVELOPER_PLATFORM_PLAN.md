@@ -180,7 +180,7 @@ item, so an app cannot set the listed price of an order; a later checkout API wo
 
 **Sample photos (2026-12-11, all categories).** Template photos are examples only. A site an app creates or updates
 through the API is refused with `409 sample_photos` while any address carries `nb-sample=1`, the same as for A; there
-is no bypass. An app that offers its own photo library must use photos the business has the right to publish.
+is no bypass, and paying for a plan does not publish a draft that still has one (ninth review). An app that offers its own photo library must use photos the business has the right to publish.
 
 ### Health & Medical (review 2026-11-28, `note/2026-11-28-health-medical-audit/`)
 

@@ -11,7 +11,8 @@ const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: http }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => <a href={href} {...p}>{children}</a> }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/' }));
-vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: () => true }));
+const flagsOff = new Set<string>();
+vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (name: string) => !flagsOff.has(name) }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 
 import '@/lib/i18n';
@@ -121,5 +122,28 @@ describe('price per size (owner decision 11 Dec 2026)', () => {
     fireEvent.change(screen.getByLabelText('20 L'), { target: { value: '4,800 ETB' } });
     const items = onChange.mock.calls.at(-1)![1] ?? onChange.mock.calls.at(-1)![0];
     expect(JSON.stringify(items)).toContain('"optionPrices":{"4 L":"1,100 ETB","20 L":"4,800 ETB"}');
+  });
+
+  // Ninth review (11 Dec 2026).
+  it('an item priced only per size can still be ordered, from its lowest size price', () => {
+    const buy = sectionItemBuyPayload({ ...paint, price: '' })!;
+    expect(buy).not.toBeNull();
+    expect(buy.price).toBe(1100);
+    expect(buy.listed_price).toBe('');
+    expect(sectionItemBuyPayload({ ...paint, price: 'Get Quote' })).toBeNull();
+  });
+
+  it('the card hides size prices while choices are switched off', () => {
+    flagsOff.add('item-choices');
+    try {
+      render(<SectionRenderer section={{ type: 'items', items: [paint] } as never} sectionIndex={0} profile={biz as never} />);
+      expect(screen.queryByTestId('choice-prices')).toBeNull();
+    } finally { flagsOff.delete('item-choices'); }
+  });
+
+  it('the Studio shows a price saved under another case of the size', () => {
+    render(<BuilderForm activeSections={['items']} onChange={vi.fn()}
+      formData={{ items: [{ ...paint, optionPrices: { '4 l': '1,100 ETB' } }] }} />);
+    expect((screen.getByLabelText('4 L') as HTMLInputElement).value).toBe('1,100 ETB');
   });
 });

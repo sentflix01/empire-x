@@ -13,8 +13,9 @@ vi.mock('@/lib/samplePhotoCredits', () => ({ SAMPLE_PHOTO_CREDITS: { 'photo-1504
 import { findSamplePhotos, isSamplePhoto, samplePhotoCredit, samplePhotoMessage } from '@/lib/samplePhotos';
 import { findSamplePhotos as serverFind, isSamplePhoto as serverIs } from '../../../backend/lib/samplePhotos';
 import PhotoField from '@/components/showroom/PhotoField';
+import SafeImage from '@/components/ui/SafeImage';
 import SectionRenderer from '@/components/showroom/SectionRenderer';
-import { getSectionType } from '@/lib/builderSections';
+import { getSectionType, SECTION_TYPES } from '@/lib/builderSections';
 
 const SAMPLE = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=82&nb-sample=1';
 const SECTIONS = [
@@ -26,9 +27,20 @@ const SECTIONS = [
 
 describe('sample photos', () => {
   it('finds the same places as the server', () => {
-    expect(findSamplePhotos(SECTIONS)).toEqual(['Top of your page', 'Products: Macchiato', 'Photo gallery']);
+    expect(findSamplePhotos(SECTIONS)).toEqual(['Top of your page', 'Things you sell: Macchiato', 'Photos']);
     expect(findSamplePhotos(SECTIONS)).toEqual(serverFind(SECTIONS));
-    for (const v of [SAMPLE, SAMPLE.replace('&nb-sample=1', ''), 'http://x/?nb-sample=1', null, 5]) expect(isSamplePhoto(v)).toBe(serverIs(v));
+    for (const v of [SAMPLE, SAMPLE.replace('&nb-sample=1', ''), 'http://x/?nb-sample=1', 'https://x/?NB-SAMPLE=1', 'https://x/?nb-sample=10', null, 5]) expect(isSamplePhoto(v)).toBe(serverIs(v));
+  });
+
+  it('loads Unsplash photos straight from Unsplash, not through the image optimizer', () => {
+    const { container } = render(<div style={{ position: 'relative' }}><SafeImage src={SAMPLE} alt="" /></div>);
+    expect(container.querySelector('img')!.getAttribute('src')).toBe(SAMPLE);
+  });
+
+  // Ninth review (11 Dec 2026): the server names every section as Studio does.
+  it.each(SECTION_TYPES.map((t) => t.key))('the server names %s as Studio does', (key) => {
+    const one = [{ type: key, image: SAMPLE }];
+    expect(serverFind(one)).toEqual([getSectionType(key)!.label]);
   });
 
   it('says where they are, briefly', () => {

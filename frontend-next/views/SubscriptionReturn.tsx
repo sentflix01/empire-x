@@ -81,12 +81,21 @@ function SubscriptionReturn() {
             <dt className="text-muted-foreground">Amount</dt><dd className="text-right font-semibold text-foreground">{formatBirr(result.amount)}</dd>
             <dt className="text-muted-foreground">Receipt</dt><dd className="text-right text-foreground">{result.receipt_number}</dd>
           </dl>
-          {result.draft_id && (
+          {result.draft_id && result.draft_status === 'published' && (
             <p className="text-sm text-foreground">Your website has been published.</p>
           )}
+          {result.draft_id && result.draft_status === 'draft' && (
+            <p className="text-sm text-foreground" data-testid="draft-not-published">
+              Your website is saved but not published yet. Open it in Studio, replace any sample photos and confirm the
+              &quot;Before you publish&quot; topics, then publish.
+            </p>
+          )}
           <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-            {result.draft_id && (
+            {result.draft_id && result.draft_status === 'published' && (
               <Link href={`/showrooms/${result.draft_id}`} className="inline-flex justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">View your website</Link>
+            )}
+            {result.draft_id && result.draft_status === 'draft' && (
+              <Link href={`/showroom/create?edit=${result.draft_id}`} className="inline-flex justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Finish in Studio</Link>
             )}
             <Link href={`/business/subscription/receipt/${result.payment_id}`} className="inline-flex justify-center rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">View receipt</Link>
             <Link href={planHref} className="inline-flex justify-center rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">Back to plan</Link>

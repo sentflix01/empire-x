@@ -74,3 +74,6 @@ Resolved (owner decision, 11 Dec 2026): an item can now hold a price for each va
 ("Price for each choice" in Studio). The order dialog shows the picked size's price and the server records it from the
 published item. Paint, white honey and berbere samples use it. Tests: `backend/test/itemChoices.test.ts`,
 `backend/test/db/referenceSites.db.test.js` ("price per size"), `frontend-next/test/referenceSites/shopBasics.test.tsx`.
+
+Ninth review (11 Dec 2026): price per size now also orders an item priced only per size, hides size prices while
+`item_choices` is off, matches sizes without case in Studio, and takes prices on the `options` list only.

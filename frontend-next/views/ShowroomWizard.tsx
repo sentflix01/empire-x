@@ -20,7 +20,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Search, X, Check, Plus, Store, Heart, UtensilsCrossed, HardHat, Truck, GraduationCap, Briefcase, Sprout, Hotel, Sparkles, Monitor, Smartphone, PenLine } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { BUILDER_CATEGORY_META, BUILDER_TEMPLATES } from "@/lib/builderSections";
-import { getShowroomTemplateSamples, type SampleOptions } from "@/lib/showroomTemplateSamples";
+import { canonicalTypeName, getShowroomTemplateSamples, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import ShowroomCreate from "@/views/ShowroomCreate";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -44,8 +44,6 @@ const CATEGORIES = BUILDER_CATEGORY_META.map(meta => ({
 const TOTAL_TEMPLATES = CATEGORIES.reduce((s, c) => s + c.templates.length, 0);
 
 const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const titleCase = (value = "") =>
-  value.replace(/-/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase());
 
 interface WizardTemplate {
   id: string;
@@ -89,7 +87,7 @@ function TemplateMiniPane({ premium, title, items }: { premium: boolean; title: 
 /** Headline and first item names of a template's Starter and Premium samples. */
 function useTemplatePreview(template: WizardTemplate, sampleOptions: SampleOptions) {
   return useMemo(() => {
-    const samples = getShowroomTemplateSamples(titleCase(template.id), template.category, sampleOptions);
+    const samples = getShowroomTemplateSamples(canonicalTypeName(template.id, template.category), template.category, sampleOptions);
     const pick = (id: string) => {
       const data = samples.find((sample) => sample.id === id)?.formData ?? {};
       const items = (Array.isArray(data.items) ? data.items : Array.isArray(data.services) ? data.services : [])
@@ -362,7 +360,7 @@ function ShowroomWizard() {
   }, [activeCat, search, groupTypes]);
 
   const samples = useMemo(
-    () => (templateId && activeCat ? getShowroomTemplateSamples(titleCase(templateId), activeCat.cat, sampleOptions) : []),
+    () => (templateId && activeCat ? getShowroomTemplateSamples(canonicalTypeName(templateId, activeCat.cat), activeCat.cat, sampleOptions) : []),
     [templateId, activeCat, sampleOptions]
   );
 
@@ -581,7 +579,7 @@ function ShowroomWizard() {
                           <div>
                             <h2 className="font-display flex items-center gap-2 text-lg font-bold">
                               <PenLine className="h-4 w-4 text-primary" />
-                              {t("showroomWizard.livePreview")} — {titleCase(templateId)}
+                              {t("showroomWizard.livePreview")} — {canonicalTypeName(templateId, activeCat?.cat)}
                             </h2>
                             <p className="mt-0.5 text-xs text-muted-foreground">{t("showroomWizard.previewHint")}</p>
                           </div>

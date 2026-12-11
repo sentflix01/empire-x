@@ -1,5 +1,9 @@
 # Project Brain Changelog
 
+## 2026-12-11 — Ninth review: sample photos, price per size, payment publish
+
+- Fixed: Food photos never reached the builder (type name read from the page address); paying for a plan published a draft with sample photos or unconfirmed topics; a sample share picture could stay; price-per-size edge cases. Recorded in DECISIONS 2026-12-11 (sample photos, "Ninth review") and 2026-12-10 (price per size); API docs updated (`docs/backend/API.md`, regenerated `openapi.json`).
+
 ## 2026-12-11 — Price per size on website items
 
 - Owner decision recorded in DECISIONS 2026-12-10 (Reference websites, "Price per size"): an item's first choice list can carry a price per value; Studio field, site card, order dialog and server (`listed_price_text`) use it. API docs (`docs/backend/API.md`, regenerated `openapi.json`), FEATURE_FLAGS `item_choices`, the reference-sites review note and the developer plan §7a updated.
