@@ -290,3 +290,92 @@ P['Reflexology'] = dict(hero='massage-therapy#10', about='spa#27',
 P['Body Sculpting'] = dict(hero='spa#16', about='spa#12',
   gallery=['spa#3','spa#18','spa#20'],
   items={'Body treatment session':'massage-therapy#9'})
+# --- Business & Commerce ---
+P['Fashion & Clothing Store'] = dict(hero='clothing-boutique#8', about='clothing-boutique#18',
+  gallery=['clothing-boutique#3','clothing-boutique#15','clothing-boutique#11'],
+  items={'Hand-woven cotton dress':'clothing-boutique#16','Linen shirt':'clothing-boutique#5'})
+P['Electronics & Appliances'] = dict(hero='electronics-store#21', about='electronics-store#5',
+  gallery=['electronics-store#27','electronics-store#0','electronics-store#10'],
+  items={})
+P['Pharmacy & Drugstore'] = dict(hero='pharmacy#2', about='pharmacy#3',
+  gallery=['pharmacy#25','pharmacy#0','pharmacy#11'],
+  items={'Digital thermometer':'pharmacy#20','Paracetamol 500 mg':'pharmacy#16','Vitamin C 1000 mg':'pharmacy#24'})
+P['Supermarket & Grocery'] = dict(hero='supermarket#3', about='supermarket#1',
+  gallery=['supermarket#8','supermarket#25','supermarket#10'], items={})
+P['Real Estate Agency'] = dict(hero='apartment-interior#11', about='apartment-interior#0',
+  gallery=['apartment-interior#14','apartment-interior#9','apartment-interior#22'],
+  items={'3-bedroom apartment, Bole':'apartment-interior#24','Office space, Kazanchis':'apartment-interior#8'})
+P['Auto Parts & Garage'] = dict(hero='auto-parts#8', about='auto-parts#14',
+  gallery=['auto-parts#7','auto-parts#11','auto-parts#24'],
+  items={'Brake pads':'auto-parts#20','Engine oil 5W-30, 4 L':'auto-parts#5','Car service':'auto-parts#10','Fitting parts you buy here':'auto-parts#17'})
+P['Wholesale Supplier'] = dict(hero='warehouse#21', about='warehouse#9',
+  gallery=['warehouse#19','warehouse#11','warehouse#24'],
+  items={'Large orders':'warehouse#0'})
+P['Import/Export'] = dict(hero='shipping-containers-port#3', about='shipping-containers-port#9',
+  gallery=['shipping-containers-port#1','shipping-containers-port#15','shipping-containers-port#20'],
+  items={'Freight coordination':'shipping-containers-port#7','Product sourcing':'warehouse#1'})
+P['Furniture & Decor'] = dict(hero='furniture-showroom#0', about='furniture-showroom#9',
+  gallery=['furniture-showroom#4','furniture-showroom#6','furniture-showroom#22'],
+  items={'Dining table set':'furniture-showroom#3','Three-seat sofa':'furniture-showroom#11','Made-to-measure furniture':'furniture-showroom#28'})
+P['Bookshop & Stationery'] = dict(hero='bookstore#27', about='bookstore#4',
+  gallery=['bookstore#3','bookstore#14','bookstore#29'],
+  items={'Notebook pack':'office-supplies#28'})
+P['Hardware Store'] = dict(hero='hardware-store#18', about='hardware-store#3',
+  gallery=['hardware-store#10','hardware-store#7','hardware-store#0'],
+  items={'Wall paint 20 L':'hardware-store#16','Building materials order':'hardware-store#9'})
+P['Toys & Children'] = dict(hero='toys#0', about='toys#5',
+  gallery=['toys#7','toys#17','toys#14'],
+  items={'Building blocks set':'toys#29','Remote-control car':'toys#21'})
+P['Sports Equipment'] = dict(hero='sports-equipment#4', about='sports-equipment#19',
+  gallery=['sports-equipment#1','sports-equipment#7','sports-equipment#11'],
+  items={'Dumbbell pair':'sports-equipment#2','Football':'sports-equipment#26','Running shoes':'running-shoes#3','Racket stringing':'sports-equipment#23'})
+P['Jewelry Shop'] = dict(hero='jewelry#15', about='jewelry#7',
+  gallery=['jewelry#27','jewelry#6','jewelry#23'],
+  items={'Gold pendant necklace':'jewelry#12','Wedding ring':'jewelry#9'})
+P['Office Supplies'] = dict(hero='office-supplies#1', about='office-supplies#16',
+  gallery=['office-supplies#7','office-supplies#22','office-supplies#12'],
+  items={'A4 paper, box of 5 reams':'office-supplies#13','Monthly office supply':'office-supplies#3','Office chair':'salon-chair#7'})
+P['Pet Shop'] = dict(hero='pet-shop#10', about='pet-shop#21',
+  gallery=['pet-shop#16','pet-shop#2','pet-shop#17'],
+  items={'Pet collar and lead':'pet-shop#8','Dog grooming':'pet-shop#23'})
+P['Printing & Branding'] = dict(hero='printing-press#1', about='printing-press#24',
+  gallery=['printing-press#2','printing-press#4','printing-press#13'], items={})
+P['Music Instruments'] = dict(hero='guitar#2', about='guitar#13',
+  gallery=['guitar#9','guitar#17','guitar#24'],
+  items={'Acoustic guitar':'guitar#4','Guitar or krar lesson':'guitar#1'})
+P['Gas Station'] = dict(hero='gas-station#10', about='gas-station#4',
+  gallery=['gas-station#2','gas-station#15','gas-station#24'],
+  items={'Benzine':'gas-station#13','Diesel':'gas-station#8','Engine oil 4 L':'auto-parts#5','Car wash':'car-wash#19'})
+P['Cleaning Supplies'] = dict(hero='cleaning-supplies#18', about='cleaning-supplies#10',
+  gallery=['cleaning-supplies#6','cleaning-supplies#28','cleaning-supplies#16'],
+  items={'Floor cleaner 5 L':'cleaning-supplies#29','Office cleaning pack':'cleaning-supplies#0'})
+P['Textile & Fabric'] = dict(hero='fabric-rolls#11', about='fabric-rolls#12',
+  gallery=['fabric-rolls#13','fabric-rolls#8','fabric-rolls#4'],
+  items={'Bulk fabric order':'fabric-rolls#5','Cotton fabric':'fabric-rolls#3','Fabric swatch':'fabric-rolls#15'})
+P['Baby & Maternity'] = dict(hero='baby-clothes#15', about='baby-clothes#23',
+  gallery=['baby-clothes#18','baby-clothes#22','baby-clothes#13'],
+  items={'Baby gift set':'baby-clothes#16','Newborn starter set':'baby-clothes#6'})
+P['Thrift Store'] = dict(hero='thrift-store#20', about='thrift-store#8',
+  gallery=['thrift-store#25','thrift-store#14','thrift-store#23'],
+  items={'Clothing bundle':'thrift-store#16','Leather handbag (pre-loved)':'thrift-store#27'})
+P['Chemical Supplies'] = dict(hero='laboratory-chemicals#21', about='laboratory-chemicals#13',
+  gallery=['laboratory-chemicals#3','laboratory-chemicals#25','laboratory-chemicals#8'],
+  items={'Lab-grade ethanol 1 L':'laboratory-chemicals#1'})
+P['Cosmetics Store'] = dict(hero='makeup-palette#5', about='skincare-products#20',
+  gallery=['makeup-brushes#13','nail-polish#4','makeup-palette#18'],
+  items={'Moisturising face cream':'skincare-products#6','Shea body butter':'shea-butter#9',
+         'Make-up session':'makeup-brushes#9','Skin consultation':'skincare-products#13'})
+P['Gift Shop'] = dict(hero='gift-shop#8', about='gift-shop#3',
+  gallery=['gift-shop#25','gift-shop#2','gift-shop#17'], items={})
+P['Camera Rental'] = dict(hero='camera-lens#15', about='camera-lens#14',
+  gallery=['camera-lens#26','camera-lens#13','camera-lens#2'],
+  items={'DSLR camera with lens':'camera-lens#28','Lens':'camera-lens#20'})
+P['Luggage Store'] = dict(hero='suitcase#3', about='suitcase#27',
+  gallery=['suitcase#16','suitcase#17','suitcase#13'],
+  items={'Cabin suitcase':'suitcase#1','Large suitcase':'suitcase#14'})
+P['Religious Products'] = dict(hero='orthodox-church-candles#3', about='orthodox-church-candles#9',
+  gallery=['orthodox-church-candles#1','orthodox-church-candles#11','orthodox-church-candles#28'],
+  items={'Wedding icon':'orthodox-church-candles#14'})
+P['Car Care Products'] = dict(hero='car-wash#2', about='car-wash#13',
+  gallery=['car-wash#6','car-wash#21','car-wash#8'],
+  items={'Microfibre cloths':'car-wash#5','Tyre shine':'car-wash#16'})
