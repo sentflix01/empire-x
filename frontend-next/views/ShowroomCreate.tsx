@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useEffectEvent, useRef, useCallback, useDeferredValue } from "react";
+import React, { useState, useEffect, useEffectEvent, useRef, useCallback, useDeferredValue, useMemo } from "react";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from "@/lib/AuthContext";
 import { entities } from "@/lib/api/entities";
@@ -18,6 +18,7 @@ import { useStudioLayout } from "@/hooks/useStudioLayout";
 import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
+import { allSampleText, findSampleText, sampleTextFor, sampleTextMessage } from "@/lib/sampleText";
 import { canonicalTypeName, findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { hasCategoryStarter } from "@/lib/starterContent";
@@ -180,7 +181,8 @@ function ShowroomCreate({
   const constructionStarterOn = useFeatureFlag("construction-starter-content", true);
   const agricultureStarterOn = useFeatureFlag("agriculture-starter-content", true);
   const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true, educationStarter: true, transportStarter: true, constructionStarter: true, agricultureStarter: true });
-  sampleOptionsRef.current = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
+  const starterOptions: SampleOptions = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
+  sampleOptionsRef.current = starterOptions;
 
   const { user } = useAuth();
   // Each site being edited keeps its own device copy. One shared key let
@@ -724,6 +726,12 @@ function ShowroomCreate({
       toast.error(samplePhotoMessage(samplePhotos));
       return;
     }
+    // Template instructions ("Add who issued it") must be filled in or deleted (300-type build run, 11 Dec 2026).
+    const sampleText = findSampleText(serializeShowroomSections(activeSections, formData), allSampleText());
+    if (sampleText.length) {
+      toast.error(sampleTextMessage(sampleText));
+      return;
+    }
     // Same rules the form shows under each field (lib/builderFieldRules.ts).
     const wrong = activeSections.flatMap((key) => getSectionType(key)?.fields ?? [])
       .filter((f) => f.type === 'text' || f.type === 'textarea')
@@ -878,6 +886,9 @@ function ShowroomCreate({
   // The preview renders every section; giving it a deferred copy keeps typing
   // instant on slower phones (React renders the field first, the preview after).
   const previewData = useDeferredValue(formData);
+  // The type's own template instructions, marked "Example text" in the form (lib/sampleText.ts).
+  const starterFlags = JSON.stringify(starterOptions);
+  const sampleTextMarks = useMemo(() => sampleTextFor(templateName, categoryParam, JSON.parse(starterFlags) as SampleOptions), [templateName, categoryParam, starterFlags]);
   const siteName = String(formData.title ?? "").trim() || templateName || "Your website";
   const saved = version === savedVersion;
   // One status for the owner: the account copy wins over the device copy.
@@ -940,7 +951,7 @@ function ShowroomCreate({
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
-        <BuilderForm activeSections={activeSections} formData={formData} onChange={updateField} />
+        <BuilderForm activeSections={activeSections} formData={formData} onChange={updateField} sampleText={sampleTextMarks} />
       </div>
     </div>
   );

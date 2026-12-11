@@ -4,12 +4,14 @@ import {
   ArrowDown, ArrowUp, Plus, Search, X, Circle, type LucideIcon, UtensilsCrossed, Clock, Wallet,
   Award, Briefcase, CalendarCheck, FolderOpen, GitBranch, Handshake, HelpCircle, Images, Info, Mail, MapPin, Megaphone, MessageSquareQuote, PlayCircle, Send, ShoppingBag, Sparkles, Tag, TrendingUp, Users, Zap, Share2, Building2, Package, Navigation, Bookmark,
   FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Car, PackageSearch, PawPrint, MapPinned,
+  ArrowLeftRight, BarChart2, BedDouble, CalendarDays, ChefHat, Gift, HardHat, Heart, Hotel, Map as MapIcon, Sprout, Store, Truck,
 } from 'lucide-react';
 import { SECTION_TYPES, type SectionType } from '@/lib/builderSections';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 // Section icons by the names the catalogue uses (lib/builderSections.ts).
-const ICONS: Record<string, LucideIcon> = { UtensilsCrossed, Clock, Wallet, Award, Briefcase, CalendarCheck, FolderOpen, GitBranch, Handshake, HelpCircle, Images, Info, Mail, MapPin, Megaphone, MessageSquareQuote, PlayCircle, Send, ShoppingBag, Sparkles, Tag, TrendingUp, Users, Zap, Share2, Building2, Package, Navigation, Bookmark, FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Car, PackageSearch, PawPrint, MapPinned };
+const ICONS: Record<string, LucideIcon> = { UtensilsCrossed, Clock, Wallet, Award, Briefcase, CalendarCheck, FolderOpen, GitBranch, Handshake, HelpCircle, Images, Info, Mail, MapPin, Megaphone, MessageSquareQuote, PlayCircle, Send, ShoppingBag, Sparkles, Tag, TrendingUp, Users, Zap, Share2, Building2, Package, Navigation, Bookmark, FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Car, PackageSearch, PawPrint, MapPinned,
+  ArrowLeftRight, BarChart2, BedDouble, CalendarDays, ChefHat, Gift, HardHat, Heart, Hotel, Map: MapIcon, Sprout, Store, Truck };
 
 export const SECTION_GROUPS = [
   { title: 'Top of the page', desc: 'First impression and the main button', keys: ['hero', 'offer', 'cta', 'video'] },
@@ -20,9 +22,13 @@ export const SECTION_GROUPS = [
       'about', 'features', 'items', 'menu', 'gallery', 'team', 'faq', 'pricing', 'services', 'portfolio',
       'stats', 'process', 'caseStudies', 'partners', 'awards', 'booking', 'industries', 'inventory_catalog',
       'live_location_tracking',
+      // Sections added by the category audits (300-type build run, 11 Dec 2026: they could not be added here).
+      'quote_request', 'rooms', 'rentals', 'tours', 'event_request', 'classes', 'school_application', 'catering',
+      'event_schedule', 'gift_cards', 'properties', 'vehicles_for_sale', 'animals', 'before_after', 'certifications',
+      'brands', 'job_openings',
     ],
   },
-  { title: 'Bottom of the page', desc: 'How people reach, pay and follow you', keys: ['payment_info', 'hours', 'map', 'contact', 'social', 'newsletter', 'save_showroom', 'feed_ticker'] },
+  { title: 'Bottom of the page', desc: 'How people reach, pay and follow you', keys: ['payment_info', 'delivery', 'parcel_tracking', 'branches', 'hours', 'map', 'contact', 'social', 'newsletter', 'save_showroom', 'feed_ticker'] },
 ];
 
 function TierBadge({ tier }: { tier: SectionType['tier'] }) {

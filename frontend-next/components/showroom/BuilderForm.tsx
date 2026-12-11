@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { getSectionType } from "@/lib/builderSections";
 import { Plus, X, Database } from "lucide-react";
 import ExternalDataSourcePanel from "./ExternalDataSourcePanel";
@@ -18,6 +18,9 @@ import { licenceLapse } from "@/lib/construction";
 import { guideHref } from "@/lib/sellerGuide";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { itemChoiceLists } from "@/lib/itemChoices";
+
+/** Template fill-in text in this form ("Add who issued it"), passed in by Studio. */
+const SampleTextContext = createContext<ReadonlySet<string> | null>(null);
 
 // 16 px text on phones: iOS Safari zooms the page into any smaller field on focus.
 const inputClass = "w-full text-base sm:text-sm px-3 py-2 min-h-11 rounded-xl border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive";
@@ -39,7 +42,10 @@ function TextInput({ id, fieldKey, label, value, onChange, placeholder, multilin
   // Risky wording warns while typing and never blocks (owner decision 29 Nov 2026).
   const risky = rule.kind === "text" ? riskyPhrases(value) : [];
   const riskyId = `${id}-wording`;
-  const describedBy = [problem ? msgId : null, risky.length ? riskyId : null, rule.counter ? countId : null].filter(Boolean).join(" ") || undefined;
+  // A template instruction left in place (300-type build run): publishing stops on it.
+  const sampleText = useContext(SampleTextContext)?.has(value.trim()) ?? false;
+  const sampleId = `${id}-sample`;
+  const describedBy = [problem ? msgId : null, risky.length ? riskyId : null, sampleText ? sampleId : null, rule.counter ? countId : null].filter(Boolean).join(" ") || undefined;
   const onBlur = () => {
     setTouched(true);
     if (rule.kind === "url") { const tidy = normaliseUrl(value); if (tidy !== value) onChange(tidy); }
@@ -57,6 +63,12 @@ function TextInput({ id, fieldKey, label, value, onChange, placeholder, multilin
         : <input {...common} type={rule.inputType} inputMode={rule.inputMode} autoComplete={rule.autoComplete ?? "off"}
             spellCheck={rule.kind === "text" ? undefined : false}
             onChange={e => onChange(e.target.value)} className={inputClass} />}
+      {sampleText && (
+        <p id={sampleId} data-testid="sample-text" className="mt-1 text-[11px] text-muted-foreground">
+          <span className="mr-1.5 inline-block rounded-full bg-warning-subtle px-2 py-0.5 font-semibold text-warning-subtle-foreground">Example text</span>
+          Write your own, or clear it. Your site is not published with example text.
+        </p>
+      )}
       {risky.length > 0 && (
         <div id={riskyId} data-testid="wording-warning" className="mt-1 space-y-0.5 text-[11px] text-warning-subtle-foreground">
           {risky.map((h) => (
@@ -152,12 +164,21 @@ function SectionFields({ sec, secKey, formData, onChange, hideRepeater = false }
   );
 }
 
+/** "Dishes" → "dish", "Classes" → "class", "Services" → "service" for the "Add …" button. */
+export function singular(label: string): string {
+  if (/(ss|sh|ch|x)es$/i.test(label)) return label.slice(0, -2);
+  if (/ies$/i.test(label)) return label.slice(0, -3) + "y";
+  return label.replace(/s$/, "");
+}
+
 interface Props {
   activeSections: string[];
   formData: Record<string, any>;
   onChange: (key: string, value: any) => void;
   /** Optional — only available for saved/existing showrooms */
   showroomId?: string;
+  /** Template fill-in text to mark as "Example text". */
+  sampleText?: ReadonlySet<string>;
 }
 
 /** Tab identifiers for the builder top-level tabs */
@@ -339,7 +360,7 @@ function RepeaterField({ field, value, onChange }: any) {
         onClick={add}
         className="w-full min-h-11 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-dashed border-primary/30 text-primary text-sm font-medium hover:bg-primary-subtle transition-colors"
       >
-        <Plus className="w-4 h-4" /> Add {field.label.replace(/s$/, "").toLowerCase()}
+        <Plus className="w-4 h-4" /> Add {singular(field.label).toLowerCase()}
       </button>
     </div>
   );
@@ -471,7 +492,15 @@ function SectionWithExternalSource({
   );
 }
 
-export default function BuilderForm({ activeSections, formData, onChange, showroomId }: Props) {
+export default function BuilderForm({ sampleText, ...props }: Props) {
+  return (
+    <SampleTextContext.Provider value={sampleText ?? null}>
+      <BuilderFormInner {...props} />
+    </SampleTextContext.Provider>
+  );
+}
+
+function BuilderFormInner({ activeSections, formData, onChange, showroomId }: Omit<Props, "sampleText">) {
   const [activeTab, setActiveTab] = useState<BuilderTab>("content");
 
   if (activeSections.length === 0) {
