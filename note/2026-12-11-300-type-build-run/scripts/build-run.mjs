@@ -85,10 +85,19 @@ async function api(user, method, url, body) {
   return out;
 }
 
+/** The owner's own words over a template fill-in ("Add the price" -> "500 ETB"). */
+function ownText(hint) {
+  if (/price|fee|cost/i.test(hint)) return '500 ETB';
+  if (/date|when/i.test(hint)) return 'Every Saturday';
+  if (/phone/i.test(hint)) return PLACEHOLDERS['+251 911 000 000'] || '+251 911 222 333';
+  return 'Our own details';
+}
+
 /** What an owner does to a sample before publishing: own contact details, no sample photos. */
 function ownerEdits(value) {
   if (typeof value === 'string') {
     if (/[?&]nb-sample=1(?=$|[&#])/i.test(value)) return '';
+    if (/^Add\s/.test(value)) return ownText(value);
     return Object.prototype.hasOwnProperty.call(PLACEHOLDERS, value.trim()) ? PLACEHOLDERS[value.trim()] : value;
   }
   if (Array.isArray(value)) {
@@ -133,6 +142,12 @@ async function buildInStudio(browser, job, owner, rec) {
     for (const el of await page.locator('input[id^="builder-"], textarea[id^="builder-"]').all()) {
       const v = (await el.inputValue().catch(() => '')).trim();
       if (Object.prototype.hasOwnProperty.call(PLACEHOLDERS, v)) await el.fill(PLACEHOLDERS[v]);
+    }
+    // 2b. Write over the template's example text (Studio marks it "Example text").
+    rec.studio.exampleTextFilled = 0;
+    for (const el of await page.locator('input[id^="builder-"], textarea[id^="builder-"]').all()) {
+      const v = (await el.inputValue().catch(() => '')).trim();
+      if (/^Add\s/.test(v)) { await el.fill(ownText(v)).catch(() => {}); rec.studio.exampleTextFilled++; }
     }
     // 3. Remove the sample photos.
     let removed = 0;
