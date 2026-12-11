@@ -33,8 +33,8 @@ const LINES: Record<string, Line[]> = {
   'IP Lawyer': [L('Trademark search', 'Before you register a name or logo', '2,000 ETB'), L('Trademark registration', 'Add the steps you handle', 'Get Quote'), L('Copyright advice', 'For creators and businesses', '1,500 ETB')],
   'Patent Agent': [L('Patentability check', 'Is your invention new?', 'Get Quote'), L('Patent application', 'Drafting and filing', 'Get Quote'), L('Utility model filing', 'For smaller inventions', 'Get Quote')],
   'Immigration': [L('Residence permit advice', 'What you need and how long it takes', '1,200 ETB'), L('Work permit application', 'We prepare the file with you', 'Get Quote'), L('Document translation', 'For your application', 'Get Quote')],
-  'Notary Public': [L('Document preparation', 'Power of attorney, agreements', '800 ETB'), L('Appointment help', 'We book your authentication appointment', '300 ETB'), L('Translation for authentication', 'Add the languages you cover', 'Get Quote')],
-  'Business Registration': [L('Trade name and licence', 'New business registration', 'Get Quote'), L('Licence renewal', 'Every year', '1,500 ETB'), L('Company amendments', 'Address, capital or members', 'Get Quote')],
+  'Notary Public': [L('Signature witnessing', 'Bring your ID; signed in front of us', '300 ETB / document'), L('Power of attorney', 'Drafting help; signed in front of us', '800 ETB / document'), L('Certified copies', 'Copies checked against the original', 'Get Quote')],
+  'Business Registration': [L('Sole trader registration', 'Name check and trade licence application', '2,500 ETB'), L('Private company (PLC) registration', 'Memorandum and articles, registration and trade licence', '8,000 ETB'), L('Licence renewal', 'Every year', '1,500 ETB / year'), L('Company amendments', 'Address, capital or members', 'Get Quote')],
   // Finance & Insurance
   'Accounting & Tax': [L('Monthly bookkeeping', 'For small businesses', '3,000 ETB'), L('Tax filing', 'Monthly VAT and annual returns', 'Get Quote'), L('Annual audit', 'By a licensed auditor', 'Get Quote')],
   'Financial Advisor': [L('Planning session', '1 hour', '2,000 ETB'), L('Business plan and loan file', 'For a bank loan application', 'Get Quote'), L('Savings plan review', 'Add what you review', '1,500 ETB')],
@@ -47,7 +47,7 @@ const LINES: Record<string, Line[]> = {
   'Graphic Design': [L('Logo', 'Two ideas and two rounds of changes', '7,500 ETB'), L('Brand book', 'Colours, fonts and how to use the logo', 'Get Quote'), L('Social media templates', '10 templates', '4,500 ETB')],
   'Web Development': [L('Business website', 'Up to 5 pages', 'Get Quote'), L('Online shop', 'Add what is included', 'Get Quote'), L('Website care', 'Updates and backups each month', '3,500 ETB / month')],
   'Voice Over': [L('Radio advert', 'Up to 60 seconds', '3,000 ETB'), L('Video narration', 'Per finished minute', '1,500 ETB'), L('Phone menu recording', 'Add the languages you speak', 'Get Quote')],
-  'Translation': [L('Document translation', 'Per page, Amharic and English', '350 ETB'), L('Certified translation', 'For official use', 'Get Quote'), L('Interpreting', 'Per hour, at meetings', '1,200 ETB')],
+  'Translation': [L('Document translation', 'Per page, Amharic and English', '350 ETB'), L('Certified translation', 'Per page, stamped for official use', '400 ETB'), L('Interpreting', 'Per hour, at meetings', '1,200 ETB')],
   // Engineering & IT
   'Architecture Firm': [L('Design consultation', 'At your site or our office', '2,500 ETB'), L('Building design', 'Drawings for a permit', 'Get Quote'), L('Interior design', 'Add what is included', 'Get Quote')],
   'Engineering': [L('Structural design', 'For buildings', 'Get Quote'), L('Site supervision', 'During construction', 'Get Quote'), L('Building assessment', 'Before you buy or extend', 'Get Quote')],
@@ -56,7 +56,7 @@ const LINES: Record<string, Line[]> = {
   'IT Support': [L('Office support plan', 'Help desk and visits each month', '6,000 ETB / month'), L('Network setup', 'Wi-Fi and cabling', 'Get Quote'), L('Computer repair', 'Per device', '800 ETB')],
   // Business Support
   'HR & Recruitment': [L('Recruitment', 'We find and shortlist candidates', 'Get Quote'), L('Payroll', 'Monthly, per employee', '250 ETB'), L('HR policies', 'Employee handbook and contracts', 'Get Quote')],
-  'Virtual Assistant': [L('Email and calendar', 'Per hour', '400 ETB'), L('Monthly assistant', '20 hours a month', '7,000 ETB / month'), L('Data clean-up', 'Spreadsheets and contacts', 'Get Quote')],
+  'Virtual Assistant': [L('Email and calendar', 'Per hour', '400 ETB'), L('Monthly assistant', '20 hours a month', '7,500 ETB / month'), L('Data clean-up', 'Spreadsheets and contacts', 'Get Quote')],
   'Call Center': [L('Customer service line', 'Add your hours and languages', 'Get Quote'), L('Outbound calls', 'Surveys and reminders', 'Get Quote'), L('After-hours answering', 'Messages passed on by morning', 'Get Quote')],
   'Mailing Service': [L('Mail handling', 'We receive and forward your mail', '1,200 ETB / month'), L('Business address', 'For registration and post', '1,500 ETB / month'), L('Bulk mailing', 'Letters and flyers', 'Get Quote')],
   'Data Entry': [L('Data entry', 'Per 1,000 records', '1,000 ETB'), L('Scanning and indexing', 'Paper to digital', 'Get Quote'), L('Form processing', 'Surveys and applications', 'Get Quote')],
@@ -88,7 +88,7 @@ const SUB_PACKS: Record<string, Pack> = {
     hero: { subtitle: 'Book a first consultation. Tell us briefly what it is about.', cta: 'Book a consultation' },
     listTitle: 'What we help with',
     starter: ['hero', 'services', 'certifications', 'quote_request', 'contact'],
-    premium: ['hero', 'services', 'booking', 'team', 'certifications', 'faq', 'contact'],
+    premium: ['hero', 'services', 'booking', 'team', 'certifications', 'quote_request', 'faq', 'contact'],
     extra: () => ({
       ...licence('Add your licence'), ...team(), ...booking('Book a consultation'),
       ...quote('Tell us what you need help with. Please keep it short: no case files or ID numbers yet.'),
@@ -177,8 +177,15 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
   },
   'Financial Advisor': {
     hero: { subtitle: 'Book a planning session.', cta: 'Book a session' },
-    premium: ['hero', 'services', 'booking', 'certifications', 'team', 'faq', 'contact'],
+    premium: ['hero', 'services', 'booking', 'certifications', 'team', 'quote_request', 'faq', 'contact'],
     extra: () => ({ ...SUB_PACKS['finance-insurance'].extra(), ...booking('Book a session'), ...licence('Add your licence from the Capital Market Authority, if you advise on investments') }),
+  },
+  'Real Estate Appraisal': {
+    hero: { subtitle: 'Tell us about the property and why you need a valuation, and we will send you a price.', cta: 'Request a quote' },
+    extra: () => ({
+      ...SUB_PACKS['finance-insurance'].extra(),
+      ...quote('Tell us the kind of property, where it is and what the valuation is for. Please do not send title deeds yet.'),
+    }),
   },
   'Insurance': {
     extra: () => ({ ...SUB_PACKS['finance-insurance'].extra(), ...licence('Add your licence from the National Bank of Ethiopia') }),
@@ -207,12 +214,38 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
     }),
   },
   'HR & Recruitment': {
-    hero: { subtitle: 'Employers: tell us who you need. Job seekers: see our open jobs.', cta: 'Request a quote' },
+    hero: { subtitle: 'Employers: tell us who you need, and we will send you a price.', cta: 'Request a quote' },
     starter: ['hero', 'services', 'quote_request', 'faq', 'contact'],
     premium: ['hero', 'services', 'job_openings', 'quote_request', 'process', 'faq', 'contact'],
     extra: () => ({
       ...SUB_PACKS['business-support'].extra(),
       jobsTitle: 'Open jobs', jobs: [{ title: 'Add a job title', type: 'Full-time', desc: 'Add what the job involves and where.', salary: 'Add the salary or "negotiable"' }],
+    }),
+  },
+  'Notary Public': {
+    hero: { subtitle: 'Bring your document and your ID. Documents are signed in front of us.', cta: 'Book a visit' },
+    extra: () => ({
+      ...SUB_PACKS['legal-compliance'].extra(), ...booking('Book a visit'),
+      ...quote('Tell us which document you need and how many copies. Please do not send ID numbers yet.'),
+      ...faq('Before you come', [
+        ['How much does it cost?', 'Fees are per document. Add your fee for each kind of document.'],
+        ['What should I bring?', 'Bring your ID and the document. Everyone who signs must come in person.'],
+        ['Can you come to us?', 'Add whether you visit homes or offices and what it costs.'],
+      ]),
+    }),
+  },
+  'Voice Over': {
+    extra: () => ({
+      ...SUB_PACKS['creative-marketing'].extra(),
+      ...process([['Send the script', 'Tell us the length, the language and where it will play.'], ['Get a price', 'We reply with a quote.'], ['We record', 'Add how many retakes you include and how you deliver the audio.']]),
+      ...faq('Questions', [['Which languages do you record in?', 'Add the languages and voices you offer.'], ['Can I ask for a retake?', 'Add how many retakes are included.']]),
+    }),
+  },
+  'Translation': {
+    extra: () => ({
+      ...SUB_PACKS['creative-marketing'].extra(),
+      ...process([['Send the document', 'Tell us the languages and when you need it.'], ['Get a price', 'We reply with a quote per page or per word.'], ['We translate', 'Add how the translation is checked and delivered.']]),
+      ...faq('Questions', [['Which languages do you translate?', 'Add the languages you cover.'], ['Is a certified translation accepted by offices?', 'Add which offices accept your stamped translations.']]),
     }),
   },
   'Funeral Services': {

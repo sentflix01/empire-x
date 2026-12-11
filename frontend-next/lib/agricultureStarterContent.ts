@@ -44,7 +44,7 @@ const LINES: Record<string, Line[]> = {
   // Crops & Plantations
   'Farm Producer': [P('Tomatoes', 'Picked the day before; add the variety', '45 ETB', 'kg', { minOrder: '5', ...WEEKLY }), P('Onions', 'Add the variety and size', '60 ETB', 'kg', { minOrder: '10' }), P('Mixed vegetable box', 'What is in season this week', '650 ETB', 'box', WEEKLY)],
   'Coffee Farm': [LOT('Washed coffee lot', 'Add the varieties and the washing station', { process: 'Washed', altitude: 'Add the altitude in metres' }), LOT('Natural (sun-dried) coffee lot', 'Add how and where it was dried', { process: 'Natural', altitude: 'Add the altitude in metres' }), P('Roasted coffee for local buyers', 'Add the roast and the bag size', '950 ETB', 'kg', { minOrder: '1' })],
-  'Flower Export': [LOT('Roses, 50 cm', 'Add the varieties and colours', { process: 'Cut flowers', grade: 'Add the stem length', bags: 'Add how many boxes a week' }), LOT('Summer flowers mix', 'Add what you grow', { process: 'Cut flowers', bags: 'Add how many boxes a week' }), P('Bouquets for local buyers', 'Add the sizes', '450 ETB', 'bunch')],
+  'Flower Export': [LOT('Roses (50 cm stems)', 'Add the varieties and colours', { process: 'Cut flowers', grade: 'Add the stem length', bags: 'Add how many boxes a week' }), LOT('Summer flowers mix', 'Add what you grow', { process: 'Cut flowers', bags: 'Add how many boxes a week' }), P('Bouquets for local buyers', 'Add the sizes', '450 ETB', 'bunch')],
   'Spice Farm': [LOT('Dried ginger', 'Add the cut and the moisture', { process: 'Sun-dried' }), LOT('Turmeric', 'Whole or sliced; add the drying method', { process: 'Sun-dried' }), P('Korarima (Ethiopian cardamom)', 'Add the grade', '1,100 ETB', 'kg', { minOrder: '1' })],
   'Fruit Orchard': [P('Mangoes', 'Add the variety; season: add the months', '80 ETB', 'kg', { minOrder: '10' }), P('Avocados', 'Add the variety and size', '70 ETB', 'kg', { minOrder: '10' }), P('Seedlings', 'Grafted; add the varieties', '120 ETB', 'piece')],
   'Vegetable Farm': [P('Cabbage', 'Add the size', '35 ETB', 'piece', { minOrder: '10', ...WEEKLY }), P('Potatoes', 'Add the variety', '40 ETB', 'kg', { minOrder: '25', ...WEEKLY }), P('Green peppers', 'Add the variety', '90 ETB', 'kg', { minOrder: '5', ...WEEKLY })],
@@ -55,16 +55,16 @@ const LINES: Record<string, Line[]> = {
   // Livestock & Animal Health
   'Poultry Farm': [P('Eggs', 'Add the size; tray of 30', '360 ETB', 'tray', { minOrder: '1', ...WEEKLY }), P('Day-old chicks', 'Add the breed and the vaccination given', '95 ETB', 'piece', { minOrder: '50', availability: 'now' }), P('Broilers', 'Live or dressed; add the weight', '480 ETB', 'piece', { minOrder: '5' })],
   'Fish Farm': [P('Tilapia, whole', 'Fresh; add the size', '320 ETB', 'kg', { minOrder: '2', ...WEEKLY }), P('Tilapia fillet', 'Add how it is packed', '650 ETB', 'kg', { minOrder: '1' }), P('Fingerlings', 'For ponds; add the size', '6 ETB', 'piece', { minOrder: '500' })],
-  'Goat & Sheep': [P('Sheep for holidays', 'Ask about a named animal below', '15,000 ETB', 'head'), P('Goats', 'Add the breed and age', '9,000 ETB', 'head'), S('Delivery to your home', 'Add the areas', Q)],
+  'Goat & Sheep': [P('Sheep for holidays', 'See the animals listed above, or ask us', '15,000 ETB', 'head'), P('Goats', 'Add the breed and age', '9,000 ETB', 'head'), S('Delivery to your home', 'Add the areas', Q)],
   'Cattle Ranch': [P('Fattened cattle', 'Sold live by weight', '520 ETB', 'kg', { minOrder: '250' }), P('Heifers', 'Add the breed and age', '85,000 ETB', 'head'), S('Fattening on contract', 'We feed your animals; add the price per month', Q)],
   'Beekeeping': [P('White honey', 'Add the flowers and the region', '1,100 ETB', 'kg', { minOrder: '1' }), P('Beeswax', 'Add the grade', '600 ETB', 'kg', { minOrder: '5' }), P('Modern beehive', 'Add the type and what comes with it', '4,500 ETB', 'piece')],
   'Dairy Processing': [P('Fresh milk', 'Pasteurised; add the pack size', '75 ETB', 'litre', { minOrder: '1', ...WEEKLY }), P('Yoghurt (ergo)', 'Add the pack size', '90 ETB', 'litre', WEEKLY), P('Butter (kibe)', 'Add the type', '950 ETB', 'kg', { minOrder: '1' })],
   'Veterinary Services': [S('Emergency farm visit', 'When an animal is down or bleeding; call us', 'From 1,500 ETB per visit'), S('Farm visit and check-up', 'Tell us the animals and the problem', 'From 800 ETB per visit'), S('Vaccination day', 'For a herd or a flock; priced per animal', 'From 50 ETB per animal')],
   'Vet Pharmacy': [P('Dewormer', 'Ask us first: we check the animal and the dose', '350 ETB', 'piece', { askFirst: true, registrationNo: REG }), P('Vitamins for poultry', 'Add the brand and the pack size', '250 ETB', 'piece', { registrationNo: REG }), P('Wound spray', 'Add the brand', '420 ETB', 'piece', { askFirst: true, registrationNo: REG })],
   // Inputs & Equipment
-  'Agri Supplies': [P('Fertiliser (NPS)', 'Add the brand', '4,200 ETB', 'bag', { minOrder: '1' }), P('Hand sprayer, 16 L', 'Add the brand', '2,800 ETB', 'piece'), P('Shade net', 'Add the width and shade %', '95 ETB', 'piece')],
+  'Agri Supplies': [P('Fertiliser (NPS)', 'Add the brand', '4,200 ETB', 'bag', { minOrder: '1' }), P('Hand sprayer, 16 L', 'Add the brand', '2,800 ETB', 'piece'), P('Shade net', 'Add the width and shade %; cut to the length you need', '95 ETB', 'metre', { minOrder: '5' })],
   'Farm Machinery': [S('Ploughing', 'With our tractor and driver; tell us the hectares and the area', 'From 4,500 ETB per hectare'), S('Combine harvesting', 'Wheat, barley and teff; tell us the hectares', 'From 6,000 ETB per hectare'), S('Tractor hire by the day', 'With a driver; fuel rules in the FAQ', '14,000 ETB per day')],
-  'Irrigation': [S('Drip irrigation setup', 'Tell us the hectares, the crop and the water source', Q), S('Water pump installation', 'Diesel, electric or solar; add the sizes', Q), P('Drip line, 16 mm', 'Add the spacing', '1,900 ETB', 'piece')],
+  'Irrigation': [S('Drip irrigation setup', 'Tell us the hectares, the crop and the water source', Q), S('Water pump installation', 'Diesel, electric or solar; add the sizes', Q), P('Drip line (16 mm)', 'A 500 m roll; add the dripper spacing', '1,900 ETB per roll', 'piece')],
   'Seed Multiplication': [P('Wheat seed', 'Certified seed; add the variety and the class', '9,500 ETB', 'quintal', { minOrder: '0.5', registrationNo: REG }), P('Maize seed', 'Add the variety', '650 ETB', 'kg', { minOrder: '12.5', registrationNo: REG }), P('Teff seed', 'Add the variety', '180 ETB', 'kg', { minOrder: '5', registrationNo: REG })],
   'Agrochemical': [P('Herbicide, 1 L', 'Ask us first: tell us the crop and the weeds', '900 ETB', 'litre', { askFirst: true, registrationNo: REG }), P('Insecticide, 1 L', 'Ask us first: tell us the crop and the pest', '1,200 ETB', 'litre', { askFirst: true, registrationNo: REG }), P('Fungicide, 1 kg', 'Ask us first: tell us the crop and the disease', '1,050 ETB', 'kg', { askFirst: true, registrationNo: REG })],
   'Feed Mill': [P('Layer feed', 'Add the brand and the protein', '3,600 ETB', 'bag', { minOrder: '1', ...WEEKLY }), P('Broiler feed', 'Starter or finisher; add which', '3,900 ETB', 'bag', { minOrder: '1', ...WEEKLY }), P('Dairy concentrate', 'Add what is in it', '2,900 ETB', 'bag', { minOrder: '1' })],
@@ -97,6 +97,16 @@ const gallery = (title: string) => ({ galleryTitle: title, galleryImages: [] });
 const delivery = { deliveryTitle: 'Pick-up and delivery', deliveryZones: [{ zone: 'Add an area', fee: 'Add the fee', time: 'Add the delivery days' }], deliveryNote: 'Add where buyers pick up and your delivery days.' };
 const map = { mapTitle: 'Find us', address: 'Add your farm, shop or office address' };
 const names = (type: string) => LINES[type].map((l) => l.name).join(', ');
+/** "Can I order every week?" only where an item can be repeated; else a question about regular buyers. */
+const repeatFaq = (type: string): [string, string] => (LINES[type].some((l) => l.repeatable)
+  ? ['Can I order every week?', 'Yes, for products marked so: choose every day or every week when you order.']
+  : ['Do you supply regular buyers?', 'Add whether shops, hotels or traders can order from you regularly, and how to arrange it.']);
+
+/** Livestock products whose care question is not about vaccinating animals. */
+const CARE_FAQ: Record<string, [string, string]> = {
+  'Beekeeping': ['Where do your bees forage?', 'Add the region, the flowers in season and the hives you use.'],
+  'Dairy Processing': ['Where does your milk come from?', 'Add the farms you buy from, how the milk is tested and how it is pasteurised.'],
+};
 
 const SUB_PACKS: Record<string, Pack> = {
   'crops-plantations': {
@@ -104,12 +114,12 @@ const SUB_PACKS: Record<string, Pack> = {
     listTitle: 'Services',
     starter: ['hero', 'items', 'about', 'certifications', 'contact'],
     premium: ['hero', 'items', 'about', 'certifications', 'gallery', 'delivery', 'faq', 'map', 'contact'],
-    extra: () => ({
+    extra: (type) => ({
       itemsTitle: 'What we sell',
       ...licence('Add your trade licence or producer registration'),
       ...gallery('Our farm'), ...delivery,
       ...faq('Questions', [
-        ['Can I order every week?', 'Yes, for products marked so: choose every day or every week when you order.'],
+        repeatFaq(type),
         ['Is there a minimum order?', 'The minimum is shown under each product.'],
         ['How do you grow your crops?', 'Add how you farm: the seed, the fertiliser and what you spray, and any certificate you hold.'],
       ]),
@@ -121,13 +131,13 @@ const SUB_PACKS: Record<string, Pack> = {
     listTitle: 'Services',
     starter: ['hero', 'items', 'about', 'certifications', 'contact'],
     premium: ['hero', 'items', 'about', 'certifications', 'gallery', 'delivery', 'faq', 'map', 'contact'],
-    extra: () => ({
+    extra: (type) => ({
       itemsTitle: 'What we sell',
       ...licence('Add your trade licence', 'Add your health or veterinary certificate'),
       ...gallery('Our farm'), ...delivery,
       ...faq('Questions', [
-        ['Can I order every week?', 'Yes, for products marked so: choose every day or every week when you order.'],
-        ['How are the animals kept and vaccinated?', 'Add how you keep and vaccinate your animals, and who your vet is.'],
+        repeatFaq(type),
+        CARE_FAQ[type] ?? ['How are the animals kept and vaccinated?', 'Add how you keep and vaccinate your animals, and who your vet is.'],
       ]),
       ...map,
     }),
@@ -164,7 +174,13 @@ const SUB_PACKS: Record<string, Pack> = {
 };
 
 /** An exporter: lots with a sample or an offer, an export quote and the export licence (F-006). */
-const EXPORTER = (licenceName: string, extraCert: string): Partial<Pack> => ({
+interface ExportFacts { gallery: string; minimum: string; origin: [string, string] }
+const COFFEE_EXPORT: ExportFacts = {
+  gallery: 'Our farm and washing station',
+  minimum: 'Add your minimum, for example one container or a number of bags.',
+  origin: ['Can you show where each lot was grown?', 'Buyers in the EU ask for the farm locations (EUDR). Add how you share them.'],
+};
+const EXPORTER = (licenceName: string, extraCert: string, facts: ExportFacts = COFFEE_EXPORT): Partial<Pack> => ({
   hero: { subtitle: 'Lots for export with their origin, process and grade. Ask for a sample or an offer.', cta: 'See our lots' },
   starter: ['hero', 'items', 'quote_request', 'certifications', 'contact'],
   premium: ['hero', 'items', 'quote_request', 'certifications', 'gallery', 'faq', 'map', 'contact'],
@@ -172,11 +188,11 @@ const EXPORTER = (licenceName: string, extraCert: string): Partial<Pack> => ({
     itemsTitle: 'Lots available',
     ...quote('Ask for an offer', 'Tell us the quantity, the country and port it goes to, and the terms (FOB, CIF…).', names(type)),
     ...licence(licenceName, extraCert),
-    ...gallery('Our farm and washing station'),
+    ...gallery(facts.gallery),
     ...faq('Questions buyers ask', [
       ['Can I get a sample first?', 'Yes: tap "Request a sample" on a lot. Add how samples are sent and who pays the courier.'],
-      ['What is your minimum order?', 'Add your minimum, for example one container or a number of bags.'],
-      ['Can you show where each lot was grown?', 'Buyers in the EU ask for the farm locations (EUDR). Add how you share them.'],
+      ['What is your minimum order?', facts.minimum],
+      facts.origin,
     ]),
     ...map,
   }),
@@ -187,9 +203,9 @@ const HERD: Partial<Pack> = {
   hero: { subtitle: 'Healthy animals with their age, weight and vaccinations. Ask about one or book a viewing.', cta: 'See the animals' },
   starter: ['hero', 'animals', 'items', 'certifications', 'contact'],
   premium: ['hero', 'animals', 'items', 'gallery', 'certifications', 'faq', 'map', 'contact'],
-  extra: () => ({
+  extra: (type) => ({
     animalsTitle: 'Animals for sale', animalsDesc: 'Ask about an animal or book a viewing. Nothing is paid on the website.',
-    animals: [{ name: 'Add an animal, for example Borana bull', photo: '', breed: 'Add the breed', age: 'Add the age', sex: 'Add male or female', weight: 'Add the weight (about)', vaccinated: 'Add the vaccinations and when', price: 'Add the price, or Call for price', desc: '' }],
+    animals: [{ name: type === 'Goat & Sheep' ? 'Add an animal, for example Menz ram' : 'Add an animal, for example Borana bull', photo: '', breed: 'Add the breed', age: 'Add the age', sex: 'Add male or female', weight: 'Add the weight (about)', vaccinated: 'Add the vaccinations and when', price: 'Add the price, or Call for price', desc: '' }],
     itemsTitle: 'Also from our farm',
     ...licence('Add your trade licence', 'Add your veterinary health certificate'),
     ...gallery('Our farm'),
@@ -204,12 +220,52 @@ const HERD: Partial<Pack> = {
 /** Types whose site works differently from their subcategory. */
 const TYPE_PACKS: Record<string, Partial<Pack>> = {
   'Coffee Farm': EXPORTER('Add your coffee export licence (ECTA)', 'Add other certificates you hold, with their number and valid until date'),
-  'Flower Export': EXPORTER('Add your export licence', 'Add your flower farm certificates, with their number and valid until date'),
-  'Spice Farm': EXPORTER('Add your export licence', 'Add other certificates you hold, with their number and valid until date'),
-  'Oilseed Farming': EXPORTER('Add your export licence', 'Add other certificates you hold, with their number and valid until date'),
+  'Flower Export': EXPORTER('Add your export licence', 'Add your flower farm certificates, with their number and valid until date', {
+    gallery: 'Our greenhouses and pack house',
+    minimum: 'Add your minimum, for example a number of boxes a week.',
+    origin: ['How are the flowers kept cold?', 'Add how the flowers are cooled, packed and flown out, and on which days.'],
+  }),
+  'Spice Farm': EXPORTER('Add your export licence', 'Add other certificates you hold, with their number and valid until date', {
+    gallery: 'Our farm and drying area',
+    minimum: 'Add your minimum, for example a number of bags or tonnes.',
+    origin: ['How are the spices dried and stored?', 'Add how you dry, clean and store each lot, and how moisture is checked.'],
+  }),
+  'Oilseed Farming': EXPORTER('Add your export licence', 'Add other certificates you hold, with their number and valid until date', {
+    gallery: 'Our farm and cleaning store',
+    minimum: 'Add your minimum, for example one container or a number of tonnes.',
+    origin: ['How is the seed cleaned?', 'Add how each lot is cleaned and how the purity is checked.'],
+  }),
   'Cooperative': {
     ...EXPORTER('Add your cooperative registration', 'Add your export licence, if you export'),
     hero: { subtitle: 'Produce from our members. Ask for a sample, an offer or a bulk price.', cta: 'See what we sell' },
+  },
+  'Horticulture': {
+    hero: { subtitle: 'Seedlings and potted plants from our nursery, by the tray or the piece.', cta: 'See what we sell' },
+  },
+  'Poultry Farm': {
+    hero: { subtitle: 'Eggs by the tray, day-old chicks and broilers, for pick-up or delivery.', cta: 'See what we sell' },
+  },
+  'Fish Farm': {
+    hero: { subtitle: 'Tilapia by the kg, and fingerlings for your pond, for pick-up or delivery.', cta: 'See what we sell' },
+  },
+  'Beekeeping': {
+    hero: { subtitle: 'Honey and beeswax by the kg, and beehives, for pick-up or delivery.', cta: 'See what we sell' },
+  },
+  'Dairy Processing': {
+    hero: { subtitle: 'Milk and ergo by the litre, and butter by the kg, for pick-up or delivery.', cta: 'See what we sell' },
+  },
+  'Seed Multiplication': {
+    hero: { subtitle: 'Certified seed by the quintal or the kg, with the variety and class. Order before planting.', cta: 'See prices' },
+  },
+  'Feed Mill': {
+    hero: { subtitle: 'Poultry and dairy feed by the bag. Order once or every week.', cta: 'See prices' },
+    extra: (type) => ({
+      ...SUB_PACKS['inputs-equipment'].extra(type),
+      ...faq('Questions', [
+        ['What is in your feed?', 'Add the ingredients and the protein, as printed on each bag.'],
+        repeatFaq(type),
+      ]),
+    }),
   },
   'Goat & Sheep': HERD,
   'Cattle Ranch': HERD,
@@ -316,9 +372,9 @@ const TYPE_PACKS: Record<string, Partial<Pack>> = {
 };
 
 /** What the reference websites add (note/2026-12-10-reference-sites-review/comparison/08-agriculture-farming.md). */
-const places = (title: string, services: string) => ({
+const places = (title: string, services: string, name = 'Add the shop, market or depot') => ({
   branchesTitle: title,
-  branches: [{ name: 'Add the shop, market or depot', address: 'Add the address', hours: 'Add the days and hours', phone: '', services }],
+  branches: [{ name, address: 'Add the address', hours: 'Add the days and hours', phone: '', services }],
 });
 const WHERE_TO_BUY = places('Where to buy', 'Add what is sold here');
 const PRODUCER_PREMIUM = ['hero', 'items', 'about', 'gallery', 'delivery', 'branches', 'faq', 'map', 'contact'];
@@ -347,7 +403,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     premium: ['hero', 'booking', 'services', 'team', 'certifications', 'branches', 'faq', 'map', 'contact'],
     extra: () => ({
       teamTitle: 'Our vets', members: [{ name: 'Add a name', role: 'Add their role and licence', bio: 'Add the animals they work with.' }],
-      ...places('Our practices', 'Add the animals seen here and the emergency number'),
+      ...places('Our practices', 'Add the animals seen here and the emergency number', 'Add the practice name'),
     }),
   },
   'Agri Supplies': {
@@ -356,7 +412,7 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
   },
   'Farm Machinery': {
     premium: ['hero', 'rentals', 'services', 'quote_request', 'gallery', 'branches', 'faq', 'map', 'contact'],
-    extra: () => places('Our dealers and workshops', 'Add sales, hire, spare parts or repairs'),
+    extra: () => places('Our dealers and workshops', 'Add sales, hire, spare parts or repairs', 'Add the dealer or workshop name'),
   },
   'Feed Mill': {
     premium: ['hero', 'items', 'certifications', 'delivery', 'branches', 'faq', 'map', 'contact'],
@@ -391,6 +447,14 @@ const REFERENCE_PACKS: Record<string, Partial<Pack> & ReferenceSections> = {
     premium: ['hero', 'services', 'event_schedule', 'booking', 'about', 'certifications', 'faq', 'map', 'contact'],
     extra: () => ({ eventsTitle: 'Field days and trainings', events: [{ title: 'Add a field day or training', date: 'Add the date and place', price: 'Add the price, or Free', seats: '' }] }),
   },
+};
+
+/** About text for types that are not a farm or a shop. */
+const ABOUT: Record<string, string> = {
+  'Agro-Processing': 'Add who you are, where you process, what you make and from which crops. Add your food safety certificate with its number.',
+  'Organic Certification': 'Add who you are, the standards you certify to and the areas you cover. Add your accreditation with its number.',
+  'Farm Software': 'Add who you are, what your software does and which farms and cooperatives use it.',
+  'Extension Services': 'Add who you are, the crops and areas you advise on and the farmer groups you train.',
 };
 
 const TITLE_CASE = (v: string) => v.replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, (c) => c.toUpperCase());
@@ -444,7 +508,7 @@ export function agricultureSample(templateName: string, premium: boolean, base: 
     cta: pack.hero.cta,
     ...(pack.hero.call ? { heroCall: true, heroWhatsApp: true } : {}),
     aboutTitle: `About ${typeKey}`,
-    aboutDesc: 'Add who you are, where your farm or shop is and what you grow, raise or sell. Add any licence or certificate with its number.',
+    aboutDesc: ABOUT[typeKey] ?? 'Add who you are, where your farm or shop is and what you grow, raise or sell. Add any licence or certificate with its number.',
     ...pack.extra(typeKey),
   });
   if (sections.includes('items')) {
