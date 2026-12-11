@@ -146,6 +146,15 @@ describe('job quotes (F-002, F-007, F-009)', () => {
     expect(screen.getByLabelText('Shifts')).toBeInTheDocument();
   });
 
+  // 300-type build run: the solar form's Send button stayed grey with no reason given.
+  it('says what still stops Send request', () => {
+    render(<QuoteRequestForm showroomId="s1" businessType="Solar Energy" idPrefix="m" />);
+    expect(screen.getByTestId('quote-missing')).toHaveTextContent('what the system should power');
+    expect(screen.getByTestId('quote-missing')).toHaveTextContent('your name');
+    fireEvent.click(screen.getByLabelText('Fridge'));
+    expect(screen.getByTestId('quote-missing')).not.toHaveTextContent('what the system should power');
+  });
+
   it('the owner reads the details in Orders', () => {
     render(<JobLines details={{ site_area: 'Ayat', size_m2: 320, floors: 2, plans: 'Drawings ready', site_visit_date: '2026-12-20' }} />);
     expect(screen.getByTestId('job-details')).toHaveTextContent('320 m², 2 floors');

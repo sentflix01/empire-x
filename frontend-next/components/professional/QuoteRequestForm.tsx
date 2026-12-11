@@ -76,6 +76,17 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
   const ok = !!form.service.trim() && !!form.details.trim() && !!form.name.trim() && (!shipping || shipmentReady(shipment, shipping)) && (!jobMode || jobReady(job, jobMode))
     && (farmMode !== 'export' || exportReady(exp)) && (farmMode !== 'field' || fieldReady(field, 'work'))
     && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
+  // What still stops "Send request", in plain words (300-type build run: the solar form stayed grey with no reason given).
+  const missing = [
+    !form.service.trim() && 'what you need',
+    jobMode && !jobReady(job, jobMode) && (jobMode === 'solar' && !job.loads.length ? 'what the system should power' : 'the details above'),
+    shipping && !shipmentReady(shipment, shipping) && 'the delivery details above',
+    ((farmMode === 'export' && !exportReady(exp)) || (farmMode === 'field' && !fieldReady(field, 'work'))) && 'the details above',
+    !form.details.trim() && 'a little more about it',
+    !form.name.trim() && 'your name',
+    !/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && 'a phone number',
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) && 'an email address',
+  ].filter((x): x is string => !!x);
   const id = (k: string) => `${idPrefix}-${k}`;
 
   const submit = async (e: React.FormEvent) => {
@@ -144,7 +155,10 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
       <div className="sm:col-span-2"><Label htmlFor={id('email')}>Email</Label><Input id={id('email')} type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} className="mt-1 h-11" /></div>
       <p className="text-xs text-muted-foreground sm:col-span-2">No account needed. We email you a private link to your request.</p>
       {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
-      <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={themeColor ? { backgroundColor: themeColor } : undefined}>
+      {!ok && !preview && missing.length > 0 && (
+        <p id={id('missing')} aria-live="polite" data-testid="quote-missing" className="text-xs text-muted-foreground sm:col-span-2">To send, add {missing.join(', ')}.</p>
+      )}
+      <Button type="submit" disabled={!ok || busy || preview} aria-describedby={!ok && missing.length ? id('missing') : undefined} className="rounded-full text-white sm:col-span-2" style={themeColor ? { backgroundColor: themeColor } : undefined}>
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send request (works once published)' : 'Send request'}
       </Button>
     </form>

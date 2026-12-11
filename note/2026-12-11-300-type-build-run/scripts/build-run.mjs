@@ -207,6 +207,11 @@ async function fillDialog(dlg, page, job) {
       filled.push(`choice ${name}`);
     }
   }
+  // "Pick what applies" groups (solar loads): tick the first when none is ticked.
+  for (const fs of await dlg.locator('fieldset').all()) {
+    const boxes = fs.locator('input[type="checkbox"]');
+    if ((await boxes.count()) >= 3 && !(await fs.locator('input[type="checkbox"]:checked').count())) { await boxes.first().check({ force: true }).catch(() => {}); filled.push('first choice'); }
+  }
   for (const el of await dlg.locator('input:visible, textarea:visible, select:visible').all()) {
     const tagName = await el.evaluate((e) => e.tagName.toLowerCase());
     const type = (await el.getAttribute('type')) || '';
