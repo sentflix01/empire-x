@@ -184,3 +184,27 @@ Fixed:
   (translated strings; left as is).
 
 Production build and `check:css` pass (the gap noted after F9–F11).
+
+## The visitor's payment loop through the private link (12 Dec)
+
+A tour booking was followed from the visitor's "View my booking" link at 375 px: request
+sent → the owner confirms the price in Orders → the page shows the owner's telebirr
+account and "I've paid" → the visitor reports it with a reference → the owner's card shows
+"Payment reported" and the reference → "Confirm payment received" → the visitor's page shows
+the payment as confirmed. All requests 2xx, no sideways scroll.
+
+Fixed:
+- **F13: US-style dates on the visitor's page** ("Expires on 12/19/2026" next to "1 January
+  2027"). Expiry, hold and gift-card dates are now day first in Addis Ababa time
+  ("19 Dec 2026").
+- **F14: the visitor's page called every business "the seller"**, also for tour operators,
+  hotels and clinics ("Pay the seller directly", "Seller contact"). It now says "the
+  business" throughout.
+
+Test: `frontend-next/test/orders/orderLinkPage.test.tsx`.
+
+**For the owner to decide (not changed):** after a tour, stay, event or catering request is
+paid, the owner's only next button is "Mark as processing", then "Mark as shipped" and "Mark
+as delivered". Those steps fit goods; the server (`backend/routes/orders.ts`) allows nothing
+else from `paid`. Suggested: for services (tours, stays, rentals, events, catering, quotes)
+let the owner go from paid straight to "Mark as completed" (which also offers the Invoice).

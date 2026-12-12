@@ -52,12 +52,17 @@ interface OrderView {
   receipt_uploads: boolean;
 }
 
+/** Day-first dates, in Addis Ababa time, like the rest of the page ("19 Dec 2026"). */
+function dayText(value: string, withTime = false): string {
+  return new Date(value).toLocaleString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'short', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) });
+}
+
 const STATUS_TEXT: Record<string, { label: string; tone: 'wait' | 'ok' | 'bad' }> = {
-  requested: { label: 'Request sent — waiting for the seller to confirm the price', tone: 'wait' },
+  requested: { label: 'Request sent — waiting for the business to confirm the price', tone: 'wait' },
   awaiting_payment: { label: 'Waiting for your payment', tone: 'wait' },
-  payment_reported: { label: 'Payment reported — waiting for the seller to confirm', tone: 'wait' },
-  paid: { label: 'Payment confirmed by the seller', tone: 'ok' },
-  confirmed: { label: 'Confirmed by the seller', tone: 'ok' },
+  payment_reported: { label: 'Payment reported — waiting for the business to confirm', tone: 'wait' },
+  paid: { label: 'Payment confirmed by the business', tone: 'ok' },
+  confirmed: { label: 'Confirmed by the business', tone: 'ok' },
   processing: { label: 'Being prepared', tone: 'ok' },
   shipped: { label: 'On its way', tone: 'ok' },
   delivered: { label: 'Delivered', tone: 'ok' },
@@ -96,7 +101,7 @@ export default function OrderStatus() {
       const res = await apiFetch(`/api/direct-orders/link/${encodeURIComponent(token)}/report-payment`, { method: 'POST', body: form });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) { toast.error(body.error ?? 'Could not report the payment'); return; }
-      toast.success('Thanks — the seller has been told you paid');
+      toast.success('Thanks — the business has been told you paid');
       setReceipt(null);
       await load();
     } finally {
@@ -137,8 +142,8 @@ export default function OrderStatus() {
   };
   // A vehicle enquiry (Transport audit F-005): the seller calls back; nothing is ordered.
   const ENQUIRY_STATUS: Record<string, { label: string; tone: 'wait' | 'ok' | 'bad' }> = {
-    requested: { label: 'Sent — the seller will call you', tone: 'wait' },
-    cancelled: { label: 'Closed by the seller', tone: 'bad' },
+    requested: { label: 'Sent — the business will call you', tone: 'wait' },
+    cancelled: { label: 'Closed by the business', tone: 'bad' },
     expired: { label: 'Closed — no answer within 14 days', tone: 'bad' },
   };
   const tripBooking = order.product_type === 'appointment' && !!order.transport_details && 'pickup' in order.transport_details;
@@ -239,7 +244,7 @@ export default function OrderStatus() {
           <p className="text-sm" data-testid="order-gift">
             {order.gift_recipient_name ? `For ${order.gift_recipient_name}. ` : ''}
             {view.gift
-              ? <>Code ending <strong>{view.gift.code_last4}</strong> (emailed to you) · {view.gift.kind === 'gift_card' ? `${Number(view.gift.balance ?? 0).toLocaleString()} ${view.gift.currency} left` : `${view.gift.visits_left ?? 0} visit(s) left`} · {view.gift.expired ? 'expired' : `valid until ${new Date(view.gift.expires_at).toLocaleDateString()}`}</>
+              ? <>Code ending <strong>{view.gift.code_last4}</strong> (emailed to you) · {view.gift.kind === 'gift_card' ? `${Number(view.gift.balance ?? 0).toLocaleString()} ${view.gift.currency} left` : `${view.gift.visits_left ?? 0} visit(s) left`} · {view.gift.expired ? 'expired' : `valid until ${dayText(view.gift.expires_at)}`}</>
               : 'The code is emailed to you when the business confirms your payment.'}
           </p>
         )}
@@ -261,14 +266,14 @@ export default function OrderStatus() {
         ) : isApplication ? (
           <p className="text-sm" data-testid="order-application">{isRequest ? 'The business will contact you if they would like to talk. Applications close after 30 days without an answer.' : 'This application is closed.'}</p>
         ) : isRequest ? (
-          <p className="text-sm">Price: <strong>to be confirmed by the seller</strong>{order.listed_price_text ? ` (listed as ${order.listed_price_text})` : ''}</p>
+          <p className="text-sm">Price: <strong>to be confirmed by the business</strong>{order.listed_price_text ? ` (listed as ${order.listed_price_text})` : ''}</p>
         ) : (
           <>
             <OrderBreakdown order={order} items={order.items} />
             <p className="text-sm">Total: <strong>{Number(order.total_price).toLocaleString()} {order.currency}</strong></p>
           </>
         )}
-        <p className="text-sm text-muted-foreground">From {business?.business_name ?? 'the seller'}</p>
+        <p className="text-sm text-muted-foreground">From {business?.business_name ?? 'the business'}</p>
         <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${status.tone === 'ok' ? 'text-success' : status.tone === 'bad' ? 'text-destructive' : 'text-primary'}`}>
           <Icon className="w-4 h-4" /> {status.label}
         </p>
@@ -293,19 +298,19 @@ export default function OrderStatus() {
         {isRequest && (
           <p className="text-xs text-muted-foreground">
             {isStay
-              ? <>Your rooms are held while the hotel answers. Nothing is charged now. When the hotel confirms, this page shows how to pay them{order.payment_expires_at ? `. Without an answer, the hold ends on ${new Date(order.payment_expires_at).toLocaleString()}` : ''}.</>
-              : <>Nothing is charged now. When the seller confirms the price, this page shows how to pay them{order.payment_expires_at ? `. Without an answer, the request expires on ${new Date(order.payment_expires_at).toLocaleDateString()}` : ''}.</>}
+              ? <>Your rooms are held while the hotel answers. Nothing is charged now. When the hotel confirms, this page shows how to pay them{order.payment_expires_at ? `. Without an answer, the hold ends on ${dayText(order.payment_expires_at, true)}` : ''}.</>
+              : <>Nothing is charged now. When the business confirms the price, this page shows how to pay them{order.payment_expires_at ? `. Without an answer, the request expires on ${dayText(order.payment_expires_at)}` : ''}.</>}
           </p>
         )}
         {/* A deposit booking already says the exact time it is held until (above). */}
         {canReport && order.payment_expires_at && !(isAppointment && deposit) && (
-          <p className="text-xs text-muted-foreground">Expires on {new Date(order.payment_expires_at).toLocaleDateString()} unless the seller confirms payment.</p>
+          <p className="text-xs text-muted-foreground">Expires on {dayText(order.payment_expires_at)} unless the business confirms your payment.</p>
         )}
       </section>
 
       {canReport && (
         <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-3">
-          <h2 className="font-semibold">Pay the seller directly</h2>
+          <h2 className="font-semibold">Pay the business directly</h2>
           <PaymentAccountList accounts={view.payment_accounts} />
           <p className="text-xs text-muted-foreground">NodBusiness never receives your money.</p>
           <div className="space-y-2 border-t border-border/40 pt-3">
@@ -330,7 +335,7 @@ export default function OrderStatus() {
 
       {(business?.pickup_address || business?.business_contact_phone || business?.business_contact_email) && (
         <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1 text-sm">
-          <h2 className="font-semibold">Seller contact</h2>
+          <h2 className="font-semibold">Business contact</h2>
           {business?.pickup_address && <p><MapPin className="inline w-4 h-4 mr-1" />Pickup: {business.pickup_address}</p>}
           {business?.business_contact_phone && <p>Phone: {business.business_contact_phone}</p>}
           {business?.business_contact_email && <p>Email: {business.business_contact_email}</p>}
