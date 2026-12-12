@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-12 — Owner and visitor journeys after the 300-type run
+
+- Checked what the run did not cover: owners receive every request, parcel tracking, the owner's Orders for every
+  kind of request, owner set-up of appointments, rooms and tours, and the visitor's payment loop
+  (`note/2026-12-11-300-type-build-run/README.md`, F8–F14).
+- Owner decision recorded in DECISIONS 2026-12-12: paid services go straight to completed.
+
 ## 2026-12-11 — 300-type build run
 
 - Built all 600 samples on the local stack the way a no-code owner does, then visited and used each site

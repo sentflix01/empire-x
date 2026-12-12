@@ -34,4 +34,14 @@ describe("owner's Orders cards", () => {
     expect(screen.getAllByText('Request: price to confirm')).toHaveLength(1);
     expect(screen.getByTestId('order-catering')).toHaveTextContent(/· 1 guest$/);
   });
+
+  it('a paid tour is marked as completed, not processing; paid goods keep processing', async () => {
+    filter.mockResolvedValue([
+      { ...base, id: 't1', product_type: 'tour', product_title: 'Simien day hike', status: 'paid', total_price: 3000 },
+      { ...base, id: 'g1', product_type: 'product', product_title: 'Cotton dress', status: 'paid', total_price: 2400 },
+    ]);
+    render(<Orders />);
+    expect(await screen.findAllByRole('button', { name: 'Mark as completed' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Mark as processing' })).toHaveLength(1);
+  });
 });

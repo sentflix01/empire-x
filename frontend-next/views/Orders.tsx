@@ -65,6 +65,9 @@ const RETURN_REASONS = [
 ];
 
 /* ── Delivery Timeline ──────────────────────────────────────────────────── */
+// Services end when they have happened, not when shipped (owner decision 12 Dec 2026); the server allows paid → completed for these.
+const SERVICE_ORDER_KINDS = new Set(["room", "rental", "tour", "event", "catering", "quote"]);
+
 // Requests that never get a price: the badge must not say "price to confirm".
 const NO_PRICE_KINDS = new Set(["application", "admission", "enquiry"]);
 
@@ -533,7 +536,9 @@ function Orders() {
             // A guest buyer has no account to confirm delivery, so the seller completes it.
             // Bookings (Health & Medical audit F-003) use Attended / No-show instead of shipping steps.
             const isBooking = order.product_type === "appointment";
-            const next = isBooking || ["enrolment", "admission"].includes(String(order.product_type)) ? undefined : NEXT_STATUS[order.status] ?? (order.status === "delivered" && !order.buyer_id ? "completed" : undefined);
+            const next = isBooking || ["enrolment", "admission"].includes(String(order.product_type)) ? undefined
+              : SERVICE_ORDER_KINDS.has(String(order.product_type)) && ["paid", "confirmed"].includes(order.status) ? "completed"
+              : NEXT_STATUS[order.status] ?? (order.status === "delivered" && !order.buyer_id ? "completed" : undefined);
             const started = isBooking && order.starts_at ? new Date(String(order.starts_at)).getTime() <= Date.now() + 3600_000 : false;
             const isExpanded = !!expanded[order.id];
             const canReturn  = !isSelling && ["completed", "paid"].includes(order.status);

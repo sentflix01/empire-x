@@ -1339,6 +1339,24 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-12 — Paid services go straight to completed
+
+- **Status:** Accepted (owner, 12 Dec 2026: "yes, let paid services go to completed")
+- **Decision owner:** Project owner
+- **Finding:** the payment loop check after the 300-type build run (`note/2026-12-11-300-type-build-run/README.md`)
+  showed that once a tour was paid, the owner's only next steps were "Mark as processing", "Mark as shipped" and
+  "Mark as delivered", shop steps that do not fit a tour, stay or event. The server allowed nothing else from `paid`.
+- **Decision:**
+  - For service orders (`product_type` `room`, `rental`, `tour`, `event`, `catering`, `quote`), the business may
+    set a `paid` or `confirmed` order straight to `completed`; Orders shows "Mark as completed" (and then the
+    Invoice) instead of "Mark as processing".
+  - Goods (`product`, `menu`, and `service`, which also carries goods requests) keep processing → shipped →
+    delivered. Only the business can complete; the customer cannot. Unpaid orders cannot be completed.
+  - Appointments, enrolments and school applications keep their own flows (attended / no-show, offer a place).
+- **Consequences:** Code: `backend/routes/orders.ts` (`SERVICE_ORDER_KINDS`), `frontend-next/views/Orders.tsx`.
+  Tests: `backend/test/db/serviceCompletion.db.test.js`, `frontend-next/test/orders/ownerOrderCards.test.tsx`.
+  API: `docs/backend/API.md` (PUT /api/orders/:id).
+
 ### 2026-12-11 — 300-type build run: Studio stops example text and empty opening hours; forms say what is missing
 
 - **Status:** Accepted (owner, 11 Dec 2026: "keep both blocks"). This applies the owner's existing rule that a

@@ -169,6 +169,12 @@ const SELLER_TRANSITIONS: Record<string, Set<string>> = {
   shipped: new Set(['delivered']),
 };
 
+/**
+ * Services end when they have happened, not when they are shipped (owner decision 12 Dec 2026):
+ * once paid, the seller may mark these straight as completed. Goods keep processing → shipped → delivered.
+ */
+const SERVICE_ORDER_KINDS = new Set(['room', 'rental', 'tour', 'event', 'catering', 'quote']);
+
 /** Never send the order-link token hash or the private receipt key to clients. */
 function clientOrder<T extends Record<string, unknown> | null | undefined>(row: T): T {
   if (!row) return row;
@@ -283,7 +289,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
         const retryCompletedLedger = existing.status === 'completed' && updates.status === 'completed';
         // A guest buyer has no account to confirm delivery, so the seller completes it.
         const sellerCompletesGuestOrder = !isBuyer && !existing.buyer_id && existing.status === 'delivered' && updates.status === 'completed';
-        if (!retryCompletedLedger && !sellerCompletesGuestOrder && !transitions[String(existing.status)]?.has(String(updates.status))) {
+        const sellerCompletesPaidService = !isBuyer && updates.status === 'completed' && ['paid', 'confirmed'].includes(String(existing.status))
+          && SERVICE_ORDER_KINDS.has(String(existing.product_type));
+        if (!retryCompletedLedger && !sellerCompletesGuestOrder && !sellerCompletesPaidService && !transitions[String(existing.status)]?.has(String(updates.status))) {
           apiError.forbidden(res, `You cannot set this order to "${String(updates.status)}"`);
           return;
         }

@@ -208,3 +208,8 @@ paid, the owner's only next button is "Mark as processing", then "Mark as shippe
 as delivered". Those steps fit goods; the server (`backend/routes/orders.ts`) allows nothing
 else from `paid`. Suggested: for services (tours, stays, rentals, events, catering, quotes)
 let the owner go from paid straight to "Mark as completed" (which also offers the Invoice).
+
+**Decided and done (owner, 12 Dec: "yes, let paid services go to completed"):** paid or confirmed tour, stay,
+rental, event, catering and quote orders now show "Mark as completed", and the server allows it (goods keep the
+shipping steps; the customer cannot complete). Checked in the browser on the paid tour: "Mark as completed" →
+Completed, with Invoice. Recorded in DECISIONS 2026-12-12.

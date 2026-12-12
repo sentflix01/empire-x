@@ -405,6 +405,8 @@ Update order status. Requires auth (buyer, seller, or admin).
 **Request:** `{ "status": "completed" }`
 **Status values:** `pending | awaiting_payment | payment_reported | paid | confirmed | processing | shipped | delivered | completed | cancelled | expired`
 
+The seller moves goods `paid`/`confirmed` → `processing` → `shipped` → `delivered`. For service orders (`product_type` `room`, `rental`, `tour`, `event`, `catering`, `quote`) the seller may also set a `paid` or `confirmed` order straight to `completed`; the buyer cannot. Other changes return `403`.
+
 Order responses never include the private-link token hash or the receipt storage key; they include `has_receipt` instead.
 
 ### POST /api/orders/checkout/session, POST /api/orders/checkout/chapa
