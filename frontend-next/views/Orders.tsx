@@ -634,7 +634,7 @@ function Orders() {
                         </p>
                       ) : order.product_type === "gift" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-gift">
-                          Gift card{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}
+                          {order.gift_kind === "package" ? "Package of visits" : "Gift card"}{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}
                           {["paid", "completed"].includes(order.status) ? " · code emailed" : " · the code is emailed when the payment is confirmed"}
                         </p>
                       ) : order.check_in && order.check_out ? (

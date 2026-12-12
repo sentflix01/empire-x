@@ -108,7 +108,7 @@ export async function redeemGiftCode(
     [found.id, isCard ? rounded : visits],
   );
   if (!rows.length) {
-    return { ok: false, status: 409, error: isCard ? `Only ${Number(found.balance ?? 0).toLocaleString('en-US')} ${found.currency} is left on this card` : `Only ${found.visits_left ?? 0} visit(s) left in this package` };
+    return { ok: false, status: 409, error: isCard ? `Only ${Number(found.balance ?? 0).toLocaleString('en-US')} ${found.currency} is left on this card` : `Only ${found.visits_left ?? 0} visit${found.visits_left === 1 ? '' : 's'} left in this package` };
   }
   await db.query(
     'INSERT INTO gift_redemptions (gift_code_id, amount, visits, note, redeemed_by) VALUES ($1,$2,$3,$4,$5)',

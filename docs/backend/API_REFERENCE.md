@@ -345,16 +345,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1787 |
 | `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:1835 |
 | `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:1915 |
-| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:1962 |
-| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2010 |
-| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2224 |
-| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2232 |
-| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2246 |
-| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2261 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2279 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2341 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2383 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2391 |
+| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:1963 |
+| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2011 |
+| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2225 |
+| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2233 |
+| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2247 |
+| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2262 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2280 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2342 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2384 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2392 |
 
 ## docs — docs
 
@@ -528,16 +528,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:94 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:127 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:135 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:196 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:274 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:346 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:660 |
-| `POST` | `/api/orders/checkout/chapa` | 🔒 auth | routes/orders.ts:694 |
-| `GET` | `/api/orders/chapa/sandbox` | 🌐 public | routes/orders.ts:762 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:776 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:789 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:128 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:136 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:197 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:275 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:347 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:661 |
+| `POST` | `/api/orders/checkout/chapa` | 🔒 auth | routes/orders.ts:695 |
+| `GET` | `/api/orders/chapa/sandbox` | 🌐 public | routes/orders.ts:763 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:777 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:790 |
 
 ## polls — polls
 

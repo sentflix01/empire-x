@@ -59,7 +59,7 @@ describe('owner gift screen', () => {
     http.post.mockImplementation(async (url: string) => (url.endsWith('/lookup') ? { data: { code, uses: [] } } : { data: { code: { ...code, balance: 600 } } }));
     render(<GiftManager businessId="b1" />);
     expect(await screen.findByText(/5 visits of Massage/)).toBeInTheDocument();
-    expect(await screen.findByTestId('gift-codes-sold')).toHaveTextContent('…WXYZ5 massages· 3 visit(s) left· for Selam');
+    expect(await screen.findByTestId('gift-codes-sold')).toHaveTextContent('…WXYZ5 massages· 3 visits left· for Selam');
     fireEvent.change(screen.getByLabelText('Code'), { target: { value: 'abcd-efgh-jkmn' } });
     fireEvent.click(screen.getByRole('button', { name: 'Check' }));
     expect(await screen.findByTestId('gift-code-found')).toHaveTextContent('1,000 ETB left');
@@ -67,5 +67,22 @@ describe('owner gift screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Use' }));
     await waitFor(() => expect(screen.getByTestId('gift-code-found')).toHaveTextContent('600 ETB left'));
     expect(http.post).toHaveBeenLastCalledWith('/api/businesses/b1/gift-codes/redeem', { code: 'abcd-efgh-jkmn', amount: 400 });
+  });
+
+  it('says why a use is refused right by the Use button, and writes dates day first (300-type run, 12 Dec)', async () => {
+    const code = { id: 'c1', kind: 'package', name: '5 massages', code_last4: 'JKMN', currency: 'ETB', initial_value: null, balance: null, initial_visits: 5, visits_left: 1, expires_at: '2027-11-29T00:00:00Z', expired: false };
+    http.post.mockImplementation(async (url: string) => {
+      if (url.endsWith('/lookup')) return { data: { code, uses: [] } };
+      throw { error: 'Only 1 visit left' };
+    });
+    render(<GiftManager businessId="b1" />);
+    fireEvent.change(await screen.findByLabelText('Code'), { target: { value: 'abcd-efgh-jkmn' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(await screen.findByTestId('gift-code-found')).toHaveTextContent('5 massages · 1 visit left · valid until 29 Nov 2027');
+    fireEvent.change(screen.getByLabelText('Visits to use'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Use' }));
+    const alert = await screen.findByTestId('gift-counter-error');
+    expect(alert).toHaveTextContent('Only 1 visit left');
+    expect(alert.parentElement).toBe(screen.getByTestId('gift-code-found').parentElement);
   });
 });

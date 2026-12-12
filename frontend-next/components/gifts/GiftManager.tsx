@@ -17,7 +17,9 @@ import { listServices, type AppointmentService } from '@/lib/api/appointments';
 import { createGiftOffer, deleteGiftOffer, updateGiftOffer, listGiftCodes, listGiftOffers, lookupGiftCode, redeemGiftCode, type GiftCode, type GiftOffer } from '@/lib/api/gifts';
 
 const EMPTY = { kind: 'gift_card' as 'gift_card' | 'package', name: '', price: '', visits: '5', serviceId: '' };
-const left = (c: GiftCode) => (c.kind === 'gift_card' ? `${(c.balance ?? 0).toLocaleString()} ${c.currency} left` : `${c.visits_left ?? 0} visit(s) left`);
+const left = (c: GiftCode) => (c.kind === 'gift_card' ? `${(c.balance ?? 0).toLocaleString('en-US')} ${c.currency} left` : `${c.visits_left ?? 0} visit${c.visits_left === 1 ? '' : 's'} left`);
+/** Day first, as on the rest of the site ("12 Dec 2027"). */
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Addis_Ababa' });
 
 export default function GiftManager({ businessId }: { businessId: string }) {
   const on = useFeatureFlag('gift-cards', true);
@@ -29,6 +31,8 @@ export default function GiftManager({ businessId }: { businessId: string }) {
   const [found, setFound] = useState<GiftCode | null>(null);
   const [use, setUse] = useState('');
   const [error, setError] = useState('');
+  // Shown next to the Use button, not at the bottom of the section (300-type run, 12 Dec).
+  const [counterError, setCounterError] = useState('');
   const [sold, setSold] = useState<GiftCode[]>([]);
 
   useEffect(() => {
@@ -69,21 +73,21 @@ export default function GiftManager({ businessId }: { businessId: string }) {
   };
 
   const check = async () => {
-    setError(''); setFound(null);
+    setCounterError(''); setFound(null);
     try { setFound((await lookupGiftCode(businessId, code)).code); }
-    catch (err) { setError((err as { error?: string })?.error ?? 'Could not check the code.'); }
+    catch (err) { setCounterError((err as { error?: string })?.error ?? 'Could not check the code.'); }
   };
 
   const redeem = async () => {
     if (!found) return;
-    setError('');
+    setCounterError('');
     try {
       const c = await redeemGiftCode(businessId, found.kind === 'gift_card' ? { code, amount: Number(use) } : { code, visits: Number(use || 1) });
       setFound(c);
       setSold((list) => list.map((x) => (x.id === c.id ? { ...x, ...c } : x)));
       setUse('');
       toast.success(`Used. ${left(c)}.`);
-    } catch (err) { setError((err as { error?: string })?.error ?? 'Could not use the code.'); }
+    } catch (err) { setCounterError((err as { error?: string })?.error ?? 'Could not use the code.'); }
   };
 
   return (
@@ -142,23 +146,24 @@ export default function GiftManager({ businessId }: { businessId: string }) {
       <div className="space-y-2 border-t border-border/40 pt-4">
         <h3 className="text-sm font-semibold">Use a code</h3>
         <div className="flex items-end gap-2">
-          <div className="flex-1"><Label htmlFor="gift-code">Code</Label><Input id="gift-code" value={code} onChange={(e) => { setCode(e.target.value); setFound(null); }} placeholder="ABCD-EFGH-JKMN" autoComplete="off" className="mt-1 h-10 font-mono uppercase" /></div>
+          <div className="flex-1"><Label htmlFor="gift-code">Code</Label><Input id="gift-code" value={code} onChange={(e) => { setCode(e.target.value); setFound(null); setCounterError(''); }} placeholder="ABCD-EFGH-JKMN" autoComplete="off" className="mt-1 h-10 font-mono uppercase" /></div>
           <Button type="button" variant="outline" className="rounded-full" onClick={check} disabled={code.replace(/[^a-z0-9]/gi, '').length !== 12}>Check</Button>
         </div>
         {found && (
           <div className="rounded-xl bg-secondary/40 p-3 text-sm space-y-2" data-testid="gift-code-found">
-            <p><strong>{found.name}</strong> · {left(found)} · {found.expired ? 'expired' : `valid until ${new Date(found.expires_at).toLocaleDateString()}`}</p>
+            <p><strong>{found.name}</strong> · {left(found)} · {found.expired ? 'expired' : `valid until ${day(found.expires_at)}`}</p>
             {!found.expired && (
               <div className="flex items-end gap-2">
                 <div className="flex-1">
                   <Label htmlFor="gift-use">{found.kind === 'gift_card' ? 'Amount to take off (ETB)' : 'Visits to use'}</Label>
-                  <Input id="gift-use" type="number" min={1} value={use} onChange={(e) => setUse(e.target.value)} placeholder={found.kind === 'gift_card' ? '' : '1'} className="mt-1 h-10" />
+                  <Input id="gift-use" type="number" min={1} value={use} onChange={(e) => { setUse(e.target.value); setCounterError(''); }} placeholder={found.kind === 'gift_card' ? '' : '1'} className="mt-1 h-10" />
                 </div>
                 <Button type="button" className="rounded-full" onClick={redeem} disabled={found.kind === 'gift_card' && !(Number(use) > 0)}>Use</Button>
               </div>
             )}
           </div>
         )}
+        {counterError && <p role="alert" className="text-sm text-destructive" data-testid="gift-counter-error">{counterError}</p>}
       </div>
       {sold.length > 0 && (
         <div className="space-y-2 border-t border-border/40 pt-4">
@@ -170,7 +175,7 @@ export default function GiftManager({ businessId }: { businessId: string }) {
                 <span>{c.name}</span>
                 <span>· {left(c)}</span>
                 {c.gift_recipient_name ? <span>· for {c.gift_recipient_name}</span> : c.buyer_name ? <span>· {c.buyer_name}</span> : null}
-                <span>· {c.expired ? 'expired' : `until ${new Date(c.expires_at).toLocaleDateString()}`}</span>
+                <span>· {c.expired ? 'expired' : `until ${day(c.expires_at)}`}</span>
               </li>
             ))}
           </ul>

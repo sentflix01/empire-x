@@ -280,3 +280,26 @@ Tests: `frontend-next/test/orders/ownerOrderCards.test.tsx`, `test/orders/orderL
 `backend/test/db/appointmentStaff.db.test.js`. Full frontend suite: 173 files, 3,074 tests passed; backend
 typecheck and the appointment, staff and service-completion DB tests pass.
 
+## Packages of visits, sold and used at the counter (12 Dec)
+
+As the hair-salon owner: added a package "5 braiding visits" (6,000 ETB, for Box braids). It showed on the site
+as "5 visits · Box braids · valid 365 days"; a guest bought it, the owner confirmed the payment, and a code was
+issued. At the counter the owner checked the code (typed in lower case with spaces), used 1 visit (5 → 4), and
+asking for 9 was refused by the server (409). Locally the email is only logged by subject, so the test gave the
+run's package a known code in the local database (`r300/own/counter.mjs`); the server tests read the real
+emailed code (`giftCards.db.test.js`).
+
+Fixed:
+- **F24: a package was called a "Gift card"** on the owner's order card and in the owner's notification
+  ("Gift card ordered"). The orders list now returns `gift_kind`; the card says "Package of visits" and the
+  notification "Package ordered". Error texts say "gift card or package".
+- **F25: a refused use showed no message where the owner was looking.** The error appeared at the bottom of the
+  section, under the sold-codes list (off screen on a phone), and the old "Used" message stayed up. It now shows
+  right under the Use button ("Only 3 visits left in this package") and clears when the owner types.
+- **F26: dates on the gift screen were "12/12/2027"**; they are now "12 Dec 2027". "visit(s)" is now "1 visit"
+  or "3 visits" (owner screen, visitor page, server message).
+
+Tests: `frontend-next/test/gifts/giftCards.test.tsx`, `test/orders/ownerOrderCards.test.tsx`,
+`backend/test/db/giftCards.db.test.js`. Full frontend suite: 173 files, 3,076 tests passed (a first run had 3
+timing failures in unrelated feed and photo tests under load; they passed alone and on the re-run).
+

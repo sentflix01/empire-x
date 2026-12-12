@@ -63,6 +63,16 @@ describe("owner's Orders cards", () => {
     expect(screen.getAllByTestId('order-appointment')[0]).toHaveTextContent('with Hana');
   });
 
+  it('a package of visits is not called a gift card', async () => {
+    filter.mockResolvedValue([
+      { ...base, id: 'p1', product_type: 'gift', product_title: '5 braiding visits', status: 'awaiting_payment', total_price: 6000, gift_kind: 'package' },
+      { ...base, id: 'p2', product_type: 'gift', product_title: 'Salon gift card', status: 'awaiting_payment', total_price: 1000, gift_kind: 'gift_card' },
+    ]);
+    render(<Orders />);
+    const lines = await screen.findAllByTestId('order-gift');
+    expect(lines.map((l) => l.textContent)).toEqual([expect.stringMatching(/^Package of visits ·/), expect.stringMatching(/^Gift card ·/)]);
+  });
+
   it('a hired machine is counted as a machine, a hired car as a vehicle', async () => {
     const hire = { ...base, product_type: 'rental', check_in: '2026-12-22', check_out: '2026-12-24', nights: 2, rooms: 1, total_price: 2400 };
     filter.mockResolvedValue([

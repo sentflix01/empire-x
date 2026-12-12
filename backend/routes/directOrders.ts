@@ -1929,10 +1929,11 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
       [offerId],
     );
     const offer = offers[0];
-    if (!offer || !offer.active) { apiError.notFound(res, 'This gift card is not available'); return; }
+    const giftWord = offer?.kind === 'package' ? 'package' : 'gift card';
+    if (!offer || !offer.active) { apiError.notFound(res, `This ${giftWord} is not available`); return; }
     if (req.user?.id && offer.owner_id === req.user.id) { apiError.validationError(res, 'You cannot buy from your own business'); return; }
     const access = await getBusinessSubscriptionAccess(offer.business_id);
-    if (rejectViewGate(res, businessViewGate(access, req), 'This gift card is not available')) return;
+    if (rejectViewGate(res, businessViewGate(access, req), `This ${giftWord} is not available`)) return;
     const price = Number(offer.price);
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
@@ -1948,7 +1949,7 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
     const details = await sellerPaymentDetails(offer.business_id);
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details });
-    void notifyUser(offer.owner_id, `Gift card ordered: ${String(offer.name)}`, `${contact.buyerName} ordered ${String(offer.name)}. Confirm when you receive the payment; the code is then emailed.`, '/orders');
+    void notifyUser(offer.owner_id, `${giftWord === 'package' ? 'Package' : 'Gift card'} ordered: ${String(offer.name)}`, `${contact.buyerName} ordered ${String(offer.name)}. Confirm when you receive the payment; the code is then emailed.`, '/orders');
     void emailBuyer(order, `Your order: ${String(offer.name)}`,
       `<p>Thank you, ${escapeHtml(contact.buyerName)}. Pay the business directly with the details on your order page. When they confirm your payment, we email you the code.</p>
        <p><a href="${escapeHtml(link)}">Open your order</a></p>`);
@@ -1963,7 +1964,7 @@ router.post('/:id/resend-gift-code', requireAuth, async (req: Request, res: Resp
   try {
     const access = await orderForUser(req);
     if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
-    if (access.order.product_type !== 'gift') { res.status(409).json({ error: 'Only a gift card order has a code' }); return; }
+    if (access.order.product_type !== 'gift') { res.status(409).json({ error: 'Only a gift card or package order has a code' }); return; }
     const gift = await replaceGiftCode(pool, String(access.order.id));
     if (!gift) { res.status(409).json({ error: 'The code is issued when you confirm the payment' }); return; }
     res.json({ sent: true, code_last4: gift.view.code_last4 });

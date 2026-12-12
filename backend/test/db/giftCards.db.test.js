@@ -20,6 +20,7 @@ function buildApp() {
   app.use('/api/businesses/:businessId', require('../../routes/businessAppointments'));
   app.use('/api/businesses/:businessId', require('../../routes/giftCards'));
   app.use('/api/direct-orders', require('../../routes/directOrders'));
+  app.use('/api/orders', require('../../routes/orders'));
   return app;
 }
 const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
@@ -122,6 +123,12 @@ describe('at the counter', () => {
     expect((await use(1)).body.code.visits_left).toBe(4);
     expect((await use(4)).body.code.visits_left).toBe(0);
     expect((await use(1)).status).toBe(409);
+  });
+
+  it("the owner's Orders list tells a package from a gift card (300-type run, 12 Dec)", async () => {
+    const list = await request(app).get('/api/orders').set(auth(owner)).query({ seller_id: owner.id, limit: 100 });
+    const kinds = new Set(list.body.orders.filter((o) => o.product_type === 'gift').map((o) => `${o.product_title}:${o.gift_kind}`));
+    expect(kinds).toEqual(new Set(['Gift card 1,000 ETB:gift_card', '5 massages:package']));
   });
 
   it('another business cannot see or use the code; an expired code is refused', async () => {

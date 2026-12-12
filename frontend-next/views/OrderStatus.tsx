@@ -246,7 +246,7 @@ export default function OrderStatus() {
           <p className="text-sm" data-testid="order-gift">
             {order.gift_recipient_name ? `For ${order.gift_recipient_name}. ` : ''}
             {view.gift
-              ? <>Code ending <strong>{view.gift.code_last4}</strong> (emailed to you) · {view.gift.kind === 'gift_card' ? `${Number(view.gift.balance ?? 0).toLocaleString()} ${view.gift.currency} left` : `${view.gift.visits_left ?? 0} visit(s) left`} · {view.gift.expired ? 'expired' : `valid until ${dayText(view.gift.expires_at)}`}</>
+              ? <>Code ending <strong>{view.gift.code_last4}</strong> (emailed to you) · {view.gift.kind === 'gift_card' ? `${Number(view.gift.balance ?? 0).toLocaleString()} ${view.gift.currency} left` : `${view.gift.visits_left ?? 0} visit${view.gift.visits_left === 1 ? '' : 's'} left`} · {view.gift.expired ? 'expired' : `valid until ${dayText(view.gift.expires_at)}`}</>
               : 'The code is emailed to you when the business confirms your payment.'}
           </p>
         )}
