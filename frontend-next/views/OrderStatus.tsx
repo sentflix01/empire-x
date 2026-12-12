@@ -251,7 +251,7 @@ export default function OrderStatus() {
         {order.check_in && order.check_out && (
           <p className="text-sm" data-testid="order-stay">
             {isRental
-              ? <>Pick-up {formatDay(order.check_in)} → return {formatDay(order.check_out)} · {order.nights} day{order.nights === 1 ? '' : 's'} · {order.rooms} vehicle{order.rooms === 1 ? '' : 's'}</>
+              ? <>Pick-up {formatDay(order.check_in)} → return {formatDay(order.check_out)} · {order.nights} day{order.nights === 1 ? '' : 's'} · {order.rooms} {order.job_details ? 'machine' : 'vehicle'}{order.rooms === 1 ? '' : 's'}</>
               : <>{formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}</>}
           </p>
         )}

@@ -948,6 +948,8 @@ export default function SectionRenderer({
     return (
       <RoomsSection kind="vehicle" sectionIndex={sectionIndex} title={s.rentalsTitle || s.title || "Our cars"} description={s.rentalsDesc || s.content}
         policy={{ text: s.rentalPolicy }}
+        // Car hire is Transport or Hospitality; any other business hires out machines or gear (camera, tool, event hire).
+        machinesFirst={![biz.business_main_category, biz.category, biz.business_category].some((c) => c === 'Transport & Logistics' || c === 'Hospitality & Tourism')}
         businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
         themeColor={themeColor} isOwner={isOwner} preview={preview} />
     );

@@ -536,7 +536,8 @@ function Orders() {
             // A guest buyer has no account to confirm delivery, so the seller completes it.
             // Bookings (Health & Medical audit F-003) use Attended / No-show instead of shipping steps.
             const isBooking = order.product_type === "appointment";
-            const next = isBooking || ["enrolment", "admission"].includes(String(order.product_type)) ? undefined
+            // A paid gift card is finished: the code is sent, nothing is shipped.
+            const next = isBooking || ["enrolment", "admission", "gift"].includes(String(order.product_type)) ? undefined
               : SERVICE_ORDER_KINDS.has(String(order.product_type)) && ["paid", "confirmed"].includes(order.status) ? "completed"
               : NEXT_STATUS[order.status] ?? (order.status === "delivered" && !order.buyer_id ? "completed" : undefined);
             const started = isBooking && order.starts_at ? new Date(String(order.starts_at)).getTime() <= Date.now() + 3600_000 : false;
@@ -639,7 +640,7 @@ function Orders() {
                       ) : order.check_in && order.check_out ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-stay">
                           {order.product_type === "rental"
-                            ? <>{formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} day{order.nights === 1 ? '' : 's'} · {order.rooms} vehicle{order.rooms === 1 ? '' : 's'}</>
+                            ? <>{formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} day{order.nights === 1 ? '' : 's'} · {order.rooms} {order.job_details ? 'machine' : 'vehicle'}{order.rooms === 1 ? '' : 's'}</>
                             : <>{formatDay(order.check_in)} → {formatDay(order.check_out)} · {order.nights} night{order.nights === 1 ? '' : 's'} · {order.rooms} room{order.rooms === 1 ? '' : 's'} · {order.guests} guest{order.guests === 1 ? '' : 's'}</>}
                         </p>
                       ) : (

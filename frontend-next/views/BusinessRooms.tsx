@@ -43,6 +43,8 @@ const WORDS: Record<Kind, { one: string; many: string; name: string; namePh: str
 
 const EMPTY_FORM = { name: '', description: '', photo_url: '', price_per_night: '', max_guests: '2', units: '1',
   // Vehicle rental options (Transport audit, decision "Cars: rental options").
+  // A licence check starts on for self-drive cars only; most hired machines (cameras, tools, chairs) need none,
+  // and the owner of an excavator can tick it (300-type build run, 12 Dec 2026).
   self_drive: true, driver_price_per_day: '', deposit_amount: '', licence_required: true,
   // Equipment hire (Construction audit F-008).
   min_days: '', delivery_offered: false };
@@ -342,7 +344,7 @@ export default function BusinessRooms() {
       )}
 
       {editing === 'new' ? (
-        <RoomEditor kind={kind} rental={rental} initial={EMPTY_FORM} saving={saving} onSave={save} onCancel={() => setEditing(null)} />
+        <RoomEditor kind={kind} rental={rental} initial={{ ...EMPTY_FORM, licence_required: kind === 'vehicle' }} saving={saving} onSave={save} onCancel={() => setEditing(null)} />
       ) : (
         <Button onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> {kind === 'vehicle' ? 'Add a vehicle' : kind === 'equipment' ? 'Add a machine' : 'Add a room type'}</Button>
       )}

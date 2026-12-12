@@ -2463,7 +2463,7 @@ export async function expireStaleDirectOrders(): Promise<number> {
     }
     if (order.prev_status === 'requested' && ['room', 'rental', 'tour'].includes(String(order.product_type))) {
       // A room, rental or tour request the business did not answer within its hold (Hospitality review 2026-12-04).
-      const what = order.product_type === 'tour' ? 'seats' : order.product_type === 'rental' ? 'vehicle' : 'room';
+      const what = order.product_type === 'tour' ? 'seats' : order.product_type === 'rental' ? (order.job_details ? 'machine' : 'vehicle') : 'room';
       void notifyUser(String(order.seller_id), `Request closed: ${String(order.product_title)}`, `It was not confirmed within ${ROOM_REQUEST_HOLD_HOURS} hours, so the ${what} ${what === 'seats' ? 'are' : 'is'} free again.`, '/orders');
       void notifyUser(order.buyer_id as string | null, `Request closed: ${String(order.product_title)}`, 'The business did not confirm in time. Nothing was charged.', '/orders');
       void emailBuyer(order, `Request closed: ${String(order.product_title)}`,

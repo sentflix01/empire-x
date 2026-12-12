@@ -28,9 +28,11 @@ interface Props {
   kind?: 'room' | 'vehicle';
   /** Check-in/out times and the cancellation rule, shown before booking (Hospitality audit F-006). */
   policy?: StayPolicy;
+  /** A rentals section of a business that hires machines or gear rather than cars. */
+  machinesFirst?: boolean;
 }
 
-export default function RoomsSection({ sectionIndex, title, description, businessId, businessName, themeColor, isOwner = false, preview = false, kind = 'room', policy }: Props) {
+export default function RoomsSection({ sectionIndex, title, description, businessId, businessName, themeColor, isOwner = false, preview = false, kind = 'room', policy, machinesFirst = false }: Props) {
   const car = kind === 'vehicle';
   const Icon = car ? Car : BedDouble;
   const { t } = useTranslation();
@@ -44,7 +46,8 @@ export default function RoomsSection({ sectionIndex, title, description, busines
     listRooms(businessId).then((list) => { if (live) setRooms(list.filter((r) => r.active && (car ? r.kind === 'vehicle' || r.kind === 'equipment' : (r.kind ?? 'room') === 'room'))); }).catch(() => { if (live) setRooms([]); });
     return () => { live = false; };
   }, [businessId, kind, car]);
-  const machines = !!rooms?.length && rooms.every((r) => r.kind === 'equipment');
+  // Before anything is listed, the business type decides which tab the owner's link opens.
+  const machines = rooms?.length ? rooms.every((r) => r.kind === 'equipment') : machinesFirst;
 
   const manage = (isOwner || preview) && (
     <Link href={`/business/rooms?${new URLSearchParams({ ...(businessId ? { business: businessId } : {}), ...(car ? { kind: machines ? 'equipment' : 'vehicle' } : {}) })}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
@@ -64,7 +67,9 @@ export default function RoomsSection({ sectionIndex, title, description, busines
           <div className="h-24 rounded-xl bg-secondary/40 animate-pulse" aria-hidden="true" />
         ) : rooms.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            {car
+            {car && machines
+              ? (isOwner || preview ? 'Nothing to hire yet. Add what you hire out and the price per day with "Manage equipment".' : 'What you can hire will be listed here soon.')
+              : car
               ? (isOwner || preview ? 'No vehicles yet. Add your vehicles and prices on the Rooms page, under Vehicles.' : 'Vehicles will be listed here soon.')
               : isOwner || preview ? t('rooms.emptyOwner', 'No rooms yet. Add your rooms and prices on the Rooms page.') : t('rooms.empty', 'Rooms will be listed here soon.')}
           </p>

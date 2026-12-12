@@ -213,3 +213,38 @@ let the owner go from paid straight to "Mark as completed" (which also offers th
 rental, event, catering and quote orders now show "Mark as completed", and the server allows it (goods keep the
 shipping steps; the customer cannot complete). Checked in the browser on the paid tour: "Mark as completed" →
 Completed, with Invoice. Recorded in DECISIONS 2026-12-12.
+
+## Owner set-ups the run skipped: classes, equipment hire, gift cards (12 Dec)
+
+Signed in as run owners (driving school, camera rental, beauty salon), each owner added the
+item through their own pages, then a guest booked from the public site, and the owner
+confirmed the price and the payment in Orders.
+
+- **Classes:** owner adds a class with a start date and places → visitor enrols → owner
+  confirms the price and the payment → the visitor's page shows it paid. No fault.
+- **Gift card:** owner adds a gift card → visitor buys one for a friend → owner confirms the
+  payment → the code ending is shown and emailed.
+- **Equipment hire (camera kit):** owner adds the kit and a price per day → visitor picks two
+  days and sends → owner confirms → payment confirmed → "Mark as completed" → Completed, with
+  Invoice. All requests 2xx, no sideways scroll.
+
+Fixed:
+- **F15: a camera, tool or event-hire business was sent to "Vehicles".** With nothing listed
+  yet, the rentals section linked the owner to "Manage vehicles" and told visitors "Vehicles
+  will be listed here soon". Outside Transport and Hospitality the section now starts on
+  machines: "Manage equipment" opens the Equipment page, and the empty text is "Nothing to
+  hire yet…" (owner) or "What you can hire will be listed here soon." (visitor).
+- **F16: a new machine required an operator's licence by default.** The form ticked "licence
+  required" for every new item, so a visitor hiring a camera could only send after ticking
+  "Our operator holds a valid licence". It is now ticked by default for vehicles only.
+- **F17: a paid gift card offered "Mark as processing".** A gift card is finished once the
+  code is sent; the owner now sees only "Re-send code".
+- **F18: a hired machine was counted as "1 vehicle"** on the owner's card, the visitor's page
+  and the "request closed" notice. It now says "1 machine".
+
+Tests: `frontend-next/test/rooms/roomBooking.test.tsx`, `test/rooms/rentalLicenceDefault.test.tsx`,
+`test/orders/ownerOrderCards.test.tsx`.
+
+Noted, not changed (small wording): the enrolment price box is read out as "Price per item";
+the equipment booking dialog shows a "People" field; weekly-lesson visitor strings say "per
+lesson" for non-lesson services.

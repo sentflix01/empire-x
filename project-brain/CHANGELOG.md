@@ -5,6 +5,9 @@
 - Checked what the run did not cover: owners receive every request, parcel tracking, the owner's Orders for every
   kind of request, owner set-up of appointments, rooms and tours, and the visitor's payment loop
   (`note/2026-12-11-300-type-build-run/README.md`, F8–F14).
+- Owner set-up of classes, equipment hire and gift cards (F15–F18): gear-hire businesses start on "Manage
+  equipment", a new machine no longer requires an operator's licence by default, a paid gift card has no shipping
+  step, and a hired machine is counted as a machine.
 - Owner decision recorded in DECISIONS 2026-12-12: paid services go straight to completed.
 
 ## 2026-12-11 — 300-type build run

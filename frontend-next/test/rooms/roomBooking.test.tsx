@@ -105,3 +105,19 @@ describe('Owner calendar', () => {
     expect((await screen.findByRole('button', { name: `${formatDay(target)}: 0 of 2 free, 2 closed` })).getAttribute('aria-pressed')).toBe('true');
   });
 });
+
+describe('an empty rentals section (300-type build run, owner set-up)', () => {
+  it('a gear-hire business is sent to Equipment, not Vehicles, before anything is listed', async () => {
+    http.get.mockResolvedValue({ data: { rooms: [] } });
+    render(<RoomsSection kind="vehicle" machinesFirst isOwner sectionIndex={1} title="Gear to hire" businessId="b1" themeColor="#334155" />);
+    const link = await screen.findByRole('link', { name: 'Manage equipment' });
+    expect(link).toHaveAttribute('href', '/business/rooms?business=b1&kind=equipment');
+    expect(screen.getByText(/Nothing to hire yet/)).toBeInTheDocument();
+  });
+
+  it('a car-hire business still goes to Vehicles', async () => {
+    http.get.mockResolvedValue({ data: { rooms: [] } });
+    render(<RoomsSection kind="vehicle" isOwner sectionIndex={1} title="Our cars" businessId="b1" themeColor="#334155" />);
+    expect(await screen.findByRole('link', { name: 'Manage vehicles' })).toHaveAttribute('href', '/business/rooms?business=b1&kind=vehicle');
+  });
+});

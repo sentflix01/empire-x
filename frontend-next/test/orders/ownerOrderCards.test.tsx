@@ -44,4 +44,22 @@ describe("owner's Orders cards", () => {
     expect(await screen.findAllByRole('button', { name: 'Mark as completed' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Mark as processing' })).toHaveLength(1);
   });
+
+  it('a paid gift card has no shipping step, only "Re-send code"', async () => {
+    filter.mockResolvedValue([{ ...base, id: 'gc1', product_type: 'gift', product_title: 'Salon gift card', status: 'paid', total_price: 1000 }]);
+    render(<Orders />);
+    expect(await screen.findByRole('button', { name: 'Re-send code' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Mark as/ })).toBeNull();
+  });
+
+  it('a hired machine is counted as a machine, a hired car as a vehicle', async () => {
+    const hire = { ...base, product_type: 'rental', check_in: '2026-12-22', check_out: '2026-12-24', nights: 2, rooms: 1, total_price: 2400 };
+    filter.mockResolvedValue([
+      { ...hire, id: 'm1', product_title: 'Camera kit · 2 days', job_details: { with_operator: false } },
+      { ...hire, id: 'v1', product_title: 'Toyota Corolla · 2 days', job_details: null },
+    ]);
+    render(<Orders />);
+    const lines = await screen.findAllByTestId('order-stay');
+    expect(lines.map((l) => l.textContent)).toEqual([expect.stringMatching(/· 1 machine$/), expect.stringMatching(/· 1 vehicle$/)]);
+  });
 });
