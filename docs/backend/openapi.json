@@ -10143,7 +10143,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:194"
+        "x-source": "backend/routes/orders.ts:196"
       }
     },
     "/api/orders/session/{sessionId}": {
@@ -10183,7 +10183,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:125"
+        "x-source": "backend/routes/orders.ts:127"
       }
     },
     "/api/orders/{id}": {
@@ -10223,7 +10223,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:133"
+        "x-source": "backend/routes/orders.ts:135"
       },
       "put": {
         "operationId": "put_orders_id",
@@ -10264,7 +10264,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:272"
+        "x-source": "backend/routes/orders.ts:274"
       }
     },
     "/api/orders/checkout/session": {
@@ -10294,7 +10294,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:344"
+        "x-source": "backend/routes/orders.ts:346"
       }
     },
     "/api/orders/webhook": {
@@ -10317,7 +10317,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:658"
+        "x-source": "backend/routes/orders.ts:660"
       }
     },
     "/api/orders/checkout/chapa": {
@@ -10347,7 +10347,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:692"
+        "x-source": "backend/routes/orders.ts:694"
       }
     },
     "/api/orders/chapa/sandbox": {
@@ -10367,7 +10367,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:760"
+        "x-source": "backend/routes/orders.ts:762"
       }
     },
     "/api/orders/chapa/status/{tx_ref}": {
@@ -10407,7 +10407,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:774"
+        "x-source": "backend/routes/orders.ts:776"
       }
     },
     "/api/orders/chapa/verify/{tx_ref}": {
@@ -10440,7 +10440,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:787"
+        "x-source": "backend/routes/orders.ts:789"
       }
     },
     "/api/polls/{postId}/vote": {

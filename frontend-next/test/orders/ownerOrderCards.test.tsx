@@ -52,6 +52,17 @@ describe("owner's Orders cards", () => {
     expect(screen.queryByRole('button', { name: /Mark as/ })).toBeNull();
   });
 
+  it('a deposit booking asks to confirm the deposit, then says "Deposit paid"; prices have thousands separators', async () => {
+    const appt = { ...base, product_type: 'appointment', product_title: 'Box braids · Mon 14 Dec, 08:00', starts_at: '2026-12-14T05:00:00Z', total_price: '1500.00', deposit_amount: '500.00', staff_name: 'Hana' };
+    filter.mockResolvedValue([{ ...appt, id: 'd1', status: 'awaiting_payment' }, { ...appt, id: 'd2', status: 'paid' }]);
+    render(<Orders />);
+    expect(await screen.findByRole('button', { name: 'Confirm deposit received' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirm payment received' })).toBeNull();
+    expect(screen.getByText('Deposit paid')).toBeInTheDocument();
+    expect(screen.getAllByText('1,500 ETB')).toHaveLength(2);
+    expect(screen.getAllByTestId('order-appointment')[0]).toHaveTextContent('with Hana');
+  });
+
   it('a hired machine is counted as a machine, a hired car as a vehicle', async () => {
     const hire = { ...base, product_type: 'rental', check_in: '2026-12-22', check_out: '2026-12-24', nights: 2, rooms: 1, total_price: 2400 };
     filter.mockResolvedValue([

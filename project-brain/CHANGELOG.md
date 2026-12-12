@@ -10,6 +10,9 @@
   step, and a hired machine is counted as a machine.
 - Small wording (F19): "Price per place" for enrolments, no "People" box when hiring a machine, weekly
   bookings say "each week" instead of "per lesson".
+- Salon with stylists and a deposit, and a visitor cancelling (F20–F23): the owner's card says who the booking is
+  with, "Confirm deposit received" and "Deposit paid", prices with thousands separators, and cancelling asks once
+  more.
 - Owner decision recorded in DECISIONS 2026-12-12: paid services go straight to completed.
 
 ## 2026-12-11 — 300-type build run

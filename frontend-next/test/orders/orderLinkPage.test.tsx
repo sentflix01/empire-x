@@ -3,10 +3,10 @@
  * business" (a tour operator, hotel or clinic is not a "seller") and shows day-first dates.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 
-const client = vi.hoisted(() => ({ get: vi.fn() }));
+const client = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: client, apiFetch: vi.fn() }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ token: 'tok' }) }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => <a href={href} {...p}>{children}</a> }));
@@ -29,5 +29,30 @@ describe('visitor order page', () => {
     expect(screen.queryByText(/seller/i)).toBeNull();
     expect(screen.getByRole('heading', { name: 'Business contact' })).toBeInTheDocument();
     expect(screen.queryByText(/\d+\/\d+\/\d{4}/)).toBeNull();
+  });
+
+  const later = new Date(Date.now() + 3 * 86400000).toISOString();
+  const booking = { ...order, product_title: 'Box braids', product_type: 'appointment', starts_at: later, deposit_amount: 500, total_price: 1500 };
+  const show = (o: Record<string, unknown>) => {
+    client.get.mockResolvedValue({ data: { order: o, gift: null, business: { business_name: 'Hair Salon', business_contact_phone: '+251911700300' }, payment_accounts: [], receipt_uploads: false } });
+    render(<OrderStatus />);
+  };
+
+  it('cancelling a booking asks once more; "Keep it" keeps it', async () => {
+    client.post.mockResolvedValue({ data: {} });
+    show(booking);
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel this booking' }));
+    expect(client.post).not.toHaveBeenCalled();
+    expect(screen.getByTestId('cancel-confirm')).toHaveTextContent('Cancel this booking? This cannot be undone.');
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel this booking' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, cancel' }));
+    await waitFor(() => expect(client.post).toHaveBeenCalledWith('/api/direct-orders/link/tok/cancel'));
+  });
+
+  it('after the deposit is paid, says to contact the business to change or cancel', async () => {
+    show({ ...booking, status: 'paid' });
+    expect(await screen.findByTestId('change-booking')).toHaveTextContent('To change or cancel, contact the business.');
+    expect(screen.queryByRole('button', { name: 'Cancel this booking' })).toBeNull();
   });
 });

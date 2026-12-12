@@ -20,6 +20,7 @@ function buildApp() {
   app.use(express.json());
   app.use('/api/businesses/:businessId', require('../../routes/businessAppointments'));
   app.use('/api/direct-orders', require('../../routes/directOrders'));
+  app.use('/api/orders', require('../../routes/orders'));
   return app;
 }
 const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
@@ -124,6 +125,12 @@ describe('free times per person', () => {
   it('the owner calendar shows who each booking is with', async () => {
     const cal = await request(app).get(`/api/businesses/${salon}/appointments`).set(auth(owner)).query({ from: day, to: day });
     expect(cal.body.appointments.map((a) => a.staff_name).sort()).toEqual(['Hana', 'Hana', 'Meron']);
+  });
+
+  it("the owner's Orders list says who each booking is with (300-type run, 12 Dec)", async () => {
+    const list = await request(app).get('/api/orders').set(auth(owner)).query({ seller_id: owner.id, limit: 100 });
+    expect(list.status).toBe(200);
+    expect(list.body.orders.filter((o) => o.product_type === 'appointment').map((o) => o.staff_name).sort()).toEqual(['Hana', 'Hana', 'Meron']);
   });
 
   it('the reminder says who the visit is with', async () => {

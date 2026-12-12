@@ -254,3 +254,29 @@ Small wording, fixed afterwards (F19):
 
 Tests: `test/construction/constructionSite.test.tsx`, `test/education/educationSite.test.tsx`.
 Full frontend suite: 173 files, 3,071 tests passed.
+
+## Salon with stylists and a deposit; a visitor cancels (12 Dec)
+
+As the run's hair-salon owner: added "Box braids" (180 min, 1,500 ETB, deposit 500 ETB held 3 h), booking
+hours, and two stylists (Hana, Meron). A guest booked Box braids with Hana; the summary said "with Hana ·
+1,500 ETB · Deposit 500 ETB, paid to the business; the rest at the visit". The owner confirmed the deposit;
+the visitor's page said "Deposit confirmed — the rest at the visit". A second guest booked with Meron and
+cancelled from the private link: the page and the owner's card say Cancelled, and 08:00 is free again for
+Meron. All requests 2xx, no sideways scroll.
+
+Fixed:
+- **F20: the owner's card did not say who the booking was with** until the owner had acted on it: the Orders
+  list did not return the stylist's name (`backend/routes/orders.ts`, test in `appointmentStaff.db.test.js`).
+- **F21: a deposit was confirmed as "payment received", then the booking showed "Paid"**, though the rest is
+  paid at the visit. The button is now "Confirm deposit received" and the status "Deposit paid".
+- **F22: the owner's card showed "1500.00 ETB"** once a price was set (also "2400.00 ETB" on the rental). It
+  now shows "1,500 ETB".
+- **F23: one tap cancelled a booking or enrolment**, with the button right under the payment details. It now
+  asks "Cancel this booking? This cannot be undone." with "Yes, cancel" and "Keep it". Once a deposit is paid
+  the visitor can no longer cancel from the link (unchanged), and the page now says "To change or cancel,
+  contact the business."
+
+Tests: `frontend-next/test/orders/ownerOrderCards.test.tsx`, `test/orders/orderLinkPage.test.tsx`,
+`backend/test/db/appointmentStaff.db.test.js`. Full frontend suite: 173 files, 3,074 tests passed; backend
+typecheck and the appointment, staff and service-completion DB tests pass.
+

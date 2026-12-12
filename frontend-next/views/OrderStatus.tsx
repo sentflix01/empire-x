@@ -79,6 +79,8 @@ export default function OrderStatus() {
   const [reference, setReference] = useState('');
   const [receipt, setReceipt] = useState<File | null>(null);
   const [sending, setSending] = useState(false);
+  // Cancelling asks once more: the button sits next to the payment details (300-type run, 12 Dec).
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const { user } = useAuth();
 
   const load = useCallback(async () => {
@@ -287,13 +289,21 @@ export default function OrderStatus() {
               : 'Pay the business with the details below, or as they tell you at your visit.'}
           </p>
         )}
-        {canCancelEnrolment && (
-          <Button variant="outline" size="sm" className="mt-2 rounded-full" disabled={sending} onClick={cancelBooking} data-testid="cancel-enrolment">
-            {order.waitlisted ? 'Leave the waiting list' : 'Cancel this enrolment'}
+        {(canCancelEnrolment || canCancelBooking) && (confirmCancel ? (
+          <div className="mt-2 rounded-xl border p-3 text-sm" role="group" aria-label="Confirm cancelling" data-testid="cancel-confirm">
+            <p>{canCancelEnrolment && order.waitlisted ? 'Leave the waiting list?' : canCancelEnrolment ? 'Cancel this enrolment?' : 'Cancel this booking?'} This cannot be undone.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button variant="destructive" size="sm" className="rounded-full" disabled={sending} onClick={() => void cancelBooking()}>{canCancelEnrolment && order.waitlisted ? 'Yes, leave' : 'Yes, cancel'}</Button>
+              <Button variant="outline" size="sm" className="rounded-full" disabled={sending} onClick={() => setConfirmCancel(false)}>Keep it</Button>
+            </div>
+          </div>
+        ) : (
+          <Button variant="outline" size="sm" className="mt-2 rounded-full" disabled={sending} onClick={() => setConfirmCancel(true)} data-testid={canCancelEnrolment ? 'cancel-enrolment' : undefined}>
+            {canCancelEnrolment ? (order.waitlisted ? 'Leave the waiting list' : 'Cancel this enrolment') : 'Cancel this booking'}
           </Button>
-        )}
-        {canCancelBooking && (
-          <Button variant="outline" size="sm" className="mt-2 rounded-full" disabled={sending} onClick={cancelBooking}>Cancel this booking</Button>
+        ))}
+        {isAppointment && !canCancelBooking && ['paid', 'confirmed'].includes(order.status) && !!order.starts_at && new Date(order.starts_at).getTime() > Date.now() && (
+          <p className="text-xs text-muted-foreground" data-testid="change-booking">To change or cancel, contact the business.</p>
         )}
         {isRequest && (
           <p className="text-xs text-muted-foreground">

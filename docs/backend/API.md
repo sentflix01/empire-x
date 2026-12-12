@@ -382,6 +382,8 @@ Delete product. Requires auth (must be seller or admin).
 ### GET /api/orders
 List orders (buyer or seller's orders). Requires auth.
 Optional: `buyer_id`, `seller_id`, `status`
+Returns `{ orders, next_cursor }`. Each order has its columns plus `product_images` and, for a booking with a chosen
+person, `staff_name` (the display name clients see).
 
 ### POST /api/orders
 Create an order. Requires auth.

@@ -588,7 +588,7 @@ function Orders() {
                         ? <p className="text-sm font-semibold text-primary">Waiting list</p>
                         : order.status === "requested"
                         ? <p className="text-sm font-semibold text-primary">{order.listed_price_text ? `Listed: ${order.listed_price_text}` : "Price to confirm"}</p>
-                        : <p className="font-bold text-primary">{order.total_price?.toLocaleString()} {order.currency}</p>}
+                        : <p className="font-bold text-primary">{order.total_price == null ? "" : Number(order.total_price).toLocaleString("en-US")} {order.currency}</p>}
                       {isBooking && order.starts_at ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-appointment">
                           {new Date(String(order.starts_at)).toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
@@ -656,7 +656,7 @@ function Orders() {
                   {/* Status row */}
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge data-page-guide="orders-status-badge" variant="outline" className={`text-xs ${cfg.color}`}>
-                      <Icon className="w-3 h-3 mr-1" />{order.status === "requested" && NO_PRICE_KINDS.has(String(order.product_type)) ? "Request: awaiting reply" : cfg.label}
+                      <Icon className="w-3 h-3 mr-1" />{order.status === "requested" && NO_PRICE_KINDS.has(String(order.product_type)) ? "Request: awaiting reply" : isBooking && order.deposit_amount && order.status === "paid" ? "Deposit paid" : cfg.label}
                     </Badge>
 
                     <ReturnBadge orderId={order.id} isSeller={isSelling} />
@@ -697,7 +697,7 @@ function Orders() {
                       {/* Direct payment: seller confirms; buyer reports */}
                       {isSelling && ["awaiting_payment", "payment_reported"].includes(order.status) && (
                         <Button size="sm" className="h-7 text-xs rounded-full" onClick={() => directAction(order.id, "confirm-payment")}>
-                          Confirm payment received
+                          {isBooking && order.deposit_amount ? "Confirm deposit received" : "Confirm payment received"}
                         </Button>
                       )}
                       {isSelling && order.status === "payment_reported" && (

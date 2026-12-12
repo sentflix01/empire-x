@@ -528,16 +528,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:94 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:125 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:133 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:194 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:272 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:344 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:658 |
-| `POST` | `/api/orders/checkout/chapa` | 🔒 auth | routes/orders.ts:692 |
-| `GET` | `/api/orders/chapa/sandbox` | 🌐 public | routes/orders.ts:760 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:774 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:787 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:127 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:135 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:196 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:274 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:346 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:660 |
+| `POST` | `/api/orders/checkout/chapa` | 🔒 auth | routes/orders.ts:694 |
+| `GET` | `/api/orders/chapa/sandbox` | 🌐 public | routes/orders.ts:762 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:776 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:789 |
 
 ## polls — polls
 
