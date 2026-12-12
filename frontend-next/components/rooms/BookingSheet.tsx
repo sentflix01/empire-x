@@ -69,7 +69,8 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   const first = todayDay();
   const [checkIn, setCheckIn] = useState(addDays(first, 1));
   const [checkOut, setCheckOut] = useState(addDays(first, 2));
-  const [guests, setGuests] = useState(Math.min(2, room.max_guests));
+  // A machine carries no passengers: the "People" box is hidden and one is sent (the server accepts 1 to max_guests).
+  const [guests, setGuests] = useState(machine ? 1 : Math.min(2, room.max_guests));
   const [rooms, setRooms] = useState(1);
   const [contact, setContact] = useState({ name: buyer?.full_name ?? '', phone: '', email: buyer?.email ?? '', notes: '' });
   const [shortNights, setShortNights] = useState<string[]>([]);
@@ -192,11 +193,13 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
                 <Input id="booking-out" type="date" min={checkIn ? addDays(checkIn, 1) : first} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="h-11" />
               </div>
             </fieldset>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label htmlFor="booking-guests">{L.guests}</Label>
-                <Input id="booking-guests" type="number" inputMode="numeric" min={1} max={maxGuests} value={guests} onChange={(e) => setGuests(Math.max(1, Math.floor(Number(e.target.value) || 1)))} className="h-11" />
-              </div>
+            <div className={machine ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-3'}>
+              {!machine && (
+                <div className="space-y-1">
+                  <Label htmlFor="booking-guests">{L.guests}</Label>
+                  <Input id="booking-guests" type="number" inputMode="numeric" min={1} max={maxGuests} value={guests} onChange={(e) => setGuests(Math.max(1, Math.floor(Number(e.target.value) || 1)))} className="h-11" />
+                </div>
+              )}
               <div className="space-y-1">
                 <Label htmlFor="booking-rooms">{L.units}</Label>
                 <Input id="booking-rooms" type="number" inputMode="numeric" min={1} max={room.units} value={rooms} onChange={(e) => setRooms(Math.min(room.units, Math.max(1, Math.floor(Number(e.target.value) || 1))))} className="h-11" />

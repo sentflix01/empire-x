@@ -232,6 +232,7 @@ describe('the school answers in Orders', () => {
   it('an enrolment is confirmed at the class price, prefilled', () => {
     render(<RequestPricing order={{ id: 'o1', quantity: 1, product_type: 'enrolment', unit_price: 3500, listed_price_text: '3,500 ETB' }} onUpdated={() => {}} />);
     expect(screen.getByText(/Confirm this enrolment at the class price/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Price per place/)).toBeInTheDocument();
     expect(screen.getByRole('spinbutton')).toHaveValue(3500);
   });
 

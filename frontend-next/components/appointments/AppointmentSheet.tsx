@@ -232,7 +232,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
                   <option value={1}>{t('appointments.once', 'One time')}</option>
                   {Array.from({ length: maxWeeks - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{t('appointments.everyWeek', 'Same time every week for {{count}} weeks', { count: n })}</option>)}
                 </select>
-                {weeks > 1 && <p className="mt-1 text-xs text-muted-foreground">{t('appointments.weeksHint', 'Every week must be free at this time. Each lesson gets its own booking link, so you can cancel one without the others.')}</p>}
+                {weeks > 1 && <p className="mt-1 text-xs text-muted-foreground">{t('appointments.weeksHint', 'Every week must be free at this time. Each week gets its own booking link, so you can cancel one without the others.')}</p>}
               </div>
             )}
             {service && (
@@ -280,7 +280,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
               {party > 1 ? ` · ${t('appointments.peopleCount', '{{count}} people', { count: party })}` : ''}
               {weeks > 1 ? ` · ${t('appointments.weeklyFor', 'every week for {{count}} weeks', { count: weeks })}` : ''}
               {modes.length && mode ? ` · ${MEETING_MODE_LABEL[mode]}` : ''}
-              {' · '}{service.is_free ? t('appointments.free', 'free') : service.price ? `${fmt(service.price * party)} ${service.currency}${weeks > 1 ? t('appointments.perLesson', ' per lesson') : ''}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
+              {' · '}{service.is_free ? t('appointments.free', 'free') : service.price ? `${fmt(service.price * party)} ${service.currency}${weeks > 1 ? t('appointments.perWeek', ' each week') : ''}` : t('appointments.priceByBusiness', 'price confirmed by the business')}
             </p>
             {service.price ? (
               <p className="text-sm" data-testid="appointment-payment">
@@ -317,7 +317,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
         {step === 'done' && service && chosen && (
           <>
             <p className="text-sm">{t('appointments.done', 'You booked {{service}} on {{day}} at {{time}}. We emailed you a private link to see or cancel it; you get a reminder a day before.', { service: service.name, day: dayLabel(date), time: timeLabel(chosen.starts_at) })}</p>
-            {seriesCount > 1 && <p className="text-sm" data-testid="weekly-booked">{t('appointments.seriesBooked', 'Booked for {{count}} weeks at the same time. We emailed you a link for each lesson.', { count: seriesCount })}</p>}
+            {seriesCount > 1 && <p className="text-sm" data-testid="weekly-booked">{t('appointments.seriesBooked', 'Booked for {{count}} weeks at the same time. We emailed you a link for each week.', { count: seriesCount })}</p>}
             {bookedWith && <p className="text-sm">{t('appointments.bookedWith', 'You are booked with {{name}}.', { name: bookedWith })}</p>}
             {deposit && service.price ? <p className="text-sm font-medium">{t('appointments.depositDue', 'Open your booking to see how to pay the deposit of {{amount}} {{currency}}.', { amount: fmt(deposit), currency: service.currency })}</p> : null}
             <Link href={`/order/${token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('appointments.openBooking', 'Open my booking')}</Link>

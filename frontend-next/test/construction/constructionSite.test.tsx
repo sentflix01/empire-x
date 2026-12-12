@@ -187,8 +187,10 @@ describe('equipment hire (F-008)', () => {
     fireEvent.change(screen.getByLabelText('Where is the site?'), { target: { value: 'Ayat site 3' } });
     fireEvent.click(send);
     await waitFor(() => expect(http.post).toHaveBeenCalledWith('/api/direct-orders/bookings', expect.objectContaining({
-      with_operator: true, deliver_to_site: true, site_location: 'Ayat site 3',
+      with_operator: true, deliver_to_site: true, site_location: 'Ayat site 3', guests: 1,
     })));
+    // A machine carries no passengers: no "People" box (300-type run, 12 Dec).
+    expect(screen.queryByLabelText('People')).toBeNull();
   });
 });
 

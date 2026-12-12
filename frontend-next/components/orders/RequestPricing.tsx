@@ -50,7 +50,7 @@ export default function RequestPricing({ order, onUpdated }: Props) {
   const farmAmount = Number(order.amount) > 0 ? Number(order.amount) : null;
   const deliveries = Number(order.deliveries) > 1 ? Number(order.deliveries) : 1;
   const multiplier = (farmAmount ?? order.quantity) * (isStay ? Number(order.nights) : 1) * deliveries;
-  const unitLabel = perUnit ? `Price per ${perUnit}` : order.unit ? `Price per ${order.unit}` : 'Price per item';
+  const unitLabel = perUnit ? `Price per ${perUnit}` : order.unit ? `Price per ${order.unit}` : isEnrolment ? 'Price per place' : 'Price per item';
 
   const setOrderPrice = async () => {
     if (!valid || busy) return;

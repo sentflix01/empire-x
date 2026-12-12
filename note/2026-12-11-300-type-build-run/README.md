@@ -245,6 +245,12 @@ Fixed:
 Tests: `frontend-next/test/rooms/roomBooking.test.tsx`, `test/rooms/rentalLicenceDefault.test.tsx`,
 `test/orders/ownerOrderCards.test.tsx`.
 
-Noted, not changed (small wording): the enrolment price box is read out as "Price per item";
-the equipment booking dialog shows a "People" field; weekly-lesson visitor strings say "per
-lesson" for non-lesson services.
+Small wording, fixed afterwards (F19):
+- the enrolment price box was read out as "Price per item"; it is now "Price per place";
+- the equipment booking form asked for "People"; a machine carries no passengers, so the box is
+  hidden and one is sent;
+- a weekly booking at a clinic or salon said "per lesson" and "a link for each lesson"; it now
+  says "each week" and "a link for each week".
+
+Tests: `test/construction/constructionSite.test.tsx`, `test/education/educationSite.test.tsx`.
+Full frontend suite: 173 files, 3,071 tests passed.
