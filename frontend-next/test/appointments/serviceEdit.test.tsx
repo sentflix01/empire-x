@@ -41,7 +41,7 @@ describe('editing a bookable service', () => {
     expect(screen.queryByRole('button', { name: /Add a bookable service/ })).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Fixed start times (optional)'), { target: { value: '' } });
-    fireEvent.change(screen.getByLabelText('Weekly lessons (optional)'), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText('Repeat every week (optional)'), { target: { value: '8' } });
     fireEvent.click(screen.getByTestId('svc-save'));
 
     await waitFor(() => expect(http.put).toHaveBeenCalledTimes(1));

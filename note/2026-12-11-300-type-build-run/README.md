@@ -159,3 +159,28 @@ Fixed:
 Tests: `frontend-next/test/orders/ownerOrderCards.test.tsx`,
 `backend/test/db/foodRequests.db.test.js` (one guest). Frontend lint, tsc and all
 3,063 tests pass; backend typecheck and the food and hospitality DB tests pass.
+
+## Owner set-ups the run skipped: appointments, rooms, tours (12 Dec)
+
+The run's owners never set up bookable services, rooms or tour dates, so no timed
+bookings, stays or tours reached Orders. Three run-2 owners did it in the owner screens at
+375 px, then a visitor booked on the public site and the owner handled it in Orders:
+
+| Business | Owner set-up | Visitor | Owner in Orders |
+|---|---|---|---|
+| Dental clinic | Business → Online booking: "Check-up", 30 min, 600 ETB; "Use these hours", Save booking hours | Book a time → Mon 10:00 → details → "Booked" (`201 /appointments`) | Card "Check-up · Mon 14 Dec, 10:00 · paid at the visit · Confirmed"; once the time had passed (moved in the local DB): Attended → Completed, with Invoice |
+| Hotel | Rooms → Add a room type: Double room, 2,500 ETB, 2 guests, 3 rooms | Check availability → 2 nights, 1 guest → "Booking request sent" (`201 /bookings`) | Card shows dates, nights, rooms and guests, total 5,000 ETB; Confirm at this price → Awaiting payment |
+| Tour operator | Tours → Add a tour (1 day, 3,000 ETB per person) → departure date with 12 seats | Book seats → 2 people → "Booking request sent" (`201 /tour-bookings`) | Card "Leaves 1 Jan 2027 · 2 people", total 6,000 ETB; Confirm at this price → Awaiting payment |
+
+No errors or failed requests, and no sideways scrolling. A closed day (Sunday) is still listed
+in the day picker and says "No free times on this day. Try another day."
+
+Fixed:
+- **F12: a dental clinic's booking set-up said "Weekly lessons … Learners can book…".**
+  The weekly repeat is offered to every business, so the option now reads "Repeat every
+  week (optional)" and "People can book the same time every week, for example 8 driving
+  lessons or weekly therapy sessions." Which business types should get it is unchanged
+  (a product choice). If an owner turns it on, visitors still read "per lesson"
+  (translated strings; left as is).
+
+Production build and `check:css` pass (the gap noted after F9–F11).

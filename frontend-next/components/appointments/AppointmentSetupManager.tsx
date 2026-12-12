@@ -225,12 +225,12 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
               {weeklyOn && !draft.free && (
                 // Education (owner decision 9 Dec 2026): the same lesson time every week for a few weeks.
                 <div className="col-span-2 sm:col-span-4">
-                  <Label htmlFor="svc-weekly">Weekly lessons (optional)</Label>
+                  <Label htmlFor="svc-weekly">Repeat every week (optional)</Label>
                   <select id="svc-weekly" data-testid="svc-weekly" value={draft.weekly} onChange={(e) => setDraft({ ...draft, weekly: e.target.value })} aria-describedby="svc-weekly-hint" className="mt-1 h-10 rounded-md border border-input bg-background px-2 text-sm sm:w-60">
                     <option value="">One time only</option>
                     {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>Up to {n} weeks</option>)}
                   </select>
-                  <p id="svc-weekly-hint" className="mt-1 text-xs text-muted-foreground">Learners can book the same time every week, for example 8 driving or music lessons. Every week must be free. Needs a price and no deposit.</p>
+                  <p id="svc-weekly-hint" className="mt-1 text-xs text-muted-foreground">People can book the same time every week, for example 8 driving lessons or weekly therapy sessions. Every week must be free. Needs a price and no deposit.</p>
                 </div>
               )}
               {depositsOn && !draft.free && (
