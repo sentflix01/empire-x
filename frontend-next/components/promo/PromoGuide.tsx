@@ -74,7 +74,8 @@ function prefersReducedMotion(): boolean {
 }
 
 export default function PromoGuide({ variant = 'pill', video = 'guide', meta, className, onDark = false }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const amharic = (i18n.language ?? '').startsWith('am');
   const [clip, setClip] = useState<PromoRendition | null>(null);
   const v = VIDEOS[video];
   const label = t(...v.label);
@@ -141,12 +142,16 @@ export default function PromoGuide({ variant = 'pill', video = 'guide', meta, cl
                 poster={clip.poster}
                 width={clip.width}
                 height={clip.height}
-                className="block aspect-[9/16] w-full rounded-[1.75rem] bg-white"
+                className="block aspect-[9/16] w-full rounded-[1.75rem] bg-white [&::cue]:bg-black/80 [&::cue]:text-[17px] [&::cue]:font-semibold [&::cue]:text-white"
                 data-testid="promo-guide-video"
               >
                 <source src={clip.mp4} type="video/mp4" />
                 {/* Subtitles are drawn into the video; this track is the same text for caption tools (CC). */}
                 {v.clip.captions && <track kind="subtitles" src={v.clip.captions} srcLang="en" label="English" />}
+                {/* Amharic subtitles, placed at the top (cue settings) so they never cover the English words drawn at the bottom; on by default when the app is in Amharic. */}
+                {v.clip.captionsAm && (
+                  <track kind="subtitles" src={v.clip.captionsAm} srcLang="am" label="አማርኛ" default={amharic} />
+                )}
               </video>
             )}
           </div>

@@ -16,7 +16,14 @@ export type PromoRendition = {
   poster: string;
 };
 
-export type PromoClip = { small: PromoRendition; large: PromoRendition; captions?: string };
+export type PromoClip = {
+  small: PromoRendition;
+  large: PromoRendition;
+  /** English subtitles (WebVTT), the same text that is drawn into the picture. */
+  captions?: string;
+  /** Amharic subtitles (WebVTT), same cues and timings; shown by default when the app is in Amharic. */
+  captionsAm?: string;
+};
 
 const rendition = (name: string, width: number, height: number, version: string): PromoRendition => {
   const base = `/promo/${name}-${width}x${height}-${version}`;
@@ -40,6 +47,7 @@ export const PROMO = {
     large: rendition('start', 720, 1280, 'v1'),
     /** The same subtitles as a WebVTT track, for caption tools (CC). */
     captions: '/promo/start-v1.en.vtt',
+    captionsAm: '/promo/start-v1.am.vtt',
   },
   /**
    * 231 s, 9:16, English titles and subtitles: "For business owners". What a
@@ -52,6 +60,7 @@ export const PROMO = {
     small: rendition('owner', 480, 854, 'v1'),
     large: rendition('owner', 720, 1280, 'v1'),
     captions: '/promo/owner-v1.en.vtt',
+    captionsAm: '/promo/owner-v1.am.vtt',
   },
   /**
    * About 4 min, 9:16, English titles and subtitles: "For customers". The
@@ -64,6 +73,7 @@ export const PROMO = {
     small: rendition('customer', 480, 854, 'v1'),
     large: rendition('customer', 720, 1280, 'v1'),
     captions: '/promo/customer-v1.en.vtt',
+    captionsAm: '/promo/customer-v1.am.vtt',
   },
 } as const satisfies Record<string, PromoClip>;
 

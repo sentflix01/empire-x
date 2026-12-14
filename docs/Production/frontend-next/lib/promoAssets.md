@@ -23,6 +23,11 @@ anyone), `builder` → `owner-v1` ("For business owners"), `story` →
 `public/promo/`. `pickRendition` picks the smaller file that still covers
 the frame; `posterSrcSet` lists both posters.
 
+The three audience videos also name Amharic subtitles (`captionsAm`,
+`public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
+timings as the English file. The English words drawn into the picture are unchanged;
+changing them needs a new render.
+
 Extracted facts (auto):
 - Lines: ~65
 
