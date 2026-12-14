@@ -125,6 +125,20 @@ what each site claims, its API is paid after 100 searches a day, and scraping br
 - **Finding photos:** Commons' search engine answered "too busy" from this environment, so photos were taken from
   Commons categories ("Category:Krar", "Category:Kitfo"…) through the API, with a descriptive User-Agent and
   pauses that honour Wikimedia's rate limit (`retry-after`). No key is needed.
+- **First Commons batch (14 Dec 2026): 21 items in 17 types, 21 photos**, each viewed first:
+  Barber Supply "Clipper blades" (unbranded clippers); Butcher Shop "Minced beef (1 kg)"; Car Battery "Car battery
+  70 Ah"; Cooking Classes "Ethiopian cooking class" (cleaning the stove); Desert Camp "Hut with bedding" (Afar
+  village); Ethiopian Restaurant "Beyaynetu" and "Special kitfo"; Historical Tour and Tour Operator "Private tour"
+  (Axum stelae); Lake Cruise "Island monasteries trip" (Lake Tana); Music Instruments "Krar" and Music School "Krar
+  or masinko lessons" (museum krars); Pilgrimage Tour "Axum pilgrimage" and "Group pilgrimage"; Religious Products
+  "Wooden cross for the home" and Souvenir Shop "Wooden cross" (Ethiopian hand crosses); Teff Farming "White teff
+  (magna)", "Mixed teff (sergegna)" and "Teff by the kg"; Tej & Traditional "Tej (bottle)" and "Birz". Licences:
+  CC BY-SA 3.0/4.0, CC BY 2.0/3.0, CC0 and public domain. Every address was loaded at 330 and 960 px.
+- **Rejected after viewing or not found:** cement bags (all branded), fitfit/Ertib (no match), barber cape, camp
+  bed, taekwondo and septic emptying (no category or no usable photo). The per-category tables below were written
+  before this batch; the items above now have a photo.
+- Totals after the first Commons batch: 190 items with a photo (169 Unsplash, 21 Commons); 2,057 Unsplash and 21
+  Commons photos.
 
 ## Found in the local-stack check
 

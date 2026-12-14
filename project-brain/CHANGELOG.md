@@ -8,6 +8,8 @@
 - Sample photos can also come from Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA only), credited with
   author, licence and source, for items Unsplash has no photo for. The licence rules are Proposed (DECISIONS
   2026-12-14); photos are added with `note/2026-12-11-sample-photos/scripts/commons_add.py`.
+- First Commons batch: 21 items in 17 types now show a photo (krar, hand crosses, kitfo, beyaynetu, tej, birz,
+  teff, Axum, Lake Tana and others); 190 items with a sample photo in total.
 
 ## 2026-12-14 — Missing item photos, batch 3
 
