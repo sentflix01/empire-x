@@ -183,10 +183,17 @@ try {
     await page.locator('.leaflet-marker-icon').first().waitFor({ timeout: 30000 });
     await settle(page, 2500);
     await cap.snap(page, S, 'c');
-    const pin = page.locator('.leaflet-marker-icon').filter({ visible: true }).first();
-    await cap.mark(page, S, 'pin', pin, { scroll: false });
-    await pin.hover();
-    await settle(page, 1200);
+    // A shop's pin (not his own): hover each until a shop's preview shows.
+    const pins = page.locator('.leaflet-marker-icon').filter({ visible: true });
+    let found = false;
+    for (let k = 0, n = await pins.count(); k < n && !found; k += 1) {
+      await pins.nth(k).hover();
+      await page.waitForTimeout(700);
+      found = await page.locator('.leaflet-container').getByText(/Market/).first().isVisible().catch(() => false);
+      if (found) await cap.mark(page, S, 'pin', pins.nth(k), { scroll: false });
+    }
+    if (!found) throw new Error('no shop pin preview');
+    await settle(page, 800);
     await cap.snap(page, S, 'd');
     await smoothScroll(page, 520, 700);
     await cap.snap(page, S, 'e', { wait: 1200 });

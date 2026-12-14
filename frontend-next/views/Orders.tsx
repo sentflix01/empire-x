@@ -406,12 +406,13 @@ function Orders() {
   // An order card in a chat links to /orders?order=<id>: show it.
   const [focusOrder] = useState(() => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('order')));
   useEffect(() => {
-    if (!focusOrder || !orders.length) return;
+    // Wait for the list to show: the orders arrive while it is still loading (names are looked up first).
+    if (!focusOrder || !orders.length || loading) return;
     const el = document.getElementById(`order-${focusOrder}`);
     if (el) { el.scrollIntoView({ block: 'center' }); setExpanded(e => ({ ...e, [focusOrder]: true })); }
     else if (tab === 'selling') { setTab('buying'); loadOrders(user, 'buying'); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusOrder, orders]);
+  }, [focusOrder, orders, loading]);
   /** Buyer: the business (with this order's card). Seller: the customer about this order. */
   const messageAbout = (order: Order) => {
     const counterpart = isSelling ? order.buyer_id : order.seller_id;
