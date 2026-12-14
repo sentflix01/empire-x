@@ -51,6 +51,19 @@ export function findSamplePhotos(sections: unknown): string[] {
   return [...found];
 }
 
+/** Every sample photo address in a value (strings, arrays and objects, any depth), in order, once each. */
+export function samplePhotosIn(value: unknown): string[] {
+  const found = new Set<string>();
+  const visit = (node: unknown, depth: number): void => {
+    if (depth > 8 || node === null || node === undefined) return;
+    if (typeof node === 'string') { if (isSamplePhoto(node)) found.add(node); return; }
+    if (Array.isArray(node)) { node.forEach((child) => visit(child, depth + 1)); return; }
+    if (typeof node === 'object') Object.values(node as Record<string, unknown>).forEach((child) => visit(child, depth + 1));
+  };
+  visit(value, 0);
+  return [...found];
+}
+
 /** The Unsplash photo id in a sample photo's address ("photo-1504674900247-…"; some sit under "flagged/"). */
 export function samplePhotoId(value: unknown): string | null {
   if (!isSamplePhoto(value)) return null;

@@ -2379,18 +2379,22 @@ export const SAMPLE_PHOTO_LIBRARY: Record<string, TypeSamplePhotos> = {
   "Wig Shop": { hero: "2ZOQgjBGrQI", about: "hZADnuYL6wk", gallery: ["pCUMoUoBfFk", "QtnD-kezPhM", "FG0tfx1Aojo"], items: { "Lace front wig": "lPt85WL3pQA", "Synthetic wig": "gIWLv4wSXS4", "Custom wig making": "0i30yvxZAsQ", "Wig fitting": "EyVXt7F1oIo", "Wig styling": "KvnmATPKTsE" } },
 };
 
+import { COMMONS_ITEMS, COMMONS_PHOTOS, commonsPhotoUrl } from './sampleCommonsPhotos';
+
 const WIDTH = { hero: 1600, about: 1200, gallery: 1200, item: 800 } as const;
 
-/** The hotlinked address of a library photo at a width, marked as a sample photo. */
+/** The hotlinked address of a library photo at a width, marked as a sample photo (Unsplash, or Commons: lib/sampleCommonsPhotos.ts). */
 export function samplePhotoUrl(id: string, width: number): string {
+  const commons = COMMONS_PHOTOS[id];
+  if (commons) return commonsPhotoUrl(commons, width);
   const entry = PHOTOS[id];
   if (!entry) return '';
   const [path, ixid] = entry.split('|');
   return `https://images.unsplash.com/${path}?ixid=${IXID_PREFIX}${ixid}&ixlib=rb-4.1.0&auto=format&fit=crop&w=${width}&q=80&nb-sample=1`;
 }
 
-/** Every library photo id (for tests). */
-export const SAMPLE_PHOTO_IDS: readonly string[] = Object.keys(PHOTOS);
+/** Every library photo id (for tests): Unsplash, then Commons. */
+export const SAMPLE_PHOTO_IDS: readonly string[] = [...Object.keys(PHOTOS), ...Object.keys(COMMONS_PHOTOS)];
 
 /** Repeaters whose entries can carry a photo, and the key of that photo. */
 const ITEM_LISTS: Array<[list: string, photoKey: string]> = [
@@ -2418,7 +2422,8 @@ export function withSamplePhotos(templateName: string, formData: Record<string, 
   if (lib.gallery?.length && shows('gallery') && !(Array.isArray(out.galleryImages) && out.galleryImages.length)) {
     out.galleryImages = lib.gallery.map((id) => ({ url: samplePhotoUrl(id, WIDTH.gallery), caption: '' }));
   }
-  const byName = new Map(Object.entries(lib.items ?? {}).map(([name, id]) => [norm(name), id]));
+  // Commons photos fill only the items the Unsplash library has none for.
+  const byName = new Map(Object.entries({ ...COMMONS_ITEMS[templateName], ...lib.items }).map(([name, id]) => [norm(name), id]));
   if (byName.size) {
     for (const [list, key] of ITEM_LISTS) {
       if (!Array.isArray(out[list])) continue;

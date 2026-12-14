@@ -1341,6 +1341,47 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-14 — Wikimedia Commons sample photos, and a photo credit line on template cards and the preview
+
+- **Status:** Credit line: Accepted (owner, 14 Dec 2026: "yes use Wikimedia Commons and add the credit line").
+  Commons as a source: Accepted by the owner; the licence rules below are **Proposed (owner to confirm)**, and a
+  lawyer should review the licence handling before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** Unsplash has no usable photo for about 50 template items, most of them Ethiopian (krar, hand
+  crosses, kitfo, beyaynetu, tej, teff, Axum, the Lake Tana monasteries). Photos found through Google Images are
+  mostly copyrighted, its licence filter only repeats what each site claims, its image API is paid after 100
+  searches a day, and scraping it breaks its terms. Before this change, credits appeared only next to a sample photo
+  in Studio's photo field, not on the template cards or in the website preview.
+- **Decision:**
+  - **Credit line (Accepted):** under each template card ("Photos: A and B on Unsplash.") for the photos the card
+    shows, and at the foot of Studio's website preview for the sample photos still on the page. Published sites
+    never carry sample photos (publishing is blocked), so they need no credit line.
+  - **Commons photos (Proposed licence rules):**
+    - Use them only for items Unsplash has no photo for; an Unsplash photo always wins.
+    - Allowed licences: public domain, CC0, CC BY and CC BY-SA (any version). Never NC (non-commercial) or ND
+      (no derivatives).
+    - Skip files flagged with restrictions (personality rights, trademarks).
+    - The same viewing rules as Unsplash apply: no logos, readable text, watermarks or recognisable person as the
+      subject.
+    - Credit format (the "TASL" practice Creative Commons recommends): author linked to the file page, licence name
+      linked to the licence, "on Wikimedia Commons". The photos are shown unchanged apart from scaling and
+      cropping to the frame.
+    - Photos are hotlinked from `upload.wikimedia.org` at the thumbnail widths Wikimedia serves (330, 500, 960, 1280,
+      1920), carry the `nb-sample=1` marker like every sample photo, and so block publishing until replaced.
+- **Options rejected:** Google Images (copyright, unreliable licence filter, paid API, terms); Pexels and Pixabay
+  first (their licences are simpler, but they have few Ethiopian subjects; they remain the next option for general
+  items).
+- **How to reverse:** empty `COMMONS_PHOTOS` and `COMMONS_ITEMS` in `frontend-next/lib/sampleCommonsPhotos.ts` (or
+  run `commons_add.py` with an empty `picks_commons.py`); the items go back to having no photo. The credit line is
+  `components/showroom/SamplePhotoCreditLine.tsx`, used in `TemplateFeedTile.tsx` and `BuilderPreview.tsx`.
+- **Sources:** Creative Commons, "Recommended practices for attribution"; Wikimedia Commons, "Reusing content
+  outside Wikimedia" and the licence of each file page; Unsplash API guidelines (attribution).
+- **Consequences:** `frontend-next/lib/sampleCommonsPhotos.ts`, `lib/samplePhotoCredit.ts` (one credit shape for both
+  sources), `lib/samplePhotos.ts` (`samplePhotosIn`), `lib/samplePhotoLibrary.ts` and `scripts/lib.tail.ts`,
+  `lib/templateFeedPreview.ts`; data and checks in `note/2026-12-11-sample-photos/commons_photos.json`,
+  `scripts/picks_commons.py` and `scripts/commons_add.py`; tests `test/showroom/samplePhotoCredits.test.tsx`,
+  `templateFeedTiles.test.tsx`, `sectionsLive.test.tsx`, `test/business/samplePhotoLibrary.test.ts`.
+
 ### 2026-12-14 — Template cards look like the business feed card; feed cover uses the top photo first
 
 - **Status:** Template cards and grid size: Accepted (owner, 14 Dec 2026: "yes build it, including the feed cover

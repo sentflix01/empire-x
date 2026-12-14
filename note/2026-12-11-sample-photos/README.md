@@ -10,6 +10,9 @@ photos where a matching photo was found. Decision: `project-brain/DECISIONS.md` 
   `&auto=format&fit=crop&w=<w>&q=80&nb-sample=1`; widths 1600 (top of page), 1200 (About, gallery), 800 (items).
 - The server refuses to publish while one is left (`409 sample_photos`); Studio labels each one "Sample photo"
   and credits the photographer (`frontend-next/lib/samplePhotoCredits.ts`).
+- Since 14 Dec 2026 the template cards (a line under each card, for the photos the card shows) and the foot of
+  Studio's website preview credit the sample photos too: "Photos: A and B on Unsplash."
+  (`components/showroom/SamplePhotoCreditLine.tsx`).
 - Each photo was viewed on a contact sheet (and the uncertain ones again, larger) before it was chosen: no logos,
   text or watermarks; no recognisable person as the subject (hands, backs and small figures only); Team photos
   are left empty. Ethiopian or East African context was preferred, but accuracy came first.
@@ -99,6 +102,29 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   bed (no usable result), cement sacks (look like sandbags), a barber cape (skull print), an injera platter
   (film-edge text), jar labels on the white-honey photos, and two picks already used in their type.
 - Totals after batch 3: 169 items, 123 types, 2,057 different photos in the library.
+
+## Wikimedia Commons photos (14 Dec 2026)
+
+For items Unsplash has no usable photo for (mostly Ethiopian: krar, hand crosses, kitfo, beyaynetu, tej, teff,
+Axum, the Lake Tana monasteries), photos come from Wikimedia Commons (owner, 14 Dec 2026; DECISIONS 2026-12-14,
+licence rules Proposed). Google Images was rejected: most results are copyrighted, its licence filter only repeats
+what each site claims, its API is paid after 100 searches a day, and scraping breaks its terms.
+
+- **Licences:** public domain, CC0, CC BY and CC BY-SA only; never NC or ND; files flagged with restrictions
+  (personality rights, trademarks) are skipped. The same viewing rules as above apply.
+- **Credit:** author (linked to the file page), licence (linked) and "on Wikimedia Commons", in Studio's photo
+  field, under the template cards and at the foot of the preview.
+- **Addresses:** hotlinked from `upload.wikimedia.org` at a width Wikimedia serves (330, 500, 960, 1280, 1920; it
+  refuses others), or the original when it is smaller, with `?nb-sample=1`.
+- **An Unsplash photo always wins:** Commons photos fill only items without one.
+- **Files:** `commons_photos.json` (each photo's record from the Commons API: file path, width, author, licence,
+  licence address, file page), `scripts/picks_commons.py` (type → item → photo) and `scripts/commons_add.py`, which
+  checks the licence, author, type, item and one-photo-per-type rule, then writes
+  `frontend-next/lib/sampleCommonsPhotos.ts`. `gen.py` and `add_items.py` do not touch that file.
+  Run from the repo root: `python3 -I note/2026-12-11-sample-photos/scripts/commons_add.py`.
+- **Finding photos:** Commons' search engine answered "too busy" from this environment, so photos were taken from
+  Commons categories ("Category:Krar", "Category:Kitfo"…) through the API, with a descriptive User-Agent and
+  pauses that honour Wikimedia's rate limit (`retry-after`). No key is needed.
 
 ## Found in the local-stack check
 

@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
+
+- Each template card has a credit line for the sample photos it shows ("Photos: A and B on Unsplash."), and the
+  foot of Studio's website preview credits the sample photos still on the page
+  (`components/showroom/SamplePhotoCreditLine.tsx`).
+- Sample photos can also come from Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA only), credited with
+  author, licence and source, for items Unsplash has no photo for. The licence rules are Proposed (DECISIONS
+  2026-12-14); photos are added with `note/2026-12-11-sample-photos/scripts/commons_add.py`.
+
 ## 2026-12-14 — Missing item photos, batch 3
 
 - 56 more items show a sample photo (52 new photos), by the same rules; 169 items, 123 types and 2,057 library
