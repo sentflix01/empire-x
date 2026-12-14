@@ -32,6 +32,25 @@ const IMAGES = [
   ['store', '🏪', '#1d4ed8', '#93c5fd'], ['teff', '🌾', '#713f12', '#fef08a'], ['honey', '🍯', '#92400e', '#fcd34d'], ['basket', '🧺', '#14532d', '#bbf7d0'], ['spices', '🌶️', '#991b1b', '#fca5a5'],
   // Builder video: Sunrise Hotel, built in the video
   ['sunrise', '🌄', '#9a3412', '#fdba74'], ['suite', '🛎️', '#7c2d12', '#fed7aa'],
+  // Audience videos (14 Dec): more people's posts
+  ['wedding', '💍', '#831843', '#fbcfe8'], ['football', '⚽', '#14532d', '#86efac'], ['garden', '🌻', '#713f12', '#fde047'],
+  ['books', '📚', '#1e3a8a', '#bfdbfe'], ['music', '🎶', '#4c1d95', '#ddd6fe'], ['art', '🎨', '#9a3412', '#fed7aa'],
+  ['puppy', '🐶', '#78350f', '#fde68a'], ['mountain', '⛰️', '#334155', '#cbd5e1'],
+  // Supermarkets
+  ['market2', '🛒', '#065f46', '#a7f3d0'], ['minimarket', '🏬', '#9a3412', '#fdba74'], ['milk', '🥛', '#1e40af', '#e0f2fe'],
+  ['rice', '🍚', '#57534e', '#f5f5f4'], ['eggs', '🥚', '#92400e', '#fef3c7'], ['oil', '🫒', '#365314', '#d9f99d'],
+  ['sugar', '🧂', '#475569', '#f1f5f9'], ['banana', '🍌', '#a16207', '#fef08a'], ['tomato', '🍅', '#991b1b', '#fecaca'],
+  ['onion', '🧅', '#7c2d12', '#fed7aa'], ['pasta', '🍝', '#b45309', '#fde68a'], ['soap', '🧼', '#0e7490', '#cffafe'],
+  ['coffeebeans', '🫘', '#422006', '#d6a77a'], ['apple', '🍎', '#991b1b', '#fecaca'],
+  // Restaurants
+  ['restaurant', '🍽️', '#7f1d1d', '#fca5a5'], ['kitchen2', '🥘', '#9a3412', '#fdba74'], ['tibs', '🥩', '#7f1d1d', '#fecaca'],
+  ['shiro', '🍲', '#92400e', '#fde68a'], ['firfir', '🫓', '#a16207', '#fef3c7'], ['juice', '🧃', '#15803d', '#bbf7d0'],
+  ['burger', '🍔', '#92400e', '#fed7aa'], ['pizza', '🍕', '#b91c1c', '#fde68a'],
+  // Salon, pharmacy, garage
+  ['salon', '💇', '#9d174d', '#fbcfe8'], ['nails', '💅', '#be185d', '#fce7f3'], ['braids', '👩🏾‍🦱', '#6b21a8', '#e9d5ff'],
+  ['medicine', '🩺', '#065f46', '#a7f3d0'], ['carfix', '🚗', '#1e293b', '#cbd5e1'],
+  // The new user's own business (video 1) and Abebe's café (video 2)
+  ['toys', '🧸', '#9a3412', '#fed7aa'], ['cafe', '☕', '#422006', '#fcd34d'], ['macchiato', '🥤', '#78350f', '#fde68a'],
 ];
 
 export async function makeImages(chromium) {

@@ -14,6 +14,12 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+A button that opens one promo video in a phone-shaped dialog with the
+browser's controls; nothing loads until it is pressed. `video="guide"`
+("Watch how it works", Get started), `"builder"` ("For business owners") or
+`"story"` ("For customers"), each with its own title and description
+(`promo.*` in `locales/en.json`).
+
 Extracted facts (auto):
 - Lines: ~155
 

@@ -517,8 +517,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/maps/nearby/product-search` | ⚪ optional | routes/maps.ts:49 |
-| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:133 |
+| `GET` | `/api/maps/nearby/product-search` | ⚪ optional | routes/maps.ts:62 |
+| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:146 |
 
 ## messages — Conversations and real-time messaging
 

@@ -92,24 +92,24 @@ describe('PromoGuide', () => {
     render(<PromoGuide />);
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));
-    const dialog = screen.getByRole('dialog', { name: 'How Nodbusiness works' });
+    const dialog = screen.getByRole('dialog', { name: 'Get started on Nodbusiness' });
     const video = screen.getByTestId('promo-guide-video');
     expect(dialog).toContainElement(video);
-    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/guide-\d+x\d+-v\d+\.mp4$/);
+    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/start-\d+x\d+-v\d+\.mp4$/);
     expect(video).toHaveAttribute('controls');
     const track = video.querySelector('track');
-    expect(track?.getAttribute('src')).toMatch(/^\/promo\/guide-v\d+\.en\.vtt$/);
+    expect(track?.getAttribute('src')).toMatch(/^\/promo\/start-v\d+\.en\.vtt$/);
     expect(track?.getAttribute('srclang')).toBe('en');
   });
 
   it('opens the builder video with its own title, file and subtitles', () => {
     render(<><PromoGuide /><PromoGuide video="builder" /></>);
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Build, edit & sell your way' }));
-    screen.getByRole('dialog', { name: 'Build, edit & sell your way, no code' });
+    fireEvent.click(screen.getByRole('button', { name: 'For business owners' }));
+    screen.getByRole('dialog', { name: 'For business owners: build, change and sell, no code' });
     const video = screen.getByTestId('promo-guide-video');
-    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/builder-\d+x\d+-v\d+\.mp4$/);
-    expect(video.querySelector('track')?.getAttribute('src')).toMatch(/^\/promo\/builder-v\d+\.en\.vtt$/);
+    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/owner-\d+x\d+-v\d+\.mp4$/);
+    expect(video.querySelector('track')?.getAttribute('src')).toMatch(/^\/promo\/owner-v\d+\.en\.vtt$/);
     expect(screen.getAllByTestId('promo-guide-video')).toHaveLength(1);
   });
 

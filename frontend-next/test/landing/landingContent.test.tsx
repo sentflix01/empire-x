@@ -73,11 +73,12 @@ describe('LandingContent', () => {
     expect(demo.compareDocumentPosition(guest) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('offers both full videos without loading either', () => {
+  it('offers the three audience videos without loading any', () => {
     render(<LandingContent templateCount={20} />);
     // One copy in the desktop hero, one in the section under it for phones and tablets.
     expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: /Build, edit & sell your way/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /For business owners/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /For customers/ })).toHaveLength(2);
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
   });
 

@@ -406,12 +406,13 @@ function Orders() {
   // An order card in a chat links to /orders?order=<id>: show it.
   const [focusOrder] = useState(() => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('order')));
   useEffect(() => {
-    if (!focusOrder || !orders.length) return;
+    // Wait for the list to show: the orders arrive while it is still loading (names are looked up first).
+    if (!focusOrder || !orders.length || loading) return;
     const el = document.getElementById(`order-${focusOrder}`);
     if (el) { el.scrollIntoView({ block: 'center' }); setExpanded(e => ({ ...e, [focusOrder]: true })); }
     else if (tab === 'selling') { setTab('buying'); loadOrders(user, 'buying'); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusOrder, orders]);
+  }, [focusOrder, orders, loading]);
   /** Buyer: the business (with this order's card). Seller: the customer about this order. */
   const messageAbout = (order: Order) => {
     const counterpart = isSelling ? order.buyer_id : order.seller_id;
@@ -424,8 +425,9 @@ function Orders() {
   useEffect(() => {
     if (!userId) return;
     // Someone who sells nothing (most visitors) opens on their purchases, not an empty "My Sales" (300-type run, 14 Dec).
+    // Also with an order link (?order=…): the focus effect below only runs once a list has orders (video 3 capture, 14 Dec).
     void loadOrders({ id: userId }, "selling").then((count) => {
-      if (count === 0 && !focusOrder) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
+      if (count === 0) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
