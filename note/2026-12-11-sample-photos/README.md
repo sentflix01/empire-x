@@ -26,6 +26,8 @@ photos where a matching photo was found. Decision: `project-brain/DECISIONS.md` 
 - `scripts/gen.py` — writes `frontend-next/lib/samplePhotoLibrary.ts` (photos as data, from `lib.tail.ts`) and
   `samplePhotoCredits.ts`; it fails on a photo used twice in one type.
   Run: `cd frontend-next && S=<cache folder> python3 -I ../note/2026-12-11-sample-photos/scripts/gen.py`.
+  It also merges the later item photos in `scripts/picks_added.py` (records in `added_photos.json`, see "Item
+  photos added"), so a full rebuild keeps them; the one-photo-per-type check covers both.
 - `scripts/ping.py` — calls each chosen photo's `download_location` once (Unsplash's rule), paced under the
   hourly limit.
 

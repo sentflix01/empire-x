@@ -7,7 +7,16 @@ REPO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..
 ns={}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'picks.py')).read(), ns); P=ns['P']
 PREFIX='M3wxMTU5MzQ2fDB8MXxzZWFyY2h8'
 cache={}
+# Item photos added later without the cache (picks_added.py + ../added_photos.json, see add_items.py):
+# merged here so a full rebuild keeps them, under the same one-photo-per-type check.
+_ns={}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'picks_added.py')).read(), _ns)
+ADDED=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','added_photos.json')))
+for _t,_items in _ns['A'].items():
+    P.setdefault(_t,{}).setdefault('items',{}).update(_items)
 def res(ref):
+    if ref.startswith('id:'):
+        r=ADDED[ref[3:]]
+        return {'id':ref[3:],'urls':{'raw':r['raw']},'user':{'name':r['name'],'username':r['username']},'links':{'download_location':r['download_location']}}
     slug,i=ref.split('#')
     if slug not in cache: cache[slug]=json.load(open(f'{S}/cache/{slug}.json'))['results']
     return cache[slug][int(i)]
