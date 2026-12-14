@@ -12,11 +12,16 @@ vi.mock('@/lib/samplePhotoCredits', () => ({ SAMPLE_PHOTO_CREDITS: { 'photo-1504
 
 import { findSamplePhotos, isSamplePhoto, samplePhotoMessage } from '@/lib/samplePhotos';
 import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
-import { findSamplePhotos as serverFind, isSamplePhoto as serverIs } from '../../../backend/lib/samplePhotos';
 import PhotoField from '@/components/showroom/PhotoField';
 import SafeImage from '@/components/ui/SafeImage';
 import SectionRenderer from '@/components/showroom/SectionRenderer';
 import { getSectionType, SECTION_TYPES } from '@/lib/builderSections';
+
+// The server copy is loaded by path at run time, not imported statically: the Vercel preview builds
+// frontend-next/ alone (no backend/), and `next build` type-checks test files as well.
+const SERVER_SAMPLE_PHOTOS = 'samplePhotos';
+const { findSamplePhotos: serverFind, isSamplePhoto: serverIs } =
+  (await import(`../../../backend/lib/${SERVER_SAMPLE_PHOTOS}.ts`)) as Pick<typeof import('@/lib/samplePhotos'), 'findSamplePhotos' | 'isSamplePhoto'>;
 
 const SAMPLE = 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=82&nb-sample=1';
 const SECTIONS = [

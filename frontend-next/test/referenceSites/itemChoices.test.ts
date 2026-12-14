@@ -4,7 +4,12 @@
  */
 import { describe, it, expect } from 'vitest';
 import { itemChoiceLists, priceForPicks } from '@/lib/itemChoices';
-import { itemChoiceLists as serverLists } from '../../../backend/lib/itemChoices';
+
+// The server copy is loaded by path at run time, not imported statically: the Vercel preview builds
+// frontend-next/ alone (no backend/), and `next build` type-checks test files as well.
+const SERVER_ITEM_CHOICES = 'itemChoices';
+const { itemChoiceLists: serverLists } =
+  (await import(`../../../backend/lib/${SERVER_ITEM_CHOICES}.ts`)) as Pick<typeof import('@/lib/itemChoices'), 'itemChoiceLists'>;
 
 const ITEMS: Array<Record<string, unknown>> = [
   { optionsLabel: 'Size', options: 'S, M, L, M, ', options2Label: 'Colour', options2: 'Black,Navy' },
