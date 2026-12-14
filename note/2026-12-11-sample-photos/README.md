@@ -44,15 +44,15 @@ blades" and Teff Farming "Teff by the kg" (searches returned none, or only spice
   each item photo matches a real item, samples cannot be published, no hidden About or gallery photo) and
   `frontend-next/test/showroom/samplePhotos.test.tsx`.
 
-## Download pings (to finish)
+## Download pings
 
-Unsplash asks for one `download_location` call per chosen photo. The demo key allows 50 requests an hour, shared
-with searches, so on 11 Dec 2026 only about 90 of 1,906 had been sent. `scripts/ping.py` resumes from its log
-(`pinged.txt` in the cache folder, not in Git). **Recommendation:** apply for Unsplash production access
-(5,000 requests an hour), then run `ping.py` once to finish.
-If the cache folder is lost, rebuild the queue from the committed library with
-`S=<cache folder> python3 -I scripts/rebuild_pings.py` (run from the repo root), then run `ping.py`;
-without `pinged.txt` every photo is pinged again, which is harmless.
+Unsplash asks for one `download_location` call per chosen photo. The photo session reported on 14 Dec 2026 that
+all 1,912 have been sent; its log is `pinged.txt` in that session's cache folder, which is not in Git, so this
+repository cannot confirm it. Photos added or replaced later need their own ping: run `scripts/ping.py`, which
+resumes from its log. If the cache folder is lost, rebuild the queue from the committed library with
+`S=<cache folder> python3 -I scripts/rebuild_pings.py` (run from the repo root), then run `ping.py`; without
+`pinged.txt` every photo is pinged again, which is harmless. Production access (5,000 requests an hour instead of
+the demo key's 50) is still recommended before more photos are added.
 
 ## Found in the local-stack check
 
