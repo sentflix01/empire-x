@@ -474,7 +474,7 @@ section, so that case only loses information.
 ### Phase placement
 
 These scopes and webhooks land in **B1** (read) and **B3** (write, consent) of §5. They need nothing new in the
-database: they reuse migrate94 and migrate95.
+database: they reuse migrate105 and migrate106.
 
 ## 8. Next step
 

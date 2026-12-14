@@ -10,7 +10,7 @@
  *   never from the request.
  * - Farm details on bookings and quotes (F-006, F-007, F-010, F-011): a vet's
  *   farm visit, a soil test or adviser's visit, field work by the hectare and
- *   export quotes. Stored in orders.job_details (migrate102), shown in Orders.
+ *   export quotes. Stored in orders.job_details (migrate113), shown in Orders.
  *
  * The frontend copy of the lists is frontend-next/lib/agriculture.ts (parity
  * test in backend/__tests__/agriculture.test.ts).

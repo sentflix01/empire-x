@@ -5,7 +5,7 @@
  *
  * Which details are asked depends on the business type, decided here on the
  * server (the page only shows the fields). They are stored together in
- * orders.job_details (migrate102) and shown to the owner in Orders and to the
+ * orders.job_details (migrate113) and shown to the owner in Orders and to the
  * customer through their private order link. The groups match
  * frontend-next/lib/construction.ts (parity test).
  *

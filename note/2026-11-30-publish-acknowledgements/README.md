@@ -14,7 +14,7 @@ Decision: `project-brain/DECISIONS.md` 2026-11-30.
 |---|---|---|
 | 18 topics and risky wording, one source | `frontend-next/lib/contentRules.ts`, server copy `backend/lib/contentRules.ts` | Parity test keeps the copies equal |
 | Guide pages (public) | `/guide`, `/guide/<topic>`; content in `frontend-next/lib/sellerGuide.ts` | The rule, what you must do, what Nodbusiness does, official sources; **"Draft – awaiting legal review"**, "not legal advice" |
-| Confirmations stored | `backend/db/migrate97.js` (`publish_acknowledgements`) | Per business, topic and guide version, with the user |
+| Confirmations stored | `backend/db/migrate108.js` (`publish_acknowledgements`) | Per business, topic and guide version, with the user |
 | Publish refused until confirmed | `backend/routes/showrooms.ts`, `backend/lib/publishAcknowledgements.ts` | `409 acknowledgement_required`; a first publish is kept as a draft, a live site is not changed |
 | Check and confirm API | `POST /api/businesses/:id/publish-check`, `POST /api/businesses/:id/acknowledgements` | Owner or admin only |
 | "Before you publish" dialog | `components/showroom/PublishChecklistDialog.tsx` (Studio Publish, and "Publish again") | Every topic ticked, then the site publishes |

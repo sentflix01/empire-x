@@ -5,7 +5,7 @@
  *
  * Which details are asked depends on the business type, decided here on the
  * server (the page only shows the fields). All of them are stored together in
- * orders.transport_details (migrate101) and shown to the owner in Orders and to
+ * orders.transport_details (migrate112) and shown to the owner in Orders and to
  * the customer through their private order link. The groups match
  * frontend-next/lib/transport.ts (parity test).
  *
@@ -113,7 +113,7 @@ export function moveInput(body: Body): Result {
   return { details: { from_place: from, to_place: to, home_size: home, floor_from: floorFrom, floor_to: floorTo, lift_from: flag(body.lift_from), lift_to: flag(body.lift_to) } };
 }
 
-/** Rental options a vehicle offers (room_types columns from migrate101). */
+/** Rental options a vehicle offers (room_types columns from migrate112). */
 export interface RentalOptions { self_drive: boolean; driver_price_per_day: number | null; deposit_amount: number | null; licence_required: boolean }
 
 /** With a driver or self-drive, and for self-drive with a licence rule, the renter's confirmation. */

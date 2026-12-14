@@ -18,7 +18,7 @@ gift cards and packages" and "Category template reviews: two kinds of builder".
 |---|---|---|---|---|
 | F-001: one generic sample for all 30 types | A | Starter content per type (`frontend-next/lib/beautyStarterContent.ts`) in the category registry | `beauty_starter_content` | 1 distinct sample → 30 (test). Hair Salon "Starter Offer… Premium Package, Delivery, After-Sales Support" → "Box braids, Wash and blow-dry, Colour" |
 | F-002: invented facts; claims test skipped Beauty | A | Claim-free samples; `BEAUTY_CLAIMS` (skin lightening, weight and result wording, plus the health rules) over all 60 samples | same | Hair Salon, Nail Studio, Weight Loss templates: generic offers and services → none (after-run) |
-| F-003: no stylist choice | A | Staff with their services and own hours; slots per person; "anyone" assigned inside the lock (`migrate95`, `lib/slotAvailability.ts`) | `appointment_staff` | 0 of 4 service sites → 4 of 4: visitor picks a stylist, booking stored with that person |
+| F-003: no stylist choice | A | Staff with their services and own hours; slots per person; "anyone" assigned inside the lock (`migrate106`, `lib/slotAvailability.ts`) | `appointment_staff` | 0 of 4 service sites → 4 of 4: visitor picks a stylist, booking stored with that person |
 | F-004: no deposit; pay-at-salon shown as unpaid | A | Optional deposit per service held 1–24 h; without one, `confirmed` and paid at the visit | `appointment_deposits` | Salon, nails, spa: deposit shown before booking, `awaiting_payment` for the deposit, owner confirms. Barber (no deposit): `confirmed` |
 | F-005: no gift cards or packages | A | Gift offers, code issued on confirmed payment (hash only), redeem at the counter, site section | `gift_cards` | 0 of 5 sites → 4 of 4 service sites: guest orders on the site, code issued, 400 of 1,000 ETB redeemed, overdraw refused |
 | F-006: generic search data | A | schema.org types for all 30 | none | `LocalBusiness` → HairSalon ×2, NailSalon, DaySpa, Store |
@@ -63,7 +63,7 @@ Notes on the run:
 | Frontend production build and `check:css` | pass |
 | Backend `tsc` and unit tests | 1,018 tests pass |
 | Backend `test:db` (local Postgres) | 496 tests pass, including two guests racing for one stylist and two uses of one gift card at once |
-| `migrate95` applied, then re-run | idempotent |
+| `migrate106` applied, then re-run | idempotent |
 | OpenAPI regenerated | 424 endpoints |
 
 ## Follow-up fixes (29 Nov, before the next category)

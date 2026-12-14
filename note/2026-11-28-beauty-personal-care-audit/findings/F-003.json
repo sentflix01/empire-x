@@ -12,7 +12,7 @@
     "Market practice: Fresha, Phorest, Timely \"choose a team member / any professional\""
   ],
   "location": [
-    "backend/db/migrate94.js",
+    "backend/db/migrate105.js",
     "backend/lib/slotAvailability.ts",
     "frontend-next/components/appointments/AppointmentSheet.tsx"
   ],

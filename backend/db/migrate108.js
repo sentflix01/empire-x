@@ -1,5 +1,5 @@
 /**
- * migrate97.js - "Before you publish" acknowledgements (owner decision
+ * migrate108.js - "Before you publish" acknowledgements (owner decision
  * 29 Nov 2026). Builder A.
  *
  * An owner confirms, per business and per topic, that they read the guide
@@ -8,7 +8,7 @@
  *
  * Additive and idempotent. Rollback is dropping the table.
  */
-module.exports = async function migrate97(pool) {
+module.exports = async function migrate108(pool) {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS publish_acknowledgements (
       id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -21,5 +21,5 @@ module.exports = async function migrate97(pool) {
     );
     CREATE INDEX IF NOT EXISTS idx_publish_acknowledgements_business ON publish_acknowledgements(business_id);
   `);
-  console.log('✅ migrate97: publish acknowledgements ready');
+  console.log('✅ migrate108: publish acknowledgements ready');
 };

@@ -1,5 +1,5 @@
 /**
- * migrate99.js — Professional Services audit (note/2026-12-05-professional-services-audit,
+ * migrate110.js — Professional Services audit (note/2026-12-05-professional-services-audit,
  * owner decisions 5 Dec 2026). Builder A.
  *
  * - appointment_services.meeting_modes: how a consultation can take place
@@ -11,7 +11,7 @@
  *
  * Additive and idempotent. Rollback: drop the four columns and two checks.
  */
-module.exports = async function migrate99(pool) {
+module.exports = async function migrate110(pool) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -34,7 +34,7 @@ module.exports = async function migrate99(pool) {
     await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS budget_text TEXT');
     await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS needed_by DATE');
     await client.query('COMMIT');
-    console.log('✅ migrate99: meeting modes, quote request budget and deadline');
+    console.log('✅ migrate110: meeting modes, quote request budget and deadline');
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

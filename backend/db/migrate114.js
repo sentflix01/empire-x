@@ -1,5 +1,5 @@
 /**
- * migrate103.js — Agriculture & Farming audit
+ * migrate114.js — Agriculture & Farming audit
  * (note/2026-12-10-agriculture-farming-audit, owner decisions 10 Dec 2026). Builder A.
  *
  * - orders.amount and orders.unit: a request for a website item sold by the
@@ -9,11 +9,11 @@
  * - orders.deliveries: a request repeated every day or every week (F-005);
  *   the owner prices one delivery and the total is price × amount × deliveries.
  * Pre-orders, pick-up days, vet visits, field work and export quotes use
- * orders.job_details (migrate102).
+ * orders.job_details (migrate113).
  *
  * Additive and idempotent. Rollback: drop the three columns.
  */
-module.exports = async function migrate103(pool) {
+module.exports = async function migrate114(pool) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -31,7 +31,7 @@ module.exports = async function migrate103(pool) {
         END IF;
       END $$`);
     await client.query('COMMIT');
-    console.log('✅ migrate103: order amounts, units and repeats');
+    console.log('✅ migrate114: order amounts, units and repeats');
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

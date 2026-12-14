@@ -8,7 +8,7 @@
  * owner-written testimonials (decision "Reviews are platform-owned and
  * mandatory on every website").
  * Publishing needs the owner to confirm each topic the site touches (owner
- * decision 29 Nov 2026, migrate97): refused first, allowed after confirming.
+ * decision 29 Nov 2026, migrate108): refused first, allowed after confirming.
  */
 const request = require('supertest');
 const express = require('express');

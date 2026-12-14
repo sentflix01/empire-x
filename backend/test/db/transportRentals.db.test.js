@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Transport & Logistics audit (note/2026-12-09-transport-logistics-audit, migrate101), real Postgres:
+ * Transport & Logistics audit (note/2026-12-09-transport-logistics-audit, migrate112), real Postgres:
  * - F-004 a rental vehicle offers a driver for a price per day, a deposit and a
  *   licence rule; the renter chooses, confirms a valid licence for self-drive,
  *   and the price includes the driver. No licence number is stored.

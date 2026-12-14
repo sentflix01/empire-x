@@ -2,7 +2,7 @@
 
 /**
  * Hospitality & Tourism audit (note/2026-12-04-hospitality-tourism-audit,
- * migrate98), real Postgres:
+ * migrate109), real Postgres:
  * - F-002 tours: departure dates with seats; booking seats at price × people,
  *   held 48 h; never more than the seats (including in parallel); full dates refused.
  * - F-003 fixed start times: a day tour offers only its set times.

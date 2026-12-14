@@ -1,6 +1,6 @@
 /**
  * lib/giftCodes.ts — gift card and package codes (Beauty & Personal Care audit
- * F-005, migrate95). Builder A (no-code owner).
+ * F-005, migrate106). Builder A (no-code owner).
  *
  * A buyer pays the business directly for a gift offer (a value, or N visits
  * of a service). When the owner confirms the payment, one code is issued for

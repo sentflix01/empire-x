@@ -1,7 +1,7 @@
 /**
  * lib/slotAvailability.ts — free appointment times for a service on a day.
  *
- * Health & Medical audit F-003 (migrate94). A slot is free when:
+ * Health & Medical audit F-003 (migrate105). A slot is free when:
  * - it lies inside the business's weekly hours for that weekday,
  * - it starts at least MIN_LEAD_MINUTES from now,
  * - no closed time (availability_blocks) overlaps it,
@@ -13,7 +13,7 @@
  * are vehicles: a one-person service (capacity 1) can be booked again at the
  * same time while a vehicle is free.
  *
- * With staff (Beauty & Personal Care audit F-003, migrate95; flag
+ * With staff (Beauty & Personal Care audit F-003, migrate106; flag
  * appointment_staff), when the service has active staff who do it, the
  * "chairs" are people instead: a time is free when a chosen person (or, for
  * "anyone", at least one eligible person) works then (their own weekly hours,

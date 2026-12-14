@@ -1,5 +1,5 @@
 /**
- * migrate101.js — Transport & Logistics audit
+ * migrate112.js — Transport & Logistics audit
  * (note/2026-12-09-transport-logistics-audit, owner decisions 10 Dec 2026). Builder A.
  *
  * - orders.transport_details: trip (pick-up, drop-off, passengers, bags,
@@ -15,7 +15,7 @@
  *
  * Additive and idempotent. Rollback: drop the table and the new columns.
  */
-module.exports = async function migrate101(pool) {
+module.exports = async function migrate112(pool) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -55,7 +55,7 @@ module.exports = async function migrate101(pool) {
     await client.query('CREATE INDEX IF NOT EXISTS idx_parcel_trackings_business ON parcel_trackings (business_id, created_at DESC)');
     await client.query('CREATE INDEX IF NOT EXISTS idx_parcel_trackings_order ON parcel_trackings (order_id) WHERE order_id IS NOT NULL');
     await client.query('COMMIT');
-    console.log('✅ migrate101: transport details, rental options, parcel tracking');
+    console.log('✅ migrate112: transport details, rental options, parcel tracking');
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

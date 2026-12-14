@@ -1,5 +1,5 @@
 /**
- * migrate100.js — Education audit (note/2026-12-09-education-audit,
+ * migrate111.js — Education audit (note/2026-12-09-education-audit,
  * owner decisions 9 Dec 2026). Builder A.
  *
  * - classes: a course intake or class with a start date, days and times, a
@@ -17,7 +17,7 @@
  *
  * Additive and idempotent. Rollback: drop the table and the new columns.
  */
-module.exports = async function migrate100(pool) {
+module.exports = async function migrate111(pool) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -61,7 +61,7 @@ module.exports = async function migrate100(pool) {
         END IF;
       END $$`);
     await client.query('COMMIT');
-    console.log('✅ migrate100: classes, enrolments and waiting lists, learners, weekly lessons');
+    console.log('✅ migrate111: classes, enrolments and waiting lists, learners, weekly lessons');
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

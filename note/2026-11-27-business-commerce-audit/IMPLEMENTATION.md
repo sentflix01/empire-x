@@ -35,7 +35,7 @@ owner (A), and write the developer platform (B) as a plan only.
 1. Audit: real-store patterns, gap matrix and findings.
 2. Starter content per Business & Commerce type, plus the flag registry.
 3. Each site's own products, complete search data, business pages in the sitemap.
-4. Server-side checkout pricing: baskets, coupons, delivery zones, options (`migrate93`).
+4. Server-side checkout pricing: baskets, coupons, delivery zones, options (`migrate104`).
 5. Buyer and owner screens for the checkout.
 6. This record, the after-run evidence and the developer platform plan.
 
@@ -50,7 +50,7 @@ owner (A), and write the developer platform (B) as a plan only.
 | Backend `npm run typecheck` | pass |
 | Backend unit tests (`jest`) | 123 suites, 987 tests pass |
 | Backend `npm run test:db` (local Postgres) | 56 suites, 454 tests pass |
-| `migrate93` applied, then re-run (`--rerun`) | idempotent |
+| `migrate104` applied, then re-run (`--rerun`) | idempotent |
 | Browser run before and after (`scripts/bc-audit-run.mjs`, `BC_AFTER=1`) | `evidence/run/`, `evidence/after/` |
 
 ## Still open for the owner

@@ -86,7 +86,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
         res.status(201).json({ delivery: rows[0] });
         return;
       } catch (err) {
-        // Two taps at once on the same order: the unique index (migrate104) keeps one number (seventh review).
+        // Two taps at once on the same order: the unique index (migrate115) keeps one number (seventh review).
         if ((err as { code?: string }).code === '23505' && String((err as { constraint?: string }).constraint ?? '').includes('order')) {
           res.status(409).json({ error: 'This order already has a tracking number', code: 'ALREADY_TRACKED' }); return;
         }

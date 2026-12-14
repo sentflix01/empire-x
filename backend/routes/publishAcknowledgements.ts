@@ -1,6 +1,6 @@
 /**
  * routes/publishAcknowledgements.ts — "Before you publish" (owner decision
- * 29 Nov 2026; migrate97). Mounted at /api/businesses/:businessId:
+ * 29 Nov 2026; migrate108). Mounted at /api/businesses/:businessId:
  *   POST /publish-check     owner: { sections } → topics (with guide links), missing, risky phrases
  *   POST /acknowledgements  owner only (not admin): { topics: [...] } → records them at the current guide versions
  * Publishing itself (routes/showrooms.ts) refuses with 409 acknowledgement_required until every topic is acknowledged.

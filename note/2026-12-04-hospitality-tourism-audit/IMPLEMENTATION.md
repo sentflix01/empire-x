@@ -18,7 +18,7 @@ Tourism: tour departures with seats, date requests, rentals by day, stay rules".
 | Finding | Who | Fix | Flag | Before → after |
 |---|---|---|---|---|
 | F-001: one generic sample for all 30 types | A | Starter content per type (`frontend-next/lib/hospitalityStarterContent.ts`): stays get rooms with check-in/out times and a stay rule; multi-day tour types get tours; day-trip types get booking; Wedding Venue gets "Check a date"; Tourist Car Rental gets rentals. ETB prices only | `hospitality_starter_content` | Generic "Starter Offer / Best Value" and "500+ customers served" on 4 of 4 checked types → 0 of 4 |
-| F-002: a 4-day trek can only be a one-off request | A | Tours with departure dates and seats (`migrate98`: `tours`, `tour_departures`; `backend/lib/tours.ts`, `routes/businessTours.ts`, `POST /api/direct-orders/tour-bookings`). Price per person, seats locked with `FOR UPDATE`, a 48 h hold like rooms. Owner page `/business/tours`; website section `tours` (Premium) | `tour_departures` | "Request", no date or people → "3 people × 18,000 ETB = 54,000 ETB", stored with the departure date and 3 people; seats left shown per date |
+| F-002: a 4-day trek can only be a one-off request | A | Tours with departure dates and seats (`migrate109`: `tours`, `tour_departures`; `backend/lib/tours.ts`, `routes/businessTours.ts`, `POST /api/direct-orders/tour-bookings`). Price per person, seats locked with `FOR UPDATE`, a 48 h hold like rooms. Owner page `/business/tours`; website section `tours` (Premium) | `tour_departures` | "Request", no date or people → "3 people × 18,000 ETB = 54,000 ETB", stored with the departure date and 3 people; seats left shown per date |
 | F-003: day tours start every 30 minutes | A | Optional fixed start times per service (up to 12, `appointment_services.start_times`); slots use only those times | `fixed_start_times` | Starts every 30 min → 2 starts (09:00, 14:00); booking for 3 confirmed, 4,500 ETB |
 | F-004: venues cannot ask for a date | A | "Check a date" section (`event_request`, Freemium): date, guests, kind of event; `POST /api/direct-orders/event-request`, priced by the owner like catering | `date_requests` | None → "requested · Wedding · 3 Apr 2027 · 300 guests" |
 | F-005: car rental has no dates | A | Rooms model reused with `room_types.kind = 'vehicle'`: price per day, pick-up and return dates, no double-booking; Vehicles tab on the rooms page; `rentals` section (Premium) | `rentals_by_day` | One-off request → "3 days · 1 vehicle · 19,500 ETB", stored as a rental |
@@ -61,7 +61,7 @@ departures are the place for multi-day trips.
 
 - Backend: `test/db/hospitality.db.test.js` (10: tour seats under concurrency, holds, closing a departure, rentals
   flag and no double-booking, event request, fixed start times); flags list; content-rules parity. `tsc` ok; unit
-  127 suites / 1,052 tests; DB 64 suites / 522 tests; `migrate98` run twice; OpenAPI regenerated (439 endpoints).
+  127 suites / 1,052 tests; DB 64 suites / 522 tests; `migrate109` run twice; OpenAPI regenerated (439 endpoints).
 - Frontend: `test/hospitality/hospitalityBooking.test.tsx` (12), `test/business/hospitalityStarterContent.test.ts`,
   claims test (60 hospitality samples), `sectionsLive`. Lint, `tsc`, Vitest 146 files / 1,803 tests, production
   build (route `/business/tours`), `check:css` ok.

@@ -4,7 +4,7 @@ import type { QueryResultRow } from 'pg';
 export interface InventoryLine {
   productId: string;
   quantity: number;
-  /** The chosen option (size, colour…); its own stock is held too (migrate93). */
+  /** The chosen option (size, colour…); its own stock is held too (migrate104). */
   variantId?: string | null;
 }
 
@@ -88,7 +88,7 @@ export async function changeReservationStateInTransaction(
       );
     }
   }
-  // Option stock follows the same state (migrate93); one statement whatever the count.
+  // Option stock follows the same state (migrate104); one statement whatever the count.
   await client.query(
     `WITH changed AS (
        UPDATE order_variant_reservations SET status=$2, updated_at=NOW()

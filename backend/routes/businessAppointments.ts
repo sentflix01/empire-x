@@ -1,6 +1,6 @@
 /**
  * routes/businessAppointments.ts — bookable services, weekly hours and the
- * owner's appointment calendar (Health & Medical audit F-003, migrate94).
+ * owner's appointment calendar (Health & Medical audit F-003, migrate105).
  *
  * Mounted at /api/businesses/:businessId:
  *   GET    /services                      public: active services (owner: all)
@@ -19,7 +19,7 @@
  *   DELETE /staff/:staffId                owner (hidden instead when it has bookings)
  * Booking itself is POST /api/direct-orders/appointments. Behind appointment_booking.
  *
- * Beauty & Personal Care audit (migrate95): services can ask for a deposit
+ * Beauty & Personal Care audit (migrate106): services can ask for a deposit
  * (appointment_deposits); with appointment_staff, public services list the
  * people who do them (display name only) and ?staff_id= gives one person's
  * free times. Visitors never see how full a person is.
@@ -40,7 +40,7 @@ import { checkDate, freeSlots, freeStaffSlots, staffForService, UTC_OFFSET, type
 
 const router = Router({ mergeParams: true });
 
-/** How a consultation can take place (migrate99). */
+/** How a consultation can take place (migrate110). */
 export const MEETING_MODES = ['in_person', 'phone', 'video'] as const;
 const SERVICE_COLUMNS = 'id, business_id, name, description, duration_minutes, buffer_minutes, price::float8 AS price, currency, capacity, active, sort_order, deposit_amount::float8 AS deposit_amount, deposit_hold_hours, is_free, start_times, meeting_modes, weekly_max_weeks';
 const MAX_STAFF = 30;

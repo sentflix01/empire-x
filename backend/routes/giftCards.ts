@@ -1,6 +1,6 @@
 /**
  * routes/giftCards.ts — gift cards and packages a business sells (Beauty &
- * Personal Care audit F-005, migrate95; flag gift_cards). Builder A.
+ * Personal Care audit F-005, migrate106; flag gift_cards). Builder A.
  *
  * Mounted at /api/businesses/:businessId:
  *   GET    /gift-offers                public: active offers (owner: all)

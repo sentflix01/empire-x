@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Transport & Logistics audit (note/2026-12-09-transport-logistics-audit, migrate101), real Postgres:
+ * Transport & Logistics audit (note/2026-12-09-transport-logistics-audit, migrate112), real Postgres:
  * - F-002 ride bookings at a trip business need pick-up, drop-off and passengers;
  *   a flight number is checked; the details are stored with the booking.
  * - Parallel rides: the business's "at the same time" setting lets two

@@ -7,13 +7,13 @@
  * - impossible days (2026-12-99) are refused;
  * - a total too large for the column is a 422, not a 500;
  * - the public tracking page hides a phone the owner hid;
- * - two taps at once give an order one tracking number (migrate104).
+ * - two taps at once give an order one tracking number (migrate115).
  */
 const request = require('supertest');
 const express = require('express');
 const crypto = require('crypto');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
-const migrate104 = require('../../db/migrate104');
+const migrate115 = require('../../db/migrate115');
 
 function buildApp() {
   const app = express();
@@ -31,7 +31,7 @@ const addisDay = (n) => new Date(Date.now() + 3 * 3600_000 + n * 86400_000).toIS
 let app; let owner; let bizId; let siteId;
 
 beforeAll(async () => {
-  await migrate104(pool);
+  await migrate115(pool);
   app = buildApp();
   owner = await createUser();
   ({ businessId: bizId } = await createPublicBusiness(owner.id));

@@ -2,7 +2,7 @@
 
 /**
  * Professional Services audit (note/2026-12-05-professional-services-audit,
- * migrate99), real Postgres:
+ * migrate110), real Postgres:
  * - F-002 quote requests: a guest asks for a quote with a budget range and a
  *   deadline; the owner prices it like any request.
  * - F-005 job applications: only for a listed job, https links only, no price;

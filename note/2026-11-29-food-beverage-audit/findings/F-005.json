@@ -11,7 +11,7 @@
     "Market practice: table reservations (OpenTable, Resy)"
   ],
   "location": [
-    "backend/db/migrate94.js",
+    "backend/db/migrate105.js",
     "frontend-next/components/appointments/AppointmentSheet.tsx"
   ],
   "steps": [

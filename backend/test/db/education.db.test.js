@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Education audit (note/2026-12-09-education-audit, migrate100), real Postgres:
+ * Education audit (note/2026-12-09-education-audit, migrate111), real Postgres:
  * - F-003 classes with a size: seats are counted on the server, a full class
  *   puts learners on the waiting list, and the owner offers a freed seat.
  * - F-002 enrolment keeps the class's listed price (the owner confirms it), a

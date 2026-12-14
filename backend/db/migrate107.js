@@ -1,5 +1,5 @@
 /**
- * migrate96.js - Food & Beverage: menu orders, ready times, free bookings,
+ * migrate107.js - Food & Beverage: menu orders, ready times, free bookings,
  * catering requests, and the "Shisha Lounge" type renamed.
  *
  * Food & Beverage audit (note/2026-11-29-food-beverage-audit), builder A.
@@ -16,7 +16,7 @@
  * Additive and idempotent. Rollback is dropping the new columns (the rename
  * can be reversed with the opposite UPDATE).
  */
-module.exports = async function migrate96(pool) {
+module.exports = async function migrate107(pool) {
   await pool.query(`
     UPDATE businesses SET business_type = 'Lounge & Café' WHERE business_type = 'Shisha Lounge';
 
@@ -38,5 +38,5 @@ module.exports = async function migrate96(pool) {
       END IF;
     END $$;
   `);
-  console.log('✅ migrate96: menu orders, ready times, free bookings, catering requests; Shisha Lounge renamed');
+  console.log('✅ migrate107: menu orders, ready times, free bookings, catering requests; Shisha Lounge renamed');
 };

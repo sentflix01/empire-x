@@ -1,6 +1,6 @@
 /**
  * lib/publishAcknowledgements.ts — which topics a site needs acknowledged
- * before it is published (owner decision 29 Nov 2026; migrate97). Builder A.
+ * before it is published (owner decision 29 Nov 2026; migrate108). Builder A.
  * Topics come from lib/contentRules.ts (the Studio has the same rules); the
  * server adds what only it knows (a bookable service with a deposit). Behind
  * the flag publish_acknowledgements.

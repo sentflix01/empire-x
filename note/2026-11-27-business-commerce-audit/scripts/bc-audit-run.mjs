@@ -60,7 +60,7 @@ async function makeBusiness(ownerId, name, type, sub) {
     [ownerId, name, sub, type]);
   await pool.query(`INSERT INTO business_subscriptions (business_id, tier, status, current_period_start, current_period_end) VALUES ($1,'pro','active',NOW(),NOW()+INTERVAL '30 days')`, [b.id]);
   await pool.query(`INSERT INTO business_payment_accounts (business_id, method, provider_name, account_name, account_number) VALUES ($1,'mobile_money','telebirr','BC Audit Shop','0911000100')`, [b.id]);
-  // After-run setup (migrate93): the owner's coupon and delivery areas, as an owner would add them.
+  // After-run setup (migrate104): the owner's coupon and delivery areas, as an owner would add them.
   if (process.env.BC_AFTER) {
     await pool.query(`INSERT INTO coupons (seller_id, code, discount_type, discount_value) VALUES ($1,'NEW15','percentage',15) ON CONFLICT DO NOTHING`, [ownerId]);
     await pool.query(`INSERT INTO business_delivery_zones (business_id, name, fee, eta_text, sort_order) VALUES ($1,'Bole',80,'1–2 hours',0), ($1,'Other areas',150,'Same day',1)`, [b.id]);

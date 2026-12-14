@@ -797,7 +797,7 @@ router.post('/quote', quoteLimiter, optionalAuth, async (req: Request, res: Resp
 
 type Access = { order: Record<string, unknown>; role: 'buyer' | 'seller' | 'admin' };
 
-/** Line items of an order (migrate93); empty for orders placed before line items existed. */
+/** Line items of an order (migrate104); empty for orders placed before line items existed. */
 export async function orderItems(orderId: string): Promise<Array<Record<string, unknown>>> {
   const { rows } = await pool.query(
     `SELECT product_id, variant_id, title, variant_label, quantity, unit_price::float8 AS unit_price, line_total::float8 AS line_total

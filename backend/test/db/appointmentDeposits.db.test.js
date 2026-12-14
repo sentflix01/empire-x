@@ -2,7 +2,7 @@
 
 /**
  * Deposits and paying at the visit, against a real Postgres (Beauty & Personal
- * Care audit F-004; migrate95; flag appointment_deposits). The platform never
+ * Care audit F-004; migrate106; flag appointment_deposits). The platform never
  * holds money: a deposit is paid to the business and confirmed by the owner.
  * - No deposit: the booking is confirmed and paid at the visit; the guest can cancel.
  * - A deposit: the time is held a few hours (never past an hour before the

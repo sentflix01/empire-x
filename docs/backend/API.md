@@ -574,7 +574,7 @@ Booking is on the direct-order flow (`backend/routes/directOrders.ts`):
 - Reminders (flag `appointment_reminders`): about 24 hours before, by email and in-app/Telegram for signed-in customers;
   `POST /api/internal/jobs/appointment-reminders` runs it on demand.
 
-**Staff and deposits** (Beauty & Personal Care audit 2026-11-28, migrate95; builder A):
+**Staff and deposits** (Beauty & Personal Care audit 2026-11-28, migrate106; builder A):
 - Services also take `deposit_amount` (above 0 and not above the price, or empty = pay at the visit) and
   `deposit_hold_hours` (1–24, default 3). With flag `appointment_deposits` off, public lists show `deposit_amount: null`.
 - Flag `appointment_staff`: `GET /services` adds `staff_enabled`, `deposits_enabled` and per service `staff: [{ id, display_name }]`
@@ -590,7 +590,7 @@ Booking is on the direct-order flow (`backend/routes/directOrders.ts`):
   `confirmed` (paid at the visit; the guest can still cancel). Orders show `staff_name` and `deposit_amount`.
 
 ### Menu orders, catering requests and tables (Food & Beverage audit 2026-11-29)
-On the direct-order flow (`backend/routes/directOrders.ts`, `backend/lib/menuOrders.ts`, migrate96); builder A:
+On the direct-order flow (`backend/routes/directOrders.ts`, `backend/lib/menuOrders.ts`, migrate107); builder A:
 - `GET /api/direct-orders/menu/times?showroom_id=` (flag `order_times`): ready times every 15 minutes inside the published
   site's `hours` section (Addis Ababa time), today and tomorrow, after the business's `order_prep_minutes` (default 30).
   `{ times: [iso…] | null, prep_minutes }`; `null` means no hours section ("as soon as possible").
@@ -615,7 +615,7 @@ On the direct-order flow (`backend/routes/directOrders.ts`, `backend/lib/menuOrd
 - `GET/PUT /api/businesses/:businessId/delivery` also carry `order_prep_minutes` (0–1440).
 
 ### Tours, date requests, rentals and fixed start times (Hospitality & Tourism audit 2026-12-04)
-Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/routes/directOrders.ts`, migrate98:
+Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/routes/directOrders.ts`, migrate109:
 - `GET /api/businesses/:businessId/tours` (flag `tour_departures`): active tours (`name, description, itinerary, included,
   not_included, photo_url, days` 1–60, `price_per_person, currency`) with active departures from tomorrow on
   `{ id, start_date, seats_left }`; the owner also sees hidden tours, closed and past dates, and seats and booked counts.
@@ -636,7 +636,7 @@ Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/r
   `fixed_start_times` on, slots start only at those times inside the hours.
 
 ### Quote requests, job applications and meeting modes (Professional Services audit 2026-12-05)
-Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointments.ts`, migrate99:
+Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointments.ts`, migrate110:
 - `POST /api/direct-orders/quote-request` (flag `quote_requests`, guest) `{ showroom_id, service ≤120, details ≤2000,
   budget? (Under 10,000 ETB · 10,000 – 50,000 ETB · 50,000 – 200,000 ETB · Over 200,000 ETB · Not sure yet),
   needed_by? (YYYY-MM-DD, today to 2 years), buyer_name, buyer_phone, buyer_email }`: only for a published site;
@@ -655,7 +655,7 @@ Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointment
 
 ### Classes, enrolments, school applications and weekly lessons (Education audit 2026-12-09)
 Builder A; `backend/routes/businessClasses.ts`, `backend/lib/classes.ts`, `backend/routes/directOrders.ts`,
-`backend/routes/businessAppointments.ts`, migrate100:
+`backend/routes/businessAppointments.ts`, migrate111:
 - `GET /api/businesses/:businessId/classes` (flag `class_enrolment`): upcoming active classes with `seats_left`; the
   owner also gets `capacity`, `seats_held` and `waiting`. Visitors get places left but not the class size, so they
   cannot work out how many enrolled or wait.
@@ -693,7 +693,7 @@ Builder A; `backend/routes/businessClasses.ts`, `backend/lib/classes.ts`, `backe
 
 ### Trips, vehicles, shipments, rentals, vehicle enquiries and parcel tracking (Transport audit 2026-12-09)
 Builder A; `backend/lib/transport.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessRooms.ts`,
-`backend/routes/businessDeliveries.ts`, `backend/routes/tracking.ts`, `backend/lib/slotAvailability.ts`, migrate101:
+`backend/routes/businessDeliveries.ts`, `backend/routes/tracking.ts`, `backend/lib/slotAvailability.ts`, migrate112:
 - `POST /api/direct-orders/appointments` (flag `transport_details`): at a ride business (Taxi Service, Bajaj Service,
   School Bus, Airport Shuttle, Tour Charter) it requires `pickup` and `dropoff` (≤200 each) and `passengers` 1–60,
   with optional `bags` 0–60 and `flight` (e.g. `ET 302`). At a car-service business (Car Wash, Auto Body Repair, Tire
@@ -720,7 +720,7 @@ Builder A; `backend/lib/transport.ts`, `backend/routes/directOrders.ts`, `backen
   (owner or admin, flag `parcel_tracking`): `{ label? ≤120, order_id? }` creates a delivery with a 10-character
   reference number (no 0, O, 1 or I) at status `booked`; `{ status: booked|picked_up|on_the_way|delivered, label? }`
   moves it on and records the time. **409** `ALREADY_TRACKED` for an order that has a number, also for two taps at
-  once (unique index, migrate104); up to 2,000 open
+  once (unique index, migrate115); up to 2,000 open
   deliveries per business.
 - `GET /api/track/:ref` (public, 60 lookups per 15 minutes): the status, its label, the times of each step, the
   business name and phone (the phone only when the owner made it public; no name or phone for a hidden or private
@@ -730,7 +730,7 @@ Builder A; `backend/lib/transport.ts`, `backend/routes/directOrders.ts`, `backen
 
 ### Job details, project quotes, equipment hire and property enquiries (Construction audit 2026-12-10)
 Builder A; `backend/lib/construction.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessRooms.ts`,
-`backend/lib/roomTypes.ts`, migrate102:
+`backend/lib/roomTypes.ts`, migrate113:
 - `POST /api/direct-orders/appointments` (flag `job_details`): at a trade that comes to the customer (16 types, e.g.
   Plumbing & Electrical, Cleaning Services, Landscaping) it requires `area` ≤120 and `job` ≤500 and takes `landmark`
   ≤200 and `urgent`; Cleaning Services also requires `place_kind` (Home, Office, Shop, Other) and `rooms` 1–50.
@@ -772,7 +772,7 @@ Builder A; `backend/lib/itemChoices.ts`, `backend/routes/directOrders.ts`. Flag 
   a value with no price falls back to the item's own `price`. Nothing is charged: the seller still confirms the price.
 
 ### Farm units, repeat orders, export lots, animals and farm visits (Agriculture audit 2026-12-10)
-Builder A; `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, migrate103 (`orders.amount NUMERIC(12,2)`,
+Builder A; `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, migrate114 (`orders.amount NUMERIC(12,2)`,
 `orders.unit`, `orders.deliveries`). The server reads each item's rules from the published sections, so a client
 cannot skip them:
 - `POST /api/direct-orders/requests` on a website item the owner sells by a unit (flag `farm_units`; `unit` one of kg,

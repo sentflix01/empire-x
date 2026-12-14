@@ -1,5 +1,5 @@
 /**
- * migrate102.js — Construction & Trade audit
+ * migrate113.js — Construction & Trade audit
  * (note/2026-12-10-construction-trade-audit, owner decisions 10 Dec 2026). Builder A.
  *
  * - orders.job_details: a home visit (area, landmark, what needs doing,
@@ -9,14 +9,14 @@
  *   hire (operator, delivery to site) or a property enquiry (unit, question or
  *   site visit). One JSON object, at most 4,000 characters (F-002, F-005 to F-009).
  * - room_types.kind may be 'equipment' (a machine hired by the day, F-008),
- *   with min_days and delivery_offered. The rental options from migrate101
+ *   with min_days and delivery_offered. The rental options from migrate112
  *   apply too: driver_price_per_day is the operator's price per day and
  *   self_drive means "may be hired without an operator".
  *
  * Additive and idempotent. Rollback: drop the new columns and restore the
  * kind check to ('room', 'vehicle') once no equipment rows remain.
  */
-module.exports = async function migrate102(pool) {
+module.exports = async function migrate113(pool) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -39,7 +39,7 @@ module.exports = async function migrate102(pool) {
         END IF;
       END $$`);
     await client.query('COMMIT');
-    console.log('✅ migrate102: job details, equipment hire');
+    console.log('✅ migrate113: job details, equipment hire');
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

@@ -1,8 +1,8 @@
 /**
- * migrate95.js - Staff for bookings, deposits, gift cards and packages.
+ * migrate106.js - Staff for bookings, deposits, gift cards and packages.
  *
  * Beauty & Personal Care audit (note/2026-11-28-beauty-personal-care-audit),
- * builder A (no-code owner). Built on migrate94 (appointments) and the
+ * builder A (no-code owner). Built on migrate105 (appointments) and the
  * direct-order flow: the platform never holds money.
  *
  * Staff (F-003):
@@ -24,7 +24,7 @@
  *
  * Additive and idempotent. Rollback is dropping the new tables and columns.
  */
-module.exports = async function migrate95(pool) {
+module.exports = async function migrate106(pool) {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS appointment_staff (
       id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -125,5 +125,5 @@ module.exports = async function migrate95(pool) {
       END IF;
     END $$;
   `);
-  console.log('✅ migrate95: booking staff, deposits, gift cards and packages ready');
+  console.log('✅ migrate106: booking staff, deposits, gift cards and packages ready');
 };

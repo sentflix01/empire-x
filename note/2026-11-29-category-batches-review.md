@@ -399,7 +399,7 @@ script was re-run in after mode.
 | Parcel tracking | The public page showed the business phone even when the owner had hidden it, and showed hidden businesses | The phone follows the contact settings; name and phone are empty when the business is not visible | same |
 | Dates | Impossible dates (31 February) were accepted for farm order days, availability and site visits | Real dates only (422) | same |
 | Repeat orders | The order day was lost on repeat requests | Kept | same |
-| Parcel tracking | Two quick clicks could add two tracking numbers to one order | One per order (`migrate104`, 409 `ALREADY_TRACKED`) | same (parallel requests) |
+| Parcel tracking | Two quick clicks could add two tracking numbers to one order | One per order (`migrate115`, 409 `ALREADY_TRACKED`) | same (parallel requests) |
 | Set price | A huge price gave a server error | 422 with a message | same |
 | Rides | With `transport_details` off, rides could still overlap | One per time when off | — (flag path) |
 | Equipment hire | With `equipment_hire` off, visitors still saw machines and owners could not hide them | Hidden from visitors; owners can still hide or reorder | — (flag path) |
@@ -431,7 +431,7 @@ script was re-run in after mode.
 Every site had 0 page errors. The evidence files that `cart-shop-check.mjs` and `publish-check-run.mjs` rewrite were
 restored to the committed versions.
 
-**Checks:** backend `tsc`, 130 unit suites / 1,097 tests, 76 DB suites / 587 tests, `npm run docs:api`, `migrate104` run twice;
+**Checks:** backend `tsc`, 130 unit suites / 1,097 tests, 76 DB suites / 587 tests, `npm run docs:api`, `migrate115` run twice;
 frontend lint, `tsc`, 157 files / 2,523 tests, production build and `check:css`; `npm audit` 0 in both.
 
 **Not changed (decisions):**

@@ -19,7 +19,7 @@ menu basket, ready times, tables, catering; no shisha; alcohol plainly with 18+"
 |---|---|---|---|---|
 | F-001: one generic sample, no menu | A | Starter content per type (`frontend-next/lib/foodStarterContent.ts`): menus in groups with labels; shops sell products; caterers get a request form | `food_starter_content` | 1 distinct sample → 30. Ethiopian Restaurant: "Signature Plate, Family Combo" → "Special kitfo, Beef tibs, Beyaynetu, Shiro, Ethiopian coffee" |
 | F-002: one-dish request, priced by hand | A | Menu basket priced by the server from the published menu, with pickup or delivery areas; one order with lines (`backend/lib/menuOrders.ts`, `components/food/MenuOrderSheet.tsx`) | `menu_ordering` | "Request to order… the seller confirms the price" → 4 of 4 menu sites: 3 dishes in one order at menu prices (for example 1,220 ETB, 2 lines) |
-| F-003: "Shisha Lounge" | A | Type renamed "Lounge & Café" (`migrate96` moves existing businesses); claims test refuses shisha wording | none | Template mentioned shisha → no |
+| F-003: "Shisha Lounge" | A | Type renamed "Lounge & Café" (`migrate107` moves existing businesses); claims test refuses shisha wording | none | Template mentioned shisha → no |
 | F-004: no time, hours ignored | A | Ready times from the site's hours after the preparation time; closed times refused | `order_times` | No time → time offered and stored on 4 of 4 sites |
 | F-005: no table booking | A | Free bookings (`is_free`) with a party size; owner preset "Use table booking" | `appointment_booking` | Button jumped to contact → table for 4 booked: confirmed, 0 ETB |
 | F-006: no catering request | A | `catering` section and `POST /api/direct-orders/catering` (date, guests, details), priced by the owner | `catering_requests` | None → request stored: requested, 120 guests, date set |
@@ -82,7 +82,7 @@ Notes on the run:
 | Frontend production build, `check:css` | pass (466 source files) |
 | Backend `tsc`, unit tests | 126 suites, 1,038 tests pass |
 | Backend `test:db` (local Postgres) | 63 suites, 508 tests pass |
-| `migrate96` applied, edited before release, and re-run with `--rerun` | idempotent |
+| `migrate107` applied, edited before release, and re-run with `--rerun` | idempotent |
 
 ## Still open for the owner
 

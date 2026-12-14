@@ -2,7 +2,7 @@
 
 /**
  * Gift cards and packages against a real Postgres (Beauty & Personal Care
- * audit F-005; migrate95; flag gift_cards). The platform never holds money:
+ * audit F-005; migrate106; flag gift_cards). The platform never holds money:
  * the buyer pays the business; when the owner confirms, one code is issued
  * and emailed (only its hash is stored); the owner redeems at the visit and a
  * code can never be overdrawn, even by two uses at once.

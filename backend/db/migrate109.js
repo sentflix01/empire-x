@@ -1,5 +1,5 @@
 /**
- * migrate98.js — Hospitality & Tourism audit (note/2026-12-04-hospitality-tourism-audit,
+ * migrate109.js — Hospitality & Tourism audit (note/2026-12-04-hospitality-tourism-audit,
  * owner decisions 4 Dec 2026). Builder A.
  *
  * - room_types.kind: 'room' (a night) or 'vehicle' (a rental day). Car rental
@@ -14,7 +14,7 @@
  *
  * Additive and idempotent. Rollback: drop the two tables and the three columns.
  */
-module.exports = async function migrate98(pool) {
+module.exports = async function migrate109(pool) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -68,7 +68,7 @@ module.exports = async function migrate98(pool) {
         END IF;
       END $$`);
     await client.query('COMMIT');
-    console.log('✅ migrate98: room kinds, tours and departures, fixed start times');
+    console.log('✅ migrate109: room kinds, tours and departures, fixed start times');
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

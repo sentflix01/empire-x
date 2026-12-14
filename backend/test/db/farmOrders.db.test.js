@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Agriculture & Farming audit (note/2026-12-10-agriculture-farming-audit, migrate103), real Postgres:
+ * Agriculture & Farming audit (note/2026-12-10-agriculture-farming-audit, migrate114), real Postgres:
  * - F-002 an item sold by the kg takes 2.5 kg and stores the amount and unit;
  * - F-003 a minimum order is applied; F-004 sold out and pre-orders;
  * - F-005 every day for two weeks: the owner prices one delivery, the total counts all;

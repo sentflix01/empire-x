@@ -361,16 +361,16 @@ app.use('/api/internal',     require('./routes/internalJobs'));
 app.use('/api/notifications',require('./routes/notifications'));
 app.use('/api/businesses/:businessId/reviews', require('./routes/businessReviews'));
 app.use('/api/businesses/:businessId/rooms', require('./routes/businessRooms'));
-// Tours with departure dates and seats (Hospitality & Tourism audit F-002, migrate98).
+// Tours with departure dates and seats (Hospitality & Tourism audit F-002, migrate109).
 app.use('/api/businesses/:businessId/tours', require('./routes/businessTours'));
 app.use('/api/businesses/:businessId/classes', require('./routes/businessClasses'));
-// Parcel tracking by reference number (Transport & Logistics audit F-003, migrate101).
+// Parcel tracking by reference number (Transport & Logistics audit F-003, migrate112).
 app.use('/api/businesses/:businessId/deliveries', require('./routes/businessDeliveries'));
 app.use('/api/businesses/:businessId/delivery', require('./routes/businessDelivery'));
 app.use('/api/businesses/:businessId', require('./routes/businessAppointments'));
-// Gift cards and packages (Beauty & Personal Care audit F-005, migrate95).
+// Gift cards and packages (Beauty & Personal Care audit F-005, migrate106).
 app.use('/api/businesses/:businessId', require('./routes/giftCards'));
-// Before you publish: topics and acknowledgements (29 Nov 2026, migrate97).
+// Before you publish: topics and acknowledgements (29 Nov 2026, migrate108).
 app.use('/api/businesses/:businessId', require('./routes/publishAcknowledgements'));
 app.use('/api/rooms',        require('./routes/rooms'));
 app.use('/api/track',        require('./routes/tracking'));

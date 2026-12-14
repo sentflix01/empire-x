@@ -1,5 +1,5 @@
 /**
- * migrate94.js - Appointment booking: bookable services, weekly hours, closed times.
+ * migrate105.js - Appointment booking: bookable services, weekly hours, closed times.
  *
  * Health & Medical audit (note/2026-11-28-health-medical-audit, F-003): a
  * clinic, therapist, gym, lab or vet lists services with a duration and sets
@@ -17,7 +17,7 @@
  *
  * Additive and idempotent. Rollback is dropping the new tables and columns.
  */
-module.exports = async function migrate94(pool) {
+module.exports = async function migrate105(pool) {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS appointment_services (
       id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -78,5 +78,5 @@ module.exports = async function migrate94(pool) {
       END IF;
     END $$;
   `);
-  console.log('✅ migrate94: appointment services, hours, closed times and booking columns ready');
+  console.log('✅ migrate105: appointment services, hours, closed times and booking columns ready');
 };

@@ -42,7 +42,7 @@ describe('order inventory reservations', () => {
     await changeReservationStateInTransaction(client, ['order-1'], 'released');
     await changeReservationStateInTransaction(client, ['order-1'], 'committed');
 
-    // Each change also moves option (variant) holds in one statement (migrate93).
+    // Each change also moves option (variant) holds in one statement (migrate104).
     expect(query).toHaveBeenCalledTimes(5);
     expect(query.mock.calls[1][0]).toContain('stock+$2');
     expect(query.mock.calls[1][1]).toEqual(['product-1', 2]);

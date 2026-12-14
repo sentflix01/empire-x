@@ -2,7 +2,7 @@
 
 /**
  * Appointment booking against a real Postgres (Health & Medical audit F-003,
- * F-006; migrate94): services and hours, free slots, guest booking, no double
+ * F-006; migrate105): services and hours, free slots, guest booking, no double
  * booking under concurrency, parallel bookings and group capacity, closed
  * times, cancel by private link, attended and no-show, and reminders sent once.
  */

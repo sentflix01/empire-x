@@ -77,7 +77,7 @@ Notes on the evidence:
 ## Gates (10 Dec 2026)
 
 - Frontend: lint, `tsc --noEmit`, Vitest 153 files / 2,381 tests, production build, `check:css`.
-- Backend: `tsc --noEmit`, Jest 128 suites / 1,067 tests, DB tests 71 suites / 564 tests (with `transportBookings`, `transportRentals` and `parcelTracking`), `npm run docs:api`; migrate101 ran again
+- Backend: `tsc --noEmit`, Jest 128 suites / 1,067 tests, DB tests 71 suites / 564 tests (with `transportBookings`, `transportRentals` and `parcelTracking`), `npm run docs:api`; migrate112 ran again
   without change.
 - Findings: `scripts/validate-findings.mjs`, 11 valid.
 

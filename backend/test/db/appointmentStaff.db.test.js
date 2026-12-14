@@ -2,7 +2,7 @@
 
 /**
  * Choosing a person when booking, against a real Postgres (Beauty & Personal
- * Care audit F-003; migrate95; flag appointment_staff). Owner sets up staff
+ * Care audit F-003; migrate106; flag appointment_staff). Owner sets up staff
  * with their services and own hours; visitors see free times for one person
  * or anyone; "anyone" spreads bookings; two guests can never take the same
  * person at the same time; a person who does not do the service is refused;
