@@ -32,8 +32,16 @@ jest.mock('../socket', () => ({
 }));
 jest.mock('../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../lib/redis', () => ({ getRedis: () => null }));
-// Product options are behind product_variants (audit 2026-11-27); on here.
-jest.mock('../lib/featureFlags', () => ({ isEnabled: jest.fn().mockResolvedValue(true) }));
+// Product options are behind product_variants (audit 2026-11-27); on here. Webhooks and API keys keep the
+// real business_integrations check, which the FF_BUSINESS_INTEGRATIONS tests below switch off.
+jest.mock('../lib/featureFlags', () => {
+  const actual = jest.requireActual('../lib/featureFlags') as typeof import('../lib/featureFlags');
+  return {
+    ...actual,
+    isEnabled: jest.fn((name: Parameters<typeof actual.isEnabled>[0], userId?: string | null) =>
+      name === 'business_integrations' ? actual.isEnabled(name, userId ?? null) : Promise.resolve(true)),
+  };
+});
 
 const mockPool = pool as unknown as { query: jest.Mock };
 const app = express();
