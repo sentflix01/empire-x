@@ -217,7 +217,8 @@ try {
   await step('s-profile', () => cap.page(liya), async (page, S) => {
     await page.goto(`${WEB}/profile`, { waitUntil: 'networkidle' });
     await cap.snap(page, S, 'a', { wait: 1500 });
-    await page.goto(`${WEB}/profile/edit`, { waitUntil: 'networkidle' });
+    await cap.tap(page, S, 'edit', visible(page.locator('[data-page-guide="profile-edit-btn"]')), { scroll: false });
+    await page.waitForURL(/\/profile\/edit/, { timeout: 30000 });
     await cap.snap(page, S, 'b', { wait: 1500 });
     const files = page.locator('input[type=file]');
     const coverBtn = visible(page.getByRole('button', { name: /Edit cover/ }).or(page.getByText('Edit cover')));
@@ -225,6 +226,7 @@ try {
     await files.nth(0).setInputFiles(IMG_FILE('sunset'));
     await page.getByText(/Uploading/).waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
     await cap.snap(page, S, 'c', { wait: 1500 });
+    await cap.mark(page, S, 'avatar', visible(page.locator('[data-page-guide="profile-edit-avatar"]')), { scroll: false });
     await files.nth(1).setInputFiles(IMG_FILE('flowers'));
     await page.getByText(/Uploading/).waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
     await cap.snap(page, S, 'd', { wait: 1500 });
@@ -258,10 +260,15 @@ try {
 
   // 5 · Her business: the New Business form, then Create.
   await step('s-biz', () => cap.page(liya), async (page, S) => {
-    await page.goto(`${WEB}/business/create`, { waitUntil: 'networkidle' });
+    // From her profile: the Add Business tile.
+    await page.goto(`${WEB}/profile`, { waitUntil: 'networkidle' });
+    await cap.snap(page, S, 'a0', { wait: 1500 });
+    await cap.tap(page, S, 'add', visible(page.locator('a[href="/business/create"]')), { scroll: false });
+    await page.waitForURL(/\/business\/create/, { timeout: 30000 });
     await cap.snap(page, S, 'a', { wait: 1500 });
     const files = page.locator('input[type=file]');
     await cap.mark(page, S, 'logo', visible(page.getByText('Upload logo')), { scroll: false });
+    await cap.mark(page, S, 'cover', visible(page.getByText('Upload cover')), { scroll: false });
     await files.nth(0).setInputFiles(IMG_FILE('toys'));
     await page.getByText(/Uploading/).waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
     await files.nth(1).setInputFiles(IMG_FILE('art'));
@@ -343,7 +350,7 @@ try {
     const add = visible(page.getByRole('button', { name: /^Add Video/ }));
     await cap.tap(page, S, 'add', add);
     await cap.snap(page, S, 'f', { wait: 900 });
-    await visible(page.getByRole('tab', { name: 'Edit' })).click();
+    await cap.tap(page, S, 'edittab', visible(page.getByRole('tab', { name: 'Edit' })), { scroll: false });
     await page.waitForTimeout(800);
     const link = visible(page.getByPlaceholder('https://youtu.be/…'));
     const into = (loc, off) => loc.evaluate((el, off) => {
@@ -436,8 +443,11 @@ try {
     await sorts.getByRole('button', { name: 'Near you', pressed: true }).waitFor({ timeout: 20000 }).catch(() => {});
     await settle(page, 2500);
     await cap.snap(page, S, 'c0', { wait: 800 });
+    // Scroll down to the two buttons, then tap Newest where it is on screen.
+    await sorts.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 160));
+    await cap.snap(page, S, 'c1', { wait: 1200 });
     const newest = visible(sorts.getByRole('button', { name: 'Newest' }));
-    await cap.tap(page, S, 'newest', newest);
+    await cap.tap(page, S, 'newest', newest, { scroll: false });
     await settle(page, 2500);
     const mine = visible(page.getByRole('heading', { name: 'Liya Toy Shop' }).or(page.getByText('Liya Toy Shop', { exact: true })));
     await mine.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 330));

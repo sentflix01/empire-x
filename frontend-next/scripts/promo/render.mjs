@@ -54,6 +54,13 @@ const SCENES = {
     version: 'v2', css: [360, 640], scale: 2, fps: 30, poster: 5.0, captions: true,
     renditions: [{ w: 720, h: 1280, budget: 3000 * KB }, { w: 480, h: 854, budget: 1600 * KB }],
   },
+  // Audience videos (14 Dec 2026), real app screens; budgets keep the guide's
+  // bytes per second (about 27 KB/s at 720 px, 14.5 KB/s at 480 px).
+  // 1 · Get started (anyone): join, feeds, profile, business, a website with a video.
+  start: {
+    version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 140.0, captions: true,
+    renditions: [{ w: 720, h: 1280, budget: 5400 * KB }, { w: 480, h: 854, budget: 2900 * KB }],
+  },
   landing: {
     version: 'v4', css: [360, 640], scale: 2, fps: 30, poster: 18.6,
     renditions: [{ w: 720, h: 1280, budget: 2000 * KB }, { w: 480, h: 854, budget: 1100 * KB }],

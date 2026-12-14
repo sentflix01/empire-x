@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  Audience video 1, "Get started" (14 Dec 2026), about 3 min, 9:16
+  (360 x 640 units, rendered at 2x = 720 x 1280). A new person joins,
+  scrolls the feeds, sets up a profile and a business, and her YouTube
+  video plays on her website and in the Business feed.
+  Real app screens only (startShots.js; stills from
+  scripts/promo/real/capture-start.mjs). A few big words per scene (copy.js).
+  Rendered by scripts/promo/render.mjs (?lang=en).
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<script src="../copy.js"></script>
+<script src="common.js"></script>
+<script src="engine.js"></script>
+<script src="../real/shots/taps.js"></script>
+<script src="real.js"></script>
+<script src="startShots.js"></script>
+</head>
+<body>
+<svg id="svg" width="360" height="640" viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const S = window.START_SHOTS;
+window.ENGINE.run([S.join(), S.code(), S.foryou(), S.bizfeed(), S.like(), S.follow(), S.profile(), S.business(), S.site(), S.publish(), S.live(), S.inFeed(), S.finale()],
+  { titleCards: true, captions: 'full', cap: { size: 21, line: 26 } });
+</script>
+</body>
+</html>
