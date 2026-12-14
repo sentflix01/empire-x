@@ -99,5 +99,9 @@ C = '\n'.join(f'  {js(k)}: {{ name: {js(n)}, username: {js(u)} }},' for k, (n, u
 cm = re.search(r'= \{\n(.*?)\n\};', cred, re.S)
 open(CRED, 'w').write(cred[:cm.start(1)] + C + cred[cm.end(1):])
 if os.environ.get('S'):
-    json.dump(pings, open(f"{os.environ['S']}/pings.json", 'w'), indent=0)
+    # Merge with the queue already there, so an earlier batch's photos are not dropped before ping.py runs.
+    pf = f"{os.environ['S']}/pings.json"
+    queued = json.load(open(pf)) if os.path.exists(pf) else {}
+    queued.update(pings)
+    json.dump(queued, open(pf, 'w'), indent=0)
 print(f'{added} item photos added; {len(photos)} photos in the library')

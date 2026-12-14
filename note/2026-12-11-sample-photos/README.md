@@ -42,6 +42,7 @@ blades" and Teff Farming "Teff by the kg" (searches returned none, or only spice
 ## Totals
 
 - 300 of 300 types have a top-of-page photo; 1,912 different photos; 2,247 photo places filled across types.
+  After the item batches below (14 Dec 2026): 2,005 different photos.
 - Tests: `frontend-next/test/business/samplePhotoLibrary.test.ts` (marked, credited, from images.unsplash.com,
   each item photo matches a real item, samples cannot be published, no hidden About or gallery photo) and
   `frontend-next/test/showroom/samplePhotos.test.tsx`.
@@ -80,6 +81,15 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Waste collection bags, Dermatology, Travel Insurance, the Supermarket's cooking oil and milk). Rejected after
   viewing: every camera, car battery, flour bag and call-centre headset photo (readable brands), the wooden-cross
   and krar searches (wrong object), and several dishes that were not Ethiopian.
+- Batch 2 (49 searches): 32 item photos for 30 types, 28 of them new photos (for example korarima, mangoes,
+  kibe butter, a family tukul in the highlands, an endemic-bird trip, the Bike Tour's city ride, electrical
+  installation, business cards, chef knives, takeaway boxes, contact lenses and a dental filling). Rejected after
+  viewing: injera (the search returned injection pens), teff, Axum, Simien, Lake Tana (a soft-drink logo),
+  tukul (Himalayan huts), minced meat, cement bags, facial steamers (no results), henna powder, a minibus (maker
+  logo), a taekwondo class (shop signs; it was tai chi), the electronic keyboard (model name), children's
+  faces for "Kids haircut" (the photo used shows the back of the head), and five picks already used in their type.
+- Totals after batch 2: 114 items, 88 types, 2,005 different photos in the library. `add_items.py` now adds to
+  the ping queue instead of replacing it.
 
 ## Found in the local-stack check
 
