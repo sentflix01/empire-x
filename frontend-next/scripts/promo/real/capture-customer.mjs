@@ -467,7 +467,9 @@ try {
       await settle(page, 2200);
       await cap.snap(page, S, k);
       if (k === 'e') {
-        const alerts = visible(page.getByRole('tab', { name: /Alerts/ }));
+        const alerts = visible(page.getByRole('button', { name: /^Alerts/ }));
+        await alerts.evaluate((el) => el.scrollIntoView({ inline: 'center', block: 'nearest' }));
+        await cap.snap(page, S, 'e2', { wait: 400 });
         await cap.tap(page, S, 'alerts', alerts, { scroll: false });
         await settle(page, 1500);
         await cap.snap(page, S, 'f');
