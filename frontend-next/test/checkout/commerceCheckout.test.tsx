@@ -8,6 +8,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 
 const client = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('@/lib/api/client', () => ({ default: client }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -98,7 +99,7 @@ describe('Buy view: options, delivery, coupon and full price', () => {
     await screen.findByText('Order placed');
     expect(client.post).toHaveBeenCalledWith('/api/direct-orders', expect.objectContaining({
       product_id: P, variant_id: 'v-m', delivery_method: 'delivery', delivery_zone_id: 'z1', delivery_address: 'Bole, near Edna Mall',
-    }));
+    }), { headers: { 'Idempotency-Key': expect.stringMatching(/^[A-Za-z0-9._:-]{32,128}$/) } });
   });
 
   it('checks out a whole cart from one shop as one order', async () => {
@@ -120,6 +121,6 @@ describe('Buy view: options, delivery, coupon and full price', () => {
     await screen.findByText('Order placed');
     expect(client.post).toHaveBeenCalledWith('/api/direct-orders/cart', expect.objectContaining({
       items: [{ product_id: P, quantity: 2, variant_id: undefined }, { product_id: '1b0f9a52-5c1f-4d1b-9a43-2f3c8e1d7a10', quantity: 1, variant_id: undefined }],
-    }));
+    }), { headers: { 'Idempotency-Key': expect.stringMatching(/^[A-Za-z0-9._:-]{32,128}$/) } });
   });
 });

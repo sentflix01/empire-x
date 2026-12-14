@@ -7,6 +7,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 
 const client = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('@/lib/api/client', () => ({ default: client, apiFetch: vi.fn() }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ token: 'tok' }) }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => <a href={href} {...p}>{children}</a> }));

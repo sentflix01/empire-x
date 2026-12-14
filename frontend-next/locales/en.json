@@ -1527,7 +1527,18 @@
     "bookService": "Book",
     "people": "Number of people",
     "peopleCount": "{{count}} people",
-    "free": "free"
+    "free": "free",
+    "everyWeek": "Same time every week for {{count}} weeks",
+    "meetHow": "How would you like to meet?",
+    "noteHintTransport": "For practical things, like a landmark near you or a child seat.",
+    "once": "One time",
+    "payDriver": "You pay the driver.",
+    "perWeek": " each week",
+    "seriesBooked": "Booked for {{count}} weeks at the same time. We emailed you a link for each week.",
+    "signedIn": "We email you a private link to your booking. It also shows in your Orders.",
+    "weeklyFor": "every week for {{count}} weeks",
+    "weeks": "How often",
+    "weeksHint": "Every week must be free at this time. Each week gets its own booking link, so you can cancel one without the others."
   },
   "gifts": {
     "title": "Gift cards",
@@ -1542,7 +1553,8 @@
     "how": "No account needed. You pay the business directly; the code is emailed to you once they confirm.",
     "for": "For (optional)",
     "order": "Order and pay the business",
-    "error": "Could not place the order. Please try again."
+    "error": "Could not place the order. Please try again.",
+    "howSignedIn": "You pay the business directly; the code is emailed to you once they confirm. The order also shows in your Orders."
   },
   "languagePicker": {
     "title": "Language",
@@ -2177,7 +2189,7 @@
     "seller": "Seller",
     "soldBy": "Sold by {{seller}}",
     "howToPay": "How to pay",
-    "payDirectly": "Pay the seller directly",
+    "payDirectly": "Pay the business directly",
     "loadingPayment": "Loading payment details…",
     "neverHolds": "NodBusiness never receives your money. You pay {{seller}} and they confirm it.",
     "ownNoPayment": "Buyers can't order this yet because your business has no payment method.",
