@@ -1021,6 +1021,13 @@ businesses that sell them: `{ businesses, geo_products, products_matched, total_
 `radius_km` must be greater than 0 and at most 100 (`400` otherwise); it is
 rounded to a 0.5 km step and raised to at least 1 km.
 
+A product's place is its own coordinates or, when it has none (the product
+forms do not ask for them), its business's map pin (the product's
+`business_id`, or its showroom's business). This also applies to the product
+pins of `/api/maps/nearby`. Product pins are always rounded to about 1 km
+(Location grid below), so they reveal no more than the business's own pin.
+Fixed 14 Dec 2026: before, no product of a real shop was ever found on the map.
+
 ### Location grid (trilateration protection)
 
 Every distance used for a radius filter or a nearest-first order of **people,

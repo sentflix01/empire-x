@@ -2,10 +2,10 @@
 /**
  * "Watch how it works": a button that opens a full promo video in a
  * phone-shaped player with the browser's own controls. `video` picks which:
- * "guide" (PROMO.guide, about 170 s: the whole app) or "builder"
- * (PROMO.builder, about 110 s: how anyone builds and keeps changing their
- * website from pieces, with no code) or "story" (PROMO.story: Selam Café's
- * story). All three show the real app with English titles and subtitles
+ * "guide" (PROMO.guide, about 3 min: getting started, for anyone),
+ * "builder" (PROMO.builder, about 4 min: for business owners) or "story"
+ * (PROMO.story, about 4 min: for customers); audience videos, 14 Dec 2026.
+ * All three show the real app with English titles and subtitles
  * (decision "Promo videos show the real app in the animated style").
  * Nothing is downloaded until the button is pressed (decision
  * "Promo videos load when visible"). The player is a modal dialog: focus
@@ -40,20 +40,20 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
   guide: {
     clip: PROMO.guide,
     label: ['promo.watch', 'Watch how it works'],
-    title: ['promo.guideTitle', 'How Nodbusiness works'],
-    description: ['promo.guideDescription', 'The real Nodbusiness app, with subtitles, in eight steps: post a photo on your Personal feed, where friends like, comment and chat; scroll the feeds, open a photo full screen and peek at a friend\'s business without leaving the page; search for a hotel near you, nearest first, open its own website, see the rooms and prices, and send a booking request; start a website from a ready-made template or from scratch; add a photo, your name, a link, your opening days and your products; pick a colour and see it on computer, tablet and phone; publish it to the Business feed, with its QR code; customers send an order request and pay you directly, and you confirm. One account holds your personal life and your business.'],
+    title: ['promo.guideTitle', 'Get started on Nodbusiness'],
+    description: ['promo.guideDescription', 'The real Nodbusiness app, with subtitles: a new person signs up with an email and a 6-digit code, scrolls the For You feed past many people\'s posts and the Business feed past many shops, likes and comments, visits a shop\'s website and follows it, sets up a personal profile with a photo and a YouTube link, adds a business with a logo, a cover and a map pin, builds its website with a Video section, publishes it, and the video plays on the website and in the Business feed.'],
   },
   builder: {
     clip: PROMO.builder,
-    label: ['promo.watchBuilder', 'Build, edit & sell your way'],
-    title: ['promo.builderTitle', 'Build, edit & sell your way, no code'],
-    description: ['promo.builderDescription', 'The real Nodbusiness app, with subtitles, in seven steps. Many website makers build a site quickly, but changing it later needs code. On Nodbusiness a website is made of pieces: choose what you are building, such as a hotel; start from a ready template or from scratch; add pieces such as the top of the page, rooms, photos and prices; add a photo and type your name while the preview updates, and add rooms with a photo and a price; change a price, move a piece up, delete one or add a new one at any time; pick a colour and see it on computer, tablet and phone; publish, and guests book from your website; later change a photo and tap Update. A city office, a company, a child and a grandmother build their own sites the same way.'],
+    label: ['promo.watchBuilder', 'For business owners'],
+    title: ['promo.builderTitle', 'For business owners: build, change and sell, no code'],
+    description: ['promo.builderDescription', 'The real Nodbusiness app, with subtitles, for business owners: a template is a ready stack of parts; build a website from scratch part by part (things you sell with prices, opening hours, how to pay, a map, a video), pick a colour, see it on phone, tablet and computer, and publish; on the live site, change a price, add Today\'s offer, move it up, delete the map and tap Update, with no code; add a second business, a café with a menu website, switch between your businesses, and sell: an order comes in, you set the price and confirm the payment the customer made straight to you.'],
   },
   story: {
     clip: PROMO.story,
-    label: ['promo.watchStory', 'See it in action: Selam Café'],
-    title: ['promo.storyTitle', 'Selam Café on Nodbusiness'],
-    description: ['promo.storyDescription', 'A short video of the real Nodbusiness app, with subtitles: Selam, a café owner, updates her website and posts today\'s offer with a photo; Abel sees it on his home feed, reacts with one tap, orders two macchiatos and pays the café directly; Selam sees the new order right away.'],
+    label: ['promo.watchStory', 'For customers'],
+    title: ['promo.storyTitle', 'For customers: everything near you'],
+    description: ['promo.storyDescription', 'The real Nodbusiness app, with subtitles, for customers: react, comment, save and share in the For You feed; scroll the Business feed and visit a shop; find milk on the Nearby map at two shops with two prices; search sorted cheapest first and nearest first; read a supermarket\'s reviews, fill a cart, order, pay the shop directly, tap I\'ve paid, follow the delivery and give five stars; request a hotel room; compare two restaurants\' prices and order; book a salon appointment for a free time; and set a price-drop alert, see what you saved, Explore and invite friends.'],
   },
 };
 
@@ -74,7 +74,8 @@ function prefersReducedMotion(): boolean {
 }
 
 export default function PromoGuide({ variant = 'pill', video = 'guide', meta, className, onDark = false }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const amharic = (i18n.language ?? '').startsWith('am');
   const [clip, setClip] = useState<PromoRendition | null>(null);
   const v = VIDEOS[video];
   const label = t(...v.label);
@@ -141,12 +142,16 @@ export default function PromoGuide({ variant = 'pill', video = 'guide', meta, cl
                 poster={clip.poster}
                 width={clip.width}
                 height={clip.height}
-                className="block aspect-[9/16] w-full rounded-[1.75rem] bg-white"
+                className="block aspect-[9/16] w-full rounded-[1.75rem] bg-white [&::cue]:bg-black/80 [&::cue]:text-[17px] [&::cue]:font-semibold [&::cue]:text-white"
                 data-testid="promo-guide-video"
               >
                 <source src={clip.mp4} type="video/mp4" />
                 {/* Subtitles are drawn into the video; this track is the same text for caption tools (CC). */}
                 {v.clip.captions && <track kind="subtitles" src={v.clip.captions} srcLang="en" label="English" />}
+                {/* Amharic subtitles, placed at the top (cue settings) so they never cover the English words drawn at the bottom; on by default when the app is in Amharic. */}
+                {v.clip.captionsAm && (
+                  <track kind="subtitles" src={v.clip.captionsAm} srcLang="am" label="አማርኛ" default={amharic} />
+                )}
               </video>
             )}
           </div>

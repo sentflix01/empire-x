@@ -20,6 +20,19 @@ const snappedLat = snappedCoordinateSql('latitude');
 const snappedLon = snappedCoordinateSql('longitude');
 
 /**
+ * Products with a place: a product's own coordinates, or else its business's
+ * (products are created without coordinates, so without this the Nearby map
+ * found no product of any real shop). Product pins are always rounded to
+ * about 1 km (protectRows: no `address_public`), so this shows no more than
+ * the business's own pin does.
+ */
+const PRODUCTS_WITH_PLACE = `(SELECT p.id, p.seller_id, p.title, p.description, p.price, p.currency, p.images, p.category,
+    p.status, p.business_id, p.showroom_id,
+    COALESCE(p.latitude, pb.latitude) AS latitude, COALESCE(p.longitude, pb.longitude) AS longitude
+  FROM products p
+  LEFT JOIN businesses pb ON pb.id = COALESCE(p.business_id, (SELECT ps.business_id FROM showrooms ps WHERE ps.id = p.showroom_id))) products`;
+
+/**
  * What leaves the server: the distance rounded to 0.5 km and, unless the
  * exact pin may be shown (`address_public`), coordinates rounded to about 1 km.
  */
@@ -82,7 +95,7 @@ router.get('/nearby/product-search', optionalAuth, async (req: Request, res: Res
   try {
     const { rows: productRows } = await pool.query(
       `SELECT id,seller_id,title,description,price,currency,images,category,latitude,longitude
-       FROM products
+       FROM ${PRODUCTS_WITH_PLACE}
        WHERE status='active'
          AND latitude IS NOT NULL AND longitude IS NOT NULL
          AND (title ILIKE $1 OR COALESCE(description,'') ILIKE $1 OR COALESCE(category,'') ILIKE $1)
@@ -148,7 +161,7 @@ router.get('/nearby', optionalAuth, async (req: Request, res: Response) => {
   try {
     if (type === 'all' || type === 'products') {
       const { rows } = await pool.query(
-        `SELECT id,seller_id,title,price,currency,images,category,latitude,longitude FROM products WHERE status='active' AND latitude IS NOT NULL AND longitude IS NOT NULL ${realProductFilter} ORDER BY ABS(${snappedLat} - $2::float) + ABS(${snappedLon} - $3::float), id LIMIT $1`,
+        `SELECT id,seller_id,title,price,currency,images,category,latitude,longitude FROM ${PRODUCTS_WITH_PLACE} WHERE status='active' AND latitude IS NOT NULL AND longitude IS NOT NULL ${realProductFilter} ORDER BY ABS(${snappedLat} - $2::float) + ABS(${snappedLon} - $3::float), id LIMIT $1`,
         [lim * 3, cell.lat, cell.lon],
       );
       results.products = protectRows(attachDistances(rows, viewer).filter((r) => r.distance_km <= radiusKm).slice(0, lim));

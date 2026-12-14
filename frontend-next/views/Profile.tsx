@@ -270,8 +270,9 @@ function Profile() {
                 </div>
               </div>
 
-              {/* Personal / Business toggle — between avatar and edit buttons */}
-              <div className="flex items-center gap-2 mb-2">
+              {/* Personal / Business toggle — between avatar and edit buttons. It wraps on
+                  narrow phones: at 360 px the Message button ran off the screen (14 Dec 2026). */}
+              <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 mb-2">
                 {hasBusinessView && (
                   <div data-page-guide="profile-view-toggle" className="flex items-center bg-secondary/60 rounded-full p-0.5 ring-1 ring-border/40 gap-0">
                     <button

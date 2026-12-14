@@ -9572,7 +9572,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/maps.ts:49"
+        "x-source": "backend/routes/maps.ts:62"
       }
     },
     "/api/maps/nearby": {
@@ -9597,7 +9597,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/maps.ts:133"
+        "x-source": "backend/routes/maps.ts:146"
       }
     },
     "/api/messages/conversations": {

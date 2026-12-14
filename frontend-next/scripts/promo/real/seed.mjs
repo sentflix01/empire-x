@@ -34,7 +34,7 @@ export async function seed() {
   const q = (sql, args) => pool.query(sql, args);
   const tag = crypto.randomBytes(3).toString('hex');
   // A run that was stopped half-way may have left its demo people behind: remove them first.
-  await q(`DELETE FROM users WHERE email ~ '^(hanna|dawit|meron|sara|abebe|kebede|sunrise|bluenile|garden|tana)\\.[0-9a-f]{6}@example\\.com$'`);
+  await q(`DELETE FROM users WHERE email ~ '^(hanna|dawit|meron|sara|abebe|kebede|sunrise|bluenile|garden|tana|selam|yonas|ruth|samuel|tigist|bethel|freshm|sunshm|habesha|mamas|lily|greenph|fixit|liya)\\.[0-9a-f]{6}@example\\.com$'`);
   const pw = `Promo-${crypto.randomBytes(8).toString('hex')}`;
   const hash = await bcrypt.hash(pw, 10);
   const users = [];
@@ -168,8 +168,134 @@ export async function seed() {
   await product(abebe, store, 'Honey', 300, 'honey', 'food');
   await product(abebe, store, 'Berbere spice', 120, 'spices', 'food');
 
+  // ── Audience videos (14 Dec): a busy feed, shops to compare, trust ─────────
+  // At least 8 people post (the For You scroll) and at least 8 businesses have
+  // a published site (the Business feed scroll). Reviews are real rows, and a
+  // business's stars are computed from them, so the numbers on screen match.
+  const people = [
+    [await mk('selam', 'Selam Girma'), 'Our wedding day! Thank you all 💍', 'wedding'],
+    [await mk('yonas', 'Yonas Tesfaye'), 'What a match last night ⚽', 'football'],
+    [await mk('ruth', 'Ruth Assefa'), 'My sunflowers finally opened 🌻', 'garden'],
+    [await mk('samuel', 'Samuel Bekele'), 'Three books for the holidays 📚', 'books'],
+    [await mk('tigist', 'Tigist Haile'), 'Krar practice with the band 🎶', 'music'],
+    [await mk('bethel', 'Bethel Mekonnen'), 'Painting class: my first try 🎨', 'art'],
+  ];
+  for (const [i, [u, text, img]] of people.entries()) {
+    const id = await post(u, text, img, 20 + i * 35);
+    for (const [v, r] of [[meron, '❤️'], [dawit, '👏'], [hanna, '🔥']].slice(0, 1 + (i % 3))) await like(v, id, r);
+    if (i % 2 === 0) await comment(people[(i + 1) % people.length][0], id, ['Congratulations! 🎉', 'So nice!', 'Beautiful 😍'][i % 3]);
+    for (const f of [kebede, hanna, dawit, meron]) await friends(f, u);
+  }
+  await post(meron, 'Morning walk on Entoto ⛰️', 'mountain', 300);
+  await post(hanna, 'Meet Buchi, our new puppy 🐶', 'puppy', 330);
+  await friends(kebede, dawit); await friends(kebede, meron); await friends(kebede, hanna);
+
+  const reviewers = [hanna, dawit, meron, ...people.map(([u]) => u)];
+  const reviews = async (bizId, list) => {
+    for (const [i, [rating, text]] of list.entries()) {
+      await q('INSERT INTO business_reviews (business_id,reviewer_id,rating,comment,created_at) VALUES ($1,$2,$3,$4,NOW()-make_interval(days => $5))', [bizId, reviewers[i % reviewers.length].id, rating, text, 2 + i * 3]);
+    }
+    await q(`UPDATE businesses SET average_rating=(SELECT ROUND(AVG(rating)::numeric,1) FROM business_reviews WHERE business_id=$1), review_count=(SELECT COUNT(*) FROM business_reviews WHERE business_id=$1) WHERE id=$1`, [bizId]);
+  };
+  const WEEK = (from, to, closedSunday = true) => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => ({ day, open: !(closedSunday && day === 'Sunday'), from, to }));
+
+  // Two supermarkets with the same goods at different prices (Search and compare).
+  const MARKETS = [
+    ['freshm', 'Bole Fresh Market', 0.7, 1.0, 'market2', '#047857', { milk: 70, rice: 380, eggs: 120, oil: 450, sugar: 95, banana: 60, tomato: 45, onion: 40, pasta: 85, soap: 55, coffeebeans: 520, apple: 180 },
+      [[5, 'Fresh vegetables and fair prices.'], [5, 'Delivery was fast!'], [4, 'Good choice of everything.'], [5, 'My weekly shop, always.'], [4, 'Friendly staff.']]],
+    ['sunshm', 'Sunshine Mini Market', 1.9, 3.6, 'minimarket', '#c2410c', { milk: 85, rice: 420, eggs: 135, oil: 480, sugar: 90, banana: 70, tomato: 50, onion: 45, pasta: 95, soap: 60, coffeebeans: 560, apple: 200 },
+      [[4, 'Open late, very handy.'], [3, 'A bit expensive.'], [4, 'Clean shop.'], [4, 'Good eggs.']]],
+  ];
+  const GOODS = { milk: ['Milk 1 L', 'Dairy'], rice: ['Rice 5 kg', 'Grains'], eggs: ['Eggs (12)', 'Dairy'], oil: ['Cooking oil 3 L', 'Pantry'], sugar: ['Sugar 1 kg', 'Pantry'], banana: ['Bananas 1 kg', 'Fruit & veg'], tomato: ['Tomatoes 1 kg', 'Fruit & veg'], onion: ['Onions 1 kg', 'Fruit & veg'], pasta: ['Pasta 500 g', 'Pantry'], soap: ['Hand soap', 'Household'], coffeebeans: ['Coffee beans 1 kg', 'Pantry'], apple: ['Apples 1 kg', 'Fruit & veg'] };
+  const markets = [];
+  for (const [key, name, km, bearing, cover, color, prices, list] of MARKETS) {
+    const owner = await mk(key, name);
+    const id = await business(owner, name, 'retail', 'Your neighbourhood supermarket: fresh food and household goods.', color, km, bearing, 0, 0);
+    await q('UPDATE businesses SET business_type=$2 WHERE id=$1', [id, 'Supermarket']);
+    const ids = {};
+    for (const [g, price] of Object.entries(prices)) {
+      ids[g] = (await q(`INSERT INTO products (seller_id,business_id,title,price,currency,stock,status,category,images)
+        VALUES ($1,$2,$3,$4,'ETB',40,'active',$5,$6) RETURNING id`, [owner.id, id, GOODS[g][0], price, GOODS[g][1], JSON.stringify([IMG(g)])])).rows[0].id;
+    }
+    const st = await site(owner, id, name, 'Fresh food and household goods, delivered in Bole.', 'Retail', color, [
+      { type: 'hero', title: name, subtitle: 'Fresh food and household goods', cta: 'Shop now', heroBg: color, heroBg2: '#0f172a' },
+      { type: 'inventory_catalog', catalogTitle: 'Our shelves', showStock: true },
+      { type: 'hours', hoursTitle: 'Opening hours', openingHours: WEEK('07:00', '22:00', false) },
+      { type: 'payment_info', payTitle: 'How to pay', payNote: 'Pay with telebirr, then tap "I\'ve paid".' },
+      { type: 'contact', location: 'Bole, Addis Ababa', hours: 'Every day 7:00–22:00' },
+    ], cover);
+    await reviews(id, list);
+    markets.push({ id, name, owner, site: st, products: ids });
+  }
+
+  // Two restaurants with menus (compare dish prices).
+  const KITCHENS = [
+    ['habesha', 'Habesha Kitchen', 0.6, 4.0, 'restaurant', '#b91c1c', [['Lunch', 'Beef tibs', 'With fresh injera', '320 ETB', 'tibs'], ['Lunch', 'Shiro', 'Fasting dish', '180 ETB', 'shiro'], ['Breakfast', 'Special firfir', 'With egg', '150 ETB', 'firfir'], ['Drinks', 'Fresh juice', 'Mango and avocado', '90 ETB', 'juice']],
+      [[5, 'The best tibs in Bole!'], [5, 'Big portions, fair price.'], [4, 'Lovely staff.'], [5, 'Shiro like at home.']]],
+    ['mamas', "Mama's Kitchen", 1.4, 5.0, 'kitchen2', '#c2410c', [['Lunch', 'Beef tibs', 'With injera', '280 ETB', 'tibs'], ['Lunch', 'Shiro', 'Fasting dish', '160 ETB', 'shiro'], ['Fast food', 'Burger', 'With chips', '250 ETB', 'burger'], ['Fast food', 'Pizza', 'Margherita', '300 ETB', 'pizza']],
+      [[4, 'Cheap and tasty.'], [4, 'Good burgers.'], [3, 'A bit slow at lunch.']]],
+  ];
+  const kitchens = [];
+  for (const [key, name, km, bearing, cover, color, dishes, list] of KITCHENS) {
+    const owner = await mk(key, name);
+    const id = await business(owner, name, 'food', 'Home-style Ethiopian food, fresh every day.', color, km, bearing, 0, 0);
+    await q('UPDATE businesses SET business_type=$2 WHERE id=$1', [id, 'Restaurant']);
+    const st = await site(owner, id, name, 'Home-style food, fresh every day.', 'Food & Beverage', color, [
+      { type: 'hero', title: name, subtitle: 'Home-style food, fresh every day', cta: 'See the menu', heroBg: color, heroBg2: '#1c1917' },
+      { type: 'menu', menuTitle: 'Our menu', dishes: dishes.map(([category, n, desc, price, img]) => ({ category, name: n, desc, price, photo: IMG(img) })) },
+      { type: 'hours', hoursTitle: 'Opening hours', openingHours: WEEK('08:00', '22:00', false) },
+      { type: 'contact', location: 'Bole, Addis Ababa', hours: 'Every day 8:00–22:00' },
+    ], cover);
+    await reviews(id, list);
+    kitchens.push({ id, name, owner, site: st });
+  }
+
+  // A salon with real online booking (services, hours, free times).
+  const lily = await mk('lily', 'Lily Beauty Salon');
+  const salon = await business(lily, 'Lily Beauty Salon', 'beauty', 'Hair, braids and nails in Bole.', '#be185d', 0.9, 2.9, 0, 0);
+  await q('UPDATE businesses SET business_type=$2 WHERE id=$1', [salon, 'Hair Salon']);
+  for (const [i, [n, mins, price]] of [['Haircut and style', 45, 300], ['Braids', 120, 800], ['Manicure', 40, 250]].entries()) {
+    await q('INSERT INTO appointment_services (business_id,name,duration_minutes,price,currency,sort_order) VALUES ($1,$2,$3,$4,\'ETB\',$5)', [salon, n, mins, price, i]);
+  }
+  for (let d = 1; d <= 6; d++) await q('INSERT INTO availability_rules (business_id,weekday,start_time,end_time) VALUES ($1,$2,\'09:00\',\'18:00\')', [salon, d]);
+  const salonSite = await site(lily, salon, 'Lily Beauty Salon', 'Hair, braids and nails in Bole.', 'Beauty & Personal Care', '#be185d', [
+    { type: 'hero', title: 'Lily Beauty Salon', subtitle: 'Hair, braids and nails', cta: 'Book a time', heroBg: '#be185d', heroBg2: '#500724' },
+    { type: 'booking', bookingTitle: 'Book a time', bookingDesc: 'Pick a service and a free time.', bookingBtn: 'Book now' },
+    { type: 'gallery', galleryTitle: 'Our work', galleryImages: [{ url: IMG('salon') }, { url: IMG('braids') }, { url: IMG('nails') }] },
+    { type: 'hours', hoursTitle: 'Opening hours', openingHours: WEEK('09:00', '18:00') },
+    { type: 'contact', location: 'Bole, Addis Ababa', hours: 'Mon–Sat 9:00–18:00' },
+  ], 'salon');
+  await reviews(salon, [[5, 'Beautiful braids!'], [5, 'On time, very kind.'], [4, 'Nice place.'], [5, 'My favourite salon.']]);
+
+  // A pharmacy and a garage, so the Business feed and the map are full.
+  const greenph = await mk('greenph', 'Green Pharmacy');
+  const pharmacy = await business(greenph, 'Green Pharmacy', 'health', 'Medicines and advice, open late.', '#047857', 1.2, 0.2, 0, 0);
+  await site(greenph, pharmacy, 'Green Pharmacy', 'Medicines and advice, open late.', 'Health & Medical', '#047857', [
+    { type: 'hero', title: 'Green Pharmacy', subtitle: 'Medicines and advice, open late', cta: 'Call us', heroBg: '#047857', heroBg2: '#022c22' },
+    { type: 'hours', hoursTitle: 'Opening hours', openingHours: WEEK('08:00', '23:00', false) },
+    { type: 'contact', location: 'Bole, Addis Ababa', hours: 'Every day 8:00–23:00' },
+  ], 'medicine');
+  await reviews(pharmacy, [[5, 'Very helpful.'], [4, 'Open when others are closed.']]);
+  const fixit = await mk('fixit', 'Fix-It Garage');
+  const garage = await business(fixit, 'Fix-It Garage', 'automotive', 'Car repairs and service, same day.', '#334155', 2.4, 1.6, 0, 0);
+  await site(fixit, garage, 'Fix-It Garage', 'Car repairs and service, same day.', 'Automotive', '#334155', [
+    { type: 'hero', title: 'Fix-It Garage', subtitle: 'Car repairs and service, same day', cta: 'Ask for a quote', heroBg: '#334155', heroBg2: '#020617' },
+    { type: 'booking', bookingTitle: 'Bring your car', bookingDesc: 'Tell us what is wrong and when you can come.', bookingBtn: 'Request a time' },
+    { type: 'contact', location: 'Bole, Addis Ababa', hours: 'Mon–Sat 8:00–18:00' },
+  ], 'carfix');
+  await reviews(garage, [[4, 'Fair price, good work.'], [5, 'Fixed my car the same day!']]);
+
+  // The hotels and Sara Bakery get real reviews too (their stars come from them).
+  for (const [i, h] of hotels.entries()) await reviews(h.id, [[[5, 5, 4][i], 'Clean room, great breakfast.'], [[5, 4, 4][i], 'Very friendly staff.'], [[4, 5, 3][i], 'Good value.'], [[5, 4, 4][i], 'Close to everything.']].slice(0, 4 - i));
+  await reviews(bakery, [[5, 'The bread is still warm in the morning!'], [5, 'Best cakes.'], [4, 'Always fresh.']]);
+  await reviews(fashion, [[5, 'Lovely dresses.'], [4, 'Good shoes, fair price.']]);
+
+  // A free-licence video for the website's Video section: "Big Buck Bunny",
+  // (c) Blender Foundation, CC BY 3.0, the official upload on Blender's channel.
+  const VIDEO = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
+
   return {
-    pool, tag, pw, tana, tanaBiz, hanna, dawit, meron, sara, abebe, kebede, hotels, fashion, fashionSite, bakery, bakerySite, store, teff,
+    pool, tag, pw, people, markets, kitchens, salon, salonSite, lily, pharmacy, garage, VIDEO, tana, tanaBiz, hanna, dawit, meron, sara, abebe, kebede, hotels, fashion, fashionSite, bakery, bakerySite, store, teff,
     posts: { p1, p2, p3, p4, p5 },
     like, comment, post, dm,
     async cleanup() {
