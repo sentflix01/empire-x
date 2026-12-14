@@ -3,11 +3,12 @@
  * saving, and can be paused (decision "Promo videos load when visible").
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import React from 'react';
 import { PROMO, pickRendition } from '@/lib/promoAssets';
+import i18n from '@/lib/i18n';
 
 const motion = vi.hoisted(() => ({ allowed: true }));
 vi.mock('@/lib/brandMotion', () => ({ useBrandMotion: () => motion.allowed }));
@@ -100,6 +101,37 @@ describe('PromoGuide', () => {
     const track = video.querySelector('track');
     expect(track?.getAttribute('src')).toMatch(/^\/promo\/start-v\d+\.en\.vtt$/);
     expect(track?.getAttribute('srclang')).toBe('en');
+    const am = video.querySelector('track[srclang="am"]');
+    expect(am?.getAttribute('src')).toMatch(/^\/promo\/start-v\d+\.am\.vtt$/);
+    expect(am?.hasAttribute('default')).toBe(false); // English app: Amharic is offered, not forced
+  });
+
+  it('turns the Amharic subtitles on by default when the app is in Amharic', async () => {
+    await act(async () => { await i18n.changeLanguage('am'); });
+    try {
+      render(<PromoGuide video="story" />);
+      fireEvent.click(screen.getAllByRole('button')[0]);
+      const am = screen.getByTestId('promo-guide-video').querySelector('track[srclang="am"]');
+      expect(am?.getAttribute('src')).toMatch(/^\/promo\/customer-v\d+\.am\.vtt$/);
+      expect(am?.hasAttribute('default')).toBe(true);
+    } finally {
+      await act(async () => { await i18n.changeLanguage('en'); });
+    }
+  });
+
+  it('each Amharic subtitle file has the same cues and timings as the English one, all translated', () => {
+    for (const clip of Object.values(PROMO)) {
+      if (!('captionsAm' in clip) || !clip.captionsAm) continue;
+      const read = (f: string) => readFileSync(join(process.cwd(), 'public', f), 'utf8');
+      const times = (t: string) => t.split('\n').filter((l) => l.includes('-->'));
+      const en = read(clip.captions!); const am = read(clip.captionsAm);
+      expect(am.startsWith('WEBVTT')).toBe(true);
+      // Same start and end times; the Amharic cues add settings that place them at the top, clear of the English words in the picture.
+      expect(times(am).map((l) => l.split(' ').slice(0, 3).join(' '))).toEqual(times(en));
+      times(am).forEach((l) => expect(l).toMatch(/ line:3% /));
+      const text = am.split('\n').filter((l, i, all) => i > 0 && all[i - 1].includes('-->'));
+      text.forEach((l) => expect(l, l).toMatch(/[\u1200-\u137F]/)); // every cue has Ethiopic script
+    }
   });
 
   it('opens the builder video with its own title, file and subtitles', () => {
@@ -115,7 +147,7 @@ describe('PromoGuide', () => {
 
   it('every promo file it names exists in public/', () => {
     for (const clip of Object.values(PROMO)) {
-      const files = [clip.small.mp4, clip.small.poster, clip.large.mp4, clip.large.poster, 'captions' in clip ? clip.captions : undefined].filter(Boolean) as string[];
+      const files = [clip.small.mp4, clip.small.poster, clip.large.mp4, clip.large.poster, 'captions' in clip ? clip.captions : undefined, 'captionsAm' in clip ? clip.captionsAm : undefined].filter(Boolean) as string[];
       files.forEach((f) => expect(existsSync(join(process.cwd(), 'public', f)), f).toBe(true));
     }
   });
