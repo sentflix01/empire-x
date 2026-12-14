@@ -83,7 +83,7 @@ const business = () => shot({
 // ── 3 · What is near you ──
 const nearby = () => shot({
   dur: 15, title: 'v3Near', step: 3,
-  captions: [[0.2, 3.4, 'v3l'], [3.5, 7.0, 'v3m'], [7.1, 11.0, 'v3n'], [11.1, 15, 'v3o']],
+  captions: [[0.2, 2.6, 'v3l'], [2.7, 7.0, 'v3m'], [7.1, 11.0, 'v3n'], [11.1, 15, 'v3o']],
   frames: [[0, 'c-biz/a0'], [1.2, 'c-nearby/a'], [3.4, 'c-nearby/b1'], [4.0, 'c-nearby/b2'], [5.6, 'c-nearby/c'], [7.4, 'c-nearby/d'],
     [10.2, 'c-nearby/e', { scroll: true }], [12.6, 'c-nearby/f', { scroll: true }]],
   hand: [[0.7, ...T('c-nearby', 'chip'), true, 'v3Nearby'], [2.8, ...T('c-nearby', 'search'), true, 'v3Milk'], [4.9, ...T('c-nearby', 'go'), true, 'v3Go'],
