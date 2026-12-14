@@ -424,8 +424,9 @@ function Orders() {
   useEffect(() => {
     if (!userId) return;
     // Someone who sells nothing (most visitors) opens on their purchases, not an empty "My Sales" (300-type run, 14 Dec).
+    // Also with an order link (?order=…): the focus effect below only runs once a list has orders (video 3 capture, 14 Dec).
     void loadOrders({ id: userId }, "selling").then((count) => {
-      if (count === 0 && !focusOrder) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
+      if (count === 0) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
