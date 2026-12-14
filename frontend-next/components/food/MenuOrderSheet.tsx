@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
 import { addToBasket, type BasketLine } from '@/lib/menuBasket';
+import { useSignedInContact } from '@/lib/useSignedInContact';
 
 interface Zone { id: string; name: string; fee: number; free_over: number | null; eta_text: string | null }
 interface Quote { subtotal: number; delivery_fee: number; discount: number; total: number; currency: string }
@@ -42,7 +43,8 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
   const [zoneId, setZoneId] = useState('');
   const [times, setTimes] = useState<string[] | null | undefined>(undefined);
   const [readyAt, setReadyAt] = useState('');
-  const [contact, setContact] = useState({ name: '', phone: '', email: '', address: '', notes: '' });
+  const me = useSignedInContact();
+  const [contact, setContact] = useState({ name: me.name, phone: '', email: me.email, address: '', notes: '' });
   const [quote, setQuote] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

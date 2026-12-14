@@ -70,6 +70,8 @@ const SERVICE_ORDER_KINDS = new Set(["room", "rental", "tour", "event", "caterin
 
 // Requests that never get a price: the badge must not say "price to confirm".
 const NO_PRICE_KINDS = new Set(["application", "admission", "enquiry"]);
+/** Nothing is delivered for these, so the card has no delivery tracking (300-type run, 14 Dec). */
+const NOT_DELIVERED_KINDS = new Set([...SERVICE_ORDER_KINDS, "appointment", "enrolment", "admission", "application", "enquiry", "gift"]);
 
 function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: boolean }) {
   const { t } = useTranslation();
@@ -413,17 +415,25 @@ function Orders() {
   };
 
   useEffect(() => {
-    if (userId) loadOrders({ id: userId }, "selling");
+    if (!userId) return;
+    // Someone who sells nothing (most visitors) opens on their purchases, not an empty "My Sales" (300-type run, 14 Dec).
+    void loadOrders({ id: userId }, "selling").then((count) => {
+      if (count === 0 && !focusOrder) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  const loadOrders = async (u: { id?: string } | null, mode: OrderTab) => {
-    if (!u?.id) return;
+  /** Loads one tab; returns how many orders it has (-1 when loading failed). */
+  const loadOrders = async (u: { id?: string } | null, mode: OrderTab): Promise<number> => {
+    if (!u?.id) return -1;
+    let count = -1;
     setLoading(true);
     setLoadError('');
     try {
       const filter = mode === "selling" ? { seller_id: u.id } : { buyer_id: u.id };
       const data = await entities.Order.filter(filter, "-created_at", 100);
       setOrders(data);
+      count = data.length;
       // Resolve counterparty names (seller names for buying tab, buyer names already in order)
       if (data.length > 0) {
         const ids = [...new Set(data.map(o => mode === "selling" ? o.buyer_id : o.seller_id).filter((id): id is string => Boolean(id)))];
@@ -445,6 +455,7 @@ function Orders() {
       setLoadError(err?.error || err?.message || 'Failed to load orders');
     }
     setLoading(false);
+    return count;
   };
 
   const switchTab = (mode: OrderTab) => {
@@ -466,14 +477,16 @@ function Orders() {
     try {
       const { data } = await client.post(`/api/direct-orders/${orderId}/${action}`, {});
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data.order } : o));
-      toast.success(action === "confirm-payment" ? "Payment confirmed" : action === "reject-payment" ? "Buyer told the payment has not arrived" : "The seller has been told you paid");
+      toast.success(action === "confirm-payment" ? "Payment confirmed" : action === "reject-payment" ? "Buyer told the payment has not arrived" : "The business has been told you paid");
     } catch (err: any) {
       toast.error(err?.error ?? "Could not update the payment");
     }
   };
 
   // Booking actions (Health & Medical audit F-003).
-  const bookingAction = async (orderId: string, action: "attended" | "no-show" | "cancel-booking") => {
+  const bookingAction = async (orderId: string, action: "attended" | "no-show" | "cancel-booking", ask?: string) => {
+    // The customer's cancel asks once more, as on the private order page (300-type run).
+    if (ask && !window.confirm(ask)) return;
     try {
       const { data } = await client.post(`/api/direct-orders/${orderId}/${action}`, {});
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data.order } : o));
@@ -575,7 +588,7 @@ function Orders() {
                         <p className="text-xs text-muted-foreground mt-0.5">
                           {isSelling
                             ? `Buyer: ${order.buyer_name || (order.buyer_id && nameMap[order.buyer_id]) || "Unknown"}`
-                            : `Seller: ${nameMap[order.seller_id] || order.seller_id.slice(0, 8) + '…'}`}
+                            : `From: ${order.business_name || nameMap[order.seller_id] || order.seller_id.slice(0, 8) + '…'}`}
                         </p>
                         <p className="text-xs text-muted-foreground">{fromNow(order.created_at)}</p>
                       </div>
@@ -665,7 +678,7 @@ function Orders() {
                       {(isSelling ? order.buyer_id : order.seller_id) && (
                         <button type="button" onClick={() => messageAbout(order)} disabled={chat.busy}
                           className="flex items-center gap-1 text-xs text-primary hover:text-primary font-medium px-2 py-1 rounded-full hover:bg-primary-subtle transition-colors">
-                          <MessageCircle className="w-3 h-3" aria-hidden="true" /> {isSelling ? 'Message buyer' : 'Message seller'}
+                          <MessageCircle className="w-3 h-3" aria-hidden="true" /> {isSelling ? 'Message buyer' : 'Message the business'}
                         </button>
                       )}
                       {/* Invoice */}
@@ -691,7 +704,7 @@ function Orders() {
                         <RequestPricing order={order} onUpdated={(updated) => setOrders(prev => prev.map(o => o.id === order.id ? { ...o, ...updated } : o))} />
                       )}
                       {!isSelling && order.status === "requested" && (
-                        <span className="text-xs text-muted-foreground">{order.waitlisted ? "On the waiting list" : order.product_type === "admission" ? "Waiting for the school's reply" : order.product_type === "enquiry" ? "The seller will call you" : "Waiting for the seller's price"}</span>
+                        <span className="text-xs text-muted-foreground">{order.waitlisted ? "On the waiting list" : order.product_type === "admission" ? "Waiting for the school's reply" : order.product_type === "enquiry" ? "The business will call you" : "Waiting for the business's price"}</span>
                       )}
 
                       {/* Direct payment: seller confirms; buyer reports */}
@@ -712,7 +725,7 @@ function Orders() {
                       )}
                       {!isSelling && order.status === "awaiting_payment" && (
                         <Button size="sm" className="h-7 text-xs rounded-full" onClick={() => directAction(order.id, "report-payment")}>
-                          I&apos;ve paid
+                          {isBooking && order.deposit_amount ? <>I&apos;ve paid the deposit</> : <>I&apos;ve paid</>}
                         </Button>
                       )}
 
@@ -730,12 +743,12 @@ function Orders() {
                         </Button>
                       )}
                       {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported", "confirmed"].includes(order.status) && (
-                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking")}>Cancel booking</Button>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking", "Cancel this booking? This cannot be undone.")}>Cancel booking</Button>
                       )}
 
                       {order.product_type === "enrolment" && !isSelling && ["requested", "awaiting_payment", "confirmed"].includes(order.status)
                         && (!order.event_date || String(order.event_date).slice(0, 10) >= new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" })) && (
-                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" data-testid="cancel-enrolment" onClick={() => bookingAction(order.id, "cancel-booking")}>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" data-testid="cancel-enrolment" onClick={() => bookingAction(order.id, "cancel-booking", order.waitlisted ? "Leave the waiting list?" : "Cancel this enrolment? This cannot be undone.")}>
                           {order.waitlisted ? "Leave the waiting list" : "Cancel enrolment"}
                         </Button>
                       )}
@@ -800,10 +813,12 @@ function Orders() {
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden px-4 pb-4"
                     >
-                      {/* Delivery tracking */}
-                      <div data-page-guide="orders-delivery-timeline">
-                      <DeliveryTimeline orderId={order.id} isSeller={isSelling} />
-                      </div>
+                      {/* Delivery tracking: only for something that is delivered */}
+                      {!NOT_DELIVERED_KINDS.has(String(order.product_type)) && (
+                        <div data-page-guide="orders-delivery-timeline">
+                          <DeliveryTimeline orderId={order.id} isSeller={isSelling} />
+                        </div>
+                      )}
 
                       {/* Seller: return action panel */}
                       {isSelling && (
@@ -816,7 +831,7 @@ function Orders() {
                 {/* Buyer: rate the business once the order is completed */}
                 {!isSelling && order.status === "completed" && order.business_id && (
                   <div className="px-4 pb-4">
-                    <RateBusinessPrompt businessId={String(order.business_id)} businessName={order.seller_id ? nameMap[order.seller_id] : null} />
+                    <RateBusinessPrompt businessId={String(order.business_id)} businessName={order.business_name ? String(order.business_name) : order.seller_id ? nameMap[order.seller_id] : null} />
                   </div>
                 )}
 

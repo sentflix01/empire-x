@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
+import { useSignedInContact } from '@/lib/useSignedInContact';
 
 /** Kinds of event a venue request names; the server accepts the same list. */
 export const EVENT_TYPES = ['Wedding', 'Engagement', 'Birthday', 'Meeting or conference', 'Holiday party', 'Other'] as const;
@@ -31,7 +32,8 @@ export default function CateringSection({ kind = 'catering', showroomId, title, 
   const cateringOn = useFeatureFlag('catering-requests', true);
   const eventOn = useFeatureFlag('date-requests', true);
   const on = event ? eventOn : cateringOn;
-  const [form, setForm] = useState({ date: '', guests: '', details: '', name: '', phone: '', email: '', eventType: '' });
+  const me = useSignedInContact();
+  const [form, setForm] = useState({ date: '', guests: '', details: '', name: me.name, phone: '', email: me.email, eventType: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');

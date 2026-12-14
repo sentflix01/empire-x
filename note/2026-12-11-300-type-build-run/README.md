@@ -303,3 +303,33 @@ Tests: `frontend-next/test/gifts/giftCards.test.tsx`, `test/orders/ownerOrderCar
 `backend/test/db/giftCards.db.test.js`. Full frontend suite: 173 files, 3,076 tests passed (a first run had 3
 timing failures in unrelated feed and photo tests under load; they passed alone and on the re-run).
 
+## A signed-in visitor (14 Dec)
+
+The run's visitors were all guests. Signed in with the seeded test account, a visitor booked the salon's Box
+braids with Hana (deposit 500 ETB), then opened Orders. The booking was linked to the account and every request
+was 2xx, with no sideways scroll, but the visitor had to work around several things.
+
+Fixed:
+- **F27: ten visitor forms asked a signed-in visitor for their name and email again** (booking a time, menu
+  order, catering, gift cards, quote request, job application, school application, vehicle and property
+  enquiries, farm forms). They now start filled in from the account (`lib/useSignedInContact.ts`); the visitor
+  can still change them. Rooms, tours, enrolment and checkout already did this.
+- **F28: Orders opened on an empty "My Sales"** for someone who sells nothing. It now opens on "My Purchases"
+  when there are no sales.
+- **F29: the visitor's card said "Seller: <the owner's personal name>"**, "Message seller", "Waiting for the
+  seller's price". It now says "From: <business name>" (the list returns `business_name`), "Message the
+  business", "Waiting for the business's price" (as on the private link, F14).
+- **F30: one tap on "Cancel booking" or "Cancel enrolment" in Orders cancelled it**; it now asks first (as on the
+  private link, F23). A deposit booking says "I've paid the deposit".
+- **F31: an appointment's details showed "Delivery Tracking 1 2 3 4 5"**. Tracking now shows only for orders
+  that are delivered (not bookings, services, enrolments, applications, enquiries or gift cards).
+- The booking, quote, school-application and gift forms say "It also shows in your Orders" to a signed-in
+  visitor instead of "No account needed".
+
+Tests: `frontend-next/test/professional/signedInContact.test.tsx`, `test/orders/ownerOrderCards.test.tsx`,
+`backend/test/db/giftCards.db.test.js`. Full frontend suite: 174 files, 3,080 tests passed.
+
+Open (not caused by this work): three tests (`test/feed/PhotoViewer.test.tsx` twice,
+`test/showroom/samplePhotos.test.tsx` once) failed in two of four full runs under load and passed alone and on
+re-runs. They look timing-sensitive; worth giving them more time or less work per test.
+

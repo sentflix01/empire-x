@@ -20,6 +20,7 @@ import { GUARDIAN_CONSENT } from '@/lib/education';
 import { fillForWhiteText } from '@/lib/contrast';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
+import { useSignedInContact } from '@/lib/useSignedInContact';
 
 interface Props { showroomId: string | null; title?: string; description?: string; programs: string[]; terms: string[]; themeColor: string; preview?: boolean; sectionIndex: number }
 
@@ -29,7 +30,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function SchoolApplicationSection({ showroomId, title, description, programs, terms, themeColor, preview = false, sectionIndex }: Props) {
   const on = useFeatureFlag('school-applications', true);
-  const [form, setForm] = useState({ program: programs.length === 1 ? programs[0] : '', term: terms.length === 1 ? terms[0] : '', child: '', birth: '', name: '', phone: '', email: '', note: '', consent: false });
+  const me = useSignedInContact();
+  const [form, setForm] = useState({ program: programs.length === 1 ? programs[0] : '', term: terms.length === 1 ? terms[0] : '', child: '', birth: '', name: me.name, phone: '', email: me.email, note: '', consent: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
@@ -102,7 +104,7 @@ export default function SchoolApplicationSection({ showroomId, title, descriptio
             <input type="checkbox" className="mt-1" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
             <span>{GUARDIAN_CONSENT}</span>
           </label>
-          <p className="text-xs text-muted-foreground sm:col-span-2">No account needed. We email you a private link to your application.</p>
+          <p className="text-xs text-muted-foreground sm:col-span-2">{me.email ? 'We email you a private link to your application. It also shows in your Orders.' : 'No account needed. We email you a private link to your application.'}</p>
           {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
           <MissingHint items={(ok || preview) ? [] : gaps} className="sm:col-span-2" />
           <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={{ backgroundColor: fillForWhiteText(themeColor) }}>

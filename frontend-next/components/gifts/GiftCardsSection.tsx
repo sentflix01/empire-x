@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { buyGift, listGiftOffers, type GiftOffer } from '@/lib/api/gifts';
+import { useSignedInContact } from '@/lib/useSignedInContact';
 
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
@@ -84,7 +85,8 @@ export default function GiftCardsSection({ businessId, title, description, theme
 
 function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }) {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ name: '', phone: '', email: '', recipient: '' });
+  const me = useSignedInContact();
+  const [form, setForm] = useState({ name: me.name, phone: '', email: me.email, recipient: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
@@ -130,7 +132,7 @@ function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }
         ) : (
           <>
             <p className="rounded-xl bg-secondary/40 p-3 text-sm"><strong>{offer.name}</strong> · {fmt(offer.price)} {offer.currency}</p>
-            <p className="text-sm text-muted-foreground">{t('gifts.how', 'No account needed. You pay the business directly; the code is emailed to you once they confirm.')}</p>
+            <p className="text-sm text-muted-foreground">{me.email ? t('gifts.howSignedIn', 'You pay the business directly; the code is emailed to you once they confirm. The order also shows in your Orders.') : t('gifts.how', 'No account needed. You pay the business directly; the code is emailed to you once they confirm.')}</p>
             <div className="space-y-3">
               <div><Label htmlFor="gift-name">{t('appointments.name', 'Name')}</Label><Input id="gift-name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
               <div><Label htmlFor="gift-phone">{t('appointments.phone', 'Phone')}</Label><Input id="gift-phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={20} className="mt-1 h-11" /></div>

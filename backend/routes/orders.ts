@@ -114,10 +114,11 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
     if (status) { params.push(status); conditions.push(`o.status=$${params.length}`); }
     const orderBy = sort==='created_at' ? 'o.created_at ASC' : 'o.created_at DESC';
     params.push(lim);
-    // The product's photos for the order card (the product may since be deleted), who a booking is with, and gift card or package.
+    // The product's photos for the order card (the product may since be deleted), who a booking is with, gift card or package, and the business's name for the buyer.
     const { rows } = await pool.query(`SELECT o.*, p.images AS product_images,
       (SELECT st.display_name FROM appointment_staff st WHERE st.id = o.staff_id) AS staff_name,
-      (SELECT g.kind FROM gift_offers g WHERE g.id = o.gift_offer_id) AS gift_kind
+      (SELECT g.kind FROM gift_offers g WHERE g.id = o.gift_offer_id) AS gift_kind,
+      (SELECT bz.business_name FROM businesses bz WHERE bz.id = o.business_id) AS business_name
       FROM orders o LEFT JOIN products p ON p.id = o.product_id
       WHERE ${conditions.join(' AND ')} ORDER BY ${orderBy} LIMIT $${params.length}`, params);
     res.json({ orders: rows.map(clientOrder), next_cursor: rows.length===lim ? rows[rows.length-1].created_at : null });

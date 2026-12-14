@@ -383,7 +383,7 @@ Delete product. Requires auth (must be seller or admin).
 List orders (buyer or seller's orders). Requires auth.
 Optional: `buyer_id`, `seller_id`, `status`
 Returns `{ orders, next_cursor }`. Each order has its columns plus `product_images` and, for a booking with a chosen
-person, `staff_name` (the display name clients see), and for a gift order `gift_kind` (`gift_card` or `package`).
+person, `staff_name` (the display name clients see), for a gift order `gift_kind` (`gift_card` or `package`), and `business_name` (the seller's business, for the buyer's card).
 
 ### POST /api/orders
 Create an order. Requires auth.

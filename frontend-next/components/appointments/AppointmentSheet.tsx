@@ -50,6 +50,7 @@ import { NO_VISIT, visitBody, visitMode, visitReady, type Visit } from '@/lib/co
 import { VetVisitFields, FieldFields } from '@/components/agriculture/FarmFields';
 import { NO_FIELD, NO_VET_VISIT, fieldBody, fieldReady, vetVisitBody, vetVisitReady, visitKind, type FieldFacts, type VetVisit } from '@/lib/agriculture';
 import { bookAppointment, dayLabel, fetchSlots, nextDates, timeLabel, type AppointmentService, type Slot } from '@/lib/api/appointments';
+import { useSignedInContact } from '@/lib/useSignedInContact';
 
 interface Props {
   businessId: string;
@@ -86,7 +87,8 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const [slotError, setSlotError] = useState('');
   const [chosen, setChosen] = useState<Slot | null>(null);
   const [step, setStep] = useState<'time' | 'contact' | 'done'>('time');
-  const [contact, setContact] = useState({ name: '', phone: '', email: '', notes: '' });
+  const me = useSignedInContact();
+  const [contact, setContact] = useState({ name: me.name, phone: '', email: me.email, notes: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
@@ -289,7 +291,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
                   : transport === 'trip' ? t('appointments.payDriver', 'You pay the driver.') : t('appointments.payAtVisit', 'You pay at the visit.')}
               </p>
             ) : null}
-            <p className="text-sm text-muted-foreground">{t('appointments.noAccount', 'No account needed. We email you a private link to your booking.')}</p>
+            <p className="text-sm text-muted-foreground">{me.email ? t('appointments.signedIn', 'We email you a private link to your booking. It also shows in your Orders.') : t('appointments.noAccount', 'No account needed. We email you a private link to your booking.')}</p>
             {askLearner && <LearnerFields value={learner} onChange={setLearner} idPrefix="appt-learner" />}
             {transport === 'trip' && <TripFields value={trip} onChange={setTrip} idPrefix="appt-trip" />}
             {transport === 'vehicle' && <VehicleFields value={vehicle} onChange={setVehicle} idPrefix="appt-vehicle" />}

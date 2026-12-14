@@ -14,9 +14,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
+import { useSignedInContact } from '@/lib/useSignedInContact';
 
 export default function JobApplyForm({ showroomId, jobTitle, preview = false }: { showroomId: string | null; jobTitle: string; preview?: boolean }) {
-  const [form, setForm] = useState({ name: '', phone: '', email: '', note: '', link: '' });
+  const me = useSignedInContact();
+  const [form, setForm] = useState({ name: me.name, phone: '', email: me.email, note: '', link: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');

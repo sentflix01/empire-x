@@ -4,7 +4,7 @@
  * title stays readable on a phone, and one guest reads "1 guest".
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 const client = vi.hoisted(() => ({ get: vi.fn(() => Promise.resolve({ data: [] })), post: vi.fn() }));
@@ -83,4 +83,33 @@ describe("owner's Orders cards", () => {
     const lines = await screen.findAllByTestId('order-stay');
     expect(lines.map((l) => l.textContent)).toEqual([expect.stringMatching(/· 1 machine$/), expect.stringMatching(/· 1 vehicle$/)]);
   });
+
+  it('someone who sells nothing opens on their purchases, which name the business', async () => {
+    filter.mockImplementation(async (f: Record<string, string>) => (f.seller_id ? [] : [
+      { ...base, id: 'b1', seller_id: 'owner-9', buyer_id: 'seller-1', product_type: 'quote', product_title: 'Kitchen fit-out', business_name: 'Hair Salon 9d106a' },
+    ]));
+    render(<Orders />);
+    expect(await screen.findByText('From: Hair Salon 9d106a')).toBeInTheDocument();
+    expect(screen.getByText("Waiting for the business's price")).toBeInTheDocument();
+    expect(filter).toHaveBeenLastCalledWith({ buyer_id: 'seller-1' }, '-created_at', 100);
+    filter.mockReset();
+  });
+
+  it("a visitor's booking: deposit wording, cancel asks first, no delivery tracking", async () => {
+    filter.mockImplementation(async (f: Record<string, string>) => (f.seller_id ? [] : [
+      { ...base, id: 'a9', seller_id: 'owner-9', buyer_id: 'seller-1', product_type: 'appointment', product_title: 'Box braids', status: 'awaiting_payment',
+        starts_at: new Date(Date.now() + 3 * 86400000).toISOString(), total_price: '1500.00', deposit_amount: '500.00', business_name: 'Hair Salon' },
+    ]));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<Orders />);
+    expect(await screen.findByRole('button', { name: "I've paid the deposit" })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Message the business/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel booking' }));
+    expect(confirm).toHaveBeenCalledWith('Cancel this booking? This cannot be undone.');
+    expect(client.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Show order details' }));
+    expect(screen.queryByText('Delivery Tracking')).toBeNull();
+    confirm.mockRestore(); filter.mockReset();
+  });
 });
+

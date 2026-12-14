@@ -129,6 +129,9 @@ describe('at the counter', () => {
     const list = await request(app).get('/api/orders').set(auth(owner)).query({ seller_id: owner.id, limit: 100 });
     const kinds = new Set(list.body.orders.filter((o) => o.product_type === 'gift').map((o) => `${o.product_title}:${o.gift_kind}`));
     expect(kinds).toEqual(new Set(['Gift card 1,000 ETB:gift_card', '5 massages:package']));
+    // A signed-in buyer's card names the business (14 Dec).
+    const { rows: [biz] } = await pool.query('SELECT business_name FROM businesses WHERE id=$1', [spa]);
+    expect(list.body.orders.every((o) => o.business_name === biz.business_name)).toBe(true);
   });
 
   it('another business cannot see or use the code; an expired code is refused', async () => {

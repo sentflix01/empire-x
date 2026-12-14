@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **458** across **64** mounted modules · Generated: 2026-12-12
+> Endpoints: **458** across **64** mounted modules · Generated: 2026-12-14
 
 | Legend | Meaning |
 |---|---|
@@ -528,16 +528,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:94 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:128 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:136 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:197 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:275 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:347 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:661 |
-| `POST` | `/api/orders/checkout/chapa` | 🔒 auth | routes/orders.ts:695 |
-| `GET` | `/api/orders/chapa/sandbox` | 🌐 public | routes/orders.ts:763 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:777 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:790 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:129 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:137 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:198 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:276 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:348 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:662 |
+| `POST` | `/api/orders/checkout/chapa` | 🔒 auth | routes/orders.ts:696 |
+| `GET` | `/api/orders/chapa/sandbox` | 🌐 public | routes/orders.ts:764 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:778 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:791 |
 
 ## polls — polls
 

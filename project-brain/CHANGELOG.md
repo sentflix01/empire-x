@@ -15,6 +15,8 @@
   more.
 - Packages of visits (F24–F26): a package is no longer called a gift card, a refused use says why next to the Use
   button, and gift dates are day first.
+- A signed-in visitor (F27–F31): forms start with their name and email, Orders opens on their purchases, cards
+  name the business, cancelling asks first, and bookings show no delivery tracking.
 - Owner decision recorded in DECISIONS 2026-12-12: paid services go straight to completed.
 
 ## 2026-12-11 — 300-type build run

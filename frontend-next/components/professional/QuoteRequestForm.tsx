@@ -38,6 +38,7 @@ import { NO_SHIPMENT, quoteMode, shipmentBody, shipmentReady, type Shipment } fr
 import { ExportFields, FieldFields } from '@/components/agriculture/FarmFields';
 import MissingHint from '@/components/ui/MissingHint';
 import { NO_EXPORT, NO_FIELD, exportBody, exportReady, farmQuoteMode, fieldBody, fieldReady, type ExportQuote, type FieldFacts } from '@/lib/agriculture';
+import { useSignedInContact } from '@/lib/useSignedInContact';
 
 export interface QuoteRequestFormProps {
   showroomId: string | null;
@@ -55,7 +56,8 @@ export interface QuoteRequestFormProps {
 const addis = (days: number) => new Date(Date.now() + 3 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
 
 export default function QuoteRequestForm({ showroomId, businessType, services = [], initialService = '', lots = [], themeColor, preview = false, idPrefix }: QuoteRequestFormProps) {
-  const [form, setForm] = useState({ service: initialService, details: '', budget: '', neededBy: '', name: '', phone: '', email: '' });
+  const me = useSignedInContact();
+  const [form, setForm] = useState({ service: initialService, details: '', budget: '', neededBy: '', name: me.name, phone: '', email: me.email });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
@@ -154,7 +156,7 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
       <div><Label htmlFor={id('name')}>Name</Label><Input id={id('name')} autoComplete="name" value={form.name} onChange={set('name')} maxLength={200} className="mt-1 h-11" /></div>
       <div><Label htmlFor={id('phone')}>Phone</Label><Input id={id('phone')} type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
       <div className="sm:col-span-2"><Label htmlFor={id('email')}>Email</Label><Input id={id('email')} type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} className="mt-1 h-11" /></div>
-      <p className="text-xs text-muted-foreground sm:col-span-2">No account needed. We email you a private link to your request.</p>
+      <p className="text-xs text-muted-foreground sm:col-span-2">{me.email ? 'We email you a private link to your request. It also shows in your Orders.' : 'No account needed. We email you a private link to your request.'}</p>
       {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
       <MissingHint items={ok || preview ? [] : missing} className="sm:col-span-2" />
       <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={themeColor ? { backgroundColor: themeColor } : undefined}>
