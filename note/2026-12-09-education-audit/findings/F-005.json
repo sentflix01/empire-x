@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "defect",
+  "id": "F-005",
+  "title": "Lesson and trial booking cannot say who the learner is (booking for a child)",
+  "severity": "Medium",
+  "standards": [
+    "Personal Data Protection Proclamation No. 1321/2024",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/appointments/AppointmentSheet.tsx"
+  ],
+  "expected": "A parent booking a trial lesson can enter the learner's first name and age group.",
+  "actual": "The driving lesson (800 ETB), piano trial (300 ETB) and free placement test are confirmed, but the form asks only for the booker's name, phone and email.",
+  "evidence": [
+    "evidence/run/music-1440.png"
+  ],
+  "impact": "Teachers do not know who is coming; parents write it in a note if at all.",
+  "fix": "An optional 'Who is the lesson for?' (me / my child: first name and age) on services in Education.",
+  "effort": "S"
+}

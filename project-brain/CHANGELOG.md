@@ -1,5 +1,143 @@
 # Project Brain Changelog
 
+## 2026-12-14 — main merged into this branch
+
+- This branch's migrations were renumbered 104–115 first (DECISIONS 2026-12-14), so main's migrate93–103 keep
+  their numbers and file names in `migration_ledger`.
+- Conflicts resolved keeping both sides:
+  - checkout (`routes/directOrders.ts`, `PurchaseModal.tsx`): the multi-item checkout with coupons, delivery and
+    farm options now also takes main's `Idempotency-Key`, for one product and for a cart;
+  - Orders, order page, request pricing, subscription return: this branch's order kinds with main's translation
+    keys; the English for those keys says "the business" instead of "the seller", as this branch already did;
+  - feature flags, public flag checks, scheduled jobs (appointment reminders run with main's job leases),
+    publicPaths, Studio sections, Edit Business (delivery, appointments, gifts and main's Delete business);
+  - `locales/en.json` holds both sides' keys; the old Amharic review sheets went into `language/amharic.xlsx` as
+    drafts (main moved translation review to the workbooks);
+  - the public flag checks are now one route with a literal list of paths, which main's API-doc generator
+    requires; `openapi.json` and `API_REFERENCE.md` regenerated.
+
+## 2026-12-12 — Owner and visitor journeys after the 300-type run
+
+- Checked what the run did not cover: owners receive every request, parcel tracking, the owner's Orders for every
+  kind of request, owner set-up of appointments, rooms and tours, and the visitor's payment loop
+  (`note/2026-12-11-300-type-build-run/README.md`, F8–F14).
+- Owner set-up of classes, equipment hire and gift cards (F15–F18): gear-hire businesses start on "Manage
+  equipment", a new machine no longer requires an operator's licence by default, a paid gift card has no shipping
+  step, and a hired machine is counted as a machine.
+- Small wording (F19): "Price per place" for enrolments, no "People" box when hiring a machine, weekly
+  bookings say "each week" instead of "per lesson".
+- Salon with stylists and a deposit, and a visitor cancelling (F20–F23): the owner's card says who the booking is
+  with, "Confirm deposit received" and "Deposit paid", prices with thousands separators, and cancelling asks once
+  more.
+- Packages of visits (F24–F26): a package is no longer called a gift card, a refused use says why next to the Use
+  button, and gift dates are day first.
+- A signed-in visitor (F27–F31): forms start with their name and email, Orders opens on their purchases, cards
+  name the business, cancelling asks first, and bookings show no delivery tracking.
+- Owner decision recorded in DECISIONS 2026-12-12: paid services go straight to completed.
+
+## 2026-12-11 — 300-type build run
+
+- Built all 600 samples on the local stack the way a no-code owner does, then visited and used each site
+  (`note/2026-12-11-300-type-build-run/README.md`).
+- Fixed:
+  - template example text going live;
+  - 20 section types missing from the Sections panel;
+  - "Add dishe"-style labels;
+  - empty Opening hours sections going live;
+  - silent grey Send buttons on 11 visitor forms.
+- Recorded in DECISIONS 2026-12-11 (300-type build run); builder-B server checks planned in
+  `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-12-11 — Template sample photos for all 300 types
+
+- Every template type now shows matching Unsplash example photos (1,912, each marked `nb-sample=1` and credited); a Starter sample no longer carries a hidden About photo as its share picture. Recorded in DECISIONS 2026-12-11 (sample photos, "All 300 types filled"); method, per-category table and unmatched items in `note/2026-12-11-sample-photos/README.md`.
+
+## 2026-12-11 — Ninth review: sample photos, price per size, payment publish
+
+- Fixed: Food photos never reached the builder (type name read from the page address); paying for a plan published a draft with sample photos or unconfirmed topics; a sample share picture could stay; price-per-size edge cases. Recorded in DECISIONS 2026-12-11 (sample photos, "Ninth review") and 2026-12-10 (price per size); API docs updated (`docs/backend/API.md`, regenerated `openapi.json`).
+
+## 2026-12-11 — Price per size on website items
+
+- Owner decision recorded in DECISIONS 2026-12-10 (Reference websites, "Price per size"): an item's first choice list can carry a price per value; Studio field, site card, order dialog and server (`listed_price_text`) use it. API docs (`docs/backend/API.md`, regenerated `openapi.json`), FEATURE_FLAGS `item_choices`, the reference-sites review note and the developer plan §7a updated.
+
+## 2026-12-11 — Eighth review: reference-site promises checked in all 600 samples
+
+- Fixed the missing Concrete Cutting branches and offer and about 120 wrong-for-type texts, price disagreements, missing units and broken choices across all ten categories; new `test/business/sampleChoices.test.ts`; review recorded in `note/2026-12-10-reference-sites-review/README.md` and DECISIONS 2026-12-10 (Reference websites).
+
+## 2026-12-11 — Template sample photos
+
+- New decision (DECISIONS 2026-12-11): template photos are examples only; the server refuses to publish a site that still has one (`409 sample_photos`), Studio marks each one and credits the photographer, and the top of the page can take a background photo. API docs updated (`docs/backend/API.md`, regenerated `openapi.json`).
+
+## 2026-12-10 — Reference websites review (all ten categories)
+
+- Compared every category with its reference sites (`comparison/01` to `10`) and recorded the links to replace (`links-to-replace.md`); updated the decision (DECISIONS 2026-12-10, Reference websites) and added one builder-B subsection per category to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+- Regenerated `docs/backend/openapi.json` and `API_REFERENCE.md` (route line numbers only).
+- Review: reference packs no longer drop Premium sections by accident (`lib/starterMerge.ts`); plan prices show their period with a separator; Blood Bank, Education shops and Tattoo Studio samples filled in; Fleishers added to `links-to-replace.md`.
+- Second review: Business & Commerce reference packs use the same merge rule (`lib/commerceStarterContent.ts`), with a regression test in `test/business/starterMerge.test.ts`; Beauty's duplicate wig and hair-bundle products fixed.
+- Third review: a test that Premium keeps each Starter section (or its fuller replacement); farm licences, Marketing Agency packages, Electronics questions and travel-services About restored in Premium.
+- Fourth review: `test/business/samplesRender.test.tsx` renders every section of all 600 sample templates (no crash, React error or leftover value); no new bugs found.
+- Fifth review: all audit scripts re-run in a browser on the local stack and compared with the evidence; results in `note/2026-11-29-category-batches-review.md` (Reference-sites reviews). No new bugs found.
+- Sixth review: independent code review of the reference-sites code; four item-choice bugs fixed (`backend/lib/itemChoices.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/itemChoices.ts`, `BuilderForm.tsx`), tests added, `docs/backend/API.md` updated, OpenAPI regenerated.
+
+## 2026-12-10 — Reference websites review (Business & Commerce first)
+
+- Registered `note/2026-12-10-reference-sites-review/` (capture and brief scripts, per-category comparisons) and its decision (DECISIONS 2026-12-10, Reference websites).
+- Added the `item_choices` flag (`docs/product/FEATURE_FLAGS.md`), item choices and the metre unit to `docs/backend/API.md`, and the Business & Commerce builder-B items to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-12-10 — Agriculture & Farming audit; units, repeat requests, export lots, animals, farm visits
+
+- Registered the Agriculture & Farming audit (`note/2026-12-10-agriculture-farming-audit/`) and its decision (DECISIONS 2026-12-10, Agriculture). This completes the review of all ten template categories.
+- Added the Agriculture guide topic to the compliance checklist and the builder-B plan (EUDR traceability, ECTA and ECX links, farm and herd management, input marketplaces, price feeds, e-vouchers, sensors) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-12-10 — Construction & Trade audit; project quotes, home visits, equipment hire, property enquiries
+
+- Registered the Construction & Trade audit (`note/2026-12-10-construction-trade-audit/`) and its decision (DECISIONS 2026-12-10, Construction).
+- Added the Construction guide topic to the compliance checklist and the builder-B plan (project management and client portal, estimating and BOQ, crew dispatch, drawings and BIM, permit and CRIS links, solar design tools, payment protection) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-12-10 — Transport & Logistics audit; trip details, parcel tracking, rental options, cars for sale
+
+- Registered the Transport & Logistics audit (`note/2026-12-09-transport-logistics-audit/`) and its decision (DECISIONS 2026-12-10).
+- Added the Transport guide topic to the compliance checklist and the builder-B plan (dispatch and driver app, live GPS, fleet and routes, proof of delivery, carrier and customs links) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-12-09 — Education audit; enrolments, class sizes, school applications, weekly lessons
+
+- Registered the Education audit (`note/2026-12-09-education-audit/`) and its decision (DECISIONS 2026-12-09).
+- Added the Education guide topic to the compliance checklist and the builder-B plan (LMS, school management, parent portal, fee instalments) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-12-09 — Professional Services audit; quote requests, job applications, meeting choice
+
+- Registered the Professional Services audit (`note/2026-12-05-professional-services-audit/`) and its decision (DECISIONS 2026-12-05).
+- Added the licensed-professions guide topic to the compliance checklist and the builder-B plan (client portal, documents, e-signature, practice-management sync, applicant tracking) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-12-04 — Hospitality & Tourism audit; tours, date requests, rentals, stay rules
+
+- Registered the Hospitality & Tourism audit (`note/2026-12-04-hospitality-tourism-audit/`) and its decision (DECISIONS 2026-12-04).
+- Added the tourism guide topic to the compliance checklist and the builder-B plan (channel manager, iCal, tour systems) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-11-30 — Before you publish: topic confirmations and seller guide
+
+- Registered the decision (DECISIONS 2026-11-30) and its record (`note/2026-11-30-publish-acknowledgements/`).
+- Added the seller guide (`/guide`, draft awaiting legal review) to the compliance checklist, and the builder-B rule (no bypass) to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a.
+
+## 2026-11-29 — Food & Beverage audit; menu basket, ready times, tables, catering
+
+- Registered the Food & Beverage audit (`note/2026-11-29-food-beverage-audit/`) and its decision (DECISIONS 2026-11-29).
+- Added the builder-B plan for Food & Beverage to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a (planned, not built).
+- Registered the review of the first three batches (`note/2026-11-29-category-batches-review.md`).
+
+## 2026-11-29 — Beauty & Personal Care audit; stylists, deposits, gift cards
+
+- Registered the Beauty & Personal Care audit (`note/2026-11-28-beauty-personal-care-audit/`) and its decisions (DECISIONS 2026-11-28: two kinds of builder; Beauty & Personal Care booking, deposits and gift cards).
+- Added the builder-B plan for Health & Medical and Beauty & Personal Care to `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a (planned, not built).
+
+## 2026-11-28 — Health & Medical audit and appointment booking
+
+- Registered the Health & Medical audit (`note/2026-11-28-health-medical-audit/`) and its decision (DECISIONS 2026-11-28, service-only reviews and booking without health details).
+
+## 2026-11-28 — Business & Commerce audit and developer platform plan
+
+- Registered the Business & Commerce audit (`note/2026-11-27-business-commerce-audit/`) and the checkout decision (DECISIONS 2026-11-28).
+- Registered the developer platform plan (`docs/product/DEVELOPER_PLATFORM_PLAN.md`) as planned, not built; its open questions await the owner.
 ## 2026-12-09 — Owner's standing instructions
 
 - Recorded that this app is the pre-launch reference for the production clone, that free options come first, and that agents bring researched recommendations and keep the owner informed (amended the same day: the ask-first rule stays) (`DECISIONS.md` 2026-12-09, `AGENTS.md`).

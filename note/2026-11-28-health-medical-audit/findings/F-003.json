@@ -1,0 +1,36 @@
+{
+  "id": "F-003",
+  "title": "Booking is a sign-in-only message: no date, time or real booking",
+  "phase": "P2-functional",
+  "severity": "High",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Research: online self-scheduling expectations (Experian, Zocdoc 2025)"
+  ],
+  "location": [
+    "frontend-next/views/ShowroomView.tsx:36-110",
+    "frontend-next/lib/builderSections.ts:333-342",
+    "backend/routes/messages.ts:928-973",
+    "backend/lib/subscriptionPlans.ts:170"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; HEALTH_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-28-health-medical-audit/scripts/health-audit-run.mjs ../note/2026-11-28-health-medical-audit/evidence/run",
+    "Tap 'Book a time' on any of the five sites as a signed-out guest"
+  ],
+  "expected": "A visitor picks a service, a date and a free time, books as a guest and gets a confirmation link, without double bookings.",
+  "actual": "The booking section opens 'Send a request: Sign in to send a service request'. Signed-in users send a chat message only; no time is stored or held. On business profile pages the button only scrolls to contact. The Premium plan advertises 'Booking & appointments' and the section advertises 'Reminders', neither of which exists; the flag business_hours is never checked.",
+  "evidence": [
+    "evidence/run/clinic-book-1440.png",
+    "evidence/run/physio-book-1440.png",
+    "evidence/run/gym-book-1440.png"
+  ],
+  "impact": "Clinics, physios, gyms, labs and vets cannot take bookings, which is how they sell; patients who will not create an account are lost.",
+  "fix": "Appointment services, weekly hours, free-slot lookup, guest booking with holds (reusing the room-booking flow), owner calendar.",
+  "effort": "L",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "regression_test": "backend/test/db/appointments.db.test.js"
+}

@@ -45,7 +45,15 @@ const FILLED: Record<string, unknown> = {
   ctaTitle: 'Order today', ctaBtn: 'Message us',
   processTitle: 'How to order', processSteps: [{ title: 'Choose', desc: 'Pick your bread' }],
   bookingTitle: 'Book a cake', bookingBtn: 'Request a booking',
+  giftTitle: 'Give bread', giftDesc: 'A gift they will enjoy',
+  cateringTitle: 'Cakes for your event', cateringDesc: 'Tell us the date',
   roomsTitle: 'Our rooms', roomsDesc: 'Breakfast included',
+  toursTitle: 'Bakery tours', toursDesc: 'See how we bake',
+  rentalsTitle: 'Our delivery vans', rentalsDesc: 'With a driver',
+  eventTitle: 'Book the bakery', eventDesc: 'For parties',
+  quoteTitle: 'Order a wedding cake', quoteDesc: 'Tell us the size', quoteServices: 'Wedding cake, Birthday cake',
+  classesTitle: 'Baking classes', classesDesc: 'Learn to bake bread',
+  applyTitle: 'Apply for the apprenticeship', applyDesc: 'For young bakers', programs: 'Bread, Pastry', terms: 'September 2027',
   caseTitle: 'Stories', caseStudies: [{ title: 'Hotel supply', result: 'Daily order since 2024' }],
   partnersTitle: 'Partners', partners: [{ name: 'Hotel Lalibela' }],
   awardsTitle: 'Awards', awards: [{ title: 'Best Bakery 2025' }],
@@ -65,6 +73,11 @@ const FILLED: Record<string, unknown> = {
   baTitle: 'Before & After', baPairs: [{ label: 'Kitchen renovation', before: 'https://cdn.example.test/before.jpg', after: 'https://cdn.example.test/after.jpg' }],
   jobsTitle: "We're Hiring", jobs: [{ title: 'Baker', type: 'Full-time', desc: 'Early morning shifts', salary: '8,000 ETB/month' }],
   tickerText: 'New arrivals this week — browse now!', tickerType: 'promo',
+  vehiclesTitle: 'Delivery vans for sale', vehicles: [{ name: 'Isuzu NPR', year: '2018', mileage: '120,000 km', fuel: 'Diesel', gearbox: 'Manual', duty: 'Duty paid', price: '2,400,000 ETB' }],
+  unitsTitle: 'Flats above the bakery', units: [{ name: 'Flat 2A', unit_type: 'Apartment', size: '142 m²', bedrooms: '3', ready: 'June 2027 (expected)', title_status: 'Title after handover' }],
+  branchesTitle: 'Our branches', branches: [{ name: 'Piassa branch', address: 'Piassa, near the post office', hours: 'Mon–Sat 8:00–20:00', phone: '+251 91 234 5678', services: 'Diesel, car wash' }],
+  animalsTitle: 'Our dairy cows', animals: [{ name: 'Holstein heifer', breed: 'Holstein cross', age: '18 months', sex: 'Female', weight: '320 kg', vaccinated: 'Anthrax, LSD (March 2026)', price: '95,000 ETB' }],
+  trackTitle: 'Track your bread order', trackDesc: 'Use the number on your receipt',
 };
 
 /** Text each section must show on the live site once filled. */
@@ -80,6 +93,23 @@ const SHOWS: Record<string, string> = {
   delivery: 'Bole', certifications: 'Food Safety Licence', brands: 'Anchor',
   event_schedule: 'Sourdough Workshop', before_after: 'Kitchen renovation', job_openings: 'Baker',
   feed_ticker: 'New arrivals this week — browse now!',
+  // Gift cards and packages (Beauty audit F-005): the title, once the business has offers.
+  gift_cards: 'Give bread',
+  // Catering request (Food audit F-006).
+  catering: 'Cakes for your event',
+  // Hospitality & Tourism audit F-002, F-004, F-005.
+  tours: 'Bakery tours', rentals: 'Our delivery vans', event_request: 'Book the bakery',
+  // Professional Services audit F-002.
+  quote_request: 'Order a wedding cake',
+  // Education audit F-002 to F-004.
+  classes: 'Baking classes', school_application: 'Apply for the apprenticeship',
+  // Transport & Logistics audit F-003, F-005.
+  vehicles_for_sale: '2018 · 120,000 km · Diesel · Manual · Duty paid', parcel_tracking: 'Track your bread order',
+  // Construction & Trade audit F-005.
+  properties: 'Apartment · 142 m² · 3 bedrooms',
+  // Agriculture & Farming audit F-008.
+  animals: 'Holstein cross · 18 months · Female · 320 kg',
+  branches: 'Piassa, near the post office',
 };
 
 const product = { id: 'p1', title: 'Injera pack', price: 80, currency: 'ETB', stock: 4, category: 'Bread', images: '[]' };
@@ -88,7 +118,9 @@ beforeEach(() => {
   http.get.mockReset(); http.post.mockReset(); productsApi.filterPage.mockReset(); upload.uploadFile.mockReset();
   http.get.mockImplementation(async (url: string) => url.includes('checkout-info')
     ? { data: { payment_accounts: [{ id: 'a1', method: 'bank', provider_name: 'CBE', account_name: 'Selam Bakery', account_number: '1000123456789' }] } }
-    : { data: { available: false } });
+    : url.endsWith('/gift-offers')
+      ? { data: { enabled: true, offers: [{ id: 'g1', kind: 'gift_card', name: 'Bread card', price: 500, currency: 'ETB', value: 500, visits: null, valid_days: 365, active: true }] } }
+      : { data: { available: false } });
   productsApi.filterPage.mockResolvedValue({ items: [product], nextCursor: null });
 });
 
@@ -99,12 +131,13 @@ describe('every Studio section on the published site', () => {
     expect(Object.keys(SHOWS).sort()).toEqual(SECTION_TYPES.map(s => s.key).sort());
   });
 
-  it.each(sections.map((s, i) => [s.type, s, i] as const))('%s shows what the owner filled in', (type, section, i) => {
+  it.each(sections.map((s, i) => [s.type, s, i] as const))('%s shows what the owner filled in', async (type, section, i) => {
     const { container } = render(
       <SectionRenderer section={section} sectionIndex={i} products={[product]} onBuy={() => {}} onGetQuote={() => {}}
         profile={{ business_name: 'Selam Bakery' }} showroomId="site-1" businessId="biz-1" ctaTarget="#section-contact" />,
     );
-    expect(container.textContent, `${type} should show "${SHOWS[type]}"`).toContain(SHOWS[type]);
+    // Sections that load their own data (gift cards) show it once it arrives.
+    await waitFor(() => expect(container.textContent, `${type} should show "${SHOWS[type]}"`).toContain(SHOWS[type]));
     expect(container.querySelector(`#section-${i}`)).toBeTruthy();
   });
 });

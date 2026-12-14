@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "POSITIVE",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "positive",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness"
+  ],
+  "id": "F-014",
+  "severity": "Info",
+  "title": "Bookings, the same time every week, quotes, hire by the day, click-to-call and phone layout already work",
+  "location": [
+    "frontend-next/components/appointments/",
+    "frontend-next/components/professional/QuoteRequestForm.tsx",
+    "frontend-next/components/rooms/BookingSheet.tsx"
+  ],
+  "expected": "—",
+  "actual": "A design consultation (1,500 ETB, with studio / phone / video), a plumber's visit (500 ETB) and a home cleaning (1,200 ETB, with 'Same time every week for 2–12 weeks') are booked and confirmed; builder, solar and security quotes are stored; an excavator is hired for 3 days (84,000 ETB); every site has tel: and WhatsApp links; 0 page errors and no sideways scroll at 375 px on 9 of 9 sites.",
+  "evidence": [
+    "evidence/run/cleaning-375.png"
+  ],
+  "impact": "—",
+  "fix": "Keep.",
+  "effort": "S"
+}

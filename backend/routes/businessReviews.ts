@@ -19,6 +19,7 @@ import { optionalAuth, requireAuth, requireAdmin } from '../middleware/auth';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid, uuidParams } from '../lib/uuidParams';
+import { OUTCOME_MESSAGE, isServiceOnly, mentionsOutcome, screenForDisplay } from '../lib/healthReviews';
 
 const router = Router({ mergeParams: true });
 // :businessId comes from the mount path, where router.param does not fire.
@@ -68,12 +69,15 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     if (!isOwner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
     const limit = Math.min(Math.max(parseInt(String(req.query.limit), 10) || 20, 1), 50);
     const offset = Math.max(parseInt(String(req.query.offset), 10) || 0, 0);
-    const [{ rows }, { rows: [summary] }] = await Promise.all([
+    const [{ rows }, { rows: [summary] }, serviceOnly] = await Promise.all([
       pool.query(`SELECT ${REVIEW_COLUMNS} FROM business_reviews r WHERE r.business_id = $1 AND r.status = 'visible' ORDER BY r.created_at DESC LIMIT $2 OFFSET $3`, [businessId, limit, offset]),
       pool.query('SELECT average_rating, review_count FROM businesses WHERE id = $1', [businessId]),
+      isServiceOnly(businessId, req.user?.id ?? null),
     ]);
     res.json({
-      reviews: rows,
+      // Health businesses: comments about treatment results are hidden (lib/healthReviews).
+      reviews: serviceOnly ? screenForDisplay(rows) : rows,
+      service_only: serviceOnly,
       average_rating: Number(summary?.average_rating ?? 0),
       review_count: Number(summary?.review_count ?? 0),
       next_offset: rows.length === limit ? offset + limit : null,
@@ -95,7 +99,8 @@ router.get('/mine', requireAuth, async (req: Request, res: Response) => {
     if (!biz) { res.status(404).json({ error: 'Business not found' }); return; }
     const isOwner = biz.owner_id === req.user!.id;
     const orderId = isOwner ? null : await completedOrder(req.user!.id, businessId);
-    res.json({ can_review: !isOwner && !!orderId, reason: isOwner ? 'owner' : orderId ? null : 'no_completed_order', review: mine ?? null });
+    const serviceOnly = await isServiceOnly(businessId, req.user!.id);
+    res.json({ can_review: !isOwner && !!orderId, reason: isOwner ? 'owner' : orderId ? null : 'no_completed_order', review: mine ?? null, service_only: serviceOnly });
   } catch {
     res.status(500).json({ error: 'Failed to check review status' });
   }
@@ -110,6 +115,9 @@ router.post('/', requireAuth, writeLimiter, async (req: Request, res: Response) 
   const comment = typeof rawComment === 'string' && rawComment.trim() ? rawComment.trim() : null;
   if (comment && comment.length > 1000) { res.status(422).json({ error: 'comment must be at most 1000 characters' }); return; }
   try {
+    if (comment && mentionsOutcome(comment) && await isServiceOnly(businessId, req.user!.id)) {
+      res.status(422).json({ error: OUTCOME_MESSAGE, code: 'HEALTH_OUTCOME_REVIEW' }); return;
+    }
     const { rows: [biz] } = await pool.query('SELECT owner_id FROM businesses WHERE id = $1', [businessId]);
     if (!biz) { res.status(404).json({ error: 'Business not found' }); return; }
     if (biz.owner_id === req.user!.id) { res.status(403).json({ error: 'You cannot review your own business', code: 'OWN_BUSINESS' }); return; }

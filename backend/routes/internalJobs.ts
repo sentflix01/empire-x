@@ -24,7 +24,7 @@ import type { Request, Response } from 'express';
 import crypto from 'crypto';
 import logger from '../lib/logger';
 import pool from '../db/pool';
-import { runDirectOrderExpiry } from '../lib/directOrderExpiry';
+import { runDirectOrderExpiry, runAppointmentReminders } from '../lib/directOrderExpiry';
 import { deleteExpiredStories } from '../db/cleanupStories';
 import { deleteExpiredAuthState } from '../lib/authSecurityStore';
 import { runBusinessDeletions } from '../lib/businessDeletion';
@@ -56,6 +56,7 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'auth-state-cleanup':        { leaseSeconds: LEASE_DEFAULT_S, run: () => deleteExpiredAuthState() },
   'business-deletions':        { leaseSeconds: LEASE_DEFAULT_S, run: () => runBusinessDeletions() },
   'alert-checks':              { leaseSeconds: 10 * 60, run: () => runAlertChecks(pool) },
+  'appointment-reminders':     { leaseSeconds: LEASE_DEFAULT_S, run: () => runAppointmentReminders() },
   // Daily (scheduled-jobs.yml)
   'database-backup':           { leaseSeconds: 3 * 60 * 60, run: () => runScheduledBackup() },
   'showroom-digests':          { leaseSeconds: 2 * 60 * 60, run: () => runScheduledDigests() },

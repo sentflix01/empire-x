@@ -49,7 +49,7 @@ jobs:
   run:
     name: Run backend jobs
     runs-on: ubuntu-latest
-    # Wake-up (up to ~9 min with retries) plus 6 jobs x 300 s, or 3 daily jobs x 1200 s, must fit.
+    # Wake-up (up to ~9 min with retries) plus 7 jobs x 300 s, or 3 daily jobs x 1200 s, must fit.
     timeout-minutes: 75
     steps:
       - name: Call each job
@@ -65,7 +65,7 @@ jobs:
           if [ "$JOB_SET" = "daily" ]; then
             jobs="database-backup showroom-digests moderation-purge"; max_time=1200
           else
-            jobs="subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup business-deletions alert-checks"; max_time=300
+            jobs="subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup business-deletions alert-checks appointment-reminders"; max_time=300
           fi
           # Wake a sleeping instance first (cold starts can take ~60 s).
           curl -s -o /dev/null --max-time 120 --retry 3 --retry-delay 10 "$BACKEND_URL/health" || true

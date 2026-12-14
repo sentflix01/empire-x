@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-007",
+  "severity": "Medium",
+  "kind": "defect",
+  "title": "Roadside help: the 'Call now' hero button scrolls instead of dialling, and a towing service opens a shop order",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "WCAG 2.2 SC 2.4.4 (link purpose)"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "'Call now' dials the business; a visitor in trouble can call, open WhatsApp or send their location.",
+  "actual": "The hero 'Call now' goes to '#section-1'. The services' 'Request' button on 'Towing in Addis' opens 'Request to order … The seller confirms the price before you pay'. A tel: and WhatsApp link exist further down; nothing lets the visitor share where they are.",
+  "evidence": [
+    "evidence/run/roadside-1440.png"
+  ],
+  "impact": "A stranded driver taps 'Call now' and nothing dials.",
+  "fix": "Hero button can be set to call or WhatsApp the business (and a 'Call' label makes it a tel: link). Services on roadside types say 'Call' instead of 'Request'. Location sharing is left to WhatsApp (no location stored by us).",
+  "effort": "S"
+}

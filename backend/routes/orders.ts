@@ -94,8 +94,12 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
     if (status) { params.push(status); conditions.push(`o.status=$${params.length}`); }
     const orderBy = sort==='created_at' ? 'o.created_at ASC' : 'o.created_at DESC';
     params.push(lim);
-    // The product's photos for the order card (the product may since be deleted).
-    const { rows } = await pool.query(`SELECT o.*, p.images AS product_images FROM orders o LEFT JOIN products p ON p.id = o.product_id
+    // The product's photos for the order card (the product may since be deleted), who a booking is with, gift card or package, and the business's name for the buyer.
+    const { rows } = await pool.query(`SELECT o.*, p.images AS product_images,
+      (SELECT st.display_name FROM appointment_staff st WHERE st.id = o.staff_id) AS staff_name,
+      (SELECT g.kind FROM gift_offers g WHERE g.id = o.gift_offer_id) AS gift_kind,
+      (SELECT bz.business_name FROM businesses bz WHERE bz.id = o.business_id) AS business_name
+      FROM orders o LEFT JOIN products p ON p.id = o.product_id
       WHERE ${conditions.join(' AND ')} ORDER BY ${orderBy} LIMIT $${params.length}`, params);
     res.json({ orders: rows.map(clientOrder), next_cursor: rows.length===lim ? rows[rows.length-1].created_at : null });
   } catch { apiError.serverError(res, 'Failed to fetch orders'); }
@@ -148,6 +152,12 @@ const SELLER_TRANSITIONS: Record<string, Set<string>> = {
   processing: new Set(['shipped', 'cancelled']),
   shipped: new Set(['delivered']),
 };
+
+/**
+ * Services end when they have happened, not when they are shipped (owner decision 12 Dec 2026):
+ * once paid, the seller may mark these straight as completed. Goods keep processing → shipped → delivered.
+ */
+const SERVICE_ORDER_KINDS = new Set(['room', 'rental', 'tour', 'event', 'catering', 'quote']);
 
 /** Never send the order-link token hash or the private receipt key to clients. */
 function clientOrder<T extends Record<string, unknown> | null | undefined>(row: T): T {
@@ -301,7 +311,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
         const retryCompletedLedger = existing.status === 'completed' && updates.status === 'completed';
         // A guest buyer has no account to confirm delivery, so the seller completes it.
         const sellerCompletesGuestOrder = !isBuyer && !existing.buyer_id && existing.status === 'delivered' && updates.status === 'completed';
-        if (!retryCompletedLedger && !sellerCompletesGuestOrder && !transitions[String(existing.status)]?.has(String(updates.status))) {
+        const sellerCompletesPaidService = !isBuyer && updates.status === 'completed' && ['paid', 'confirmed'].includes(String(existing.status))
+          && SERVICE_ORDER_KINDS.has(String(existing.product_type));
+        if (!retryCompletedLedger && !sellerCompletesGuestOrder && !sellerCompletesPaidService && !transitions[String(existing.status)]?.has(String(updates.status))) {
           apiError.forbidden(res, `You cannot set this order to "${String(updates.status)}"`);
           return;
         }

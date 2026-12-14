@@ -1,0 +1,28 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-007",
+  "title": "Dishes cannot show fasting, spicy or allergen labels",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness"
+  ],
+  "location": [
+    "frontend-next/lib/builderSections.ts:497-512"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run"
+  ],
+  "expected": "Fasting (vegan), vegetarian, spicy and \"contains nuts/gluten/dairy\" labels on dishes, and a fasting filter.",
+  "actual": "No label field; 0 labels shown on 4 menu sites.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "On fasting days many Ethiopian customers look for fasting food first; allergic customers must phone.",
+  "fix": "A tag picker on dishes; chips and a fasting filter on the menu.",
+  "effort": "S",
+  "regression_test": "frontend-next/test/food/menuOrdering.test.tsx"
+}

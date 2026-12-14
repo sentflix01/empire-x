@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-002",
+  "title": "Multi-day tours cannot be booked: services are capped at 8 hours and the tour card opens a one-off request",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "backend/routes/appointments.ts",
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "An operator lists a 4-day trek with departure dates, seats left and a per-person price; a traveller books seats on a date.",
+  "actual": "Adding a 4-day service returns 422 'Duration must be 5 to 480 minutes'; the card opens 'Request to order … The seller confirms the price before you pay' with no date or people.",
+  "evidence": [
+    "evidence/run/tour-request-1440.png"
+  ],
+  "impact": "Tour operators are the core of the subcategory; every booking becomes a phone call.",
+  "fix": "Tour departures: fixed dates per tour with seats, price per person, days; travellers book seats; 48 h hold like rooms.",
+  "effort": "L",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}

@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-006",
+  "severity": "Medium",
+  "kind": "defect",
+  "title": "Tyres cannot be found by size and fitting cannot be booked with them; a car wash does not ask for the car",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx",
+    "frontend-next/components/appointments/"
+  ],
+  "expected": "A tyre shop lets visitors find tyres by size (e.g. 195/65 R15); a car wash or service booking asks the car type and plate.",
+  "actual": "Tyres are items with 'Buy Now'; there is no size search or filter and no link to book fitting. The car-wash booking (24 times a day, stored as confirmed at 400 ETB) asks only Name, Phone, Email and a note.",
+  "evidence": [
+    "evidence/run/tyres-1440.png",
+    "evidence/run/carwash-booking-1440.png"
+  ],
+  "impact": "Buyers scroll through every tyre; the car wash cannot tell a car from an SUV before it arrives.",
+  "fix": "An optional 'vehicle' field (type and plate) on Transport bookings; a size filter on items when the item names carry tyre sizes. Tyre fitting as a service the owner can link.",
+  "effort": "S"
+}

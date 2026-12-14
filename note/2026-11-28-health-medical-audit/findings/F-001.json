@@ -1,0 +1,33 @@
+{
+  "id": "F-001",
+  "title": "All 30 Health & Medical types start from one identical Studio sample",
+  "phase": "P3-ux",
+  "severity": "High",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Nielsen heuristic 2: match between system and the real world"
+  ],
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts:163-174"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; HEALTH_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-28-health-medical-audit/scripts/health-audit-run.mjs ../note/2026-11-28-health-medical-audit/evidence/run",
+    "node ../note/2026-11-28-health-medical-audit/scripts/template-sameness.cjs"
+  ],
+  "expected": "Each type starts like real sites of its kind: doctors and licence for clinics, plans and timetable for gyms, tests with prices for labs, an emergency number first for ambulances.",
+  "actual": "After removing the type name, the 30 Starter samples have 1 distinct content (Premium: 1). A dental clinic, a gym and an ambulance all start with items 'Starter Offer / Best Value / Premium Package' under 'Care Options', and Starter equals Premium.",
+  "evidence": [
+    "evidence/template-sameness.json",
+    "evidence/run/template-dental-clinic-1440.png",
+    "evidence/run/template-ambulance-service-1440.png"
+  ],
+  "impact": "Owners must invent the structure of a health site; nothing guides an ambulance to put its number first or a lab to list tests.",
+  "fix": "Per-type Health starter content via a category registry (lib/starterContent.ts).",
+  "effort": "M",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "regression_test": "frontend-next/test/business/healthStarterContent.test.ts"
+}

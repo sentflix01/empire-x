@@ -1,0 +1,28 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-006",
+  "title": "Caterers cannot receive a request with the event date and number of guests",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness"
+  ],
+  "location": [
+    "frontend-next/lib/builderSections.ts"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run"
+  ],
+  "expected": "A request form: event date, guests, what is wanted, contact.",
+  "actual": "Only a generic per-item request; date and guests have nowhere to go.",
+  "evidence": [
+    "evidence/run/catering-1440.png"
+  ],
+  "impact": "Catering, the largest orders, arrive by phone without the facts needed to quote.",
+  "fix": "A catering request section sending a request with date and guests, priced by the owner.",
+  "effort": "M",
+  "regression_test": "backend/test/db/menuOrders.db.test.js"
+}

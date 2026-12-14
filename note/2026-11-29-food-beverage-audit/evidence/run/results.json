@@ -1,0 +1,320 @@
+[
+  {
+    "site": "template:Ethiopian Restaurant",
+    "check": "Starter shows generic \"Signature Plate / Family Combo / Fresh Drink\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Ethiopian Restaurant",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Ethiopian Restaurant",
+    "check": "Starter mentions shisha or hookah",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Shop",
+    "check": "Starter shows generic \"Signature Plate / Family Combo / Fresh Drink\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Shop",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Shop",
+    "check": "Starter mentions shisha or hookah",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Shisha Lounge",
+    "check": "Starter shows generic \"Signature Plate / Family Combo / Fresh Drink\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Shisha Lounge",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Shisha Lounge",
+    "check": "Starter mentions shisha or hookah",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "restaurant",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "dish labels shown (fasting, spicy, allergens)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "menu can add several dishes to one order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "Order on a dish asks the seller to set the price",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "guest must sign in to order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "table booking button present",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "restaurant",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "coffee",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "coffee",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "dish labels shown (fasting, spicy, allergens)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "menu can add several dishes to one order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "Order on a dish asks the seller to set the price",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "guest must sign in to order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "bakery",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "bakery",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "dish labels shown (fasting, spicy, allergens)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "menu can add several dishes to one order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "Order on a dish asks the seller to set the price",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "guest must sign in to order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "bakery",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "catering",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "catering",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "catering request form (date, guests)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "catering",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "tej",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "tej",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "dish labels shown (fasting, spicy, allergens)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "menu can add several dishes to one order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "alcohol 18+ note shown",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "Order on a dish asks the seller to set the price",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "guest must sign in to order",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "tej",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

@@ -16,6 +16,7 @@ jest.mock('../../middleware/auth', () => ({
 jest.mock('../../middleware/cache', () => ({ cacheMiddleware: () => (_req, _res, next) => next(), invalidateCache: jest.fn() }));
 jest.mock('../../socket', () => ({ emitNotification: jest.fn(), getIO: jest.fn() }));
 jest.mock('../../utils/mailer', () => ({ sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/featureFlags', () => ({ isEnabled: jest.fn().mockResolvedValue(true) }));
 jest.mock('../../lib/businessSubscriptionPolicy', () => ({
   ...jest.requireActual('../../lib/businessSubscriptionPolicy'),
   getBusinessSubscriptionAccess: jest.fn(),
@@ -161,10 +162,11 @@ describe('product list for guests', () => {
 
 describe('guest checkout from a private business', () => {
   const directOrders = require('../../routes/directOrders');
-  const ORDER = { product_id: 'p1', quantity: 1, buyer_name: 'Guest', buyer_phone: '+251922222222', buyer_email: 'g@example.test' };
+  const ORDER = { product_id: '4ba3a454-1173-47a9-9227-0ec90bd8edcf', quantity: 1, buyer_name: 'Guest', buyer_phone: '+251922222222', buyer_email: 'g@example.test' };
 
   it('asks a guest to sign in', async () => {
-    pool.query.mockResolvedValueOnce({ rows: [{ id: 'p1', seller_id: 'owner-1', business_id: '7e83ca2a-65d6-490a-809c-8570c6c905a9', title: 'Coffee', price: '500', stock: 5, status: 'active', currency: 'ETB' }] });
+    pool.query.mockResolvedValueOnce({ rows: [{ id: '4ba3a454-1173-47a9-9227-0ec90bd8edcf', seller_id: 'owner-1', business_id: '7e83ca2a-65d6-490a-809c-8570c6c905a9', title: 'Coffee', price: '500', stock: 5, status: 'active', currency: 'ETB' }] });
+    pool.query.mockResolvedValueOnce({ rows: [] }); // the product's options (none)
     policy.getBusinessSubscriptionAccess.mockResolvedValueOnce(PRIVATE);
     const res = await request(app('/api/direct-orders', directOrders)).post('/api/direct-orders').send(ORDER);
     expect(res.status).toBe(401);

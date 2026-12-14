@@ -27,6 +27,9 @@ export default function RateBusinessPrompt({ businessId, businessName, explain =
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
   const [reason, setReason] = useState<Reason>(null);
+  // Health & Medical: reviews describe the service, never treatment results (owner decision 2026-11-28).
+  const [serviceOnly, setServiceOnly] = useState(false);
+  const [error, setError] = useState('');
   const { user, authChecked } = useAuth();
 
   useEffect(() => {
@@ -38,6 +41,7 @@ export default function RateBusinessPrompt({ businessId, businessName, explain =
       if (!live) return;
       if (!mine?.can_review) { setReason(mine?.reason === 'owner' ? 'owner' : 'no_completed_order'); return; }
       setEligible(true);
+      setServiceOnly(mine.service_only === true);
       if (mine.review) {
         setHadReview(true);
         setRating(mine.review.rating);
@@ -71,12 +75,16 @@ export default function RateBusinessPrompt({ businessId, businessName, explain =
   const send = async () => {
     if (!rating) return;
     setSaving(true);
+    setError('');
     try {
       await saveBusinessReview(businessId, rating, comment);
       setDone(true);
       onSaved?.();
-    } catch {
-      toast.error(t('reviews.saveFailed', 'Could not save your review. Please try again.'));
+    } catch (err) {
+      // The server explains what to change (e.g. a health review describing a treatment result).
+      const body = err as { error?: string; code?: string } | null;
+      if (body?.code === 'HEALTH_OUTCOME_REVIEW' && body.error) setError(body.error);
+      else toast.error(t('reviews.saveFailed', 'Could not save your review. Please try again.'));
     } finally { setSaving(false); }
   };
 
@@ -87,6 +95,11 @@ export default function RateBusinessPrompt({ businessId, businessName, explain =
         {hadReview ? t('reviews.editTitle', 'Your review') : t('reviews.rateTitle', 'Rate this business')}{businessName ? `: ${businessName}` : ''}
       </h3>
       <StarRating value={rating} onChange={setRating} label={t('reviews.rateTitle', 'Rate this business')} />
+      {serviceOnly && (
+        <p id={`${titleId}-hint`} data-testid="rate-business-service-only" className="text-xs text-muted-foreground">
+          {t('reviews.healthServiceHint', 'Tell others about the service: waiting time, staff, cleanliness, how things were explained. Please do not describe treatment results or medical details.')}
+        </p>
+      )}
       <label htmlFor={`${titleId}-comment`} className="sr-only">{t('reviews.commentLabel', 'Comment (optional)')}</label>
       <textarea
         id={`${titleId}-comment`}
@@ -94,9 +107,12 @@ export default function RateBusinessPrompt({ businessId, businessName, explain =
         onChange={(e) => setComment(e.target.value)}
         maxLength={1000}
         rows={2}
-        placeholder={t('reviews.commentPlaceholder', 'What went well? (optional)')}
+        aria-describedby={serviceOnly ? `${titleId}-hint` : undefined}
+        aria-invalid={error ? true : undefined}
+        placeholder={serviceOnly ? t('reviews.healthServicePlaceholder', 'How was the service? (optional)') : t('reviews.commentPlaceholder', 'What went well? (optional)')}
         className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
       />
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
       <Button size="sm" className="rounded-full" onClick={send} disabled={!rating || saving}>
         {hadReview ? t('reviews.update', 'Update review') : t('reviews.submit', 'Send review')}
       </Button>

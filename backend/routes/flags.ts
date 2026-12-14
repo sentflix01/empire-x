@@ -27,6 +27,65 @@ router.get('/business-type-picker', optionalAuth, async (req: Request, res: Resp
   } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
 });
 
+// Business & Commerce (audit 2026-11-27) and Health & Medical (2026-11-28) features: public availability checks
+// only, so checkout and Studio know what to show. The server still enforces
+// each flag on the routes that change data.
+// The flag name is the path with '-' read as '_' (e.g. /gift-cards → gift_cards).
+router.get([
+  '/commerce-starter-content',
+  '/checkout-coupons',
+  '/product-variants',
+  '/checkout-delivery',
+  '/multi-item-checkout',
+  '/health-starter-content',
+  '/health-service-reviews',
+  '/appointment-booking',
+  '/beauty-starter-content',
+  '/appointment-staff',
+  '/appointment-deposits',
+  '/gift-cards',
+  '/food-starter-content',
+  '/menu-ordering',
+  '/order-times',
+  '/catering-requests',
+  '/publish-acknowledgements',
+  '/hospitality-starter-content',
+  '/tour-departures',
+  '/fixed-start-times',
+  '/date-requests',
+  '/rentals-by-day',
+  '/professional-starter-content',
+  '/quote-requests',
+  '/job-applications',
+  '/meeting-modes',
+  '/education-starter-content',
+  '/class-enrolment',
+  '/school-applications',
+  '/learner-details',
+  '/weekly-lessons',
+  '/transport-starter-content',
+  '/transport-details',
+  '/parcel-tracking',
+  '/rental-options',
+  '/vehicle-enquiries',
+  '/construction-starter-content',
+  '/job-details',
+  '/equipment-hire',
+  '/unit-enquiries',
+  '/agriculture-starter-content',
+  '/farm-units',
+  '/repeat-orders',
+  '/export-lots',
+  '/animal-enquiries',
+  '/farm-details',
+  '/item-choices',
+  '/appointment-reminders',
+], optionalAuth, async (req: Request, res: Response) => {
+  const name = req.path.slice(1).replace(/-/g, '_') as Parameters<typeof isEnabled>[0];
+  try {
+    res.json({ name, enabled_for_user: await isEnabled(name, req.user?.id ?? null) });
+  } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+});
 // Same kind of check for the navigation layout (sidebar, bottom bar, feed tabs).
 router.get('/navigation-v2', optionalAuth, async (req: Request, res: Response) => {
   try {

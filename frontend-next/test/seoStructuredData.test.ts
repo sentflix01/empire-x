@@ -82,3 +82,66 @@ describe('profile pages', () => {
     expect(await profileBusinessJsonLd(ID)).toBeNull();
   });
 });
+
+describe('shop structured data (audit F-008)', () => {
+  it.each(['Business & Commerce', 'Health & Medical', 'Beauty & Personal Care', 'Food & Beverage'])('maps every %s type to a schema.org type', async (cat) => {
+    const { BUSINESS_TAXONOMY } = await import('@/lib/businessTaxonomy');
+    const { SCHEMA_TYPE_FOR } = await import('@/lib/sharePreview');
+    const types = BUSINESS_TAXONOMY.find((c) => c.name === cat)!.subcategories.flatMap((s) => s.types);
+    expect(types.filter((t) => !SCHEMA_TYPE_FOR[t])).toEqual([]);
+  });
+
+  it('uses medical types for health businesses (audit H-004)', async () => {
+    stubPreview(200, { title: 'Fitsum Dental', business_name: 'Fitsum Dental', business_type: 'Dental Clinic', telephone: '+251911000300' });
+    expect((await showroomJsonLd('fitsum'))?.['@type']).toBe('Dentist');
+    stubPreview(200, { title: 'Paws', business_name: 'Paws', business_type: 'Veterinary Clinic' });
+    expect((await showroomJsonLd('paws'))?.['@type']).toBe('VeterinaryCare');
+  });
+
+  it('uses beauty types for salons and spas (Beauty audit F-006)', async () => {
+    stubPreview(200, { title: 'Hana Hair', business_name: 'Hana Hair', business_type: 'Hair Salon' });
+    expect((await showroomJsonLd('hana'))?.['@type']).toBe('HairSalon');
+    stubPreview(200, { title: 'Polish', business_name: 'Polish', business_type: 'Nail Studio' });
+    expect((await showroomJsonLd('polish'))?.['@type']).toBe('NailSalon');
+    stubPreview(200, { title: 'Calm', business_name: 'Calm', business_type: 'Massage Therapy' });
+    expect((await showroomJsonLd('calm'))?.['@type']).toBe('DaySpa');
+  });
+
+  it('uses food types for restaurants, cafés and bakeries (Food audit F-009)', async () => {
+    stubPreview(200, { title: 'Habesha', business_name: 'Habesha', business_type: 'Ethiopian Restaurant' });
+    expect((await showroomJsonLd('habesha'))?.['@type']).toBe('Restaurant');
+    stubPreview(200, { title: 'Buna', business_name: 'Buna', business_type: 'Coffee Shop' });
+    expect((await showroomJsonLd('buna'))?.['@type']).toBe('CafeOrCoffeeShop');
+    stubPreview(200, { title: 'Crumb', business_name: 'Crumb', business_type: 'Bakery & Pastry' });
+    expect((await showroomJsonLd('crumb'))?.['@type']).toBe('Bakery');
+  });
+
+  it('uses the specific type with public phone, address, pin and opening hours', async () => {
+    stubPreview(200, {
+      title: 'Desta Electronics', business_name: 'Desta Electronics', business_type: 'Electronics & Appliances',
+      telephone: '+251911000700', address: 'Bole Road, Addis Ababa', geo: { latitude: 9.01, longitude: 38.76 },
+      opening_hours: [{ day: 'Monday', opens: '08:30', closes: '20:00' }], rating: null,
+    });
+    expect(await showroomJsonLd('desta')).toMatchObject({
+      '@type': 'ElectronicsStore', telephone: '+251911000700',
+      address: { '@type': 'PostalAddress', streetAddress: 'Bole Road, Addis Ababa' },
+      geo: { '@type': 'GeoCoordinates', latitude: 9.01 },
+      openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: 'https://schema.org/Monday', opens: '08:30', closes: '20:00' }],
+      additionalType: 'Electronics & Appliances',
+    });
+  });
+
+  it('leaves out what the owner keeps private, and keeps LocalBusiness for other types', async () => {
+    stubPreview(200, { title: 'Fixit', business_name: 'Fixit', business_type: 'Plumbing Service', telephone: null, address: null, geo: null, opening_hours: [] });
+    const data = await showroomJsonLd('cafe');
+    expect(data?.['@type']).toBe('LocalBusiness');
+    expect(data).not.toHaveProperty('telephone');
+    expect(data).not.toHaveProperty('address');
+    expect(data).not.toHaveProperty('openingHoursSpecification');
+  });
+
+  it('real estate agencies are RealEstateAgent on the profile page too', async () => {
+    stubPreview(200, { title: 'Sheba Homes', business_name: 'Sheba Homes', business_type: 'Real Estate Agency' });
+    expect((await profileBusinessJsonLd('1b0f9a52-5c1f-4d1b-9a43-2f3c8e1d7a10'))?.['@type']).toBe('RealEstateAgent');
+  });
+});

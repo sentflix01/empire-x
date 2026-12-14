@@ -20,7 +20,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Search, X, Check, Plus, Store, Heart, UtensilsCrossed, HardHat, Truck, GraduationCap, Briefcase, Sprout, Hotel, Sparkles, Monitor, Smartphone, PenLine } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { BUILDER_CATEGORY_META, BUILDER_TEMPLATES } from "@/lib/builderSections";
-import { getShowroomTemplateSamples } from "@/lib/showroomTemplateSamples";
+import { canonicalTypeName, getShowroomTemplateSamples, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import ShowroomCreate from "@/views/ShowroomCreate";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -44,8 +44,6 @@ const CATEGORIES = BUILDER_CATEGORY_META.map(meta => ({
 const TOTAL_TEMPLATES = CATEGORIES.reduce((s, c) => s + c.templates.length, 0);
 
 const slugify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const titleCase = (value = "") =>
-  value.replace(/-/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, c => c.toUpperCase());
 
 interface WizardTemplate {
   id: string;
@@ -87,9 +85,9 @@ function TemplateMiniPane({ premium, title, items }: { premium: boolean; title: 
 }
 
 /** Headline and first item names of a template's Starter and Premium samples. */
-function useTemplatePreview(template: WizardTemplate) {
+function useTemplatePreview(template: WizardTemplate, sampleOptions: SampleOptions) {
   return useMemo(() => {
-    const samples = getShowroomTemplateSamples(titleCase(template.id), template.category);
+    const samples = getShowroomTemplateSamples(canonicalTypeName(template.id, template.category), template.category, sampleOptions);
     const pick = (id: string) => {
       const data = samples.find((sample) => sample.id === id)?.formData ?? {};
       const items = (Array.isArray(data.items) ? data.items : Array.isArray(data.services) ? data.services : [])
@@ -97,14 +95,14 @@ function useTemplatePreview(template: WizardTemplate) {
       return { title: String(data.title || template.name), items };
     };
     return { starter: pick("starter"), premium: pick("premium") };
-  }, [template.id, template.category, template.name]);
+  }, [template.id, template.category, template.name, sampleOptions]);
 }
 
-function WizardTemplateCard({ template, selected, onSelect }: {
-  template: WizardTemplate; selected: boolean; onSelect: () => void;
+function WizardTemplateCard({ template, selected, onSelect, sampleOptions }: {
+  template: WizardTemplate; selected: boolean; onSelect: () => void; sampleOptions: SampleOptions;
 }) {
   const { t } = useTranslation();
-  const preview = useTemplatePreview(template);
+  const preview = useTemplatePreview(template, sampleOptions);
   return (
     <div
       onClick={onSelect}
@@ -237,6 +235,18 @@ function ShowroomWizard() {
   const [group, setGroup] = useState(ALL_SUBCATEGORIES);
   // The groups belong to the business type picker; its flag switches both off.
   const typeGroupsOn = useFeatureFlag('business-type-picker', true);
+  // Per-type starter content flags (lib/starterContent.ts).
+  const commerceStarterOn = useFeatureFlag('commerce-starter-content', true);
+  const healthStarterOn = useFeatureFlag('health-starter-content', true);
+  const beautyStarterOn = useFeatureFlag('beauty-starter-content', true);
+  const foodStarterOn = useFeatureFlag('food-starter-content', true);
+  const hospitalityStarterOn = useFeatureFlag('hospitality-starter-content', true);
+  const professionalStarterOn = useFeatureFlag('professional-starter-content', true);
+  const educationStarterOn = useFeatureFlag('education-starter-content', true);
+  const transportStarterOn = useFeatureFlag('transport-starter-content', true);
+  const constructionStarterOn = useFeatureFlag('construction-starter-content', true);
+  const agricultureStarterOn = useFeatureFlag('agriculture-starter-content', true);
+  const sampleOptions = useMemo<SampleOptions>(() => ({ commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn }), [commerceStarterOn, healthStarterOn, beautyStarterOn, foodStarterOn, hospitalityStarterOn, professionalStarterOn, educationStarterOn, transportStarterOn, constructionStarterOn, agricultureStarterOn]);
   const [previewMode, setPreviewMode] = useState<"mobile" | "tablet">("tablet");
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -350,8 +360,8 @@ function ShowroomWizard() {
   }, [activeCat, search, groupTypes]);
 
   const samples = useMemo(
-    () => (templateId && activeCat ? getShowroomTemplateSamples(titleCase(templateId), activeCat.cat) : []),
-    [templateId, activeCat]
+    () => (templateId && activeCat ? getShowroomTemplateSamples(canonicalTypeName(templateId, activeCat.cat), activeCat.cat, sampleOptions) : []),
+    [templateId, activeCat, sampleOptions]
   );
 
   const stepLabels = [
@@ -548,6 +558,7 @@ function ShowroomWizard() {
                         key={tpl.id}
                         template={tpl}
                         selected={templateId === tpl.id}
+                        sampleOptions={sampleOptions}
                         onSelect={() => pickTemplate(tpl.id)}
                       />
                     ))}
@@ -568,7 +579,7 @@ function ShowroomWizard() {
                           <div>
                             <h2 className="font-display flex items-center gap-2 text-lg font-bold">
                               <PenLine className="h-4 w-4 text-primary" />
-                              {t("showroomWizard.livePreview")} — {titleCase(templateId)}
+                              {t("showroomWizard.livePreview")} — {canonicalTypeName(templateId, activeCat?.cat)}
                             </h2>
                             <p className="mt-0.5 text-xs text-muted-foreground">{t("showroomWizard.previewHint")}</p>
                           </div>

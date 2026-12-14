@@ -1,4 +1,5 @@
 import SafeImage from '@/components/ui/SafeImage';
+import { itemChoiceLists } from '@/lib/itemChoices';
 /**
  * Shared section renderer for business mini-websites and showrooms.
  */
@@ -7,13 +8,16 @@ import React, { useState } from "react";
 import Link from 'next/link';
 
 import {
-  Clock, ShoppingBag, Mail, Phone, MapPin, PlayCircle, CalendarCheck, Search,
+  Clock, ShoppingBag, Mail, Phone, MessageCircle, MapPin, PlayCircle, Search,
   Medal, Send, Share2, Bookmark, Truck, BadgeCheck, Tag, CalendarDays, ArrowLeftRight, UserPlus,
+  Navigation,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import BookmarkButton from "@/components/ui/BookmarkButton";
-import { isGetQuote, sectionItemBuyPayload, type SectionItem } from "@/lib/sectionItemPurchase";
+import { isGetQuote, periodSuffix, planBuyPayload, sectionItemBuyPayload, type SectionItem } from "@/lib/sectionItemPurchase";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import type { FarmFlags } from "@/lib/agriculture";
 
 /** Free-form section entries stored as JSON; only the fields shown here are read. */
 interface StepItem { name?: string; title?: string; desc?: string }
@@ -41,7 +45,7 @@ export const isCatalogueSection = (type: unknown) => CATALOGUE_TYPES.includes(St
 const OWNER_CONTENT_TYPES = new Set([
   "about", "gallery", "services", "menu", "delivery", "pricing", "team", "faq", "features", "stats",
   "portfolio", "before_after", "job_openings", "process", "caseStudies", "partners", "awards",
-  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video",
+  "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale", "properties", "animals", "branches",
 ]);
 
 const filled = (v: unknown): boolean =>
@@ -62,6 +66,26 @@ export function sectionHasOwnerContent(s: Record<string, any>): boolean {
 
 /** A YouTube link in any common shape → privacy-friendly embed URL (lib/youtube.ts). */
 import { youtubeEmbedUrl } from "@/lib/youtube";
+import BookingSectionAction from '@/components/appointments/BookingSectionAction';
+import ServiceCardBook from '@/components/appointments/ServiceCardBook';
+import GiftCardsSection from '@/components/gifts/GiftCardsSection';
+import CateringSection from '@/components/food/CateringSection';
+import QuoteRequestSection from '@/components/professional/QuoteRequestSection';
+import JobApplyButton from '@/components/professional/JobApplyButton';
+import { CALL_FIRST_TYPES, tyreSize } from '@/lib/transport';
+import { isEmergencyService, licenceLapse } from '@/lib/construction';
+import TileBoxes from '@/components/construction/TileBoxes';
+import VehiclesForSaleSection from '@/components/transport/VehiclesForSaleSection';
+import PropertiesSection from '@/components/construction/PropertiesSection';
+import AnimalsSection from '@/components/agriculture/AnimalsSection';
+import FarmItemExtras from '@/components/agriculture/FarmItemExtras';
+import { EMERGENCY_VET_TYPES } from '@/lib/agriculture';
+import ParcelTrackingSection from '@/components/transport/ParcelTrackingSection';
+import ToursSection from '@/components/tours/ToursSection';
+import ClassesSection from '@/components/education/ClassesSection';
+import SchoolApplicationSection from '@/components/education/SchoolApplicationSection';
+import ScheduleRowButton from '@/components/education/ScheduleRowButton';
+import { isTeachingType } from '@/lib/education';
 export { youtubeEmbedUrl };
 
 /** Map for a typed address (no key needed); a saved Google "embed" link still works. */
@@ -86,6 +110,42 @@ const parseImages = (img?: string | string[] | null) => { try { return JSON.pars
  * (`section-{index}`), so they resolve even when multiple products-type
  * sections exist (only the first gets the semantic `section-products` alias).
  */
+/** The distinct tyre sizes found, sorted. */
+const sizesIn = (list: Array<string | null>): string[] => [...new Set(list.filter((x): x is string => !!x))].sort();
+
+/** "All tyre sizes" select; shown only when there are two or more sizes (Transport & Logistics audit F-006). */
+function TyreSizeSelect({ sizes, value, onChange }: { sizes: string[]; value: string; onChange: (v: string) => void }) {
+  if (sizes.length < 2) return null;
+  return (
+    <select aria-label="Filter by tyre size" data-testid="tyre-size-filter" value={value} onChange={(e) => onChange(e.target.value)}
+      className="h-10 rounded-md border border-input bg-background px-3 text-sm sm:w-40">
+      <option value="">All tyre sizes</option>
+      {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+    </select>
+  );
+}
+
+/** The WhatsApp number typed in the site's Contact section, digits only ('' when none). */
+export function siteWhatsapp(sections: Array<Record<string, any>>): string {
+  return digits(sections.find((sec) => sec?.type === "contact")?.whatsapp);
+}
+
+/** The phone typed in the site's Contact section ('' when none): published sites do not carry the profile's phone. */
+/** Names of the site's export lots, for the exporters' quote form (Agriculture audit F-006). */
+export function siteExportLots(sections: Array<Record<string, any>>): string[] {
+  const list = Array.isArray(sections) ? sections : [];
+  return list.flatMap((sec) => (Array.isArray(sec?.items) ? sec.items : []))
+    .filter((it: Record<string, any>) => it?.exportLot && String(it?.name ?? '').trim())
+    .map((it: Record<string, any>) => String(it.name).trim()).slice(0, 30);
+}
+
+export function sitePhone(sections: Array<Record<string, any>>): string {
+  return String(sections.find((sec) => sec?.type === "contact")?.phone ?? "").trim();
+}
+
+/** A tel: target: the site's phone, else the business profile's; '' when neither. */
+const dialable = (sitePhoneNumber: string, biz: Record<string, any>) => String(sitePhoneNumber || biz.business_contact_phone || "").replace(/[^\d+]/g, "");
+
 export function resolveCtaTarget(sections: Array<Record<string, any>>): string {
   const list = Array.isArray(sections) ? sections : [];
   const productsIdx = list.findIndex(s => isCatalogueSection(s?.type));
@@ -135,6 +195,12 @@ interface SectionRendererProps {
   businessId?: string | null;
   /** Studio preview: forms explain they work once published instead of sending. */
   preview?: boolean;
+  /** The site's WhatsApp number (digits), for the hero's WhatsApp button. */
+  whatsappNumber?: string;
+  /** The site's phone (Contact section), for the hero's and roadside services' Call buttons. */
+  phoneNumber?: string;
+  /** The site's export lot names, offered in the exporters' quote form. */
+  exportLots?: string[];
 }
 
 export default function SectionRenderer({
@@ -163,9 +229,17 @@ export default function SectionRenderer({
   showroomId = null,
   businessId = null,
   preview = false,
+  whatsappNumber = '',
+  phoneNumber = '',
+  exportLots = [],
 }: SectionRendererProps) {
   const s = section;
   const biz = (profile ?? {}) as Record<string, any>;
+  // Tyres: filter a catalogue or item list by the size printed on the tyre (Transport & Logistics audit F-006).
+  const [tyre, setTyre] = useState("");
+  // Farm selling rules apply only while their flags are on, as on the server (seventh review, 2026-12-10).
+  const choicesOn = useFeatureFlag('item-choices', true);
+  const farmFlags: FarmFlags = { units: useFeatureFlag('farm-units', true), repeats: useFeatureFlag('repeat-orders', true), lots: useFeatureFlag('export-lots', true) };
   // Retired types (owner-typed testimonials) never render: reviews come from the platform.
   if (RETIRED_SECTION_TYPES.has(String(s.type))) return null;
   if (!isOwner && !preview && OWNER_CONTENT_TYPES.has(String(s.type)) && !sectionHasOwnerContent(s)
@@ -174,21 +248,32 @@ export default function SectionRenderer({
   if (s.type === "hero" || s.type === "banner") {
     // Builder heroes may carry their own gradient colors (heroBg/heroBg2);
     // legacy templates fall back to the soft theme-color wash.
-    const hasCustomBg = Boolean(s.heroBg);
+    // A background photo (owner decision 10 Dec 2026) sits under a dark wash so white text stays readable.
+    const heroPhoto = typeof s.heroImage === "string" && s.heroImage ? s.heroImage : "";
+    const hasCustomBg = Boolean(s.heroBg) || Boolean(heroPhoto);
+    const on = (v: unknown) => v === true || v === "true";
+    const heroPhone = on(s.heroCall) ? dialable(phoneNumber, biz) : "";
+    const heroWa = on(s.heroWhatsApp) ? digits(whatsappNumber) : "";
     const bg = hasCustomBg
       // White text sits on this gradient, so both stops are kept readable (F-041).
-      ? `linear-gradient(135deg, ${fillForWhiteText(s.heroBg)}, ${fillForWhiteText(s.heroBg2 || s.heroBg)})`
+      ? `linear-gradient(135deg, ${fillForWhiteText(s.heroBg || themeColor)}, ${fillForWhiteText(s.heroBg2 || s.heroBg || themeColor)})`
       : `linear-gradient(135deg, ${themeColor}15, ${themeColor}05)`;
     return (
-      <div id={`section-${sectionIndex}`} className="relative px-5 py-12 text-center" style={{ background: bg }}>
-        <div className="max-w-md mx-auto">
+      <div id={`section-${sectionIndex}`} className={`relative overflow-hidden px-5 text-center ${heroPhoto ? "py-20" : "py-12"}`} style={{ background: bg }} data-hero-photo={heroPhoto ? "" : undefined}>
+        {heroPhoto && (
+          <>
+            <SafeImage src={heroPhoto} alt="" sizes="100vw" priority className="object-cover" />
+            <div className="absolute inset-0 bg-black/55" aria-hidden="true" />
+          </>
+        )}
+        <div className="relative max-w-md mx-auto">
           <h1 className={`font-display text-2xl font-bold mb-2 ${hasCustomBg ? "text-white" : "biz-text"}`} style={hasCustomBg ? undefined : themeTextStyle(themeColor)}>{s.title || biz.business_name || biz.title || "Welcome"}</h1>
           {(s.subtitle || biz.description || biz.business_description) && (
             <p className={`text-sm mb-4 ${hasCustomBg ? "text-white/85" : "text-muted-foreground"}`}>{s.subtitle || biz.description || biz.business_description}</p>
           )}
           {/* One link styled as a button (a button inside a link is invalid and confuses screen readers). */}
           {s.cta && ctaTarget && (hasCustomBg ? (
-            <Button asChild className="rounded-full px-6 bg-white/90 hover:bg-white" style={{ color: fillForWhiteText(s.heroBg) }}>
+            <Button asChild className="rounded-full px-6 bg-white/90 hover:bg-white" style={{ color: fillForWhiteText(s.heroBg || themeColor) }}>
               <a href={ctaTarget}>{s.cta}</a>
             </Button>
           ) : (
@@ -196,12 +281,30 @@ export default function SectionRenderer({
               <a href={ctaTarget}>{s.cta}</a>
             </Button>
           ))}
+          {(heroPhone || heroWa) && (
+            // Call now / WhatsApp for businesses people call rather than browse (Transport & Logistics audit F-007).
+            <div className={`flex flex-wrap justify-center gap-2 ${s.cta && ctaTarget ? 'mt-3' : ''}`} data-testid="hero-contact">
+              {heroPhone && (
+                <a href={`tel:${heroPhone}`} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold ${hasCustomBg ? 'border-white/80 text-white hover:bg-white/10' : 'border-border bg-card hover:bg-secondary'}`}>
+                  <Phone className="w-4 h-4" aria-hidden="true" /> Call now
+                </a>
+              )}
+              {heroWa && (
+                <a href={`https://wa.me/${heroWa}`} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold ${hasCustomBg ? 'border-white/80 text-white hover:bg-white/10' : 'border-border bg-card hover:bg-secondary'}`}>
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" /> WhatsApp
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
   if (isCatalogueSection(s.type)) {
+    const sizeOf = (p: { title?: string; description?: string | null }) => tyreSize(`${p.title ?? ""} ${p.description ?? ""}`);
+    const tyreSizes = sizesIn(products.map(sizeOf));
+    const shownProducts = tyreSizes.length > 1 && tyre ? products.filter((p) => sizeOf(p) === tyre) : products;
     const showStock = s.type !== "inventory_catalog" || s.showStock === true || s.showStock === "true";
     return (
       // Index-based id is the PRIMARY anchor for nav links; the semantic
@@ -223,6 +326,7 @@ export default function SectionRenderer({
                 className="pl-9"
               />
             </div>
+            <TyreSizeSelect sizes={tyreSizes} value={tyre} onChange={setTyre} />
             {productCategories.length > 1 && onProductCategoryChange && (
               <select
                 aria-label="Filter products by category"
@@ -250,7 +354,7 @@ export default function SectionRenderer({
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3" aria-live="polite">
-            {products.map(p => {
+            {shownProducts.map(p => {
               const imgs = parseImages(p.images);
               const cardContent = (
                 <div className="group">
@@ -323,7 +427,7 @@ export default function SectionRenderer({
 
   // Studio menus (dishes); older template menus fall through to the services layout.
   if (s.type === "menu" && Array.isArray(s.dishes)) {
-    return <MenuSection s={s} sectionIndex={sectionIndex} onBuy={onBuy} themeColor={themeColor} />;
+    return <MenuSection s={s} sectionIndex={sectionIndex} onBuy={onBuy} themeColor={themeColor} showroomId={showroomId} preview={preview} businessName={biz.business_name ?? undefined} />;
   }
 
   if (s.type === "offer") {
@@ -338,19 +442,32 @@ export default function SectionRenderer({
     // Builder shape: servTitle + services[]{name,desc}; legacy: title + items[]{name|title,description,price}.
     const servTitle = s.servTitle || s.title;
     const servList: SectionItem[] = s.services || s.items || [];
+    const callAll = CALL_FIRST_TYPES.has(String(biz.business_type ?? ""));
+    const sitePhone = dialable(phoneNumber, biz);
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {servTitle && <h2 className="font-display text-lg font-bold mb-4">{servTitle}</h2>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {servList.map((item, i) => {
             const isQuote = isGetQuote(item);
-            const buy = sectionItemBuyPayload(item, 'Service');
+            // Roadside help: "Call" replaces "Request" (Transport & Logistics audit F-007);
+            // so does an emergency trade's "emergency" or "urgent" service (Construction & Trade audit F-006).
+            // An emergency vet visit says Call too (Agriculture & Farming audit F-007).
+            const itemName = String(item.name || item.title || "");
+            const emergencyVet = EMERGENCY_VET_TYPES.has(String(biz.business_type ?? "")) && /\b(emergency|urgent|24\s*\/\s*7|24 ?h(ours)?)\b/i.test(itemName);
+            const callPhone = callAll || emergencyVet || isEmergencyService(biz.business_type, itemName) ? sitePhone : "";
+            const buy = callPhone ? null : sectionItemBuyPayload(item, 'Service', farmFlags);
             return (
               <div key={i} className="p-4 rounded-xl border border-border/40 hover:border-border transition-colors hover:shadow-sm">
+                {typeof item.photo === "string" && item.photo && <SafeImage fill={false} width={800} height={600} loading="lazy" src={item.photo} alt={itemName} className="-mx-4 -mt-4 mb-3 aspect-[4/3] w-[calc(100%+2rem)] max-w-none rounded-t-xl object-cover" />}
                 <h3 className="text-sm font-semibold">{item.name || item.title}</h3>
                 {(item.desc || item.description) && <p className="text-xs text-muted-foreground mt-1">{item.desc || item.description}</p>}
+                <FarmItemExtras item={item} name={itemName} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />
                 {(item.price || buy) && (
                   <div className="mt-2 flex items-center justify-between gap-2">
+                    {/* A service the business takes bookings for books that service (Beauty audit F-007). */}
+                    <ServiceCardBook businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? undefined} itemName={item.name || item.title} businessType={biz.business_type}
+                      price={item.price ? String(item.price) : undefined} preview={preview} textStyle={{ ...themeTextStyle(themeColor) }}>
                     {isQuote ? (
                       <button
                         type="button"
@@ -373,8 +490,16 @@ export default function SectionRenderer({
                       // Nothing to order here (owner view, Studio preview, or "Free"/"Included"): plain text, not a dead button.
                       <span className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{item.price}</span>
                     ) : <span />}
-                    {buy && onBuy && !isQuote && <CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} />}
+                    {/* A service is not a product: only a card linked to a catalogue product says "Buy Now"; others ask the owner (a request they price). */}
+                    {buy && onBuy && !isQuote && <CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} label={buy.id ? 'Buy Now' : 'Request'} />}
+                    </ServiceCardBook>
                   </div>
+                )}
+                {callPhone && (
+                  // Roadside help and emergency call-outs are called, not booked (Transport F-007, Construction F-006).
+                  <a href={`tel:${callPhone}`} data-testid="service-call" className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-white hover:opacity-90" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
+                    <Phone className="w-3.5 h-3.5" aria-hidden="true" /> Call
+                  </a>
                 )}
               </div>
             );
@@ -504,7 +629,7 @@ export default function SectionRenderer({
   }
 
   if (s.type === "contact") {
-    const hasContact = [s.email, biz.business_contact_email, s.phone, biz.business_contact_phone, s.location, biz.business_address, s.hours].some(filled) || !!digits(s.whatsapp);
+    const hasContact = [s.email, biz.business_contact_email, s.phone, biz.business_contact_phone, s.location, biz.business_address, s.hours, s.areas].some(filled) || !!digits(s.whatsapp);
     if (!hasContact) {
       if (!isOwner && !preview) return null;
       return (
@@ -527,6 +652,8 @@ export default function SectionRenderer({
             {(s.phone || biz.business_contact_phone) && <a href={`tel:${String(s.phone || biz.business_contact_phone).replace(/[^\d+]/g, "")}`} className="flex min-h-10 items-center justify-center gap-2 hover:text-foreground"><Phone className="w-4 h-4" /> {s.phone || biz.business_contact_phone}</a>}
             {(s.location || biz.business_address) && <p className="flex items-center justify-center gap-2"><MapPin className="w-4 h-4" /> {s.location || biz.business_address}</p>}
             {s.hours && <p className="flex items-center justify-center gap-2"><Clock className="w-4 h-4" /> {s.hours}</p>}
+            {/* Where a trade travels to (Construction & Trade audit F-006). */}
+            {filled(s.areas) && <p data-testid="areas-served" className="flex items-center justify-center gap-2"><Navigation className="w-4 h-4" aria-hidden="true" /> We serve: {s.areas}</p>}
             {digits(s.whatsapp) && (
               <a href={`https://wa.me/${digits(s.whatsapp)}`} target="_blank" rel="noopener noreferrer"
                 className="mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#127a45] px-5 text-sm font-semibold text-white">
@@ -542,21 +669,44 @@ export default function SectionRenderer({
   // ── Builder-only section types (registry: lib/builderSections.ts) ──────────
 
   if (s.type === "items") {
-    const items = Array.isArray(s.items) ? s.items : [];
+    const allItems: SectionItem[] = Array.isArray(s.items) ? s.items : [];
+    // Tyres listed with their size can be filtered by it (Transport & Logistics audit F-006).
+    const itemSize = (it: SectionItem) => tyreSize(`${it.name ?? ""} ${it.desc ?? ""}`);
+    const tyreSizes = sizesIn(allItems.map(itemSize));
+    const items = tyreSizes.length > 1 && tyre ? allItems.filter((it) => itemSize(it) === tyre) : allItems;
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {(s.itemsTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.itemsTitle || s.title}</h2>}
+        {tyreSizes.length > 1 && <div className="mb-4"><TyreSizeSelect sizes={tyreSizes} value={tyre} onChange={setTyre} /></div>}
         <div className="grid grid-cols-2 gap-3">
           {items.map((it, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 text-center hover:shadow-md transition-all">
+              {/* A photo of the product when the owner adds one (reference-sites review, Dec 2026). */}
+              {typeof it.photo === "string" && it.photo ? (
+                <SafeImage fill={false} width={800} height={800} loading="lazy" src={it.photo} alt={String(it.name ?? "")} className="-mx-4 -mt-4 mb-3 aspect-square w-[calc(100%+2rem)] max-w-none rounded-t-xl object-cover" />
+              ) : (
               <div className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center" style={{ backgroundColor: themeColor + "15" }}>
                 <ShoppingBag className="biz-text w-5 h-5" style={{ ...themeTextStyle(themeColor) }} />
               </div>
+              )}
               <h3 className="text-sm font-semibold">{it.name}</h3>
               {it.desc && <p className="text-xs text-muted-foreground mt-1">{it.desc}</p>}
               {it.price && <p className="biz-text text-sm font-bold mt-2" style={{ ...themeTextStyle(themeColor) }}>{it.price}</p>}
+              {/* Price per size (owner decision 11 Dec 2026): "4 L: 1,100 ETB · 20 L: 4,800 ETB". */}
               {(() => {
-                const buy = sectionItemBuyPayload(it, 'Item');
+                const first = itemChoiceLists(it as Record<string, unknown>)[0];
+                return choicesOn && first?.prices ? (
+                  <p data-testid="choice-prices" className="mt-1 text-xs text-muted-foreground">
+                    {first.values.filter((v) => first.prices![v]).map((v) => `${v}: ${first.prices![v]}`).join(" · ")}
+                  </p>
+                ) : null;
+              })()}
+              {/* Tiles: how many boxes for an area (Construction & Trade audit F-010). */}
+              {Number(it.boxCoverage) > 0 && <TileBoxes m2PerBox={Number(it.boxCoverage)} name={String(it.name ?? '')} />}
+              {/* Unit, minimum, season, registration, export lot or "Ask before buying" (Agriculture & Farming audit F-002 to F-006, F-009). */}
+              <FarmItemExtras item={it} name={String(it.name ?? '')} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />
+              {(() => {
+                const buy = sectionItemBuyPayload(it, 'Item', farmFlags);
                 return buy && onBuy ? <div className="mt-2 flex justify-center"><CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} /></div> : null;
               })()}
             </div>
@@ -576,7 +726,7 @@ export default function SectionRenderer({
             <div key={i} className="p-4 rounded-xl border border-border/40 bg-card text-center">
               <h3 className="text-sm font-semibold">{p.name}</h3>
               <p className="biz-text text-xl font-bold my-2" style={{ ...themeTextStyle(themeColor) }}>
-                {p.price}<span className="text-xs text-muted-foreground font-normal">{p.period}</span>
+                {p.price}<span className="text-xs text-muted-foreground font-normal">{periodSuffix(p.period)}</span>
               </p>
               {p.features && (
                 <ul className="text-xs text-muted-foreground space-y-1">
@@ -584,8 +734,9 @@ export default function SectionRenderer({
                 </ul>
               )}
               {(() => {
-                const buy = sectionItemBuyPayload(p, 'Plan');
-                return buy && onBuy ? <div className="mt-3 flex justify-center"><CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} /></div> : null;
+                // A package is chosen, not bought on the spot (Professional Services audit F-004).
+                const buy = planBuyPayload(p, farmFlags);
+                return buy && onBuy ? <div className="mt-3 flex justify-center"><CardBuyButton themeColor={themeColor} label="Choose package" onClick={() => onBuy(buy)} /></div> : null;
               })()}
             </div>
           ))}
@@ -627,6 +778,8 @@ export default function SectionRenderer({
               <div className="p-3">
                 <h3 className="text-sm font-semibold">{p.title}</h3>
                 {p.client && <p className="biz-text text-xs mt-0.5" style={{ ...themeTextStyle(themeColor) }}>{p.client}</p>}
+                {/* Project facts a buyer compares (Construction & Trade audit F-003). */}
+                {(() => { const facts = [p.kind, p.location, p.size, p.year, p.value, p.status].map((x: unknown) => String(x ?? '').trim()).filter(Boolean); return facts.length ? <p data-testid="project-facts" className="text-xs text-muted-foreground mt-1">{facts.join(' · ')}</p> : null; })()}
                 {p.desc && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.desc}</p>}
               </div>
             </div>
@@ -652,6 +805,33 @@ export default function SectionRenderer({
           </div>
         )}
         {s.vidDesc && <p className="text-xs text-muted-foreground text-center mt-2">{s.vidDesc}</p>}
+      </div>
+    );
+  }
+
+  if (s.type === "branches") {
+    // Every branch with Call and Directions (reference-sites review, Dec 2026).
+    const branches: Array<Record<string, string>> = (Array.isArray(s.branches) ? s.branches : []).filter((b: Record<string, string>) => b && (b.name || b.address));
+    return (
+      <div id={`section-${sectionIndex}`} className="px-5 py-10">
+        {(s.branchesTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.branchesTitle || s.title}</h2>}
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {branches.map((b, i) => {
+            const phone = String(b.phone || "").replace(/[^\d+]/g, "");
+            return (
+              <li key={i} className="rounded-xl border border-border/40 bg-card p-4">
+                <h3 className="text-sm font-semibold">{b.name || b.address}</h3>
+                {b.name && b.address && <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{b.address}</p>}
+                {b.hours && <p className="mt-1 text-xs text-muted-foreground">{b.hours}</p>}
+                {b.services && <p className="mt-1 text-xs">{b.services}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {phone.length >= 6 && <a href={`tel:${phone}`} className="inline-flex min-h-9 items-center rounded-full border border-border px-4 text-xs font-semibold hover:bg-secondary">Call</a>}
+                  {b.address && <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full px-4 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}><MapPin className="h-3.5 w-3.5" aria-hidden="true" />Directions<span className="sr-only"> to {b.name || b.address}</span></a>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     );
   }
@@ -699,6 +879,91 @@ export default function SectionRenderer({
     );
   }
 
+  if (s.type === "catering") {
+    // Catering request with date and guests (Food & Beverage audit F-006).
+    return <CateringSection showroomId={showroomId ?? null} title={s.cateringTitle || s.title} description={s.cateringDesc} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+  }
+
+  if (s.type === "quote_request") {
+    // Guest quote request: what is needed, a budget range and a deadline (Professional Services audit F-002).
+    const quoteServices = String(s.quoteServices ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 20);
+    return <QuoteRequestSection showroomId={showroomId ?? null} businessType={biz.business_type} title={s.quoteTitle || s.title} description={s.quoteDesc} services={quoteServices} lots={exportLots} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+  }
+
+  if (s.type === "vehicles_for_sale") {
+    // Cars for sale with "Ask about this car" and "Book a viewing" (Transport & Logistics audit F-005).
+    return <VehiclesForSaleSection sectionIndex={sectionIndex} title={s.vehiclesTitle || s.title || "Cars for sale"} description={s.vehiclesDesc}
+      vehicles={Array.isArray(s.vehicles) ? s.vehicles : []} showroomId={showroomId ?? null} businessName={biz.business_name} themeColor={themeColor} preview={preview} />;
+  }
+
+  if (s.type === "properties") {
+    // Flats, houses and plots with "Ask about this unit" and "Book a site visit" (Construction & Trade audit F-005).
+    return <PropertiesSection sectionIndex={sectionIndex} title={s.unitsTitle || s.title || "Homes for sale"} description={s.unitsDesc}
+      units={Array.isArray(s.units) ? s.units : []} showroomId={showroomId ?? null} businessName={biz.business_name} themeColor={themeColor} preview={preview} />;
+  }
+
+  if (s.type === "animals") {
+    // Animals for sale with "Ask about this animal" and "Book a viewing" (Agriculture & Farming audit F-008).
+    return <AnimalsSection sectionIndex={sectionIndex} title={s.animalsTitle || s.title || "Animals for sale"} description={s.animalsDesc}
+      animals={Array.isArray(s.animals) ? s.animals : []} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />;
+  }
+
+  if (s.type === "parcel_tracking") {
+    // A tracking-number box (Transport & Logistics audit F-003).
+    return <ParcelTrackingSection sectionIndex={sectionIndex} title={s.trackTitle || s.title || "Track your delivery"} description={s.trackDesc} themeColor={themeColor} />;
+  }
+
+  if (s.type === "event_request") {
+    // "Check a date" for venues: the date, guests and kind of event (Hospitality & Tourism audit F-004).
+    return <CateringSection kind="event" showroomId={showroomId ?? null} title={s.eventTitle || s.title} description={s.eventDesc} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+  }
+
+  if (s.type === "tours") {
+    // Tours with departure dates and seats (Hospitality & Tourism audit F-002).
+    return (
+      <ToursSection sectionIndex={sectionIndex} title={s.toursTitle || s.title || "Our tours"} description={s.toursDesc || s.content} policy={s.tourPolicy}
+        businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
+        themeColor={themeColor} isOwner={isOwner} preview={preview} />
+    );
+  }
+
+  if (s.type === "classes") {
+    // Classes with a start date, places left and a waiting list (Education audit F-002, F-003).
+    return (
+      <ClassesSection sectionIndex={sectionIndex} title={s.classesTitle || s.title || "Classes & courses"} description={s.classesDesc || s.content}
+        businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
+        themeColor={themeColor} isOwner={isOwner} preview={preview} />
+    );
+  }
+
+  if (s.type === "school_application") {
+    // "Apply for a place" for a child (Education audit F-004).
+    const listed = (v: unknown) => String(v ?? '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 30);
+    return <SchoolApplicationSection showroomId={showroomId ?? null} title={s.applyTitle || s.title} description={s.applyDesc}
+      programs={listed(s.programs)} terms={listed(s.terms)} themeColor={themeColor} preview={preview} sectionIndex={sectionIndex} />;
+  }
+
+  if (s.type === "rentals") {
+    // Vehicles rented by the day on the rooms calendar (Hospitality & Tourism audit F-005).
+    return (
+      <RoomsSection kind="vehicle" sectionIndex={sectionIndex} title={s.rentalsTitle || s.title || "Our cars"} description={s.rentalsDesc || s.content}
+        policy={{ text: s.rentalPolicy }}
+        // Car hire is Transport or Hospitality; any other business hires out machines or gear (camera, tool, event hire).
+        machinesFirst={![biz.business_main_category, biz.category, biz.business_category].some((c) => c === 'Transport & Logistics' || c === 'Hospitality & Tourism')}
+        businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
+        themeColor={themeColor} isOwner={isOwner} preview={preview} />
+    );
+  }
+
+  if (s.type === "gift_cards") {
+    // Gift cards and packages (Beauty & Personal Care audit F-005).
+    return (
+      <div id={`section-${sectionIndex}`}>
+        <GiftCardsSection businessId={businessId || biz.business_id || null} title={s.giftTitle || s.title} description={s.giftDesc} themeColor={themeColor} preview={preview} isOwner={isOwner} />
+      </div>
+    );
+  }
+
   if (s.type === "booking") {
     const requestName = s.requestName || s.bookingTitle || s.title || "Appointment request";
     const buttonLabel = s.bookingBtn || "Request an appointment";
@@ -706,15 +971,16 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20 text-center">
         <h2 className="font-display text-lg font-bold mb-2">{s.bookingTitle || s.title || "Book an Appointment"}</h2>
         {(s.bookingDesc || s.content) && <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">{s.bookingDesc || s.content}</p>}
-        {onGetQuote ? (
-          <Button type="button" onClick={() => onGetQuote(requestName, s.bookingDesc || s.content)} className="rounded-full text-white px-6" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-            <CalendarCheck className="w-4 h-4 mr-1" /> {buttonLabel}
-          </Button>
-        ) : (
-          <a href="#section-contact" className="inline-flex items-center justify-center rounded-full px-6 py-2 text-sm font-medium text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-            <CalendarCheck className="w-4 h-4 mr-1" /> {buttonLabel}
-          </a>
-        )}
+        {/* Real booking when the business lists bookable services (Health & Medical audit F-003). */}
+        <BookingSectionAction
+          businessId={businessId || biz.business_id || null}
+          businessName={biz.business_name || undefined}
+          businessType={biz.business_type}
+          label={buttonLabel}
+          color={fillForWhiteText(themeColor)}
+          preview={preview || isOwner}
+          onRequest={onGetQuote ? () => onGetQuote(requestName, s.bookingDesc || s.content) : undefined}
+        />
       </div>
     );
   }
@@ -722,6 +988,7 @@ export default function SectionRenderer({
   if (s.type === "rooms") {
     return (
       <RoomsSection sectionIndex={sectionIndex} title={s.roomsTitle || s.title || "Our rooms"} description={s.roomsDesc || s.content}
+        policy={{ checkIn: s.checkInTime, checkOut: s.checkOutTime, text: s.stayPolicy }}
         businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
         themeColor={themeColor} isOwner={isOwner} preview={preview} />
     );
@@ -917,12 +1184,17 @@ export default function SectionRenderer({
           <h2 className="font-display text-lg font-bold">{s.certsTitle || s.title || "Our Credentials"}</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {certs.map((c: { name?: string; issuer?: string; year?: string }, i: number) => (
+          {certs.map((c: { name?: string; issuer?: string; year?: string; number?: string; grade?: string; validUntil?: string }, i: number) => (
             <div key={i} className="flex items-start gap-3 rounded-xl border border-border/40 bg-card p-4">
               <BadgeCheck className="biz-text w-5 h-5 mt-0.5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
               <div>
                 <p className="text-sm font-semibold">{c.name}</p>
                 {c.issuer && <p className="text-xs text-muted-foreground">{c.issuer}</p>}
+                {/* A licence number lets a client check it with the regulator (Professional Services audit F-009). */}
+                {c.grade && <p className="text-xs text-muted-foreground">{c.grade}</p>}
+                {c.number && <p className="text-xs text-muted-foreground">Licence no. {c.number}</p>}
+                {/* Never show a lapsed licence as current (Construction & Trade audit F-004). */}
+                {c.validUntil && <p data-testid="cert-valid-until" className="text-xs text-muted-foreground">{licenceLapse(c.validUntil) === 'expired' ? `Expired ${c.validUntil}` : `Valid until ${c.validUntil}`}</p>}
                 {c.year && <p className="text-xs text-muted-foreground">{c.year}</p>}
               </div>
             </div>
@@ -962,6 +1234,8 @@ export default function SectionRenderer({
   // ── Events & schedule ──────────────────────────────────────────────
   if (s.type === "event_schedule") {
     const eventList = Array.isArray(s.events) ? s.events : [];
+    // A site's category comes from the showroom (category) or the business (business_main_category).
+    const educationSite = [biz.business_main_category, biz.category, biz.business_category].includes('Education') || isTeachingType(biz.business_type);
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <div className="flex items-center gap-2 mb-4">
@@ -977,11 +1251,10 @@ export default function SectionRenderer({
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
                 {ev.price && <p className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{ev.price}</p>}
-                <Button size="sm" className="h-8 rounded-full text-xs text-white px-3"
-                  style={{ backgroundColor: fillForWhiteText(themeColor) }}
-                  onClick={() => onBuy?.({ title: ev.title || 'Event', listed_price: ev.price, product_id: ev.product_id })}>
-                  Book
-                </Button>
+                {!isOwner && (
+                  <ScheduleRowButton row={ev} category={educationSite ? 'Education' : null} showroomId={showroomId ?? null} businessName={biz.business_name ?? null}
+                    themeColor={themeColor} preview={preview} onBuy={onBuy} />
+                )}
               </div>
             </div>
           ))}
@@ -1043,7 +1316,8 @@ export default function SectionRenderer({
               {j.desc && <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{j.desc}</p>}
               <div className="flex items-center justify-between gap-2">
                 {j.salary && <p className="biz-text text-xs font-medium" style={{ ...themeTextStyle(themeColor) }}>{j.salary}</p>}
-                <span className="text-xs text-muted-foreground">Contact us to apply</span>
+                {/* "Apply" sends a short application (Professional Services audit F-005). */}
+                <JobApplyButton showroomId={showroomId} jobTitle={String(j.title ?? '')} businessName={biz.business_name} themeColor={themeColor} preview={preview} />
               </div>
             </div>
           ))}
@@ -1154,8 +1428,8 @@ function WhatsAppIcon() {
   );
 }
 
-/** The small "Buy Now" pill on website cards. */
-function CardBuyButton({ themeColor, onClick }: { themeColor: string; onClick: () => void }) {
+/** The small "Buy Now" pill on website cards ("Request" for a service the owner prices). */
+function CardBuyButton({ themeColor, onClick, label = 'Buy Now' }: { themeColor: string; onClick: () => void; label?: string }) {
   return (
     <button
       type="button"
@@ -1163,7 +1437,7 @@ function CardBuyButton({ themeColor, onClick }: { themeColor: string; onClick: (
       className="text-[11px] font-semibold px-2.5 py-1 rounded-full text-white transition-opacity hover:opacity-90 active:scale-95"
       style={{ backgroundColor: fillForWhiteText(themeColor) }}
     >
-      Buy Now
+      {label}
     </button>
   );
 }

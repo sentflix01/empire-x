@@ -1,4 +1,23 @@
 
+import { categoryStarterSample, type StarterFlags } from "@/lib/starterContent";
+import { withSamplePhotos } from "@/lib/samplePhotoLibrary";
+import { BUSINESS_TAXONOMY } from "@/lib/businessTaxonomy";
+
+/** "Lounge & Café", "lounge caf" and "Lounge Caf" all give "loungecaf", the same as the page address slug. */
+const typeKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/**
+ * The type's own name, as the starter content and photo library list it (ninth review, 11 Dec 2026).
+ * Studio gets the name from the page address ("coffee shop", "bakery pastry"), which loses case, "&" and accents.
+ */
+export function canonicalTypeName(templateName: string, category = ""): string {
+  const key = typeKey(templateName);
+  if (!key) return templateName;
+  const ordered = [...BUSINESS_TAXONOMY].sort((a, b) => Number(b.name === category) - Number(a.name === category));
+  for (const cat of ordered) for (const sub of cat.subcategories) for (const type of sub.types) if (typeKey(type) === key) return type;
+  return templateName;
+}
+
 export type ShowroomSampleId = "starter" | "premium";
 
 export interface ShowroomTemplateSample {
@@ -174,7 +193,8 @@ function categorySample(templateName: string, category: string, premium = false)
   if (cat.includes("Transport") || cat.includes("Logistics")) {
     return {
       ...base,
-      cta: "Request Delivery",
+      // Not every Transport business delivers (Transport & Logistics audit F-001); used only with transport_starter_content off.
+      cta: "Get a price",
       services: [
         { name: "Standard Service", desc: "Reliable scheduled transport", price: "From 400 ETB", icon: "fa-truck" },
         { name: "Express Service", desc: "Priority handling and fast delivery", price: "From 900 ETB", icon: "fa-bolt" },
@@ -198,28 +218,40 @@ function categorySample(templateName: string, category: string, premium = false)
   return base;
 }
 
-export function getShowroomTemplateSamples(templateName: string, category: string): ShowroomTemplateSample[] {
+/**
+ * Per-category starter content flags (lib/starterContent.ts): Business &
+ * Commerce (commerce_starter_content) and Health & Medical (health_starter_content).
+ */
+export type SampleOptions = StarterFlags;
+
+export function getShowroomTemplateSamples(name: string, category: string, options: SampleOptions = {}): ShowroomTemplateSample[] {
+  const templateName = canonicalTypeName(name, category);
   const starter = categorySample(templateName, category, false);
   const premium = categorySample(templateName, category, true);
+  const own = { starter: categoryStarterSample(templateName, category, false, starter, options), premium: categoryStarterSample(templateName, category, true, premium, options) };
+  const commerce = own.starter || own.premium ? own : null;
+  const starterSections = commerce?.starter?.activeSections ?? ["hero", "items", "services", "features", "contact", "social"];
+  const premiumSections = commerce?.premium?.activeSections ?? ["hero", "about", "items", "services", "pricing", "stats", "faq", "contact", "social"];
   return [
     {
       id: "starter",
       name: "Starter sample",
       desc: "Clean practical layout with ready-to-edit content.",
-      activeSections: ["hero", "items", "services", "features", "contact", "social"],
-      formData: starter,
+      activeSections: starterSections,
+      // Real example photos for the type (DECISIONS 2026-12-11): marked, credited, never published.
+      formData: withSamplePhotos(templateName, commerce?.starter?.formData ?? starter, starterSections),
     },
     {
       id: "premium",
       name: "Premium sample",
       desc: "More complete business layout with packages, proof, and CTA.",
-      activeSections: ["hero", "about", "items", "services", "pricing", "stats", "faq", "contact", "social"],
-      formData: premium,
+      activeSections: premiumSections,
+      formData: withSamplePhotos(templateName, commerce?.premium?.formData ?? premium, premiumSections),
     },
   ];
 }
 
-export function getShowroomTemplateSample(templateName: string, category: string, sampleId: string): ShowroomTemplateSample {
-  const samples = getShowroomTemplateSamples(templateName, category);
+export function getShowroomTemplateSample(templateName: string, category: string, sampleId: string, options: SampleOptions = {}): ShowroomTemplateSample {
+  const samples = getShowroomTemplateSamples(templateName, category, options);
   return samples.find(sample => sample.id === sampleId) ?? samples[0];
 }

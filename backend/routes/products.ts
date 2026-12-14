@@ -77,7 +77,7 @@ function pickProductFields(body: Record<string, unknown>): Record<string, unknow
 // gets its own cache slot. varyByUser isolates realOnly/seed-filtered responses.
 router.get('/', optionalAuth, cacheMiddleware('products:list', 90, { varyByQuery: true, varyByUser: true }), async (req: Request, res: Response) => {
   try {
-    const { seller_id, business_id, showroom_id, status, category, search, sort='-created_at', limit='24', cursor } = req.query as Record<string,string>;
+    const { seller_id, business_id, for_business, showroom_id, status, category, search, sort='-created_at', limit='24', cursor } = req.query as Record<string,string>;
     if ((search !== undefined && typeof search !== 'string') || (category !== undefined && typeof category !== 'string')) {
       res.status(400).json({ error: 'search and category must be single values' }); return;
     }
@@ -128,6 +128,16 @@ router.get('/', optionalAuth, cacheMiddleware('products:list', 90, { varyByQuery
     if (seller_id)   { values.push(seller_id);   conditions.push(`p.seller_id=$${values.length}`); }
     if (business_id) { values.push(business_id); conditions.push(`p.business_id=$${values.length}`); }
     if (showroom_id) { values.push(showroom_id); conditions.push(`p.showroom_id=$${values.length}`); }
+    // A website's own catalogue (audit F-007): products of that business, plus
+    // older products not linked to any business (they belong to the seller's only shop).
+    if (for_business !== undefined) {
+      if (typeof for_business !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(for_business)) {
+        res.status(400).json({ error: 'for_business must be a business id' }); return;
+      }
+      values.push(for_business);
+      conditions.push(`(COALESCE(p.business_id,(SELECT fb.business_id FROM showrooms fb WHERE fb.id=p.showroom_id))=$${values.length}
+        OR (p.business_id IS NULL AND p.showroom_id IS NULL))`);
+    }
     // Drafts are private. Only a seller explicitly viewing their own listings
     // (or an admin) may request them; public feeds include active and sold-out.
     const viewingOwnListings = !!seller_id && !!req.user?.id && seller_id === req.user.id;

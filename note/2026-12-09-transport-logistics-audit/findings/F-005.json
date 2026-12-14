@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-005",
+  "severity": "Medium",
+  "kind": "defect",
+  "title": "A car for sale is a product card with 'Buy Now' and a delivery order; no year, mileage or fuel, no viewing or test drive",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx",
+    "frontend-next/components/orders/"
+  ],
+  "expected": "A car listing shows year, mileage, fuel or electric, gearbox and duty status, and the visitor asks about the car or books a viewing or test drive, as on Mekina.net and dealer sites.",
+  "actual": "Cars are typed as items: name, description, price. Each says 'Buy Now', which opens 'Request to order' (a shop order) for a 1,950,000 ETB car. Nothing asks for a viewing or test drive.",
+  "evidence": [
+    "evidence/run/import-car-1440.png"
+  ],
+  "impact": "A dealer's visitors are asked to order a car like a parcel; the details buyers filter by are free text.",
+  "fix": "A 'vehicles for sale' section with year, mileage, fuel, gearbox and duty status fields, and 'Ask about this car' / 'Book a viewing' that store an enquiry in Orders (no shop order).",
+  "effort": "M"
+}

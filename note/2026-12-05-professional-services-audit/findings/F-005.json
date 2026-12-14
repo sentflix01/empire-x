@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "defect",
+  "id": "F-005",
+  "title": "Recruiters' job list has no way to apply",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx (job_openings)"
+  ],
+  "expected": "A job seeker applies from the job card with name, contact and a short note (CV upload only with consent and a retention period).",
+  "actual": "'Contact us to apply' text only; no button.",
+  "evidence": [
+    "evidence/run/hr-1440.png"
+  ],
+  "impact": "HR & Recruitment loses its main visitor action.",
+  "fix": "An 'Apply' request per job (no file upload until the owner decides on CVs).",
+  "effort": "S"
+}

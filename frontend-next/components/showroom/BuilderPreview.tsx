@@ -13,7 +13,7 @@ import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
 import { serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { siteFontFamily } from "@/lib/siteFonts";
-import SectionRenderer, { firstProductsIndex, isCatalogueSection, resolveCtaTarget } from "@/components/showroom/SectionRenderer";
+import SectionRenderer, { firstProductsIndex, isCatalogueSection, resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots } from "@/components/showroom/SectionRenderer";
 
 interface Props {
   formData: Record<string, any>;
@@ -46,11 +46,12 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
   useEffect(() => {
     if (!wantsCatalogue || !user?.id) return;
     let cancelled = false;
-    entities.Product.filterPage({ seller_id: user.id, status: "active" }, "-created_at", 24)
+    // Only the linked business's products, as on the live site (audit F-007).
+    entities.Product.filterPage({ seller_id: user.id, status: "active", ...(businessId ? { for_business: businessId } : {}) }, "-created_at", 24)
       .then(({ items }) => { if (!cancelled) setProducts(items); })
       .catch(() => { if (!cancelled) setProducts([]); });
     return () => { cancelled = true; };
-  }, [wantsCatalogue, user?.id]);
+  }, [wantsCatalogue, user?.id, businessId]);
 
   const categories = useMemo(() => [...new Set(products.map(p => String(p.category || "").trim()).filter(Boolean))].sort(), [products]);
   const shown = products.filter(p =>
@@ -97,6 +98,9 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
           onBuy={explain}
           onGetQuote={explain}
           ctaTarget={ctaTarget}
+              whatsappNumber={siteWhatsapp(sections)}
+              exportLots={siteExportLots(sections)}
+              phoneNumber={sitePhone(sections)}
           isPrimaryProducts={i === productsIdx}
           businessId={businessId}
           preview

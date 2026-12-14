@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { getSectionType } from "@/lib/builderSections";
 import { Plus, X, Database } from "lucide-react";
 import ExternalDataSourcePanel from "./ExternalDataSourcePanel";
@@ -13,6 +13,14 @@ import HoursField from "./HoursField";
 import { Switch } from "@/components/ui/switch";
 import type { BuilderField, SectionType } from "@/lib/builderSections";
 import { checkField, fieldRule, normaliseUrl } from "@/lib/builderFieldRules";
+import { riskyPhrases } from "@/lib/contentRules";
+import { licenceLapse } from "@/lib/construction";
+import { guideHref } from "@/lib/sellerGuide";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import { itemChoiceLists } from "@/lib/itemChoices";
+
+/** Template example text in this form ("Add who issued it"), passed in by Studio. */
+const SampleTextContext = createContext<ReadonlySet<string> | null>(null);
 
 // 16 px text on phones: iOS Safari zooms the page into any smaller field on focus.
 const inputClass = "w-full text-base sm:text-sm px-3 py-2 min-h-11 rounded-xl border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive";
@@ -31,7 +39,13 @@ function TextInput({ id, fieldKey, label, value, onChange, placeholder, multilin
   const problem = touched ? checkField(rule, value) : null;
   const msgId = `${id}-problem`;
   const countId = `${id}-count`;
-  const describedBy = [problem ? msgId : null, rule.counter ? countId : null].filter(Boolean).join(" ") || undefined;
+  // Risky wording warns while typing and never blocks (owner decision 29 Nov 2026).
+  const risky = rule.kind === "text" ? riskyPhrases(value) : [];
+  const riskyId = `${id}-wording`;
+  // A template instruction left in place (300-type build run): publishing stops on it.
+  const sampleText = useContext(SampleTextContext)?.has(value.trim()) ?? false;
+  const sampleId = `${id}-sample`;
+  const describedBy = [problem ? msgId : null, risky.length ? riskyId : null, sampleText ? sampleId : null, rule.counter ? countId : null].filter(Boolean).join(" ") || undefined;
   const onBlur = () => {
     setTouched(true);
     if (rule.kind === "url") { const tidy = normaliseUrl(value); if (tidy !== value) onChange(tidy); }
@@ -49,6 +63,22 @@ function TextInput({ id, fieldKey, label, value, onChange, placeholder, multilin
         : <input {...common} type={rule.inputType} inputMode={rule.inputMode} autoComplete={rule.autoComplete ?? "off"}
             spellCheck={rule.kind === "text" ? undefined : false}
             onChange={e => onChange(e.target.value)} className={inputClass} />}
+      {sampleText && (
+        <p id={sampleId} data-testid="sample-text" className="mt-1 text-[11px] text-muted-foreground">
+          <span className="mr-1.5 inline-block rounded-full bg-warning-subtle px-2 py-0.5 font-semibold text-warning-subtle-foreground">Example text</span>
+          Write your own, or clear it. Your site is not published with example text.
+        </p>
+      )}
+      {risky.length > 0 && (
+        <div id={riskyId} data-testid="wording-warning" className="mt-1 space-y-0.5 text-[11px] text-warning-subtle-foreground">
+          {risky.map((h) => (
+            <p key={h.phrase + h.topic}>
+              Check “{h.phrase}”: {h.reason}{" "}
+              <a href={guideHref(h.topic)} target="_blank" rel="noopener" className="underline">Read why<span className="sr-only"> (opens in a new tab)</span></a>
+            </p>
+          ))}
+        </div>
+      )}
       {(problem || rule.counter) && (
         <div className="mt-1 flex items-start gap-2 text-[11px]">
           {problem && <p id={msgId} className="flex-1 text-destructive">{problem}</p>}
@@ -123,6 +153,7 @@ function SectionFields({ sec, secKey, formData, onChange, hideRepeater = false }
         hideRepeater ? null : (
           <div key={field.key}>
             <p className="mb-1 text-xs font-semibold text-muted-foreground">{field.label}</p>
+            {field.hint && <p className="mb-2 text-[11px] text-muted-foreground" data-testid={`hint-${field.key}`}>{field.hint}</p>}
             <RepeaterField field={field} value={formData[field.key]} onChange={(val: any) => onChange(field.key, val)} />
           </div>
         )
@@ -133,23 +164,146 @@ function SectionFields({ sec, secKey, formData, onChange, hideRepeater = false }
   );
 }
 
+/** "Dishes" → "dish", "Classes" → "class", "Services" → "service" for the "Add …" button. */
+export function singular(label: string): string {
+  if (/^people$/i.test(label)) return label[0] === "P" ? "Person" : "person";
+  if (/(ss|sh|ch|x)es$/i.test(label)) return label.slice(0, -2);
+  if (/ies$/i.test(label)) return label.slice(0, -3) + "y";
+  return label.replace(/s$/, "");
+}
+
 interface Props {
   activeSections: string[];
   formData: Record<string, any>;
   onChange: (key: string, value: any) => void;
   /** Optional — only available for saved/existing showrooms */
   showroomId?: string;
+  /** Template example text to mark as "Example text". */
+  sampleText?: ReadonlySet<string>;
 }
 
 /** Tab identifiers for the builder top-level tabs */
 type BuilderTab = "content" | "data-sources";
 
+/** Licence "valid until": a lapse reminder in Studio (Construction & Trade audit F-004). */
+function LicenceLapseNote({ value }: { value: string }) {
+  const v = value.trim();
+  if (!v) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return <p className="mt-1 text-[11px] text-muted-foreground">Write the date as year-month-day, for example 2027-07-07.</p>;
+  const lapse = licenceLapse(v);
+  if (!lapse) return null;
+  return (
+    <p role="status" data-testid="licence-lapse" className="mt-1 text-[11px] text-warning-subtle-foreground">
+      {lapse === 'expired' ? 'This licence has expired. Renew it and update the date: your site shows it as expired.' : 'This licence expires within 60 days. Renew it in time and update the date.'}
+    </p>
+  );
+}
+
+// Readable names for select options stored as short codes.
+const OPTION_LABELS: Record<string, string> = { "": "Choose…", now: "Available now", preorder: "Pre-order (from a date)", soldout: "Sold out" };
+// Item field fold-outs (lib/builderSections.ts `group`) and the flag that shows each.
+const GROUPS = [
+  { key: "choices", title: "Sizes, colours or other choices", hint: "The buyer picks one when ordering" },
+  { key: "sell", title: "More selling options", hint: "Sold by kg, minimum order, season, repeat orders" },
+  { key: "lot", title: "Export lot details", hint: "Origin, process, grade and a sample or offer instead of Buy" },
+] as const;
+
+function ItemFieldInput({ id, sub, value, set }: { id: string; sub: any; value: any; set: (v: any) => void }) {
+  if (sub.type === "product") return <ProductPicker id={id} value={value || ""} onChange={(productId) => set(productId)} />;
+  if (sub.type === "image") return <PhotoField id={id} label={sub.label} value={value || ""} onChange={(url) => set(url)} />;
+  if (sub.type === "select") {
+    return (
+      <select id={id} className={inputClass} value={String(value ?? "")} onChange={(e) => set(e.target.value)}>
+        {(sub.options ?? []).map((opt: string) => <option key={opt} value={opt}>{OPTION_LABELS[opt] ?? opt}</option>)}
+      </select>
+    );
+  }
+  if (sub.type === "date") return <input id={id} type="date" className={inputClass} value={String(value ?? "")} onChange={(e) => set(e.target.value)} />;
+  if (sub.type === "tags") {
+    const chosen: string[] = Array.isArray(value) ? value : [];
+    return (
+      <div id={id} role="group" aria-label={sub.label} className="flex flex-wrap gap-1.5">
+        {(sub.options ?? []).map((opt: string) => {
+          const on = chosen.includes(opt);
+          return (
+            <label key={opt} className={`flex min-h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs ${on ? "border-primary bg-primary-subtle text-primary" : "border-border"}`}>
+              <input type="checkbox" className="sr-only" checked={on} onChange={() => set(on ? chosen.filter((x) => x !== opt) : [...chosen, opt])} />
+              {opt}
+            </label>
+          );
+        })}
+      </div>
+    );
+  }
+  if (sub.type === "textarea") {
+    return <TextInput id={id} fieldKey={sub.key} label={sub.label} value={String(value ?? "")} onChange={set} placeholder={sub.placeholder} multiline rows={2} />;
+  }
+  return <TextInput id={id} fieldKey={sub.key} label={sub.label} value={String(value ?? "")} onChange={set} placeholder={sub.placeholder} />;
+}
+
+/**
+ * Price per size (owner decision 11 Dec 2026): one price box for each value of
+ * the item's first choice list. Empty boxes use the item's own price.
+ */
+function ChoicePricesField({ id, item, set }: { id: string; item: Record<string, any>; set: (v: Record<string, string>) => void }) {
+  // Prices go on the first list only (`options`), as the site and the server read them.
+  const first = itemChoiceLists({ ...item, options2: "" })[0];
+  const raw: Record<string, unknown> = item.optionPrices && typeof item.optionPrices === "object" && !Array.isArray(item.optionPrices) ? item.optionPrices : {};
+  // Match sizes without case, as the site does: "4 l" saved earlier still shows under "4 L".
+  const byLower = new Map(Object.entries(raw).map(([k, p]) => [k.replace(/\s+/g, " ").trim().toLowerCase(), typeof p === "string" ? p : ""]));
+  if (!first) return null;
+  const prices: Record<string, string> = Object.fromEntries(first.values.map((v) => [v, byLower.get(v.toLowerCase()) ?? ""]));
+  return (
+    <fieldset id={id} data-testid="choice-prices-field" className="space-y-1.5">
+      <legend className="text-xs font-semibold text-muted-foreground">Price for each {first.label.toLowerCase()} (optional)</legend>
+      <p className="text-xs text-muted-foreground">Leave a box empty to use the item&apos;s price.</p>
+      {first.values.map((v, i) => (
+        <div key={v} className="flex items-center gap-2">
+          <label htmlFor={`${id}-${i}`} className="w-24 shrink-0 truncate text-xs">{v}</label>
+          <input id={`${id}-${i}`} maxLength={60} className={inputClass} value={prices[v]} placeholder={String(item.price || "250 ETB")}
+            onChange={(e) => {
+              // Keep only prices for values still listed, so a removed size leaves no stray price.
+              const next: Record<string, string> = {};
+              for (const val of first.values) { const p = val === v ? e.target.value : prices[val]; if (p) next[val] = p; }
+              set(next);
+            }} />
+        </div>
+      ))}
+    </fieldset>
+  );
+}
+
+function ItemField({ fieldKey, idx, sub, item, update }: { fieldKey: string; idx: number; sub: any; item: Record<string, any>; update: (idx: number, key: string, val: unknown) => void }) {
+  const id = `${fieldKey}-${idx}-${sub.key}`;
+  if (sub.type === "choicePrices") return <ChoicePricesField id={id} item={item} set={(v) => update(idx, sub.key, v)} />;
+  if (sub.type === "toggle") {
+    return (
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <label htmlFor={id} className="text-xs font-semibold text-muted-foreground">{sub.label}</label>
+        <Switch id={id} checked={item[sub.key] === true} onCheckedChange={(on: boolean) => update(idx, sub.key, on)} />
+      </div>
+    );
+  }
+  return (
+    <div>
+      <label htmlFor={id} className="text-xs font-semibold text-muted-foreground block mb-0.5">{sub.label}</label>
+      <ItemFieldInput id={id} sub={sub} value={item[sub.key]} set={(v) => update(idx, sub.key, v)} />
+      {sub.key === "validUntil" && <LicenceLapseNote value={String(item[sub.key] ?? "")} />}
+    </div>
+  );
+}
+
 function RepeaterField({ field, value, onChange }: any) {
   const items: any[] = value || [];
+  const farmUnits = useFeatureFlag("farm-units", true);
+  const exportLots = useFeatureFlag("export-lots", true);
+  const itemChoices = useFeatureFlag("item-choices", true);
+  const groupOn: Record<string, boolean> = { choices: itemChoices, sell: farmUnits, lot: exportLots };
+  const plain = field.itemFields.filter((f: any) => !f.group);
 
   const add = () => {
-    const item: Record<string, string> = {};
-    field.itemFields.forEach((f: any) => { item[f.key] = ""; });
+    const item: Record<string, unknown> = {};
+    field.itemFields.forEach((f: any) => { if (f.type !== "toggle") item[f.key] = ""; });
     onChange([...items, item]);
   };
 
@@ -157,7 +311,7 @@ function RepeaterField({ field, value, onChange }: any) {
     const next = [...items]; next.splice(idx, 1); onChange(next);
   };
 
-  const update = (idx: number, key: string, val: string) => {
+  const update = (idx: number, key: string, val: unknown) => {
     const next = [...items];
     next[idx] = { ...next[idx], [key]: val };
     onChange(next);
@@ -176,31 +330,29 @@ function RepeaterField({ field, value, onChange }: any) {
             <X className="w-3 h-3" />
           </button>
           <div className="pr-9 space-y-2">
-            {field.itemFields.map((sub: any) => (
-              <div key={sub.key}>
-                <label htmlFor={`${field.key}-${idx}-${sub.key}`} className="text-xs font-semibold text-muted-foreground block mb-0.5">{sub.label}</label>
-                {sub.type === "product" ? (
-                  <ProductPicker
-                    id={`${field.key}-${idx}-${sub.key}`}
-                    value={item[sub.key] || ""}
-                    onChange={(productId) => update(idx, sub.key, productId)}
-                  />
-                ) : sub.type === "image" ? (
-                  <PhotoField
-                    id={`${field.key}-${idx}-${sub.key}`}
-                    label={sub.label}
-                    value={item[sub.key] || ""}
-                    onChange={(url) => update(idx, sub.key, url)}
-                  />
-                ) : sub.type === "textarea" ? (
-                  <TextInput id={`${field.key}-${idx}-${sub.key}`} fieldKey={sub.key} label={sub.label} value={String(item[sub.key] ?? "")}
-                    onChange={(v) => update(idx, sub.key, v)} placeholder={sub.placeholder} multiline rows={2} />
-                ) : (
-                  <TextInput id={`${field.key}-${idx}-${sub.key}`} fieldKey={sub.key} label={sub.label} value={String(item[sub.key] ?? "")}
-                    onChange={(v) => update(idx, sub.key, v)} placeholder={sub.placeholder} />
-                )}
-              </div>
-            ))}
+            {plain.map((sub: any) => <ItemField key={sub.key} fieldKey={field.key} idx={idx} sub={sub} item={item} update={update} />)}
+            {GROUPS.map((g) => {
+              const subs = field.itemFields.filter((f: any) => f.group === g.key);
+              if (!subs.length || !groupOn[g.key]) return null;
+              const filled = subs.some((f: any) => item[f.key] !== undefined && item[f.key] !== "" && item[f.key] !== false
+                && !(typeof item[f.key] === "object" && item[f.key] !== null && !Object.keys(item[f.key]).length));
+              // Open on first show when something is filled; after that the owner opens and closes it
+              // (a controlled `open` snapped shut when the last field was cleared).
+              const initOpen = (el: HTMLDetailsElement | null) => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.open = filled; } };
+              return (
+                <details key={g.key} ref={initOpen} data-testid={`item-group-${g.key}`} className="rounded-lg border border-border/50 bg-card/60 px-2.5 py-1.5">
+                  <summary className="min-h-9 cursor-pointer py-1.5 text-xs font-semibold text-foreground">
+                    {g.title} <span className="font-normal text-muted-foreground">· {g.hint}</span>
+                  </summary>
+                  <div className="space-y-2 pb-1.5 pt-1">
+                    {/* A linked catalogue product is bought with its own sizes and colours; choices typed here would be ignored. */}
+                    {g.key === "choices" && typeof item.product_id === "string" && item.product_id
+                      ? <p data-testid="choices-on-product" className="text-xs text-muted-foreground">This item is linked to a product. Set its sizes, colours and other choices on the product in your catalogue.</p>
+                      : subs.map((sub: any) => <ItemField key={sub.key} fieldKey={field.key} idx={idx} sub={sub} item={item} update={update} />)}
+                  </div>
+                </details>
+              );
+            })}
           </div>
         </div>
       ))}
@@ -209,7 +361,7 @@ function RepeaterField({ field, value, onChange }: any) {
         onClick={add}
         className="w-full min-h-11 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-2 border-dashed border-primary/30 text-primary text-sm font-medium hover:bg-primary-subtle transition-colors"
       >
-        <Plus className="w-4 h-4" /> Add {field.label.replace(/s$/, "").toLowerCase()}
+        <Plus className="w-4 h-4" /> Add {singular(field.label).toLowerCase()}
       </button>
     </div>
   );
@@ -341,7 +493,15 @@ function SectionWithExternalSource({
   );
 }
 
-export default function BuilderForm({ activeSections, formData, onChange, showroomId }: Props) {
+export default function BuilderForm({ sampleText, ...props }: Props) {
+  return (
+    <SampleTextContext.Provider value={sampleText ?? null}>
+      <BuilderFormInner {...props} />
+    </SampleTextContext.Provider>
+  );
+}
+
+function BuilderFormInner({ activeSections, formData, onChange, showroomId }: Omit<Props, "sampleText">) {
   const [activeTab, setActiveTab] = useState<BuilderTab>("content");
 
   if (activeSections.length === 0) {

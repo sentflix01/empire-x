@@ -1,4 +1,5 @@
 'use client';
+import { samplePhotoMessage } from '@/lib/samplePhotos';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Loader2, Save, Undo2 } from 'lucide-react';
@@ -7,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { entities } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import BuilderForm from '@/components/showroom/BuilderForm';
+import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
+import { riskyPhrases } from '@/lib/contentRules';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { parseShowroomSections, serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 import { getBuilderCategoryQuery } from '@/lib/showroomCategoryMapping';
@@ -46,6 +49,8 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
   const [fields, setFields] = useState<Record<string, unknown>>({});
   const [savedFields, setSavedFields] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
+  // "Before you publish": a change that touches a new topic must be confirmed first (409 acknowledgement_required).
+  const [ackPrompt, setAckPrompt] = useState<{ businessId: string; topics: ChecklistTopic[] } | null>(null);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -91,7 +96,12 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
       toast.success(t('website.updated'));
     } catch (err) {
       // The API client rejects with the response body, e.g. { error, message } for a plan limit (402).
-      const body = err as { message?: string; error?: string } | null;
+      const body = err as { message?: string; error?: string; businessId?: string; topics?: ChecklistTopic[]; photos?: string[] } | null;
+      if (body?.error === 'sample_photos') { toast.error(samplePhotoMessage(body.photos ?? [])); return; }
+      if (body?.error === 'acknowledgement_required' && body.businessId) {
+        setAckPrompt({ businessId: body.businessId, topics: body.topics ?? [] });
+        return;
+      }
       toast.error(body?.message || body?.error || t('website.updateFailed'));
     } finally {
       setSaving(false);
@@ -135,6 +145,12 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
 
   return (
     <div className="space-y-3">
+      {ackPrompt && (
+        <PublishChecklistDialog open businessId={ackPrompt.businessId} topics={ackPrompt.topics}
+          phrases={Object.values(fields).flatMap(function texts(v: unknown): string[] { return typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(texts) : []; }).flatMap(riskyPhrases)}
+          onOpenChange={(open) => { if (!open) setAckPrompt(null); }}
+          onConfirmed={() => { setAckPrompt(null); void save(); }} />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">{site.title || t('website.yours')}</p>

@@ -28,18 +28,19 @@ describe('sectionItemBuyPayload', () => {
 });
 
 describe('SectionRenderer cards', () => {
-  it('adds Buy Now to Studio product cards and pricing plans', () => {
+  it('adds Buy Now to Studio product cards and Choose package to pricing plans', () => {
     const onBuy = vi.fn();
     render(<>
       <SectionRenderer section={{ type: 'items', items: [{ name: 'Phone', price: '9,000 ETB', product_id: PRODUCT }, { name: 'Case', price: '300' }, { name: 'Sticker' }] }} sectionIndex={0} themeColor="#000" onBuy={onBuy} />
       <SectionRenderer section={{ type: 'pricing', plans: [{ name: 'Basic', price: '49', period: '/mo' }] }} sectionIndex={1} themeColor="#000" onBuy={onBuy} />
     </>);
     const buttons = screen.getAllByRole('button', { name: 'Buy Now' });
-    expect(buttons).toHaveLength(3); // Phone (linked), Case (request), Basic plan (request); Sticker has no price
+    expect(buttons).toHaveLength(2); // Phone (linked), Case (request); Sticker has no price
     fireEvent.click(buttons[0]);
     expect(onBuy).toHaveBeenLastCalledWith(expect.objectContaining({ id: PRODUCT, title: 'Phone' }));
-    fireEvent.click(buttons[2]);
-    expect(onBuy).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Basic', listed_price: '49' }));
+    // A package is chosen and keeps its period (Professional Services audit F-004).
+    fireEvent.click(screen.getByRole('button', { name: 'Choose package' }));
+    expect(onBuy).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'Basic', listed_price: '49/mo' }));
   });
 
   it('sells a linked Studio service even without a price', () => {
@@ -47,6 +48,14 @@ describe('SectionRenderer cards', () => {
     render(<SectionRenderer section={{ type: 'services', services: [{ name: 'Installation', desc: 'On site', product_id: PRODUCT }] }} sectionIndex={0} themeColor="#000" onBuy={onBuy} />);
     fireEvent.click(screen.getByRole('button', { name: 'Buy Now' }));
     expect(onBuy).toHaveBeenCalledWith(expect.objectContaining({ id: PRODUCT, title: 'Installation' }));
+  });
+
+  it('a priced service not linked to a product is a request, not "Buy Now"', () => {
+    const onBuy = vi.fn();
+    render(<SectionRenderer section={{ type: 'services', services: [{ name: 'Box braids', desc: 'About 3 hours', price: 'From 1,500 ETB' }] }} sectionIndex={0} themeColor="#000" onBuy={onBuy} />);
+    expect(screen.queryByRole('button', { name: 'Buy Now' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Request' }));
+    expect(onBuy).toHaveBeenCalledWith(expect.objectContaining({ title: 'Box braids', listed_price: 'From 1,500 ETB' }));
   });
 
   it('shows no Buy Now to the owner', () => {

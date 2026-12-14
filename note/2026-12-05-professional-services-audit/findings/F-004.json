@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "defect",
+  "id": "F-004",
+  "title": "Monthly packages show 'Buy Now' and become a one-off request that loses '/month'",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx (pricing)",
+    "frontend-next/lib/sectionItemPurchase.ts"
+  ],
+  "expected": "'Choose package' or 'Get started' opens a request for that package, keeping the period ('3,000 ETB / month').",
+  "actual": "Accounting 'Starter 3,000 ETB /month' and IT 'Office 10 9,000 ETB /month' show 'Buy Now'; the request carries the price without the period.",
+  "evidence": [
+    "evidence/run/accounting-1440.png",
+    "evidence/run/it-1440.png"
+  ],
+  "impact": "Clients think they are buying something once; the owner sees a request without the billing period.",
+  "fix": "Package buttons say 'Choose package' and send the period with the request.",
+  "effort": "S"
+}

@@ -1,0 +1,31 @@
+{
+  "phase": "P8-legal",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "defect",
+  "id": "F-008",
+  "title": "Exam and licence promises pass without a warning: 'licence in one week, no test', 'certificate recognised everywhere'",
+  "severity": "Medium",
+  "standards": [
+    "Advertisement Proclamation No. 759/2012",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/contentRules.ts",
+    "backend/lib/contentRules.ts"
+  ],
+  "expected": "A warning while typing for guaranteed passes, licences without a test and claims of recognition or accreditation the school may not have.",
+  "actual": "'100% pass guaranteed' and 'Guaranteed IELTS band 7' are caught by the general rules; 'Get your licence in one week, no test' and 'Certificate recognised everywhere' are not.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Misleading education claims, which regulators act on, are published unwarned.",
+  "fix": "Education wording rules under the new 'education' topic.",
+  "effort": "S"
+}

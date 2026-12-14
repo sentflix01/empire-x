@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "defect",
+  "id": "F-004",
+  "title": "Schools cannot take applications for a child's place (child, age, start term, parent)",
+  "severity": "High",
+  "standards": [
+    "Personal Data Protection Proclamation No. 1321/2024 (minors under 16: parent or guardian consent)",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/builderSections.ts"
+  ],
+  "expected": "'Apply for a place': child's first name, date of birth, program, start term, parent or guardian name and phone, with the parent confirming they may share the child's details.",
+  "actual": "The kindergarten site has no application form; the program cards only offer 'Request' (a shop request with a delivery address).",
+  "evidence": [
+    "evidence/run/kg-1440.png",
+    "evidence/run/kg-program-1440.png"
+  ],
+  "impact": "The main action of a kindergarten, nursery or school site cannot be done online.",
+  "fix": "An 'Apply for a place' section (freemium) that stores an application in Orders, asks only what is needed and records the parent's consent.",
+  "effort": "M"
+}

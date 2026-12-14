@@ -23,7 +23,10 @@ describe('share previews', () => {
     policy.getBusinessSubscriptionAccess.mockResolvedValueOnce({ hiddenFromPublic: false });
     const res = await request(buildApp()).get('/api/share-preview/showroom/abebe-coffee');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ title: 'Abebe Coffee', description: 'Fresh beans daily', image: 'https://cdn.example/c.jpg', category: null, business_name: null, rating: null });
+    expect(res.body).toEqual({
+      title: 'Abebe Coffee', description: 'Fresh beans daily', image: 'https://cdn.example/c.jpg', category: null, business_name: null, rating: null,
+      business_type: null, main_category: null, address: null, telephone: null, geo: null, opening_hours: [],
+    });
     expect(pool.query).toHaveBeenCalledTimes(1);
     expect(pool.query.mock.calls[0][0]).toMatch(/status='published'/);
     expect(pool.query.mock.calls[0][0]).toMatch(/is_seed=FALSE AND is_demo=FALSE/);
@@ -57,7 +60,57 @@ describe('share previews', () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ title: 'Abebe Coffee', image: 'https://cdn.example/l.png', rating: null });
     expect(pool.query.mock.calls[0][0]).toMatch(/visibility <> 'private'/);
-    expect(pool.query.mock.calls[0][0]).not.toMatch(/contact_|business_address/);
+    expect(res.body).not.toHaveProperty('business_contact_email');
+  });
+
+  describe('place details for search engines (audit F-008)', () => {
+    const SECTIONS = JSON.stringify([
+      { type: 'contact', location: 'Bole Road, Addis Ababa', phone: '+251911000100' },
+      { type: 'hours', openingHours: [
+        { day: 'Monday', open: true, from: '08:30', to: '20:00' },
+        { day: 'Sunday', open: false, from: '08:30', to: '20:00' },
+        { day: 'Tuesday', open: true, from: '8am', to: '20:00' },
+      ] },
+    ]);
+
+    it('keeps a private business address and the exact pin out, uses the default-public phone', async () => {
+      pool.query.mockResolvedValueOnce({ rows: [{ id: 'b1', business_name: 'Desta Electronics', business_type: 'Electronics & Appliances', business_main_category: 'Business & Commerce',
+        business_address: 'House 12, private street', business_contact_phone: '+251911000200', public_contact_fields: null, latitude: '9.0123456', longitude: '38.7612345', review_count: 0 }] });
+      policy.getBusinessSubscriptionAccess.mockResolvedValueOnce({ hiddenFromPublic: false, visibility: 'public' });
+      const res = await request(buildApp()).get('/api/share-preview/business/b78f5766-11ec-46f9-8af3-ca654c22172a');
+      expect(res.body).toMatchObject({ business_type: 'Electronics & Appliances', main_category: 'Business & Commerce', telephone: '+251911000200', address: null, geo: null });
+      expect(JSON.stringify(res.body)).not.toMatch(/private street|9\.01/);
+    });
+
+    it('shows the address and exact pin only when the owner made the address public', async () => {
+      pool.query.mockResolvedValueOnce({ rows: [{ id: 'b1', business_name: 'Shop', business_address: 'Bole Road', business_contact_phone: '+251911000200',
+        public_contact_fields: ['business_address'], latitude: '9.01', longitude: '38.76', review_count: 0 }] });
+      policy.getBusinessSubscriptionAccess.mockResolvedValueOnce({ hiddenFromPublic: false, visibility: 'public' });
+      const res = await request(buildApp()).get('/api/share-preview/business/b78f5766-11ec-46f9-8af3-ca654c22172a');
+      // Phone not chosen as public here: it stays out.
+      expect(res.body).toMatchObject({ address: 'Bole Road', telephone: null, geo: { latitude: 9.01, longitude: 38.76 } });
+    });
+
+    it('fills the address, phone and valid opening hours from the published site sections', async () => {
+      pool.query.mockResolvedValueOnce({ rows: [{ title: 'Desta', business_id: 'b1', sections: SECTIONS, business_address: null, business_contact_phone: null, public_contact_fields: [] }] });
+      policy.getBusinessSubscriptionAccess.mockResolvedValueOnce({ hiddenFromPublic: false });
+      const res = await request(buildApp()).get('/api/share-preview/showroom/desta');
+      expect(res.body).toMatchObject({ address: 'Bole Road, Addis Ababa', telephone: '+251911000100',
+        opening_hours: [{ day: 'Monday', opens: '08:30', closes: '20:00' }] });
+    });
+  });
+
+  describe('sitemap of public business pages (audit F-009)', () => {
+    it('lists owners of non-private businesses with a live paid plan', async () => {
+      pool.query.mockResolvedValueOnce({ rows: [{ owner_id: 'u1', updated_at: '2026-11-27T10:00:00.000Z' }] });
+      const res = await request(buildApp()).get('/api/share-preview/sitemap/businesses');
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual([{ owner_id: 'u1', updated_at: '2026-11-27T10:00:00.000Z' }]);
+      const sql = pool.query.mock.calls[0][0];
+      expect(sql).toMatch(/visibility <> 'private'/);
+      expect(sql).toMatch(/tier <> 'freemium'/);
+      expect(sql).toMatch(/is_seed=FALSE AND is_demo=FALSE/);
+    });
   });
 
   it('404s a person without a public business, and malformed ids', async () => {

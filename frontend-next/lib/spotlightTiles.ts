@@ -7,7 +7,7 @@
  *   - offer, about and story: one wide card (picture and shortened text).
  * Which section is shown is decided by lib/spotlight.ts.
  */
-import { sectionItemBuyPayload, isGetQuote, type BuyPayload } from '@/lib/sectionItemPurchase';
+import { sectionItemBuyPayload, isGetQuote, periodSuffix, type BuyPayload } from '@/lib/sectionItemPurchase';
 // Straight from the renderer (not lib/spotlight, which uses spotlightTiles to
 // decide what has content).
 import { isCatalogueSection } from '@/components/showroom/SectionRenderer';
@@ -104,7 +104,7 @@ export function spotlightTiles(section: Record<string, any>, products: Array<Rec
     case 'pricing':
       return list(section.plans).filter((p) => text(p.name)).map((p, i) => {
         const t = itemTile(p, i, 'plan', 'Plan', p.image);
-        return { ...t, subtitle: text(p.features)?.split(',').map((f) => f.trim()).filter(Boolean).join(' · '), price: t.price && text(p.period) ? `${t.price}${p.period}` : t.price };
+        return { ...t, subtitle: text(p.features)?.split(',').map((f) => f.trim()).filter(Boolean).join(' · '), price: t.price ? `${t.price}${periodSuffix(p.period)}` : t.price };
       });
     case 'event_schedule':
       return list(section.events).filter((e) => text(e.title)).map((e, i) => ({

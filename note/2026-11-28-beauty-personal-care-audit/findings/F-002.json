@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-002",
+  "title": "Beauty samples state facts for the owner and the claims test skips Beauty",
+  "severity": "Medium",
+  "standards": [
+    "Food and Medicine Administration Proclamation 1112/2019 Part 6 (advertising)",
+    "EFDA advertising guideline 2024 (misleading and superiority claims)",
+    "Minamata Convention (mercury skin lightening)"
+  ],
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts:76-92",
+    "frontend-next/test/businessTemplateClaims.test.ts"
+  ],
+  "steps": [
+    "cd frontend-next; npx vitest run test/businessTemplateClaims.test.ts"
+  ],
+  "expected": "No sample states facts about the owner (counts, response times, quality checks) or results; \"whitening/lightening\" and weight-loss result claims are never suggested.",
+  "actual": "The base sample shown to Beauty types says \"Fast Response: quick replies\", \"Quality First: products checked before delivery\", \"500+ Customers served\" (Premium stats) and \"24h Average response\". The claims test does not cover Beauty.",
+  "evidence": [
+    "evidence/template-sameness-before.json"
+  ],
+  "impact": "Owners publish invented facts; for Weight Loss, Body Sculpting and skin care the risk of misleading result claims is higher.",
+  "fix": "Claim-free Beauty samples; BEAUTY_CLAIMS patterns in the claims test over all 60 Beauty samples.",
+  "effort": "S",
+  "regression_test": "frontend-next/test/businessTemplateClaims.test.ts"
+}

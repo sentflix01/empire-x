@@ -1330,6 +1330,380 @@ items in the open list until confirmed.
 - **Why:** The 9 older categories were too coarse for owners to find a fitting template; a flat list of 30 types per category is hard to scan, so a middle level keeps each choice to about 10 options (progressive disclosure), and search serves owners who already know their type.
 - **Consequences:** Code: `frontend-next/lib/businessTaxonomy.ts`, `lib/businessLayouts.ts`, `components/business/BusinessTypePicker.tsx`, `views/BusinessCreate.tsx`, `lib/businessSectionsOnSave.ts`; `backend/lib/businessTaxonomy.ts`, `routes/businesses.ts`, `routes/search.ts` (also matches the type), `db/migrate92.js`. Tests: `frontend-next/test/business/businessTaxonomy.test.tsx` (every Studio type grouped once), `test/businessTemplateClaims.test.ts` (layouts make no claims), `backend/__tests__/businessTaxonomy.test.ts`, `backend/test/db/businessType.db.test.js`. Existing businesses keep their sections and template until the owner picks another template; on edit, changing the category or type never swaps the template by itself, and the owner's own sections are saved untouched (they are no longer re-filled with the business name). Cards, lists and search show one label, `businessTypeLabel()` (`frontend-next/lib/businessTypeLabel.ts`): the type, else the main category, else the older category's label, never a raw key. Follow-up the same day: Showroom Studio's template step uses the same subcategory chips (`components/business/SubcategoryChips.tsx`) with an "All" chip; search breaks ties by `POPULAR_TYPES` ("coffee" → Coffee Shop first); the unused 20-category list (`lib/showroomTaxonomy.ts`, `components/showroom/CategoryWizard.tsx`) was removed and Trade Secret #5 updated; all picker and layout wording is in `businessType.*` translation keys, with Amharic drafts in `frontend-next/locales/review/am-2026-11-25.csv` awaiting a native speaker (type names stay English, as in Studio). Shipped behind the `business_type_picker` flag (on by default; CONTRIBUTING: new features ship behind a flag): off brings back the older 9-category grid on Create/Edit Business (`components/business/LegacyCategoryPicker.tsx`) and hides Studio's groups, without a deploy; saved data is kept and the server still accepts the new fields. Public check `GET /api/flags/business-type-picker`; frontend hook `lib/useFeatureFlag.ts` (also used by stories).
 
+### 2026-11-28 — Category template reviews: two kinds of builder
+
+- **Status:** Accepted (owner, 27–28 Nov 2026; restated 28 Nov: "always remember these two kinds of developers until we finish the whole templates review implementation")
+- **Decision owner:** Project owner
+- **Context:** The 300 Studio templates (10 categories × 30 types) are reviewed one category at a time: Business & Commerce (27 Nov), Health & Medical (28 Nov), Beauty & Personal Care (28 Nov), then the rest.
+- **Decision:** Every category review separates two kinds of builder, until all 300 templates are reviewed:
+  - **A. No-code owner** — a small business owner building from a Studio template or builder sections. What A needs is **implemented** in that category's batch, behind feature flags.
+  - **B. Skilled developer or enterprise** — builds its own landing page or Telegram-style mini app that plugs into the business feed and business page. What B needs is **written as a plan only** in `docs/product/DEVELOPER_PLATFORM_PLAN.md` (one section per category), to be built in the future.
+  - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
+- **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
+
+### 2026-12-14 — This branch's migrations renumbered 104–115
+
+- **Status:** Accepted (owner, 14 Dec 2026: "Merge and renumber")
+- **Decision owner:** Project owner
+- **Context:** `main` added its own migrate93–migrate103 (test-data cleanup, orders and billing receipts that outlive
+  the business, deletion requests, moderation, idempotency keys and job leases, minimum age and Terms, child-safety
+  reports, appeals, guest idempotency keys) while this branch used the same numbers for its own changes. The runner
+  records migrations by file name in `migration_ledger`, so a database that had run main's files would have
+  skipped ours.
+- **Decision:** Keep main's numbers. This branch's migrations move up by 11, in their original order:
+  93→104 (checkout pricing), 94→105 (appointments), 95→106 (staff, deposits, gift cards), 96→107 (menu orders),
+  97→108 (publish acknowledgements), 98→109 (hospitality), 99→110 (professional), 100→111 (education),
+  101→112 (transport), 102→113 (construction), 103→114 (agriculture), 104→115 (seventh review fixes).
+- **Consequences:** every mention in code, tests, docs and notes was updated with the files. Each migration is safe
+  to re-run; on a local database that ran the old names, the renamed files run again (checked 14 Dec: 12 applied,
+  then nothing to run). Then main was merged into this branch.
+
+### 2026-12-12 — Paid services go straight to completed
+
+- **Status:** Accepted (owner, 12 Dec 2026: "yes, let paid services go to completed")
+- **Decision owner:** Project owner
+- **Finding:** the payment loop check after the 300-type build run (`note/2026-12-11-300-type-build-run/README.md`)
+  showed that once a tour was paid, the owner's only next steps were "Mark as processing", "Mark as shipped" and
+  "Mark as delivered", shop steps that do not fit a tour, stay or event. The server allowed nothing else from `paid`.
+- **Decision:**
+  - For service orders (`product_type` `room`, `rental`, `tour`, `event`, `catering`, `quote`), the business may
+    set a `paid` or `confirmed` order straight to `completed`; Orders shows "Mark as completed" (and then the
+    Invoice) instead of "Mark as processing".
+  - Goods (`product`, `menu`, and `service`, which also carries goods requests) keep processing → shipped →
+    delivered. Only the business can complete; the customer cannot. Unpaid orders cannot be completed.
+  - Appointments, enrolments and school applications keep their own flows (attended / no-show, offer a place).
+- **Consequences:** Code: `backend/routes/orders.ts` (`SERVICE_ORDER_KINDS`), `frontend-next/views/Orders.tsx`.
+  Tests: `backend/test/db/serviceCompletion.db.test.js`, `frontend-next/test/orders/ownerOrderCards.test.tsx`.
+  API: `docs/backend/API.md` (PUT /api/orders/:id).
+
+### 2026-12-11 — 300-type build run: Studio stops example text and empty opening hours; forms say what is missing
+
+- **Status:** Accepted (owner, 11 Dec 2026: "keep both blocks"). This applies the owner's existing rule that a
+  sample's made-up details never go live (2026-11-14 placeholders, 2026-12-11 sample photos) to template text and
+  empty sections.
+- **Decision owner:** Project owner
+- **Finding:** the 300-type build run (`note/2026-12-11-300-type-build-run/README.md`) built all 600 samples on
+  the local stack as a no-code owner would. Every site published and worked for visitors, with 3,209 requests and
+  all 2xx. But:
+  - template instructions ("Add a name", "Add the price") went live on 578 sites;
+  - 137 sites had an Opening hours section that the public page hides;
+  - 20 section types could not be added from the Sections panel;
+  - 11 visitor forms kept Send grey with no reason.
+- **Decision (builder A):**
+  - **Example text:** Studio marks it in the form ("Example text") and refuses to publish until it is written
+    over or its row deleted. The check is in Studio only (`lib/sampleText.ts`, imported only by
+    `ShowroomCreate`).
+  - **Opening hours:** a section without days and times stops Publish, with "Use these hours" or "remove the
+    section" as the way out (`unsetHoursSection`).
+  - **Sections panel:** lists every section type.
+  - **Visitor forms:** a disabled Send button shows "To send, add …" in a polite live region
+    (`components/ui/MissingHint.tsx`).
+- **Builder B (plan only):** these Studio checks, and the placeholder check, move to the server before developer
+  write scopes open (`docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Consequences:**
+  - Code: `frontend-next/lib/sampleText.ts`, `views/ShowroomCreate.tsx`, `components/showroom/BuilderForm.tsx`,
+    `components/showroom/studio/SectionsPanel.tsx`, `lib/openingHours.ts`, `components/ui/MissingHint.tsx` and
+    the 11 forms.
+  - Tests: `test/showroom/sampleText.test.tsx`, `sectionsCatalogue.test.tsx`, `hoursOnPublish.test.tsx`,
+    `missingHint.test.tsx`, `test/education/educationSite.test.tsx`,
+    `test/construction/constructionSite.test.tsx`.
+
+### 2026-12-11 — Template sample photos are examples only; publishing is blocked until they are replaced
+
+- **Status:** Accepted (amends the 2026-11-14 builder-audit rule "no stock photos")
+- **Decision owner:** Project owner (@Sent), 10 Dec 2026
+- **Context:** The owner asked for every one of the 300 templates to show real, matching photos (cover, products,
+  rooms, work) so a template looks like a real business of its type. The 2026-11-14 audit had removed stock photos
+  because a visitor could take them for the business's own.
+- **Decision:**
+  - Templates show sample photos from Unsplash in the gallery, preview and Studio. Each address carries the marker
+    `nb-sample=1`.
+  - Studio marks each one "Sample photo", with the photographer's credit.
+  - A site cannot be published while any sample photo remains, for every account (demo included). The server returns
+    `409 sample_photos` naming each place; Studio says the same before sending. This is the same rule as the sample
+    contact details.
+  - The top of the page gains an optional background photo (`heroImage`), shown under a dark wash so white text
+    stays readable.
+  - Photos are found and checked one by one with the owner's own Unsplash API key, saved as a network secret on the
+    environment; the key is never in Git.
+- **Builder B (skilled developers, future):** apps that create sites through the API meet the same `sample_photos`
+  refusal; there is no bypass (`docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Consequences:** `backend/lib/samplePhotos.ts` and its frontend copy `frontend-next/lib/samplePhotos.ts` (parity
+  test); `routes/showrooms.ts` create and update; `PhotoField`, `SectionRenderer` hero, `builderSections` hero field;
+  tests `backend/__tests__/samplePhotos.test.ts`, `backend/test/db/samplePhotos.db.test.js`,
+  `frontend-next/test/showroom/samplePhotos.test.tsx`.
+- **Ninth review (11 Dec 2026), fixes to this rule:**
+  - Paying for a plan with a saved draft no longer publishes it while a sample photo is left or a "Before you publish"
+    topic is unconfirmed (both were skipped because the plan check answered first); the payment return page says
+    the site is saved but not published and links to Studio.
+  - The share picture and logo are checked; Studio clears the share picture when no About or gallery photo is left.
+  - The marker counts only as its own address parameter; messages use Studio's section names.
+  - Studio and the wizard found the type from the page address ("bakery pastry"), so no Food photos (and, for names
+    with "&", no own sample text) reached the builder; `canonicalTypeName` restores the type's own name for all 300
+    types (`frontend-next/test/business/templateNames.test.ts`).
+  - Unsplash photos load straight from Unsplash, not through the Next image optimizer (their hotlinking rule).
+  - **All 300 types filled (11 Dec 2026):** every type has a top-of-page photo; About, gallery (3 or 6) and item
+    photos where a matching photo was found, 1,912 photos in total (after the tenth review). Each was viewed before it was chosen: no logos,
+    text or watermarks, no recognisable person as the subject, Team photos left empty. The photos are data in
+    `frontend-next/lib/samplePhotoLibrary.ts`, generated from `note/2026-12-11-sample-photos/scripts/picks.py`;
+    the per-category table and the items left without a photo are in `note/2026-12-11-sample-photos/README.md`.
+    About and gallery photos go only into a sample that shows those sections, so the share picture is never a
+    sample photo the owner cannot see in Studio (found in the local-stack check;
+    `frontend-next/test/business/samplePhotoLibrary.test.ts`).
+
+### 2026-12-10 — Reference websites: each template is checked against the owner's 600 reference sites
+
+- **Status:** Accepted (owner, 10 Dec 2026: "the point is you check and view and open each website as a user in exact detail and strictly then check how our platform user accurate build it")
+- **Decision owner:** Project owner
+- **Method:** `note/2026-12-10-reference-sites-review/` opens each site in `note/template-reference-sites/sites.csv` in a real browser (desktop and phone), records menus, buttons, forms and features, and compares each type with what builder A can build. Sites that refuse automated visits are recorded as **blocked by the site** and are not worked around; public web search fills in, marked *(search)*.
+- **Decision (builder A, implemented for Business & Commerce):**
+  - **Photos** on items and service cards; **sizes and colours** (up to two choice lists) on items, picked by the buyer and checked by the server (flag `item_choices`).
+  - **"Our branches"** section (Freemium): name, address, hours, phone, services, with Call and Directions.
+  - **Sold by the metre** joins the units (decimals allowed).
+  - **Own starter for each of the 30 types** where the reference sites differ from their subcategory: repair and made-to-order requests, events, beauty services, parties, grooming, rentals by the day, branches, gift cards, how-to video; Real Estate lists in the Properties section.
+  - Order tracking already exists (the private `/order/<token>` link); no change.
+- **Decision (builder A, the other nine categories, starter content only, no new sections or flags):** each category's starter file gains `REFERENCE_PACKS`, merged over the subcategory and type packs (sections replaced, sample content added). What the reference sites showed and Premium now offers:
+  - **Health:** insurance and payment, branches, offers, own starters for spa, herbal, lab supplies, medical waste.
+  - **Food:** private dining and groups, gift cards, branches, cuts and sizes, food-truck "Where we are this week".
+  - **Construction:** branches, offers, design visits, prefab models, inspection packages, paint choices, tile samples.
+  - **Transport:** branches, plans, gift cards, fuel prices, container condition.
+  - **Education:** centres, free trial classes and visits, lesson packages, gift cards, "Request information".
+  - **Professional:** offices, published price lists (notary, registration, translation, assistants, mailing, funeral packages).
+  - **Agriculture:** "Where to buy", stores, practices and dealers, farm visits, gift cards, software plans, sample instructions, field days.
+  - **Hospitality:** offers and deals, gift vouchers, lists of properties, meetings and groups, private-trip requests, venue tours, cruise timetables, travel-service quotes.
+  - **Beauty:** salon lists, memberships, products next to services with choices, subscriptions and packages.
+  - Starter samples stay at most five Freemium sections; Premium uses no Pro section; the claims test still checks every type.
+  - **Review fixes (10 Dec 2026):** a reference pack only adds to Premium. `frontend-next/lib/starterMerge.ts` puts back any section the type had, in its old place, unless the pack names it in `drop`; a branches list replaces the single map. This restored opening hours, maps, team and process sections that hand-written lists had dropped (clinics, Chiropractic, Nutrition, Bakery, Meal Prep, Canteen, Tej, Prefab, Bajaj, Motorcycle Parts). Deliberate removals are named: Spa (no class timetable), Blood Bank (no insurers), Roadside Help (no place to visit), and own packs.
+  - **Second review (10 Dec 2026):** Business & Commerce now uses the same rule (its reference packs had dropped delivery, opening hours, brands, payment details, offers and "why buy here" from 23 shop types; Hardware, Car Care and Chemical Supplies had lost services and booking). The subcategory's sample text fills any restored section. Deliberate removals: Real Estate (items become properties) and Camera Rental (hiring replaces the offer and "why buy here"). Pharmacy gets its payment and social sections back. Hair Extensions and Wig Shop no longer list the same product as both a service and a shop item.
+  - **Third review (10 Dec 2026):** Premium keeps every Starter section, or shows the fuller section that replaces it (classes for a timetable; rooms, tours or rentals for a services list; a portfolio for a gallery; booking or rentals for a quote form); `test/business/starterMerge.test.ts` checks all 300 types. Fixed: crop and livestock farms show their licence in Premium; Marketing Agency's Premium shows its monthly packages; Electronics keeps its questions; travel services keep About; Snacks Brand and Coffee Export Starter no longer show opening hours or local delivery; Mailing Service plans are named apart from its services.
+  - **Sixth review (10 Dec 2026), item choices:** an independent code review found that two choice lists with the same label made an item impossible to order, that values differing only in case were recorded wrongly, that the server could check the picks against another item with the same name, and that choices typed on an item linked to a catalogue product were ignored. Fixed: labels made unique and values de-duplicated without case (same rule on both sides, parity test), the order request prefers the same-named item that matches what the buyer sent, and the Studio points to the product's own options for linked items (`docs/backend/API.md`, Item choices).
+  - **Eighth review (11 Dec 2026), every promise checked:** four independent reviewers checked each "A" fix in the ten comparison files against what all 600 samples contain. One promise was missing (Concrete Cutting's branches and offer), now added. About 120 content faults were fixed: text copied from another type (car questions at a chemical supplier, a flight question for Bajaj, parcel tracking for livestock, course-school text for study-abroad advice, hotel rooms for campgrounds), prices that disagreed between two sections, prices without a unit, Premium samples that lost the Starter's quote form or activities, and choices that showed as nonsense (placeholder text inside colour or size lists; a comma inside one quote choice split it in two). `test/business/sampleChoices.test.ts` now checks every choice in all 600 samples. Open item resolved the same day, see the next bullet.
+  - **Price per size (owner decision, 11 Dec 2026):** the owner chose to add it. Builder A: in Studio, an item with choices gets "Price for each choice (optional)", one box per value of the first list (usually the size). The site card lists them ("4 L: 1,100 ETB · 20 L: 4,800 ETB"), the order dialog shows the price of the picked size, and the server records that price from the published item, never one the browser sends; a size with no price falls back to the item's price. Only the first list takes prices, so a colour never changes the price. Orders stay requests the seller confirms; nothing is charged. Samples use it for paint (4 L, 20 L), white honey and berbere (250 g, 500 g, 1 kg). Builder B (plan): `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a. Ninth review: an item priced only per size can be ordered (the lowest size price stands in until a size is picked); the card hides size prices while `item_choices` is off; Studio shows a price saved under another case of the size; only the `options` list takes prices.
+  - **Plan periods** follow the field's "/month" style or start with "for"/"per"; the card, spotlight tile and request share one helper (`periodSuffix`), so an owner's bare "month" also reads "500 ETB month", not "500 ETBmonth".
+  - Tests: `test/business/starterMerge.test.ts` (no accidental loss; every section a sample turns on has content), `test/business/planPeriods.test.ts`.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a, one "from the reference websites" subsection per category (stock per branch, rewards, wishlists, recurring billing, business accounts; portals, online check-in, quizzes, directories, auctions, live status, instant quotes, course stores, donations).
+- **Capture result:** 462 of 600 links opened, 123 blocked by the site, 15 not reached, 3 on the wrong page; neither site viewable for 22 types (`note/2026-12-10-reference-sites-review/links-to-replace.md`).
+- **Not decided here (owner):** replacing the links in `links-to-replace.md`.
+- **Consequences:** Code: `backend/lib/itemChoices.ts`, `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/builderSections.ts`, `frontend-next/components/showroom/SectionRenderer.tsx`, `frontend-next/components/checkout/PurchaseModal.tsx`, `frontend-next/lib/commerceStarterContent.ts`. Tests: `backend/test/itemChoices.test.ts`, `backend/test/db/referenceSites.db.test.js`, `frontend-next/test/referenceSites/shopBasics.test.tsx`, `frontend-next/test/business/commerceStarterContent.test.ts`.
+
+### 2026-12-10 — Agriculture & Farming: units and minimums, availability, repeat requests, export lots, animals, farm visits
+
+- **Status:** Accepted (owner, 10 Dec 2026: "Units + minimum + availability", "Repeat requests", "Both", batch "Content + search + sections, Topic + registration, Vet visits + Call, Hectares + crop")
+- **Decision owner:** Project owner
+- **Finding:** Agriculture & Farming audit (`note/2026-12-10-agriculture-farming-audit/REPORT.md`, F-001 to F-015). Requests to order, bookings, quotes, tractor hire by the day and click-to-call worked, and every site fitted a phone; but nothing could be ordered by the kg, quintal or litre (whole numbers with no unit), a written minimum order was not applied, out-of-season produce said "Buy Now" with no pre-order or pick-up day, milk and vegetable boxes could not repeat, export lots were shop products with a generic sample request, a farm vet's visit asked nothing about the animals or the farm and Call did not dial, live animals said "Buy Now", pesticides and vet drugs had no registration line and a Buy button, ploughing and soil tests asked no hectares or crop, all 30 types shared one generic sample with "Starter Offer" and "500+", search data was `LocalBusiness`, and nothing covered pesticide, vet-medicine, organic or yield claims.
+- **Decision (builder A, implemented):**
+  - **Units on items** (kg, quintal, tonne, litre, tray, dozen, piece, head, bag, box, bunch, crate, stem): decimals (2 places) for weight and volume, whole numbers otherwise, up to 100,000; a **minimum order** applied on the server (422 `BELOW_MINIMUM`); **availability** (available now, pre-order from a date, sold out: 409 `SOLD_OUT`) with an optional **pick-up or delivery day** (today to 60 days; a pre-order from its date to 365 days). Stored in `orders.amount` and `orders.unit` (migrate114); the owner prices one unit and the total is price × amount.
+  - **Repeat requests** on items the owner marks repeatable: every day or every week from a first day, for 1–12 weeks; `orders.deliveries` counts them and the owner prices one delivery.
+  - **Export lots:** origin, process, grade, altitude, harvest, bags and score shown on the card, with "Request a sample" and "Ask for an offer" (`/lot-request`, quantity, unit, destination, port, Incoterm) instead of Buy (409 `EXPORT_LOT`). Exporters' quotes (Coffee, Flower, Spice, Oilseed, Cooperative) ask the lot, quantity and unit, destination and Incoterm.
+  - **"Animals for sale"** section (Freemium): breed, age, sex, weight and vaccinations; "Ask about this animal" and "Book a viewing" are stored as **enquiries** with no price, closed after 14 days.
+  - **Registration no.** on items, and **"Ask before buying"** (`/item-enquiry`) replaces Buy (409 `ASK_FIRST`).
+  - **Farm visits:** vets ask the animals, how many, what is wrong, the area, a landmark and "urgent"; a vet's services named "emergency", "urgent" or "24/7" say **Call**, and starter content turns the hero Call on. Soil tests, adviser and irrigation visits ask the crop, hectares and area; ploughing and irrigation quotes ask the hectares, crop and area.
+  - **Starter content** for all 30 types, schema.org types (VeterinaryCare, Store, GardenStore, ProfessionalService), suggested sections, the `agriculture` publish topic with wording warnings, and the guide page `/guide/agriculture` (draft, awaiting legal review).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Agriculture & Farming" (EUDR traceability, ECTA and ECX links, export contracts, farm and herd management, input marketplaces with agents, price feeds, e-vouchers, sensors, cold chain).
+- **Flags (all on):** `agriculture_starter_content`, `farm_units`, `repeat_orders`, `export_lots`, `animal_enquiries`, `farm_details`.
+- **Not decided here (owner):** a lawyer's review of `/guide/agriculture` (proclamation numbers, the EUDR date, ECTA rules); how long farm visit details with areas are kept in Orders; whether a repeat request should become separate orders per delivery; payment per delivery for repeats.
+- **Consequences:** Code: `backend/db/migrate114.js`, `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts` (units, minimum, availability and repeat on `/requests`; `/lot-request`, `/animal-enquiry`, `/item-enquiry`; vet and field details on appointments and quotes), `backend/lib/builderSectionRequirements.js`, `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/lib/agriculture.ts`, `frontend-next/components/agriculture/*`, `frontend-next/lib/agricultureStarterContent.ts`, `frontend-next/components/showroom/BuilderForm.tsx`, `frontend-next/components/checkout/PurchaseModal.tsx`, `frontend-next/components/showroom/SectionRenderer.tsx`. Tests: `backend/__tests__/agriculture.test.ts`, `backend/test/db/farmOrders.db.test.js`, `backend/test/db/farmEnquiries.db.test.js`, `frontend-next/test/agriculture/agricultureSite.test.tsx`, `frontend-next/test/business/agricultureStarterContent.test.ts`. API: `docs/backend/API.md`. This was the tenth and last category of the template review.
+
+### 2026-12-10 — Construction & Trade: job details, project quotes, equipment hire, property enquiries
+
+- **Status:** Accepted (owner, 10 Dec 2026: "Project fields + site visit", "Area + landmark + job", "Both", batch "Content + search + sections, Topic + warnings, Grade + project fields, Solar, cleaning, security, tiles")
+- **Decision owner:** Project owner
+- **Finding:** Construction & Trade audit (`note/2026-12-10-construction-trade-audit/REPORT.md`, F-001 to F-014). Quotes, bookings and weekly cleaning worked and every site fitted a phone; but a building quote had no site, size, drawings or visit and its budgets stopped at 200,000 ETB, home visits did not ask where or what, an apartment said "Buy Now" and opened a shop order, a machine was hired with car words and no operator, minimum hire or site, finished projects and licences had no facts or dates, solar, cleaning and guard quotes were generic, tiles had no m² to boxes, the hero "Call" did not dial, all 30 types shared one generic sample with "Starter Offer" and "500+", search data was `LocalBusiness`, and nothing covered contractor grades, permits or warranty and savings promises.
+- **Decision (builder A, implemented):**
+  - **Project quotes** (19 building and site types): where the site is, m², floors, drawings and permit, an optional **site visit** today to 60 days ahead; budget bands up to **"Over 10,000,000 ETB"** for these types only.
+  - **Home visits** (16 trades that come to the customer): area, landmark (optional), what needs doing and "urgent"; cleaning adds the kind of place and rooms. A hero **Call** for trades; services named "emergency", "urgent" or "24/7" at emergency trades say **Call**; Contact gains **"Areas we serve"**.
+  - **Solar** quotes: site, what to power, monthly bill, backup hours and roof, with an "Estimate only" size (same formula on the server). **Security** quotes: kind of site, guards and shifts.
+  - **"Properties"** section (Freemium): unit facts, payment plan and title status; "Ask about this unit" and "Book a site visit" are stored as **enquiries** with no price, closed after 14 days; the owner cannot price one.
+  - **Equipment hire:** room_types kind `equipment` with an operator price per day, hire without an operator allowed or not, deposit (shown, not charged), shortest hire 1–90 days and delivery to the site.
+  - **Licences** gain category and grade and "valid until"; Studio warns 60 days before and after; the site says "Expired" and never shows a lapsed licence as valid. **Our work** gains type, area, size, year, value and status (the area, not the address; ask the client first). **Tiles:** m² per box with a box calculator (10% extra).
+  - **Starter content** for all 30 types, schema.org types, suggested sections, the `construction` publish topic with wording warnings, and the guide page `/guide/construction` (draft, awaiting legal review); the real-estate guide is version 2 (off-plan). Machine hire, cleaning, security and waste stay `LocalBusiness` on purpose.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Construction & Trade" (project management and a client portal, estimating and BOQ, crew dispatch, drawings and BIM, permit and CRIS links, solar design tools, payment protection).
+- **Flags (all on):** `construction_starter_content`, `job_details`, `equipment_hire`, `unit_enquiries`.
+- **Not decided here (owner):** a lawyer's review of `/guide/construction` and the real-estate v2 page (grades, permits, escrow under Proclamation 1357/2024); how long job details with addresses are kept in Orders; whether the architect's consultation booking should ask the site; orders of tiles counted in m².
+- **Consequences:** Code: `backend/db/migrate113.js`, `backend/lib/construction.ts`, `backend/lib/roomTypes.ts`, `backend/lib/roomAvailability.ts`, `backend/routes/directOrders.ts` (job details on appointments, quotes and bookings; `/unit-enquiry`), `backend/routes/businessRooms.ts`, `backend/lib/builderSectionRequirements.js`, `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/lib/construction.ts`, `frontend-next/components/construction/*`, `frontend-next/lib/constructionStarterContent.ts`, `frontend-next/views/BusinessRooms.tsx`, `frontend-next/components/showroom/SectionRenderer.tsx`. Tests: `backend/__tests__/construction.test.ts`, `backend/test/db/constructionJobs.db.test.js`, `backend/test/db/equipmentAndUnits.db.test.js`, `frontend-next/test/construction/constructionSite.test.tsx`, `frontend-next/test/business/constructionStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-12-10 — Transport & Logistics: trip details, parallel vehicles, quote fields, parcel tracking, rental options, cars for sale
+
+- **Status:** Accepted (owner, 10 Dec 2026: "Trip details + parallel", "Fields + tracking", "Both, licence tick only", batch "Content + search + sections, Transport topic + warnings, Vehicle, tyre size, Call now")
+- **Decision owner:** Project owner
+- **Finding:** Transport & Logistics audit (`note/2026-12-09-transport-logistics-audit/REPORT.md`, F-001 to F-011). Bookings, quotes and day rentals were stored and every site had call and WhatsApp links; but rides did not ask where to and one ride blocked the business for its length, courier and moving quotes had no from, to or load, parcels could not be tracked, rentals had no driver, deposit or licence, a car for sale said "Buy Now" and opened a shop order, tyres could not be found by size, a wash did not ask for the car, "Call now" on roadside help did not dial, all 30 types shared one generic sample with "Request Delivery", search data was `LocalBusiness`, and nothing covered transport licences or import claims.
+- **Decision (builder A, implemented):**
+  - **Trip details** on bookings at ride businesses: pick-up, drop-off, passengers, bags and an optional flight number, shown in Orders, with "You pay the driver". The owner sets **"Vehicles at the same time"**, so that many rides can share a time.
+  - **Vehicle** (type and plate, optional) on car-service bookings.
+  - **Quote fields:** from and to, weight and size for parcels; home size, floors and lift for moves.
+  - **Parcel tracking:** the owner page "Deliveries" gives a delivery a 10-character reference number and moves it through booked → picked up → on the way → delivered; the public page `/track` shows the status and times only, and the "Track your parcel" section links to it. **No live location.**
+  - **Rental options per car:** with a driver and its price per day, a deposit (shown, not charged), self-drive allowed, licence required. Renters tick "I have a valid driving licence"; **no licence number is stored**; the card is checked at pick-up.
+  - **"Vehicles for sale"** section (Freemium) with year, mileage, fuel, gearbox and duty; "Ask about this car" and "Book a viewing" are stored as **enquiries** with no price, closed after 14 days.
+  - **Tyre-size filter** on item and product lists when two or more sizes are listed; the hero can show **Call now** and **WhatsApp** (the phone and WhatsApp in the Contact section, or the business profile); roadside services say "Call" instead of "Request".
+  - **Starter content** for all 30 types, schema.org types, suggested sections, the `transport` publish topic with wording warnings, and the guide page `/guide/transport` (draft, awaiting legal review). Rides and carriers stay `LocalBusiness` on purpose (schema.org has no type for them).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Transport & Logistics" (dispatch and driver app, live GPS, fleet and routes, proof of delivery, carrier and customs links).
+- **Flags (all on):** `transport_starter_content`, `transport_details`, `parcel_tracking`, `rental_options`, `vehicle_enquiries`.
+- **Not decided here (owner):** a lawyer's review of the Transport guide page and its proclamation, plate and import references; how long trip details (pick-up, drop-off, flight) are kept in Orders; whether visitors may send a live location to roadside help (today by WhatsApp); booking a tyre fitting with the tyres.
+- **Consequences:** Code: `backend/db/migrate112.js`, `backend/lib/transport.ts`, `backend/lib/slotAvailability.ts`, `backend/routes/directOrders.ts` (trip and vehicle details on appointments, quote fields, rental choice, `/vehicle-enquiry`), `backend/routes/businessRooms.ts`, `backend/routes/businessDeliveries.ts`, `backend/routes/tracking.ts`, `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/components/transport/*`, `frontend-next/app/track/*`, `frontend-next/views/BusinessDeliveries.tsx`, `frontend-next/lib/transport.ts`, `frontend-next/lib/transportStarterContent.ts`, `frontend-next/components/showroom/SectionRenderer.tsx`. Tests: `backend/__tests__/transport.test.ts`, `backend/test/db/transportBookings.db.test.js`, `backend/test/db/transportRentals.db.test.js`, `backend/test/db/parcelTracking.db.test.js`, `frontend-next/test/transport/transportSite.test.tsx`, `frontend-next/test/business/transportStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-12-09 — Education: enrolments with class sizes and a waiting list, school applications, learners, weekly lessons
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Enrol, owner confirms", "Count seats + waiting list", "Apply form + 'for my child'", batch "Starters + search data, Education topic + warnings, Suggested sections, Weekly recurring lessons")
+- **Decision owner:** Project owner
+- **Finding:** Education audit (`note/2026-12-09-education-audit/REPORT.md`, F-001 to F-010). Lesson and trial booking, packages and licences worked; "Book" on a course row opened a shop form with a delivery address and stored 0.00, seats were typed text with no waiting list, schools could not take an application for a child, bookings could not say a lesson was for a child, all 30 types shared one generic shop sample, search data was `LocalBusiness`, and nothing covered children's data or exam and licence promises.
+- **Decision (builder A, implemented):**
+  - **Enrolment.** On Education sites, "Enrol" (or "Sign up" when free) on a schedule row or a class opens a form with the course and its date, the learner (me or my child) and contact details; no address. It is an `enrolment` order at the listed price; the owner confirms within 7 days, then the learner pays as for other orders. A free one is confirmed at once.
+  - **Classes with a class size** (owner page "Classes", "Classes" section, Premium): start date, days and times, size, price or free, for children or not. The server counts seats; visitors see only places left. A full class takes a **waiting list** that holds no seat; the owner offers a freed place, refused with `CLASS_FULL` while the class is still full. Typed schedule rows are not counted.
+  - **"Apply for a place"** (Freemium): program, start, the child's first name and date of birth, the parent's details and consent. An `admission` order with no price; the owner contacts the parent or answers "No place available"; it closes after 60 days. **No medical or allergy notes.**
+  - **Learners on bookings** for teaching types: "For me / For my child" with the child's first name, an optional age and the parent's consent (a child under 16, PDPP 1321/2024).
+  - **Weekly lessons:** a service may allow the same weekly time for 2 to 12 weeks (bookings open 90 days ahead; 12 was 16 before the sixth review); all weeks must be free; one order per week linked by `series_id`; not with deposits or free services.
+  - **Starter content** for all 30 types, schema.org types and `Course` data, suggested sections, the `education` publish topic with wording warnings, and the guide page `/guide/education` (draft, awaiting legal review).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Education" (LMS, school management, parent portal, fee invoices with instalments).
+- **Flags (all on):** `education_starter_content`, `class_enrolment`, `school_applications`, `learner_details`, `weekly_lessons`.
+- **Not decided here (owner):** a lawyer's review of the Education guide page; how long enrolments and applications with a child's details are kept in Orders; whether typed schedule rows should count seats; "Book" on schedule rows in other categories.
+- **Consequences:** Code: `backend/db/migrate111.js`, `backend/lib/classes.ts`, `backend/routes/businessClasses.ts`, `backend/routes/directOrders.ts` (`/enrolments`, `/:id/offer-place`, `/school-application`, learners and weekly series on appointments), `backend/routes/businessAppointments.ts`, `backend/routes/sharePreview.ts` (courses), `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/components/education/*`, `frontend-next/views/BusinessClasses.tsx`, `frontend-next/lib/education.ts`, `frontend-next/lib/educationStarterContent.ts`. Tests: `backend/test/db/education.db.test.js`, `backend/test/db/educationBookings.db.test.js`, `frontend-next/test/education/educationSite.test.tsx`, `frontend-next/test/business/educationStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-12-05 — Professional Services: guest quote requests, job applications, meeting choice, licensed professions
+
+- **Status:** Accepted (owner, 5 Dec 2026: "Guest quote request", "Apply, no CV upload", "Yes, for legal & financial", batch "Starter content + search data, Meeting choice + package buttons, Planner date request + licence no., Licensed-professions topic")
+- **Decision owner:** Project owner
+- **Finding:** Professional Services audit (`note/2026-12-05-professional-services-audit/REPORT.md`, F-001 to F-010). Consultation booking and portfolios worked; "Get Quote" needed an account and asked only for a message, packages said "Buy Now" and lost "/month", recruiters could not take applications, planners could not be asked about a date, bookings did not ask how to meet, all 30 types shared one generic sample, search data was `LocalBusiness`, licences had no number, and nothing covered licensed professions ("We win every case" passed).
+- **Decision (builder A, implemented):**
+  - **Guest quote requests.** What is needed, a budget range (five fixed ranges), a deadline (today to two years) and contact details, with no account. It is a `requested` order (`product_type: 'quote'`) the owner prices like catering, or declines. A "Request a quote" section (Freemium) and every "Get Quote" card use it; the signed-in message stays as the flag-off fallback.
+  - **Job applications** on job cards: name, phone, email, a note and an optional https link, only for a job listed on the site. **No CV upload**, so no CVs are stored. No price can be set; the owner answers "Not taken forward"; unanswered applications close after 30 days.
+  - **Meeting choice** (in person, phone, video) per bookable service; the client must choose one of those offered.
+  - **Confidentiality:** "Please don't send confidential details yet" on booking and quote forms for legal and financial types (`CONFIDENTIAL_TYPES`). The public showroom response now includes the business type (already public in link previews).
+  - **Packages** say "Choose package" and the request keeps the period. **Licence number** on certificates.
+  - **Publish topic** `professions` for the 13 licensed types, with warnings on outcome promises and success rates; guide page `/guide/professions` (draft, awaiting legal review).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Professional Services" (client portal, secure documents, e-signature, practice-management and CRM sync, applicant tracking).
+- **Flags (all on):** `professional_starter_content`, `quote_requests`, `job_applications`, `meeting_modes`.
+- **Not decided here (owner):** a lawyer's review of the professions guide page and its AABE, NBE and ECMA links; how long application and quote details are kept in Orders (PDPP 1321/2024); recording a client's permission for portfolio items.
+- **Consequences:** Code: `backend/db/migrate110.js`, `backend/routes/directOrders.ts` (`/quote-request`, `/job-application`, meeting modes), `backend/routes/businessAppointments.ts`, `backend/routes/showrooms.ts` (business type), `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/components/professional/*`, `frontend-next/lib/professional.ts`, `frontend-next/lib/professionalStarterContent.ts`. Tests: `backend/test/db/professional.db.test.js`, `frontend-next/test/professional/professionalSite.test.tsx`, `frontend-next/test/business/professionalStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-12-04 — Hospitality & Tourism: tour departures with seats, date requests, rentals by day, stay rules
+
+- **Status:** Accepted (owner, 4 Dec 2026: "Departure dates + seats", "Venue request + rentals by day", "ETB only, guide explains", batch "Starter content + search data, Stay policy in booking, Fixed start times, Tourism publish topic")
+- **Decision owner:** Project owner
+- **Finding:** Hospitality & Tourism audit (`note/2026-12-04-hospitality-tourism-audit/REPORT.md`, F-001 to F-009). Rooms and day tours already worked; multi-day tours were refused (services stop at 8 hours), day tours started every 30 minutes, venues and car rental could not ask for dates, no rules were shown before booking, all 30 types shared one generic sample, search data was `LocalBusiness`, and nothing covered tourism licences, star grades or foreign-currency prices.
+- **Decision (builder A, implemented):**
+  - **Tours with departures.** A tour has days, a price per person, what is and is not included, and fixed departure dates with seats. Travellers book seats (up to 50 per booking) on one departure; seats are counted under a row lock so a departure is never oversold, and a request holds its seats for 48 hours, the same rule as rooms. A departure with bookings is closed, not deleted; seats never drop below those booked. Visitors see seats left, never who booked.
+  - **Fixed start times** (up to 12) for a bookable service, e.g. 09:00 and 14:00 for a day tour; without them, slots stay as before.
+  - **"Check a date"** for venues: date, guests and kind of event, priced by the owner like a catering request.
+  - **Rentals by day** reuse rooms (`kind = 'vehicle'`): price per day, pick-up and return dates, no double-booking. A unit's kind cannot change after creation.
+  - **Stay rules** (check-in, check-out, cancellation) and rental and tour rules are shown in the booking sheet before the request.
+  - **Currency:** prices stay in ETB. The guide page "Hotels, tours and travel" explains the NBE rule on foreign-currency prices, tourism licences and star grading; a warning appears when an owner types star wording ("5-star").
+  - **Publish topic** `tourism` for the category and for sites with tours or rentals.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Hospitality & Tourism" (channel manager and OTA sync, iCal, tour-system API).
+- **Flags (all on):** `hospitality_starter_content`, `tour_departures`, `fixed_start_times`, `date_requests`, `rentals_by_day`.
+- **Not decided here (owner):** a lawyer's review of the tourism guide page; checking the NBE and Ministry of Tourism links (not opened: network blocked); deposits or online payment for tours (today paid to the business directly); child or group prices.
+- **Consequences:** Code: `backend/db/migrate109.js`, `backend/lib/tours.ts`, `backend/routes/businessTours.ts`, `backend/routes/directOrders.ts` (`/tour-bookings`, `/event-request`, vehicles), `backend/lib/slotAvailability.ts`, `frontend-next/lib/hospitalityStarterContent.ts`, `frontend-next/components/tours/*`, `frontend-next/views/BusinessTours.tsx`. Tests: `backend/test/db/hospitality.db.test.js`, `frontend-next/test/hospitality/hospitalityBooking.test.tsx`, `frontend-next/test/business/hospitalityStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-11-30 — Before you publish: owners confirm the legal and sensitive topics their website touches
+
+- **Status:** Accepted (owner, 29 Nov 2026: "Required to publish", "Warn while typing", "I draft, lawyer reviews")
+- **Decision owner:** Project owner
+- **Context:** The four category reviews found rules owners must follow (health testimonials, alcohol and shisha, cosmetics, client photos, deposits, gift cards, offers, newsletters, payments). The owner asked that owners are told, while they build, which rules apply to their site, can read a plain guide with official sources, and agree to take responsibility before the site goes live.
+- **Decision (builder A, implemented):**
+  - **Topics.** One rule source (`frontend-next/lib/contentRules.ts`, server copy `backend/lib/contentRules.ts`, parity test) picks the topics a site touches from its business category and type, its sections, a deposit on a booked service, the "Alcohol 18+" label, and risky wording. "You are responsible for your website" always applies.
+  - **Required to publish.** Publishing (create, update, "Publish again") returns `409 acknowledgement_required` with the missing topics until the owner has confirmed each one at its current guide version. A refused first publish is kept as a draft; a live site is not changed. Confirmations are stored per business, topic and version (`publish_acknowledgements`, migrate108) with the user who confirmed. Bumping a topic's version asks owners again. Demo users are exempt as before.
+  - **Studio:** a "Before you publish" dialog lists the site's topics with a guide link each; every one must be ticked, then the site publishes. Risky wording found on the site is listed there too.
+  - **Warn while typing.** Text fields show a warning with a "Read why" link under wording such as "best", "No. 1", "guaranteed", "cure", "whitening", "lose 10 kg", "happy hour" and "shisha". Warnings never block.
+  - **Guide pages** at `/guide` and `/guide/<topic>` (public): the rule, what you must do, what Nodbusiness does, and official sources, marked **"Draft – awaiting legal review"** with a "not legal advice" line. Edit Business shows the rules for a sensitive type.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Publishing rules": apps and the API pass the same acknowledgement; there is no bypass.
+- **Flag (on):** `publish_acknowledgements` (off: no topic is required; warnings and guides stay).
+- **Not decided here (owner):** a lawyer's review of every guide page (then remove the draft badge, and bump versions where the substance changes); whether existing live sites must confirm before their next edit only (current behaviour) or by a date.
+- **Consequences:** Code: `backend/db/migrate108.js`, `backend/lib/publishAcknowledgements.ts`, `backend/routes/publishAcknowledgements.ts`, `backend/routes/showrooms.ts`, `frontend-next/lib/sellerGuide.ts`, `frontend-next/app/guide/*`, `frontend-next/components/showroom/PublishChecklistDialog.tsx`, `BuilderForm.tsx`, `views/BusinessCreate.tsx`. Tests: `backend/__tests__/contentRules.test.ts`, `backend/test/db/showroomLifecycle.db.test.js`, `frontend-next/test/publish/beforeYouPublish.test.tsx`. API: `docs/backend/API.md`.
+
+### 2026-11-29 — Food & Beverage: menu basket, ready times, tables, catering; no shisha; alcohol plainly with 18+
+
+- **Status:** Accepted (owner, 29 Nov 2026: "Rename to Lounge & Café", "Plain listing + 18+ note", "Menu basket", batch "do all as you recommended" with table reservations, order times and hours, catering requests, dietary and allergen tags)
+- **Decision owner:** Project owner
+- **Finding:** Food & Beverage audit (`note/2026-11-29-food-beverage-audit/REPORT.md`, F-001 to F-010). Ordering a dish was a one-dish request the owner priced by hand; no ready times, tables, catering requests or labels; the "Shisha Lounge" type advertised a product whose sale is banned; alcohol had no age note; all 30 types shared one sample with no menu.
+- **Decision (builder A, implemented):**
+  - **Menu basket.** Several dishes in one order, **priced by the server from the published menu**; only plain prices can be ordered at that price ("From …" stays a request); a dish linked to a product uses the product's price. Pickup or the business's delivery areas; one order with lines. Paid to the business directly (transfer, on collection or on delivery): the platform never holds money, and no payment account is required for menu orders.
+  - **Ready times** from the site's opening hours, every 15 minutes, today and tomorrow, after the owner's preparation time (default 30 minutes); nothing can be ordered for a closed time. Without an hours section, "as soon as possible".
+  - **Tables** are free bookings (`is_free`), confirmed straight away, with a party size; places per time are seats. Group services now start every 30 minutes.
+  - **Catering requests** carry the event date and guests and are priced by the owner like any request.
+  - **No shisha:** the type "Shisha Lounge" is now "Lounge & Café" (migrate107 moves existing businesses; old template links open the new type); the claims test refuses shisha wording.
+  - **Alcohol:** drinks listed plainly, labelled "Alcohol 18+", with "Alcohol is sold to adults 18 and over only" on the menu; alcohol types get no offer section; the claims test refuses happy hour, free drinks and similar.
+  - **Labels** (fasting/vegan, vegetarian, spicy, contains nuts/gluten/dairy/egg, alcohol 18+) are the owner's own statement, with a fasting filter on the menu; the platform does not certify them.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Food & Beverage".
+- **Flags (all on):** `food_starter_content`, `menu_ordering`, `order_times`, `catering_requests`.
+- **Not decided here (owner):** a legal check of the current alcohol advertising rules (sources differ, research §3); whether alcohol may be ordered for delivery; B2B minimum orders for wholesale; order retention.
+- **Consequences:** Code: `backend/db/migrate107.js`, `backend/lib/menuOrders.ts`, `backend/lib/checkoutPricing.ts` (`priceExtras`), `backend/routes/directOrders.ts`, `frontend-next/lib/foodStarterContent.ts`, `frontend-next/lib/dishTags.ts`, `frontend-next/components/food/*`. Tests: `backend/test/db/menuOrders.db.test.js`, `backend/test/db/foodRequests.db.test.js`, `backend/__tests__/menuOrders.test.ts`, `frontend-next/test/food/menuOrdering.test.tsx`, `frontend-next/test/business/foodStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-11-28 — Beauty & Personal Care: choose a stylist, optional deposits, gift cards and packages
+
+- **Status:** Accepted (owner, 28 Nov 2026: "Choose a stylist", "Optional deposit", "Strict for those types", batch "as you recommended" with stylist booking, deposits, gift cards and packages, portfolio from photos)
+- **Decision owner:** Project owner
+- **Finding:** Beauty & Personal Care audit (`note/2026-11-28-beauty-personal-care-audit/REPORT.md`, F-001 to F-011). All 30 types shared one generic sample; clients could not choose a stylist; pay-at-the-salon visits were shown as unpaid; no gift cards; service cards said "Buy Now"; generic search data.
+- **Decision (builder A, implemented):**
+  - **Choose a stylist.** Staff have a display name only, the services they do and optional own hours (otherwise the booking hours). Visitors pick a person or "anyone available"; "anyone" goes to the free person with the fewest bookings that day, inside the booking lock. Generic, so clinics can use it for doctors.
+  - **Deposits and paying at the visit.** A service may ask for a deposit, paid to the business directly and held 1–24 hours (never past an hour before the visit); an unpaid deposit releases the time. **Without a deposit a priced booking starts `confirmed`** (time held, paid at the visit, the guest may cancel). The plan first said `requested`; `confirmed` was chosen because `requested` tells the client the price is not set, and `confirmed` already works with Attended, No-show and reminders. This changes Health bookings too while `appointment_deposits` is on; off restores the full-price wait.
+  - **Gift cards and packages.** Sold through the direct-order flow; one code per order is issued when the owner confirms payment and emailed. Only its SHA-256 hash and last 4 characters are stored; re-sending replaces it. The owner redeems at the visit; a code can never be overdrawn. No online redemption yet.
+  - **Strict for medical-adjacent types.** No skin-lightening, weight or result wording in any Beauty sample (claims test over all 60); service-only reviews also for Weight Loss, Body Sculpting and Cosmetic Dentistry, which also never get a before & after sample.
+  - **Client photos:** the gallery and before & after editors remind owners to post client photos only with permission. The platform does not record that consent.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a (scopes for staff, slots, bookings and gift offers; no scope ever returns a gift code).
+- **Flags (all on, switchable without a deploy):** `beauty_starter_content`, `appointment_staff`, `appointment_deposits`, `gift_cards`; `health_service_reviews` now also covers the three types above.
+- **Not decided here (owner):** a legal check of cosmetics advertising (no cosmetics claim list was found in Proclamation 1112/2019 or EFDA guidance); recording client photo consent in the platform; monthly memberships; online gift redemption; staff photos in booking; order retention for health-revealing bookings (still open from Health).
+- **Consequences:** Code: `backend/db/migrate106.js`, `backend/lib/slotAvailability.ts`, `backend/lib/giftCodes.ts`, `backend/routes/businessAppointments.ts`, `backend/routes/giftCards.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/beautyStarterContent.ts`, `frontend-next/components/appointments/*`, `frontend-next/components/gifts/*`. Tests: `backend/test/db/appointmentStaff.db.test.js`, `appointmentDeposits.db.test.js`, `giftCards.db.test.js`, `frontend-next/test/business/beautyStarterContent.test.ts`, `test/gifts/giftCards.test.tsx`. API: `docs/backend/API.md`.
+
+### 2026-11-28 — Health & Medical: service-only reviews, appointment booking without health details
+
+- **Status:** Accepted (owner, 28 Nov 2026: "Service-only reviews", "No health details", build all recommended items)
+- **Decision owner:** Project owner
+- **Finding:** Health & Medical audit (`note/2026-11-28-health-medical-audit/REPORT.md`, F-001 to F-007).
+  - All 30 types started from one sample with outcome and invented claims.
+  - Booking was a sign-in-only chat message.
+  - Mandatory reviews could publish treatment-outcome testimonials. The Ministry of Health Directive No. 1134/2026 on health-service advertising, as reported by The Reporter (full text not found), bans these in advertising, websites included.
+- **Decision:**
+  - **Reviews on Health & Medical businesses describe the service only.**
+    - Stars still count.
+    - The form asks about waiting time, staff, cleanliness and communication.
+    - Comments with treatment-outcome, cure or superiority wording (English and Amharic) are refused when posted and hidden on older reviews (`backend/lib/healthReviews.ts`).
+    - **To revisit after a legal review** of the directive, including whether the platform, as the publisher, carries duties of its own.
+  - **Booking asks no health details.**
+    - It asks for name, phone, email, service, time and an optional practical note that says not to include medical details.
+    - The position "health data is not collected" (`docs/compliance/ETHIOPIA_DATA_PROTECTION.md`) stays true.
+  - **Appointment booking is generic** (any business with bookable services). It is built on the direct-order flow: one order per booking, with the private link, paying the business, expiry and reviews.
+    - A booking is held until a day after its time, so "pay at the visit" works.
+    - The business marks Attended (completed) or No-show.
+    - Guests cancel before the time.
+    - The business row is locked while a slot is re-checked, so there is no double booking.
+    - Visitors see free times only, never how full a business is.
+    - Times are Addis Ababa local time (UTC+3).
+  - **Reminders** go about 24 hours before, once (claimed atomically), by email and in-app/Telegram.
+  - **Health starter content** per type with no claims; a category registry (`frontend-next/lib/starterContent.ts`) replaces the Business & Commerce-only wiring.
+- **Flags (all on):** `health_starter_content`, `health_service_reviews`, `appointment_booking`, `appointment_reminders`. The unused `business_hours` flag was removed.
+- **Open for the owner (not decided here):**
+  1. A legal review of Directive 1134/2026 and of the platform's role.
+  2. A booking at a health business can itself reveal health information (for example addiction treatment), and orders have no retention or deletion period. Decide one with a data-protection review (Proclamation 1321/2024 treats health data as sensitive).
+  3. Class seat counts and staff calendars.
+  4. Online lab results (health data).
+- **Consequences:**
+  - Code:
+    - `backend/db/migrate105.js`
+    - `backend/lib/slotAvailability.ts`, `backend/lib/appointmentReminders.ts`, `backend/lib/healthReviews.ts`
+    - `backend/routes/businessAppointments.ts`, `backend/routes/directOrders.ts` (appointments, cancel, attended, no-show)
+    - `frontend-next/components/appointments/*`, `frontend-next/lib/healthStarterContent.ts`
+  - Tests:
+    - `backend/test/db/appointments.db.test.js`, `backend/test/db/healthReviews.db.test.js`
+    - `frontend-next/test/appointments/appointmentBooking.test.tsx`, `frontend-next/test/business/healthStarterContent.test.ts`
+  - API: `docs/backend/API.md`
+  - Scheduler: `appointment-reminders` in `routes/internalJobs.ts` and `.github/workflows/scheduled-jobs.yml`
+
+### 2026-11-28 — Business & Commerce checkout: baskets, coupons, delivery zones and options
+
+- **Status:** Accepted (owner, 27 Nov 2026: "Real starter content, Variants + coupons, Delivery options + SEO, Multi-item checkout" for the first batch)
+- **Decision owner:** Project owner
+- **Finding:** Business & Commerce audit (`note/2026-11-27-business-commerce-audit/REPORT.md`, F-001 to F-011). A buyer could order one product per order; delivery fees shown on a site never reached the total; coupons only worked in the retired online checkout; options (size, colour) had no screens; each type started from the same Studio sample.
+- **Decision:**
+  - **One order per shop.** The cart checks out all items of one shop as one order with line items (`order_items`), like a WhatsApp cart message; items from different shops are refused (`MIXED_SHOPS`), so each order still goes to one seller who is paid directly. The platform still never holds money.
+  - **The server prices everything** (`backend/lib/checkoutPricing.ts`): product or option price, the seller's own coupon (active, in date, under its limit, minimum on the subtotal), and the delivery fee of the chosen zone (0 above the zone's free-over amount, checked after the discount). `POST /api/direct-orders/quote` shows the full price before ordering.
+  - **A coupon counts as used once, when the seller confirms payment**, not when the order is placed (same rule as the retired online checkout).
+  - **Delivery** is pickup or one of the business's zones (name, fee, optional free-over amount and time). Zones are replaced as a list; old ones stay inactive so past orders keep their area name.
+  - **Options** keep their own stock and optional price; a product with options needs one chosen; option stock is held and released with the order (`order_variant_reservations`).
+  - **Studio starter content** per Business & Commerce type, without claims on the owner's behalf; the claims test covers every Business & Commerce sample.
+  - **Search data** uses the schema.org type of the business type and only contact fields the owner made public (decision 2026-10-16).
+- **Flags (all on, switchable without a deploy):** `commerce_starter_content`, `checkout_coupons`, `product_variants`, `checkout_delivery`, `multi_item_checkout` (`docs/product/FEATURE_FLAGS.md`).
+- **Not decided here (owner):** which plan includes the live product grid (F-010); enforcing the plan's product limit; appointment slots, B2B minimum orders and volume prices, prescription upload (health data) and a property listing section — later batches.
+- **Consequences:** Code: `backend/db/migrate104.js`, `backend/lib/checkoutPricing.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessDelivery.ts`, `backend/routes/variants.ts`, `backend/services/orderInventory.ts`, `frontend-next/lib/commerceStarterContent.ts`. Tests: `backend/test/db/commerceCheckout.db.test.js`, `backend/test/db/commerceVisibility.db.test.js`, `frontend-next/test/business/commerceStarterContent.test.ts`. API: `docs/backend/API.md`.
+
 ### 2026-11-25 — Pages start in English and switch to the saved language after hydration
 
 - **Status:** Accepted (owner, 25 Nov 2026: "do it as recommended")

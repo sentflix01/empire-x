@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "defect",
+  "id": "F-006",
+  "title": "Wedding and event planners cannot be asked about a date",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/builderSections.ts (suggested sections)"
+  ],
+  "expected": "A couple checks a date with guests and the kind of event (the 'Check a date' section built for venues).",
+  "actual": "No date field on the planner's site; 'Check a date' is not suggested for Events & Life Services.",
+  "evidence": [
+    "evidence/run/events-1440.png"
+  ],
+  "impact": "Every enquiry starts without the date.",
+  "fix": "Suggest and include 'Check a date' for event planners.",
+  "effort": "S"
+}
