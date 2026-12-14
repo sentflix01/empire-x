@@ -293,4 +293,4 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 ## Security Roadmap
 
 Live register: `docs/architecture/THREAT_MODEL.md § Remaining Security Work`
-(highest items: audit-log coverage, DNS-rebinding protection in the SSRF validator).
+(highest item: audit-log coverage; DNS-rebinding protection was added on 2026-12-14, `backend/services/safeHttp.ts`).

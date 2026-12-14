@@ -329,8 +329,10 @@ async function deliverWebhook(
       logger.warn({ webhookId, reason: urlCheck.error }, 'Webhook delivery blocked by URL safety policy');
       return;
     }
-    const signal = (AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal }).timeout?.(10_000);
-    const response = await fetch(webhook.url, {
+    // safeHttpsRequest re-checks the address the socket connects to (no DNS
+    // rebinding after validateUrl), refuses redirects and caps the reply size.
+    const { safeHttpsRequest } = require('../services/safeHttp') as typeof import('../services/safeHttp');
+    const response = await safeHttpsRequest(webhook.url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -340,12 +342,12 @@ async function deliverWebhook(
         'User-Agent': 'Nodbusiness-Webhook/1.0',
       },
       body: payloadStr,
-      redirect: 'error',
-      ...(signal ? { signal } : {}),
+      timeoutMs: 10_000,
+      maxBytes: 64 * 1024,
     });
 
     if (!response.ok) {
-      throw new Error(`Webhook delivery failed: ${response.status} ${response.statusText}`);
+      throw new Error(`Webhook delivery failed: ${response.status}`);
     }
     logger.info({ webhookId, event, attempt: attemptNumber }, 'Webhook delivered successfully');
   } catch (err) {
