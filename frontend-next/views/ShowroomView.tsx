@@ -9,6 +9,7 @@ import { entities, type Product, type Showroom } from "@/lib/api/entities";
 import { sectionList } from "@/lib/showroomSectionsCodec";
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
+import ReportButton from "@/components/feed/ReportButton";
 
 import { ArrowLeft, QrCode, X, Send, Loader2, Check } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
@@ -17,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QRCodeSVG } from "qrcode.react";
+import ClosingNotice from "@/components/business/ClosingNotice";
 import SectionRenderer, { resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import NewsletterSignupsPanel from "@/components/showroom/NewsletterSignupsPanel";
 import WhatsAppFloat from "@/components/showroom/WhatsAppFloat";
@@ -89,8 +91,8 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
             <h2 className="font-display text-base font-bold">Send a request</h2>
             <p className="text-xs text-muted-foreground mt-0.5">{serviceName} · {businessName}</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-secondary transition-colors">
-            <X className="w-4 h-4" />
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full hover:bg-secondary transition-colors">
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -342,6 +344,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           logoUrl={showroom.logo_url ?? undefined}
           currentPath={typeof window !== 'undefined' ? window.location.pathname : ''}
           themeColor={themeColor}
+          businessId={showroom.business_id}
         />
       )}
         {/* Hero and banner sections render the page's <h1>; without one, name the page for screen readers (audit F-042). */}
@@ -360,6 +363,9 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
                 <RatingSummary average={rating.average} count={rating.count} />
               </a>
             )}
+            {/* The API has no website report target yet: the owner's account is reported, with the site named (NB-059). */}
+            <ReportButton targetType="user" targetId={showroom.owner_id} ownerId={showroom.owner_id} subject="site" iconOnly
+              context={`Reported website: ${showroom.title ?? ''} (site ${showroom.id}${showroom.business_id ? `, business ${showroom.business_id}` : ''})`} className="h-8 min-h-8 w-8 min-w-8" />
             {isOwner && (
               <>
                 <Badge variant="outline">{showroom.status === 'archived' ? 'unpublished' : showroom.status}</Badge>
@@ -397,6 +403,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         )}
 
         {isOwner && sections.some(sec => sec?.type === "newsletter") && <NewsletterSignupsPanel showroomId={String(showroom.id)} />}
+
+        <ClosingNotice businessId={showroom.business_id} className="mb-4" />
 
         <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm" style={siteFont ? { fontFamily: siteFontFamily(siteFont) } : undefined}>
           {sections.map((section, i) => (

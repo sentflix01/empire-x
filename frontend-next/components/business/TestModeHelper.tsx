@@ -1,9 +1,11 @@
 'use client';
 import React, { useState } from 'react';
 import { Check, Copy, FlaskConical } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { CHAPA_TEST_CARDS, CHAPA_TEST_PHONES, STRIPE_TEST_CARDS, type TestCard } from '@/lib/paymentTestData';
 
 function CopyValue({ value, label }: { value: string; label: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -14,7 +16,7 @@ function CopyValue({ value, label }: { value: string; label: string }) {
           setTimeout(() => setCopied(false), 1500);
         }).catch(() => undefined);
       }}
-      aria-label={`Copy ${label}`}
+      aria-label={t('testMode.copy', { label })}
       className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-sm text-foreground hover:bg-secondary"
     >
       {value}
@@ -24,13 +26,14 @@ function CopyValue({ value, label }: { value: string; label: string }) {
 }
 
 function Cards({ cards }: { cards: TestCard[] }) {
+  const { t } = useTranslation();
   return (
     <ul className="space-y-2">
       {cards.map((c) => (
         <li key={c.number} className="flex flex-wrap items-center gap-2 text-sm">
           <span className="w-full text-xs font-medium text-foreground sm:w-auto sm:min-w-[9rem]">{c.brand}</span>
-          <CopyValue value={c.number} label={`${c.brand} card number`} />
-          <span className="text-xs text-muted-foreground">Expiry {c.expiry} · CVV {c.cvv}{c.note ? ` · ${c.note}` : ''}</span>
+          <CopyValue value={c.number} label={t('testMode.cardNumber', { brand: c.brand })} />
+          <span className="text-xs text-muted-foreground">{t('testMode.expiryCvv', { expiry: c.expiry, cvv: c.cvv })}{c.note ? ` · ${c.note}` : ''}</span>
         </li>
       ))}
     </ul>
@@ -42,23 +45,24 @@ function Cards({ cards }: { cards: TestCard[] }) {
  * cards, one tap to copy. Rendered only when the backend reports test keys.
  */
 export default function TestModeHelper({ provider }: { provider: 'chapa' | 'stripe' }) {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<'phone' | 'card'>(provider === 'chapa' ? 'phone' : 'card');
   return (
-    <section aria-label="Test mode payment details" className="space-y-3 rounded-xl border border-primary/30 bg-primary-subtle p-3 text-primary-subtle-foreground">
+    <section aria-label={t('testMode.sectionLabel')} className="space-y-3 rounded-xl border border-primary/30 bg-primary-subtle p-3 text-primary-subtle-foreground">
       <p className="flex items-center gap-2 text-sm font-semibold">
-        <FlaskConical className="h-4 w-4" aria-hidden="true" /> Test mode: no real money moves
+        <FlaskConical className="h-4 w-4" aria-hidden="true" /> {t('testMode.title')}
       </p>
       <p className="text-xs opacity-90">
         {provider === 'chapa'
-          ? "On Chapa's page, choose a method, paste one of these, then tap “Pay using Test Mode”."
-          : "On the card page, paste a test card, use any future date and any CVC, then pay."}
+          ? t('testMode.chapaHint')
+          : t('testMode.stripeHint')}
       </p>
       {provider === 'chapa' && (
-        <div role="tablist" aria-label="Test payment method" className="flex gap-2">
-          {(['phone', 'card'] as const).map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`min-h-9 rounded-full px-3 text-xs font-semibold ${tab === t ? 'bg-primary text-white' : 'border border-primary/30 text-primary-subtle-foreground'}`}>
-              {t === 'phone' ? 'Phone (telebirr, banks)' : 'Card'}
+        <div role="tablist" aria-label={t('testMode.methodLabel')} className="flex gap-2">
+          {(['phone', 'card'] as const).map((method) => (
+            <button key={method} type="button" role="tab" aria-selected={tab === method} onClick={() => setTab(method)}
+              className={`min-h-9 rounded-full px-3 text-xs font-semibold ${tab === method ? 'bg-primary text-white' : 'border border-primary/30 text-primary-subtle-foreground'}`}>
+              {method === 'phone' ? t('testMode.phoneTab') : t('testMode.cardTab')}
             </button>
           ))}
         </div>
@@ -68,10 +72,10 @@ export default function TestModeHelper({ provider }: { provider: 'chapa' | 'stri
           {CHAPA_TEST_PHONES.map((g) => (
             <li key={g.providers} className="space-y-1">
               <p className="text-xs font-medium">{g.providers}{g.otp ? ` · OTP ${g.otp}` : ''}</p>
-              <div className="flex flex-wrap gap-1.5">{g.numbers.map((n) => <CopyValue key={n} value={n} label={`${g.providers} test number ${n}`} />)}</div>
+              <div className="flex flex-wrap gap-1.5">{g.numbers.map((n) => <CopyValue key={n} value={n} label={t('testMode.testNumber', { provider: g.providers, number: n })} />)}</div>
             </li>
           ))}
-          <li className="text-xs opacity-80">Any other number shows a failed payment.</li>
+          <li className="text-xs opacity-80">{t('testMode.otherFails')}</li>
         </ul>
       ) : (
         <Cards cards={provider === 'chapa' ? CHAPA_TEST_CARDS : STRIPE_TEST_CARDS} />

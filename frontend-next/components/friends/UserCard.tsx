@@ -1,6 +1,7 @@
 ﻿'use client';
 import React, { useState } from 'react';
 import { Users } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import UserIdentity from '@/components/ui/UserIdentity';
 
 export interface UserCardProps {
@@ -34,6 +35,7 @@ export function UserCard({
   isSeed,
   onToggleFollow,
 }: UserCardProps) {
+  const { t } = useTranslation();
   const [localFollowing, setLocalFollowing] = useState(isFollowing);
 
   function handleToggleFollow() {
@@ -61,7 +63,7 @@ export function UserCard({
         {mutualCount != null && mutualCount > 0 && (
           <p className="text-xs text-muted-foreground flex items-center gap-1">
             <Users className="w-3 h-3 shrink-0" />
-            {mutualCount} mutual
+            {t('friendsPage.mutualCount', { count: mutualCount })}
           </p>
         )}
 
@@ -75,7 +77,7 @@ export function UserCard({
               : 'bg-primary hover:bg-primary-hover text-white'
           }`}
         >
-          {localFollowing ? 'Unfollow' : 'Follow'}
+          {localFollowing ? t('common.unfollow') : t('common.follow')}
         </button>
       </div>
     </div>

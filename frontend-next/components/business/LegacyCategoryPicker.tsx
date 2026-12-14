@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import TemplateCard from '@/components/profile/TemplateCard';
 import { BUSINESS_CATEGORIES } from '@/lib/businessTemplates';
@@ -16,11 +17,12 @@ interface Props {
  * so the new picker can be switched off without a deploy.
  */
 export default function LegacyCategoryPicker({ category, template, onChange }: Props) {
+  const { t } = useTranslation();
   const selected = BUSINESS_CATEGORIES.find((c) => c.value === category);
   return (
     <>
       <div data-testid="legacy-category-field">
-        <Label>Business Category</Label>
+        <Label>{t('businessForm.legacyCategory')}</Label>
         <div className="grid grid-cols-2 gap-2 mt-2 max-h-48 overflow-y-auto">
           {BUSINESS_CATEGORIES.map((cat) => {
             const Icon = cat.icon;
@@ -37,7 +39,7 @@ export default function LegacyCategoryPicker({ category, template, onChange }: P
       </div>
       {selected && (
         <div>
-          <Label>Website Template</Label>
+          <Label>{t('businessForm.legacyTemplate')}</Label>
           <div className="space-y-2 mt-2">
             {selected.templates.map((tpl) => (
               <TemplateCard

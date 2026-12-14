@@ -35,6 +35,14 @@ export interface CaptureOptions {
   source?: ErrorSource;
   statusCode?: number;
   context?: Record<string, unknown>;
+  /**
+   * Where the error happened, when that is not the request being handled.
+   * Browser reports arrive on POST /api/devops/errors/report but happened on
+   * a page: recording the report endpoint made every frontend error show the
+   * same path and grouped unrelated pages together.
+   */
+  path?: string | null;
+  method?: string | null;
 }
 
 // ── Fingerprint ───────────────────────────────────────────────────────────────
@@ -62,10 +70,10 @@ export async function captureError(err: Error | string, opts: CaptureOptions = {
     const req     = opts.req;
     const context = opts.context ?? {};
 
-    const method     = req?.method    ?? null;
+    const method     = opts.method !== undefined ? opts.method : (req?.method ?? null);
     // Redacted so guest order tokens never reach error_events (F-015); this
     // also groups errors from different tokens under one fingerprint.
-    const path       = redactPath(req?.originalUrl ?? req?.path ?? req?.url ?? null);
+    const path       = redactPath(opts.path !== undefined ? opts.path : (req?.originalUrl ?? req?.path ?? req?.url ?? null));
     const statusCode = opts.statusCode ?? null;
     const requestId  = (req?.headers?.['x-request-id'] as string | undefined) ?? null;
     const userId     = (req as Request & { user?: { id?: string } })?.user?.id ?? null;
@@ -83,12 +91,18 @@ export async function captureError(err: Error | string, opts: CaptureOptions = {
          ip, user_agent, context, fingerprint, level, source, occurrence, first_seen_at, last_seen_at)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,1,NOW(),NOW())
       ON CONFLICT (fingerprint) DO UPDATE SET
-        occurrence   = error_events.occurrence + 1,
-        last_seen_at = NOW(),
-        stack        = EXCLUDED.stack,
-        context      = error_events.context || EXCLUDED.context
-      WHERE error_events.resolved = false
-        AND error_events.last_seen_at > NOW() - INTERVAL '24 hours'
+        occurrence      = error_events.occurrence + 1,
+        last_seen_at    = NOW(),
+        stack           = EXCLUDED.stack,
+        context         = error_events.context || EXCLUDED.context,
+        -- fingerprint is unique, so a recurrence can only update this row. A
+        -- WHERE on resolved/age used to turn the upsert into a no-op: errors
+        -- that came back after being resolved (or after a quiet day) were
+        -- dropped silently. A recurrence now reopens the event (a regression).
+        resolved        = false,
+        resolved_at     = NULL,
+        resolved_by     = NULL,
+        resolution_note = NULL
     `, [
       error.message?.slice(0, 2000) ?? 'Unknown error',
       error.name   ?? 'Error',

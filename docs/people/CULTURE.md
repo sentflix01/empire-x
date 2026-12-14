@@ -1,5 +1,14 @@
 # Nodbusiness — Culture & Values
 
+> **Confidential: do not copy to the production clone.** This is business-confidential
+> material (investor, patent, people or finance). Do not share it outside the people who
+> need it, and leave the `docs/investor/`, `docs/patent/`, `docs/people/` and
+> `docs/finance/` folders out when the production repository is created.
+> Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
+> entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
+
+> Last reviewed: 2026-12-05
+
 > **Who we are as a company, not just what we build.**
 > Culture is not a poster on the wall. It is the decisions we make
 > when nobody is watching and when it is hard to do the right thing.
@@ -51,7 +60,7 @@ with our users, with investors. Everything we do is a trust decision.
 ## 2. How We Work
 
 ### Remote-First, Async-Preferred
-```
+```text
 Default: Write it down in Notion/docs before scheduling a meeting
 Meeting rule: No meeting unless it can't be resolved async
 Stand-ups: Async (written) daily, sync optional weekly
@@ -59,7 +68,7 @@ Core hours: 10:00–16:00 EAT (East Africa Time) — everyone available
 ```
 
 ### Decision-Making
-```
+```text
 Small decisions (affects 1–2 people): Make it yourself, document it
 Medium decisions (affects a team or feature): Write a 1-page proposal, get feedback async, decide
 Large decisions (affects the whole platform or company): Memo + discussion + founder makes the call
@@ -68,7 +77,7 @@ Irreversible decisions: Slow down, think twice, get input
 ```
 
 ### Communication
-```
+```text
 Slack/Telegram: Quick questions, daily check-ins, informal
 GitHub/Linear: All technical work, issues, PRs
 Notion/Docs: All written decisions, knowledge, plans
@@ -77,7 +86,7 @@ Video call: Weekly team sync, onboarding, 1:1s
 ```
 
 ### Feedback Culture
-```
+```text
 Give feedback directly and kindly — not behind people's backs
 "I noticed X. I think Y would work better because Z."
 Receive feedback as a gift — it means someone cares enough to help you improve
@@ -88,7 +97,7 @@ Annual 360 reviews for everyone, including the founder
 
 ## 3. What We Celebrate
 
-```
+```text
 ✅ Shipping something — anything — to users
 ✅ Catching a bug before a user does
 ✅ A user saying "this changed my business"
@@ -99,7 +108,7 @@ Annual 360 reviews for everyone, including the founder
 
 ## 4. What We Do Not Tolerate
 
-```
+```text
 ❌ Dishonesty — including by omission
 ❌ Blaming users for problems our product created
 ❌ Dismissing someone's idea without engaging with it
@@ -140,7 +149,7 @@ Annual 360 reviews for everyone, including the founder
 
 ## 6. Team Rituals
 
-```
+```yaml
 Daily:     Async standup (written — what did I do, what am I doing, any blockers?)
 Weekly:    Team sync call (30 minutes — wins, blockers, demos)
 Monthly:   All-hands (CEO update on metrics, strategy, priorities)

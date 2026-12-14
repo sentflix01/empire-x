@@ -1,6 +1,8 @@
 # API Key System — Tasks
 
-## Status: 🔴 Not Started
+> Last reviewed: 2026-12-05
+
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---
 
@@ -59,7 +61,7 @@
 ## Step 3 — API Key Routes
 
 - [ ] Create `backend/routes/developer.js`:
-  ```
+  ```http
   GET    /api/developer/keys          — list user's keys (shows prefix only)
   POST   /api/developer/keys          — create new key (returns actual key ONCE)
   PUT    /api/developer/keys/:id      — rename key
@@ -99,7 +101,7 @@
   ```
 - [ ] If Redis not configured → use in-memory counter (less accurate but functional)
 - [ ] Rate limit headers on every API response:
-  ```
+  ```yaml
   X-RateLimit-Limit: 100
   X-RateLimit-Remaining: 87
   X-RateLimit-Reset: 1722870000

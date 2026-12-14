@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Trans, useTranslation } from 'react-i18next';
 import client from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
@@ -28,6 +29,7 @@ interface Props {
  * same per day, and a tour seat booking per person (Hospitality review).
  */
 export default function RequestPricing({ order, onUpdated }: Props) {
+  const { t } = useTranslation();
   const isStay = Number(order.nights) > 0;
   const isTour = order.product_type === 'tour';
   // A job application has no price (Professional Services audit F-005): contact the person, or close it.
@@ -50,7 +52,7 @@ export default function RequestPricing({ order, onUpdated }: Props) {
   const farmAmount = Number(order.amount) > 0 ? Number(order.amount) : null;
   const deliveries = Number(order.deliveries) > 1 ? Number(order.deliveries) : 1;
   const multiplier = (farmAmount ?? order.quantity) * (isStay ? Number(order.nights) : 1) * deliveries;
-  const unitLabel = perUnit ? `Price per ${perUnit}` : order.unit ? `Price per ${order.unit}` : isEnrolment ? 'Price per place' : 'Price per item';
+  const unitLabel = perUnit ? `Price per ${perUnit}` : order.unit ? `Price per ${order.unit}` : isEnrolment ? 'Price per place' : t('requestPricing.perItem');
 
   const setOrderPrice = async () => {
     if (!valid || busy) return;
@@ -58,10 +60,10 @@ export default function RequestPricing({ order, onUpdated }: Props) {
     try {
       const { data } = await client.post(`/api/direct-orders/${order.id}/set-price`, { unit_price: unit });
       onUpdated(data.order);
-      toast.success('Price confirmed. The buyer can now pay you.');
+      toast.success(t('requestPricing.confirmed'));
     } catch (err) {
       if ((err as { code?: string } | null)?.code === 'NO_PAYMENT_ACCOUNTS') setNeedsAccount(true);
-      toast.error(apiErrorMessage(err, 'Could not set the price'));
+      toast.error(apiErrorMessage(err, t('requestPricing.setFailed')));
     } finally {
       setBusy(null);
     }
@@ -73,9 +75,9 @@ export default function RequestPricing({ order, onUpdated }: Props) {
     try {
       const { data } = await client.post(`/api/direct-orders/${order.id}/decline-request`, {});
       onUpdated(data.order);
-      toast.success(isEnquiry ? 'Enquiry closed. The customer has been told.' : isAdmission ? 'Marked as no place offered. The parent has been told.' : isApplication ? 'Marked as not taken forward. The applicant has been told.' : 'Request declined. The buyer has been told.');
+      toast.success(isEnquiry ? 'Enquiry closed. The customer has been told.' : isAdmission ? 'Marked as no place offered. The parent has been told.' : isApplication ? 'Marked as not taken forward. The applicant has been told.' : t('requestPricing.declined'));
     } catch (err) {
-      toast.error(apiErrorMessage(err, 'Could not decline the request'));
+      toast.error(apiErrorMessage(err, t('requestPricing.declineFailed')));
     } finally {
       setBusy(null);
     }
@@ -147,11 +149,15 @@ export default function RequestPricing({ order, onUpdated }: Props) {
   return (
     <div className="w-full space-y-2 rounded-xl border border-primary/30 bg-primary-subtle/60 p-3 text-sm">
       <p className="text-foreground">
-        {isEnrolment ? 'Confirm this enrolment at the class price, or lower it' : perUnit ? `Confirm this booking at the price per ${perUnit}, or lower it` : 'Set the price to confirm this request'}{order.listed_price_text ? <> (your website lists <strong>{order.listed_price_text}</strong>)</> : null}.
+        {!isEnrolment && !perUnit
+          ? (order.listed_price_text
+            ? <Trans i18nKey="requestPricing.introListed" values={{ price: order.listed_price_text }} components={{ b: <strong /> }} />
+            : t('requestPricing.intro'))
+          : <>{isEnrolment ? 'Confirm this enrolment at the class price, or lower it' : `Confirm this booking at the price per ${perUnit}, or lower it`}{order.listed_price_text ? <> (your website lists <strong>{order.listed_price_text}</strong>)</> : null}.</>}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-1.5">
-          <span className="sr-only">{unitLabel} in {currency}</span>
+          <span className="sr-only">{t('requestPricing.inCurrency', { label: unitLabel, currency })}</span>
           <input
             type="number" min="0" step="0.01" inputMode="decimal" value={price}
             onChange={(e) => setPrice(e.target.value)}
@@ -160,18 +166,18 @@ export default function RequestPricing({ order, onUpdated }: Props) {
           />
         </label>
         {valid && multiplier !== 1 && (
-          <span className="text-xs text-muted-foreground">Total {(Math.round(unit * multiplier * 100) / 100).toLocaleString()} {currency}</span>
+          <span className="text-xs text-muted-foreground">{t('requestPricing.total', { amount: `${(Math.round(unit * multiplier * 100) / 100).toLocaleString()} ${currency}` })}</span>
         )}
         <Button size="sm" className="h-8 rounded-full text-xs" onClick={setOrderPrice} disabled={!valid || !!busy}>
-          {busy === 'price' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Confirm at this price'}
+          {busy === 'price' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('requestPricing.confirm')}
         </Button>
         <Button size="sm" variant="ghost" className="h-8 rounded-full text-xs text-destructive" onClick={decline} disabled={!!busy}>
-          {busy === 'decline' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Decline'}
+          {busy === 'decline' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('requestPricing.decline')}
         </Button>
       </div>
       {needsAccount && (
         <p className="text-xs text-foreground">
-          Buyers need to know how to pay you. <Link href={order.business_id ? `/business/edit?id=${encodeURIComponent(order.business_id)}` : '/businesses'} className="font-medium text-primary underline">Add a payment account</Link>, then confirm the price.
+          <Trans i18nKey="requestPricing.needsAccount" components={{ a: <Link href={order.business_id ? `/business/edit?id=${encodeURIComponent(order.business_id)}` : '/businesses'} className="font-medium text-primary underline" /> }} />
         </p>
       )}
     </div>

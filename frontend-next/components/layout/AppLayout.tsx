@@ -21,6 +21,9 @@ import WorkspaceSwitcher from "@/components/layout/WorkspaceSwitcher";
 import { useProfileView } from "@/lib/ProfileViewContext";
 import { useAppStore } from "@/store";
 import { isGuestBrowsablePath } from "@/lib/publicPaths";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import LanguagePickerDialog, { useLanguageShort } from "@/components/i18n/LanguagePicker";
+import PhoneSettingsMenu from "@/components/layout/PhoneSettingsMenu";
 import { HEX, IDENTITY } from '@/lib/colorTokens';
 import { isServerRenderedPublicPage } from '@/lib/serverRenderedPages';
 // AccountSettings popup replaced by /settings navigation
@@ -40,6 +43,7 @@ export function countLabel(label: string, count: number, unit: string): string {
 }
 
 function RightPanel({ user }: { user: { full_name?: string; email?: string; role?: string; has_wallet_balance?: boolean } | null }) {
+  const { t } = useTranslation();
   // Real hashtag counts only (audit LEGAL-04: the panel used to show invented numbers).
   const [trending, setTrending] = useState<Array<{ name: string; post_count: number }>>([]);
   useEffect(() => {
@@ -53,10 +57,10 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
     return () => { cancelled = true; };
   }, []);
   const quickLinks = [
-    { path: "/showrooms",  icon: Store,        label: "Showrooms",   color: HEX.primary },
-    { path: "/marketplace",icon: ShoppingBag,  label: "Marketplace", color: HEX.primary },
-    { path: "/bookmarks",  icon: Bookmark,     label: "Bookmarks",   color: HEX.primary },
-    { path: "/wallet",     icon: Wallet,       label: "Wallet",      color: HEX.primary },
+    { path: "/showrooms",  icon: Store,        label: t('nav.showrooms'),   color: HEX.primary },
+    { path: "/marketplace",icon: ShoppingBag,  label: t('nav.marketplace'), color: HEX.primary },
+    { path: "/bookmarks",  icon: Bookmark,     label: t('nav.bookmarks'),   color: HEX.primary },
+    { path: "/wallet",     icon: Wallet,       label: t('nav.wallet'),      color: HEX.primary },
   ];
   // The wallet only pays out old balances (audit F-047): link it only when there is one.
   const visibleQuickLinks = quickLinks.filter(item =>
@@ -68,7 +72,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
       <div className="bg-card dark:bg-card rounded-2xl border border-border/50 p-4">
         <div className="flex items-center gap-2 mb-3">
           <Flame className="w-4 h-4 text-primary" />
-          <span className="text-sm font-semibold">Quick Links</span>
+          <span className="text-sm font-semibold">{t('common.quickLinks')}</span>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           {visibleQuickLinks.map(item => {
@@ -92,15 +96,15 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
       {/* Sponsored / Promo */}
       <div className="rounded-2xl border border-primary/20 bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-primary uppercase tracking-wide">Sponsored</span>
-          <span className="text-[10px] text-muted-foreground">Ad</span>
+          <span className="text-xs font-bold text-primary uppercase tracking-wide">{t('common.sponsored')}</span>
+          <span className="text-[10px] text-muted-foreground">{t('common.ad')}</span>
         </div>
         <div className="rounded-xl bg-primary p-3 mb-3 shadow-md shadow-primary/20">
           <p className="text-white font-bold text-sm">Nodbusiness Pro</p>
-          <p className="text-white text-xs mt-1 leading-relaxed">Get your business in front of more customers on Nodbusiness.</p>
+          <p className="text-white text-xs mt-1 leading-relaxed">{t('shell.proBody')}</p>
         </div>
         <Link href={user ? "/analytics" : "/register"} className="block text-center py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm shadow-primary/20 transition-colors">
-          {user ? 'Promote Now' : 'Join Free'}
+          {user ? t('common.promoteNow') : t('shell.joinFree')}
         </Link>
       </div>
 
@@ -113,26 +117,26 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
               <BrandLogo variant="onBlue" className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-white font-bold text-sm leading-tight">Showroom Studio</p>
-              <p className="text-white text-[10px]">Ready-made website templates</p>
+              <p className="text-white font-bold text-sm leading-tight">{t('common.showroomStudio')}</p>
+              <p className="text-white text-[10px]">{t('shell.studioTagline')}</p>
             </div>
           </div>
         </div>
         {/* Template previews — 3 mini skeleton cards */}
         <div className="grid grid-cols-3 gap-1.5 p-3">
           {[
-            { label: "Shop",    color: "from-primary-subtle to-primary-subtle" },
-            { label: "Blog",    color: "from-primary-subtle to-primary-subtle" },
-            { label: "Agency",  color: "from-brand-secondary-subtle to-brand-secondary-subtle" },
-          ].map(t => (
-            <div key={t.label} className={`rounded-lg overflow-hidden bg-gradient-to-br ${t.color} aspect-[3/2] flex flex-col gap-0.5 p-1.5`}>
+            { label: t('shell.templateShop'),    color: "from-primary-subtle to-primary-subtle" },
+            { label: t('shell.templateBlog'),    color: "from-primary-subtle to-primary-subtle" },
+            { label: t('shell.templateAgency'),  color: "from-brand-secondary-subtle to-brand-secondary-subtle" },
+          ].map(tpl => (
+            <div key={tpl.label} className={`rounded-lg overflow-hidden bg-gradient-to-br ${tpl.color} aspect-[3/2] flex flex-col gap-0.5 p-1.5`}>
               <div className="h-2 bg-white/60 rounded-sm w-full" />
               <div className="h-1 bg-white/40 rounded-sm w-3/4" />
               <div className="grid grid-cols-2 gap-0.5 flex-1 mt-0.5">
                 <div className="bg-white/50 rounded-sm" />
                 <div className="bg-white/50 rounded-sm" />
               </div>
-              <p className="text-[8px] font-semibold text-center text-muted-foreground mt-0.5">{t.label}</p>
+              <p className="text-[8px] font-semibold text-center text-muted-foreground mt-0.5">{tpl.label}</p>
             </div>
           ))}
         </div>
@@ -142,7 +146,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
             className="flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-all"
           >
             <BrandLogo variant="onBlue" className="w-4 h-4" />
-            {user ? 'Browse Templates' : 'Create an account to build'}
+            {user ? t('shell.browseTemplates') : t('shell.createAccountToBuild')}
           </Link>
         </div>
       </div>
@@ -152,7 +156,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
       <div className="bg-card dark:bg-card rounded-2xl border border-border/50 p-4">
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp className="w-4 h-4 text-primary" />
-          <span className="text-sm font-semibold">Trending</span>
+          <span className="text-sm font-semibold">{t('shell.trending')}</span>
         </div>
         <div className="space-y-2">
           {trending.map(({ name, post_count }) => {
@@ -161,7 +165,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
             <Link key={tag} href={`/hashtag/${tag.slice(1)}`} className="flex items-center justify-between hover:bg-secondary px-2 py-1.5 rounded-lg transition-all group">
               <div>
                 <p className="text-xs font-semibold group-hover:text-primary transition-colors">{tag}</p>
-                <p className="text-[10px] text-muted-foreground">{post_count} {post_count === 1 ? 'post' : 'posts'}</p>
+                <p className="text-[10px] text-muted-foreground">{t('shell.posts', { count: post_count })}</p>
               </div>
               <Flame className="w-3.5 h-3.5 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
@@ -169,7 +173,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
           })}
         </div>
         <Link href="/explore" className="block text-center mt-2 text-xs text-primary hover:underline font-medium">
-          See all trending →
+          {t('common.seeAllTrending')}
         </Link>
       </div>
       )}
@@ -177,9 +181,9 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
       {/* Footer links */}
       <div className="px-2">
         <p className="text-[10px] text-muted-foreground leading-relaxed">
-          Nodbusiness · Privacy · Terms · About · Advertising
+          {t('shell.footerLinks')}
         </p>
-        <p className="text-[10px] text-muted-foreground mt-1">© 2026 Nodbusiness. All rights reserved.</p>
+        <p className="text-[10px] text-muted-foreground mt-1">{t('shell.rights', { year: 2026 })}</p>
       </div>
     </>
   );
@@ -193,6 +197,7 @@ function ViewTogglePill({
   value: 'personal' | 'business';
   onChange: (v: 'personal' | 'business') => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="mx-2 mt-0.5 mb-1 flex items-center bg-secondary/60 rounded-full p-0.5 ring-1 ring-border/40">
       <button
@@ -204,7 +209,7 @@ function ViewTogglePill({
           : {}}
       >
         <User className="w-2.5 h-2.5 shrink-0" />
-        <span className={value === 'personal' ? 'text-white' : 'text-muted-foreground'}>Personal</span>
+        <span className={value === 'personal' ? 'text-white' : 'text-muted-foreground'}>{t('shell.personal')}</span>
       </button>
       <button
         onClick={() => onChange('business')}
@@ -215,7 +220,7 @@ function ViewTogglePill({
           : {}}
       >
         <Store className="w-2.5 h-2.5 shrink-0" />
-        <span className={value === 'business' ? 'text-white' : 'text-muted-foreground'}>Business</span>
+        <span className={value === 'business' ? 'text-white' : 'text-muted-foreground'}>{t('nav.business')}</span>
       </button>
     </div>
   );
@@ -233,11 +238,36 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const router = useRouter();
   const { user, isAuthenticated, authChecked, isLoadingAuth, logout } = useAuth();
   const hasSignedInUser = authChecked && isAuthenticated && Boolean(user);
+  // Until the first session check finishes we do not know who this is. A
+  // returning user's session is restored through /api/auth/refresh, which can
+  // take seconds while the API wakes up; showing "Sign in / Join" meanwhile
+  // made signed-in admins see guest prompts next to their own pages. While the
+  // check is pending the shell shows neutral placeholders instead.
+  const authPending = !authChecked;
+  // Pages that need an account (admin, settings, orders…) wait for the check,
+  // however long it takes, instead of rendering as a guest after the 4 s grace
+  // period (DevOps showed "Read-only" to its admin). Signed-out visitors there
+  // are sent to /login by the effect below, so they never see the page either.
+  // Public pages keep the grace period so a slow API cannot block them.
+  const holdContent = isGuestBrowsablePath(pathname)
+    ? isLoadingAuth && !isServerRenderedPublicPage(pathname)
+    : !hasSignedInUser;
+  const showGuestUi = authChecked && !hasSignedInUser;
   const isDemoSession = user?.demo_session_active === true;
   const { homeFeedMode, setHomeFeedMode, profileViewMode, setProfileViewMode } = useProfileView();
+  // Navigation redesign (DECISIONS 2026-11-26): sidebar top Home/Profile/Messages,
+  // Friends/Businesses/Marketplace under Discover, Social | Business tabs on the feed,
+  // phone bottom bar More/Businesses/Friends/Marketplace/Settings. Off: the earlier layout.
+  const navV2 = useFeatureFlag('navigation-v2', true);
+  // Language picker in the top bar on every device, where the Messages icon was (DECISIONS 2026-11-26).
+  const languagePickerOn = useFeatureFlag('language-picker', true);
+  // Settings → Language opens the language picker (language_picker on), or flips EN ⇄ አማ (off).
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const languageShort = useLanguageShort();
+  const openLanguage = () => { if (languagePickerOn) setLanguageOpen(true); else toggleLanguage(); };
 
   const tr = (key: string) => String(t(key));
-  const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? 'Account' : 'Guest');
+  const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? tr('shell.account') : authPending ? '\u00a0' : tr('shell.guest'));
   const userEmail = typeof user?.email === 'string' ? user.email : '';
   const userInitial = initialOf(user);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -251,7 +281,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const [drawerSettingsOpen, setDrawerSettingsOpen] = useState(false);
   const [, setHomeTabsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [userProfile, setUserProfile] = useState<{ avatar_url?: string; cover_url?: string } | null>(null);
+  const [userProfile, setUserProfile] = useState<{ avatar_url?: string; cover_url?: string; location?: string } | null>(null);
   // Prefer the most recent profile fetch; fall back to the /me response so the
   // avatar is available immediately on login without waiting for a second API call.
   const avatarUrl = userProfile?.avatar_url || user?.avatar_url || '';
@@ -319,7 +349,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
         description: notif.body || undefined,
         duration: 5000,
         action: notif.link
-          ? { label: "View", onClick: () => { router.push(notif.link!); } }
+          ? { label: tr('common.view'), onClick: () => { router.push(notif.link!); } }
           : undefined,
       });
     };
@@ -350,7 +380,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
         const p = profiles[0];
         const av = Array.isArray(p.avatar_url) ? p.avatar_url[0] : p.avatar_url;
         const cv = Array.isArray(p.cover_url) ? p.cover_url[0] : p.cover_url;
-        setUserProfile({ avatar_url: av || '', cover_url: cv || '' });
+        // The profile's location text lets the language picker suggest languages without asking for location.
+        setUserProfile({ avatar_url: av || '', cover_url: cv || '', location: typeof p.location === 'string' ? p.location : '' });
       }
     }).catch(() => {});
 
@@ -376,30 +407,37 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     } catch {}
   };
 
-  const mainNavItems = [
-    { path: "/feed", icon: Home, label: tr('nav.home') },
-    { path: "/explore", icon: TrendingUp, label: tr('nav.explore') },
-    { path: "/friends", icon: Users, label: tr('nav.friends') },
-    { path: "/businesses", icon: Store, label: tr('nav.businesses') },
-    { path: "/marketplace", icon: ShoppingBag, label: tr('nav.marketplace') },
-    { path: "/messages", icon: MessageCircle, label: tr('nav.messages'), badge: messagesBadge.chats || null },
-    { path: "/profile", icon: User, label: tr('nav.profile') },
-  ];
-  const visibleMainNavItems = hasSignedInUser
-    ? mainNavItems
-    : mainNavItems.filter(item => isGuestBrowsablePath(item.path));
+  type NavItem = { path: string; icon: React.ElementType; label: string; badge?: number | null };
+  const navItem: Record<'home' | 'explore' | 'friends' | 'businesses' | 'marketplace' | 'messages' | 'profile' | 'showrooms', NavItem> = {
+    home:        { path: "/feed",        icon: Home,          label: tr('nav.home') },
+    explore:     { path: "/explore",     icon: TrendingUp,    label: tr('nav.explore') },
+    friends:     { path: "/friends",     icon: Users,         label: tr('nav.friends') },
+    businesses:  { path: "/businesses",  icon: Store,         label: tr('nav.businesses') },
+    marketplace: { path: "/marketplace", icon: ShoppingBag,   label: tr('nav.marketplace') },
+    messages:    { path: "/messages",    icon: MessageCircle, label: tr('nav.messages'), badge: messagesBadge.chats || null },
+    profile:     { path: "/profile",     icon: User,          label: tr('nav.profile') },
+    showrooms:   { path: "/showrooms",   icon: BrandLogo,     label: tr('nav.showrooms') },
+  };
+  const mainNavItems = navV2
+    ? [navItem.home, navItem.profile, navItem.messages]
+    : [navItem.home, navItem.explore, navItem.friends, navItem.businesses, navItem.marketplace, navItem.messages, navItem.profile];
+  const onlyGuestBrowsable = <T extends { path: string }>(items: T[]) =>
+    hasSignedInUser ? items : items.filter(item => isGuestBrowsablePath(item.path));
+  const visibleMainNavItems = onlyGuestBrowsable(mainNavItems);
 
-  const extraNavItems = [
-    { path: "/showrooms", icon: BrandLogo, label: tr('nav.showrooms') },
-  ];
+  // Discover: Explore is gone with navigation_v2; Friends, Businesses and
+  // Marketplace live here so every screen size can still reach them.
+  const extraNavItems = onlyGuestBrowsable(navV2
+    ? [navItem.showrooms, navItem.friends, navItem.businesses, navItem.marketplace]
+    : [navItem.showrooms]);
 
   const accountItems = [
     { path: "/orders",   icon: Package,     label: tr('nav.orders') },
-    { path: "/cart",     icon: ShoppingCart, label: "Cart", badge: cart.count > 0 ? cart.count : null },
+    { path: "/cart",     icon: ShoppingCart, label: tr('common.cart'), badge: cart.count > 0 ? cart.count : null },
     ...(user?.has_wallet_balance ? [{ path: "/wallet", icon: Wallet, label: tr('nav.wallet') }] : []),
-    { path: "/referral", icon: Gift,         label: "Referral" },
-    { path: "/coupons",  icon: Tag,          label: "My Coupons" },
-    { path: "/privacy",  icon: Shield,       label: "Privacy" },
+    { path: "/referral", icon: Gift,         label: tr('common.referral') },
+    { path: "/coupons",  icon: Tag,          label: tr('common.coupons') },
+    { path: "/privacy",  icon: Shield,       label: tr('shell.privacy') },
   ];
 
   const isActive = (path: string) => {
@@ -453,8 +491,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
           <button
             onClick={() => setSidebarCollapsed(v => !v)}
             className="hidden md:flex p-2 rounded-xl hover:bg-secondary transition-colors shrink-0"
-            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-label="Toggle sidebar"
+            title={sidebarCollapsed ? tr('shell.expandSidebar') : tr('shell.collapseSidebar')}
+            aria-label={tr('shell.toggleSidebar')}
           >
             {sidebarCollapsed
               ? <PanelLeftOpen className="w-4 h-4 text-muted-foreground" />
@@ -463,7 +501,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
           </button>
 
           {/* Logo */}
-          <Link href="/feed" aria-label="Nodbusiness home" className={`flex items-center gap-2 shrink-0 transition-all w-8 ${sidebarCollapsed ? "md:w-8" : "md:w-44"}`}>
+          <Link href="/feed" aria-label={tr('shell.homeLink')} className={`flex items-center gap-2 shrink-0 transition-all w-8 ${sidebarCollapsed ? "md:w-8" : "md:w-44"}`}>
             <BrandLogo size={32} label="Nodbusiness" className="w-8 h-8 shadow-sm" />
             {!sidebarCollapsed && (
               <span className="hidden md:inline font-body text-lg font-black tracking-tight text-primary whitespace-nowrap">
@@ -495,8 +533,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     className="w-full pl-9 pr-10 bg-background border border-border rounded-full h-9 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 shadow-md transition-all"
                     onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
                   />
-                  <button type="button" onClick={() => setSearchOpen(false)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                    <X className="w-4 h-4" />
+                  <button type="button" onClick={() => setSearchOpen(false)} aria-label={t('shell.closeSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </form>
               </div>
@@ -524,59 +562,64 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" />
                     <input name="mq" type="search" autoFocus enterKeyHint="search"
-                      placeholder="Search people, products, and showrooms..."
+                      placeholder={tr('common.searchPlaceholder')}
                       onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
                       className="w-full pl-9 pr-4 h-10 bg-secondary border border-border rounded-full text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all" />
                   </div>
                 </form>
-                <button onClick={() => setSearchOpen(false)} className="p-2 rounded-full hover:bg-secondary transition-colors shrink-0 text-foreground">
-                  <X className="w-5 h-5" />
+                <button onClick={() => setSearchOpen(false)} aria-label={t('shell.closeSearch')} className="p-2 rounded-full hover:bg-secondary transition-colors shrink-0 text-foreground">
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
             )}
             {/* Mobile search icon (hidden when overlay is open) */}
             {!searchOpen && (
-              <button onClick={() => setSearchOpen(true)} className="md:hidden p-2 rounded-full hover:bg-secondary transition-colors" aria-label="Search">
+              <button onClick={() => setSearchOpen(true)} className="md:hidden p-2 rounded-full hover:bg-secondary transition-colors" aria-label={tr('nav.search')}>
                 <Search className="w-5 h-5 text-muted-foreground" />
               </button>
             )}
             {hasSignedInUser ? (
               <>
-                <Link href="/cart" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel('Cart', cart.count, 'items')}>
+                <Link href="/cart" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel(tr('common.cart'), cart.count, tr('shell.items'))}>
                   <ShoppingCart className="w-5 h-5 text-muted-foreground" />
                   {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
                 </Link>
+                {/* navigation_v2: Messages moves to the sidebar / More (its unread count shows on More). */}
+                {!navV2 && (
                 <Link href="/messages" className="relative p-2 rounded-full hover:bg-secondary transition-colors md:hidden"
-                  aria-label={countLabel('Messages', messagesBadge.chats, 'unread')}>
+                  aria-label={countLabel(tr('nav.messages'), messagesBadge.chats, tr('shell.unread'))}>
                   <MessageCircle className="w-5 h-5 text-muted-foreground" />
                   {messagesBadge.chats > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>}
                 </Link>
-                <Link href="/notifications" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel('Notifications', unreadCount, 'unread')}>
+                )}
+                <Link href="/notifications" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel(tr('nav.notifications'), unreadCount, tr('shell.unread'))}>
                   <Bell className="w-5 h-5 text-muted-foreground" />
                   {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(unreadCount)}</span>}
                 </Link>
-                <Link href="/bookmarks" className="p-2 rounded-full hover:bg-secondary transition-colors flex items-center justify-center" aria-label="Bookmarks">
+                <Link href="/bookmarks" className="p-2 rounded-full hover:bg-secondary transition-colors flex items-center justify-center" aria-label={tr('nav.bookmarks')}>
                   <Bookmark className="w-5 h-5 text-muted-foreground" />
                 </Link>
-                <Link href="/profile" aria-label={`Profile: ${displayName}`} className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-sm font-semibold shrink-0 overflow-hidden ml-1">
+                <Link href="/profile" aria-label={String(t('shell.profileOf', { name: displayName }))} className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-sm font-semibold shrink-0 overflow-hidden ml-1">
                   {avatarUrl
                     ? <Image src={avatarUrl} alt={displayName} width={32} height={32} className="w-full h-full object-cover" unoptimized />
                     : userInitial}
                 </Link>
               </>
+            ) : authPending ? (
+              <span aria-hidden="true" data-testid="auth-pending" className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-secondary" />
             ) : (
               <>
                 <Link
                   href="/landing"
                   className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm"
-                  aria-label="Back to landing page"
+                  aria-label={tr('shell.backToLanding')}
                 >
                   <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden whitespace-nowrap min-[360px]:inline">Landing</span>
+                  <span className="hidden whitespace-nowrap min-[360px]:inline">{tr('shell.landing')}</span>
                 </Link>
-                <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="inline-flex h-9 items-center justify-center rounded-xl px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm">Sign in</Link>
-                <Link href="/register" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover sm:px-3 sm:text-sm">Join</Link>
-                {authChecked && <span role="img" title="Browsing as guest" aria-label="Guest session" className="ml-1 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground">
+                <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="inline-flex h-9 items-center justify-center rounded-xl px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm">{tr('shell.signIn')}</Link>
+                <Link href="/register" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover sm:px-3 sm:text-sm">{tr('shell.join')}</Link>
+                {authChecked && <span role="img" title={tr('shell.browsingAsGuest')} aria-label={tr('shell.guestSession')} className="ml-1 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground">
                   <UserRound className="h-4 w-4" />
                 </span>}
               </>
@@ -590,7 +633,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
       <div className="flex flex-1 w-full">
 
         {/* ── Left Sidebar (desktop only) ── */}
-        <nav data-page-guide="desktop-navigation" aria-label="Main navigation" className={`hidden md:flex fixed left-0 top-14 bottom-0 bg-card border-r border-border flex-col z-40 transition-all duration-200
+        <nav data-page-guide="desktop-navigation" aria-label={tr('shell.mainNavigation')} className={`hidden md:flex fixed left-0 top-14 bottom-0 bg-card border-r border-border flex-col z-40 transition-all duration-200
           ${sidebarCollapsed ? "w-14" : "w-56"}`}>
 
           {/* ── Profile header — matches mobile drawer ── */}
@@ -604,13 +647,13 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/30 to-transparent" />
                 {/* Avatar overlapping cover */}
                 {hasSignedInUser ? (
-                  <Link href="/profile" aria-label={`Profile: ${displayName}`} className="absolute -bottom-5 left-4 w-10 h-10 rounded-xl ring-2 ring-card overflow-hidden bg-primary flex items-center justify-center text-white font-bold text-sm shadow-lg shrink-0">
+                  <Link href="/profile" aria-label={String(t('shell.profileOf', { name: displayName }))} className="absolute -bottom-5 left-4 w-10 h-10 rounded-xl ring-2 ring-card overflow-hidden bg-primary flex items-center justify-center text-white font-bold text-sm shadow-lg shrink-0">
                     {avatarUrl
                       ? <Image src={avatarUrl} alt={displayName} width={40} height={40} className="w-full h-full object-cover" unoptimized />
                       : userInitial}
                   </Link>
                 ) : (
-                  <div role="img" aria-label="Guest session" title="Browsing as guest" className="absolute -bottom-5 left-4 w-10 h-10 rounded-xl ring-2 ring-card overflow-hidden bg-muted-foreground flex items-center justify-center text-white shadow-lg shrink-0">
+                  <div role="img" aria-label={tr('shell.guestSession')} title={tr('shell.browsingAsGuest')} className="absolute -bottom-5 left-4 w-10 h-10 rounded-xl ring-2 ring-card overflow-hidden bg-muted-foreground flex items-center justify-center text-white shadow-lg shrink-0">
                     <UserRound className="h-5 w-5" />
                   </div>
                 )}
@@ -619,9 +662,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               <div className="pt-7 pb-2 px-4 border-b border-border/40">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <p className="text-xs font-bold truncate text-foreground leading-tight">{displayName}</p>
-                  {isDemoSession && <span className="shrink-0 rounded-full bg-primary-subtle px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary-subtle-foreground">Demo</span>}
+                  {isDemoSession && <span className="shrink-0 rounded-full bg-primary-subtle px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary-subtle-foreground">{tr('shell.demo')}</span>}
                 </div>
-                <p className="text-[10px] text-muted-foreground truncate">{hasSignedInUser ? (isDemoSession ? 'Temporary practice session' : userEmail) : 'Read-only guest access'}</p>
+                <p className="text-[10px] text-muted-foreground truncate">{hasSignedInUser ? (isDemoSession ? tr('shell.practiceSession') : userEmail) : authPending ? '\u00a0' : tr('shell.readOnlyGuest')}</p>
               </div>
             </div>
           )}
@@ -629,7 +672,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
           {/* ── Collapsed avatar ── */}
           {sidebarCollapsed && (
             <div className="shrink-0 flex justify-center pt-3 pb-2 border-b border-border/40">
-              {hasSignedInUser ? <Link href="/profile" aria-label={`Profile: ${displayName}`} className="relative group">
+              {hasSignedInUser ? <Link href="/profile" aria-label={String(t('shell.profileOf', { name: displayName }))} className="relative group">
                 <div className="w-9 h-9 rounded-xl ring-2 ring-border overflow-hidden bg-primary flex items-center justify-center text-white font-bold text-sm">
                   {avatarUrl
                     ? <Image src={avatarUrl} alt={displayName} width={36} height={36} className="w-full h-full object-cover" unoptimized />
@@ -639,7 +682,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   {displayName}
                 </span>
               </Link> : (
-                <div role="img" title="Browsing as guest" aria-label="Guest session" className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-border bg-secondary text-muted-foreground">
+                <div role="img" title={tr('shell.browsingAsGuest')} aria-label={tr('shell.guestSession')} className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-border bg-secondary text-muted-foreground">
                   <UserRound className="h-4 w-4" />
                 </div>
               )}
@@ -652,14 +695,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               <React.Fragment key={item.path}>
                 <NavLink {...item} />
                 {/* Personal | Business pill — under Home, only when Home is active */}
-                {item.path === '/feed' && isAuthenticated && !sidebarCollapsed && isActive('/feed') && (
+                {!navV2 && item.path === '/feed' && isAuthenticated && !sidebarCollapsed && isActive('/feed') && (
                   <ViewTogglePill
                     value={homeFeedMode}
                     onChange={(v) => { if (v !== homeFeedMode) setHomeFeedMode(v); }}
                   />
                 )}
                 {/* Personal | Business pill — under Profile, only when Profile is active */}
-                {item.path === '/profile' && !sidebarCollapsed && isActive('/profile') && (
+                {!navV2 && item.path === '/profile' && !sidebarCollapsed && isActive('/profile') && (
                   <ViewTogglePill
                     value={profileViewMode}
                     onChange={(v) => {
@@ -737,15 +780,15 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
             <div className="my-2 border-t border-border/40" />
 
-            {!hasSignedInUser && !sidebarCollapsed && (
+            {showGuestUi && !sidebarCollapsed && (
               <div className="mx-1 my-3 rounded-2xl border border-primary/30 bg-primary-subtle p-3">
-                <p className="text-xs font-bold text-foreground">Browsing as a guest</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Sign in or join to save your activity.</p>
+                <p className="text-xs font-bold text-foreground">{tr('shell.browsingAsAGuest')}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{tr('shell.guestHint')}</p>
                 <div className="mt-3 flex gap-2">
-                  <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="flex-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold text-foreground hover:bg-secondary">Sign in</Link>
-                  <Link href="/register" className="flex-1 rounded-lg bg-primary px-2 py-2 text-center text-xs font-semibold text-primary-foreground hover:bg-primary-hover">Join free</Link>
+                  <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="flex-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold text-foreground hover:bg-secondary">{tr('shell.signIn')}</Link>
+                  <Link href="/register" className="flex-1 rounded-lg bg-primary px-2 py-2 text-center text-xs font-semibold text-primary-foreground hover:bg-primary-hover">{tr('shell.joinFree')}</Link>
                 </div>
-                <Link href="/landing" className="mt-2 block rounded-lg px-2 py-1.5 text-center text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground">Back to landing page</Link>
+                <Link href="/landing" className="mt-2 block rounded-lg px-2 py-1.5 text-center text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground">{tr('shell.backToLanding')}</Link>
               </div>
             )}
 
@@ -782,20 +825,21 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   }}
                 >
                   <div className="px-3 pt-3 pb-1">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Settings</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">{tr('nav.settings')}</p>
                   </div>
 
                   {/* Language */}
                   <button
-                    onClick={toggleLanguage}
+                    onClick={() => { if (languagePickerOn) setSettingsOpen(false); openLanguage(); }}
+                    aria-haspopup={languagePickerOn ? 'dialog' : undefined}
                     className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-secondary transition-colors text-sm"
                   >
                     <div className="flex items-center gap-2.5 text-muted-foreground">
                       <Languages className="w-4 h-4 shrink-0" />
-                      <span>Language</span>
+                      <span>{tr('shell.language')}</span>
                     </div>
                     <span className="text-xs font-semibold text-foreground bg-secondary border border-border rounded-full px-2 py-0.5">
-                      {i18n.language === 'am' ? 'አማ' : 'EN'}
+                      {languagePickerOn ? languageShort : (i18n.language === 'am' ? 'አማ' : 'EN')}
                     </span>
                   </button>
 
@@ -808,10 +852,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       {mounted && theme === 'dark'
                         ? <Sun className="w-4 h-4 shrink-0 text-primary" />
                         : <Moon className="w-4 h-4 shrink-0" />}
-                      <span>Theme</span>
+                      <span>{tr('shell.theme')}</span>
                     </div>
                     <span className="text-xs font-semibold text-foreground bg-secondary border border-border rounded-full px-2 py-0.5">
-                      {mounted ? (theme === 'dark' ? 'Dark' : 'Light') : '…'}
+                      {mounted ? (theme === 'dark' ? tr('shell.dark') : tr('shell.light')) : '…'}
                     </span>
                   </button>
 
@@ -825,7 +869,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-secondary transition-colors text-sm text-muted-foreground"
                   >
                     <Lock className="w-4 h-4 shrink-0" />
-                    <span>Account Settings</span>
+                    <span>{tr('shell.accountSettings')}</span>
                   </Link>
 
                   {/* Analytics */}
@@ -835,7 +879,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-secondary transition-colors text-sm text-muted-foreground"
                   >
                     <BarChart3 className="w-4 h-4 shrink-0" />
-                    <span>Analytics</span>
+                    <span>{tr('common.analytics')}</span>
                   </Link>
 
                   {/* Admin Panel — admin only */}
@@ -846,7 +890,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-secondary transition-colors text-sm text-muted-foreground"
                     >
                       <ShieldAlert className="w-4 h-4 shrink-0" />
-                      <span>Admin Panel</span>
+                      <span>{tr('common.adminPanel')}</span>
                     </Link>
                   )}
                   </>}
@@ -860,14 +904,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               {/* Settings button */}
               <button
                 onClick={() => setSettingsOpen(v => !v)}
-                title={sidebarCollapsed ? "Settings" : undefined}
-                aria-label="Settings"
+                title={sidebarCollapsed ? tr('nav.settings') : undefined}
+                aria-label={tr('nav.settings')}
                 className={`relative flex items-center rounded-xl transition-colors font-medium group
                   ${settingsOpen ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'}
                   ${sidebarCollapsed ? 'justify-center gap-2.5 px-0 py-2.5 flex-1 w-full text-sm' : !hasSignedInUser ? 'min-w-0 justify-center gap-1 px-1.5 py-2 flex-1 text-xs whitespace-nowrap' : 'gap-2.5 px-3 py-2 flex-1 text-sm'}`}
               >
                 <Settings className="w-4 h-4 shrink-0" />
-                {!sidebarCollapsed && <span className={!hasSignedInUser ? 'whitespace-nowrap' : undefined}>Settings</span>}
+                {!sidebarCollapsed && <span className={!hasSignedInUser ? 'whitespace-nowrap' : undefined}>{tr('nav.settings')}</span>}
                 {sidebarCollapsed && (
                   <span className="absolute left-full ml-2 px-2 py-1 rounded-lg bg-foreground text-background text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-lg">
                     Settings
@@ -879,21 +923,23 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 <button
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  title={sidebarCollapsed ? "Log out" : undefined}
-                  aria-label="Log out"
+                  title={sidebarCollapsed ? tr('shell.logOut') : undefined}
+                  aria-label={tr('shell.logOut')}
                   className={`flex items-center gap-2.5 rounded-xl hover:bg-destructive/10 hover:text-destructive transition-colors text-muted-foreground text-sm font-medium ${sidebarCollapsed ? 'justify-center px-0 py-2.5 flex-1 w-full' : 'px-3 py-2 flex-1'} ${loggingOut ? 'opacity-60 cursor-not-allowed' : ''}`}
                 >
                   {loggingOut
                     ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
                     : <LogOut className="w-4 h-4 shrink-0" />}
-                  {!sidebarCollapsed && <span>{loggingOut ? 'Signing out…' : 'Log out'}</span>}
+                  {!sidebarCollapsed && <span>{loggingOut ? tr('shell.signingOut') : tr('shell.logOut')}</span>}
                 </button>
+              ) : authPending ? (
+                <span aria-hidden="true" className={`animate-pulse rounded-xl bg-secondary ${sidebarCollapsed ? 'h-9 w-full' : 'h-8 flex-1'}`} />
               ) : (
                 <>
-                  <Link href={`/login?return=${encodeURIComponent(pathname)}`} title={sidebarCollapsed ? 'Sign in' : undefined} aria-label="Sign in" className={`flex min-w-0 items-center rounded-xl text-muted-foreground font-medium hover:bg-secondary hover:text-foreground whitespace-nowrap ${sidebarCollapsed ? 'justify-center gap-2.5 px-0 py-2.5 flex-1 w-full text-sm' : 'justify-center gap-1.5 px-1.5 py-2 flex-1 text-xs'}`}>
-                    <User className="w-4 h-4 shrink-0" />{!sidebarCollapsed && <span>Sign in</span>}
+                  <Link href={`/login?return=${encodeURIComponent(pathname)}`} title={sidebarCollapsed ? tr('shell.signIn') : undefined} aria-label={tr('shell.signIn')} className={`flex min-w-0 items-center rounded-xl text-muted-foreground font-medium hover:bg-secondary hover:text-foreground whitespace-nowrap ${sidebarCollapsed ? 'justify-center gap-2.5 px-0 py-2.5 flex-1 w-full text-sm' : 'justify-center gap-1.5 px-1.5 py-2 flex-1 text-xs'}`}>
+                    <User className="w-4 h-4 shrink-0" />{!sidebarCollapsed && <span>{tr('shell.signIn')}</span>}
                   </Link>
-                  {!sidebarCollapsed && <Link href="/register" aria-label="Join free" className="min-w-0 flex-1 whitespace-nowrap rounded-xl bg-primary px-1.5 py-2 text-center text-xs font-semibold text-primary-foreground hover:bg-primary-hover">Join free</Link>}
+                  {!sidebarCollapsed && <Link href="/register" aria-label={tr('shell.joinFree')} className="min-w-0 flex-1 whitespace-nowrap rounded-xl bg-primary px-1.5 py-2 text-center text-xs font-semibold text-primary-foreground hover:bg-primary-hover">{tr('shell.joinFree')}</Link>}
                 </>
               )}
             </div>
@@ -908,7 +954,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             ? 'overflow-hidden'
             : 'app-main-safe-padding px-4 py-4'}`}>
           <WorkspaceSwitcher />
-          {isLoadingAuth && !isServerRenderedPublicPage(pathname) ? (
+          {holdContent ? (
             <div className="flex justify-center py-20">
               <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
             </div>
@@ -949,7 +995,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <button
                     onClick={() => setDrawerOpen(false)}
                     className="absolute top-3 left-3 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 flex items-center justify-center backdrop-blur-sm transition-colors z-10"
-                    aria-label="Close menu"
+                    aria-label={tr('shell.closeMenu')}
                   >
                     <ArrowLeft className="w-4 h-4 text-white" />
                   </button>
@@ -963,7 +1009,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                         : userInitial}
                     </Link>
                   ) : (
-                    <div role="img" aria-label="Guest session" className="absolute bottom-3 left-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted-foreground text-white shadow-xl">
+                    <div role="img" aria-label={tr('shell.guestSession')} className="absolute bottom-3 left-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted-foreground text-white shadow-xl">
                       <UserRound className="h-8 w-8" />
                     </div>
                   )}
@@ -972,9 +1018,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <div className="absolute bottom-3 left-24 right-3 min-w-0">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <p className="text-sm font-bold text-white truncate leading-tight drop-shadow-sm">{displayName}</p>
-                      {isDemoSession && <span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">Demo</span>}
+                      {isDemoSession && <span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">{tr('shell.demo')}</span>}
                     </div>
-                    <p className="text-[11px] text-white truncate drop-shadow-sm">{isDemoSession ? 'Temporary practice session' : userEmail}</p>
+                    <p className="text-[11px] text-white truncate drop-shadow-sm">{isDemoSession ? tr('shell.practiceSession') : userEmail}</p>
                   </div>
                 </div>
 
@@ -990,14 +1036,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                         {badge ? <span className="w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span> : null}
                       </Link>
                       {/* Personal | Business pill — under Home in drawer */}
-                      {path === '/feed' && isAuthenticated && isActive('/feed') && (
+                      {!navV2 && path === '/feed' && isAuthenticated && isActive('/feed') && (
                         <ViewTogglePill
                           value={homeFeedMode}
                           onChange={(v) => { if (v !== homeFeedMode) setHomeFeedMode(v); }}
                         />
                       )}
                       {/* Personal | Business pill — under Profile in drawer */}
-                      {path === '/profile' && isActive('/profile') && (
+                      {!navV2 && path === '/profile' && isActive('/profile') && (
                         <ViewTogglePill
                           value={profileViewMode}
                           onChange={(v) => {
@@ -1060,15 +1106,15 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       {badge && <span className="w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span>}
                     </Link>
                   ))}
-                  </> : (
+                  </> : authPending ? null : (
                     <div className="my-3 rounded-2xl border border-primary/30 bg-primary-subtle p-3">
-                      <p className="text-xs font-bold text-foreground">Browsing as a guest</p>
-                      <p className="mt-1 text-[11px] text-muted-foreground">Sign in or join to save your activity.</p>
+                      <p className="text-xs font-bold text-foreground">{tr('shell.browsingAsAGuest')}</p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{tr('shell.guestHint')}</p>
                       <div className="mt-3 flex gap-2">
-                        <Link href={`/login?return=${encodeURIComponent(pathname)}`} onClick={() => setDrawerOpen(false)} className="flex-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold">Sign in</Link>
-                        <Link href="/register" onClick={() => setDrawerOpen(false)} className="flex-1 rounded-lg bg-primary px-2 py-2 text-center text-xs font-semibold text-primary-foreground">Join free</Link>
+                        <Link href={`/login?return=${encodeURIComponent(pathname)}`} onClick={() => setDrawerOpen(false)} className="flex-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold">{tr('shell.signIn')}</Link>
+                        <Link href="/register" onClick={() => setDrawerOpen(false)} className="flex-1 rounded-lg bg-primary px-2 py-2 text-center text-xs font-semibold text-primary-foreground">{tr('shell.joinFree')}</Link>
                       </div>
-                      <Link href="/landing" onClick={() => setDrawerOpen(false)} className="mt-2 block rounded-lg px-2 py-1.5 text-center text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground">Back to landing page</Link>
+                      <Link href="/landing" onClick={() => setDrawerOpen(false)} className="mt-2 block rounded-lg px-2 py-1.5 text-center text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground">{tr('shell.backToLanding')}</Link>
                     </div>
                   )}
 
@@ -1082,7 +1128,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
 
                   {/* Settings popup — appears above footer, same style as desktop */}
-                  {drawerSettingsOpen && (
+                  {/* With navigation_v2 this menu lives on the bottom bar instead (PhoneSettingsMenu). */}
+                  {!navV2 && drawerSettingsOpen && (
                     <>
                       {/* Backdrop */}
                       <div className="fixed inset-0 z-40" onClick={() => setDrawerSettingsOpen(false)} />
@@ -1091,14 +1138,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                         style={{ backgroundColor: 'hsl(var(--card))', isolation: 'isolate' }}
                       >
                         <div className="px-3 pt-3 pb-1">
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Settings</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{tr('nav.settings')}</p>
                         </div>
 
                         {/* Language */}
                         <button onClick={toggleLanguage}
                           className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-secondary transition-colors text-sm">
                           <div className="flex items-center gap-2.5 text-muted-foreground">
-                            <Languages className="w-4 h-4 shrink-0" /><span>Language</span>
+                            <Languages className="w-4 h-4 shrink-0" /><span>{tr('shell.language')}</span>
                           </div>
                           <span className="text-xs font-semibold text-foreground bg-secondary border border-border rounded-full px-2 py-0.5">
                             {i18n.language === 'am' ? 'አማ' : 'EN'}
@@ -1112,10 +1159,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                             {mounted && theme === 'dark'
                               ? <Sun className="w-4 h-4 shrink-0 text-primary" />
                               : <Moon className="w-4 h-4 shrink-0" />}
-                            <span>Theme</span>
+                            <span>{tr('shell.theme')}</span>
                           </div>
                           <span className="text-xs font-semibold text-foreground bg-secondary border border-border rounded-full px-2 py-0.5">
-                            {mounted ? (theme === 'dark' ? 'Dark' : 'Light') : '…'}
+                            {mounted ? (theme === 'dark' ? tr('shell.dark') : tr('shell.light')) : '…'}
                           </span>
                         </button>
 
@@ -1125,20 +1172,20 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                         {/* Account Settings */}
                         <Link href="/account" onClick={() => setDrawerSettingsOpen(false)}
                           className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-secondary transition-colors text-sm text-muted-foreground">
-                          <Lock className="w-4 h-4 shrink-0" /><span>Account Settings</span>
+                          <Lock className="w-4 h-4 shrink-0" /><span>{tr('shell.accountSettings')}</span>
                         </Link>
 
                         {/* Analytics */}
                         <Link href="/analytics" onClick={() => setDrawerSettingsOpen(false)}
                           className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-secondary transition-colors text-sm text-muted-foreground">
-                          <BarChart3 className="w-4 h-4 shrink-0" /><span>Analytics</span>
+                          <BarChart3 className="w-4 h-4 shrink-0" /><span>{tr('common.analytics')}</span>
                         </Link>
 
                         {/* Admin Panel — admin only */}
                         {user?.role === 'admin' && (
                           <Link href="/admin" onClick={() => setDrawerSettingsOpen(false)}
                             className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-secondary transition-colors text-sm text-muted-foreground">
-                            <ShieldAlert className="w-4 h-4 shrink-0" /><span>Admin Panel</span>
+                            <ShieldAlert className="w-4 h-4 shrink-0" /><span>{tr('common.adminPanel')}</span>
                           </Link>
                         )}
                         </>}
@@ -1148,19 +1195,19 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     </>
                   )}
 
-                  <button
+                  {!navV2 && <button
                     onClick={() => setDrawerSettingsOpen(v => !v)}
                     className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl transition-colors text-sm font-medium ${drawerSettingsOpen ? 'bg-secondary text-foreground' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
-                    <Settings className="w-4 h-4 shrink-0" /><span>Settings</span>
-                  </button>
+                    <Settings className="w-4 h-4 shrink-0" /><span>{tr('nav.settings')}</span>
+                  </button>}
                   {hasSignedInUser ? <button onClick={() => { setDrawerOpen(false); handleLogout(); }}
                     disabled={loggingOut}
                     className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-destructive-subtle dark:hover:bg-destructive/10 hover:text-destructive dark:hover:text-destructive transition-colors text-muted-foreground dark:text-muted-foreground text-sm font-medium ${loggingOut ? 'opacity-60 cursor-not-allowed' : ''}`}>
                     {loggingOut
                       ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
                       : <LogOut className="w-4 h-4 shrink-0" />}
-                    <span>{loggingOut ? 'Signing out…' : 'Log out'}</span>
-                  </button> : <Link href={`/login?return=${encodeURIComponent(pathname)}`} onClick={() => setDrawerOpen(false)} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground"><User className="h-4 w-4" /><span>Sign in</span></Link>}
+                    <span>{loggingOut ? tr('shell.signingOut') : tr('shell.logOut')}</span>
+                  </button> : authPending ? null : <Link href={`/login?return=${encodeURIComponent(pathname)}`} onClick={() => setDrawerOpen(false)} className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground"><User className="h-4 w-4" /><span>{tr('shell.signIn')}</span></Link>}
                 </div>
               </div>
             </>
@@ -1168,74 +1215,105 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
           {/* Home sub-tabs tray — REMOVED as per user request */}
 
-          <nav data-page-guide="mobile-navigation" aria-label="Mobile navigation" className="md:hidden fixed bottom-0 left-0 right-0 bg-background/98 backdrop-blur-xl border-t border-border z-50"
+          <nav data-page-guide="mobile-navigation" aria-label={tr('shell.mobileNavigation')} className="md:hidden fixed bottom-0 left-0 right-0 bg-background/98 backdrop-blur-xl border-t border-border z-50"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
             <div className="flex items-center h-16 px-1">
 
-              {/* 1 — More: opens the full drawer menu */}
+              {/* 1 — More: opens the full drawer menu. With navigation_v2 it also carries
+                  the unread-messages count, since Messages left the phone top bar. */}
               <button
                 onClick={() => { setDrawerOpen(v => !v); }}
-                aria-label="Open menu"
-                className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${drawerOpen ? 'text-primary' : 'text-muted-foreground'}`}
+                aria-label={navV2 ? countLabel(tr('nav.more'), messagesBadge.chats, tr('shell.unreadMessages')) : tr('shell.openMenu')}
+                aria-expanded={drawerOpen}
+                className={`relative flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${drawerOpen ? 'text-primary' : 'text-muted-foreground'}`}
               >
                 <Menu className="w-5 h-5" />
-                <span className="text-[10px] font-medium">More</span>
+                {navV2 && messagesBadge.chats > 0 && (
+                  <span aria-hidden className="absolute top-0 right-1/2 translate-x-4 min-w-4 h-4 px-1 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>
+                )}
+                <span className="text-[10px] font-medium">{tr('nav.more')}</span>
               </button>
 
               {/* 2 — Businesses: browse the business directory */}
               <Link
                 href="/businesses"
-                aria-label="Businesses"
+                aria-label={tr('nav.businesses')}
                 className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/businesses') ? 'text-primary' : 'text-muted-foreground'}`}
               >
                 <Store className={`w-5 h-5 ${isActive('/businesses') ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px] font-medium">Businesses</span>
+                <span className="text-[10px] font-medium">{tr('nav.businesses')}</span>
               </Link>
 
               {/* 3 — Friends: social connections */}
               <Link
                 href={hasSignedInUser ? '/friends' : '/login?return=/friends'}
-                aria-label="Friends"
+                aria-label={tr('nav.friends')}
                 className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/friends') ? 'text-primary' : 'text-muted-foreground'}`}
               >
                 <Users className={`w-5 h-5 ${isActive('/friends') ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px] font-medium">Friends</span>
+                <span className="text-[10px] font-medium">{tr('nav.friends')}</span>
               </Link>
 
-              {/* 4 — Social-Feed: personal content feed (Newspaper icon = posts/articles) */}
-              <button
-                onClick={() => {
-                  setHomeFeedMode('personal');
-                  router.push('/feed');
-                }}
-                aria-label="Social Feed"
-                className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
-                  isActive('/feed') && homeFeedMode === 'personal'
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                <Newspaper className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'personal' ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px] font-medium">Social-Feed</span>
-              </button>
+              {navV2 ? (
+                <>
+                  {/* 4 — Marketplace */}
+                  <Link
+                    href="/marketplace"
+                    aria-label={tr('nav.marketplace')}
+                    aria-current={isActive('/marketplace') ? 'page' : undefined}
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/marketplace') ? 'text-primary' : 'text-muted-foreground'}`}
+                  >
+                    <ShoppingBag className={`w-5 h-5 ${isActive('/marketplace') ? 'stroke-[2.5]' : ''}`} />
+                    <span className="text-[10px] font-medium">{tr('nav.marketplace')}</span>
+                  </Link>
 
-              {/* 5 — Business-Feed: business/commerce feed (Briefcase icon) */}
-              <button
-                onClick={() => {
-                  setHomeFeedMode('business');
-                  router.push('/feed');
-                }}
-                aria-label="Business Feed"
-                className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
-                  isActive('/feed') && homeFeedMode === 'business'
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                <Briefcase className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'business' ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px] font-medium">Business-Feed</span>
-              </button>
+                  {/* 5 — Settings: opens the settings menu; the More drawer's footer keeps only Log out */}
+                  <PhoneSettingsMenu
+                    signedIn={hasSignedInUser}
+                    isAdmin={user?.role === 'admin'}
+                    active={isActive('/account') || isActive('/analytics') || isActive('/admin')}
+                    mounted={mounted}
+                    language={languagePickerOn ? languageShort : (i18n.language === 'am' ? 'አማ' : 'EN')}
+                    onLanguage={openLanguage}
+                  />
+                </>
+              ) : (
+                <>
+                  {/* 4 — Social-Feed: personal content feed (Newspaper icon = posts/articles) */}
+                  <button
+                    onClick={() => {
+                      setHomeFeedMode('personal');
+                      router.push('/feed');
+                    }}
+                    aria-label={tr('shell.socialFeed')}
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
+                      isActive('/feed') && homeFeedMode === 'personal'
+                        ? 'text-primary'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    <Newspaper className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'personal' ? 'stroke-[2.5]' : ''}`} />
+                    <span className="text-[10px] font-medium">{tr('shell.socialFeed')}</span>
+                  </button>
 
+                  {/* 5 — Business-Feed: business/commerce feed (Briefcase icon) */}
+                  <button
+                    onClick={() => {
+                      setHomeFeedMode('business');
+                      router.push('/feed');
+                    }}
+                    aria-label={tr('shell.businessFeed')}
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
+                      isActive('/feed') && homeFeedMode === 'business'
+                        ? 'text-primary'
+                        : 'text-muted-foreground'
+                    }`}
+                  >
+                    <Briefcase className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'business' ? 'stroke-[2.5]' : ''}`} />
+                    <span className="text-[10px] font-medium">{tr('shell.businessFeed')}</span>
+                  </button>
+                </>
+              )}
             </div>
           </nav>
         </>
@@ -1243,6 +1321,11 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
       {/* Push notification permission banner */}
       <PushPermissionBanner />
+
+      {/* Opened from Settings → Language (sidebar Settings on desktop, bottom-bar Settings on phones). */}
+      {languagePickerOn && (
+        <LanguagePickerDialog open={languageOpen} onOpenChange={setLanguageOpen} profileLocation={userProfile?.location} />
+      )}
 
     </div>
   );

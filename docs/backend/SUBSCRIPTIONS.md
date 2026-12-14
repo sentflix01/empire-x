@@ -1,5 +1,8 @@
 # Backend — Subscription Tiers API Reference
 
+> Last reviewed: 2026-12-09
+> Owner: backend lead (the founder until one is hired)
+
 > Covers the subscription lifecycle, tier enforcement, and all related endpoints.
 > See also: `docs/decisions/subscription-tiers-decisions.md`
 
@@ -14,6 +17,13 @@
 | `premium` | ETB 500 or USD $5 | 10,000 | 50GB | 3 |
 | `pro` | ETB 1,000 or USD $10 | Unlimited | 500GB | Unlimited |
 | `enterprise` | Custom in ETB or USD | By agreement | By agreement | By agreement |
+
+**Coming soon, not included yet.** Outbound webhooks, business API keys,
+custom domains and a white-label option are planned but not built. They are
+not in any plan's `features` list; the Pro plan returns them in a separate
+`comingSoon` list, and the plan page shows them under "Coming soon, not
+included yet" (`COMING_SOON_FEATURES` in `backend/lib/subscriptionPlans.ts`;
+DECISIONS 2026-12-09 App batch, decision 6; audit NB-003, NB-034, NB-112).
 
 Prices are fixed by currency, not converted at checkout. Stripe configuration
 must provide a monthly recurring Price for each enabled tier/currency pair.
@@ -115,6 +125,12 @@ Request: `{ "plan": "normal_monthly" | "premium_monthly" | "pro_monthly", "curre
 Response: `{ "checkout_url": "https://checkout.stripe.com/...", "session_id": "cs_..." }`
 
 Business owner is redirected to `checkout_url`. On completion, Stripe fires a webhook that activates the tier.
+
+**Which endpoint handles which currency:** `/create` is the **Stripe (USD)**
+path. ETB plans are paid through Chapa with `POST /api/subscriptions/checkout`
+(see "Prepaid ETB through Chapa" below). `/create` with ETB only works if a
+Stripe ETB price is configured (`STRIPE_PRICE_<TIER>_MONTHLY_ETB`); without it
+the call answers 503 and the app uses the Chapa path instead.
 For backward compatibility, an omitted currency is treated as `ETB`; any
 provided currency other than `ETB` or `USD` is rejected. Stripe Price currency,
 amount, and monthly interval are validated against the selected plan before
@@ -184,7 +200,7 @@ Demo sessions get `403 DEMO_PAYMENTS_UNAVAILABLE` on all owner endpoints.
 ```bash
 CHAPA_SECRET_KEY=CHASECK_TEST-...    # live: CHASECK-...; "SANDBOX" = fake checkout outside production
 CHAPA_WEBHOOK_SECRET=...             # Chapa dashboard → Settings → Webhooks → secret hash
-API_URL=https://nodbusiness-backend-9psf.onrender.com   # callback and sandbox URLs
+API_URL=https://<your-backend-host>   # callback and sandbox URLs
 ```
 
 **Owner screens** (frontend): the plan page (`/business/subscription`) opens a prepay panel with the server's quote (`components/business/ChapaCheckoutPanel.tsx`), lists **Billing history** with receipts, shows "Paid until" and **Renew** for prepaid plans (no Cancel: nothing renews automatically). Chapa returns the owner to `/business/subscription/return?tx_ref=…` (only `tx_ref`: Chapa HTML-escapes `&` in the return URL, so the page takes the business from the status response). The page polls the status endpoint ("Checking your payment…") and links the receipt (`/business/subscription/receipt/:id`, with PDF download) and the newly published website.
@@ -236,10 +252,10 @@ Runs every 15 minutes (`subscription-lifecycle` job, `scripts/business-subscript
 
 ---
 
-### Live Location (Enterprise)
+### Live Location (Pro)
 
 #### `POST /api/locations/update`
-Auth + Enterprise tier required (`checkTierLimit('live_location_tracking')`).
+Auth + Pro plan required (`checkTierLimit('live_location_tracking')`; `FEATURE_MIN_TIER.live_location_tracking = ['pro']` in `backend/lib/subscriptionPlans.ts`).
 
 Request: `{ "lat": 9.019, "lng": 38.752, "label": "Driver A", "accuracy_m": 10, "heading": 45, "speed_kmh": 30 }`
 
@@ -247,7 +263,12 @@ Request: `{ "lat": 9.019, "lng": 38.752, "label": "Driver A", "accuracy_m": 10, 
 - Broadcasts to Socket.IO room `business:{business_id}:tracking`
 
 #### `GET /api/locations/:businessId`
-Public. Returns last known location if updated within 10 minutes.
+Optional auth. Returns last known location if updated within 10 minutes, to
+whoever may see the business: anyone for a public business, signed-in users
+for a private one, and only the owner or an admin once the business is hidden
+after a lapsed subscription (`canSeeLiveLocation` in
+`backend/lib/locationPrivacy.ts`, NB-207). Otherwise `{ "available": false }`.
+The socket's `join_business_tracking` applies the same rule, plus the Pro tier.
 
 ```json
 { "available": true, "lat": 9.019, "lng": 38.752, "label": "Driver A", "updated_at": "..." }
@@ -255,7 +276,14 @@ Public. Returns last known location if updated within 10 minutes.
 
 ---
 
-### Business Webhooks (Premium+)
+### Business Webhooks (planned, not available yet)
+
+> **Status:** not built. Nothing sends a webhook yet (`queueWebhookDelivery`
+> has no caller, audit NB-003). `POST` and `PUT` answer
+> `503 { code: "FEATURE_DISABLED" }` while the `business_integrations` flag is
+> off (the default; see `docs/product/FEATURE_FLAGS.md`). `GET` and `DELETE`
+> stay open so existing rows can be listed and removed. When built, the tier
+> gate below applies.
 
 #### `GET /api/business-webhooks`
 Auth + Premium tier required. Lists registered webhook endpoints (secret NOT returned).
@@ -275,15 +303,24 @@ Outgoing requests include: `X-Nodbusiness-Signature: <HMAC-SHA256>`, `X-Nodbusin
 
 ---
 
-### Business API Keys (Premium+)
+### Business API Keys (planned, not available yet)
+
+> **Status:** not built. No middleware accepts an API key yet (audit NB-034).
+> `POST` answers `503 { code: "FEATURE_DISABLED" }` while the
+> `business_integrations` flag is off (the default). `GET` and `DELETE` stay
+> open so existing keys can be listed and revoked. Rotate or expire existing
+> keys when key authentication is built, so they do not become live
+> credentials unexpectedly.
 
 #### `GET /api/business-api-keys`
 Auth + Premium tier required. Lists keys with `key_prefix` shown, `key_hash` hidden.
 
 #### `POST /api/business-api-keys`
-Auth + Premium tier required. Max 5 active keys per business.
+Auth + Premium tier required.
 
-Request: `{ "name": "My Integration", "scope": "read" | "read_write", "expires_in_days": 365 }`
+Request: `{ "name": "My Integration" }` (only `name` is read today). Planned,
+not built: scopes, expiry and a cap on active keys. A key grants nothing yet
+(see `docs/architecture/THREAT_MODEL.md`, business API key row).
 
 Response includes `key` field — **plaintext shown ONCE, never again**.
 
@@ -328,8 +365,8 @@ Feature → Minimum tier mapping:
 | Feature | Minimum Tier |
 |---------|-------------|
 | `bulk_import` | premium |
-| `webhooks` | premium |
-| `api_keys` | premium |
+| `webhooks` | premium (once built; flag `business_integrations` is off) |
+| `api_keys` | premium (once built; flag `business_integrations` is off) |
 | `analytics` | premium |
 | `builder_premium` | premium |
 | `external_data_sources` | premium (create, edit, map; disable and delete stay open) |
@@ -338,13 +375,9 @@ Feature → Minimum tier mapping:
 
 ---
 
-## Emitting Business Webhooks from Other Routes
+## Emitting Business Webhooks from Other Routes (planned)
 
-```typescript
-import { emitBusinessWebhook } from './businessWebhooks';
-
-// In orders.ts after order is created:
-await emitBusinessWebhook(businessId, 'order.created', { orderId, total, status });
-```
-
-Fire-and-forget — failures are logged but don't affect the calling route.
+Not built: no route emits business webhooks yet, and there is no
+`emitBusinessWebhook` helper. When webhooks are built, routes call
+`queueWebhookDelivery` (`backend/lib/queue.ts`), which already signs and
+retries, and webhook URLs need SSRF checks at send time.

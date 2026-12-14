@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import SafeImage from '@/components/ui/SafeImage';
+import { useTranslation } from 'react-i18next';
 
 interface ProductMessageBubbleProps {
   metadata: Record<string, unknown>;
@@ -8,8 +9,9 @@ interface ProductMessageBubbleProps {
 }
 
 export default function ProductMessageBubble({ metadata }: ProductMessageBubbleProps) {
+  const { t } = useTranslation();
   const productId = typeof metadata.product_id === 'string' ? metadata.product_id : '';
-  const name      = typeof metadata.name === 'string' ? metadata.name : 'Product';
+  const name      = typeof metadata.name === 'string' ? metadata.name : t('messages.ctx.product');
   const price     = typeof metadata.price === 'number' ? metadata.price : (typeof metadata.price === 'string' ? parseFloat(metadata.price) : null);
   const image     = typeof metadata.image === 'string' ? metadata.image : null;
 
@@ -38,7 +40,7 @@ export default function ProductMessageBubble({ metadata }: ProductMessageBubbleP
             href={`/products/${productId}`}
             className="mt-2 block w-full text-center text-xs font-medium rounded-lg py-1.5 transition-colors bg-primary text-primary-foreground hover:bg-primary-hover"
           >
-            View Product
+            {t('messages.viewProduct')}
           </Link>
         )}
       </div>

@@ -9,10 +9,12 @@ import { Pencil, Plus, X, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import client from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { useTranslation } from 'react-i18next';
 
 const MAX = 20;
 
 export default function QuickReplies({ businessId, onPick }: { businessId: string; onPick: (text: string) => void }) {
+  const { t } = useTranslation();
   const [replies, setReplies] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<string[]>([]);
@@ -33,15 +35,15 @@ export default function QuickReplies({ businessId, onPick }: { businessId: strin
       const { data } = await client.put('/api/messages/quick-replies', { business_id: businessId, replies: clean });
       setReplies(Array.isArray(data) ? data.map((r: { text: string }) => r.text) : clean);
       setEditing(false);
-      toast.success('Quick replies saved');
-    } catch (err) { toast.error(apiErrorMessage(err, 'Could not save quick replies')); }
+      toast.success(t('messages.quickSaved'));
+    } catch (err) { toast.error(apiErrorMessage(err, t('messages.quickSaveFailed'))); }
     finally { setSaving(false); }
   };
 
   if (editing) {
     return (
-      <div className="space-y-2 border-b border-border/20 bg-secondary/20 px-3 py-2" role="group" aria-label="Edit quick replies">
-        <p className="text-xs font-semibold">Quick replies <span className="font-normal text-muted-foreground">(up to {MAX})</span></p>
+      <div className="space-y-2 border-b border-border/20 bg-secondary/20 px-3 py-2" role="group" aria-label={t('messages.quickEdit')}>
+        <p className="text-xs font-semibold">{t('messages.quick')} <span className="font-normal text-muted-foreground">{t('messages.quickMax', { max: MAX })}</span></p>
         {draft.map((text, i) => (
           <div key={i} className="flex gap-2">
             <input value={text} maxLength={500} onChange={(e) => setDraft((d) => d.map((t, j) => (j === i ? e.target.value : t)))}
@@ -56,24 +58,24 @@ export default function QuickReplies({ businessId, onPick }: { businessId: strin
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />Add
             </button>
           )}
-          <button type="button" onClick={() => setEditing(false)} className="min-h-9 rounded-full px-3 text-xs font-medium text-muted-foreground">Cancel</button>
-          <button type="button" onClick={() => void save()} disabled={saving} className="min-h-9 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:opacity-50">Save</button>
+          <button type="button" onClick={() => setEditing(false)} className="min-h-9 rounded-full px-3 text-xs font-medium text-muted-foreground">{t('common.cancel')}</button>
+          <button type="button" onClick={() => void save()} disabled={saving} className="min-h-9 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground disabled:opacity-50">{t('common.save')}</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto border-b border-border/20 px-3 py-2 scrollbar-thin" role="group" aria-label="Quick replies">
+    <div className="flex items-center gap-2 overflow-x-auto border-b border-border/20 px-3 py-2 scrollbar-thin" role="group" aria-label={t('messages.quick')}>
       <Zap className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       {replies.map((text) => (
         <button key={text} type="button" onClick={() => onPick(text)}
           className="min-h-8 max-w-[14rem] shrink-0 truncate rounded-full border border-border bg-background px-3 text-xs hover:bg-secondary">{text}</button>
       ))}
-      <button type="button" onClick={() => { setDraft(replies.length ? replies : ['Yes, it’s in stock', 'Delivery takes 1–2 days']); setEditing(true); }}
+      <button type="button" onClick={() => { setDraft(replies.length ? replies : [t('messages.quickSample1'), t('messages.quickSample2')]); setEditing(true); }}
         className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-medium text-muted-foreground hover:bg-secondary"
-        aria-label={replies.length ? 'Edit quick replies' : 'Add quick replies'}>
-        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />{replies.length ? 'Edit' : 'Add quick replies'}
+        aria-label={replies.length ? t('messages.quickEdit') : t('messages.quickAdd')}>
+        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />{replies.length ? t('common.edit') : t('messages.quickAdd')}
       </button>
     </div>
   );

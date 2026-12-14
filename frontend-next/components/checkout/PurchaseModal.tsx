@@ -25,6 +25,7 @@ import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { priceForPicks, type ChoiceList } from '@/lib/itemChoices';
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { useAccountPrefill } from "@/lib/useAccountPrefill";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -36,6 +37,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { DECIMAL_UNITS, MAX_AMOUNT, MAX_REPEAT_WEEKS, maxDecimals, ORDER_DAY_AHEAD, PREORDER_DAYS_AHEAD, addisDay, amountText, availabilityText, itemRules, unitName, type FarmItem } from "@/lib/agriculture";
+import { Trans, useTranslation } from "react-i18next";
+import { tx } from "@/lib/tx";
 
 interface PurchaseModalProps {
   item: {
@@ -99,22 +102,25 @@ interface SellerDetails {
 
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-const METHOD_LABEL: Record<string, string> = { bank: 'Bank transfer', mobile_money: 'Mobile money', other: 'Other' };
+const METHOD_LABEL: Record<string, string> = { bank: 'checkout.method.bank', mobile_money: 'checkout.method.mobileMoney', other: 'checkout.method.other' };
 
-function copy(text: string, label: string) {
-  navigator.clipboard?.writeText(text).then(() => toast.success(`${label} copied`)).catch(() => toast.error('Could not copy'));
+function copy(text: string) {
+  navigator.clipboard?.writeText(text)
+    .then(() => toast.success(tx('checkout.accountCopied', 'Account number copied')))
+    .catch(() => toast.error(tx('checkout.copyFailed', 'Could not copy')));
 }
 
 export function PaymentAccountList({ accounts }: { accounts: PaymentAccount[] }) {
+  const { t } = useTranslation();
   return (
     <ul className="space-y-2">
       {accounts.map((a) => (
         <li key={a.id} className="rounded-xl border border-border/50 bg-background p-3">
-          <p className="text-xs text-muted-foreground">{METHOD_LABEL[a.method] ?? a.method} · {a.provider_name}</p>
+          <p className="text-xs text-muted-foreground">{METHOD_LABEL[a.method] ? t(METHOD_LABEL[a.method]) : a.method} · {a.provider_name}</p>
           <p className="text-sm font-medium">{a.account_name}</p>
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-sm break-all">{a.account_number}</span>
-            <button type="button" onClick={() => copy(a.account_number, 'Account number')} className="shrink-0 rounded-full p-1.5 hover:bg-secondary" aria-label={`Copy ${a.provider_name} account number`}>
+            <button type="button" onClick={() => copy(a.account_number)} className="shrink-0 rounded-full p-1.5 hover:bg-secondary" aria-label={t('checkout.copyAccount', { provider: a.provider_name })}>
               <Copy className="w-4 h-4" />
             </button>
           </div>
@@ -125,14 +131,32 @@ export function PaymentAccountList({ accounts }: { accounts: PaymentAccount[] })
   );
 }
 
+/**
+ * A random key for the Idempotency-Key header (A-Z a-z 0-9 . _ : -). Guests send
+ * it too, and the API needs at least 32 characters from a guest because the key
+ * is their only scope (DECISIONS 2026-12-09 App batch, decision 9): a UUID is 36,
+ * the fallback 64 hex characters.
+ */
+export function newIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export default function PurchaseModal({ item, seller, buyer, showroomId, businessId, initialQuantity, cartItems, onClose, onPurchased, partnershipCode }: PurchaseModalProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<'details' | 'contact' | 'done'>('details');
   const [details, setDetails] = useState<SellerDetails | null>(null);
   const [loadingDetails, setLoadingDetails] = useState(true);
   const [quantity, setQuantity] = useState(Math.max(1, Math.floor(initialQuantity ?? 1)));
   const [processing, setProcessing] = useState(false);
   const [contact, setContact] = useState({ name: buyer?.full_name ?? '', phone: '', email: buyer?.email ?? '', address: '', notes: '' });
-  const [placed, setPlaced] = useState<{ access_token: string; details: SellerDetails; total?: number } | null>(null);
+  useAccountPrefill(buyer, setContact);
+  // A retried order (Idempotency-Key replay) gets the same private link back. access_token
+  // is null only for a replay of an order placed before links were derived from the key;
+  // the buyer then opens it from Orders.
+  const [placed, setPlaced] = useState<{ access_token: string | null; details: SellerDetails; total?: number } | null>(null);
   const isCart = !!cartItems && cartItems.length > 0;
   // Choices priced by the server (audit F-004 to F-006).
   const [variantId, setVariantId] = useState<string | null>(null);
@@ -174,6 +198,10 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const picksReady = choiceLists.every((l) => !!picks[l.label]);
   // Price per size (owner decision 11 Dec 2026): the price of the picked size, else the item's price.
   const listedPrice = priceForPicks(choiceLists, picks) ?? item.listed_price;
+  // One Idempotency-Key per checkout attempt: a resend of the same order (double tap,
+  // retry after a token refresh or a dropped connection) reuses it, so the API returns
+  // the first order instead of creating another. A changed order gets a new key.
+  const orderAttempt = useRef<{ signature: string; key: string } | null>(null);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -208,7 +236,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
   const unitPrice = Number(live?.price ?? item.price ?? 0);
   const total = useMemo(() => Math.round(unitPrice * quantity * 100) / 100, [unitPrice, quantity]);
   const currency = live?.currency ?? item.currency ?? 'ETB';
-  const sellerName = details?.business?.business_name ?? seller.business_name ?? seller.display_name ?? 'the seller';
+  const sellerName = details?.business?.business_name ?? seller.business_name ?? seller.display_name ?? t('checkout.theSeller');
 
   useEffect(() => {
     const firstProduct = isCart ? cartItems![0].product_id : item.id;
@@ -308,14 +336,18 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         delivery_address: contact.address.trim() || undefined,
         notes: contact.notes.trim() || undefined,
       };
+      const body = isCart ? { items: lines, ...choices } : { ...lines[0], ...choices, partnership_code: partnershipCode };
+      const signature = JSON.stringify(body);
+      if (orderAttempt.current?.signature !== signature) orderAttempt.current = { signature, key: newIdempotencyKey() };
+      const headers = { headers: { 'Idempotency-Key': orderAttempt.current.key } };
       const { data } = isCart
-        ? await client.post('/api/direct-orders/cart', { items: lines, ...choices })
-        : await client.post('/api/direct-orders', { ...lines[0], ...choices, partnership_code: partnershipCode });
+        ? await client.post('/api/direct-orders/cart', body, headers)
+        : await client.post('/api/direct-orders', body, headers);
       setPlaced({ access_token: data.access_token, details: { business: data.business, payment_accounts: data.payment_accounts }, total: data.pricing?.total });
       setStep('done');
       onPurchased?.();
     } catch (err: any) {
-      toast.error(err?.error ?? (isRequest ? 'Could not send the request' : 'Could not place the order'));
+      toast.error(err?.error ?? (isRequest ? t('checkout.requestFailed') : t('checkout.orderFailed')));
     } finally {
       setProcessing(false);
     }
@@ -332,7 +364,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
       const conv = await findOrCreateConversation({ id: buyer.id }, seller.user_id, sellerName);
       if (conv) { onClose(); router.push(`/messages/${conv.id}`); }
     } catch {
-      toast.error(`Could not open a chat with ${sellerName}`);
+      toast.error(t('checkout.chatFailed', { seller: sellerName }));
     } finally {
       setMessaging(false);
     }
@@ -350,9 +382,9 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         <div className="flex items-center justify-between">
           <h2 id="purchase-title" className="font-semibold flex items-center gap-2">
             {step === 'done' ? <Check className="w-5 h-5 text-success" /> : <ShoppingBag className="w-5 h-5 text-primary" />}
-            {step === 'done' ? (isRequest ? 'Request sent' : 'Order placed') : isRequest ? 'Request to order' : 'Buy'}
+            {step === 'done' ? (isRequest ? t('checkout.requestSent') : t('checkout.orderPlaced')) : isRequest ? t('checkout.requestTitle') : t('checkout.buy')}
           </h2>
-          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label="Close"><X className="w-5 h-5" /></button>
+          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label={t('common.close')}><X className="w-5 h-5" /></button>
         </div>
 
         <div className="rounded-xl bg-secondary/40 p-3">
@@ -368,51 +400,51 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
               <p className="font-medium">{title}</p>
               {isRequest
                 ? <p className="text-sm text-muted-foreground" data-testid="request-listed">{listedPrice ? `Listed: ${listedPrice}${unit ? ` per ${unit}` : ''} · ` : ''}The seller confirms the price{unit ? ` per ${unit}` : ''} before you pay.</p>
-                : unitPrice > 0 && <p className="text-sm text-muted-foreground">{unitPrice.toLocaleString()} {currency} each</p>}
+                : unitPrice > 0 && <p className="text-sm text-muted-foreground">{t('checkout.each', { price: `${unitPrice.toLocaleString()} ${currency}` })}</p>}
             </>
           )}
         </div>
 
         {step === 'details' && (
           <>
-            <section aria-label="Seller" className="space-y-1 text-sm">
-              <p className="font-medium">Sold by {sellerName}</p>
+            <section aria-label={t('checkout.seller')} className="space-y-1 text-sm">
+              <p className="font-medium">{t('checkout.soldBy', { seller: sellerName })}</p>
               {business?.business_contact_phone && <p className="flex items-center gap-2 text-muted-foreground"><Phone className="w-4 h-4" /> {business.business_contact_phone}</p>}
               {business?.business_contact_email && <p className="flex items-center gap-2 text-muted-foreground"><Mail className="w-4 h-4" /> {business.business_contact_email}</p>}
               {business?.business_address && <p className="flex items-center gap-2 text-muted-foreground"><MapPin className="w-4 h-4" /> {business.business_address}</p>}
             </section>
 
-            <section aria-label="How to pay" className="space-y-2">
-              <p className="text-sm font-medium flex items-center gap-2"><CreditCard className="w-4 h-4" /> Pay the seller directly</p>
+            <section aria-label={t('checkout.howToPay')} className="space-y-2">
+              <p className="text-sm font-medium flex items-center gap-2"><CreditCard className="w-4 h-4" /> {t('checkout.payDirectly')}</p>
               {loadingDetails ? (
-                <p className="text-sm text-muted-foreground"><Loader2 className="inline w-4 h-4 animate-spin mr-1" />Loading payment details…</p>
+                <p className="text-sm text-muted-foreground"><Loader2 className="inline w-4 h-4 animate-spin mr-1" />{t('checkout.loadingPayment')}</p>
               ) : accounts.length ? (
                 <>
                   <PaymentAccountList accounts={accounts} />
-                  <p className="text-xs text-muted-foreground">NodBusiness never receives your money. You pay {sellerName} and they confirm it.</p>
+                  <p className="text-xs text-muted-foreground">{t('checkout.neverHolds', { seller: sellerName })}</p>
                 </>
               ) : (
                 <div role="status" className="space-y-3 rounded-xl border border-border/60 bg-secondary/30 p-3">
                   {isOwnItem ? (
                     <>
-                      <p className="text-sm">Buyers can't order this yet because your business has no payment method.</p>
+                      <p className="text-sm">{t('checkout.ownNoPayment')}</p>
                       <Button asChild className="w-full rounded-full">
                         <Link href={business?.id ? `/business/edit?id=${encodeURIComponent(business.id)}` : '/business/create'} onClick={onClose}>
-                          {business?.id ? 'Add a payment method' : 'Create your business'}
+                          {business?.id ? t('checkout.addPaymentMethod') : t('checkout.createBusiness')}
                         </Link>
                       </Button>
                     </>
                   ) : (
                     <>
-                      <p className="text-sm">{sellerName} hasn't added a way to pay yet, so this can't be ordered here. Message them to arrange it.</p>
+                      <p className="text-sm">{t('checkout.sellerNoPayment', { seller: sellerName })}</p>
                       {buyer?.id ? (
                         <Button onClick={messageSeller} disabled={messaging} className="w-full rounded-full">
                           {messaging ? <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" /> : <MessageCircle className="w-4 h-4 mr-2" aria-hidden="true" />}
-                          Message {sellerName}
+                          {t('checkout.messageSeller', { seller: sellerName })}
                         </Button>
                       ) : (
                         <Button asChild className="w-full rounded-full">
-                          <Link href={`/login?return=${encodeURIComponent(pathname || '/')}`} onClick={onClose}>Sign in to message {sellerName}</Link>
+                          <Link href={`/login?return=${encodeURIComponent(pathname || '/')}`} onClick={onClose}>{t('checkout.signInToMessage', { seller: sellerName })}</Link>
                         </Button>
                       )}
                     </>
@@ -456,7 +488,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
                   </div>
                 ) : (
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="purchase-qty">Quantity</Label>
+                    <Label htmlFor="purchase-qty">{t('checkout.quantity')}</Label>
                     <Input id="purchase-qty" type="number" min={1} max={10000} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} className="w-24 h-10" />
                   </div>
                 )}
@@ -509,12 +541,12 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
                     )}
                   </>
                 )}
-                <Button onClick={() => setStep('contact')} disabled={!farmReady || !picksReady} className="w-full rounded-full">Continue</Button>
+                <Button onClick={() => setStep('contact')} disabled={!farmReady || !picksReady} className="w-full rounded-full">{t('checkout.continue')}</Button>
               </>
             )}
 
             {unavailable && (
-              <p role="status" className="text-sm text-destructive">This item is no longer available. Contact {sellerName} for alternatives.</p>
+              <p role="status" className="text-sm text-destructive">{t('checkout.unavailable', { seller: sellerName })}</p>
             )}
 
             {isProduct && !unavailable && accounts.length > 0 && (
@@ -539,7 +571,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
 
                 {!isCart && (
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="purchase-qty">Quantity</Label>
+                    <Label htmlFor="purchase-qty">{t('checkout.quantity')}</Label>
                     <Input id="purchase-qty" type="number" min={1} max={10000} value={quantity} onChange={(e) => setQuantity(Math.max(1, Math.min(10000, Number(e.target.value) || 1)))} className="w-24 h-10" />
                   </div>
                 )}
@@ -597,7 +629,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
                   <p className="text-sm text-muted-foreground"><Loader2 className="inline w-4 h-4 animate-spin mr-1" />Working out the price…</p>
                 ) : !isCart && unitPrice > 0 && choicesReady && <p className="text-right font-semibold">Total: {total.toLocaleString()} {currency}</p>}
 
-                <Button onClick={() => setStep('contact')} disabled={!choicesReady || !!quoteError || quoting} className="w-full rounded-full">Continue</Button>
+                <Button onClick={() => setStep('contact')} disabled={!choicesReady || !!quoteError || quoting} className="w-full rounded-full">{t('checkout.continue')}</Button>
               </>
             )}
           </>
@@ -605,18 +637,18 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
 
         {step === 'contact' && (
           <>
-            <p className="text-sm text-muted-foreground">No account needed. We email you a private link to your {isRequest ? 'request' : 'order'}.</p>
+            <p className="text-sm text-muted-foreground">{isRequest ? t('checkout.noAccountRequest') : t('checkout.noAccountOrder')}</p>
             <div className="space-y-3">
-              <div><Label htmlFor="buyer-name">Name</Label><Input id="buyer-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
-              <div><Label htmlFor="buyer-phone">Phone</Label><Input id="buyer-phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
-              <div><Label htmlFor="buyer-email">Email</Label><Input id="buyer-email" type="email" autoComplete="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} maxLength={320} className="mt-1 h-11" /></div>
+              <div><Label htmlFor="buyer-name">{t('checkout.name')}</Label><Input id="buyer-name" autoComplete="name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} maxLength={200} className="mt-1 h-11" /></div>
+              <div><Label htmlFor="buyer-phone">{t('checkout.phone')}</Label><Input id="buyer-phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
+              <div><Label htmlFor="buyer-email">{t('checkout.email')}</Label><Input id="buyer-email" type="email" autoComplete="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} maxLength={320} className="mt-1 h-11" /></div>
               <div><Label htmlFor="buyer-address">{addressNeeded ? 'Delivery address' : 'Delivery address (optional)'}</Label><Input id="buyer-address" autoComplete="street-address" required={addressNeeded} value={contact.address} onChange={(e) => setContact({ ...contact, address: e.target.value })} maxLength={2000} className="mt-1 h-11" /></div>
-              <div><Label htmlFor="buyer-notes">Note to seller (optional)</Label><Input id="buyer-notes" value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} maxLength={2000} className="mt-1 h-11" /></div>
+              <div><Label htmlFor="buyer-notes">{t('checkout.note')}</Label><Input id="buyer-notes" value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} maxLength={2000} className="mt-1 h-11" /></div>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setStep('details')} className="flex-1 rounded-full" disabled={processing}>Back</Button>
+              <Button variant="outline" onClick={() => setStep('details')} className="flex-1 rounded-full" disabled={processing}>{t('common.back')}</Button>
               <Button onClick={placeOrder} disabled={!contactValid || processing} className="flex-1 rounded-full">
-                {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : isRequest ? 'Send request' : `Place order${shownTotal > 0 ? ` · ${fmt(shownTotal)} ${quote?.currency ?? currency}` : ''}`}
+                {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : isRequest ? t('checkout.sendRequest') : `Place order${shownTotal > 0 ? ` · ${fmt(shownTotal)} ${quote?.currency ?? currency}` : ''}`}
               </Button>
             </div>
           </>
@@ -625,12 +657,12 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         {step === 'done' && placed && isRequest && (
           <>
             <ol className="list-decimal list-inside space-y-1 text-sm">
-              <li>{sellerName} confirms the price of your request.</li>
-              <li>Your request page then shows how to pay them directly.</li>
-              <li>Pay, tap <strong>I&apos;ve paid</strong>, and {sellerName} confirms when the money arrives.</li>
+              <li>{t('checkout.req.step1', { seller: sellerName })}</li>
+              <li>{t('checkout.req.step2')}</li>
+              <li><Trans i18nKey="checkout.req.step3" values={{ seller: sellerName }} components={{ b: <strong /> }} /></li>
             </ol>
-            <p className="text-xs text-muted-foreground">We emailed this link to you. Keep it private: anyone with it can see your request.</p>
-            <Link href={`/order/${placed.access_token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Open my request</Link>
+            <p className="text-xs text-muted-foreground">{t('checkout.emailedRequest')}</p>
+            <Link href={`/order/${placed.access_token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('checkout.openRequest')}</Link>
           </>
         )}
 
@@ -638,15 +670,15 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
           <>
             <ol className="list-decimal list-inside space-y-1 text-sm">
               <li>Pay {sellerName}{(placed.total ?? shownTotal) > 0 ? ` ${fmt(placed.total ?? shownTotal)} ${quote?.currency ?? currency}` : ''} using one of the accounts below.</li>
-              <li>Open your order page and tap <strong>I&apos;ve paid</strong>.</li>
-              <li>{sellerName} confirms when the money arrives.</li>
+              <li><Trans i18nKey="checkout.order.step2" components={{ b: <strong /> }} /></li>
+              <li>{t('checkout.order.step3', { seller: sellerName })}</li>
             </ol>
             <PaymentAccountList accounts={placed.details.payment_accounts} />
             {placed.details.business?.pickup_address && (
-              <p className="text-sm"><MapPin className="inline w-4 h-4 mr-1" />Pickup: {placed.details.business.pickup_address}</p>
+              <p className="text-sm"><MapPin className="inline w-4 h-4 mr-1" />{t('checkout.pickup', { address: placed.details.business.pickup_address })}</p>
             )}
-            <p className="text-xs text-muted-foreground">We emailed this link to you. Keep it private: anyone with it can see your order.</p>
-            <Link href={`/order/${placed.access_token}`} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Open my order</Link>
+            <p className="text-xs text-muted-foreground">{t('checkout.emailedOrder')}</p>
+            <Link href={placed.access_token ? `/order/${placed.access_token}` : '/orders'} className="flex w-full items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('checkout.openOrder')}</Link>
           </>
         )}
       </div>

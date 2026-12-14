@@ -13,6 +13,7 @@ import SafeImage from '@/components/ui/SafeImage';
  *   />
  */
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import Link from 'next/link';
 import { createPortal } from "react-dom";
 import { entities } from "@/lib/api/entities";
@@ -70,6 +71,7 @@ interface Business {
 
 /* ─── Personal profile embed ─────────────────────────────────────────── */
 function PersonalProfileEmbed({ profile }: any) {
+  const { t } = useTranslation();
   const [posts, setPosts] = useState<any[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
   const skills = (() => { try { return JSON.parse(profile?.skills || "[]"); } catch { return []; } })();
@@ -121,9 +123,9 @@ function PersonalProfileEmbed({ profile }: any) {
             </p>
           )}
           <div className="flex gap-5 mt-3 text-sm border-t border-border/40 pt-3">
-            <span><strong>{profile?.follower_count ?? 0}</strong> <span className="text-muted-foreground">Followers</span></span>
-            <span><strong>{profile?.following_count ?? 0}</strong> <span className="text-muted-foreground">Following</span></span>
-            <span><strong>{profile?.connection_count ?? 0}</strong> <span className="text-muted-foreground">Connections</span></span>
+            <span><strong>{profile?.follower_count ?? 0}</strong> <span className="text-muted-foreground">{t('profile.followersTitle')}</span></span>
+            <span><strong>{profile?.following_count ?? 0}</strong> <span className="text-muted-foreground">{t('profile.followingTitle')}</span></span>
+            <span><strong>{profile?.connection_count ?? 0}</strong> <span className="text-muted-foreground">{t('profile.connectionsTitle')}</span></span>
           </div>
         </div>
       </div>
@@ -131,7 +133,7 @@ function PersonalProfileEmbed({ profile }: any) {
       {/* Skills */}
       {skills.length > 0 && (
         <div className="bg-card rounded-2xl border border-border/50 p-4">
-          <h3 className="font-semibold text-sm mb-3">Skills</h3>
+          <h3 className="font-semibold text-sm mb-3">{t('profile.skills')}</h3>
           <div className="flex flex-wrap gap-2">
             {skills.map((s: string, i: number) => (
               <span key={i} className="px-3 py-1 rounded-full bg-secondary text-xs font-medium">{s}</span>
@@ -143,7 +145,7 @@ function PersonalProfileEmbed({ profile }: any) {
       {/* Experience */}
       {experience.length > 0 && (
         <div className="bg-card rounded-2xl border border-border/50 p-4">
-          <h3 className="font-semibold text-sm mb-3">Experience</h3>
+          <h3 className="font-semibold text-sm mb-3">{t('profile.experience')}</h3>
           {experience.map((e: any, i: number) => (
             <div key={i} className="flex gap-3 mb-3 last:mb-0">
               <div className="w-9 h-9 rounded-xl bg-secondary flex items-center justify-center shrink-0">
@@ -161,21 +163,21 @@ function PersonalProfileEmbed({ profile }: any) {
 
       {/* Posts */}
       <div>
-        <h3 className="font-semibold text-sm mb-3 px-1">Posts</h3>
+        <h3 className="font-semibold text-sm mb-3 px-1">{t('profile.tab.posts')}</h3>
         {loadingPosts ? (
           <div className="flex justify-center py-8">
             <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
           </div>
         ) : posts.length === 0 ? (
           <div className="bg-card rounded-2xl border border-border/50 p-8 text-center text-sm text-muted-foreground">
-            No posts yet
+            {t('profile.noPosts')}
           </div>
         ) : (
           <div className="space-y-3">
             {posts.map((p: any) => (
               <div key={p.id} className="bg-card rounded-2xl border border-border/50 p-4">
                 {p.image_url && (
-                  <SafeImage fill={false} width={800} height={600} loading="lazy" src={p.image_url} alt={p.content?.slice(0, 120) || 'Post image'} className="w-full rounded-xl object-cover mb-3" style={{ maxHeight: 240 }} />
+                  <SafeImage fill={false} width={800} height={600} loading="lazy" src={p.image_url} alt={p.content?.slice(0, 120) || t('editPost.photo')} className="w-full rounded-xl object-cover mb-3" style={{ maxHeight: 240 }} />
                 )}
                 <p className="text-sm leading-relaxed">{p.content}</p>
                 <p className="text-xs text-muted-foreground mt-2">
@@ -192,6 +194,7 @@ function PersonalProfileEmbed({ profile }: any) {
 
 /* ─── Business profile embed ─────────────────────────────────────────── */
 function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any) {
+  const { t } = useTranslation();
   const [products, setProducts] = useState<any[]>([]);
   const biz = { ...profile, ...(business ?? {}) };
   const typeLabel = businessTypeLabel(biz);
@@ -271,7 +274,7 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
       {/* All businesses list (when owner has more than one) */}
       {businesses.length > 1 && (
         <div className="bg-card rounded-2xl border border-border/50 p-4">
-          <h3 className="font-semibold text-sm mb-3">All Businesses</h3>
+          <h3 className="font-semibold text-sm mb-3">{t('profile.allBusinesses')}</h3>
           <div className="space-y-2">
             {businesses.map((b: any) => (
               <div key={b.id} className="flex items-center gap-3 p-2.5 rounded-xl border border-border/40">
@@ -294,7 +297,7 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
       {/* Products grid */}
       {products.length > 0 && (
         <div>
-          <h3 className="font-semibold text-sm mb-3 px-1">Products</h3>
+          <h3 className="font-semibold text-sm mb-3 px-1">{t('spotlight.labels.products')}</h3>
           <div className="grid grid-cols-2 gap-3">
             {products.map((p: any) => {
               const imgs = (() => { try { return JSON.parse(p.images || "[]"); } catch { return []; } })();
@@ -344,6 +347,7 @@ export default function ProfilePeek({
   initialView = "personal",
   onClose,
 }: ProfilePeekProps) {
+  const { t } = useTranslation();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [peekView, setPeekView] = useState<"personal" | "business">(initialView);
@@ -425,8 +429,8 @@ export default function ProfilePeek({
             <div className="flex items-center gap-3 min-w-0">
               <p className="font-semibold text-sm truncate">
                 {peekView === "personal"
-                  ? ((profile as any)?.display_name ?? authorName ?? "Profile")
-                  : ((profile as any)?.business_name ?? primaryBiz?.business_name ?? "Business Profile")}
+                  ? ((profile as any)?.display_name ?? authorName ?? t('nav.profile'))
+                  : ((profile as any)?.business_name ?? primaryBiz?.business_name ?? t('postCardMenu.business'))}
               </p>
               {hasBusiness && (
                 <div className="flex bg-secondary/70 rounded-full p-0.5 gap-0.5 ring-1 ring-border/40 shrink-0">
@@ -465,7 +469,7 @@ export default function ProfilePeek({
               <button
                 onClick={onClose}
                 className="w-8 h-8 rounded-full bg-secondary hover:bg-secondary/80 flex items-center justify-center transition-colors"
-                title="Close (Esc)" aria-label="Close (Esc)"
+                title={t('profile.closeEsc')} aria-label={t('profile.closeEsc')}
               >
                 <Minimize2 className="w-4 h-4 text-muted-foreground" />
               </button>
@@ -481,7 +485,7 @@ export default function ProfilePeek({
             ) : !profile ? (
               <div className="flex flex-col items-center justify-center h-full gap-2 text-muted-foreground">
                 <UserIcon className="w-10 h-10 opacity-20" />
-                <p className="text-sm">Profile not found</p>
+                <p className="text-sm">{t('profile.notFoundTitle')}</p>
               </div>
             ) : peekView === "personal" ? (
               <PersonalProfileEmbed

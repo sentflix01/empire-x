@@ -11,8 +11,6 @@ Bugfix work implementing: **give sign-in errors the standard error shape (F-007)
 401 and 403 responses from requireAuth and requireAdmin returned only
 { error }, unlike the rest of the API. Add a machine-readable code and the
 request id; keep the message text so existing clients still work.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

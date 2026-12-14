@@ -13,7 +13,7 @@ vi.mock('@/lib/api/client', () => ({ default: http }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'me' }, authChecked: true }) }));
 vi.mock('@/lib/socket', () => ({ connectSocket: vi.fn(), getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 import Notifications, { notificationRows } from '@/views/Notifications';
@@ -44,7 +44,7 @@ describe('Notifications page', () => {
     expect(screen.getByText('Paid')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Today' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Yesterday' })).toBeTruthy();
-    expect(screen.queryByText('notifications.allCaughtUp')).toBeNull();
+    expect(screen.queryByText('All caught up!')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show older' }));
     expect(await screen.findByText('Old order')).toBeTruthy();
@@ -55,7 +55,7 @@ describe('Notifications page', () => {
     http.get.mockResolvedValue({ data: { notifications: [n('1', 'New order', 0)], next_cursor: null } });
     render(<Notifications />);
     const row = await screen.findByRole('button', { name: /New order/ });
-    const del = screen.getByRole('button', { name: 'notifications.delete' });
+    const del = screen.getByRole('button', { name: 'Delete' });
     expect(row.contains(del)).toBe(false);
     expect(row.querySelector('button, a, [role="button"], [tabindex]')).toBeNull();
   });

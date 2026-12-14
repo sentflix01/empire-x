@@ -54,6 +54,7 @@ import { ANIMAL_ENQUIRY_KINDS, LOT_REQUEST_KINDS, describeFarm, exportInput, far
 import { ENQUIRY_KINDS, ENQUIRY_OPEN_DAYS, bookingMode, describeTransport, moveInput, parcelInput, quoteMode, rentalChoice, tripInput, vehicleInput, type Details, type RentalOptions } from '../lib/transport';
 import { MAX_DAYS_AHEAD as BOOKING_DAYS_AHEAD } from '../lib/slotAvailability';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
+import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE, deriveOrderLinkToken, guestKeyExpired } from '../lib/idempotencyKey';
 
 const router = Router();
 
@@ -649,8 +650,60 @@ function buyerContact(res: Response, body: Record<string, unknown>) {
 async function createDirectOrder(req: Request, res: Response, body: Record<string, unknown>, input: CheckoutInput): Promise<void> {
   const contact = buyerContact(res, body);
   if (!contact) return;
+  // Optional Idempotency-Key (audit NB-047; guests: DECISIONS 2026-12-09 App
+  // batch, decision 9): a retry gets the order the first request made. A
+  // signed-in buyer's key is scoped to them; a guest key (32+ characters) is
+  // scoped to guest orders, honoured for 24 hours, and must come with the
+  // same email, first product and number of units.
+  const idempotency = readIdempotencyKey(req);
+  if (!idempotency.ok) { apiError.validationError(res, idempotency.error); return; }
+  const idempotencyKey = idempotency.key;
+  const guestKey = idempotency.scope === 'guest';
+  const productId = String(input.lines[0]?.product_id ?? '');
+  const quantity = input.lines.reduce((n, l) => n + (l.quantity === undefined ? 1 : Number(l.quantity)), 0);
+  const buyerEmail = contact.buyerEmail;
+  /**
+   * Answers with the order this key already made, if any. The private link of
+   * an order made with a key is derived from the key and the order id, so the
+   * replay returns it again; an order whose stored hash does not match (made
+   * before links were derived) answers access_token null, as before.
+   */
+  const replay = async (): Promise<boolean> => {
+    if (!idempotencyKey) return false;
+    const { rows } = guestKey
+      ? await pool.query(
+        `SELECT ${PUBLIC_ORDER_COLUMNS}, payment_provider, access_token_hash FROM orders WHERE buyer_id IS NULL AND idempotency_key=$1`,
+        [idempotencyKey],
+      )
+      : await pool.query(
+        `SELECT ${PUBLIC_ORDER_COLUMNS}, payment_provider, access_token_hash FROM orders WHERE buyer_id=$1 AND idempotency_key=$2`,
+        [req.user!.id, idempotencyKey],
+      );
+    const existing = rows[0] as Record<string, unknown> | undefined;
+    if (!existing) return false;
+    if (guestKey && guestKeyExpired(existing.created_at)) {
+      // Past the 24-hour window: free the key so this request makes a new order.
+      await pool.query(
+        `UPDATE orders SET idempotency_key=NULL WHERE id=$1 AND buyer_id IS NULL AND idempotency_key=$2`,
+        [existing.id, idempotencyKey],
+      );
+      return false;
+    }
+    if (!sameOrderRequest(existing, { productId, quantity, paymentProvider: 'direct', ...(guestKey ? { buyerEmail: buyerEmail ?? '' } : {}) })) {
+      apiError.validationError(res, KEY_REUSED_MESSAGE); return true;
+    }
+    const { payment_provider: _provider, access_token_hash: storedHash, ...existingOrder } = existing;
+    const derived = deriveOrderLinkToken(idempotencyKey, String(existing.id));
+    const token = storedHash === hashToken(derived) ? derived : null;
+    res.status(201).set('Idempotent-Replayed', 'true').json({
+      order: publicOrder(existingOrder), access_token: token, order_url: token ? orderUrl(token) : null,
+      ...(await sellerPaymentDetails(existingOrder.business_id as string | null)),
+    });
+    return true;
+  };
   let orderId: string | null = null;
   try {
+    if (await replay()) return;
     const features = await checkoutFeatures(req.user?.id ?? null);
     const priced = await priceCheckout(input, features, req.user?.id ?? null);
     await assertDeliveryChosen(priced, features);
@@ -674,20 +727,23 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
 
     const single = priced.lines.length === 1 ? priced.lines[0] : null;
     const title = orderTitle(priced.lines);
-    const token = crypto.randomBytes(32).toString('base64url');
+    // With a key, the order id is chosen here so the link token can be derived
+    // from the key and the id (a replay recomputes it); otherwise it is random.
+    const newOrderId = crypto.randomUUID();
+    const token = idempotencyKey ? deriveOrderLinkToken(idempotencyKey, newOrderId) : crypto.randomBytes(32).toString('base64url');
     const client = await pool.connect();
     let order: Record<string, unknown>;
     try {
       await client.query('BEGIN');
       const { rows } = await client.query(
-        `INSERT INTO orders (product_id, seller_id, business_id, product_title, quantity, unit_price, total_price, currency,
+        `INSERT INTO orders (id, product_id, seller_id, business_id, product_title, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,
                              status, payment_provider, access_token_hash, payment_expires_at,
                              profile_partnership_id, profile_owner_id, profile_commission_rate, profile_eligible_subtotal,
                              subtotal, discount_amount, coupon_id, coupon_code, delivery_method, delivery_zone_id, delivery_zone_name,
-                             delivery_fee, variant_id, variant_label, item_count)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'awaiting_payment','direct',$15, NOW() + make_interval(days => $16),
-                 $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31)
+                             delivery_fee, variant_id, variant_label, item_count, idempotency_key)
+         VALUES ($33,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'awaiting_payment','direct',$15, NOW() + make_interval(days => $16),
+                 $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [priced.lines[0].productId, priced.sellerId, priced.businessId, title, priced.unitCount,
           single ? single.unitPrice : null, priced.total, priced.currency,
@@ -696,7 +752,8 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
           partner?.partnershipId ?? null, partner?.profileOwnerId ?? null, partner?.rate ?? null, partner ? priced.subtotal - priced.discount : null,
           priced.subtotal, priced.discount, priced.coupon?.id ?? null, priced.coupon?.code ?? null,
           priced.deliveryMethod, priced.deliveryZone?.id ?? null, priced.deliveryZone?.name ?? null, priced.deliveryFee,
-          single?.variantId ?? null, single?.variantLabel ?? null, priced.itemCount],
+          single?.variantId ?? null, single?.variantLabel ?? null, priced.itemCount,
+          idempotencyKey, newOrderId],
       );
       order = rows[0] as Record<string, unknown>;
       orderId = String(order.id);
@@ -711,6 +768,8 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK').catch(() => undefined);
+      // A concurrent request with the same key committed first: answer with its order.
+      if (isIdempotencyConflict(err) && await replay()) return;
       throw err;
     } finally {
       client.release();

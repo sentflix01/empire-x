@@ -98,7 +98,8 @@ describe('LandingContent', () => {
     const { container } = render(<LandingContent templateCount={20} />);
     const footer = container.querySelector('footer')!;
     const hrefs = [...footer.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    for (const tab of ['privacy', 'terms', 'cookies', 'accessibility']) expect(hrefs).toContain(`/service-agreement?tab=${tab}`);
+    for (const tab of ['privacy', 'terms', 'cookies', 'refunds', 'accessibility']) expect(hrefs).toContain(`/service-agreement?tab=${tab}`);
+    expect(hrefs).toContain('/community-guidelines');
     const contact = [...footer.querySelectorAll('a')].find((a) => a.getAttribute('href')?.startsWith('mailto:'));
     expect(contact?.getAttribute('href')).toContain(CONTACT_EMAIL);
     expect(footer).toHaveTextContent(LEGAL_ADDRESS);

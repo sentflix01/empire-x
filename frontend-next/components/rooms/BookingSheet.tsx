@@ -17,6 +17,7 @@
  */
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useAccountPrefill } from '@/lib/useAccountPrefill';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { BedDouble, Car, Check, Construction as Machine, Loader2, X } from 'lucide-react';
@@ -73,6 +74,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   const [guests, setGuests] = useState(machine ? 1 : Math.min(2, room.max_guests));
   const [rooms, setRooms] = useState(1);
   const [contact, setContact] = useState({ name: buyer?.full_name ?? '', phone: '', email: buyer?.email ?? '', notes: '' });
+  useAccountPrefill(buyer, setContact);
   const [shortNights, setShortNights] = useState<string[]>([]);
   const [checking, setChecking] = useState(false);
   const [sending, setSending] = useState(false);

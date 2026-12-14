@@ -7,6 +7,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff, Flashlight, ImageUp, Keyboard, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 type Detector = { detect: (source: CanvasImageSource | Blob | ImageBitmap) => Promise<Array<{ rawValue: string }>> };
 const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'code_128', 'itf'];
@@ -33,6 +34,7 @@ export default function BarcodeScanner({ onCode, continuous = false, autoStart =
   continuous?: boolean;
   autoStart?: boolean;
 }) {
+  const { t } = useTranslation();
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const stopZxing = useRef<(() => void) | null>(null);
@@ -132,22 +134,22 @@ export default function BarcodeScanner({ onCode, continuous = false, autoStart =
         const url = URL.createObjectURL(file);
         try { emit((await new BrowserMultiFormatReader().decodeFromImageUrl(url)).getText(), false); return; } finally { URL.revokeObjectURL(url); }
       }
-      setPhotoError('No barcode found in that photo. Try a closer, sharper picture.');
+      setPhotoError(t('scanner.noBarcodeInPhoto'));
     } catch {
-      setPhotoError('No barcode found in that photo. Try a closer, sharper picture.');
+      setPhotoError(t('scanner.noBarcodeInPhoto'));
     } finally { setPhotoBusy(false); }
   };
 
   return (
     <div className="space-y-3">
       <div className="relative overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: '4 / 3' }}>
-        <video ref={video} playsInline muted aria-label="Camera view" className={`h-full w-full object-cover ${state === 'scanning' ? '' : 'opacity-0'}`} />
+        <video ref={video} playsInline muted aria-label={t('scanner.cameraView')} className={`h-full w-full object-cover ${state === 'scanning' ? '' : 'opacity-0'}`} />
         {state === 'scanning' && (
           <>
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-[12%] top-1/2 h-[38%] -translate-y-1/2 rounded-xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
-            <p className="absolute inset-x-0 bottom-2 text-center text-xs font-medium text-white/90">Hold the barcode inside the box</p>
+            <p className="absolute inset-x-0 bottom-2 text-center text-xs font-medium text-white/90">{t('scanner.holdInBox')}</p>
             {torchOk && (
-              <button type="button" onClick={toggleTorch} aria-pressed={torch} aria-label={torch ? 'Turn light off' : 'Turn light on'}
+              <button type="button" onClick={toggleTorch} aria-pressed={torch} aria-label={torch ? t('scanner.lightOff') : t('scanner.lightOn')}
                 className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white">
                 <Flashlight className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -156,18 +158,18 @@ export default function BarcodeScanner({ onCode, continuous = false, autoStart =
         )}
         {state !== 'scanning' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center text-sm text-white/90">
-            {state === 'starting' && <><Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />Opening the camera…</>}
+            {state === 'starting' && <><Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" />{t('scanner.opening')}</>}
             {state === 'idle' && (
               <button type="button" onClick={() => void start()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-semibold text-black">
-                <Camera className="h-4 w-4" aria-hidden="true" />Start camera
+                <Camera className="h-4 w-4" aria-hidden="true" />{t('scanner.start')}
               </button>
             )}
             {state === 'denied' && (
               <><CameraOff className="h-6 w-6" aria-hidden="true" />
-                <p>Camera access is off. Allow the camera for this site in your browser settings, or type the number below.</p>
-                <button type="button" onClick={() => void start()} className="min-h-10 rounded-full border border-white/60 px-4">Try again</button></>
+                <p>{t('scanner.denied')}</p>
+                <button type="button" onClick={() => void start()} className="min-h-10 rounded-full border border-white/60 px-4">{t('orders.tryAgain')}</button></>
             )}
-            {state === 'unavailable' && <><CameraOff className="h-6 w-6" aria-hidden="true" /><p>No camera found. Type the number or pick a photo of the barcode.</p></>}
+            {state === 'unavailable' && <><CameraOff className="h-6 w-6" aria-hidden="true" /><p>{t('scanner.noCamera')}</p></>}
           </div>
         )}
       </div>
@@ -175,20 +177,20 @@ export default function BarcodeScanner({ onCode, continuous = false, autoStart =
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => setTyping((v) => !v)} aria-expanded={typing}
           className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-medium hover:bg-secondary">
-          <Keyboard className="h-4 w-4" aria-hidden="true" />Type the number
+          <Keyboard className="h-4 w-4" aria-hidden="true" />{t('scanner.typeNumber')}
         </button>
         <label className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-medium hover:bg-secondary">
           {photoBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ImageUp className="h-4 w-4" aria-hidden="true" />}
-          Scan from a photo
-          <input type="file" accept="image/*" className="sr-only" aria-label="Scan from a photo" onChange={(e) => { void fromPhoto(e.target.files?.[0]); e.target.value = ''; }} />
+          {t('scanner.fromPhoto')}
+          <input type="file" accept="image/*" className="sr-only" aria-label={t('scanner.fromPhoto')} onChange={(e) => { void fromPhoto(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
       </div>
       {typing && (
         <form onSubmit={(e) => { e.preventDefault(); emit(typed, false); setTyped(''); if (!continuous) setTyping(false); }} className="flex gap-2">
           <input value={typed} onChange={(e) => setTyped(e.target.value.replace(/[^\d\s-]/g, ''))} inputMode="numeric" autoFocus
-            placeholder="e.g. 6 290000 000000" aria-label="Barcode number"
+            placeholder={t('scanner.numberPlaceholder')} aria-label={t('scanner.number')}
             className="min-h-11 flex-1 rounded-full border border-border bg-background px-4 font-mono text-sm" />
-          <button type="submit" disabled={!typed.trim()} className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">Find</button>
+          <button type="submit" disabled={!typed.trim()} className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{t('scanner.find')}</button>
         </form>
       )}
       {photoError && <p role="alert" className="text-xs text-destructive">{photoError}</p>}

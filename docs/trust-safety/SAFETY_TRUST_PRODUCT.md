@@ -1,7 +1,7 @@
 # Nodbusiness — Safety, Trust & Platform Integrity
 
 > How Nodbusiness keeps users safe, builds trust, and prevents abuse at scale.
-> **Last updated:** August 2026
+> **Last updated:** 2026-12-05
 
 ---
 
@@ -33,7 +33,7 @@ Sellers fear:
 | Return request system | ✅ Built | High — safety net |
 | Delivery tracking timeline | ✅ Built | Medium — visibility |
 | Buyer protection message | ✅ Built (static text) | Low — needs substance |
-| Escrow / payment hold | ❌ Not built | Very High — real protection |
+| Escrow / payment hold | Rejected (platform holds no funds, decision 2026-10-16) | — |
 | Order confirmation email | ✅ Built | Medium |
 
 ### For Sellers
@@ -58,49 +58,42 @@ Sellers fear:
 
 ## Trust Roadmap
 
-### Priority 1: Escrow / Payment Hold
+### Rejected: Escrow / Payment Hold
 
-**Problem:** With direct Stripe/Chapa payments, the seller receives money immediately. If the item is wrong, the buyer has no recourse after Stripe's dispute window.
+**Escrow is rejected by decision.** Under the platform model of 2026-10-16
+(`docs/decisions/platform-model-decisions.md`), Nodbusiness never receives or
+holds buyer money: buyers pay sellers directly and the seller confirms the
+payment in the app. A platform escrow would reverse that decision (and would
+need an NBE licence). Do not build against it unless the decision is reopened.
 
-**Solution:** Hold payment in escrow for 48–72 hours after delivery.
+Trust tools that fit the non-custodial model instead: seller verification,
+payment-receipt upload with seller confirmation, business reviews tied to
+orders, return requests with an agreed refund, reports and account suspension.
 
-```
-Buyer pays → Money held in platform escrow
-                    ↓
-           Seller ships + marks "Delivered"
-                    ↓
-    Buyer has 48h to open dispute or confirm receipt
-                    ↓
-    No dispute → Money released to seller wallet
-    Dispute opened → Admin reviews → resolution
-```
+### Priority 1: CSAM Reporting Pipeline
 
-**Implementation:**
-- Add `escrow_release_at` timestamp to orders
-- BullMQ delayed job auto-releases after 48h if no dispute
-- Requires NBE payment institution license
+**Legal obligation:** CSAM must be reported to the authorities and the
+evidence preserved (at least 90 days, `MODERATION_POLICY.md` §5.1). Never
+delete it first.
 
-### Priority 2: CSAM Reporting Pipeline
-
-**Legal obligation:** Any platform must report child sexual abuse material to authorities immediately.
-
-**Implementation:**
+**Illustrative sketch** (not implemented; the NCMEC call is a placeholder —
+NCMEC reporting is a registered-provider process, done manually for now):
 ```javascript
 // When CSAM is detected or reported:
-async function reportCSAM(contentId, reporterId, contentUrl) {
-  // 1. Immediately remove content
-  await pool.query('DELETE FROM posts WHERE id = $1', [contentId]);
-  // 2. Ban the user
-  await pool.query('UPDATE users SET is_banned = TRUE WHERE id = $1', [userId]);
-  // 3. Send to NCMEC (US) CyberTipline API
-  await fetch('https://report.cybertip.org/api/v1/report', { ... });
-  // 4. Notify relevant local authorities
-  await sendEmail('authorities@example.gov', ...);
-  // 5. Log for legal records
+async function reportCSAM(contentId, authorId, reporterId) {
+  // 1. Hide the content from everyone immediately — do NOT delete it
+  await pool.query("UPDATE posts SET status = 'hidden' WHERE id = $1", [contentId]); // illustrative column
+  // 2. Preserve evidence under legal hold (content, hashes, metadata, logs; ≥ 90 days)
+  await preserveEvidence({ contentId, authorId, reporterId });            // to be built
+  // 3. Ban the author
+  await pool.query('UPDATE users SET is_banned = TRUE WHERE id = $1', [authorId]);
+  // 4. Report to NCMEC CyberTipline and local law enforcement (manual today)
+  await queueManualReport({ contentId, authorId });                       // illustrative
+  // 5. Record every step in audit_logs
 }
 ```
 
-### Priority 3: Automated Content Moderation
+### Priority 2: Automated Content Moderation
 
 At scale, human review cannot keep up. Add AI moderation:
 
@@ -152,8 +145,8 @@ Problem: Buyers order via COD, seller delivers, buyer refuses to pay.
 - Admin makes binding decision
 
 ### Step 3: Refund or Hold Release
-- Admin issues refund from escrow (when built)
-- Or approves seller's claim and releases payment
+- The seller pays any agreed refund directly (Nodbusiness holds no funds)
+- Admin can warn, suspend or ban a seller who does not
 
 ---
 
@@ -181,9 +174,11 @@ These visual trust signals increase conversion rates:
 
 ```tsx
 // On product detail page:
-<div className="flex items-center gap-2 text-xs text-green-600">
+<div className="flex items-center gap-2 text-xs text-muted-foreground">
   <Shield className="w-3.5 h-3.5" />
-  <span>Buyer Protected · Secure Payment · 30-day Returns</span>
+  {/* Only claims the product can keep: no "buyer protection" or "secure payment" —
+      payment goes directly to the seller. Show the seller's own return terms. */}
+  <span>Verified seller · Returns: {seller.returnPolicySummary}</span>
 </div>
 
 // On seller profile:
@@ -194,12 +189,13 @@ These visual trust signals increase conversion rates:
   </span>
 </div>
 
-// In checkout modal:
-<div className="flex items-center gap-2 p-3 rounded-xl bg-green-50 border border-green-200">
-  <Lock className="w-4 h-4 text-green-600" />
-  <p className="text-xs text-green-700">
-    Your payment is secured by Chapa / Stripe. 
-    ETB {amount} will be charged only when you confirm.
+// In the direct-order modal (buyers pay the seller directly — never claim
+// platform payment protection, escrow or guaranteed refunds):
+<div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
+  <Info className="w-4 h-4 text-amber-600" />
+  <p className="text-xs text-amber-700">
+    You pay {sellerName} directly using the details below. Nodbusiness does not
+    hold or refund this payment. Upload your receipt so the seller can confirm it.
   </p>
 </div>
 ```

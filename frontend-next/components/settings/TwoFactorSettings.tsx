@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ShieldCheck, ChevronRight, Loader2, Copy, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import { Trans, useTranslation } from 'react-i18next';
 import client from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 
@@ -18,6 +19,7 @@ const primaryBtn = 'w-full h-11 bg-primary hover:bg-primary-hover disabled:opaci
 const quietBtn = 'w-full h-11 border border-border/60 hover:bg-secondary/60 text-sm font-semibold rounded-xl transition-colors';
 
 export default function TwoFactorSettings() {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<Status | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [step, setStep] = useState<Step>('idle');
@@ -43,35 +45,35 @@ export default function TwoFactorSettings() {
     const { data } = await client.post('/api/auth/mfa/setup', { password: password || undefined });
     setSetup(data as { secret: string; otpauth_url: string });
     setPassword(''); setStep('scan');
-  }, 'Could not start setup');
+  }, t('mfa.startFailed'));
 
   const confirmCode = () => run(async () => {
     const { data } = await client.post('/api/auth/mfa/enable', { code: code.replace(/\D/g, '') });
     setRecoveryCodes((data as { recovery_codes: string[] }).recovery_codes);
     setCode(''); setSetup(null); setStep('codes');
-    toast.success('Two-factor sign-in is on');
+    toast.success(t('mfa.turnedOn'));
     await load();
-  }, 'That code is not correct');
+  }, t('mfa.wrongCode'));
 
   const turnOff = () => run(async () => {
     await client.post('/api/auth/mfa/disable', { password: password || undefined, code: code.trim() });
-    toast.success('Two-factor sign-in is off');
+    toast.success(t('mfa.turnedOff'));
     reset(); await load();
-  }, 'Could not turn off two-factor sign-in');
+  }, t('mfa.turnOffFailed'));
 
   const regenerate = () => run(async () => {
     const { data } = await client.post('/api/auth/mfa/recovery-codes', { code: code.replace(/\D/g, '') });
     setRecoveryCodes((data as { recovery_codes: string[] }).recovery_codes);
     setCode(''); setStep('codes');
     await load();
-  }, 'That code is not correct');
+  }, t('mfa.wrongCode'));
 
   const codesText = recoveryCodes.join('\n');
   const copyCodes = async () => {
-    try { await navigator.clipboard.writeText(codesText); toast.success('Copied'); } catch { toast.error('Copy failed; write them down instead'); }
+    try { await navigator.clipboard.writeText(codesText); toast.success(t('mfa.copied')); } catch { toast.error(t('mfa.copyFailed')); }
   };
   const downloadCodes = () => {
-    const url = URL.createObjectURL(new Blob([`Nodbusiness recovery codes\nEach code works once.\n\n${codesText}\n`], { type: 'text/plain' }));
+    const url = URL.createObjectURL(new Blob([`${t('mfa.fileHeader')}\n${t('mfa.fileNote')}\n\n${codesText}\n`], { type: 'text/plain' }));
     const a = document.createElement('a');
     a.href = url; a.download = 'nodbusiness-recovery-codes.txt'; a.click();
     URL.revokeObjectURL(url);
@@ -80,12 +82,12 @@ export default function TwoFactorSettings() {
   if (!status || (!status.setup_allowed && !status.enabled)) return null;
 
   const subtitle = status.enabled
-    ? `On · ${status.recovery_codes_left} recovery code${status.recovery_codes_left === 1 ? '' : 's'} left`
-    : status.required ? 'Required for admins — turn it on to use admin tools' : 'Off · use an authenticator app for extra protection';
+    ? t('mfa.onCodesLeft', { count: status.recovery_codes_left })
+    : status.required ? t('mfa.requiredAdmins') : t('mfa.offHint');
 
   const passwordField = status.has_password && (
     <div>
-      <label htmlFor="mfa-password" className="text-xs font-medium text-muted-foreground">Your password</label>
+      <label htmlFor="mfa-password" className="text-xs font-medium text-muted-foreground">{t('mfa.yourPassword')}</label>
       <input id="mfa-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${field} mt-1`} />
     </div>
   );
@@ -93,7 +95,7 @@ export default function TwoFactorSettings() {
     <div>
       <label htmlFor="mfa-settings-code" className="text-xs font-medium text-muted-foreground">{label}</label>
       <input id="mfa-settings-code" value={code} onChange={(e) => setCode(e.target.value)} inputMode={allowRecovery ? 'text' : 'numeric'}
-        autoComplete="one-time-code" maxLength={allowRecovery ? 32 : 7} placeholder={allowRecovery ? '123456 or xxxx-xxxx-xxxx' : '123456'}
+        autoComplete="one-time-code" maxLength={allowRecovery ? 32 : 7} placeholder={allowRecovery ? t('mfa.codeOrRecoveryPlaceholder') : '123456'}
         className={`${field} mt-1 font-mono tracking-widest`} />
     </div>
   );
@@ -106,7 +108,7 @@ export default function TwoFactorSettings() {
           <ShieldCheck className="w-4 h-4 text-success" aria-hidden="true" />
         </div>
         <div className="flex-1 text-left">
-          <p className="text-sm font-semibold">Two-factor sign-in</p>
+          <p className="text-sm font-semibold">{t('mfa.title')}</p>
           <p className="text-xs text-muted-foreground">{subtitle}</p>
         </div>
         <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${expanded ? 'rotate-90' : ''}`} aria-hidden="true" />
@@ -116,73 +118,73 @@ export default function TwoFactorSettings() {
         <div className="px-4 pb-4 pt-3 space-y-3 border-t border-border/40">
           {step === 'codes' && (
             <>
-              <p className="text-sm">Save these recovery codes somewhere safe. Each one signs you in once if you lose your phone. They are shown only now.</p>
-              <ul className="grid grid-cols-2 gap-2 rounded-xl bg-secondary/50 p-3 font-mono text-sm" aria-label="Recovery codes">
+              <p className="text-sm">{t('mfa.saveCodes')}</p>
+              <ul className="grid grid-cols-2 gap-2 rounded-xl bg-secondary/50 p-3 font-mono text-sm" aria-label={t('mfa.recoveryCodes')}>
                 {recoveryCodes.map((c) => <li key={c}>{c}</li>)}
               </ul>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={copyCodes} className={quietBtn}><Copy className="mr-1.5 inline h-4 w-4" aria-hidden="true" />Copy</button>
-                <button type="button" onClick={downloadCodes} className={quietBtn}><Download className="mr-1.5 inline h-4 w-4" aria-hidden="true" />Download</button>
+                <button type="button" onClick={copyCodes} className={quietBtn}><Copy className="mr-1.5 inline h-4 w-4" aria-hidden="true" />{t('common.copy')}</button>
+                <button type="button" onClick={downloadCodes} className={quietBtn}><Download className="mr-1.5 inline h-4 w-4" aria-hidden="true" />{t('mfa.download')}</button>
               </div>
-              <button type="button" onClick={() => { setRecoveryCodes([]); reset(); }} className={primaryBtn}>I saved them</button>
+              <button type="button" onClick={() => { setRecoveryCodes([]); reset(); }} className={primaryBtn}>{t('mfa.savedThem')}</button>
             </>
           )}
 
           {step === 'idle' && !status.enabled && (
             <>
-              <p className="text-sm text-muted-foreground">After your password, you will also enter a code from an authenticator app (such as Google Authenticator, Microsoft Authenticator or 1Password).</p>
-              <button type="button" onClick={() => (status.has_password ? setStep('password') : void start())} disabled={busy} className={primaryBtn}>Turn on</button>
+              <p className="text-sm text-muted-foreground">{t('mfa.intro')}</p>
+              <button type="button" onClick={() => (status.has_password ? setStep('password') : void start())} disabled={busy} className={primaryBtn}>{t('mfa.turnOn')}</button>
             </>
           )}
 
           {step === 'password' && (
             <form onSubmit={(e) => { e.preventDefault(); void start(); }} className="space-y-3">
               {passwordField}
-              <button type="submit" disabled={busy || !password} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : 'Continue'}</button>
-              <button type="button" onClick={reset} className={quietBtn}>Cancel</button>
+              <button type="submit" disabled={busy || !password} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : t('checkout.continue')}</button>
+              <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}
 
           {step === 'scan' && setup && (
             <form onSubmit={(e) => { e.preventDefault(); void confirmCode(); }} className="space-y-3">
-              <p className="text-sm">1. Scan this code with your authenticator app.</p>
+              <p className="text-sm">{t('mfa.step1')}</p>
               <div className="mx-auto w-fit rounded-xl bg-white p-3">
-                <QRCodeSVG value={setup.otpauth_url} size={176} level="M" title="QR code for your authenticator app" />
+                <QRCodeSVG value={setup.otpauth_url} size={176} level="M" title={t('mfa.qrTitle')} />
               </div>
               <p className="text-xs text-muted-foreground">
-                Can&apos;t scan? Enter this key in the app: <span className="break-all font-mono text-foreground">{setup.secret.match(/.{1,4}/g)?.join(' ')}</span>
+                <Trans i18nKey="mfa.cantScan" values={{ key: setup.secret.match(/.{1,4}/g)?.join(' ') }} components={{ b: <span className="break-all font-mono text-foreground" /> }} />
               </p>
-              <p className="text-sm">2. Enter the 6-digit code it shows.</p>
-              {codeField('Code from the app', false)}
-              <button type="submit" disabled={busy || code.replace(/\D/g, '').length !== 6} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : 'Turn on'}</button>
-              <button type="button" onClick={reset} className={quietBtn}>Cancel</button>
+              <p className="text-sm">{t('mfa.step2')}</p>
+              {codeField(t('mfa.codeFromApp'), false)}
+              <button type="submit" disabled={busy || code.replace(/\D/g, '').length !== 6} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : t('mfa.turnOn')}</button>
+              <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}
 
           {step === 'idle' && status.enabled && (
             <div className="grid gap-2">
-              <button type="button" onClick={() => setStep('regenerate')} className={quietBtn}>New recovery codes</button>
+              <button type="button" onClick={() => setStep('regenerate')} className={quietBtn}>{t('mfa.newCodes')}</button>
               {status.required
-                ? <p className="text-xs text-muted-foreground">Admins must keep two-factor sign-in on.</p>
-                : <button type="button" onClick={() => setStep('disable')} className={`${quietBtn} text-destructive`}>Turn off</button>}
+                ? <p className="text-xs text-muted-foreground">{t('mfa.adminsMustKeep')}</p>
+                : <button type="button" onClick={() => setStep('disable')} className={`${quietBtn} text-destructive`}>{t('mfa.turnOff')}</button>}
             </div>
           )}
 
           {step === 'regenerate' && (
             <form onSubmit={(e) => { e.preventDefault(); void regenerate(); }} className="space-y-3">
-              <p className="text-sm text-muted-foreground">Your old recovery codes will stop working.</p>
-              {codeField('Code from the app', false)}
-              <button type="submit" disabled={busy || code.replace(/\D/g, '').length !== 6} className={primaryBtn}>Create new codes</button>
-              <button type="button" onClick={reset} className={quietBtn}>Cancel</button>
+              <p className="text-sm text-muted-foreground">{t('mfa.oldCodesStop')}</p>
+              {codeField(t('mfa.codeFromApp'), false)}
+              <button type="submit" disabled={busy || code.replace(/\D/g, '').length !== 6} className={primaryBtn}>{t('mfa.createCodes')}</button>
+              <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}
 
           {step === 'disable' && (
             <form onSubmit={(e) => { e.preventDefault(); void turnOff(); }} className="space-y-3">
               {passwordField}
-              {codeField('Code from the app or a recovery code', true)}
-              <button type="submit" disabled={busy || !code.trim() || (status.has_password && !password)} className={`${primaryBtn} bg-destructive hover:bg-destructive/90`}>Turn off two-factor sign-in</button>
-              <button type="button" onClick={reset} className={quietBtn}>Cancel</button>
+              {codeField(t('mfa.codeOrRecovery'), true)}
+              <button type="submit" disabled={busy || !code.trim() || (status.has_password && !password)} className={`${primaryBtn} bg-destructive hover:bg-destructive/90`}>{t('mfa.turnOffFull')}</button>
+              <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}
         </div>

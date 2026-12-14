@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 
 interface OrderUpdateBubbleProps {
   metadata: Record<string, unknown>;
@@ -18,6 +19,7 @@ const STATUS_CLASSES: Record<OrderStatus, string> = {
 const DEFAULT_STATUS_CLASS = 'bg-secondary text-muted-foreground';
 
 export default function OrderUpdateBubble({ metadata }: OrderUpdateBubbleProps) {
+  const { t } = useTranslation();
   const orderId = typeof metadata.order_id === 'string' ? metadata.order_id : '';
   const status  = typeof metadata.status  === 'string' ? metadata.status  : '';
 
@@ -31,7 +33,7 @@ export default function OrderUpdateBubble({ metadata }: OrderUpdateBubbleProps) 
       <div className="flex items-center gap-2 px-3 py-2.5">
         <span className="text-lg shrink-0" aria-hidden="true">📦</span>
         <div className="flex-1 min-w-0">
-          <p className="text-xs text-muted-foreground leading-tight">Order update</p>
+          <p className="text-xs text-muted-foreground leading-tight">{t('messages.orderUpdate')}</p>
           {shortId && (
             <p className="text-xs font-medium text-foreground truncate">#{shortId}</p>
           )}

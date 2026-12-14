@@ -2,7 +2,7 @@
 
 > How Nodbusiness reaches mobile users globally — PWA today, native apps in future phases.
 > Reference market: Ethiopia (Android-dominant). Principle applies globally.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -22,7 +22,7 @@
 | VAPID | Voluntary Application Server Identification — Web Push keys |
 | LCP | Largest Contentful Paint — Core Web Vital |
 | CLS | Cumulative Layout Shift — Core Web Vital |
-| FID | First Input Delay — Core Web Vital |
+| INP | Interaction to Next Paint — Core Web Vital (replaced FID in March 2024) |
 | WebAuthn | Web Authentication — browser biometric auth standard |
 
 ---
@@ -65,7 +65,7 @@ Nodbusiness is currently a **PWA** — a web app that behaves like a native app 
 npm install -g @bubblewrap/cli
 
 # Initialize TWA project
-bubblewrap init --manifest https://nodbusiness.app/manifest.json
+bubblewrap init --manifest https://nodbusiness.vercel.app/manifest.json   # use the production domain once one is chosen
 
 # Build APK
 bubblewrap build
@@ -92,7 +92,7 @@ bubblewrap build
 
 ### Architecture for React Native
 
-```
+```text
 Shared Code (TypeScript)
 ├── /api/         ← Already exists, reuse as-is
 ├── /lib/         ← Auth, socket, push — reuse
@@ -142,8 +142,12 @@ Ethiopian iPhone market share: ~15% and growing. Worth the investment at scale.
 
 ### Migration to FCM/APNs (When React Native is built)
 
+Illustrative sketch only. Today `push_subscriptions` stores Web Push subscriptions
+(`endpoint`, `p256dh`, `auth`; `backend/db/migrate2.js`); native device tokens would need a
+new table or columns, so the `token, platform` query below does not run against today's schema.
+
 ```javascript
-// backend/routes/push.js
+// backend/routes/push.ts (sketch)
 // Current: web-push VAPID
 // Future: firebase-admin for FCM
 
@@ -181,12 +185,16 @@ async function sendPushToUser(userId, title, body, url) {
 - Current violations: some icon-only buttons are 32×32 — fix in accessibility audit
 
 ### Bottom Navigation (Mobile)
-Current mobile bottom bar tabs:
-1. More (menu)
-2. Explore
-3. **Messages** (with unread badge) ← added August 2026
-4. Friends
-5. Home
+Current phone bottom bar (`navigation_v2` flag, on by default since the
+2026-11-26 navigation redesign; `frontend-next/components/layout/AppLayout.tsx`):
+1. More (menu; shows the Messages unread count)
+2. Businesses
+3. Friends
+4. Marketplace
+5. Settings
+
+Messages moved to the sidebar and the More menu. With `navigation_v2` off, the
+earlier bar (More, Explore, Messages, Friends, Home) returns.
 
 ### Swipe Gestures (Planned)
 - Swipe right on a chat to reply
@@ -216,7 +224,7 @@ style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
 - Showroom Studio (business builder)
 - Chat room
 - Order management
-- Wallet with Chapa/Stripe
+- Direct order with seller payment details
 
 ### Ratings Strategy
 - Prompt for rating after: first completed order, 5th session, first message sent

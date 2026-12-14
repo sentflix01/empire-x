@@ -24,7 +24,7 @@ vi.mock('@/lib/api/batchedLookups', () => ({
   loadOwnerBusinesses: vi.fn().mockResolvedValue([{ id: 'b1', business_name: 'Mountain Climb' }]),
 }));
 vi.mock('@/lib/api/auth', () => ({ auth: { me: vi.fn().mockResolvedValue({}) } }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a>,
 }));
@@ -87,7 +87,7 @@ describe('PostCard photos and profile links', () => {
     const viewer = screen.getByRole('dialog', { name: 'Photo viewer' });
     expect(viewer).toBeTruthy();
     expect(screen.getByRole('button', { name: /Like photo/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Comments \(/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Comments, \d/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close photo' }));
     expect(screen.queryByRole('dialog', { name: 'Photo viewer' })).toBeNull();
   });

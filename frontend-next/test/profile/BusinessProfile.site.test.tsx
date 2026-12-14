@@ -4,6 +4,7 @@
  * when there is no published site.
  */
 import React from 'react';
+import '@/lib/i18n';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 

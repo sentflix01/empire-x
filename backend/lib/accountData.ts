@@ -5,9 +5,16 @@
  * removing the users row. Personal content is deleted; orders, payments,
  * commissions and the wallet ledger stay for accounting and disputes with the
  * person's identity removed. See docs/decisions/account-deletion-decisions.md.
+ *
+ * Changed by DECISIONS 2026-12-09 (decision 8): posts, comments and chat
+ * messages that a moderator removed, that are reported, under appeal or
+ * under an evidence hold are kept (with the author's name copies cleared)
+ * until the moderation purge (lib/moderationRetention.ts) deletes them;
+ * everything else is erased at once.
  */
 import type { PoolClient } from 'pg';
 import pool from '../db/pool';
+import { retainedSql, type RetainedTarget } from './moderationRetention';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
@@ -67,7 +74,26 @@ const DELETE_TABLES: Array<[string, string]> = [
   ['user_profiles', 'user_id'],
 ];
 
-/** Orders in these states are finished; anything else blocks deletion. */
+/** Content that may be evidence: [table, owner column, retention target]. Kept rows are skipped on deletion. */
+const RETAINED_TABLES: Record<string, { owner: string; type: RetainedTarget }> = {
+  posts: { owner: 'author_id', type: 'post' },
+  comments: { owner: 'author_id', type: 'comment' },
+  messages: { owner: 'sender_id', type: 'message' },
+};
+
+/** SQL filter for `alias` in `table`: the row is not kept as evidence (true for other tables). */
+function notRetained(table: string, alias: string): string {
+  const kept = RETAINED_TABLES[table];
+  return kept ? `NOT ${retainedSql(kept.type, alias)}` : 'TRUE';
+}
+
+/**
+ * Orders in these states are finished; anything else blocks deletion. An
+ * `expired` direct order (no payment confirmed within 7 days, a final state,
+ * routes/directOrders.ts) is finished too, unless the buyer reported a
+ * payment (payment_reported_at): the seller never confirmed it, so the money
+ * may still need sorting out and it blocks like an open order.
+ */
 const SETTLED_ORDER_STATUSES = ['completed', 'cancelled', 'refunded', 'payment_failed'];
 
 const SAFE_IDENTIFIER = /^[a-z_][a-z0-9_]*$/;
@@ -118,7 +144,8 @@ export async function deletionBlocker(userId: string, db: Queryable = pool): Pro
   }
   const { rows: open } = await db.query(
     `SELECT COUNT(*)::int AS n FROM orders
-      WHERE (buyer_id = $1 OR seller_id = $1) AND status <> ALL($2::text[])`,
+      WHERE (buyer_id = $1 OR seller_id = $1) AND status <> ALL($2::text[])
+        AND NOT (status = 'expired' AND payment_reported_at IS NULL)`,
     [userId, SETTLED_ORDER_STATUSES],
   );
   if ((open[0]?.n ?? 0) > 0) {
@@ -157,8 +184,10 @@ export async function collectUserFileRefs(db: Queryable, userId: string): Promis
   for (const [table, owner, column, filter] of FILE_COLUMNS) {
     assertIdentifier(table); assertIdentifier(owner); assertIdentifier(column);
     if (!(await columnExists(db, table, column))) continue;
+    // Files of content kept as evidence stay until the moderation purge deletes them.
     const { rows } = await db.query(
-      `SELECT ${column} AS ref FROM ${table} WHERE ${owner} = $1 AND ${column} IS NOT NULL${filter ? ` AND ${filter}` : ''}`,
+      `SELECT t.${column} AS ref FROM ${table} t
+        WHERE t.${owner} = $1 AND t.${column} IS NOT NULL${filter ? ` AND ${filter}` : ''} AND ${notRetained(table, 't')}`,
       [userId],
     );
     for (const { ref } of rows as Array<{ ref: unknown }>) if (typeof ref === 'string' && ref) refs.push(ref);
@@ -185,10 +214,20 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
     );
   }
 
+  // Kept content loses the copies of the author's name and photo it carries.
+  await db.query(
+    `UPDATE posts t SET author_name = NULL, author_avatar = NULL WHERE t.author_id = $1 AND ${retainedSql('post', 't')}`, [userId],
+  );
+  await db.query(
+    `UPDATE comments t SET author_name = NULL, author_avatar = NULL WHERE t.author_id = $1 AND ${retainedSql('comment', 't')}`, [userId],
+  );
+  await db.query(`UPDATE messages t SET sender_name = NULL WHERE t.sender_id = $1 AND ${retainedSql('message', 't')}`, [userId]);
+
   for (const [table, column] of DELETE_TABLES) {
     assertIdentifier(table); assertIdentifier(column);
     if (!(await tableExists(db, table))) continue;
-    await db.query(`DELETE FROM ${table} WHERE ${column} = $1`, [userId]);
+    // Removed, reported, appealed or held content stays until the purge (decision 8).
+    await db.query(`DELETE FROM ${table} t WHERE t.${column} = $1 AND ${notRetained(table, 't')}`, [userId]);
   }
 
   // Seller presence is unlisted, not deleted: past orders point at these rows.

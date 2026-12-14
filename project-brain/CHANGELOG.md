@@ -1,5 +1,21 @@
 # Project Brain Changelog
 
+## 2026-12-14 — main merged into this branch
+
+- This branch's migrations were renumbered 104–115 first (DECISIONS 2026-12-14), so main's migrate93–103 keep
+  their numbers and file names in `migration_ledger`.
+- Conflicts resolved keeping both sides:
+  - checkout (`routes/directOrders.ts`, `PurchaseModal.tsx`): the multi-item checkout with coupons, delivery and
+    farm options now also takes main's `Idempotency-Key`, for one product and for a cart;
+  - Orders, order page, request pricing, subscription return: this branch's order kinds with main's translation
+    keys; the English for those keys says "the business" instead of "the seller", as this branch already did;
+  - feature flags, public flag checks, scheduled jobs (appointment reminders run with main's job leases),
+    publicPaths, Studio sections, Edit Business (delivery, appointments, gifts and main's Delete business);
+  - `locales/en.json` holds both sides' keys; the old Amharic review sheets went into `language/amharic.xlsx` as
+    drafts (main moved translation review to the workbooks);
+  - the public flag checks are now one route with a literal list of paths, which main's API-doc generator
+    requires; `openapi.json` and `API_REFERENCE.md` regenerated.
+
 ## 2026-12-12 — Owner and visitor journeys after the 300-type run
 
 - Checked what the run did not cover: owners receive every request, parcel tracking, the owner's Orders for every
@@ -122,6 +138,9 @@
 
 - Registered the Business & Commerce audit (`note/2026-11-27-business-commerce-audit/`) and the checkout decision (DECISIONS 2026-11-28).
 - Registered the developer platform plan (`docs/product/DEVELOPER_PLATFORM_PLAN.md`) as planned, not built; its open questions await the owner.
+## 2026-12-09 — Owner's standing instructions
+
+- Recorded that this app is the pre-launch reference for the production clone, that free options come first, and that agents bring researched recommendations and keep the owner informed (amended the same day: the ask-first rule stays) (`DECISIONS.md` 2026-12-09, `AGENTS.md`).
 
 ## 2026-11-05 — Registered agent tooling and the international audit
 

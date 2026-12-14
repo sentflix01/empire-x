@@ -62,11 +62,14 @@ async function seed(env = process.env) {
     for (const fixture of fixtures) {
       const hash = await bcrypt.hash(fixture.password, 10);
       const { rows } = await client.query(
-        `INSERT INTO users (email, password_hash, full_name, role, is_verified, is_seed, is_demo, provider)
-         VALUES ($1, $2, $3, $4, TRUE, FALSE, FALSE, 'local')
+        // Test accounts are adults by definition: their age is marked confirmed
+        // (no birth year) so the minimum-age gate (migrate99) lets them in.
+        `INSERT INTO users (email, password_hash, full_name, role, is_verified, is_seed, is_demo, provider, age_confirmed_at)
+         VALUES ($1, $2, $3, $4, TRUE, FALSE, FALSE, 'local', NOW())
          ON CONFLICT (email) DO UPDATE SET password_hash=EXCLUDED.password_hash,
            full_name=EXCLUDED.full_name, role=EXCLUDED.role, is_verified=TRUE,
-           is_seed=FALSE, is_demo=FALSE, provider='local'
+           is_seed=FALSE, is_demo=FALSE, provider='local',
+           age_confirmed_at=COALESCE(users.age_confirmed_at, NOW())
          RETURNING id`,
         [fixture.email, hash, fixture.name, fixture.role],
       );

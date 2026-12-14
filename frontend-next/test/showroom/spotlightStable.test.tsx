@@ -15,6 +15,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
+import '@/lib/i18n';
 
 const get = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api/client', () => ({ apiFetch: vi.fn(), default: { get } }));

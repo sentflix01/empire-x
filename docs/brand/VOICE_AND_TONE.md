@@ -1,5 +1,7 @@
 # Nodbusiness — Voice & Tone Guide
 
+> Last reviewed: 2026-12-05
+
 > **How Nodbusiness communicates with the world.**
 > Voice is who we are. Tone is how we adapt to the situation.
 > Every word written for or about Nodbusiness follows this guide.
@@ -23,28 +25,28 @@ Nodbusiness always sounds:
 
 ### Direct
 We say what we mean in plain language. No corporate speak, no jargon, no filler.
-```
+```text
 ❌ "We leverage cutting-edge synergistic solutions to empower your digital journey"
 ✅ "Build your business website in 10 minutes"
 ```
 
 ### Warm but Not Childish
 We care about the people we serve. But we are not a toy or a game.
-```
+```text
 ❌ "Yay! Your showroom is LIVE! 🎉🎊🥳"
 ✅ "Your showroom is live. Here's the link to share with customers."
 ```
 
 ### Confident but Not Arrogant
 We know what we're doing, but we don't talk down to users.
-```
+```text
 ❌ "Obviously, you'll want to add your products first."
 ✅ "Add your products to get started."
 ```
 
 ### Global but Locally Aware
 We serve the world, but we understand local contexts.
-```
+```text
 ❌ "Pay with your credit card"
 ✅ "Pay with card, mobile money, or bank transfer"
 ```
@@ -68,7 +70,7 @@ We serve the world, but we understand local contexts.
 ## 3. Writing Rules
 
 ### Use Active Voice
-```
+```text
 ❌ "Your order has been placed by you"
 ✅ "You placed an order"
 
@@ -77,13 +79,13 @@ We serve the world, but we understand local contexts.
 ```
 
 ### Use Present Tense
-```
+```text
 ❌ "Your showroom will be published"
 ✅ "Your showroom is now live"
 ```
 
 ### Be Specific
-```
+```text
 ❌ "There was a problem"
 ✅ "Couldn't save your changes — check your internet connection"
 
@@ -92,7 +94,7 @@ We serve the world, but we understand local contexts.
 ```
 
 ### Write for Everyone
-```
+```text
 ❌ "Please ensure you have configured your SMTP relay correctly"
 ✅ "Check your email settings"
 
@@ -101,7 +103,7 @@ We serve the world, but we understand local contexts.
 ```
 
 ### Numbers and Currency
-```
+```text
 ✅ 4,200 users (not 4200)
 ✅ $29/month (not $29 per month or USD 29)
 ✅ ETB 1,500 (not 1500 ETB)
@@ -113,7 +115,7 @@ We serve the world, but we understand local contexts.
 ## 4. UI Copy Standards
 
 ### Buttons
-```
+```text
 ✅ Verb + noun: "Save Changes", "List Product", "Send Message"
 ✅ Specific: "Publish Showroom" not "Submit"
 ✅ Short: Max 3 words
@@ -122,7 +124,7 @@ We serve the world, but we understand local contexts.
 ```
 
 ### Error Messages
-```
+```text
 Structure: [What happened] + [Why it might have happened] + [What to do]
 Example: "Couldn't save your profile. Check your internet and try again."
 
@@ -133,7 +135,7 @@ Never say:
 ```
 
 ### Empty States
-```
+```yaml
 Structure: [What's empty] + [Why it's valuable] + [How to fill it]
 Example:
   Title: "No products yet"
@@ -142,7 +144,7 @@ Example:
 ```
 
 ### Success Messages
-```
+```text
 Short. Specific. Reassuring.
 ✅ "Message sent"
 ✅ "Showroom published — here's your link"
@@ -151,7 +153,7 @@ Short. Specific. Reassuring.
 ```
 
 ### Loading States
-```
+```text
 ✅ "Loading your feed..."
 ✅ "Saving..."
 ✅ "Processing payment..."
@@ -162,7 +164,7 @@ Short. Specific. Reassuring.
 
 ## 5. Inclusive Language
 
-```
+```text
 ✅ Use "they/them" when gender is unknown: "When a seller lists a product, they..."
 ✅ Use "business owner" not "businessman"
 ✅ Use "everyone" not "guys"
@@ -179,9 +181,9 @@ Short. Specific. Reassuring.
 ## 6. Nodbusiness in Third Person
 
 When writing about Nodbusiness (press releases, legal, external docs):
-```
+```text
 ✅ "Nodbusiness is a global platform for businesses and communities."
-✅ "Nodbusiness Technologies PLC" (full legal name in formal contexts)
+✅ The legal name exactly as in `frontend-next/lib/legalIdentity.ts` (`LEGAL_NAME`, currently "Nodbusiness"; registration pending). Do not write "PLC", "Inc." or "Technologies" until the company is registered under that name
 ❌ "The Nodbusiness platform" (drop "the" — it's a proper noun)
 ❌ "Our Nodbusiness" (redundant)
 ```

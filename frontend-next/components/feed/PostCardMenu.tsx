@@ -1,6 +1,7 @@
 'use client'
 import React, { useState, useRef, useEffect } from "react";
 import { MoreHorizontal, User, Store, Pencil, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface PostCardMenuProps {
   currentView: string;
@@ -16,6 +17,7 @@ interface PostCardMenuProps {
  * admins), then the personal / business view switch for everyone.
  */
 export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }: PostCardMenuProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // The card clips overflow, so the menu is positioned against the viewport.
   const [position, setPosition] = useState<React.CSSProperties>({});
@@ -56,7 +58,7 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
   // Without Edit/Delete this menu only switches the card between the author's
   // personal and business view, so it must not be announced as "Post options"
   // (the post's real actions live in the "More options for this post" menu).
-  const menuLabel = hasOwnerActions ? "Post options" : "Switch personal or business view";
+  const menuLabel = hasOwnerActions ? t('postCardMenu.options') : t('postCardMenu.switchView');
 
   return (
     <div className="relative" ref={ref}>
@@ -78,13 +80,13 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
           {onEdit && (
             <button role="menuitem" onClick={() => run(onEdit)} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-foreground hover:bg-secondary transition-colors">
               <Pencil className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
-              Edit post
+              {t('postMenu.edit')}
             </button>
           )}
           {onDelete && (
             <button role="menuitem" onClick={() => run(onDelete)} className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors">
               <Trash2 className="w-4 h-4" aria-hidden="true" />
-              Delete post
+              {t('postMenu.delete')}
             </button>
           )}
           {hasOwnerActions && <div className="border-t border-border/50" role="separator" />}
@@ -100,8 +102,8 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
               <User className="w-3.5 h-3.5 text-primary" />
             </div>
             <div className="text-left">
-              <p>Personal Profile</p>
-              {currentView === "personal" && <span className="text-[10px] text-primary">Active</span>}
+              <p>{t('postCardMenu.personal')}</p>
+              {currentView === "personal" && <span className="text-[10px] text-primary">{t('common.active')}</span>}
             </div>
           </button>
           <div className="border-t border-border/30" />
@@ -117,8 +119,8 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
               <Store className="w-3.5 h-3.5 text-primary" />
             </div>
             <div className="text-left">
-              <p>Business Profile</p>
-              {currentView === "business" && <span className="text-[10px] text-primary">Active</span>}
+              <p>{t('postCardMenu.business')}</p>
+              {currentView === "business" && <span className="text-[10px] text-primary">{t('common.active')}</span>}
             </div>
           </button>
         </div>

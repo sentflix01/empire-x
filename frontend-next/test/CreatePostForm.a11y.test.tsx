@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 
 vi.mock('@/lib/api/entities', () => ({ entities: { Post: { create: vi.fn() } } }));
 vi.mock('@/lib/uploadFile', () => ({ uploadFile: vi.fn() }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 // eslint-disable-next-line @next/next/no-img-element -- test stand-in for next/image
 vi.mock('next/image', () => ({ default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} /> }));
 

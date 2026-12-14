@@ -1,5 +1,13 @@
 # Nodbusiness — Go-To-Market Strategy
 
+> **Model update (2026-10-16, `docs/decisions/platform-model-decisions.md`):** paid
+> plans are live at fixed prices (Normal ETB 100 / Premium ETB 500 / Pro ETB 1,000
+> per month; USD $1/$5/$10 outside Ethiopia; Enterprise custom — source
+> `backend/lib/subscriptionPlans.ts`). There is no free business tier, no wallet,
+> 0% commission, and Nodbusiness holds no customer funds. The template marketplace
+> and featured placement below are **concepts, not built**. This is the canonical
+> GTM file; `GO_TO_MARKET_STRATEGY.md` is superseded.
+
 > **The Three-Phase Platform Launch**
 >
 > Nodbusiness is not launched all at once. It is grown in three deliberate phases,
@@ -69,13 +77,12 @@ platform becomes for every user.
 - Tasks & gigs board
 - Jobs, events, courses
 - Nearby map (find local businesses)
-- Wallet (send/receive money)
 - AI assistant
 
 **Beta business users (free, invite-only):**
 - Full showroom builder (all templates)
 - Products marketplace listing
-- Orders + payment processing (Stripe + local gateways)
+- Direct orders (buyer pays the seller; receipt upload and seller confirmation)
 - Seller analytics
 - "Beta Pioneer" badge on profile (permanent, exclusive)
 - **Early Adopter Benefit:** First access to Phase 2 developer tools
@@ -93,7 +100,7 @@ This scarcity creates desire. People want what they cannot freely have.
 
 ### Phase 1 Growth Mechanics
 
-```
+```text
 1. Referral Program
    Every user gets a referral code.
    Refer 3 users → unlock early access to new features.
@@ -139,65 +146,36 @@ developers and became far more valuable, Nodbusiness opens the showroom system t
 developers who can build and sell templates — and to paying businesses that want
 professional, unique showrooms.
 
-**Three revenue streams activate in Phase 2:**
-1. Business subscriptions (paid showroom access)
-2. Template marketplace (developer-built templates, revenue shared)
-3. Featured placement (businesses pay for visibility)
+**Revenue in Phase 2:**
+1. Business subscriptions (live today)
+2. Template marketplace (concept; any revenue share would need a payout model, since the platform holds no funds)
+3. Featured placement (concept)
 
 ### 2A — Paid Showroom Access
 
-**Pricing Philosophy:** Demand-driven + AI-calculated
+**Pricing:** fixed plan prices from `backend/lib/subscriptionPlans.ts`
+(the earlier AI-adjusted ~$19/$49/$99 design was not built and is retired).
 
-The price of a showroom plan is not fixed. It responds to:
-- How many businesses in that category are competing (more competition = templates more valuable)
-- Template quality score (ratings, installs, retention)
-- User demand signals (how often a template is viewed vs. installed)
+```text
+No free business tier: an unsubscribed draft showroom is deleted after 3 days.
 
-```
-Free Tier (Phase 1 users keep this forever)
-└── 1 showroom, basic templates only, Nodbusiness branding visible
-└── Max 5 products listed
-└── Standard support
-
-Starter Plan (~$19/month, AI-adjusted)
-└── 1 showroom, all standard templates
-└── Unlimited products
-└── Remove Nodbusiness branding
-└── Basic analytics
-
-Pro Plan (~$49/month, AI-adjusted)
-└── 3 showrooms
-└── All templates including premium developer templates
-└── Full analytics dashboard
-└── Priority support
-└── Custom domain mapping (future)
-
-Business Plan (~$99/month, AI-adjusted)
-└── Unlimited showrooms
-└── API access (connect external inventory/data)
-└── White-label (remove all Nodbusiness branding)
-└── Dedicated account manager
+Normal  — ETB 100/month (USD $1)    Entry plan
+Premium — ETB 500/month (USD $5)    + webhooks, API keys, analytics, bulk import
+Pro     — ETB 1,000/month (USD $10) + live location tracking
+Enterprise — custom
 ```
 
-**AI Price Calculation Model:**
-```
-base_price = category_base_rate                     // Restaurant: $19, Tech: $29
-demand_multiplier = (template_views / avg_views)    // Popular = more expensive
-quality_multiplier = (avg_rating / 5.0)             // Well-rated = more valuable
-competition_factor = (users_in_category / 100)      // More competition = higher value
-final_price = base_price × demand_multiplier × quality_multiplier × competition_factor
-```
+Billing runs through Chapa (ETB) or Stripe (USD). Buyers pay sellers
+directly for orders; Nodbusiness takes 0% commission.
 
-This is transparent to users — they see "High Demand" / "Popular" labels on templates.
-
-### 2B — Developer Template Marketplace (Telegram Market Style)
+### 2B — Developer Template Marketplace (concept — not built)
 
 Any developer can build a showroom template and publish it to the marketplace.
 This is exactly how Telegram Mini Apps and the Shopify App Store work.
 
 **How it works:**
 
-```
+```text
 Developer creates a template
     ↓
 Submits for review (quality check: mobile, accessibility, brand)
@@ -254,7 +232,7 @@ Developer earns every month a business stays on their template
 - Follows Nodbusiness design system
 - At least 3 category-specific section types
 
-### 2C — Featured Placement
+### 2C — Featured Placement (concept — not built)
 
 Businesses can pay to appear:
 - Top of showroom discovery page in their category
@@ -263,7 +241,7 @@ Businesses can pay to appear:
 
 This is low-friction revenue — businesses already on the platform, spending extra for visibility.
 
-```
+```text
 Category Featured (monthly): $29/month
 City-wide Featured (monthly): $99/month
 Feed Promoted Post (per post): $9–$49 (AI-priced by estimated reach)
@@ -346,22 +324,18 @@ who built great templates in Phase 2 now have a massive new distribution channel
 
 ## Revenue Model Summary
 
-```
+```text
 Phase 1 Revenue: $0 (investment phase)
     Free forever for early users — build the network
 
-Phase 2 Revenue: Subscriptions + Marketplace + Featured placement
-    Starter: $19/mo  × 200 businesses = $3,800 MRR
-    Pro:     $49/mo  × 150 businesses = $7,350 MRR
-    Business: $99/mo ×  50 businesses = $4,950 MRR
-    Marketplace commission (30%):      = $4,000 MRR
-    Featured placement:               = $5,000 MRR
-    ─────────────────────────────────────────────
-    Target Phase 2 MRR: $25,000+
+Phase 2 Revenue: Subscriptions (the only live stream)
+    Normal / Premium / Pro at ETB 100 / 500 / 1,000 per month
+    Target MRR: pending the owner's financial-model rebuild
+    (the earlier $25,000 MRR target assumed retired $19/$49/$99 prices
+    plus marketplace and featured-placement revenue)
 
-Phase 3 Revenue: Scale all Phase 2 streams × 10
-    Target Phase 3 MRR: $250,000+
-    Target Phase 3 ARR: $3,000,000+
+Phase 3 Revenue: Scale subscriptions across markets
+    Targets: pending the owner's financial-model rebuild
 ```
 
 ---
@@ -370,7 +344,7 @@ Phase 3 Revenue: Scale all Phase 2 streams × 10
 
 What makes Nodbusiness's position defensible long-term:
 
-```
+```text
 1. Network Effect
    More businesses → more users → more value → more businesses
    Each phase multiplies this effect.
@@ -420,17 +394,16 @@ Do NOT move to the next phase until these are met:
 
 ## Affiliate & Referral Engine (All Phases)
 
-```
+```text
 User refers a new user:
   → Both get 20 points ($0.20 value)
 
 User refers a paying business (Phase 2+):
   → Referrer earns 10% of first 3 months of subscription
-  → Example: refer a Pro plan ($49/mo) = $14.70 earned
+  → Example: refer a Pro plan (ETB 1,000/mo) = ETB 300 earned (not built; would need a payout model)
 
 Developer refers a business to their template:
-  → Developer earns their standard 70% revenue share
-  → Plus 5% referral bonus on top for 6 months
+  → (concept — depends on the template marketplace, not built)
 
 Partner program (influencers with >10K followers):
   → Custom referral link
@@ -457,4 +430,4 @@ See `docs/strategy/IMPLEMENTATION_ORDER.md` for the technical execution sequence
 *Strategy is only as good as its execution. The phases above are milestones, not deadlines.
 Move to the next phase only when the gate conditions are met — not by calendar date.*
 
-*Last updated: August 2026*
+*Last updated: 2026-12-05*

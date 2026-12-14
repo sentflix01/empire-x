@@ -113,10 +113,44 @@ export async function applySavedLanguage(): Promise<void> {
   await i18n.changeLanguage(lng);
 }
 
+/** Languages the app is translated into today; any other choice is shown in English. */
+export const TRANSLATED_LANGUAGES = ['en', 'am'] as const;
+
+/** Where the language picker keeps the chosen language and its country (lib/languages/preference.ts). */
+export const LANGUAGE_PREF_KEY = 'nb_language_pref';
+/** Fired on window when the chosen language changes, so the top-bar button updates. */
+export const LANGUAGE_PREF_EVENT = 'nb:language-pref';
+
+/**
+ * Records the chosen language (any of the picker's languages) and shows the
+ * app in it when it is translated, else in English, so <html lang> always
+ * names the language actually on screen.
+ */
+export interface ChosenLanguageDisplay { short: string; native: string }
+
+/** Display for the two translated languages, so the flip needs no language data. */
+export const TRANSLATED_DISPLAY: Record<string, ChosenLanguageDisplay> = {
+  en: { short: 'EN', native: 'English' },
+  am: { short: 'አማ', native: 'አማርኛ' },
+};
+
+export async function setChosenLanguage(lang: string, country: string | null, display?: ChosenLanguageDisplay): Promise<void> {
+  const shown = (TRANSLATED_LANGUAGES as readonly string[]).includes(lang) ? lang : 'en';
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem('empire_lang', shown);
+      localStorage.setItem(LANGUAGE_PREF_KEY, JSON.stringify({ lang, country, ...(display ?? TRANSLATED_DISPLAY[lang] ?? {}) }));
+    } catch { /* storage blocked: the choice lasts for this page only */ }
+    window.dispatchEvent(new Event(LANGUAGE_PREF_EVENT));
+  }
+  if (shown !== (i18n.language || 'en').split('-')[0]) {
+    await ensureLanguage(shown);
+    await i18n.changeLanguage(shown);
+  }
+}
+
+/** The quick English ⇄ አማርኛ flip (landing page, Settings, the picker's top row). */
 export const toggleLanguage = () => {
   const next = i18n.language === 'en' ? 'am' : 'en';
-  i18n.changeLanguage(next);
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('empire_lang', next);
-  }
+  void setChosenLanguage(next, next === 'am' ? 'ET' : null);
 };

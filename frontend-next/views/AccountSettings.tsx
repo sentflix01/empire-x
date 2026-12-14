@@ -9,6 +9,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Lock, Eye, EyeOff, Edit2, Camera, ChevronRight, Bell } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { entities, type UserProfile } from '@/lib/api/entities';
@@ -20,6 +21,7 @@ import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import TwoFactorSettings from '@/components/settings/TwoFactorSettings';
 
 function ChangePasswordForm() {
+  const { t } = useTranslation();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -30,15 +32,15 @@ function ChangePasswordForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (next.length < 8) { toast.error('New password must be at least 8 characters'); return; }
-    if (next !== confirm) { toast.error('Passwords do not match'); return; }
+    if (next.length < 8) { toast.error(t('account.pwTooShort')); return; }
+    if (next !== confirm) { toast.error(t('account.pwMismatch')); return; }
     setSaving(true);
     try {
       await client.put('/api/auth/change-password', { current_password: current, new_password: next });
-      toast.success('Password changed ✓');
+      toast.success(t('account.pwChanged'));
       setCurrent(''); setNext(''); setConfirm(''); setExpanded(false);
     } catch (err: any) {
-      toast.error(apiErrorMessage(err, 'Failed to change password'));
+      toast.error(apiErrorMessage(err, t('account.pwFailed')));
     }
     setSaving(false);
   }
@@ -46,6 +48,8 @@ function ChangePasswordForm() {
   return (
     <div className="bg-card rounded-2xl border border-border/50 overflow-hidden">
       <button
+        type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded(v => !v)}
         className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/40 transition-colors"
       >
@@ -53,44 +57,44 @@ function ChangePasswordForm() {
           <Lock className="w-4 h-4 text-primary" />
         </div>
         <div className="flex-1 text-left">
-          <p className="text-sm font-semibold">Change Password</p>
-          <p className="text-xs text-muted-foreground">Update your account password</p>
+          <p className="text-sm font-semibold">{t('account.changePassword')}</p>
+          <p className="text-xs text-muted-foreground">{t('account.changePasswordHint')}</p>
         </div>
         <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${expanded ? 'rotate-90' : ''}`} />
       </button>
       {expanded && (
         <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-3 border-t border-border/40">
           <div className="pt-3">
-            <label className="text-xs font-medium text-muted-foreground">Current password</label>
+            <label htmlFor="pw-current" className="text-xs font-medium text-muted-foreground">{t('account.currentPassword')}</label>
             <div className="relative mt-1">
-              <input type={showCurrent ? 'text' : 'password'} value={current} onChange={e => setCurrent(e.target.value)}
-                placeholder="Enter current password"
+              <input id="pw-current" autoComplete="current-password" type={showCurrent ? 'text' : 'password'} value={current} onChange={e => setCurrent(e.target.value)}
+                placeholder={t('account.currentPasswordPlaceholder')}
                 className="w-full h-11 px-3 pr-10 text-sm bg-secondary/50 border border-border/50 rounded-xl outline-none focus:ring-1 focus:ring-primary/30" />
-              <button type="button" onClick={() => setShowCurrent(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+              <button type="button" onClick={() => setShowCurrent(v => !v)} aria-label={showCurrent ? t('account.hidePassword') : t('account.showPassword')} aria-pressed={showCurrent} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                 {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">New password</label>
+            <label htmlFor="pw-new" className="text-xs font-medium text-muted-foreground">{t('account.newPassword')}</label>
             <div className="relative mt-1">
-              <input type={showNext ? 'text' : 'password'} value={next} onChange={e => setNext(e.target.value)}
-                placeholder="At least 8 characters"
+              <input id="pw-new" autoComplete="new-password" type={showNext ? 'text' : 'password'} value={next} onChange={e => setNext(e.target.value)}
+                placeholder={t('account.newPasswordPlaceholder')}
                 className="w-full h-11 px-3 pr-10 text-sm bg-secondary/50 border border-border/50 rounded-xl outline-none focus:ring-1 focus:ring-primary/30" />
-              <button type="button" onClick={() => setShowNext(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+              <button type="button" onClick={() => setShowNext(v => !v)} aria-label={showNext ? t('account.hidePassword') : t('account.showPassword')} aria-pressed={showNext} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                 {showNext ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
           <div>
-            <label className="text-xs font-medium text-muted-foreground">Confirm new password</label>
-            <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)}
-              placeholder="Repeat new password"
+            <label htmlFor="pw-confirm" className="text-xs font-medium text-muted-foreground">{t('account.confirmPassword')}</label>
+            <input id="pw-confirm" autoComplete="new-password" type="password" value={confirm} onChange={e => setConfirm(e.target.value)}
+              placeholder={t('account.confirmPasswordPlaceholder')}
               className="w-full h-11 px-3 text-sm bg-secondary/50 border border-border/50 rounded-xl outline-none focus:ring-1 focus:ring-primary/30 mt-1" />
           </div>
           <button type="submit" disabled={saving || !current || !next || !confirm}
             className="w-full h-11 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
-            {saving ? 'Saving...' : 'Change Password'}
+            {saving ? t('product.saving') : t('account.changePassword')}
           </button>
         </form>
       )}
@@ -99,12 +103,13 @@ function ChangePasswordForm() {
 }
 
 function AccountSettingsView() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [pushPerm, setPushPerm] = useState(() => getPushPermission());
   const [pushLoading, setPushLoading] = useState(false);
 
-  const displayName = typeof user?.full_name === 'string' ? user.full_name : 'User';
+  const displayName = typeof user?.full_name === 'string' ? user.full_name : t('account.userFallback');
   const userEmail   = typeof user?.email    === 'string' ? user.email    : '';
   const initial     = displayName.charAt(0).toUpperCase() || 'E';
   const avatarUrl   = (profile?.avatar_url as string) || '';
@@ -120,12 +125,12 @@ function AccountSettingsView() {
     setPushLoading(true);
     if (pushPerm === 'granted') {
       const ok = await unsubscribeFromPush();
-      if (ok) { setPushPerm('default'); toast.success('Push notifications disabled'); }
-      else toast.error('Failed to disable');
+      if (ok) { setPushPerm('default'); toast.success(t('account.pushDisabled')); }
+      else toast.error(t('account.pushDisableFailed'));
     } else {
       const ok = await subscribeToPush();
-      if (ok) { setPushPerm('granted'); toast.success('Push notifications enabled 🔔'); }
-      else { setPushPerm(getPushPermission()); toast.error('Permission denied — check browser settings'); }
+      if (ok) { setPushPerm('granted'); toast.success(t('account.pushEnabled')); }
+      else { setPushPerm(getPushPermission()); toast.error(t('account.pushDenied')); }
     }
     setPushLoading(false);
   };
@@ -146,7 +151,7 @@ function AccountSettingsView() {
                   ? <SafeImage fill={false} width={800} height={600} loading="lazy" src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
                   : initial}
               </div>
-              <Link href="/profile/edit" aria-label="Change profile photo"
+              <Link href="/profile/edit" aria-label={t('account.changePhoto')}
                 className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary hover:bg-primary-hover flex items-center justify-center shadow transition-colors">
                 <Camera className="w-3 h-3 text-white" aria-hidden="true" />
               </Link>
@@ -154,7 +159,7 @@ function AccountSettingsView() {
             <Link href="/profile/edit"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/60 bg-secondary/40 hover:bg-secondary text-xs font-semibold transition-colors">
               <Edit2 className="w-3 h-3" />
-              Edit Profile
+              {t('account.editProfile')}
             </Link>
           </div>
           <h2 className="text-lg font-bold">{displayName}</h2>
@@ -164,19 +169,19 @@ function AccountSettingsView() {
 
       {/* ── Account info (read-only) ── */}
       <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">Account Info</p>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">{t('account.info')}</p>
         <div className="bg-card rounded-2xl border border-border/50 divide-y divide-border/40">
           <div className="px-4 py-3.5">
-            <p className="text-[11px] font-medium text-muted-foreground mb-0.5">Email</p>
+            <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('checkout.email')}</p>
             <p className="text-sm font-semibold">{userEmail || '—'}</p>
           </div>
           <div className="px-4 py-3.5">
-            <p className="text-[11px] font-medium text-muted-foreground mb-0.5">Display name</p>
+            <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('account.displayName')}</p>
             <p className="text-sm font-semibold">{profile?.display_name || displayName || '—'}</p>
           </div>
           {profile?.location && (
             <div className="px-4 py-3.5">
-              <p className="text-[11px] font-medium text-muted-foreground mb-0.5">Location</p>
+              <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('account.location')}</p>
               <p className="text-sm font-semibold">{profile.location}</p>
             </div>
           )}
@@ -185,7 +190,7 @@ function AccountSettingsView() {
 
       {/* ── Security ── */}
       <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">Security</p>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">{t('account.security')}</p>
         <ChangePasswordForm />
         <TwoFactorSettings />
       </div>
@@ -193,17 +198,17 @@ function AccountSettingsView() {
       {/* ── Notifications ── */}
       {getPushPermission() !== 'unsupported' && (
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">Notifications</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">{t('account.notifications')}</p>
           <div className="bg-card rounded-2xl border border-border/50 px-4 py-3.5 flex items-center gap-3">
             <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${pushPerm === 'granted' ? 'bg-primary-subtle' : 'bg-secondary/50'}`}>
               {pushPerm === 'granted' ? <Bell className="w-4 h-4 text-primary" /> : <BellOff className="w-4 h-4 text-muted-foreground" />}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold">Push Notifications</p>
+              <p className="text-sm font-semibold">{t('account.push')}</p>
               <p className="text-xs text-muted-foreground">
-                {pushPerm === 'granted' ? "On — notified even when app is closed"
-                  : pushPerm === 'denied' ? 'Blocked in browser settings'
-                  : 'Get notified about likes, messages and orders'}
+                {pushPerm === 'granted' ? t('account.pushOn')
+                  : pushPerm === 'denied' ? t('account.pushBlockedHint')
+                  : t('account.pushOff')}
               </p>
             </div>
             {pushPerm !== 'denied' && (
@@ -211,11 +216,11 @@ function AccountSettingsView() {
                 checked={pushPerm === 'granted'}
                 onCheckedChange={() => { void handlePushToggle(); }}
                 disabled={pushLoading}
-                aria-label="Toggle push"
+                aria-label={t('account.push')}
                 className="shrink-0 duration-200 data-[state=checked]:bg-primary data-[state=unchecked]:bg-secondary"
               />
             )}
-            {pushPerm === 'denied' && <span className="text-[10px] text-muted-foreground shrink-0">Blocked</span>}
+            {pushPerm === 'denied' && <span className="text-[10px] text-muted-foreground shrink-0">{t('account.blocked')}</span>}
           </div>
         </div>
       )}

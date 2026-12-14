@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Target:** Type II Audit by Month 18 (Series A)
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -31,7 +31,7 @@
 |--------|--------|
 | **Standard** | AICPA SOC 2 (Trust Services Criteria) |
 | **Type** | Type II (operating effectiveness over period) |
-| **Scope** | Nodbusiness Platform (API, Frontend, Wallet, Marketplace, DevOps) |
+| **Scope** | Nodbusiness Platform (API, Frontend, Marketplace and direct orders, plan billing, DevOps). The wallet is out of scope: top-up, debit and refund are retired (410) since 2026-10-16 |
 | **Trust Criteria** | Security (CC6.1-CC6.8), Availability (A1.1-A1.3), Confidentiality (C1.1-C1.2), Processing Integrity (PI1.1-PI1.3) |
 | **Audit Period** | 6 months minimum (target: 9 months) |
 | **Auditor** | Big 4 or Top 10 (target: PwC, Deloitte, EY, KPMG) |
@@ -41,56 +41,51 @@
 
 ## 2. Trust Services Criteria Mapping
 
-| Criterion | Description | Current Status | Target Date | Owner |
+> **Statuses reset to evidence on 2026-12-05.** ✅ is used only where the
+> evidence named in the row exists in this repository. Earlier versions marked
+> a status page, Grafana, PagerDuty, SSO, field-level encryption, VPC/WAF,
+> SAST/DAST, a pen test, staging/canary deploys, Trivy and Loki as done; none
+> of them exists. Overall status lives in
+> [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md).
+
+| Criterion | Description | Current Status (evidence) | Target Date | Owner |
 |-----------|-------------|----------------|-------------|-------|
-| **CC1.1** | Control Environment - Integrity & Ethics | ✅ Code of Conduct, policies | Done | Legal |
-| **CC1.2** | Board Independence & Oversight | 🟡 Advisory board formed | Month 6 | Founder |
-| **CC2.1** | Communication - Internal | ✅ Slack, Notion, All Hands | Done | Ops |
-| **CC2.2** | Communication - External | ✅ Status page, docs, support | Done | Ops |
-| **CC3.1** | Risk Assessment - Process | 🟡 Annual risk assessment | Month 3 | SRE/Security |
-| **CC3.2** | Risk Assessment - Fraud | ✅ Fraud risk model | Done | T&S |
-| **CC4.1** | Monitoring - Ongoing | ✅ Grafana, PagerDuty, logs | Done | SRE |
-| **CC4.2** | Monitoring - Reporting | 🟡 Monthly security report | Month 3 | Security |
-| **CC5.1** | Control Activities - Selection | 🟡 Documented control matrix | Month 3 | Security |
-| **CC5.2** | Control Activities - IT General | 🟡 Documented | Month 3 | SRE |
-| **CC6.1** | Logical Access - Provisioning | ✅ IAM, MFA, RBAC | Done | Engineering |
-| **CC6.2** | Logical Access - Authentication | ✅ MFA, SSO, JWT | Done | Engineering |
-| **CC6.3** | Logical Access - Authorization | ✅ RBAC, feature flags | Done | Engineering |
-| **CC6.4** | Logical Access - Removal | 🟡 Automated offboarding | Month 2 | HR/Engineering |
-| **CC6.5** | Logical Access - Privileged | 🟡 PAM, just-in-time | Month 4 | SRE |
-| **CC6.6** | Logical Access - Network | ✅ VPC, SG, WAF, mTLS (Phase 3) | Done | SRE |
-| **CC6.7** | Logical Access - Data | ✅ Encryption, field-level | Done | Engineering |
-| **CC6.8** | Logical Access - Monitoring | ✅ Audit logs, alerts | Done | SRE |
-| **CC7.1** | System Operations - Vulnerability | ✅ SAST/DAST/SCA, pen test | Done | Security |
-| **CC7.2** | System Operations - Malware | 🟡 EDR (Phase 2) | Month 8 | Security |
-| **CC7.3** | System Operations - Patch Mgmt | ✅ Automated, Dependabot | Done | Engineering |
-| **CC7.4** | System Operations - Incident | ✅ Runbooks, PagerDuty | Done | SRE |
-| **CC7.5** | System Operations - Change | ✅ CI/CD, feature flags, rollback | Done | Engineering |
-| **CC8.1** | Change Management - Authorization | ✅ PR review, feature flags | Done | Engineering |
-| **CC8.2** | Change Management - Testing | ✅ CI, staging, canary | Done | Engineering |
-| **CC8.3** | Change Management - Deployment | ✅ CI/CD, health checks, rollback | Done | Engineering |
-| **CC9.1** | Risk Mitigation - Business | 🟡 BCP/DRP documented | Month 4 | SRE/Ops |
-| **CC9.2** | Risk Mitigation - Vendor | 🟡 Vendor risk assessments | Month 6 | Security |
+| **CC1.1** | Control Environment - Integrity & Ethics | 🟡 Community and content policies exist (`docs/trust-safety/`); no staff code of conduct | Month 3 | Legal |
+| **CC1.2** | Board Independence & Oversight | ⬜ Not evidenced | Month 6 | Founder |
+| **CC2.1** | Communication - Internal | ⬜ Not evidenced | Month 3 | Ops |
+| **CC2.2** | Communication - External | 🟡 Public docs and support email; **no status page** | Month 3 | Ops |
+| **CC3.1** | Risk Assessment - Process | 🟡 Threat model (`docs/architecture/THREAT_MODEL.md`); no annual risk assessment | Month 3 | Security |
+| **CC3.2** | Risk Assessment - Fraud | 🟡 Fraud prevention policy (`docs/trust-safety/FRAUD_PREVENTION.md`); no fraud model in code | Month 6 | T&S |
+| **CC4.1** | Monitoring - Ongoing | 🟡 Sentry, UptimeRobot, application logs (`docs/operations/MONITORING.md`); **no Grafana or PagerDuty** | Month 3 | SRE |
+| **CC4.2** | Monitoring - Reporting | ⬜ Not evidenced | Month 3 | Security |
+| **CC5.1** | Control Activities - Selection | ⬜ No control matrix | Month 3 | Security |
+| **CC5.2** | Control Activities - IT General | 🟡 Engineering standards (`docs/ENGINEERING_STANDARDS.md`) | Month 3 | SRE |
+| **CC6.1** | Logical Access - Provisioning | 🟡 Roles (user/admin) and admin MFA in code; no provisioning procedure | Month 2 | Engineering |
+| **CC6.2** | Logical Access - Authentication | ✅ JWT with HttpOnly refresh cookie, TOTP MFA (`backend/routes/mfa.ts`); **no SSO** | Done | Engineering |
+| **CC6.3** | Logical Access - Authorization | ✅ Role checks and ownership checks (`backend/middleware/auth.ts`, route checks) | Done | Engineering |
+| **CC6.4** | Logical Access - Removal | ⬜ No offboarding procedure | Month 2 | Engineering |
+| **CC6.5** | Logical Access - Privileged | ⬜ No PAM / just-in-time access | Month 4 | SRE |
+| **CC6.6** | Logical Access - Network | 🟡 Provider-managed isolation (Render, Vercel, Supabase); **no VPC, security groups or WAF** | Month 6 | SRE |
+| **CC6.7** | Logical Access - Data | 🟡 Provider disk encryption; field encryption only for API credentials and MFA secrets | Month 6 | Engineering |
+| **CC6.8** | Logical Access - Monitoring | 🟡 `audit_logs` table (`backend/lib/auditLogger.ts`); no alerting on it | Month 3 | SRE |
+| **CC7.1** | System Operations - Vulnerability | 🟡 Dependabot and `npm audit` in CI; **no SAST/DAST, no pen test** | Month 6 | Security |
+| **CC7.2** | System Operations - Malware | ⬜ No upload malware scanning | Month 8 | Security |
+| **CC7.3** | System Operations - Patch Mgmt | ✅ Dependabot (`.github/dependabot.yml`) | Done | Engineering |
+| **CC7.4** | System Operations - Incident | 🟡 Runbooks (`docs/operations/RUNBOOKS.md`, `ON_CALL.md`); no paging, no drills | Month 3 | SRE |
+| **CC7.5** | System Operations - Change | ✅ CI gates, feature flags, provider rollback (`.github/workflows/ci.yml`, `deploy.yml`) | Done | Engineering |
+| **CC8.1** | Change Management - Authorization | 🟡 Pull requests; review not enforced for a single maintainer | Month 3 | Engineering |
+| **CC8.2** | Change Management - Testing | 🟡 CI unit, DB and e2e tests; **no staging environment, no canary** | Month 6 | Engineering |
+| **CC8.3** | Change Management - Deployment | ✅ CI-gated deploy with migrations and health checks (`deploy.yml`) | Done | Engineering |
+| **CC9.1** | Risk Mitigation - Business | 🟡 Disaster recovery plan (`docs/infrastructure/DISASTER_RECOVERY.md`), not tested | Month 4 | Ops |
+| **CC9.2** | Risk Mitigation - Vendor | ⬜ No vendor risk assessments | Month 6 | Security |
 
 ---
 
 ## 3. Control Implementation Status
 
-| Control Area | Controls Defined | Implemented | Tested | Evidence Ready |
-|--------------|------------------|-------------|--------|----------------|
-| **Access Control** | 12 | 10 | 8 | 6 |
-| **Encryption** | 8 | 8 | 7 | 7 |
-| **Logging & Monitoring** | 10 | 10 | 9 | 8 |
-| **Vulnerability Mgmt** | 6 | 5 | 4 | 4 |
-| **Incident Response** | 8 | 7 | 6 | 5 |
-| **Change Management** | 6 | 6 | 5 | 5 |
-| **Data Protection** | 10 | 9 | 8 | 7 |
-| **Vendor Management** | 6 | 3 | 2 | 2 |
-| **HR Security** | 8 | 6 | 4 | 3 |
-| **Physical Security** | 4 | 2 | 2 | 2 |
-| **Total** | **84** | **70** | **59** | **48** |
-
-**Target:** 100% defined, 100% implemented, 90%+ tested, 90%+ evidence ready by Month 12
+Not counted. The earlier counts (84 defined / 70 implemented / 48 evidence
+ready) could not be traced to any control list or evidence and were removed.
+Build a control register first, then count from it.
 
 ---
 
@@ -150,12 +145,12 @@
 | Evidence Type | Collection Method | Frequency | Storage |
 |---------------|-------------------|-----------|---------|
 | **Access Reviews** | Automated (IAM API) | Quarterly | Audit bucket |
-| **Vulnerability Scans** | Automated (Trivy, Dependabot) | Weekly | Artifact registry |
+| **Vulnerability Scans** | Automated (Dependabot, `npm audit` in CI) | Per change | GitHub |
 | **Pen Test Reports** | Manual (auditor) | Annual | Secure drive |
-| **Incident Reports** | Automated (PagerDuty) | Per incident | Notion/Confluence |
+| **Incident Reports** | Manual (post-incident template in `ON_CALL.md`) | Per incident | Repository |
 | **Change Logs** | CI/CD (GitHub Actions) | Per deploy | GitHub |
 | **Backup Verification** | Automated (scripts) | Weekly | R2 + logs |
-| **Access Logs** | Centralized (Loki) | Continuous | Loki |
+| **Access Logs** | Render logs (no central log store yet) | Continuous | Render |
 | **Audit Logs** | Application (immutable) | Continuous | DB + R2 |
 | **Vendor Assessments** | Manual (Questionnaire) | Annual | Secure drive |
 | **Training Records** | HRIS (BambooHR/Deel) | Per session | HRIS |
@@ -176,7 +171,7 @@
 
 ---
 
-## 6. Gap Remediation Tracker
+## 7. Gap Remediation Tracker
 
 | Gap | Criterion | Status | Target Date | Owner | Blocker |
 |-----|-----------|--------|-------------|-------|---------|
@@ -189,7 +184,7 @@
 
 ---
 
-## 7. Budget Estimate
+## 8. Budget Estimate
 
 | Category | Year 1 | Year 2 |
 |----------|--------|--------|
@@ -202,7 +197,7 @@
 
 ---
 
-## 7. Success Criteria
+## 9. Success Criteria
 
 | Metric | Target |
 |--------|--------|

@@ -26,8 +26,8 @@ type Tier = typeof TIER_ORDER[number];
 const FEATURE_REQUIRED_TIER: Record<string, Tier> = {
   bulk_import:              'premium',
   live_location_tracking:   'pro',
-  webhooks:                 'premium',
-  api_keys:                 'premium',
+  // webhooks and api_keys are not built yet (flag business_integrations, off):
+  // no screen offers them, so there is nothing to gate or upsell here.
   analytics:                'premium',
   builder_premium:          'premium',
   builder_pro:              'pro',

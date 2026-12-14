@@ -38,6 +38,20 @@ type NoOpRedis = {
   disconnect: (...args: unknown[]) => Promise<null>;
 };
 
+/**
+ * TLS options for a Redis URL. Certificates are verified by default; set
+ * REDIS_TLS_REJECT_UNAUTHORIZED=false only for a server with a self-signed
+ * certificate you cannot replace. Shared by the main client and the
+ * Socket.IO adapter so both behave the same.
+ */
+export function redisTlsOptions(
+  url: string | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+): { tls?: { rejectUnauthorized: boolean } } {
+  if (!(url ?? '').startsWith('rediss://')) return {};
+  return { tls: { rejectUnauthorized: env.REDIS_TLS_REJECT_UNAUTHORIZED !== 'false' } };
+}
+
 export type AnyRedis = (RedisClient & { isNoOp?: false }) | NoOpRedis;
 
 let redisInstance: AnyRedis | null = null;
@@ -103,15 +117,12 @@ export function getRedis(): AnyRedis {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const IORedis = require('ioredis') as typeof import('ioredis').default;
-    const isTls = redisUrl.startsWith('rediss://');
     const client = new IORedis(redisUrl, {
       maxRetriesPerRequest: 3,
       enableReadyCheck: false,
       lazyConnect: true,
-      // Self-signed certs are common on managed Redis (Upstash, Render Redis).
-      // Default to accepting them; override with REDIS_TLS_REJECT_UNAUTHORIZED=true
-      // only if you control the CA and want strict validation.
-      ...(isTls ? { tls: { rejectUnauthorized: process.env.REDIS_TLS_REJECT_UNAUTHORIZED === 'true' } } : {}),
+      // rediss:// certificates are verified unless REDIS_TLS_REJECT_UNAUTHORIZED=false.
+      ...redisTlsOptions(redisUrl),
     });
 
     client.on('connect', () => {
@@ -189,4 +200,4 @@ export async function invalidate(keyPrefix: string): Promise<void> {
   }
 }
 
-module.exports = { getRedis, cached, invalidate, withoutRedis, isRedisBypassed };
+module.exports = { getRedis, cached, invalidate, withoutRedis, isRedisBypassed, redisTlsOptions };

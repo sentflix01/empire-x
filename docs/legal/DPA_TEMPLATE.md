@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Legal Document
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-09 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected) — 2026-12-09: sub-processor list rebuilt from the code (NB-031); backup retention 14 days (NB-025)
 
 ---
 
@@ -52,14 +52,22 @@
 - **Engage Sub-processors** only per Section 5
 
 ### 3.2 Security Measures (Annex B Summary)
-| Measure | Implementation |
-|---------|----------------|
-| **Encryption** | TLS 1.2+ in transit; AES-256 at rest; AES-256-GCM field-level for PII/credentials |
-| **Access Control** | RBAC, least privilege, MFA, regular access reviews |
-| **Availability** | 99.9% uptime target, automated backups (daily, 30-day retention), PITR |
-| **Integrity** | Immutable audit logs, checksums, tamper-evident logs |
-| **Resilience** | Multi-AZ deployment, auto-failover, chaos engineering |
-| **Testing** | SAST/DAST/SCA in CI, annual pen test, quarterly vulnerability scans |
+
+Annex B lists the measures **implemented today**, each tied to evidence, and
+separately the measures that are planned. Only the implemented column is a
+commitment under this DPA. (Rewritten 2026-12-05; counsel must review before
+this template is signed.)
+
+| Control | Implemented today (evidence) | Planned |
+|---------|------------------------------|---------|
+| **Encryption in transit** | HTTPS on all public endpoints (Render, Vercel); HSTS (Helmet); TLS with certificate verification to the database | — |
+| **Encryption at rest** | Hosting providers' disk encryption (Supabase database and storage); AES-256-GCM field encryption **only** for external-API credentials and MFA secrets (`services/credentialEncryption.ts`, `lib/mfa.ts`) | Field encryption for other sensitive fields |
+| **Access control** | Role-based (user/admin), ownership checks on every change, optional TOTP MFA (required for admins in production) | Periodic access reviews |
+| **Logging / audit** | `audit_logs` table for admin and money-related actions; structured application logs; Sentry error tracking | Append-only storage and a defined retention |
+| **Backup / recovery** | Supabase managed backups; backup script (`npm run backup`) with optional R2 target; manual restore check (`scripts/verify-backup.js`) | Scheduled restore tests |
+| **Vulnerability management** | Dependabot; `npm audit` and type/lint/test gates in CI; upload type and signature checks; SSRF protection | SAST/DAST, penetration test |
+| **Availability** | Single hosted instance (Render), no redundancy or uptime guarantee | Paid plan, redundancy |
+| **Network** | Provider-managed network isolation; rate limiting | Edge proxy / WAF |
 
 ### 3.3 Data Subject Rights Support
 Processor shall **assist Controller** in fulfilling data subject requests:
@@ -100,16 +108,28 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 
 | Sub-processor | Purpose | Location | Safeguards |
 |---------------|---------|----------|------------|
-| **Neon** | PostgreSQL database | EU/US | DPA, SCCs, SOC2, ISO27001 |
-| **Upstash** | Redis (cache, sessions, queues) | EU/US | DPA, SCCs, SOC2 |
-| **Cloudflare** | R2 storage, CDN, WAF, DNS | Global | DPA, SCCs, SOC2, ISO27001 |
-| **Vercel** | Frontend hosting, edge functions | Global | DPA, SCCs, SOC2 |
-| **Railway** | Backend hosting | US/EU | DPA, SCCs, SOC2 |
-| **Stripe** | Payment processing (cards) | US/EU | DPA, PCI DSS, SCCs |
-| **Chapa** | Payment processing (ETB) | Ethiopia | DPA, local compliance |
-| **Flutterwave** | Payment processing (KES/NGN/GHS) | Kenya/Nigeria/Ghana/US | DPA, local compliance, SCCs |
-| **SendGrid** | Transactional email | US/EU | DPA, SCCs, SOC2 |
-| **Firebase (FCM)** | Push notifications | US | DPA, SCCs, Google Cloud terms |
+| **Supabase** | Postgres database; file storage (public media, private receipts and ID documents) | EU (AWS eu-west-1) per the documented host | To confirm: DPA signed? |
+| **Render** | API hosting (server logs with IP) | To confirm | To confirm |
+| **Vercel** | Website hosting | Global edge | To confirm |
+| **Upstash** | Redis: cache, rate limits, job queues, token revocation | To confirm | To confirm |
+| **Cloudflare R2** | File storage when configured; private database backups | To confirm | To confirm |
+| **Cloudflare Workers AI** | Spam/abuse classifier for post and message text (`backend/lib/clef.ts`) | Global | To confirm |
+| **Chapa** | Business plan payments (ETB) | Ethiopia | To confirm |
+| **Stripe** (feature-flagged) | Business plan payments (USD, cards) | US/EU | To confirm; PCI DSS handled by Stripe |
+| **Resend or Google Gmail SMTP** | Transactional email (whichever is configured) | US | To confirm which is live |
+| **Google Sign-In** | "Sign in with Google" | Global | Google terms |
+| **OpenAI, Google Gemini or Anthropic** (one at a time, `AI_PROVIDER`, code default `openai`) | AI assistant and AI-written descriptions | US | To confirm the live provider |
+| **Browser push services** | Web push notifications | Global | Encrypted payloads |
+| **Telegram** | Notifications for people who connect it | Global | Telegram terms |
+| **Sentry** | Error monitoring (no IP or cookies) | To confirm | To confirm |
+| **OpenStreetMap tiles, YouTube, Open Food Facts** | Map images, embedded videos, barcode lookup | EU / Global | IP address or barcode only |
+
+> **Corrected 2026-12-09 (audit NB-031):** the one sub-processor list is
+> [PRIVACY_POLICY.md §4.1](PRIVACY_POLICY.md#41-service-providers-the-one-sub-processor-list), built
+> from the code; this table follows it. Cloudflare is not a proxy in front of the API
+> (`docs/architecture/C4.md`); it provides R2 storage and the Workers AI classifier. Telegram was
+> missing. "To confirm" means no signed DPA, region or certification is recorded in the repository;
+> the owner must fill these in from the vendor contracts before this template is sent to a customer.
 
 ### 5.2 New Sub-processors
 - **Notice:** 30 days written notice before engagement
@@ -136,7 +156,7 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 |-------|-----------------|----------|
 | **ToS Termination** | Delete/return all Personal Data (Controller's choice) | 90 days |
 | **Data Subject Erasure** | Anonymize (retain audit/financial per law) | 30 business days |
-| **Backup Expiry** | Automatic expiry per retention policy | Per schedule (30 days rolling) |
+| **Backup Expiry** | Automatic expiry per retention policy | 14 days (`BACKUP_RETENTION_DAYS`) |
 | **Legal Hold** | Suspend deletion, notify Controller | Until released |
 
 **Certification:** Processor provides written certification of deletion on request.
@@ -210,27 +230,27 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 ## Annex B: Technical & Organizational Measures (Detailed)
 
 ### B.1 Organizational
-- **Data Protection Officer** appointed (nodbusinesses@gmail.com)
-- **Staff Training** annual GDPR/security training mandatory
-- **Background Checks** for personnel with data access
-- **Confidentiality Agreements** signed by all personnel
-- **Incident Response Plan** documented, tested quarterly
-- **Vendor Management** Sub-processor assessments, DPAs
-- **Data Protection by Design/Default** baked into SDLC
+
+| Measure | Status |
+|---------|--------|
+| Data Protection Officer | Not appointed / not recorded — see `compliance/LEGAL_COMPLIANCE_CHECKLIST.md`; privacy contact: nodbusinesses@gmail.com |
+| Staff training, background checks | Not in place (no staff beyond the founder at the time of writing) |
+| Confidentiality agreements | To be signed by any person given data access |
+| Incident response | Runbooks written (`operations/RUNBOOKS.md`); not yet tested |
+| Sub-processor management | Sub-processor list maintained in the in-app Service Agreement; DPAs to be recorded |
 
 ### B.2 Technical
-| Control | Implementation |
-|---------|----------------|
-| **Access Control** | RBAC, least privilege, MFA, just-in-time access, quarterly reviews |
-| **Encryption** | TLS 1.3 (transit), AES-256 (rest), AES-256-GCM (field-level PII/credentials) |
-| **Network** | Private subnets, security groups, WAF, DDoS, private endpoints, mTLS (Phase 3) |
-| **Logging/Audit** | Immutable audit logs (append-only), correlation IDs, 7-year retention |
-| **Backup/Recovery** | Daily pg_dump to R2 (30-day retention), weekly restore test, PITR |
-| **Vulnerability Mgmt** | SAST/DAST/SCA in CI, Dependabot, Trivy, annual pen test, bug bounty |
-| **Monitoring/Alerting** | Real-time metrics (Grafana), logs (Loki), traces (Jaeger), PagerDuty |
-| **Data Minimization** | Field-level selection, purpose-limited queries, auto-expiry |
-| **Pseudonymization** | Hashing/tokenization for analytics, separate keys |
-| **Secure Development** | Secure SDLC, threat modeling, code review, secret scanning |
+
+| Control | Implemented today (evidence) | Planned |
+|---------|------------------------------|---------|
+| **Encryption in transit** | HTTPS on all public endpoints (Render, Vercel); HSTS (Helmet); TLS with certificate verification to the database | — |
+| **Encryption at rest** | Hosting providers' disk encryption (Supabase database and storage); AES-256-GCM field encryption **only** for external-API credentials and MFA secrets (`services/credentialEncryption.ts`, `lib/mfa.ts`) | Field encryption for other sensitive fields |
+| **Access control** | Role-based (user/admin), ownership checks on every change, optional TOTP MFA (required for admins in production) | Periodic access reviews |
+| **Logging / audit** | `audit_logs` table for admin and money-related actions; structured application logs; Sentry error tracking | Append-only storage and a defined retention |
+| **Backup / recovery** | Supabase managed backups; backup script (`npm run backup`) with optional R2 target; manual restore check (`scripts/verify-backup.js`) | Scheduled restore tests |
+| **Vulnerability management** | Dependabot; `npm audit` and type/lint/test gates in CI; upload type and signature checks; SSRF protection | SAST/DAST, penetration test |
+| **Availability** | Single hosted instance (Render), no redundancy or uptime guarantee | Paid plan, redundancy |
+| **Network** | Provider-managed network isolation; rate limiting | Edge proxy / WAF |
 
 ---
 

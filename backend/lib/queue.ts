@@ -13,6 +13,12 @@
 import logger from './logger';
 import { isRedisBypassed } from './redis';
 
+/** db/pool.ts has only a default export; test mocks return the pool itself. */
+function loadPool(): import('pg').Pool {
+  const mod = require('../db/pool') as { default?: import('pg').Pool } & Partial<import('pg').Pool>;
+  return (mod.default ?? mod) as import('pg').Pool;
+}
+
 const REDIS_URL = process.env.REDIS_URL;
 // Producers and workers are separate roles so web instances can enqueue without
 // each starting pollers. Both default off for a single-instance demo.
@@ -190,7 +196,7 @@ export async function queueNotification(data: NotificationJobData): Promise<void
 
   const send = async (): Promise<void> => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const pool = require('../db/pool') as import('pg').Pool;
+    const pool = loadPool();
     const { emitNotification } = require('../socket') as typeof import('../socket');
     const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
     const { userId, title, body = '', link = '/notifications', type = 'info' } = data;
@@ -293,7 +299,7 @@ async function deliverWebhook(
   payload: Record<string, unknown>,
   attemptNumber: number,
 ): Promise<void> {
-  const pool = require('../db/pool') as import('pg').Pool;
+  const pool = loadPool();
   const { signWebhookPayload } = require('../routes/businessWebhooks') as typeof import('../routes/businessWebhooks');
 
   // Fetch webhook details
@@ -383,7 +389,7 @@ export async function queueUsageRecalc(
  * Called after subscription changes.
  */
 async function recalcUsage(businessId: string): Promise<void> {
-  const pool = require('../db/pool') as import('pg').Pool;
+  const pool = loadPool();
   await pool.query(
     `UPDATE business_subscriptions SET
        product_count = (SELECT COUNT(*) FROM products WHERE business_id = $1 AND status != 'draft'),
@@ -440,7 +446,7 @@ export async function startWorkers(): Promise<void> {
   // Notification worker
   notifWorker = createWorker('notifications', async (job: { data: NotificationJobData }) => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const pool = require('../db/pool') as import('pg').Pool;
+    const pool = loadPool();
     const { emitNotification } = require('../socket') as typeof import('../socket');
     const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
     const { userId, title, body = '', link = '/notifications', type = 'info' } = job.data;

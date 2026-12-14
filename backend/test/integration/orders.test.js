@@ -31,7 +31,7 @@ jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedVa
 jest.mock('../../utils/mailer', () => ({ sendOrderConfirmation: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../lib/featureFlags', () => ({ isEnabled: jest.fn().mockResolvedValue(true) }));
 
-const { getRecord, createRecord, updateRecord } = require('../../utils/crud');
+const { getRecord, updateRecord } = require('../../utils/crud');
 const ordersRouter = require('../../routes/orders');
 
 beforeEach(() => {
@@ -86,7 +86,19 @@ describe('POST /api/orders/ (cash on delivery)', () => {
   });
 
   it('returns 201 and derives seller and price from the product record', async () => {
-    createRecord.mockResolvedValueOnce({ id: 'order-new', buyer_id: 'user-1', product_title: 'Test Product', total_price: 24 });
+    // The order is inserted on the transaction client together with its stock reservation (NB-048).
+    const inserts = [];
+    mockPool.connect.mockImplementationOnce(async () => ({
+      query: jest.fn(async (sql, params) => {
+        if (sql.startsWith('INSERT INTO orders')) {
+          const columns = sql.match(/INSERT INTO orders \(([^)]+)\)/)[1].split(', ');
+          inserts.push(Object.fromEntries(columns.map((c, i) => [c, params[i]])));
+          return { rows: [{ id: 'order-new', buyer_id: 'user-1', product_title: 'Test Product', total_price: 24 }] };
+        }
+        return sql.includes('UPDATE products') ? { rows: [{ id: 'product-1' }] } : { rows: [] };
+      }),
+      release: jest.fn(),
+    }));
     mockPool.query
       .mockResolvedValueOnce({ rows: [{ id: 'product-1', seller_id: 'seller-1', business_id: 'business-1', title: 'Test Product', price: '12', stock: 5, status: 'active' }] })
       .mockResolvedValueOnce({ rows: [{ email: 'u@b.com' }] }); // buyer email lookup
@@ -97,7 +109,7 @@ describe('POST /api/orders/ (cash on delivery)', () => {
       product_title: 'Fake Product',
       unit_price: 0.01,
       total_price: 0.02,
-      // Attempted mass assignment — must never reach createRecord:
+      // Attempted mass assignment — must never reach the INSERT:
       status: 'paid',
       payment_provider: 'stripe',
       stripe_session_id: 'cs_attacker',
@@ -107,7 +119,8 @@ describe('POST /api/orders/ (cash on delivery)', () => {
     expect(res.status).toBe(201);
     expect(res.body).toHaveProperty('id');
 
-    const data = createRecord.mock.calls[0][1];
+    expect(inserts).toHaveLength(1);
+    const data = inserts[0];
     expect(data.buyer_id).toBe('user-1');           // forced server-side
     expect(data.status).toBe('pending');            // forced server-side
     expect(data.payment_provider).toBe('cod');      // forced server-side

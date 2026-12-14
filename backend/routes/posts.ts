@@ -19,6 +19,7 @@ import { sendPushToUser } from './push';
 import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { attachPostViewerState, commentRefusal, feedFilterSql, isBlockedEitherWay, isReaction, notBlockedSql, authorVisibleSql } from '../lib/socialGraph';
 import { classify, decide } from '../lib/clef';
+import { flagContent } from '../lib/moderation';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 
@@ -51,12 +52,12 @@ async function viewerMaySeePost(postId: string, viewer?: string): Promise<boolea
   const viewerRef = viewer ? (params.push(viewer), '$2') : null;
   const conds = [authorVisibleSql(viewerRef, 'p.author_id')];
   if (viewerRef) conds.push(notBlockedSql(viewerRef, 'p.author_id'));
-  const { rows } = await pool.query(`SELECT 1 FROM posts p WHERE p.id=$1 AND ${conds.join(' AND ')}`, params);
+  const { rows } = await pool.query(`SELECT 1 FROM posts p WHERE p.id=$1 AND p.removed_at IS NULL AND ${conds.join(' AND ')}`, params);
   return rows.length > 0;
 }
 
 async function guestMaySeePost(postId: string): Promise<boolean> {
-  const { rows } = await pool.query(`SELECT 1 FROM posts p WHERE p.id=$1 AND ${guestPostSql('p')}`, [postId]);
+  const { rows } = await pool.query(`SELECT 1 FROM posts p WHERE p.id=$1 AND p.removed_at IS NULL AND ${guestPostSql('p')}`, [postId]);
   return rows.length > 0;
 }
 
@@ -163,6 +164,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     res.status(422).json({ error: 'Invalid post_type' }); return;
   }
 
+  let flagDetails: Record<string, unknown> | null = null;
   // ── Clef-Flash content classification (fail-open) ─────────────────────────
   // Runs before the DB write; if Clef is unconfigured or errors it returns null
   // and we proceed as normal — never block a write due to classifier failure.
@@ -178,17 +180,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return;
     }
     if (decision === 'flag') {
-      // Store a pending moderation report in the background so admins can review it.
+      // Queue an automated report once the post exists (it needs the post id).
       // The post still goes through — we don't silently drop uncertain content.
-      pool.query(
-        `INSERT INTO reports (reporter_id, target_type, reason, details)
-         VALUES ($1, 'post', 'auto_flagged', $2)
-         ON CONFLICT DO NOTHING`,
-        [
-          req.user!.id,
-          JSON.stringify({ spam: clefResult?.spam, policy: clefResult?.policy, confidence: clefResult?.policyConfidence }),
-        ],
-      ).catch((err: unknown) => logger.warn({ err: (err as Error).message }, 'Clef flag: failed to insert report'));
+      flagDetails = { spam: clefResult?.spam, policy: clefResult?.policy, confidence: clefResult?.policyConfidence };
     }
   } catch (clefErr) {
     // Unexpected error in the classification block — log and continue
@@ -214,6 +208,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       // New posts start with the owner's default "who can comment" (Privacy settings).
       comment_policy: ['everyone', 'followers', 'off'].includes(profile.default_comment_policy) ? profile.default_comment_policy : 'everyone',
     });
+    if (flagDetails) await flagContent('post', post.id as string, flagDetails);
     syncHashtags(post.id as string, content as string).catch(()=>undefined);
     invalidateCache('posts:list').catch(()=>undefined);
     res.status(201).json(post);
@@ -225,8 +220,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 
 router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const existing = await getRecord<{author_id:string; image_url:string|null}>('posts', req.params.id);
-    if (!existing) { res.status(404).json({ error: 'Post not found' }); return; }
+    const existing = await getRecord<{author_id:string; image_url:string|null; removed_at?:string|null}>('posts', req.params.id);
+    // A post removed by moderators stays as it was (evidence); it is hidden from everyone.
+    if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
     if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
     const body = req.body as Record<string, unknown>;
     const allowed = ['content', 'image_url', 'post_type'] as const;
@@ -259,8 +255,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const existing = await getRecord<{author_id:string}>('posts', req.params.id);
-    if (!existing) { res.status(404).json({ error: 'Post not found' }); return; }
+    const existing = await getRecord<{author_id:string; removed_at?:string|null}>('posts', req.params.id);
+    // Removed or hidden-for-review posts are evidence until the moderation purge (DECISIONS 2026-12-09, decision 8).
+    if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
     if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
     // Likes and saves point at posts by target_id without a foreign key, and
     // hashtag post counts are denormalised, so tidy them before the delete.
@@ -460,12 +457,13 @@ router.get('/:id/comments', optionalAuth, async (req: Request, res: Response) =>
          AND (c.author_id=$2 OR p.author_id=$2 OR NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=c.author_id))`
       : 'AND NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=c.author_id)';
     const { rows } = await pool.query(
-      `SELECT c.*,(SELECT COUNT(*)::int FROM comments r JOIN users reply_author ON reply_author.id=r.author_id WHERE r.parent_id=c.id ${realReplyFilter}) AS reply_count,
+      `SELECT c.*,(SELECT COUNT(*)::int FROM comments r JOIN users reply_author ON reply_author.id=r.author_id WHERE r.parent_id=c.id AND r.removed_at IS NULL ${realReplyFilter}) AS reply_count,
          (SELECT COUNT(*)::int FROM comment_reactions cr WHERE cr.comment_id=c.id) AS reaction_count,
          (SELECT ARRAY(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id GROUP BY cr.reaction ORDER BY COUNT(*) DESC LIMIT 3)) AS top_reactions,
          ${viewer ? '(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id AND cr.user_id=$2)' : 'NULL'} AS my_reaction
        FROM comments c JOIN users comment_author ON comment_author.id=c.author_id JOIN posts p ON p.id=c.post_id
-       WHERE c.post_id=$1 ${realFilter} ${viewerFilter}
+       WHERE c.post_id=$1 AND c.removed_at IS NULL AND p.removed_at IS NULL
+         AND NOT EXISTS (SELECT 1 FROM comments pc WHERE pc.id=c.parent_id AND pc.removed_at IS NOT NULL) ${realFilter} ${viewerFilter}
        ORDER BY COALESCE(c.parent_id,c.id) ASC, c.parent_id IS NOT NULL ASC, c.created_at ASC`,
       viewer ? [req.params.id, viewer] : [req.params.id],
     );
@@ -530,7 +528,7 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
 
 router.delete('/:postId/comments/:commentId', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query('SELECT c.author_id, c.parent_id, p.author_id AS post_author_id FROM comments c JOIN posts p ON p.id=c.post_id WHERE c.id=$1 AND c.post_id=$2', [req.params.commentId, req.params.postId]);
+    const { rows } = await pool.query('SELECT c.author_id, c.parent_id, p.author_id AS post_author_id FROM comments c JOIN posts p ON p.id=c.post_id WHERE c.id=$1 AND c.post_id=$2 AND c.removed_at IS NULL AND p.removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!rows.length) { res.status(404).json({ error: 'Comment not found' }); return; }
     const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || req.user!.role === 'admin';
     if (!mayDelete) { res.status(403).json({ error: 'Forbidden' }); return; }

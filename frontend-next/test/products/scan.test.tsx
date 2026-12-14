@@ -4,6 +4,7 @@
  * this", and quick scan mode (rows, +1 on repeat, price required, Save all).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@/lib/i18n';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import React from 'react';
 
@@ -106,7 +107,7 @@ describe('quick scan mode', () => {
     await waitFor(() => expect(screen.getAllByLabelText('Quantity 2').length).toBe(1));
     const save = screen.getByRole('button', { name: /Save all/ }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
-    expect(screen.getByText(/Add prices to 1 item/)).toBeTruthy();
+    expect(screen.getByText(/Add a price to 1 item first/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Price for Coca-Cola 330ml'), { target: { value: '45' } });
     expect(save.disabled).toBe(false);
     await act(async () => { fireEvent.click(save); });

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from "react-i18next";
+import { tx } from '@/lib/tx';
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import { formatAmount } from "@/lib/money";
@@ -55,15 +56,15 @@ function Wallet() {
       const topup = params.get('topup');
       if (topup === 'success') {
         setReturnBanner('success');
-        toast.success('💳 Top-up confirmed! Your balance has been updated.');
+        toast.success(tx('wallet.topupToastSuccess', 'Top-up confirmed! Your balance has been updated.'));
         window.history.replaceState({}, '', '/wallet');
       } else if (topup === 'cancelled') {
         setReturnBanner('cancelled');
-        toast.info('Top-up cancelled — you were not charged.');
+        toast.info(tx('wallet.topupToastCancelled', 'Top-up cancelled — you were not charged.'));
         window.history.replaceState({}, '', '/wallet');
       } else if (topup === 'failed') {
         setReturnBanner('failed');
-        toast.error('Top-up was not completed. Please try again.');
+        toast.error(tx('wallet.topupToastFailed', 'Top-up was not completed. Please try again.'));
         window.history.replaceState({}, '', '/wallet');
       }
     }
@@ -75,7 +76,7 @@ function Wallet() {
       setWallet(data);
       setLoadError('');
     } catch (err: any) {
-      setLoadError(err?.error || err?.message || 'Failed to load wallet');
+      setLoadError(err?.error || err?.message || tx('wallet.loadFailed', 'Failed to load wallet'));
     }
     setLoading(false);
   };
@@ -101,7 +102,7 @@ function Wallet() {
     <div className="max-w-lg mx-auto text-center py-20">
       <WalletIcon className="w-10 h-10 text-muted-foreground/20 mx-auto mb-3" />
       <p className="text-sm text-destructive font-medium">{loadError}</p>
-      <button onClick={() => { setLoading(true); loadWallet(); }} className="mt-3 text-xs text-primary hover:underline font-medium">Retry</button>
+      <button onClick={() => { setLoading(true); loadWallet(); }} className="mt-3 text-xs text-primary hover:underline font-medium">{t('common.retry')}</button>
     </div>
   );
 
@@ -112,30 +113,30 @@ function Wallet() {
           <div className="mb-4 flex items-center gap-3 p-4 rounded-2xl bg-success-subtle border border-success/30 text-success-subtle-foreground">
             <svg className="w-5 h-5 shrink-0 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
             <div>
-              <p className="font-semibold text-sm">Top-up Successful!</p>
-              <p className="text-xs text-success">Your wallet balance has been updated.</p>
+              <p className="font-semibold text-sm">{t('wallet.topupSuccessTitle')}</p>
+              <p className="text-xs text-success">{t('wallet.topupSuccessText')}</p>
             </div>
-            <button onClick={() => setReturnBanner(null)} className="ml-auto text-success hover:text-success">✕</button>
+            <button type="button" aria-label={t('common.close')} onClick={() => setReturnBanner(null)} className="ml-auto text-success hover:text-success">✕</button>
           </div>
         )}
         {returnBanner === 'cancelled' && (
           <div className="mb-4 flex items-center gap-3 p-4 rounded-2xl bg-primary-subtle border border-primary/30 text-primary-subtle-foreground">
             <svg className="w-5 h-5 shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             <div>
-              <p className="font-semibold text-sm">Top-up Cancelled</p>
-              <p className="text-xs text-primary">You were not charged. Try again whenever you're ready.</p>
+              <p className="font-semibold text-sm">{t('wallet.topupCancelledTitle')}</p>
+              <p className="text-xs text-primary">{t('wallet.topupCancelledText')}</p>
             </div>
-            <button onClick={() => setReturnBanner(null)} className="ml-auto text-primary hover:text-primary">✕</button>
+            <button type="button" aria-label={t('common.close')} onClick={() => setReturnBanner(null)} className="ml-auto text-primary hover:text-primary">✕</button>
           </div>
         )}
         {returnBanner === 'failed' && (
           <div className="mb-4 flex items-center gap-3 p-4 rounded-2xl bg-destructive-subtle border border-destructive/30 text-destructive-subtle-foreground">
             <svg className="w-5 h-5 shrink-0 text-destructive" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
             <div>
-              <p className="font-semibold text-sm">Top-up Failed</p>
-              <p className="text-xs text-destructive">Payment was not completed. Please try again.</p>
+              <p className="font-semibold text-sm">{t('wallet.topupFailedTitle')}</p>
+              <p className="text-xs text-destructive">{t('wallet.topupFailedText')}</p>
             </div>
-            <button onClick={() => setReturnBanner(null)} className="ml-auto text-destructive hover:text-destructive">✕</button>
+            <button type="button" aria-label={t('common.close')} onClick={() => setReturnBanner(null)} className="ml-auto text-destructive hover:text-destructive">✕</button>
           </div>
         )}
         <div className="flex items-center gap-2 mb-6">
@@ -182,13 +183,13 @@ function Wallet() {
 
         {/* NodBusiness never holds funds (docs/decisions/platform-model-decisions.md §1):
             the wallet no longer accepts money. Existing balances can still be withdrawn. */}
-        <p data-page-guide="wallet-topup" className="text-xs text-muted-foreground px-1">The wallet no longer accepts top-ups. NodBusiness never holds your money; buyers pay sellers directly. You can withdraw any existing balance.</p>
+        <p data-page-guide="wallet-topup" className="text-xs text-muted-foreground px-1">{t('wallet.noTopups')}</p>
         {tab === "withdraw" && (
           <div className="bg-card rounded-2xl border border-border/50 p-5 space-y-4">
             <p className="text-sm text-muted-foreground">{t('wallet.withdrawDesc')}</p>
-            <div><Label>{t('wallet.amount')}</Label><Input type="number" value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)} placeholder={t('wallet.amountPlaceholder')} className="mt-1"/></div>
-            <div><Label>{t('wallet.bankName')}</Label><Input value={bankName} onChange={e=>setBankName(e.target.value)} placeholder={t('wallet.bankPlaceholder')} className="mt-1"/></div>
-            <div><Label>{t('wallet.accountNumber')}</Label><Input value={accountNum} onChange={e=>setAccountNum(e.target.value)} placeholder={t('wallet.accountPlaceholder')} className="mt-1"/></div>
+            <div><Label htmlFor="withdraw-amount">{t('wallet.amount')}</Label><Input id="withdraw-amount" type="number" value={withdrawAmount} onChange={e=>setWithdrawAmount(e.target.value)} placeholder={t('wallet.amountPlaceholder')} className="mt-1"/></div>
+            <div><Label htmlFor="withdraw-bank">{t('wallet.bankName')}</Label><Input id="withdraw-bank" value={bankName} onChange={e=>setBankName(e.target.value)} placeholder={t('wallet.bankPlaceholder')} className="mt-1"/></div>
+            <div><Label htmlFor="withdraw-account">{t('wallet.accountNumber')}</Label><Input id="withdraw-account" value={accountNum} onChange={e=>setAccountNum(e.target.value)} placeholder={t('wallet.accountPlaceholder')} className="mt-1"/></div>
             <Button data-page-guide="wallet-payout" onClick={handleWithdraw} disabled={processing||!withdrawAmount||!bankName||!accountNum} className="w-full rounded-full bg-primary">
               {processing ? t('wallet.submitting') : t('wallet.withdrawBtn')}
             </Button>

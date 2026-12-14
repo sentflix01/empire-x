@@ -42,7 +42,7 @@ it('keeps every console route admin-only', async () => {
   const calls = [
     ['get', '/api/devops/errors/stats'], ['patch', '/api/devops/errors/resolve-all'],
     ['patch', `/api/devops/errors/${id}/resolve`], ['post', `/api/devops/errors/${id}/to-ticket`],
-    ['put', '/api/devops/versions/v1.0'],
+    ['put', '/api/devops/versions/v1.0'], ['get', '/api/devops/stats'],
   ];
   for (const [method, path] of calls) {
     expect((await request(app)[method](path)).status).toBe(401);
@@ -108,4 +108,49 @@ it('saves one version status without losing the others', async () => {
   for (const [path, body] of [['v1.0', { status: 'shipped' }], ['latest', { status: 'completed' }], ['v1.0', {}]]) {
     expect((await request(app).put(`/api/devops/versions/${path}`).set(as(admin)).send(body)).status).toBe(400);
   }
+});
+
+it('counts board items for the admin dashboard', async () => {
+  const res = await request(app).get('/api/devops/stats').set(as(admin)).expect(200);
+  for (const key of ['open', 'in_progress', 'blocked', 'planned', 'done', 'open_bugs', 'urgent']) {
+    expect(typeof res.body[key]).toBe('number');
+  }
+});
+
+// The report endpoint answers 202 before it writes; wait for the row.
+async function reportedRow(message) {
+  for (let i = 0; i < 50; i += 1) {
+    const { rows } = await pool.query('SELECT * FROM error_events WHERE message = $1', [message]);
+    if (rows[0]) { eventIds.push(rows[0].id); return rows[0]; }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error(`no error_events row for ${message}`);
+}
+
+it('records a browser report on the page it happened, never as critical', async () => {
+  const message = `client report ${crypto.randomUUID()}`;
+  await request(app).post('/api/devops/errors/report')
+    .send({ message, name: 'TypeError', stack: `TypeError: x\n    at f (${message})`, level: 'critical', path: '/admin/devops?tab=1' })
+    .expect(202);
+  const row = await reportedRow(message);
+  expect(row).toMatchObject({ source: 'client', level: 'error', path: '/admin/devops', method: null, name: 'TypeError' });
+
+  const offsite = `client report ${crypto.randomUUID()}`;
+  await request(app).post('/api/devops/errors/report').send({ message: offsite, path: '//evil.example/x', level: 'warn' }).expect(202);
+  expect(await reportedRow(offsite)).toMatchObject({ path: null, level: 'warn' });
+});
+
+it('reopens a resolved error when it happens again', async () => {
+  const { captureError } = require('../../lib/errorCollector');
+  const message = `recurring ${crypto.randomUUID()}`;
+  const err = () => Object.assign(new Error(message), { stack: `Error: ${message}\n    at handler (/app/routes/${message}.ts:1:1)` });
+  await captureError(err(), { source: 'route' });
+  const first = await reportedRow(message);
+  await request(app).patch(`/api/devops/errors/${first.id}/resolve`).set(as(admin)).send({ note: 'fixed' }).expect(200);
+  await pool.query(`UPDATE error_events SET last_seen_at = NOW() - INTERVAL '2 days' WHERE id = $1`, [first.id]);
+
+  await captureError(err(), { source: 'route' });
+  const { rows: [again] } = await pool.query('SELECT * FROM error_events WHERE id = $1', [first.id]);
+  expect(again).toMatchObject({ resolved: false, resolved_by: null, resolution_note: null, occurrence: 2 });
+  expect(new Date(again.last_seen_at).getTime()).toBeGreaterThan(Date.now() - 60_000);
 });

@@ -1,5 +1,7 @@
 # Nodbusiness — Customer Support Framework
 
+> Last reviewed: 2026-12-05
+
 > **How Nodbusiness delivers world-class customer support — from first contact through resolution.**
 > Support is a trust-building function. Every interaction is an opportunity to deepen user loyalty or destroy it.
 
@@ -46,7 +48,7 @@ We do not aim to close tickets quickly. We aim to resolve problems completely.
 The best support interaction is one the user solves themselves:
 - Help Center / FAQ (Knowledge Base)
 - In-app tooltips and guided walkthroughs
-- Status page (uptime.nodbusiness.com) for platform issues
+- Status page: none deployed yet (no domain). Until one exists, post incident updates in-app and on the official social channels; UptimeRobot monitors `/health` privately
 - Community forum (Phase 2+)
 
 Target: 60–70% of support inquiries resolved at Tier 0 (no agent contact).
@@ -79,8 +81,8 @@ Target: 60–70% of support inquiries resolved at Tier 0 (no agent contact).
 | Priority | Example | First Response | Resolution |
 |---------|---------|---------------|-----------|
 | P0 — Critical | Platform-wide outage, data breach | 15 minutes | ASAP — all-hands |
-| P1 — Urgent | Payment charged but order not confirmed, account illegally locked | 1 hour | 4 hours |
-| P2 — High | Listing not appearing, seller not receiving payouts | 4 hours | 24 hours |
+| P1 — Urgent | Business charged for a plan that did not activate, account wrongly locked | 1 hour | 4 hours |
+| P2 — High | Listing not appearing, seller has not confirmed a reported payment | 4 hours | 24 hours |
 | P3 — Medium | Feature not working as expected, billing question | 8 hours | 48 hours |
 | P4 — Low | How-to question, general feedback, feature request | 24 hours | 72 hours |
 
@@ -93,7 +95,7 @@ Target: 60–70% of support inquiries resolved at Tier 0 (no agent contact).
 | Channel | Use Case | Hours |
 |---------|---------|-------|
 | In-app chat | Real-time support for active users | Phase 2: 9AM–9PM UTC |
-| Email (support@nodbusiness.com) | All issues; creates ticket | 24/7 (async) |
+| Email (the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)) | All issues; creates ticket | 24/7 (async) |
 | Help Center (self-service) | FAQs, guides, how-tos | Always available |
 | Social media (@nodbusiness) | Public complaints, visibility | Monitored weekdays |
 | Phone | VIP / enterprise only (Phase 3) | Business hours |
@@ -107,38 +109,48 @@ Target: 60–70% of support inquiries resolved at Tier 0 (no agent contact).
 ## 5. Support Categories and Scripts
 
 ### 5.1 Payment Issues
-**Scenario: User charged but order not confirmed**
-```
+
+> Rewritten 2026-12-05. Since 2026-10-16 buyers pay sellers **directly**.
+> Nodbusiness never receives order money, cannot refund it and makes no
+> payouts. Platform payments and refunds exist only for business
+> **subscriptions** (Chapa ETB, Stripe USD).
+
+**Scenario: Buyer says they paid but the order is still "awaiting payment"**
+```text
 Investigation steps:
-  1. Check payment status in Stripe/Chapa dashboard
-  2. Check order status in admin panel
-  3. Check webhook logs for payment confirmation receipt
+  1. Admin panel: order status (awaiting_payment / payment_reported / paid)
+  2. Did the buyer press "I've paid" and upload a receipt?
+  3. Has the seller been notified (in-app notification + email)?
 
 Resolution:
-  A. Payment processed + order confirmed in DB → likely UI issue; send confirmation manually
-  B. Payment processed + order NOT in DB → webhook missed; manually create order, notify user
-  C. Payment pending → inform user, set 24-hour follow-up
-  D. Payment failed (card declined) → inform user, ask them to retry with another method
+  A. payment_reported → ask the seller to check their account and confirm or reject
+  B. awaiting_payment → ask the buyer to report the payment on the order page
+  C. Seller rejected the payment → buyer and seller resolve it directly; we can
+     share the order record but cannot move money
+  D. Unpaid for 7 days → the order expires automatically
 
-Response template:
-  "Hi [Name], I've investigated your payment and found that [explanation]. 
-  Here's what I've done: [action]. If you have any further questions, I'm here."
+Never promise a refund from Nodbusiness for an order.
 ```
 
-**Scenario: User wants a refund**
+**Scenario: Buyer wants a refund for an order**
+```text
+  → Ask the buyer to request a return on the order; the seller approves
+    (with the agreed amount) or rejects
+  → The seller pays the refund directly to the buyer
+  → Seller refuses an agreed refund → Trust & Safety referral (warn / suspend)
 ```
-Check: Is the order eligible per our refund policy?
-  → Within 7 days + item not delivered → Full refund
-  → Delivered but defective → Full refund after seller review (3 days)
-  → Buyer's remorse (delivered correctly) → No refund (check policy)
-  → Subscription → Prorated refund or full refund within 14 days (GDPR right of withdrawal)
 
-Process: Initiate refund in Stripe/Chapa → Notify user → Update order status
+**Scenario: Business charged for a plan that did not activate**
+```text
+  1. Find the payment: subscription_payments (Chapa) or Stripe dashboard
+  2. Check the webhook was received (webhook_events, backend logs)
+  3. If paid but inactive → escalate to engineering to re-sync the plan
+  4. Refund requests → Refund Policy §2 (14 days, original payment method only)
 ```
 
 ### 5.2 Account Issues
 **Scenario: User locked out of account**
-```
+```text
 Verification required: Email + phone OTP
 If MFA lost: Identity verification + 24-hour cooling period before account restored
 If account suspended: Explain reason, inform of appeal process
@@ -146,15 +158,18 @@ If account hacked: Follow account takeover protocol (see FRAUD_PREVENTION.md)
 ```
 
 ### 5.3 Seller Issues
-**Scenario: Seller payout not received**
+**Scenario: Seller says a buyer has not paid**
+```text
+  → Payments go straight to the seller's listed accounts; there are no payouts
+  → Seller keeps the order in "awaiting payment", rejects a false report,
+    or cancels; unpaid orders expire after 7 days
+  → Fake receipts → Trust & Safety referral
 ```
-Check:
-  1. Bank/wallet account verified?
-  2. Payout schedule met? (payouts batch weekly)
-  3. Account on hold due to risk review?
-  4. Stripe/Chapa payout status?
 
-Escalation: Finance team if payout shows as sent but not received by seller
+**Scenario: Seller with a legacy wallet balance**
+```text
+  → Top-ups are retired; the seller can withdraw the balance (Wallet → Withdraw)
+  → Escalate to Finance if a withdrawal shows as sent but not received
 ```
 
 ### 5.4 Trust & Safety Referrals
@@ -191,7 +206,7 @@ The Knowledge Base (KB) is the first line of support. It must be:
 - **Findable** — searchable, well-categorized
 
 ### KB Structure
-```
+```text
 Getting Started
   → Creating an account
   → Setting up your profile
@@ -230,7 +245,7 @@ Technical Help
 ```
 
 ### KB Update Protocol
-```
+```text
 Product ships a change → Support lead notified within 24 hours
 Support lead updates KB article → Published within 48 hours of product change
 Article reviewed for accuracy → Every 6 months
@@ -284,4 +299,4 @@ High-value accounts (Business plan subscribers, large merchants) receive:
 
 *Owner: CEO / Support Lead (Phase 1), Head of Customer Success (Phase 2+)*
 *Review cycle: Monthly metrics; policy updated quarterly*
-*Support: support@nodbusiness.com*
+*Support: the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists)*

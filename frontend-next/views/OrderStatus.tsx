@@ -11,6 +11,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2, Clock, Loader2, MapPin, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { Trans, useTranslation } from 'react-i18next';
 import client, { apiFetch } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -72,6 +73,7 @@ const STATUS_TEXT: Record<string, { label: string; tone: 'wait' | 'ok' | 'bad' }
 };
 
 export default function OrderStatus() {
+  const { t } = useTranslation();
   const params = useParams();
   const token = String(Array.isArray(params?.token) ? params.token[0] : params?.token ?? '');
   const [view, setView] = useState<OrderView | null>(null);
@@ -88,9 +90,9 @@ export default function OrderStatus() {
       const { data } = await client.get<OrderView>(`/api/direct-orders/link/${encodeURIComponent(token)}`);
       setView(data);
     } catch (err: any) {
-      setError(err?.status === 404 ? 'This order link is not valid.' : 'Could not load your order. Please try again.');
+      setError(err?.status === 404 ? t('orderStatus.invalidLink') : t('orderStatus.loadFailed'));
     }
-  }, [token]);
+  }, [token, t]);
 
   useEffect(() => { if (token) load(); }, [token, load]);
 
@@ -102,8 +104,8 @@ export default function OrderStatus() {
       if (receipt) form.append('receipt', receipt);
       const res = await apiFetch(`/api/direct-orders/link/${encodeURIComponent(token)}/report-payment`, { method: 'POST', body: form });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) { toast.error(body.error ?? 'Could not report the payment'); return; }
-      toast.success('Thanks — the business has been told you paid');
+      if (!res.ok) { toast.error(body.error ?? t('orderStatus.reportFailed')); return; }
+      toast.success(t('orderStatus.reported'));
       setReceipt(null);
       await load();
     } finally {
@@ -124,7 +126,7 @@ export default function OrderStatus() {
     }
   };
 
-  if (error) return <main id="main-content" className="mx-auto max-w-md p-6 text-center"><p>{error}</p><Link href="/landing" className="text-primary underline">Go to NodBusiness</Link></main>;
+  if (error) return <main id="main-content" className="mx-auto max-w-md p-6 text-center"><p>{error}</p><Link href="/landing" className="text-primary underline">{t('orderStatus.goHome')}</Link></main>;
   if (!view) return <main id="main-content" className="flex min-h-[50vh] items-center justify-center"><Loader2 className="w-6 h-6 animate-spin" /></main>;
 
   const { order, business } = view;
@@ -167,7 +169,9 @@ export default function OrderStatus() {
       ? { label: 'Waiting for your deposit', tone: 'wait' as const }
       : order.product_type === 'appointment' && deposit && order.status === 'paid'
         ? { label: 'Deposit confirmed — the rest at the visit', tone: 'ok' as const }
-        : STATUS_TEXT[order.status] ?? { label: order.status, tone: 'wait' as const };
+        : STATUS_TEXT[order.status]
+          ? { label: t(`orderStatus.status.${order.status}`, STATUS_TEXT[order.status].label), tone: STATUS_TEXT[order.status].tone }
+          : { label: order.status, tone: 'wait' as const };
   const canReport = ['awaiting_payment', 'payment_reported'].includes(order.status);
   const isRequest = order.status === 'requested';
   const isStay = !!order.check_in;
@@ -268,14 +272,16 @@ export default function OrderStatus() {
         ) : isApplication ? (
           <p className="text-sm" data-testid="order-application">{isRequest ? 'The business will contact you if they would like to talk. Applications close after 30 days without an answer.' : 'This application is closed.'}</p>
         ) : isRequest ? (
-          <p className="text-sm">Price: <strong>to be confirmed by the business</strong>{order.listed_price_text ? ` (listed as ${order.listed_price_text})` : ''}</p>
+          <p className="text-sm">{order.listed_price_text
+            ? <Trans i18nKey="orderStatus.priceTbcListed" values={{ price: order.listed_price_text }} components={{ b: <strong /> }} />
+            : <Trans i18nKey="orderStatus.priceTbc" components={{ b: <strong /> }} />}</p>
         ) : (
           <>
             <OrderBreakdown order={order} items={order.items} />
-            <p className="text-sm">Total: <strong>{Number(order.total_price).toLocaleString()} {order.currency}</strong></p>
+            <p className="text-sm"><Trans i18nKey="orderStatus.total" values={{ amount: `${Number(order.total_price).toLocaleString()} ${order.currency}` }} components={{ b: <strong /> }} /></p>
           </>
         )}
-        <p className="text-sm text-muted-foreground">From {business?.business_name ?? 'the business'}</p>
+        <p className="text-sm text-muted-foreground">{t('orderStatus.from', { seller: business?.business_name ?? 'the business' })}</p>
         <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${status.tone === 'ok' ? 'text-success' : status.tone === 'bad' ? 'text-destructive' : 'text-primary'}`}>
           <Icon className="w-4 h-4" /> {status.label}
         </p>
@@ -309,31 +315,31 @@ export default function OrderStatus() {
           <p className="text-xs text-muted-foreground">
             {isStay
               ? <>Your rooms are held while the hotel answers. Nothing is charged now. When the hotel confirms, this page shows how to pay them{order.payment_expires_at ? `. Without an answer, the hold ends on ${dayText(order.payment_expires_at, true)}` : ''}.</>
-              : <>Nothing is charged now. When the business confirms the price, this page shows how to pay them{order.payment_expires_at ? `. Without an answer, the request expires on ${dayText(order.payment_expires_at)}` : ''}.</>}
+              : (order.payment_expires_at ? t('orderStatus.requestWaitUntil', { date: dayText(order.payment_expires_at) }) : t('orderStatus.requestWait'))}
           </p>
         )}
         {/* A deposit booking already says the exact time it is held until (above). */}
         {canReport && order.payment_expires_at && !(isAppointment && deposit) && (
-          <p className="text-xs text-muted-foreground">Expires on {dayText(order.payment_expires_at)} unless the business confirms your payment.</p>
+          <p className="text-xs text-muted-foreground">{t('orderStatus.expiresOn', { date: dayText(order.payment_expires_at) })}</p>
         )}
       </section>
 
       {canReport && (
         <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-3">
-          <h2 className="font-semibold">Pay the business directly</h2>
+          <h2 className="font-semibold">{t('checkout.payDirectly')}</h2>
           <PaymentAccountList accounts={view.payment_accounts} />
-          <p className="text-xs text-muted-foreground">NodBusiness never receives your money.</p>
+          <p className="text-xs text-muted-foreground">{t('orderStatus.neverHolds')}</p>
           <div className="space-y-2 border-t border-border/40 pt-3">
-            <Label htmlFor="payment-reference">Transaction reference (optional)</Label>
-            <Input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} placeholder={order.payment_reference ?? 'e.g. the transfer ID'} className="h-11" />
+            <Label htmlFor="payment-reference">{t('orderStatus.reference')}</Label>
+            <Input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} placeholder={order.payment_reference ?? t('orderStatus.referencePlaceholder')} className="h-11" />
             {view.receipt_uploads && (
               <>
-                <Label htmlFor="payment-receipt">Receipt photo or PDF (optional, private)</Label>
+                <Label htmlFor="payment-receipt">{t('orderStatus.receipt')}</Label>
                 <Input id="payment-receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => setReceipt(e.target.files?.[0] ?? null)} />
               </>
             )}
             <Button onClick={reportPayment} disabled={sending} className="w-full rounded-full">
-              {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : order.status === 'payment_reported' ? 'Update my payment details' : "I've paid"}
+              {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : order.status === 'payment_reported' ? t('orderStatus.updatePayment') : t('orderStatus.paid')}
             </Button>
           </div>
         </section>
@@ -345,14 +351,14 @@ export default function OrderStatus() {
 
       {(business?.pickup_address || business?.business_contact_phone || business?.business_contact_email) && (
         <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1 text-sm">
-          <h2 className="font-semibold">Business contact</h2>
-          {business?.pickup_address && <p><MapPin className="inline w-4 h-4 mr-1" />Pickup: {business.pickup_address}</p>}
-          {business?.business_contact_phone && <p>Phone: {business.business_contact_phone}</p>}
-          {business?.business_contact_email && <p>Email: {business.business_contact_email}</p>}
+          <h2 className="font-semibold">{t('orderStatus.sellerContact')}</h2>
+          {business?.pickup_address && <p><MapPin className="inline w-4 h-4 mr-1" />{t('checkout.pickup', { address: business.pickup_address })}</p>}
+          {business?.business_contact_phone && <p>{t('orderStatus.phone', { phone: business.business_contact_phone })}</p>}
+          {business?.business_contact_email && <p>{t('orderStatus.email', { email: business.business_contact_email })}</p>}
         </section>
       )}
 
-      <p className="text-center text-xs text-muted-foreground">Keep this link private: anyone with it can see this order.</p>
+      <p className="text-center text-xs text-muted-foreground">{t('orderStatus.keepPrivate')}</p>
     </main>
   );
 }

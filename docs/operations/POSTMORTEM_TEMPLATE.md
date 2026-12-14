@@ -1,5 +1,7 @@
 # Postmortem Template
 
+> Last reviewed: 2026-12-05
+
 > **Copy this file for every SEV-1 and SEV-2 incident.**
 > Store completed postmortems in `operations/postmortems/YYYY-MM-DD-<slug>.md`.
 > Deadline: 72 hours after mitigation. Blameless by policy — we analyze systems, not people.
@@ -18,7 +20,7 @@
 
 ---
 
-```
+```text
 # [YYYY-MM-DD] <One-line incident title>
 
 **Severity:** SEV-_  ·  **Duration:** _h _m (detection → mitigation)  ·  **Author:** @handle

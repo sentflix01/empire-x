@@ -11,6 +11,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act, within, waitFor } from '@testing-library/react';
 import React from 'react';
+import '@/lib/i18n';
 
 const api = vi.hoisted(() => ({ apiFetch: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ apiFetch: api.apiFetch, default: { get: vi.fn().mockResolvedValue({ data: { products: [] } }) } }));

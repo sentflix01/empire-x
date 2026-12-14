@@ -88,7 +88,7 @@ ALTER TABLE messages ADD COLUMN reactions JSONB DEFAULT '{}';
 ```
 
 New REST endpoints (add to `backend/routes/messages.ts`):
-```
+```text
 POST   /api/messages/:id/reactions   { emoji: string }   → 201 { reactions: JSONB }
 DELETE /api/messages/:id/reactions/:emoji                 → 204
 GET    /api/messages/:id/reactions   ?page&limit          → [{ emoji, count, users: [...] }]
@@ -224,7 +224,7 @@ FOR EACH ROW EXECUTE FUNCTION messages_search_vector_update();
 ```
 
 New REST endpoint (add to `backend/routes/messages.ts`):
-```
+```http
 GET /api/search/messages?q=<query>&conversationId=<id>&scope=conversation|all&page=1&limit=20
 ```
 
@@ -415,7 +415,7 @@ CREATE INDEX ON message_media (message_id);
 ```
 
 New endpoints:
-```
+```text
 POST /api/media/presign    { filename, mimeType, size }  → { uploadUrl, fileKey }
 POST /api/link-preview     { url }                       → { title, description, image, siteName }
 GET  /api/conversations/:id/media                        → paginated list of all media in the conversation
@@ -480,7 +480,7 @@ if (mentionedUsernames.length) {
 Include `mentions: string[]` in the `emitNewMessage` payload.
 
 New autocomplete endpoint:
-```
+```text
 GET /api/conversations/:id/members?q=alice&limit=10
 → [{ userId, displayName, username, avatarUrl }]
 ```
@@ -510,7 +510,7 @@ await redis.set(`presence:${userId}`, JSON.stringify({ status, last_seen: new Da
 ```
 
 Add heartbeat endpoint:
-```
+```text
 POST /api/users/heartbeat   → 200  (resets presence TTL)
 ```
 
@@ -579,7 +579,7 @@ export const MESSAGE_TYPES = ['text', 'image', 'file', 'voice', 'product_card', 
 ```
 
 New endpoint for sending product cards:
-```
+```text
 POST /api/conversations/:convId/messages
 Body: { type: 'product_card', product_id: 'uuid' }
 → Server fetches product snapshot, creates message + message_product_cards row
@@ -620,7 +620,7 @@ const { content, type, reply_to_id, client_id } = req.body;
 ```
 
 Bidirectional load endpoint:
-```
+```text
 GET /api/conversations/:convId/messages/around/:messageId?limit=50
 → returns 25 before + 25 after the target message
 ```
@@ -800,7 +800,7 @@ CREATE INDEX ON message_analytics_events (conversation_id);
 ```
 
 New REST endpoint:
-```
+```text
 GET /api/analytics/conversations?startDate=Y&endDate=Z
 → {
     totalConversations: number;
@@ -1075,7 +1075,7 @@ CREATE TABLE user_trust_scores (
 ### New REST Endpoints
 
 **Phase 1:**
-```
+```text
 POST /api/conversations/:convId/messages
   (existing, update to handle client_id, product_card type)
 
@@ -1089,7 +1089,7 @@ GET  /api/conversations/:convId/messages/around/:messageId
 ```
 
 **Phase 2:**
-```
+```text
 POST   /api/messages/:id/reactions   { emoji: string }        → 201
 DELETE /api/messages/:id/reactions/:emoji                      → 204
 GET    /api/messages/:id/reactions   ?page&limit               → [{ emoji, count, users }]
@@ -1109,7 +1109,7 @@ POST   /api/users/heartbeat                                    → 200
 ```
 
 **Phase 3:**
-```
+```text
 PATCH  /api/conversations/:id/disappear-timer
   { disappearTimerSeconds: 86400 | 604800 | null }             → 200
 

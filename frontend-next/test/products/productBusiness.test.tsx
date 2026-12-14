@@ -4,6 +4,7 @@
  * one, and the seller is warned when buyers cannot pay yet.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@/lib/i18n';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 

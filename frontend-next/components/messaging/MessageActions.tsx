@@ -11,6 +11,7 @@ import { CornerUpLeft, Copy, Forward, Pin, PinOff, Pencil, Trash2, Flag, Chevron
 import ReactionPicker from '@/components/feed/ReactionPicker';
 import { cn } from '@/lib/utils';
 import { messageActions, messagePreview, type ChatMessage } from '@/lib/chatRules';
+import { useTranslation } from 'react-i18next';
 
 export interface MessageActionHandlers {
   onReact: (emoji: string) => void;
@@ -30,6 +31,7 @@ export default function MessageActions({ message, me, pinned, reducedMotion = fa
   pinned: boolean;
   reducedMotion?: boolean;
 }) {
+  const { t } = useTranslation();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const panel = useRef<HTMLDivElement | null>(null);
   const opener = useRef<Element | null>(null);
@@ -67,7 +69,7 @@ export default function MessageActions({ message, me, pinned, reducedMotion = fa
             ref={panel}
             role="dialog"
             aria-modal="true"
-            aria-label="Message actions"
+            aria-label={t('messages.actions')}
             className="pointer-events-none fixed inset-x-0 bottom-0 z-chat-menu-content mx-auto max-w-lg md:inset-0 md:flex md:items-center md:justify-center md:px-4"
             initial={reducedMotion ? false : { y: '100%' }}
             animate={{ y: 0 }}
@@ -81,12 +83,12 @@ export default function MessageActions({ message, me, pinned, reducedMotion = fa
 
               {confirmDelete ? (
                 <div className="py-1">
-                  <Item icon={<ChevronLeft className="h-5 w-5" />} label="Back" onClick={() => setConfirmDelete(false)} />
-                  <p className="px-5 pb-1 pt-2 text-xs text-muted-foreground">Delete this message?</p>
+                  <Item icon={<ChevronLeft className="h-5 w-5" />} label={t('common.back')} onClick={() => setConfirmDelete(false)} />
+                  <p className="px-5 pb-1 pt-2 text-xs text-muted-foreground">{t('messages.deleteConfirm')}</p>
                   {can.deleteForEveryone && (
-                    <Item icon={<Trash2 className="h-5 w-5" />} label="Delete for everyone" destructive onClick={() => h.onDelete('everyone')} />
+                    <Item icon={<Trash2 className="h-5 w-5" />} label={t('messages.deleteEveryone')} destructive onClick={() => h.onDelete('everyone')} />
                   )}
-                  <Item icon={<Trash2 className="h-5 w-5" />} label="Delete for me" destructive onClick={() => h.onDelete('me')} />
+                  <Item icon={<Trash2 className="h-5 w-5" />} label={t('messages.deleteMe')} destructive onClick={() => h.onDelete('me')} />
                 </div>
               ) : (
                 <>
@@ -96,13 +98,13 @@ export default function MessageActions({ message, me, pinned, reducedMotion = fa
                     </div>
                   )}
                   <div className="py-1">
-                    {can.reply && <Item icon={<CornerUpLeft className="h-5 w-5" />} label="Reply" onClick={h.onReply} />}
-                    {can.copy && <Item icon={<Copy className="h-5 w-5" />} label="Copy" onClick={h.onCopy} />}
-                    {can.forward && <Item icon={<Forward className="h-5 w-5" />} label="Forward" onClick={h.onForward} />}
-                    {can.pin && <Item icon={pinned ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />} label={pinned ? 'Unpin' : 'Pin'} onClick={h.onPin} />}
-                    {can.edit && <Item icon={<Pencil className="h-5 w-5" />} label="Edit" onClick={h.onEdit} />}
-                    {can.deleteForMe && <Item icon={<Trash2 className="h-5 w-5" />} label="Delete" destructive onClick={() => setConfirmDelete(true)} />}
-                    {can.report && <Item icon={<Flag className="h-5 w-5" />} label="Report" destructive onClick={h.onReport} />}
+                    {can.reply && <Item icon={<CornerUpLeft className="h-5 w-5" />} label={t('common.reply')} onClick={h.onReply} />}
+                    {can.copy && <Item icon={<Copy className="h-5 w-5" />} label={t('common.copy')} onClick={h.onCopy} />}
+                    {can.forward && <Item icon={<Forward className="h-5 w-5" />} label={t('messages.forwardShort')} onClick={h.onForward} />}
+                    {can.pin && <Item icon={pinned ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />} label={pinned ? t('messages.unpin') : t('messages.pin')} onClick={h.onPin} />}
+                    {can.edit && <Item icon={<Pencil className="h-5 w-5" />} label={t('common.edit')} onClick={h.onEdit} />}
+                    {can.deleteForMe && <Item icon={<Trash2 className="h-5 w-5" />} label={t('common.delete')} destructive onClick={() => setConfirmDelete(true)} />}
+                    {can.report && <Item icon={<Flag className="h-5 w-5" />} label={t('common.report')} destructive onClick={h.onReport} />}
                   </div>
                 </>
               )}

@@ -85,6 +85,10 @@ async function signIn(browser: Browser, who: Who): Promise<{ context: BrowserCon
   const page = await context.newPage();
   await page.goto('/messages', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveURL(/\/messages/);
+  // Wait until the session check has finished and the inbox is showing: the
+  // URL alone matches before it does, and on WebKit a late redirect from that
+  // check could interrupt the test's next navigation (CI run 46477300660).
+  await expect(page.getByRole('button', { name: 'Search in all messages' })).toBeVisible({ timeout: 30_000 });
   return { context, page };
 }
 

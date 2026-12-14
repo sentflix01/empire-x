@@ -4,7 +4,7 @@
 > rollout rules every engineer follows.
 > **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
 > truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
-> Last updated: 2026-11-28
+> Last updated: 2026-12-14
 
 ---
 
@@ -35,7 +35,7 @@ Evaluation semantics:
 API: `isEnabled(flagName, userId?)`. There is no PostgreSQL table and no frontend flag SDK;
 the frontend consumes flags through `/api/flags` when needed.
 
-**Emergency kill switch:** set the Redis key via `setFlag(name, false)` (or `redis-cli SET ff:<name> '<{"enabled":false,"rollout":0}>' EX 3600`). This takes effect immediately with no redeploy.
+**Emergency kill switch:** set the Redis key via `setFlag(name, false)` (or `redis-cli SET ff:<name> '<{"enabled":false,"rollout":0}>' EX 3600`). This takes effect immediately with no redeploy, **unless an `FF_<NAME>` env var is set for that flag**: the env var wins, and Redis or the admin panel then change nothing. `render.yaml` sets `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS`, so those two are switched off only by changing the env var in Render and deploying (audit NB-015).
 Changing an `FF_*` env var in Render triggers a redeploy — it is *not* the fast path.
 
 ---
@@ -52,6 +52,7 @@ Changing an `FF_*` env var in Render triggers a redeploy — it is *not* the fas
 | Flag | Default | Description |
 |------|---------|-------------|
 | `ai_description_gen` | ✅ on (100%) | AI product description generator |
+| `stories` | ✅ on (100%) | Stories (24-hour posts). Off: lists return empty, story actions answer 503, the bar hides; nothing is deleted (`FF_STORIES`) |
 | `ai_chat` | ✅ on (100%) | AI chat assistant |
 | `page_guided_tours` | ❌ off | Opens the page guide by itself on a first visit (never on sign-in, register or password pages). The **Page guide** button works either way. Default off: owner decision 6 Nov 2026 (audit F-031) |
 
@@ -137,6 +138,9 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 | `appointment_deposits` | ✅ on (100%) | A bookable service can ask for a deposit, paid directly to the business; the time is held for a few hours and released if no payment is reported. Without a deposit a booking is a request paid at the visit (Beauty audit F-004). Off: priced bookings wait for the full payment as before. Public check: `GET /api/flags/appointment-deposits`. Audit 2026-11-28 |
 | `appointment_staff` | ✅ on (100%) | Owners list staff (display name only) with the services they do and their working days; visitors choose a person or "anyone available", and each person has their own free times (Beauty audit F-003). Off: one shared calendar with "bookings at the same time". Public check: `GET /api/flags/appointment-staff`. Audit 2026-11-28 |
 | `beauty_starter_content` | ✅ on (100%) | Showroom Studio opens each Beauty & Personal Care type on its own menu and section order (salons: team and gallery; shops: products), with no skin-lightening, weight or result wording (Beauty audit F-001, F-002). Off: the older shared sample. Public check: `GET /api/flags/beauty-starter-content`. Audit 2026-11-28 |
+| `business_integrations` | ❌ off | Business webhooks and API keys. Off: `POST /api/business-webhooks`, `PUT /api/business-webhooks/:id` and `POST /api/business-api-keys` answer `503 FEATURE_DISABLED`; listing and revoking stay open and existing rows are kept. Plans show these as "Coming soon, not included yet". Turn on only once delivery (webhooks) or key authentication (API keys) is built (`FF_BUSINESS_INTEGRATIONS`). Decision 2026-12-09 App batch, decision 6; audit NB-003, NB-034 |
+| `navigation_v2` | ✅ on (100%) | Navigation redesign: Social \| Business tabs at the top of the feed; sidebar top section Home, Profile, Messages (Friends, Businesses and Marketplace under Discover; Explore and the sidebar Personal \| Business pills removed); phone bottom bar More (with the unread-messages count), Businesses, Friends, Marketplace, Settings (opens the settings menu; the More drawer's footer keeps only Log out); no Messages icon in the phone top bar. Off: the earlier navigation. Public check: `GET /api/flags/navigation-v2`. Decision 2026-11-26 |
+| `language_picker` | ✅ on (100%) | Language picker, opened from Settings → Language on every device (no top-bar button since 28 Nov 2026; the landing page keeps its EN ⇄ አማ switch): choose by country or by language, each row with a flag (🇪🇹 ET AM (አማ) አማርኛ); suggestions from the visitor's location (asked once; only the country is kept, on the device) or from their profile and browser language; the Settings row shows the chosen short form (አማ, OM, EN). Only English and Amharic translate the app today; other choices are saved and shown in English. Off: Settings → Language flips English ⇄ Amharic. Public check: `GET /api/flags/language-picker`. Decision 2026-11-26 |
 
 ---
 

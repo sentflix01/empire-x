@@ -7,6 +7,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Search, MoreVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export interface HeaderMenuItem {
   label: string;
@@ -23,6 +24,7 @@ export default function ChatHeader({ identity, menu, onBack, onSearch, backOnDes
   /** Larger screens show the chat list beside the chat, so Back is for phones only. */
   backOnDesktop?: boolean;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement | null>(null);
   const button = useRef<HTMLButtonElement | null>(null);
@@ -52,19 +54,19 @@ export default function ChatHeader({ identity, menu, onBack, onSearch, backOnDes
   const iconBtn = 'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10';
   return (
     <div data-page-guide="chat-header" className="z-10 flex shrink-0 items-center gap-1 bg-primary px-1.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] shadow-sm sm:gap-2 sm:px-3 md:pt-2">
-      <button type="button" onClick={onBack} aria-label="Back" className={cn(iconBtn, !backOnDesktop && 'md:hidden')}>
+      <button type="button" onClick={onBack} aria-label={t('common.back')} className={cn(iconBtn, !backOnDesktop && 'md:hidden')}>
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
       <div className="flex min-w-0 flex-1 items-center gap-2 ps-1 md:ps-2">{identity}</div>
-      <button type="button" onClick={onSearch} aria-label="Search in this chat" className={iconBtn}>
+      <button type="button" onClick={onSearch} aria-label={t('messages.searchInChat')} className={iconBtn}>
         <Search className="h-5 w-5" aria-hidden="true" />
       </button>
       <div ref={wrap} className="relative">
-        <button ref={button} type="button" onClick={() => setOpen((v) => !v)} aria-label="Chat options" aria-haspopup="menu" aria-expanded={open} className={iconBtn}>
+        <button ref={button} type="button" onClick={() => setOpen((v) => !v)} aria-label={t('messages.chatOptions')} aria-haspopup="menu" aria-expanded={open} className={iconBtn}>
           <MoreVertical className="h-5 w-5" aria-hidden="true" />
         </button>
         {open && (
-          <div role="menu" aria-label="Chat options" className="absolute end-0 top-full z-50 mt-1 w-60 overflow-hidden rounded-2xl border border-border/30 bg-card py-1 text-foreground shadow-lg">
+          <div role="menu" aria-label={t('messages.chatOptions')} className="absolute end-0 top-full z-50 mt-1 w-60 overflow-hidden rounded-2xl border border-border/30 bg-card py-1 text-foreground shadow-lg">
             {menu.map((item) => (
               <button key={item.label} type="button" role="menuitem"
                 onClick={() => { setOpen(false); item.onClick(); }}

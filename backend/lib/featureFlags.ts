@@ -111,6 +111,13 @@ const DEFAULT_FLAGS = {
   farm_details: { enabled: true, rollout: 100, description: 'Farm vet visits ask which animals, how many, what is wrong and where the farm is; soil tests and adviser visits the crop and field size; ploughing and irrigation quotes the hectares, crop and place (Agriculture F-007, F-010, F-011). Off: not asked' },
   item_choices: { enabled: true, rollout: 100, description: 'Website items can list up to two choices (for example Size: S, M, L and Colour: Black, Navy); the buyer picks one of each in the order dialog and the server checks it against the item and adds it to the order title (reference-sites review, Dec 2026). Off: no choices are shown or accepted' },
   appointment_reminders: { enabled: true,  rollout: 100, description: 'Email (and Telegram when linked) reminder about 24 hours before a confirmed appointment (H-006). Off: no reminders are sent' },
+  // Navigation redesign (DECISIONS 2026-11-26). Off restores the earlier sidebar, bottom bar and Home pill.
+  navigation_v2:         { enabled: true,  rollout: 100, description: 'Social | Business tabs at the top of the feed; sidebar top Home, Profile, Messages (Friends, Businesses, Marketplace under Discover); phone bottom bar More, Businesses, Friends, Marketplace, Settings. Off: the earlier navigation' },
+  // Language picker in the top bar (DECISIONS 2026-11-26). Off hides it; English ⇄ Amharic stays in Settings.
+  language_picker:       { enabled: true,  rollout: 100, description: 'Top-bar language picker: by country or by language, with flags, suggestions from location (with consent) or profile/browser. Only English and Amharic translate the app today. Off: hidden; the English ⇄ Amharic switch stays in Settings' },
+  // Business webhooks and API keys (DECISIONS 2026-12-09 App batch, decision 6; NB-003, NB-034).
+  // Nothing sends webhooks or accepts keys yet, so creating them is off until they are built.
+  business_integrations: { enabled: false, rollout: 0,   description: 'Business webhooks and API keys: create and update endpoints. Off: they answer 503 FEATURE_DISABLED; existing rows are kept and can still be listed and revoked' },
 } as const satisfies Record<string, FlagDefinition>;
 
 // ── In-process flag cache ─────────────────────────────────────────────────────

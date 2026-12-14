@@ -11,7 +11,7 @@
 
 ### TD-001: HttpOnly cookie refresh tokens
 **Status:** ✅ Done (July 2026)
-**Files changed:** `backend/routes/auth.js`, `backend/middleware/auth.js`, `backend/index.js`, `frontend-next/api/client.ts`
+**Files changed:** `backend/routes/auth.js`, `backend/middleware/auth.js`, `backend/index.js` (all now `.ts`), `frontend-next/api/client.ts`
 **What was done:**
 - Access token shortened to 15 min, stored in memory only (not localStorage)
 - Refresh token (7 days) set as HttpOnly cookie by backend on every login/refresh
@@ -25,8 +25,9 @@
 
 ### TD-002: Wallet topup should be internal-only in production
 **Status:** ✅ Done (July 2026)
-**File:** `backend/routes/wallet.js`
+**File:** `backend/routes/wallet.js` (now `wallet.ts`)
 **What was done:** `POST /api/wallet/topup` now requires `requireAdmin` middleware. Direct topup is admin-only; user topups flow exclusively through Chapa (`/topup/chapa` → webhook verify).
+**Superseded 2026-10-16:** all wallet top-ups (admin, Chapa and Stripe) are retired and return 410 `PLATFORM_COLLECTION_RETIRED` (`backend/routes/wallet.ts`); the platform holds no customer funds.
 
 ---
 
@@ -39,31 +40,33 @@
 ---
 
 ### TD-022: Persistent backup storage (R2 or Supabase)
-**Status:** Not started — HIGH priority before real users  
+**Status:** Code fixed 2026-12-04; needs the backup bucket configured on Render  
+**Resolution:** Backups now go to a separate private bucket (`BACKUP_R2_BUCKET_NAME`). The script refuses the public uploads bucket, records local-only dumps as `not_durable` (so the stale-backup alert fires), prunes R2 by retention while keeping the newest 3, verifies the uploaded size, and claims each run so only one instance dumps. The fix described below was unsafe: it would have stored dumps in the public uploads bucket. Remaining step: create the bucket and set the variables (see `docs/operations/BACKUPS.md`).  
 **Problem:** Daily backups run via `pg_dump` inside the Render container and save to `/app/backups/` (local disk). Render free tier has **no persistent disk** — all local files are lost on every redeploy.  
 **Fix:** Configure Cloudflare R2 for backup storage: add `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` to Render env vars. The backup script already supports R2 — no code changes needed.  
 **Impact:** Data loss if database needs recovery after a redeploy.
 
 ---
 
-### TD-023: Upstash Redis daily quota (500K/day)
-**Status:** Monitoring — not critical yet  
-**Problem:** Upstash free tier has a 500K commands/day limit. At launch with active users, this limit can be hit, degrading rate limiting, JWT revocation, and BullMQ queues. The app handles this gracefully (falls back to in-memory) but Redis features are lost.  
+### TD-023: Upstash Redis free quota
+**Status:** Monitoring — not critical yet (re-checked 2026-12-05)  
+**Problem:** The Upstash free tier is 500K commands **per month** (the code comments in `backend/index.ts` assume this; confirm the current limit in the Upstash console). When the quota runs out, Redis-backed features degrade: BullMQ jobs run in-process, the sensitive auth rate limiters count per instance, the user cache is per instance and the Socket.IO adapter stops sharing rooms. **Token revocation keeps working** — it falls back to Postgres (`auth_security_state`, migrate60).  
 **Fix:** Upgrade to Upstash pay-as-you-go ($0.20/100K commands) or switch to a fixed-cost Redis at scale.  
-**Impact:** Rate limiting becomes per-instance (not global), JWT revocation disabled, queues run synchronously.
+**Impact:** Only matters with more than one instance or heavy queue use; a single instance runs correctly without Redis.
 
 ---
 
 ### TD-024: Admin password change
-**Status:** Not done — must fix before real users  
-**Status:** The repository scripts no longer assign or print default admin credentials. `create-admin.js` now creates accounts only on a local development database with explicit unique passwords and refuses to change existing accounts.
+**Status:** Code side done; one deployment action remains (below).  
+**What was done:** The repository scripts no longer assign or print default admin credentials. `create-admin.js` now creates accounts only on a local development database with explicit unique passwords and refuses to change existing accounts.
 
 **Deployment action:** Provision or reset a production admin through the hosting provider's secure database/authentication procedure. Never run local development account bootstrap scripts against hosted databases.
 
 ---
 
 ### TD-026: Rate limiting is per-instance only (in-memory)
-**Status:** Known limitation — acceptable for current single-instance Render deployment  
+**Status:** Fixed 2026-12-04  
+**Resolution:** `backend/lib/rateLimitStore.ts` keeps counts in Redis (INCR + PEXPIRE in one MULTI, no Lua scripts, so no SCRIPT LOAD cost) and falls back to per-instance memory counting when Redis is missing, over quota or failing. `RATE_LIMIT_STORE` picks the scope: `auth` (default: sign-in, sign-up, password, MFA and coupon limiters), `all` (also the global `/api` limiter), or `memory`. The global limiter stays in memory by default to protect the Upstash free-tier quota. Tests: `backend/test/rateLimitStore.test.js`. Still open: limits are per client address, which many users can share behind mobile-carrier NAT.  
 **File:** `backend/index.ts` — `buildRateLimitStore()` function  
 **Problem:** `buildRateLimitStore()` always returns `undefined`, so `express-rate-limit` uses an in-memory store. Per-IP rate limits (login 20/15min, register 20/15min, forgot-password 5/15min, etc.) do NOT aggregate across multiple backend instances. A distributed brute-force attack hitting different instances could bypass the limits. Rate limiting is also entirely disabled in dev (`skip: () => isDev`).  
 **Fix when needed:** Switch to `rate-limit-redis` store using the existing Upstash connection. The `buildRateLimitStore(prefix)` function signature is already abstracted for this — replace `return undefined` with `return new RedisStore({ prefix, sendCommand: (...args) => redis.call(...args) })`. Import and conditional on Redis availability.  
@@ -89,7 +92,7 @@
 
 ### TD-005: JWT revocation blocklist
 **Status:** ✅ Done (July 2026)
-**Files changed:** `backend/routes/auth.js`, `backend/middleware/auth.js`
+**Files changed:** `backend/routes/auth.js`, `backend/middleware/auth.js` (now `.ts`)
 **What was done:**
 - All JWTs now include a `jti` (JWT ID) claim
 - Revoked JTIs stored in Redis as `revoked:{jti}` with TTL matching token expiry
@@ -151,6 +154,13 @@
 **Impact:** Security fixes for the runtime; unblocks the two upgrades.
 ---
 
+### TD-030: External-data gateway re-resolves DNS after SSRF validation
+**Status:** Open (found by the 2026-12-05 docs audit, DOC-222).
+**Problem:** `validateUrl` (`backend/services/ssrfValidator.ts`) resolves the source hostname and checks every address, then `proxyGateway.ts` calls `fetch(url)`, which resolves the name again. A hostile DNS server with a short TTL can return a public address for the check and a private one for the fetch (DNS rebinding).
+**Fix:** Connect to the validated address: pass an undici `Agent` with a `connect.lookup` that returns the addresses `validateUrl` approved (keeping SNI and the Host header), and add a test with a stubbed resolver that changes answers between calls.
+**Impact:** SSRF into private ranges is possible for an attacker who controls a registered source's DNS. Redirects are already refused.
+---
+
 ## Low Priority
 
 ### TD-010: ~~Remove `frontend/` (Vite)~~ ✅ DONE
@@ -160,7 +170,8 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 ---
 
 ### TD-011: Consolidate Sentry in frontend-next
-**Status:** Not started  
+**Status:** Fixed 2026-12-04; needs `NEXT_PUBLIC_SENTRY_DSN` set on Vercel  
+**Resolution:** `@sentry/nextjs` was not installed, so frontend errors were never sent. It is now installed (pinned 11.15.0) and started from `instrumentation-client.ts` (browser, loaded when idle) and `instrumentation.ts` (server, edge, `onRequestError`). The error pages and `ErrorBoundary` report through `captureError`, and the signed-in user is identified by id only. IP, cookie, body and local-variable collection is off; no Session Replay. See `docs/operations/MONITORING.md` §4.  
 **File:** `frontend-next/lib/sentry.ts`  
 **Problem:** Sentry may not be fully wired into Next.js error boundaries and API routes.  
 **Fix:** Follow the Next.js Sentry SDK setup guide: `sentry.client.config.ts`, `sentry.server.config.ts`, `instrumentation.ts`.  
@@ -169,16 +180,16 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 ---
 
 ### TD-012: Audit logging for financial transactions
-**Status:** Not started  
-**Problem:** No append-only audit trail for wallet transactions, commission collections, or refunds.  
-**Fix:** Create an `audit_logs` table. INSERT a row on every wallet operation with: user, action, amount, before/after balance, timestamp, IP.  
+**Status:** Partial (re-checked 2026-12-05)  
+**Problem:** The `audit_logs` table exists (`backend/db/migrate36.js`) and `backend/lib/auditLogger.ts` writes to it, but only from `routes/orders.ts` and `routes/wallet.ts`. Admin actions, subscription payments and direct-order payment confirmations are not logged there, and the table is not append-only (no trigger or role preventing UPDATE/DELETE). Wallet and commission flows are retired since 2026-10-16.  
+**Fix:** Call `auditLog()` from admin, subscription and direct-order confirmation routes; revoke UPDATE/DELETE on `audit_logs` for the application role.  
 **Impact:** Compliance, fraud investigation.
 
 ---
 
 ### TD-013: CSP headers
 **Status:** ✅ Done (July 2026)
-**Files changed:** `backend/index.js`, `frontend-next/next.config.ts`
+**Files changed:** `backend/index.js` (now `index.ts`), `frontend-next/next.config.ts`
 **What was done:**
 - Backend (API-only): strict CSP in production — `default-src 'none'`, allows only `connect-src 'self'`
 - Frontend (Next.js): full CSP with `script-src`, `img-src`, `connect-src`, `frame-src` for Stripe. Since 6 Nov 2026 (audit F-016) `script-src` uses a per-request nonce with `'strict-dynamic'` and no `'unsafe-inline'` (it was allowed in production before); `unsafe-eval` only in dev for HMR. Set in `frontend-next/proxy.ts` via `lib/csp.ts`.

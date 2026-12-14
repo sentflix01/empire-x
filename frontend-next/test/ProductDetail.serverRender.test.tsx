@@ -3,6 +3,7 @@
  * connections see the real title, price and description in the first HTML).
  */
 import React from 'react';
+import '@/lib/i18n';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { render, screen, waitFor } from '@testing-library/react';

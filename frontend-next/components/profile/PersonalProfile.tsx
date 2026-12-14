@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from "react";
 import { entities, type UserProfile } from "@/lib/api/entities";
 import type { AuthUser } from "@/lib/AuthContext";
@@ -23,6 +24,7 @@ interface PersonalProfileProps {
 }
 
 export default function PersonalProfile({ profile, user, isOwner, businesses }: PersonalProfileProps) {
+  const { t } = useTranslation();
   const { profileViewTokens: accentTokens } = useProfileView();
   const [posts, setPosts] = useState<ProfilePost[]>([]);
   const [tab, setTab] = useState("posts");
@@ -47,28 +49,28 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <Link href="/business/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <Store className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">Add Business</p>
+            <p className="text-[10px] font-medium">{t('profile.addBusinessTile')}</p>
           </Link>
           <Link href="/products/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <ShoppingBag className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">Sell Product</p>
+            <p className="text-[10px] font-medium">{t('profile.sellProduct')}</p>
           </Link>
           <Link href="/showroom/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <BrandLogo className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">Showroom</p>
+            <p className="text-[10px] font-medium">{t('profile.showroom')}</p>
           </Link>
           <Link href="/profile/edit" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <Users className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">Network</p>
+            <p className="text-[10px] font-medium">{t('profile.network')}</p>
           </Link>
         </div>
       )}
 
       {/* Tabs */}
       <div className="flex gap-1 bg-card rounded-xl border border-border/50 p-1">
-        {["posts", "about", "activity"].map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${tab === t ? accentTokens.activeTabClass : "text-muted-foreground hover:bg-secondary"}`}>
-            {t.charAt(0).toUpperCase() + t.slice(1)}
+        {["posts", "about", "activity"].map(name => (
+          <button key={name} onClick={() => setTab(name)} className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${tab === name ? accentTokens.activeTabClass : "text-muted-foreground hover:bg-secondary"}`}>
+            {t(`profile.tab.${name}`)}
           </button>
         ))}
       </div>
@@ -81,7 +83,7 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
             <div className="flex justify-center py-12"><div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /></div>
           ) : posts.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground text-sm">
-              {isOwner ? "You haven't posted yet" : "No posts yet"}
+              {isOwner ? t('profile.noPostsOwner') : t('profile.noPosts')}
             </div>
           ) : (
             posts.map(p => <PostCard key={p.id} post={p} currentUserId={user?.id} onDeleted={(id) => setPosts(prev => prev.filter(x => x.id !== id))} />)
@@ -93,25 +95,25 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
         <div className="space-y-3">
           {profile.bio && (
             <div className="bg-card rounded-2xl border border-border/50 p-5">
-              <h3 className="font-semibold text-sm mb-2">About</h3>
+              <h3 className="font-semibold text-sm mb-2">{t('profile.about')}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{profile.bio}</p>
             </div>
           )}
           {profile.headline && (
             <div className="bg-card rounded-2xl border border-border/50 p-5">
-              <h3 className="font-semibold text-sm mb-2">Headline</h3>
+              <h3 className="font-semibold text-sm mb-2">{t('profile.headline')}</h3>
               <p className="text-sm text-muted-foreground">{profile.headline}</p>
             </div>
           )}
           {profile.location && (
             <div className="bg-card rounded-2xl border border-border/50 p-5">
-              <h3 className="font-semibold text-sm mb-2">Location</h3>
+              <h3 className="font-semibold text-sm mb-2">{t('profile.location')}</h3>
               <p className="text-sm text-muted-foreground">{profile.location}</p>
             </div>
           )}
           {skills.length > 0 && (
             <div className="bg-card rounded-2xl border border-border/50 p-5">
-              <h3 className="font-semibold text-sm mb-3">Skills</h3>
+              <h3 className="font-semibold text-sm mb-3">{t('profile.skills')}</h3>
               <div className="flex flex-wrap gap-2">
                 {skills.map((s, i) => <span key={i} className="px-3 py-1 rounded-full bg-secondary text-xs font-medium">{s}</span>)}
               </div>
@@ -119,7 +121,7 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
           )}
           {experience.length > 0 && (
             <div className="bg-card rounded-2xl border border-border/50 p-5">
-              <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Briefcase className="w-4 h-4" />Experience</h3>
+              <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><Briefcase className="w-4 h-4" />{t('profile.experience')}</h3>
               <div className="space-y-3">
                 {experience.map((e, i) => (
                   <div key={i} className="flex gap-3">
@@ -136,7 +138,7 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
           )}
           {education.length > 0 && (
             <div className="bg-card rounded-2xl border border-border/50 p-5">
-              <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><GraduationCap className="w-4 h-4" />Education</h3>
+              <h3 className="font-semibold text-sm mb-3 flex items-center gap-2"><GraduationCap className="w-4 h-4" />{t('profile.education')}</h3>
               <div className="space-y-3">
                 {education.map((e, i) => (
                   <div key={i} className="flex gap-3">
@@ -154,8 +156,8 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
           {isOwner && businesses && businesses.length > 0 && (
             <div className="bg-card rounded-2xl border border-border/50 p-5">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-sm flex items-center gap-2"><Store className="w-4 h-4" /> My Businesses</h3>
-                <Link href="/business/create" className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" /> Add</Link>
+                <h3 className="font-semibold text-sm flex items-center gap-2"><Store className="w-4 h-4" /> {t('profile.myBusinesses')}</h3>
+                <Link href="/business/create" className="text-xs text-primary hover:underline flex items-center gap-1"><Plus className="w-3 h-3" /> {t('profile.add')}</Link>
               </div>
               <div className="space-y-2">
                 {businesses.map(b => (
@@ -176,9 +178,9 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
           {isOwner && (!businesses || businesses.length === 0) && (
             <div className="bg-primary-subtle rounded-2xl border border-primary/30 p-5 text-center">
               <Store className="w-8 h-8 text-primary mx-auto mb-2" />
-              <h3 className="font-semibold text-sm">Have a business?</h3>
-              <p className="text-xs text-muted-foreground mt-1 mb-3">Create a business profile with a mini-website to sell products and services directly on Nodbusiness.</p>
-              <Link href="/business/create"><Button size="sm" className="rounded-full bg-primary hover:bg-primary-hover"><Plus className="w-3 h-3 mr-1" /> Create Business Profile</Button></Link>
+              <h3 className="font-semibold text-sm">{t('profile.haveBusiness')}</h3>
+              <p className="text-xs text-muted-foreground mt-1 mb-3">{t('profile.haveBusinessBody')}</p>
+              <Link href="/business/create"><Button size="sm" className="rounded-full bg-primary hover:bg-primary-hover"><Plus className="w-3 h-3 mr-1" /> {t('profile.createBusinessProfile')}</Button></Link>
             </div>
           )}
         </div>
@@ -186,7 +188,7 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
 
       {tab === "activity" && (
         <div className="bg-card rounded-2xl border border-border/50 p-8 text-center">
-          <p className="text-sm text-muted-foreground">Activity feed coming soon</p>
+          <p className="text-sm text-muted-foreground">{t('profile.activitySoon')}</p>
         </div>
       )}
     </div>

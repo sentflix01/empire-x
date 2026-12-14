@@ -6,7 +6,6 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
-      - '.github/workflows/docs-sync.yml'
       - '.github/workflows/db-migrate-to-supabase.yml'
   # Every pull request runs CI, docs-only ones too: main requires these checks,
   # so a PR that never reports them could never be merged.
@@ -23,7 +22,7 @@ permissions:
   contents: read
 
 jobs:
-  # ── Skip guard — exit early for bot commits or [skip ci] messages ────────────
+  # ── Skip guard — exit early for [skip ci] commit messages ───────────────────
   check-skip:
     name: Check skip conditions
     runs-on: ubuntu-latest
@@ -33,16 +32,15 @@ jobs:
       - id: check
         # Commit text reaches bash through env vars, never ${{ }} interpolation,
         # so a crafted commit message cannot inject shell commands.
+        # No skip by commit author: a git author name or email can be set to
+        # anything locally, and a skipped run still concludes "success", which
+        # deploy.yml treats as a green light (audit NB-063). GitHub also honours
+        # [skip ci] natively for push events; this check only mirrors it.
         env:
-          author_name: ${{ github.event.head_commit.author.name || '' }}
-          author_email: ${{ github.event.head_commit.author.email || '' }}
           msg: ${{ github.event.head_commit.message || '' }}
         run: |
-          # 1) Explicit skip markers in the commit message always skip.
+          # Explicit skip markers in the commit message skip.
           if [[ "${msg}" == *"[skip ci]"* || "${msg}" == *"[ci skip]"* ]]; then
-            echo "skip=true" >> $GITHUB_OUTPUT
-          # 2) Skip if the commit author is the known docs bot.
-          elif [[ "${author_name}" == "nodbusiness-docs-bot" || "${author_email}" == "docs-bot@nodbusiness.app" ]]; then
             echo "skip=true" >> $GITHUB_OUTPUT
           else
             echo "skip=false" >> $GITHUB_OUTPUT
@@ -184,7 +182,7 @@ jobs:
         run: npm test
 
   # ── Security audit ───────────────────────────────────────────────────────────
-  # Hard gate at --audit-level=high for both packages.
+  # Hard gate at --audit-level=high for both packages and the pinned Vercel CLI.
   # "high" catches CVSS ≥7.0. Critical and high severity vulnerabilities
   # must be resolved before a merge to main can land.
   # Uses --package-lock-only so no npm ci needed — saves ~2 min per run.
@@ -204,6 +202,42 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/docs-freshness.mjs --changed "origin/$BASE_REF"
+      # The generated API reference must be regenerated in the same pull
+      # request as the route change (audit NB-143; the docs-sync bot that used
+      # to do it was removed on 2026-12-09). Plain Node, no npm ci. The "Generated:" date line
+      # is ignored so regenerating on another day is not a failure.
+      - name: Generated API reference is current
+        run: |
+          node backend/scripts/generate-api-docs.js
+          if ! git diff --exit-code -I 'Generated: [0-9-]+$' -- docs/backend/API_REFERENCE.md docs/backend/openapi.json; then
+            echo "::error::docs/backend/API_REFERENCE.md or openapi.json is out of date. Run 'npm run docs:api' in backend/ and commit the result."
+            exit 1
+          fi
+
+      # docs/operations/ENVIRONMENT_VARIABLES.md must match the variables the
+      # code reads, the workflow secrets and the .env templates (NB-159/NB-168).
+      # Also runs in the backend Jest suite (envReference.test.ts).
+      - name: Environment variable reference matches the code
+        run: node scripts/check-env-reference.cjs
+
+  docs-links:
+    name: Docs links — relative links and anchors (report-only)
+    # Offline check of every tracked Markdown file (audit NB-156): relative
+    # links, images and #anchors must resolve; external URLs are never fetched.
+    # Generated files (API_REFERENCE.md, the local DOCS_FRESHNESS.md report)
+    # only warn. Broken links show as annotations on the PR. Report-only for
+    # now (continue-on-error) so a slug edge case cannot block a merge; making
+    # it blocking is a Proposed decision in project-brain/DECISIONS.md.
+    # Run locally: npm run docs:links
+    needs: check-skip
+    if: needs.check-skip.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check Markdown links
+        run: node scripts/check-md-links.mjs
 
   secrets:
     name: Secret scan — new commits (blocking)
@@ -394,6 +428,9 @@ jobs:
       - name: Landing hero screenshots (every device, light and dark)
         if: always() && matrix.suite != 'journeys'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # Saving evidence must never decide a job: a full artifact quota failed
+        # jobs whose tests had all passed (27 Nov 2026). Test failures still fail the job.
+        continue-on-error: true
         with:
           name: ${{ matrix.suite }}-screenshots
           path: frontend-next/test-results/**/*.png
@@ -403,6 +440,9 @@ jobs:
       - name: Keep the evidence when it fails
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # Saving evidence must never decide a job: a full artifact quota failed
+        # jobs whose tests had all passed (27 Nov 2026). Test failures still fail the job.
+        continue-on-error: true
         with:
           name: e2e-${{ matrix.suite }}-results
           path: |
@@ -443,3 +483,13 @@ jobs:
         run: |
           npm audit --json --package-lock-only --legacy-peer-deps > audit.json || true
           node ../backend/scripts/audit-ignore-list.cjs audit.json "[]" || exit 1
+
+      # The Vercel CLI that deploy.yml runs with the production token. It was
+      # not audited, and its bundled tar/undici/path-to-regexp accumulated a
+      # critical and 20 high advisories (2026-12-10); overrides in its
+      # package.json pin patched versions.
+      - name: Audit pinned Vercel CLI (deploy tool)
+        working-directory: .github/tools/vercel-cli
+        run: |
+          npm audit --json --package-lock-only > audit.json || true
+          node ../../../backend/scripts/audit-ignore-list.cjs audit.json "[]" || exit 1

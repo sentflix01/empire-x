@@ -9,6 +9,10 @@
  *   node scripts/smoke-test.js https://api.yourdomain.com
  *   node scripts/smoke-test.js https://api.yourdomain.com --verbose
  *
+ * /health shows the storage and email providers to admins only (NB-049).
+ * Set SMOKE_ADMIN_TOKEN to an admin access token to check them; without it
+ * those two checks are reported as warnings.
+ *
  * Exit codes:
  *   0 — all checks passed
  *   1 — one or more checks failed
@@ -26,6 +30,7 @@ if (!BACKEND_URL) {
 }
 
 const base = BACKEND_URL.replace(/\/$/, '');
+const ADMIN_TOKEN = process.env.SMOKE_ADMIN_TOKEN;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -92,19 +97,35 @@ async function checkRedis() {
   return { pass: redis === 'connected', detail: `redis=${redis}` };
 }
 
+async function fetchAdminHealth() {
+  return fetchJSON('/health', ADMIN_TOKEN ? { headers: { Authorization: `Bearer ${ADMIN_TOKEN}` } } : {});
+}
+
+async function checkLiveness() {
+  const { status, json } = await fetchJSON('/livez');
+  return { pass: status === 200 && json?.status === 'ok', detail: `HTTP ${status}` };
+}
+
+async function checkReadiness() {
+  const { status, json } = await fetchJSON('/readyz');
+  return { pass: status === 200, detail: `HTTP ${status} ${JSON.stringify(json?.checks ?? {})}` };
+}
+
 async function checkStorage() {
-  const { json } = await fetchJSON('/health');
+  const { json } = await fetchAdminHealth();
   if (!json?.services) return { pass: false, detail: 'No services object' };
   const storage = json.services.storage;
+  if (storage === undefined) return { pass: false, detail: 'hidden (admin only): set SMOKE_ADMIN_TOKEN' };
   // Must be r2 or supabase in production — local disk is a warning
   const pass = storage === 'r2' || storage === 'supabase';
   return { pass, detail: `storage=${storage}` };
 }
 
 async function checkEmail() {
-  const { json } = await fetchJSON('/health');
+  const { json } = await fetchAdminHealth();
   if (!json?.services) return { pass: false, detail: 'No services object' };
   const email = json.services.email;
+  if (email === undefined) return { pass: false, detail: 'hidden (admin only): set SMOKE_ADMIN_TOKEN' };
   const pass = email === 'resend' || email === 'smtp';
   return { pass, detail: `email=${email}` };
 }
@@ -175,6 +196,8 @@ async function main() {
 
   log('── Core health ──────────────────────────────');
   await check('HTTPS', checkSSL);
+  await check('Liveness /livez responds 200', checkLiveness);
+  await check('Readiness /readyz responds 200', checkReadiness);
   await check('Health endpoint responds 200', checkHealth);
   await check('Version present', checkVersion);
 
@@ -182,7 +205,7 @@ async function main() {
   log('── Services ─────────────────────────────────');
   await check('Database connected', checkDatabase);
   await check('Redis connected', checkRedis, { required: false });
-  await check('File storage is R2 or Supabase (not local disk)', checkStorage);
+  await check('File storage is R2 or Supabase (not local disk)', checkStorage, { required: Boolean(ADMIN_TOKEN) });
   await check('Email configured (Resend or SMTP)', checkEmail, { required: false });
 
   log('');

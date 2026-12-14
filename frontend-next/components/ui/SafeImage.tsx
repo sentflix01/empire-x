@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { resolveMediaUrl } from '@/lib/media';
+import { isOptimizableImageUrl } from '@/lib/imageHosts';
 
 type SafeImageProps = Omit<React.ComponentPropsWithoutRef<'img'>, 'src' | 'onError' | 'width' | 'height'> & {
   src?: unknown;
@@ -18,7 +19,9 @@ type SafeImageProps = Omit<React.ComponentPropsWithoutRef<'img'>, 'src' | 'onErr
 /**
  * Safe wrapper around next/image with fallback support.
  * Uses `fill` by default for responsive sizing inside relative containers.
- * Falls back to native <img> when src is invalid/unresolvable.
+ * Renders `fallback` when src is invalid/unresolvable or fails to load.
+ * Only images on our storage hosts go through the optimizer; any other host is
+ * loaded directly (`unoptimized`), see lib/imageHosts.ts (audit NB-058).
  */
 export default function SafeImage({
   src,
@@ -73,13 +76,13 @@ export default function SafeImage({
       src={resolvedSrc}
       alt={alt || ''}
       fill={fill}
-      unoptimized={hotlinked}
       sizes={sizes}
       priority={priority}
       loading={priority ? 'eager' : 'lazy'}
       onError={handleError}
       className={className}
       style={style}
+      unoptimized={hotlinked || !isOptimizableImageUrl(resolvedSrc)}
       {...props}
     />
   );

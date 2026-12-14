@@ -20,6 +20,8 @@ const PUBLIC_PATHS = new Set([
   '/service-agreement',
   '/guide',         // Rules for your website: readable before sign-up (publish acknowledgements, 29 Nov 2026)
   '/track',         // Parcel tracking by reference number (Transport & Logistics audit F-003)
+  '/community-guidelines',
+  '/appeal',        // signed-out appeal against a moderation decision (NB-012); noindex
   '/not-found',
   '/offline',       // served by the service worker when the network is down
   '/sitemap',

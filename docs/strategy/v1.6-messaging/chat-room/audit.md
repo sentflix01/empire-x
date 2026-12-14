@@ -1,6 +1,8 @@
 # Chat Room UX — Audit
 
-## Current Architecture
+> Last reviewed: 2026-12-05
+
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Route: `/messages/[id]`
 - Backend: Socket.IO events: `new_message`, `message_edited`, `message_deleted`, `typing_updated`, `presence_updated`
@@ -9,7 +11,7 @@
 
 ## Chat Room Layout (Global Standard — WhatsApp/iMessage Pattern)
 
-```
+```text
 ┌─────────────────────────────┐
 │  ← Back | [Avatar] Name     │  ← Header (sticky)
 │          Online / Last seen │

@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
+import '@/lib/i18n';
 
 const client = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: client }));
@@ -18,7 +19,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: nav.push }), usePa
 const messaging = vi.hoisted(() => ({ findOrCreateConversation: vi.fn() }));
 vi.mock('@/lib/messaging', () => messaging);
 
-import PurchaseModal from '@/components/checkout/PurchaseModal';
+import PurchaseModal, { newIdempotencyKey } from '@/components/checkout/PurchaseModal';
 
 const seller = { user_id: 'seller-1', business_name: 'Electronics Appliances' };
 const accounts = [{ id: 'a1', method: 'mobile_money', provider_name: 'telebirr', account_name: 'Shop', account_number: '0911', instructions: null }];
@@ -74,6 +75,26 @@ describe('PurchaseModal', () => {
     expect(screen.getByRole('link', { name: 'Open my request' }).getAttribute('href')).toBe('/order/tok123');
   });
 
+  it("fills the buyer's name and email when their account loads after the sheet opened", async () => {
+    // CI flake on e2e/buy-normal-product: Buy now was tapped before the account loaded, the
+    // fields stayed empty, and Place order stayed disabled.
+    client.get.mockImplementation(async (url: string) => (url.startsWith('/api/products/')
+      ? { data: { id: 'prod-1', title: 'Fridge', price: 100, currency: 'ETB', status: 'active' } }
+      : { data: { business: null, payment_accounts: accounts } }));
+    const props = { item: { id: 'prod-1', title: 'Fridge', price: 100 }, seller, onClose: () => {} };
+    const { rerender } = render(<PurchaseModal {...props} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('');
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'typed@example.test' } });
+
+    rerender(<PurchaseModal {...props} buyer={{ id: 'u1', full_name: 'Abebe Kebede', email: 'abebe@example.test' }} />);
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Abebe Kebede');
+    // What the buyer typed is kept.
+    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('typed@example.test');
+    fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '+251911223344' } });
+    expect(screen.getByRole('button', { name: /Place order/ })).not.toBeDisabled();
+  });
+
   it('falls back to the seller when the page has no business id', async () => {
     client.get.mockResolvedValue({ data: { business: null, payment_accounts: [] } });
     render(<PurchaseModal item={{ title: 'Consultation' }} seller={seller} onClose={() => {}} />);
@@ -90,7 +111,32 @@ describe('PurchaseModal', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
     fillContact();
     fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
-    await waitFor(() => expect(client.post).toHaveBeenCalledWith('/api/direct-orders', expect.objectContaining({ product_id: 'prod-1', quantity: 1 })));
+    await waitFor(() => expect(client.post).toHaveBeenCalledWith('/api/direct-orders', expect.objectContaining({ product_id: 'prod-1', quantity: 1 }), expect.objectContaining({ headers: expect.any(Object) })));
+  });
+
+  // Audit NB-047: a resend of the same order reuses its Idempotency-Key, so the API
+  // returns the first order instead of creating a second one.
+  it('sends one Idempotency-Key per order attempt and reuses it on a retry', async () => {
+    client.get.mockImplementation(async (url: string) => (url.startsWith('/api/products/')
+      ? { data: { id: 'prod-1', title: 'Fridge', price: 100, currency: 'ETB', status: 'active' } }
+      : { data: { business: null, payment_accounts: accounts } }));
+    client.post.mockRejectedValueOnce({ error: 'Network Error' })
+      .mockResolvedValueOnce({ data: { access_token: null, business: null, payment_accounts: accounts } });
+    render(<PurchaseModal item={{ id: 'prod-1', title: 'Fridge', price: 100 }} seller={seller} onClose={() => {}} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+    fillContact();
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    await waitFor(() => expect(client.post).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Place order/ })).not.toBeDisabled());
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    await waitFor(() => expect(client.post).toHaveBeenCalledTimes(2));
+
+    const keys = client.post.mock.calls.map((call) => (call[2] as { headers: Record<string, string> }).headers['Idempotency-Key']);
+    // A guest (no buyer here) needs a key of at least 32 characters (decision 9).
+    expect(keys[0]).toMatch(/^[A-Za-z0-9._:-]{32,128}$/);
+    expect(keys[1]).toBe(keys[0]);
+    // A replay of an order made before links were derived carries no link: the buyer opens it from Orders.
+    expect((await screen.findByRole('link', { name: 'Open my order' })).getAttribute('href')).toBe('/orders');
   });
 
   it('shows a linked product as it is now, not the price written on the card', async () => {
@@ -142,5 +188,16 @@ describe('PurchaseModal', () => {
       const link = await screen.findByRole('link', { name: 'Add a payment method' });
       expect(link.getAttribute('href')).toBe('/business/edit?id=biz-1');
     });
+  });
+
+  it('makes Idempotency-Keys long enough for guests, with or without crypto.randomUUID', () => {
+    expect(newIdempotencyKey()).toMatch(/^[A-Za-z0-9._:-]{32,128}$/);
+    const original = crypto.randomUUID;
+    try {
+      Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+      expect(newIdempotencyKey()).toMatch(/^[0-9a-f]{64}$/);
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true });
+    }
   });
 });

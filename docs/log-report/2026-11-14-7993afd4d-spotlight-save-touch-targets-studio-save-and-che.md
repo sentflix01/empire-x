@@ -8,8 +8,6 @@ Maintenance work implementing: **Spotlight Save, touch targets, Studio save and 
 
 ## 2. Why does it exist?
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mx71XSa1CHG7bLVaa
 
 ## 3. What was done?
 

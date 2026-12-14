@@ -16,6 +16,7 @@ import SafeImage from '@/components/ui/SafeImage';
 import React, { useState, useRef, useEffect } from 'react';
 import { Camera, Upload, Clock, XCircle, ShieldCheck, X, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import client from '@/lib/api/client';
 
 type DocumentKind = 'selfie' | 'id';
@@ -45,6 +46,7 @@ interface VerificationStatus {
 }
 
 export default function VerificationRequest() {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<VerificationStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -111,7 +113,7 @@ export default function VerificationRequest() {
       }
       setCameraActive(true);
     } catch {
-      setCameraError('Camera access denied. Please allow camera access or upload a photo instead.');
+      setCameraError(t('verification.cameraDenied'));
     }
   }
 
@@ -142,9 +144,9 @@ export default function VerificationRequest() {
       const file = new File([blob], `selfie-${Date.now()}.jpg`, { type: 'image/jpeg' });
       setDocument('selfie', file, await uploadDocument(file, 'selfie'));
       stopCamera();
-      toast.success('Selfie captured!');
+      toast.success(t('verification.selfieCaptured'));
     } catch {
-      toast.error('Failed to upload selfie. Try again.');
+      toast.error(t('verification.selfieFailed'));
     } finally {
       setUploadingType(null);
     }
@@ -153,13 +155,13 @@ export default function VerificationRequest() {
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>, type: 'selfie' | 'id') {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) { toast.error('File too large (max 10MB)'); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error(t('verification.tooLarge')); return; }
     setUploadingType(type);
     try {
       setDocument(type, file, await uploadDocument(file, type));
-      toast.success(`${type === 'selfie' ? 'Selfie' : 'ID document'} uploaded!`);
+      toast.success(type === 'selfie' ? t('verification.selfieUploaded') : t('verification.idUploaded'));
     } catch {
-      toast.error('Upload failed. Try again.');
+      toast.error(t('verification.uploadFailed'));
     } finally {
       setUploadingType(null);
       e.target.value = '';
@@ -168,7 +170,7 @@ export default function VerificationRequest() {
 
   async function handleSubmit() {
     if (!selfieRef || !idDocRef) {
-      toast.error('Please provide both a selfie and an ID document.');
+      toast.error(t('verification.needBoth'));
       return;
     }
     setSubmitting(true);
@@ -178,12 +180,12 @@ export default function VerificationRequest() {
         id_document_ref: idDocRef,
         verification_type: verType,
       });
-      toast.success('Verification request submitted! We\'ll review it within 24–48 hours.');
+      toast.success(t('verification.submitted'));
       setShowForm(false);
       clearDocuments();
       fetchStatus();
     } catch {
-      toast.error('Failed to submit request. Please try again.');
+      toast.error(t('verification.submitFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -204,11 +206,11 @@ export default function VerificationRequest() {
       <div className="bg-card rounded-2xl border border-border/50 p-4">
         <div className="flex items-center gap-2 mb-1">
           <ShieldCheck className="w-4 h-4 text-primary" />
-          <span className="text-sm font-semibold">Verified Account</span>
+          <span className="text-sm font-semibold">{t('verification.verifiedTitle')}</span>
           <VerifiedBadge type={status.verification_type as any} size="sm" />
         </div>
         <p className="text-xs text-muted-foreground">
-          Your account is verified. Your badge is visible on your profile.
+          {t('verification.verifiedBody')}
         </p>
       </div>
     );
@@ -220,10 +222,10 @@ export default function VerificationRequest() {
       <div className="bg-card rounded-2xl border border-primary/30 p-4">
         <div className="flex items-center gap-2 mb-1">
           <Clock className="w-4 h-4 text-primary" />
-          <span className="text-sm font-semibold">Verification Pending</span>
+          <span className="text-sm font-semibold">{t('verification.pendingTitle')}</span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Your request was submitted and is under review. This usually takes 24–48 hours.
+          {t('verification.pendingBody')}
         </p>
       </div>
     );
@@ -238,7 +240,7 @@ export default function VerificationRequest() {
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-primary" />
           <span className="text-sm font-semibold">
-            {isRejected ? 'Reapply for Verification' : 'Get Verified'}
+            {isRejected ? t('verification.reapplyTitle') : t('verification.getVerified')}
           </span>
         </div>
         {!showForm && (
@@ -246,7 +248,7 @@ export default function VerificationRequest() {
             onClick={() => setShowForm(true)}
             className="text-xs font-semibold text-primary hover:underline"
           >
-            {isRejected ? 'Resubmit' : 'Apply'}
+            {isRejected ? t('verification.resubmit') : t('verification.apply')}
           </button>
         )}
       </div>
@@ -255,7 +257,7 @@ export default function VerificationRequest() {
         <div className="mb-3 flex items-start gap-2 bg-destructive-subtle border border-destructive/30 rounded-xl px-3 py-2">
           <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-medium text-destructive">Previous request was rejected</p>
+            <p className="text-xs font-medium text-destructive">{t('verification.rejected')}</p>
             <p className="text-xs text-destructive mt-0.5">{status.request.admin_note}</p>
           </div>
         </div>
@@ -263,8 +265,7 @@ export default function VerificationRequest() {
 
       {!showForm && (
         <p className="text-xs text-muted-foreground">
-          Submit a selfie and a government-issued ID for admin review.
-          Verified accounts get a blue badge on their profile.
+          {t('verification.intro')}
         </p>
       )}
 
@@ -273,20 +274,20 @@ export default function VerificationRequest() {
           {/* Verification type */}
           <div>
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">
-              Verification Type
+              {t('verification.type')}
             </label>
             <div className="flex gap-2 flex-wrap">
-              {(['personal', 'business', 'creator'] as const).map(t => (
+              {(['personal', 'business', 'creator'] as const).map(vt => (
                 <button
-                  key={t}
-                  onClick={() => setVerType(t)}
+                  key={vt}
+                  onClick={() => setVerType(vt)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all capitalize ${
-                    verType === t
+                    verType === vt
                       ? 'bg-primary text-white border-primary'
                       : 'border-border/50 text-muted-foreground hover:bg-secondary'
                   }`}
                 >
-                  {t}
+                  {t(`verification.types.${vt}`)}
                 </button>
               ))}
             </div>
@@ -295,19 +296,19 @@ export default function VerificationRequest() {
           {/* Selfie section */}
           <div>
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">
-              Step 1 — Selfie Photo
+              {t('verification.step1')}
             </label>
             <p className="text-xs text-muted-foreground mb-2">
-              Take a clear photo showing your face and both ears visible.
+              {t('verification.step1Hint')}
             </p>
 
             {selfieUrl ? (
               <div className="relative w-32 h-32 rounded-xl overflow-hidden border border-border/50">
-                <SafeImage fill={false} width={800} height={600} loading="lazy" src={selfieUrl} alt="selfie" className="w-full h-full object-cover" />
+                <SafeImage fill={false} width={800} height={600} loading="lazy" src={selfieUrl} alt={t('verification.selfieAlt')} className="w-full h-full object-cover" />
                 <button
                   onClick={() => setDocument('selfie', null, '')}
                   className="absolute top-1 right-1 w-6 h-6 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-black/80"
-                  aria-label="Remove selfie"
+                  aria-label={t('verification.removeSelfie')}
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -331,13 +332,13 @@ export default function VerificationRequest() {
                         disabled={uploadingType === 'selfie'}
                         className="flex-1 bg-white text-foreground font-semibold text-xs py-2 rounded-full hover:bg-secondary transition-colors"
                       >
-                        {uploadingType === 'selfie' ? 'Uploading...' : '📸 Capture'}
+                        {uploadingType === 'selfie' ? t('verification.uploading') : t('verification.capture')}
                       </button>
                       <button
                         onClick={stopCamera}
                         className="px-4 bg-black/60 text-white text-xs py-2 rounded-full hover:bg-black/80 transition-colors"
                       >
-                        Cancel
+                        {t('common.cancel')}
                       </button>
                     </div>
                   </div>
@@ -356,11 +357,11 @@ export default function VerificationRequest() {
                       onClick={startCamera}
                       className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/50 text-xs font-medium hover:bg-secondary transition-colors"
                     >
-                      <Camera className="w-3.5 h-3.5" /> Use Camera
+                      <Camera className="w-3.5 h-3.5" /> {t('verification.useCamera')}
                     </button>
                     <label className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/50 text-xs font-medium hover:bg-secondary transition-colors cursor-pointer">
                       <Upload className="w-3.5 h-3.5" />
-                      {uploadingType === 'selfie' ? 'Uploading...' : 'Upload Photo'}
+                      {uploadingType === 'selfie' ? t('verification.uploading') : t('verification.uploadPhoto')}
                       <input type="file" accept="image/*" capture="user" className="hidden" onChange={e => handleFileUpload(e, 'selfie')} disabled={!!uploadingType} />
                     </label>
                   </div>
@@ -372,20 +373,19 @@ export default function VerificationRequest() {
           {/* ID document section */}
           <div>
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">
-              Step 2 — Government ID Document
+              {t('verification.step2')}
             </label>
             <p className="text-xs text-muted-foreground mb-2">
-              Upload a photo of your national ID, passport, or driver's license.
-              The ID will only be visible to Nodbusiness admins and will not be shared.
+              {t('verification.step2Hint')}
             </p>
 
             {idDocUrl ? (
               <div className="relative w-full max-w-xs rounded-xl overflow-hidden border border-border/50">
-                <SafeImage fill={false} width={800} height={600} loading="lazy" src={idDocUrl} alt="ID document" className="w-full object-cover" />
+                <SafeImage fill={false} width={800} height={600} loading="lazy" src={idDocUrl} alt={t('verification.idAlt')} className="w-full object-cover" />
                 <button
                   onClick={() => setDocument('id', null, '')}
                   className="absolute top-1 right-1 w-6 h-6 bg-black/60 rounded-full flex items-center justify-center text-white hover:bg-black/80"
-                  aria-label="Remove ID"
+                  aria-label={t('verification.removeId')}
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -393,7 +393,7 @@ export default function VerificationRequest() {
             ) : (
               <label className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/50 text-xs font-medium hover:bg-secondary transition-colors cursor-pointer w-fit">
                 <Upload className="w-3.5 h-3.5" />
-                {uploadingType === 'id' ? 'Uploading...' : 'Upload ID Document'}
+                {uploadingType === 'id' ? t('verification.uploading') : t('verification.uploadId')}
                 <input type="file" accept="image/*,application/pdf" className="hidden" onChange={e => handleFileUpload(e, 'id')} disabled={!!uploadingType} />
               </label>
             )}
@@ -406,19 +406,18 @@ export default function VerificationRequest() {
               disabled={submitting || !selfieRef || !idDocRef}
               className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
             >
-              {submitting ? 'Submitting...' : 'Submit for Review'}
+              {submitting ? t('verification.submitting') : t('verification.submit')}
             </button>
             <button
               onClick={() => { setShowForm(false); clearDocuments(); stopCamera(); }}
               className="px-4 py-2.5 rounded-xl border border-border/50 text-sm font-medium hover:bg-secondary transition-colors"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
 
           <p className="text-[10px] text-muted-foreground">
-            🔒 Your documents are stored securely and only visible to Nodbusiness admins.
-            We do not share your personal data with third parties.
+            {t('verification.privacy')}
           </p>
         </div>
       )}

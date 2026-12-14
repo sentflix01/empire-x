@@ -9,6 +9,8 @@
  */
 process.env.CHAPA_SECRET_KEY = 'CHASECK_TEST-fake-for-tests';
 const chapaAnswer = { status: 'failed', data: { status: 'failed' } };
+// Orders verify through lib/chapaClient (global fetch); the wallet still uses node-fetch.
+global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => chapaAnswer }));
 jest.mock('node-fetch', () => ({ __esModule: true, default: jest.fn(async () => ({ json: async () => chapaAnswer })) }));
 
 const crypto = require('crypto');
@@ -86,10 +88,9 @@ describe('F-019 legacy Chapa routes', () => {
   });
 
   it('verify rejects malformed references without calling Chapa', async () => {
-    const fetch = require('node-fetch').default;
-    fetch.mockClear();
+    global.fetch.mockClear();
     expect((await request(app).get('/api/orders/chapa/verify/abc%27%3Cx')).status).toBe(404);
-    expect(fetch).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });
 

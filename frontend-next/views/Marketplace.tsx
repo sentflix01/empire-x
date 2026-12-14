@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
+import { tx } from "@/lib/tx";
 import { toast } from "sonner";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ProductCard from '@/components/marketplace/ProductCard';
@@ -78,7 +79,7 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
       }
       if (reset) setProducts([]);
       setHasMore(false);
-      toast.error('Could not load marketplace products. Refresh to try again.');
+      toast.error(tx('marketplace.loadFailed', 'Could not load marketplace products. Refresh to try again.'));
     }
     if (reset) setLoading(false);
   }, []);
@@ -94,15 +95,15 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
     loadProducts(true);
     if (paymentResult === "success") {
       setPaymentBanner("success");
-      toast.success("💳 Payment confirmed! Your order has been placed.");
+      toast.success(tx('marketplace.payment.toastSuccess', 'Payment confirmed! Your order has been placed.'));
       window.history.replaceState({}, '', '/marketplace');
     } else if (paymentResult === "cancelled") {
       setPaymentBanner("cancelled");
-      toast.info("Checkout cancelled — you were not charged.");
+      toast.info(tx('marketplace.payment.toastCancelled', 'Checkout cancelled — you were not charged.'));
       window.history.replaceState({}, '', '/marketplace');
     } else if (paymentResult === "failed") {
       setPaymentBanner("failed");
-      toast.error("Payment was not completed. Please try again.");
+      toast.error(tx('marketplace.payment.toastFailed', 'Payment was not completed. Please try again.'));
       window.history.replaceState({}, '', '/marketplace');
     }
   }, [loadProducts, paymentResult]);
@@ -151,30 +152,30 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
           <div className="mb-4 flex items-center gap-3 p-4 rounded-2xl bg-success-subtle border border-success/30 text-success-subtle-foreground">
             <CheckCircle2 className="w-5 h-5 shrink-0 text-success" />
             <div>
-              <p className="font-semibold text-sm">Payment Successful!</p>
-              <p className="text-xs text-success">Your payment was confirmed. The seller will contact you shortly.</p>
+              <p className="font-semibold text-sm">{t('marketplace.payment.successTitle')}</p>
+              <p className="text-xs text-success">{t('marketplace.payment.successText')}</p>
             </div>
-            <button onClick={() => setPaymentBanner(null)} className="ml-auto text-success hover:text-success">✕</button>
+            <button type="button" onClick={() => setPaymentBanner(null)} aria-label={t('common.close')} className="ml-auto text-success hover:text-success">✕</button>
           </div>
         )}
         {paymentBanner === "cancelled" && (
           <div className="mb-4 flex items-center gap-3 p-4 rounded-2xl bg-primary-subtle border border-primary/30 text-primary-subtle-foreground">
             <XCircle className="w-5 h-5 shrink-0 text-primary" />
             <div>
-              <p className="font-semibold text-sm">Checkout Cancelled</p>
-              <p className="text-xs text-primary">You left before completing payment — you were not charged. Try again whenever you're ready.</p>
+              <p className="font-semibold text-sm">{t('marketplace.payment.cancelledTitle')}</p>
+              <p className="text-xs text-primary">{t('marketplace.payment.cancelledText')}</p>
             </div>
-            <button onClick={() => setPaymentBanner(null)} className="ml-auto text-primary hover:text-primary">✕</button>
+            <button type="button" onClick={() => setPaymentBanner(null)} aria-label={t('common.close')} className="ml-auto text-primary hover:text-primary">✕</button>
           </div>
         )}
         {paymentBanner === "failed" && (
           <div className="mb-4 flex items-center gap-3 p-4 rounded-2xl bg-destructive-subtle border border-destructive/30 text-destructive-subtle-foreground">
             <XCircle className="w-5 h-5 shrink-0 text-destructive" />
             <div>
-              <p className="font-semibold text-sm">Payment Not Completed</p>
-              <p className="text-xs text-destructive">Your payment was not processed. You can try again or place a COD order.</p>
+              <p className="font-semibold text-sm">{t('marketplace.payment.failedTitle')}</p>
+              <p className="text-xs text-destructive">{t('marketplace.payment.failedText')}</p>
             </div>
-            <button onClick={() => setPaymentBanner(null)} className="ml-auto text-destructive hover:text-destructive">✕</button>
+            <button type="button" onClick={() => setPaymentBanner(null)} aria-label={t('common.close')} className="ml-auto text-destructive hover:text-destructive">✕</button>
           </div>
         )}
 
@@ -247,7 +248,7 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
                 </div>
               )}
               {!hasMore && products.length > 0 && (
-                <p className="text-center text-xs text-muted-foreground py-4">All products loaded</p>
+                <p className="text-center text-xs text-muted-foreground py-4">{t('marketplace.allLoaded')}</p>
               )}
             </>
           )}

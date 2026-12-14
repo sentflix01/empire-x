@@ -5,6 +5,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import '@/lib/i18n';
 
 // The full picker is a lazy web component; stand in a button that picks 🦒.
 vi.mock('next/dynamic', () => ({

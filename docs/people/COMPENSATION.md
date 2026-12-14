@@ -1,5 +1,19 @@
 # Nodbusiness — Compensation & Equity Policy
 
+> **Confidential: do not copy to the production clone.** This is business-confidential
+> material (investor, patent, people or finance). Do not share it outside the people who
+> need it, and leave the `docs/investor/`, `docs/patent/`, `docs/people/` and
+> `docs/finance/` folders out when the production repository is created.
+> Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
+> entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
+
+> Last reviewed: 2026-12-05
+
+> **Not policy yet — conflicting sources (2026-12-05).** `COMPENSATION.md` and
+> `COMPENSATION_BANDS.md` disagree on pay bands, option pool, learning budget and
+> parental leave (audit finding DOC-098). Neither is authoritative until the owner
+> picks one and archives the other. Do not quote either to a candidate.
+
 > **How we pay people fairly and create shared ownership.**
 > Compensation is one of the clearest signals of what a company values.
 
@@ -22,7 +36,7 @@
 
 ## 1. Compensation Philosophy
 
-```
+```text
 Principle 1: Pay market rate — we do not underpay and expect loyalty
 Principle 2: Equity for everyone — every full-time employee gets meaningful equity
 Principle 3: Transparent bands — no salary secrets within the team
@@ -53,14 +67,14 @@ Remote hires based in EU/US: market rate for their geography.
 ## 3. Equity Structure
 
 ### Option Pool (ESOP)
-```
+```text
 Phase 1: 10% option pool
 Phase 2: Top up to 15% before seed round
 Phase 3: Top up to 18% before Series A
 ```
 
 ### Vesting Schedule (Standard)
-```
+```text
 Duration: 4 years
 Cliff: 1 year (25% vests after 12 months)
 After cliff: Monthly vesting (1/36th per month for 36 months)
@@ -86,7 +100,7 @@ Total: 100% vested at 4 years
 
 ## 4. Option Exercise
 
-```
+```text
 Strike price: Fair Market Value (FMV) at time of grant
   → Early stage (pre-revenue): typically $0.001–$0.01/share
   → Post-seed: set by 409A valuation (US) or equivalent
@@ -108,7 +122,7 @@ and many top companies use extended windows.
 ## 5. Benefits
 
 ### All Employees
-```
+```text
 → 20 days paid leave per year
 → All national public holidays
 → 3 months paid parental leave (all genders)
@@ -118,7 +132,7 @@ and many top companies use extended windows.
 ```
 
 ### Additional for Senior+ and C-Suite
-```
+```text
 → Additional equity refresh grants every 2 years
 → Conference attendance budget: $2,000/year
 → Executive coaching: $3,000/year
@@ -128,7 +142,7 @@ and many top companies use extended windows.
 
 ## 6. Pay Equity Process
 
-```
+```text
 Annual process (every January):
   1. HR/Ops pulls all salaries anonymized by level
   2. Compare across gender, nationality, location (for same-location hires)

@@ -30,63 +30,75 @@ router.get('/business-type-picker', optionalAuth, async (req: Request, res: Resp
 // Business & Commerce (audit 2026-11-27) and Health & Medical (2026-11-28) features: public availability checks
 // only, so checkout and Studio know what to show. The server still enforces
 // each flag on the routes that change data.
-const PUBLIC_FLAG_ROUTES: Record<string, Parameters<typeof isEnabled>[0]> = {
-  'commerce-starter-content': 'commerce_starter_content',
-  'checkout-coupons': 'checkout_coupons',
-  'product-variants': 'product_variants',
-  'checkout-delivery': 'checkout_delivery',
-  'multi-item-checkout': 'multi_item_checkout',
-  'health-starter-content': 'health_starter_content',
-  'health-service-reviews': 'health_service_reviews',
-  'appointment-booking': 'appointment_booking',
-  'beauty-starter-content': 'beauty_starter_content',
-  'appointment-staff': 'appointment_staff',
-  'appointment-deposits': 'appointment_deposits',
-  'gift-cards': 'gift_cards',
-  'food-starter-content': 'food_starter_content',
-  'menu-ordering': 'menu_ordering',
-  'order-times': 'order_times',
-  'catering-requests': 'catering_requests',
-  'publish-acknowledgements': 'publish_acknowledgements',
-  'hospitality-starter-content': 'hospitality_starter_content',
-  'tour-departures': 'tour_departures',
-  'fixed-start-times': 'fixed_start_times',
-  'date-requests': 'date_requests',
-  'rentals-by-day': 'rentals_by_day',
-  'professional-starter-content': 'professional_starter_content',
-  'quote-requests': 'quote_requests',
-  'job-applications': 'job_applications',
-  'meeting-modes': 'meeting_modes',
-  'education-starter-content': 'education_starter_content',
-  'class-enrolment': 'class_enrolment',
-  'school-applications': 'school_applications',
-  'learner-details': 'learner_details',
-  'weekly-lessons': 'weekly_lessons',
-  'transport-starter-content': 'transport_starter_content',
-  'transport-details': 'transport_details',
-  'parcel-tracking': 'parcel_tracking',
-  'rental-options': 'rental_options',
-  'vehicle-enquiries': 'vehicle_enquiries',
-  'construction-starter-content': 'construction_starter_content',
-  'job-details': 'job_details',
-  'equipment-hire': 'equipment_hire',
-  'unit-enquiries': 'unit_enquiries',
-  'agriculture-starter-content': 'agriculture_starter_content',
-  'farm-units': 'farm_units',
-  'repeat-orders': 'repeat_orders',
-  'export-lots': 'export_lots',
-  'animal-enquiries': 'animal_enquiries',
-  'farm-details': 'farm_details',
-  'item-choices': 'item_choices',
-  'appointment-reminders': 'appointment_reminders',
-};
-for (const [route, name] of Object.entries(PUBLIC_FLAG_ROUTES)) {
-  router.get(`/${route}`, optionalAuth, async (req: Request, res: Response) => {
-    try {
-      res.json({ name, enabled_for_user: await isEnabled(name, req.user?.id ?? null) });
-    } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
-  });
-}
+// The flag name is the path with '-' read as '_' (e.g. /gift-cards → gift_cards).
+router.get([
+  '/commerce-starter-content',
+  '/checkout-coupons',
+  '/product-variants',
+  '/checkout-delivery',
+  '/multi-item-checkout',
+  '/health-starter-content',
+  '/health-service-reviews',
+  '/appointment-booking',
+  '/beauty-starter-content',
+  '/appointment-staff',
+  '/appointment-deposits',
+  '/gift-cards',
+  '/food-starter-content',
+  '/menu-ordering',
+  '/order-times',
+  '/catering-requests',
+  '/publish-acknowledgements',
+  '/hospitality-starter-content',
+  '/tour-departures',
+  '/fixed-start-times',
+  '/date-requests',
+  '/rentals-by-day',
+  '/professional-starter-content',
+  '/quote-requests',
+  '/job-applications',
+  '/meeting-modes',
+  '/education-starter-content',
+  '/class-enrolment',
+  '/school-applications',
+  '/learner-details',
+  '/weekly-lessons',
+  '/transport-starter-content',
+  '/transport-details',
+  '/parcel-tracking',
+  '/rental-options',
+  '/vehicle-enquiries',
+  '/construction-starter-content',
+  '/job-details',
+  '/equipment-hire',
+  '/unit-enquiries',
+  '/agriculture-starter-content',
+  '/farm-units',
+  '/repeat-orders',
+  '/export-lots',
+  '/animal-enquiries',
+  '/farm-details',
+  '/item-choices',
+  '/appointment-reminders',
+], optionalAuth, async (req: Request, res: Response) => {
+  const name = req.path.slice(1).replace(/-/g, '_') as Parameters<typeof isEnabled>[0];
+  try {
+    res.json({ name, enabled_for_user: await isEnabled(name, req.user?.id ?? null) });
+  } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+});
+// Same kind of check for the navigation layout (sidebar, bottom bar, feed tabs).
+router.get('/navigation-v2', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    res.json({ name: 'navigation_v2', enabled_for_user: await isEnabled('navigation_v2', req.user?.id ?? null) });
+  } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+});
+
+// Same kind of check for the top-bar language picker.
+router.get('/language-picker', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    res.json({ name: 'language_picker', enabled_for_user: await isEnabled('language_picker', req.user?.id ?? null) });
+  } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
+});
 
 router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {

@@ -127,6 +127,7 @@ const copy = {
       feedBanner:           ['Build a showroom',             'Tap Get Started to create a mini website for your business — pick a template and go live in minutes.'],
       feedContent:          ['Nodbusiness announcements',    'Platform news scrolls here. Tap × to hide it, or the eye icon to bring it back.'],
       feedGuestBanner:      ['Browsing as a guest',          'Sign up for free to like posts, follow businesses, and place orders.'],
+      feedModeTabs:         ['Social or Business',           'Switch between posts from people (Social) and showrooms from businesses (Business).'],
       feedFilters:          ['Filter your feed',             'Switch between For You, Nearby, Following, and Trending to change which posts you see.'],
       feedRefresh:          ['Refresh the feed',             'Tap this button to load the latest posts from scratch.'],
       feedPosts:            ['Posts from your network',      'Scroll down to browse posts. Like, comment, share, or bookmark any post with the icons below each one.'],
@@ -385,6 +386,7 @@ const copy = {
       feedBanner:           ['ሾውሩም ይፍጠሩ',             'ለንግድዎ ሚኒ ድረ ቤት ለመፍጠር Get Started ን ጠቅ ያድርጉ።'],
       feedContent:          ['የ Nodbusiness ማስታወቂያዎች',  'የፕላትፎርም ዜናዎች እዚህ ይሸፈናሉ። × ን ሸሽ ወይም Eye ን ጠቅ ያድርጉ።'],
       feedGuestBanner:      ['እንደ እንግዳ ያስሱ',           'ለነፃ ምዝገባ ጠቅ ያድርጉ ለተጨማሪ ባህሪያት።'],
+      feedModeTabs:         ['ማህበራዊ ወይም ንግድ',          'ከሰዎች ልጥፎች (ማህበራዊ) እና ከንግዶች ማሳያዎች (ንግድ) መካከል ይቀያይሩ።'],
       feedFilters:          ['Feedዎን ያጣሩ',             'ለናቸሁ፣ Nearby፣ Following እና Trending ያስሱ።'],
       feedRefresh:          ['Feedን አዘምኑ',              'ቁልፉን ጠቅ አድርጉ ለቅርብ ጊዜ ልጥፎችን ለማስወጣት።'],
       feedPosts:            ['ከኔትዎርክዎ ልጥፎች',          'ወደ ታች ስሩ። ምሳሌ፣ አስተያየት፣ አጋፋ ወይም Bookmark ያድርጉ።'],
@@ -626,6 +628,7 @@ function buildSteps(pathname: string, language: 'en' | 'am', isMobile: boolean):
     case 'FEED':
       return [
         make('header',          '[data-page-guide="app-header"]'),
+        make('feedModeTabs',    '[data-page-guide="feed-mode-tabs"]'),
         make('feedBanner',      '[data-page-guide="feed-banner"]'),
         make('feedContent',     '[data-page-guide="feed-content"]'),
         make('feedFilters',     '[data-page-guide="feed-filters"]'),

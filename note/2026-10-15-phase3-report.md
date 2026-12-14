@@ -8,7 +8,7 @@ understanding, doc-vs-code gaps, owner questions) and
 
 - **Branch:** `claude/phase2-audit-fixes`, cut from `11493fd` (the tip of
   `codex/launch-scope-partnership-audit`).
-- **Worktree:** `C:\Users\Administrator\Desktop\app\pro-v1-phase2`. Its
+- **Worktree:** a second local worktree. Its
   `node_modules` are junctions to the main checkout's.
 - **Your 77 uncommitted changes were not touched.** None of the fixed files
   overlap them. `tierLimit.ts` does overlap, so it was left alone.

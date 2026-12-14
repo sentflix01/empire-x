@@ -2,7 +2,8 @@
 
 > Understanding who we are up against, what they do well, and where Nodbusiness wins.
 > Reference market: Ethiopia + East Africa. Global competitive lens applied throughout.
-> Last updated: August 2026
+> Last updated: 2026-12-05
+> **Duplicate topic:** [../strategy/COMPETITIVE_ANALYSIS.md](../strategy/COMPETITIVE_ANALYSIS.md) is the canonical, more recently reviewed version. Owner action: merge anything unique here into it and leave this file as a pointer.
 
 ---
 
@@ -29,7 +30,7 @@
 
 Nodbusiness competes at three levels simultaneously:
 
-```
+```text
 Layer 1: Global super-apps (WeChat, Line, Grab, Gojek)
 Layer 2: Vertical leaders (Facebook/Instagram, LinkedIn, Shopify, WhatsApp)  
 Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
@@ -92,7 +93,7 @@ Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
 |---|---|---|
 | Visual-first content | No commerce for Ethiopian SMBs | Marketplace + showrooms |
 | Short-form video | No local payment checkout | Chapa in checkout |
-| Creator economy | Revenue goes to creators, not platform | Platform commission model |
+| Creator economy | Revenue goes to creators, not platform | Creators keep 100% (0% commission since 2026-10-16) |
 | Stories feature | ✅ We have stories | Extend to business stories |
 | Explore/discover | ✅ We have Explore page | Add personalized algorithm |
 
@@ -121,7 +122,7 @@ Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
 ### Telebirr (Ethio Telecom)
 | Strength | Their Gap | Our Opportunity |
 |---|---|---|
-| 30M+ Ethiopian users | No social layer | Social + marketplace |
+| 30M+ Ethiopian users (undated; Telebirr reported 50M+ in 2025, needs verification) | No social layer | Social + marketplace |
 | Mobile money market leader | Not a marketplace | Nodbusiness marketplace |
 | Government-backed trust | Rigid, slow innovation | Agile, developer-friendly |
 | USSD support | Web/app experience is dated | Modern mobile-first UI |
@@ -145,7 +146,7 @@ Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
 - Payment infrastructure players — potential partners, not competitors
 - Nodbusiness can use their APIs for future payment expansion
 
-### Ama Platform (Ethiopia, emerging)
+### Ama Platform (Ethiopia, emerging — existence and claims need verification)
 - Local social/commerce hybrid
 - Smaller engineering team, less comprehensive
 - Nodbusiness has more features, better UX, more payment options
@@ -154,7 +155,7 @@ Layer 3: African & Ethiopian local players (Telebirr, Chapa, local apps)
 
 ## Nodbusiness's Unique Position
 
-```
+```text
 The only platform that combines:
 
 [Social networking (Facebook-like)]

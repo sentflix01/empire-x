@@ -12,8 +12,6 @@ The guest header was 3 px wider than a 320 px screen, so 12 page states
 scrolled sideways; show the Landing link as an icon below 360 px. Give the
 show-password buttons a 40 x 40 px target. Keep a border on buttons in
 forced-colours mode so the primary button does not read as plain text.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

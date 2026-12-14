@@ -1,0 +1,192 @@
+name: Weekly Restore Drill
+
+# Proves the newest database backup can actually be restored (audit NB-066).
+#
+# 1. Downloads the newest `backups/nodbusiness-*.sql.gz` from the PRIVATE R2
+#    backup bucket that backend/scripts/backup-database.js writes to.
+# 2. Fails if that backup is older than MAX_BACKUP_AGE_HOURS (backups are daily).
+# 3. Restores it into a throwaway Postgres service container on the runner.
+# 4. Runs backend/scripts/verify-backup.js: every public table in the dump must
+#    exist after the restore, and `users` must not be empty.
+# 5. On failure: the run goes red (GitHub e-mails on scheduled-run failures)
+#    and, if the Telegram secrets are set, a Telegram alert is sent.
+#
+# Secrets (Settings → Secrets and variables → Actions). Same names as the
+# backend env read by scripts/backup-database.js; the BACKUP_R2_* ones fall
+# back to the uploads R2_* ones exactly as the backup script does:
+#   BACKUP_R2_BUCKET_NAME                       (required)
+#   BACKUP_R2_ACCOUNT_ID       or R2_ACCOUNT_ID
+#   BACKUP_R2_ACCESS_KEY_ID    or R2_ACCESS_KEY_ID      (read-only key is enough)
+#   BACKUP_R2_SECRET_ACCESS_KEY or R2_SECRET_ACCESS_KEY
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID         (optional alerting)
+# Without the R2 secrets the drill is SKIPPED with a warning annotation; the
+# run is then not evidence of a working restore.
+#
+# The dump holds production personal data. It lives only on this ephemeral
+# runner, is never uploaded as an artifact, and is deleted at the end.
+
+on:
+  schedule:
+    # Mondays 04:23 UTC, after the daily backup has run.
+    - cron: '23 4 * * 1'
+  workflow_dispatch: {}
+
+concurrency:
+  group: restore-drill
+  cancel-in-progress: false
+
+# Least privilege for the workflow token (audit F-022).
+permissions:
+  contents: read
+
+jobs:
+  restore-drill:
+    name: Restore newest backup and verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    services:
+      postgres:
+        # Match the pg_dump major version in backend/Dockerfile (Alpine
+        # postgresql-client); pg_restore must be the same major or newer.
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: restore-drill-only
+          POSTGRES_DB: restore_drill
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      MAX_BACKUP_AGE_HOURS: '48'
+      R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET_NAME }}
+      R2_ACCOUNT: ${{ secrets.BACKUP_R2_ACCOUNT_ID || secrets.R2_ACCOUNT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_EC2_METADATA_DISABLED: 'true'
+
+    steps:
+      - name: Check backup secrets
+        id: secrets
+        run: |
+          missing=""
+          [ -n "$R2_BUCKET" ] || missing="$missing BACKUP_R2_BUCKET_NAME"
+          [ -n "$R2_ACCOUNT" ] || missing="$missing BACKUP_R2_ACCOUNT_ID/R2_ACCOUNT_ID"
+          [ -n "$AWS_ACCESS_KEY_ID" ] || missing="$missing BACKUP_R2_ACCESS_KEY_ID/R2_ACCESS_KEY_ID"
+          [ -n "$AWS_SECRET_ACCESS_KEY" ] || missing="$missing BACKUP_R2_SECRET_ACCESS_KEY/R2_SECRET_ACCESS_KEY"
+          if [ -n "$missing" ]; then
+            echo "::warning title=Restore drill SKIPPED::Missing Actions secrets:${missing}. No restore was tested; this run is not evidence that backups are restorable."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.secrets.outputs.configured == 'true'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.secrets.outputs.configured == 'true'
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        if: steps.secrets.outputs.configured == 'true'
+        working-directory: backend
+        run: npm ci --no-audit --no-fund
+
+      - name: Install PostgreSQL 17 client
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Download newest backup from R2
+        id: download
+        if: steps.secrets.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          endpoint="https://${R2_ACCOUNT}.r2.cloudflarestorage.com"
+          listing=$(aws s3api list-objects-v2 --endpoint-url "$endpoint" --bucket "$R2_BUCKET" \
+            --prefix "backups/nodbusiness-" --output json)
+          read -r key modified < <(node -e '
+            const objs = (JSON.parse(process.argv[1] || "{}").Contents || [])
+              .filter(o => /^backups\/nodbusiness-.*\.sql\.gz$/.test(o.Key))
+              .sort((a, b) => new Date(a.LastModified) - new Date(b.LastModified));
+            if (!objs.length) { console.error("no backups in bucket"); process.exit(1); }
+            const o = objs[objs.length - 1];
+            console.log(o.Key, o.LastModified);
+          ' "$listing") || { echo "::error title=Restore drill FAILED::No backups/nodbusiness-*.sql.gz objects found in the backup bucket."; exit 1; }
+          age_h=$(( ( $(date +%s) - $(date -d "$modified" +%s) ) / 3600 ))
+          echo "Newest backup: $key ($modified, ${age_h}h old)"
+          if [ "$age_h" -gt "$MAX_BACKUP_AGE_HOURS" ]; then
+            echo "::error title=Restore drill FAILED::Newest backup $key is ${age_h}h old (limit ${MAX_BACKUP_AGE_HOURS}h). Backups have stopped."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/restore-drill"
+          file="$RUNNER_TEMP/restore-drill/$(basename "$key")"
+          aws s3api get-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$key" "$file" > /dev/null
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      # Supabase dumps reference these roles in RLS policies; create them so
+      # the restore does not fail on objects that merely name them.
+      - name: Prepare scratch database
+        if: steps.secrets.outputs.configured == 'true'
+        env:
+          PGPASSWORD: restore-drill-only
+        run: |
+          psql -h localhost -p 5433 -U postgres -d restore_drill -v ON_ERROR_STOP=1 -c "
+            DO \$\$ BEGIN
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
+            END \$\$;"
+
+      - name: Restore and verify
+        if: steps.secrets.outputs.configured == 'true'
+        working-directory: backend
+        env:
+          BACKUP_FILE: ${{ steps.download.outputs.file }}
+          # localhost only: verify-backup.js refuses any other host.
+          BACKUP_VERIFY_DATABASE_URL: postgresql://postgres:restore-drill-only@localhost:5433/restore_drill
+          BACKUP_VERIFY_MIN_USERS: '1'
+          # Keep the production URLs out of this job so the guard can never match them.
+          DATABASE_URL: ''
+          BACKUP_DATABASE_URL: ''
+          BACKUP_KEY: ${{ steps.download.outputs.key }}
+        run: |
+          npm run backup:verify
+          echo "### Restore drill passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "Restored \`${BACKUP_KEY}\` into a scratch Postgres 17 and verified it." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the downloaded dump
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/restore-drill"
+
+      - name: Notify Telegram on failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "Telegram secrets not set — relying on the GitHub failure e-mail."
+            exit 0
+          fi
+          MSG=$'<b>Weekly restore drill FAILED</b>\nThe newest database backup could not be restored and verified.\n'"$RUN_URL"$'\nSee docs/operations/BACKUPS.md.'
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="$TELEGRAM_CHAT_ID" \
+            -d parse_mode="HTML" \
+            --data-urlencode text="$MSG" > /dev/null || true

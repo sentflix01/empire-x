@@ -1,5 +1,7 @@
 # v2.2 — Admin & Analytics
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Platform Health
 > **Goal:** The admin panel gives operators full visibility and control over the platform. Sellers have rich analytics to grow their business. The platform self-regulates through efficient moderation tools.
 
@@ -9,13 +11,13 @@
 
 | Section | File |
 |---------|------|
-| Admin dashboard | [audit.md](./admin-dashboard/audit.md) · [tasks.md](./admin-dashboard/tasks.md) |
-| User management | [audit.md](./user-management/audit.md) · [tasks.md](./user-management/tasks.md) |
-| Content moderation | [audit.md](./content-moderation/audit.md) · [tasks.md](./content-moderation/tasks.md) |
-| Revenue & commission | [audit.md](./revenue/audit.md) · [tasks.md](./revenue/tasks.md) |
-| Feature flags UI | [audit.md](./feature-flags/audit.md) · [tasks.md](./feature-flags/tasks.md) |
+| Admin dashboard | audit.md (not written) · tasks.md (not written) |
+| User management | audit.md (not written) · tasks.md (not written) |
+| Content moderation | audit.md (not written) · tasks.md (not written) |
+| Revenue & commission | audit.md (not written) · tasks.md (not written) |
+| Feature flags UI | audit.md (not written) · tasks.md (not written) |
 | Seller analytics | [audit.md](./seller-analytics/audit.md) · [tasks.md](./seller-analytics/tasks.md) |
-| Platform metrics | [audit.md](./platform-metrics/audit.md) · [tasks.md](./platform-metrics/tasks.md) |
+| Platform metrics | audit.md (not written) · tasks.md (not written) |
 
 ---
 

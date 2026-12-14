@@ -121,7 +121,7 @@ export async function addMember(
 /** SQL for one member's unread messages in conversation `c` (participant row `cp`, user `$me`). */
 export function unreadCountSql(me: string): string {
   return `(SELECT COUNT(*)::int FROM messages m
-            WHERE m.conversation_id = c.id AND m.sender_id <> ${me}
+            WHERE m.conversation_id = c.id AND m.sender_id <> ${me} AND m.removed_at IS NULL
               AND m.created_at > GREATEST(COALESCE(cp.last_read_at, '-infinity'), COALESCE(cp.hidden_before, '-infinity'))
               AND NOT EXISTS (SELECT 1 FROM message_hidden h WHERE h.user_id = ${me} AND h.message_id = m.id))`;
 }
@@ -225,7 +225,7 @@ export function messagePreview(type: string, content: string): string {
 /** Recompute the chat list summary after a message disappears. */
 export async function refreshLastMessage(db: Queryable, convId: string): Promise<void> {
   const { rows: [last] } = await db.query(
-    'SELECT type, content, created_at FROM messages WHERE conversation_id=$1 ORDER BY created_at DESC LIMIT 1',
+    'SELECT type, content, created_at FROM messages WHERE conversation_id=$1 AND removed_at IS NULL ORDER BY created_at DESC LIMIT 1',
     [convId],
   );
   await db.query(

@@ -16,6 +16,7 @@ jest.mock('../../middleware/auth', () => ({
 }));
 jest.mock('../../middleware/cache', () => ({
   cacheMiddleware: () => (_req, _res, next) => next(),
+  invalidateCache: jest.fn().mockResolvedValue(undefined),
 }));
 
 const showrooms = require('../../routes/showrooms');

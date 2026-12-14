@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/**
+ * Creates or refreshes the translation workbooks in language/ from
+ * locales/en.json (the source of truth for English).
+ *
+ *   npm run language:export
+ *
+ * - Keeps everything already typed into an existing workbook.
+ * - Adds rows for new English text, drops rows whose key was removed.
+ * - Marks an approved row "English changed - please check" when its English
+ *   was edited after approval.
+ * - First run only: pre-fills each language from locales/<code>.json
+ *   (Approved, what the app shows today) and from the old review sheets in
+ *   locales/review/*.csv, if present (Draft - please check).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { FRONTEND, LANGUAGE_DIR, LANGUAGES, LOCALES, STATUS, flatten, noteFor, readJson } from './shared.mjs';
+import { areaOrder, keyUsage, whereItAppears } from './areas.mjs';
+import { readGlossary, readWorkbook, writeWorkbook } from './workbook.mjs';
+
+/** Old review sheets (key, english, amharic_draft, status, amharic_final): key → draft. */
+function legacyDrafts() {
+  const dir = path.join(LOCALES, 'review');
+  const drafts = new Map();
+  if (!fs.existsSync(dir)) return drafts;
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.csv')).sort()) {
+    const rows = parseCsv(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const [header, ...body] = rows;
+    const col = Object.fromEntries(header.map((h, i) => [h.trim(), i]));
+    for (const r of body) {
+      const value = (r[col.amharic_final] || r[col.amharic_draft] || '').trim();
+      if (r[col.key] && value) drafts.set(r[col.key].trim(), value);
+    }
+  }
+  return drafts;
+}
+
+/** Minimal RFC 4180 CSV parser (quoted fields, "" escapes, newlines in quotes). */
+function parseCsv(textIn) {
+  const rows = []; let row = []; let field = ''; let quoted = false;
+  for (let i = 0; i < textIn.length; i += 1) {
+    const c = textIn[i];
+    if (quoted) {
+      if (c === '"' && textIn[i + 1] === '"') { field += '"'; i += 1; } else if (c === '"') quoted = false; else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && textIn[i + 1] === '\n') i += 1; row.push(field); rows.push(row); row = []; field = ''; }
+    else field += c;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((v) => v !== ''));
+}
+
+export async function exportLanguage(lang, { english, usage, drafts }) {
+  const file = path.join(LANGUAGE_DIR, lang.file);
+  const existing = await readWorkbook(file);
+  const seeded = existing.size === 0;
+  const localeFile = path.join(LOCALES, `${lang.code}.json`);
+  const live = seeded && fs.existsSync(localeFile) ? new Map(flatten(readJson(localeFile))) : new Map();
+  const langDrafts = seeded && lang.code === 'am' ? drafts : new Map();
+
+  const rows = english.map(([id, en], index) => {
+    let translation = ''; let status = STATUS.EMPTY; let englishWhenDone = '';
+    const old = existing.get(id);
+    if (old) {
+      translation = old.translation;
+      status = old.status;
+      englishWhenDone = old.englishWhenDone;
+      if (status === STATUS.APPROVED && englishWhenDone && englishWhenDone !== en) status = STATUS.CHANGED;
+      if (!translation) status = STATUS.EMPTY;
+    } else if (live.has(id) && (live.get(id) !== en || !/[A-Za-z]/.test(en))) {
+      // A value identical to the English is a stand-in, not a translation,
+      // unless there is nothing to translate (e.g. "+251...").
+      translation = live.get(id); status = STATUS.APPROVED; englishWhenDone = en;
+    } else if (langDrafts.has(id)) {
+      translation = langDrafts.get(id); status = STATUS.DRAFT;
+    }
+    return { id, area: whereItAppears(id, usage), english: en, translation, status, notes: noteFor(id, en), englishWhenDone, index };
+  });
+  rows.sort((a, b) => areaOrder(a.id) - areaOrder(b.id) || a.index - b.index);
+  for (const r of rows) delete r.index;
+
+  // Glossary: what the language team typed (left empty for them to decide).
+  const glossary = await readGlossary(file);
+
+  fs.mkdirSync(LANGUAGE_DIR, { recursive: true });
+  const counts = await writeWorkbook(file, lang, rows, glossary);
+  return { file, counts, seeded };
+}
+
+async function main() {
+  const english = flatten(readJson(path.join(LOCALES, 'en.json')));
+  const usage = keyUsage();
+  const drafts = legacyDrafts();
+  for (const lang of LANGUAGES) {
+    const { file, counts, seeded } = await exportLanguage(lang, { english, usage, drafts });
+    console.log(`${path.relative(path.resolve(FRONTEND, '..'), file)}${seeded ? ' (new)' : ''}: ${counts.total} lines, ${counts.approved} approved, ${counts.draft} drafts, ${counts.changed} English changed, ${counts.empty} empty`);
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((err) => { console.error(err); process.exit(1); });
+}

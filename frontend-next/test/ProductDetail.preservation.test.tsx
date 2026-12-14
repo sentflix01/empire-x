@@ -89,10 +89,7 @@ vi.mock('@/lib/AuthContext', () => ({
 }));
 
 // ─── Mock react-i18next ───────────────────────────────────────────────────────
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-  initReactI18next: { type: '3rdParty', init: vi.fn() },
-}));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 // ─── Mock sonner ─────────────────────────────────────────────────────────────
 vi.mock('sonner', () => ({
@@ -116,6 +113,7 @@ vi.mock('@/components/product/ReviewsSection', () => ({
 // ─── Mock lucide-react ────────────────────────────────────────────────────────
 vi.mock('lucide-react', () => ({
   ArrowLeft: () => <svg data-testid="icon-arrow-left" />,
+  Flag: () => <svg data-testid="icon-flag" />,
   Heart: () => <svg data-testid="icon-heart" />,
   Share2: () => <svg data-testid="icon-share2" />,
   ShoppingCart: () => <svg data-testid="icon-shopping-cart" />,

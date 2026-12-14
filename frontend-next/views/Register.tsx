@@ -8,7 +8,10 @@
  *  - a used email offers Sign in and Reset password (NU-17);
  *  - the code boxes clear after a wrong code and submit by themselves (NU-8);
  *  - new accounts go straight to the name screen (NU-1);
- *  - every word is translated (NU-4).
+ *  - every word is translated (NU-4);
+ *  - a date of birth and the Terms version are sent and checked by the API:
+ *    under 18 is refused and no account is made (decision 2026-12-09
+ *    "App batch", part 1). A new Google account gives them on the next step.
  */
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from 'next/link';
@@ -26,10 +29,14 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { useAuth } from '@/lib/AuthContext';
 import { checkEmail } from '@/lib/emailCheck';
 import { destinationAfterSignIn } from '@/lib/afterSignIn';
+import DateOfBirthField, { type DateOfBirthProblem } from '@/components/auth/DateOfBirthField';
+import GoogleSignupCompletion from '@/components/auth/GoogleSignupCompletion';
+import { TERMS_VERSION } from '@/lib/legalVersions';
+import { apiErrorBody } from '@/lib/apiErrorMessage';
 
 const PASSWORD_MIN = 8;
 
-type FieldErrors = { email?: string; password?: string; terms?: string };
+type FieldErrors = { email?: string; password?: string; dob?: string; terms?: string };
 
 function Register() {
   const { t } = useTranslation();
@@ -43,6 +50,11 @@ function Register() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [dob, setDob] = useState("");
+  const [dobProblem, setDobProblem] = useState<DateOfBirthProblem>('missing');
+  // Set when the API refused the date of birth: shown in place of the form.
+  const [underAge, setUnderAge] = useState("");
+  const [googleSignup, setGoogleSignup] = useState<{ token: string; email?: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -57,6 +69,7 @@ function Register() {
   const emailRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
   const termsRef = useRef<HTMLInputElement | null>(null);
+  const dobRef = useRef<HTMLSelectElement | null>(null);
 
   const goOn = async () => {
     const signedIn = await completeLogin();
@@ -71,6 +84,11 @@ function Register() {
       onSuccess: (result) => {
         if (result.is_demo) {
           setError(t('auth.legacyDemo', 'This legacy Demo login needs to be linked to a Real account before it can be used here.'));
+          return;
+        }
+        if (result.signup_required && result.signup_token) {
+          setError('');
+          setGoogleSignup({ token: result.signup_token, email: result.email });
           return;
         }
         if (result.mfa_required) {
@@ -120,17 +138,23 @@ function Register() {
     const next: FieldErrors = {
       email: emailMessage(email),
       password: passwordMessage(password),
+      dob: dobProblem === 'missing'
+        ? t('age.dobRequired', 'Choose your day, month and year of birth.')
+        : dobProblem === 'invalid' ? t('age.dobInvalid', 'That date does not exist. Check the day and month.') : undefined,
       terms: agreed ? undefined : t('auth.termsRequired', 'Tick the box to agree to the Terms and Privacy Policy.'),
     };
     setFieldErrors(next);
     // Focus the first problem so the person (and a screen reader) lands on it.
     if (next.email) { emailRef.current?.focus(); return; }
     if (next.password) { passwordRef.current?.focus(); return; }
+    if (next.dob) { dobRef.current?.focus(); return; }
     if (next.terms) { termsRef.current?.focus(); return; }
     setLoading(true);
     try {
       const normalizedEmail = email.trim().toLowerCase();
-      await client.post('/api/auth/register', { email: normalizedEmail, password }, {
+      await client.post('/api/auth/register', {
+        email: normalizedEmail, password, date_of_birth: dob, accepted_terms_version: TERMS_VERSION,
+      }, {
         headers: { 'X-Account-Mode': 'real' },
       });
       setEmail(normalizedEmail);
@@ -141,6 +165,11 @@ function Register() {
       const status = ex?.status ?? ex?.response?.status;
       if (status === 404) { router.push('/not-found'); return; }
       if (status === 409) { setEmailTaken(true); emailRef.current?.focus(); return; }
+      const code = apiErrorBody(err)?.code;
+      if (code === 'AGE_REQUIREMENT') {
+        setUnderAge(t('age.underAge', 'Sorry, you need to be 18 or older to use Nodbusiness.'));
+        return;
+      }
       const message = ex?.error || ex?.message || t('auth.registrationFailed', 'Registration failed. Please try again.');
       // The server's password rules (too common, same as email) belong under the password.
       if (/password/i.test(message)) { setFieldErrors({ password: message }); passwordRef.current?.focus(); }
@@ -196,6 +225,32 @@ function Register() {
   const alert = (id: string, text?: string) => text
     ? <p id={id} role="alert" className="mt-1.5 text-sm text-destructive">{text}</p>
     : null;
+
+  if (underAge) {
+    return (
+      <AuthLayout title={t('age.cannotCreateTitle', 'We cannot create this account')}>
+        <p role="alert" className="rounded-lg bg-muted px-3 py-3 text-sm text-foreground">{underAge}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t('age.noAccountCreated', 'No account was created and your date of birth was not saved.')}</p>
+        <Link href="/" className="mt-4 inline-block text-sm font-medium text-primary underline">{t('age.backHome', 'Back to the home page')}</Link>
+      </AuthLayout>
+    );
+  }
+
+  if (googleSignup) {
+    return (
+      <AuthLayout title={t('auth.registerTitle', 'Create account')}>
+        <GoogleSignupCompletion
+          signupToken={googleSignup.token}
+          email={googleSignup.email}
+          onSignedIn={async () => {
+            if (refCode) await client.post('/api/referral/apply', { code: refCode }).catch(() => {});
+            await goOn();
+          }}
+          onRestart={(message) => { setGoogleSignup(null); setGoogleReady(false); setError(message); }}
+        />
+      </AuthLayout>
+    );
+  }
 
   // OTP verification screen
   if (showOtp) {
@@ -378,6 +433,17 @@ function Register() {
           </p>
           {alert('password-error', fieldErrors.password)}
         </div>
+
+        <DateOfBirthField
+          id="register-dob"
+          firstSelectRef={dobRef}
+          error={fieldErrors.dob}
+          onChange={(iso, problem) => {
+            setDob(iso);
+            setDobProblem(problem);
+            if (fieldErrors.dob && !problem) setFieldErrors((f) => ({ ...f, dob: undefined }));
+          }}
+        />
 
         <div data-page-guide="register-terms">
           <label className="flex min-h-11 items-start gap-3 cursor-pointer select-none">

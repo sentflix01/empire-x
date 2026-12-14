@@ -38,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/showrooms`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${BASE}/marketplace`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${BASE}/businesses`, lastModified: now, changeFrequency: 'daily', priority: 0.7 },
+    { url: `${BASE}/community-guidelines`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
     // /login and /register are left out: sign-in pages have no search value.
     // Seller guide ("Before you publish"): public rules pages.
     { url: `${BASE}/guide`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },

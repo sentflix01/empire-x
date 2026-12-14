@@ -139,8 +139,8 @@ async function seed() {
       const district = ADDIS_DISTRICTS[i % ADDIS_DISTRICTS.length];
       const coords = jitter(CENTER.lat, CENTER.lon, 3);
       const { rows } = await client.query(
-        `INSERT INTO users (email, password_hash, full_name, role, is_verified, is_seed, is_demo, provider)
-         VALUES ($1,$2,$3,'user',TRUE,TRUE,FALSE,'local') RETURNING id`,
+        `INSERT INTO users (email, password_hash, full_name, role, is_verified, is_seed, is_demo, provider, age_confirmed_at)
+         VALUES ($1,$2,$3,'user',TRUE,TRUE,FALSE,'local',NOW()) RETURNING id`,
         [email, pwHash, fullName]
       );
       const user = { id: rows[0].id, name: fullName, email, district, coords };

@@ -1,6 +1,8 @@
 # Developer Dashboard — Tasks
 
-## Status: 🔴 Not Started
+> Last reviewed: 2026-12-05
+
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---
 
@@ -17,7 +19,7 @@ Think: Stripe Dashboard, Twilio Console, GitHub Developer Settings.
 
 - [ ] Create `frontend-next/app/(app)/developers/page.tsx`
 - [ ] Sidebar navigation within the developer section:
-  ```
+  ```text
   Overview        — stats and quick actions
   API Keys        — create/revoke keys
   Webhooks        — manage subscriptions + view logs
@@ -99,7 +101,7 @@ Think: Stripe Dashboard, Twilio Console, GitHub Developer Settings.
 - [ ] Usage meter: X / Y calls this hour (visual bar)
 - [ ] Monthly usage chart: bar chart, calls per day for last 30 days
 - [ ] Upgrade CTA:
-  ```
+  ```text
   Free tier:       100 req/hour · Community support
   Pro ($29/mo):  1,000 req/hour · Webhooks · Priority support
   Enterprise:   10,000 req/hour · SLA · Dedicated support

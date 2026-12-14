@@ -1,0 +1,45 @@
+# Strangle the prototype, keep the demo
+
+**Decision:** the existing empire-x code moves onto the production platform **incrementally, strangler-style**. The same monorepo is re-packaged into the four services `web`, `api`, `realtime` and `worker` ([02-deployment-topology](../02-deployment-topology/README.md)). Scale-out blockers are removed **in the code first, on the current hosts**, and only then is the traffic moved. Data moves from the current Postgres to Aurora through a **rehearsed, logically replicated cut-over** with a short write freeze. **The current database host is ambiguous.** Most docs and the deploy pipeline say Supabase (eu-west-1). The SLO doc, the scorecard and two scripts say Neon. This must be **verified against the live configuration before any migration plan is final**. After cut-over, the prototype at nodbusiness.vercel.app stays as the **demo/investor environment**, isolated from production data. The approach follows from what already works. The app is a modular monolith with raw parameterised SQL and no ORM (`empire-x/docs/architecture/ADR.md`, ADR-002/003), so any managed Postgres 15+ with `pg_trgm` and `pgcrypto` can run it unchanged. The risk sits in runtime assumptions (single process, local disk, in-memory state), not in the schema.
+
+## Purpose
+
+This section sequences the move from a free-tier demo (Vercel Hobby, Render free 0.1 CPU/512 MB, free Postgres and Upstash; `empire-x/docs/infrastructure/CURRENT_STATE.md`) to the production blueprint without a rewrite and without losing data.
+
+## Decision: five phases, each independently reversible
+
+| Phase | Goal | Exit criterion |
+|---|---|---|
+| **0. Verify and decide** | Confirm the live DB host and version, the live storage provider (R2 vs Supabase Storage), the live AI provider; resolve owner decisions 1 (region), 4 (Vercel), 5 (edge), 6 (billing access) | Written decision record for the nodbusiness.com project; latency probe results; contracts signed |
+| **1. Make the code horizontally safe** (on current hosts) | Valkey-backed rate limits (TD-026); schedulers only in a worker role; Socket.IO adapter on + WebSocket-only; presence and caches out of process memory; presigned direct uploads; remove self-ping/keep-alive; TLS verification on; narrow image `remotePatterns`; `@sentry/nextjs`; OTel | Two backend instances behind a load balancer pass the full CI and E2E suites (`empire-x/.github/workflows/ci.yml`, `empire-x/.github/workflows/e2e-messaging.yml`) |
+| **2. Build the platform** | Landing zone, network, ECS services, Aurora, Valkey, Cloudflare, Vercel Enterprise project, Cognito, Datadog/Sentry, pipelines ([16-cicd-iac](../16-cicd-iac/README.md)) | Staging fully on the new platform; synthetic and k6 suites green ([18-capacity-launch-plan](../18-capacity-launch-plan/README.md)) |
+| **3. Move data** | Rehearse migration ≥ 3 times with production-size copies; cut over with logical replication | Row counts and checksums match; measured freeze ≤ 15 min; rollback rehearsed |
+| **4. Move traffic, then launch** | DNS for nodbusiness.com to Cloudflare → new origins; prototype re-pointed to the demo DB; identity migration (lazy, via Cognito migration trigger; [11-identity-auth](../11-identity-auth/README.md)) | SLOs met for 2 weeks at beta load before the public launch |
+
+## Why: fix the runtime before moving it
+
+Research note 01 lists what keeps the backend a single-instance system: one Express process that serves HTTP, terminates Socket.IO, runs BullMQ workers and six in-process timers, and writes to local disk (`empire-x/backend/index.ts`; [research note 01](../../research-notes/01-current-app-requirements.md)). Moving that process to Fargate unchanged would reproduce every defect at higher cost: duplicate schedulers per task, per-instance rate limits, per-process socket rooms, and uploads buffered in RAM. Fixing them first on the current hosts keeps each change small and testable. The existing feature switches (`BACKUP_SCHEDULE_ENABLED`, `DIGEST_SCHEDULE_ENABLED`, `BUSINESS_SUBSCRIPTION_SCHEDULE_ENABLED`, `DIRECT_ORDER_EXPIRY_ENABLED`, `ENABLE_QUEUE_WORKERS`, `ENABLE_SOCKET_REDIS_ADAPTER`) already allow role separation from the same image. A strangler migration also avoids a big-bang rewrite, which research note 02 warns would put auth, payments and validation code at risk ([research note 02](../../research-notes/02-topology-cloud-compute.md)).
+
+## Alternatives considered
+
+A **"lift and shift" of the single container to ECS** was rejected because it carries the scale-out defects. A **rewrite** (NestJS, Go, microservices) was rejected because it would stall launch and re-introduce solved bugs. A **dump-and-restore cut-over** (`pg_dump` → `pg_restore`) is the fallback if logical replication from the source host is not permitted. It is simpler but needs a longer write freeze, proportional to database size. **AWS DMS** is an option for the full load plus CDC if the source exposes logical replication; it adds a managed component to rehearse.
+
+## Configuration baseline: the data cut-over
+
+The source runs on Supabase (pooler 6543 for the app, direct 5432 for dumps and migrations; `empire-x/docs/infrastructure/DATABASE_STRATEGY.md`) or on Neon. The procedure is the same in both cases. First, apply the 92 numbered migrations to Aurora through the existing runner (`empire-x/backend/db/migrate-all.js`), so that `migration_ledger` checksums match. Then enable logical replication (publication on the source, subscription on Aurora) for all ~97 tables and let it catch up. Next, validate with per-table row counts, checksums on Tier 0 tables and application-level smoke reads. At cut-over, set `ADMIN_ONLY_MODE` (write freeze), wait for zero replication lag, reset sequences on Aurora, flip the `api` secret to Aurora through RDS Proxy, run smoke tests and lift the freeze. Keep the source read-only for 14 days as the rollback target, and keep a reverse-replication script rehearsed. The **Demo database** (`DEMO_DATABASE_URL`, the per-request pool in `empire-x/backend/db/pool.ts`) does **not** migrate into production Aurora. It moves with the prototype, and the startup Real/Demo isolation check stays. Object storage is migrated by copying Supabase Storage buckets (public, private, receipts; `empire-x/backend/middleware/upload.ts`, `empire-x/backend/lib/privateFiles.ts`) to R2 with checksums, then rewriting stored URLs in a migration. The public bucket auto-create is removed. Secrets are re-issued for production, and no prototype secret is reused.
+
+## What changes from the current empire-x app
+
+The deploy and scheduling workflows are replaced (`empire-x/.github/workflows/deploy.yml`, `empire-x/.github/workflows/scheduled-jobs.yml`, `empire-x/.github/workflows/supabase-keepalive.yml`), and `empire-x/render.yaml` is retired for production. The infrastructure docs that mix three superseded plans (Oracle/Coolify, Hetzner, Render/Vercel) — `empire-x/docs/infrastructure/SCALING_PLAN.md`, `empire-x/docs/infrastructure/CURRENT_STATE.md`, `empire-x/docs/infrastructure/COST_BREAKDOWN.md`, `empire-x/docs/infrastructure/CAPACITY_PLANNING.md`, `empire-x/docs/infrastructure/MIGRATION_GUIDE.md` — are marked superseded by this blueprint once it is adopted, and an ADR records the move. The prototype keeps its own Vercel project and backend on a paid plan, because Vercel Hobby forbids commercial use (`empire-x/docs/infrastructure/CLOUD_PROVIDERS.md`). It also gets its own demo database and a clear "demo" banner. Domain references to `nodbusiness.app` in the docs change to nodbusiness.com.
+
+## Open decisions and risks
+
+**The database host conflict** is the first item. `empire-x/render.yaml`, `empire-x/docs/infrastructure/CURRENT_STATE.md` and `empire-x/.github/workflows/deploy.yml` point to Supabase. `empire-x/docs/infrastructure/SLO.md` S5 ("Neon PITR"), the scorecard (`empire-x/docs/PRODUCTION_READINESS_SCORECARD.md`) and the Neon-quota handling in `empire-x/backend/scripts/backup-database.js` and `empire-x/backend/scripts/showroom-digests.js` point to Neon. Free-tier limits on either host may block logical replication. Confirm this before planning the freeze window. Without `pg_stat_statements` data or table sizes in the repo, migration duration cannot yet be estimated. The identity migration forces MFA re-enrolment, so communicate it to merchants ahead of time.
+
+## Cost pointer
+
+Rehearsal environments and dual-running are a $2–8k one-off. The retained demo environment costs about $100/month. Migration engineering is covered by the people lines. See [20-infrastructure-budget](../20-infrastructure-budget/README.md).
+
+## Sources
+
+Repository evidence as linked (inventory in [research note 01](../../research-notes/01-current-app-requirements.md)); [Shopify: modular monolith](https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity); [Socket.IO multiple nodes](https://socket.io/docs/using-multiple-nodes). Research notes [02](../../research-notes/02-topology-cloud-compute.md), [03](../../research-notes/03-data-layer.md), [06](../../research-notes/06-ops-sre-cicd-dr-budget.md).
