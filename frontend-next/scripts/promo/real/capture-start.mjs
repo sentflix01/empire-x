@@ -197,18 +197,20 @@ try {
     await page.waitForURL(/\/showroom\//, { timeout: 30000 });
     await cap.snap(page, S, 'b', { wait: 2000 });
     await tallFrom(page, S, 'site');
-    // Back in the feed: the owner's name opens the business's profile, with Follow.
-    await page.goBack({ waitUntil: 'networkidle' });
+    // In For You, a business owner's post: "…" → Follow (the app's real way to follow).
+    await page.goto(`${WEB}/feed`, { waitUntil: 'networkidle' });
+    await visible(page.getByRole('tab', { name: /Social/ })).dispatchEvent('click');
     await settle(page, 1500);
-    const owner = visible(page.getByRole('link', { name: /Sara Tadesse/ }));
-    await owner.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 260));
-    await cap.snap(page, S, 'c', { wait: 600 });
-    await cap.tap(page, S, 'owner', owner, { scroll: false });
-    await page.waitForURL(/\/profile\//, { timeout: 30000 });
-    await cap.snap(page, S, 'c2', { wait: 1800 });
-    const follow = visible(page.getByRole('button', { name: /^Follow/ }));
-    await cap.tap(page, S, 'follow', follow);
-    await cap.snap(page, S, 'd', { wait: 900 });
+    const post = visible(page.getByText('Dawit Fashion: new summer dresses')).locator("xpath=ancestor::div[.//button[starts-with(@aria-label,'React to')]][1]");
+    await post.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 64));
+    await cap.snap(page, S, 'c', { wait: 800 });
+    const more = visible(post.getByRole('button', { name: 'More options for this post' }));
+    await cap.tap(page, S, 'more', more, { scroll: false });
+    const follow = visible(page.getByRole('menuitem', { name: /^Follow / }).or(page.getByRole('button', { name: /^Follow / })));
+    await follow.waitFor({ timeout: 10000 });
+    await cap.snap(page, S, 'd', { wait: 500 });
+    await cap.tap(page, S, 'follow', follow, { scroll: false });
+    await cap.snap(page, S, 'e', { wait: 600 });
   });
 
   // 4 · Her personal profile: cover, photo, name, bio, city and a YouTube link.
@@ -235,6 +237,12 @@ try {
     await cap.mark(page, S, 'city', city, { scroll: false });
     await city.fill('Addis Ababa, Ethiopia');
     await cap.snap(page, S, 'f', { wait: 300 });
+    const social = visible(page.getByText('Social Links', { exact: true }));
+    await social.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 200));
+    if (!(await page.getByPlaceholder('YouTube channel URL').isVisible())) {
+      await cap.tap(page, S, 'social', social, { scroll: false });
+      await page.waitForTimeout(500);
+    }
     const yt = visible(page.getByPlaceholder('YouTube channel URL'));
     await yt.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 300));
     await cap.mark(page, S, 'yt', yt, { scroll: false });
@@ -294,6 +302,150 @@ try {
     await cap.tap(page, S, 'create', create, { scroll: false });
     await page.waitForURL((u) => !u.pathname.includes('/business/create'), { timeout: 30000 });
     await cap.snap(page, S, 'j', { wait: 2000 });
+  });
+
+  // 6 · Her website: from her profile into the Studio, a Video section with the film's link, Publish.
+  await step('s-site', () => cap.page(liya), async (page, S) => {
+    // The Video section needs the Premium plan to publish (backend/routes/showrooms.ts).
+    // The demo gives her shop a Premium plan, as the seed does for the other demo shops,
+    // so the video does not stop on the payment page.
+    await d.pool.query(
+      `INSERT INTO business_subscriptions (business_id,tier,status,current_period_start,current_period_end)
+       SELECT b.id,'premium','active',NOW(),NOW()+INTERVAL '30 days' FROM businesses b JOIN users u ON u.id = b.owner_id
+       WHERE u.email = $1 AND NOT EXISTS (SELECT 1 FROM business_subscriptions s WHERE s.business_id = b.id)`, [liya.email]);
+    await page.goto(`${WEB}/profile?view=business`, { waitUntil: 'networkidle' });
+    await settle(page, 1500);
+    const build = visible(page.getByRole('link', { name: /Showroom Studio|Build/ }).or(page.getByRole('button', { name: /Showroom Studio|Build/ })));
+    await build.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 380));
+    await cap.snap(page, S, 'a', { wait: 500 });
+    await cap.tap(page, S, 'build', build, { scroll: false });
+    await page.waitForURL(/\/showroom\/create/, { timeout: 30000 });
+    await settle(page, 2000);
+    await cap.snap(page, S, 'b');
+    if (DEBUG) await page.screenshot({ path: path.join(DEBUG, 's-site-b.png') });
+    // Category (already picked from her business), a ready-made template, Customize.
+    const cat = visible(page.getByRole('button', { name: /^Business & Commerce/ }));
+    await cap.tap(page, S, 'cat', cat, { scroll: false });
+    await settle(page, 1500);
+    await cap.snap(page, S, 'c');
+    const scratch = visible(page.getByRole('button', { name: /^Start from scratch/ }));
+    await cap.tap(page, S, 'scratch', scratch, { scroll: false });
+    await settle(page, 2500);
+    await visible(page.getByRole('button', { name: 'Publish' })).waitFor({ timeout: 30000 });
+    await cap.snap(page, S, 'd', { wait: 1000 });
+    const sections = visible(page.getByRole('tab', { name: 'Sections' }));
+    await cap.tap(page, S, 'sections', sections, { scroll: false });
+    await page.waitForTimeout(700);
+    const find = visible(page.getByPlaceholder(/Find a section/));
+    await cap.mark(page, S, 'find', find);
+    await find.pressSequentially('video', { delay: 50 });
+    await cap.snap(page, S, 'e', { wait: 600 });
+    const add = visible(page.getByRole('button', { name: /^Add Video/ }));
+    await cap.tap(page, S, 'add', add);
+    await cap.snap(page, S, 'f', { wait: 900 });
+    await visible(page.getByRole('tab', { name: 'Edit' })).click();
+    await page.waitForTimeout(800);
+    const link = visible(page.getByPlaceholder('https://youtu.be/…'));
+    const into = (loc, off) => loc.evaluate((el, off) => {
+      let box = el.parentElement;
+      while (box && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      const dy = el.getBoundingClientRect().top - off;
+      if (box) box.scrollBy(0, dy); else window.scrollBy(0, dy);
+    }, off);
+    await into(link, 360);
+    await page.waitForTimeout(400);
+    await cap.mark(page, S, 'link', link, { scroll: false });
+    await cap.snap(page, S, 'g');
+    await link.fill(d.VIDEO);
+    await cap.snap(page, S, 'h', { wait: 1500 });
+    const name = visible(page.getByLabel('Business name'));
+    await into(name, 360);
+    await page.waitForTimeout(400);
+    await cap.mark(page, S, 'name', name, { scroll: false });
+    await name.fill('Liya Toy Shop');
+    await visible(page.getByLabel('One line about you')).fill('Wooden toys made by hand');
+    await cap.snap(page, S, 'h2', { wait: 800 });
+    // Her film on her card in the Business feed: More → Feed Spotlight → Choose sections → Video → Save.
+    await cap.tap(page, S, 'more', visible(page.getByRole('button', { name: 'More options' })), { scroll: false });
+    await page.waitForTimeout(600);
+    await cap.snap(page, S, 'k1', { wait: 300 });
+    await cap.tap(page, S, 'spot', visible(page.getByRole('button', { name: 'Feed Spotlight' })), { scroll: false });
+    const spotBody = page.getByTestId('spotlight-settings-body');
+    await spotBody.waitFor({ timeout: 30000 });
+    await settle(page, 1200);
+    await cap.snap(page, S, 'k2', { wait: 500 });
+    const choose = spotBody.getByRole('radio', { name: /Choose sections/ });
+    await choose.scrollIntoViewIfNeeded();
+    await cap.tap(page, S, 'choose', choose, { scroll: false });
+    await page.waitForTimeout(500);
+    const vid = spotBody.getByRole('checkbox', { name: /^Video/ });
+    await vid.scrollIntoViewIfNeeded();
+    await cap.tap(page, S, 'vid', vid, { scroll: false });
+    // The "Draft saved" note sits over Save; close it with its ×.
+    const closeToast = page.getByRole('button', { name: /close toast/i });
+    for (let k = await closeToast.count(); k > 0; k -= 1) await closeToast.first().click().catch(() => {});
+    await settle(page, 1500);
+    await cap.snap(page, S, 'k3', { wait: 800 });
+    const save = visible(page.getByRole('button', { name: 'Save', exact: true }));
+    await cap.tap(page, S, 'spotsave', save, { scroll: false });
+    await spotBody.waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
+    await settle(page, 1000);
+    const pub = visible(page.getByRole('button', { name: 'Publish' }));
+    await cap.tap(page, S, 'publish', pub, { scroll: false });
+    // The real "Before you publish" window: she ticks each topic, then confirms.
+    const checklist = page.getByRole('list', { name: 'Topics to confirm' });
+    const hasChecklist = await checklist.waitFor({ timeout: 15000 }).then(() => true, () => false);
+    if (hasChecklist) {
+      await cap.snap(page, S, 'h3', { wait: 700 });
+      const boxes = checklist.getByRole('checkbox');
+      const n = await boxes.count();
+      for (let k = 0; k < n; k += 1) {
+        const box = boxes.nth(k);
+        await box.scrollIntoViewIfNeeded();
+        await cap.tap(page, S, `tick${k + 1}`, box, { scroll: false });
+        await page.waitForTimeout(250);
+      }
+      const ok = page.getByTestId('publish-checklist-confirm');
+      await ok.scrollIntoViewIfNeeded();
+      await cap.snap(page, S, 'h4', { wait: 500 });
+      await cap.tap(page, S, 'confirm', ok, { scroll: false });
+    }
+    await page.waitForURL(/\/showrooms\//, { timeout: 40000 });
+    await cap.snap(page, S, 'i', { wait: 400 });
+  });
+
+  // 7 · The live site plays the film; her business is in the Business feed for everyone.
+  await step('s-live', () => cap.page(d.kebede, { reducedMotion: 'no-preference' }), async (page, S) => {
+    const { rows: [live] } = await d.pool.query("SELECT slug FROM showrooms s JOIN users u ON u.id = s.owner_id WHERE u.email = $1 ORDER BY s.created_at DESC LIMIT 1", [liya.email]);
+    await page.goto(`${WEB}/showroom/${live.slug}`, { waitUntil: 'networkidle' });
+    await cap.snap(page, S, 'a', { wait: 2500 });
+    const frame = page.locator('iframe[src*="youtube"]').first();
+    await frame.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 200));
+    await cap.snap(page, S, 'b', { wait: 2500 });
+    // YouTube does not play videos to this cloud computer ("Video unavailable"), so the
+    // capture keeps the real tile, the tap on Play and the player's box; the scene lays the
+    // first seconds of the film (Big Buck Bunny, CC BY, Blender Foundation) into that box.
+    await cap.mark(page, S, 'play', frame, { scroll: false, box: true });
+    // The Business feed, newest first: her card is there.
+    await page.goto(`${WEB}/feed`, { waitUntil: 'networkidle' });
+    await visible(page.getByRole('tab', { name: /Business/ })).dispatchEvent('click');
+    await settle(page, 1500);
+    // The feed turns to "Near you" by itself once the location is known; wait for that,
+    // or it overrides the tap on Newest.
+    const sorts = page.getByRole('group', { name: 'Sort businesses' });
+    await sorts.getByRole('button', { name: 'Near you', pressed: true }).waitFor({ timeout: 20000 }).catch(() => {});
+    await settle(page, 2500);
+    await cap.snap(page, S, 'c0', { wait: 800 });
+    const newest = visible(sorts.getByRole('button', { name: 'Newest' }));
+    await cap.tap(page, S, 'newest', newest);
+    await settle(page, 2500);
+    const mine = visible(page.getByRole('heading', { name: 'Liya Toy Shop' }).or(page.getByText('Liya Toy Shop', { exact: true })));
+    await mine.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 330));
+    await cap.snap(page, S, 'c', { wait: 2500 });
+    // A little lower: her whole video tile, and where its Play button is.
+    await mine.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 150));
+    await cap.snap(page, S, 'd', { wait: 2000 });
+    await cap.mark(page, S, 'feedplay', visible(page.getByRole('button', { name: /^Play video:/ })), { scroll: false, box: true });
   });
 } finally {
   await cap.close();

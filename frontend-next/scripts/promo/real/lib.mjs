@@ -155,6 +155,8 @@ export async function capture() {
       const b = await loc.boundingBox();
       if (!b) throw new Error(`${shot}/${name}: no box`);
       (taps[shot] ||= {})[name] = [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)];
+      // box: true also keeps its rectangle [x, y, width, height], for laying a picture into it.
+      if (o.box) taps[shot][`${name}:box`] = [b.x, b.y, b.width, b.height].map(Math.round);
       return b;
     },
     async tap(page, shot, name, loc, o = {}) {
