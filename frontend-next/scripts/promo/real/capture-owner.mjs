@@ -227,6 +227,8 @@ try {
     await cap.tap(page, S, 'hours', use, { scroll: false });
     await page.waitForTimeout(600);
     const sun = visible(page.getByRole('switch', { name: 'Open on Sunday' }));
+    await into(sun, 420);
+    await cap.snap(page, S, 'h1', { wait: 300 });
     await cap.tap(page, S, 'sunday', sun, { scroll: false });
     await cap.snap(page, S, 'h', { wait: 600 });
     // The video: paste a link.
