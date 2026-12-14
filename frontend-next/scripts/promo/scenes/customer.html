@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  Audience video 3, "For customers" (14 Dec 2026), about 4 min 20 s, 9:16
+  (360 x 640 units, rendered at 2x = 720 x 1280). Kebede's day: friends in
+  the feed, the Business feed, the Nearby map, Search by price and distance,
+  a supermarket order from home (tracking, a review), a hotel room, two
+  menus, a salon booking, and the helpers.
+  Real app screens only (customerShots.js; stills from
+  scripts/promo/real/capture-customer.mjs). A few big words per scene (copy.js).
+  Rendered by scripts/promo/render.mjs (?lang=en).
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<script src="../copy.js"></script>
+<script src="common.js"></script>
+<script src="engine.js"></script>
+<script src="../real/shots/taps.js"></script>
+<script src="real.js"></script>
+<script src="customerShots.js"></script>
+</head>
+<body>
+<svg id="svg" width="360" height="640" viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const S = window.CUSTOMER_SHOTS;
+window.ENGINE.run(Object.values(S).map((f) => f()),
+  { titleCards: true, captions: 'full', cap: { size: 21, line: 26 } });
+</script>
+</body>
+</html>

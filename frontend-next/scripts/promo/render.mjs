@@ -66,6 +66,10 @@ const SCENES = {
     version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 70.0, captions: true,
     renditions: [{ w: 720, h: 1280, budget: 6600 * KB }, { w: 480, h: 854, budget: 3500 * KB }],
   },
+  customer: {
+    version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 80.0, captions: true,
+    renditions: [{ w: 720, h: 1280, budget: 7100 * KB }, { w: 480, h: 854, budget: 3800 * KB }],
+  },
   landing: {
     version: 'v4', css: [360, 640], scale: 2, fps: 30, poster: 18.6,
     renditions: [{ w: 720, h: 1280, budget: 2000 * KB }, { w: 480, h: 854, budget: 1100 * KB }],
