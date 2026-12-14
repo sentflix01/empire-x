@@ -1,5 +1,25 @@
 # Project Brain Changelog
 
+## 2026-12-14 — Template cards look like the business feed
+
+- Studio's template step shows each template as the business feed card its site will get, from the template's own
+  sample (name, cover, Spotlight strip with photos and prices, contact bar), with a "Starter | Premium" switch and a
+  "Sample photos" label. Clicking a tile still opens the website preview below (DECISIONS 2026-12-14).
+- A grid size control ("−  N per row  +") lets each person choose how many templates fit in a row, within limits per
+  screen size, remembered on the device.
+- Proposed: a site's cover picture is its top photo first, then About, then Gallery, so Starter sites get a picture
+  in the feed (`lib/showroomCover.ts`). Server message and API.md updated.
+- Tests: `test/showroom/templateFeedTiles.test.tsx` (cover order, card data, all 300 types x 2 have a cover, no
+  product requests, switch, selection, grid limits and storage).
+- Checked in a real browser on the local stack (desktop 1440 px and iPhone 13): 30 cards, grid size 1-3 on the phone
+  and 2-5 on the desktop's grid, Premium switch, selection opens the website preview, no page errors, no product
+  requests.
+- Found (follow-up): in the Starter cards' item strip, 157 of 300 types have a photo on every item, 131 on some and
+  11 on none (Electronics & Appliances, Gift Shop, Supermarket & Grocery, Printing & Branding, Eye Care & Optical,
+  Dermatology, Herbal Medicine, Medical Waste, Beverage Distributor, Teff Farming, Travel Insurance); Real Estate
+  Agency's strip is empty (its listings are not a strip section). Item photos come from the photo library
+  (`note/2026-12-11-sample-photos/`), so filling them is a photo-library task.
+
 ## 2026-12-14 — main merged into this branch
 
 - This branch's migrations were renumbered 104–115 first (DECISIONS 2026-12-14), so main's migrate93–103 keep

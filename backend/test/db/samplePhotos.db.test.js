@@ -86,7 +86,7 @@ describe('sample photos block publishing', () => {
   it('refuses a sample share picture, and takes the site once it is cleared', async () => {
     const res = await request(app).put(`/api/showrooms/${siteId}`).set(auth(owner)).send({ sections: site(OWN), cover_image: SAMPLE });
     expect(res.status).toBe(409);
-    expect(res.body.photos).toEqual(['Share picture (from About or the gallery)']);
+    expect(res.body.photos).toEqual(['Share picture (from the top photo, About or the gallery)']);
     const ok = await request(app).put(`/api/showrooms/${siteId}`).set(auth(owner)).send({ sections: site(OWN), cover_image: null });
     expect(ok.status).toBe(200);
   });

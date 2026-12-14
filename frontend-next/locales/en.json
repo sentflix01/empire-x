@@ -1288,7 +1288,18 @@
     "samplesReady_one": "{{count}} sample ready",
     "samplesReady_other": "{{count}} samples ready",
     "selected": "Selected",
-    "clearSearch": "Clear search"
+    "clearSearch": "Clear search",
+    "starter": "Starter",
+    "premium": "Premium",
+    "sampleSwitch": "Sample to show for {{name}}",
+    "samplePhotos": "Sample photos",
+    "gridSize": "Templates per row",
+    "fewerPerRow": "Show fewer, bigger templates per row",
+    "morePerRow": "Show more, smaller templates per row",
+    "perRow": "{{count}} per row",
+    "perRow_one": "{{count}} per row",
+    "perRow_other": "{{count}} per row",
+    "yourName": "Your name"
   },
   "promo": {
     "play": "Play animation",

@@ -12,7 +12,6 @@
  * Business domain → the business identity colour (violet, F-046).
  * Deep-link contract preserved: ?category=, ?template=&category=&sample=
  */
-import { token } from '@/lib/colorTokens';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -27,6 +26,9 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import SubcategoryChips, { ALL_SUBCATEGORIES } from '@/components/business/SubcategoryChips';
 import { getMainCategory } from '@/lib/businessTaxonomy';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { useAuth } from '@/lib/AuthContext';
+import TemplateFeedTile from '@/components/showroom/TemplateFeedTile';
+import { GridSizeControl, useTemplateGridColumns } from '@/components/showroom/TemplateGridSize';
 
 
 // Lucide icon mapping for categories (same names as BUILDER_CATEGORY_META.icon)
@@ -51,102 +53,10 @@ interface WizardTemplate {
   category: string;
 }
 
-/* ── Mini preview inside template cards ───────────────────────────────────── */
-// Shows the template's own sample headline and first items, so each card
-// looks different (QA audit D-24: every card was the same wireframe).
-function TemplateMiniPane({ premium, title, items }: { premium: boolean; title: string; items: string[] }) {
-  return (
-    <div
-      className={`relative h-16 overflow-hidden rounded-lg border p-1.5 ${
-        premium
-          ? "border-brand-secondary/30 bg-primary"
-          : "border-primary/30 bg-primary"
-      }`}
-    >
-      <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 18% 34%, white 1px, transparent 1px)", backgroundSize: "12px 12px" }} />
-      <div className="relative flex items-center justify-between gap-1">
-        <span className="shrink-0 rounded-full bg-white/90 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide" style={{ color: token.brandSecondary }}>
-          {premium ? "Premium" : "Starter"}
-        </span>
-        {premium && <BrandLogo variant="onBlue" className="h-3 w-3 shrink-0" />}
-      </div>
-      <div className="relative mt-1 space-y-1" aria-hidden="true">
-        <p className="truncate text-[9px] font-semibold leading-tight text-white">{title}</p>
-        <div className="grid grid-cols-3 gap-1">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className={`flex h-5 items-center rounded px-1 ${i === 0 ? "bg-white/80" : i === 1 ? "bg-white/60" : "bg-white/45"}`}>
-              <span className="truncate text-[7px] font-medium leading-none text-primary">{items[i] ?? ""}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Headline and first item names of a template's Starter and Premium samples. */
-function useTemplatePreview(template: WizardTemplate, sampleOptions: SampleOptions) {
-  return useMemo(() => {
-    const samples = getShowroomTemplateSamples(canonicalTypeName(template.id, template.category), template.category, sampleOptions);
-    const pick = (id: string) => {
-      const data = samples.find((sample) => sample.id === id)?.formData ?? {};
-      const items = (Array.isArray(data.items) ? data.items : Array.isArray(data.services) ? data.services : [])
-        .map((item: { name?: unknown }) => String(item?.name ?? "")).filter(Boolean);
-      return { title: String(data.title || template.name), items };
-    };
-    return { starter: pick("starter"), premium: pick("premium") };
-  }, [template.id, template.category, template.name, sampleOptions]);
-}
-
-function WizardTemplateCard({ template, selected, onSelect, sampleOptions }: {
-  template: WizardTemplate; selected: boolean; onSelect: () => void; sampleOptions: SampleOptions;
-}) {
-  const { t } = useTranslation();
-  const preview = useTemplatePreview(template, sampleOptions);
-  return (
-    <div
-      onClick={onSelect}
-      role="button"
-      tabIndex={0}
-      aria-pressed={selected}
-      onKeyDown={e => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect();
-        }
-      }}
-      className={`relative cursor-pointer overflow-hidden rounded-xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-card ${
-        selected
-          ? "border-primary shadow-md ring-2 ring-primary/70"
-          : "border-border/50 hover:border-primary/40"
-      }`}
-    >
-      <div className="grid gap-1.5 p-1.5">
-        <TemplateMiniPane premium={false} title={preview.starter.title} items={preview.starter.items} />
-        <TemplateMiniPane premium title={preview.premium.title} items={preview.premium.items} />
-      </div>
-
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary shadow"
-          >
-            <Check className="h-3 w-3 text-white" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="p-2">
-        <p className="truncate text-xs font-semibold leading-tight">{template.name}</p>
-        <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-          {t("showroomWizard.samplesReady", { count: 2 })}
-        </p>
-      </div>
-    </div>
-  );
-}
+/* ── Template cards ──────────────────────────────────────────────────────── */
+// Each template is shown as the business feed card its site will get
+// (components/showroom/TemplateFeedTile.tsx, owner 14 Dec 2026). The earlier
+// mini panes (QA audit D-24) looked alike for every type.
 
 /* ── Stepper header ──────────────────────────────────────────────────────── */
 function WizardStepper({ step, canGoTo, onGoTo, labels }: {
@@ -238,6 +148,12 @@ function ShowroomWizard() {
   // Per-type starter content flags (lib/starterContent.ts).
   const commerceStarterOn = useFeatureFlag('commerce-starter-content', true);
   const healthStarterOn = useFeatureFlag('health-starter-content', true);
+  // The template grid: cards per row chosen by the person (TemplateGridSize).
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const grid = useTemplateGridColumns(gridRef);
+  // The owner line on the preview cards: the signed-in person's name.
+  const { user } = useAuth();
+  const ownerName = String(user?.full_name ?? '').trim() || t("showroomWizard.yourName", "Your name");
   const beautyStarterOn = useFeatureFlag('beauty-starter-content', true);
   const foodStarterOn = useFeatureFlag('food-starter-content', true);
   const hospitalityStarterOn = useFeatureFlag('hospitality-starter-content', true);
@@ -552,17 +468,28 @@ function ShowroomWizard() {
                     <p className="text-sm">{t("showroomWizard.noResults", { search })}</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-                    {templates.map(tpl => (
-                      <WizardTemplateCard
-                        key={tpl.id}
-                        template={tpl}
-                        selected={templateId === tpl.id}
-                        sampleOptions={sampleOptions}
-                        onSelect={() => pickTemplate(tpl.id)}
-                      />
-                    ))}
-                  </div>
+                  <>
+                    <div className="mb-3 flex justify-end">
+                      <GridSizeControl columns={grid.columns} min={grid.limits.min} max={grid.limits.max} onChange={grid.setColumns} />
+                    </div>
+                    <div
+                      ref={gridRef}
+                      data-testid="template-grid"
+                      className="grid gap-3"
+                      style={{ gridTemplateColumns: `repeat(${grid.columns}, minmax(0, 1fr))` }}
+                    >
+                      {templates.map(tpl => (
+                        <TemplateFeedTile
+                          key={tpl.id}
+                          template={tpl}
+                          selected={templateId === tpl.id}
+                          sampleOptions={sampleOptions}
+                          ownerName={ownerName}
+                          onSelect={() => pickTemplate(tpl.id)}
+                        />
+                      ))}
+                    </div>
+                  </>
                 )}
 
                 {/* Inline live sample preview (replaces old /showroom/samples page) */}

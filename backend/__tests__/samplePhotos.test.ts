@@ -36,7 +36,7 @@ describe('sample photos (owner decision 10 Dec 2026)', () => {
   });
 
   it('checks the share picture and logo too', () => {
-    expect(findSampleSiteImages({ cover_image: SAMPLE, logo_url: SAMPLE })).toEqual(['Share picture (from About or the gallery)', 'Logo']);
+    expect(findSampleSiteImages({ cover_image: SAMPLE, logo_url: SAMPLE })).toEqual(['Share picture (from the top photo, About or the gallery)', 'Logo']);
     expect(findSampleSiteImages({ cover_image: '/uploads/me.jpg', logo_url: null })).toEqual([]);
   });
 

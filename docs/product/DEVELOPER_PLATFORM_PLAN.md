@@ -473,6 +473,15 @@ a typed error per check (for example `409 sample_text_left` with the section and
 answer as Studio. Until then an API client could publish example text. The public site hides an empty Opening hours
 section, so that case only loses information.
 
+### Feed card preview and cover picture (owner, 2026-12-14)
+
+Builder A now picks a template from cards that look exactly like the business feed card the site will get
+(`components/showroom/TemplateFeedTile.tsx`), and a site's cover picture is its top photo first, then About, then
+Gallery (`frontend-next/lib/showroomCover.ts`, DECISIONS 2026-12-14, Proposed). For builder B (plan only): an app or
+landing page should get the same feed card preview before it goes live, from a read-only endpoint that builds the
+card from the app's draft. The server should also work out `cover_image` by the same rule instead of trusting the
+client, so an API client cannot set a cover the page does not show.
+
 ### Phase placement
 
 These scopes and webhooks land in **B1** (read) and **B3** (write, consent) of §5. They need nothing new in the

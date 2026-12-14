@@ -18,6 +18,7 @@ import { useStudioLayout } from "@/hooks/useStudioLayout";
 import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
+import { showroomCoverImage } from "@/lib/showroomCover";
 import { unsetHoursSection } from '@/lib/openingHours';
 import { allSampleText, findSampleText, groupFieldKeys, sampleTextMessage } from "@/lib/sampleText";
 import { canonicalTypeName, findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
@@ -556,9 +557,8 @@ function ShowroomCreate({
     const title = String(formData.title ?? '').trim();
     const sections = serializeShowroomSections(activeSections, formData);
     const hex = typeof formData.heroBg === 'string' && /^#[0-9a-fA-F]{6}$/.test(formData.heroBg) ? formData.heroBg : undefined;
-    const gallery = Array.isArray(formData.galleryImages) ? formData.galleryImages as Array<{ url?: unknown }> : [];
-    const cover = [formData.aboutImage, ...gallery.map((g) => g?.url)]
-      .find((u): u is string => typeof u === 'string' && /^(https:\/\/|\/(?!\/))/.test(u));
+    // Top photo first, then About, then Gallery (lib/showroomCover.ts).
+    const cover = showroomCoverImage(formData, activeSections);
     return {
       title,
       description: String(formData.subtitle || '').slice(0, 1000),
