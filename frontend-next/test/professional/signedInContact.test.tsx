@@ -3,7 +3,7 @@
  * ten forms asked them to type both again. A guest still starts with empty boxes.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 const auth = vi.hoisted(() => ({ user: null as null | { id: string; full_name?: string; email?: string } }));
@@ -44,5 +44,20 @@ describe('contact details for a signed-in visitor', () => {
     }
     render(<QuoteRequestForm showroomId="s1" businessType="Law Firm" idPrefix="qr" />);
     expect(screen.getByText('No account needed. We email you a private link to your request.')).toBeInTheDocument();
+  });
+
+  it('are filled in when the account arrives after the form opened, keeping what was typed', () => {
+    for (const f of forms()) {
+      auth.user = null;
+      const { container, rerender, unmount } = render(f);
+      const email = container.querySelector('input[type=email]') as HTMLInputElement;
+      expect(email.value).toBe('');
+      fireEvent.change(email, { target: { value: 'typed@example.test' } });
+      auth.user = { id: 'u1', full_name: 'Hana Tesfaye', email: 'hana@example.test' };
+      rerender(React.cloneElement(f));
+      expect(email.value).toBe('typed@example.test');
+      expect(screen.getAllByDisplayValue('Hana Tesfaye').length).toBeGreaterThan(0);
+      unmount();
+    }
   });
 });

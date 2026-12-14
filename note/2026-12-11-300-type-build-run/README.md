@@ -313,7 +313,9 @@ Fixed:
 - **F27: ten visitor forms asked a signed-in visitor for their name and email again** (booking a time, menu
   order, catering, gift cards, quote request, job application, school application, vehicle and property
   enquiries, farm forms). They now start filled in from the account (`lib/useSignedInContact.ts`); the visitor
-  can still change them. Rooms, tours, enrolment and checkout already did this.
+  can still change them. Rooms, tours, enrolment and checkout already did this. After merging `main` (14 Dec),
+  they also fill in when the account arrives after the form opened (the page was still loading), using main's
+  `useAccountPrefill`; what the visitor already typed is kept (`usePrefillSignedIn`).
 - **F28: Orders opened on an empty "My Sales"** for someone who sells nothing. It now opens on "My Purchases"
   when there are no sales.
 - **F29: the visitor's card said "Seller: <the owner's personal name>"**, "Message seller", "Waiting for the

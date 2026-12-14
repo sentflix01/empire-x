@@ -38,7 +38,7 @@ import { NO_SHIPMENT, quoteMode, shipmentBody, shipmentReady, type Shipment } fr
 import { ExportFields, FieldFields } from '@/components/agriculture/FarmFields';
 import MissingHint from '@/components/ui/MissingHint';
 import { NO_EXPORT, NO_FIELD, exportBody, exportReady, farmQuoteMode, fieldBody, fieldReady, type ExportQuote, type FieldFacts } from '@/lib/agriculture';
-import { useSignedInContact } from '@/lib/useSignedInContact';
+import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
 
 export interface QuoteRequestFormProps {
   showroomId: string | null;
@@ -58,6 +58,7 @@ const addis = (days: number) => new Date(Date.now() + 3 * 3_600_000 + days * 86_
 export default function QuoteRequestForm({ showroomId, businessType, services = [], initialService = '', lots = [], themeColor, preview = false, idPrefix }: QuoteRequestFormProps) {
   const me = useSignedInContact();
   const [form, setForm] = useState({ service: initialService, details: '', budget: '', neededBy: '', name: me.name, phone: '', email: me.email });
+  usePrefillSignedIn(setForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');

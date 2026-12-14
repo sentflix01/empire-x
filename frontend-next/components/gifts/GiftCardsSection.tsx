@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { buyGift, listGiftOffers, type GiftOffer } from '@/lib/api/gifts';
-import { useSignedInContact } from '@/lib/useSignedInContact';
+import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
 
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
@@ -87,6 +87,7 @@ function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }
   const { t } = useTranslation();
   const me = useSignedInContact();
   const [form, setForm] = useState({ name: me.name, phone: '', email: me.email, recipient: '' });
+  usePrefillSignedIn(setForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');

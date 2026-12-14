@@ -17,7 +17,7 @@ import { Label } from '@/components/ui/label';
 import client from '@/lib/api/client';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { EXPORT_UNITS, INCOTERMS, addisDay, exportAmountOk } from '@/lib/agriculture';
-import { useSignedInContact } from '@/lib/useSignedInContact';
+import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
 
 const phoneOk = (v: string) => /^\+?[0-9\s-]{7,20}$/.test(v.trim());
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
@@ -53,6 +53,7 @@ export function FarmEnquiryForm({ endpoint, field, name, kind, showroomId, previ
 }) {
   const me = useSignedInContact();
   const [form, setForm] = useState({ name: me.name, phone: '', email: me.email, message: '', date: addisDay(1) });
+  usePrefillSignedIn(setForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
@@ -112,6 +113,7 @@ export function LotRequestForm({ lot, kind, showroomId, preview = false }: { lot
     name: me.name, phone: '', email: me.email, message: '',
     amount: kind === 'sample' ? '1' : '', unit: kind === 'sample' ? 'kg' : 'bag (60 kg)', country: '', port: '', incoterm: kind === 'offer' ? 'FOB' : '',
   });
+  usePrefillSignedIn(setForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');

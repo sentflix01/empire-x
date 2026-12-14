@@ -15,6 +15,8 @@
     drafts (main moved translation review to the workbooks);
   - the public flag checks are now one route with a literal list of paths, which main's API-doc generator
     requires; `openapi.json` and `API_REFERENCE.md` regenerated.
+- After the merge: the ten visitor forms that start with a signed-in visitor's name and email also fill them
+  in when the account loads after the form opened (main's `useAccountPrefill`), keeping anything already typed.
 
 ## 2026-12-12 — Owner and visitor journeys after the 300-type run
 
