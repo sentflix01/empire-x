@@ -40,6 +40,20 @@ jest.mock('../services/rateLimiter', () => ({
 jest.mock('../services/ssrfValidator', () => ({
   validateUrl: jest.fn().mockResolvedValue({ ok: true }),
 }));
+// The gateway calls safeHttpsRequest (services/safeHttp.ts), not fetch. These
+// tests still describe upstream answers as fetch-style doubles on global.fetch;
+// this adapter turns them into safeHttpsRequest results.
+jest.mock('../services/safeHttp', () => {
+  const actual = jest.requireActual('../services/safeHttp');
+  return {
+    ...actual,
+    safeHttpsRequest: async (url, opts) => {
+      const r = await global.fetch(url, opts);
+      const data = await r.json();
+      return { ok: r.ok, status: r.status, headers: {}, body: JSON.stringify(data) };
+    },
+  };
+});
 jest.mock('../services/credentialEncryption', () => ({
   decrypt: () => 'secret',
   encrypt: () => ({}),
