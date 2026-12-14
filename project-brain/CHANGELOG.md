@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-14 — Missing item photos, batch 3
+
+- 56 more items show a sample photo (52 new photos), by the same rules; 169 items, 123 types and 2,057 library
+  photos in total (`note/2026-12-11-sample-photos/README.md`, "Item photos added").
+- Download pings for the new photos are queued and sent by `ping.py` within the demo key's hourly limit.
+
 ## 2026-12-14 — Missing item photos, batch 2
 
 - 32 more items show a sample photo (30 types, 28 new photos), by the same rules; 114 items and 2,005 library

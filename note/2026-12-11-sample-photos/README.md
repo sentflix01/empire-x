@@ -42,7 +42,7 @@ blades" and Teff Farming "Teff by the kg" (searches returned none, or only spice
 ## Totals
 
 - 300 of 300 types have a top-of-page photo; 1,912 different photos; 2,247 photo places filled across types.
-  After the item batches below (14 Dec 2026): 2,005 different photos.
+  After the item batches below (14 Dec 2026): 2,057 different photos.
 - Tests: `frontend-next/test/business/samplePhotoLibrary.test.ts` (marked, credited, from images.unsplash.com,
   each item photo matches a real item, samples cannot be published, no hidden About or gallery photo) and
   `frontend-next/test/showroom/samplePhotos.test.tsx`.
@@ -90,6 +90,15 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   faces for "Kids haircut" (the photo used shows the back of the head), and five picks already used in their type.
 - Totals after batch 2: 114 items, 88 types, 2,005 different photos in the library. `add_items.py` now adds to
   the ping queue instead of replacing it.
+- Batch 3 (70 searches): 56 item photos, 52 of them new photos (for example a maternity dress, a blender,
+  electronics and bicycle repair, a picture book, sesame, a rice sack, a prefab house, tile fitting, shoe
+  insoles, a walking safari, an airport minibus for a guesthouse pickup, a market photo tour, a wig on a stand,
+  a brow touch-up with gloved hands, henna powder, creamy white honey and plain flour sacks). Rejected after
+  viewing: convenience-shop goods, gutter and septic trucks, road signs and copyright images (readable brands or
+  signs), parenting photos (faces), teff, nail clipping, the krar, Axum, Lake Tana, clipper blades and a camp
+  bed (no usable result), cement sacks (look like sandbags), a barber cape (skull print), an injera platter
+  (film-edge text), jar labels on the white-honey photos, and two picks already used in their type.
+- Totals after batch 3: 169 items, 123 types, 2,057 different photos in the library.
 
 ## Found in the local-stack check
 
