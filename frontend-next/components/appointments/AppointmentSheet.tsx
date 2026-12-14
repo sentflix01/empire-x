@@ -50,7 +50,7 @@ import { NO_VISIT, visitBody, visitMode, visitReady, type Visit } from '@/lib/co
 import { VetVisitFields, FieldFields } from '@/components/agriculture/FarmFields';
 import { NO_FIELD, NO_VET_VISIT, fieldBody, fieldReady, vetVisitBody, vetVisitReady, visitKind, type FieldFacts, type VetVisit } from '@/lib/agriculture';
 import { bookAppointment, dayLabel, fetchSlots, nextDates, timeLabel, type AppointmentService, type Slot } from '@/lib/api/appointments';
-import { useSignedInContact } from '@/lib/useSignedInContact';
+import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
 
 interface Props {
   businessId: string;
@@ -89,6 +89,7 @@ export default function AppointmentSheet({ businessId, businessName, services, o
   const [step, setStep] = useState<'time' | 'contact' | 'done'>('time');
   const me = useSignedInContact();
   const [contact, setContact] = useState({ name: me.name, phone: '', email: me.email, notes: '' });
+  usePrefillSignedIn(setContact);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');

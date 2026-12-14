@@ -20,7 +20,7 @@ import { GUARDIAN_CONSENT } from '@/lib/education';
 import { fillForWhiteText } from '@/lib/contrast';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
-import { useSignedInContact } from '@/lib/useSignedInContact';
+import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
 
 interface Props { showroomId: string | null; title?: string; description?: string; programs: string[]; terms: string[]; themeColor: string; preview?: boolean; sectionIndex: number }
 
@@ -32,6 +32,7 @@ export default function SchoolApplicationSection({ showroomId, title, descriptio
   const on = useFeatureFlag('school-applications', true);
   const me = useSignedInContact();
   const [form, setForm] = useState({ program: programs.length === 1 ? programs[0] : '', term: terms.length === 1 ? terms[0] : '', child: '', birth: '', name: me.name, phone: '', email: me.email, note: '', consent: false });
+  usePrefillSignedIn(setForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');

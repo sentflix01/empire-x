@@ -17,7 +17,7 @@ import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { fillForWhiteText } from '@/lib/contrast';
 import ProSheet from '@/components/professional/ProSheet';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
-import { useSignedInContact } from '@/lib/useSignedInContact';
+import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
 
 export type EnquiryKind = 'question' | 'viewing';
 
@@ -26,6 +26,7 @@ const day = (offset: number) => new Date(Date.now() + 3 * 3_600_000 + offset * 8
 export function VehicleEnquiryForm({ showroomId, vehicle, kind, preview = false }: { showroomId: string | null; vehicle: string; kind: EnquiryKind; preview?: boolean }) {
   const me = useSignedInContact();
   const [form, setForm] = useState({ name: me.name, phone: '', email: me.email, message: '', date: day(1) });
+  usePrefillSignedIn(setForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [token, setToken] = useState('');
