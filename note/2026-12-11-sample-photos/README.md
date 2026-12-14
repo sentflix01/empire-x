@@ -54,6 +54,31 @@ resumes from its log. If the cache folder is lost, rebuild the queue from the co
 `pinged.txt` every photo is pinged again, which is harmless. Production access (5,000 requests an hour instead of
 the demo key's 50) is still recommended before more photos are added.
 
+## Item photos added (14 Dec 2026)
+
+The feed-style template cards (DECISIONS 2026-12-14) show each sample's first items as a photo strip, which made
+the items without a photo easy to see: 222 items across 147 types in the strip, 240 across 153 types on the
+sites. Placeholder items ("Add a frame", "Add a service" and similar) and offer tiles get no photo on purpose.
+
+The search cache that `picks.py` refers to is not in Git, so `gen.py` cannot rebuild the library here. New item
+photos are therefore added without it:
+
+- `added_photos.json` — the record of each added photo (image address with its `ixid`, photographer, download
+  link, and the search it came from). No keys or personal data.
+- `scripts/picks_added.py` — `A[type][sample item name] = "id:<photo id>"`.
+- `scripts/add_items.py` — adds them to `samplePhotoLibrary.ts` and `samplePhotoCredits.ts` in place, and writes
+  `$S/pings.json` for `ping.py`. It stops without changing anything if a type is unknown, an address is not a
+  plain photo address, or a photo would be used twice in one type; running it again changes nothing. Run from the
+  repo root: `S=<cache folder> python3 -I note/2026-12-11-sample-photos/scripts/add_items.py`.
+
+The same rules apply as above: each photo was viewed on a contact sheet and, where unsure, larger; brand labels,
+readable text and faces were rejected. The demo key allows 50 searches an hour, so this runs in batches.
+
+- Batch 1 (45 searches): 82 item photos for 63 types (for example the Netela scarf, Ethiopian shiro, the Medical
+  Waste collection bags, Dermatology, Travel Insurance, the Supermarket's cooking oil and milk). Rejected after
+  viewing: every camera, car battery, flour bag and call-centre headset photo (readable brands), the wooden-cross
+  and krar searches (wrong object), and several dishes that were not Ethiopian.
+
 ## Found in the local-stack check
 
 Starter samples without an About section still got an About sample photo, and Studio uses the About (or first

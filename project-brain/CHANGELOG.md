@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-14 — Missing item photos, batch 1
+
+- 82 more items now show a sample photo (63 types), chosen and viewed by the same rules as the photo library.
+  Added without the original search cache: `added_photos.json`, `scripts/picks_added.py` and
+  `scripts/add_items.py` in `note/2026-12-11-sample-photos/` (README "Item photos added").
+- Work continues in batches because the demo Unsplash key allows 50 searches an hour.
+
 ## 2026-12-14 — Template cards look like the business feed
 
 - Studio's template step shows each template as the business feed card its site will get, from the template's own
