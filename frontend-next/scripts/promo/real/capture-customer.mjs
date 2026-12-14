@@ -205,7 +205,7 @@ try {
     await q.press('Enter');
     await settle(page, 2500);
     await cap.snap(page, S, 'c');
-    await cap.tap(page, S, 'products', visible(page.getByRole('tab', { name: 'Products' })), { scroll: false });
+    await cap.tap(page, S, 'products', visible(page.getByRole('button', { name: /^Products/ })), { scroll: false });
     await settle(page, 2000);
     await cap.snap(page, S, 'd');
     await cap.tap(page, S, 'filters', visible(page.getByRole('button', { name: 'Filters' })), { scroll: false });
@@ -225,7 +225,7 @@ try {
     // The shops, with their stars.
     await page.evaluate(() => window.scrollTo(0, 0));
     await settle(page, 500);
-    await cap.tap(page, S, 'bizTab', visible(page.getByRole('tab', { name: 'Businesses' })));
+    await cap.tap(page, S, 'bizTab', visible(page.getByRole('button', { name: /^Businesses/ })));
     await settle(page, 2000);
     await cap.snap(page, S, 'j');
   });
@@ -357,7 +357,7 @@ try {
     await typeIn(page, S, 'a', q, ['ho', 'tel']);
     await q.press('Enter');
     await settle(page, 2000);
-    await cap.tap(page, S, 'bizTab', visible(page.getByRole('tab', { name: 'Businesses' })), { scroll: false });
+    await cap.tap(page, S, 'bizTab', visible(page.getByRole('button', { name: /^Businesses/ })), { scroll: false });
     await settle(page, 2000);
     await cap.snap(page, S, 'b');
     await page.goto(site(d.hotels[0].site), { waitUntil: 'networkidle' });
