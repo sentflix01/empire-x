@@ -70,6 +70,26 @@ export async function settle(page, ms = 400) {
   await page.waitForTimeout(ms);
 }
 
+/** Scrolls by `dy` CSS px over `ms` with an ease-in-out, one step per frame (like a finger flick). */
+export async function smoothScroll(page, dy, ms = 1200, target = null) {
+  await page.evaluate(async ([dy, ms, sel]) => {
+    const box = sel ? document.querySelector(sel) : null;
+    const get = () => (box ? box.scrollTop : window.scrollY);
+    const set = (y) => (box ? (box.scrollTop = y) : window.scrollTo(0, y));
+    const from = get();
+    const t0 = performance.now();
+    await new Promise((done) => {
+      const step = (now) => {
+        const x = Math.min(1, (now - t0) / ms);
+        const e = x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+        set(from + dy * e);
+        if (x < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+  }, [dy, ms, target]);
+}
+
 export async function capture() {
   const browser = await chromium.launch(process.env.PROMO_CHROMIUM ? { executablePath: process.env.PROMO_CHROMIUM } : {});
   const taps = fs.existsSync(path.join(SHOTS, 'taps.json')) ? JSON.parse(fs.readFileSync(path.join(SHOTS, 'taps.json'), 'utf8')) : {};
@@ -96,6 +116,15 @@ export async function capture() {
       page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message.split('\n')[0]}`));
       return page;
     },
+    /** A signed-out page (a new visitor), with the promo clean-ups. */
+    async guest(opts = {}) {
+      const ctx = await browser.newContext({ ...PHONE, ...opts });
+      await ctx.addInitScript(CLEAN);
+      await serveLocalImages(ctx);
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message.split('\n')[0]}`));
+      return page;
+    },
     /**
      * Saves the screen as shots/<shot>/<name>.webp (720 × 1280).
      * full: true saves the whole page instead (for smooth scrolls), and its height in units.
@@ -105,15 +134,17 @@ export async function capture() {
       const dir = path.join(SHOTS, shot);
       fs.mkdirSync(dir, { recursive: true });
       const png = path.join(dir, `${name}.png`);
-      await page.screenshot({ path: png, fullPage: !!o.full, animations: 'disabled', caret: 'hide' });
+      // A full page is cut at 8000 px tall (WebP's limit is 16383 pictures px, 2 per px).
+      const fullH = o.full ? await page.evaluate(() => document.documentElement.scrollHeight) : 0;
+      const clip = o.full && fullH > (o.maxH ?? 8000) ? { x: 0, y: 0, width: 360, height: o.maxH ?? 8000 } : undefined;
+      await page.screenshot({ path: png, fullPage: !!o.full, clip, animations: 'disabled', caret: 'hide' });
       // How far the page is scrolled, so a slide between two stills moves exactly as the page did.
       (taps[shot] ||= {})[`${name}:y`] = Math.round(await page.evaluate(() => window.scrollY));
       const webp = path.join(dir, `${name}.webp`);
       execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', png, '-c:v', 'libwebp', '-quality', String(o.quality ?? 80), webp]);
       fs.rmSync(png);
       if (o.full) {
-        const h = await page.evaluate(() => document.documentElement.scrollHeight);
-        (taps[shot] ||= {})[`${name}:height`] = h;
+        (taps[shot] ||= {})[`${name}:height`] = clip ? clip.height : fullH;
       }
       return webp;
     },
@@ -129,6 +160,46 @@ export async function capture() {
     async tap(page, shot, name, loc, o = {}) {
       await api.mark(page, shot, name, loc, o);
       await loc.tap();
+    },
+    /**
+     * Records the real screen (Chrome's screencast, 720 × 1280 pictures) until
+     * stop(); saves it as shots/<shot>/<name>/0001.webp … at `fps`, for a
+     * `seq` frame in scenes/real.js. Keep recordings short: each picture is a file.
+     */
+    async record(page, shot, name, o = {}) {
+      const fps = o.fps ?? 24;
+      const cdp = await page.context().newCDPSession(page);
+      const got = [];
+      cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
+        got.push({ t: metadata.timestamp, data });
+        await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+      });
+      await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 720, maxHeight: 1280, everyNthFrame: 1 });
+      const start = Date.now() / 1000;
+      return {
+        async stop() {
+          await page.waitForTimeout(150);
+          await cdp.send('Page.stopScreencast');
+          await cdp.detach().catch(() => {});
+          if (!got.length) throw new Error(`${shot}/${name}: nothing recorded`);
+          const t0 = Math.min(start, got[0].t), t1 = Date.now() / 1000;
+          const dir = path.join(SHOTS, shot, name);
+          fs.rmSync(dir, { recursive: true, force: true });
+          fs.mkdirSync(dir, { recursive: true });
+          const n = Math.max(1, Math.round((t1 - t0) * fps));
+          let k = 0;
+          for (let j = 0; j < n; j++) {
+            const at = t0 + j / fps;
+            while (k + 1 < got.length && got[k + 1].t <= at) k++;
+            const jpg = path.join(dir, 'tmp.jpg');
+            fs.writeFileSync(jpg, Buffer.from(got[k].data, 'base64'));
+            execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', jpg, '-vf', 'scale=720:1280', '-c:v', 'libwebp', '-quality', String(o.quality ?? 72), path.join(dir, `${String(j + 1).padStart(4, '0')}.webp`)]);
+            fs.rmSync(jpg);
+          }
+          (taps[shot] ||= {})[`${name}:frames`] = n;
+          return n;
+        },
+      };
     },
     async close() {
       await browser.close();
