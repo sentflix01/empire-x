@@ -280,7 +280,7 @@ function ItemField({ fieldKey, idx, sub, item, update }: { fieldKey: string; idx
     return (
       <div className="flex min-h-11 items-center justify-between gap-3">
         <label htmlFor={id} className="text-xs font-semibold text-muted-foreground">{sub.label}</label>
-        <Switch id={id} checked={item[sub.key] === true} onCheckedChange={(on) => update(idx, sub.key, on)} />
+        <Switch id={id} checked={item[sub.key] === true} onCheckedChange={(on: boolean) => update(idx, sub.key, on)} />
       </div>
     );
   }

@@ -1,5 +1,7 @@
 # Developer platform plan: apps and landing pages from skilled developers
 
+Last updated: 2026-12-14
+
 > **Status: planned, not built.** This is a plan for owner review. Nothing here
 > is decided until the open questions in §7 have answers recorded in
 > `project-brain/DECISIONS.md`.
