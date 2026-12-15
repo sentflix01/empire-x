@@ -4,7 +4,9 @@
  *   - catalogue, items, menu, services, packages, events: item cards
  *     (picture, name, price, Order/Book/View);
  *   - gallery and portfolio: picture cards;
- *   - offer, about and story: one wide card (picture and shortened text).
+ *   - offer, about and story: one wide card (picture and shortened text);
+ *   - the other section types an owner may choose (team, FAQ, hours, branches,
+ *     request forms…): see each case below.
  * Which section is shown is decided by lib/spotlight.ts.
  */
 import { sectionItemBuyPayload, isGetQuote, periodSuffix, type BuyPayload } from '@/lib/sectionItemPurchase';
@@ -12,6 +14,7 @@ import { sectionItemBuyPayload, isGetQuote, periodSuffix, type BuyPayload } from
 // decide what has content).
 import { isCatalogueSection } from '@/components/showroom/SectionRenderer';
 import { youtubeEmbedUrl, youtubeThumbnail } from '@/lib/youtube';
+import { formatTime, readOpeningHours, type DayHours } from '@/lib/openingHours';
 
 export type TileKind = 'item' | 'picture' | 'wide' | 'video' | 'placeholder' | 'visit';
 
@@ -298,7 +301,122 @@ export function spotlightTiles(section: Record<string, any>, products: Array<Rec
       }] : [];
     }
 
+    // ── Sections the templates use that the strip draws too (owner, 15 Dec 2026:
+    // every tab the template step shows must work on a real card) ──────────
+
+    case 'hours': {
+      // Only real days and times; an hours section without them shows nothing
+      // on the public page either.
+      const week = readOpeningHours(section.openingHours);
+      return week ? [{
+        key: 'hours', kind: 'wide' as const,
+        title: text(section.hoursTitle, section.title) ?? 'Opening hours',
+        subtitle: hoursSummary(week),
+      }] : [];
+    }
+
+    case 'payment_info':
+      // The accounts themselves load on the website; the card shows the owner's note.
+      return text(section.payNote) ? [{
+        key: 'pay', kind: 'wide' as const,
+        title: text(section.payTitle, section.title) ?? 'How to pay',
+        subtitle: text(section.payNote),
+      }] : [];
+
+    case 'branches':
+      return list(section.branches).filter((b) => text(b.name, b.address)).map((b, i) => ({
+        key: `branch-${i}`, kind: 'item' as const,
+        title: text(b.name, b.address) ?? 'Branch',
+        subtitle: text(b.name) ? text(b.address, b.hours) : text(b.hours),
+      }));
+
+    case 'properties':
+      return list(section.units).filter((u) => text(u.name)).map((u, i) => ({
+        key: `unit-${i}`, kind: 'item' as const,
+        title: text(u.name) ?? 'Property',
+        subtitle: [text(u.unit_type), text(u.size)].filter(Boolean).join(' · ') || undefined,
+        price: text(u.price),
+        image: text(u.photo, u.image),
+      }));
+
+    case 'vehicles_for_sale':
+      return list(section.vehicles).filter((v) => text(v.name)).map((v, i) => ({
+        key: `car-${i}`, kind: 'item' as const,
+        title: text(v.name) ?? 'Vehicle',
+        subtitle: [text(v.year), text(v.mileage)].filter(Boolean).join(' · ') || undefined,
+        price: text(v.price),
+        image: text(v.photo, v.image),
+      }));
+
+    case 'animals':
+      return list(section.animals).filter((a) => text(a.name)).map((a, i) => ({
+        key: `animal-${i}`, kind: 'item' as const,
+        title: text(a.name) ?? 'Animal',
+        subtitle: [text(a.breed), text(a.age)].filter(Boolean).join(' · ') || undefined,
+        price: text(a.price),
+        image: text(a.photo, a.image),
+      }));
+
+    // Request forms and sections whose items live on the website (tours,
+    // classes, rooms, rentals, gift cards): one card with the section's own
+    // heading and description; "See all" opens the website.
+    case 'quote_request':
+      return introTile(section, 'quote', 'quoteTitle', 'quoteDesc', 'Get a quote', commaList(section.quoteServices));
+    case 'catering':
+      return introTile(section, 'catering', 'cateringTitle', 'cateringDesc', 'Catering');
+    case 'event_request':
+      return introTile(section, 'event', 'eventTitle', 'eventDesc', 'Check a date');
+    case 'parcel_tracking':
+      return introTile(section, 'track', 'trackTitle', 'trackDesc', 'Track your delivery');
+    case 'school_application':
+      return introTile(section, 'apply', 'applyTitle', 'applyDesc', 'Apply for a place', commaList(section.programs));
+    case 'gift_cards':
+      return introTile(section, 'gift', 'giftTitle', 'giftDesc', 'Gift cards');
+    case 'tours':
+      return introTile(section, 'tours', 'toursTitle', 'toursDesc', 'Tours');
+    case 'classes':
+      return introTile(section, 'classes', 'classesTitle', 'classesDesc', 'Classes');
+    case 'rentals':
+      return introTile(section, 'rentals', 'rentalsTitle', 'rentalsDesc', 'Rentals');
+    case 'rooms': {
+      const times = [text(section.checkInTime) && `Check-in ${text(section.checkInTime)}`, text(section.checkOutTime) && `Check-out ${text(section.checkOutTime)}`].filter(Boolean).join(' · ');
+      return introTile(section, 'rooms', 'roomsTitle', 'roomsDesc', 'Rooms', times || undefined);
+    }
+
     default:
       return [];
   }
+}
+
+/** "a, b, c" as "a · b · c"; undefined when empty. */
+function commaList(v: unknown): string | undefined {
+  const parts = String(v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : undefined;
+}
+
+/**
+ * One wide card from a section's own heading and description (plus an extra
+ * line). Needs a description or the extra line, so a bare heading never
+ * becomes a tab that says nothing.
+ */
+function introTile(section: Record<string, any>, key: string, titleKey: string, descKey: string, fallback: string, extra?: string): SpotlightTile[] {
+  const desc = text(section[descKey], section.content);
+  const subtitle = [desc, extra].filter(Boolean).join('\n');
+  return subtitle ? [{ key, kind: 'wide', title: text(section[titleKey], section.title) ?? fallback, subtitle }] : [];
+}
+
+/** Opening hours in a few lines: days with the same hours grouped ("Mon–Fri 8:00 AM – 6:00 PM"). */
+export function hoursSummary(week: DayHours[]): string {
+  const short = (day: string) => day.slice(0, 3);
+  const value = (d: DayHours) => (d.open ? `${formatTime(d.from)} – ${formatTime(d.to)}` : 'Closed');
+  const lines: string[] = [];
+  let start = 0;
+  for (let i = 1; i <= week.length; i += 1) {
+    if (i === week.length || value(week[i]) !== value(week[start])) {
+      const days = i - 1 === start ? short(week[start].day) : `${short(week[start].day)}–${short(week[i - 1].day)}`;
+      lines.push(`${days} ${value(week[start])}`);
+      start = i;
+    }
+  }
+  return lines.join('\n');
 }

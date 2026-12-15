@@ -132,7 +132,9 @@ export interface BusinessFeedCardProps {
   /**
    * Studio's template step shows each template as this card (owner, 14 Dec
    * 2026). The sample has no business yet, so the strip never loads products;
-   * the caller makes the card display-only (inert).
+   * the caller makes the card display-only (inert). A sample section with
+   * nothing to show yet is a dashed tab saying what to add, so every section
+   * the template uses has its tab (owner, 15 Dec 2026).
    */
   preview?: boolean;
 }
@@ -391,6 +393,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
         profile={{ ...biz, business_name: bizName, display_name: bizName }}
         isOwner={!!viewer?.id && viewer.id === ownerId}
         noProducts={preview}
+        showEmptyChosen={preview}
         onBuy={(item) => setPurchaseModal({
           item: item as { id?: string; title: string; description?: string; price?: number; currency?: string; images?: string },
           seller: { user_id: ownerId, business_name: bizName },

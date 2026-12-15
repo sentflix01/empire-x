@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { tx } from '@/lib/tx';
 import { apiFetch } from '@/lib/api/client';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
-import { SPOTLIGHT_LABELS, canSpotlight, chosenSlides, spotlightMissing } from '@/lib/spotlight';
+import { ON_CARD_TYPES, SPOTLIGHT_LABELS, canSpotlight, chosenSlides, spotlightMissing } from '@/lib/spotlight';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -54,11 +54,13 @@ export interface FeedSpotlightPanelProps {
 
 /**
  * Section types that are purely structural / utility and should never appear
- * as a Spotlight tab. Kept in sync with seed-demo.js and migrate78.js.
+ * as a Spotlight tab: what the card already shows (ON_CARD_TYPES) and page
+ * furniture. Opening hours and How to pay can be chosen since 15 Dec 2026
+ * (owner: every tab the template step shows must work on a real card); the
+ * demo seed (backend/db/seed-demo.js) still leaves them out of its tabs.
  */
 const SPOTLIGHT_EXCLUDED = new Set([
-  'hero', 'cta', 'contact', 'map', 'hours', 'social', 'newsletter',
-  'payment_info', 'save_showroom', 'feed_ticker', 'banner',
+  ...ON_CARD_TYPES, 'cta', 'newsletter', 'save_showroom', 'feed_ticker', 'banner',
 ]);
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
