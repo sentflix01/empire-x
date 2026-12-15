@@ -7,7 +7,8 @@ C = {
     "Butcher Shop": {"Minced beef (1 kg)": "wm-162636651"},
     "Car Battery": {"Car battery 70 Ah": "wm-62640427"},
     "Chemical Supplies": {"Industrial detergent 20 L": "fl-49748946426"},
-    "Container Sales": {"Fitting": "fl-29323443690"},
+    # Replaced by an Unsplash photo in batch 13 (picks_added.py); record kept in commons_photos.json.
+    # "Container Sales": {"Fitting": "fl-29323443690"},
     "Cooking Classes": {"Ethiopian cooking class": "wm-36704000"},
     "Dermatology": {"Acne follow-up": "fl-786584004"},
     "Desert Camp": {"Hut with bedding": "wm-18497632"},
@@ -23,7 +24,8 @@ C = {
     "Music Instruments": {"Krar": "wm-54623743", "Keyboard 61 keys": "fl-49370077208"},
     "Music School": {"Krar or masinko lessons": "wm-12678132"},
     "Oil Distributor": {"Bulk order": "fl-14439857372"},
-    "Pet Shop": {"Nail clipping": "fl-6176711134"},
+    # Replaced by an Unsplash photo in batch 13 (picks_added.py); record kept in commons_photos.json.
+    # "Pet Shop": {"Nail clipping": "fl-6176711134"},
     "Pilgrimage Tour": {"Axum pilgrimage": "wm-89756084", "Group pilgrimage": "wm-129468535"},
     "Real Estate Agency": {"Villa with garden, CMC": "fl-557120644"},
     "Religious Products": {"Wooden cross for the home": "wm-50723107"},
