@@ -6,7 +6,7 @@
 
 ## 2. Why does it exist?
 
-Map data: nearby products, businesses, and people within radius via Haversine SQL (no PostGIS), marker clustering payloads, profile peek info. Task listings are deferred and are not returned by these endpoints.
+Map data: nearby products, businesses, and people within radius via Haversine SQL (no PostGIS), marker clustering payloads, profile peek info. Task listings are deferred and are not returned by these endpoints. A product without its own coordinates is placed at its business's pin (rounded to about 1 km like every product pin); see docs/backend/API.md.
 
 ## 3. What does it do?
 

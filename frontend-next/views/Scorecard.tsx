@@ -3,7 +3,7 @@
  * Scorecard.tsx — Live Production Readiness Scorecard (admin only).
  *
  * Eleven dimensions graded from REAL signals: DB/backup freshness, firing
- * alerts, error rates, migration status, docs/log counts, API catalog size —
+ * alerts, error rates, migration status, API catalog size —
  * paired with code-audit claims (each with its verification date).
  * Data: GET /api/devops/scorecard · auto-refresh 60s.
  */
@@ -93,11 +93,9 @@ export default function Scorecard() {
             </div>
             <div className="flex-1 min-w-[220px]">
               <p className="text-sm font-semibold mb-2">Live signals</p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono">
                 {[
                   ['API endpoints', data.liveSignals.endpoints],
-                  ['Prod docs', data.liveSignals.prodDocs],
-                  ['Task reports', data.liveSignals.logReports],
                   ['Migrations', data.liveSignals.migrationsApplied ?? '—'],
                   ['Errors / hr', data.liveSignals.errorsLastHour],
                   ['Payments 24h', data.liveSignals.payments24h],

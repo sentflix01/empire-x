@@ -340,9 +340,10 @@ function Stories() {
 
             <button
               onClick={() => setViewing(null)}
+              aria-label="Close story"
               className="absolute top-8 right-4 z-10 p-1 mt-3"
             >
-              <X className="w-5 h-5 text-white" />
+              <X className="w-5 h-5 text-white" aria-hidden="true" />
             </button>
 
             {/* Media */}

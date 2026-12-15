@@ -21,6 +21,10 @@ async function fillRegisterForm(page: any, email: string, password: string, agre
   await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
   await page.locator('input[type="email"], input[name="email"]').first().fill(email);
   await page.locator('#password').fill(password);
+  // Date of birth (decision 2026-12-09: minimum age 18, checked by the API).
+  await page.getByLabel('Day', { exact: true }).selectOption('17');
+  await page.getByLabel('Month', { exact: true }).selectOption('5');
+  await page.getByLabel('Year', { exact: true }).selectOption('1990');
   if (agreeToTerms) {
     // A real, visible checkbox since the new-user audit (NU-2).
     const checkbox = page.getByRole('checkbox', { name: /agree to the/i });
@@ -39,8 +43,12 @@ test.describe('Signup flow', () => {
     // Keep this signup flow deterministic and independent of live email or
     // database services. Workspace selection happens after authentication.
     await page.route('**/api/auth/register', async (route) => {
-      const { email, account_mode } = route.request().postDataJSON() as { email: string; account_mode?: string };
+      const { email, account_mode, date_of_birth, accepted_terms_version } = route.request().postDataJSON() as {
+        email: string; account_mode?: string; date_of_birth?: string; accepted_terms_version?: string;
+      };
       submittedAccountModes.push(account_mode);
+      expect(date_of_birth).toBe('1990-05-17');
+      expect(accepted_terms_version).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       if (email === 'test@nodbusiness.app') {
         await route.fulfill({ status: 409, json: { error: 'Account already exists' } });
       } else {

@@ -25,6 +25,8 @@ const i18n = { language: 'en', changeLanguage: async () => undefined, on: () => 
 
 export const reactI18nextMock = {
   useTranslation: () => ({ t, i18n }),
-  Trans: ({ children }: { children?: unknown }) => children,
+  // With an i18nKey, the English from en.json with its values filled in and tags such as <b> left out.
+  Trans: ({ children, i18nKey, values }: { children?: unknown; i18nKey?: string; values?: Vars }) =>
+    i18nKey ? t(i18nKey, values ?? {}).replace(/<\/?\w+\s*\/?>/g, '') : children,
   initReactI18next: { type: '3rdParty', init: () => undefined },
 };

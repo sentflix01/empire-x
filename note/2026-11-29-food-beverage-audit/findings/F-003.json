@@ -1,0 +1,29 @@
+{
+  "phase": "P8-legal",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-003",
+  "title": "The \"Shisha Lounge\" type and template promote a product whose sale is banned",
+  "severity": "High",
+  "standards": [
+    "Food and Medicine Administration Proclamation 1112/2019 (shisha sales ban)"
+  ],
+  "location": [
+    "frontend-next/lib/businessTaxonomy.ts:72",
+    "frontend-next/lib/builderSections.ts:667"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run"
+  ],
+  "expected": "No business type or template invites selling shisha.",
+  "actual": "The type is offered in Business Create and Studio; the Studio sample for it says \"Shisha Lounge\" on the page.",
+  "evidence": [
+    "evidence/run/template-shisha-lounge-1440.png"
+  ],
+  "impact": "Owners publish sites advertising a banned product; the platform publishes them.",
+  "fix": "Rename the type to \"Lounge & Café\" (existing businesses move with it); claims test refuses shisha wording.",
+  "effort": "S",
+  "regression_test": "frontend-next/test/businessTemplateClaims.test.ts"
+}

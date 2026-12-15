@@ -1,0 +1,27 @@
+{
+  "id": "F-005",
+  "title": "Mandatory customer reviews can publish treatment-outcome testimonials on health sites",
+  "phase": "P8-legal",
+  "severity": "High",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "Ministry of Health Directive 1134/2026 (reported: bans clinical-outcome testimonials in health-service advertising, incl. websites)"
+  ],
+  "location": [
+    "backend/routes/businessReviews.ts:104-130",
+    "frontend-next/components/orders/RateBusinessPrompt.tsx:97"
+  ],
+  "steps": [],
+  "expected": "Reviews of health businesses describe the service, not treatment results.",
+  "actual": "Every published site shows verified customer reviews (decision 'Reviews are platform-owned and mandatory'); the form asks 'What went well?' and accepts any text, so 'The doctor cured me' is published on a clinic's site.",
+  "evidence": [
+    "backend/routes/businessReviews.ts:110"
+  ],
+  "impact": "Health businesses (and possibly the platform as the publisher) could breach the reported directive; fines are reported at 20,000–50,000 Birr.",
+  "fix": "Owner decision 2026-11-28: service-only reviews for Health & Medical (prompt, server refusal, hide older outcome comments), to revisit after legal review.",
+  "effort": "M",
+  "found_on": "2026-11-28",
+  "environment": "repository",
+  "regression_test": "backend/test/db/healthReviews.db.test.js"
+}

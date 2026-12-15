@@ -12,7 +12,12 @@ export type TelemetryLevel = 'info' | 'warn' | 'error' | 'critical';
 
 let _pool: Pool | null = null;
 function getPool(): Pool {
-  if (!_pool) _pool = require('../db/pool') as Pool;
+  // db/pool.ts has only a default export; a bare require() returns the module
+  // object, not the pool. Test mocks return the pool itself, so accept both.
+  if (!_pool) {
+    const mod = require('../db/pool') as { default?: Pool } & Partial<Pool>;
+    _pool = (mod.default ?? mod) as Pool;
+  }
   return _pool;
 }
 
@@ -30,7 +35,14 @@ export function recordEvent(
 ): void {
   const level = opts.level ?? 'info';
   const source = opts.source ?? 'server';
-  getPool()
+  let pool: Pool;
+  try {
+    pool = getPool();
+  } catch (err) {
+    logger.warn({ err: (err as Error).message, type }, 'telemetry: pool unavailable');
+    return;
+  }
+  pool
     .query(
       'INSERT INTO telemetry_events (type, level, source, payload) VALUES ($1,$2,$3,$4)',
       [type.slice(0, 64), level, source, JSON.stringify(payload)],

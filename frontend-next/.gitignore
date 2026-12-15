@@ -45,3 +45,7 @@ yarn-error.log*
 *.tsbuildinfo
 # next-env.d.ts is committed so CI has it before `next dev` runs.
 # It must NOT import .next/dev/types — those only exist after dev server starts.
+
+# Written by @sentry/nextjs during `vercel build` (the managed Sentry tunnel
+# route on Vercel); regenerated on every Vercel build, never edited by hand.
+/app/sentry-tunnel/

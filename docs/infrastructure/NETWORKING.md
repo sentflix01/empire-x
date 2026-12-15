@@ -1,8 +1,14 @@
-# Nodbusiness — Networking, Domains & Security
+# Nodbusiness — Networking, Domains & Security (Proposed — not deployed)
 
 > DNS, SSL, load balancing, DDoS protection, and domain strategy.
-> **Last updated:** September 2026
-> **Stack:** Oracle Cloud Johannesburg + Coolify v4 · Cloudflare Pages · Supabase
+> **Last updated:** 2026-12-05
+> **Status: proposed target architecture — NOT deployed.** This page was
+> written for an Oracle Cloud + Coolify + Cloudflare stack (ADR-015) that was
+> never built and is superseded by ADR-016. Production runs on Render
+> (backend, `*.onrender.com`), Vercel (frontend, `*.vercel.app`) and Supabase,
+> with no custom domain and no Cloudflare proxy. For what runs today, see
+> [DEPLOYMENT.md](../operations/DEPLOYMENT.md) and [CURRENT_STATE.md](CURRENT_STATE.md).
+> Do not follow the steps below for production without a new decision.
 
 ---
 
@@ -33,11 +39,11 @@
 
 ## Domain Strategy
 
-### Primary Domains (Register Now)
+### Primary Domains (proposed — not registered yet; the app runs on `*.vercel.app` and `*.onrender.com`)
 
 | Domain | Purpose | Points to |
 |---|---|---|
-| `nodbusiness.app` | Main user-facing app | Cloudflare Pages |
+| `nodbusiness.app` | Main user-facing app | Vercel (custom domain) |
 | `api.nodbusiness.app` | Backend API | Oracle VM via Cloudflare proxy |
 | `status.nodbusiness.app` | Status page (Uptime Kuma) | Oracle VM (Uptime Kuma on Coolify) |
 | `cdn.nodbusiness.app` | R2 CDN custom domain | Cloudflare R2 bucket |
@@ -55,7 +61,7 @@
 
 ## DNS Architecture (Cloudflare)
 
-```
+```text
 nodbusiness.app (Cloudflare authoritative DNS)
 │
 ├── A     @          → <Oracle VM public IP>    TTL: auto    Proxy: ✅
@@ -82,13 +88,13 @@ nodbusiness.app (Cloudflare authoritative DNS)
 └── TXT   _dmarc     → v=DMARC1; p=quarantine; rua=mailto:dmarc@nodbusiness.app; pct=100
 ```
 
-### Cloudflare Pages Custom Domain
+### Frontend Custom Domain (Vercel)
 
-For the frontend, add the custom domain directly in Cloudflare Pages:
-```
-Cloudflare → Pages → nodbusiness → Custom domains → Add domain
-Enter: nodbusiness.app
-Cloudflare Pages automatically creates the DNS record.
+The frontend is on Vercel, so the custom domain is added there:
+```text
+Vercel → Project → Settings → Domains → Add: nodbusiness.app
+Then create the DNS records Vercel shows (A/CNAME) at the DNS provider.
+With Cloudflare DNS, keep those records "DNS only" unless Vercel's guide says otherwise.
 ```
 
 ### DNS TTL Strategy
@@ -96,7 +102,7 @@ Cloudflare Pages automatically creates the DNS record.
 | Record type | TTL | Reason |
 |---|---|---|
 | API endpoint (Oracle VM IP) | 60 seconds | Fast cutover if migrating to Hetzner |
-| Frontend (Cloudflare Pages) | Auto (CF managed) | Cloudflare updates automatically |
+| Frontend (Vercel) | As Vercel instructs | Vercel manages the edge |
 | Status page | 300 seconds | Rarely changes |
 | CDN (R2) | 300 seconds | R2 URL rarely changes |
 | Email (MX/TXT) | 3600 seconds | Email records are stable |
@@ -109,7 +115,7 @@ Cloudflare Pages automatically creates the DNS record.
 
 ### Cloudflare SSL Mode: Full (Strict) — Required
 
-```
+```text
 Cloudflare → SSL/TLS → Overview → Full (Strict)
 
 DO NOT use "Flexible" mode:
@@ -133,7 +139,7 @@ hsts: { maxAge: 31536000, includeSubDomains: true }
 
 ### TLS Minimum Version
 
-```
+```text
 Cloudflare → SSL/TLS → Edge Certificates → Minimum TLS Version → TLS 1.2
 TLS 1.0 and 1.1 are deprecated.
 TLS 1.3 is enabled by default and used when the client supports it.
@@ -145,7 +151,7 @@ TLS 1.3 is enabled by default and used when the client supports it.
 
 ### Free Plan Settings (Enable Immediately)
 
-```
+```text
 Security:
   ✅ DDoS Protection — always on (L3/L4/L7 — cannot be disabled)
   ✅ Bot Fight Mode → ON
@@ -173,7 +179,7 @@ SSL:
 
 **Block all direct HTTP/HTTPS to the Oracle VM — only Cloudflare IPs allowed:**
 
-```
+```text
 Oracle Cloud → Networking → Virtual Cloud Networks → Security Lists → Ingress Rules
 
 ALLOW TCP 443 from: (Cloudflare IPv4 ranges — get current from cloudflare.com/ips-v4)
@@ -198,7 +204,7 @@ Upgrade when:
 
 ### Cloudflare WAF Rules (Pro plan — future)
 
-```
+```text
 Rule 1: Block SQL injection attempts
   Expression: http.request.uri contains "' OR" OR http.request.uri contains "UNION SELECT"
   Action: Block
@@ -223,14 +229,15 @@ Rule 4: Allow Stripe webhooks from Stripe IPs only
 
 ### Single Instance (Now)
 
-```
-nodbusiness.app    → Cloudflare Pages (automatic edge — 335+ PoPs)
-api.nodbusiness.app → Oracle VM (single Coolify container, Johannesburg)
+```text
+<project>.vercel.app      → Vercel (frontend, automatic edge)
+<service>.onrender.com    → Render (single Docker container, Frankfurt)
+(no custom domain, no Cloudflare proxy today)
 ```
 
 ### Multi-Instance (Stage 2: 50K+ users)
 
-```
+```text
 api.nodbusiness.app → Cloudflare Load Balancer ($5/month)
                         ├── Oracle VM Johannesburg (primary)
                         ├── Hetzner CAX21 Falkenstein (secondary)
@@ -262,7 +269,7 @@ io.adapter(createAdapter(pubClient, subClient));
 
 ### Allowed Traffic (Current Stack)
 
-```
+```text
 Internet → Cloudflare:
   ✅ HTTPS (port 443) from anywhere
   ✅ HTTP (port 80) from anywhere — Cloudflare redirects to HTTPS
@@ -285,7 +292,7 @@ Oracle VM → External:
 
 ### Blocked Traffic
 
-```
+```text
 ❌ Direct HTTPS/HTTP to Oracle VM IP (blocked by security group — Cloudflare IPs only)
 ❌ Direct database access from internet (Supabase only accessible via TLS from backend)
 ❌ SSH from non-allowlisted IPs (Oracle security group)

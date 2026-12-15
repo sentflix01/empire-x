@@ -2,7 +2,13 @@
 
 > How the world's biggest platforms manage their code, teams, and deployments.
 > What Nodbusiness should adopt at each growth stage.
-> Last updated: August 2026
+> Last updated: 2026-12-05
+>
+> **Background reading, not a plan.** Most of this page describes other companies; the
+> figures about them are unsourced and dated (for example, "deploy every 11.7 seconds" is a
+> 2011 Amazon figure) and need sources before reuse. Nodbusiness's own scaling plan is
+> [../strategy/SCALING_STRATEGY.md](../strategy/SCALING_STRATEGY.md) and
+> [../infrastructure/SCALING_PLAN.md](../infrastructure/SCALING_PLAN.md).
 
 ---
 
@@ -92,7 +98,7 @@ we use the tools LinkedIn invented — we don't need to reinvent them.
 
 ### Amazon / AWS
 
-**Scale:** 1.5M+ employees, deploy to production every **11.7 seconds**
+**Scale:** 1.5M+ employees, deploy to production every **11.7 seconds** (2011 figure, unsourced)
 
 **How they manage it:**
 
@@ -118,7 +124,7 @@ No team needs another team's permission to ship.
 
 ### Alibaba
 
-**Scale:** 250,000+ engineers, serves 1.3 billion consumers in China
+**Scale:** 250,000+ engineers (unsourced), serves 1.3 billion consumers in China
 
 **How they manage it:**
 
@@ -152,7 +158,7 @@ Despite different tools, all four companies share the same engineering practices
 
 Every company tests features on a small % of users before full rollout.
 
-```
+```text
 Facebook GateKeeper:    1% → 5% → 10% → 50% → 100%
 LinkedIn LiX:           A/B test with statistical significance
 Amazon AppConfig:       0.1% canary → staged → full
@@ -174,7 +180,7 @@ Never deploy directly to 100% of traffic. Always:
 - Gradually shift more traffic
 - Roll back instantly if errors spike
 
-**Nodbusiness equivalent:** Render provides this with health checks + zero-downtime rolling deploys.
+**Nodbusiness equivalent:** Render runs a health check before switching traffic to a new deploy. Whether the free instance gives zero-downtime deploys needs verification on the current plan (free instances also sleep when idle).
 
 ### 3. Experimentation Culture (Universal)
 
@@ -195,8 +201,8 @@ Every request is traced. Every error is captured. Every metric is dashboarded.
 | Error tracking | Scuba | Internal | CloudWatch | **Sentry** |
 | Log aggregation | ODS | Kafka | CloudWatch Logs | **Pino → Render logs** |
 | Metrics | ODS | Pinot | CloudWatch Metrics | **Render metrics** |
-| Distributed tracing | Internal | OpenTelemetry | X-Ray | **Sentry traces** |
-| Alerts | Internal | PagerDuty | CloudWatch Alarms | **Uptime Kuma + Telegram** |
+| Distributed tracing | Internal | OpenTelemetry | X-Ray | **Sentry performance** (backend; frontend once `NEXT_PUBLIC_SENTRY_DSN` is set on Vercel) |
+| Alerts | Internal | PagerDuty | CloudWatch Alarms | **UptimeRobot email + Sentry + Telegram deploy alerts** (keep-alive via cron-job.org) |
 
 ### 5. On-Call Culture (Universal)
 
@@ -217,21 +223,21 @@ Every service has:
 ### Now (0–10K users): Culture and Process
 ✅ Already done:
 - Feature flags (`featureFlags.ts`)
-- Error tracking (Sentry)
+- Error tracking (Sentry: backend live; frontend SDK installed 2026-12-04, active once `NEXT_PUBLIC_SENTRY_DSN` is set on Vercel — TD-011)
 - Structured logging (Pino)
 - Incident runbooks
 - Git workflow with conventional commits
 - Code review (GitHub PRs)
 
 🔲 Add immediately:
-- On-call rotation (even if it's just 1 person)
+- On-call rotation (even with one person)
 - Status page (`status.nodbusiness.app`)
 - Basic analytics (PostHog — free tier, self-hosted)
 
 ### Month 3–6 (10K–50K users): Tooling
 - Redis caching (activate — already built)
 - BullMQ background jobs (activate — already built)
-- Cloudflare R2 (activate — already built)
+- Cloudflare R2 (already supported as a fallback store and for backups; Supabase Storage is primary — ADR-017)
 - A/B testing framework (PostHog feature flags)
 - Basic dashboard for North Star metrics
 
@@ -246,7 +252,7 @@ Every service has:
 - Microservice extraction (start with notification-service and search-service)
 - Elasticsearch/Meilisearch for search
 - Redis Cluster for cache
-- Multiple Hetzner VM regions (Johannesburg + EU + Africa when available)
+- A second hosting region (provider and region to be chosen; Hetzner has no African region, so an African location needs another provider)
 - Dedicated security audit
 
 ---
@@ -260,10 +266,10 @@ Every service has:
 | Feature flags | GateKeeper | LiX | AppConfig | **featureFlags.ts** |
 | Error tracking | Scuba | Internal | CloudWatch | **Sentry** |
 | Logging | ODS | Kafka+Pinot | CloudWatch | **Pino** |
-| Database | Custom | MySQL+Espresso | DynamoDB+RDS | **PostgreSQL (Neon)** |
+| Database | Custom | MySQL+Espresso | DynamoDB+RDS | **PostgreSQL (Supabase)** |
 | Cache | Memcached/TAO | Voldemort | ElastiCache | **Redis (Upstash)** |
 | Message queue | Scribe | Kafka | SQS | **BullMQ** |
-| File storage | Haystack | Internal | S3 | **Cloudflare R2** |
+| File storage | Haystack | Internal | S3 | **Supabase Storage** (R2 fallback) |
 | Frontend | React (they built it) | React | React/Next.js | **Next.js** |
 | Payments | None (no commerce) | None | Amazon Pay | **Stripe + Chapa** |
 | Real-time | Custom WS | Custom WS | AWS IoT | **Socket.IO** |

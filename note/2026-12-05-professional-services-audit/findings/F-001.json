@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "defect",
+  "id": "F-001",
+  "title": "All 30 types start from one generic sample: offers, invented numbers, no consultation, credentials or past work",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/businessTemplates.ts",
+    "frontend-next/lib/starterContent.ts"
+  ],
+  "expected": "A law firm, accountant, designer or funeral home starts from a sample for its type: its services and fees in ETB, credentials, a consultation or quote request, past work where it fits; calm wording for funeral services.",
+  "actual": "Law Firm, Accounting & Tax, Graphic Design and Funeral Services: 'Starter Offer / Best Value / Premium Package' in 8 of 8 samples, '500+ customers served' in 4 of 4 Premium samples; no booking, credentials or portfolio in any.",
+  "evidence": [
+    "evidence/run/template-law-firm-1440.png",
+    "evidence/run/template-funeral-services-1440.png"
+  ],
+  "impact": "Owners must delete marketing filler; a funeral home is offered a 'Best Value' package.",
+  "fix": "Starter content per type (as for the earlier categories).",
+  "effort": "M"
+}

@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-007",
+  "severity": "Medium",
+  "title": "A solar quote does not ask what to power, the bill or the roof; no size estimate; panel and battery specs are free text",
+  "location": [
+    "frontend-next/components/professional/QuoteRequestForm.tsx",
+    "frontend-next/lib/builderSections.ts (items)"
+  ],
+  "expected": "Solar sites sell kW / kWh packages with panel, inverter and battery specs and ask what the visitor wants to power, the monthly bill or kWh, backup hours and roof; many show an indicative size and price range, labelled as an estimate.",
+  "actual": "The quote form is the generic one. Packages and products are free text ('3 kW home system', 'Lithium battery 5 kWh'). No estimate.",
+  "evidence": [
+    "evidence/run/solar-quote-1440.png"
+  ],
+  "impact": "Every solar enquiry needs a call to learn the basics; buyers cannot compare kits.",
+  "fix": "Solar quote fields (what to power from a list, monthly bill, backup hours, roof type) and a simple size estimate (kW and battery kWh ranges, 'estimate only'); spec fields on packages.",
+  "effort": "M"
+}

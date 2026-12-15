@@ -1,6 +1,6 @@
 # Nodbusiness — Vercel Setup Guide
 
-> **Last updated:** September 22, 2026
+> **Last updated:** 2026-12-09
 > **Current live URL:** https://nodbusiness.vercel.app
 > **Project:** `nodbusiness` on Vercel Hobby (free)
 
@@ -11,14 +11,14 @@
 | Field | Value |
 |---|---|
 | Project name | `nodbusiness` |
-| Account | sentflix01 (GitHub login) |
+| Account | The owner's Vercel account (see the Vercel dashboard; not recorded here) |
 | Plan | Hobby (Free) |
 | Repository | `sentflix01/empire-x` |
 | Root directory | `frontend-next` |
 | Framework | Next.js 16 (SSR — not static export) |
 | Production URL | https://nodbusiness.vercel.app |
 | Branch | `main` |
-| Node.js version | 20.x |
+| Node.js version | 22.x (project decision 2026-11-13; confirm in Vercel → Settings → General → Node.js Version) |
 
 ---
 
@@ -29,26 +29,23 @@
 | `NEXT_PUBLIC_API_BASE_URL` | Production | `https://nodbusiness-backend-9psf.onrender.com` |
 | `NEXT_PUBLIC_APP_URL` | Production | `https://nodbusiness.vercel.app` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | All | Google OAuth client ID |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | All | Web push VAPID public key |
 | `NEXT_PUBLIC_SENTRY_DSN` | All | Sentry frontend DSN |
-| `NEXT_PUBLIC_APP_VERSION` | All | `1.0.0` |
-| `NEXT_PUBLIC_CHAPA_PUBLIC_KEY` | All | Chapa public key |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | All | Stripe publishable key (Stripe off — `FF_STRIPE_PAYMENTS=false`) |
+
+`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_APP_VERSION`, `NEXT_PUBLIC_CHAPA_PUBLIC_KEY` and
+`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` were listed here before, but no frontend code reads them
+(the push key comes from the backend). **Owner action:** remove them from the Vercel project.
 
 ---
 
 ## How Deploys Work
 
-**Automatic:** Vercel is connected to GitHub. Every push to `main` that changes files in `frontend-next/` triggers a deploy via Vercel CLI in the GitHub Actions deploy workflow.
+**Automatic:** after CI passes on a push to `main` that changes files in `frontend-next/`, the GitHub Actions `deploy.yml` workflow deploys it with the Vercel CLI (after the migration job). The push itself does not deploy.
 
-**Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-sentflixs-projects.vercel.app`.
+**Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`. Previews call the production backend, which does not trust their origin, so they cannot sign in; see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md) for what they can do and how to give them a staging backend.
 
-**Deployment trigger in CI:**
-```yaml
-- name: Deploy to Vercel
-  run: vercel deploy --prebuilt --prod --yes --no-wait --token=${{ secrets.VERCEL_TOKEN }}
-  working-directory: frontend-next
-```
+**Deployment in CI:** `deploy.yml` runs `vercel build --prod`, then
+`vercel deploy --prebuilt --prod`. Pipeline, manual deploys and rollback:
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
 
@@ -59,8 +56,8 @@ Every deployment gets 3 URLs — all are normal Vercel behavior:
 | URL | What it is |
 |---|---|
 | `nodbusiness.vercel.app` | Permanent production URL — always use this |
-| `nodbusiness-git-main-sentflixs-projects.vercel.app` | Auto-generated branch URL — follows latest main |
-| `nodbusiness-HASH-sentflixs-projects.vercel.app` | Unique URL for a specific deployment — frozen in time |
+| `nodbusiness-git-main-<team-slug>.vercel.app` | Auto-generated branch URL — follows latest main |
+| `nodbusiness-HASH-<team-slug>.vercel.app` | Unique URL for a specific deployment — frozen in time |
 
 Only `nodbusiness.vercel.app` matters for users.
 
@@ -68,10 +65,9 @@ Only `nodbusiness.vercel.app` matters for users.
 
 ## Rollback
 
-1. Vercel → nodbusiness → **Deployments**
-2. Find last green **Ready** deployment
-3. Click three-dot menu → **"Promote to Production"**
-4. Takes ~10 seconds
+Moved to [DEPLOYMENT.md § 5b](DEPLOYMENT.md#5b-frontend--vercel-instant-rollback):
+Instant Rollback (on Hobby, to the previous production deployment only), and
+**Undo Rollback** afterwards, or new deploys never go live.
 
 ---
 
@@ -118,7 +114,7 @@ Vercel Hobby is for **non-commercial, personal use only**. This means:
 | Symptom | Cause | Fix |
 |---|---|---|
 | Build fails with "Module not found" | Dependency issue | Run `npm ci --legacy-peer-deps` locally, fix error |
-| "Git information retrieval failed" | Redeploying an old commit that lost its ref | Trigger a fresh deploy via git push instead of clicking "Redeploy" |
+| "Git information retrieval failed" | Redeploying an old commit that lost its ref | Re-run the *Nodbusiness Deploy* workflow for a current commit ([DEPLOYMENT.md § 3](DEPLOYMENT.md#3-manual-deploys-exception-only)); never push to `main` just to deploy |
 | API calls fail with CORS error | `NEXT_PUBLIC_API_BASE_URL` wrong | Update to current Render URL, redeploy |
 | OAuth login fails | Render backend sleeping on first request | cron-job.org keep-alive prevents this — ensure it's running |
 | Env var not taking effect | `NEXT_PUBLIC_*` baked at build time | Must redeploy frontend after changing any `NEXT_PUBLIC_*` var |

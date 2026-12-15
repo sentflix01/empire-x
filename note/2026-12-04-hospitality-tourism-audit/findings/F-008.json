@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "kind": "gap",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-008",
+  "title": "No publish rules for tourism licences, star ratings or foreign-currency prices",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/contentRules.ts"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "Publishing a hospitality site shows a 'Tourism businesses' topic: licence, only the current star grade, USD for foreigners only where allowed, say if VAT and service charge are included.",
+  "actual": "No hospitality topic in contentRules; '5-star' is not flagged; there is no way to show a USD price and no guidance about it.",
+  "evidence": [
+    "frontend-next/lib/contentRules.ts"
+  ],
+  "impact": "Owners can claim grades they lack or quote USD to locals, against NBE rules.",
+  "fix": "A 'tourism' topic and guide page; a '5-star' wording warning; owner decision on USD prices.",
+  "effort": "S",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}

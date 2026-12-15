@@ -72,8 +72,29 @@ export interface PlanDefinition {
   interval: 'month' | 'year';
   label: string;
   prices: Record<BillingCurrency, number>;
+  /** What the price buys today. Only features that are built and working. */
   features: string[];
+  /**
+   * Planned features that are NOT included yet. Shown separately under
+   * "Coming soon, not included yet" so they are never sold as part of the
+   * price (DECISIONS 2026-12-09 App batch, decision 6; NB-003, NB-034, NB-112).
+   */
+  comingSoon?: string[];
 }
+
+/**
+ * Planned paid features that are not built. Kept out of every `features`
+ * list. Webhooks and API keys have tables and owner endpoints, but nothing
+ * sends a webhook or accepts a key; the endpoints that create them are off
+ * behind the `business_integrations` flag. No custom-domain mapping or
+ * white-label (hide "Powered by Nodbusiness") code exists.
+ */
+export const COMING_SOON_FEATURES = [
+  'Webhook outbound events',
+  'Business API keys',
+  'Custom domain support',
+  'White-label option',
+] as const;
 
 export interface StripePriceForPlan {
   active: boolean;
@@ -130,6 +151,7 @@ export function getPublicPlan(plan: PlanDefinition, opts: { inlineUsd?: boolean 
       USD: Boolean(plan.stripePriceIds.USD) || Boolean(opts.inlineUsd),
     },
     features: plan.features,
+    comingSoon: plan.comingSoon ?? [],
     limits: TIER_LIMITS[plan.tier],
   };
 }
@@ -185,14 +207,11 @@ export const PLANS = {
     features: [
       'Unlimited sections, showrooms & products',
       '500GB storage',
-      'Everything in Pro',
+      'Everything in Premium',
       'Live GPS location tracking',
-      'Webhook outbound events',
-      'Business API keys',
-      'Custom domain support',
-      'White-label option',
       'Priority support',
     ],
+    comingSoon: [...COMING_SOON_FEATURES],
   },
 } as const satisfies Record<string, PlanDefinition>;
 

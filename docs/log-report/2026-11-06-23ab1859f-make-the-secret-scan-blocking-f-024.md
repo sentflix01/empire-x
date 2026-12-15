@@ -10,8 +10,6 @@ CI/CD work implementing: **make the secret scan blocking (F-024)**
 
 Its runs on PR #178 came back clean after the one verified false positive
 was allowed in .gitleaks.toml.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

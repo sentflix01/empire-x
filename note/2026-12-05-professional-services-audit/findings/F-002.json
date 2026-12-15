@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "defect",
+  "id": "F-002",
+  "title": "'Get Quote', the main enquiry on 6 of 6 sites, needs sign-in and asks only for a free-text message",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md",
+    "WCAG 2.2 SC 1.3.1, 4.1.2"
+  ],
+  "location": [
+    "frontend-next/views/ShowroomView.tsx (GetQuoteModal)"
+  ],
+  "expected": "A visitor sends a request for a quote without an account: what they need, budget range, deadline, contact details; the business answers with a price the client can accept.",
+  "actual": "Signed-out visitors see 'Sign in to send a service request'. Signed in, the form has name, phone (placeholder '+1 234 567 8900'), email and a message; no budget, deadline or details. It is not a dialog for screen readers and its fields have no linked labels. The message goes to chat, not to Orders.",
+  "evidence": [
+    "evidence/run/law-quote-1440.png",
+    "evidence/run/creative-quote-1440.png"
+  ],
+  "impact": "Most first contacts in this category are quote requests; each one needs an account and a back-and-forth.",
+  "fix": "A 'Request a quote' (brief) form for guests that creates a request the owner prices, like catering and date requests.",
+  "effort": "M"
+}

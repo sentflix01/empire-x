@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-001",
+  "title": "All 30 Food & Beverage types start from one generic sample with no menu",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness"
+  ],
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts:150-161",
+    "frontend-next/lib/starterContent.ts"
+  ],
+  "steps": [
+    "cd frontend-next; node ../note/2026-11-29-food-beverage-audit/scripts/template-sameness.cjs",
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run"
+  ],
+  "expected": "A restaurant, café, bakery or caterer starts from its own menu in groups, section order and wording.",
+  "actual": "1 distinct Starter and 1 Premium sample for all 30 types. The Starter has no menu section: items \"Signature Plate, Family Combo, Fresh Drink\" (\"From 650 ETB\"), services \"Consultation, Delivery, After-Sales Support\".",
+  "evidence": [
+    "evidence/template-sameness-before.json",
+    "evidence/run/template-ethiopian-restaurant-1440.png"
+  ],
+  "impact": "Owners rebuild the whole menu; a coffee shop starts with \"Family Combo\" and \"After-Sales Support\".",
+  "fix": "Starter content per type with a real menu, behind food_starter_content.",
+  "effort": "M",
+  "regression_test": "frontend-next/test/business/foodStarterContent.test.ts"
+}

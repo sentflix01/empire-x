@@ -1,0 +1,32 @@
+{
+  "phase": "P8-legal",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-012",
+  "severity": "Medium",
+  "title": "No Construction publish topic; 'Lifetime warranty', '100% waterproof forever' and 'no electricity bills' pass",
+  "location": [
+    "frontend-next/lib/contentRules.ts",
+    "backend/lib/contentRules.ts",
+    "frontend-next/lib/sellerGuide.ts"
+  ],
+  "expected": "Builders and trades are reminded about contractor registration and grades, building permits, the developer law for off-plan sales, Energy Authority certificates for electrical and solar work, safety at height, warranties in writing and consent for photos of clients’ homes; misleading claims are flagged (Proclamations 813/2013, 759/2012).",
+  "actual": "Topics: responsibility, payments (bookings, real_estate where they apply). 4 of 7 risky phrases warned ('Guaranteed building permit', 'Cheapest solar', 'the best', 'Title deed guaranteed') through the general claims rule; 'Lifetime warranty on every roof', '100% waterproof forever' and 'Never pay an electricity bill again' pass.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Owners publish claims regulators treat as misleading and get no reminder of licences they must hold.",
+  "fix": "A 'construction' topic and guide page (draft, awaiting legal review) for the 30 types; wording warnings for lifetime / forever warranties, '100% waterproof', 'no electricity bills', guaranteed permits and title deeds; the real-estate guide adds off-plan rules.",
+  "effort": "S"
+}

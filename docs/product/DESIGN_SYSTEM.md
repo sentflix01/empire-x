@@ -1,7 +1,12 @@
 # Nodbusiness — Design System
 
 > The visual language of Nodbusiness. Consistent design = trusted product.
-> Last updated: August 2026
+> Last updated: 2026-12-05
+>
+> **Token values:** the CSS blocks below are an early sketch. `--ex-gold`, `--ex-blue` and
+> `--ex-purple` do not exist, the dark-mode values differ, and the display font is Georgia,
+> not Playfair Display. The source of truth is `frontend-next/app/globals.css`; see
+> [../brand/TYPOGRAPHY.md](../brand/TYPOGRAPHY.md) and [../brand/COLOR_SYSTEM.md](../brand/COLOR_SYSTEM.md).
 
 ---
 
@@ -32,7 +37,7 @@
 - **Name:** Nodbusiness
 - **Tagline:** "The Global Superapp"
 - **Logo:** Crown icon (👑) — symbolises excellence, ambition, and achievement
-- **Logo file:** `frontend-next/public/brand/nodbusiness-logo.png`
+- **Logo file:** `frontend-next/public/brand/nodbusiness-logo-v3.svg` (white variant: `nodbusiness-logo-white-v3.svg`)
 
 ### Brand Voice
 - **Direct** — say what you mean, no filler
@@ -107,7 +112,7 @@ background: linear-gradient(135deg, var(--ex-blue) 0%, var(--ex-purple) 100%);
 ### Font Stack
 ```css
 /* Display headings */
-font-family: 'Playfair Display', serif;  /* class: font-display */
+font-family: Georgia, 'Times New Roman', serif;  /* --font-display, class: font-display */
 
 /* Body text */
 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

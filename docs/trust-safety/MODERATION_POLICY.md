@@ -1,8 +1,29 @@
 # Nodbusiness — Moderation Policy
 
+> **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
+> disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
+> email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
+> in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
+> (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
+> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **An appeal route now exists
+> (`backend/routes/appeals.ts`, migrate101, 2026-12-09)**, and the automated detection these documents describe
+> (ML classifiers, hash matching) is not built. Until the owner picks one ladder and one SLA
+> set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
+> are the only commitments that match the product.
+
+> **Proposed resolution (2026-12-09, owner to confirm):** the user-facing rules, enforcement and
+> appeal route are the [Community Guidelines](COMMUNITY_STANDARDS.md) §7–8, published in the app at
+> `/community-guidelines` and matching the code: an automatic check of post and message text,
+> human review of reports, and three actions (remove content, warn, suspend), each with a
+> notification giving the reason. Appeals (accepted 2026-12-09, DECISIONS.md "App batch" decision 3):
+> once per decision within 180 days, in the app (Account standing) or signed out at `/appeal` with an
+> emailed code, reviewed by a different admin where one exists, 14-day reply target; no second-appeal tier. Where this page
+> promises more (suspension lengths, 24–72 h SLAs, portals), treat it as the target design, not a
+> commitment to users. See `project-brain/DECISIONS.md`, 2026-12-09.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-09 — 2026-12-09: unregistered addresses removed (NB-119); proposed enforcement resolution added
 
 ---
 
@@ -121,8 +142,8 @@ Applies to all UGC on the Platform:
 | Content Type | Policy |
 |--------------|--------|
 | **Text Posts** | Same as general prohibited content |
-| **Images/Videos** | Visual policy + CSAM scanning (PhotoDNA/PDQ) |
-| **Links** | No phishing, malware, illegal sites (Safe Browsing API) |
+| **Images/Videos** | Visual policy; CSAM scanning planned (not implemented) |
+| **Links** | No phishing, malware, illegal sites (automated checking planned) |
 | **Mentions/Hashtags** | No coordinated harassment/brigading |
 
 ### 3.4 Messages (Chat)
@@ -132,9 +153,9 @@ Applies to all UGC on the Platform:
 | **Private DMs** | Encrypted; no proactive scanning; user reports only |
 | **Group Chats** | Same as posts; admin moderation tools |
 | **Broadcasts** | Business-to-customer; same as posts |
-| **File Sharing** | Max 50MB; type validation; malware scan |
+| **File Sharing** | Max `MAX_FILE_SIZE_MB` (default 10 MB); type and signature validation; no malware scan yet |
 
-### 3.4 Reviews & Ratings
+### 3.5 Reviews & Ratings
 
 | Violation | Action |
 |-----------|--------|
@@ -151,15 +172,15 @@ Applies to all UGC on the Platform:
 
 | Source | Method | Coverage |
 |--------|--------|----------|
-| **AI/ML Classifiers** | Text, image, video, link analysis | 95%+ of content |
-| **Hash Matching** | CSAM (PhotoDNA), copyright (Content ID) | Known illegal content |
+| **AI/ML Classifiers** | Planned — not implemented | — |
+| **Hash Matching** | Planned — not implemented (CSAM via PhotoDNA/PDQ, copyright) | — |
 | **User Reports** | In-app reporting, prioritized queue | User-flagged |
-| **Proactive Detection** | Pattern analysis, network analysis | Emerging threats |
+| **Proactive Detection** | Planned — not implemented | — |
 | **Trusted Flagger** | Verified orgs (NGOs, law enforcement) | Priority queue |
 
 ### 4.2 Decision Flow
 
-```
+```text
 CONTENT DETECTED
        │
        ▼
@@ -193,15 +214,15 @@ AUTO-CLASSIFY (AI confidence >95%)
 
 ---
 
-## 4. Appeals Process
+## 5. Appeals Process
 
-### 4.1 Appeal Eligibility
+### 5.1 Appeal Eligibility
 - **Eligible:** Content removal, account suspension, feature restriction
 - **Not Eligible:** Automated spam filter, obvious CSAM/terrorism
 
-### 4.2 Appeal Process
+### 5.2 Appeal Process
 
-```
+```text
 USER SUBMITS APPEAL (Portal/Email)
        │
        ▼
@@ -215,7 +236,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
        └── OVERTURNED → RESTORE CONTENT + NOTIFY
 ```
 
-### 4.3 Appeal Outcomes
+### 5.3 Appeal Outcomes
 
 | Outcome | User Notification | Internal Action |
 |---------|-------------------|-----------------|
@@ -225,7 +246,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 5. Enforcement Actions
+## 6. Enforcement Actions
 
 | Action | Trigger | Duration | Appeal |
 |--------|---------|----------|--------|
@@ -239,19 +260,19 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 5. Special Categories
+## 7. Special Categories
 
-### 5.1 CSAM (Child Sexual Abuse Material)
+### 7.1 CSAM (Child Sexual Abuse Material)
 
 | Step | Action | Timeline |
 |------|--------|----------|
-| **Detect** | PhotoDNA/PDQ hash match | Immediate |
-| **Remove** | Permanent deletion | <1 minute |
+| **Detect** | User report or admin discovery (hash matching planned, not implemented) | On report |
+| **Remove** | Hide from all users immediately; **do not delete** the evidence while the legal hold applies | <1 hour of discovery |
 | **Report** | NCMEC (US), Interpol, local LE | <24 hours |
 | **Account** | Permanent ban, device/IP block | Immediate |
 | **Preserve** | Hash, metadata, logs (legal hold) | 90 days minimum |
 
-### 5.2 Terrorism/Extremism
+### 7.2 Terrorism/Extremism
 
 | Step | Action | Timeline |
 |------|--------|----------|
@@ -263,9 +284,9 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 5. Transparency & Reporting
+## 8. Transparency & Reporting
 
-### 5.1 Transparency Report (Quarterly)
+### 8.1 Transparency Report (Quarterly)
 
 | Metric | Reported |
 |--------|----------|
@@ -276,19 +297,19 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 | **Fraud Prevented** | Volume, value, false positive rate |
 | **Response Times** | Median by severity |
 
-### 5.2 Public Resources
+### 8.2 Public Resources
 
 | Resource | URL |
 |----------|-----|
-| **Community Guidelines** | nodbusiness.app/guidelines |
-| **Report Abuse** | nodbusiness.app/report |
-| **Transparency Report** | transparency.nodbusiness.app |
-| **Safety Center** | safety.nodbusiness.app |
-| **Appeals Portal** | appeals.nodbusiness.app |
+| **Community Guidelines** | In the app at `/community-guidelines` |
+| **Report Abuse** | The Report button in the app, or nodbusinesses@gmail.com |
+| **Transparency Report** | Not published yet (no address: nodbusiness.app is not registered) |
+| **Safety Center** | Not built yet (no address: nodbusiness.app is not registered) |
+| **Appeals** | In the app (Privacy & Security → Account standing) or, if suspended, at `/appeal` with an emailed code; within 180 days of the decision (DECISIONS 2026-12-09, decision 3) |
 
 ---
 
-## 6. Moderator Wellbeing
+## 9. Moderator Wellbeing
 
 | Support | Detail |
 |---------|--------|
@@ -301,7 +322,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 7. Training & Quality
+## 10. Training & Quality
 
 | Program | Frequency | Audience |
 |---------|-----------|----------|
@@ -314,7 +335,7 @@ REVIEW BY DIFFERENT ANALYST (48h SLA)
 
 ---
 
-## 6. Quality Metrics
+## 11. Quality Metrics
 
 | Metric | Target | Measurement |
 |--------|--------|-------------|

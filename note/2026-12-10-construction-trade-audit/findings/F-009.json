@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-009",
+  "severity": "Medium",
+  "title": "Cleaning does not ask the home size; a security quote does not ask how many guards or which shifts",
+  "location": [
+    "frontend-next/components/appointments/AppointmentSheet.tsx",
+    "frontend-next/components/professional/QuoteRequestForm.tsx"
+  ],
+  "expected": "Cleaning asks the property type and rooms or m² and extras; guard quotes ask the site type, number of guards, shifts (day / night / 24 h) and start date.",
+  "actual": "The cleaning booking asks no size (the service name carries '2 rooms'); the same time every week works. The security quote is the generic form.",
+  "evidence": [
+    "evidence/run/cleaning-booking-1440.png",
+    "evidence/run/security-quote-1440.png"
+  ],
+  "impact": "Owners price blind or call back.",
+  "fix": "Property-service fields: rooms or m² on cleaning bookings; guards, shifts and site type on security quotes.",
+  "effort": "S"
+}

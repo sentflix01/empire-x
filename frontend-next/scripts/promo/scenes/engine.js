@@ -15,6 +15,7 @@
  *   title:    copy key of its step title; step: 1..6 (0 = no number)
  *   captions: [[from, to, copyKey], ...]                 guide subtitles
  *   land:     copy key of its one landing subtitle
+ * run(shots, { titleCards, captions, cap: { size, line } }): cap makes the subtitles bigger.
  * A clip can replay a shot faster with { ...shot, k: 2 } (k = speed).
  * Everything is a function of t, so frames are exact (render.mjs).
  * Needs copy.js and common.js first.
@@ -191,6 +192,8 @@ function run(shots, opts = {}) {
   const svg = document.getElementById('svg');
   const titleCards = !!opts.titleCards;
   const mode = opts.captions || 'full';
+  // Bigger subtitles for the few-big-words videos (opts.cap = { size, line }).
+  Object.assign(CAP, opts.cap || {});
   let t = 0;
   shots.forEach((s, i) => {
     s.k = s.k || 1;

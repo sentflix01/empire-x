@@ -12,8 +12,6 @@ Mark TD-003 and TD-004 done, ADR-004 superseded by TD-001/TD-014, and the
 localStorage token risk resolved in the threat model and security docs.
 Note in the messaging audit which "missing" features are now built, and
 update the scorecard's endpoint count from the generated catalog.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

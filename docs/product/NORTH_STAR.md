@@ -2,7 +2,7 @@
 
 > Every feature, every technical decision, every product choice should align with this document.
 > If a proposed feature does not fit here, it probably does not belong in Nodbusiness.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -81,7 +81,7 @@ These boundaries protect the core identity:
 
 ## The Vision at Scale
 
-```
+```text
 2026 — Nodbusiness launches globally
         Core: guided showroom builder, merchant profiles, product/service discovery, orders
 
@@ -115,7 +115,7 @@ These boundaries protect the core identity:
 
 ## Input Metrics (Levers)
 
-```
+```text
                     Weekly Transacting Pairs
                            /          \
               Seller Activity      Buyer Activity
@@ -168,7 +168,7 @@ These boundaries protect the core identity:
 |--------|-----------|--------|
 | GMV | Total value of all orders | $50K/mo (Month 6) |
 | MRR (Monthly Recurring Revenue) | Subscription revenue | $5K (Month 6) |
-| Take Rate | Net Revenue / GMV | Current: 3% (flat commission, see `architecture/CURRENCY_AND_COMMISSION.md`) · Target: ~5% by 2027 via subscriptions + value-added services |
+| Take Rate | Subscription revenue / GMV | Commission is **0%** since 2026-10-16 (buyers pay sellers directly; `backend/routes/commission.ts`, `architecture/CURRENCY_AND_COMMISSION.md`). Revenue is subscriptions only; track MRR rather than a take rate |
 | ARPU | Monthly revenue / MAU | $2/mo (Month 6) |
 | LTV | Avg revenue per user × avg retention | $200+ |
 | CAC | Marketing spend / new users | < $10 |

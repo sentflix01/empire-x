@@ -1,0 +1,31 @@
+{
+  "id": "F-002",
+  "title": "Health samples state outcomes and facts for the owner, and the claims test skips Health",
+  "phase": "P8-legal",
+  "severity": "High",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "Ministry of Health Directive 1134/2026 on health-service advertising (as reported by The Reporter)",
+    "Advertisement Proclamation No. 759/2012",
+    "Repository rule: test/businessTemplateClaims.test.ts (LEGAL-01)"
+  ],
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts:170-172",
+    "frontend-next/lib/showroomTemplateSamples.ts:85-90",
+    "frontend-next/test/businessTemplateClaims.test.ts:36-43"
+  ],
+  "steps": [],
+  "expected": "Health templates never promise outcomes or state facts on the owner's behalf.",
+  "actual": "The Health sample says 'Bundled service for better outcomes' and inherits '500+ Customers served', '24h Average response', 'Products and services checked before delivery' and a delivery FAQ. The claims test only covers Business & Commerce Studio samples and has no medical patterns.",
+  "evidence": [
+    "evidence/template-sameness.json",
+    "frontend-next/lib/showroomTemplateSamples.ts:172"
+  ],
+  "impact": "A clinic could publish an outcome promise and invented numbers, which the reported directive and the advertisement law prohibit.",
+  "fix": "Health samples without claims; HEALTH_CLAIMS patterns in the claims test over every Health sample.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "repository",
+  "regression_test": "frontend-next/test/businessTemplateClaims.test.ts"
+}

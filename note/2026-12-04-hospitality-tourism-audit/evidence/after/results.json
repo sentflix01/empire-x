@@ -1,0 +1,644 @@
+[
+  {
+    "site": "template:Hotel & Guesthouse:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:starter",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:starter",
+    "check": "includes rooms",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:starter",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:starter",
+    "check": "includes a gallery",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:starter",
+    "check": "includes tours with dates, rentals or a date request",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:premium",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:premium",
+    "check": "includes rooms",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:premium",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:premium",
+    "check": "includes a gallery",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Hotel & Guesthouse:premium",
+    "check": "includes tours with dates, rentals or a date request",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:starter",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:starter",
+    "check": "includes rooms",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:starter",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:starter",
+    "check": "includes a gallery",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:starter",
+    "check": "includes tours with dates, rentals or a date request",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:premium",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:premium",
+    "check": "includes rooms",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:premium",
+    "check": "includes a booking section",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:premium",
+    "check": "includes a gallery",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Tour Operator:premium",
+    "check": "includes tours with dates, rentals or a date request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:starter",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:starter",
+    "check": "includes rooms",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:starter",
+    "check": "includes a booking section",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:starter",
+    "check": "includes a gallery",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:starter",
+    "check": "includes tours with dates, rentals or a date request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:premium",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:premium",
+    "check": "includes rooms",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:premium",
+    "check": "includes a booking section",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:premium",
+    "check": "includes a gallery",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Wedding Venue:premium",
+    "check": "includes tours with dates, rentals or a date request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:starter",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:starter",
+    "check": "includes rooms",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:starter",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:starter",
+    "check": "includes a gallery",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:starter",
+    "check": "includes tours with dates, rentals or a date request",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:premium",
+    "check": "shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:premium",
+    "check": "includes rooms",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:premium",
+    "check": "includes a booking section",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:premium",
+    "check": "includes a gallery",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Tourist Car Rental:premium",
+    "check": "includes tours with dates, rentals or a date request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "owner adds room type \"Double room\"",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "owner adds room type \"Family room\"",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "hotel",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "search data type",
+    "value": "Hotel",
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Check availability · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "room cards shown",
+    "value": 2,
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "price for the stay shown before booking",
+    "value": "2 nights · 1 room · 4,800 ETB",
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "guest must sign in to book a room",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "cancellation or deposit rule shown before booking",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "guest room request stored",
+    "value": "requested · 2 nights · 4800.00 ETB",
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "hotel",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "tour",
+    "check": "owner adds a 4-day tour",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "owner adds a departure in 14 days with 8 seats",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "owner adds a departure in 28 days with 8 seats",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "owner can add a 4-day tour as a bookable service",
+    "value": false,
+    "detail": "422 {\"error\":\"Duration must be 5 to 480 minutes\",\"code\":\"VALIDATION_ERROR\",\"request_id\":\"d46ef3e0-2dee-4a66-9781-504853fa35d6\",\"fields\":[]}"
+  },
+  {
+    "site": "tour",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "tour",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "search data type",
+    "value": "TravelAgency",
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · 18,000 ETB per person · Request · 3,500 ETB per person · Book seats · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "tour card: days, price per person, next dates",
+    "value": "4-day Simien trek18,000 ETB per person4 daysIncludedGuide, scout, cook, park feesNot includedTipsFri, Dec 18 (8 left) · Fri, Jan 1 (8 left)Book seats",
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "price for the group before booking",
+    "value": "3 people × 18,000 ETB = 54,000 ETB",
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "payment and cancellation rule shown before booking",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "tour seats booking stored",
+    "value": "requested · 3 people · 54000.00 ETB · leaves 2026-12-18",
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "tour",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "daytour",
+    "check": "owner adds a day tour (3 h, 12 places, 1,500 ETB)",
+    "value": 201,
+    "detail": "{\"service\":{\"id\":\"a6a3f5c3-d858-41de-b23e-756edeb82869\",\"business_id\":\"4dda99ff-544a-420e-aa20-e2cfb2cc76a8\",\"name\":\"Coffee farm morning\",\"description\":null,\"du"
+  },
+  {
+    "site": "daytour",
+    "check": "owner sets tour hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "daytour",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "search data type",
+    "value": "TravelAgency",
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Book · Book a tour · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "booking button opens booking (not contact)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "number of people asked",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "start times offered in a day",
+    "value": 2,
+    "detail": "09:00, 14:00"
+  },
+  {
+    "site": "daytour",
+    "check": "price for the group shown",
+    "value": "4,500 ETB",
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "tour booking stored",
+    "value": "confirmed · 3 people · 4500.00 ETB",
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "daytour",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "venue",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "venue",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "venue",
+    "check": "search data type",
+    "value": "EventVenue",
+    "detail": ""
+  },
+  {
+    "site": "venue",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Get Quote · From 45,000 ETB · Request · Send request · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "venue",
+    "check": "\"Check a date\" form shown (F-004)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "venue",
+    "check": "date request stored",
+    "value": "requested · Wedding · 3 Apr 2027 · 300 guests",
+    "detail": ""
+  },
+  {
+    "site": "venue",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "venue",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "carrental",
+    "check": "owner adds a vehicle rented by the day",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "carrental",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "search data type",
+    "value": "AutoRental",
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Check dates · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "vehicle cards shown",
+    "value": 1,
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "price for the rental before booking",
+    "value": "3 days · 1 vehicle · 19,500 ETB",
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "rental rules shown before booking",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "rental request stored",
+    "value": "rental · requested · 3 days · 19500.00 ETB",
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "carrental",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

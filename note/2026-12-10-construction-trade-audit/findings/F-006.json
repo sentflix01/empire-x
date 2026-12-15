@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-006",
+  "severity": "High",
+  "title": "A home visit does not ask where to come or what is wrong; trade sites do not dial or list areas served",
+  "location": [
+    "frontend-next/components/appointments/AppointmentSheet.tsx",
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "A plumber, electrician or cleaner booking asks the address (sub-city, area, landmark), the problem (and photos for trades) and whether it is urgent; the hero has Call now; the site lists the areas served (Jobber, Housecall Pro).",
+  "actual": "The plumber's 'Home visit' and the cleaner's booking ask name, phone, email and a note only (no address, no problem, 0 of 2). The plumber's hero 'Call now' scrolls to a section (the Call button added for Transport is off in every Construction template). 'Emergency leak repair' shows 'Request', a shop request. No site says which areas it serves (0 of 9).",
+  "evidence": [
+    "evidence/run/plumber-booking-1440.png",
+    "evidence/run/cleaning-booking-1440.png"
+  ],
+  "impact": "The owner must phone back for the address before every visit; urgent callers cannot dial from the top of the page.",
+  "fix": "'At your place' bookings for home-service types: address (area and landmark) and what needs doing, kept only for the job; hero Call and WhatsApp on in trade templates; emergency services say Call; a 'Areas we serve' line in the contact section.",
+  "effort": "M"
+}

@@ -225,8 +225,15 @@ jobs:
           cache: 'npm'
           cache-dependency-path: frontend-next/package-lock.json
 
-      - name: Install Vercel CLI
-        run: npm install -g vercel
+      # Pinned Vercel CLI (audit NB-064): this job holds VERCEL_TOKEN, so it must
+      # not run whatever "latest" happens to be. The version and every
+      # transitive package are locked in .github/tools/vercel-cli, and
+      # Dependabot (.github/dependabot.yml) opens PRs to bump it.
+      - name: Install pinned Vercel CLI
+        run: |
+          npm ci --prefix .github/tools/vercel-cli --ignore-scripts --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/.github/tools/vercel-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          "$GITHUB_WORKSPACE/.github/tools/vercel-cli/node_modules/.bin/vercel" --version
 
       # Explicitly link this source directory to the sole Vercel project.
       # Without this step, a fresh CI checkout has no .vercel/project.json and

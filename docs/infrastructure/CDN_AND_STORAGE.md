@@ -1,7 +1,8 @@
 # Nodbusiness — CDN & File Storage Strategy
 
 > How user uploads are stored, served, and optimized across the globe.
-> Last updated: August 2026
+> Last updated: 2026-12-05
+> **Status:** Current — describes production storage (Supabase Storage first; R2 and local disk as fallbacks).
 
 ---
 
@@ -22,51 +23,48 @@
 | LCP | Largest Contentful Paint — Core Web Vital for image load speed |
 
 ---
-## Current State: Must Activate R2 Before First User
+## Current State: Supabase Storage first, R2 optional
 
-```
-⚠️  CRITICAL: Upload middleware falls back to local disk
-    if R2_* env vars are not set in Render.
-    Files saved to local disk are LOST on every Render redeploy.
-    Must set all R2_* env vars in Render before accepting any user uploads.
-    See LAUNCH_CHECKLIST.md § File Storage for step-by-step setup.
-```
+> Rewritten 2026-12-05. Production stores uploads in **Supabase Storage**
+> (`/health` storage: `supabase`). See ADR-017.
 
----
+`backend/middleware/upload.ts` picks the first configured provider:
 
-## Target Architecture: Cloudflare R2 + CDN
+1. **Supabase Storage** — `SUPABASE_API_URL`/`SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_BUCKET` (production)
+2. **Cloudflare R2** — `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL` (optional fallback; R2 is also used for the backup bucket)
+3. **Local disk** — development only; files are lost on every redeploy
 
-```
+Only if **neither** Supabase nor R2 is configured does a hosted backend fall
+back to local disk. Payment receipts use a separate private store
+(`lib/privateReceipts.ts`) served through short-lived signed URLs.
+
+```text
 User uploads file
         │
         ▼
 POST /api/upload (backend)
         │
-  Validate: MIME type, size (< 10MB)
+  Validate: MIME × extension, magic bytes, size (MAX_FILE_SIZE_MB)
         │
         ▼
-S3-compatible PUT to Cloudflare R2
+S3-compatible PUT to Supabase Storage (or R2 if Supabase is not configured)
+  Cache-Control: public, max-age=31536000 (no "immutable")
         │
-  Return: { url: 'https://pub-xxx.r2.dev/uploads/uuid.jpg' }
-        │
-        ▼
-URL stored in database
+  Return: { url, filename, mimetype, size }
         │
         ▼
-User requests image
-        │
-        ▼
-Cloudflare CDN serves from edge (300+ locations)
-  → If cached: served in < 10ms
-  → If not cached: fetched from R2 → cached → served
+URL stored in database → served by the storage provider's CDN
 ```
+
+The rest of this page (R2 activation, Cloudflare caching rules) describes the
+**optional** R2 path. You do not need it to run production.
 
 ---
 
-## Activating Cloudflare R2
+## Optional: Activating Cloudflare R2
 
 ### Step 1: Create R2 bucket
-```
+```text
 1. Go to: dash.cloudflare.com
 2. R2 → Create bucket → Name: "nodbusiness-uploads"
 3. R2 → Manage R2 API Tokens → Create Token
@@ -86,7 +84,7 @@ R2_PUBLIC_URL=https://pub-xxxx.r2.dev  # from R2 bucket Settings → Public URL
 ```
 
 ### Step 3: Enable public access
-```
+```text
 R2 Console → nodbusiness-uploads → Settings → Public Access → Allow Access
 Copy the public URL: https://pub-xxxx.r2.dev
 Set as R2_PUBLIC_URL
@@ -95,7 +93,7 @@ Set as R2_PUBLIC_URL
 ### Step 4: Verify (no code changes needed)
 ```bash
 # The upload middleware already checks for R2 env vars
-# If R2_* vars set in Render → uses R2; if not → falls back to local disk
+# Supabase Storage is tried first; R2 is used only when Supabase is not configured
 curl -X POST https://api.yourdomain.com/api/upload \
   -H "Authorization: Bearer $TOKEN" \
   -F "file=@test-image.jpg"
@@ -107,7 +105,7 @@ curl -X POST https://api.yourdomain.com/api/upload \
 
 ## File Organization in R2
 
-```
+```text
 nodbusiness-uploads/
 ├── avatars/          ← User profile photos
 │   └── {userId}/avatar.jpg
@@ -186,7 +184,7 @@ await s3Client.send(new PutObjectCommand({
 
 **Apply to R2 bucket via Cloudflare Transform Rules (optional — R2 already serves fast):**
 
-```
+```text
 # Cache product images for 1 year (content-hashed filenames)
 Rule: URI path matches /uploads/products/*
 Action: Cache TTL = 31536000 (1 year)
@@ -196,11 +194,10 @@ Rule: URI path matches /uploads/avatars/*
 Action: Cache TTL = 86400 (1 day)
 ```
 
-**Cache headers set on upload (already in upload middleware):**
+**Cache headers set on upload (`backend/middleware/upload.ts`):**
 ```javascript
-CacheControl: 'public, max-age=31536000, immutable'
-// "immutable" tells browsers: don't revalidate this URL
-// Use content-hashed filenames so new uploads = new URL
+CacheControl: 'public, max-age=31536000'   // no "immutable"; demo uploads: 'private, no-store'
+// Filenames are server-generated, so a new upload gets a new URL
 ```
 
 **Performance:** With Cloudflare's Nairobi PoP serving R2 content, Ethiopian users get image load times under 50ms for cached assets.
@@ -225,7 +222,7 @@ R2 has **zero egress fees** — the biggest advantage at scale.
 When video posts are built:
 
 **Option 1: Cloudflare Stream ($5/1,000 min stored + $1/1,000 min delivered)**
-```
+```text
 - Automatic transcoding (1080p → 720p → 480p → 360p)
 - Adaptive bitrate streaming (HLS)
 - Thumbnail generation
@@ -234,9 +231,9 @@ When video posts are built:
 ```
 
 **Option 2: Cloudflare R2 + Manual Transcoding**
-```
+```text
 - Upload raw video to R2
-- Transcode via ffmpeg on Railway worker
+- Transcode via ffmpeg on a background worker (future; no video transcoding exists today)
 - Store multiple resolutions
 - HLS playlist generation
 - More control, more work, cheaper at scale
@@ -270,7 +267,7 @@ if (file.size > MAX_FILE_SIZE) {
 // Additional security:
 // - Never execute uploaded files (serve from different domain)
 // - Scan for malware (ClamAV integration — future)
-// - Strip EXIF data from images (privacy — removes GPS coordinates)
+// - Strip EXIF data from images (privacy — removes GPS coordinates) — future: not implemented today
 ```
 
 ---

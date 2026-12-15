@@ -47,10 +47,12 @@ async function seed(env = process.env) {
     const hash = await bcrypt.hash(env.E2E_MESSAGING_PASSWORD, 10);
     for (const [key, p] of Object.entries(PEOPLE)) {
       const { rows: [u] } = await client.query(
-        `INSERT INTO users (email, password_hash, full_name, role, is_verified, is_seed, is_demo, provider)
-         VALUES ($1, $2, $3, 'user', TRUE, FALSE, FALSE, 'local')
+        // Adults by definition: age marked confirmed for the minimum-age gate (migrate99).
+        `INSERT INTO users (email, password_hash, full_name, role, is_verified, is_seed, is_demo, provider, age_confirmed_at)
+         VALUES ($1, $2, $3, 'user', TRUE, FALSE, FALSE, 'local', NOW())
          ON CONFLICT (email) DO UPDATE SET password_hash=EXCLUDED.password_hash, full_name=EXCLUDED.full_name,
-           role='user', is_verified=TRUE, is_seed=FALSE, is_demo=FALSE, provider='local'
+           role='user', is_verified=TRUE, is_seed=FALSE, is_demo=FALSE, provider='local',
+           age_confirmed_at=COALESCE(users.age_confirmed_at, NOW())
          RETURNING id`,
         [p.email, hash, p.name],
       );

@@ -135,8 +135,8 @@ function BusinessInventory() {
         </div>
         <div className="flex gap-2">
           <Link href="/products/scan" className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">Scan products</Link>
-          <Button variant="outline" size="sm" onClick={loadProducts}>
-            <RefreshCw className="w-4 h-4" />
+          <Button variant="outline" size="sm" onClick={loadProducts} aria-label="Refresh products">
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </Button>
           <TierGatedSection feature="bulk_import">
             <Button size="sm" onClick={() => setShowImport(v => !v)} className="gap-2">
@@ -172,8 +172,8 @@ function BusinessInventory() {
             <h2 className="text-sm font-semibold flex items-center gap-2">
               <Upload className="w-4 h-4 text-primary" /> Bulk Import Products
             </h2>
-            <button onClick={() => { setShowImport(false); setImportResult(null); }}>
-              <X className="w-4 h-4 text-muted-foreground" />
+            <button onClick={() => { setShowImport(false); setImportResult(null); }} aria-label="Close bulk import">
+              <X className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
             </button>
           </div>
 

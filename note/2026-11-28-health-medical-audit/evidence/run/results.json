@@ -1,0 +1,278 @@
+[
+  {
+    "site": "template:Dental Clinic",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Dental Clinic",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Gym & Fitness",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Gym & Fitness",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Ambulance Service",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Ambulance Service",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "clinic",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "physio",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "physio",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "gym",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "gym",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "lab",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "lab",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "vet",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "vet",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

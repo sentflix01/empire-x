@@ -12,6 +12,10 @@ import client from '@/lib/api/client';
 import { sectionItemBuyPayload, type BuyPayload } from '@/lib/sectionItemPurchase';
 import { formatTime, isOpenNow, readOpeningHours, todayIndex } from '@/lib/openingHours';
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { ALCOHOL_TAG, FASTING_TAG, dishTags } from '@/lib/dishTags';
+import { addToBasket, basketCount, basketTotal, plainPrice, type BasketLine } from '@/lib/menuBasket';
+import MenuOrderSheet from '@/components/food/MenuOrderSheet';
 
 interface Account { id: string; method: 'bank' | 'mobile_money' | 'other'; provider_name: string; account_name: string; account_number: string; instructions?: string | null }
 
@@ -116,20 +120,41 @@ export function OpeningHoursSection({ s, sectionIndex, legacyHours, isOwner, pre
   );
 }
 
-/** Menu: dishes grouped as the owner named them, each with Order. */
-export function MenuSection({ s, sectionIndex, onBuy, themeColor }: {
+/**
+ * Menu: dishes grouped as the owner named them. Food & Beverage audit
+ * (builder A): fasting, spicy and allergen labels with a fasting filter
+ * (F-007), an 18+ note when alcohol is listed (F-008), and, with menu
+ * ordering on, "Add" for dishes with a fixed price into one basket (F-002).
+ * Dishes priced "From …" or "Get Quote" keep "Order" (a request the business prices).
+ */
+export function MenuSection({ s, sectionIndex, onBuy, themeColor, showroomId = null, preview = false, businessName }: {
   s: Record<string, any>; sectionIndex: number; onBuy?: (item: BuyPayload) => void; themeColor: string;
+  showroomId?: string | null; preview?: boolean; businessName?: string;
 }) {
-  const dishes: Array<Record<string, any>> = (Array.isArray(s.dishes) ? s.dishes : []).filter((d: any) => d?.name);
+  const ordering = useFeatureFlag('menu-ordering', true) && !!showroomId && !preview;
+  const [fastingOnly, setFastingOnly] = useState(false);
+  const [basket, setBasket] = useState<BasketLine[]>([]);
+  const [open, setOpen] = useState(false);
+  const all: Array<Record<string, any>> = (Array.isArray(s.dishes) ? s.dishes : []).filter((d: any) => d?.name);
+  const hasFasting = all.some((d) => dishTags(d.tags).includes(FASTING_TAG));
+  const hasAlcohol = all.some((d) => dishTags(d.tags).includes(ALCOHOL_TAG));
+  const dishes = fastingOnly ? all.filter((d) => dishTags(d.tags).includes(FASTING_TAG)) : all;
   const groups = dishes.reduce<Array<{ name: string; items: Array<Record<string, any>> }>>((acc, d) => {
     const name = String(d.category || '').trim();
     const group = acc.find((g) => g.name === name) ?? (acc.push({ name, items: [] }), acc[acc.length - 1]);
     group.items.push(d);
     return acc;
   }, []);
+  const count = basketCount(basket);
   return (
     <div id={`section-${sectionIndex}`} className="px-5 py-10">
       <h2 className="font-display text-lg font-bold mb-4 flex items-center gap-2"><UtensilsCrossed className="biz-text h-5 w-5" style={{ ...themeTextStyle(themeColor) }} aria-hidden="true" />{s.menuTitle || s.title || 'Our Menu'}</h2>
+      {hasFasting && (
+        <label className="mb-4 inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-xs font-semibold">
+          <input type="checkbox" checked={fastingOnly} onChange={(e) => setFastingOnly(e.target.checked)} data-testid="fasting-filter" /> Fasting dishes only
+        </label>
+      )}
+      {hasAlcohol && <p className="mb-4 text-xs text-muted-foreground" data-testid="alcohol-note">Alcohol is sold to adults 18 and over only.</p>}
       <div className="space-y-6">
         {groups.map((g) => (
           <section key={g.name || '_'} aria-label={g.name || 'Menu'}>
@@ -137,16 +162,31 @@ export function MenuSection({ s, sectionIndex, onBuy, themeColor }: {
             <ul className="divide-y divide-border/40">
               {g.items.map((d, i) => {
                 const buy = sectionItemBuyPayload(d, 'Dish');
+                const fixed = plainPrice(d.price);
+                const tags = dishTags(d.tags);
+                const line = { dish: String(d.name), group: String(d.category || '').trim(), price: fixed ?? 0 };
+                const inBasket = basket.find((l) => l.dish === line.dish && l.group === line.group)?.quantity ?? 0;
                 return (
                   <li key={i} className="flex items-center gap-3 py-3">
                     {d.photo && <SafeImage fill={false} width={128} height={128} loading="lazy" src={d.photo} alt={d.name} className="h-16 w-16 shrink-0 rounded-lg object-cover" />}
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold">{d.name}</p>
                       {d.desc && <p className="text-xs text-muted-foreground">{d.desc}</p>}
+                      {tags.length > 0 && (
+                        <ul className="mt-1 flex flex-wrap gap-1" aria-label="Labels">
+                          {tags.map((t) => <li key={t} data-testid="dish-tag" className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">{t}</li>)}
+                        </ul>
+                      )}
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       {d.price && <span className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{d.price}</span>}
-                      {buy && onBuy && (
+                      {ordering && fixed ? (
+                        <button type="button" data-testid="menu-add" onClick={() => setBasket((b) => addToBasket(b, line, 1))}
+                          className="min-h-9 rounded-full px-3 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}
+                          aria-label={`Add ${d.name}`}>
+                          {inBasket ? `Add (${inBasket})` : 'Add'}
+                        </button>
+                      ) : buy && onBuy && (
                         <button type="button" onClick={() => onBuy(buy)} className="min-h-9 rounded-full px-3 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
                           Order
                         </button>
@@ -159,6 +199,19 @@ export function MenuSection({ s, sectionIndex, onBuy, themeColor }: {
           </section>
         ))}
       </div>
+      {ordering && count > 0 && (
+        <div className="sticky bottom-20 z-30 mt-4">
+          <button type="button" data-testid="menu-basket-bar" onClick={() => setOpen(true)}
+            className="flex w-full items-center justify-between rounded-full px-5 py-3 text-sm font-semibold text-white shadow-lg" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
+            <span>View order · {count} item{count === 1 ? '' : 's'}</span>
+            <span>{basketTotal(basket).toLocaleString('en-US')} ETB</span>
+          </button>
+        </div>
+      )}
+      {open && showroomId && (
+        <MenuOrderSheet showroomId={showroomId} businessName={businessName} lines={basket} onChange={setBasket}
+          onClose={() => setOpen(false)} onPlaced={() => setBasket([])} />
+      )}
     </div>
   );
 }

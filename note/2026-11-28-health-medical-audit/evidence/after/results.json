@@ -1,0 +1,428 @@
+[
+  {
+    "site": "template:Dental Clinic",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Dental Clinic",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Gym & Fitness",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Gym & Fitness",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Ambulance Service",
+    "check": "Starter shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Ambulance Service",
+    "check": "Starter shows invented \"500+ customers served\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "owner adds a bookable service",
+    "value": 201,
+    "detail": "{\"service\":{\"id\":\"52358280-43d2-404e-a418-964d478edb5c\",\"business_id\":\"d3c336a9-7b1d-4521-a8d7-bcc50b1216bb\",\"name\":\"General consultation\",\"description\":null,\"d"
+  },
+  {
+    "site": "clinic",
+    "check": "owner sets bookable hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "clinic",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "search data type",
+    "value": "MedicalClinic",
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "free time slots listed",
+    "value": 1,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "note field warns not to add medical details",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "guest booking placed",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "clinic",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "physio",
+    "check": "owner adds a bookable service",
+    "value": 201,
+    "detail": "{\"service\":{\"id\":\"c02eeaf1-bb16-44af-ad69-e54946fb650c\",\"business_id\":\"ab9729d9-74de-4779-8f82-a4d9b6d528d9\",\"name\":\"Physiotherapy session\",\"description\":null,\""
+  },
+  {
+    "site": "physio",
+    "check": "owner sets bookable hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "physio",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "search data type",
+    "value": "MedicalClinic",
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "free time slots listed",
+    "value": 1,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "note field warns not to add medical details",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "guest booking placed",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "physio",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "gym",
+    "check": "owner adds a bookable service",
+    "value": 201,
+    "detail": "{\"service\":{\"id\":\"0d6b1bf5-4c68-42e3-8144-75127de4c733\",\"business_id\":\"44a29f78-4274-4b38-8099-30732ac5f1ef\",\"name\":\"Personal training session\",\"description\":nu"
+  },
+  {
+    "site": "gym",
+    "check": "owner sets bookable hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "gym",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "search data type",
+    "value": "HealthClub",
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "free time slots listed",
+    "value": 1,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "note field warns not to add medical details",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "guest booking placed",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "gym",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "lab",
+    "check": "owner adds a bookable service",
+    "value": 201,
+    "detail": "{\"service\":{\"id\":\"8a6d9e98-13e9-4c6e-a02d-11e6ddd09479\",\"business_id\":\"613826c9-4b53-4f3c-8be2-7f69aa4383e8\",\"name\":\"Home sample collection\",\"description\":null,"
+  },
+  {
+    "site": "lab",
+    "check": "owner sets bookable hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "lab",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "search data type",
+    "value": "DiagnosticLab",
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "free time slots listed",
+    "value": 1,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "note field warns not to add medical details",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "guest booking placed",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "lab",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "vet",
+    "check": "owner adds a bookable service",
+    "value": 201,
+    "detail": "{\"service\":{\"id\":\"3011ab42-e8a8-4d27-ba18-06d0aea0600d\",\"business_id\":\"cabd4844-b733-405f-9340-d8b87d213ed4\",\"name\":\"Vet consultation\",\"description\":null,\"durat"
+  },
+  {
+    "site": "vet",
+    "check": "owner sets bookable hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "vet",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "search data type",
+    "value": "VeterinaryCare",
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "booking button present",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "guest must sign in to book",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "date and time picker offered",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "free time slots listed",
+    "value": 1,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "note field warns not to add medical details",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "guest booking placed",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

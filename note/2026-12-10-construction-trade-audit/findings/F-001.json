@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-001",
+  "severity": "Medium",
+  "title": "Every Construction template starts from one generic shop sample with 'Buy Now' and 'Contact Us'",
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts",
+    "frontend-next/lib/starterContent.ts"
+  ],
+  "expected": "A builder, plumber, cleaner or solar company starts from its own work: services with what each price is for (per m², per visit, per system), a quote or visit request, finished projects, a licence or grade line and no invented numbers.",
+  "actual": "Construction Company, Plumbing & Electrical, Cleaning Services and Solar Energy, Starter and Premium (8 of 8): 'Starter Offer / Best Value / Premium Package' with 'Buy Now'; hero button 'Contact Us'; no price says what it is for (0 of 8); no licence or grade (0 of 8); no projects or before & after (0 of 8); no warranty line (0 of 8). Premium adds an invented '500+' (4 of 4).",
+  "evidence": [
+    "evidence/run/template-construction-company-1440.png",
+    "evidence/run/template-solar-energy-1440.png"
+  ],
+  "impact": "Owners must replace every block; a shop card with Buy Now for a house build or a plumber misleads visitors.",
+  "fix": "Starter content for all 30 types, in five subcategory packs plus type packs (contractors, architects, trades, solar, equipment hire, cleaning, security, waste), ETB only, no invented numbers.",
+  "effort": "M"
+}

@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; CONSTRUCTION_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs note/2026-12-10-construction-trade-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-construction-trade-audit/scripts/construction-audit-run.mjs (CONSTRUCTION_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-010",
+  "severity": "Low",
+  "title": "Tiles priced per m² open a shop order in pieces; no m² to boxes",
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "Tile and flooring shops let the visitor type the area in m² and see the boxes needed, as on tile retailers.",
+  "actual": "'Buy Now' on '1,450 ETB per m²' opens 'Request to order' with a quantity; nothing converts m² to boxes.",
+  "evidence": [
+    "evidence/run/tiles-item-1440.png"
+  ],
+  "impact": "Buyers guess quantities; owners correct orders.",
+  "fix": "An optional coverage per box on items (m² per box); the order form asks m² and rounds up to boxes.",
+  "effort": "S"
+}

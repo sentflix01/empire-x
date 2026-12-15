@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; TRANSPORT_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs note/2026-12-09-transport-logistics-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-transport-logistics-audit/scripts/transport-audit-run.mjs (TRANSPORT_AFTER=1)",
+  "id": "F-001",
+  "severity": "High",
+  "kind": "defect",
+  "title": "All Transport templates start from one generic delivery sample with 'Request Delivery' and 'Buy Now' packages",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts",
+    "frontend-next/lib/starterContent.ts"
+  ],
+  "expected": "A taxi or shuttle starts with rides and fares (per trip or from a price), a booking button and vehicles; a courier with delivery options by weight and area and a quote; a car rental with cars by the day; a car wash with wash prices per car type.",
+  "actual": "Taxi Service, Courier Service, Car Rental and Car Wash (Starter and Premium) all show 'Standard Service / Express Service / Business Contract' and 'Starter Offer / Best Value / Premium Package'. The hero button says 'Request Delivery' on a taxi, a car rental and a car wash. No sample says what a price is for (per trip, km, day, kg or wash), shows vehicles, or mentions licences or insurance. Premium adds an invented '500+' claim.",
+  "evidence": [
+    "evidence/run/template-taxi-service-1440.png",
+    "evidence/run/template-car-wash-1440.png"
+  ],
+  "impact": "Every owner has to replace every block; a taxi published as-is asks visitors to 'Request Delivery' and shows an invented customer count.",
+  "fix": "Transport starter content for all 30 types (rides, deliveries, cars, washes and tyres with what each price is for; booking, quote or rental actions; vehicles; licence line), with no invented numbers.",
+  "effort": "M"
+}

@@ -27,7 +27,13 @@ import ImageUpload from "@/components/ui/ImageUpload";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { toast } from 'sonner';
 import PaymentAccountsManager from '@/components/business/PaymentAccountsManager';
+import DeliveryOptionsManager from '@/components/business/DeliveryOptionsManager';
+import AppointmentSetupManager from '@/components/appointments/AppointmentSetupManager';
+import GiftManager from '@/components/gifts/GiftManager';
+import DeleteBusinessSection from '@/components/business/DeleteBusinessSection';
 import { VisibilityFieldset, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
+import { topicById, topicsFor } from '@/lib/contentRules';
+import { guideHref } from '@/lib/sellerGuide';
 
 function BusinessCreate() {
   const { t } = useTranslation();
@@ -43,6 +49,15 @@ function BusinessCreate() {
   const isEdit = !!id;
   const { user } = useAuth();
   const [saving, setSaving] = useState(false);
+  // A second tap before React re-renders the disabled button must not send a
+  // second create (owners ended up with two identical businesses).
+  const savingRef = React.useRef(false);
+  // The name as saved, for the delete confirmation (not the unsaved edit).
+  const [savedName, setSavedName] = useState("");
+  // Saving while a photo is still uploading would save the business without it.
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const uploading = uploadingLogo || uploadingCover;
   type BizState = {
     business_name: string;
     business_category: string;
@@ -97,6 +112,7 @@ function BusinessCreate() {
         template: Array.isArray(b.business_template) ? String(b.business_template[0] ?? "") : (b.business_template || ""),
         sections: Array.isArray(saved) ? (saved as TemplateSection[]) : [],
       };
+      setSavedName(b.business_name || "");
       const mainCategory = b.business_main_category || mainCategoryFromLegacy(b.business_category || "");
       setBusiness({
         business_name: b.business_name || "",
@@ -126,6 +142,8 @@ function BusinessCreate() {
   };
 
   const handleSave = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     const sections = JSON.stringify(finalBusinessSections({ isEdit, loaded: loadedSections.current, category: business.business_category, template: business.business_template, businessType: business.business_type }, business));
     // Picker fields not chosen yet are saved as empty (null), never as "".
@@ -152,6 +170,7 @@ function BusinessCreate() {
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('businessForm.saveFailed'));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -233,6 +252,8 @@ function BusinessCreate() {
                   onChange={url => setBusiness({...business, business_logo_url: url})}
                   placeholder={t('businessForm.uploadLogo')}
                   aspectRatio="aspect-square"
+                  maxDimension={512}
+                  onUploadingChange={setUploadingLogo}
                 />
               </div>
             </div>
@@ -244,6 +265,8 @@ function BusinessCreate() {
                   onChange={url => setBusiness({...business, business_cover_url: url})}
                   placeholder={t('businessForm.uploadCover')}
                   aspectRatio="aspect-video"
+                  maxDimension={1920}
+                  onUploadingChange={setUploadingCover}
                 />
               </div>
             </div>
@@ -270,6 +293,19 @@ function BusinessCreate() {
                 value={{ category: business.business_main_category, subcategory: business.business_subcategory, type: business.business_type }}
                 onChange={pickBusinessType}
               />
+              {(() => {
+                // Rules that come with this kind of business (owner decision 29 Nov 2026); confirmed before publishing.
+                const rules = topicsFor({ main_category: business.business_main_category, type: business.business_type }, []).filter((id) => id !== 'responsibility');
+                if (!business.business_type || !rules.length) return null;
+                return (
+                  <p role="note" data-testid="business-type-rules" className="mt-2 rounded-lg border border-warning/30 bg-warning-subtle px-3 py-2 text-xs text-warning-subtle-foreground">
+                    <span className="font-semibold">Rules for this kind of business:</span>{' '}
+                    {rules.map((id, i) => (
+                      <React.Fragment key={id}>{i > 0 && ', '}<a href={guideHref(id)} target="_blank" rel="noopener" className="underline">{topicById(id)?.title}</a></React.Fragment>
+                    ))}. You will be asked to confirm them before your website goes live.
+                  </p>
+                );
+              })()}
             </div>
             {business.business_main_category && (
               <div>
@@ -339,13 +375,17 @@ function BusinessCreate() {
               ))}
             </div>
           </div>
-          <Button onClick={handleSave} disabled={saving || !business.business_name || (typePickerOn
+          <Button onClick={handleSave} disabled={saving || uploading || !business.business_name.trim() || (typePickerOn
             // An existing business may keep a category the picker doesn't know yet (e.g. "food").
             ? (isEdit ? !(business.business_main_category || business.business_category) : !business.business_main_category || !business.business_type)
             : !business.business_category)} className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover">
-            {saving ? t('product.saving') : isEdit ? t('businessForm.update') : t('businessForm.create')}
+            {saving ? t('product.saving') : uploading ? t('businessForm.uploading') : isEdit ? t('businessForm.update') : t('businessForm.create')}
           </Button>
           {isEdit && <PaymentAccountsManager businessId={id} />}
+          {isEdit && <DeliveryOptionsManager businessId={id} />}
+          {isEdit && <AppointmentSetupManager businessId={id} businessType={business.business_type} />}
+          {isEdit && <GiftManager businessId={id} />}
+          {isEdit && savedName && <DeleteBusinessSection businessId={id} businessName={savedName} />}
         </div>
       </div>
   );

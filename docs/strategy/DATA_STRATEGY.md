@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
 
 ---
 
@@ -33,7 +33,7 @@
 
 ### 2.1 Data Flow Overview
 
-```
+```text
 ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
 │   SOURCES       │     │   INGESTION     │     │   STORAGE       │
 ├─────────────────┤     ├─────────────────┤     ├─────────────────┤
@@ -141,37 +141,48 @@ sla:
 
 ### 5.1 GDPR / CCPA / Ethiopia Data Protection
 
+Verified against `backend/routes/auth.ts` (2026-12-05). Rights without a
+self-service route are handled by support request.
+
 | Right | Implementation | API |
 |-------|----------------|-----|
-| **Access** | `/api/user/export` (JSON + PDF) | `GET /api/v1/user/export` |
-| **Rectification** | Profile edit + admin override | `PATCH /api/v1/user/profile` |
-| **Erasure** | Anonymize (retain audit/financial) | `DELETE /api/v1/user/account` |
-| **Portability** | JSON export (machine-readable) | `GET /api/v1/user/export?format=json` |
-| **Restriction** | Feature flag `gdpr_restrict` | `PATCH /api/v1/user/privacy` |
-| **Objection** | Opt-out flags (marketing, analytics) | `PATCH /api/v1/user/privacy` |
-| **Consent** | Granular, recorded, withdrawable | `audit_logs` + consent table |
+| **Access / Portability** | JSON export of the account's data | `GET /api/auth/me/export` |
+| **Rectification** | Profile and name edits in the app | `PUT /api/auth/update-name`; profile routes under `/api/profiles` |
+| **Erasure** | Immediate anonymisation (`backend/lib/accountData.ts`) | `DELETE /api/auth/me` |
+| **Restriction / Objection** | No self-service route; handled by support | — |
+| **Consent** | Not modelled as a separate consent table | — |
 
 ### 5.2 Data Processing Agreements (DPAs)
 
+Processors actually used (see `docs/legal/PRIVACY_POLICY.md` for the
+sub-processor list). **No DPA is recorded as signed**: the company is not yet
+registered (`frontend-next/lib/legalIdentity.ts`), so most of these are the
+provider's standard online terms. Confirming each DPA is an owner/counsel action.
+
 | Processor | Purpose | DPA Status |
 |-----------|---------|------------|
-| **Supabase (PostgreSQL)** | Primary database | ✅ Signed |
-| **Vercel** | Frontend hosting | ✅ Signed |
-| **Render** | Backend compute | ✅ Signed |
-| **Cloudflare (R2, CDN, WAF)** | Object storage, edge, security | ✅ Signed |
-| **SendGrid** | Transactional email | ✅ Signed |
-| **Firebase (FCM)** | Push notifications | ✅ Signed |
-| **Stripe** | Payments (card) | ✅ Signed |
-| **Chapa** | Payments (ETB) | ✅ Signed |
-| **Flutterwave** | Payments (KES/NGN) | ✅ Signed |
+| **Supabase** | Primary database, file storage | Not recorded (provider standard DPA available) |
+| **Vercel** | Frontend hosting | Not recorded |
+| **Render** | Backend compute | Not recorded |
+| **Upstash** (optional) | Redis | Not recorded |
+| **SMTP provider / Resend** | Transactional email | Not recorded |
+| **Google (Gemini, OAuth)** | AI features, sign-in | Not recorded |
+| **Sentry** | Error tracking | Not recorded |
+| **Stripe** | Subscription billing (card) | Not recorded |
+| **Chapa** | Subscription billing (ETB) | Not recorded |
+
+Not used: SendGrid, Firebase FCM (push uses web-push/VAPID), Flutterwave,
+Cloudflare (no proxy or WAF; R2 only if configured as a storage fallback).
 
 ### 5.3 Data Residency
 
+There is one database and no per-region data store.
+
 | Region | Data Stored | Legal Basis |
 |--------|-------------|-------------|
-| **EU (Frankfurt)** | EU user data | GDPR Art. 28 |
-| **US (Virginia)** | Non-EU user data | Standard Contractual Clauses |
-| **Africa (Cape Town/Johannesburg)** | African user data | Local laws + SCCs |
+| **EU (Supabase, AWS eu-west-1 Ireland)** | All user data | To be confirmed by counsel (transfer basis for Ethiopian and other non-EU users) |
+| **EU (Render, Frankfurt)** | Backend compute; no persistent user data | — |
+| **Global (Vercel CDN)** | Frontend assets | — |
 
 ---
 

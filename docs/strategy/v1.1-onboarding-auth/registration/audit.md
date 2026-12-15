@@ -1,8 +1,10 @@
 # Registration Flow — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Current Flow (as built)
 
-```
+```text
 /register → enter email + password → POST /api/auth/register
          → OTP sent to email → /otp page → verify → /onboarding (if exists) → app
 ```
@@ -22,7 +24,7 @@
 
 ## Global Standard Registration Page Layout
 
-```
+```text
 [Logo]
 [Heading: "Create your account"]
 [Google OAuth Button]  ← Primary for most users

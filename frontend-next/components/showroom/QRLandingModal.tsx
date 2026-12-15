@@ -16,6 +16,7 @@ import { Store, UserCheck, UserPlus } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import TryDemoButton from '@/components/landing/TryDemoButton';
 import { fillForWhiteText } from '@/lib/contrast';
+import ClosingNotice from '@/components/business/ClosingNotice';
 
 interface QRLandingModalProps {
   businessName: string;
@@ -23,6 +24,8 @@ interface QRLandingModalProps {
   logoUrl?: string;
   currentPath: string; // e.g. /showroom/addis-creative-studio-...
   themeColor?: string;
+  /** Shows the business's closing announcement, if it is closing. */
+  businessId?: string | number | null;
 }
 
 const DISMISSED_KEY = 'nodbusiness_qr_landing_dismissed';
@@ -33,6 +36,7 @@ export default function QRLandingModal({
   logoUrl,
   currentPath,
   themeColor = '#2563EB',
+  businessId = null,
 }: QRLandingModalProps) {
   const [visible, setVisible] = useState(false);
   const returnParam = encodeURIComponent(currentPath);
@@ -79,6 +83,8 @@ export default function QRLandingModal({
             Welcome! This business is on Nodbusiness — the platform where Ethiopian businesses connect, sell, and grow.
           </DialogDescription>
         </div>
+
+        <ClosingNotice businessId={businessId} className="mx-6 mt-4 text-left" />
 
         {/* Actions */}
         <div className="px-6 pb-6 space-y-3 pt-4">

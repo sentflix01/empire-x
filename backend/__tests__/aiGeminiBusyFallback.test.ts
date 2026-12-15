@@ -84,6 +84,15 @@ describe('Gemini busy handling', () => {
     const deltas: string[] = [];
     await expect(loadAi().chatStream(ask, {}, (t) => deltas.push(t))).resolves.toBe('Open Showroom Studio.');
     expect(deltas.join('')).toBe('Open Showroom Studio.');
-    expect(String(fetchMock.mock.calls[2][0])).toContain('/models/gemini-flash-lite-latest:streamGenerateContent?alt=sse&key=');
+    expect(String(fetchMock.mock.calls[2][0])).toMatch(/\/models\/gemini-flash-lite-latest:streamGenerateContent\?alt=sse$/);
+  });
+
+  it('sends the API key in the x-goog-api-key header, never in the URL (NB-043)', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, OK));
+    await loadAi().chat(ask);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).not.toContain('key=');
+    expect(url).not.toContain('test-key');
+    expect((init.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
   });
 });

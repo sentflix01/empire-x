@@ -147,10 +147,16 @@ async function geminiRequest(action: 'generateContent' | 'streamGenerateContent?
   for (const model of geminiModels()) {
     for (let attempt = 0; attempt < 2; attempt++) {
       if (busy) { await busy.body?.cancel().catch(() => undefined); await wait(pauseMs, signal); }
-      const separator = action.includes('?') ? '&' : '?';
+      // The key goes in a header, never the URL: URLs end up in tracing spans,
+      // proxy logs and error messages (audit NB-043).
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:${action}${separator}key=${process.env.GEMINI_API_KEY}`,
-        { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(geminiBodyFor(model, body)) },
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:${action}`,
+        {
+          method: 'POST',
+          signal,
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY ?? '' },
+          body: JSON.stringify(geminiBodyFor(model, body)),
+        },
       );
       if (res.ok || !GEMINI_BUSY_STATUSES.has(res.status)) return res;
       busy = res;

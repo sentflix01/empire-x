@@ -11,8 +11,6 @@ Maintenance work implementing: **Assistant and page-guide launchers stay below t
 A launcher dragged onto the top bar was saved there and covered the logo
 (owner's screenshot, 15 Nov). clampAssistantPosition now keeps the
 assistant, and the guide launcher 64 px above it, clear of the 56 px header.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mx71XSa1CHG7bLVaa
 
 ## 3. What was done?
 

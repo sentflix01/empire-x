@@ -3,12 +3,13 @@ import BusinessReviews from '@/components/business/BusinessReviews';
 import OwnerSiteActions from '@/components/showroom/OwnerSiteActions';
 import { RatingSummary } from '@/components/ui/Stars';
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { entities, type Product, type Showroom } from "@/lib/api/entities";
 import { sectionList } from "@/lib/showroomSectionsCodec";
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
+import ReportButton from "@/components/feed/ReportButton";
 
 import { ArrowLeft, QrCode, X, Send, Loader2, Check } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
@@ -17,7 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QRCodeSVG } from "qrcode.react";
-import SectionRenderer, { resolveCtaTarget, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
+import ClosingNotice from "@/components/business/ClosingNotice";
+import SectionRenderer, { resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import NewsletterSignupsPanel from "@/components/showroom/NewsletterSignupsPanel";
 import WhatsAppFloat from "@/components/showroom/WhatsAppFloat";
 import { siteFontFamily } from "@/lib/siteFonts";
@@ -31,6 +33,9 @@ import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequir
 import { toast } from "sonner";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import { fillForWhiteText } from '@/lib/contrast';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import ProSheet from '@/components/professional/ProSheet';
+import QuoteRequestForm from '@/components/professional/QuoteRequestForm';
 
 /* ── Lightweight inquiry / "Get Quote" modal ─────────────────────────────── */
 function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, businessId, isAuthenticated, onClose }: {
@@ -86,8 +91,8 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
             <h2 className="font-display text-base font-bold">Send a request</h2>
             <p className="text-xs text-muted-foreground mt-0.5">{serviceName} · {businessName}</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-secondary transition-colors">
-            <X className="w-4 h-4" />
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full hover:bg-secondary transition-colors">
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -147,6 +152,7 @@ type ShowroomViewProps = { initialShowroom?: Record<string, unknown> | null };
 function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const params = useParams();
   const router = useRouter();
+  const pathname = usePathname();
   const id = params.id;
   const slugParam = params.slug;
   // Public data fetched on the server (app/showroom/[slug]/page.tsx) renders
@@ -175,6 +181,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const [authResolved] = useState(true); // auth state from useAuth is synchronous
   const [purchaseItem, setPurchaseItem] = useState<PurchaseItem | null>(null);
   const [quoteItem, setQuoteItem] = useState<{ name: string; desc?: string } | null>(null);
+  // Guest quote requests (Professional Services audit F-002); off = the older sign-in message.
+  const quoteRequestsOn = useFeatureFlag('quote-requests', true);
 
   const loadShowroom = useCallback(async () => {
     const keep = keepServerShowroom.current;
@@ -199,6 +207,9 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
     loadShowroom();
   }, [loadShowroom]);
 
+  // The catalogue shows this site's business, not every business of its owner (audit F-007).
+  const siteBusinessId = typeof showroom?.business_id === 'string' ? showroom.business_id : null;
+
   useEffect(() => {
     const ownerId = showroom?.owner_id;
     if (!ownerId) return;
@@ -212,6 +223,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
       void entities.Product.filterPage({
           seller_id: ownerId,
           status: 'active',
+          ...(siteBusinessId ? { for_business: siteBusinessId } : {}),
           ...(productSearch.trim() ? { search: productSearch.trim() } : {}),
           ...(productCategory ? { category: productCategory } : {}),
         }, '-created_at', 24).then(({ items, nextCursor }) => {
@@ -238,7 +250,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
       window.clearTimeout(timer);
       if (catalogRequestId.current === requestId) catalogRequestId.current += 1;
     };
-  }, [showroom?.owner_id, productSearch, productCategory]);
+  }, [showroom?.owner_id, siteBusinessId, productSearch, productCategory]);
 
   const loadMoreProducts = useCallback(async () => {
     const ownerId = showroom?.owner_id;
@@ -251,6 +263,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
       const { items, nextCursor } = await entities.Product.filterPage({
         seller_id: ownerId,
         status: 'active',
+        ...(siteBusinessId ? { for_business: siteBusinessId } : {}),
         ...(productSearch.trim() ? { search: productSearch.trim() } : {}),
         ...(productCategory ? { category: productCategory } : {}),
       }, '-created_at', 24, cursor);
@@ -267,7 +280,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
     } finally {
       if (catalogRequestId.current === requestId) setProductsLoadingMore(false);
     }
-  }, [showroom?.owner_id, nextProductCursor, productsLoadingMore, productSearch, productCategory]);
+  }, [showroom?.owner_id, siteBusinessId, nextProductCursor, productsLoadingMore, productSearch, productCategory]);
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
   if (!showroom && signInRequired) return <SignInRequired />;
@@ -331,6 +344,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           logoUrl={showroom.logo_url ?? undefined}
           currentPath={typeof window !== 'undefined' ? window.location.pathname : ''}
           themeColor={themeColor}
+          businessId={showroom.business_id}
         />
       )}
         {/* Hero and banner sections render the page's <h1>; without one, name the page for screen readers (audit F-042). */}
@@ -349,6 +363,9 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
                 <RatingSummary average={rating.average} count={rating.count} />
               </a>
             )}
+            {/* The API has no website report target yet: the owner's account is reported, with the site named (NB-059). */}
+            <ReportButton targetType="user" targetId={showroom.owner_id} ownerId={showroom.owner_id} subject="site" iconOnly
+              context={`Reported website: ${showroom.title ?? ''} (site ${showroom.id}${showroom.business_id ? `, business ${showroom.business_id}` : ''})`} className="h-8 min-h-8 w-8 min-w-8" />
             {isOwner && (
               <>
                 <Badge variant="outline">{showroom.status === 'archived' ? 'unpublished' : showroom.status}</Badge>
@@ -387,6 +404,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
 
         {isOwner && sections.some(sec => sec?.type === "newsletter") && <NewsletterSignupsPanel showroomId={String(showroom.id)} />}
 
+        <ClosingNotice businessId={showroom.business_id} className="mb-4" />
+
         <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm" style={siteFont ? { fontFamily: siteFontFamily(siteFont) } : undefined}>
           {sections.map((section, i) => (
             <SectionRenderer
@@ -411,6 +430,9 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               onProductSearchChange={setProductSearch}
               onProductCategoryChange={setProductCategory}
               ctaTarget={ctaTarget}
+              whatsappNumber={siteWhatsapp(sections)}
+              exportLots={siteExportLots(sections)}
+              phoneNumber={sitePhone(sections)}
               isPrimaryProducts={i === productsIdx}
               showroomId={String(showroom.id)}
               businessId={showroom.business_id ?? null}
@@ -438,7 +460,14 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         )}
 
         {/* Get Quote modal — opens when user clicks a "Get Quote" service */}
-        {quoteItem && (
+        {quoteItem && quoteRequestsOn && (
+          <ProSheet title="Request a quote" subtitle={`${quoteItem.name} · ${showroom.title}`} onClose={() => setQuoteItem(null)}>
+            {quoteItem.desc && <p className="text-xs text-muted-foreground bg-secondary/40 rounded-xl px-3 py-2">{quoteItem.desc}</p>}
+            <QuoteRequestForm showroomId={String(showroom.id)} businessType={(showroom as { business_type?: string | null }).business_type ?? null}
+              initialService={quoteItem.name} lots={siteExportLots(sections)} idPrefix="quote-sheet" />
+          </ProSheet>
+        )}
+        {quoteItem && !quoteRequestsOn && (
           <GetQuoteModal
             serviceName={quoteItem.name}
             serviceDesc={quoteItem.desc}
@@ -460,7 +489,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               </div>
               <div className="flex gap-2 shrink-0">
                 <Link
-                  href={`/login?return=${encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '')}`}
+                  href={`/login?return=${encodeURIComponent(pathname ?? '')}`}
                   className="h-8 px-3 rounded-xl border border-border text-xs font-semibold hover:bg-secondary/50 transition-colors flex items-center"
                 >
                   Sign In

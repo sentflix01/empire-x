@@ -507,8 +507,8 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
           />
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             {searchQuery && (
-              <button onClick={clearSearch} className="p-1 rounded-full hover:bg-secondary text-muted-foreground transition-colors">
-                <X className="w-3.5 h-3.5" />
+              <button onClick={clearSearch} aria-label="Clear search" className="p-1 rounded-full hover:bg-secondary text-muted-foreground transition-colors">
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
             <button
@@ -696,8 +696,8 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
                       : `No nearby businesses found within ${nearbyRadius} km`}
                 </p>
               </div>
-              <button onClick={clearSearch} className="text-primary hover:text-primary transition-colors">
-                <X className="w-4 h-4" />
+              <button onClick={clearSearch} aria-label="Clear search" className="text-primary hover:text-primary transition-colors">
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>

@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { tx } from "@/lib/tx";
 import ErrorBoundary from '@/components/ErrorBoundary';
+import ProductOptionsManager from "@/components/products/ProductOptionsManager";
 
 const CATEGORIES = PRODUCT_CATEGORIES;
 
@@ -362,6 +363,7 @@ function ProductCreate() {
               </Select>
             </div>
           )}
+          {isEdit && id && <ProductOptionsManager productId={String(id)} productPrice={form.price} />}
           <Button onClick={handleSubmit} disabled={saving || needsBusiness} className="w-full h-11 rounded-full bg-primary">
             {saving ? t('product.saving') : isEdit ? t('productForm.update') : t('productForm.publish')}
           </Button>

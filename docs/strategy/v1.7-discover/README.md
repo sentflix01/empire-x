@@ -1,5 +1,7 @@
 # v1.7 — Discover
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Content Discovery
 > **Goal:** Users can find anything — people, products, businesses, tasks, jobs — in under 10 seconds. The explore and search experience surfaces the right content at the right time.
 
@@ -10,11 +12,11 @@
 | Section | File |
 |---------|------|
 | Global search | [audit.md](./global-search/audit.md) · [tasks.md](./global-search/tasks.md) |
-| Explore / trending | [audit.md](./explore-trending/audit.md) · [tasks.md](./explore-trending/tasks.md) |
-| Nearby map | [audit.md](./nearby-map/audit.md) · [tasks.md](./nearby-map/tasks.md) |
-| People suggestions | [audit.md](./people-suggestions/audit.md) · [tasks.md](./people-suggestions/tasks.md) |
-| Hashtag pages | [audit.md](./hashtag-pages/audit.md) · [tasks.md](./hashtag-pages/tasks.md) |
-| Category browsing | [audit.md](./category-browsing/audit.md) · [tasks.md](./category-browsing/tasks.md) |
+| Explore / trending | audit.md (not written) · tasks.md (not written) |
+| Nearby map | audit.md (not written) · tasks.md (not written) |
+| People suggestions | audit.md (not written) · tasks.md (not written) |
+| Hashtag pages | audit.md (not written) · tasks.md (not written) |
+| Category browsing | audit.md (not written) · tasks.md (not written) |
 
 ---
 

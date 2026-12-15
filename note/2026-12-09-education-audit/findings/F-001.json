@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "defect",
+  "id": "F-001",
+  "title": "All Education templates start from one generic shop sample with 'Buy Now' packages",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/starterContent.ts",
+    "frontend-next/lib/businessTemplates.ts"
+  ],
+  "expected": "A kindergarten starts with programs by age and fees per term, teachers and an open day; a language school with next course dates; a driving school with licence courses and lessons.",
+  "actual": "Kindergarten, Language School, Driving School and Summer Camp (Starter and Premium) all show 'Featured Offers': Starter Offer, Best Value, Premium Package with 'Buy Now'. Premium adds an invented '500+' claim. No course dates, fees per term or month, or teachers on any of the 8 samples. Only the hero button says 'Enroll Now'.",
+  "evidence": [
+    "evidence/run/template-kindergarten-1440.png",
+    "evidence/run/template-driving-school-1440.png"
+  ],
+  "impact": "An owner has to replace every block; a school published as-is sells 'packages' with an invented customer count.",
+  "fix": "Education starter content for all 30 types (programs and fees, intakes, teachers, open day, FAQ), with no invented numbers.",
+  "effort": "M"
+}

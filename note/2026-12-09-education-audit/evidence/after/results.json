@@ -1,0 +1,1070 @@
+[
+  {
+    "site": "template:Kindergarten:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:starter",
+    "check": "shows \"Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:starter",
+    "check": "includes course dates or intakes",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:starter",
+    "check": "includes fees per term, month or course",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:starter",
+    "check": "includes an enrol or apply action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:starter",
+    "check": "includes teachers or instructors",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:starter",
+    "check": "asks for the owner's photo rule for children",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:premium",
+    "check": "shows \"Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:premium",
+    "check": "includes course dates or intakes",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:premium",
+    "check": "includes fees per term, month or course",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:premium",
+    "check": "includes an enrol or apply action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:premium",
+    "check": "includes teachers or instructors",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Kindergarten:premium",
+    "check": "asks for the owner's photo rule for children",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:starter",
+    "check": "shows \"Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:starter",
+    "check": "includes course dates or intakes",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:starter",
+    "check": "includes fees per term, month or course",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:starter",
+    "check": "includes an enrol or apply action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:starter",
+    "check": "includes teachers or instructors",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:starter",
+    "check": "asks for the owner's photo rule for children",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:premium",
+    "check": "shows \"Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:premium",
+    "check": "includes course dates or intakes",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:premium",
+    "check": "includes fees per term, month or course",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:premium",
+    "check": "includes an enrol or apply action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:premium",
+    "check": "includes teachers or instructors",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Language School:premium",
+    "check": "asks for the owner's photo rule for children",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:starter",
+    "check": "shows \"Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:starter",
+    "check": "includes course dates or intakes",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:starter",
+    "check": "includes fees per term, month or course",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:starter",
+    "check": "includes an enrol or apply action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:starter",
+    "check": "includes teachers or instructors",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:starter",
+    "check": "asks for the owner's photo rule for children",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:premium",
+    "check": "shows \"Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:premium",
+    "check": "includes course dates or intakes",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:premium",
+    "check": "includes fees per term, month or course",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:premium",
+    "check": "includes an enrol or apply action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:premium",
+    "check": "includes teachers or instructors",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Driving School:premium",
+    "check": "asks for the owner's photo rule for children",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:starter",
+    "check": "shows \"Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:starter",
+    "check": "includes course dates or intakes",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:starter",
+    "check": "includes fees per term, month or course",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:starter",
+    "check": "includes an enrol or apply action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:starter",
+    "check": "includes teachers or instructors",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:starter",
+    "check": "asks for the owner's photo rule for children",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:premium",
+    "check": "shows \"Expert solutions\" filler",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:premium",
+    "check": "includes course dates or intakes",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:premium",
+    "check": "includes fees per term, month or course",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:premium",
+    "check": "includes an enrol or apply action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:premium",
+    "check": "includes teachers or instructors",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Summer Camp:premium",
+    "check": "asks for the owner's photo rule for children",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "publish topics",
+    "value": "responsibility, client_photos, team, education",
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "kg",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "search data type",
+    "value": "Preschool",
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · 18,000 ETB / term · Request · 24,000 ETB / term · Sign up · Send application · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "course or event row button label",
+    "value": "Sign up",
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "seats shown on the row",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "enrol dialog heading",
+    "value": "Sign up",
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "enrol dialog shows the course date",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "enrol form asks for the student (or child) name",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "enrol form asks for a parent or guardian",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "enrol form asks for a delivery address",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "enrolment stored as",
+    "value": "enrolment · confirmed · Open day for parents · Sat 10 Jan, 10am · 0.00 · for Liya",
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "a parent can apply for a place (child, age, start date)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "program card button",
+    "value": "Request",
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "program request keeps \"/ term\"",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "application waits for the parent's consent",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "application stored",
+    "value": "admission · requested · Liya · born 2022 · September 2027 · consent true · 0.00",
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "children's photos: the builder asks for parents' permission",
+    "value": true,
+    "detail": "starter FAQ asks for the photo rule; Education guide page and publish topic"
+  },
+  {
+    "site": "kg",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "kg",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "lang",
+    "check": "owner adds \"Placement test\" (30 min, free)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "owner sets lesson hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "owner adds two classes (12 places, 1 place)",
+    "value": "201 201",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "a first learner takes the only place",
+    "value": "201 requested",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "wording warning for \"100% pass guaranteed.\"",
+    "value": true,
+    "detail": "guaranteed (claims) | 100% pass (professions) | pass guaranteed (education)"
+  },
+  {
+    "site": "lang",
+    "check": "wording warning for \"Guaranteed IELTS band 7.\"",
+    "value": true,
+    "detail": "Guaranteed (claims)"
+  },
+  {
+    "site": "lang",
+    "check": "wording warning for \"Get your licence in one week, no test.\"",
+    "value": true,
+    "detail": "licence in one week (education)"
+  },
+  {
+    "site": "lang",
+    "check": "wording warning for \"Certificate recognised everywhere.\"",
+    "value": true,
+    "detail": "recognised everywhere (education)"
+  },
+  {
+    "site": "lang",
+    "check": "publish topics",
+    "value": "responsibility, bookings, education, payments",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "lang",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "search data type",
+    "value": "EducationalOrganization",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "search data lists courses with a start date",
+    "value": "General English B1 (2026-12-23) · IELTS evening course (2026-12-29)",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Enrol · Full · join the waiting list · Book a placement test · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "course or event row button label",
+    "value": "Enrol",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "seats shown on the row",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "enrol dialog heading",
+    "value": "Enrol",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "enrol dialog shows the course date",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "enrol form asks for the student (or child) name",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "enrol form asks for a parent or guardian",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "enrol form asks for a delivery address",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "enrolment stored as",
+    "value": "enrolment · requested · IELTS evening course (6 weeks) · Starts Mon 12 Jan · Mon, Wed, Fri 6–8pm · 9000.00 · for Liya",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "a full class (0 seats) still offers enrolment",
+    "value": true,
+    "detail": "Enrol"
+  },
+  {
+    "site": "lang",
+    "check": "a full class offers a waiting list",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "classes section shows places left",
+    "value": "Full · 12 places left",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "a full class offers a waiting list",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "waiting-list enrolment stored",
+    "value": "requested · waitlisted true",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "owner cannot offer a place while the class is full",
+    "value": "409 CLASS_FULL",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "owner makes the class bigger and offers the place",
+    "value": "200 requested · waitlisted false",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "Placement test: times offered in a day",
+    "value": 20,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "Placement test: asks for the learner's name if booking for a child",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "Placement test: booking stored",
+    "value": "confirmed · 0.00 · for Liya",
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "lang",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "driving",
+    "check": "owner adds \"Driving lesson\" (60 min, 800 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "owner sets lesson hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "publish topics",
+    "value": "responsibility, bookings, education",
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "driving",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "search data type",
+    "value": "DrivingSchool",
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Sign up · Book a lesson · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "course or event row button label",
+    "value": "Sign up",
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "seats shown on the row",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "enrol dialog heading",
+    "value": "Sign up",
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "enrol dialog shows the course date",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "enrol form asks for the student (or child) name",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "enrol form asks for a parent or guardian",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "enrol form asks for a delivery address",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "enrolment stored as",
+    "value": "enrolment · confirmed · Road rules and signs · Mon–Fri 7–8am, starts 5 Jan · 0.00 · for Liya",
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "Driving lesson: times offered in a day",
+    "value": 10,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "Driving lesson: asks for the learner's name if booking for a child",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "Driving lesson: booking stored",
+    "value": "confirmed · 800.00 · for Liya",
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "course or lesson package button label",
+    "value": "Choose package",
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "licence number shown",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "driving",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "music",
+    "check": "owner adds \"Trial piano lesson\" (30 min, 300 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "owner sets lesson hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "publish topics",
+    "value": "responsibility, team, bookings, education",
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "music",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "search data type",
+    "value": "EducationalOrganization",
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Book a trial lesson · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "weekly lessons can be booked as a recurring slot",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "Trial piano lesson: times offered in a day",
+    "value": 20,
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "Trial piano lesson: asks for the learner's name if booking for a child",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "Trial piano lesson: booking stored",
+    "value": "confirmed · 300.00 · for Liya",
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "weekly series stored",
+    "value": "4 lessons · week 1 of 4, week 2 of 4, week 3 of 4, week 4 of 4",
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "course or lesson package button label",
+    "value": "Choose package",
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "music",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "supply",
+    "check": "publish topics",
+    "value": "responsibility, payments",
+    "detail": ""
+  },
+  {
+    "site": "supply",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "supply",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "supply",
+    "check": "search data type",
+    "value": "Store",
+    "detail": ""
+  },
+  {
+    "site": "supply",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Buy Now · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "supply",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "supply",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "workshop",
+    "check": "publish topics",
+    "value": "responsibility, education",
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "workshop",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "search data type",
+    "value": "EducationalOrganization",
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Enrol · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "course or event row button label",
+    "value": "Enrol",
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "seats shown on the row",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "enrol dialog heading",
+    "value": "Enrol",
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "enrol dialog shows the course date",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "enrol form asks for the student (or child) name",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "enrol form asks for a parent or guardian",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "enrol form asks for a delivery address",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "enrolment stored as",
+    "value": "enrolment · requested · Positive discipline (3 hours) · Sat 17 Jan, 2–5pm · 600.00 · for Liya",
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "workshop",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

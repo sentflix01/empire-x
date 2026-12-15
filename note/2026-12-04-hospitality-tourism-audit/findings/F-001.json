@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-001",
+  "title": "All 30 hospitality types start from one generic sample with no rooms, booking or gallery",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/businessTemplates.ts"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "Hotel, Tour Operator, Wedding Venue and Car Rental starters show rooms, tour booking or a date form fitting the type.",
+  "actual": "4 of 4 types show 'Starter Offer / Best Value / Premium Package'; rooms 0/4, booking 0/4, gallery 0/4; Premium adds an invented '500+ customers served'.",
+  "evidence": [
+    "evidence/run/template-hotel-guesthouse-1440.png",
+    "evidence/run/template-tour-operator-1440.png"
+  ],
+  "impact": "A guesthouse owner must discover the rooms section alone; most publish a site that cannot take a booking.",
+  "fix": "Hospitality starter content per type: rooms for stays, tour booking for tours, a date request for venues and rentals, gallery and FAQ; no invented numbers.",
+  "effort": "M",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}

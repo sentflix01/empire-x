@@ -47,7 +47,7 @@ function SubscriptionReceipt() {
 
   return (
     <div className="mx-auto max-w-lg space-y-4 py-4">
-      <Link href={`/business/subscription?businessId=${encodeURIComponent(receipt.business_id)}`} className="inline-flex items-center gap-1.5 text-sm text-foreground/80 hover:text-foreground">
+      <Link href={receipt.business_id ? `/business/subscription?businessId=${encodeURIComponent(receipt.business_id)}` : '/business/subscription'} className="inline-flex items-center gap-1.5 text-sm text-foreground/80 hover:text-foreground">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('receipt.backToPlan')}
       </Link>
       <article className="overflow-hidden rounded-2xl border border-border bg-card">

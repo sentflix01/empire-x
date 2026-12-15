@@ -1,8 +1,21 @@
 # Nodbusiness — Org Chart
 
+> **Confidential: do not copy to the production clone.** This is business-confidential
+> material (investor, patent, people or finance). Do not share it outside the people who
+> need it, and leave the `docs/investor/`, `docs/patent/`, `docs/people/` and
+> `docs/finance/` folders out when the production repository is created.
+> Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
+> entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+
+> **⚠ Planning template, not a record of the current team (2026-12-05).** Names are
+> `[Name]` placeholders and headcounts, dates and budgets are illustrative targets.
+> The repository shows a founder-led project with no recorded employees; do not
+> present these figures to investors as fact. Canonical equity numbers:
+> [EQUITY_PLAN.md](EQUITY_PLAN.md) and [../investor/EQUITY_AND_CAP_TABLE.md](../investor/EQUITY_AND_CAP_TABLE.md).
 
 ---
 
@@ -24,9 +37,9 @@
 
 ---
 
-## 1. Current Org Chart (Seed — 21 People)
+## 1. Target Org Chart (Seed template — 21 roles, placeholders)
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        CEO / FOUNDER                                │
 └─────────────────────────────┬───────────────────────────────────────┘
@@ -77,7 +90,7 @@ BE x4  FE x2  DevOps   PM x1    Designer  Growth Mkt  Content  Community
 
 ## 2. Phase 2 Org Chart (Series A — 33 People)
 
-```
+```text
 CEO
 ├── CTO
 │   ├── EM Backend (1) → Backend x6, API/Integrations x2
@@ -137,7 +150,7 @@ CEO
 
 ## 3. Phase 3 Org Chart (Series B — 52+ People)
 
-```
+```text
 CEO
 ├── CTO
 │   ├── VP Engineering

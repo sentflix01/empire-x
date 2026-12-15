@@ -1,0 +1,32 @@
+{
+  "id": "F-010",
+  "title": "Below the Pro plan, a Studio site cannot show the live product list",
+  "phase": "P3-ux",
+  "severity": "Medium",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness"
+  ],
+  "location": [
+    "backend/lib/builderSectionRequirements.js:3-24",
+    "frontend-next/lib/businessLayouts.ts:54-65",
+    "frontend-next/components/showroom/SectionRenderer.tsx:30"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "Publish a Studio site with a 'products' section (first run: 400 invalid_showroom_sections)"
+  ],
+  "expected": "A shop's website can show its live products, the core of any store page, with a clear upgrade path if limited.",
+  "actual": "The only Studio section showing the live catalogue is inventory_catalog (Pro). products / featured_products are rendered and used by Business Create's Product Catalog layout, but Studio publishing rejects them (400 invalid_showroom_sections). Free/Premium owners link products one by one in 'Things you sell'.",
+  "evidence": [
+    "backend/lib/builderSectionRequirements.js:20-23",
+    "frontend-next/lib/businessLayouts.ts:60"
+  ],
+  "impact": "A Normal or Premium shop owner building from scratch cannot show a product grid; the Business Create layout and Studio disagree.",
+  "fix": "Owner decision needed on which plan includes a live product grid. Starter content uses 'Things you sell' with products linked so it works on every plan, and points to Product catalogue for Pro.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "local"
+}

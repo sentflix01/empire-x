@@ -83,7 +83,7 @@ export function isBlockedIp(ip: string): boolean {
     if ((num>>>16) === ((192<<8)|168)) return true;             // RFC1918 192.168/16
     if ((num>>>24) === 127) return true;                        // loopback
     if ((num>>>16) === ((169<<8)|254)) return true;             // link-local 169.254/16
-    if (((num>>>22)&0x3F) === 100 && ((num>>>16)&0xFF) >= 64 && ((num>>>16)&0xFF) <= 127) return true; // CGNAT 100.64/10
+    if ((num>>>22) === ((100<<2)|1)) return true;               // CGNAT 100.64/10 (100.64.0.0–100.127.255.255)
     return false;
   }
   if (net.isIPv6(n)) {

@@ -131,7 +131,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
             <ImagePlus className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
-        <div data-page-guide="chat-input" className="flex min-h-11 flex-1 items-end rounded-2xl border border-transparent bg-secondary px-4 py-2.5 focus-within:border-primary/30 focus-within:ring-2 focus-within:ring-primary/10">
+        <div data-page-guide="chat-input" className="flex min-h-11 min-w-0 flex-1 items-end rounded-2xl border border-transparent bg-secondary px-4 py-2.5 focus-within:border-primary/30 focus-within:ring-2 focus-within:ring-primary/10">
           <textarea
             ref={box}
             value={value}
@@ -145,7 +145,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && enterSends()) { e.preventDefault(); submit(); }
               if (e.key === 'Escape') { if (editing) onCancelEdit(); else if (replyTo) onCancelReply(); }
             }}
-            className="max-h-[120px] min-h-5 flex-1 resize-none self-end overflow-y-auto bg-transparent text-sm leading-5 outline-none"
+            className="max-h-[120px] min-h-5 min-w-0 flex-1 resize-none self-end overflow-y-auto bg-transparent text-sm leading-5 outline-none"
           />
         </div>
         <EmojiInsertButton value={value} inputRef={box} onChange={change} />

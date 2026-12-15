@@ -1,0 +1,29 @@
+{
+  "phase": "P3-ux",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "defect",
+  "id": "F-009",
+  "title": "Education's suggested sections leave out teachers, FAQ, trial booking and accreditation",
+  "severity": "Low",
+  "standards": [
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/builderSections.ts (CATEGORY_DEFAULT_SECTIONS)"
+  ],
+  "expected": "hero, programs, next courses, apply or enrol, teachers, accreditation, trial booking, FAQ, contact.",
+  "actual": "hero, services, event_schedule, features, contact.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Owners do not find the sections real school sites use.",
+  "fix": "Update the suggested sections.",
+  "effort": "S"
+}

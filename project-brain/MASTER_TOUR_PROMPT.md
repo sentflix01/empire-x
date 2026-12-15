@@ -132,7 +132,7 @@ Missing capabilities to add: chapter support, per-page progress keys, wait-for-e
 ## PART D: GLOBAL TOUR BEHAVIOR
 
 ### Card anatomy (every step)
-```
+```text
 ┌─────────────────────────────────────────────────┐
 │ Chapter label (small, muted)          [×] close │
 │ Step counter  e.g. "3 of 12"                    │
@@ -1298,7 +1298,7 @@ const tourId = pathname === '/feed' ? 'FEED'
 ### 4. Feature flag enablement
 
 To activate tours platform-wide set in the backend:
-```
+```bash
 FF_PAGE_GUIDED_TOURS=true
 ```
 Or via the admin panel at `/admin` → Feature Flags → `page_guided_tours` → enabled: true, rollout: 100.

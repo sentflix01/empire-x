@@ -1,9 +1,11 @@
 # Public Showroom Page — Audit
 
+> Last reviewed: 2026-12-05
+
 ## Route
 `/showroom/[slug]` — publicly accessible, no auth required
 
-## Current Architecture
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Backend: `GET /api/showrooms/:slug` by slug
 - Sections: JSON string parsed client-side
 - Status: only `published` showrooms visible publicly

@@ -17,12 +17,20 @@ import { MoreMenu, StyleMenu, type PreviewMode } from "@/components/showroom/stu
 import { useStudioLayout } from "@/hooks/useStudioLayout";
 import { useDragResize } from "@/hooks/useDragResize";
 import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
-import { findSamplePlaceholders, getShowroomTemplateSample } from "@/lib/showroomTemplateSamples";
+import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
+import { showroomCoverImage } from "@/lib/showroomCover";
+import { unsetHoursSection } from '@/lib/openingHours';
+import { allSampleText, findSampleText, groupFieldKeys, sampleTextMessage } from "@/lib/sampleText";
+import { canonicalTypeName, findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
+import { useFeatureFlag } from "@/lib/useFeatureFlag";
+import { hasCategoryStarter } from "@/lib/starterContent";
 import BuilderForm from "@/components/showroom/BuilderForm";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { VisibilitySelect, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 import PublishBusinessDialog, { type NewBusiness } from '@/components/showroom/PublishBusinessDialog';
+import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
+import { riskyPhrases, type RiskyHit } from '@/lib/contentRules';
 import { getBusinessCategoryForBuilder } from '@/lib/showroomCategoryMapping';
 import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
 import FeedSpotlightPanel from '@/components/showroom/studio/FeedSpotlightPanel';
@@ -113,8 +121,12 @@ function getSmartDefaults(templateName: string, category: string): Record<string
     items:[{name:"Product One",desc:"Quality item",price:"ETB 500",icon:"fa-box"},{name:"Product Two",desc:"Premium option",price:"ETB 900",icon:"fa-star"},{name:"Product Three",desc:"Best value",price:"ETB 1,200",icon:"fa-gem"}], services:[] };
 }
 
-function getDefaultFormData(templateName: string, category: string, sampleId = ""): Record<string, any> {
-  if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId).formData;
+function getDefaultFormData(templateName: string, category: string, sampleId = "", options: SampleOptions = {}): Record<string, any> {
+  if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId, options).formData;
+  // A type with its own starter content opens on it (lib/starterContent.ts).
+  if (hasCategoryStarter(templateName, category, options)) {
+    return getShowroomTemplateSample(templateName, category, "starter", options).formData;
+  }
   if (!templateName) {
     return Object.fromEntries(SECTION_TYPES.flatMap(section => section.fields.map(field => [
       field.key,
@@ -124,8 +136,11 @@ function getDefaultFormData(templateName: string, category: string, sampleId = "
   return getSmartDefaults(templateName, category);
 }
 
-function getDefaultSections(templateName: string, category: string, sampleId = ""): string[] {
-  if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId).activeSections;
+function getDefaultSections(templateName: string, category: string, sampleId = "", options: SampleOptions = {}): string[] {
+  if (sampleId) return getShowroomTemplateSample(templateName, category, sampleId, options).activeSections;
+  if (hasCategoryStarter(templateName, category, options)) {
+    return getShowroomTemplateSample(templateName, category, "starter", options).activeSections;
+  }
   return CATEGORY_DEFAULT_SECTIONS[category] || ["hero", "services", "contact", "social"];
 }
 
@@ -152,7 +167,28 @@ function ShowroomCreate({
   const sampleParam = sampleParamOverride ?? (searchParams.get("sample") || "");
   const editId = searchParams.get("edit") || "";
   const addSectionsParam = searchParams.get("add") || "";
-  const templateName = templateParam.replace(/-/g, " ");
+  // The type's own name ("Bakery & Pastry"), not the address form ("bakery pastry"), so its sample text and photos load (ninth review).
+  const templateName = canonicalTypeName(templateParam.replace(/-/g, " "), categoryParam);
+  // Starter content flags (lib/starterContent.ts). Read through a ref so a late
+  // flag answer never resets a site the owner has started editing; it applies
+  // to the next template opened in this session.
+  const commerceStarterOn = useFeatureFlag("commerce-starter-content", true);
+  const healthStarterOn = useFeatureFlag("health-starter-content", true);
+  // Item fold-outs Studio hides while their flag is off (BuilderForm); their example text is not checked.
+  const itemChoicesOn = useFeatureFlag("item-choices", true);
+  const farmUnitsOn = useFeatureFlag("farm-units", true);
+  const exportLotsOn = useFeatureFlag("export-lots", true);
+  const beautyStarterOn = useFeatureFlag("beauty-starter-content", true);
+  const foodStarterOn = useFeatureFlag("food-starter-content", true);
+  const hospitalityStarterOn = useFeatureFlag("hospitality-starter-content", true);
+  const professionalStarterOn = useFeatureFlag("professional-starter-content", true);
+  const educationStarterOn = useFeatureFlag("education-starter-content", true);
+  const transportStarterOn = useFeatureFlag("transport-starter-content", true);
+  const constructionStarterOn = useFeatureFlag("construction-starter-content", true);
+  const agricultureStarterOn = useFeatureFlag("agriculture-starter-content", true);
+  const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true, educationStarter: true, transportStarter: true, constructionStarter: true, agricultureStarter: true });
+  const starterOptions: SampleOptions = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
+  sampleOptionsRef.current = starterOptions;
 
   const { user } = useAuth();
   // Each site being edited keeps its own device copy. One shared key let
@@ -178,6 +214,8 @@ function ShowroomCreate({
   // 'loading' until the owner's Business profiles are known; 'failed' leaves the check to the API.
   const [businessesState, setBusinessesState] = useState<'loading' | 'loaded' | 'failed'>('loading');
   const [businessDialog, setBusinessDialog] = useState<'create' | 'choose' | null>(null);
+  // "Before you publish": topics the owner must confirm (409 acknowledgement_required).
+  const [ackPrompt, setAckPrompt] = useState<{ businessId: string; topics: ChecklistTopic[]; phrases: RiskyHit[] } | null>(null);
   const [saving, setSaving] = useState(false);
   const [darkBuilder, setDarkBuilder] = useState(false);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
@@ -265,11 +303,11 @@ function ShowroomCreate({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [activeSections, setActiveSections] = useState<string[]>(
-    getDefaultSections(templateName, categoryParam, sampleParam)
+    getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
   const sectionPlanRequirement = getSectionPlanRequirement(activeSections);
   const [formData, setFormData] = useState<Record<string, any>>(
-    getDefaultFormData(templateName, categoryParam, sampleParam)
+    getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
 
   // Bumped to load the owner's businesses again after a failure.
@@ -340,8 +378,8 @@ function ShowroomCreate({
   const [redoStack, setRedoStack] = useState<any[]>([]);
 
   useEffect(() => {
-    const defaultData = getDefaultFormData(templateName, categoryParam, sampleParam);
-    const defaultSections = getDefaultSections(templateName, categoryParam, sampleParam);
+    const defaultData = getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current);
+    const defaultSections = getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current);
     setLoadedDraftKey("");
     if (editId) {
       // Wait for the published site; never show or save defaults in its place.
@@ -519,9 +557,8 @@ function ShowroomCreate({
     const title = String(formData.title ?? '').trim();
     const sections = serializeShowroomSections(activeSections, formData);
     const hex = typeof formData.heroBg === 'string' && /^#[0-9a-fA-F]{6}$/.test(formData.heroBg) ? formData.heroBg : undefined;
-    const gallery = Array.isArray(formData.galleryImages) ? formData.galleryImages as Array<{ url?: unknown }> : [];
-    const cover = [formData.aboutImage, ...gallery.map((g) => g?.url)]
-      .find((u): u is string => typeof u === 'string' && /^(https:\/\/|\/(?!\/))/.test(u));
+    // Top photo first, then About, then Gallery (lib/showroomCover.ts).
+    const cover = showroomCoverImage(formData, activeSections);
     return {
       title,
       description: String(formData.subtitle || '').slice(0, 1000),
@@ -529,7 +566,8 @@ function ShowroomCreate({
       sections: JSON.stringify(sections),
       ...(businessId ? { business_id: businessId } : {}),
       ...(hex ? { theme_color: hex } : {}),
-      ...(cover ? { cover_image: cover } : {}),
+      // No photo left: clear the share picture, so an old (or sample) one does not stay (ninth review).
+      cover_image: cover ?? null,
       // The Feed Spotlight choice travels with the site, so a choice made
       // before the first save is not lost (owner, 14 Nov 2026).
       spotlight_mode: spotlightMode,
@@ -613,7 +651,7 @@ function ShowroomCreate({
   // live version, so the Spotlight preview says so (owner, 16 Nov 2026).
   const hasUnpublishedEdits = Boolean(editId && editingStatus === 'published' && editSnapshot && spotlightOpen
     && JSON.stringify(serializeShowroomSections(activeSections, formData))
-      !== JSON.stringify(serializeShowroomSections(editSnapshot.sections, { ...getDefaultFormData(templateName, categoryParam, sampleParam), ...editSnapshot.fields })));
+      !== JSON.stringify(serializeShowroomSections(editSnapshot.sections, { ...getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current), ...editSnapshot.fields })));
 
   // A change not yet written to this device (auto-save waits 1.5 s) would be
   // lost by closing the tab: ask the browser to confirm.
@@ -667,6 +705,8 @@ function ShowroomCreate({
       setSelectedBusinessId(String(created.id));
       setBusinessDialog(null);
       toast.success('Business profile created.');
+      // handlePublish sets "saving" again once it starts; a check that stops it early must not leave Studio stuck.
+      setSaving(false);
       await handlePublish(String(created.id));
     } catch (error) {
       const body = error as { error?: string; message?: string } | null;
@@ -685,6 +725,24 @@ function ShowroomCreate({
     const placeholders = findSamplePlaceholders(Object.fromEntries(Object.entries(formData).filter(([k]) => publishedKeys.has(k))));
     if (placeholders.length) {
       toast.error(`Replace the sample ${placeholders.join(', ')} with your own before publishing, or clear ${placeholders.length === 1 ? 'it' : 'them'}.`);
+      return;
+    }
+    // Template photos are examples only (owner decision 10 Dec 2026); the server refuses them too.
+    const samplePhotos = findSamplePhotos(serializeShowroomSections(activeSections, formData));
+    if (samplePhotos.length) {
+      toast.error(samplePhotoMessage(samplePhotos));
+      return;
+    }
+    // Template instructions ("Add who issued it") must be filled in or deleted (300-type build run, 11 Dec 2026).
+    const hiddenGroups = [...(itemChoicesOn ? [] : ['choices']), ...(farmUnitsOn ? [] : ['sell']), ...(exportLotsOn ? [] : ['lot'])];
+    const sampleText = findSampleText(serializeShowroomSections(activeSections, formData), allSampleText(), groupFieldKeys(hiddenGroups));
+    if (sampleText.length) {
+      toast.error(sampleTextMessage(sampleText));
+      return;
+    }
+    // An Opening hours section without days and times is hidden from visitors (300-type build run, 11 Dec 2026).
+    if (unsetHoursSection(serializeShowroomSections(activeSections, formData))) {
+      toast.error('Set your days and times in Opening hours (“Use these hours” fills in usual hours), or remove the section. Your website hides it while it is empty.');
       return;
     }
     // Same rules the form shows under each field (lib/builderFieldRules.ts).
@@ -740,9 +798,25 @@ function ShowroomCreate({
       router.push(`/showrooms/${showroom.id}`);
     } catch (error) {
       // The API client rejects with the response body itself (see api/client.ts).
-      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'normal' | 'premium' | 'pro' };
+      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'normal' | 'premium' | 'pro'; topics?: ChecklistTopic[]; photos?: string[] };
       const apiError = error as PublishError & { response?: { data?: PublishError } };
       const details: PublishError | undefined = apiError.response?.data ?? apiError;
+      if (details?.error === 'sample_photos') {
+        if (!editId && details.draftId) { localStorage.setItem(serverDraftKey, details.draftId); setServerDraftId(details.draftId); }
+        toast.error(samplePhotoMessage(details.photos ?? []));
+        setSaving(false);
+        return;
+      }
+      if (details?.error === 'acknowledgement_required' && details.businessId) {
+        // The server kept the site as a draft: publish into that draft next time.
+        if (!editId && details.draftId) { localStorage.setItem(serverDraftKey, details.draftId); setServerDraftId(details.draftId); }
+        const texts: string[] = [];
+        const collect = (v: unknown) => { if (typeof v === 'string') texts.push(v); else if (Array.isArray(v)) v.forEach(collect); else if (v && typeof v === 'object') Object.values(v).forEach(collect); };
+        collect(Object.fromEntries(Object.entries(formData).filter(([k]) => publishedKeys.has(k))));
+        setAckPrompt({ businessId: details.businessId, topics: details.topics ?? [], phrases: texts.flatMap(riskyPhrases) });
+        setSaving(false);
+        return;
+      }
       if (details?.error === 'subscription_required' && details.businessId) {
         const query = new URLSearchParams({ businessId: details.businessId });
         if (details.draftId) query.set('draftId', details.draftId);
@@ -782,8 +856,8 @@ function ShowroomCreate({
   const clearDraft = () => {
     pushUndo();
     localStorage.removeItem(draftKey);
-    setFormData(getDefaultFormData(templateName, categoryParam, sampleParam));
-    setActiveSections(getDefaultSections(templateName, categoryParam, sampleParam));
+    setFormData(getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current));
+    setActiveSections(getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current));
     toast.success("Draft cleared. Tap Undo to bring it back.");
   };
 
@@ -798,9 +872,9 @@ function ShowroomCreate({
   const loadLiveVersion = () => {
     if (!editSnapshot) return;
     pushUndo();
-    const defaults = getDefaultFormData(templateName, categoryParam, sampleParam);
+    const defaults = getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current);
     setFormData({ ...defaults, ...editSnapshot.fields });
-    setActiveSections(editSnapshot.sections.length ? editSnapshot.sections : getDefaultSections(templateName, categoryParam, sampleParam));
+    setActiveSections(editSnapshot.sections.length ? editSnapshot.sections : getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current));
   };
   const discardUnpublished = () => {
     loadLiveVersion();
@@ -825,6 +899,14 @@ function ShowroomCreate({
   // The preview renders every section; giving it a deferred copy keeps typing
   // instant on slower phones (React renders the field first, the preview after).
   const previewData = useDeferredValue(formData);
+  // The type's own template instructions, marked "Example text" in the form (lib/sampleText.ts).
+  // The form marks exactly what Publish refuses (all templates' example text), also when editing a saved
+  // site that has no template in its address. Built once, just after the first paint.
+  const [sampleTextMarks, setSampleTextMarks] = useState<ReadonlySet<string> | undefined>(undefined);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSampleTextMarks(allSampleText()), 0);
+    return () => window.clearTimeout(t);
+  }, []);
   const siteName = String(formData.title ?? "").trim() || templateName || "Your website";
   const saved = version === savedVersion;
   // One status for the owner: the account copy wins over the device copy.
@@ -887,7 +969,7 @@ function ShowroomCreate({
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
-        <BuilderForm activeSections={activeSections} formData={formData} onChange={updateField} />
+        <BuilderForm activeSections={activeSections} formData={formData} onChange={updateField} sampleText={sampleTextMarks} />
       </div>
     </div>
   );
@@ -1060,6 +1142,16 @@ function ShowroomCreate({
         </div>
       )}
 
+      {ackPrompt && (
+        <PublishChecklistDialog
+          open
+          businessId={ackPrompt.businessId}
+          topics={ackPrompt.topics}
+          phrases={ackPrompt.phrases}
+          onOpenChange={(open) => { if (!open) setAckPrompt(null); }}
+          onConfirmed={() => { const id = ackPrompt.businessId; setAckPrompt(null); toast.success('Thank you. Publishing your website…'); void handlePublish(id); }}
+        />
+      )}
       <PublishBusinessDialog
         open={businessDialog !== null}
         mode={businessDialog ?? 'create'}

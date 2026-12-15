@@ -8,8 +8,11 @@
  *   import logger from './lib/logger';
  *   logger.info({ userId }, 'User logged in');
  *   logger.error({ err }, 'Payment failed');
+ *
+ * Inside a request every line also carries `requestId` (lib/requestContext.ts).
  */
 import pino, { Logger } from 'pino';
+import { currentRequestId } from './requestContext';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -43,11 +46,20 @@ const logger: Logger = pino({
       '*.refresh_token',
       '*.otp',
       '*.otpCode',
+      '*.date_of_birth',
+      '*.signup_token',
       '*.secret',
     ],
     censor: '[REDACTED]',
   },
   base: { service: 'nodbusiness-backend', env: process.env.NODE_ENV },
+  // Every line written while a request is handled carries its id, so route
+  // and library logs join up with the access log (audit NB-054). A requestId
+  // passed explicitly in the log object wins.
+  mixin() {
+    const requestId = currentRequestId();
+    return requestId ? { requestId } : {};
+  },
 });
 
 export default logger;

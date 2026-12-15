@@ -2,7 +2,9 @@
 
 # Task Creation Flow — Audit
 
-## Current Architecture
+> Last reviewed: 2026-12-05
+
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 - Route: modal or page for task creation
 - Backend: `POST /api/tasks`
 - Required fields: `task_type`, `title`, `offered_payment`, `currency`
@@ -12,7 +14,7 @@
 
 Reducing friction is critical for task creation. A single long form is intimidating. A 4-step wizard feels manageable.
 
-```
+```text
 Step 1: What do you need?
   → Task type chips (Delivery, Grocery, Moving, Cleaning, Handyman, Tutoring, Other)
   → Title input: "Describe the task in one sentence"

@@ -2,6 +2,7 @@
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { reportClientError } from './GlobalErrorReporter';
+import { captureError } from '@/lib/sentry';
 
 interface Props {
   children: React.ReactNode;
@@ -44,14 +45,11 @@ export default class ErrorBoundary extends React.Component<Props, State> {
       },
     });
 
-    // Also report to Sentry when configured
+    // Also report to Sentry (a no-op without a DSN)
     try {
-      const Sentry = (globalThis as any).__SENTRY__;
-      if (Sentry?.captureException) {
-        Sentry.captureException(error, { extra: { componentStack: info.componentStack } });
-      }
+      captureError(error, { componentStack: info.componentStack });
     } catch {
-      // Sentry not configured — fail silently
+      // Error tracking must never break the fallback UI
     }
   }
 

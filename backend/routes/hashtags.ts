@@ -52,7 +52,7 @@ router.get('/trending', async (req: Request, res: Response) => {
         `SELECT h.name, COUNT(DISTINCT p.id)::int AS post_count
          FROM hashtags h JOIN post_hashtags ph ON ph.hashtag_id=h.id
          JOIN posts p ON p.id=ph.post_id JOIN users u ON u.id=p.author_id
-         WHERE u.is_seed=FALSE AND u.is_demo=FALSE
+         WHERE u.is_seed=FALSE AND u.is_demo=FALSE AND p.removed_at IS NULL
          GROUP BY h.id,h.name ORDER BY post_count DESC LIMIT 30`,
       );
       res.json(rows);
@@ -72,7 +72,7 @@ router.get('/:name', optionalAuth, async (req: Request, res: Response) => {
     if (!hashtag.length) { res.status(404).json({ error: 'Hashtag not found' }); return; }
     const realFilter = req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : '';
     const { rows: posts } = await pool.query(
-      `SELECT p.* FROM posts p JOIN post_hashtags ph ON ph.post_id=p.id JOIN hashtags h ON h.id=ph.hashtag_id JOIN users u ON u.id=p.author_id WHERE h.name=$1 ${realFilter} ORDER BY p.created_at DESC LIMIT 50`,
+      `SELECT p.* FROM posts p JOIN post_hashtags ph ON ph.post_id=p.id JOIN hashtags h ON h.id=ph.hashtag_id JOIN users u ON u.id=p.author_id WHERE h.name=$1 AND p.removed_at IS NULL ${realFilter} ORDER BY p.created_at DESC LIMIT 50`,
       [tag],
     );
     let realTag = hashtag[0];
@@ -80,7 +80,7 @@ router.get('/:name', optionalAuth, async (req: Request, res: Response) => {
       const { rows: countRows } = await pool.query(
         `SELECT COUNT(DISTINCT p.id)::int AS post_count FROM posts p
          JOIN post_hashtags ph ON ph.post_id=p.id JOIN hashtags h ON h.id=ph.hashtag_id
-         JOIN users u ON u.id=p.author_id WHERE h.name=$1 AND u.is_seed=FALSE AND u.is_demo=FALSE`,
+         JOIN users u ON u.id=p.author_id WHERE h.name=$1 AND p.removed_at IS NULL AND u.is_seed=FALSE AND u.is_demo=FALSE`,
         [tag],
       );
       realTag = { ...hashtag[0], post_count: countRows[0]?.post_count ?? 0 };
@@ -93,7 +93,7 @@ router.get('/:name/posts', optionalAuth, async (req: Request, res: Response) => 
   try {
     const tag = req.params.name.toLowerCase().replace(/^#/, '');
     const { rows } = await pool.query(
-      `SELECT p.* FROM posts p JOIN post_hashtags ph ON ph.post_id=p.id JOIN hashtags h ON h.id=ph.hashtag_id JOIN users u ON u.id=p.author_id WHERE h.name=$1 ${req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : ''} AND ${req.user ? announcementLiveSql('p') : guestPostSql('p')} ORDER BY p.created_at DESC LIMIT 50`,
+      `SELECT p.* FROM posts p JOIN post_hashtags ph ON ph.post_id=p.id JOIN hashtags h ON h.id=ph.hashtag_id JOIN users u ON u.id=p.author_id WHERE h.name=$1 AND p.removed_at IS NULL ${req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : ''} AND ${req.user ? announcementLiveSql('p') : guestPostSql('p')} ORDER BY p.created_at DESC LIMIT 50`,
       [tag],
     );
     res.json(rows);

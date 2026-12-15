@@ -1,0 +1,28 @@
+{
+  "phase": "P2-functional",
+  "kind": "positive",
+  "status": "POSITIVE",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-010",
+  "title": "Food sites built from sections work on phones and load without errors",
+  "severity": "Info",
+  "standards": [
+    "WCAG 2.2 SC 1.4.10 reflow"
+  ],
+  "location": [
+    "frontend-next/views/ShowroomView.tsx"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run"
+  ],
+  "expected": "No sideways scroll; no page errors.",
+  "actual": "5 of 5 sites: no sideways scroll at 375 px, 0 page errors; menus group dishes with prices and photos.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "None.",
+  "fix": "None.",
+  "effort": "S",
+  "regression_test": "note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs"
+}

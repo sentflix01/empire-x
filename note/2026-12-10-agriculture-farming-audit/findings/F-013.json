@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "Proclamations 674/2010, 728/2011, 1288/2023; Proclamation 759/2012 (misleading advertising)",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-013",
+  "severity": "Medium",
+  "title": "No agriculture topic; organic, yield and pest claims pass without a warning",
+  "location": [
+    "frontend-next/lib/contentRules.ts",
+    "backend/lib/contentRules.ts"
+  ],
+  "expected": "Before publishing, owners are told about pesticide, seed and vet-drug registration, organic claims, animal health and export rules; claims such as '100% organic', 'doubles your yield', 'kills all pests, safe for everyone' and 'makes chickens lay every day' get a warning.",
+  "actual": "Topics are 'responsibility' and 'payments' or 'bookings' only on 10 of 10 sites. 3 of 7 risky phrases are warned ('Guaranteed', 'Cures', 'best', by the general claims rule); '100% organic', 'Doubles your yield', 'Kills all pests, safe for everyone' and 'makes chickens lay every day' pass.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Owners publish unverifiable organic and yield claims and sell regulated inputs without guidance.",
+  "fix": "An 'Agriculture, animals and farm inputs' topic and guide page (draft, awaiting legal review) and warnings for organic, yield, pest and animal-health promises.",
+  "effort": "S"
+}

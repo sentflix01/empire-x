@@ -1,6 +1,10 @@
+> **RETIRED (2026-10-16):** Do not build this version. Nodbusiness no longer holds customer funds: wallet top-ups, debits, refunds and platform order checkout return 410, commission is 0%, and buyers pay sellers directly. Only `GET /api/wallet/me` and withdrawals of legacy balances remain. Holding customer funds would need a payment-institution licence. See `docs/decisions/platform-model-decisions.md` and `project-brain/DECISIONS.md` (2026-10-16). Kept as historical planning material only.
+
 # Wallet Dashboard — Audit
 
-## Current Architecture
+> Last reviewed: 2026-12-05
+
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Route: `/wallet`
 - Backend: `GET /api/wallet/me` → `{ balance, currency, transactions[] }`
@@ -10,7 +14,7 @@
 
 ## Dashboard Layout (Global Standard)
 
-```
+```text
 ┌─────────────────────────────┐
 │   💰 Your Balance           │  ← Card with gradient bg
 │   ETB 12,500.00             │  ← Large balance display

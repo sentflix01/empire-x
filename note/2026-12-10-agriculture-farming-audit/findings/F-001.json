@@ -1,0 +1,32 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-001",
+  "severity": "Medium",
+  "title": "Every Agriculture template starts from one generic shop sample with 'Starter Offer' and 'Contact Us'",
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts",
+    "frontend-next/lib/starterContent.ts"
+  ],
+  "expected": "A coffee farm, poultry farm, farm vet or input shop starts from its own work: products with a unit (per kg, quintal, tray, litre, head), a season or next batch, a sample or bulk request, a licence or certificate line, no invented numbers.",
+  "actual": "Coffee Farm, Poultry Farm, Veterinary Services and Agri Supplies, Starter and Premium (8 of 8): 'Starter Offer / Best Value / Premium Package'; hero button 'Contact Us'; no price with a unit (0 of 8); no season or availability (0 of 8); no licence or certificate (0 of 8). Premium adds an invented '500+' (4 of 4).",
+  "evidence": [
+    "evidence/run/template-coffee-farm-1440.png",
+    "evidence/run/template-poultry-farm-1440.png"
+  ],
+  "impact": "Owners must replace every block; a 'Premium Package' with 'Buy Now' for a vet or a coffee lot misleads visitors.",
+  "fix": "Starter content for all 30 types in four subcategory packs plus type packs (coffee and export crops, vegetables and fruit, poultry, dairy, live animals, vets, inputs, feed, machinery, labs and services); ETB only; no invented numbers.",
+  "effort": "M"
+}

@@ -1,0 +1,33 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "defect",
+  "id": "F-002",
+  "title": "Enrolling in a dated course or class is a shop 'Request to order' that loses the date and asks for a delivery address",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional correctness",
+    "WCAG 2.2 SC 3.3.2",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/showroom/SectionRenderer.tsx (event_schedule)",
+    "frontend-next/components/checkout/PurchaseModal.tsx"
+  ],
+  "expected": "'Enrol' opens a form naming the course and its start date and asks for the student's name (and a parent's for children); a priced course keeps its price; a free open day is just a sign-up.",
+  "actual": "On 4 of 4 sites with a schedule, 'Book' opens 'Request to order' ('The seller confirms the price before you pay'), without the course date, with 'Delivery address (optional)' and no student or parent field. The request is stored as a service request at 0.00 although the course lists 9,000 ETB; the free open day also becomes a request the owner has to price.",
+  "evidence": [
+    "evidence/run/lang-enrol-1440.png",
+    "evidence/run/kg-enrol-1440.png"
+  ],
+  "impact": "Every enrolment needs a phone call to find out which intake and who the learner is; parents see shopping wording.",
+  "fix": "An enrolment form for schedule rows: course and date shown, learner name, parent or guardian for children, listed price kept (or free sign-up), stored as an enrolment in Orders.",
+  "effort": "M"
+}

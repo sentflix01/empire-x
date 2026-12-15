@@ -28,9 +28,9 @@ export function authorVisibleSql(viewer: string | null, authorCol: string): stri
   return `(${authorCol}=${viewer} OR ${setting}='public' OR (${setting}='followers' AND EXISTS (SELECT 1 FROM follows vf WHERE vf.follower_id=${viewer} AND vf.followed_id=${authorCol})))`;
 }
 
-/** SQL for a feed or post list: visibility, blocks, the viewer's mutes and hidden posts. */
+/** SQL for a feed or post list: not removed by moderators, visibility, blocks, the viewer's mutes and hidden posts. */
 export function feedFilterSql(viewer: string | null, alias = 'p'): string {
-  const parts = [authorVisibleSql(viewer, `${alias}.author_id`)];
+  const parts = [`${alias}.removed_at IS NULL`, authorVisibleSql(viewer, `${alias}.author_id`)];
   if (viewer) {
     parts.push(notBlockedSql(viewer, `${alias}.author_id`));
     parts.push(`NOT EXISTS (SELECT 1 FROM user_mutes um WHERE um.muter_id=${viewer} AND um.muted_id=${alias}.author_id)`);

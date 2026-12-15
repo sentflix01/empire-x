@@ -2,6 +2,8 @@
 
 # v1.5 — Tasks & Gigs
 
+> Last reviewed: 2026-12-05
+
 > **Theme:** Service Economy
 > **Goal:** Posting a task and finding someone to complete it is as fast and intuitive as ordering food delivery. The task board is the go-to place for everyday errands and professional gigs in Addis Ababa.
 
@@ -11,12 +13,12 @@
 
 | Section | File |
 |---------|------|
-| Task board | [audit.md](./task-board/audit.md) · [tasks.md](./task-board/tasks.md) |
+| Task board | audit.md (not written) · tasks.md (not written) |
 | Task creation flow | [audit.md](./task-creation/audit.md) · [tasks.md](./task-creation/tasks.md) |
 | Bidding system | [audit.md](./bidding/audit.md) · [tasks.md](./bidding/tasks.md) |
-| Task map view | [audit.md](./map-view/audit.md) · [tasks.md](./map-view/tasks.md) |
-| Task completion & payment | [audit.md](./completion-payment/audit.md) · [tasks.md](./completion-payment/tasks.md) |
-| Task categories & types | [audit.md](./categories/audit.md) · [tasks.md](./categories/tasks.md) |
+| Task map view | audit.md (not written) · tasks.md (not written) |
+| Task completion & payment | audit.md (not written) · tasks.md (not written) |
+| Task categories & types | audit.md (not written) · tasks.md (not written) |
 
 ---
 

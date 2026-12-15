@@ -2,13 +2,23 @@
  * lib/alerts.ts — Threshold evaluator making docs/operations/MONITORING.md real.
  *
  * Pure evaluate(inputs) is unit-tested; assembleInputs(pool) gathers live
- * values (error rate, payment success, backup freshness, redis reachability)
- * for the DevOps health summary. Alert firing itself is surfaced through the
- * console + Telegram when CRITICAL conditions appear (dispatch lives in the
- * devops route so it stays request-scoped and throttled there).
+ * values (error rate, payment success, backup freshness, redis reachability).
+ * dispatchAlerts() pages every admin (Telegram, email fallback) about SEV1
+ * alerts at most once per key per ALERT_REPEAT_MINUTES, and about a stale
+ * (> 50 h) or missing backup at most once a day (DECISIONS 2026-12-09,
+ * decision 10). notifyAllAdmins() is also used for urgent child-safety
+ * reports (lib/moderation.ts). runAlertChecks() does all three
+ * and runs every 15 minutes from the scheduled-jobs workflow (job
+ * `alert-checks`, audit NB-055), so alerts no longer depend on an admin
+ * opening the DevOps page; the DevOps health summary uses the same dispatch.
  */
 import { getRedis } from './redis';
 import type { Redis as RedisClient } from 'ioredis';
+import logger from './logger';
+import { recordEvent } from './telemetry';
+
+/** The same alert is sent again only after this long while it stays active. */
+export const ALERT_REPEAT_MINUTES = 60;
 
 export interface AlertInput {
   errorsLastHour: number;
@@ -65,4 +75,146 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
     lastBackupAt: lastBackup,
     redisConfigured: redisOk,
   };
+}
+
+/** How a message reaches one admin. Injected in tests. */
+export interface AdminChannels {
+  /** Sends to a Telegram chat; true when Telegram accepted it. */
+  telegram: (chatId: string, text: string) => Promise<boolean>;
+  /** Sends an email; throws when it cannot. */
+  email: (to: string, subject: string, html: string) => Promise<void>;
+}
+
+const TELEGRAM_TIMEOUT_MS = 8000;
+
+async function telegramSend(chatId: string, text: string): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return false;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function emailSend(to: string, subject: string, html: string): Promise<void> {
+  const { sendCustomEmail } = await import('../utils/mailer');
+  await sendCustomEmail(to, subject, html);
+}
+
+export const defaultChannels: AdminChannels = { telegram: telegramSend, email: emailSend };
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+export interface AdminNotice { subject: string; text: string }
+export interface AdminDelivery { admins: number; telegram: number; email: number; failed: number }
+
+/**
+ * Sends a notice to every active admin: on Telegram when the admin linked a
+ * chat and kept notifications on, otherwise (or when Telegram fails) by
+ * email. The text is plain; never put reported content or names in it.
+ * Never throws.
+ */
+export async function notifyAllAdmins(pool: import('pg').Pool, notice: AdminNotice, channels: AdminChannels = defaultChannels): Promise<AdminDelivery> {
+  const out: AdminDelivery = { admins: 0, telegram: 0, email: 0, failed: 0 };
+  let admins: Array<{ id: string; email: string | null; telegram_chat_id: string | null; telegram_notifications: boolean | null }>;
+  try {
+    ({ rows: admins } = await pool.query(
+      `SELECT id, email, telegram_chat_id, telegram_notifications FROM users
+        WHERE role = 'admin' AND COALESCE(is_banned, FALSE) = FALSE AND deleted_at IS NULL
+        ORDER BY created_at`,
+    ));
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'alert: could not load admins');
+    return out;
+  }
+  out.admins = admins.length;
+  if (!admins.some((a) => a.telegram_chat_id && a.telegram_notifications)) {
+    logger.warn('alert: no admin has Telegram linked; sending by email');
+  }
+  const html = `<p>${escapeHtml(notice.text).replace(/\n/g, '<br>')}</p>`;
+  for (const admin of admins) {
+    if (admin.telegram_chat_id && admin.telegram_notifications) {
+      if (await channels.telegram(admin.telegram_chat_id, escapeHtml(notice.text)).catch(() => false)) { out.telegram += 1; continue; }
+    }
+    if (!admin.email || admin.email.endsWith('@deleted.invalid')) { out.failed += 1; continue; }
+    try {
+      await channels.email(admin.email, notice.subject, html);
+      out.email += 1;
+    } catch (err) {
+      out.failed += 1;
+      logger.warn({ err: (err as Error).message, adminId: admin.id }, 'alert: email fallback failed');
+    }
+  }
+  return out;
+}
+
+/**
+ * Takes the one-off claim row `alert_dispatch:<key>` unless it was taken
+ * within `minutes`. A single conditional upsert, so concurrent callers never
+ * both win. True when this caller should send.
+ */
+export async function claimAlert(pool: import('pg').Pool, key: string, minutes: number, value: Record<string, unknown>): Promise<boolean> {
+  const claim = await pool.query(
+    `INSERT INTO app_settings (key, value) VALUES ($1, $2::jsonb)
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+       WHERE app_settings.updated_at < NOW() - make_interval(mins => $3)
+     RETURNING key`,
+    [`alert_dispatch:${key}`, JSON.stringify(value), minutes],
+  );
+  return claim.rows.length > 0;
+}
+
+/** Stale or missing backups page at most once a day (DECISIONS 2026-12-09, decision 10). */
+export const DAILY_REPEAT_MINUTES = 24 * 60;
+const DAILY_PAGED_SEV2 = new Set(['backup_stale', 'backup_missing']);
+
+/** How often an alert may page admins, or null when it stays on the dashboard. */
+export function pageRepeatMinutes(a: Alert): number | null {
+  if (a.severity === 'SEV1') return ALERT_REPEAT_MINUTES;
+  if (a.severity === 'SEV2' && DAILY_PAGED_SEV2.has(a.key)) return DAILY_REPEAT_MINUTES;
+  return null;
+}
+
+/**
+ * Pages every admin (Telegram, email fallback) about SEV1 alerts, at most
+ * once per key per ALERT_REPEAT_MINUTES, and about a backup older than 50 h
+ * or missing (SEV2), at most once a day. Other alerts stay on the DevOps
+ * dashboard. The claim is one app_settings row per key
+ * (`alert_dispatch:<key>`), so concurrent callers (the 15-minute job and an
+ * admin on the DevOps page) never both send. Returns the alerts that were sent.
+ */
+export async function dispatchAlerts(pool: import('pg').Pool, alerts: Alert[], channels: AdminChannels = defaultChannels): Promise<Alert[]> {
+  const sent: Alert[] = [];
+  for (const a of alerts) {
+    const minutes = pageRepeatMinutes(a);
+    if (minutes === null) continue;
+    if (!(await claimAlert(pool, a.key, minutes, { severity: a.severity, message: a.message, at: new Date().toISOString() }))) continue;
+    sent.push(a);
+    logger.error({ alert: a.key, severity: a.severity }, `ALERT ${a.severity}: ${a.message}`);
+    // Telemetry must never stop the page from going out.
+    try { recordEvent('alert_dispatched', { key: a.key, severity: a.severity, message: a.message }, { level: 'critical' }); }
+    catch { /* best-effort */ }
+    const delivery = await notifyAllAdmins(pool, {
+      subject: `${a.severity} alert - Nodbusiness`,
+      text: `${a.severity} ALERT - Nodbusiness\n${a.message}\n\nConsole: /admin/devops (System Health)`,
+    }, channels);
+    if (!delivery.telegram && !delivery.email) logger.warn({ alert: a.key, ...delivery }, 'alert: no admin could be reached');
+  }
+  return sent;
+}
+
+/** Evaluate thresholds and dispatch; the `alert-checks` scheduled job. */
+export async function runAlertChecks(pool: import('pg').Pool, channels?: AdminChannels): Promise<{ alerts: Array<Pick<Alert, 'key' | 'severity'>>; dispatched: string[] }> {
+  const alerts = evaluate(await assembleInputs(pool));
+  const sent = await dispatchAlerts(pool, alerts, channels);
+  return { alerts: alerts.map(({ key, severity }) => ({ key, severity })), dispatched: sent.map((a) => a.key) };
 }

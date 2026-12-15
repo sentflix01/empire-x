@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "defect",
+  "id": "F-007",
+  "title": "Search data says LocalBusiness for every site",
+  "severity": "Low",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/sharePreview.ts"
+  ],
+  "expected": "LegalService, AccountingService, FinancialService, InsuranceAgency, Notary, EmploymentAgency or ProfessionalService.",
+  "actual": "LocalBusiness on 6 of 6 sites.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Search engines cannot tell a law firm from a shop.",
+  "fix": "schema.org types for all 30.",
+  "effort": "S"
+}
