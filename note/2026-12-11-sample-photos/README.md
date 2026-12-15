@@ -208,6 +208,14 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   the other Commons photos were not re-checked in this round; they were viewed when first chosen.
 - Totals after batch 14: 233 items with a sample photo (199 Unsplash, 34 Commons and Flickr); 2,091 Unsplash
   photos in the library, 8 of them unused.
+- Batch 15 (15 Dec 2026, 8 searches): Printing & Branding "Roll-up banner" and Printing & Design "Banner and
+  roll-up" now show a blank upright banner stand (a clean 3D render, no text) instead of a large-format printer.
+  New wordings for the other weak fits found nothing usable: unlabelled soap bottles (a water flask, not a
+  product bottle), ice factories (smokestacks and logos), a sign-free taekwondo class (all kickboxing with
+  branded gear or clear faces, or children's faces), car-care bottles (all branded) and convenience-store
+  counters (shop signs).
+- Totals after batch 15: 233 items with a sample photo (199 Unsplash, 34 Commons and Flickr); 2,092 Unsplash
+  photos in the library, 9 of them unused.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -318,8 +326,8 @@ photo. The four weakest fits (Gas Station "Shop", Speech Therapy "Parent guidanc
 "Wedding shoot kit" and Sports Academy "Taekwondo") were replaced in batch 11. Still the first to replace with
 the owner's own photos: Sports Academy "Taekwondo" (a generic kick, not a class in a dojang), Gas Station
 "Shop" (a general shop, not one at a fuel station), Car Care Products "Car shampoo 1 L" (foam close-up), Ice
-Supply "Block ice" (rendered cube) and the two "Roll-up banner" items (a printer, not a stand); the owner's own
-photos would fit best.
+Supply "Block ice" (rendered cube) and the two roll-up banner items (now a rendered blank stand); the owner's
+own photos would fit best.
 
 Fourth Openverse round (15 Dec 2026): searches in Openverse's other collections (Nappy, Rawpixel, StockSnap,
 WordPress photo directory) returned nothing usable for the last items. Nappy and Rawpixel had no matches; the

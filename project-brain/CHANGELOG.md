@@ -35,6 +35,7 @@
   photos; 198 Unsplash and 35 Commons/Flickr item photos.
 - Unsplash batch 14: Barber Supply "Clipper blades" now shows clipper blade teeth instead of an old hand
   clipper; 199 Unsplash and 34 Commons/Flickr item photos.
+- Unsplash batch 15: the two roll-up banner items show a blank banner stand instead of a large-format printer.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
