@@ -56,6 +56,7 @@ A = {
   "Gift Shop": {"Custom gift hamper": "id:N5fp98wt6h8", "Gift box": "id:ckUYLQFe4Ek", "Personalised mug": "id:xf38DdLyBvI"},
   "Goat & Sheep": {"Delivery to your home": "id:22zfQm4GMQI"},
   "Graphic Design": {"Brand book": "id:9bC6YPVk0Ts"},
+  "Hair Extensions": {"Extension removal": "id:VWX_A9ogq4M"},
   "Hair Salon": {"Gift set": "id:f94JPVrDbnY"},
   "Hardware Store": {"Fitting or installation": "id:nvY2UmZI_Vg", "Cement 50 kg": "id:NcxMCxDuzPY"},
   "Henna Art": {"Henna powder": "id:NF-BEvY2Wuc"},

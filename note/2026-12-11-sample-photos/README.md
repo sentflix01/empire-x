@@ -141,6 +141,13 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Post-it logo), braiding and extension photos (faces, or braiding rather than removal).
 - Totals after batch 7: 228 items with a sample photo (191 Unsplash, 37 Commons and Flickr), 2,075 different
   Unsplash photos in the library.
+- Batch 8 (15 Dec 2026, the last 4 searches of the hour): 1 item photo: hands taking a clip-in hair piece out at
+  the hairline, only the forehead visible (Hair Extensions "Extension removal"; the photographer's own description
+  is "Clip on hair"). Rejected after viewing: every camera bag and kit (RED, Canon, Nikon, Yongnuo and Herschel
+  names), a counselling scene with a wine glass and a classroom with a face at the edge (Speech Therapy), and
+  fuel-station shops (shop and brand signs).
+- Totals after batch 8: 229 items with a sample photo (192 Unsplash, 37 Commons and Flickr), 2,076 different
+  Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -246,9 +253,8 @@ Second Openverse round (15 Dec 2026, Flickr only, new search words): 4 more item
 Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron logos), the Commons cement truck
 (brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
 or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
-Unsplash batches 4 to 7 (see "Item photos added") then filled 22 more. Still without a photo (5): Camera Rental
-"Wedding shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session"; Hair
-Extensions "Extension removal".
+Unsplash batches 4 to 8 (see "Item photos added") then filled 23 more. Still without a photo (4): Camera Rental
+"Wedding shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session".
 
 Third Openverse round (15 Dec 2026, Flickr only): 9 searches ran before the daily limit stopped it again. Nothing
 passed: a camp cot inside a tent (a number plate readable through the window), a barbershop (signs and faces in
@@ -268,10 +274,11 @@ Every free source that could fill the last items, and what happened from this en
 | Smithsonian Open Access (`DEMO_KEY`) | CC0 | Demo key rate-limited (429); museum objects, unlikely to fit. |
 | Library of Congress | mostly public domain | Reachable, keyless; historic photos only. |
 | Pexels | Pexels licence | API key issuance paused. |
+| PxHere | labelled CC0 | Reachable, but results are poorly matched and many are reposts of other photographers' work, so the CC0 label cannot be trusted. Not used. |
 | Pixabay | Pixabay licence | Needs an owner account and key; no permanent hotlinking, so copies must live in our storage (DECISIONS 2026-12-15). |
 | StockSnap, ISO Republic, Kaboompics, Rawpixel | CC0 or free licences | Blocked from this environment (403 or a Cloudflare challenge); no public API. Not tried further: no browser spoofing. |
 | Google Images | mixed, mostly copyrighted | Rejected (DECISIONS 2026-12-14). |
-| Photos taken by the owner or a local photographer in Ethiopia | owner's own | Best fit for the last 7 (Ethiopian context, no brands); needs the owner. |
+| Photos taken by the owner or a local photographer in Ethiopia | owner's own | Best fit for the last 4 (Ethiopian context, no brands); needs the owner. |
 | AI-generated images | depends on the tool | Not used: needs an owner decision (labelling as illustrations, tool terms, no real brands or people). |
 
 The "Add a ..." placeholder items stay without a photo on purpose. Next option: Pixabay, which needs an owner
