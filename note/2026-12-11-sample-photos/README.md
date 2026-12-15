@@ -134,6 +134,13 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   number plate, a hair-colour session (not extension removal) and a salon flat-lay (business cards).
 - Totals after batch 6: 226 items with a sample photo (189 Unsplash, 37 Commons and Flickr), 2,073 different
   Unsplash photos in the library.
+- Batch 7 (15 Dec 2026, 18 searches with new wording): 2 item photos: a bed inside a safari tent with the desert
+  outside, a guest small and far away in the doorway (Desert Camp "Camp bed"), and a plain clear spray bottle
+  with no label (Vet Pharmacy "Wound spray"). Rejected after viewing: every camera body and kit (brand names),
+  convenience stores and kiosks (signs and product brands), a speech-therapy session (clear faces and a
+  Post-it logo), braiding and extension photos (faces, or braiding rather than removal).
+- Totals after batch 7: 228 items with a sample photo (191 Unsplash, 37 Commons and Flickr), 2,075 different
+  Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -239,9 +246,9 @@ Second Openverse round (15 Dec 2026, Flickr only, new search words): 4 more item
 Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron logos), the Commons cement truck
 (brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
 or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
-Unsplash batches 4 to 6 (see "Item photos added") then filled 20 more. Still without a photo (7): Camera Rental
-"Wedding shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session"; Vet Pharmacy
-"Wound spray"; Desert Camp "Camp bed"; Hair Extensions "Extension removal".
+Unsplash batches 4 to 7 (see "Item photos added") then filled 22 more. Still without a photo (5): Camera Rental
+"Wedding shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session"; Hair
+Extensions "Extension removal".
 
 Third Openverse round (15 Dec 2026, Flickr only): 9 searches ran before the daily limit stopped it again. Nothing
 passed: a camp cot inside a tent (a number plate readable through the window), a barbershop (signs and faces in

@@ -19,6 +19,8 @@
 - Unsplash batch 6: 6 more items (office water dispenser, barber cape, septic emptying, minibus, travel medical
   cover, Taekwondo class); 226 items with a sample photo, 7 still without one. Europeana and other free sources
   were checked; the list is in `note/2026-12-11-sample-photos/README.md`, "Photo sources checked".
+- Unsplash batch 7: 2 more items (desert camp bed, wound spray); 228 items with a sample photo, 5 still without
+  one.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
