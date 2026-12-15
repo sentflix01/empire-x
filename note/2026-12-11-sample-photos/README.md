@@ -167,6 +167,18 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
 - Totals after batch 10: 233 items with a sample photo (196 Unsplash, 37 Commons and Flickr), 2,080 different
   Unsplash photos in the library. Every named item now has a sample photo; the "Add a ..." placeholder items stay
   without one on purpose.
+- Batch 11 (15 Dec 2026, 13 searches): replaced the four weakest fits after viewing each at full size.
+  Gas Station "Shop": a sharp small-shop aisle with packed shelves (labels too small to read) replaces the blurred
+  placeholder. Speech Therapy "Parent guidance session": two people at a desk, hands only, one filling in a form,
+  replaces the photo of a client holding a tissue. Camera Rental "Wedding shoot kit": a photographer, seen from
+  behind, shooting a bride and groom (out of focus, no readable brand) replaces the outdoor kit. Sports Academy
+  "Taekwondo": a silhouette of a high side kick at dusk (no uniform, no face) replaces the karate-style class.
+  Rejected after viewing: Leica, Canon and Godox marks on wedding cameras and flashes, 76 and HP fuel-station
+  signs, a sharp flying kick and an outdoor pair kick (recognisable faces), belts and gis with brand patches
+  (BJJ), and brand-labelled snack shelves. The replaced photos stay in the photo map (keep everything) but are
+  no longer used by any template.
+- Totals after batch 11: still 233 items with a sample photo (196 Unsplash, 37 Commons and Flickr); 2,084
+  Unsplash photos in the library, 4 of them now unused.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -273,9 +285,11 @@ Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron
 (brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
 or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
 Unsplash batches 4 to 10 (see "Item photos added") then filled the last 27. No named item is left without a
-photo. Weakest fits, first to replace with the owner's own photos: Gas Station "Shop" (blurred placeholder),
-Speech Therapy "Parent guidance session" (the client holds a tissue), Camera Rental "Wedding shoot kit" (an
-outdoor kit, not a wedding) and Sports Academy "Taekwondo" (karate-style uniforms).
+photo. The four weakest fits (Gas Station "Shop", Speech Therapy "Parent guidance session", Camera Rental
+"Wedding shoot kit" and Sports Academy "Taekwondo") were replaced in batch 11. Still the first to replace with
+the owner's own photos: Sports Academy "Taekwondo" (a generic kick, not a class in a dojang) and Gas Station
+"Shop" (a general shop, not one at a fuel station); the owner's own photos of a local taekwondo class and a
+local fuel-station shop would fit best.
 
 Fourth Openverse round (15 Dec 2026): searches in Openverse's other collections (Nappy, Rawpixel, StockSnap,
 WordPress photo directory) returned nothing usable for the last items. Nappy and Rawpixel had no matches; the

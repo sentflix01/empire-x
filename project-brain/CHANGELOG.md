@@ -27,6 +27,8 @@
   a sample photo, 1 still without one (Gas Station "Shop").
 - Unsplash batch 10: a blurred placeholder for Gas Station "Shop"; 233 items with a sample photo and none of the
   named items left without one. The weakest fits are listed in the photo README for the owner to replace.
+- Unsplash batch 11: replaced the four weakest item photos (Gas Station "Shop", Speech Therapy "Parent guidance
+  session", Camera Rental "Wedding shoot kit", Sports Academy "Taekwondo") with sharper, better-fitting photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
