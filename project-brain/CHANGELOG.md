@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-15 — Sample photos from Flickr through Openverse
+
+- Sample photos can also come from Flickr, found through Openverse, under the same licence and credit rules as
+  Wikimedia Commons ("author (licence) on Flickr"). The rules are Proposed (DECISIONS 2026-12-15). Pexels (no new
+  API keys) and Pixabay (owner account, no hotlinking) are not used yet.
+
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
 - Each template card has a credit line for the sample photos it shows ("Photos: A and B on Unsplash."), and the

@@ -140,6 +140,23 @@ what each site claims, its API is paid after 100 searches a day, and scraping br
 - Totals after the first Commons batch: 190 items with a photo (169 Unsplash, 21 Commons); 2,057 Unsplash and 21
   Commons photos.
 
+## Openverse and Flickr photos (15 Dec 2026)
+
+For the items still without a photo, the owner asked to try Pexels and Pixabay. Pexels has paused new API keys;
+Pixabay needs an owner account and key and forbids hotlinking (photos would have to be copied into our storage).
+The owner chose Openverse first (DECISIONS 2026-12-15, Proposed): it searches openly licensed photos on Commons,
+Flickr and other sites without a key.
+
+- Same licences (public domain, CC0, CC BY, CC BY-SA), viewing rules and "an Unsplash photo always wins" rule as
+  the Commons photos.
+- Commons results go through the Commons records; Flickr results are stored as `fl-<photo id>` records (server,
+  id, secret, owner, width, author, licence, licence address, page) in `commons_photos.json`, chosen in
+  `scripts/picks_commons.py`, and written by `scripts/commons_add.py` into `FLICKR_PHOTOS`.
+- Flickr photos are hotlinked from `live.staticflickr.com` at a size Flickr serves (400, 640, 800 or 1024 px) and
+  credited "author (licence) on Flickr", linked to the photo page.
+- Photos were viewed through Openverse's thumbnail service. Flickr blocks direct downloads from this cloud
+  environment, and Wikimedia rate-limited it, so a photo that could not be viewed at a good size was not chosen.
+
 ## Found in the local-stack check
 
 Starter samples without an About section still got an About sample photo, and Studio uses the About (or first

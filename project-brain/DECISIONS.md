@@ -1382,6 +1382,40 @@ items in the open list until confirmed.
   `scripts/picks_commons.py` and `scripts/commons_add.py`; tests `test/showroom/samplePhotoCredits.test.tsx`,
   `templateFeedTiles.test.tsx`, `sectionsLive.test.tsx`, `test/business/samplePhotoLibrary.test.ts`.
 
+### 2026-12-15 — Flickr sample photos found through Openverse; Pexels and Pixabay not used yet
+
+- **Status:** Openverse as a search tool: Accepted (owner, 15 Dec 2026, chose "Openverse first"). Using Flickr
+  photos under the same licence and credit rules as Commons: **Proposed (owner to confirm)**; a lawyer should review
+  it with the Commons rules before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** About 43 template items still have no sample photo after the Unsplash and Commons batches. The owner
+  asked to try Pexels and Pixabay. Pexels has paused issuing new API keys. Pixabay needs an account and an API key
+  (an owner action), and its API terms forbid permanent hotlinking, so its photos would have to be copied into the
+  repository or our own storage. Openverse (run by WordPress.org) searches openly licensed images on Wikimedia
+  Commons, Flickr and others with no key (anonymous limits: 100 a minute, 1,000 a day for searches; 20,000 a day
+  for thumbnails).
+- **Decision (Proposed):**
+  - Search with Openverse, keep only public domain, CC0, CC BY and CC BY-SA results, view each photo before
+    choosing it (thumbnails through Openverse's thumbnail service), and apply the same rules as for Commons (no
+    logos, readable text, watermarks or recognisable person as the subject; an Unsplash photo always wins).
+  - Wikimedia results go through the Commons path. Flickr results are stored as `FLICKR_PHOTOS` in
+    `frontend-next/lib/sampleCommonsPhotos.ts`, hotlinked from `live.staticflickr.com` at a size Flickr serves
+    (w 400, z 640, c 800, b 1024) with the `nb-sample=1` marker, and credited "author (licence) on Flickr", the
+    author linked to the Flickr photo page (Flickr's terms ask for a link back when a photo is shown).
+- **Options rejected:** Pexels (no new API keys at present); Pixabay for now (owner account and key, and
+  self-hosting copies: about 5–6 MB for 40 photos; it stays the next option); taking photos from sites without an
+  open licence.
+- **How to reverse:** empty `FLICKR_PHOTOS` and remove the `fl-…` picks from `scripts/picks_commons.py`, then run
+  `commons_add.py`; the items go back to having no photo.
+- **Sources:** Openverse API documentation (rate limits, licence filters); Flickr Community Guidelines (link back
+  to Flickr when showing a photo); Creative Commons, "Recommended practices for attribution"; Pexels API page
+  ("New API key issuance is currently paused"); Pixabay API documentation (no permanent hotlinking, 24-hour cache).
+- **Consequences:** `lib/sampleCommonsPhotos.ts` (`FlickrPhoto`, `flickrPhotoUrl`, `smallFlickrPhoto`,
+  `flickrIdOf`), `lib/samplePhotoCredit.ts` (source "Flickr"), `components/showroom/SamplePhotoCreditLine.tsx`,
+  `lib/templateFeedPreview.ts`, `lib/samplePhotoLibrary.ts` and `scripts/lib.tail.ts`; `scripts/commons_add.py`
+  writes Flickr records; tests `test/showroom/samplePhotoCredits.test.tsx` and
+  `test/business/samplePhotoLibrary.test.ts`.
+
 ### 2026-12-14 — Template cards look like the business feed card; feed cover uses the top photo first
 
 - **Status:** Template cards and grid size: Accepted (owner, 14 Dec 2026: "yes build it, including the feed cover

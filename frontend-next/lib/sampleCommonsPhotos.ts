@@ -10,6 +10,10 @@
  * address carries the nb-sample=1 marker, so a site cannot be published while
  * one is still in place.
  *
+ * Flickr photos found through Openverse (owner, 15 Dec 2026) follow the same
+ * licence and credit rules: FLICKR_PHOTOS, hotlinked from live.staticflickr.com
+ * at a size Flickr serves, credited with author, licence and Flickr page.
+ *
  * Edited by note/2026-12-11-sample-photos/scripts/commons_add.py from
  * ../commons_photos.json; gen.py and add_items.py do not touch this file.
  */
@@ -53,6 +57,25 @@ export const COMMONS_PHOTOS: Record<string, CommonsPhoto> = {
 };
 
 /** Business type -> item name -> Commons photo id. Fills only items the Unsplash library has no photo for. */
+/** A Flickr photo (address parts from live.staticflickr.com/<server>/<id>_<secret>_<size>.jpg). */
+export interface FlickrPhoto {
+  server: string;
+  id: string;
+  secret: string;
+  /** The owner's Flickr id or name, for the photo page flickr.com/photos/<owner>/<id>. */
+  owner: string;
+  /** The largest width served for the "b" size (at most 1024). */
+  width: number;
+  author: string;
+  license: string;
+  licenseUrl: string;
+}
+
+/** Flickr photo id ("fl-<photo id>") -> the photo. */
+export const FLICKR_PHOTOS: Record<string, FlickrPhoto> = {
+};
+
+/** Template type -> item name -> photo id ("wm-…" Commons or "fl-…" Flickr). */
 export const COMMONS_ITEMS: Record<string, Record<string, string>> = {
   "Barber Supply": { "Clipper blades": "wm-44357844" },
   "Butcher Shop": { "Minced beef (1 kg)": "wm-162636651" },
@@ -98,5 +121,32 @@ export function smallCommonsPhoto(url: string, width: number): string {
 /** The Commons file path ("4/4d/Krar.jpg") in a photo's address, original or thumbnail. */
 export function commonsPathOf(url: string): string | null {
   const m = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?([0-9a-f]\/[0-9a-f]{2}\/[^/?#]+)/.exec(url);
+  return m ? m[1] : null;
+}
+
+/** The sizes Flickr serves for every photo: suffix -> longest edge in px. */
+export const FLICKR_SIZES = [['w', 400], ['z', 640], ['c', 800], ['b', 1024]] as const;
+
+const flickrSize = (width: number) => (FLICKR_SIZES.find(([, w]) => w >= width) ?? FLICKR_SIZES[FLICKR_SIZES.length - 1])[0];
+
+/** The hotlinked address of a Flickr photo at about `width`, marked as a sample photo. */
+export function flickrPhotoUrl(photo: FlickrPhoto, width: number): string {
+  return `https://live.staticflickr.com/${photo.server}/${photo.id}_${photo.secret}_${flickrSize(width)}.jpg?nb-sample=1`;
+}
+
+const FLICKR_URL = /^(https:\/\/live\.staticflickr\.com\/\d+\/(\d+)_[0-9a-f]+_)([wzcb])(\.jpg\?.*)$/;
+
+/** A Flickr sample photo's address at a smaller size (never larger); any other address unchanged. */
+export function smallFlickrPhoto(url: string, width: number): string {
+  const m = FLICKR_URL.exec(url);
+  if (!m) return url;
+  const order = FLICKR_SIZES.map(([s]) => s as string);
+  const s = flickrSize(width);
+  return order.indexOf(s) < order.indexOf(m[3]) ? `${m[1]}${s}${m[4]}` : url;
+}
+
+/** The Flickr photo id in a photo's address. */
+export function flickrIdOf(url: string): string | null {
+  const m = /^https:\/\/live\.staticflickr\.com\/\d+\/(\d+)_[0-9a-f]+_[a-z]\.jpg/.exec(url);
   return m ? m[1] : null;
 }

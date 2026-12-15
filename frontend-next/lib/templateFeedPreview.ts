@@ -15,7 +15,7 @@ import { serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 import { showroomToFeedBusiness } from '@/lib/feedBusiness';
 import { showroomCoverImage } from '@/lib/showroomCover';
 import type { ShowroomTemplateSample } from '@/lib/showroomTemplateSamples';
-import { smallCommonsPhoto } from '@/lib/sampleCommonsPhotos';
+import { smallCommonsPhoto, smallFlickrPhoto } from '@/lib/sampleCommonsPhotos';
 
 type Row = Record<string, any>;
 
@@ -28,6 +28,7 @@ const SAMPLE_PHOTO = /^https:\/\/images\.unsplash\.com\/.*[?&]nb-sample=1/;
 /** A sample photo's address at a smaller width (never larger); any other address unchanged. */
 export function smallSamplePhoto(url: string, width: number): string {
   if (url.startsWith('https://upload.wikimedia.org/') && /[?&]nb-sample=1/.test(url)) return smallCommonsPhoto(url, width);
+  if (url.startsWith('https://live.staticflickr.com/') && /[?&]nb-sample=1/.test(url)) return smallFlickrPhoto(url, width);
   if (!SAMPLE_PHOTO.test(url)) return url;
   return url.replace(/([?&])w=(\d+)/, (whole, sep: string, w: string) => (Number(w) > width ? `${sep}w=${width}` : whole));
 }

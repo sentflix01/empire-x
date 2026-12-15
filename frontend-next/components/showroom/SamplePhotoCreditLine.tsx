@@ -4,7 +4,7 @@
  * Wikimedia Commons." for the sample photos a view shows (owner, 14 Dec 2026).
  * Used under each template card and at the foot of Studio's website preview,
  * so every place that shows a sample photo credits it (Unsplash API
- * guidelines; Commons licences ask for author, licence and source).
+ * guidelines; CC licences on Commons and Flickr ask for author, licence and source).
  * Renders nothing when no shown photo has a known credit.
  */
 import React from 'react';
@@ -27,7 +27,7 @@ function names(list: SamplePhotoCredit[]) {
 export default function SamplePhotoCreditLine({ urls, className = '' }: { urls: Iterable<unknown>; className?: string }) {
   const credits = samplePhotoCredits(urls);
   if (!credits.length) return null;
-  const groups = (['Unsplash', 'Wikimedia Commons'] as const)
+  const groups = (['Unsplash', 'Wikimedia Commons', 'Flickr'] as const)
     .map((source) => ({ source, list: credits.filter((c) => c.source === source) }))
     .filter((g) => g.list.length);
   const plainText = `${credits.length > 1 ? 'Photos' : 'Photo'}: ${groups.map((g) =>
