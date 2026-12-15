@@ -159,6 +159,14 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Auto Parts).
 - Totals after batch 9: 232 items with a sample photo (195 Unsplash, 37 Commons and Flickr), 2,079 different
   Unsplash photos in the library.
+- Batch 10 (15 Dec 2026, 16 searches for the last item): 1 item photo: an out-of-focus shop interior with drink
+  fridges and an aisle, no readable text (Gas Station "Shop"). A placeholder only: it is blurred and has a red
+  light leak, so it is the first photo to replace with the owner's own photo of a local fuel-station shop.
+  Rejected after viewing: every sharp shop, kiosk and fuel-station shop (Arashi, Shell, Pringles, Extra, Sweets
+  and other signs or labels) and Addis Ababa street and market scenes (recognisable people, not a shop).
+- Totals after batch 10: 233 items with a sample photo (196 Unsplash, 37 Commons and Flickr), 2,080 different
+  Unsplash photos in the library. Every named item now has a sample photo; the "Add a ..." placeholder items stay
+  without one on purpose.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -264,8 +272,10 @@ Second Openverse round (15 Dec 2026, Flickr only, new search words): 4 more item
 Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron logos), the Commons cement truck
 (brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
 or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
-Unsplash batches 4 to 9 (see "Item photos added") then filled 26 more. Still without a photo (1): Gas Station
-"Shop" (every photo found shows brand signs or product labels).
+Unsplash batches 4 to 10 (see "Item photos added") then filled the last 27. No named item is left without a
+photo. Weakest fits, first to replace with the owner's own photos: Gas Station "Shop" (blurred placeholder),
+Speech Therapy "Parent guidance session" (the client holds a tissue), Camera Rental "Wedding shoot kit" (an
+outdoor kit, not a wedding) and Sports Academy "Taekwondo" (karate-style uniforms).
 
 Fourth Openverse round (15 Dec 2026): searches in Openverse's other collections (Nappy, Rawpixel, StockSnap,
 WordPress photo directory) returned nothing usable for the last items. Nappy and Rawpixel had no matches; the
@@ -296,7 +306,7 @@ Every free source that could fill the last items, and what happened from this en
 | Pixabay | Pixabay licence | Needs an owner account and key; no permanent hotlinking, so copies must live in our storage (DECISIONS 2026-12-15). |
 | StockSnap, ISO Republic, Kaboompics, Rawpixel | CC0 or free licences | Blocked from this environment (403 or a Cloudflare challenge); no public API. Not tried further: no browser spoofing. |
 | Google Images | mixed, mostly copyrighted | Rejected (DECISIONS 2026-12-14). |
-| Photos taken by the owner or a local photographer in Ethiopia | owner's own | Best fit for the last item (Ethiopian context, no brands); needs the owner. |
+| Photos taken by the owner or a local photographer in Ethiopia | owner's own | Best way to replace the weakest fits listed above (Ethiopian context, no brands); needs the owner. |
 | AI-generated images | depends on the tool | Not used: needs an owner decision (labelling as illustrations, tool terms, no real brands or people). |
 
 The "Add a ..." placeholder items stay without a photo on purpose. Next option: Pixabay, which needs an owner
