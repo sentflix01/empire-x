@@ -246,6 +246,13 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Assistance, and Camera Rental and Photography Class sharing a hero.
 - Totals after batch 18: 2,096 Unsplash photos in the library (the three replaced heroes stay in it; Meal Prep
   Service and Online Learning still use theirs, Flooring Install's old hero is now unused).
+- Batch 19 (15 Dec 2026, 6 searches): two more heroes through `H`. Dairy Processing: cheese vats and moulds in
+  a dairy, the workers seen from behind (Caroline Roose). Feed Mill: sacks of feed pellets (Rafael Peier). Viewed
+  at full size: no logos, readable text or recognisable faces. Rejected: women farmers in a field (clear faces as
+  the subject), a biohazard bin (a readable brand), a cup-making machine (not dairy), and only single cameras for
+  a photography class. Still weak: Agri Training (beehives), Medical Waste (a hospital corridor), License
+  Assistance (a road through a windscreen), and Camera Rental and Photography Class sharing a hero.
+- Totals after batch 19: 2,098 Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

@@ -41,6 +41,7 @@
 - Unsplash batch 17: Ice Supply "Block ice" shows a real block of ice instead of a rendered cube.
 - Unsplash batch 18: new hero photos for Flooring Install (a plank and saw on a subfloor), Virtual Assistant and
   Weight Loss (both had the same hero as another type); hero overrides now live in `picks_added.py` (`H`).
+- Unsplash batch 19: new hero photos for Dairy Processing (cheese vats in a dairy) and Feed Mill (sacks of feed pellets).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
