@@ -1688,6 +1688,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1722477936580-84aa10762b0b": { name: "Edwin Petrus", username: "ep_petrus" },
   "photo-1722479055521-28b93250865a": { name: "Joan W", username: "joan9307" },
   "photo-1722483173894-74b0de110e54": { name: "khampha phimmachak", username: "incept_u" },
+  "photo-1722628219258-9ef3848a4506": { name: "Samuel Yongbo Kwon", username: "samuelyongbo" },
   "photo-1722680001761-75450b9f085e": { name: "Stefancu Iulian", username: "juliano007" },
   "photo-1722953529218-7ade56b81293": { name: "Naoki Suzuki", username: "naopp" },
   "photo-1723623121806-7a31e9a7b28e": { name: "Genet Schneider", username: "genet_schneider" },

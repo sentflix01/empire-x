@@ -52,7 +52,7 @@ A = {
   "Food Truck": {"Soft drink": "id:ujenujDrMjc", "Veggie wrap": "id:7O9lUwmU5mA"},
   "Fruit Orchard": {"Mangoes": "id:Dyc95dKuGp4"},
   "Funeral Services": {"Mourning tent and chairs": "id:RKYvBvSlevE"},
-  "Gas Station": {"Tyre air and repair": "id:iqTlJhC2pys"},
+  "Gas Station": {"Tyre air and repair": "id:iqTlJhC2pys", "Shop": "id:AsNTxne0u6Q"},
   "Gift Shop": {"Custom gift hamper": "id:N5fp98wt6h8", "Gift box": "id:ckUYLQFe4Ek", "Personalised mug": "id:xf38DdLyBvI"},
   "Goat & Sheep": {"Delivery to your home": "id:22zfQm4GMQI"},
   "Graphic Design": {"Brand book": "id:9bC6YPVk0Ts"},
