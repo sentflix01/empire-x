@@ -1,19 +1,21 @@
-import { COMMONS_ITEMS, COMMONS_PHOTOS, commonsPhotoUrl } from './sampleCommonsPhotos';
+import { COMMONS_ITEMS, COMMONS_PHOTOS, FLICKR_PHOTOS, commonsPhotoUrl, flickrPhotoUrl } from './sampleCommonsPhotos';
 
 const WIDTH = { hero: 1600, about: 1200, gallery: 1200, item: 800 } as const;
 
-/** The hotlinked address of a library photo at a width, marked as a sample photo (Unsplash, or Commons: lib/sampleCommonsPhotos.ts). */
+/** The hotlinked address of a library photo at a width, marked as a sample photo (Unsplash, or Commons and Flickr: lib/sampleCommonsPhotos.ts). */
 export function samplePhotoUrl(id: string, width: number): string {
   const commons = COMMONS_PHOTOS[id];
   if (commons) return commonsPhotoUrl(commons, width);
+  const flickr = FLICKR_PHOTOS[id];
+  if (flickr) return flickrPhotoUrl(flickr, width);
   const entry = PHOTOS[id];
   if (!entry) return '';
   const [path, ixid] = entry.split('|');
   return `https://images.unsplash.com/${path}?ixid=${IXID_PREFIX}${ixid}&ixlib=rb-4.1.0&auto=format&fit=crop&w=${width}&q=80&nb-sample=1`;
 }
 
-/** Every library photo id (for tests): Unsplash, then Commons. */
-export const SAMPLE_PHOTO_IDS: readonly string[] = [...Object.keys(PHOTOS), ...Object.keys(COMMONS_PHOTOS)];
+/** Every library photo id (for tests): Unsplash, then Commons, then Flickr. */
+export const SAMPLE_PHOTO_IDS: readonly string[] = [...Object.keys(PHOTOS), ...Object.keys(COMMONS_PHOTOS), ...Object.keys(FLICKR_PHOTOS)];
 
 /** Repeaters whose entries can carry a photo, and the key of that photo. */
 const ITEM_LISTS: Array<[list: string, photoKey: string]> = [

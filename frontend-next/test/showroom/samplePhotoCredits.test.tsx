@@ -1,7 +1,8 @@
 /**
  * Every place that shows a sample photo credits it (owner, 14 Dec 2026): the
  * credit line under each template card and at the foot of Studio's preview,
- * for Unsplash photos and Wikimedia Commons photos (author, licence, source).
+ * for Unsplash photos and Wikimedia Commons and Flickr photos (author, licence,
+ * source).
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
@@ -19,12 +20,15 @@ vi.mock('@/lib/sampleCommonsPhotos', async (orig) => ({
     'wm-1': { path: '4/4d/Krar.jpg', width: 3000, author: 'Abebe K.', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
     'wm-2': { path: '1/1a/Teff.jpg', width: 800, author: 'Public Domain Author', license: 'Public domain', licenseUrl: '' },
   },
+  FLICKR_PHOTOS: {
+    'fl-4937': { server: '65535', id: '4937', secret: 'f1ca17', owner: '1860@N02', width: 1024, author: 'Sam Doe', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' },
+  },
 }));
 
 import SamplePhotoCreditLine from '@/components/showroom/SamplePhotoCreditLine';
 import { samplePhotoCredit, samplePhotoCredits } from '@/lib/samplePhotoCredit';
 import { samplePhotosIn } from '@/lib/samplePhotos';
-import { commonsPhotoUrl, smallCommonsPhoto, commonsPathOf } from '@/lib/sampleCommonsPhotos';
+import { commonsPhotoUrl, smallCommonsPhoto, commonsPathOf, flickrPhotoUrl, flickrIdOf } from '@/lib/sampleCommonsPhotos';
 import { smallSamplePhoto } from '@/lib/templateFeedPreview';
 
 const U1 = 'https://images.unsplash.com/photo-1?ixid=a&w=800&nb-sample=1';
@@ -33,6 +37,29 @@ const U2 = 'https://images.unsplash.com/photo-2?ixid=b&w=800&nb-sample=1';
 const KRAR = { path: '4/4d/Krar.jpg', width: 3000, author: 'Abebe K.', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
 const W1 = commonsPhotoUrl(KRAR, 800);
 const W2 = 'https://upload.wikimedia.org/wikipedia/commons/1/1a/Teff.jpg?nb-sample=1';
+const SYNTH = { server: '65535', id: '4937', secret: 'f1ca17', owner: '1860@N02', width: 1024, author: 'Sam Doe', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' };
+const F1 = flickrPhotoUrl(SYNTH, 800);
+
+describe('Flickr photo addresses', () => {
+  it('use the sizes Flickr serves, keep the sample marker, and load smaller on the cards', () => {
+    expect(F1).toBe('https://live.staticflickr.com/65535/4937_f1ca17_c.jpg?nb-sample=1');
+    expect(flickrPhotoUrl(SYNTH, 1600)).toContain('_b.jpg');
+    expect(flickrIdOf(F1)).toBe('4937');
+    expect(smallSamplePhoto(F1, 320)).toBe('https://live.staticflickr.com/65535/4937_f1ca17_w.jpg?nb-sample=1');
+    expect(smallSamplePhoto(F1, 1200)).toBe(F1);
+  });
+  it('are credited with author, licence and Flickr page', () => {
+    expect(samplePhotoCredit(F1)).toEqual({
+      name: 'Sam Doe', profileUrl: 'https://www.flickr.com/photos/1860%40N02/4937', source: 'Flickr',
+      sourceUrl: 'https://www.flickr.com/', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    });
+    expect(samplePhotoCredit(F1.replace('?nb-sample=1', ''))).toBeNull();
+  });
+  it('are listed after Unsplash and Commons in the credit line', () => {
+    render(<SamplePhotoCreditLine urls={[F1, U1, W2]} />);
+    expect(screen.getByTestId('sample-photo-credits').textContent).toBe('Photos: Ann Lee on Unsplash; Public Domain Author (Public domain) on Wikimedia Commons; Sam Doe (CC BY 2.0) on Flickr.');
+  });
+});
 
 describe('Commons photo addresses', () => {
   it('uses the thumbnail widths Wikimedia serves, keeps the sample marker, and never asks beyond the original', () => {

@@ -12,7 +12,7 @@ import { SAMPLE_PHOTO_LIBRARY, SAMPLE_PHOTO_IDS, samplePhotoUrl, withSamplePhoto
 import { SAMPLE_PHOTO_CREDITS } from '@/lib/samplePhotoCredits';
 import { findSamplePhotos, isSamplePhoto, samplePhotoId } from '@/lib/samplePhotos';
 import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
-import { COMMONS_ITEMS, COMMONS_PHOTOS } from '@/lib/sampleCommonsPhotos';
+import { COMMONS_ITEMS, COMMONS_PHOTOS, FLICKR_PHOTOS } from '@/lib/sampleCommonsPhotos';
 import { serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 
 /** Categories whose 30 types all have their photos (grows as categories are done). */
@@ -28,15 +28,15 @@ function strings(node: unknown, out: string[] = []): string[] {
 }
 
 describe('sample photo library', () => {
-  it('every photo address in every sample is a marked, credited Unsplash or Commons photo', () => {
+  it('every photo address in every sample is a marked, credited Unsplash, Commons or Flickr photo', () => {
     const bad: string[] = [];
     for (const { category, type } of TYPES) {
       for (const sample of getShowroomTemplateSamples(type, category)) {
         for (const s of strings(sample.formData)) {
-          if (!/unsplash|wikimedia|nb-sample/i.test(s)) continue;
+          if (!/unsplash|wikimedia|staticflickr|nb-sample/i.test(s)) continue;
           const where = `${type} / ${sample.id}: ${s.slice(0, 80)}`;
-          const commons = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(s);
-          if (!commons && !/^https:\/\/images\.unsplash\.com\/(flagged\/)?photo-/.test(s)) bad.push(`${where}: not an Unsplash or Commons photo`);
+          const commons = /^https:\/\/(upload\.wikimedia\.org\/wikipedia\/commons|live\.staticflickr\.com)\//.test(s);
+          if (!commons && !/^https:\/\/images\.unsplash\.com\/(flagged\/)?photo-/.test(s)) bad.push(`${where}: not an Unsplash, Commons or Flickr photo`);
           if (!isSamplePhoto(s) || !s.includes('nb-sample=1')) bad.push(`${where}: no nb-sample=1 marker`);
           if (!commons && !/[?&]ixid=/.test(s)) bad.push(`${where}: no ixid`);
           if (!samplePhotoCredit(s)) bad.push(`${where}: no credit`);
@@ -46,28 +46,33 @@ describe('sample photo library', () => {
     expect(bad).toEqual([]);
   });
 
-  it('Commons photos have an allowed licence, an author and a used entry, and fill only items without an Unsplash photo', () => {
+  it('Commons and Flickr photos have an allowed licence, an author and a used entry, and fill only items without an Unsplash photo', () => {
     const allowed = /^(Public domain|CC0( 1\.0)?|CC BY(-SA)? (1\.0|2\.0|2\.5|3\.0|4\.0))$/;
     const used = new Set(Object.values(COMMONS_ITEMS).flatMap((items) => Object.values(items)));
-    for (const [id, p] of Object.entries(COMMONS_PHOTOS)) {
+    const open = [
+      ...Object.entries(COMMONS_PHOTOS).map(([id, p]) => [id, p, 'Wikimedia Commons'] as const),
+      ...Object.entries(FLICKR_PHOTOS).map(([id, p]) => [id, p, 'Flickr'] as const),
+    ];
+    for (const [id, p, source] of open) {
       expect(p.license, id).toMatch(allowed);
       expect(p.license, id).not.toMatch(/NC|ND/);
       expect(p.author.trim(), id).not.toBe('');
       if (!/^(Public domain|CC0)/.test(p.license)) expect(p.licenseUrl, id).toMatch(/^https:\/\/creativecommons\.org\//);
       expect(used.has(id), `${id} is not used`).toBe(true);
-      expect(samplePhotoCredit(samplePhotoUrl(id, 800))).toMatchObject({ source: 'Wikimedia Commons', name: p.author, license: p.license });
+      expect(samplePhotoCredit(samplePhotoUrl(id, 800))).toMatchObject({ source, name: p.author, license: p.license });
     }
+    for (const [id, p] of Object.entries(FLICKR_PHOTOS)) expect(id).toBe(`fl-${p.id}`);
     for (const [type, items] of Object.entries(COMMONS_ITEMS)) {
       const own = new Set(Object.keys(SAMPLE_PHOTO_LIBRARY[type]?.items ?? {}).map((k) => k.toLowerCase()));
       for (const [item, id] of Object.entries(items)) {
-        expect(COMMONS_PHOTOS[id], `${type} / ${item}`).toBeTruthy();
+        expect(COMMONS_PHOTOS[id] ?? FLICKR_PHOTOS[id], `${type} / ${item}`).toBeTruthy();
         expect(own.has(item.toLowerCase()), `${type} / ${item} already has an Unsplash photo`).toBe(false);
       }
     }
   });
 
   it('every library photo has a credit, and every credit is used', () => {
-    const used = new Set(SAMPLE_PHOTO_IDS.filter((id) => !COMMONS_PHOTOS[id]).map((id) => samplePhotoId(samplePhotoUrl(id, 800))));
+    const used = new Set(SAMPLE_PHOTO_IDS.filter((id) => !COMMONS_PHOTOS[id] && !FLICKR_PHOTOS[id]).map((id) => samplePhotoId(samplePhotoUrl(id, 800))));
     expect([...used].filter((p) => !p || !SAMPLE_PHOTO_CREDITS[p])).toEqual([]);
     expect(Object.keys(SAMPLE_PHOTO_CREDITS).filter((p) => !used.has(p))).toEqual([]);
     for (const c of Object.values(SAMPLE_PHOTO_CREDITS)) { expect(c.name.trim()).not.toBe(''); expect(c.username).toMatch(/^[A-Za-z0-9_-]+$/); }

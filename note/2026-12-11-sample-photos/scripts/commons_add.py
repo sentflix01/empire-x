@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Write the Wikimedia Commons sample photos into frontend-next/lib/sampleCommonsPhotos.ts.
+"""Write the Wikimedia Commons and Flickr sample photos into frontend-next/lib/sampleCommonsPhotos.ts.
 
 Inputs (both in Git):
-- picks_commons.py: C[type][item] = 'wm-<page id>' (the photo chosen, after viewing it);
-- ../commons_photos.json: each photo's record from the Commons API (file path, width,
-  author, licence, licence address, file page), saved when it was chosen.
+- picks_commons.py: C[type][item] = 'wm-<page id>' (Commons) or 'fl-<photo id>' (Flickr, found
+  through Openverse), the photo chosen after viewing it;
+- ../commons_photos.json: each photo's record (Commons: file path, width, author, licence,
+  licence address, file page; Flickr: server, id, secret, owner, width, author, licence,
+  licence address, photo page), saved when it was chosen.
 
 Checks (the run stops and changes nothing if one fails):
 - the licence is public domain, CC0, CC BY or CC BY-SA (never NC or ND; DECISIONS
@@ -24,6 +26,7 @@ OUT = f'{REPO}/frontend-next/lib/sampleCommonsPhotos.ts'
 LICENCE = re.compile(r'^(Public domain|CC0( 1\.0)?|CC BY(-SA)? (1\.0|2\.0|2\.5|3\.0|4\.0))$')
 NO_URL_NEEDED = re.compile(r'^(Public domain|CC0( 1\.0)?)$')
 PATH = re.compile(r'^[0-9a-f]/[0-9a-f]{2}/[^/?#\s]+\.(jpe?g|png)$', re.I)
+FLICKR = re.compile(r'^fl-(\d+)$')
 
 ns = {}
 exec(open(f'{HERE}/picks_commons.py').read(), ns)
@@ -42,7 +45,7 @@ for line in lm.group(1).split('\n'):
     t, body = re.match(r'  ("(?:[^"\\]|\\.)*"): (\{.*\}),$', line).groups()
     lib[json.loads(t)] = json.loads(re.sub(r'(?<=[{,] )(hero|about|gallery|items):', r'"\1":', body))
 
-errors, photos, items = [], {}, {}
+errors, photos, flickr, items = [], {}, {}, {}
 for t, picks in C.items():
     if t not in lib:
         errors.append(f'unknown type {t!r}')
@@ -66,9 +69,15 @@ for t, picks in C.items():
             errors.append(f'{pid}: no author')
         if not NO_URL_NEEDED.match(r['license']) and not r['licenseUrl'].startswith('https://creativecommons.org/'):
             errors.append(f'{pid}: no licence address')
-        if not PATH.match(r['path']):
-            errors.append(f'{pid}: unexpected file path {r["path"]!r}')
-        photos[pid] = r
+        fm = FLICKR.match(pid)
+        if fm:
+            if r.get('id') != fm[1] or not re.fullmatch(r'\d+', str(r.get('server'))) or not re.fullmatch(r'[0-9a-f]+', str(r.get('secret'))) or not str(r.get('owner', '')).strip():
+                errors.append(f'{pid}: incomplete Flickr record')
+            flickr[pid] = r
+        elif not PATH.match(r.get('path', '')):
+            errors.append(f'{pid}: unexpected file path {r.get("path")!r}')
+        else:
+            photos[pid] = r
         items.setdefault(t, {})[item] = pid
 
 if errors:
@@ -78,11 +87,16 @@ P = '\n'.join(
     f'  {js(k)}: {{ path: {js(r["path"])}, width: {int(r["width"])}, author: {js(r["author"])}, '
     f'license: {js(r["license"])}, licenseUrl: {js(r["licenseUrl"])} }},'
     for k, r in sorted(photos.items()))
+F = '\n'.join(
+    f'  {js(k)}: {{ server: {js(str(r["server"]))}, id: {js(r["id"])}, secret: {js(r["secret"])}, owner: {js(r["owner"])}, '
+    f'width: {min(1024, int(r["width"]))}, author: {js(r["author"])}, license: {js(r["license"])}, licenseUrl: {js(r["licenseUrl"])} }},'
+    for k, r in sorted(flickr.items()))
 I = '\n'.join(
     f'  {js(t)}: {{ ' + ', '.join(f'{js(a)}: {js(b)}' for a, b in sorted(v.items())) + ' },'
     for t, v in sorted(items.items()))
 out = open(OUT).read()
 out = re.sub(r'(export const COMMONS_PHOTOS: Record<string, CommonsPhoto> = \{\n)(.*?)(\};\n)', lambda m: m.group(1) + (P + '\n' if P else '') + m.group(3), out, count=1, flags=re.S)
+out = re.sub(r'(export const FLICKR_PHOTOS: Record<string, FlickrPhoto> = \{\n)(.*?)(\};\n)', lambda m: m.group(1) + (F + '\n' if F else '') + m.group(3), out, count=1, flags=re.S)
 out = re.sub(r'(export const COMMONS_ITEMS: Record<string, Record<string, string>> = \{\n)(.*?)(\};\n)', lambda m: m.group(1) + (I + '\n' if I else '') + m.group(3), out, count=1, flags=re.S)
 open(OUT, 'w').write(out)
-print(f'{sum(len(v) for v in items.values())} items, {len(photos)} Commons photos')
+print(f'{sum(len(v) for v in items.values())} items, {len(photos)} Commons photos, {len(flickr)} Flickr photos')
