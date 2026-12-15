@@ -13,6 +13,8 @@ _ns={}; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'picks
 ADDED=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','added_photos.json')))
 for _t,_items in _ns['A'].items():
     P.setdefault(_t,{}).setdefault('items',{}).update(_items)
+for _t,_hero in _ns.get('H',{}).items():
+    P.setdefault(_t,{})['hero']=_hero  # hero overrides (picks_added.py H)
 def res(ref):
     if ref.startswith('id:'):
         r=ADDED[ref[3:]]
