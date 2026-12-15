@@ -11,6 +11,9 @@
   without one (`note/2026-12-11-sample-photos/README.md`, "Openverse batch results").
 - Second Openverse round: 4 more items (acne follow-up, industrial detergent 20 L, pet nail clipping, villa with
   garden); 206 items with a sample photo.
+- Unsplash batch 4 (new search words): 12 more items (cement, car wash kit and fitting, mole check, therapy
+  visit, medical-waste briefing, Ertib, brand book, outbound and after-hours calls, dewormer, full leg wax);
+  218 items with a sample photo, 15 still without one.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

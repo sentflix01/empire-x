@@ -102,6 +102,19 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   bed (no usable result), cement sacks (look like sandbags), a barber cape (skull print), an injera platter
   (film-edge text), jar labels on the white-honey photos, and two picks already used in their type.
 - Totals after batch 3: 169 items, 123 types, 2,057 different photos in the library.
+- Batch 4 (15 Dec 2026, 27 searches with new wording, while Openverse's daily limit was used up): 12 item
+  photos, all new: cement sacks in a store (the worker's face hidden by the sack), a soapy sponge on a car
+  mirror (wash kit), a mechanic's hands in an engine bay (fitting), a magnifier over a mole (mole check), a
+  child's hands with wooden blocks (occupational therapy visit), gloves being put on (medical-waste staff
+  briefing), a filled bread roll (Ertib), a fan of colour swatches (brand book), a headset, phone and laptop
+  (outbound calls), a desk lamp at night (after-hours answering), plain amber bottles (dewormer) and waxing
+  supplies (full leg wax). Rejected after viewing: every camera and camera bag (brand names on lenses and
+  bags), shop shelves and water bottles (brand labels), septic trucks and a karate belt (company names, logos),
+  a first-aid bag (readable product label), barbers and a steam facial (recognisable faces), a wax warmer
+  (brand script), a toddler puzzle (readable words), a "camp bed" that was a truck with a number plate, and the
+  headset first chosen for outbound calls (already the Call Center's About photo).
+- Totals after batch 4: 218 items with a sample photo (181 Unsplash, 37 Commons and Flickr), 2,067 different
+  Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -207,6 +220,11 @@ Second Openverse round (15 Dec 2026, Flickr only, new search words): 4 more item
 Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron logos), the Commons cement truck
 (brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
 or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
+Unsplash batch 4 (see "Item photos added") then filled 12 more. Still without a photo (15): Camera Rental "Wedding
+shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session"; Bottled Water "Office
+supply"; Water & Sanitation "Emergency septic emptying"; Sports Academy "Taekwondo"; Vet Pharmacy "Wound spray";
+Desert Camp "Camp bed"; Tourist Car Rental "Minibus with driver"; Travel Insurance "Medical cover"; Barber Supply
+"Barber cape"; Hair Extensions "Extension removal"; Waxing Salon "Underarm wax"; Beauty Equipment "Facial steamer".
 
 The "Add a ..." placeholder items stay without a photo on purpose. Next option: Pixabay, which needs an owner
 account and key and copies of the photos in our storage (DECISIONS 2026-12-15).
