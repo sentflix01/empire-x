@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { entities } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
+import { Trans, useTranslation } from 'react-i18next';
 
 interface OwnProduct { id: string; title: string; price?: number | string; currency?: string; status?: string }
 
@@ -32,6 +33,7 @@ interface Props {
  * cards become "Request to order".
  */
 export default function ProductPicker({ id, value, onChange }: Props) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [products, setProducts] = useState<OwnProduct[] | null>(null);
 
@@ -54,8 +56,8 @@ export default function ProductPicker({ id, value, onChange }: Props) {
         disabled={products === null}
         className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-border/60 bg-card text-foreground dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary"
       >
-        <option value="">Not linked: buyers send a request</option>
-        {missing && <option value={value}>Linked product (no longer available)</option>}
+        <option value="">{t('studio.picker.notLinked')}</option>
+        {missing && <option value={value}>{t('studio.picker.gone')}</option>}
         {(products ?? []).map((p) => (
           <option key={p.id} value={p.id}>
             {p.title}{p.price !== undefined && p.price !== null ? ` · ${Number(p.price).toLocaleString()} ${p.currency ?? 'ETB'}` : ''}{p.status && p.status !== 'active' ? ` (${p.status})` : ''}
@@ -64,10 +66,10 @@ export default function ProductPicker({ id, value, onChange }: Props) {
       </select>
       {products !== null && products.length === 0 && (
         <p className="text-[10px] text-muted-foreground">
-          No products yet. <Link href="/products/create" className="text-primary underline">Add a product</Link> to sell this card directly.
+          <Trans i18nKey="studio.picker.noProducts" components={{ a: <Link href="/products/create" className="text-primary underline" /> }} />
         </p>
       )}
-      {missing && <p className="text-[10px] text-destructive">The linked product was removed. Choose another or unlink it.</p>}
+      {missing && <p className="text-[10px] text-destructive">{t('studio.picker.removed')}</p>}
     </div>
   );
 }

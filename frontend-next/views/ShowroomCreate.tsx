@@ -4,7 +4,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from "@/lib/AuthContext";
 import { entities } from "@/lib/api/entities";
 import { apiFetch } from "@/lib/api/client";
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 
 import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PenLine, RotateCcw, RotateCw, Save, X } from "lucide-react";
 import { toast } from "sonner";
@@ -281,7 +282,7 @@ function ShowroomCreate({
     entities.Business.filter({ owner_id: user.id }, '-created_at', 100)
       .then((owned) => {
         if (cancelled) return;
-        const choices = owned.map((business: any) => ({ id: String(business.id), business_name: String(business.business_name || 'Business'), visibility: asVisibility(business.visibility) }));
+        const choices = owned.map((business: any) => ({ id: String(business.id), business_name: String(business.business_name || tx('studio.businessFallback', 'Business')), visibility: asVisibility(business.visibility) }));
         setBusinesses(choices);
         setBusinessesState('loaded');
         if (choices.length === 1) setSelectedBusinessId(choices[0].id);
@@ -289,8 +290,8 @@ function ShowroomCreate({
       .catch(() => {
         if (cancelled) return;
         setBusinessesState('failed');
-        toast.error('Could not load your Business profiles. Check your connection.', {
-          action: { label: 'Try again', onClick: () => setBusinessesReload((n) => n + 1) },
+        toast.error(tx('studio.loadBusinessesFailed', 'Could not load your Business profiles. Check your connection.'), {
+          action: { label: tx('orders.tryAgain', 'Try again'), onClick: () => setBusinessesReload((n) => n + 1) },
         });
       });
     return () => { cancelled = true; };
@@ -310,7 +311,7 @@ function ShowroomCreate({
     (async () => {
       try {
         const res = await apiFetch(`/api/showrooms/${editId}`, { credentials: "include" });
-        if (!res.ok) throw new Error('We could not load this site for editing.');
+        if (!res.ok) throw new Error(tx('studio.loadSiteFailed', 'We could not load this site for editing.'));
         const data = await res.json();
         if (cancelled) return;
         if (typeof data.business_id === 'string') setSelectedBusinessId(data.business_id);
@@ -330,7 +331,7 @@ function ShowroomCreate({
         setSpotlightSectionIds(spotlightSectionIdsFrom(data.spotlight_section_ids));
         setSpotlightCarouselCount(typeof data.spotlight_carousel_count === 'number' ? data.spotlight_carousel_count : 1);
       } catch (error) {
-        if (!cancelled) toast.error(error instanceof Error ? error.message : 'We could not load this site for editing.');
+        if (!cancelled) toast.error(error instanceof Error ? error.message : tx('studio.loadSiteFailed', 'We could not load this site for editing.'));
       }
     })();
     return () => { cancelled = true; };
@@ -396,7 +397,7 @@ function ShowroomCreate({
             const expiredId = localStorage.getItem(`${draftKey}:server_id`);
             localStorage.removeItem(`${draftKey}:server_id`);
             if (expiredId && !user?.is_demo) void apiFetch(`/api/showrooms/${expiredId}`, { method: 'DELETE', credentials: 'include' });
-            toast.info('This saved draft expired after three days. Start a new website when you are ready.');
+            toast.info(tx('studio.draftExpired', 'This saved draft expired after three days. Start a new website when you are ready.'));
           } else {
             if (!parsed.createdAt) localStorage.setItem(draftKey, JSON.stringify({ ...parsed, createdAt }));
             if (parsed.formData) setFormData({ ...defaultData, ...parsed.formData });
@@ -560,14 +561,14 @@ function ShowroomCreate({
         localStorage.setItem(serverDraftKey, id);
         setServerDraftId(id);
         setAccountSavedVersion(version);
-        toast.success('Draft saved. It will be kept for three days.');
+        toast.success(tx('studio.draftSaved', 'Draft saved. It will be kept for three days.'));
         return id;
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Could not save this draft to your account.');
+        toast.error(error instanceof Error ? error.message : tx('studio.draftSaveFailed', 'Could not save this draft to your account.'));
         return null;
       } finally { setSaving(false); }
     }
-    toast.success('Draft saved on this device. Add a website title to save it to your account.');
+    toast.success(tx('studio.draftSavedDevice', 'Draft saved on this device. Add a website title to save it to your account.'));
     return null;
   };
 
@@ -647,9 +648,9 @@ function ShowroomCreate({
     try {
       await entities.Business.update(selectedBusinessId, { visibility });
       setBusinesses(list => list.map(b => (b.id === selectedBusinessId ? { ...b, visibility } : b)));
-      toast.success(visibility === 'private' ? 'Only signed-in users can now view this business.' : 'Anyone can now view this business.');
+      toast.success(visibility === 'private' ? tx('studio.nowPrivate', 'Only signed-in users can now view this business.') : tx('studio.nowPublic', 'Anyone can now view this business.'));
     } catch {
-      toast.error('Could not change who can view this business.');
+      toast.error(tx('studio.visibilityFailed', 'Could not change who can view this business.'));
     } finally {
       setSavingVisibility(false);
     }
@@ -666,25 +667,25 @@ function ShowroomCreate({
       setBusinesses(list => [...list, { id: String(created.id), business_name: created.business_name ?? business.business_name, visibility: business.visibility }]);
       setSelectedBusinessId(String(created.id));
       setBusinessDialog(null);
-      toast.success('Business profile created.');
+      toast.success(tx('studio.businessCreated', 'Business profile created.'));
       await handlePublish(String(created.id));
     } catch (error) {
       const body = error as { error?: string; message?: string } | null;
-      toast.error(body?.message || body?.error || 'Could not create your Business profile. Try again.');
+      toast.error(body?.message || body?.error || tx('studio.businessCreateFailed', 'Could not create your Business profile. Try again.'));
       setSaving(false);
     }
   };
 
   const handlePublish = async (businessIdOverride?: string) => {
-    if (!user) { toast.error("Please log in"); return; }
-    if (editId && loadedDraftKey !== draftKey) { toast.error("Your site is still loading. Try again in a moment."); return; }
+    if (!user) { toast.error(tx('studio.pleaseLogIn', 'Please log in')); return; }
+    if (editId && loadedDraftKey !== draftKey) { toast.error(tx('studio.stillLoading', 'Your site is still loading. Try again in a moment.')); return; }
     const title = String(formData.title ?? "").trim();
-    if (!title) { toast.error("Add your business name in the Hero section"); return; }
+    if (!title) { toast.error(tx('studio.nameRequired', 'Add your business name in the Hero section')); return; }
     // A sample's made-up contact details must never go live (audit 2026-11-14).
     const publishedKeys = new Set(activeSections.flatMap((key) => getSectionType(key)?.fields.map((f) => f.key) ?? []));
     const placeholders = findSamplePlaceholders(Object.fromEntries(Object.entries(formData).filter(([k]) => publishedKeys.has(k))));
     if (placeholders.length) {
-      toast.error(`Replace the sample ${placeholders.join(', ')} with your own before publishing, or clear ${placeholders.length === 1 ? 'it' : 'them'}.`);
+      toast.error(tx(placeholders.length === 1 ? 'studio.replaceSample_one' : 'studio.replaceSample_other', placeholders.length === 1 ? 'Replace the sample {{fields}} with your own before publishing, or clear it.' : 'Replace the sample {{fields}} with your own before publishing, or clear them.', { fields: placeholders.join(', ') }));
       return;
     }
     // Same rules the form shows under each field (lib/builderFieldRules.ts).
@@ -701,7 +702,7 @@ function ShowroomCreate({
     // belongs to: load it again rather than guessing.
     if (!user.is_demo && !businessId && businessesState !== 'loaded') {
       if (businessesState === 'failed') setBusinessesReload((n) => n + 1);
-      toast.info('Loading your Business profiles… press Publish again in a moment.');
+      toast.info(tx('studio.businessesLoading', 'Loading your Business profiles… press Publish again in a moment.'));
       return;
     }
     // Every live site belongs to a Business profile: create or choose it here
@@ -736,7 +737,7 @@ function ShowroomCreate({
       localStorage.removeItem(serverDraftKey);
       localStorage.removeItem(`${draftKey}:older`);
       setServerDraftId(null);
-      toast.success("Your showroom is live and visible in the Business feed.");
+      toast.success(tx('studio.published', 'Your showroom is live and visible in the Business feed.'));
       router.push(`/showrooms/${showroom.id}`);
     } catch (error) {
       // The API client rejects with the response body itself (see api/client.ts).
@@ -761,22 +762,22 @@ function ShowroomCreate({
         setSaving(false);
         return;
       }
-      const message = details?.message ?? apiError.message ?? "Please try again.";
-      toast.error(`Could not publish your showroom. ${message}`);
+      const message = details?.message ?? apiError.message ?? tx('studio.pleaseTryAgain', 'Please try again.');
+      toast.error(tx('studio.publishFailed', 'Could not publish your showroom. {{message}}', { message }));
     }
     setSaving(false);
   };
 
   const loadDraft = () => {
     const draft = localStorage.getItem(draftKey);
-    if (!draft) { toast.error("No saved draft on this device yet."); return; }
+    if (!draft) { toast.error(tx('studio.noDraft', 'No saved draft on this device yet.')); return; }
     try {
       const p = JSON.parse(draft);
       pushUndo();
       if (p.formData) setFormData(prev => ({ ...prev, ...p.formData }));
       if (p.activeSections) setActiveSections(p.activeSections);
-      toast.success("Draft loaded");
-    } catch { toast.error("Could not load the saved draft."); }
+      toast.success(tx('studio.draftLoaded', 'Draft loaded'));
+    } catch { toast.error(tx('studio.draftLoadFailed', 'Could not load the saved draft.')); }
   };
 
   const clearDraft = () => {
@@ -784,7 +785,7 @@ function ShowroomCreate({
     localStorage.removeItem(draftKey);
     setFormData(getDefaultFormData(templateName, categoryParam, sampleParam));
     setActiveSections(getDefaultSections(templateName, categoryParam, sampleParam));
-    toast.success("Draft cleared. Tap Undo to bring it back.");
+    toast.success(tx('studio.draftCleared', 'Draft cleared. Tap Undo to bring it back.'));
   };
 
   useEffect(() => {
@@ -805,7 +806,7 @@ function ShowroomCreate({
   const discardUnpublished = () => {
     loadLiveVersion();
     setUnpublished(null);
-    toast.success('Your unpublished changes were discarded. Tap Undo to bring them back.');
+    toast.success(tx('studio.changesDiscarded', 'Your unpublished changes were discarded. Tap Undo to bring them back.'));
   };
   const restoreSetAside = () => {
     if (!setAside) return;
@@ -825,34 +826,34 @@ function ShowroomCreate({
   // The preview renders every section; giving it a deferred copy keeps typing
   // instant on slower phones (React renders the field first, the preview after).
   const previewData = useDeferredValue(formData);
-  const siteName = String(formData.title ?? "").trim() || templateName || "Your website";
+  const siteName = String(formData.title ?? "").trim() || templateName || t('studio.yourWebsite');
   const saved = version === savedVersion;
   // One status for the owner: the account copy wins over the device copy.
   const saveStatus: { short: string; long: string; icon: 'busy' | 'cloud' | 'device' } = saving
-    ? { short: 'Saving…', long: 'Saving…', icon: 'busy' }
+    ? { short: t('studio.saving'), long: t('studio.saving'), icon: 'busy' }
     : version === accountSavedVersion
-      ? { short: 'Saved', long: 'Saved to your account', icon: 'cloud' }
+      ? { short: t('studio.saved'), long: t('studio.savedAccount'), icon: 'cloud' }
       : saved
-        ? { short: 'Saved here', long: 'Saved on this device', icon: 'device' }
-        : { short: 'Saving…', long: 'Saving…', icon: 'busy' };
+        ? { short: t('studio.savedHere'), long: t('studio.savedDevice'), icon: 'device' }
+        : { short: t('studio.saving'), long: t('studio.saving'), icon: 'busy' };
   const toolBtn = `flex h-10 w-10 shrink-0 items-center justify-center rounded-full disabled:opacity-30 ${darkBuilder ? "text-inverse-foreground/70 hover:bg-muted-foreground" : "text-muted-foreground hover:bg-secondary"}`;
 
   const businessControls = !user?.is_demo && (businesses.length > 1 || selectedBusinessId) ? (
     <>
       {businesses.length > 1 && (
         <label className="block text-sm">
-          <span className="mb-1 block font-medium">Business for this website</span>
-          <select aria-label="Business profile for this website" value={selectedBusinessId}
+          <span className="mb-1 block font-medium">{t('studio.businessForSite')}</span>
+          <select aria-label={t('studio.businessProfileForSite')} value={selectedBusinessId}
             onChange={event => setSelectedBusinessId(event.target.value)}
             className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
-            <option value="">Choose business</option>
+            <option value="">{t('studio.chooseBusiness')}</option>
             {businesses.map(business => <option key={business.id} value={business.id}>{business.business_name}</option>)}
           </select>
         </label>
       )}
       {selectedBusinessId && (
         <label className="flex items-center justify-between gap-2 text-sm">
-          <span className="font-medium">Who can see it</span>
+          <span className="font-medium">{t('studio.whoCanSee')}</span>
           <VisibilitySelect
             value={businesses.find(b => b.id === selectedBusinessId)?.visibility ?? 'public'}
             disabled={savingVisibility}
@@ -883,7 +884,7 @@ function ShowroomCreate({
       {!isPhone && (
         <div className={`flex shrink-0 items-center gap-1.5 border-b px-3 py-2 ${darkBuilder ? "border-foreground/20" : "border-border/60"}`}>
           <PenLine className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          <p className="text-sm font-bold">Your words and photos</p>
+          <p className="text-sm font-bold">{t('studio.wordsAndPhotos')}</p>
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
@@ -897,8 +898,8 @@ function ShowroomCreate({
       {!isPhone && (
         <div className={`flex shrink-0 items-center gap-1.5 border-b px-3 py-2 ${darkBuilder ? "border-foreground/20 bg-inverse" : "border-border/60 bg-card"}`}>
           <Eye className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-          <p className="flex-1 text-sm font-bold">Live preview</p>
-          <span className="text-xs text-muted-foreground">{previewMode === "mobile" ? "Phone" : previewMode === "tablet" ? "Tablet" : "Computer"}</span>
+          <p className="flex-1 text-sm font-bold">{t('showroomWizard.livePreview')}</p>
+          <span className="text-xs text-muted-foreground">{previewMode === "mobile" ? t('studio.device.phone') : previewMode === "tablet" ? t('studio.device.tablet') : t('studio.device.computer')}</span>
         </div>
       )}
       {/* On phone: no padding wrapper — let BuilderPreview fill edge-to-edge */}
@@ -983,7 +984,7 @@ function ShowroomCreate({
       {/* ── Top bar: always fits, Publish always visible ── */}
       <div className={`flex h-14 shrink-0 items-center gap-1 border-b px-2 sm:gap-1.5 sm:px-3 ${darkBuilder ? "bg-inverse border-foreground/20" : "bg-card border-border/60"}`}>
         <button type="button" onClick={() => (onBack ? onBack() : router.push("/showroom/templates"))}
-          aria-label={onBack ? t("showroomWizard.back") : "Back to templates"} className={toolBtn}>
+          aria-label={onBack ? t("showroomWizard.back") : t('studio.backToTemplates')} className={toolBtn}>
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1 leading-tight">
@@ -998,15 +999,15 @@ function ShowroomCreate({
             <span className="hidden sm:inline">{saveStatus.long}</span>
           </p>
         </div>
-        <button type="button" onClick={undo} disabled={!undoStack.length} aria-label="Undo" className={toolBtn}>
+        <button type="button" onClick={undo} disabled={!undoStack.length} aria-label={t('studio.undo')} className={toolBtn}>
           <RotateCcw className="h-4 w-4" />
         </button>
-        <button type="button" onClick={redo} disabled={!redoStack.length} aria-label="Redo" className={`${toolBtn} max-sm:hidden`}>
+        <button type="button" onClick={redo} disabled={!redoStack.length} aria-label={t('studio.redo')} className={`${toolBtn} max-sm:hidden`}>
           <RotateCw className="h-4 w-4" />
         </button>
-        <button type="button" onClick={() => { void handleSaveDraft(); }} disabled={saving} title="Save draft (Ctrl+S)"
+        <button type="button" onClick={() => { void handleSaveDraft(); }} disabled={saving} title={t('studio.saveDraftShortcut')}
           className={`flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium disabled:opacity-30 max-sm:hidden lg:px-3 ${darkBuilder ? "text-inverse-foreground/70 hover:bg-muted-foreground" : "text-muted-foreground hover:bg-secondary"}`}>
-          <Save className="h-4 w-4" aria-hidden="true" /><span className="sr-only lg:not-sr-only">Save draft</span>
+          <Save className="h-4 w-4" aria-hidden="true" /><span className="sr-only lg:not-sr-only">{t('studio.saveDraft')}</span>
         </button>
         <StyleMenu
           colors={[String(formData.heroBg ?? ""), String(formData.heroBg2 ?? "")]}
@@ -1034,7 +1035,7 @@ function ShowroomCreate({
           {saving
             ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
             : <CheckCircle className="h-4 w-4 max-[379px]:hidden" aria-hidden="true" />}
-          {saving ? "Working…" : editId && editingStatus === 'published' ? "Update" : "Publish"}
+          {saving ? t('studio.working') : editId && editingStatus === 'published' ? t('studio.update') : t('studio.publish')}
         </button>
       </div>
 
@@ -1044,17 +1045,17 @@ function ShowroomCreate({
           {unpublished ? (
             <>
               <p className="min-w-0 flex-1">
-                <strong>Not live yet:</strong> changes you made on this device ({when(unpublished.savedAt)}). Press <strong>Update</strong> to put them live.
+                <Trans i18nKey="studio.notLiveYet" values={{ when: when(unpublished.savedAt) }} components={{ b: <strong /> }} />
               </p>
-              <Button size="sm" variant="outline" className="rounded-full" onClick={discardUnpublished}>Discard changes</Button>
+              <Button size="sm" variant="outline" className="rounded-full" onClick={discardUnpublished}>{t('studio.discardChanges')}</Button>
             </>
           ) : setAside ? (
             <>
               <p className="min-w-0 flex-1">
-                <strong>Updated elsewhere:</strong> this site was changed after your unpublished changes on this device ({when(setAside.savedAt)}). You are seeing the live version.
+                <Trans i18nKey="studio.updatedElsewhere" values={{ when: when(setAside.savedAt) }} components={{ b: <strong /> }} />
               </p>
-              <Button size="sm" variant="outline" className="rounded-full" onClick={restoreSetAside}>Use my older changes</Button>
-              <Button size="sm" variant="ghost" className="rounded-full" onClick={keepLiveVersion}>Keep live version</Button>
+              <Button size="sm" variant="outline" className="rounded-full" onClick={restoreSetAside}>{t('studio.useOlder')}</Button>
+              <Button size="sm" variant="ghost" className="rounded-full" onClick={keepLiveVersion}>{t('studio.keepLive')}</Button>
             </>
           ) : null}
         </div>
@@ -1073,10 +1074,10 @@ function ShowroomCreate({
       />
 
       {fullPreview && (
-        <div role="dialog" aria-modal="true" aria-label="Full-screen preview" className="fixed inset-0 z-preview flex flex-col bg-secondary">
+        <div role="dialog" aria-modal="true" aria-label={t('studio.fullPreview')} className="fixed inset-0 z-preview flex flex-col bg-secondary">
           <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-3">
-            <p className="flex-1 truncate text-sm font-bold">Preview: {siteName}</p>
-            <button type="button" autoFocus onClick={() => setFullPreview(false)} aria-label="Close preview"
+            <p className="flex-1 truncate text-sm font-bold">{t('studio.previewOf', { name: siteName })}</p>
+            <button type="button" autoFocus onClick={() => setFullPreview(false)} aria-label={t('studio.closePreview')}
               className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary">
               <X className="h-5 w-5" />
             </button>
@@ -1093,7 +1094,7 @@ function ShowroomCreate({
           <>
             {/* ── Sections sidebar (resizable) ── */}
             <aside
-              aria-label="Sections"
+              aria-label={t('studio.sections')}
               style={{ width: sectionsDrag.size }}
               className={`flex shrink-0 flex-col border-r ${darkBuilder ? "border-foreground/20" : "border-border/60"}`}
             >
@@ -1103,7 +1104,7 @@ function ShowroomCreate({
             {/* ── Drag handle: sections ↔ editor ── */}
             <div
               role="separator"
-              aria-label="Resize sections panel"
+              aria-label={t('studio.resizeSections')}
               aria-orientation="vertical"
               onPointerDown={sectionsDrag.onPointerDown}
               onDoubleClick={sectionsDrag.onDoubleClick}
@@ -1130,7 +1131,7 @@ function ShowroomCreate({
             {/* ── Drag handle: editor ↔ preview ── */}
             <div
               role="separator"
-              aria-label="Resize editor panel"
+              aria-label={t('studio.resizeEditor')}
               aria-orientation="vertical"
               onPointerDown={editorDrag.onPointerDown}
               onDoubleClick={editorDrag.onDoubleClick}
@@ -1159,7 +1160,7 @@ function ShowroomCreate({
               style={{ width: tabletDrag.size }}
               className={`flex shrink-0 flex-col border-r ${darkBuilder ? "border-foreground/20" : "border-border/60"}`}
             >
-              <div role="tablist" aria-label="Studio panels" className={`flex shrink-0 border-b ${darkBuilder ? "border-foreground/20 bg-inverse" : "border-border/60 bg-card"}`}>
+              <div role="tablist" aria-label={t('studio.panels')} className={`flex shrink-0 border-b ${darkBuilder ? "border-foreground/20 bg-inverse" : "border-border/60 bg-card"}`}>
                 <button type="button" role="tab" aria-selected={tabletPane === "sections"} onClick={() => setTabletPane("sections")} className={paneTab(tabletPane === "sections")}>
                   <Layers className="h-4 w-4" aria-hidden="true" />Sections · {activeSections.length}
                 </button>
@@ -1173,7 +1174,7 @@ function ShowroomCreate({
             {/* ── Drag handle: left pane ↔ preview ── */}
             <div
               role="separator"
-              aria-label="Resize panel"
+              aria-label={t('studio.resizePanel')}
               aria-orientation="vertical"
               onPointerDown={tabletDrag.onPointerDown}
               onDoubleClick={tabletDrag.onDoubleClick}
@@ -1204,7 +1205,7 @@ function ShowroomCreate({
             <div
               ref={phoneTabBarRef}
               role="tablist"
-              aria-label="Studio panels"
+              aria-label={t('studio.panels')}
               className={`relative z-40 flex shrink-0 border-t safe-bottom
                 ${darkBuilder ? "bg-inverse border-foreground/20" : "bg-card border-border/60"}`}
             >
@@ -1235,7 +1236,7 @@ function ShowroomCreate({
                   {/* Drag handle */}
                   <div
                     role="separator"
-                    aria-label="Drag to resize editor"
+                    aria-label={t('studio.dragResize')}
                     aria-orientation="horizontal"
                     onPointerDown={(e) => onEditorDragDown(e, topPx)}
                     onDoubleClick={() => {
@@ -1266,7 +1267,7 @@ function ShowroomCreate({
               return (
                 <SeeThroughPanel
                   open={sectionsOpen}
-                  title="Sections"
+                  title={t('studio.sections')}
                   onClose={() => setSectionsOpen(false)}
                   topPx={topPx}
                   tabBarH={tabH}

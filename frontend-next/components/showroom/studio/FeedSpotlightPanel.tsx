@@ -15,6 +15,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 import { apiFetch } from '@/lib/api/client';
 import { getSectionType } from '@/lib/builderSections';
 import { SPOTLIGHT_LABELS, canSpotlight, chosenSlides, spotlightMissing } from '@/lib/spotlight';
@@ -87,6 +89,7 @@ export default function FeedSpotlightPanel({
   onFillSection,
   fillRef,
 }: FeedSpotlightPanelProps) {
+  const { t } = useTranslation();
   // Only sections the strip can draw (audit 2026-11-14: e.g. Rooms or an old
   // testimonials key could be ticked and then never appeared).
   const options = activeSections.filter((t, i, all) => !SPOTLIGHT_EXCLUDED.has(t) && canSpotlight(t) && all.indexOf(t) === i);
@@ -141,7 +144,7 @@ export default function FeedSpotlightPanel({
       onClose();
       then?.();
     } catch {
-      setError('Could not save. Check your connection and try again.');
+      setError(tx('studio.spotPanel.saveFailed', 'Could not save. Check your connection and try again.'));
       setConfirmClose(false);
     } finally {
       setSaving(false);
@@ -216,23 +219,23 @@ export default function FeedSpotlightPanel({
   const statusText = error
     ? error
     : saving
-    ? 'Saving…'
+    ? t('studio.saving')
     : isDirty
-    ? 'You have changes that are not saved yet.'
+    ? t('studio.spotPanel.unsaved')
     : !showroomId
-    ? 'Saved in Studio. It goes live when you publish.'
-    : 'All changes saved.';
+    ? t('studio.spotPanel.savedInStudio')
+    : t('studio.spotPanel.allSaved');
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-card">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border px-4 py-3 shrink-0">
-        <h2 id="feed-spotlight-title" className="text-base font-bold">Feed Spotlight</h2>
+        <h2 id="feed-spotlight-title" className="text-base font-bold">{t('studio.more.spotlight')}</h2>
         <button
           type="button"
           onClick={requestClose}
-          aria-label="Close Feed Spotlight"
+          aria-label={t('studio.spotPanel.close')}
           className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary transition-colors"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -242,18 +245,17 @@ export default function FeedSpotlightPanel({
       {/* Body */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-5" data-testid="spotlight-settings-body">
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Choose what visitors see on your business card in the feeds. Pick
-          one section to highlight it, or several to play as a slideshow.
+          {t('studio.spotPanel.intro')}
         </p>
 
         {/* Mode selector */}
         <fieldset className="space-y-1">
-          <legend className="mb-2 text-sm font-semibold">What to show</legend>
+          <legend className="mb-2 text-sm font-semibold">{t('studio.spotPanel.whatToShow')}</legend>
           {(
             [
-              ['auto',   'Automatic',        'We pick your best section automatically — products, menu, services, gallery, and more.'],
-              ['chosen', 'Choose sections',  'Select one or more sections. Two or more will cycle as clickable tabs.'],
-              ['off',    'Off',              'No Spotlight on your card — visitors see your description instead.'],
+              ['auto',   t('studio.spotPanel.auto'),   t('studio.spotPanel.autoHint')],
+              ['chosen', t('studio.spotPanel.choose'), t('studio.spotPanel.chooseHint')],
+              ['off',    t('studio.spotPanel.off'),    t('studio.spotPanel.offHint')],
             ] as const
           ).map(([value, title, hint]) => (
             <label
@@ -280,16 +282,15 @@ export default function FeedSpotlightPanel({
         {choice === 'chosen' && (
           <fieldset className="space-y-1">
             <legend className="mb-2 text-sm font-semibold">
-              Sections from your page
+              {t('studio.spotPanel.fromPage')}
               <span className="ml-2 text-xs font-normal text-muted-foreground">
-                ({options.length} available)
+                {t('studio.spotPanel.available', { count: options.length })}
               </span>
             </legend>
 
             {options.length === 0 ? (
               <p className="rounded-xl border border-dashed border-border px-3 py-4 text-xs text-muted-foreground text-center">
-                Add sections to your page first — then choose which ones to
-                spotlight here.
+                {t('studio.spotPanel.addFirst')}
               </p>
             ) : (
               options.map((type) => (
@@ -307,7 +308,7 @@ export default function FeedSpotlightPanel({
                     {labelFor(type)}
                     {emptyChoices.has(type) && (
                       <span className="block text-[11px] font-normal text-muted-foreground" data-testid={`spotlight-missing-${type}`}>
-                        No content yet. {missing(type) ?? 'Add content to this section.'}
+                        {t('studio.spotPanel.noContent')} {missing(type) ?? t('studio.spotPanel.addContent')}
                       </span>
                     )}
                   </span>
@@ -316,21 +317,21 @@ export default function FeedSpotlightPanel({
                       type="button"
                       onClick={(e) => { e.preventDefault(); fillIn(type); }}
                       disabled={saving}
-                      aria-label={`Fill in ${labelFor(type)}`}
+                      aria-label={t('studio.spotPanel.fillInLabel', { name: labelFor(type) })}
                       className="shrink-0 rounded-full border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
                     >
-                      Fill it in
+                      {t('studio.spotPanel.fillIn')}
                     </button>
                   )}
                   {sectionIds.includes(type) && sectionIds.length > 1 && (
                     <span className="flex shrink-0 items-center gap-1">
-                      <span className="text-[11px] text-muted-foreground">Tab {sectionIds.indexOf(type) + 1}</span>
+                      <span className="text-[11px] text-muted-foreground">{t('studio.spotPanel.tabN', { n: sectionIds.indexOf(type) + 1 })}</span>
                       <button type="button" onClick={(e) => { e.preventDefault(); move(type, -1); if (sectionIds.indexOf(type) <= 1) (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus(); }} disabled={sectionIds.indexOf(type) === 0}
-                        aria-label={`Move ${labelFor(type)} earlier`} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-30">
+                        aria-label={t('studio.spotPanel.earlier', { name: labelFor(type) })} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-30">
                         <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                       <button type="button" onClick={(e) => { e.preventDefault(); move(type, 1); if (sectionIds.indexOf(type) >= sectionIds.length - 2) (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus(); }} disabled={sectionIds.indexOf(type) === sectionIds.length - 1}
-                        aria-label={`Move ${labelFor(type)} later`} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-30">
+                        aria-label={t('studio.spotPanel.later', { name: labelFor(type) })} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-30">
                         <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </span>
@@ -341,20 +342,19 @@ export default function FeedSpotlightPanel({
 
             {options.length > 0 && sectionIds.length === 0 && (
               <p className="text-xs text-muted-foreground px-2">
-                Nothing chosen yet — Automatic mode applies until you select a
-                section.
+                {t('studio.spotPanel.nothingChosen')}
               </p>
             )}
             {(() => {
               // Only sections with content become tabs (same rule as the preview).
               // Every ticked section is a tab on the card (owner, 17 Nov 2026); empty ones
               // show visitors "See more on our page" until they have content.
-              const waiting = sectionIds.filter((t) => emptyChoices.has(t)).length;
+              const waiting = sectionIds.filter((id) => emptyChoices.has(id)).length;
               if (sectionIds.length === 0) return null;
               return (
                 <p className="text-xs text-muted-foreground px-2 pt-1" data-testid="spotlight-tab-count">
-                  {sectionIds.length > 1 ? `${sectionIds.length} tabs on your card — visitors can click between them.` : 'One section shows on your card.'}
-                  {waiting > 0 ? ` ${waiting} ${waiting === 1 ? 'has' : 'have'} no content yet: visitors see “See more on our page” there until you fill ${waiting === 1 ? 'it' : 'them'} in.` : ''}
+                  {sectionIds.length > 1 ? t('studio.spotPanel.tabsOnCard', { count: sectionIds.length }) : t('studio.spotPanel.oneOnCard')}
+                  {waiting > 0 ? ` ${t('studio.spotPanel.waiting', { count: waiting })}` : ''}
                 </p>
               );
             })()}
@@ -367,12 +367,12 @@ export default function FeedSpotlightPanel({
       <div className="shrink-0 space-y-2 border-t border-border bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {confirmClose && (
           <div role="alertdialog" aria-labelledby="spotlight-unsaved-title" className="rounded-xl border border-border bg-secondary/60 p-3">
-            <p id="spotlight-unsaved-title" className="text-sm font-semibold">Save your changes?</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">Your Spotlight choice has changes that are not saved yet.</p>
+            <p id="spotlight-unsaved-title" className="text-sm font-semibold">{t('studio.spotPanel.saveConfirm')}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t('studio.spotPanel.saveConfirmText')}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => { void save(); }} disabled={saving}>Save</Button>
-              <Button size="sm" variant="outline" onClick={discard}>Discard</Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmClose(false)} autoFocus>Keep editing</Button>
+              <Button size="sm" onClick={() => { void save(); }} disabled={saving}>{t('common.save')}</Button>
+              <Button size="sm" variant="outline" onClick={discard}>{t('studio.spotPanel.discard')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirmClose(false)} autoFocus>{t('studio.spotPanel.keepEditing')}</Button>
             </div>
           </div>
         )}
@@ -380,9 +380,9 @@ export default function FeedSpotlightPanel({
           {statusText}
         </p>
         <div className="flex items-center justify-end gap-2">
-          <Button variant="outline" className="h-11 rounded-full px-5" onClick={discard} disabled={saving}>Cancel</Button>
+          <Button variant="outline" className="h-11 rounded-full px-5" onClick={discard} disabled={saving}>{t('common.cancel')}</Button>
           <Button className="h-11 rounded-full px-6" onClick={() => { void save(); }} disabled={saving || (!isDirty && !error && !!showroomId)}>
-            {saving ? <><Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />Saving…</> : error ? 'Try again' : 'Save'}
+            {saving ? <><Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />{t('studio.saving')}</> : error ? t('orders.tryAgain') : t('common.save')}
           </Button>
         </div>
       </div>

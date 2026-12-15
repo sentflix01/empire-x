@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Eye, X } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
+import { useTranslation } from 'react-i18next';
 
 const OPACITY_KEY  = 'nb_studio_panel_opacity';
 export const MIN_OPACITY = 40;
@@ -50,6 +51,7 @@ export default function SeeThroughPanel({
   onDragHandleDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
   onDragHandleDoubleTap?: () => void;
 }) {
+  const { t } = useTranslation();
   const [opacity,  setOpacity]  = useState(100);
   const [peeking,  setPeeking]  = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -85,7 +87,7 @@ export default function SeeThroughPanel({
       {onDragHandleDown && (
         <div
           role="separator"
-          aria-label="Drag to resize panel"
+          aria-label={t('studio.see.resize')}
           aria-orientation="horizontal"
           onPointerDown={onDragHandleDown}
           onDoubleClick={onDragHandleDoubleTap}
@@ -113,7 +115,7 @@ export default function SeeThroughPanel({
         <p className="text-sm font-bold">{title}</p>
 
         <label className="ml-auto hidden min-[360px]:flex w-28 items-center gap-2 text-[11px] text-muted-foreground">
-          <span className="shrink-0">Opacity</span>
+          <span className="shrink-0">{t('studio.see.opacity')}</span>
           <Slider
             min={MIN_OPACITY} max={100} step={10}
             value={[opacity]}
@@ -133,7 +135,7 @@ export default function SeeThroughPanel({
 
         <button
           type="button"
-          aria-label="Hold to peek at your page"
+          aria-label={t('studio.see.peek')}
           onPointerDown={() => setPeeking(true)}
           onPointerUp={() => setPeeking(false)}
           onPointerLeave={() => setPeeking(false)}
@@ -148,7 +150,7 @@ export default function SeeThroughPanel({
           ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label={`Close ${title}`}
+          aria-label={t('studio.see.close', { title })}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
         >
           <X className="h-4 w-4" aria-hidden="true" />

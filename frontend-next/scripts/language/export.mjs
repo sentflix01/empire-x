@@ -9,9 +9,12 @@
  * - Adds rows for new English text, drops rows whose key was removed.
  * - Marks an approved row "English changed - please check" when its English
  *   was edited after approval.
- * - First run only: pre-fills each language from locales/<code>.json
- *   (Approved, what the app shows today) and from the old review sheets in
- *   locales/review/*.csv, if present (Draft - please check).
+ * - New rows take the text already in locales/<code>.json (Approved, what
+ *   the app shows today). First run only: drafts from the old review sheets
+ *   in locales/review/*.csv, if present (Draft - please check).
+ * - `--drafts am=drafts.json` puts first drafts into rows nobody has
+ *   translated yet, as "Draft - please check":
+ *     npm run language:export -- --drafts am=../note/am-drafts.json
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,7 +61,7 @@ export async function exportLanguage(lang, { english, usage, drafts }) {
   const seeded = existing.size === 0;
   const localeFile = path.join(LOCALES, `${lang.code}.json`);
   const live = seeded && fs.existsSync(localeFile) ? new Map(flatten(readJson(localeFile))) : new Map();
-  const langDrafts = seeded && lang.code === 'am' ? drafts : new Map();
+  const langDrafts = new Map([...(seeded && lang.code === 'am' ? drafts.legacy : []), ...(drafts.byLang.get(lang.code) ?? [])]);
 
   const rows = english.map(([id, en], index) => {
     let translation = ''; let status = STATUS.EMPTY; let englishWhenDone = '';
@@ -69,6 +72,8 @@ export async function exportLanguage(lang, { english, usage, drafts }) {
       englishWhenDone = old.englishWhenDone;
       if (status === STATUS.APPROVED && englishWhenDone && englishWhenDone !== en) status = STATUS.CHANGED;
       if (!translation) status = STATUS.EMPTY;
+      // A draft supplied with --drafts fills a row nobody has translated yet.
+      if (!translation && langDrafts.has(id)) { translation = langDrafts.get(id); status = STATUS.DRAFT; }
     } else if (live.has(id) && (live.get(id) !== en || !/[A-Za-z]/.test(en))) {
       // A value identical to the English is a stand-in, not a translation,
       // unless there is nothing to translate (e.g. "+251...").
@@ -92,7 +97,17 @@ export async function exportLanguage(lang, { english, usage, drafts }) {
 async function main() {
   const english = flatten(readJson(path.join(LOCALES, 'en.json')));
   const usage = keyUsage();
-  const drafts = legacyDrafts();
+  // --drafts am=path/to/drafts.json (nested like locales/*.json or flat "key": "text").
+  const byLang = new Map();
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] !== '--drafts') continue;
+    const [code, file] = String(args[i + 1] ?? '').split('=');
+    if (!code || !file) { console.error('Usage: --drafts <code>=<file.json>'); process.exit(1); }
+    byLang.set(code, new Map(flatten(readJson(path.resolve(file)))));
+    i += 1;
+  }
+  const drafts = { legacy: legacyDrafts(), byLang };
   for (const lang of LANGUAGES) {
     const { file, counts, seeded } = await exportLanguage(lang, { english, usage, drafts });
     console.log(`${path.relative(path.resolve(FRONTEND, '..'), file)}${seeded ? ' (new)' : ''}: ${counts.total} lines, ${counts.approved} approved, ${counts.draft} drafts, ${counts.changed} English changed, ${counts.empty} empty`);
