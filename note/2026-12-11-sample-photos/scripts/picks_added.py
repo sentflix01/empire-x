@@ -66,7 +66,8 @@ A = {
   "Hostel": {"Laundry": "id:S6jnHcI2Y-M"},
   "Hotel Restaurant": {"Fasting platter": "id:RTwZwRqcyVs", "Lunch set menu": "id:mmnKI8kMxpc"},
   "IT Support": {"Computer repair": "id:7x0dGJqbfgk"},
-  "Ice Supply": {"Block ice": "id:eYsLYe6ePGE", "Event supply": "id:_R_5e0nwBH8"},
+  # Batch 17: "Block ice" was "id:eYsLYe6ePGE" (a rendered cube); record kept in added_photos.json.
+  "Ice Supply": {"Block ice": "id:XXtIJuB2XGE", "Event supply": "id:_R_5e0nwBH8"},
   "Image Consultant": {"Team workshop": "id:ZEVl7apdxrA"},
   "Import/Export": {"Customs paperwork": "id:nKM7Z36eGY4"},
   "Insulation": {"Wall insulation": "id:aCshJn3y93s"},
