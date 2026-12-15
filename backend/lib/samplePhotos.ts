@@ -79,7 +79,7 @@ const SECTION_NAMES: Record<string, string> = {
  */
 export function findSampleSiteImages(images: { cover_image?: unknown; logo_url?: unknown }): string[] {
   return [
-    ...(isSamplePhoto(images.cover_image) ? ['Share picture (from About or the gallery)'] : []),
+    ...(isSamplePhoto(images.cover_image) ? ['Share picture (from the top photo, About or the gallery)'] : []),
     ...(isSamplePhoto(images.logo_url) ? ['Logo'] : []),
   ];
 }

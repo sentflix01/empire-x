@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-14
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1097,10 +1097,13 @@ Owner (or admin for PUT). Only these fields are written: `title` (≤ 120), `des
 - **Before you publish** (flag `publish_acknowledgements`): publishing also needs the owner's confirmation of every topic the site touches. Otherwise `409 { error: 'acknowledgement_required', businessId, draftId, topics: [{ id, title, slug, version, summary, acknowledged }], missing: [topicId], message }`. A first publish is kept as a draft (`draftId`); an edit to a live site is not saved. Confirm with `POST /api/businesses/:businessId/acknowledgements`, then publish again (`PUT` the draft).
 - **Sample photos** (owner decision 10 Dec 2026, every account, demo included): template photos carry the marker `nb-sample=1` in their address and are examples only. Publishing a site that still holds one returns `409 { error: 'sample_photos', draftId, photos: ['Products: Linen shirt', 'Photo gallery', ...], message }`, checked before the topic confirmations. A first publish or a draft keeps its edits as a draft; an edit to a live site is not saved. Replace or remove each photo, then publish again (`backend/lib/samplePhotos.ts`).
   Ninth review (11 Dec 2026): the marker counts only as its own address parameter (any case; `nb-sample=10` is not
-  it); the site's `cover_image` (share picture) and `logo_url` are checked too ("Share picture (from About or the
-  gallery)", "Logo"); places are named as in Studio ("Things you sell: Linen shirt", "Photos"). A POST that also
+  it); the site's `cover_image` (share picture) and `logo_url` are checked too ("Share picture (from the top photo,
+  About or the gallery)", "Logo"); places are named as in Studio ("Things you sell: Linen shirt", "Photos"). A POST that also
   needs a plan answers `402` first; paying for that plan (`draft_id` on checkout) publishes the draft only when no
   sample photo is left and its "Before you publish" topics are confirmed, otherwise it stays a draft.
+  Cover picture (14 Dec 2026, Proposed): Studio sends as `cover_image` the top-of-page photo when the page shows the
+  top section, else the About photo, else the first gallery photo, else `null` (`frontend-next/lib/showroomCover.ts`).
+  The business feed card, share previews and the "now live" post show it.
   `GET /api/subscriptions/payments/:ref/status` returns `draft_status` (`published` or `draft`) so the return page
   can say which.
 

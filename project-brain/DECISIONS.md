@@ -1341,6 +1341,43 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-14 — Template cards look like the business feed card; feed cover uses the top photo first
+
+- **Status:** Template cards and grid size: Accepted (owner, 14 Dec 2026: "yes build it, including the feed cover
+  change"). Cover order: **Proposed (owner to confirm after seeing it live)**. The owner agreed to it, but it changes
+  how real published posts look, so it stays easy to reverse.
+- **Decision owner:** Project owner
+- **Context:** On Studio's template step every template showed the same two blue boxes ("Starter", "Premium") with
+  three item names, so the owner could not tell from the grid what a site would look like or whether it had photos.
+  The feed card's cover picture came only from the About photo or the first gallery photo. Starter samples have
+  neither section, so a published Starter site showed a plain colour band in the feed, with no picture.
+- **Decision:**
+  1. Each template on the template step is the real business feed card (`BusinessFeedCard` in a display-only,
+     inert `preview` mode) filled from the template's sample: name, tagline, category, cover, Spotlight strip and
+     contact bar (`lib/templateFeedPreview.ts`, `components/showroom/TemplateFeedTile.tsx`). It never loads
+     products (`BusinessSpotlight` `noProducts`). A "Starter | Premium" switch changes only the view. Clicking the
+     tile selects the template as before; the name row is the button for keyboards and screen readers. A "Sample
+     photos" label stays on each card.
+  2. A grid size control ("−  N per row  +") sets how many cards fit in a row: phone 1–3 (starts at 1), tablet 2–5
+     (2), laptop 2–6 (3), wide 3–8 (4), by the width the grid has. Narrow cards are scaled down as a whole so they
+     keep the feed's look; smaller cards load smaller photos; cards load only near the screen. The choice is kept per
+     size band in browser storage (`nb.studio.templateColumns`), a convenience only.
+  3. **Proposed:** the cover picture (`showrooms.cover_image`) is the top-of-page photo when the page shows the top
+     section, else the About photo, else the first gallery photo (`frontend-next/lib/showroomCover.ts`). The feed
+     card, share previews, chat site cards and the "now live" post use it. The server's sample-photo message now
+     says "Share picture (from the top photo, About or the gallery)".
+- **Options rejected:** a mini website pane on each card (owner preferred the feed card); two feed cards per tile
+  (too tall); fixed columns (owner asked to choose the size); keeping About/Gallery-only covers (Starter posts
+  without a picture).
+- **Sources:** owner messages of 14 Dec 2026 with screenshots of the template step and the business feed;
+  WCAG 2.2 (2.1.1 keyboard, 4.1.2 name/role/value, 4.1.3 status messages for the "N per row" count, 1.4.10 reflow).
+- **Consequences:** Sites already published keep their cover until the owner next saves or publishes in Studio. An
+  empty Gallery section on a business profile falls back to the cover, which may now be the top photo. Builder B:
+  `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Feed card preview and cover picture".
+- **How to reverse:** cover order: remove the hero line in `coverCandidates` (`lib/showroomCover.ts`) and restore
+  the label in `backend/lib/samplePhotos.ts`. Template cards: render the previous `WizardTemplateCard` mini panes
+  (git history of `views/ShowroomWizard.tsx` before this change).
+
 ### 2026-12-14 — This branch's migrations renumbered 104–115
 
 - **Status:** Accepted (owner, 14 Dec 2026: "Merge and renumber")
