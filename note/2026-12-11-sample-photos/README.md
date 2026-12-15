@@ -72,6 +72,9 @@ photos are therefore added without it:
 - `added_photos.json` — the record of each added photo (image address with its `ixid`, photographer, download
   link, and the search it came from). No keys or personal data.
 - `scripts/picks_added.py` — `A[type][sample item name] = "id:<photo id>"`.
+  Since batch 18 it also holds `H[type] = "id:<photo id>"`, a hero (top of page) photo that replaces the hero
+  in `picks.py`; the `picks.py` value is kept as the record of the first pick. `add_items.py` applies `H` with
+  the same checks, and `gen.py` merges it when the whole library is rebuilt.
 - `scripts/add_items.py` — adds them to `samplePhotoLibrary.ts` and `samplePhotoCredits.ts` in place, and writes
   `$S/pings.json` for `ping.py`. It stops without changing anything if a type is unknown, an address is not a
   plain photo address, or a photo would be used twice in one type; running it again changes nothing. Run from the
@@ -229,6 +232,20 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   pull-up banners at exhibitions (posters with readable text).
 - Totals after batch 17: 233 items with a sample photo (198 Unsplash, 35 Commons and Flickr); 2,093 Unsplash
   photos in the library, 11 of them unused.
+- Hero review (15 Dec 2026): all 300 hero photos were viewed on contact sheets. Weak: Agri Training (beehives,
+  the same photo as Beekeeping), Dairy Processing (a cow in a field), Feed Mill (a small truck on a road),
+  Flooring Install (a blank marble corner), Medical Waste (a hospital corridor), License Assistance (a road
+  through a windscreen); and the same hero photo on two types, so the two template cards look alike: Meal Prep
+  Service and Weight Loss, Camera Rental and Photography Class, Online Learning and Virtual Assistant.
+- Batch 18 (15 Dec 2026, 8 searches): three hero photos replaced through the new `H` table. Flooring Install:
+  a plank and a circular saw on a plywood subfloor (Yuika Takamura). Virtual Assistant: a laptop showing a
+  calendar (Pauline Bernard). Weight Loss: a plate with a few peas, a fork and a measuring tape (Elena Leya).
+  Viewed at full size: no logos, readable text or people. Rejected: a photo studio class (the model is a clear,
+  recognisable subject), a feed mill (a readable farm sign), and nothing usable for dairy processing, medical
+  waste or farmer training. Still weak: Agri Training, Dairy Processing, Feed Mill, Medical Waste, License
+  Assistance, and Camera Rental and Photography Class sharing a hero.
+- Totals after batch 18: 2,096 Unsplash photos in the library (the three replaced heroes stay in it; Meal Prep
+  Service and Online Learning still use theirs, Flooring Install's old hero is now unused).
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

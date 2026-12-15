@@ -140,3 +140,15 @@ A = {
   "Wholesale Supplier": {"Rice, 50 kg bag": "id:xiV6ld82kI0", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
   "Wig Shop": {"Wig fitting": "id:EyVXt7F1oIo", "Wig styling": "id:KvnmATPKTsE"},
 }
+
+# Hero (top of page) photos replaced after the first build (2026-12-15), without the original search cache.
+# H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
+# the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
+H = {
+  # Was "ceramic-tiles#2" (a blank marble corner): now a plank and saw on a subfloor.
+  "Flooring Install": "id:CfeAuRrPA7w",
+  # Was "financial-planning#27", the same hero photo as Online Learning: now a laptop showing a calendar.
+  "Virtual Assistant": "id:5QgGvT1smdI",
+  # Was "meal-prep#0", the same hero photo as Meal Prep Service: now a plate with a measuring tape.
+  "Weight Loss": "id:YQQJHawSM_4",
+}

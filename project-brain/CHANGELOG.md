@@ -39,6 +39,8 @@
 - Photo batch 16: Sports Academy "Taekwondo" shows a taekwondo team in doboks (Flickr, CC BY-SA 2.0, credited)
   instead of a silhouette kick; 198 Unsplash and 35 Commons/Flickr item photos.
 - Unsplash batch 17: Ice Supply "Block ice" shows a real block of ice instead of a rendered cube.
+- Unsplash batch 18: new hero photos for Flooring Install (a plank and saw on a subfloor), Virtual Assistant and
+  Weight Loss (both had the same hero as another type); hero overrides now live in `picks_added.py` (`H`).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
