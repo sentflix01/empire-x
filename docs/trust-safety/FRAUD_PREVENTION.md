@@ -1,6 +1,6 @@
 # Nodbusiness — Fraud Prevention Playbook
 
-> Last reviewed: 2026-12-09 — 2026-12-09: placeholder contact replaced (NB-118)
+> Last reviewed: 2026-12-15 — 2026-12-15: review rule aligned with the owner's decision (verified buyers only). 2026-12-09: placeholder contact replaced (NB-118)
 
 > **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
 > routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
@@ -229,7 +229,7 @@ Signals of fake reviews:
   □ Reviewer only reviews this one seller (no other activity)
 
 Actions:
-  □ Reviews from non-verified purchasers are marked "unverified" (shown separately)
+  □ Reviews from non-verified purchasers are marked "unverified" (shown separately) (outdated 15 Dec 2026: only verified buyers can review; see project-brain/DECISIONS.md, 2026-11-23)
   □ Confirmed fake reviews removed without buyer notification
   □ Seller warned; repeat offense = review score penalized
   □ If systematic fake review campaign: seller suspended
