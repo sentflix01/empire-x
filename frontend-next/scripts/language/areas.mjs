@@ -75,6 +75,7 @@ export const AREAS = {
   showrooms: 'Showrooms (business websites)',
   showroomWizard: 'Showroom setup wizard',
   studio: 'Showroom builder (Studio)',
+  builder: 'Showroom builder: sections and fields',
   promo: 'Promotions',
   referral: 'Referral',
   coupons: 'Coupons',
