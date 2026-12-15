@@ -8,7 +8,7 @@ import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', is_demo: false } }) }));
 const showroom = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn() }));
 const business = vi.hoisted(() => ({ filter: vi.fn(), update: vi.fn(), create: vi.fn() }));

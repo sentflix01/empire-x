@@ -69,7 +69,7 @@ export default function PublishBusinessDialog({ open, mode, businesses, defaultN
         {mode === 'create' ? (
           <div className="space-y-4">
             <div>
-              <label htmlFor="publish-business-name" className="mb-1.5 block text-sm font-medium text-foreground">{t('businessForm.name')}</label>
+              <label htmlFor="publish-business-name" className="mb-1.5 block text-sm font-medium text-foreground">{t('studio.publishDlg.nameLabel')}</label>
               <input
                 id="publish-business-name"
                 value={name}

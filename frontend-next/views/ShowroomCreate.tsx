@@ -743,7 +743,7 @@ function ShowroomCreate({
     }
     // An Opening hours section without days and times is hidden from visitors (300-type build run, 11 Dec 2026).
     if (unsetHoursSection(serializeShowroomSections(activeSections, formData))) {
-      toast.error('Set your days and times in Opening hours (“Use these hours” fills in usual hours), or remove the section. Your website hides it while it is empty.');
+      toast.error(tx('studio.hoursUnset', 'Set your days and times in Opening hours (“Use these hours” fills in usual hours), or remove the section. Your website hides it while it is empty.'));
       return;
     }
     // Same rules the form shows under each field (lib/builderFieldRules.ts).
@@ -1150,7 +1150,7 @@ function ShowroomCreate({
           topics={ackPrompt.topics}
           phrases={ackPrompt.phrases}
           onOpenChange={(open) => { if (!open) setAckPrompt(null); }}
-          onConfirmed={() => { const id = ackPrompt.businessId; setAckPrompt(null); toast.success('Thank you. Publishing your website…'); void handlePublish(id); }}
+          onConfirmed={() => { const id = ackPrompt.businessId; setAckPrompt(null); toast.success(t('studio.publishingNow')); void handlePublish(id); }}
         />
       )}
       <PublishBusinessDialog
@@ -1445,7 +1445,7 @@ function ShowroomCreate({
         <div className="absolute inset-0 z-60 flex items-center justify-center bg-card/90 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
-            <p className="text-sm font-medium text-muted-foreground">Saving draft…</p>
+            <p className="text-sm font-medium text-muted-foreground">{t('studio.savingDraft')}</p>
           </div>
         </div>
       )}

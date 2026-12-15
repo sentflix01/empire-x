@@ -241,6 +241,7 @@ describe('Add photo', () => {
 
 import { isOpenNow, DEFAULT_WEEK } from '@/lib/openingHours';
 import { OfferSection, offerEndsAt } from '@/components/showroom/NewPieces';
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 describe('new pieces for local businesses', () => {
   it('Opening hours knows when the business is open, including after midnight', () => {

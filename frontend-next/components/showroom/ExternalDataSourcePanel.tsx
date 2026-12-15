@@ -2,6 +2,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ExternalDataSource } from '../../types/externalApi';
 import { apiFetch } from '@/lib/api/client';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 
 interface Props {
   showroomId: string;
@@ -14,11 +16,12 @@ interface Props {
 
 type AuthMethod = 'none' | 'bearer_token' | 'api_key_header' | 'api_key_query';
 
+// Translation keys for each method (English text lives in locales/en.json).
 const AUTH_METHOD_LABELS: Record<AuthMethod, string> = {
-  none: 'No Authentication',
-  bearer_token: 'Bearer Token',
-  api_key_header: 'API Key (Header)',
-  api_key_query: 'API Key (Query Param)',
+  none: 'studio.source.auth.none',
+  bearer_token: 'studio.source.auth.bearer',
+  api_key_header: 'studio.source.auth.header',
+  api_key_query: 'studio.source.auth.query',
 };
 
 export default function ExternalDataSourcePanel({
@@ -29,6 +32,7 @@ export default function ExternalDataSourcePanel({
   onSaved,
   onDeleted,
 }: Props) {
+  const { t } = useTranslation();
   const apiBase = `/api/showrooms/${showroomId}/external-sources`;
 
   // ── Form state ────────────────────────────────────────────────────────────
@@ -92,7 +96,7 @@ export default function ExternalDataSourcePanel({
   function handleUrlChange(value: string) {
     setUrl(value);
     if (value.trim() && !value.trim().startsWith('https://')) {
-      setUrlError('URL must start with https://');
+      setUrlError(tx('studio.source.urlHttps', 'URL must start with https://'));
     } else {
       setUrlError('');
     }
@@ -102,7 +106,7 @@ export default function ExternalDataSourcePanel({
     const parsed = parseInt(raw, 10);
     setTtlMinutes(isNaN(parsed) ? 0 : parsed);
     if (isNaN(parsed) || parsed < 1 || parsed > 1440) {
-      setTtlError('TTL must be between 1 and 1440 minutes');
+      setTtlError(tx('studio.source.ttlRange', 'TTL must be between 1 and 1440 minutes'));
     } else {
       setTtlError('');
     }
@@ -119,16 +123,16 @@ export default function ExternalDataSourcePanel({
     // URL validation
     const trimmedUrl = url.trim();
     if (!trimmedUrl) {
-      setUrlError('URL is required');
+      setUrlError(tx('studio.source.urlRequired', 'URL is required'));
       valid = false;
     } else if (!trimmedUrl.startsWith('https://')) {
-      setUrlError('URL must start with https://');
+      setUrlError(tx('studio.source.urlHttps', 'URL must start with https://'));
       valid = false;
     }
 
     // TTL validation
     if (!ttlMinutes || ttlMinutes < 1 || ttlMinutes > 1440) {
-      setTtlError('TTL must be between 1 and 1440 minutes');
+      setTtlError(tx('studio.source.ttlRange', 'TTL must be between 1 and 1440 minutes'));
       valid = false;
     }
 
@@ -136,11 +140,11 @@ export default function ExternalDataSourcePanel({
     if (authMethod !== 'none') {
       if (!isCredentialFieldRendered()) {
         // Field not yet in the DOM — block save
-        setCredentialError('Please enter the credential before saving');
+        setCredentialError(tx('studio.source.credBeforeSave', 'Please enter the credential before saving'));
         valid = false;
       } else if (!credential.trim() && !existingSource) {
         // New source: credential required
-        setCredentialError('Credential is required for the selected auth method');
+        setCredentialError(tx('studio.source.credRequired', 'Credential is required for the selected auth method'));
         valid = false;
       }
     }
@@ -187,14 +191,14 @@ export default function ExternalDataSourcePanel({
 
       if (res.status === 422) {
         const json = await res.json().catch(() => ({}));
-        setServerError(json.detail || json.error || 'Validation failed');
+        setServerError(json.detail || json.error || tx('studio.source.validationFailed', 'Validation failed'));
         return;
       }
 
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
         setServerError(json.error === 'upgrade_required'
-          ? 'External data sources need the Pro plan ($12/month). Upgrade under Business › Subscription.'
+          ? tx('studio.source.needsPro', 'External data sources need the Pro plan ($12/month). Upgrade under Business › Subscription.')
           : json.error || `Request failed (${res.status})`);
         return;
       }
@@ -204,7 +208,7 @@ export default function ExternalDataSourcePanel({
       setCredential('');
       onSaved?.(saved);
     } catch {
-      setServerError('Network error — please try again');
+      setServerError(tx('studio.source.network', 'Network error — please try again'));
     } finally {
       setIsSaving(false);
     }
@@ -241,10 +245,10 @@ export default function ExternalDataSourcePanel({
         onDeleted?.();
       } else {
         const json = await res.json().catch(() => ({}));
-        setServerError(json.error || `Delete failed (${res.status})`);
+        setServerError(json.error || tx('studio.source.deleteFailed', 'Delete failed ({{status}})', { status: res.status }));
       }
     } catch {
-      setServerError('Network error — please try again');
+      setServerError(tx('studio.source.network', 'Network error — please try again'));
     } finally {
       setIsDeleting(false);
     }
@@ -261,7 +265,7 @@ export default function ExternalDataSourcePanel({
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-border/30 bg-primary-subtle/50">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold text-primary uppercase tracking-wide">
-            External Data Source
+            {t('studio.source.title')}
           </span>
           <span className="text-[10px] text-muted-foreground">{sectionLabel}</span>
         </div>
@@ -275,7 +279,7 @@ export default function ExternalDataSourcePanel({
             className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 disabled:opacity-50 ${
               isEnabled ? 'bg-primary' : 'bg-muted'
             }`}
-            aria-label={isEnabled ? 'Disable external source' : 'Enable external source'}
+            aria-label={isEnabled ? t('studio.source.disable') : t('studio.source.enable')}
           >
             <span
               className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
@@ -288,14 +292,14 @@ export default function ExternalDataSourcePanel({
         {/* Inline toggle for new (unsaved) sources */}
         {!isEditMode && (
           <label className="flex items-center gap-1.5 cursor-pointer">
-            <span className="text-[10px] text-muted-foreground">Enable on save</span>
+            <span className="text-[10px] text-muted-foreground">{t('studio.source.enableOnSave')}</span>
             <button
               type="button"
               onClick={() => setIsEnabled(v => !v)}
               className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 ${
                 isEnabled ? 'bg-primary' : 'bg-muted'
               }`}
-              aria-label={isEnabled ? 'Will be enabled' : 'Will be disabled'}
+              aria-label={isEnabled ? t('studio.source.willEnable') : t('studio.source.willDisable')}
             >
               <span
                 className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
@@ -313,7 +317,7 @@ export default function ExternalDataSourcePanel({
         {/* URL input */}
         <div>
           <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
-            API URL <span className="text-destructive">*</span>
+            {t('studio.source.apiUrl')} <span className="text-destructive">*</span>
           </label>
           <input
             type="url"
@@ -332,7 +336,7 @@ export default function ExternalDataSourcePanel({
         {/* Auth method */}
         <div>
           <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
-            Authentication Method
+            {t('studio.source.authMethod')}
           </label>
           <select
             value={authMethod}
@@ -341,7 +345,7 @@ export default function ExternalDataSourcePanel({
           >
             {(Object.keys(AUTH_METHOD_LABELS) as AuthMethod[]).map(method => (
               <option key={method} value={method}>
-                {AUTH_METHOD_LABELS[method]}
+                {t(AUTH_METHOD_LABELS[method])}
               </option>
             ))}
           </select>
@@ -351,9 +355,9 @@ export default function ExternalDataSourcePanel({
         {needsCredential && (
           <div>
             <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
-              {authMethod === 'bearer_token' ? 'Bearer Token' : 'API Key'}{' '}
+              {authMethod === 'bearer_token' ? t('studio.source.bearerToken') : t('studio.source.apiKey')}{' '}
               {isEditMode && (
-                <span className="font-normal text-muted-foreground/70">(leave blank to keep existing)</span>
+                <span className="font-normal text-muted-foreground/70">{t('studio.source.keepExisting')}</span>
               )}
               {!isEditMode && <span className="text-destructive">*</span>}
             </label>
@@ -365,7 +369,7 @@ export default function ExternalDataSourcePanel({
                 setCredential(e.target.value);
                 if (credentialError) setCredentialError('');
               }}
-              placeholder={isEditMode ? '••••••••' : 'Enter credential'}
+              placeholder={isEditMode ? '••••••••' : t('studio.source.enterCredential')}
               autoComplete="new-password"
               className={`w-full text-xs px-2.5 py-2 rounded-xl border bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary ${
                 credentialError ? 'border-destructive' : 'border-border/60'
@@ -381,7 +385,7 @@ export default function ExternalDataSourcePanel({
         {authMethod === 'api_key_header' && (
           <div>
             <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
-              Header Name
+              {t('studio.source.headerName')}
             </label>
             <input
               type="text"
@@ -397,7 +401,7 @@ export default function ExternalDataSourcePanel({
         {authMethod === 'api_key_query' && (
           <div>
             <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
-              Query Parameter Name
+              {t('studio.source.queryName')}
             </label>
             <input
               type="text"
@@ -412,7 +416,7 @@ export default function ExternalDataSourcePanel({
         {/* TTL */}
         <div>
           <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
-            Cache TTL (minutes)
+            {t('studio.source.ttl')}
           </label>
           <input
             type="number"
@@ -428,7 +432,7 @@ export default function ExternalDataSourcePanel({
             <p className="text-[10px] text-destructive mt-0.5">{ttlError}</p>
           ) : (
             <p className="text-[10px] text-muted-foreground/60 mt-0.5">
-              1–1440 minutes · currently {ttlMinutes * 60} seconds
+              {t('studio.source.ttlHint', { seconds: ttlMinutes * 60 })}
             </p>
           )}
         </div>
@@ -448,7 +452,7 @@ export default function ExternalDataSourcePanel({
             disabled={isSaving}
             className="flex-1 text-xs font-semibold px-3 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isSaving ? 'Saving…' : isEditMode ? 'Update Source' : 'Save Source'}
+            {isSaving ? t('studio.source.saving') : isEditMode ? t('studio.source.update') : t('studio.source.save')}
           </button>
 
           {isEditMode && !showDeleteConfirm && (
@@ -458,7 +462,7 @@ export default function ExternalDataSourcePanel({
               disabled={isDeleting}
               className="text-xs font-semibold px-3 py-2 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive-subtle transition-colors disabled:opacity-50"
             >
-              Delete
+              {t('studio.source.delete')}
             </button>
           )}
         </div>
@@ -467,7 +471,7 @@ export default function ExternalDataSourcePanel({
         {showDeleteConfirm && (
           <div className="p-2.5 rounded-xl bg-destructive-subtle border border-destructive/30 space-y-2">
             <p className="text-[11px] text-destructive font-medium">
-              Delete this external source? This also removes all field mappings and health records for this section.
+              {t('studio.source.deleteConfirm')}
             </p>
             <div className="flex gap-2">
               <button
@@ -476,14 +480,14 @@ export default function ExternalDataSourcePanel({
                 disabled={isDeleting}
                 className="flex-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-destructive hover:bg-destructive/90 text-white transition-colors disabled:opacity-50"
               >
-                {isDeleting ? 'Deleting…' : 'Yes, delete'}
+                {isDeleting ? t('studio.source.deleting') : t('studio.source.yesDelete')}
               </button>
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
                 className="flex-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-border/60 text-muted-foreground hover:bg-secondary/40 transition-colors"
               >
-                Cancel
+                {t('studio.source.cancel')}
               </button>
             </div>
           </div>

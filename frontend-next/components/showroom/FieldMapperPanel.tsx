@@ -4,6 +4,8 @@ import { Trash2, FlaskConical, Save, Loader2, ChevronDown, ChevronUp, ClipboardP
 import { FieldMapping } from '../../types/externalApi';
 import { computePreview } from '../../lib/externalMappingPreview';
 import { apiFetch } from '@/lib/api/client';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 
 export interface FieldDef {
   key: string;
@@ -31,6 +33,7 @@ export default function FieldMapperPanel({
   sourceId,
   sectionItemFields,
 }: Props) {
+  const { t } = useTranslation();
   const buildEmptyRows = useCallback(
     () =>
       sectionItemFields.map((f) => ({
@@ -105,7 +108,7 @@ export default function FieldMapperPanel({
       const contentType = res.headers.get('content-type') || '';
       if (!res.ok) {
         const body = contentType.includes('application/json') ? await res.json() : {};
-        setTestError(body.error || `Request failed with status ${res.status}`);
+        setTestError(body.error || tx('studio.mapper.requestFailed', 'Request failed with status {{status}}', { status: res.status }));
         return;
       }
       const body = await res.json();
@@ -132,10 +135,10 @@ export default function FieldMapperPanel({
         setSampleKeys(Object.keys(sample as object));
         setSampleKeysOpen(true);
       } else {
-        setTestError('Response has no detectable keys.');
+        setTestError(tx('studio.mapper.noKeys', 'Response has no detectable keys.'));
       }
     } catch {
-      setTestError('Network error — could not reach the proxy endpoint.');
+      setTestError(tx('studio.mapper.testNetwork', 'Network error — could not reach the proxy endpoint.'));
     } finally {
       setTesting(false);
     }
@@ -159,7 +162,7 @@ export default function FieldMapperPanel({
     const filledRows = rows.filter((r) => r.sourcePath.trim() !== '');
 
     if (filledRows.length === 0) {
-      setSaveError('Enter at least one source path before saving.');
+      setSaveError(tx('studio.mapper.needPath', 'Enter at least one source path before saving.'));
       setSaving(false);
       return;
     }
@@ -187,7 +190,7 @@ export default function FieldMapperPanel({
 
       const failed = results.filter((r) => !r.ok);
       if (failed.length > 0) {
-        setSaveError(`${failed.length} mapping(s) failed to save. Please try again.`);
+        setSaveError(tx(failed.length === 1 ? 'studio.mapper.saveSomeFailed_one' : 'studio.mapper.saveSomeFailed_other', failed.length === 1 ? '{{count}} mapping failed to save. Please try again.' : '{{count}} mappings failed to save. Please try again.', { count: failed.length }));
         return;
       }
 
@@ -205,7 +208,7 @@ export default function FieldMapperPanel({
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch {
-      setSaveError('Network error — mappings could not be saved.');
+      setSaveError(tx('studio.mapper.saveNetwork', 'Network error — mappings could not be saved.'));
     } finally {
       setSaving(false);
     }
@@ -229,10 +232,10 @@ export default function FieldMapperPanel({
           )
         );
       } else {
-        setDeleteError('Could not delete mapping. Please try again.');
+        setDeleteError(tx('studio.mapper.deleteFailed', 'Could not delete mapping. Please try again.'));
       }
     } catch {
-      setDeleteError('Network error — mapping could not be deleted.');
+      setDeleteError(tx('studio.mapper.deleteNetwork', 'Network error — mapping could not be deleted.'));
     } finally {
       setDeletingId(null);
     }
@@ -242,7 +245,7 @@ export default function FieldMapperPanel({
     <div className="rounded-2xl border border-border/50 bg-card dark:bg-card overflow-hidden">
       {/* Header */}
       <div className="flex items-center gap-2 px-3 py-2.5 border-b border-border/30 bg-primary-subtle/50">
-        <span className="text-xs font-bold text-primary">Field Mappings</span>
+        <span className="text-xs font-bold text-primary">{t('studio.mapper.title')}</span>
       </div>
 
       <div className="p-3 space-y-3">
@@ -259,7 +262,7 @@ export default function FieldMapperPanel({
             ) : (
               <FlaskConical className="w-3.5 h-3.5" />
             )}
-            Test &amp; Map Fields
+            {t('studio.mapper.test')}
           </button>
 
           {testError && (
@@ -273,7 +276,7 @@ export default function FieldMapperPanel({
                 onClick={() => setSampleKeysOpen((o) => !o)}
                 className="w-full flex items-center justify-between px-3 py-2 text-[11px] font-semibold text-muted-foreground hover:bg-secondary/40 transition-colors"
               >
-                <span>Detected keys ({sampleKeys.length})</span>
+                <span>{t('studio.mapper.detected', { count: sampleKeys.length })}</span>
                 {sampleKeysOpen ? (
                   <ChevronUp className="w-3.5 h-3.5" />
                 ) : (
@@ -305,7 +308,7 @@ export default function FieldMapperPanel({
           >
             <span className="flex items-center gap-1.5">
               <ClipboardPaste className="w-3.5 h-3.5" />
-              Preview with a sample response (optional)
+              {t('studio.mapper.preview')}
             </span>
             {pasteOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
@@ -316,7 +319,7 @@ export default function FieldMapperPanel({
                 onChange={(e) => setRawSample(e.target.value)}
                 rows={5}
                 spellCheck={false}
-                placeholder={'Paste one sample response here, e.g.\n[{"name": "Widget", "price": 10}]\nor\n{"items": [{"title": "Hat"}]}'}
+                placeholder={t('studio.mapper.pastePlaceholder', { a: '[{"name": "Widget", "price": 10}]', b: '{"items": [{"title": "Hat"}]}' })}
                 className="w-full text-[11px] font-mono px-2.5 py-2 rounded-lg border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary resize-y"
               />
               {preview.parseError && (
@@ -325,7 +328,7 @@ export default function FieldMapperPanel({
               {!preview.parseError && rawSample.trim() && preview.mappedSample && (
                 <div>
                   <p className="text-[10px] font-semibold text-muted-foreground mb-1">
-                    Live mapped result
+                    {t('studio.mapper.live')}
                   </p>
                   <pre className="text-[10px] font-mono bg-secondary/60 rounded-lg p-2 overflow-auto max-h-40 border border-border/40">
                     {JSON.stringify(preview.mappedSample, null, 2)}
@@ -334,7 +337,7 @@ export default function FieldMapperPanel({
               )}
               {!preview.parseError && rawSample.trim() && !preview.mappedSample && (
                 <p className="text-[11px] text-muted-foreground">
-                  Type a source path below to see it resolve against this sample.
+                  {t('studio.mapper.typePath')}
                 </p>
               )}
               {preview.detectedKeys.length > 0 && (
@@ -382,7 +385,7 @@ export default function FieldMapperPanel({
               {/* Live resolved value from the pasted sample (if any) */}
               {rawSample.trim() && !preview.parseError && (
                 <span
-                  title={preview.values[row.targetField] || 'No match in sample'}
+                  title={preview.values[row.targetField] || t('studio.mapper.noMatchSample')}
                   className={`text-[10px] font-mono max-w-[7rem] truncate px-2 py-0.5 rounded-lg border shrink-0 ${
                     row.sourcePath.trim() && preview.values[row.targetField]
                       ? 'bg-success-subtle text-success border-success/30'
@@ -392,7 +395,7 @@ export default function FieldMapperPanel({
                   }`}
                 >
                   {row.sourcePath.trim()
-                    ? preview.values[row.targetField] || 'no match'
+                    ? preview.values[row.targetField] || t('studio.mapper.noMatch')
                     : '—'}
                 </span>
               )}
@@ -403,7 +406,7 @@ export default function FieldMapperPanel({
                   type="button"
                   onClick={() => handleDelete(row.targetField, row.mappingId!)}
                   disabled={deletingId === row.mappingId}
-                  aria-label={`Delete mapping for ${row.label}`}
+                  aria-label={t('studio.mapper.deleteFor', { label: row.label })}
                   className="w-6 h-6 flex items-center justify-center rounded-full bg-destructive-subtle text-destructive hover:bg-destructive-subtle disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
                 >
                   {deletingId === row.mappingId ? (
@@ -430,14 +433,14 @@ export default function FieldMapperPanel({
             ) : (
               <Save className="w-3.5 h-3.5" />
             )}
-            Save Mappings
+            {t('studio.mapper.save')}
           </button>
 
           {saveError && (
             <p className="text-[11px] text-destructive font-medium">{saveError}</p>
           )}
           {saveSuccess && (
-            <p className="text-[11px] text-success font-medium">Mappings saved.</p>
+            <p className="text-[11px] text-success font-medium">{t('studio.mapper.saved')}</p>
           )}
           {deleteError && (
             <p className="text-[11px] text-destructive font-medium">{deleteError}</p>
