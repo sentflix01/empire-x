@@ -11,6 +11,7 @@ import SafeImage from '@/components/ui/SafeImage';
  * (tracked in sessionStorage so it doesn't re-appear within the session).
  */
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import { Store, UserCheck, UserPlus } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -38,6 +39,7 @@ export default function QRLandingModal({
   themeColor = '#2563EB',
   businessId = null,
 }: QRLandingModalProps) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const returnParam = encodeURIComponent(currentPath);
 
@@ -80,7 +82,7 @@ export default function QRLandingModal({
             <p className="text-xs text-muted-foreground mt-0.5 capitalize">{businessCategory}</p>
           )}
           <DialogDescription id="qr-landing-description" className="text-sm text-muted-foreground mt-3 leading-relaxed">
-            Welcome! This business is on Nodbusiness — the platform where Ethiopian businesses connect, sell, and grow.
+            {t('site.qr.welcome')}
           </DialogDescription>
         </div>
 
@@ -93,7 +95,7 @@ export default function QRLandingModal({
             className="flex h-11 w-full items-center justify-center rounded-xl border border-border text-sm font-semibold hover:bg-secondary/60 transition-colors"
             onClick={dismiss}
           >
-            ← Back to Landing
+            ← {t('site.backToLanding')}
           </Link>
           {/* Light surface: the default look is white text for the dark landing hero. */}
           <TryDemoButton className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border text-sm font-semibold text-foreground transition-colors hover:bg-secondary/60 disabled:cursor-wait disabled:opacity-70" />
@@ -106,8 +108,8 @@ export default function QRLandingModal({
               <UserCheck className="w-5 h-5 text-primary" />
             </div>
             <div className="text-left">
-              <p className="text-sm font-semibold">I have an account</p>
-              <p className="text-xs text-muted-foreground">Sign in to buy, message, and follow</p>
+              <p className="text-sm font-semibold">{t('site.qr.haveAccount')}</p>
+              <p className="text-xs text-muted-foreground">{t('site.qr.signInHint')}</p>
             </div>
           </Link>
 
@@ -121,8 +123,8 @@ export default function QRLandingModal({
               <UserPlus className="w-5 h-5 text-white" />
             </div>
             <div className="text-left">
-              <p className="text-sm font-semibold">Create free account</p>
-              <p className="text-xs text-white/80">Join thousands of Ethiopian businesses</p>
+              <p className="text-sm font-semibold">{t('site.qr.create')}</p>
+              <p className="text-xs text-white/80">{t('site.qr.createHint')}</p>
             </div>
           </Link>
 
@@ -130,7 +132,7 @@ export default function QRLandingModal({
             onClick={dismiss}
             className="w-full py-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            Continue as guest →
+            {t('site.qr.guest')} →
           </button>
         </div>
       </DialogContent>

@@ -8,6 +8,7 @@
 import { showroomSlugPreview } from "@/lib/showroomSlug";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
@@ -38,6 +39,7 @@ const THEME = "#D4AF37";
 
 function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontFamily, businessId = null, compact = false }: Props) {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const sections = useMemo(() => serializeShowroomSections(activeSections, d) as Array<Record<string, any>>, [activeSections, d]);
   const wantsCatalogue = sections.some(s => isCatalogueSection(s.type));
   const [products, setProducts] = useState<Array<Record<string, any>>>([]);
@@ -60,11 +62,11 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
     (!category || p.category === category) &&
     (!search.trim() || `${p.title} ${p.description ?? ""} ${p.category ?? ""}`.toLowerCase().includes(search.trim().toLowerCase())));
 
-  const title = String(d.title || "").trim() || "Your business";
+  const title = String(d.title || "").trim() || t("site.yourBusiness");
   const profile = { business_name: title, business_description: d.subtitle || "", display_name: title };
   const ctaTarget = resolveCtaTarget(sections);
   const productsIdx = firstProductsIndex(sections);
-  const explain = () => toast.info("On your published website this opens the order form for visitors.");
+  const explain = () => toast.info(t("site.preview.orderExplain"));
   const whatsapp = String(d.whatsapp || "").replace(/\D/g, "");
   const maxW = mode === "mobile" ? "375px" : mode === "tablet" ? "768px" : "100%";
 
@@ -82,7 +84,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         boxShadow: compact ? "none" : "0 2px 16px rgba(0,0,0,.1)",
       }}>
       {sections.length === 0 ? (
-        <p className="p-10 text-center text-sm text-muted-foreground">Add a section from Sections to see your page here.</p>
+        <p className="p-10 text-center text-sm text-muted-foreground">{t("site.preview.empty")}</p>
       ) : sections.map((section, i) => (
         <SectionRenderer
           key={`${section.type}-${i}`}
@@ -109,7 +111,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         />
       ))}
       {sections.length > 0 && !sections.some(s => s.type === "contact") && (
-        <SectionRenderer section={{ type: "contact", title: "Get in Touch" }} sectionIndex={sections.length} themeColor={THEME} profile={profile} preview />
+        <SectionRenderer section={{ type: "contact", title: t("site.contact.title") }} sectionIndex={sections.length} themeColor={THEME} profile={profile} preview />
       )}
       {showWhatsapp && whatsapp && (
         <div className="flex justify-end px-3 py-2">
@@ -119,7 +121,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         </div>
       )}
       <div className="px-5 py-6 bg-secondary text-center">
-        <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">© {new Date().getFullYear()} {title}. Powered by <BrandLogo className="w-3.5 h-3.5" /> Nodbusiness</p>
+        <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">© {new Date().getFullYear()} {title}. {t("site.poweredBy")} <BrandLogo className="w-3.5 h-3.5" /> Nodbusiness</p>
         {/* Credits for the sample photos still on the page (only in Studio: a site with one cannot be published). */}
         <SamplePhotoCreditLine urls={samplePhotosIn(sections)} className="mx-auto mt-2 max-w-2xl text-[11px] leading-relaxed" />
       </div>

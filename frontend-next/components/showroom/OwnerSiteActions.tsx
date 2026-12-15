@@ -18,6 +18,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Copy, EyeOff, Globe, Loader2, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -37,6 +39,7 @@ interface Props {
 
 export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Props) {
   const router = useRouter();
+  const { t } = useTranslation();
   const [busy, setBusy] = useState<'status' | 'delete' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [ackPrompt, setAckPrompt] = useState<{ businessId: string; topics: ChecklistTopic[] } | null>(null);
@@ -48,7 +51,7 @@ export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Pr
     try {
       await entities.Showroom.update(site.id, { status: next });
       onStatusChange?.(next);
-      toast.success(next === 'published' ? 'Your website is live again.' : 'Your website is unpublished. Visitors can no longer open it.');
+      toast.success(next === 'published' ? tx('site.owner.liveAgain', 'Your website is live again.') : tx('site.owner.unpublished', 'Your website is unpublished. Visitors can no longer open it.'));
     } catch (err) {
       const e = err as ApiError;
       if (e?.error === 'sample_photos') { toast.error(samplePhotoMessage((e as { photos?: string[] }).photos ?? [])); return; }
@@ -62,23 +65,23 @@ export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Pr
         router.push(`/business/subscription?${q.toString()}`);
         return;
       }
-      toast.error(e?.message || 'Could not change the website status. Please try again.');
+      toast.error(e?.message || tx('site.owner.statusFailed', 'Could not change the website status. Please try again.'));
     } finally { setBusy(null); }
   };
 
   const copyLink = async () => {
-    try { await navigator.clipboard.writeText(publicUrl); toast.success('Link copied'); }
-    catch { toast.error('Could not copy the link'); }
+    try { await navigator.clipboard.writeText(publicUrl); toast.success(tx('site.owner.linkCopied', 'Link copied')); }
+    catch { toast.error(tx('site.owner.copyFailed', 'Could not copy the link')); }
   };
 
   const remove = async () => {
     setBusy('delete');
     try {
       await client.delete(`/api/showrooms/${site.id}`);
-      toast.success('Website deleted');
+      toast.success(tx('site.owner.deleted', 'Website deleted'));
       router.push('/showrooms');
     } catch (err) {
-      toast.error((err as ApiError)?.message || 'Could not delete the website. Please try again.');
+      toast.error((err as ApiError)?.message || tx('site.owner.deleteFailed', 'Could not delete the website. Please try again.'));
       setBusy(null);
     }
   };
@@ -91,34 +94,33 @@ export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Pr
           onConfirmed={() => { setAckPrompt(null); void changeStatus(); }} />
       )}
       <Link href={`/showroom/create?edit=${encodeURIComponent(site.id)}`}>
-        <Button size="sm" variant="outline" className="h-8 rounded-full"><Pencil className="mr-1 h-3 w-3" aria-hidden="true" /> Edit</Button>
+        <Button size="sm" variant="outline" className="h-8 rounded-full"><Pencil className="mr-1 h-3 w-3" aria-hidden="true" /> {t('site.owner.edit')}</Button>
       </Link>
       {site.status !== 'draft' && (
         <Button size="sm" variant="outline" className="h-8 rounded-full" onClick={changeStatus} disabled={busy !== null}>
           {busy === 'status' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" aria-hidden="true" />
             : published ? <EyeOff className="mr-1 h-3 w-3" aria-hidden="true" /> : <Globe className="mr-1 h-3 w-3" aria-hidden="true" />}
-          {published ? 'Unpublish' : 'Publish again'}
+          {published ? t('site.owner.unpublish') : t('site.owner.publishAgain')}
         </Button>
       )}
       {published && (
-        <Button size="sm" variant="outline" className="h-8 rounded-full" onClick={copyLink}><Copy className="mr-1 h-3 w-3" aria-hidden="true" /> Copy link</Button>
+        <Button size="sm" variant="outline" className="h-8 rounded-full" onClick={copyLink}><Copy className="mr-1 h-3 w-3" aria-hidden="true" /> {t('site.owner.copyLink')}</Button>
       )}
       <Button size="sm" variant="outline" className="h-8 rounded-full text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} disabled={busy !== null}>
-        <Trash2 className="mr-1 h-3 w-3" aria-hidden="true" /> Delete
+        <Trash2 className="mr-1 h-3 w-3" aria-hidden="true" /> {t('site.owner.delete')}
       </Button>
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete “{site.title || 'this website'}”?</AlertDialogTitle>
+            <AlertDialogTitle>{site.title ? t('site.owner.deleteTitle', { title: site.title }) : t('site.owner.deleteThis')}</AlertDialogTitle>
             <AlertDialogDescription>
-              The website, its address and its QR code stop working for everyone. This cannot be undone.
-              To hide it for a while instead, choose Unpublish.
+              {t('site.owner.deleteBody')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep website</AlertDialogCancel>
+            <AlertDialogCancel>{t('site.owner.keep')}</AlertDialogCancel>
             <AlertDialogAction onClick={(e: React.MouseEvent) => { e.preventDefault(); void remove(); }} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-              {busy === 'delete' ? 'Deleting…' : 'Delete website'}
+              {busy === 'delete' ? t('site.owner.deleting') : t('site.owner.deleteWebsite')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

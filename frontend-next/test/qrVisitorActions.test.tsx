@@ -3,6 +3,7 @@
  * Try Demo (decision 11); signed-in users see neither.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 

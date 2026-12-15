@@ -16,13 +16,15 @@ import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { ALCOHOL_TAG, FASTING_TAG, dishTags } from '@/lib/dishTags';
 import { addToBasket, basketCount, basketTotal, plainPrice, type BasketLine } from '@/lib/menuBasket';
 import MenuOrderSheet from '@/components/food/MenuOrderSheet';
+import { useTranslation } from 'react-i18next';
 
 interface Account { id: string; method: 'bank' | 'mobile_money' | 'other'; provider_name: string; account_name: string; account_number: string; instructions?: string | null }
 
 function CopyNumber({ value, label }: { value: string; label: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   return (
-    <button type="button" aria-label={`Copy ${label}`}
+    <button type="button" aria-label={t('site.pay.copy', { label })}
       onClick={() => navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => undefined)}
       className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-3 font-mono text-sm hover:bg-secondary">
       {value}
@@ -35,6 +37,7 @@ function CopyNumber({ value, label }: { value: string; label: string }) {
 export function PaymentInfoSection({ s, sectionIndex, businessId, isOwner, preview, themeColor }: {
   s: Record<string, any>; sectionIndex: number; businessId?: string | null; isOwner: boolean; preview: boolean; themeColor: string;
 }) {
+  const { t } = useTranslation();
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   useEffect(() => {
     if (!businessId) { setAccounts([]); return; }
@@ -49,16 +52,16 @@ export function PaymentInfoSection({ s, sectionIndex, businessId, isOwner, previ
   if (accounts && accounts.length === 0 && !ownerView) return null;
   return (
     <div id={`section-${sectionIndex}`} className="px-5 py-10">
-      <h2 className="font-display text-lg font-bold mb-1 flex items-center gap-2"><Wallet className="biz-text h-5 w-5" style={{ ...themeTextStyle(themeColor) }} aria-hidden="true" />{s.payTitle || s.title || 'How to pay'}</h2>
-      <p className="mb-4 text-sm text-muted-foreground">{ownerView ? 'Buyers pay you directly' : 'Pay us directly'}. NodBusiness never holds the money.</p>
+      <h2 className="font-display text-lg font-bold mb-1 flex items-center gap-2"><Wallet className="biz-text h-5 w-5" style={{ ...themeTextStyle(themeColor) }} aria-hidden="true" />{s.payTitle || s.title || t('site.pay.title')}</h2>
+      <p className="mb-4 text-sm text-muted-foreground">{ownerView ? t('site.pay.ownerNote') : t('site.pay.visitorNote')}</p>
       {accounts === null ? (
-        <p role="status" className="text-sm text-muted-foreground">Loading…</p>
+        <p role="status" className="text-sm text-muted-foreground">{t('site.loading')}</p>
       ) : accounts.length === 0 ? (
         <div className="rounded-xl border border-dashed border-primary/30 bg-primary-subtle p-4 text-sm text-primary-subtle-foreground">
-          <p>Add your telebirr, CBE or bank account once in Business settings. It shows here and on every order, always up to date.</p>
+          <p>{t('site.pay.addAccounts')}</p>
           {businessId
-            ? <Link href={`/business/edit?id=${businessId}#payment-accounts`} className="mt-2 inline-flex min-h-10 items-center font-semibold underline">Add payment accounts →</Link>
-            : <p className="mt-1 text-xs">Choose your business in More, then add accounts.</p>}
+            ? <Link href={`/business/edit?id=${businessId}#payment-accounts`} className="mt-2 inline-flex min-h-10 items-center font-semibold underline">{t('site.pay.addLink')} →</Link>
+            : <p className="mt-1 text-xs">{t('site.pay.chooseBusiness')}</p>}
         </div>
       ) : (
         <ul className="space-y-2">
@@ -69,7 +72,7 @@ export function PaymentInfoSection({ s, sectionIndex, businessId, isOwner, previ
                 {a.provider_name}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">{a.account_name}</p>
-              <div className="mt-2"><CopyNumber value={a.account_number} label={`${a.provider_name} number`} /></div>
+              <div className="mt-2"><CopyNumber value={a.account_number} label={t('site.pay.number', { provider: a.provider_name })} /></div>
               {a.instructions && <p className="mt-2 text-xs text-muted-foreground">{a.instructions}</p>}
             </li>
           ))}
@@ -84,14 +87,15 @@ export function PaymentInfoSection({ s, sectionIndex, businessId, isOwner, previ
 export function OpeningHoursSection({ s, sectionIndex, legacyHours, isOwner, preview, themeColor }: {
   s: Record<string, any>; sectionIndex: number; legacyHours: Array<{ day: string; hours: string }>; isOwner: boolean; preview: boolean; themeColor: string;
 }) {
+  const { t } = useTranslation();
   const week = readOpeningHours(s.openingHours);
-  const title = s.hoursTitle || s.title || 'Opening Hours';
+  const title = s.hoursTitle || s.title || t('site.hours.title');
   if (!week && legacyHours.length === 0) {
     if (!isOwner && !preview) return null;
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <h2 className="font-display text-lg font-bold mb-2">{title}</h2>
-        <p className="text-sm text-muted-foreground">Set your days and times in Studio and they appear here.</p>
+        <p className="text-sm text-muted-foreground">{t('site.hours.empty')}</p>
       </div>
     );
   }
@@ -101,14 +105,14 @@ export function OpeningHoursSection({ s, sectionIndex, legacyHours, isOwner, pre
       <h2 className="font-display text-lg font-bold mb-4 flex flex-wrap items-center gap-2">
         <Clock className="biz-text w-5 h-5" style={{ ...themeTextStyle(themeColor) }} aria-hidden="true" />{title}
         {week && (isOpenNow(week)
-          ? <span className="rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-subtle-foreground">Open now</span>
-          : <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">Closed now</span>)}
+          ? <span className="rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-subtle-foreground">{t('site.hours.openNow')}</span>
+          : <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">{t('site.hours.closedNow')}</span>)}
       </h2>
       <dl className="max-w-xs space-y-1">
         {week ? week.map((d, i) => (
           <div key={d.day} className={`flex justify-between gap-4 border-b border-border/20 py-1 text-sm ${i === today ? 'font-semibold' : ''}`}>
-            <dt className={i === today ? '' : 'text-muted-foreground'}>{d.day}{i === today ? ' (today)' : ''}</dt>
-            <dd>{d.open ? `${formatTime(d.from)} – ${formatTime(d.to)}` : 'Closed'}</dd>
+            <dt className={i === today ? '' : 'text-muted-foreground'}>{t(`studio.day.${d.day.toLowerCase()}`, { defaultValue: d.day })}{i === today ? ` ${t('site.hours.today')}` : ''}</dt>
+            <dd>{d.open ? `${formatTime(d.from)} – ${formatTime(d.to)}` : t('site.hours.closed')}</dd>
           </div>
         )) : legacyHours.map((h) => (
           <div key={h.day} className="flex justify-between gap-4 border-b border-border/20 py-1 text-sm">
@@ -131,6 +135,7 @@ export function MenuSection({ s, sectionIndex, onBuy, themeColor, showroomId = n
   s: Record<string, any>; sectionIndex: number; onBuy?: (item: BuyPayload) => void; themeColor: string;
   showroomId?: string | null; preview?: boolean; businessName?: string;
 }) {
+  const { t } = useTranslation();
   const ordering = useFeatureFlag('menu-ordering', true) && !!showroomId && !preview;
   const [fastingOnly, setFastingOnly] = useState(false);
   const [basket, setBasket] = useState<BasketLine[]>([]);
@@ -148,16 +153,16 @@ export function MenuSection({ s, sectionIndex, onBuy, themeColor, showroomId = n
   const count = basketCount(basket);
   return (
     <div id={`section-${sectionIndex}`} className="px-5 py-10">
-      <h2 className="font-display text-lg font-bold mb-4 flex items-center gap-2"><UtensilsCrossed className="biz-text h-5 w-5" style={{ ...themeTextStyle(themeColor) }} aria-hidden="true" />{s.menuTitle || s.title || 'Our Menu'}</h2>
+      <h2 className="font-display text-lg font-bold mb-4 flex items-center gap-2"><UtensilsCrossed className="biz-text h-5 w-5" style={{ ...themeTextStyle(themeColor) }} aria-hidden="true" />{s.menuTitle || s.title || t('site.menu.title')}</h2>
       {hasFasting && (
         <label className="mb-4 inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-xs font-semibold">
-          <input type="checkbox" checked={fastingOnly} onChange={(e) => setFastingOnly(e.target.checked)} data-testid="fasting-filter" /> Fasting dishes only
+          <input type="checkbox" checked={fastingOnly} onChange={(e) => setFastingOnly(e.target.checked)} data-testid="fasting-filter" /> {t('site.menu.fastingOnly')}
         </label>
       )}
-      {hasAlcohol && <p className="mb-4 text-xs text-muted-foreground" data-testid="alcohol-note">Alcohol is sold to adults 18 and over only.</p>}
+      {hasAlcohol && <p className="mb-4 text-xs text-muted-foreground" data-testid="alcohol-note">{t('site.menu.alcohol')}</p>}
       <div className="space-y-6">
         {groups.map((g) => (
-          <section key={g.name || '_'} aria-label={g.name || 'Menu'}>
+          <section key={g.name || '_'} aria-label={g.name || t('site.menu.menu')}>
             {g.name && <h3 className="biz-text mb-2 text-sm font-bold uppercase tracking-wide" style={{ ...themeTextStyle(themeColor) }}>{g.name}</h3>}
             <ul className="divide-y divide-border/40">
               {g.items.map((d, i) => {
@@ -173,8 +178,8 @@ export function MenuSection({ s, sectionIndex, onBuy, themeColor, showroomId = n
                       <p className="text-sm font-semibold">{d.name}</p>
                       {d.desc && <p className="text-xs text-muted-foreground">{d.desc}</p>}
                       {tags.length > 0 && (
-                        <ul className="mt-1 flex flex-wrap gap-1" aria-label="Labels">
-                          {tags.map((t) => <li key={t} data-testid="dish-tag" className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">{t}</li>)}
+                        <ul className="mt-1 flex flex-wrap gap-1" aria-label={t('site.menu.labels')}>
+                          {tags.map((tag) => <li key={tag} data-testid="dish-tag" className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">{tag}</li>)}
                         </ul>
                       )}
                     </div>
@@ -183,12 +188,12 @@ export function MenuSection({ s, sectionIndex, onBuy, themeColor, showroomId = n
                       {ordering && fixed ? (
                         <button type="button" data-testid="menu-add" onClick={() => setBasket((b) => addToBasket(b, line, 1))}
                           className="min-h-9 rounded-full px-3 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}
-                          aria-label={`Add ${d.name}`}>
-                          {inBasket ? `Add (${inBasket})` : 'Add'}
+                          aria-label={t('site.menu.addDish', { name: d.name })}>
+                          {inBasket ? t('site.menu.addCount', { count: inBasket }) : t('site.menu.add')}
                         </button>
                       ) : buy && onBuy && (
                         <button type="button" onClick={() => onBuy(buy)} className="min-h-9 rounded-full px-3 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-                          Order
+                          {t('site.menu.order')}
                         </button>
                       )}
                     </div>
@@ -203,7 +208,7 @@ export function MenuSection({ s, sectionIndex, onBuy, themeColor, showroomId = n
         <div className="sticky bottom-20 z-30 mt-4">
           <button type="button" data-testid="menu-basket-bar" onClick={() => setOpen(true)}
             className="flex w-full items-center justify-between rounded-full px-5 py-3 text-sm font-semibold text-white shadow-lg" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-            <span>View order · {count} item{count === 1 ? '' : 's'}</span>
+            <span>{t('site.menu.viewOrder', { count })}</span>
             <span>{basketTotal(basket).toLocaleString('en-US')} ETB</span>
           </button>
         </div>
@@ -226,6 +231,7 @@ export function offerEndsAt(value: unknown): Date | null {
 export function OfferSection({ s, sectionIndex, ctaTarget, isOwner, preview, themeColor, now = new Date() }: {
   s: Record<string, any>; sectionIndex: number; ctaTarget?: string | null; isOwner: boolean; preview: boolean; themeColor: string; now?: Date;
 }) {
+  const { t } = useTranslation();
   const ends = offerEndsAt(s.offerEnds);
   const ended = Boolean(ends && ends.getTime() < now.getTime());
   if (!s.offerTitle && !(isOwner || preview)) return null;
@@ -235,21 +241,21 @@ export function OfferSection({ s, sectionIndex, ctaTarget, isOwner, preview, the
     <div id={`section-${sectionIndex}`} className="px-5 py-6">
       {ended && (
         <p role="status" className="mb-2 rounded-lg bg-primary-subtle px-3 py-2 text-xs text-primary-subtle-foreground">
-          This offer ended on {ends!.toLocaleDateString()}. Visitors no longer see it: change the last day or remove it.
+          {t('site.offer.ended', { date: ends!.toLocaleDateString() })}
         </p>
       )}
       <div className="overflow-hidden rounded-2xl border-2" style={{ borderColor: themeColor }}>
         {s.offerPhoto && <SafeImage fill={false} width={800} height={400} loading="lazy" src={s.offerPhoto} alt="" className="h-40 w-full object-cover" />}
         <div className="p-4">
           <p className="mb-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-            <Tag className="h-3 w-3" aria-hidden="true" /> Offer
+            <Tag className="h-3 w-3" aria-hidden="true" /> {t('site.offer.badge')}
           </p>
-          <h2 className="font-display text-lg font-bold">{s.offerTitle || 'Your offer'}</h2>
+          <h2 className="font-display text-lg font-bold">{s.offerTitle || t('site.offer.title')}</h2>
           {s.offerDesc && <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line">{s.offerDesc}</p>}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             {ends && !ended && (
               <span className="text-xs font-medium text-muted-foreground">
-                {daysLeft === 0 ? 'Ends today' : daysLeft === 1 ? 'Ends tomorrow' : `Ends ${ends.toLocaleDateString()}`}
+                {daysLeft === 0 ? t('site.offer.endsToday') : daysLeft === 1 ? t('site.offer.endsTomorrow') : t('site.offer.ends', { date: ends.toLocaleDateString() })}
               </span>
             )}
             {s.offerBtn && ctaTarget && (
