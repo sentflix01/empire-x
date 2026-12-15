@@ -216,6 +216,12 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   counters (shop signs).
 - Totals after batch 15: 233 items with a sample photo (199 Unsplash, 34 Commons and Flickr); 2,092 Unsplash
   photos in the library, 9 of them unused.
+- Batch 16 (15 Dec 2026, Openverse, no Unsplash searches): Sports Academy "Taekwondo" now shows five people in
+  white doboks doing synchronised high kicks on a stage ("Taekwondo performance by K-Tigers", KOREA.NET, Flickr,
+  CC BY-SA 2.0, viewed at full size: faces small and dark, no text) instead of an Unsplash silhouette kick. The
+  Unsplash pick is commented out in `picks_added.py` and its record kept; its photo stays in the library, unused.
+- Totals after batch 16: 233 items with a sample photo (198 Unsplash, 35 Commons and Flickr); 2,092 Unsplash
+  photos in the library, 10 of them unused.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -324,10 +330,10 @@ or mole check. The remaining searches wait for Openverse's daily limit (1,000 an
 Unsplash batches 4 to 10 (see "Item photos added") then filled the last 27. No named item is left without a
 photo. The four weakest fits (Gas Station "Shop", Speech Therapy "Parent guidance session", Camera Rental
 "Wedding shoot kit" and Sports Academy "Taekwondo") were replaced in batch 11. Still the first to replace with
-the owner's own photos: Sports Academy "Taekwondo" (a generic kick, not a class in a dojang), Gas Station
+the owner's own photos: Gas Station
 "Shop" (a general shop, not one at a fuel station), Car Care Products "Car shampoo 1 L" (foam close-up), Ice
 Supply "Block ice" (rendered cube) and the two roll-up banner items (now a rendered blank stand); the owner's
-own photos would fit best.
+own photos would fit best. Sports Academy "Taekwondo" moved to a stage photo of a taekwondo team in batch 16.
 
 Fourth Openverse round (15 Dec 2026): searches in Openverse's other collections (Nappy, Rawpixel, StockSnap,
 WordPress photo directory) returned nothing usable for the last items. Nappy and Rawpixel had no matches; the

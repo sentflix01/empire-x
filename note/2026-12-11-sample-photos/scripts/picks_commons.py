@@ -32,6 +32,7 @@ C = {
     "Religious Products": {"Wooden cross for the home": "wm-50723107"},
     "Security Consulting": {"Staff training": "fl-3782076149"},
     "Souvenir Shop": {"Wooden cross": "wm-129366629"},
+    "Sports Academy": {"Taekwondo": "fl-6099430948"},
     "Teff Farming": {"White teff (magna)": "wm-29566489", "Mixed teff (sergegna)": "wm-31161671", "Teff by the kg": "wm-76451202"},
     "Tej & Traditional": {"Tej (bottle)": "wm-58186909", "Birz": "wm-36101708"},
     "Tour Operator": {"Private tour": "wm-61921049"},

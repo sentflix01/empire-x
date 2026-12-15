@@ -85,6 +85,7 @@ export const FLICKR_PHOTOS: Record<string, FlickrPhoto> = {
   "fl-49370077208": { server: "65535", id: "49370077208", secret: "f1ca174099", owner: "186095195@N02", width: 1024, author: "chocolatedazzles", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
   "fl-49748946426": { server: "65535", id: "49748946426", secret: "e5c02beea2", owner: "187809852@N05", width: 1024, author: "laxmanrao1925", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/" },
   "fl-557120644": { server: "1052", id: "557120644", secret: "ae851368f9", owner: "8327374@N02", width: 1024, author: "Tips For Travellers", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
+  "fl-6099430948": { server: "6204", id: "6099430948", secret: "6f6f30a426", owner: "42438955@N05", width: 1024, author: "KOREA.NET - Official page of the Republic of Korea", license: "CC BY-SA 2.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/" },
   "fl-786584004": { server: "1059", id: "786584004", secret: "be4c5d74e0", owner: "11247388@N00", width: 1024, author: "sunshinecity", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
 };
 
@@ -115,6 +116,7 @@ export const COMMONS_ITEMS: Record<string, Record<string, string>> = {
   "Religious Products": { "Wooden cross for the home": "wm-50723107" },
   "Security Consulting": { "Staff training": "fl-3782076149" },
   "Souvenir Shop": { "Wooden cross": "wm-129366629" },
+  "Sports Academy": { "Taekwondo": "fl-6099430948" },
   "Teff Farming": { "Mixed teff (sergegna)": "wm-31161671", "Teff by the kg": "wm-76451202", "White teff (magna)": "wm-29566489" },
   "Tej & Traditional": { "Birz": "wm-36101708", "Tej (bottle)": "wm-58186909" },
   "Tour Operator": { "Private tour": "wm-61921049" },
