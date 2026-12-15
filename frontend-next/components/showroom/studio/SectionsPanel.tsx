@@ -6,7 +6,8 @@ import {
   FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Car, PackageSearch, PawPrint, MapPinned,
   ArrowLeftRight, BarChart2, BedDouble, CalendarDays, ChefHat, Gift, HardHat, Heart, Hotel, Map as MapIcon, Sprout, Store, Truck,
 } from 'lucide-react';
-import { SECTION_TYPES, type SectionType } from '@/lib/builderSections';
+import { type SectionType } from '@/lib/builderSections';
+import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { Trans, useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
@@ -72,8 +73,8 @@ export interface SectionsPanelProps {
  */
 export default function SectionsPanel({ activeSections, onToggle, onMove, completion, plan, dark = false }: SectionsPanelProps) {
   const { t } = useTranslation();
-  const sectionsByKey = new Map(SECTION_TYPES.map((s) => [s.key, s]));
-  const onPage = activeSections.map((k) => sectionsByKey.get(k)).filter((s): s is SectionType => Boolean(s));
+  const { getSection } = useLocalizedSections();
+  const onPage = activeSections.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s));
   const surface = dark ? 'bg-inverse text-inverse-foreground/70' : 'bg-card text-foreground';
   const line = dark ? 'border-foreground/20' : 'border-border/60';
   const [query, setQuery] = useState('');
@@ -82,7 +83,7 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
   const matches = (sec: SectionType) => !q || `${sec.label} ${sec.key} ${sec.purpose ?? ''}`.toLowerCase().includes(q);
   const groups = SECTION_GROUPS.map((group) => ({
     ...group,
-    available: group.keys.map((k) => sectionsByKey.get(k)).filter((s): s is SectionType => Boolean(s) && !activeSections.includes(s!.key) && matches(s!)),
+    available: group.keys.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s) && !activeSections.includes(s!.key) && matches(s!)),
   }));
   const noMatch = q !== '' && groups.every((g) => g.available.length === 0);
 

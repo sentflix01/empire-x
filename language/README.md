@@ -7,11 +7,11 @@ Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 1,056 lines approved and live (page tours included); 2,208 drafts to check (showroom builder included); 2 English changed; 87 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 1,056 lines approved and live (page tours included); 2,956 drafts to check (showroom builder included); 2 English changed; 87 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 15 December 2026 (3,353 lines). Rows marked "legal text, needs legal review" in the
+The counts above are from 15 December 2026 (4,101 lines). Rows marked "legal text, needs legal review" in the
 "Where it appears" column are the publish checklist: a legal translator should check them. The first sheet of each file,
 "How to translate", always shows the current counts.
 
@@ -58,6 +58,7 @@ workbooks are generated from it, and the approved rows are loaded back into
 | `npm run language:export` | Refreshes every workbook after English text changes: adds new rows, removes deleted ones, marks approved rows whose English changed, keeps all translation work. |
 | `npm run language:import` | Loads the **Approved** rows into `locales/<code>.json`. It refuses rows whose placeholders or tags differ from the English, and fails if there are any. |
 | `npm run language:import -- amharic` | The same, for one language. |
+| `npm run language:sections` | Copies the website builder's section catalogue (`lib/builderSections.ts`: section names, field labels, placeholders, hints) into `en.json` under `builder.sections`. Run it after changing catalogue text, then `language:export` (`test/i18n/sectionText.test.ts` fails until then). |
 | `npm run language:check` | Checks that the workbooks match `en.json` and the locale files (also enforced by `test/i18n/languageWorkbooks.test.ts`). |
 
 When you add or change English text, run `language:export` in the same pull

@@ -8,7 +8,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BusinessSpotlight from '@/components/feed/BusinessSpotlight';
 import { SPOTLIGHT_LABELS, chosenSlides } from '@/lib/spotlight';
-import { getSectionType } from '@/lib/builderSections';
+import { useLocalizedSections } from '@/lib/useLocalizedSections';
 
 export interface FeedSpotlightPreviewProps {
   sections: Array<Record<string, any>>;
@@ -42,6 +42,7 @@ export default function FeedSpotlightPreview({
   description = '',
 }: FeedSpotlightPreviewProps) {
   const { t } = useTranslation();
+  const { getSection } = useLocalizedSections();
   // What the strip really draws (it reports back once products are known);
   // the header and the note always agree with it.
   const [drawn, setDrawn] = useState<string[] | null>(null);
@@ -116,7 +117,7 @@ export default function FeedSpotlightPreview({
       {/* Ticked sections without content are dashed tabs in this preview only (owner, 17 Nov 2026). */}
       {notShown.length > 0 && (
         <p data-testid="spotlight-empty-note" className="text-[11px] text-muted-foreground">
-          {t('studio.spot.emptyNote', { tabs: notShown.map((id) => getSectionType(id)?.label ?? SPOTLIGHT_LABELS[id] ?? id).join(', ') })}
+          {t('studio.spot.emptyNote', { tabs: notShown.map((id) => getSection(id)?.label ?? SPOTLIGHT_LABELS[id] ?? id).join(', ') })}
         </p>
       )}
 

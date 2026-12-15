@@ -13,6 +13,7 @@
  */
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import { SECTION_TYPES, getSectionType } from '@/lib/builderSections';
+import { tx } from '@/lib/tx';
 import { getShowroomTemplateSamples, type SampleOptions } from '@/lib/showroomTemplateSamples';
 
 /** Every template instruction starts with "Add " (checked by test/showroom/sampleText.test.tsx). */
@@ -71,13 +72,19 @@ export function findSampleText(sections: ReadonlyArray<Record<string, unknown>>,
     const type = String(s.type);
     const shown = Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'type').map(([k, v]) => [k, visible(type, k, v, hiddenItemFields)]));
     const found = [...collectSampleText(shown)].find((t) => known.has(t));
-    if (found) hits.push({ section: getSectionType(type)?.label ?? type, text: found });
+    if (found) hits.push({ section: sectionLabel(type), text: found });
   }
   return hits;
 }
 
+/** The section's name as the owner sees it in Studio. */
+function sectionLabel(type: string): string {
+  const label = getSectionType(type)?.label;
+  return label ? tx(`builder.sections.${type}.label`, label) : type;
+}
+
 /** The publish message: where the example text is, with one example. */
 export function sampleTextMessage(hits: SampleTextHit[]): string {
-  const places = hits.slice(0, 4).map((h) => h.section).join(', ') + (hits.length > 4 ? ` and ${hits.length - 4} more` : '');
-  return `Fill in or delete the example text before publishing, for example “${hits[0].text}” in ${places}. Delete a row you don't need.`;
+  const places = hits.slice(0, 4).map((h) => h.section).join(', ') + (hits.length > 4 ? ` ${tx('builder.publish.andMore', 'and {{count}} more', { count: hits.length - 4 })}` : '');
+  return tx('builder.publish.sampleText', 'Fill in or delete the example text before publishing, for example “{{text}}” in {{places}}. Delete a row you don\'t need.', { text: hits[0].text, places });
 }

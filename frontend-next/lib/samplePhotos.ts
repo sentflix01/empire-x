@@ -1,4 +1,5 @@
 import { getSectionType } from './builderSections';
+import { tx } from './tx';
 
 /**
  * Sample photos in templates (owner decision, 10 Dec 2026): each of the 300
@@ -22,7 +23,10 @@ export function isSamplePhoto(value: unknown): boolean {
 }
 
 // The section names owners see in Studio.
-const sectionName = (type: string) => getSectionType(type)?.label;
+const sectionName = (type: string) => {
+  const label = getSectionType(type)?.label;
+  return label && tx(`builder.sections.${type}.label`, label);
+};
 
 /**
  * Where sample photos are still in place, in words for the owner: "Top of
@@ -46,7 +50,7 @@ export function findSamplePhotos(sections: unknown): string[] {
   list.forEach((section) => {
     if (!section || typeof section !== 'object') return;
     const type = String((section as Record<string, unknown>).type ?? '');
-    visit(section, sectionName(type) ?? (type.replace(/_/g, ' ') || 'A section'), 0);
+    visit(section, sectionName(type) ?? (type.replace(/_/g, ' ') || tx('builder.publish.aSection', 'A section')), 0);
   });
   return [...found];
 }
@@ -73,8 +77,8 @@ export function samplePhotoId(value: unknown): string | null {
 
 /** What the owner reads when Publish finds sample photos still in place. */
 export function samplePhotoMessage(places: string[]): string {
-  if (!places.length) return 'Replace the sample photos with your own, or remove them, then publish.';
+  if (!places.length) return tx('builder.publish.samplePhotosNone', 'Replace the sample photos with your own, or remove them, then publish.');
   const shown = places.slice(0, 4).join('; ');
-  const more = places.length > 4 ? ` and ${places.length - 4} more` : '';
-  return `Your site still has sample photos (${shown}${more}). They are examples only: replace each with your own photo, or remove it, then publish.`;
+  const more = places.length > 4 ? ` ${tx('builder.publish.andMore', 'and {{count}} more', { count: places.length - 4 })}` : '';
+  return tx('builder.publish.samplePhotos', 'Your site still has sample photos ({{places}}). They are examples only: replace each with your own photo, or remove it, then publish.', { places: shown + more });
 }

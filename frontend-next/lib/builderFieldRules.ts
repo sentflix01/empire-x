@@ -4,6 +4,7 @@
  * ≤ 5000, no javascript:/data:/file: links). Checking here means the owner
  * sees the problem next to the field instead of a failed publish.
  */
+import { tx } from '@/lib/tx';
 
 export type FieldKind = 'phone' | 'email' | 'url' | 'text';
 
@@ -40,26 +41,26 @@ const UNSAFE_URL = /^\s*(?:javascript|vbscript|data|file|blob)\s*:/i;
 export function checkField(rule: FieldRule, raw: unknown): string | null {
   const value = String(raw ?? '').trim();
   if (!value) return null;
-  if (value.length > rule.maxLength) return `Keep this to ${rule.maxLength.toLocaleString()} characters or fewer.`;
-  if (UNSAFE_URL.test(value)) return 'This kind of link is not allowed. Use a web address that starts with https://';
+  if (value.length > rule.maxLength) return tx('builder.rules.tooLong', 'Keep this to {{max}} characters or fewer.', { max: rule.maxLength.toLocaleString() });
+  if (UNSAFE_URL.test(value)) return tx('builder.rules.unsafeLink', 'This kind of link is not allowed. Use a web address that starts with https://');
   switch (rule.kind) {
     case 'phone': {
       const digits = value.replace(/\D/g, '');
-      if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) return 'Enter a phone number with digits only, for example +251 91 234 5678.';
+      if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) return tx('builder.rules.phone', 'Enter a phone number with digits only, for example +251 91 234 5678.');
       return null;
     }
     case 'email':
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? null : 'Enter an email address like name@example.com.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? null : tx('builder.rules.email', 'Enter an email address like name@example.com.');
     case 'url': {
       // A bare handle-free address like "facebook.com/selam" is fine: we add https:// for the owner.
       const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`;
       try {
         const u = new URL(withScheme);
-        if (u.protocol !== 'https:' && u.protocol !== 'http:') return 'Use a web address that starts with https://';
-        if (!u.hostname.includes('.')) return 'Enter the full web address, for example https://facebook.com/yourpage.';
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return tx('builder.rules.https', 'Use a web address that starts with https://');
+        if (!u.hostname.includes('.')) return tx('builder.rules.fullUrl', 'Enter the full web address, for example https://facebook.com/yourpage.');
         return null;
       } catch {
-        return 'Enter the full web address, for example https://facebook.com/yourpage.';
+        return tx('builder.rules.fullUrl', 'Enter the full web address, for example https://facebook.com/yourpage.');
       }
     }
     default:

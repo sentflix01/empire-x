@@ -17,7 +17,7 @@ import React, { useState, useEffect } from 'react';
 import { Lock } from 'lucide-react';
 import client from '@/lib/api/client';
 import UpgradePromptModal from './UpgradePromptModal';
-import { SECTION_TYPES } from '@/lib/builderSections';
+import { useLocalizedSections } from '@/lib/useLocalizedSections';
 
 // ── Tier ordering ─────────────────────────────────────────────────────────────
 const TIER_ORDER = ['freemium', 'premium', 'pro'] as const;
@@ -47,6 +47,7 @@ interface TierGateResult {
 }
 
 export function useTierGate(feature: string): TierGateResult {
+  const { getSection } = useLocalizedSections();
   const [currentTier, setCurrentTier] = useState<Tier>('freemium');
   const [loading, setLoading] = useState(true);
 
@@ -61,7 +62,7 @@ export function useTierGate(feature: string): TierGateResult {
   const allowed = tierMeets(currentTier, requiredTier);
 
   // Pull tierFeatures from builderSections if this is a section key
-  const sectionDef = SECTION_TYPES.find((s) => s.key === feature);
+  const sectionDef = getSection(feature);
   const tierFeatures = sectionDef?.tierFeatures ?? [];
 
   return { allowed, loading, currentTier, requiredTier, tierFeatures };

@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { tx } from '@/lib/tx';
 import { apiFetch } from '@/lib/api/client';
-import { getSectionType } from '@/lib/builderSections';
+import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { SPOTLIGHT_LABELS, canSpotlight, chosenSlides, spotlightMissing } from '@/lib/spotlight';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -90,6 +90,7 @@ export default function FeedSpotlightPanel({
   fillRef,
 }: FeedSpotlightPanelProps) {
   const { t } = useTranslation();
+  const { getSection } = useLocalizedSections();
   // Only sections the strip can draw (audit 2026-11-14: e.g. Rooms or an old
   // testimonials key could be ticked and then never appeared).
   const options = activeSections.filter((t, i, all) => !SPOTLIGHT_EXCLUDED.has(t) && canSpotlight(t) && all.indexOf(t) === i);
@@ -213,7 +214,7 @@ export default function FeedSpotlightPanel({
   };
 
   const labelFor = (type: string) =>
-    getSectionType(type)?.label ?? SPOTLIGHT_LABELS[type] ?? type;
+    getSection(type)?.label ?? SPOTLIGHT_LABELS[type] ?? type;
 
   // ── Status line ─────────────────────────────────────────────────────────────
   const statusText = error

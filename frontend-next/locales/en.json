@@ -4123,5 +4123,1603 @@
         "description": "Service status for the API, database, Redis, and storage are shown here."
       }
     }
+  },
+  "builder": {
+    "sections": {
+      "hero": {
+        "label": "Top of your page",
+        "purpose": "The first thing visitors see: your name, one line about you, and a button.",
+        "fields": {
+          "title": {
+            "label": "Business name",
+            "placeholder": "Your Business Name"
+          },
+          "subtitle": {
+            "label": "One line about you",
+            "placeholder": "Fresh bread every morning"
+          },
+          "cta": {
+            "label": "Button words",
+            "placeholder": "Contact Us",
+            "hint": "The button takes visitors to what you sell."
+          },
+          "heroImage": {
+            "label": "Background photo",
+            "hint": "A wide photo of your shop, work or products. Text stays readable on top of it."
+          },
+          "heroCall": {
+            "label": "Add a Call now button",
+            "hint": "Calls the phone in your Contact section (or on your business profile)."
+          },
+          "heroWhatsApp": {
+            "label": "Add a WhatsApp button",
+            "hint": "Opens a chat with the WhatsApp number in your Contact section."
+          }
+        }
+      },
+      "about": {
+        "label": "About us",
+        "purpose": "Your story, in your own words, with a photo.",
+        "fields": {
+          "aboutTitle": {
+            "label": "Section heading",
+            "placeholder": "About Us"
+          },
+          "aboutDesc": {
+            "label": "Your story",
+            "placeholder": "How you started, what you care about…"
+          },
+          "aboutImage": {
+            "label": "Photo"
+          }
+        }
+      },
+      "items": {
+        "label": "Things you sell",
+        "purpose": "Cards for your products. Link a card to a product so visitors can buy it.",
+        "fields": {
+          "itemsTitle": {
+            "label": "Section heading",
+            "placeholder": "Our Products"
+          },
+          "items": {
+            "label": "Items",
+            "add": "Add item",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Product name"
+              },
+              "desc": {
+                "label": "Short description",
+                "placeholder": "Brief description"
+              },
+              "price": {
+                "label": "Price",
+                "placeholder": "250 ETB"
+              },
+              "photo": {
+                "label": "Photo (optional)"
+              },
+              "optionsLabel": {
+                "label": "Choice name (optional)",
+                "placeholder": "Size"
+              },
+              "options": {
+                "label": "Choices, separated by commas",
+                "placeholder": "S, M, L, XL"
+              },
+              "optionPrices": {
+                "label": "Price for each choice (optional)"
+              },
+              "options2Label": {
+                "label": "Second choice name (optional)",
+                "placeholder": "Colour"
+              },
+              "options2": {
+                "label": "Second choices, separated by commas",
+                "placeholder": "Black, Navy, White"
+              },
+              "boxCoverage": {
+                "label": "m² per box (tiles and flooring, optional)",
+                "placeholder": "1.44"
+              },
+              "product_id": {
+                "label": "Sell as product (optional)"
+              },
+              "unit": {
+                "label": "Sold by"
+              },
+              "minOrder": {
+                "label": "Minimum order (optional)",
+                "placeholder": "50"
+              },
+              "availability": {
+                "label": "Availability"
+              },
+              "availableFrom": {
+                "label": "Available from (pre-orders)"
+              },
+              "repeatable": {
+                "label": "Can be ordered every day or week"
+              },
+              "askFirst": {
+                "label": "Ask before buying (no Buy button)"
+              },
+              "registrationNo": {
+                "label": "Registration no. (pesticides, seed, vet medicines)",
+                "placeholder": "Registration number"
+              },
+              "exportLot": {
+                "label": "This is an export lot (sample or offer instead of Buy)"
+              },
+              "origin": {
+                "label": "Origin",
+                "placeholder": "Gedeb, Yirgacheffe"
+              },
+              "process": {
+                "label": "Process",
+                "placeholder": "Washed / Natural / Honey"
+              },
+              "grade": {
+                "label": "Grade",
+                "placeholder": "Grade 1"
+              },
+              "altitude": {
+                "label": "Altitude",
+                "placeholder": "1,950–2,200 m"
+              },
+              "harvest": {
+                "label": "Harvest",
+                "placeholder": "2025/26"
+              },
+              "bags": {
+                "label": "Bags available",
+                "placeholder": "120 (60 kg)"
+              },
+              "score": {
+                "label": "Cup score (optional)",
+                "placeholder": "87.5"
+              }
+            }
+          }
+        }
+      },
+      "gallery": {
+        "label": "Photos",
+        "purpose": "A grid of your best photos.",
+        "fields": {
+          "galleryTitle": {
+            "label": "Section heading",
+            "placeholder": "Gallery"
+          },
+          "galleryImages": {
+            "label": "Photos",
+            "hint": "Only post photos of clients with their permission, and take them down if they ask.",
+            "add": "Add photo",
+            "items": {
+              "url": {
+                "label": "Photo"
+              },
+              "caption": {
+                "label": "Caption (optional)",
+                "placeholder": "Our shop on a busy morning"
+              }
+            }
+          }
+        }
+      },
+      "services": {
+        "label": "Services",
+        "purpose": "What you do for customers, with prices. Visitors can order or ask for a price.",
+        "fields": {
+          "servTitle": {
+            "label": "Section heading",
+            "placeholder": "Our Services"
+          },
+          "services": {
+            "label": "Services",
+            "add": "Add service",
+            "items": {
+              "name": {
+                "label": "Service name",
+                "placeholder": "Haircut"
+              },
+              "desc": {
+                "label": "What's included",
+                "placeholder": "Wash, cut and style"
+              },
+              "price": {
+                "label": "Price (optional)",
+                "placeholder": "From 500 ETB"
+              },
+              "photo": {
+                "label": "Photo (optional)"
+              },
+              "product_id": {
+                "label": "Sell as product (optional)"
+              }
+            }
+          }
+        }
+      },
+      "contact": {
+        "label": "Contact",
+        "purpose": "How to reach you. Visitors tap to call, message or email.",
+        "fields": {
+          "location": {
+            "label": "Address or landmark",
+            "placeholder": "Bole, near Medhanialem church"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "+251 91 234 5678"
+          },
+          "email": {
+            "label": "Email",
+            "placeholder": "hello@example.com"
+          },
+          "hours": {
+            "label": "Opening hours",
+            "placeholder": "Mon–Sat 8:00–18:00"
+          },
+          "whatsapp": {
+            "label": "WhatsApp number",
+            "placeholder": "+251 91 234 5678"
+          },
+          "areas": {
+            "label": "Areas we serve (optional)",
+            "placeholder": "Bole, CMC, Ayat and Summit"
+          }
+        }
+      },
+      "social": {
+        "label": "Social links",
+        "purpose": "Buttons to your social pages. Paste the link from the app's Share button.",
+        "fields": {
+          "facebook": {
+            "label": "Facebook page link",
+            "placeholder": "https://facebook.com/yourpage"
+          },
+          "instagram": {
+            "label": "Instagram link",
+            "placeholder": "https://instagram.com/yourname"
+          },
+          "telegram": {
+            "label": "Telegram link",
+            "placeholder": "https://t.me/yourchannel"
+          },
+          "youtube": {
+            "label": "YouTube link",
+            "placeholder": "https://youtube.com/@yourchannel"
+          },
+          "tiktok": {
+            "label": "TikTok link",
+            "placeholder": "https://tiktok.com/@yourname"
+          },
+          "twitter": {
+            "label": "X (Twitter) link",
+            "placeholder": "https://x.com/yourname"
+          },
+          "linkedin": {
+            "label": "LinkedIn link",
+            "placeholder": "https://linkedin.com/in/yourname"
+          }
+        }
+      },
+      "pricing": {
+        "label": "Price list",
+        "purpose": "Packages side by side with what each includes.",
+        "fields": {
+          "pricingTitle": {
+            "label": "Section heading",
+            "placeholder": "Pricing"
+          },
+          "plans": {
+            "label": "Packages",
+            "add": "Add package",
+            "items": {
+              "name": {
+                "label": "Package name",
+                "placeholder": "Basic"
+              },
+              "price": {
+                "label": "Price",
+                "placeholder": "500 ETB"
+              },
+              "period": {
+                "label": "Per (optional)",
+                "placeholder": "/month"
+              },
+              "features": {
+                "label": "What's included (separate with commas)",
+                "placeholder": "Delivery, Gift wrap"
+              },
+              "product_id": {
+                "label": "Sell as product (optional)"
+              }
+            }
+          }
+        }
+      },
+      "team": {
+        "label": "Our team",
+        "purpose": "The people behind your business, with photos.",
+        "fields": {
+          "teamTitle": {
+            "label": "Section heading",
+            "placeholder": "Our Team"
+          },
+          "members": {
+            "label": "People",
+            "add": "Add person",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Abebe K."
+              },
+              "role": {
+                "label": "Job",
+                "placeholder": "Head chef"
+              },
+              "image": {
+                "label": "Photo"
+              },
+              "bio": {
+                "label": "A few words (optional)",
+                "placeholder": "10 years of experience"
+              }
+            }
+          }
+        }
+      },
+      "faq": {
+        "label": "Questions & answers",
+        "purpose": "Answers to what customers often ask. Visitors tap a question to open it.",
+        "fields": {
+          "faqTitle": {
+            "label": "Section heading",
+            "placeholder": "Frequently Asked Questions"
+          },
+          "faqs": {
+            "label": "Questions",
+            "add": "Add question",
+            "items": {
+              "question": {
+                "label": "Question",
+                "placeholder": "Do you deliver?"
+              },
+              "answer": {
+                "label": "Answer",
+                "placeholder": "Yes, across Addis Ababa."
+              }
+            }
+          }
+        }
+      },
+      "features": {
+        "label": "Why choose us",
+        "purpose": "Three or four reasons people pick you.",
+        "fields": {
+          "featTitle": {
+            "label": "Section heading",
+            "placeholder": "Why Choose Us"
+          },
+          "features": {
+            "label": "Reasons",
+            "add": "Add reason",
+            "items": {
+              "name": {
+                "label": "Reason",
+                "placeholder": "Fast delivery"
+              },
+              "desc": {
+                "label": "A few words",
+                "placeholder": "Same day in Addis"
+              }
+            }
+          }
+        }
+      },
+      "stats": {
+        "label": "Our numbers",
+        "purpose": "Big numbers that build trust, like customers served.",
+        "fields": {
+          "statsTitle": {
+            "label": "Section heading",
+            "placeholder": "By the Numbers"
+          },
+          "stats": {
+            "label": "Numbers",
+            "add": "Add number",
+            "items": {
+              "number": {
+                "label": "Number",
+                "placeholder": "5,000+"
+              },
+              "label": {
+                "label": "What it counts",
+                "placeholder": "Happy customers"
+              }
+            }
+          }
+        }
+      },
+      "portfolio": {
+        "label": "Our work",
+        "purpose": "Photos of jobs you finished.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Showcase projects",
+          "1": "Client logos",
+          "2": "Project details"
+        },
+        "fields": {
+          "portTitle": {
+            "label": "Section heading",
+            "placeholder": "Our Work"
+          },
+          "portfolio": {
+            "label": "Projects",
+            "hint": "Show the area, not the exact address, and ask the client before you name them or show their home.",
+            "add": "Add project",
+            "items": {
+              "title": {
+                "label": "Project name",
+                "placeholder": "Kitchen renovation"
+              },
+              "desc": {
+                "label": "What you did",
+                "placeholder": "New cabinets and tiles"
+              },
+              "image": {
+                "label": "Photo"
+              },
+              "client": {
+                "label": "For (optional)",
+                "placeholder": "Client name"
+              },
+              "kind": {
+                "label": "Type of project (optional)",
+                "placeholder": "Residential G+2"
+              },
+              "location": {
+                "label": "Area (optional)",
+                "placeholder": "Ayat (area only)"
+              },
+              "size": {
+                "label": "Size (optional)",
+                "placeholder": "320 m²"
+              },
+              "year": {
+                "label": "Year (optional)",
+                "placeholder": "2025"
+              },
+              "value": {
+                "label": "Contract value (optional)",
+                "placeholder": "Only with the client's permission"
+              },
+              "status": {
+                "label": "Status (optional)",
+                "placeholder": "Finished / In progress"
+              }
+            }
+          }
+        }
+      },
+      "before_after": {
+        "label": "Before & after",
+        "purpose": "Show the change you made. Side-by-side photos that speak for themselves.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Side-by-side transformation photos",
+          "1": "Great for salons, clinics, construction"
+        },
+        "fields": {
+          "baTitle": {
+            "label": "Section heading",
+            "placeholder": "Before & After"
+          },
+          "baPairs": {
+            "label": "Pairs",
+            "hint": "Only post photos of clients with their permission, and take them down if they ask.",
+            "add": "Add pair",
+            "items": {
+              "label": {
+                "label": "Label (optional)",
+                "placeholder": "Kitchen renovation"
+              },
+              "before": {
+                "label": "Before photo"
+              },
+              "after": {
+                "label": "After photo"
+              }
+            }
+          }
+        }
+      },
+      "job_openings": {
+        "label": "We're hiring",
+        "purpose": "Open positions at your business. Visitors see the role and tap to apply.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Post open positions",
+          "1": "Applicants contact you directly"
+        },
+        "fields": {
+          "jobsTitle": {
+            "label": "Section heading",
+            "placeholder": "We're Hiring"
+          },
+          "jobs": {
+            "label": "Positions",
+            "add": "Add position",
+            "items": {
+              "title": {
+                "label": "Job title",
+                "placeholder": "Barista"
+              },
+              "type": {
+                "label": "Type",
+                "placeholder": "Full-time / Part-time"
+              },
+              "desc": {
+                "label": "What the job involves",
+                "placeholder": "What the job involves"
+              },
+              "salary": {
+                "label": "Salary (optional)",
+                "placeholder": "Salary range or negotiable"
+              },
+              "product_id": {
+                "label": "Collect application fee (optional)"
+              }
+            }
+          }
+        }
+      },
+      "newsletter": {
+        "label": "Email sign-up",
+        "purpose": "Visitors leave their email; you see the list on your website page.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Email capture",
+          "1": "Subscriber management",
+          "2": "Custom forms"
+        },
+        "fields": {
+          "newsTitle": {
+            "label": "Heading",
+            "placeholder": "Get our news"
+          },
+          "newsDesc": {
+            "label": "A few words",
+            "placeholder": "New products and offers, once a month"
+          },
+          "newsBtn": {
+            "label": "Button words",
+            "placeholder": "Sign up"
+          }
+        }
+      },
+      "video": {
+        "label": "Video",
+        "purpose": "Play a YouTube video on your page.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Video embedding",
+          "1": "Custom thumbnails",
+          "2": "Playback analytics"
+        },
+        "fields": {
+          "vidTitle": {
+            "label": "Section heading",
+            "placeholder": "Watch Our Story"
+          },
+          "vidUrl": {
+            "label": "YouTube link",
+            "placeholder": "https://youtu.be/…",
+            "hint": "On YouTube tap Share, then Copy link, and paste it here."
+          },
+          "vidDesc": {
+            "label": "Caption (optional)",
+            "placeholder": "How we make our coffee"
+          }
+        }
+      },
+      "branches": {
+        "label": "Our branches",
+        "purpose": "Each branch with its address, hours and phone. Visitors tap Call or Directions for the one near them.",
+        "fields": {
+          "branchesTitle": {
+            "label": "Section heading",
+            "placeholder": "Our branches"
+          },
+          "branches": {
+            "label": "Branches",
+            "add": "Add branch",
+            "items": {
+              "name": {
+                "label": "Branch name",
+                "placeholder": "Bole branch"
+              },
+              "address": {
+                "label": "Address or landmark",
+                "placeholder": "Bole Road, near Edna Mall"
+              },
+              "hours": {
+                "label": "Opening hours",
+                "placeholder": "Mon–Sat 8:00–20:00"
+              },
+              "phone": {
+                "label": "Phone (optional)",
+                "placeholder": "+251 91 234 5678"
+              },
+              "services": {
+                "label": "What this branch offers (optional)",
+                "placeholder": "Car wash, shop, diesel"
+              }
+            }
+          }
+        }
+      },
+      "map": {
+        "label": "Map",
+        "purpose": "A map of where you are, with a Directions button.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Map from your address",
+          "1": "Directions link"
+        },
+        "fields": {
+          "mapTitle": {
+            "label": "Section heading",
+            "placeholder": "Find Us"
+          },
+          "address": {
+            "label": "Address or landmark",
+            "placeholder": "Bole Road, Addis Ababa",
+            "hint": "Write it the way you'd tell a taxi driver."
+          }
+        }
+      },
+      "cta": {
+        "label": "Big button",
+        "purpose": "A bold strip that asks visitors to get in touch.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Conversion tracking",
+          "1": "A/B testing",
+          "2": "Custom styling"
+        },
+        "fields": {
+          "ctaTitle": {
+            "label": "Heading",
+            "placeholder": "Ready to order?"
+          },
+          "ctaDesc": {
+            "label": "A few words",
+            "placeholder": "Message us today"
+          },
+          "ctaBtn": {
+            "label": "Button words",
+            "placeholder": "Contact Us",
+            "hint": "The button takes visitors to your contact details."
+          }
+        }
+      },
+      "process": {
+        "label": "Steps",
+        "purpose": "How working with you goes, step by step.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Step-by-step flow",
+          "1": "Custom icons",
+          "2": "Progress tracking"
+        },
+        "fields": {
+          "processTitle": {
+            "label": "Section heading",
+            "placeholder": "How It Works"
+          },
+          "processSteps": {
+            "label": "Steps",
+            "add": "Add step",
+            "items": {
+              "title": {
+                "label": "Step",
+                "placeholder": "Choose your cake"
+              },
+              "desc": {
+                "label": "What happens",
+                "placeholder": "Pick a size and flavour"
+              }
+            }
+          }
+        }
+      },
+      "booking": {
+        "label": "Book or request",
+        "purpose": "A button visitors tap to request a booking; you get it as a request.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Booking requests",
+          "1": "Payment collection",
+          "2": "Reminders"
+        },
+        "fields": {
+          "bookingTitle": {
+            "label": "Section heading",
+            "placeholder": "Book an Appointment"
+          },
+          "bookingDesc": {
+            "label": "A few words",
+            "placeholder": "Tell us the day and time you'd like"
+          },
+          "bookingBtn": {
+            "label": "Button words",
+            "placeholder": "Request a booking"
+          }
+        }
+      },
+      "catering": {
+        "label": "Catering request",
+        "purpose": "A form for events: the date, the number of guests and what they want. You get a request and send the price.",
+        "fields": {
+          "cateringTitle": {
+            "label": "Section heading",
+            "placeholder": "Ask for a quote"
+          },
+          "cateringDesc": {
+            "label": "A few words",
+            "placeholder": "Weddings, meetings and holidays. Tell us the date and number of guests."
+          }
+        }
+      },
+      "gift_cards": {
+        "label": "Gift cards & packages",
+        "purpose": "Sell gift cards and packages of visits. Buyers pay you directly; you redeem the code at the visit.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Gift cards",
+          "1": "Packages of visits",
+          "2": "Codes redeemed at your business"
+        },
+        "fields": {
+          "giftTitle": {
+            "label": "Section heading",
+            "placeholder": "Gift cards"
+          },
+          "giftDesc": {
+            "label": "A few words",
+            "placeholder": "A gift they will enjoy. Valid for a year."
+          }
+        }
+      },
+      "rooms": {
+        "label": "Rooms & booking",
+        "purpose": "Your rooms with prices; guests pick dates and you get a booking request. Booked nights close by themselves.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Availability calendar",
+          "1": "No double-booking",
+          "2": "Close nights yourself"
+        },
+        "fields": {
+          "roomsTitle": {
+            "label": "Section heading",
+            "placeholder": "Our rooms",
+            "hint": "Add rooms, prices and closed nights on the Rooms page (Business → Rooms)."
+          },
+          "roomsDesc": {
+            "label": "A few words",
+            "placeholder": "Breakfast included."
+          },
+          "checkInTime": {
+            "label": "Check-in from",
+            "placeholder": "14:00"
+          },
+          "checkOutTime": {
+            "label": "Check-out by",
+            "placeholder": "11:00"
+          },
+          "stayPolicy": {
+            "label": "Cancellation and payment rules",
+            "placeholder": "Free cancellation up to 3 days before arrival. Pay at check-in."
+          }
+        }
+      },
+      "tours": {
+        "label": "Tours & departures",
+        "purpose": "Your tours with days, a price per person and departure dates; travellers book seats and you confirm.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Departure dates with seats",
+          "1": "Price per person",
+          "2": "No overbooking"
+        },
+        "fields": {
+          "toursTitle": {
+            "label": "Section heading",
+            "placeholder": "Our tours",
+            "hint": "Add tours and departure dates on the Tours page (Business → Tours)."
+          },
+          "toursDesc": {
+            "label": "A few words",
+            "placeholder": "Small groups with a licensed guide."
+          },
+          "tourPolicy": {
+            "label": "Cancellation and payment rules",
+            "placeholder": "Pay 30% to confirm; the rest on the first day."
+          }
+        }
+      },
+      "rentals": {
+        "label": "Rentals by day",
+        "purpose": "Your cars with a price per day; visitors choose pick-up and return dates and you get a request. Booked days close by themselves.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Pick-up and return dates",
+          "1": "Price per day",
+          "2": "No double-booking"
+        },
+        "fields": {
+          "rentalsTitle": {
+            "label": "Section heading",
+            "placeholder": "Our cars",
+            "hint": "Add vehicles, prices and closed days on the Rooms page (Business → Rooms, Vehicles)."
+          },
+          "rentalsDesc": {
+            "label": "A few words",
+            "placeholder": "All cars come with a driver. Fuel is extra."
+          },
+          "rentalPolicy": {
+            "label": "Rental rules",
+            "placeholder": "Pick-up from 8 am. Free cancellation up to 2 days before."
+          }
+        }
+      },
+      "event_request": {
+        "label": "Check a date",
+        "purpose": "Visitors ask about a date: the kind of event, the date and the number of guests. You get a request and send the price.",
+        "fields": {
+          "eventTitle": {
+            "label": "Section heading",
+            "placeholder": "Check a date"
+          },
+          "eventDesc": {
+            "label": "A few words",
+            "placeholder": "Tell us the date, the kind of event and how many guests."
+          }
+        }
+      },
+      "vehicles_for_sale": {
+        "label": "Vehicles for sale",
+        "purpose": "Cars you sell, with the year, mileage, fuel, gearbox and duty. Visitors ask about a car or book a viewing; nothing is paid on the website.",
+        "fields": {
+          "vehiclesTitle": {
+            "label": "Section heading",
+            "placeholder": "Cars for sale"
+          },
+          "vehiclesDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "All cars inspected. Test drives on request."
+          },
+          "vehicles": {
+            "label": "Vehicles",
+            "add": "Add vehicle",
+            "items": {
+              "name": {
+                "label": "Make and model",
+                "placeholder": "Toyota Vitz"
+              },
+              "photo": {
+                "label": "Photo"
+              },
+              "price": {
+                "label": "Price (optional)",
+                "placeholder": "1,850,000 ETB or Call for price"
+              },
+              "year": {
+                "label": "Year",
+                "placeholder": "2016"
+              },
+              "mileage": {
+                "label": "Mileage",
+                "placeholder": "84,000 km"
+              },
+              "fuel": {
+                "label": "Fuel",
+                "placeholder": "Petrol / Diesel / Electric / Hybrid"
+              },
+              "gearbox": {
+                "label": "Gearbox",
+                "placeholder": "Automatic / Manual"
+              },
+              "duty": {
+                "label": "Duty and customs",
+                "placeholder": "Duty paid, plate registered"
+              },
+              "desc": {
+                "label": "More about it (optional)",
+                "placeholder": "One owner, full service history"
+              }
+            }
+          }
+        }
+      },
+      "animals": {
+        "label": "Animals for sale",
+        "purpose": "Cattle, sheep, goats or other animals you sell, with the breed, age, sex, weight and vaccinations. Visitors ask about an animal or book a viewing; nothing is paid on the website.",
+        "fields": {
+          "animalsTitle": {
+            "label": "Section heading",
+            "placeholder": "Animals for sale"
+          },
+          "animalsDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "All animals vaccinated. Viewing at the farm on weekdays."
+          },
+          "animals": {
+            "label": "Animals",
+            "add": "Add animal",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Borana ram, 2 years"
+              },
+              "photo": {
+                "label": "Photo"
+              },
+              "breed": {
+                "label": "Breed",
+                "placeholder": "Borana"
+              },
+              "age": {
+                "label": "Age",
+                "placeholder": "2 years"
+              },
+              "sex": {
+                "label": "Sex",
+                "placeholder": "Male / Female"
+              },
+              "weight": {
+                "label": "Weight (about)",
+                "placeholder": "40 kg"
+              },
+              "vaccinated": {
+                "label": "Vaccinations",
+                "placeholder": "Vaccinated against anthrax and PPR (say which, and when)"
+              },
+              "price": {
+                "label": "Price (optional)",
+                "placeholder": "18,000 ETB or Call for price"
+              },
+              "desc": {
+                "label": "More about it (optional)",
+                "placeholder": "Good for breeding"
+              }
+            }
+          }
+        }
+      },
+      "properties": {
+        "label": "Properties",
+        "purpose": "Flats, houses or plots you sell, with the size, bedrooms, ready date, payment plan and title status. Visitors ask a question or book a site visit; nothing is paid on the website.",
+        "fields": {
+          "unitsTitle": {
+            "label": "Section heading",
+            "placeholder": "Homes for sale"
+          },
+          "unitsDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Apartments in Ayat, ready in 2027. Show flat open on Saturdays."
+          },
+          "units": {
+            "label": "Units",
+            "add": "Add unit",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Block B, 3-bedroom"
+              },
+              "photo": {
+                "label": "Photo"
+              },
+              "unit_type": {
+                "label": "Type",
+                "placeholder": "Apartment / Villa / Shop / Plot"
+              },
+              "size": {
+                "label": "Size",
+                "placeholder": "142 m²"
+              },
+              "bedrooms": {
+                "label": "Bedrooms",
+                "placeholder": "3"
+              },
+              "floor": {
+                "label": "Floor (optional)",
+                "placeholder": "4th floor"
+              },
+              "price": {
+                "label": "Price (optional)",
+                "placeholder": "From 9,800,000 ETB or Call for price"
+              },
+              "ready": {
+                "label": "Ready date",
+                "placeholder": "Ready now / June 2027 (expected)"
+              },
+              "payment_plan": {
+                "label": "Payment plan (optional)",
+                "placeholder": "30% on contract, the rest by stage"
+              },
+              "title_status": {
+                "label": "Title status",
+                "placeholder": "Title deed ready / Title after handover (say exactly where it is)"
+              },
+              "desc": {
+                "label": "More about it (optional)",
+                "placeholder": "Two balconies, lift, parking for one car"
+              }
+            }
+          }
+        }
+      },
+      "parcel_tracking": {
+        "label": "Track a delivery",
+        "purpose": "A box where customers type their tracking number and see whether their delivery is booked, picked up, on the way or delivered.",
+        "fields": {
+          "trackTitle": {
+            "label": "Section heading",
+            "placeholder": "Track your delivery",
+            "hint": "Create tracking numbers and update each delivery on the Deliveries page (Business → Deliveries)."
+          },
+          "trackDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Enter the 10-letter number on your receipt."
+          }
+        }
+      },
+      "quote_request": {
+        "label": "Request a quote",
+        "purpose": "Visitors tell you what they need, their budget and when they need it. You get a request in Orders and send the price.",
+        "fields": {
+          "quoteTitle": {
+            "label": "Section heading",
+            "placeholder": "Request a quote"
+          },
+          "quoteDesc": {
+            "label": "A few words",
+            "placeholder": "Tell us about your project and we will reply with a price within two working days."
+          },
+          "quoteServices": {
+            "label": "Services to choose from (optional)",
+            "placeholder": "Bookkeeping, Tax filing, Company audit",
+            "hint": "Separate with commas. Leave empty to let visitors type what they need."
+          }
+        }
+      },
+      "classes": {
+        "label": "Classes & courses",
+        "purpose": "Your classes with a start date, days and times, a price and a class size; learners enrol and you confirm. Full classes get a waiting list.",
+        "tierLabel": "Premium feature",
+        "tierFeatures": {
+          "0": "Places left on every class",
+          "1": "No overbooking",
+          "2": "Waiting list"
+        },
+        "fields": {
+          "classesTitle": {
+            "label": "Section heading",
+            "placeholder": "Classes & courses",
+            "hint": "Add classes, start dates and class sizes on the Classes page (Business → Classes)."
+          },
+          "classesDesc": {
+            "label": "A few words",
+            "placeholder": "Small classes. Books included."
+          }
+        }
+      },
+      "school_application": {
+        "label": "Apply for a place",
+        "purpose": "Parents apply for a place for their child: the program, when they would start, the child's first name and date of birth. You reply from Orders.",
+        "fields": {
+          "applyTitle": {
+            "label": "Section heading",
+            "placeholder": "Apply for a place"
+          },
+          "applyDesc": {
+            "label": "A few words",
+            "placeholder": "Applications for the new school year are open. We reply within a week."
+          },
+          "programs": {
+            "label": "Programs to choose from (optional)",
+            "placeholder": "Nursery, KG 1, KG 2, KG 3",
+            "hint": "Separate with commas. Leave empty to let parents type it."
+          },
+          "terms": {
+            "label": "Start dates to choose from (optional)",
+            "placeholder": "September 2027, January 2028",
+            "hint": "Separate with commas."
+          }
+        }
+      },
+      "caseStudies": {
+        "label": "Success stories",
+        "purpose": "Short stories of how you helped a customer, with the result.",
+        "tierLabel": "Pro feature",
+        "tierFeatures": {
+          "0": "Detailed metrics",
+          "1": "Client quotes",
+          "2": "Visual storytelling"
+        },
+        "fields": {
+          "caseTitle": {
+            "label": "Section heading",
+            "placeholder": "Success Stories"
+          },
+          "caseStudies": {
+            "label": "Stories",
+            "add": "Add story",
+            "items": {
+              "title": {
+                "label": "Story title",
+                "placeholder": "A wedding for 300 guests"
+              },
+              "summary": {
+                "label": "What you did",
+                "placeholder": "Catering and decoration"
+              },
+              "result": {
+                "label": "The result",
+                "placeholder": "Booked again for 2027"
+              }
+            }
+          }
+        }
+      },
+      "partners": {
+        "label": "Partners & clients",
+        "purpose": "Logos of businesses you work with.",
+        "tierLabel": "Pro feature",
+        "tierFeatures": {
+          "0": "Logo grid",
+          "1": "Partner categories",
+          "2": "Testimonials"
+        },
+        "fields": {
+          "partnersTitle": {
+            "label": "Section heading",
+            "placeholder": "Our Partners"
+          },
+          "partners": {
+            "label": "Partners",
+            "add": "Add partner",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Company name"
+              },
+              "logo": {
+                "label": "Logo"
+              },
+              "note": {
+                "label": "A few words (optional)",
+                "placeholder": "Supplier since 2020"
+              }
+            }
+          }
+        }
+      },
+      "awards": {
+        "label": "Awards & certificates",
+        "purpose": "Prizes, licences and certificates that show you're trusted.",
+        "tierLabel": "Pro feature",
+        "tierFeatures": {
+          "0": "Award showcase",
+          "1": "Year filtering",
+          "2": "Category tags"
+        },
+        "fields": {
+          "awardsTitle": {
+            "label": "Section heading",
+            "placeholder": "Awards & Recognition"
+          },
+          "awards": {
+            "label": "Awards",
+            "add": "Add award",
+            "items": {
+              "title": {
+                "label": "Award or certificate",
+                "placeholder": "Best Café 2025"
+              },
+              "detail": {
+                "label": "A few words",
+                "placeholder": "Given by…"
+              }
+            }
+          }
+        }
+      },
+      "industries": {
+        "label": "Who we serve",
+        "purpose": "The kinds of customers you work with.",
+        "tierLabel": "Pro feature",
+        "tierFeatures": {
+          "0": "Industry filtering",
+          "1": "Case study links",
+          "2": "Expertise tags"
+        },
+        "fields": {
+          "industriesTitle": {
+            "label": "Section heading",
+            "placeholder": "Industries We Serve"
+          },
+          "industries": {
+            "label": "Customers",
+            "add": "Add customer",
+            "items": {
+              "name": {
+                "label": "Kind of customer",
+                "placeholder": "Restaurants"
+              },
+              "desc": {
+                "label": "How you help",
+                "placeholder": "Daily fresh deliveries"
+              }
+            }
+          }
+        }
+      },
+      "delivery": {
+        "label": "Delivery options",
+        "purpose": "Your delivery zones, fees and estimated times. Visitors know before they order.",
+        "fields": {
+          "deliveryTitle": {
+            "label": "Section heading",
+            "placeholder": "Delivery Options"
+          },
+          "deliveryZones": {
+            "label": "Delivery zones",
+            "add": "Add delivery zone",
+            "items": {
+              "zone": {
+                "label": "Zone or area",
+                "placeholder": "Bole"
+              },
+              "fee": {
+                "label": "Delivery fee",
+                "placeholder": "0 ETB or 50 ETB"
+              },
+              "time": {
+                "label": "Estimated time",
+                "placeholder": "30–60 min"
+              }
+            }
+          },
+          "deliveryNote": {
+            "label": "Extra note (optional)",
+            "placeholder": "We deliver Mon–Sat 8am–8pm"
+          }
+        }
+      },
+      "certifications": {
+        "label": "Licences & certificates",
+        "purpose": "Your trade licence, medical registration, or any certificate that shows you are qualified.",
+        "fields": {
+          "certsTitle": {
+            "label": "Section heading",
+            "placeholder": "Our Credentials"
+          },
+          "certs": {
+            "label": "Certificates",
+            "add": "Add certificate",
+            "items": {
+              "name": {
+                "label": "Certificate or licence name",
+                "placeholder": "Certificate or licence name"
+              },
+              "issuer": {
+                "label": "Issued by",
+                "placeholder": "Issued by"
+              },
+              "grade": {
+                "label": "Category and grade (optional)",
+                "placeholder": "General Contractor, grade 3"
+              },
+              "number": {
+                "label": "Licence no. (optional)",
+                "placeholder": "Licence or registration number"
+              },
+              "validUntil": {
+                "label": "Valid until (optional)",
+                "placeholder": "2027-07-07 (year-month-day)"
+              },
+              "year": {
+                "label": "Year",
+                "placeholder": "Year"
+              }
+            }
+          }
+        }
+      },
+      "brands": {
+        "label": "Brands we carry",
+        "purpose": "The brands your shop stocks. Helps visitors find what they are looking for.",
+        "fields": {
+          "brandsTitle": {
+            "label": "Section heading",
+            "placeholder": "Brands We Carry"
+          },
+          "brands": {
+            "label": "Brands",
+            "add": "Add brand",
+            "items": {
+              "name": {
+                "label": "Brand name",
+                "placeholder": "Brand name"
+              },
+              "logo": {
+                "label": "Logo"
+              },
+              "note": {
+                "label": "A note (optional)",
+                "placeholder": "Authorised dealer"
+              }
+            }
+          }
+        }
+      },
+      "event_schedule": {
+        "label": "Events & schedule",
+        "purpose": "Upcoming classes, events or sessions with date, time and price.",
+        "fields": {
+          "eventsTitle": {
+            "label": "Section heading",
+            "placeholder": "Upcoming Events"
+          },
+          "events": {
+            "label": "Events",
+            "add": "Add event",
+            "items": {
+              "title": {
+                "label": "Event or class name",
+                "placeholder": "Event or class name"
+              },
+              "date": {
+                "label": "Date & time",
+                "placeholder": "Sat 10 Jan, 9am"
+              },
+              "price": {
+                "label": "Price",
+                "placeholder": "500 ETB or Free"
+              },
+              "seats": {
+                "label": "Seats left (optional)",
+                "placeholder": "Seats left"
+              },
+              "product_id": {
+                "label": "Sell a ticket (optional)"
+              }
+            }
+          }
+        }
+      },
+      "menu": {
+        "label": "Menu",
+        "purpose": "Your dishes and drinks by group, with photos and prices. Visitors can order.",
+        "fields": {
+          "menuTitle": {
+            "label": "Section heading",
+            "placeholder": "Our Menu"
+          },
+          "dishes": {
+            "label": "Dishes",
+            "add": "Add dish",
+            "items": {
+              "category": {
+                "label": "Group (optional)",
+                "placeholder": "Breakfast"
+              },
+              "name": {
+                "label": "Dish or drink",
+                "placeholder": "Special Firfir"
+              },
+              "desc": {
+                "label": "A few words (optional)",
+                "placeholder": "With fresh injera"
+              },
+              "price": {
+                "label": "Price",
+                "placeholder": "180 ETB"
+              },
+              "photo": {
+                "label": "Photo (optional)"
+              },
+              "tags": {
+                "label": "Labels (optional)"
+              },
+              "product_id": {
+                "label": "Sell as product (optional)"
+              }
+            }
+          }
+        }
+      },
+      "offer": {
+        "label": "Today's offer",
+        "purpose": "A short special offer with an end date. It disappears by itself when it ends.",
+        "fields": {
+          "offerTitle": {
+            "label": "The offer",
+            "placeholder": "20% off all cakes this weekend"
+          },
+          "offerDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Order before Sunday 6 pm"
+          },
+          "offerPhoto": {
+            "label": "Photo (optional)"
+          },
+          "offerEnds": {
+            "label": "Last day",
+            "hint": "After this day visitors no longer see the offer."
+          },
+          "offerBtn": {
+            "label": "Button words",
+            "placeholder": "Order now",
+            "hint": "The button takes visitors to what you sell."
+          }
+        }
+      },
+      "hours": {
+        "label": "Opening hours",
+        "purpose": "Your days and times. Visitors see if you are open right now.",
+        "fields": {
+          "hoursTitle": {
+            "label": "Section heading",
+            "placeholder": "Opening Hours"
+          },
+          "openingHours": {
+            "label": "Days and times"
+          }
+        }
+      },
+      "payment_info": {
+        "label": "How to pay me",
+        "purpose": "Your telebirr, CBE or bank accounts from your Business settings, with Copy buttons. Always up to date.",
+        "fields": {
+          "payTitle": {
+            "label": "Section heading",
+            "placeholder": "How to pay"
+          },
+          "payNote": {
+            "label": "A note for buyers (optional)",
+            "placeholder": "Send the receipt on WhatsApp after paying"
+          }
+        }
+      },
+      "inventory_catalog": {
+        "label": "Product catalogue",
+        "purpose": "All your products from My Products, with search and categories. Updates by itself.",
+        "tierLabel": "Pro feature",
+        "tierFeatures": {
+          "0": "Your live products",
+          "1": "Search and categories",
+          "2": "Stock left"
+        },
+        "fields": {
+          "catalogTitle": {
+            "label": "Section heading",
+            "placeholder": "Our Products"
+          },
+          "showStock": {
+            "label": "Show how many are left"
+          }
+        }
+      },
+      "live_location_tracking": {
+        "label": "Live location",
+        "purpose": "Shows where you are right now on a map when you share it, like a delivery or a food truck.",
+        "tierLabel": "Pro feature",
+        "tierFeatures": {
+          "0": "Your position on a map",
+          "1": "Visible to any visitor",
+          "2": "Updates live"
+        },
+        "fields": {
+          "locationTitle": {
+            "label": "Section heading",
+            "placeholder": "Find us live"
+          }
+        }
+      },
+      "save_showroom": {
+        "label": "Save button",
+        "purpose": "A button visitors tap to save your website and find it again in their Saved items.",
+        "tierLabel": "Pro feature",
+        "tierFeatures": {
+          "0": "Let visitors bookmark your showroom",
+          "1": "Appears on their Bookmarks page",
+          "2": "Drives repeat visits"
+        },
+        "fields": {
+          "saveTitle": {
+            "label": "Section heading",
+            "placeholder": "Save this showroom"
+          },
+          "saveDesc": {
+            "label": "A few words",
+            "placeholder": "Save us and find us again easily"
+          }
+        }
+      },
+      "feed_ticker": {
+        "label": "Feed announcement bar",
+        "purpose": "A scrolling announcement bar shown at the bottom of your business card in the feed. Use it for promotions, news, contact info, or any message you want people to see.",
+        "fields": {
+          "tickerText": {
+            "label": "Your message",
+            "placeholder": "20% OFF all orders this weekend only! Order now before it ends.",
+            "hint": "Scrolls continuously on your business card in the feed."
+          },
+          "tickerType": {
+            "label": "Message type",
+            "placeholder": "promo",
+            "hint": "Sets the colour and badge: promo (orange), news (red), contact (blue), location (cyan), custom (purple). Leave blank to auto-detect."
+          }
+        }
+      }
+    },
+    "rules": {
+      "tooLong": "Keep this to {{max}} characters or fewer.",
+      "unsafeLink": "This kind of link is not allowed. Use a web address that starts with https://",
+      "phone": "Enter a phone number with digits only, for example +251 91 234 5678.",
+      "email": "Enter an email address like name@example.com.",
+      "https": "Use a web address that starts with https://",
+      "fullUrl": "Enter the full web address, for example https://facebook.com/yourpage."
+    },
+    "form": {
+      "exampleBadge": "Example text",
+      "exampleText": "Write your own, or clear it. Your site is not published with example text.",
+      "checkPhrase": "Check “{{phrase}}”:",
+      "readWhy": "Read why",
+      "newTab": "(opens in a new tab)",
+      "dateFormat": "Write the date as year-month-day, for example 2027-07-07.",
+      "licenceExpired": "This licence has expired. Renew it and update the date: your site shows it as expired.",
+      "licenceSoon": "This licence expires within 60 days. Renew it in time and update the date.",
+      "option": {
+        "choose": "Choose…",
+        "now": "Available now",
+        "preorder": "Pre-order (from a date)",
+        "soldout": "Sold out"
+      },
+      "group": {
+        "choices": "Sizes, colours or other choices",
+        "choicesHint": "The buyer picks one when ordering",
+        "sell": "More selling options",
+        "sellHint": "Sold by kg, minimum order, season, repeat orders",
+        "lot": "Export lot details",
+        "lotHint": "Origin, process, grade and a sample or offer instead of Buy"
+      },
+      "pricePerChoice": "Price for each {{choice}} (optional)",
+      "pricePerChoiceHint": "Leave a box empty to use the item's price.",
+      "removeItem": "Remove {{label}} {{n}}",
+      "choicesOnProduct": "This item is linked to a product. Set its sizes, colours and other choices on the product in your catalogue.",
+      "sourceOff": "External source disabled — showing manual data above.",
+      "sourceOffEmpty": "(No manual data entered; section will appear empty.)",
+      "empty": "Add a section from Sections to start.",
+      "tabContent": "Content",
+      "tabSources": "Data Sources"
+    },
+    "publish": {
+      "aSection": "A section",
+      "samplePhotosNone": "Replace the sample photos with your own, or remove them, then publish.",
+      "andMore": "and {{count}} more",
+      "samplePhotos": "Your site still has sample photos ({{places}}). They are examples only: replace each with your own photo, or remove it, then publish.",
+      "sampleText": "Fill in or delete the example text before publishing, for example “{{text}}” in {{places}}. Delete a row you don't need."
+    }
   }
 }
