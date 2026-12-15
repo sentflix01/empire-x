@@ -1856,6 +1856,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1762012507780-060fe0bcc783": { name: "Ronnzy Moto", username: "ronnzymoto" },
   "photo-1762146828422-50a8bd416d3c": { name: "Marina Zvada", username: "zvada_photo" },
   "photo-1762277142890-24902d58e8f0": { name: "LIVESTART STIVEN", username: "livestart" },
+  "photo-1762325393954-5300a6e35f5b": { name: "Al Amin Mir", username: "alaminip" },
   "photo-1762331651871-76ae345a365f": { name: "Zulfugar Karimov", username: "zulfugarkarimov" },
   "photo-1762333261616-03981f734de1": { name: "Julia Ly", username: "jujuly" },
   "photo-1762427354051-a9bdb181ae3b": { name: "Cht Gsml", username: "karepesinde" },

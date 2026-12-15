@@ -1370,5 +1370,12 @@
   "username": "chuttersnap",
   "download_location": "https://api.unsplash.com/photos/wQHiUMEZs_k/download?ixid=M3wxMTU5MzQ2fDB8MXxzZWFyY2h8MTR8fGhhaXIlMjBjbGlwcGVyJTIwYmxhZGV8ZW58MXwwfHx8MTc5NzM1NTgwMnww",
   "search": "hair clipper blade"
+ },
+ "0GywLiHMUTU": {
+  "raw": "https://images.unsplash.com/photo-1762325393954-5300a6e35f5b?ixid=M3wxMTU5MzQ2fDB8MXxzZWFyY2h8MjZ8fGJhbm5lciUyMHN0YW5kfGVufDF8MHx8fDE3OTczNTY2NTN8MA&ixlib=rb-4.1.0",
+  "name": "Al Amin Mir",
+  "username": "alaminip",
+  "download_location": "https://api.unsplash.com/photos/0GywLiHMUTU/download?ixid=M3wxMTU5MzQ2fDB8MXxzZWFyY2h8MjZ8fGJhbm5lciUyMHN0YW5kfGVufDF8MHx8fDE3OTczNTY2NTN8MA",
+  "search": "banner stand"
  }
 }
