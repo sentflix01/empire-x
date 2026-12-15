@@ -5,6 +5,10 @@
 - Sample photos can also come from Flickr, found through Openverse, under the same licence and credit rules as
   Wikimedia Commons ("author (licence) on Flickr"). The rules are Proposed (DECISIONS 2026-12-15). Pexels (no new
   API keys) and Pixabay (owner account, no hotlinking) are not used yet.
+- Openverse batch: 12 more items in 12 types show a Flickr photo (keyboard, oil drums, elderly care, floor
+  levelling, goat transport, container fitting, children's bicycle, copyright advice, guard training, herbicide
+  spraying, Simien expedition, style guide); 202 items with a sample photo in total, 31 searched items still
+  without one (`note/2026-12-11-sample-photos/README.md`, "Openverse batch results").
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

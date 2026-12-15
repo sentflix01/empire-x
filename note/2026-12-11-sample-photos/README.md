@@ -157,6 +157,46 @@ Flickr and other sites without a key.
 - Photos were viewed through Openverse's thumbnail service. Flickr blocks direct downloads from this cloud
   environment, and Wikimedia rate-limited it, so a photo that could not be viewed at a good size was not chosen.
 
+### Openverse batch results (15 Dec 2026)
+
+43 items were searched. 12 items in 12 types now show a Flickr photo, each viewed at full size first; 202 items
+have a sample photo in total (33 from Commons and Flickr).
+
+| Type | Item | Photo (author, licence) |
+|---|---|---|
+| Music Instruments | Keyboard 61 keys | keyboard keys close-up (chocolatedazzles, CC BY 2.0) |
+| Oil Distributor | Bulk order | stacked oil drums (Jnzl's Photos, CC BY 2.0) |
+| Home Healthcare | Elderly care day | senior's hand holding a flower, face out of focus (agilemktg1, public domain) |
+| Flooring Install | Floor levelling | freshly levelled screed floor (Bryn Pinzgauer, CC BY 2.0) |
+| Livestock Transport | Small animals | goats in a pickup truck (Wonderlane, CC BY 2.0) |
+| Container Sales | Fitting | fitted-out container workshop render (Jeremy Levine Design, CC BY 2.0) |
+| Bicycle Shop | Children’s bicycle | red children's bicycle (Sebastiaan ter Burg, CC BY 2.0) |
+| IP Lawyer | Copyright advice | gavel and law book (Visual Content, CC BY 2.0) |
+| Security Consulting | Staff training | guard with earpiece, from behind (ollesvensson, CC BY 2.0) |
+| Agrochemical | Herbicide, 1 L | tractor spraying a field (aqua.mech, CC BY 2.0) |
+| Mountain Climb | Private expedition | Simien Mountains trail, hikers from behind (Rick McCharles, CC BY 2.0) |
+| Image Consultant | Style guide | clothes on hangers (FeatheredTar, CC BY 2.0) |
+
+Still without a photo (31), with the reason:
+
+- No suitable result, or results failed the rules (readable brands or text, number plates, recognisable people or
+  children, wrong subject): Pet Shop "Nail clipping"; Camera Rental "Wedding shoot kit", "Camera body"; Gas
+  Station "Shop"; Car Care Products "Wash kit", "Fitting or installation"; Chemical Supplies "Industrial detergent
+  20 L"; Real Estate Agency "Villa with garden, CMC"; Dermatology "Acne follow-up"; Speech Therapy "Parent
+  guidance session"; Occupational Therapy "Home or school visit"; Medical Waste "Staff handling briefing"; Bottled
+  Water "Office supply"; Water & Sanitation "Emergency septic emptying"; Graphic Design "Brand book"; Call Center
+  "Outbound calls"; Vet Pharmacy "Dewormer"; Desert Camp "Camp bed"; Tourist Car Rental "Minibus with driver";
+  Travel Insurance "Medical cover"; Hair Extensions "Extension removal"; Waxing Salon "Full leg wax".
+- No results at all: Street Food Aggregator "Ertib"; Call Center "After-hours answering"; Vet Pharmacy "Wound
+  spray"; Waxing Salon "Underarm wax".
+- Possible Commons photos that could not be viewed because Wikimedia refused this environment (robot-policy 429,
+  and 424 through Openverse): Hardware Store "Cement 50 kg"; Dermatology "Mole check"; Sports Academy
+  "Taekwondo"; Barber Supply "Barber cape"; Beauty Equipment "Facial steamer". Retry them from an environment
+  Wikimedia accepts, or skip them.
+
+The "Add a ..." placeholder items stay without a photo on purpose. Next option: Pixabay, which needs an owner
+account and key and copies of the photos in our storage (DECISIONS 2026-12-15).
+
 ## Found in the local-stack check
 
 Starter samples without an About section still got an About sample photo, and Studio uses the About (or first
