@@ -89,6 +89,66 @@ This chapter keeps **only resources directly about the five topics** of this gui
 
 ---
 
+## Tutorials and courses (step-by-step, hands-on)
+
+These are tutorial and course sites, not reference docs: you follow lessons and do exercises. Each one teaches one of the five topics directly. Free unless marked **(paid)**.
+
+### 1. Migration: development → production
+
+| Tutorial / course | What you practise | Lesson |
+|---|---|---|
+| [Vercel: set up a staging environment](https://vercel.com/guides/set-up-a-staging-environment-on-vercel) | Exactly our split: a staging deployment beside production on one project | 7 |
+| [Vercel Academy: Vercel Foundations](https://vercel.com/academy/vercel-foundations) | 1-hour video series: deployments, environments, domains, rollbacks | 7 |
+| [Vercel Academy: Production Monorepos](https://vercel.com/academy/production-monorepos) | Taking a monorepo (like empire-x) to production | 7 |
+| [Supabase: managing environments](https://supabase.com/docs/guides/deployment/managing-environments) | Step-by-step: local → staging → production databases with migrations and GitHub Actions | 5 |
+| [Supabase: local development](https://supabase.com/docs/guides/local-development/overview) | Building and testing migrations locally before they reach production | 5 |
+| [Render: preview environments](https://render.com/docs/preview-environments) | A full copy of the backend for each change, before it reaches production | 6 |
+
+### 2. Process: CI/CD, releases, rollback
+
+| Tutorial / course | What you practise | Lesson |
+|---|---|---|
+| [GitHub Skills](https://skills.github.com) | Interactive courses inside your own repo: Hello GitHub Actions, test with Actions, release-based workflow | 3, 9 |
+| [Microsoft Learn: Automate your workflow with GitHub Actions](https://learn.microsoft.com/en-us/training/paths/automate-workflow-github-actions/) | Free learning path: CI, build, deploy, environments | 9 |
+| [Microsoft Learn: Design and implement a release strategy](https://learn.microsoft.com/en-us/training/paths/az-400-design-implement-release-strategy/) | Release pipelines, approvals and gates (concepts carry over to GitHub) | 3, 9 |
+| [Microsoft Learn: Blue-green deployment and feature toggles](https://learn.microsoft.com/en-us/training/modules/implement-blue-green-deployment-feature-toggles/) | Releasing with no downtime and switching features off without a deploy | 9 |
+| [Coursera (IBM): Continuous Integration and Continuous Delivery](https://www.coursera.org/learn/continuous-integration-and-continuous-delivery-ci-cd) | A structured CI/CD course with labs (free to audit; certificate paid) | 3, 9 |
+| **(paid)** [Udemy: GitHub Actions – The Complete Guide](https://www.udemy.com/course/github-actions-the-complete-guide/) (Maximilian Schwarzmüller) | Long hands-on video course: workflows, environments, secrets, deployment | 3, 9 |
+| **(paid)** [KodeKloud: GitHub Actions](https://kodekloud.com/courses/github-actions) | Video course with browser labs | 3, 9 |
+
+### 3. Management: incidents, on-call, cost, team delivery
+
+| Tutorial / course | What you practise | Lesson |
+|---|---|---|
+| [PagerDuty Incident Response guide](https://response.pagerduty.com/) | Free training on running an incident: roles, steps, communication | 13 |
+| [PagerDuty Postmortems guide](https://postmortems.pagerduty.com/) | Writing a blameless postmortem, with a template | 13 |
+| [Atlassian Incident Management Handbook](https://www.atlassian.com/incident-management/handbook) | A complete incident process you can copy | 13 |
+| [Vercel Academy: Optimize your Vercel account](https://vercel.com/academy/optimize-your-vercel-account) | Auditing the account for security, cost and operations | 2, 13 |
+| [Vercel Academy: Vercel Firewall](https://vercel.com/academy/vercel-firewall) | Hands-on: attacking a site and protecting it | 11 |
+| [DORA capabilities](https://dora.dev/capabilities/) and [DORA metrics guide](https://dora.dev/guides/dora-metrics-four-keys/) | Measuring and improving how you ship: deployment frequency, lead time, failure rate, recovery time | 13 |
+
+### 4. System: reliability and production readiness
+
+| Tutorial / course | What you practise | Level |
+|---|---|---|
+| [Linux Foundation: Introduction to DevOps and SRE (LFS162)](https://training.linuxfoundation.org/training/introduction-to-devops-and-site-reliability-engineering-lfs162/) | Free course: DevOps and SRE practices, CI/CD, monitoring, infrastructure | 1 → 2 |
+| [Coursera (Google Cloud): Developing a Google SRE Culture](https://www.coursera.org/learn/developing-a-google-sre-culture) | SLOs, error budgets and blameless culture for the person running the team (free to audit) | 1 → 3 |
+| [Google SRE Classroom](https://sre.google/classroom/) | Free workshops: designing a system that keeps working at scale | 2 → 3 |
+| **(paid)** [Frontend Masters: Full Stack for Front-End Engineers v3](https://frontendmasters.com/courses/fullstack-v3/) (Jem Young) | For a web developer: servers, deploys, security, CI/CD, logging and monitoring end to end | 1 |
+
+### 5. Monitoring
+
+| Tutorial / course | What you practise | Lesson |
+|---|---|---|
+| [Sentry basics](https://docs.sentry.io/product/sentry-basics/) and [Sentry resources (workshops, videos)](https://sentry.io/resources/) | Setting up errors, releases and alerts step by step | 10 |
+| [Grafana tutorials](https://grafana.com/tutorials/) | Hands-on: dashboards, alerting, k6 load tests | 10, 12 |
+| [Datadog Learning Center](https://learn.datadoghq.com/) | Free monitoring courses with labs (the concepts apply to any tool) | 10 |
+| [OpenTelemetry: getting started](https://opentelemetry.io/docs/getting-started/) | Tracing a request across frontend and backend (needed from Level 2) | 10 |
+
+> **✅ My recommendation:** do these five in order, one per week: **Vercel staging guide + Supabase managing environments** (migration), **GitHub Skills + Microsoft Learn GitHub Actions path** (process), **Sentry basics + Grafana tutorials** (monitoring), **PagerDuty Incident Response** (management), then **Linux Foundation LFS162** (system). All five are free. If you buy one course, take **Udemy: GitHub Actions – The Complete Guide** (wait for one of Udemy's frequent sales), because the release pipeline is the part you will build yourself.
+
+---
+
 ## The top 10, ranked for these five topics
 
 | # | Resource | Topics | Cost |
