@@ -31,6 +31,7 @@ Things only you can do or decide. I can prepare everything around them: record l
 - [ ] Start **SMS sender-ID registration** with a local aggregator (takes time).
 - [ ] Engage a **lawyer** for the legal pages and decision D4.
 - [ ] Decide D1–D9.
+- [ ] Start the 4-week study plan in [08 – Learning resources](08-learning-resources.md).
 
 ### During building (Phase B), from my exact click-lists
 - [ ] Upgrade Vercel to Pro. Create the `nodbusiness-prod` project. Move staging into the team.

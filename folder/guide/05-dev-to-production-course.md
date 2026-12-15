@@ -4,6 +4,8 @@
 
 A step-by-step course for a full-stack developer setting up a professional production environment for the first time. Work through it in order. Each lesson says **what**, **why**, **how** and a **done when** check. It assumes **Level 1 (Low)** from [02](02-budget-levels.md). Notes say what changes at other levels.
 
+> **Learning:** each lesson has matching free courses and docs in [08 – Learning resources](08-learning-resources.md).
+
 > This is a plan to read and prepare. Nothing in it has been done. When you say "build it", the code and pipeline parts become focused pull requests, and the account parts become an exact click-list for you.
 
 ## Course map

@@ -25,6 +25,7 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | 5 | [05 – Course: from nodbusiness.vercel.app to nodbusiness.com](05-dev-to-production-course.md) | When you are ready to set up production, lesson by lesson. |
 | 6 | [06 – Owner checklist and open decisions](06-owner-checklist.md) | To see what only you can do (accounts, payments, legal) and what you must decide. |
 | 7 | [07 – Sources](07-sources.md) | To check a price or a claim. |
+| 8 | [08 – Learning resources](08-learning-resources.md) | To find free courses and docs that teach each lesson and level. |
 
 ## The answer in one page
 
@@ -64,6 +65,7 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | 05 Course | Do the lessons in order. **Never skip** the restore test (lesson 5) and the rollback rehearsal (lesson 9). |
 | 06 Owner checklist | **This week:** decide D1, D2, D5 and D6, and start the long-lead items (bank card, Chapa verification, SMS sender ID, lawyer). |
 | 07 Sources | Re-check every price on the day you pay, and save a dated copy of the pricing page. |
+| 08 Learning resources | Learn **just in time**: 30–60 minutes on the matching resources before each course lesson. Follow the 4-week study plan, starting with the free official docs. |
 
 ## How this guide relates to the rest of `folder/`
 
