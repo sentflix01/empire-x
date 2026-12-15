@@ -1,94 +1,116 @@
-# 08 – Learning resources: courses and docs for this journey
+# 08 – Learning resources: process, management, system, monitoring, migration
 
 [← Guide home](README.md)
 
-Courses, tutorials and official documentation that teach exactly what this guide asks you to do. **Free first:** everything below is free unless marked **(paid)**. All links were checked on 2026-12-15.
+This chapter keeps **only resources directly about the five topics** of this guide. Each one is mapped to the lessons of the [course](05-dev-to-production-course.md) where you use it. General programming, framework and interview-style courses were removed on purpose; the git history keeps the earlier version. Free unless marked **(paid)**. All links checked on 2026-12-15.
 
-> **✅ My recommendation:** don't try to "finish a course" before you start. **Learn just in time:** before each lesson of the [course](05-dev-to-production-course.md), spend 30–60 minutes on the matching resources below, then do the lesson on staging. Official provider docs beat video courses for this work, because they match the exact product you're configuring today.
-
-## Start here: the five most useful resources
-
-| # | Resource | Why |
+| Topic | What it means here | Course lessons |
 |---|---|---|
-| 1 | [The Twelve-Factor App](https://12factor.net) | 30 minutes. The rules behind "one codebase, many environments" (lesson 0). |
-| 2 | [Next.js production checklist](https://nextjs.org/docs/app/guides/production-checklist) | What to check before the frontend goes live |
-| 3 | [Supabase: going into production](https://supabase.com/docs/guides/deployment/going-into-prod) | The database production checklist (security, backups, performance) |
-| 4 | [Vercel production checklist](https://vercel.com/docs/production-checklist) | Frontend hosting checklist (domains, monitoring, spend) |
-| 5 | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org) | Short, practical security answers for every topic you'll meet |
+| **1. Migration** | Moving from `nodbusiness.vercel.app` (development) to `nodbusiness.com` (production) | 0, 1, 4, 5, 6, 7, 8, 12 |
+| **2. Process** | How code travels: branches, CI, staging, release tags, approval, rollback | 3, 9 |
+| **3. Management** | Running production: accounts and access, secrets, costs, on-call, incidents, postmortems | 2, 11, 13 |
+| **4. System** | Making the system production-ready and able to grow: failure handling, capacity, scaling | 5, 6, Level 2–3 |
+| **5. Monitoring** | Knowing it works: errors, uptime, real-user speed, service targets (SLOs), alerts, load tests | 10, 12 |
 
-## Resources for each course lesson
+> **✅ My recommendation:** the most direct material for your exact stack is **the guide's course (chapter 05) plus the official production checklists in Topic 1**. No video course covers "Vercel + Render + Supabase + Cloudflare, development to production", because these products change too often. Use the books and SRE chapters below to understand the *why*.
 
-| Lesson | Learn this first |
-|---|---|
-| **0. Mental model** | [The Twelve-Factor App](https://12factor.net) · [roadmap.sh DevOps roadmap](https://roadmap.sh/devops) (to see the whole map) |
-| **1. Current state** | [Supabase docs](https://supabase.com/docs) · [Render docs](https://render.com/docs) · [Vercel docs](https://vercel.com/docs) |
-| **2. Accounts and access** | [Bitwarden help centre](https://bitwarden.com/help/) · [Cloudflare Email Routing](https://developers.cloudflare.com/email-routing/) |
-| **3. Git workflow** | [GitHub Skills](https://skills.github.com) (free interactive courses, including GitHub Actions) · [GitHub Actions docs](https://docs.github.com/en/actions) · [GitHub deployment environments](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment) · [Semantic Versioning](https://semver.org) |
-| **4. Domain and DNS** | [Cloudflare Learning Center](https://www.cloudflare.com/learning/) (DNS, TLS, DDoS explained) · [Cloudflare learning paths](https://developers.cloudflare.com/learning-paths/) · [Cloudflare DNS docs](https://developers.cloudflare.com/dns/) · [Cloudflare SSL/TLS docs](https://developers.cloudflare.com/ssl/) · [DMARC overview](https://dmarc.org/overview/) · [SSL Labs test](https://www.ssllabs.com/ssltest/) |
-| **5. Database and storage** | [Supabase: going into production](https://supabase.com/docs/guides/deployment/going-into-prod) · [Supabase backups](https://supabase.com/docs/guides/platform/backups) · [Supabase Postgres roles](https://supabase.com/docs/guides/database/postgres/roles) · [PostgreSQL tutorial](https://www.postgresql.org/docs/current/tutorial.html) · [Use The Index, Luke](https://use-the-index-luke.com) (SQL performance) · [Cloudflare R2 docs](https://developers.cloudflare.com/r2/) |
-| **6. Backend** | [Render: deploy a Node Express app](https://render.com/docs/deploy-node-express-app) · [Render custom domains](https://render.com/docs/custom-domains) · [Render deploys](https://render.com/docs/deploys) · [Docker: get started](https://docs.docker.com/get-started/) · [Upstash Redis: get started](https://upstash.com/docs/redis/overall/getstarted) |
-| **7. Frontend and staging** | [Next.js Learn](https://nextjs.org/learn) (free official course) · [Next.js deploying](https://nextjs.org/docs/app/getting-started/deploying) · [Next.js production checklist](https://nextjs.org/docs/app/guides/production-checklist) · [Vercel production checklist](https://vercel.com/docs/production-checklist) |
-| **8. Live services** | [Chapa developer docs](https://developer.chapa.co) · [Chapa webhooks](https://developer.chapa.co/integrations/webhooks) · [Stripe docs](https://docs.stripe.com) · [Resend docs](https://resend.com/docs) · [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) · [Protomaps docs](https://docs.protomaps.com) |
-| **9. Release pipeline and rollback** | [GitHub Actions docs](https://docs.github.com/en/actions) · [Vercel Instant Rollback](https://vercel.com/docs/instant-rollback) · [Render rollbacks](https://render.com/docs/rollbacks) |
-| **10. Monitoring and backups** | [Sentry for Next.js](https://docs.sentry.io/platforms/javascript/guides/nextjs/) · [Sentry for Express](https://docs.sentry.io/platforms/javascript/guides/express/) · [Sentry alerts](https://docs.sentry.io/product/alerts/) · [Better Stack uptime docs](https://betterstack.com/docs/uptime/) · [UptimeRobot help](https://uptimerobot.com/help/) |
-| **11. Security, privacy, legal** | [OWASP Top 10](https://owasp.org/Top10/) · [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) · [OWASP Cheat Sheets](https://cheatsheetseries.owasp.org) · [PortSwigger Web Security Academy](https://portswigger.net/web-security) (free, hands-on labs) · [MDN Web Security](https://developer.mozilla.org/en-US/docs/Web/Security) · [MDN HTTP Observatory](https://developer.mozilla.org/en-US/observatory) (scan your headers) · [W3C WAI tutorials](https://www.w3.org/WAI/tutorials/) · [web.dev Learn Accessibility](https://web.dev/learn/accessibility) |
-| **12. Beta and launch** | [Grafana k6: get started](https://grafana.com/docs/k6/latest/get-started/) (load testing) · [PageSpeed Insights](https://pagespeed.web.dev) · [web.dev Learn Performance](https://web.dev/learn/performance) |
-| **13. Day-2 operations** | [Google SRE books](https://sre.google/books/) (free online) · [The Site Reliability Workbook](https://sre.google/workbook/table-of-contents/) · [Atlassian incident management guides](https://www.atlassian.com/incident-management) |
+---
 
-## Deep dives by topic
+## Topic 1 – Migration: development app → production app
 
-### Frontend performance for Ethiopian mobile users
-- [web.dev Learn Performance](https://web.dev/learn/performance): images, fonts, JavaScript cost, Core Web Vitals
-- [web.dev Learn PWA](https://web.dev/learn/pwa): offline support and the app shell (for shutdowns and weak networks)
-- [PageSpeed Insights](https://pagespeed.web.dev): test real pages; use the mobile results
-
-### Backend, database and realtime
-- [PostgreSQL documentation](https://www.postgresql.org/docs/current/) and [Use The Index, Luke](https://use-the-index-luke.com)
-- [Socket.IO: using multiple nodes](https://socket.io/docs/v4/using-multiple-nodes/) (needed for Level 2)
-- [BullMQ docs](https://docs.bullmq.io) (queues and workers)
-- [roadmap.sh Backend roadmap](https://roadmap.sh/backend)
-
-### DevOps, CI/CD and reliability
-- [GitHub Skills](https://skills.github.com), [GitHub Actions docs](https://docs.github.com/en/actions)
-- [Docker: get started](https://docs.docker.com/get-started/)
-- [Google SRE books](https://sre.google/books/): read "Service Level Objectives", "Monitoring Distributed Systems" and "Postmortem Culture" first
-- [Microsoft Learn: get started with DevOps](https://learn.microsoft.com/en-us/training/paths/az-400-get-started-devops-transformation-journey/) (free, vendor-neutral concepts)
-- [The Missing Semester (MIT)](https://missing.csail.mit.edu): shell, Git, debugging, automation
-
-### Security
-- [PortSwigger Web Security Academy](https://portswigger.net/web-security): the best free hands-on course. Do the labs on authentication, access control and SSRF.
-- [OWASP Top 10](https://owasp.org/Top10/), [ASVS](https://owasp.org/www-project-application-security-verification-standard/), [Cheat Sheets](https://cheatsheetseries.owasp.org)
-- [roadmap.sh Cyber Security](https://roadmap.sh/cyber-security)
-
-### Scaling to millions (Levels 2 and 3)
-- [System Design Primer](https://github.com/donnemartin/system-design-primer) (free, GitHub) and [roadmap.sh System Design](https://roadmap.sh/system-design)
-- [AWS Skill Builder](https://skillbuilder.aws) (many free courses, including Cloud Practitioner Essentials) and the [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/)
-- [Terraform tutorials](https://developer.hashicorp.com/terraform/tutorials) (infrastructure as code, Level 3)
-- [Kubernetes tutorials](https://kubernetes.io/docs/tutorials/): only if Level 3 ever needs it; the blueprint uses ECS, not Kubernetes
-- [Stripe Connect docs](https://docs.stripe.com/connect) (marketplace payouts, global)
-
-### General full-stack foundations (if you want a structured course)
-- [CS50's Web Programming (Harvard)](https://cs50.harvard.edu/web/): free, a strong foundation in web architecture, SQL, security and scaling
-- [freeCodeCamp](https://www.freecodecamp.org/learn): free certifications, including back-end and APIs
-- [DigitalOcean community tutorials](https://www.digitalocean.com/community/tutorials): clear step-by-step server, Nginx, Postgres and Linux guides
-
-## What to learn before each budget level
-
-| Before | Learn | Time (rough) |
+| Resource | What it gives you | Lesson |
 |---|---|---|
-| **Level 1** | Twelve-Factor · Cloudflare DNS/SSL basics · Supabase production checklist and backups · GitHub Actions and environments · Sentry setup · OWASP Top 10 | 2–3 weeks part-time |
-| **Level 2** | Socket.IO multiple nodes · BullMQ workers · Postgres indexes and read replicas · k6 load testing · SRE: SLOs, on-call, postmortems | 3–4 weeks part-time |
-| **Level 3** | System design · AWS Skill Builder essentials + Well-Architected · Terraform · advanced SRE (Site Reliability Workbook) | 2–3 months, or hire an experienced SRE |
+| [Twelve-Factor App: dev/prod parity](https://12factor.net/dev-prod-parity) and [config](https://12factor.net/config) | Why staging and production share code but not data or secrets | 0 |
+| [Next.js production checklist](https://nextjs.org/docs/app/guides/production-checklist) | Everything to check before the frontend goes live | 7 |
+| [Next.js: deploying](https://nextjs.org/docs/app/getting-started/deploying) | How a Next.js app is deployed and what changes in production | 7 |
+| [Vercel production checklist](https://vercel.com/docs/production-checklist) | Domains, security, monitoring and spend before go-live | 7 |
+| [Vercel environments](https://vercel.com/docs/deployments/environments) | Production, preview and custom environments: the staging/production split | 7 |
+| [Vercel: set up a custom domain](https://vercel.com/docs/domains/set-up-custom-domain) | Connecting `nodbusiness.com` | 4, 7 |
+| [Supabase: going into production](https://supabase.com/docs/guides/deployment/going-into-prod) | The database go-live checklist: security, performance, backups | 5 |
+| [Supabase: database migrations](https://supabase.com/docs/guides/deployment/database-migrations) | Moving schema changes safely between environments | 5 |
+| [Supabase backups](https://supabase.com/docs/guides/platform/backups) | Daily backups and point-in-time recovery | 5 |
+| [Render: deploy a Node Express app](https://render.com/docs/deploy-node-express-app), [custom domains](https://render.com/docs/custom-domains), [health checks](https://render.com/docs/health-checks) | Setting up `api.nodbusiness.com` | 6 |
+| [Cloudflare DNS docs](https://developers.cloudflare.com/dns/), [SSL/TLS docs](https://developers.cloudflare.com/ssl/) | Records, proxying, Full (strict) TLS | 4 |
+| [Chapa webhooks](https://developer.chapa.co/integrations/webhooks) | Switching payments from test to live safely | 8 |
+| [Martin Fowler: Evolutionary Database Design](https://martinfowler.com/articles/evodb.html) | How to change a live database without downtime (the expand/contract idea used in lesson 9) | 5, 9 |
+| [Data migration from the prototype](../real/19-migration-from-prototype/README.md) (this repository) | Moving data, if you decide to move any | 1 |
 
-## Paid options (only if a free resource isn't enough)
+## Topic 2 – Process: from commit to production
 
-- **(paid)** Udemy, Frontend Masters, Pluralsight or KodeKloud have good DevOps, AWS and Next.js courses. Pick a recent course (2025–2026) with a high rating and an instructor who shows production deployment, not only local development.
-- **(paid)** Certifications (for example AWS Certified Solutions Architect) are worth it only around Level 3 or when hiring proves you need them.
+| Resource | What it gives you | Lesson |
+|---|---|---|
+| [GitHub Skills](https://skills.github.com) | Free interactive courses; take the GitHub Actions ones | 3, 9 |
+| [GitHub Actions docs](https://docs.github.com/en/actions) | Writing the staging and production workflows | 9 |
+| [GitHub deployment environments](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment) | The `production` environment with your approval and its own secrets | 3, 9 |
+| [Semantic Versioning](https://semver.org) | Naming releases (`v1.4.0`) | 3 |
+| [Vercel Instant Rollback](https://vercel.com/docs/instant-rollback), [Render rollbacks](https://render.com/docs/rollbacks), [Render deploys](https://render.com/docs/deploys) | Undoing a bad release in minutes | 9 |
+| [Google SRE book: Release Engineering](https://sre.google/sre-book/release-engineering/) | How Google makes releases repeatable and safe | 9 |
+| [SRE Workbook: Canarying Releases](https://sre.google/workbook/canarying-releases/) | Releasing to a few users first (useful from Level 2) | 9 |
+| [Martin Fowler: Blue-Green Deployment](https://martinfowler.com/bliki/BlueGreenDeployment.html) | Switching versions with no downtime | 9 |
+| **(paid)** [*Continuous Delivery*](https://continuousdelivery.com) by Jez Humble and David Farley (book) | The classic on deployment pipelines and release discipline | 3, 9 |
 
-> **✅ My recommendation (study plan for the next 4 weeks, about 1 hour a day):**
-> - **Week 1:** Twelve-Factor, the Cloudflare learning paths (DNS and SSL), and GitHub Skills for Actions.
-> - **Week 2:** the Supabase production checklist and backups, the Render docs, and Next.js deploying plus its production checklist.
-> - **Week 3:** PortSwigger Academy (authentication and access-control labs), the OWASP Top 10, and Sentry setup.
-> - **Week 4:** k6 get started, web.dev Learn Performance, and the SRE book chapters on SLOs and postmortems.
+## Topic 3 – Management: running production day to day
+
+| Resource | What it gives you | Lesson |
+|---|---|---|
+| [Google SRE book: Being On-Call](https://sre.google/sre-book/being-on-call/) | How to be on call without burning out | 13 |
+| [Google SRE book: Managing Incidents](https://sre.google/sre-book/managing-incidents/) | What to do, in order, when production breaks | 13 |
+| [Google SRE book: Postmortem Culture](https://sre.google/sre-book/postmortem-culture/) | Learning from incidents without blame | 13 |
+| [Atlassian incident management guides](https://www.atlassian.com/incident-management) and [postmortems](https://www.atlassian.com/incident-management/postmortem) | Practical templates and roles | 13 |
+| [Bitwarden help centre](https://bitwarden.com/help/) | Managing production secrets and 2FA recovery codes | 2 |
+| [Vercel spend management](https://vercel.com/docs/spend-management), [Supabase spend cap](https://supabase.com/docs/guides/platform/spend-cap) | Keeping costs under control | 2, 13 |
+| [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) | The security checklist production must pass before launch | 11 |
+| **(paid)** [*Accelerate*](https://itrevolution.com/product/accelerate/) by Forsgren, Humble and Kim (book) | The research on what makes delivery teams fast *and* stable, and the four metrics to track | 13 |
+
+## Topic 4 – System: production-ready and able to grow
+
+| Resource | What it gives you | Level |
+|---|---|---|
+| **(paid)** [***Release It!*** (2nd edition)](https://pragprog.com/titles/mnee2/release-it-second-edition/) by Michael Nygard (book) | **The most direct book on making software survive production**: timeouts, overload, failure patterns, deployments | 1 → 3 |
+| [Supabase: going into production](https://supabase.com/docs/guides/deployment/going-into-prod) (performance section) | Database sizing, indexes, connection pooling | 1 |
+| [Render health checks](https://render.com/docs/health-checks) | How the platform knows a server is healthy (`/livez`, `/readyz`) | 1 |
+| [Socket.IO: using multiple nodes](https://socket.io/docs/v4/using-multiple-nodes/) | Running chat on more than one server | 2 |
+| [BullMQ docs](https://docs.bullmq.io) | Background jobs and workers at scale | 2 |
+| **(paid)** [*Designing Data-Intensive Applications*](https://dataintensive.net) by Martin Kleppmann (book) | Replication, consistency, queues: the theory behind growing to millions | 2 → 3 |
+| [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/) | The checklist for the Level 3 AWS design | 3 |
+
+## Topic 5 – Monitoring: knowing production works
+
+| Resource | What it gives you | Lesson |
+|---|---|---|
+| [Google SRE book: Service Level Objectives](https://sre.google/sre-book/service-level-objectives/) | Choosing targets such as "99.5% available, p95 < 500 ms" | 10 |
+| [SRE Workbook: Implementing SLOs](https://sre.google/workbook/implementing-slos/) | Turning targets into alerts and decisions | 10 |
+| [Google SRE book: Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/) | What to monitor and alert on (the "four golden signals") | 10 |
+| [Sentry for Next.js](https://docs.sentry.io/platforms/javascript/guides/nextjs/), [for Express](https://docs.sentry.io/platforms/javascript/guides/express/), [alerts](https://docs.sentry.io/product/alerts/), [releases](https://docs.sentry.io/product/releases/) | Error tracking linked to each release | 10 |
+| [Better Stack uptime docs](https://betterstack.com/docs/uptime/), [UptimeRobot help](https://uptimerobot.com/help/) | Uptime checks and phone alerts | 10 |
+| [Vercel Speed Insights](https://vercel.com/docs/speed-insights) | Real users' page speed, by page | 10 |
+| [Grafana k6: get started](https://grafana.com/docs/k6/latest/get-started/) and [test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/) | Load-testing staging before launch and before each level change | 12 |
+| **(paid)** [Web Performance Fundamentals, v2](https://frontendmasters.com/courses/web-perf-v2/) by Todd Gardner (Frontend Masters) | Real-user monitoring and Core Web Vitals, fixing the worst metrics first | 10 |
+
+---
+
+## The top 10, ranked for these five topics
+
+| # | Resource | Topics | Cost |
+|---|---|---|---|
+| 1 | The guide's course ([chapter 05](05-dev-to-production-course.md)) + the three production checklists (Next.js, Vercel, Supabase) | Migration, process | Free |
+| 2 | [Google SRE book](https://sre.google/books/): Release Engineering, SLOs, Monitoring, On-Call, Incidents, Postmortems | Process, management, monitoring | Free |
+| 3 | [GitHub Skills](https://skills.github.com) (Actions) + [deployment environments](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment) | Process | Free |
+| 4 | [*Release It!*](https://pragprog.com/titles/mnee2/release-it-second-edition/) | System, migration | Paid |
+| 5 | [Sentry docs](https://docs.sentry.io/platforms/javascript/guides/nextjs/) + [SRE Workbook: Implementing SLOs](https://sre.google/workbook/implementing-slos/) | Monitoring | Free |
+| 6 | [*Continuous Delivery*](https://continuousdelivery.com) | Process | Paid |
+| 7 | [Martin Fowler: Evolutionary Database Design](https://martinfowler.com/articles/evodb.html) + [Supabase database migrations](https://supabase.com/docs/guides/deployment/database-migrations) | Migration, process | Free |
+| 8 | [Grafana k6](https://grafana.com/docs/k6/latest/get-started/) | Monitoring, system | Free |
+| 9 | [*Accelerate*](https://itrevolution.com/product/accelerate/) | Management, process | Paid |
+| 10 | [*Designing Data-Intensive Applications*](https://dataintensive.net) | System (Level 2–3) | Paid |
+
+> **✅ My recommendation (4-week plan, about 1 hour a day, in the order you'll need it):**
 >
-> By week 4 you'll understand every step of lessons 0–13.
+> | Week | Topic | Resources |
+> |---|---|---|
+> | **1** | Migration | Twelve-Factor (dev/prod parity, config), then the Next.js, Vercel and Supabase production checklists |
+> | **2** | Process | GitHub Skills (Actions), deployment environments, the SRE "Release Engineering" chapter, Fowler on database changes |
+> | **3** | Monitoring | The SRE chapters on SLOs and Monitoring, then the Sentry docs, uptime docs and k6 get-started |
+> | **4** | Management | The SRE chapters on On-Call, Incidents and Postmortems, plus Vercel/Supabase spend controls |
+>
+> Read ***Release It!*** alongside the plan, one chapter a week. It is the one paid item I'd buy first.
