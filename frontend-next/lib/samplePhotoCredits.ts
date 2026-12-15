@@ -1358,6 +1358,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1663582816182-15cf69d87665": { name: "J Morgan", username: "jerrold01" },
   "photo-1663625318264-695d2d04f11a": { name: "Alicia Christin Gerald", username: "allysphotos" },
   "photo-1663642775693-6628f65358be": { name: "Manuel E Sankitts", username: "manrikphoto" },
+  "photo-1663841365335-8acab127bf68": { name: "Caroline Roose", username: "carolineclementine" },
   "photo-1664004924947-2a2b6fbefb8b": { name: "Photos of Korea", username: "photosofkorea" },
   "photo-1664463760676-7e59e787e137": { name: "Annika Wischnewsky", username: "wischn" },
   "photo-1664529845836-433c172142ca": { name: "Ozkan Guner", username: "dentistozkanguner" },
@@ -2101,4 +2102,5 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1795575634490-4d1bb7070840": { name: "Erik Mclean", username: "introspectivedsgn" },
   "photo-1795659240027-6368ed999001": { name: "Kambria Trout", username: "kambriatrout" },
   "photo-1796408815313-4d7b3c3746d4": { name: "Maven Cost Segregation", username: "mavencostseg" },
+  "photo-1797172775929-8d587fde390c": { name: "Rafael Peier", username: "rafaelpeier" },
 };
