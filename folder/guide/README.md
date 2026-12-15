@@ -45,13 +45,25 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | Level | Monthly cost | Good for | Main risk |
 |---|--:|---|---|
 | **0. Zero** | $0 (+ ~$10/yr domain) | Closed beta, about 1,000 invited users, no or very small real payments | No uptime guarantee, no proper backups, Vercel Hobby forbids commercial use. Not a real production setup. |
-| **1. Low** | about **$110–200** | Public launch in Ethiopia, about 1,000–30,000 registered users | One server and one database. A failure means minutes of downtime, but no data is lost. |
+| **1. Low** | about **$110–200** | Public launch in Ethiopia, about 1,000–30,000 registered users | One server and one database. A failure means minutes of downtime. Daily backups (and PITR once payments run daily) keep data loss small. |
 | **2. Middle** | about **$800–2,500** | Ethiopia plus Africa, about 30,000–500,000 users | Needs the scale-out code changes and some on-call discipline. |
 | **3. High** | about **$5k–25k** (lean) to **$40k–270k** (full blueprint) | Millions of users, Africa plus global | Cost and team size. Needs 2–3 dedicated infrastructure engineers. |
 
 **My recommendation:** launch `nodbusiness.com` on **Level 1 (Low)**, in the **EU Frankfurt** region (the same region as today's backend), with Cloudflare in front. Use Level 0 only for a short invite-only beta. Move to Level 2 when the triggers in [04](04-recommendation-roadmap.md) fire, and to Level 3 only when traffic and revenue justify it. The existing detailed blueprint in [`../real/`](../real/) is the Level 3 (High) design.
 
 **Why Low instead of Zero for real users:** for roughly $4–6 a day you get a server that never sleeps, daily database backups, a business-use licence for the frontend host, and an uptime level users can trust. Your earlier blocker (paying foreign providers from Ethiopia, ADR-016) has eased: since NBE Directive FXD/04/2026 (12 February 2026), Ethiopian banks issue international virtual cards (for example Dashen, Abay, Awash and Nib). See [06](06-owner-checklist.md).
+
+## My recommendation for each part
+
+| Part | My recommendation |
+|---|---|
+| 01 Principles | Treat the 12 non-negotiables as **launch gates**: if one is not met, the launch waits. Do the seven Level 1 "Required" code fixes in one 1–2 week sprint before any real user. |
+| 02 Budget levels | **Level 1 (Low)** for the launch. Level 0 only for at most 4 weeks, invite-only, without live payments. Start the Level 2 code work when daily users pass about 3,000. |
+| 03 Markets and scale | **Ethiopia only for the first 6–12 months.** Serve the Ethiopian diaspora (global) through Stripe before entering a second African country. Choose that country from data. |
+| 04 Roadmap | Phases A–D in **about 8–12 weeks**. Open public sign-up only after the go/no-go checklist passes. Review the upgrade triggers on the first Monday of every month. |
+| 05 Course | Do the lessons in order. **Never skip** the restore test (lesson 5) and the rollback rehearsal (lesson 9). |
+| 06 Owner checklist | **This week:** decide D1, D2, D5 and D6, and start the long-lead items (bank card, Chapa verification, SMS sender ID, lawyer). |
+| 07 Sources | Re-check every price on the day you pay, and save a dated copy of the pricing page. |
 
 ## How this guide relates to the rest of `folder/`
 

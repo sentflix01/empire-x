@@ -23,6 +23,8 @@ Each level is a **complete** setup, not a sketch. Each one lists the stack, the 
 
 User numbers are model estimates for this app (a database-heavy social marketplace with messaging), not measurements. Before each level change, confirm with a load test (k6, free and open source) on staging.
 
+> **✅ My recommendation:** choose **Level 1** for the launch of `nodbusiness.com`. It is the cheapest level that meets every non-negotiable in [01](01-principles-and-non-negotiables.md).
+
 ---
 
 ## Level 0 – Zero budget ($0 a month)
@@ -66,6 +68,8 @@ User numbers are model estimates for this app (a database-heavy social marketpla
 ### Ceiling: leave Level 0 when
 You want to **take real payments**, **open sign-up to the public**, or pass **about 200 daily users**, or **any** cold start or pause reaches a user. In practice: before the public launch.
 
+> **✅ My recommendation for Level 0:** use it for **at most 4 weeks**, invite-only, with Chapa in **test mode** and a clear "beta" label, and never for the public launch. Better still, skip it and run the beta on Level 1: the extra ≈ $100/month buys trust, backups and legal hosting.
+
 ---
 
 ## Level 1 – Low budget (≈ $110–200 a month), recommended launch level
@@ -97,7 +101,7 @@ You want to **take real payments**, **open sign-up to the public**, or pass **ab
 
 ### What users experience
 - Always on, no cold starts. Pages load from Cloudflare's nearest location (Djibouti or Mombasa serve Ethiopian traffic). API calls go to Frankfurt (expect roughly 100–200 ms round trip from Addis; measure it, see [06](06-owner-checklist.md)).
-- A server crash restarts automatically in about 1–2 minutes. A database problem means minutes of downtime, not lost data.
+- A server crash restarts automatically in about 1–2 minutes. Most database problems mean minutes of downtime. In a real disaster, up to 24 hours of data could be lost until PITR is on (then only minutes).
 - Deploys cause no visible downtime (Render switches over when the health check passes).
 
 ### Pros
@@ -117,7 +121,16 @@ You want to **take real payments**, **open sign-up to the public**, or pass **ab
 - Database CPU above about 60%, or connections close to the pooler limit.
 - More than about 5,000 daily active users, or more than about 1,000 people online at once (Socket.IO).
 - You launch in a second country, or a big partner or investor asks for an uptime commitment.
-- Revenue makes about 2% of GMV, or a fixed $1k/month, affordable.
+- Revenue can comfortably pay about $1,000/month for infrastructure.
+
+> **✅ My recommendation for Level 1, the exact setup:**
+> - **Cloudflare Free**, upgraded to Pro at the first steady revenue.
+> - **Vercel Pro**, 1 seat, with production and staging projects in the same team.
+> - **Render Standard** for production and **Render Free** for staging (a sleeping staging server is acceptable).
+> - **Supabase Pro** on **Small compute in Frankfurt**, with daily backups. Turn on **PITR the week daily real payments start**.
+> - **Upstash** pay-as-you-go with a **$10 cap**.
+> - **Resend** (free, then paid), **Sentry + UptimeRobot** free, **Protomaps** for maps, **Turnstile** on sign-up and OTP.
+> - **Budget:** $150/month plus a $50 buffer, with billing alerts at $200.
 
 ---
 
@@ -168,6 +181,12 @@ Rate limits and presence in Redis, schedulers only in the worker with one leader
 ### Ceiling: move to Level 3 when
 Above about 100,000 daily active users, above ~20,000 concurrent sockets, the database at the largest practical instance size, a regulator or enterprise customer asking for multi-region DR, SOC 2 or ISO 27001, or a planned national-scale launch (a spike of hundreds of thousands of sign-ups).
 
+> **✅ My recommendation for Level 2:** **stay with Render + Supabase and scale them**. Don't migrate clouds at this stage: a migration under growth pressure is the riskiest thing you can do.
+> - Finish the scale-out code work **before** you need it (start at about 3,000 daily users).
+> - Add **Cloudflare Business** only when you enter a second country.
+> - Commission a **penetration test before big marketing pushes**.
+> - Contract a part-time DevOps engineer so on-call is not only you.
+
 ---
 
 ## Level 3 – High budget
@@ -202,6 +221,13 @@ Fast everywhere (multi-region reads, edge caching), no visible downtime even for
 - Expensive, and needs a dedicated infrastructure team and 24/7 on-call.
 - Many more moving parts; mistakes in cloud configuration become security incidents.
 - Over-building here too early wastes money that should go to product and growth.
+
+> **✅ My recommendation for Level 3:** go to **3a (lean) first**. Adopt pieces of 3b one at a time, only when a specific need appears:
+> - Datadog when Grafana Cloud stops being enough.
+> - Aurora Global Database when a regulator or customer requires multi-region recovery.
+> - Cloudflare Enterprise when bot attacks need it.
+>
+> Budget for **people before tools**: one good SRE is worth more than enterprise contracts.
 
 ---
 

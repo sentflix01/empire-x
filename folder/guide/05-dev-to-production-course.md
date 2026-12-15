@@ -54,6 +54,8 @@ The **same tested commit** goes first to staging and then, unchanged, to product
 
 **Done when:** you can explain why staging and production share code but nothing else.
 
+> **✅ My recommendation:** from today, call `nodbusiness.vercel.app` **"staging"** in every conversation and document, so nobody ever confuses it with production.
+
 ---
 
 ## Lesson 1 – Check the current state and pick your level
@@ -63,6 +65,8 @@ The **same tested commit** goes first to staging and then, unchanged, to product
 3. **Decide what happens to the prototype's existing data.** Recommended: production starts **empty**. The prototype data stays with staging/demo. If some real merchants already use the prototype, invite them to re-register on `nodbusiness.com`, or move *their* records only, with their consent (steps in [`../real/19`](../real/19-migration-from-prototype/README.md)).
 
 **Done when:** the level, the live providers and the data decision are written down (I'll record them in `project-brain/DECISIONS.md` when we build).
+
+> **✅ My recommendation:** **start production empty.** It is the cleanest privacy position and keeps test data out of the real marketplace. Personally invite any real prototype merchants to re-register.
 
 ---
 
@@ -76,6 +80,8 @@ The **same tested commit** goes first to staging and then, unchanged, to product
 6. **Decision about the public repository.** This repository is **public** and contains confidential folders (`docs/investor/`, `docs/patent/`, `docs/people/`, `docs/finance/`). Production code being public is fine (no secrets are in Git), but **confidential business documents in a public repository are visible to anyone**. This is your decision ([06](06-owner-checklist.md)): keep it public, make it private (GitHub Free private repositories get 2,000 Actions minutes a month, and approval gates for deployments need a paid plan on private repositories), or keep the code public and move the confidential documents to a private place. I won't move or delete anything without your explicit instruction.
 
 **Done when:** every production account exists under the business email, with 2FA, a card and spend alerts.
+
+> **✅ My recommendation:** do this lesson **this week**. It has the longest lead times (bank card, verifications). Use **Bitwarden** (free) and **passkeys** wherever offered.
 
 ---
 
@@ -99,6 +105,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 > **Today:** `.github/workflows/deploy.yml` deploys every green push to `main` straight to the current environment and migrates both the Real and Demo databases. In the build phase it becomes two workflows: `deploy-staging.yml` (on `main`) and `deploy-production.yml` (on tags `v*`, with approval).
 
 **Done when:** a merged change appears on staging automatically, and nothing reaches production without a tag and your approval.
+
+> **✅ My recommendation:** release on a **fixed weekly rhythm** (for example every Tuesday) plus hotfixes when needed. Small, regular releases are safer than big ones. **Never release on a Friday or before a holiday.**
 
 ---
 
@@ -132,6 +140,13 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 
 **Done when:** `https://nodbusiness.com` and `https://api.nodbusiness.com/livez` load with valid certificates, and an SSL test (for example SSL Labs) gives A or A+.
 
+> **✅ My recommendation:**
+> - Make `nodbusiness.com` canonical, with `www` redirecting to it.
+> - Vercel records grey (DNS only), `api` orange (proxied).
+> - **DNSSEC on day one.**
+> - DMARC staged from `none` to `reject` over about a month.
+> - HSTS after one stable week.
+
 ---
 
 ## Lesson 5 – The production database and storage
@@ -145,6 +160,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 7. **Backups:** Supabase daily backups (Pro). **Plus** an encrypted nightly `pg_dump` to Cloudflare R2 from GitHub Actions (off-site and off-provider). Later, **PITR**.
 
 **Done when:** an empty production database with all migrations, and you have **restored a backup into a scratch project** and seen the tables.
+
+> **✅ My recommendation:** use **Supabase Pro, Small compute, Frankfurt**. Add a nightly encrypted dump to R2, and do a **restore test before the first real user signs up**: a backup you have never restored is only a hope.
 
 ---
 
@@ -167,6 +184,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 
 **Done when:** `https://api.nodbusiness.com/readyz` reports the database and Redis healthy, and logs show `NODE_ENV=production` with no warnings about missing secrets.
 
+> **✅ My recommendation:** use **Render Standard, Frankfurt, one instance, auto-deploy off**, and a **separate** Upstash database for production. Generate each secret with `openssl rand -hex 32` and save it in Bitwarden immediately: never in a file, chat or note.
+
 ---
 
 ## Lesson 7 – The production frontend, and turning `nodbusiness.vercel.app` into staging
@@ -187,6 +206,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 
 **Done when:** `nodbusiness.com` shows the app using the production API, and `nodbusiness.vercel.app` clearly says "staging" and uses test data.
 
+> **✅ My recommendation:** use a **separate Vercel project** for production, not just an extra domain on the existing project. Then staging deployments can never read or change production environment variables.
+
 ---
 
 ## Lesson 8 – Third-party services in live mode (you)
@@ -206,6 +227,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 | **Maps** | Protomaps PMTiles (or a commercial-licence tile plan), with OpenStreetMap attribution | Public OSM tiles are forbidden for production load |
 
 **Done when:** a real 10-birr test payment succeeds end to end on production and you refund it, a real OTP arrives on an Ethio Telecom and a Safaricom number, and a real email lands in the inbox (not spam).
+
+> **✅ My recommendation:** start **Chapa verification and SMS sender-ID registration in week 1**. For sign-in, offer **Google + email first, WhatsApp OTP next, SMS only as a fallback**. This keeps costs low and delivery high.
 
 ---
 
@@ -229,6 +252,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 
 **Done when:** you have rehearsed one release and one rollback on staging, and timed them.
 
+> **✅ My recommendation:** rehearse the rollback on staging until it takes **under 5 minutes**, and keep the steps as a pinned note you can follow even when stressed.
+
 ---
 
 ## Lesson 10 – Monitoring, alerts and backups
@@ -249,6 +274,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 
 **Done when:** you have received a test alert on your phone, and a restore drill has passed.
 
+> **✅ My recommendation:** use **1-minute checks** (Better Stack free or UptimeRobot). Send Sentry alerts only for **new** issues and spikes, so alerts stay meaningful and you don't learn to ignore them.
+
 ---
 
 ## Lesson 11 – Security, privacy and legal before launch
@@ -268,6 +295,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 
 **Done when:** the lawyer has signed off on the legal pages, and the security and accessibility audits have no open Critical or High findings.
 
+> **✅ My recommendation:** ask me to run the **security and accessibility audits right after the code fixes land**. In the legal budget, the **lawyer comes first**, before any paid tooling.
+
 ---
 
 ## Lesson 12 – Closed beta, then go/no-go and public launch
@@ -283,6 +312,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
    - [ ] Spend limits set on every provider.
 3. **Launch day:** release no new code that day. Watch the dashboards. Have the rollback steps open.
 
+> **✅ My recommendation:** run the beta with **20–50 merchants you know personally plus their customers**. They give honest feedback, forgive early bugs and become your first success stories.
+
 ---
 
 ## Lesson 13 – Day-2 operations: living with production
@@ -295,5 +326,7 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 | Monthly | Restore drill, access review (who has which account), review upgrade triggers ([04](04-recommendation-roadmap.md)) |
 | Quarterly | Rotate secrets (`JWT_SECRET` with a grace period, API keys), update the docs, review the level |
 | Incident | Follow `docs/operations/INCIDENT_RESPONSE.md`. Post on the status page. Write a postmortem with `docs/operations/POSTMORTEM_TEMPLATE.md`. |
+
+> **✅ My recommendation:** block **2 hours every Monday** for the operations review (errors, speed, costs, updates, triggers). That habit prevents most incidents.
 
 **Congratulations: at this point `nodbusiness.com` is a professional production service, and `nodbusiness.vercel.app` is the place where you experiment safely.**

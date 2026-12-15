@@ -15,13 +15,15 @@ Production is the place where **real people trust you with their money, their me
 | **Changes are safe** | Every change is tested on staging first, released on purpose, and can be rolled back in minutes. |
 | **It is legal** | Business registration, terms, privacy policy, Ethiopian Personal Data Protection Proclamation 1321/2024, payment provider contracts, all reviewed by a lawyer before launch. |
 
+> **✅ My recommendation:** adopt these six promises as your internal service standard and check them once a month. Don't publish a formal uptime promise (SLA) to users until Level 2. Promise only what the setup can keep.
+
 ## Non-negotiables at every budget level
 
 These hold at **every** level, including Zero. If a level can't meet one of them, this guide says so.
 
 1. **Production and staging share no data or secrets.** Separate databases, separate storage buckets, separate API keys, separate OAuth clients, separate webhook URLs. Staging uses **test** payment keys only. ([caution: isolate the demo database](../recommendation/06-database/database-security/isolate-demo-database.md))
 2. **New secrets for production.** Generate fresh `JWT_SECRET`, `OTP_SALT`, `API_PROXY_SECRET`, VAPID keys and similar values. Never reuse a staging or prototype secret. Never commit a secret. Names are listed in `backend/.env.production.example`; values go only into the hosting dashboards and a password manager.
-3. **HTTPS everywhere, with HSTS.** Cloudflare SSL mode **Full (strict)**. TLS verification **on** for the database and Redis. ([security: TLS for DB and Redis](../recommendation/13-security/security-security/tls-verification-db-and-redis.md))
+3. **HTTPS everywhere, with HSTS** (switched on after a week of stable HTTPS; see lesson 4 of the course). Cloudflare SSL mode **Full (strict)**. TLS verification **on** for the database and Redis. ([security: TLS for DB and Redis](../recommendation/13-security/security-security/tls-verification-db-and-redis.md))
 4. **Backups outside the server, and one tested restore before launch.** Backups written to the container disk are lost on every redeploy (TD-022). ([forbidden: backups on ephemeral disk](../recommendation/17-backup-dr/backup-dr-forbidden/backups-on-ephemeral-disk.md), [restore drill](../recommendation/17-backup-dr/backup-dr-improvement/restore-drill-before-launch.md))
 5. **No file storage on the server disk.** Uploads go to object storage (Cloudflare R2 or Supabase Storage). ([forbidden: container disk storage](../recommendation/10-storage-media-cdn/storage-media-cdn-forbidden/container-disk-file-storage.md))
 6. **Error tracking and uptime alerts on day one** (Sentry for errors, an uptime monitor for `/livez` and the home page).
@@ -31,6 +33,8 @@ These hold at **every** level, including Zero. If a level can't meet one of them
 10. **Never use Twilio-type global SMS for Ethiopian OTP.** It costs about $0.34 per SMS against about $0.03 locally. ([forbidden: Twilio for Ethiopian OTP](../recommendation/11-identity-auth/identity-auth-forbidden/twilio-for-ethiopian-otp.md))
 11. **Owner accounts are protected.** 2FA (an authenticator app or passkey, not SMS) on GitHub, Cloudflare, Vercel, Render, Supabase, the payment providers, the domain and email. Recovery codes stored offline.
 12. **Lawyer review before launch** of the terms, privacy policy, cookie notice, merchant agreement and refund policy.
+
+> **✅ My recommendation:** treat these 12 rules as **launch gates**: if one is not met, the launch date moves. The three most often skipped are #1 (separate data), #4 (a *tested* restore) and #11 (2FA). Do those first, in week 1.
 
 ## Code fixes needed before real users, by level
 
@@ -53,3 +57,5 @@ The app's features are ready. A few runtime defects matter for production. The f
 | Amharic-capable search (#15) | Recommended | Recommended | Required |
 
 When you ask for the build, these become separate, focused pull requests, each tested on staging first.
+
+> **✅ My recommendation:** do the seven Level 1 "Required" fixes in **one focused sprint (about 1–2 weeks)**, in this order: backups off the container (#12) → `@sentry/nextjs` (#11) → Redis TLS and fail-closed (#4) → remove the public-bucket auto-create (#10) → restrict image hosts (#9) → map tiles (#14) → lighter first load (#16). Start the Level 2 fixes (#1, #2, #3, #5, #6) when daily users pass about **3,000**, so they are ready **before** you need a second server, not after.

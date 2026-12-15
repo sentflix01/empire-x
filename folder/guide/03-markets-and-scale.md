@@ -16,6 +16,8 @@
 
 **Rule of thumb:** move up a level when you reach about **50–70% of the current level's capacity**, not at 100%. A migration under pressure is how outages and data loss happen.
 
+> **✅ My recommendation:** start in the **Ethiopia column, ~1,000 row: Level 1**. Re-read this table every month against your real numbers (registered users, daily users, peak sockets) and move one row at a time.
+
 ---
 
 ## Ethiopia (first market)
@@ -37,6 +39,11 @@
 - **30k–500k: Level 2.** Add read replicas, separate realtime and worker, PITR, Cloudflare Pro/Business, Telebirr direct.
 - **500k+: Level 2 top → 3a.** Decide the region with measured data. If the lawyer requires in-country storage, add the Addis Ababa data store at this point at the latest.
 
+> **✅ My recommendation for Ethiopia:** launch **Ethiopia-only for the first 6–12 months**.
+> - Make **Telebirr through Chapa** the default payment.
+> - Offer **Google and email sign-in first and WhatsApp OTP second**, so SMS (the most expensive channel) is a fallback only.
+> - Put real effort into **light pages**: in Ethiopia, speed on a cheap Android phone on 3G/4G matters more than any server upgrade.
+
 ---
 
 ## Africa (Ethiopia + other African markets)
@@ -56,6 +63,11 @@
 - **30k–500k:** Level 2, Cloudflare Business, per-country SMS routes, a status page, and an incident process.
 - **500k+:** Level 3a with the region chosen by measurement. Consider Cape Town for Southern Africa.
 
+> **✅ My recommendation for Africa:** expand only after Ethiopia has met its targets (availability, speed, error rate) for **3 months in a row** and the economics per order work.
+> - Choose the next country from your data: where your merchants' buyers already are.
+> - With no data, **Kenya** is my default suggestion (M-Pesa, Safaricom's link to Ethiopia, English, East Africa). It is your decision to confirm.
+> - Build the internal payment-provider interface **before** adding the second provider.
+
 ---
 
 ## Global (Africa + EU/UK + US + rest of world)
@@ -74,6 +86,10 @@
 - **30k–500k:** Level 2, status page, EU representative, formal incident response.
 - **500k–millions:** Level 3a → 3b (the [`../real/`](../real/) blueprint), multi-region, compliance certifications.
 
+> **✅ My recommendation for global:** don't market to global users before Level 2. The exception is the **Ethiopian diaspora** (Ethiopians abroad buying for family at home), probably the cheapest global growth, served through **Stripe**.
+>
+> Still, apply the **GDPR basics from day one** (consent, data export and delete, vendor agreements): EU residents can sign up at any time.
+
 ---
 
 ## Capacity cheat sheet (estimates for this app)
@@ -86,3 +102,5 @@
 | 3 | autoscaling fleet, multi-AZ | Aurora/RDS cluster + replicas | 50,000–100,000+ | 250 sustained, 500 burst (blueprint) |
 
 The local benchmark recorded about 1,100–1,400 requests a second for product lists on a 4-vCPU machine with a tiny dataset (F-050). Real numbers with real data will be lower. **Load-test before each move.**
+
+> **✅ My recommendation:** before every move to a higher level, run a **k6 load test on staging at 3× the expected peak**, and move only if the current level fails it or is above 60–70% of capacity.

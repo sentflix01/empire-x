@@ -46,6 +46,17 @@
 | **F. Expand** | Payment providers and lawyers per new country ([03](03-markets-and-scale.md)) | Country checklist done |
 | **G. Scale** | Level 3a, then 3b, following [`../real/`](../real/) | Triggers below |
 
+> **✅ My recommended timeline:**
+>
+> | Weeks | Phase |
+> |---|---|
+> | 1–4 | **A. Prepare.** The lawyer, Chapa verification and SMS sender ID start in week 1. |
+> | 3–6 | **B. Build**, overlapping with A. |
+> | 6–9 | **C. Closed beta.** |
+> | 10–12 | **D. Public launch.** |
+>
+> If legal or Chapa approval is late, **move the launch date**. Don't launch without them.
+
 ## Upgrade triggers (measure, then move)
 
 | Signal (sustained for about a week at peak) | Action |
@@ -58,6 +69,8 @@
 | > 100,000 DAU, > 20,000 concurrent sockets, the largest DB size reached, or SOC 2/ISO asked for | Level 3a |
 | A national-scale launch, regulators requiring multi-region DR, > 1M DAU | Level 3b (full blueprint) |
 
+> **✅ My recommendation:** review these triggers on the **first Monday of every month** (15 minutes, using Render, Supabase, Sentry and analytics numbers). Act when one has held for a week. Never upgrade because of a single spike.
+
 ## Monthly cost path (infrastructure only, indicative)
 
 | Stage | Users (registered) | ≈ USD/month |
@@ -69,6 +82,8 @@
 | Full blueprint (Level 3b) | millions, multi-region | 40,000–270,000 |
 
 Add pay-per-use: payment fees, SMS/WhatsApp, email above free tiers, AI usage. Add one-offs: lawyer, penetration test (from Level 2), certifications (Level 3).
+
+> **✅ My recommendation:** keep **3 months of infrastructure cost** in reserve, and set a **spend cap or alert** on every provider at 1.5× the expected bill. Pay annually only for things you're sure to keep (for example, Cloudflare Pro), never for things you may outgrow.
 
 ## Decisions recorded with this guide
 

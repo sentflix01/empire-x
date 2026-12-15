@@ -18,6 +18,8 @@ Checked 2026-12-15 by web search. Where official pages could not be read in full
 | Hetzner | Two 2026 price rises; cost-optimised plans temporarily unavailable | [Hetzner price adjustment](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/), [Findstack](https://findstack.com/resources/hetzner-price-increase-2026) (secondary) |
 | High-level budgets | Pre-launch $39.5k/month → 1M+ DAU $268.5k/month | [`../real/20-infrastructure-budget`](../real/20-infrastructure-budget/README.md) |
 
+> **✅ My recommendation:** re-check each price **on the day you pay**, save a dated PDF or screenshot of the pricing page, and re-check all prices **every 6 months**, because several providers changed prices in 2026.
+
 ## Ethiopia: payments, connectivity, law
 
 | Topic | Source |
@@ -42,3 +44,5 @@ Checked 2026-12-15 by web search. Where official pages could not be read in full
 - What the app requires and the pre-launch fixes: [`../real/01-current-app-requirements`](../real/01-current-app-requirements/README.md)
 - Migration approach for data: [`../real/19-migration-from-prototype`](../real/19-migration-from-prototype/README.md)
 - Current deployment: `render.yaml`, `.github/workflows/deploy.yml`, `docs/infrastructure/CURRENT_STATE.md`, `backend/.env.production.example`, `frontend-next/.env.example`
+
+> **✅ My recommendation:** for anything legal (NBE directives, data protection), treat these sources as a starting point for your lawyer, not as the final word.

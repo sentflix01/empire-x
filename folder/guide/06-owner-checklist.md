@@ -18,6 +18,8 @@ Things only you can do or decide. I can prepare everything around them: record l
 | D8 | **Escrow, payouts and FX for merchants** | Keep the rule "the platform never holds customer funds" until licensed advice | NBE licensing | Lawyer |
 | D9 | **Zero-budget beta first or straight to Level 1** | Straight to Level 1 for `nodbusiness.com`. Do any beta on it with invited users. | Users' first impression | — |
 
+> **✅ My recommendation:** decide **D1, D2, D5 and D6 this week**, because they block building. D3 is settled for now (Frankfurt). Book the lawyer now for **D4, D7 and D8**. D9 follows from D1.
+
 ## B. Actions only you can take
 
 ### Before building (Phase A)
@@ -45,6 +47,13 @@ Things only you can do or decide. I can prepare everything around them: record l
 - [ ] Lawyer sign-off on the terms, privacy policy, cookie notice, merchant agreement and refund policy.
 - [ ] Go/no-go checklist ([lesson 12](05-dev-to-production-course.md)).
 
+> **✅ My recommendation:** do the Phase A items in this order:
+> 1. Business email aliases
+> 2. Password manager + 2FA
+> 3. International bank card
+> 4. In parallel: **Chapa verification, SMS sender ID and lawyer** (the slowest items)
+> 5. Business registration, if it isn't done yet
+
 ## C. What I can do when you say "build it"
 
 1. The code basics from [01](01-principles-and-non-negotiables.md), as focused, tested pull requests.
@@ -56,9 +65,13 @@ Things only you can do or decide. I can prepare everything around them: record l
 7. Security, privacy and accessibility audits before launch.
 8. Update `docs/` (deployment, environment variables, current state, SLO) and record the accepted decisions in `project-brain/DECISIONS.md`.
 
+> **✅ My recommendation:** when you say "build it", let me start with **items 1 and 2** (code basics and the staging/production pipeline). They need no accounts or money, and everything else depends on them.
+
 ## D. Known gaps in this guide
 
 - No measured latency from Addis Ababa to Frankfurt or Cape Town exists yet. Measure after launch with real-user monitoring.
 - Several prices come from secondary sources ([07](07-sources.md)). Verify each before paying.
 - Capacity numbers per level are estimates for this app and must be confirmed by load tests.
 - Legal points are research, not legal advice. A lawyer must review them before the production launch.
+
+> **✅ My recommendation:** close the first gap soon after launch by adding real-user monitoring by country and network. Real latency numbers from Ethio Telecom and Safaricom users will settle the region question with evidence instead of guesses.
