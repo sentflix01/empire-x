@@ -23,6 +23,8 @@
   one.
 - Unsplash batch 8: 1 more item (clip-in extension removal); 229 items with a sample photo, 4 still without one
   (two camera items, a gas-station shop, a speech-therapy parent session).
+- Unsplash batch 9: 3 more items (camera body, wedding shoot kit, speech-therapy parent session); 232 items with
+  a sample photo, 1 still without one (Gas Station "Shop").
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
