@@ -23,6 +23,8 @@ import type { FarmFlags } from "@/lib/agriculture";
 interface StepItem { name?: string; title?: string; desc?: string }
 interface FaqItem { question?: string; title?: string; answer?: string; desc?: string }
 import client from "@/lib/api/client";
+import { useTranslation } from "react-i18next";
+import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import LiveLocationSection from "@/components/showroom/LiveLocationSection";
 import { MenuSection, OfferSection, OpeningHoursSection, PaymentInfoSection } from "@/components/showroom/NewPieces";
@@ -115,11 +117,12 @@ const sizesIn = (list: Array<string | null>): string[] => [...new Set(list.filte
 
 /** "All tyre sizes" select; shown only when there are two or more sizes (Transport & Logistics audit F-006). */
 function TyreSizeSelect({ sizes, value, onChange }: { sizes: string[]; value: string; onChange: (v: string) => void }) {
+  const { t } = useTranslation();
   if (sizes.length < 2) return null;
   return (
-    <select aria-label="Filter by tyre size" data-testid="tyre-size-filter" value={value} onChange={(e) => onChange(e.target.value)}
+    <select aria-label={t('site.section.tyreFilter')} data-testid="tyre-size-filter" value={value} onChange={(e) => onChange(e.target.value)}
       className="h-10 rounded-md border border-input bg-background px-3 text-sm sm:w-40">
-      <option value="">All tyre sizes</option>
+      <option value="">{t('site.section.allTyres')}</option>
       {sizes.map((size) => <option key={size} value={size}>{size}</option>)}
     </select>
   );
@@ -233,6 +236,7 @@ export default function SectionRenderer({
   phoneNumber = '',
   exportLots = [],
 }: SectionRendererProps) {
+  const { t } = useTranslation();
   const s = section;
   const biz = (profile ?? {}) as Record<string, any>;
   // Tyres: filter a catalogue or item list by the size printed on the tyre (Transport & Logistics audit F-006).
@@ -319,8 +323,8 @@ export default function SectionRenderer({
               <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
-                aria-label="Search products and services"
-                placeholder={s.searchPlaceholder || 'Search by name, description, or category'}
+                aria-label={t('site.section.searchLabel')}
+                placeholder={s.searchPlaceholder || t('site.section.searchPlaceholder')}
                 value={productSearch}
                 onChange={event => onProductSearchChange(event.target.value)}
                 className="pl-9"
@@ -329,28 +333,28 @@ export default function SectionRenderer({
             <TyreSizeSelect sizes={tyreSizes} value={tyre} onChange={setTyre} />
             {productCategories.length > 1 && onProductCategoryChange && (
               <select
-                aria-label="Filter products by category"
+                aria-label={t('site.section.categoryFilter')}
                 value={productCategory}
                 onChange={event => onProductCategoryChange(event.target.value)}
                 className="h-10 rounded-md border border-input bg-background px-3 text-sm sm:w-48"
               >
-                <option value="">All categories</option>
+                <option value="">{t('site.section.allCategories')}</option>
                 {productCategories.map(category => <option key={category} value={category}>{category}</option>)}
               </select>
             )}
           </div>
         )}
         {productsLoading ? (
-          <p className="py-6 text-center text-sm text-muted-foreground" role="status">Loading catalog…</p>
+          <p className="py-6 text-center text-sm text-muted-foreground" role="status">{t('site.section.loadingCatalog')}</p>
         ) : productsError ? (
           <p className="py-6 text-center text-sm text-destructive" role="alert">{productsError}</p>
         ) : products.length === 0 ? (
           <div className="text-center py-8">
             <ShoppingBag className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
             <p className="text-sm text-muted-foreground">
-              {productSearch || productCategory ? 'No matching products. Try a different search or category.' : 'No products available yet'}
+              {productSearch || productCategory ? t('site.section.noMatch') : t('site.section.noProducts')}
             </p>
-            {(isOwner || preview) && <Link href="/products/create" className="text-xs text-primary hover:underline mt-2 inline-block">Add your first product →</Link>}
+            {(isOwner || preview) && <Link href="/products/create" className="text-xs text-primary hover:underline mt-2 inline-block">{t('site.section.addFirst')}</Link>}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3" aria-live="polite">
@@ -371,7 +375,7 @@ export default function SectionRenderer({
                     <div className="flex items-center justify-between mt-2">
                       <p className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{formatAmount(p.price)} {p.currency || "USD"}</p>
                       {!isOwner && onBuy && showStock && (
-                        <span className="text-xs text-muted-foreground">{Number(p.stock) > 0 ? `${p.stock} left` : 'Check availability'}</span>
+                        <span className="text-xs text-muted-foreground">{Number(p.stock) > 0 ? t('site.section.left', { count: Number(p.stock) }) : t('site.section.checkAvailability')}</span>
                       )}
                     </div>
                   </div>
@@ -385,7 +389,7 @@ export default function SectionRenderer({
                   {!isOwner && onBuy && (
                     <div className="px-3 pb-3">
                       <Button size="sm" className="h-8 w-full rounded-full text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }} onClick={() => onBuy(p)}>
-                        Order
+                        {t('site.menu.order')}
                       </Button>
                     </div>
                   )}
@@ -404,7 +408,7 @@ export default function SectionRenderer({
               onClick={onLoadMoreProducts}
               disabled={productsLoadingMore}
             >
-              {productsLoadingMore ? 'Loading…' : 'Load more'}
+              {productsLoadingMore ? t('site.loading') : t('site.section.loadMore')}
             </Button>
           </div>
         )}
@@ -419,7 +423,7 @@ export default function SectionRenderer({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20">
         {aboutTitle && <h2 className="font-display text-lg font-bold mb-3">{aboutTitle}</h2>}
-        {s.aboutImage && <SafeImage fill={false} width={800} height={600} loading="lazy" src={s.aboutImage} alt={aboutTitle || "About"} className="w-full max-w-sm rounded-xl object-cover mb-3 max-h-56" />}
+        {s.aboutImage && <SafeImage fill={false} width={800} height={600} loading="lazy" src={s.aboutImage} alt={aboutTitle || t('site.section.about')} className="w-full max-w-sm rounded-xl object-cover mb-3 max-h-56" />}
         <p className="text-sm text-muted-foreground leading-relaxed max-w-md whitespace-pre-line">{aboutDesc}</p>
       </div>
     );
@@ -475,7 +479,7 @@ export default function SectionRenderer({
                         className="tap-target biz-text min-h-6 text-sm font-bold transition-opacity hover:opacity-80 active:scale-95"
                         style={{ ...themeTextStyle(themeColor) }}
                       >
-                        Get Quote
+                        {t('site.section.getQuote')}
                       </button>
                     ) : item.price && buy && onBuy ? (
                       <button
@@ -491,7 +495,7 @@ export default function SectionRenderer({
                       <span className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{item.price}</span>
                     ) : <span />}
                     {/* A service is not a product: only a card linked to a catalogue product says "Buy Now"; others ask the owner (a request they price). */}
-                    {buy && onBuy && !isQuote && <CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} label={buy.id ? 'Buy Now' : 'Request'} />}
+                    {buy && onBuy && !isQuote && <CardBuyButton themeColor={themeColor} onClick={() => onBuy(buy)} label={buy.id ? t('site.section.buyNow') : t('site.section.request')} />}
                     </ServiceCardBook>
                   </div>
                 )}
@@ -578,7 +582,7 @@ export default function SectionRenderer({
       return (
         <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20">
           {galleryTitle && <h2 className="font-display text-lg font-bold mb-2">{galleryTitle}</h2>}
-          <p className="text-sm text-muted-foreground">Add your photos in Studio. Visitors do not see this section until it has photos.</p>
+          <p className="text-sm text-muted-foreground">{t('site.section.galleryEmpty')}</p>
         </div>
       );
     }
@@ -623,7 +627,7 @@ export default function SectionRenderer({
           {(biz.display_name || biz.business_name || biz.title)?.charAt(0) || "E"}
         </div>
         <h3 className="font-semibold">{biz.display_name || biz.business_name || biz.title}</h3>
-        <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">{biz.bio || biz.business_description || biz.description || "Experienced professional in City, Country."}</p>
+        <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">{biz.bio || biz.business_description || biz.description || t('site.section.bioPlaceholder')}</p>
       </div>
     );
   }
@@ -636,8 +640,8 @@ export default function SectionRenderer({
         <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/30 border-t border-border/30">
           <span id="section-contact" className="sr-only" aria-hidden="true" />
           <div className="max-w-md mx-auto text-center">
-            <h2 className="font-display text-xl font-bold mb-2">{s.title || "Get in Touch"}</h2>
-            <p className="text-sm text-muted-foreground">Add a phone number, email, WhatsApp or address in Studio. Visitors do not see this section until it has one.</p>
+            <h2 className="font-display text-xl font-bold mb-2">{s.title || t('site.contact.title')}</h2>
+            <p className="text-sm text-muted-foreground">{t('site.section.contactEmpty')}</p>
           </div>
         </div>
       );
@@ -646,7 +650,7 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/30 border-t border-border/30">
         <span id="section-contact" className="sr-only" aria-hidden="true" />
         <div className="max-w-md mx-auto text-center">
-          <h2 className="font-display text-xl font-bold mb-4">{s.title || "Get in Touch"}</h2>
+          <h2 className="font-display text-xl font-bold mb-4">{s.title || t('site.contact.title')}</h2>
           <div className="space-y-2 text-sm text-muted-foreground">
             {(s.email || biz.business_contact_email) && <a href={`mailto:${s.email || biz.business_contact_email}`} className="flex min-h-10 items-center justify-center gap-2 hover:text-foreground"><Mail className="w-4 h-4" /> {s.email || biz.business_contact_email}</a>}
             {(s.phone || biz.business_contact_phone) && <a href={`tel:${String(s.phone || biz.business_contact_phone).replace(/[^\d+]/g, "")}`} className="flex min-h-10 items-center justify-center gap-2 hover:text-foreground"><Phone className="w-4 h-4" /> {s.phone || biz.business_contact_phone}</a>}
@@ -736,7 +740,7 @@ export default function SectionRenderer({
               {(() => {
                 // A package is chosen, not bought on the spot (Professional Services audit F-004).
                 const buy = planBuyPayload(p, farmFlags);
-                return buy && onBuy ? <div className="mt-3 flex justify-center"><CardBuyButton themeColor={themeColor} label="Choose package" onClick={() => onBuy(buy)} /></div> : null;
+                return buy && onBuy ? <div className="mt-3 flex justify-center"><CardBuyButton themeColor={themeColor} label={t('site.section.choosePackage')} onClick={() => onBuy(buy)} /></div> : null;
               })()}
             </div>
           ))}
@@ -796,12 +800,12 @@ export default function SectionRenderer({
         {(s.vidTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.vidTitle || s.title}</h2>}
         {embedUrl ? (
           <div className="relative pb-[56.25%] h-0 overflow-hidden rounded-xl">
-            <iframe src={embedUrl} title={s.vidTitle || "Video"} className="absolute inset-0 w-full h-full border-none" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen loading="lazy" />
+            <iframe src={embedUrl} title={s.vidTitle || t('site.section.video')} className="absolute inset-0 w-full h-full border-none" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen loading="lazy" />
           </div>
         ) : (
           <div className="rounded-xl bg-black/85 h-32 flex flex-col items-center justify-center gap-1 text-white/80">
             <PlayCircle className="w-10 h-10" />
-            {(isOwner || preview) && <p className="text-xs">{s.vidUrl ? "This doesn't look like a YouTube link." : "Paste a YouTube link to show your video."}</p>}
+            {(isOwner || preview) && <p className="text-xs">{s.vidUrl ? t('site.section.notYoutube') : t('site.section.pasteYoutube')}</p>}
           </div>
         )}
         {s.vidDesc && <p className="text-xs text-muted-foreground text-center mt-2">{s.vidDesc}</p>}
@@ -825,8 +829,8 @@ export default function SectionRenderer({
                 {b.hours && <p className="mt-1 text-xs text-muted-foreground">{b.hours}</p>}
                 {b.services && <p className="mt-1 text-xs">{b.services}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {phone.length >= 6 && <a href={`tel:${phone}`} className="inline-flex min-h-9 items-center rounded-full border border-border px-4 text-xs font-semibold hover:bg-secondary">Call</a>}
-                  {b.address && <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full px-4 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}><MapPin className="h-3.5 w-3.5" aria-hidden="true" />Directions<span className="sr-only"> to {b.name || b.address}</span></a>}
+                  {phone.length >= 6 && <a href={`tel:${phone}`} className="inline-flex min-h-9 items-center rounded-full border border-border px-4 text-xs font-semibold hover:bg-secondary">{t('site.section.call')}</a>}
+                  {b.address && <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.address)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 rounded-full px-4 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{t('site.section.directions')}<span className="sr-only"> {t('site.section.directionsTo', { place: b.name || b.address })}</span></a>}
                 </div>
               </li>
             );
@@ -843,14 +847,14 @@ export default function SectionRenderer({
         {mapEmbedUrl(s.mapUrl, s.address || s.location || biz.business_address) ? (
           <div className="space-y-2">
             <div className="rounded-xl overflow-hidden h-48">
-              <iframe src={mapEmbedUrl(s.mapUrl, s.address || s.location || biz.business_address)!} title={s.mapTitle || "Map"} className="w-full h-full border-none" loading="lazy" />
+              <iframe src={mapEmbedUrl(s.mapUrl, s.address || s.location || biz.business_address)!} title={s.mapTitle || t('site.section.map')} className="w-full h-full border-none" loading="lazy" />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground">{s.address || s.location || biz.business_address}</p>
               {(s.address || s.location || biz.business_address) && (
                 <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address || s.location || biz.business_address)}`} target="_blank" rel="noopener noreferrer"
                   className="inline-flex min-h-10 items-center gap-1 rounded-full px-4 text-sm font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-                  <MapPin className="h-4 w-4" aria-hidden="true" />Directions
+                  <MapPin className="h-4 w-4" aria-hidden="true" />{t('site.section.directions')}
                 </a>
               )}
             </div>
@@ -858,7 +862,7 @@ export default function SectionRenderer({
         ) : (
           <div className="rounded-xl bg-card border border-border/40 p-6 text-center">
             <MapPin className="biz-text w-7 h-7 mx-auto mb-2" style={{ ...themeTextStyle(themeColor) }} />
-            <p className="text-sm">{s.address || s.location || biz.business_address || "Address will appear here"}</p>
+            <p className="text-sm">{s.address || s.location || biz.business_address || t('site.section.addressPlaceholder')}</p>
           </div>
         )}
       </div>
@@ -868,7 +872,7 @@ export default function SectionRenderer({
   if (s.type === "cta") {
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-12 text-center" style={{ background: s.ctaBg || themeColor }}>
-        <h2 className="font-display text-xl font-bold text-white mb-2">{s.ctaTitle || s.title || "Ready to get started?"}</h2>
+        <h2 className="font-display text-xl font-bold text-white mb-2">{s.ctaTitle || s.title || t('site.section.ctaTitle')}</h2>
         {(s.ctaDesc || s.content) && <p className="text-sm text-white/85 mb-4">{s.ctaDesc || s.content}</p>}
         {(s.ctaBtn || s.cta) && (
           <a href="#section-contact">
@@ -892,25 +896,25 @@ export default function SectionRenderer({
 
   if (s.type === "vehicles_for_sale") {
     // Cars for sale with "Ask about this car" and "Book a viewing" (Transport & Logistics audit F-005).
-    return <VehiclesForSaleSection sectionIndex={sectionIndex} title={s.vehiclesTitle || s.title || "Cars for sale"} description={s.vehiclesDesc}
+    return <VehiclesForSaleSection sectionIndex={sectionIndex} title={s.vehiclesTitle || s.title || t('site.section.cars')} description={s.vehiclesDesc}
       vehicles={Array.isArray(s.vehicles) ? s.vehicles : []} showroomId={showroomId ?? null} businessName={biz.business_name} themeColor={themeColor} preview={preview} />;
   }
 
   if (s.type === "properties") {
     // Flats, houses and plots with "Ask about this unit" and "Book a site visit" (Construction & Trade audit F-005).
-    return <PropertiesSection sectionIndex={sectionIndex} title={s.unitsTitle || s.title || "Homes for sale"} description={s.unitsDesc}
+    return <PropertiesSection sectionIndex={sectionIndex} title={s.unitsTitle || s.title || t('site.section.homes')} description={s.unitsDesc}
       units={Array.isArray(s.units) ? s.units : []} showroomId={showroomId ?? null} businessName={biz.business_name} themeColor={themeColor} preview={preview} />;
   }
 
   if (s.type === "animals") {
     // Animals for sale with "Ask about this animal" and "Book a viewing" (Agriculture & Farming audit F-008).
-    return <AnimalsSection sectionIndex={sectionIndex} title={s.animalsTitle || s.title || "Animals for sale"} description={s.animalsDesc}
+    return <AnimalsSection sectionIndex={sectionIndex} title={s.animalsTitle || s.title || t('site.section.animals')} description={s.animalsDesc}
       animals={Array.isArray(s.animals) ? s.animals : []} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />;
   }
 
   if (s.type === "parcel_tracking") {
     // A tracking-number box (Transport & Logistics audit F-003).
-    return <ParcelTrackingSection sectionIndex={sectionIndex} title={s.trackTitle || s.title || "Track your delivery"} description={s.trackDesc} themeColor={themeColor} />;
+    return <ParcelTrackingSection sectionIndex={sectionIndex} title={s.trackTitle || s.title || t('site.section.track')} description={s.trackDesc} themeColor={themeColor} />;
   }
 
   if (s.type === "event_request") {
@@ -921,7 +925,7 @@ export default function SectionRenderer({
   if (s.type === "tours") {
     // Tours with departure dates and seats (Hospitality & Tourism audit F-002).
     return (
-      <ToursSection sectionIndex={sectionIndex} title={s.toursTitle || s.title || "Our tours"} description={s.toursDesc || s.content} policy={s.tourPolicy}
+      <ToursSection sectionIndex={sectionIndex} title={s.toursTitle || s.title || t('site.section.tours')} description={s.toursDesc || s.content} policy={s.tourPolicy}
         businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
         themeColor={themeColor} isOwner={isOwner} preview={preview} />
     );
@@ -930,7 +934,7 @@ export default function SectionRenderer({
   if (s.type === "classes") {
     // Classes with a start date, places left and a waiting list (Education audit F-002, F-003).
     return (
-      <ClassesSection sectionIndex={sectionIndex} title={s.classesTitle || s.title || "Classes & courses"} description={s.classesDesc || s.content}
+      <ClassesSection sectionIndex={sectionIndex} title={s.classesTitle || s.title || t('site.section.classes')} description={s.classesDesc || s.content}
         businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
         themeColor={themeColor} isOwner={isOwner} preview={preview} />
     );
@@ -946,7 +950,7 @@ export default function SectionRenderer({
   if (s.type === "rentals") {
     // Vehicles rented by the day on the rooms calendar (Hospitality & Tourism audit F-005).
     return (
-      <RoomsSection kind="vehicle" sectionIndex={sectionIndex} title={s.rentalsTitle || s.title || "Our cars"} description={s.rentalsDesc || s.content}
+      <RoomsSection kind="vehicle" sectionIndex={sectionIndex} title={s.rentalsTitle || s.title || t('site.section.rentals')} description={s.rentalsDesc || s.content}
         policy={{ text: s.rentalPolicy }}
         // Car hire is Transport or Hospitality; any other business hires out machines or gear (camera, tool, event hire).
         machinesFirst={![biz.business_main_category, biz.category, biz.business_category].some((c) => c === 'Transport & Logistics' || c === 'Hospitality & Tourism')}
@@ -966,10 +970,10 @@ export default function SectionRenderer({
 
   if (s.type === "booking") {
     const requestName = s.requestName || s.bookingTitle || s.title || "Appointment request";
-    const buttonLabel = s.bookingBtn || "Request an appointment";
+    const buttonLabel = s.bookingBtn || t('site.section.bookingButton');
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20 text-center">
-        <h2 className="font-display text-lg font-bold mb-2">{s.bookingTitle || s.title || "Book an Appointment"}</h2>
+        <h2 className="font-display text-lg font-bold mb-2">{s.bookingTitle || s.title || t('site.section.bookingTitle')}</h2>
         {(s.bookingDesc || s.content) && <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">{s.bookingDesc || s.content}</p>}
         {/* Real booking when the business lists bookable services (Health & Medical audit F-003). */}
         <BookingSectionAction
@@ -987,7 +991,7 @@ export default function SectionRenderer({
 
   if (s.type === "rooms") {
     return (
-      <RoomsSection sectionIndex={sectionIndex} title={s.roomsTitle || s.title || "Our rooms"} description={s.roomsDesc || s.content}
+      <RoomsSection sectionIndex={sectionIndex} title={s.roomsTitle || s.title || t('site.section.rooms')} description={s.roomsDesc || s.content}
         policy={{ checkIn: s.checkInTime, checkOut: s.checkOutTime, text: s.stayPolicy }}
         businessId={businessId || biz.business_id || null} businessName={biz.business_name ?? null}
         themeColor={themeColor} isOwner={isOwner} preview={preview} />
@@ -1100,9 +1104,9 @@ export default function SectionRenderer({
   if (s.type === "newsletter") {
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20 text-center">
-        <h2 className="font-display text-lg font-bold mb-2">{s.newsTitle || s.title || "Stay Updated"}</h2>
+        <h2 className="font-display text-lg font-bold mb-2">{s.newsTitle || s.title || t('site.section.newsTitle')}</h2>
         {(s.newsDesc || s.content) && <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">{s.newsDesc || s.content}</p>}
-        <NewsletterForm showroomId={showroomId} preview={preview} buttonLabel={s.newsBtn || "Subscribe"} themeColor={themeColor} />
+        <NewsletterForm showroomId={showroomId} preview={preview} buttonLabel={s.newsBtn || t('site.section.subscribe')} themeColor={themeColor} />
       </div>
     );
   }
@@ -1110,7 +1114,7 @@ export default function SectionRenderer({
   if (s.type === "live_location_tracking") {
     return (
       <div id={`section-${sectionIndex}`}>
-        <LiveLocationSection businessId={businessId || biz.business_id || null} title={s.locationTitle || s.title || "Find us live"} isOwner={isOwner} themeColor={themeColor} />
+        <LiveLocationSection businessId={businessId || biz.business_id || null} title={s.locationTitle || s.title || t('site.live.title')} isOwner={isOwner} themeColor={themeColor} />
       </div>
     );
   }
@@ -1118,9 +1122,9 @@ export default function SectionRenderer({
   if (s.type === "save_showroom") {
     // The showroom/business ID to bookmark — use profile.id (business entity id)
     const saveId = (showroomId || biz.id) as string | undefined;
-    const showroomName = (biz.business_name || biz.title || 'this showroom') as string;
-    const title = s.saveTitle || s.title || 'Save this showroom';
-    const desc = s.saveDesc || s.content || 'Bookmark us and find us again easily';
+    const showroomName = (biz.business_name || biz.title || t('site.section.thisShowroom')) as string;
+    const title = s.saveTitle || s.title || t('site.section.saveTitle');
+    const desc = s.saveDesc || s.content || t('site.section.saveDesc');
 
 
     return (
@@ -1138,11 +1142,11 @@ export default function SectionRenderer({
             />
           ) : (
             <span className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-5 text-sm font-semibold text-muted-foreground">
-              <Bookmark className="h-4 w-4" aria-hidden="true" /> Save
+              <Bookmark className="h-4 w-4" aria-hidden="true" /> {t('site.section.save')}
             </span>
           )}
         </div>
-        {(preview || !saveId) && <p className="mt-2 text-xs text-muted-foreground">Visitors can save your website once it is published.</p>}
+        {(preview || !saveId) && <p className="mt-2 text-xs text-muted-foreground">{t('site.section.saveLater')}</p>}
       </div>
     );
   }
@@ -1154,7 +1158,7 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <div className="flex items-center gap-2 mb-4">
           <Truck className="biz-text w-5 h-5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
-          <h2 className="font-display text-lg font-bold">{s.deliveryTitle || s.title || "Delivery Options"}</h2>
+          <h2 className="font-display text-lg font-bold">{s.deliveryTitle || s.title || t('site.section.delivery')}</h2>
         </div>
         {zones.length > 0 && (
           <div className="divide-y divide-border/40 rounded-xl border border-border/40 overflow-hidden mb-3">
@@ -1181,7 +1185,7 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <div className="flex items-center gap-2 mb-4">
           <BadgeCheck className="biz-text w-5 h-5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
-          <h2 className="font-display text-lg font-bold">{s.certsTitle || s.title || "Our Credentials"}</h2>
+          <h2 className="font-display text-lg font-bold">{s.certsTitle || s.title || t('site.section.certs')}</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {certs.map((c: { name?: string; issuer?: string; year?: string; number?: string; grade?: string; validUntil?: string }, i: number) => (
@@ -1192,9 +1196,9 @@ export default function SectionRenderer({
                 {c.issuer && <p className="text-xs text-muted-foreground">{c.issuer}</p>}
                 {/* A licence number lets a client check it with the regulator (Professional Services audit F-009). */}
                 {c.grade && <p className="text-xs text-muted-foreground">{c.grade}</p>}
-                {c.number && <p className="text-xs text-muted-foreground">Licence no. {c.number}</p>}
+                {c.number && <p className="text-xs text-muted-foreground">{t('site.section.licenceNo', { number: c.number })}</p>}
                 {/* Never show a lapsed licence as current (Construction & Trade audit F-004). */}
-                {c.validUntil && <p data-testid="cert-valid-until" className="text-xs text-muted-foreground">{licenceLapse(c.validUntil) === 'expired' ? `Expired ${c.validUntil}` : `Valid until ${c.validUntil}`}</p>}
+                {c.validUntil && <p data-testid="cert-valid-until" className="text-xs text-muted-foreground">{licenceLapse(c.validUntil) === 'expired' ? t('site.section.expired', { date: c.validUntil }) : t('site.section.validUntil', { date: c.validUntil })}</p>}
                 {c.year && <p className="text-xs text-muted-foreground">{c.year}</p>}
               </div>
             </div>
@@ -1211,7 +1215,7 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <div className="flex items-center gap-2 mb-4">
           <Tag className="biz-text w-5 h-5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
-          <h2 className="font-display text-lg font-bold">{s.brandsTitle || s.title || "Brands We Carry"}</h2>
+          <h2 className="font-display text-lg font-bold">{s.brandsTitle || s.title || t('site.section.brands')}</h2>
         </div>
         <div className="flex flex-wrap gap-3">
           {brandList.map((b: { name?: string; logo?: string; note?: string }, i: number) => (
@@ -1240,14 +1244,14 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <div className="flex items-center gap-2 mb-4">
           <CalendarDays className="biz-text w-5 h-5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
-          <h2 className="font-display text-lg font-bold">{s.eventsTitle || s.title || "Upcoming Events"}</h2>
+          <h2 className="font-display text-lg font-bold">{s.eventsTitle || s.title || t('site.section.events')}</h2>
         </div>
         <div className="space-y-3">
           {eventList.map((ev: { title?: string; date?: string; price?: string; seats?: string; product_id?: string }, i: number) => (
             <div key={i} className="flex items-center justify-between gap-4 rounded-xl border border-border/40 bg-card px-4 py-3">
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{ev.title}</p>
-                <p className="text-xs text-muted-foreground">{ev.date}{ev.seats ? ` · ${ev.seats} seats` : ''}</p>
+                <p className="text-xs text-muted-foreground">{ev.date}{ev.seats ? ` · ${t('site.section.seats', { seats: ev.seats })}` : ''}</p>
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
                 {ev.price && <p className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{ev.price}</p>}
@@ -1270,7 +1274,7 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <div className="flex items-center gap-2 mb-4">
           <ArrowLeftRight className="biz-text w-5 h-5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
-          <h2 className="font-display text-lg font-bold">{s.baTitle || s.title || "Before & After"}</h2>
+          <h2 className="font-display text-lg font-bold">{s.baTitle || s.title || t('site.section.beforeAfter')}</h2>
         </div>
         <div className="space-y-4">
           {pairs.map((p: { label?: string; before?: string; after?: string }, i: number) => (
@@ -1279,15 +1283,15 @@ export default function SectionRenderer({
               <div className="grid grid-cols-2 gap-0.5 p-3">
                 <div className="relative rounded-lg overflow-hidden aspect-square bg-secondary/30">
                   {p.before
-                    ? <SafeImage fill={false} width={400} height={400} src={p.before} alt="Before" className="w-full h-full object-cover" />
-                    : <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">Before</div>}
-                  <span className="absolute bottom-1 left-1 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-white">Before</span>
+                    ? <SafeImage fill={false} width={400} height={400} src={p.before} alt={t('site.section.before')} className="w-full h-full object-cover" />
+                    : <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">{t('site.section.before')}</div>}
+                  <span className="absolute bottom-1 left-1 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-white">{t('site.section.before')}</span>
                 </div>
                 <div className="relative rounded-lg overflow-hidden aspect-square bg-secondary/30">
                   {p.after
-                    ? <SafeImage fill={false} width={400} height={400} src={p.after} alt="After" className="w-full h-full object-cover" />
-                    : <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">After</div>}
-                  <span className="absolute bottom-1 right-1 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>After</span>
+                    ? <SafeImage fill={false} width={400} height={400} src={p.after} alt={t('site.section.after')} className="w-full h-full object-cover" />
+                    : <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">{t('site.section.after')}</div>}
+                  <span className="absolute bottom-1 right-1 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{t('site.section.after')}</span>
                 </div>
               </div>
             </div>
@@ -1304,7 +1308,7 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         <div className="flex items-center gap-2 mb-4">
           <UserPlus className="biz-text w-5 h-5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
-          <h2 className="font-display text-lg font-bold">{s.jobsTitle || s.title || "We're Hiring"}</h2>
+          <h2 className="font-display text-lg font-bold">{s.jobsTitle || s.title || t('site.section.hiring')}</h2>
         </div>
         <div className="space-y-3">
           {jobList.map((j: { title?: string; type?: string; desc?: string; salary?: string }, i: number) => (
@@ -1338,10 +1342,10 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-6">
         <div className="rounded-xl border border-border/40 bg-secondary/30 p-4">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-sm font-semibold">📢 Feed announcement bar</span>
+            <span className="text-sm font-semibold">📢 {t('site.ticker.title')}</span>
             {preview && (
               <span className="ml-auto rounded-full bg-primary-subtle px-2 py-0.5 text-[10px] font-semibold text-primary">
-                Preview only
+                {t('site.ticker.previewOnly')}
               </span>
             )}
           </div>
@@ -1358,18 +1362,18 @@ export default function SectionRenderer({
                   type === 'location' ? 'bg-primary' :
                   'bg-brand-secondary'
                 }`}>
-                  {type === 'promo' ? '🏷 PROMO' : type === 'news' ? '🔴 LIVE' : type === 'contact' ? '📞 CONTACT' : type === 'location' ? '📍 LOCATION' : '📢 INFO'}
+                  {type === 'promo' ? `🏷 ${t('site.ticker.promo')}` : type === 'news' ? `🔴 ${t('site.ticker.live')}` : type === 'contact' ? `📞 ${t('site.ticker.contact')}` : type === 'location' ? `📍 ${t('site.ticker.location')}` : `📢 ${t('site.ticker.info')}`}
                 </div>
                 <p className="flex-1 truncate px-3 text-xs font-medium text-foreground">{text}</p>
               </div>
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Type your message above. It will scroll across the bottom of your business card in the feed.
+              {t('site.ticker.empty')}
             </p>
           )}
           <p className="mt-2 text-[11px] text-muted-foreground">
-            This bar appears at the bottom of your business card in the feed — not on this page.
+            {t('site.ticker.where')}
           </p>
         </div>
       </div>
@@ -1387,6 +1391,7 @@ export default function SectionRenderer({
 
 /** Email sign-up that saves to the owner's list (POST /api/showrooms/:id/newsletter). */
 function NewsletterForm({ showroomId, preview, buttonLabel, themeColor }: { showroomId?: string | null; preview: boolean; buttonLabel: string; themeColor: string }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
@@ -1400,21 +1405,21 @@ function NewsletterForm({ showroomId, preview, buttonLabel, themeColor }: { show
       await client.post(`/api/showrooms/${showroomId}/newsletter`, { email });
       setState("done");
     } catch (err) {
-      setError(apiErrorMessage(err, "Could not sign you up. Try again."));
+      setError(apiErrorMessage(err, tx('site.news.failed', 'Could not sign you up. Try again.')));
       setState("idle");
     }
   };
-  if (state === "done") return <p role="status" className="text-sm font-medium text-success">Thanks! You're on the list.</p>;
+  if (state === "done") return <p role="status" className="text-sm font-medium text-success">{t('site.news.done')}</p>;
   return (
     <form onSubmit={submit} className="mx-auto max-w-md">
       <div className="flex items-center justify-center gap-2 flex-wrap">
-        <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your email" aria-label="Email address"
+        <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={t('site.news.placeholder')} aria-label={t('site.news.label')}
           className="min-h-11 px-4 py-2 rounded-full border border-border/60 bg-card text-sm w-56 outline-none focus:border-primary" />
         <Button type="submit" disabled={!live || state === "sending"} className="min-h-11 rounded-full text-white px-5" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
           <Send className="w-3.5 h-3.5 mr-1" /> {buttonLabel}
         </Button>
       </div>
-      {!live && <p className="mt-2 text-xs text-muted-foreground">Sign-ups start once your website is published.</p>}
+      {!live && <p className="mt-2 text-xs text-muted-foreground">{t('site.news.later')}</p>}
       {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
     </form>
   );
@@ -1429,7 +1434,8 @@ function WhatsAppIcon() {
 }
 
 /** The small "Buy Now" pill on website cards ("Request" for a service the owner prices). */
-function CardBuyButton({ themeColor, onClick, label = 'Buy Now' }: { themeColor: string; onClick: () => void; label?: string }) {
+function CardBuyButton({ themeColor, onClick, label }: { themeColor: string; onClick: () => void; label?: string }) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -1437,7 +1443,7 @@ function CardBuyButton({ themeColor, onClick, label = 'Buy Now' }: { themeColor:
       className="text-[11px] font-semibold px-2.5 py-1 rounded-full text-white transition-opacity hover:opacity-90 active:scale-95"
       style={{ backgroundColor: fillForWhiteText(themeColor) }}
     >
-      {label}
+      {label || t('site.section.buyNow')}
     </button>
   );
 }

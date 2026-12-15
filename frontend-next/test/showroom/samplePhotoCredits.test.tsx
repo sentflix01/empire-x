@@ -5,6 +5,7 @@
  * source).
  */
 import { describe, it, expect, vi } from 'vitest';
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 import { render, screen, within } from '@testing-library/react';
 import React from 'react';
 

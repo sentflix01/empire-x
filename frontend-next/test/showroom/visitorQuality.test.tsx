@@ -6,7 +6,8 @@
  * - sample contact details (made-up phone, email, address) block publishing;
  * - Studio does not invent opening hours.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 import { render } from '@testing-library/react';
 import React from 'react';
 import SectionRenderer, { sectionHasOwnerContent } from '@/components/showroom/SectionRenderer';

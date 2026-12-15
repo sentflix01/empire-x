@@ -31,9 +31,10 @@ function ShowroomSkeleton() {
 /** The "every category" chip; a fixed key, so the filter works in every language. */
 const ALL_CATEGORIES = "all";
 
+// Translation keys for the stored category values.
 const CAT_LABELS: Record<string, string> = {
-  business: "Business", creative: "Creative", education: "Education", events: "Events",
-  nonprofit: "Nonprofit", personal: "Personal", media: "Media", startup: "Startup", community: "Community",
+  business: "site.showrooms.cat.business", creative: "site.showrooms.cat.creative", education: "site.showrooms.cat.education", events: "site.showrooms.cat.events",
+  nonprofit: "site.showrooms.cat.nonprofit", personal: "site.showrooms.cat.personal", media: "site.showrooms.cat.media", startup: "site.showrooms.cat.startup", community: "site.showrooms.cat.community",
 };
 
 function Showrooms() {
@@ -55,12 +56,12 @@ function Showrooms() {
   const mine = showrooms.filter((s) => s.owner_id && s.owner_id === user?.id);
   const [doctorOpen, setDoctorOpen] = useState<string | null>(null);
   const deleteShowroom = async (id: string) => {
-    if (!window.confirm('Delete this showroom permanently?')) return;
+    if (!window.confirm(t('site.showrooms.confirmDelete'))) return;
     try {
       const res = await apiFetch(`/api/showrooms/${id}`, { method: 'DELETE', credentials: 'include' });
       if (!res.ok) throw new Error();
       setShowrooms((prev) => prev.filter((x) => x.id !== id));
-    } catch { alert('Delete failed'); }
+    } catch { alert(t('site.showrooms.deleteFailed')); }
   };
   const filtered = showrooms.filter(s => {
     const matchSearch = !search || s.title?.toLowerCase().includes(search.toLowerCase());
@@ -72,12 +73,12 @@ function Showrooms() {
       <div data-page-guide="showrooms-header" className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="font-display text-2xl font-bold">Showrooms</h1>
-            <p className="text-sm text-muted-foreground">Explore mini-websites</p>
+            <h1 className="font-display text-2xl font-bold">{t('site.showrooms.heading')}</h1>
+            <p className="text-sm text-muted-foreground">{t('site.showrooms.explore')}</p>
           </div>
           <Link href="/showroom/create">
             <Button size="sm" className="rounded-full bg-primary hover:bg-primary-hover">
-              <Plus className="w-4 h-4 mr-1" /> Create
+              <Plus className="w-4 h-4 mr-1" /> {t('site.showrooms.create')}
             </Button>
           </Link>
         </div>
@@ -90,14 +91,14 @@ function Showrooms() {
         {/* Owner management (BUG[2]) */}
         {mine.length > 0 && (
           <div className="mb-4 rounded-2xl border border-border/50 bg-card p-3">
-            <p className="text-xs font-semibold mb-2">Your showrooms</p>
+            <p className="text-xs font-semibold mb-2">{t('site.showrooms.yours')}</p>
             <div className="space-y-2">
               {mine.map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-2 rounded-xl bg-secondary/40 px-3 py-2">
                   <span className="text-xs truncate flex-1">{s.title || s.id}</span>
-                  <Link href={`/showroom/create?edit=${s.id}`} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-primary/15 text-primary hover:bg-primary/25">Edit</Link>
-                  <button onClick={() => deleteShowroom(s.id)} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20">Delete</button>
-                  <button onClick={() => setDoctorOpen(doctorOpen === s.id ? null : s.id)} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-success/10 text-success hover:bg-success/20">Health</button>
+                  <Link href={`/showroom/create?edit=${s.id}`} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-primary/15 text-primary hover:bg-primary/25">{t('site.owner.edit')}</Link>
+                  <button onClick={() => deleteShowroom(s.id)} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20">{t('site.owner.delete')}</button>
+                  <button onClick={() => setDoctorOpen(doctorOpen === s.id ? null : s.id)} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-success/10 text-success hover:bg-success/20">{t('site.showrooms.health')}</button>
                 </div>
               ))}
               {mine.map((s) => doctorOpen === s.id ? (
@@ -109,7 +110,7 @@ function Showrooms() {
         <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
           {[ALL_CATEGORIES, ...Array.from(new Set(showrooms.map((s) => s.category).filter((c): c is string => Boolean(c))))].map((c) => (
             <button key={c} onClick={() => setCategory(c)} className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${category === c ? "bg-primary text-white" : "bg-card border border-border/50 text-muted-foreground hover:bg-secondary"}`}>
-              {c === ALL_CATEGORIES ? t('common.all') : (CAT_LABELS[c] || c)}
+              {c === ALL_CATEGORIES ? t('common.all') : (CAT_LABELS[c] ? t(CAT_LABELS[c]) : c)}
             </button>
           ))}
         </div>
@@ -121,8 +122,8 @@ function Showrooms() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-16">
             <BrandLogo size={48} className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-            <h3 className="font-display text-lg font-bold">No showrooms found</h3>
-            <p className="text-sm text-muted-foreground mt-1">Be the first to create one!</p>
+            <h3 className="font-display text-lg font-bold">{t('site.showrooms.none')}</h3>
+            <p className="text-sm text-muted-foreground mt-1">{t('site.showrooms.beFirst')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -145,7 +146,7 @@ function Showrooms() {
                     {/* Category badge overlay */}
                     <div className="absolute top-2 left-2">
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/65 text-white backdrop-blur-sm">
-                        {(s.category && CAT_LABELS[s.category]) || s.category || 'Showroom'}
+                        {(s.category && CAT_LABELS[s.category] && t(CAT_LABELS[s.category])) || s.category || t('site.showrooms.showroom')}
                       </span>
                     </div>
                     {/* Bookmark button — positioned top-right, stops link navigation */}

@@ -10,9 +10,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const lang = vi.hoisted(() => ({ all: 'All' }));
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => (key === 'common.all' ? lang.all : key) }),
-}));
+vi.mock('react-i18next', async () => {
+  const { t } = await import('@/test/utils/i18nMock');
+  return { useTranslation: () => ({ t: (key: string, ...rest: never[]) => (key === 'common.all' ? lang.all : key.startsWith('site.') ? t(key, ...rest) : key) }) };
+});
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a>,
 }));

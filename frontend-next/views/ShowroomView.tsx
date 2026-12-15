@@ -31,6 +31,8 @@ import TryDemoButton from '@/components/landing/TryDemoButton';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequired';
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import { fillForWhiteText } from '@/lib/contrast';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
@@ -47,16 +49,17 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
   isAuthenticated: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState(`Hi, I'm interested in ${serviceName}. Please share availability and next steps.`);
+  const [message, setMessage] = useState(() => tx('site.quote.defaultMessage', "Hi, I'm interested in {{service}}. Please share availability and next steps.", { service: serviceName }));
   const [sending, setSending] = useState(false);
 
   const handleSend = async () => {
     if (!isAuthenticated) return;
     if (!name.trim() || !phone.trim()) {
-      toast.error('Please enter your name and phone number');
+      toast.error(tx('site.quote.needNamePhone', 'Please enter your name and phone number'));
       return;
     }
     setSending(true);
@@ -69,10 +72,10 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
         subject: `Service request: ${serviceName}`,
         body: `Name: ${name}\nPhone: ${phone}${email ? `\nEmail: ${email}` : ''}\n\n${message}`,
       });
-      toast.success('Request sent. The business will follow up; this is not a confirmed booking.');
+      toast.success(tx('site.quote.sent', 'Request sent. The business will follow up; this is not a confirmed booking.'));
       onClose();
     } catch (err) {
-      toast.error(apiErrorMessage(err, 'Could not send the request. Please sign in again or contact the business directly.'));
+      toast.error(apiErrorMessage(err, tx('site.quote.failed', 'Could not send the request. Please sign in again or contact the business directly.')));
     } finally {
       setSending(false);
     }
@@ -88,19 +91,19 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/50" style={{ backgroundColor: 'hsl(var(--card))' }}>
           <div>
-            <h2 className="font-display text-base font-bold">Send a request</h2>
+            <h2 className="font-display text-base font-bold">{t('site.quote.title')}</h2>
             <p className="text-xs text-muted-foreground mt-0.5">{serviceName} · {businessName}</p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full hover:bg-secondary transition-colors">
+          <button onClick={onClose} aria-label={t('site.close')} className="p-1.5 rounded-full hover:bg-secondary transition-colors">
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {!isAuthenticated ? (
           <div className="p-5 space-y-3">
-            <p className="text-sm text-muted-foreground">Sign in to send a service request. You can also start a Demo session from the page header.</p>
+            <p className="text-sm text-muted-foreground">{t('site.quote.signInFirst')}</p>
             <Link href="/login" className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
-              Sign in to continue
+              {t('site.quote.signIn')}
             </Link>
           </div>
         ) : (
@@ -110,20 +113,20 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
           )}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-xs">Your Name *</Label>
-              <Input value={name} onChange={e => setName(e.target.value)} placeholder="Full name" className="mt-1 h-10" />
+              <Label className="text-xs">{t('site.quote.name')} *</Label>
+              <Input value={name} onChange={e => setName(e.target.value)} placeholder={t('site.quote.namePlaceholder')} className="mt-1 h-10" />
             </div>
             <div>
-              <Label className="text-xs">Phone *</Label>
+              <Label className="text-xs">{t('site.quote.phone')} *</Label>
               <Input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+1 234 567 8900..." className="mt-1 h-10" />
             </div>
           </div>
           <div>
-            <Label className="text-xs">Email (optional)</Label>
+            <Label className="text-xs">{t('site.quote.email')}</Label>
             <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" className="mt-1 h-10" />
           </div>
           <div>
-            <Label className="text-xs">Message</Label>
+            <Label className="text-xs">{t('site.quote.message')}</Label>
             <textarea
               value={message}
               onChange={e => setMessage(e.target.value)}
@@ -137,8 +140,8 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
             className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover text-white font-semibold"
           >
             {sending
-              ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending...</>
-              : <><Send className="w-4 h-4 mr-2" />Send Request</>}
+              ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('site.quote.sending')}</>
+              : <><Send className="w-4 h-4 mr-2" />{t('site.quote.send')}</>}
           </Button>
         </div>
         )}
@@ -150,6 +153,7 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
 type ShowroomViewProps = { initialShowroom?: Record<string, unknown> | null };
 
 function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
+  const { t } = useTranslation();
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -238,8 +242,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         if (cancelled || catalogRequestId.current !== requestId) return;
         setProducts([]);
         setNextProductCursor(null);
-        setProductsError('Could not load the catalog. Please try again.');
-        toast.error('Could not load the business catalog.');
+        setProductsError(tx('site.view.catalogFailed', 'Could not load the catalog. Please try again.'));
+        toast.error(tx('site.view.catalogToast', 'Could not load the business catalog.'));
       }).finally(() => {
         if (!cancelled && catalogRequestId.current === requestId) setProductsLoading(false);
       });
@@ -275,7 +279,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
       setNextProductCursor(nextCursor);
     } catch {
       if (catalogRequestId.current === requestId) {
-        toast.error('Could not load more products. Please try again.');
+        toast.error(tx('site.view.moreFailed', 'Could not load more products. Please try again.'));
       }
     } finally {
       if (catalogRequestId.current === requestId) setProductsLoadingMore(false);
@@ -284,7 +288,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
   if (!showroom && signInRequired) return <SignInRequired />;
-  if (!showroom) return <UnavailableNotice title="Showroom not found" message="This mini-website doesn't exist or has been removed." />;
+  if (!showroom) return <UnavailableNotice title={t('site.view.notFound')} message={t('site.view.notFoundBody')} />;
 
   const sections = sectionList(showroom.sections);
   const ctaTarget = resolveCtaTarget(sections);
@@ -298,7 +302,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
 
   if (showroom.status !== "published" && !(authResolved && isOwner)) {
     if (!authResolved) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
-    return <UnavailableNotice title="Showroom unavailable" message="This mini-website is not publicly available." />;
+    return <UnavailableNotice title={t('site.view.unavailable')} message={t('site.view.unavailableBody')} />;
   }
 
   const showroomUrl = typeof window !== 'undefined'
@@ -356,10 +360,10 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           <div className="flex items-center gap-2">
             {!user && <TryDemoButton className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-foreground transition hover:bg-secondary disabled:cursor-wait disabled:opacity-70" />}
             {showroom.status !== "published" && isOwner && (
-              <Badge variant="outline" className="text-primary border-primary/50">Draft preview</Badge>
+              <Badge variant="outline" className="text-primary border-primary/50">{t('site.view.draftPreview')}</Badge>
             )}
             {rating.count > 0 && (
-              <a href="#section-reviews" className="rounded-full px-1 hover:underline" aria-label={`Rated ${rating.average.toFixed(1)} out of 5 from ${rating.count} verified reviews. Go to reviews.`}>
+              <a href="#section-reviews" className="rounded-full px-1 hover:underline" aria-label={t('site.view.rated', { average: rating.average.toFixed(1), count: rating.count })}>
                 <RatingSummary average={rating.average} count={rating.count} />
               </a>
             )}
@@ -396,7 +400,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
 
         {showQr && (
           <div className="bg-card rounded-2xl border border-border/50 p-6 mb-4 flex flex-col items-center gap-3">
-            <h3 className="font-semibold text-sm">Showroom QR Code</h3>
+            <h3 className="font-semibold text-sm">{t('site.view.qr')}</h3>
             <QRCodeSVG value={showroomUrl} size={180} level="H" includeMargin />
             <p className="text-xs text-muted-foreground text-center">Scan to visit {showroom.title}</p>
           </div>
@@ -440,11 +444,11 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           ))}
           <BusinessReviews businessId={showroom.business_id ? String(showroom.business_id) : null} businessName={showroom.title} onSummary={onRatingSummary} />
           {!sections.some(s => s.type === "contact") && (
-            <SectionRenderer section={{ type: "contact", title: "Get in Touch" }} sectionIndex={sections.length} themeColor={themeColor} profile={profile} />
+            <SectionRenderer section={{ type: "contact", title: t("site.contact.title") }} sectionIndex={sections.length} themeColor={themeColor} profile={profile} />
           )}
           {showWhatsappFloat && <WhatsAppFloat number={whatsappNumber} />}
           <div className="px-5 py-6 bg-secondary text-center">
-            <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">© {new Date().getFullYear()} {showroom.title}. Powered by <BrandLogo className="w-3.5 h-3.5" /> Nodbusiness</p>
+            <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">© {new Date().getFullYear()} {showroom.title}. {t("site.poweredBy")} <BrandLogo className="w-3.5 h-3.5" /> Nodbusiness</p>
           </div>
         </div>
 
@@ -461,7 +465,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
 
         {/* Get Quote modal — opens when user clicks a "Get Quote" service */}
         {quoteItem && quoteRequestsOn && (
-          <ProSheet title="Request a quote" subtitle={`${quoteItem.name} · ${showroom.title}`} onClose={() => setQuoteItem(null)}>
+          <ProSheet title={t('site.quote.requestTitle')} subtitle={`${quoteItem.name} · ${showroom.title}`} onClose={() => setQuoteItem(null)}>
             {quoteItem.desc && <p className="text-xs text-muted-foreground bg-secondary/40 rounded-xl px-3 py-2">{quoteItem.desc}</p>}
             <QuoteRequestForm showroomId={String(showroom.id)} businessType={(showroom as { business_type?: string | null }).business_type ?? null}
               initialService={quoteItem.name} lots={siteExportLots(sections)} idPrefix="quote-sheet" />
@@ -484,22 +488,22 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           <div className="sticky bottom-0 left-0 right-0 z-40 border-t border-border/50 bg-card/95 backdrop-blur-xl px-4 py-3">
             <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold">Like what you see?</p>
-                <p className="text-[11px] text-muted-foreground">Join Nodbusiness to buy, follow, and sell.</p>
+                <p className="text-xs font-semibold">{t('site.view.like')}</p>
+                <p className="text-[11px] text-muted-foreground">{t('site.view.join')}</p>
               </div>
               <div className="flex gap-2 shrink-0">
                 <Link
                   href={`/login?return=${encodeURIComponent(pathname ?? '')}`}
                   className="h-8 px-3 rounded-xl border border-border text-xs font-semibold hover:bg-secondary/50 transition-colors flex items-center"
                 >
-                  Sign In
+                  {t('site.view.signIn')}
                 </Link>
                 <Link
                   href="/register"
                   className="h-8 px-3 rounded-xl text-white text-xs font-semibold flex items-center transition-opacity hover:opacity-90"
                   style={{ backgroundColor: fillForWhiteText(themeColor) }}
                 >
-                  Join Free
+                  {t('site.view.joinFree')}
                 </Link>
               </div>
             </div>
@@ -511,13 +515,14 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
 
 /** 404-like notice for missing / unpublished showrooms viewed anonymously */
 function UnavailableNotice({ title, message }: { title: string; message: string }) {
+  const { t } = useTranslation();
   return (
     <div className="max-w-2xl mx-auto text-center py-20">
       <BrandLogo size={48} className="w-12 h-12 text-primary/40 mx-auto mb-3" />
       <h1 className="font-display text-xl font-bold">{title}</h1>
       <p className="text-sm text-muted-foreground mt-1">{message}</p>
       <Link href="/" className="inline-block mt-4">
-        <Button variant="outline" className="rounded-full">Go Home</Button>
+        <Button variant="outline" className="rounded-full">{t('site.view.goHome')}</Button>
       </Link>
     </div>
   );
