@@ -8,7 +8,7 @@ A = {
   "Aviation Training": {"Ground handling course": "id:XlTgH05X5uc", "Ticketing and reservations": "id:tzJKdu4bxuM"},
   "Baby & Maternity": {"Baby carrier": "id:m9nKZ9y-atE", "Maternity dress": "id:-ABgj_gy_D4"},
   "Bakery & Pastry": {"Dabo": "id:lKDioOEj7v4"},
-  "Barber Supply": {"Barber cape": "id:iOdWp__E6AA"},
+  "Barber Supply": {"Barber cape": "id:iOdWp__E6AA", "Clipper blades": "id:wQHiUMEZs_k"},
   "Bed & Breakfast": {"Airport pickup": "id:XDw-MK_Kp6Q"},
   "Beekeeping": {"White honey": "id:ZlIbeZy7ml4"},
   "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:8tyKRb0B3iA"},

@@ -202,6 +202,12 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   3D renders, glaciers).
 - Totals after batch 13: 233 items with a sample photo (198 Unsplash, 35 Commons and Flickr); 2,090 Unsplash
   photos in the library, 8 of them unused.
+- Batch 14 (15 Dec 2026, 1 search): Barber Supply "Clipper blades" (an old hand-operated clipper from Commons)
+  replaced by a sharp close-up of clipper blade teeth (Unsplash, no text or brand). The Commons record stays in
+  commons_photos.json and its pick is commented out. Wikimedia still refused most quick thumbnail requests, so
+  the other Commons photos were not re-checked in this round; they were viewed when first chosen.
+- Totals after batch 14: 233 items with a sample photo (199 Unsplash, 34 Commons and Flickr); 2,091 Unsplash
+  photos in the library, 8 of them unused.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

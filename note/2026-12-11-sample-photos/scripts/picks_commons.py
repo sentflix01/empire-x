@@ -2,7 +2,8 @@
 # Each was viewed before it was chosen; the records are in ../commons_photos.json.
 C = {
     "Agrochemical": {"Herbicide, 1 L": "fl-24443679794"},
-    "Barber Supply": {"Clipper blades": "wm-44357844"},
+    # Replaced by an Unsplash photo in batch 14 (picks_added.py); record kept in commons_photos.json.
+    # "Barber Supply": {"Clipper blades": "wm-44357844"},
     "Bicycle Shop": {"Children’s bicycle": "fl-34652857855"},
     "Butcher Shop": {"Minced beef (1 kg)": "wm-162636651"},
     "Car Battery": {"Car battery 70 Ah": "wm-62640427"},
