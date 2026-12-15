@@ -115,6 +115,13 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   headset first chosen for outbound calls (already the Call Center's About photo).
 - Totals after batch 4: 218 items with a sample photo (181 Unsplash, 37 Commons and Flickr), 2,067 different
   Unsplash photos in the library.
+- Batch 5 (15 Dec 2026, 9 more searches with new wording): 2 item photos: gloved hands pressing a plain wax strip
+  on a client's arm (underarm wax) and a white steam nozzle with no label (facial steamer). Rejected after
+  viewing: a minibus interior (red lettering on the window), a book shown with readable text (parent guidance),
+  dogs with bottles (not a wound spray), folding beds that were not camp beds, and hands fitting hair extensions
+  (already a Hair Extensions photo). No results for a barber cape seen from behind or a taekwondo dobok.
+- Totals after batch 5: 220 items with a sample photo (183 Unsplash, 37 Commons and Flickr), 2,069 different
+  Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -220,11 +227,11 @@ Second Openverse round (15 Dec 2026, Flickr only, new search words): 4 more item
 Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron logos), the Commons cement truck
 (brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
 or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
-Unsplash batch 4 (see "Item photos added") then filled 12 more. Still without a photo (15): Camera Rental "Wedding
+Unsplash batches 4 and 5 (see "Item photos added") then filled 14 more. Still without a photo (13): Camera Rental "Wedding
 shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session"; Bottled Water "Office
 supply"; Water & Sanitation "Emergency septic emptying"; Sports Academy "Taekwondo"; Vet Pharmacy "Wound spray";
 Desert Camp "Camp bed"; Tourist Car Rental "Minibus with driver"; Travel Insurance "Medical cover"; Barber Supply
-"Barber cape"; Hair Extensions "Extension removal"; Waxing Salon "Underarm wax"; Beauty Equipment "Facial steamer".
+"Barber cape"; Hair Extensions "Extension removal".
 
 The "Add a ..." placeholder items stay without a photo on purpose. Next option: Pixabay, which needs an owner
 account and key and copies of the photos in our storage (DECISIONS 2026-12-15).

@@ -14,6 +14,8 @@
 - Unsplash batch 4 (new search words): 12 more items (cement, car wash kit and fitting, mole check, therapy
   visit, medical-waste briefing, Ertib, brand book, outbound and after-hours calls, dewormer, full leg wax);
   218 items with a sample photo, 15 still without one.
+- Unsplash batch 5: 2 more items (underarm wax, facial steamer); 220 items with a sample photo, 13 still without
+  one.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
