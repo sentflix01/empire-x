@@ -1,0 +1,64 @@
+# 06 – Owner checklist and open decisions
+
+[← Guide home](README.md)
+
+Things only you can do or decide. I can prepare everything around them: record lists, environment-variable lists, drafts and audits.
+
+## A. Decisions you need to make
+
+| # | Decision | My recommendation | Why it matters | Who else |
+|---|---|---|---|---|
+| D1 | **Launch budget level** | Level 1 (Low), ≈ $110–200/month | Sets the whole stack ([02](02-budget-levels.md)) | — |
+| D2 | **Existing prototype data**: start production empty, or move some of it | Start empty. Move merchants' data only with their consent. | Prototype data mixes tests and real people. Privacy. | — |
+| D3 | **Primary region**: Frankfurt now, re-check with measurements | Frankfurt for API **and** database (fixes today's Ireland/Frankfurt split) | Speed for every request | — |
+| D4 | **Ethiopian data residency** (Proclamation 1321/2024: is in-country storage required?) | Get a written opinion before the public launch. Contingency: an Addis Ababa data store. | May force where personal data lives | **Ethiopian lawyer** |
+| D5 | **Public or private repository** (confidential folders are publicly visible today) | Decide soon. Options: (a) keep public, (b) make private (approval gates then need a paid GitHub plan, and Actions minutes become limited), (c) keep the code public and move confidential documents elsewhere. Nothing moves without your explicit instruction. | Investor, patent, people and finance documents are readable by anyone | — |
+| D6 | **Release model**: production only by tag + your approval | Yes | Stops untested code reaching real users | — |
+| D7 | **Stripe eligibility** for USD subscriptions (needs a supported-country business entity) | Ask a lawyer/accountant. Use Chapa for Ethiopia regardless. | Global payments | Lawyer / accountant |
+| D8 | **Escrow, payouts and FX for merchants** | Keep the rule "the platform never holds customer funds" until licensed advice | NBE licensing | Lawyer |
+| D9 | **Zero-budget beta first or straight to Level 1** | Straight to Level 1 for `nodbusiness.com`. Do any beta on it with invited users. | Users' first impression | — |
+
+## B. Actions only you can take
+
+### Before building (Phase A)
+- [ ] Create the business email aliases with Cloudflare Email Routing (`admin@`, `support@`, `security@`, `privacy@`, `billing@`).
+- [ ] Get an international virtual card from an Ethiopian bank (after NBE Directive FXD/04/2026: for example Dashen, Abay, Awash, Nib). Check limits and fees.
+- [ ] Set up a password manager. Turn on 2FA on every account. Store recovery codes offline.
+- [ ] Business registration, trade licence, TIN. Ask an accountant about VAT.
+- [ ] Start **Chapa live-account verification** (takes time).
+- [ ] Start **SMS sender-ID registration** with a local aggregator (takes time).
+- [ ] Engage a **lawyer** for the legal pages and decision D4.
+- [ ] Decide D1–D9.
+
+### During building (Phase B), from my exact click-lists
+- [ ] Upgrade Vercel to Pro. Create the `nodbusiness-prod` project. Move staging into the team.
+- [ ] Create the Render production service (Standard, Frankfurt).
+- [ ] Upgrade Supabase to Pro. Create the production project in `eu-central-1`.
+- [ ] Create the production Upstash database (Frankfurt, budget cap).
+- [ ] Add the Cloudflare DNS records and zone settings from [lesson 4](05-dev-to-production-course.md).
+- [ ] Generate and enter the production secrets (never through chat).
+- [ ] Create the production OAuth client, Resend domain, live Chapa/Stripe webhooks, VAPID keys.
+- [ ] Create the GitHub `production` and `staging` environments, add yourself as required reviewer, add the secrets.
+- [ ] Turn on billing alerts and spend limits on every provider.
+
+### Before public launch
+- [ ] Lawyer sign-off on the terms, privacy policy, cookie notice, merchant agreement and refund policy.
+- [ ] Go/no-go checklist ([lesson 12](05-dev-to-production-course.md)).
+
+## C. What I can do when you say "build it"
+
+1. The code basics from [01](01-principles-and-non-negotiables.md), as focused, tested pull requests.
+2. Split the deploy workflow into staging and production, with approval and rollback.
+3. The production `render.yaml` service definition and environment-variable templates (names only).
+4. The exact Cloudflare record list and settings for your provider values.
+5. A staging banner and `noindex`.
+6. Backup-to-R2 and restore-drill workflows for production.
+7. Security, privacy and accessibility audits before launch.
+8. Update `docs/` (deployment, environment variables, current state, SLO) and record the accepted decisions in `project-brain/DECISIONS.md`.
+
+## D. Known gaps in this guide
+
+- No measured latency from Addis Ababa to Frankfurt or Cape Town exists yet. Measure after launch with real-user monitoring.
+- Several prices come from secondary sources ([07](07-sources.md)). Verify each before paying.
+- Capacity numbers per level are estimates for this app and must be confirmed by load tests.
+- Legal points are research, not legal advice. A lawyer must review them before the production launch.

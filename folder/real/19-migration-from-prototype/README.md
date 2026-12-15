@@ -1,5 +1,7 @@
 # Strangle the prototype, keep the demo
 
+> **Staged path (2026-12-15):** this section describes Level 3 (High budget) of the staged production guide. For the lower-budget launch levels and the step-by-step move from nodbusiness.vercel.app to nodbusiness.com, see [the guide](../../guide/05-dev-to-production-course.md).
+
 **Decision:** the existing empire-x code moves onto the production platform **incrementally, strangler-style**. The same monorepo is re-packaged into the four services `web`, `api`, `realtime` and `worker` ([02-deployment-topology](../02-deployment-topology/README.md)). Scale-out blockers are removed **in the code first, on the current hosts**, and only then is the traffic moved. Data moves from the current Postgres to Aurora through a **rehearsed, logically replicated cut-over** with a short write freeze. **The current database host is ambiguous.** Most docs and the deploy pipeline say Supabase (eu-west-1). The SLO doc, the scorecard and two scripts say Neon. This must be **verified against the live configuration before any migration plan is final**. After cut-over, the prototype at nodbusiness.vercel.app stays as the **demo/investor environment**, isolated from production data. The approach follows from what already works. The app is a modular monolith with raw parameterised SQL and no ORM (`empire-x/docs/architecture/ADR.md`, ADR-002/003), so any managed Postgres 15+ with `pg_trgm` and `pgcrypto` can run it unchanged. The risk sits in runtime assumptions (single process, local disk, in-memory state), not in the schema.
 
 ## Purpose

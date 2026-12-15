@@ -1,0 +1,65 @@
+# nodbusiness.com production guide: start here
+
+> **Written:** 2026-12-15 · **Status:** Proposed (owner to read and confirm) · **Type:** documentation only, nothing has been built or bought.
+> All prices are indicative USD list prices checked in December 2026. Verify each one on the provider's pricing page before you pay.
+
+## What this guide answers
+
+You own `nodbusiness.com` (bought through Cloudflare). Today the app runs at `nodbusiness.vercel.app` on free tiers. You want:
+
+1. `nodbusiness.vercel.app` to become the **development and experiment environment** (staging).
+2. `nodbusiness.com` to become the **real production app**: real users, real money, real data, professional standard.
+3. A setup that grows from **1,000 users to millions**, across four **budget levels** (Zero, Low, Middle, High), for **Ethiopia, Africa and global**.
+4. A clear **recommendation**, and a **step-by-step course** for going from the development app to the production app.
+
+User satisfaction, safety, privacy and performance come first. Free or cheap options win only when they are good enough for those.
+
+## How to read it
+
+| # | Document | Read it when |
+|---|---|---|
+| 1 | [01 – Principles and non-negotiables](01-principles-and-non-negotiables.md) | First. What "production" means and what must be true at every budget. |
+| 2 | [02 – The four budget levels](02-budget-levels.md) | To see each level's full stack, cost, pros and cons, and what users experience. |
+| 3 | [03 – Markets and scale](03-markets-and-scale.md) | To find your exact situation: Ethiopia / Africa / global × 1k / 10k / 100k / 1M+ users. |
+| 4 | [04 – Recommendation and roadmap](04-recommendation-roadmap.md) | To see the path I recommend and the signals that say "move up a level". |
+| 5 | [05 – Course: from nodbusiness.vercel.app to nodbusiness.com](05-dev-to-production-course.md) | When you are ready to set up production, lesson by lesson. |
+| 6 | [06 – Owner checklist and open decisions](06-owner-checklist.md) | To see what only you can do (accounts, payments, legal) and what you must decide. |
+| 7 | [07 – Sources](07-sources.md) | To check a price or a claim. |
+
+## The answer in one page
+
+**Do not copy-paste the code.** Keep **one codebase** (this repository) and deploy it twice, as two separate environments that share nothing but the code:
+
+```
+              one Git repository (empire-x)
+                         │
+     push to main ───────┼──────── release tag v1.2.3 + your approval
+                         ▼                              ▼
+   STAGING  nodbusiness.vercel.app          PRODUCTION  nodbusiness.com
+   test database, test payment keys         own database, live payment keys
+   "demo" banner, not indexed               real users, backups, monitoring
+```
+
+**The four budget levels at a glance**
+
+| Level | Monthly cost | Good for | Main risk |
+|---|--:|---|---|
+| **0. Zero** | $0 (+ ~$10/yr domain) | Closed beta, about 1,000 invited users, no or very small real payments | No uptime guarantee, no proper backups, Vercel Hobby forbids commercial use. Not a real production setup. |
+| **1. Low** | about **$110–200** | Public launch in Ethiopia, about 1,000–30,000 registered users | One server and one database. A failure means minutes of downtime, but no data is lost. |
+| **2. Middle** | about **$800–2,500** | Ethiopia plus Africa, about 30,000–500,000 users | Needs the scale-out code changes and some on-call discipline. |
+| **3. High** | about **$5k–25k** (lean) to **$40k–270k** (full blueprint) | Millions of users, Africa plus global | Cost and team size. Needs 2–3 dedicated infrastructure engineers. |
+
+**My recommendation:** launch `nodbusiness.com` on **Level 1 (Low)**, in the **EU Frankfurt** region (the same region as today's backend), with Cloudflare in front. Use Level 0 only for a short invite-only beta. Move to Level 2 when the triggers in [04](04-recommendation-roadmap.md) fire, and to Level 3 only when traffic and revenue justify it. The existing detailed blueprint in [`../real/`](../real/) is the Level 3 (High) design.
+
+**Why Low instead of Zero for real users:** for roughly $4–6 a day you get a server that never sleeps, daily database backups, a business-use licence for the frontend host, and an uptime level users can trust. Your earlier blocker (paying foreign providers from Ethiopia, ADR-016) has eased: since NBE Directive FXD/04/2026 (12 February 2026), Ethiopian banks issue international virtual cards (for example Dashen, Abay, Awash and Nib). See [06](06-owner-checklist.md).
+
+## How this guide relates to the rest of `folder/`
+
+| Part | What it is | Status |
+|---|---|---|
+| [`guide/`](./) (this) | The staged plan: four budget levels, three markets, the migration course | **Current. Start here.** |
+| [`real/`](../real/) | The full quality-first blueprint for a million-user launch on AWS + Cloudflare Enterprise + Vercel Enterprise | Kept. It is the detailed design of **Level 3 (High)**. |
+| [`recommendation/`](../recommendation/) | Suggestions, cautions and forbidden practices per layer | Kept. Many apply at every level. This guide links to them. |
+| [`research-notes/`](../research-notes/) | Evidence behind `real/` | Kept as evidence. |
+
+Nothing in `folder/` was deleted. Everything there is still accurate as the High-level design, and the evidence and cautions apply at every level.

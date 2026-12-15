@@ -1,0 +1,80 @@
+# 04 – Recommendation and roadmap
+
+[← Guide home](README.md)
+
+## My recommendation in five sentences
+
+1. **Launch `nodbusiness.com` on Level 1 (Low, ≈ $110–200/month)** in **EU Frankfurt**, with Cloudflare in front. It is the cheapest setup that meets every non-negotiable in [01](01-principles-and-non-negotiables.md).
+2. **Make `nodbusiness.vercel.app` the staging environment** of the same codebase, with its own database and test keys. Never copy the code into a second repository.
+3. **Use Level 0 (Zero) only for a short invite-only beta**, if at all. Cold starts, pauses and missing backups break user trust, which a marketplace can't afford.
+4. **Move up a level by measured signals, not by guesses or excitement.** Upgrade at about 50–70% of a level's capacity.
+5. **The existing [`../real/`](../real/) blueprint is the destination (Level 3)**, not the starting point. Don't buy enterprise contracts before traffic and revenue need them.
+
+### Why this and not something else
+
+| Option | Why not (for launch) |
+|---|---|
+| Stay on free tiers for real users | Vercel Hobby forbids commercial use. Render Free sleeps. Supabase Free has no backups and pauses. Fails non-negotiables 4, 8 and "it is up". |
+| A single cheap VPS (Hetzner, Oracle Always Free) running everything | Cheap, but you become the database administrator, backup operator and security patcher. One mistake loses data. Hetzner raised prices twice in 2026, and its cost-optimised plans were temporarily unavailable. Oracle Always Free can reclaim idle instances. Good for experiments, weak for a trusted marketplace with one engineer. |
+| Jump straight to AWS / the full blueprint | $40k+/month before the first user, and it needs an infrastructure team. Money is better spent on product and growth until the signals below fire. |
+| Self-host Next.js to avoid Vercel | Possible later (OpenNext). At launch, Vercel Pro at $20/month is cheaper than your time spent running it. |
+
+### Region: why Frankfurt (for now)
+- The current backend is already in Frankfurt. Keeping it there means the code and settings are proven.
+- **Put the production database in the same region** (Supabase `eu-central-1`). Today's prototype database is in Ireland (`eu-west-1`) while the API is in Frankfurt, which adds roughly 20–25 ms to *every* query. The fresh production database is the moment to fix that.
+- Ethiopian traffic leaves the country through Djibouti cables that also run north to Europe. Until real measurements exist, Frankfurt is a sound default. Measure with real-user monitoring after launch, then decide (an open decision in [06](06-owner-checklist.md)).
+
+## The roadmap
+
+```
+ Phase A  Prepare (2–4 weeks)        decisions, accounts, legal, code basics
+ Phase B  Build production (1–2 wk)  Level 1 stack, staging/production split, pipeline
+ Phase C  Closed beta (2–4 weeks)    invited users on nodbusiness.com, real payments small
+ Phase D  Public launch (Ethiopia)   Level 1, PITR on when money flows daily
+ Phase E  Grow (Level 2)             triggers fire → scale-out code + Middle stack
+ Phase F  Expand (Africa, global)    per-country payments, law, Cloudflare Business
+ Phase G  Scale (Level 3)            the real/ blueprint, lean variant first
+```
+
+| Phase | What happens | Exit gate |
+|---|---|---|
+| **A. Prepare** | Owner decisions ([06](06-owner-checklist.md)), business registration and trade licence, Chapa live-account approval, international virtual card, lawyer review of the legal pages, code basics from [01](01-principles-and-non-negotiables.md) | All "before launch" items in 06 ticked |
+| **B. Build** | Lessons 3–10 of the [course](05-dev-to-production-course.md) | Production stack green: health checks, a restore test, staging → production release rehearsed |
+| **C. Closed beta** | 50–500 invited users and merchants on `nodbusiness.com`. Real but small payments. Watch errors, speed and support requests daily | 2 weeks with no P1 incident, error rate < 1%, p95 API < 500 ms |
+| **D. Public launch** | Open sign-up in Ethiopia. Marketing. PITR on. | Go/no-go checklist in lesson 12 |
+| **E. Grow** | Middle stack ([02, Level 2](02-budget-levels.md)) after the scale-out code changes | Triggers below |
+| **F. Expand** | Payment providers and lawyers per new country ([03](03-markets-and-scale.md)) | Country checklist done |
+| **G. Scale** | Level 3a, then 3b, following [`../real/`](../real/) | Triggers below |
+
+## Upgrade triggers (measure, then move)
+
+| Signal (sustained for about a week at peak) | Action |
+|---|---|
+| API CPU > 60–70%, or p95 API latency > 500 ms | Bigger Render instance (Level 1), or more instances (needs Level 2 code) |
+| Database CPU > 60%, slow queries, connections near the pooler limit | Bigger Supabase compute → read replica → Level 2 |
+| > 5,000 daily active users or > 1,000 concurrent sockets | Start Level 2 code work |
+| Daily real-money transactions | Turn on PITR now (Level 1 add-on) |
+| A second country, or a partner asking for an uptime commitment | Level 2 + Cloudflare Business + status page |
+| > 100,000 DAU, > 20,000 concurrent sockets, the largest DB size reached, or SOC 2/ISO asked for | Level 3a |
+| A national-scale launch, regulators requiring multi-region DR, > 1M DAU | Level 3b (full blueprint) |
+
+## Monthly cost path (infrastructure only, indicative)
+
+| Stage | Users (registered) | ≈ USD/month |
+|---|---|--:|
+| Closed beta (Level 0 or Level 1) | < 1,000 | 0–150 |
+| Launch, Ethiopia (Level 1) | 1k–30k | 110–200, +100 for PITR |
+| Growth (Level 2) | 30k–500k | 800–2,500 |
+| Scale (Level 3a) | 500k–millions | 5,000–25,000 |
+| Full blueprint (Level 3b) | millions, multi-region | 40,000–270,000 |
+
+Add pay-per-use: payment fees, SMS/WhatsApp, email above free tiers, AI usage. Add one-offs: lawyer, penetration test (from Level 2), certifications (Level 3).
+
+## Decisions recorded with this guide
+
+| Proposal | Status | How to reverse |
+|---|---|---|
+| Launch production on Level 1 in Frankfurt | **Proposed (owner to confirm)** | Choose another level in this guide; nothing is built yet |
+| One codebase; `nodbusiness.vercel.app` becomes staging | **Proposed (owner to confirm)** | Keep it as a demo instead. It still needs its own data and keys. |
+| Production database fresh in `eu-central-1`, no prototype data copied | **Proposed (owner to confirm)** | Copy selected merchant data with consent, using the migration steps in [`../real/19`](../real/19-migration-from-prototype/README.md) |
+| Production releases by tag + owner approval | **Proposed (owner to confirm)** | Keep "every push to main deploys" (not recommended for real users) |

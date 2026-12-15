@@ -1,0 +1,44 @@
+# 07 – Sources
+
+[← Guide home](README.md)
+
+Checked 2026-12-15 by web search. Where official pages could not be read in full, the figure is marked **(secondary)**. Verify every price on the provider's live pricing page before paying.
+
+## Hosting and infrastructure prices
+
+| Topic | Figure used | Source |
+|---|---|---|
+| Render web services | Free sleeps after 15 min idle, 750 h/month; Starter $7 (0.5 CPU/512 MB); Standard $25 (1 CPU/2 GB); Pro $85 | [Render pricing](https://render.com/pricing), [compute plans update](https://render.com/docs/compute-plans-update), [temps.sh review](https://temps.sh/blog/render-pricing-2026) (secondary) |
+| Supabase | Pro $25/org with $10 compute credit; Free pauses after 7 days idle; PITR $100/month per 7 days | [Supabase pricing](https://supabase.com/pricing), [billing docs](https://supabase.com/docs/guides/platform/billing-on-supabase) |
+| Vercel | Pro $20/month per seat with $20 usage credit; Hobby non-commercial | [Vercel Pro plan docs](https://vercel.com/docs/plans/pro-plan), [Vercel pricing](https://vercel.com/pricing) |
+| Cloudflare R2 | 10 GB-month, 1M Class A and 10M Class B operations free; $0.015/GB-month; free egress | [R2 pricing](https://developers.cloudflare.com/r2/pricing/) |
+| Cloudflare Pro | $20/month annual, $25 monthly | [Cloudflare plans](https://www.cloudflare.com/plans/), [2023 pricing announcement](https://blog.cloudflare.com/adjusting-pricing-introducing-annual-plans-and-accelerating-innovation/) (secondary for 2026) |
+| Upstash Redis | Free 256 MB + 500k commands/month; PAYG $0.20 per 100k commands with budget cap; fixed from $10 | [Upstash Redis pricing](https://upstash.com/pricing/redis), [billing docs](https://upstash.com/docs/redis/overall/billing) |
+| Neon | Usage-based; Launch $0.106/CU-hour, Scale $0.222/CU-hour; no minimum fee | [Neon pricing](https://neon.com/pricing) |
+| Hetzner | Two 2026 price rises; cost-optimised plans temporarily unavailable | [Hetzner price adjustment](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/), [Findstack](https://findstack.com/resources/hetzner-price-increase-2026) (secondary) |
+| High-level budgets | Pre-launch $39.5k/month → 1M+ DAU $268.5k/month | [`../real/20-infrastructure-budget`](../real/20-infrastructure-budget/README.md) |
+
+## Ethiopia: payments, connectivity, law
+
+| Topic | Source |
+|---|---|
+| NBE Directive FXD/04/2026: easier international cards for FX account holders | [NBE directive PDF](https://nbe.gov.et/wp-content/uploads/2026/02/DIRECTIVE-NO.-FXD042026-1.pdf), [Mondaq summary](https://www.mondaq.com/contracts-and-commercial-law/1762644/nbe-directive-fxd042026-major-relaxation-of-foreign-exchange-rules-what-investors-and-businesses-need-to-know), [African Business](https://african.business/2026/02/quick-reads/overseas-and-e-commerce-payments-to-be-made-easier-in-ethiopia) |
+| Bank virtual and prepaid international cards (Abay, Dashen, Awash, Nib) | [The Paypers: Abay Bank](https://thepaypers.com/payments/news/abay-bank-launches-international-visa-prepaid-card), [Capital Ethiopia: EthSwitch settlement account](https://capitalethiopia.com/2026/08/08/ethswitch-opens-international-settlement-account-to-support-global-card-services/) |
+| Connectivity, shutdowns, CDN locations, Addis Ababa data centres, payments, SMS and WhatsApp prices | [`../research-notes/05`](../research-notes/05-africa-global-performance-payments.md) (all sources listed there) |
+| Security, identity and compliance (GDPR, DSA, PDP 1321/2024, NDPA, ODPC, POPIA) | [`../research-notes/04`](../research-notes/04-security-identity-compliance.md) |
+
+## Practice and standards
+
+- [The Twelve-Factor App: config per environment](https://12factor.net/config)
+- [Semantic Versioning](https://semver.org)
+- [GitHub: deployment environments and required reviewers](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment)
+- [Vercel: set up a custom domain](https://vercel.com/docs/domains/set-up-custom-domain)
+- [Cloudflare: SSL/TLS encryption modes](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/)
+- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- [web.dev: Core Web Vitals](https://web.dev/articles/vitals)
+
+## Repository evidence
+
+- What the app requires and the pre-launch fixes: [`../real/01-current-app-requirements`](../real/01-current-app-requirements/README.md)
+- Migration approach for data: [`../real/19-migration-from-prototype`](../real/19-migration-from-prototype/README.md)
+- Current deployment: `render.yaml`, `.github/workflows/deploy.yml`, `docs/infrastructure/CURRENT_STATE.md`, `backend/.env.production.example`, `frontend-next/.env.example`
