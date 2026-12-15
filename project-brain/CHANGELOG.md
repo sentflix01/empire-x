@@ -29,6 +29,8 @@
   named items left without one. The weakest fits are listed in the photo README for the owner to replace.
 - Unsplash batch 11: replaced the four weakest item photos (Gas Station "Shop", Speech Therapy "Parent guidance
   session", Camera Rental "Wedding shoot kit", Sports Academy "Taekwondo") with sharper, better-fitting photos.
+- Unsplash batch 12: replaced 4 more weak item photos found in a review of all 196 (juice case, bird-watching
+  endemics trip, private guiding, baptism gift set); 4 weak ones remain for the owner's own photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

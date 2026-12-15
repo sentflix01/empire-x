@@ -179,6 +179,19 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   no longer used by any template.
 - Totals after batch 11: still 233 items with a sample photo (196 Unsplash, 37 Commons and Flickr); 2,084
   Unsplash photos in the library, 4 of them now unused.
+- Batch 12 (15 Dec 2026, 8 searches): a review of all 196 Unsplash item photos on contact sheets found 8 more
+  weak fits. 4 replaced after viewing each at full size: Beverage Distributor "Juice (case of 12)" (three juice
+  bottles with blank labels and cut fruit, replacing a 3D render), Bird Watching "Endemics trip" (a woodland
+  kingfisher, an East African bird, replacing a landscape with no bird in it), Cultural Guide "Private guiding"
+  (two hikers in silhouette, one pointing out the view, replacing huts with no guide; Eco-Lodge "Family tukul"
+  keeps the huts photo) and Religious Products "Baptism gift set" (a gold cross necklace in a gift box,
+  replacing an empty box). Rejected after viewing: a field guide with readable text and owl illustrations,
+  a lilac-breasted roller and a bee-eater (already used in Bird Watching), and an unlabelled jerry can (no
+  better than the foam photo for car shampoo). Still weak, no better photo found: Car Care Products "Car shampoo
+  1 L" (foam close-up), Ice Supply "Block ice" (rendered cube) and Printing & Branding / Printing & Design
+  "Roll-up banner" (a large-format printer, not a stand).
+- Totals after batch 12: still 233 items with a sample photo; 2,088 Unsplash photos in the library, 8 of them
+  now unused.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -287,9 +300,10 @@ or mole check. The remaining searches wait for Openverse's daily limit (1,000 an
 Unsplash batches 4 to 10 (see "Item photos added") then filled the last 27. No named item is left without a
 photo. The four weakest fits (Gas Station "Shop", Speech Therapy "Parent guidance session", Camera Rental
 "Wedding shoot kit" and Sports Academy "Taekwondo") were replaced in batch 11. Still the first to replace with
-the owner's own photos: Sports Academy "Taekwondo" (a generic kick, not a class in a dojang) and Gas Station
-"Shop" (a general shop, not one at a fuel station); the owner's own photos of a local taekwondo class and a
-local fuel-station shop would fit best.
+the owner's own photos: Sports Academy "Taekwondo" (a generic kick, not a class in a dojang), Gas Station
+"Shop" (a general shop, not one at a fuel station), Car Care Products "Car shampoo 1 L" (foam close-up), Ice
+Supply "Block ice" (rendered cube) and the two "Roll-up banner" items (a printer, not a stand); the owner's own
+photos would fit best.
 
 Fourth Openverse round (15 Dec 2026): searches in Openverse's other collections (Nappy, Rawpixel, StockSnap,
 WordPress photo directory) returned nothing usable for the last items. Nappy and Rawpixel had no matches; the
