@@ -415,6 +415,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1555597408-26bc8e548a46": { name: "Thao LEE", username: "h4x0r3" },
   "photo-1555633514-abcee6ab92e1": { name: "The Tonik", username: "the_tonik" },
   "photo-1556122071-e404eaedb77f": { name: "Waldemar Brandt", username: "waldemarbrandt67w" },
+  "photo-1556204975-338c379c8d05": { name: "CHUTTERSNAP", username: "chuttersnap" },
   "photo-1556262965-917187357da4": { name: "Karly Jones", username: "earthtokarly" },
   "photo-1556316918-880f9e893822": { name: "Ben Moreland", username: "relentlessjpg" },
   "photo-1556504505-2ebcc8edf84a": { name: "Marcelo Cidrack", username: "marcelocidrack" },

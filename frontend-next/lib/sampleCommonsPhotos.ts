@@ -44,7 +44,6 @@ export const COMMONS_PHOTOS: Record<string, CommonsPhoto> = {
   "wm-36015849": { path: "4/49/Kitfo%2C_Ayib_and_Injera.jpg", width: 5184, author: "Lelaw Wondimu", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-36101708": { path: "0/00/Berz_is_the_less-alcoholic_version_of_tej..jpg", width: 1294, author: "Insta sm gram", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-36704000": { path: "0/07/Cleaning_the_stove.JPG", width: 2272, author: "Visio", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
-  "wm-44357844": { path: "9/9b/Unbranded_hair_clippers_-_Andy_Mabbett_-_01.JPG", width: 3872, author: "Andy Mabbett", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-50723107": { path: "a/ac/Ethiopia_Hand_cross.jpg", width: 996, author: "Unknown author", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en" },
   "wm-54623743": { path: "6/61/Krar%2C_Ethiopia%2C_wood%2C_rawhide%2C_bowel_strings%2C_plant_fibers_-_Linden-Museum_-_Stuttgart%2C_Germany_-_DSC03900.jpg", width: 3648, author: "Daderot", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en" },
   "wm-58186909": { path: "8/83/Tej_%28Ethiopian_honey_wine%29_%2827241999346%29.jpg", width: 3000, author: "cotterillmike", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en" },
@@ -92,7 +91,6 @@ export const FLICKR_PHOTOS: Record<string, FlickrPhoto> = {
 /** Template type -> item name -> photo id ("wm-…" Commons or "fl-…" Flickr). */
 export const COMMONS_ITEMS: Record<string, Record<string, string>> = {
   "Agrochemical": { "Herbicide, 1 L": "fl-24443679794" },
-  "Barber Supply": { "Clipper blades": "wm-44357844" },
   "Bicycle Shop": { "Children’s bicycle": "fl-34652857855" },
   "Butcher Shop": { "Minced beef (1 kg)": "wm-162636651" },
   "Car Battery": { "Car battery 70 Ah": "wm-62640427" },

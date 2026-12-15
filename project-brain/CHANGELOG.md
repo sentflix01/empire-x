@@ -33,6 +33,8 @@
   endemics trip, private guiding, baptism gift set); 4 weak ones remain for the owner's own photos.
 - Unsplash batch 13: replaced 2 weak Flickr item photos (container fitting, pet nail clipping) with Unsplash
   photos; 198 Unsplash and 35 Commons/Flickr item photos.
+- Unsplash batch 14: Barber Supply "Clipper blades" now shows clipper blade teeth instead of an old hand
+  clipper; 199 Unsplash and 34 Commons/Flickr item photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
