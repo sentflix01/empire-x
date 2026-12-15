@@ -44,7 +44,8 @@ const plans = {
     label: 'Pro',
     prices: { ETB: 1000, USD: 10 },
     currencyAvailability: { ETB: true, USD: true },
-    features: [],
+    features: ['Everything in Premium'],
+    comingSoon: ['Webhook outbound events', 'Business API keys'],
   },
   enterprise: {
     label: 'Enterprise',
@@ -107,5 +108,18 @@ describe('business subscription billing currency', () => {
       currency: 'USD',
       business_id: 'business-1',
     })));
+  });
+
+  // DECISIONS 2026-12-09 App batch, decision 6 (NB-003, NB-034, NB-112).
+  it('shows coming-soon features apart from what the plan includes', async () => {
+    render(<BusinessSubscriptionPage />);
+    const proCard = (await screen.findByText('Pro', { selector: 'p' })).closest<HTMLDivElement>('.bg-card');
+    if (!proCard) throw new Error('Pro plan card was not rendered');
+    const lists = within(proCard).getAllByRole('list');
+    expect(lists[0]).toHaveTextContent('Everything in Premium');
+    expect(lists[0]).not.toHaveTextContent('Webhook');
+    const soon = within(proCard).getByRole('list', { name: 'Coming soon, not included yet' });
+    expect(soon).toHaveTextContent('Webhook outbound events');
+    expect(soon).toHaveTextContent('Business API keys');
   });
 });

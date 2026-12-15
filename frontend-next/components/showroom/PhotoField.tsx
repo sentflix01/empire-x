@@ -4,13 +4,17 @@ import { ImagePlus, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { uploadFile } from '@/lib/uploadFile';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import SafeImage from '@/components/ui/SafeImage';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { isSamplePhoto } from '@/lib/samplePhotos';
+import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /**
  * "Add photo" for website sections: pick a picture from the phone or computer,
  * it uploads and shows right away. Replaces pasting image addresses.
+ * A template's sample photo is marked as an example to replace (owner
+ * decision 10 Dec 2026): it cannot be published.
  */
 export default function PhotoField({ id, label, value, onChange }: {
   id: string;
@@ -22,6 +26,8 @@ export default function PhotoField({ id, label, value, onChange }: {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const sample = isSamplePhoto(value);
+  const credit = sample ? samplePhotoCredit(value) : null;
 
   const pick = async (file?: File) => {
     if (!file) return;
@@ -62,6 +68,21 @@ export default function PhotoField({ id, label, value, onChange }: {
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="h-4 w-4" aria-hidden="true" />}
           {busy ? t('studio.photo.uploading') : t('studio.photo.add')}
         </button>
+      )}
+      {sample && (
+        <p className="mt-1.5 text-xs text-muted-foreground" data-testid="sample-photo">
+          <span className="mr-1.5 inline-block rounded-full bg-warning-subtle px-2 py-0.5 font-semibold text-warning-subtle-foreground">{t('studio.photo.sampleBadge')}</span>
+          <Trans i18nKey="studio.photo.sampleText" components={{ b: <span className="font-medium" /> }} />
+          {credit && (
+            <>{' '}
+              <Trans i18nKey="studio.photo.credit" values={{ name: credit.name }} components={{
+                a: <a className="underline" target="_blank" rel="noopener noreferrer"
+                  href={`https://unsplash.com/@${encodeURIComponent(credit.username)}?utm_source=nodbusiness&utm_medium=referral`} />,
+                u: <a className="underline" target="_blank" rel="noopener noreferrer" href="https://unsplash.com/?utm_source=nodbusiness&utm_medium=referral" />,
+              }} />
+            </>
+          )}
+        </p>
       )}
       <p role="status" className="sr-only">{busy ? t('studio.photo.uploadingFor', { label: label.toLowerCase() }) : ''}</p>
       {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}

@@ -3,8 +3,9 @@
 > Defines what "healthy" means for Nodbusiness, how we measure it, and what happens when we
 > miss. Alert thresholds live in `operations/MONITORING.md`; severity response lives in
 > `operations/SEVERITY_LEVELS.md`.
-> **Status:** targets defined 2026-08-23; measurement wiring is Phase-2 work — see §5.
-> Last updated: 2026-08-23
+> **Status:** DRAFT. Targets defined 2026-08-23; none is measured yet (§5). No owner or date
+> is set for the measurement work: **owner action** — name an owner and a target date.
+> Last updated: 2026-12-05
 
 ---
 
@@ -25,9 +26,9 @@
 |---|-----|--------------|
 | S1 | API availability | Fraction of requests to `/api/*` returning non-5xx, excluding client-caused 4xx |
 | S2 | Latency | Fraction of `GET /api/*` requests served in <500 ms (p95 <500 ms is the CEO dashboard bar; the SLI tracks the fraction) |
-| S3 | Payment success | Fraction of initiated Stripe/Chapa checkouts that reach `paid` within 30 min, excluding user abandonment |
+| S3 | Plan payment success | Fraction of initiated subscription checkouts (Chapa ETB, Stripe USD) that activate the plan within 30 min, excluding user abandonment. Customer order payments go directly to sellers and are not measured |
 | S4 | Chat delivery | Fraction of Socket.IO messages persisted <1 s and emitted to recipient rooms |
-| S5 | Data durability | Neon PITR window intact + verified backup restores per `operations/BACKUPS.md` |
+| S5 | Data durability | Last durable backup (`app_settings.last_database_backup`) younger than 26 h + verified restores per `operations/BACKUPS.md`. The Supabase free plan has no PITR |
 
 ## 2. Objectives (rolling 28 days)
 

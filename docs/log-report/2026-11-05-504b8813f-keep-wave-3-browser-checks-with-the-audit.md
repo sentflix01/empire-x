@@ -11,8 +11,6 @@ Documentation work implementing: **keep Wave 3 browser checks with the audit**
 Moves the four Playwright browser checks used for F-001, F-031, F-035
 and the double-click test into scripts/browser/ so every result can be
 reproduced from the repository.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

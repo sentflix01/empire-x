@@ -91,6 +91,13 @@ describe('POST /api/upload (single file) keeps working', () => {
     expect(res.body.url).toMatch(/\/uploads\//);
   });
 
+  it('refuses a photo over the size limit with 413, not a server error', async () => {
+    const big = Buffer.concat([png, Buffer.alloc(1024 * 1024 + 10)]);
+    const res = await request(app).post('/api/upload').attach('file', big, { filename: 'big.png', contentType: 'image/png' });
+    expect(res.status).toBe(413);
+    expect(res.body.code).toBe('LIMIT_FILE_SIZE');
+  });
+
   it('still refuses a disguised file', async () => {
     const res = await request(app).post('/api/upload').attach('file', htmlPretendingToBePng, { filename: 'x.png', contentType: 'image/png' });
     expect(res.status).toBe(415);

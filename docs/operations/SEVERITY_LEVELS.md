@@ -3,7 +3,7 @@
 > **Single source of truth for incident severity, response SLAs, escalation, and communication.**
 > `RUNBOOKS.md`, `INCIDENT_RESPONSE.md`, `ON_CALL.md`, and `MONITORING.md` must reference this
 > document — never redefine severity locally.
-> Last updated: 2026-08-23
+> Last updated: 2026-12-05
 
 ---
 
@@ -36,7 +36,7 @@ apply, take the higher one.
 
 | Event | Severity | Notes |
 |-------|----------|-------|
-| Redis unavailable | **SEV-3** | Auth revocation checks and rate limiting fail open; platform stays up. Watch for abuse spikes. |
+| Redis unavailable | **SEV-3** | Auth revocation checks fail open; rate limits (including the per-user AI quota) fall back to per-instance memory counters; platform stays up. Watch for abuse spikes. |
 | Supabase primary degraded (auto-failover) | **SEV-2** during event, SEV-4 after | Verify zero data loss post-event (RPO check) before downgrading. |
 | Stripe webhook deliveries failing | **SEV-2** | Orders stuck `pending`; Stripe retries for up to 3 days — fix before retries exhaust. |
 | Security vulnerability reported | **SEV-2 minimum** | SEV-1 if actively exploited or if it exposes money/data. See root `SECURITY.md`. |
@@ -56,7 +56,7 @@ apply, take the higher one.
 
 ## Escalation chain
 
-```
+```text
 On-call engineer ──(15 min no progress, SEV-1/2)──▶ CEO
                     (data breach suspected) ──────▶ CEO + legal review of notification duties
                     (payment provider issue) ─────▶ Stripe / Chapa support + status page check first

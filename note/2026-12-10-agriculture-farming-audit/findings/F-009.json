@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-10",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; AGRI_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs note/2026-12-10-agriculture-farming-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-10-agriculture-farming-audit/scripts/agriculture-audit-run.mjs (AGRI_AFTER=1)",
+  "kind": "defect",
+  "standards": [
+    "Proclamations 674/2010 and 728/2011 (as summarised in research §1)",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "id": "F-009",
+  "severity": "Medium",
+  "title": "Pesticides and vet drugs have no registration number and can be bought with 'Buy Now'",
+  "location": [
+    "frontend-next/lib/builderSections.ts",
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "Registered pesticides, seed and vet drugs show the registration number, the crop or animal and 'Read the label'; prescription vet drugs and restricted products can be marked 'Ask us' instead of Buy.",
+  "actual": "Registration numbers are free text; 'Insecticide 1 L' and 'Urea fertiliser' both show 'Buy Now'; no item can be marked enquiry-only.",
+  "evidence": [
+    "evidence/run/agrochem-1440.png"
+  ],
+  "impact": "Pesticides fall under Proclamation 674/2010 and vet drugs under 728/2011 (research §1); a shop button without a registration line invites unregistered products.",
+  "fix": "A 'Registration no.' field on items, shown on the card; an 'Ask before buying' switch that replaces Buy with an enquiry; the agriculture guide covers registration and labels.",
+  "effort": "S"
+}

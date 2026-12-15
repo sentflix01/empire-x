@@ -36,4 +36,23 @@ describe('Sentry privacy options', () => {
     expect(JSON.stringify(sentryPrivacyOptions.beforeBreadcrumb({ message: `GET /order/${TOKEN}` }))).not.toContain(TOKEN);
   });
 
+  it('scrubs streamed spans, which Sentry 11 sends instead of transaction events', () => {
+    expect('beforeSendTransaction' in sentryPrivacyOptions).toBe(false);
+    const span = {
+      trace_id: 't', span_id: 's', name: `GET /api/direct-orders/link/${TOKEN}`, start_timestamp: 1, status: 'ok', is_segment: false,
+      attributes: {
+        'url.full': `https://api.example/api/direct-orders/link/${TOKEN}?x=1`,
+        'http.query': `?token=${TOKEN}`,
+        'sentry.op': 'http.client',
+        'http.url': { value: `https://app.example/order/${TOKEN}`, unit: '' },
+        'http.response.status_code': 200,
+      },
+    };
+    const out = sentryPrivacyOptions.beforeSendSpan(span);
+    expect(JSON.stringify(out)).not.toContain(TOKEN);
+    expect(out.name).toBe(`GET /api/direct-orders/link/${REDACTED}`);
+    expect(out.attributes['sentry.op']).toBe('http.client');
+    expect(out.attributes['http.response.status_code']).toBe(200);
+  });
+
 });

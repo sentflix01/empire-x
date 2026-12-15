@@ -9,13 +9,33 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'delivery', 'certifications', 'brands', 'event_schedule',
     // feed announcement bar (scrolling ticker on the business feed card)
     'feed_ticker',
+    // catering request with event date and guests (Food & Beverage audit F-006)
+    'catering',
+    // venue "Check a date" request (Hospitality & Tourism audit F-004)
+    'event_request',
+    // guest quote request with budget and deadline (Professional Services audit F-002)
+    'quote_request',
+    // "Apply for a place" for schools and kindergartens (Education audit F-004)
+    'school_application',
+    // cars for sale with enquiries, and a tracking-number box (Transport & Logistics audit F-003, F-005)
+    'vehicles_for_sale', 'parcel_tracking',
+    // flats, houses and plots with enquiries and site visits (Construction & Trade audit F-005)
+    'properties',
+    // animals for sale with enquiries and viewings (Agriculture & Farming audit F-008)
+    'animals',
+    // every branch with address, hours and phone (reference-sites review, Dec 2026)
+    'branches',
   ]),
   premium: Object.freeze([
-    'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking',
+    'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',
     // sections added in builder overhaul
     'before_after', 'job_openings',
     // rooms with an availability calendar (migrate90)
     'rooms',
+    // tours with departure dates and vehicle rentals by day (Hospitality & Tourism audit F-002, F-005)
+    'tours', 'rentals',
+    // classes with a start date, class size and waiting list (Education audit F-002, F-003)
+    'classes',
   ]),
   pro: Object.freeze([
     'caseStudies', 'partners', 'awards', 'industries',

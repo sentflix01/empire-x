@@ -62,11 +62,10 @@ import { UserProfile } from '@/lib/api/entities';
 import PhotoViewer from '@/components/feed/PhotoViewer';
 import PostMoreMenu from '@/components/feed/PostMoreMenu';
 import CommentMenu from '@/components/feed/CommentMenu';
-import ReactionPicker from '@/components/feed/ReactionPicker';
+import ReactButton from '@/components/feed/ReactButton';
 import WhoReactedDialog from '@/components/feed/WhoReactedDialog';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
-import { editComment, postLink, react, reactToComment, REACTIONS, setMuted, unhidePost, unreact, type CommentPolicy, type Reaction } from '@/lib/socialApi';
+import { editComment, postLink, react, reactToComment, setMuted, unhidePost, unreact, type CommentPolicy, type Reaction } from '@/lib/socialApi';
 import { loadOwnerFeedBusinesses } from '@/lib/feedBusiness';
 import EmojiInsertButton from '@/components/ui/EmojiInsertButton';
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
@@ -451,10 +450,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
   const [topReactions, setTopReactions] = useState<Reaction[]>(post.top_reactions ?? []);
   const [hiddenNote, setHiddenNote] = useState(false);
   const [reactionsOpen, setReactionsOpen] = useState(false);
-  const [likePicker, setLikePicker] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
-  const pressTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const longPressed = React.useRef(false);
   const [commentCount, setCommentCount] = useState(post.comment_count ?? 0);
   const [showComments, setShowComments] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -529,11 +525,20 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
     }
   };
   const handleLike = () => applyReaction(myReaction ? null : '❤️');
-  const startLongPress = () => {
-    longPressed.current = false;
-    pressTimer.current = setTimeout(() => { longPressed.current = true; setLikePicker(true); }, 450);
+  /** Set, change or remove my reaction on a comment or reply (null removes it). */
+  const reactOnComment = async (commentId: string, next: Reaction | null) => {
+    try {
+      const result = await reactToComment(post.id, commentId, next);
+      setComments(prev => prev.map(x => x.id === commentId ? {
+        ...x,
+        my_reaction: result.my_reaction,
+        reaction_count: result.reaction_count,
+        top_reactions: result.my_reaction ? Array.from(new Set([result.my_reaction, ...(x.top_reactions ?? [])])).slice(0, 3) as Reaction[] : x.top_reactions,
+      } : x));
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Could not save your reaction.'));
+    }
   };
-  const cancelLongPress = () => { if (pressTimer.current) clearTimeout(pressTimer.current); };
   const removeFromFeed = (why: 'muted' | 'blocked') => {
     setDeleted(true);
     const name = post.author_name ?? t('postMenu.thisPerson');
@@ -916,29 +921,11 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       {/* Actions */}
       {viewMode === 'personal' && (
         <div className="flex items-center gap-1 px-4 pb-3 pt-1">
-          <Popover open={likePicker} onOpenChange={setLikePicker}>
-            <PopoverAnchor asChild>
-              <button
-                type="button"
-                onClick={() => { if (longPressed.current) { longPressed.current = false; return; } void handleLike(); }}
-                onPointerDown={startLongPress}
-                onPointerUp={cancelLongPress}
-                onPointerLeave={cancelLongPress}
-                onContextMenu={(e) => { e.preventDefault(); setLikePicker(true); }}
-                aria-label={`${liked ? 'Unlike' : 'Like'} post by ${post.author_name ?? 'user'}`}
-                aria-pressed={liked}
-                title={t('postCard.holdForReactions')}
-                className={`post-action-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm transition-all select-none ${liked ? 'text-destructive bg-destructive-subtle' : 'text-muted-foreground hover:bg-secondary'}`}
-              >
-                {myReaction && myReaction !== '❤️'
-                  ? <span aria-hidden="true" className="text-base leading-none">{myReaction}</span>
-                  : <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} aria-hidden="true" />}
-              </button>
-            </PopoverAnchor>
-            <PopoverContent side="top" align="start" className="w-auto rounded-full p-1">
-              <ReactionPicker current={myReaction} onPick={(r) => { setLikePicker(false); void applyReaction(myReaction === r ? null : r); }} size="sm" />
-            </PopoverContent>
-          </Popover>
+          <ReactButton
+            current={myReaction}
+            onPick={(r) => { void applyReaction(r); }}
+            label={`React to ${post.author_name ?? 'this'}’s post`}
+          />
           {(topReactions.length > 0 || (likeCount ?? 0) > 0) && (
             <button
               type="button"
@@ -979,8 +966,6 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
             isAuthor={isAuthor}
             isAdmin={isAdmin}
             signedIn={Boolean(viewerId)}
-            myReaction={myReaction}
-            onReact={(r) => { void applyReaction(myReaction === r ? null : r); }}
             onReply={() => { if (!showComments) void handleShowComments(); setTimeout(() => document.getElementById(`comment-input-${post.id}`)?.focus(), 150); }}
             onEdit={isAuthor ? () => setEditOpen(true) : undefined}
             onDelete={isAuthor || isAdmin ? () => setConfirmDelete(true) : undefined}
@@ -1123,21 +1108,12 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                         )}
                         {/* Action row */}
                         <div className="flex items-center gap-3 mt-1 ml-1 text-[11px] text-muted-foreground">
-                          {/* Quick heart react */}
-                          <button
-                            onClick={async () => {
-                              if (!viewerId) return;
-                              const next = c.my_reaction ? null : '❤️';
-                              const result = await reactToComment(post.id, c.id, next).catch(() => null);
-                              if (result) setComments(prev => prev.map(x => x.id === c.id ? { ...x, my_reaction: result.my_reaction, reaction_count: result.reaction_count, top_reactions: result.my_reaction ? Array.from(new Set([result.my_reaction, ...(x.top_reactions ?? [])])).slice(0, 3) as typeof REACTIONS[number][] : x.top_reactions } : x));
-                            }}
-                            className={`flex items-center gap-0.5 transition-colors ${c.my_reaction ? 'text-destructive' : 'hover:text-destructive'}`}
-                            aria-label={c.my_reaction ? t('postCard.unlikeComment') : t('postCard.likeComment')}
-                            aria-pressed={Boolean(c.my_reaction)}
-                          >
-                            <Heart className={`w-3 h-3 ${c.my_reaction ? 'fill-current' : ''}`} aria-hidden="true" />
-                            {(c.reaction_count ?? 0) > 0 && <span>{c.reaction_count}</span>}
-                          </button>
+                          {/* Reaction: hover or click pops the emojis up (owner, 17 Nov 2026) */}
+                          {viewerId && (
+                            <ReactButton size="comment" current={c.my_reaction ?? null} count={c.reaction_count ?? 0}
+                              label={`React to ${c.author_name ?? 'this'}’s comment`}
+                              onPick={(r) => { void reactOnComment(c.id, r); }} />
+                          )}
                           {/* Reply */}
                           <button onClick={() => setReplyingTo(replyingTo === c.id ? null : c.id)}
                             className="hover:text-primary flex items-center gap-0.5 transition-colors">
@@ -1160,7 +1136,6 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                             onReply={() => setReplyingTo(c.id)}
                             onEdit={() => setEditingCommentId(c.id)}
                             onDelete={() => handleDeleteComment(c.id, null)}
-                            onReacted={(r) => setComments(prev => prev.map(x => x.id === c.id ? { ...x, my_reaction: r.my_reaction, reaction_count: r.reaction_count, top_reactions: r.my_reaction ? Array.from(new Set([r.my_reaction, ...(x.top_reactions ?? [])])).slice(0, 3) as typeof REACTIONS[number][] : x.top_reactions } : x))}
                             onAuthorHidden={(authorId) => setComments(prev => prev.filter(x => x.author_id !== authorId))}
                           />
                         </div>
@@ -1282,21 +1257,12 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                     )}
                                     {/* Reply action row */}
                                     <div className="ml-1 mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
-                                      {/* Quick heart react on reply */}
-                                      <button
-                                        onClick={async () => {
-                                          if (!viewerId) return;
-                                          const next = reply.my_reaction ? null : '❤️';
-                                          const result = await reactToComment(post.id, reply.id, next).catch(() => null);
-                                          if (result) setComments(prev => prev.map(x => x.id === reply.id ? { ...x, my_reaction: result.my_reaction, reaction_count: result.reaction_count, top_reactions: result.my_reaction ? Array.from(new Set([result.my_reaction, ...(x.top_reactions ?? [])])).slice(0, 3) as typeof REACTIONS[number][] : x.top_reactions } : x));
-                                        }}
-                                        className={`flex items-center gap-0.5 transition-colors ${reply.my_reaction ? 'text-destructive' : 'hover:text-destructive'}`}
-                                        aria-label={reply.my_reaction ? t('postCard.unlikeReply') : t('postCard.likeReply')}
-                                        aria-pressed={Boolean(reply.my_reaction)}
-                                      >
-                                        <Heart className={`w-3 h-3 ${reply.my_reaction ? 'fill-current' : ''}`} aria-hidden="true" />
-                                        {(reply.reaction_count ?? 0) > 0 && <span>{reply.reaction_count}</span>}
-                                      </button>
+                                      {/* Reaction on reply */}
+                                      {viewerId && (
+                                        <ReactButton size="comment" current={reply.my_reaction ?? null} count={reply.reaction_count ?? 0}
+                                          label={`React to ${reply.author_name ?? 'this'}’s reply`}
+                                          onPick={(r) => { void reactOnComment(reply.id, r); }} />
+                                      )}
                                       {/* Reply */}
                                       <button onClick={() => setReplyingTo(replyingTo === c.id ? null : c.id)}
                                         className="hover:text-primary flex items-center gap-0.5 transition-colors">
@@ -1318,7 +1284,6 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                         onReply={() => setReplyingTo(c.id)}
                                         onEdit={() => setEditingCommentId(reply.id)}
                                         onDelete={() => handleDeleteComment(reply.id, c.id)}
-                                        onReacted={(r) => setComments(prev => prev.map(x => x.id === reply.id ? { ...x, my_reaction: r.my_reaction, reaction_count: r.reaction_count, top_reactions: r.my_reaction ? Array.from(new Set([r.my_reaction, ...(x.top_reactions ?? [])])).slice(0, 3) as typeof REACTIONS[number][] : x.top_reactions } : x))}
                                         onAuthorHidden={(authorId) => setComments(prev => prev.filter(x => x.author_id !== authorId))}
                                       />
                                     </div>

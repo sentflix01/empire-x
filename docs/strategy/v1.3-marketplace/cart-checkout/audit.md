@@ -1,6 +1,8 @@
 # Cart & Checkout — Audit
 
-## Current Architecture
+> Last reviewed: 2026-12-05
+
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Cart stored in DB (`cart_items` table) — persists across devices ✅
 - Backend: `GET/POST/PUT/DELETE /api/cart`
@@ -28,7 +30,7 @@
 
 ## Checkout Flow (Global Standard — 3 steps max)
 
-```
+```text
 Step 1: Review Cart
   → item list + quantities + coupon field + total
 

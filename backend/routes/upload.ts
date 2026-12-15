@@ -71,7 +71,38 @@ function sendUploadError(res: Response, err: unknown): void {
   res.status(status).json({ error: (err as Error).message ?? 'Upload failed' });
 }
 
-router.post('/', requireAuth, upload.single('file'), async (req: Request, res: Response) => {
+/**
+ * Runs a multer handler and turns its limit errors into clear 4xx answers
+ * instead of a generic failure (a photo over the size limit used to reach the
+ * global error handler and come back as a 500).
+ */
+function withUploadErrors(handler: ReturnType<typeof upload.single>) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    handler(req, res, (err?: unknown) => {
+      if (!err) { next(); return; }
+      if (err instanceof multer.MulterError) {
+        const tooLarge = err.code === 'LIMIT_FILE_SIZE';
+        const tooMany = err.code === 'LIMIT_UNEXPECTED_FILE' || err.code === 'LIMIT_FILE_COUNT';
+        res.status(tooLarge ? 413 : 400).json({
+          error: tooLarge ? 'The file is too large.'
+            : tooMany ? `Send at most ${MAX_FILES_PER_REQUEST} files, in the field "files" (one file in "file" for a single upload).`
+            : err.message,
+          code: err.code,
+        });
+        return;
+      }
+      const status = (err as { statusCode?: number }).statusCode ?? 400;
+      res.status(status).json({ error: (err as Error).message, code: (err as { code?: string }).code });
+    });
+  };
+}
+
+/** One file in the `file` field. */
+const acceptFile = withUploadErrors(upload.single('file'));
+/** Up to MAX_FILES_PER_REQUEST files in the `files` field. */
+const acceptFiles = withUploadErrors(upload.array('files', MAX_FILES_PER_REQUEST));
+
+router.post('/', requireAuth, acceptFile, async (req: Request, res: Response) => {
   try {
     const file = req.file;
     if (!file) { res.status(400).json({ error: 'No file uploaded. Use multipart/form-data with field name "file".' }); return; }
@@ -88,29 +119,6 @@ router.post('/', requireAuth, upload.single('file'), async (req: Request, res: R
     sendUploadError(res, err);
   }
 });
-
-/**
- * Accepts up to MAX_FILES_PER_REQUEST files in the `files` field and turns
- * multer's limit errors into clear 4xx answers instead of a generic failure.
- */
-function acceptFiles(req: Request, res: Response, next: NextFunction): void {
-  upload.array('files', MAX_FILES_PER_REQUEST)(req, res, (err?: unknown) => {
-    if (!err) { next(); return; }
-    if (err instanceof multer.MulterError) {
-      const tooLarge = err.code === 'LIMIT_FILE_SIZE';
-      const tooMany = err.code === 'LIMIT_UNEXPECTED_FILE' || err.code === 'LIMIT_FILE_COUNT';
-      res.status(tooLarge ? 413 : 400).json({
-        error: tooLarge ? 'One of the files is too large.'
-          : tooMany ? `Send at most ${MAX_FILES_PER_REQUEST} files, in the field "files".`
-          : err.message,
-        code: err.code,
-      });
-      return;
-    }
-    const status = (err as { statusCode?: number }).statusCode ?? 400;
-    res.status(status).json({ error: (err as Error).message, code: (err as { code?: string }).code });
-  });
-}
 
 /**
  * POST /api/upload/multiple — several photos in one request (product galleries).

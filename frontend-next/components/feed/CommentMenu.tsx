@@ -10,16 +10,15 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { Ban, Copy, Flag, MoreHorizontal, Pencil, Reply, ShieldOff, Trash2, VolumeX } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import ReactionPicker from '@/components/feed/ReactionPicker';
 import ReportDialog from '@/components/feed/ReportDialog';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
-import { reactToComment, setBlocked, setMuted, setRestricted, type Reaction } from '@/lib/socialApi';
+import { setBlocked, setMuted, setRestricted, type Reaction } from '@/lib/socialApi';
 
 export interface MenuComment { id: string; author_id?: string; author_name?: string; content?: string; my_reaction?: Reaction | null; reaction_count?: number }
 
 const item = 'flex min-h-10 w-full items-center gap-3 px-4 text-left text-sm hover:bg-secondary/70';
 
-export default function CommentMenu({ comment, postId, viewerId, isPostAuthor, isAdmin, open, onOpenChange, onReply, onEdit, onDelete, onReacted, onAuthorHidden }: {
+export default function CommentMenu({ comment, viewerId, isPostAuthor, isAdmin, open, onOpenChange, onReply, onEdit, onDelete, onAuthorHidden }: {
   comment: MenuComment;
   postId: string;
   viewerId?: string;
@@ -30,7 +29,6 @@ export default function CommentMenu({ comment, postId, viewerId, isPostAuthor, i
   onReply: () => void;
   onEdit: () => void;
   onDelete: () => void;
-  onReacted: (r: { my_reaction: Reaction | null; reaction_count: number }) => void;
   /** Muted or blocked the commenter: hide their comments here. */
   onAuthorHidden: (authorId: string) => void;
 }) {
@@ -42,10 +40,6 @@ export default function CommentMenu({ comment, postId, viewerId, isPostAuthor, i
   const run = (fn: () => Promise<void>) => async () => {
     try { await fn(); } catch (err) { toast.error(apiErrorMessage(err, t('postMenu.failed'))); }
   };
-  const pick = (r: Reaction) => run(async () => {
-    onReacted(await reactToComment(postId, comment.id, comment.my_reaction === r ? null : r));
-    close();
-  })();
 
   return (
     <>
@@ -56,9 +50,6 @@ export default function CommentMenu({ comment, postId, viewerId, isPostAuthor, i
           </button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-64 overflow-hidden rounded-2xl p-0">
-          {viewerId && (
-            <div className="border-b border-border/60 px-1 py-1.5"><ReactionPicker current={comment.my_reaction ?? null} onPick={pick} size="sm" /></div>
-          )}
           <div role="menu" aria-label={t('commentMenu.actions')} className="py-1">
             <button role="menuitem" type="button" className={item} onClick={() => { close(); onReply(); }}><Reply className="h-4 w-4" aria-hidden="true" />{t('common.reply')}</button>
             <button role="menuitem" type="button" className={item} onClick={run(async () => { await navigator.clipboard?.writeText(comment.content ?? ''); toast.success(t('common.copied')); close(); })}>

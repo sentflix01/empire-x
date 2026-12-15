@@ -12,8 +12,6 @@ The OTP accessibility snapshot committed in 33f20bb was empty: the
 Playwright results it was copied from had been overwritten by a later
 run. Regenerated it from a fresh registration in Chromium and pointed
 F-035 at the committed file. Marked Waves 1-3 complete in the README.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mAmV4WkSi2Xn2z3CY
 
 ## 3. What was done?
 

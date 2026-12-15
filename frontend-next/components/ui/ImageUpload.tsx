@@ -10,10 +10,14 @@ import SafeImage from '@/components/ui/SafeImage';
  *   <ImageUpload multiple value={urls} onChange={setUrls} max={5} />
  *
  * The component shows a live preview and uploads to the backend on file select.
+ * Photos are resized in the browser first (lib/optimizeImage.ts): the longest
+ * side is capped at `maxDimension` and they are re-encoded as WebP, so a 10 MB
+ * phone photo uploads as a few hundred KB.
  */
 import React, { useState, useRef } from 'react';
 import { Upload, X, Loader2 } from 'lucide-react';
 import { uploadFile, uploadFiles } from '@/lib/uploadFile';
+import { optimizeImage } from '@/lib/optimizeImage';
 import { cn } from '@/lib/utils';
 
 interface ImageUploadProps {
@@ -25,6 +29,22 @@ interface ImageUploadProps {
   className?: string
   placeholder?: string
   aspectRatio?: string
+  /** Longest side, in pixels, the photo is resized to before upload. */
+  maxDimension?: number
+  /** Told when an upload starts and ends, so a form can wait before saving. */
+  onUploadingChange?: (uploading: boolean) => void
+}
+
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+/** A short reason the person can act on, from the upload API's answer. */
+export function uploadErrorMessage(err: unknown): string {
+  const status = err && typeof err === 'object' ? (err as { status?: unknown }).status : undefined;
+  if (status === 413) return 'This photo is too large. Choose one under 10 MB.';
+  if (status === 415) return 'This file is not a supported image. Use JPG, PNG or WebP.';
+  if (status === 401) return 'Your session has ended. Sign in again, then retry.';
+  if (err && typeof err === 'object' && (err as { isTimeout?: unknown }).isTimeout) return 'The upload took too long. Check your connection and try again.';
+  return 'Upload failed. Try again.';
 }
 
 export default function ImageUpload({
@@ -36,6 +56,8 @@ export default function ImageUpload({
   className,
   placeholder,
   aspectRatio,
+  maxDimension = 1920,
+  onUploadingChange,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -47,34 +69,35 @@ export default function ImageUpload({
     : [];
   const singleValue = !multiple ? (Array.isArray(value) ? value[0] : value) : undefined;
 
+  const setBusy = (busy: boolean) => {
+    setUploading(busy);
+    onUploadingChange?.(busy);
+  };
+
   const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []) as File[];
-    if (!files.length) return;
+    const picked = Array.from(e.target.files || []) as File[];
+    if (!picked.length) return;
     setError('');
-
-    // Validate sizes (10 MB each)
-    const oversized = files.find(f => f.size > 10 * 1024 * 1024);
-    if (oversized) {
-      setError('Max file size is 10 MB');
-      return;
-    }
-
-    setUploading(true);
+    setBusy(true);
     try {
+      const batch = multiple ? picked.slice(0, Math.max(0, max - urls.length)) : picked.slice(0, 1);
+      // Resize first: the size limit applies to what is actually sent.
+      const files = await Promise.all(batch.map(f => optimizeImage(f, { maxDimension })));
+      if (files.some(f => f.size > MAX_UPLOAD_BYTES)) {
+        setError('This photo is too large. Choose one under 10 MB.');
+        return;
+      }
       if (multiple) {
-        const remaining = max - urls.length;
-        const batch = files.slice(0, remaining);
-        const newUrls = await uploadFiles(batch);
+        const newUrls = await uploadFiles(files);
         onChange([...urls, ...newUrls]);
       } else {
-        const url = await uploadFile(files[0]);
-        onChange(url);
+        onChange(await uploadFile(files[0]));
       }
     } catch (err) {
-      setError('Upload failed. Try again.');
+      setError(uploadErrorMessage(err));
       console.error('Upload error:', err);
     } finally {
-      setUploading(false);
+      setBusy(false);
       // Reset input so same file can be re-selected
       if (inputRef.current) inputRef.current.value = '';
     }

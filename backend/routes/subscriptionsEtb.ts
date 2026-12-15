@@ -22,7 +22,7 @@ import { requireIsolatedPaymentEnvironment } from '../middleware/demoEnvironment
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import { isPaidTier, planForTier } from '../lib/subscriptionBilling';
 import { isChapaConfigured, isChapaSandbox, isValidWebhookSignature, sandboxConfirm } from '../lib/chapaClient';
-import { CheckoutError, confirmPayment, paymentHistory, previewCheckout, startCheckout } from '../lib/subscriptionPayments';
+import { CheckoutError, confirmPayment, deletedBusinessReceipts, paymentHistory, previewCheckout, startCheckout } from '../lib/subscriptionPayments';
 
 const router = Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -117,8 +117,11 @@ router.get('/chapa/callback', async (req: Request, res: Response) => {
 
 async function ownedPayment(ownerId: string, column: 'provider_ref' | 'id', value: string) {
   const { rows } = await pool.query(
-    `SELECT sp.*, b.business_name FROM subscription_payments sp JOIN businesses b ON b.id = sp.business_id
-      WHERE sp.${column} = $1 AND b.owner_id = $2`,
+    // A receipt whose business was deleted (migrate95) belongs to whoever paid it.
+    `SELECT sp.*, COALESCE(b.business_name, sp.business_name) AS business_name
+       FROM subscription_payments sp LEFT JOIN businesses b ON b.id = sp.business_id
+      WHERE sp.${column} = $1
+        AND (b.owner_id = $2 OR (sp.business_id IS NULL AND sp.user_id = $2))`,
     [value, ownerId],
   );
   return rows[0] ?? null;
@@ -133,6 +136,14 @@ router.get('/payments', ...ownerOnly, async (req: Request, res: Response) => {
   } catch (err) { sendError(res, err, 'Could not load billing history'); }
 });
 
+// Receipts of businesses the owner has deleted; they are kept, and listed here by payer.
+router.get('/payments/deleted-businesses', ...ownerOnly, async (req: Request, res: Response) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ payments: await deletedBusinessReceipts(req.user!.id) });
+  } catch (err) { sendError(res, err, 'Could not load receipts'); }
+});
+
 // The return page polls this. It re-verifies with Chapa, so a delayed webhook never blocks activation.
 router.get('/payments/:ref/status', ...ownerOnly, async (req: Request, res: Response) => {
   try {
@@ -140,13 +151,17 @@ router.get('/payments/:ref/status', ...ownerOnly, async (req: Request, res: Resp
     if (!payment) { res.status(404).json({ error: 'payment_not_found' }); return; }
     const outcome = payment.status === 'paid' ? 'already_paid' : (await confirmPayment(req.params.ref)).outcome;
     const fresh = await ownedPayment(req.user!.id, 'provider_ref', req.params.ref);
+    // Whether the saved draft went live: paying never skips sample photos or "Before you publish" (ninth review).
+    const draftStatus = fresh.draft_id
+      ? (await pool.query<{ status: string }>('SELECT status FROM showrooms WHERE id = $1 AND owner_id = $2', [fresh.draft_id, req.user!.id])).rows[0]?.status ?? null
+      : null;
     res.set('Cache-Control', 'private, no-store');
     res.json({
       outcome, status: fresh.status, amount: fresh.amount, currency: fresh.currency, tier: fresh.tier,
       months: fresh.months, kind: fresh.kind, receipt_number: fresh.receipt_number, period_end: fresh.period_end,
       // Lets the owner go back to Chapa's page for an unfinished payment (Chapa links expire, so only for a day).
       checkout_url: fresh.status === 'pending' && Date.now() - new Date(fresh.created_at).getTime() < 86_400_000 ? fresh.checkout_url : null,
-      business_id: fresh.business_id, payment_id: fresh.id, draft_id: fresh.draft_id,
+      business_id: fresh.business_id, payment_id: fresh.id, draft_id: fresh.draft_id, draft_status: draftStatus,
     });
   } catch (err) { sendError(res, err, 'Could not check this payment'); }
 });

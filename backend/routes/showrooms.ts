@@ -1,7 +1,9 @@
+import { publishCheck } from '../lib/publishAcknowledgements';
+import { findSamplePhotos, findSampleSiteImages } from '../lib/samplePhotos';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
-import { cacheMiddleware } from '../middleware/cache';
+import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import pool from '../db/pool';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { listRecords, getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
@@ -19,7 +21,22 @@ const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['id']);
-router.get('/', optionalAuth, cacheMiddleware('showrooms:list', 30, { varyByAuth: true }), async (req: Request, res: Response) => {
+const showroomListCache = cacheMiddleware('showrooms:list', 30, { varyByAuth: true });
+
+/** An owner's own sites are never cached, so a publish or delete shows at once on their profile. */
+function cacheUnlessOwnList(req: Request, res: Response, next: () => void): void {
+  if (req.user && req.query.owner_id === req.user.id) {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+    return;
+  }
+  void showroomListCache(req, res, next);
+}
+
+/** Drop cached public site lists after a change (fire and forget). */
+const siteListChanged = () => { invalidateCache('showrooms:list').catch(() => undefined); };
+
+router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Response) => {
   try {
     const { owner_id, category, sort = '-created_at', limit = '50' } = req.query as Record<string, string>;
     const requestedStatus = typeof req.query.status === 'string' ? req.query.status : undefined;
@@ -53,7 +70,11 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
       AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
         WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
           AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')` : '';
-    const { rows } = await pool.query(`SELECT * FROM showrooms WHERE slug=$1 AND status='published' ${realFilter} AND (expires_at IS NULL OR expires_at > NOW())`, [req.params.slug]);
+    // business_type (public, as in link previews) lets the page pick
+    // type-specific wording, e.g. the confidentiality note for legal and
+    // financial sites (Professional Services audit F-003).
+    const { rows } = await pool.query(`SELECT showrooms.*, (SELECT b.business_type FROM businesses b WHERE b.id = showrooms.business_id) AS business_type
+      FROM showrooms WHERE slug=$1 AND status='published' ${realFilter} AND (expires_at IS NULL OR expires_at > NOW())`, [req.params.slug]);
     if (!rows.length) { res.status(404).json({ error: 'Showroom not found' }); return; }
     const access = rows[0].business_id ? await getBusinessSubscriptionAccess(String(rows[0].business_id)) : null;
     const isOwner = rows[0].owner_id === req.user?.id;
@@ -237,6 +258,7 @@ router.patch('/:id/spotlight', requireAuth, async (req: Request, res: Response) 
       spotlight_carousel_count: count,
     };
     const updated = await updateRecord('showrooms', req.params.id, updates);
+    siteListChanged();
     res.json(updated);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'spotlight update failed');
@@ -291,6 +313,12 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     }
     const subscriptionRequired = requestedStatus === 'published' && !req.user!.is_demo && !!businessId
       && !await canPublishBusinessSite(businessId, req.user!.id, requestedSections);
+    // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.
+    const ackCheck = requestedStatus === 'published' && !req.user!.is_demo && !!businessId && !subscriptionRequired
+      ? await publishCheck(pool, businessId, requestedSections, req.user!.id) : null;
+    const acknowledgementRequired = !!ackCheck && ackCheck.missing.length > 0;
+    // Template photos are examples only (owner decision 10 Dec 2026): never published as the business's own.
+    const samplePhotosLeft = requestedStatus === 'published' ? [...findSamplePhotos(requestedSections), ...findSampleSiteImages(input)] : [];
     // Readable and stable: the title (or "site" for non-Latin titles), with a
     // short random suffix only when that address is taken.
     const base = slugBase(title);
@@ -300,7 +328,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     const fields: Record<string, unknown> = { ...input };
     delete fields.slug;
     fields.business_id = businessId ?? null;
-    const saveAsDraft = businessProfileRequired || businessSelectionRequired || subscriptionRequired;
+    const saveAsDraft = businessProfileRequired || businessSelectionRequired || subscriptionRequired || acknowledgementRequired || samplePhotosLeft.length > 0;
     fields.status = saveAsDraft ? 'draft' : requestedStatus;
     if (req.user!.is_demo && fields.status === 'published') {
       fields.expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
@@ -320,7 +348,18 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       res.status(402).json({ error: 'subscription_required', businessId, draftId: showroom.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
       return;
     }
+    if (samplePhotosLeft.length) {
+      res.status(409).json({ error: 'sample_photos', draftId: showroom.id, photos: samplePhotosLeft,
+        message: 'Your draft is saved. Replace the sample photos with your own, or remove them, then publish.' });
+      return;
+    }
+    if (acknowledgementRequired) {
+      res.status(409).json({ error: 'acknowledgement_required', businessId, draftId: showroom.id, topics: ackCheck!.topics, missing: ackCheck!.missing,
+        message: 'Your draft is saved. Read and confirm the topics your website touches, then publish.' });
+      return;
+    }
     if (showroom.status === 'published') void announceShowroomPublished(showroom as unknown as PublishedShowroom);
+    siteListChanged();
     res.status(201).json(showroom);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Create showroom error');
@@ -330,7 +369,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 
 router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown }>('SELECT owner_id, status, expires_at, business_id, sections FROM showrooms WHERE id=$1', [req.params.id]);
+    const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown; cover_image: string | null; logo_url: string | null }>('SELECT owner_id, status, expires_at, business_id, sections, cover_image, logo_url FROM showrooms WHERE id=$1', [req.params.id]);
     const existing = currentRows[0];
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
@@ -368,6 +407,21 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     // site could be edited to add sections above its plan.
     const publishesSections = updates.status === 'published'
       || (updates.status === undefined && existing.status === 'published' && updates.sections !== undefined);
+    // Template photos are examples only (owner decision 10 Dec 2026), for every account.
+    const samplePhotosLeft = publishesSections ? [...findSamplePhotos(updates.sections ?? existing.sections), ...findSampleSiteImages({
+      cover_image: updates.cover_image !== undefined ? updates.cover_image : existing.cover_image,
+      logo_url: updates.logo_url !== undefined ? updates.logo_url : existing.logo_url,
+    })] : [];
+    if (samplePhotosLeft.length) {
+      if (existing.status === 'draft') {
+        updates.status = 'draft';
+        updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+        await updateRecord('showrooms', req.params.id, updates);
+      }
+      res.status(409).json({ error: 'sample_photos', draftId: req.params.id, photos: samplePhotosLeft,
+        message: 'Replace the sample photos with your own, or remove them, then publish.' });
+      return;
+    }
     if (publishesSections && !req.user!.is_demo) {
       if (!businessId) { res.status(409).json({ error: 'business_profile_required', draftId: req.params.id, message: 'Create a Business profile before publishing this website.' }); return; }
       const requestedSections = updates.sections ?? existing.sections;
@@ -380,6 +434,19 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
           await updateRecord('showrooms', req.params.id, updates);
         }
         res.status(402).json({ error: 'subscription_required', businessId, draftId: req.params.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
+        return;
+      }
+      // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.
+      // Only the owner confirms: an admin moderating someone else's site is not asked to (and cannot confirm for them).
+      const ackCheck = existing.owner_id === req.user!.id ? await publishCheck(pool, businessId, requestedSections, req.user!.id) : null;
+      if (ackCheck && ackCheck.missing.length) {
+        if (existing.status === 'draft') {
+          updates.status = 'draft';
+          updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+          await updateRecord('showrooms', req.params.id, updates);
+        }
+        res.status(409).json({ error: 'acknowledgement_required', businessId, draftId: req.params.id, topics: ackCheck.topics, missing: ackCheck.missing,
+          message: 'Read and confirm the topics your website touches, then publish.' });
         return;
       }
       updates.expires_at = null;
@@ -395,6 +462,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (updated && existing.status !== 'published' && (updated as Record<string, unknown>).status === 'published') {
       void announceShowroomPublished(updated as unknown as PublishedShowroom);
     }
+    siteListChanged();
     res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to update showroom' }); }
 });
@@ -405,6 +473,7 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
     await deleteRecord('showrooms', req.params.id);
+    siteListChanged();
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete showroom' }); }
 });

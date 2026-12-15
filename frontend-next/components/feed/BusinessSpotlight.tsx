@@ -53,6 +53,11 @@ export interface BusinessSpotlightProps {
   showEmptyChosen?: boolean;
   /** With showEmptyChosen: "Fill it in" on a dashed card opens that section in Studio. */
   onFillSection?: (type: string) => void;
+  /**
+   * Template samples in Studio's template step: there is no business yet, so
+   * never ask the server for products (it would answer for another seller).
+   */
+  noProducts?: boolean;
 }
 
 function useInView<T extends Element>(eager: boolean) {
@@ -78,15 +83,15 @@ const frame = 'border-t border-border/40 overflow-hidden';
 export default function BusinessSpotlight({
   sections, spotlightMode, spotlightSectionIds, themeColor, ownerId, businessId,
   profile = {}, onBuy, isOwner = false, visitHref, eager = false, onShownChange,
-  showEmptyChosen = false, onFillSection,
+  showEmptyChosen = false, onFillSection, noProducts = false,
 }: BusinessSpotlightProps) {
   const { t } = useTranslation();
   const [rootRef, inView] = useInView<HTMLElement>(eager);
   const hasCatalogue = useMemo(() => sections.some((s) => isCatalogueSection(s?.type)), [sections]);
   // Without a catalogue section, products are still the fallback when no section has anything to show.
   const needsProducts = useMemo(
-    () => spotlightMode !== 'off' && (hasCatalogue || resolveSpotlight(sections, spotlightMode, spotlightSectionIds, 0).slides.length === 0),
-    [sections, spotlightMode, spotlightSectionIds, hasCatalogue],
+    () => !noProducts && spotlightMode !== 'off' && (hasCatalogue || resolveSpotlight(sections, spotlightMode, spotlightSectionIds, 0).slides.length === 0),
+    [sections, spotlightMode, spotlightSectionIds, hasCatalogue, noProducts],
   );
   const [products, setProducts] = useState<Array<Record<string, any>>>([]);
   // 'idle' until products are first needed, then loaded once. Decided per

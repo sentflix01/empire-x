@@ -2,7 +2,11 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0 (Foundation)
-> **Last Updated:** August 2026
+> **Last Updated:** 2026-12-05
+>
+> **Model update (2026-10-16):** the wallet, escrow and commission are retired; buyers pay
+> sellers directly and plans are billed through Chapa (ETB) or Stripe (USD). There is no
+> M-Pesa integration. Kafka/EventBridge and multi-region Postgres are aspirations, not built.
 
 ---
 
@@ -54,7 +58,7 @@ Every business has a unique **digital fingerprint** — their story, catalog, lo
 
 ## 3. The Three-Layer Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  LAYER 3: INTELLIGENCE (AI + Data + Network Effects)       │
 │  • AI Pricing Engine (Patent 1)                            │
@@ -71,7 +75,7 @@ Every business has a unique **digital fingerprint** — their story, catalog, lo
 │  • Showroom Builder (sections, templates, theming, PWA)    │
 │  • Commerce Engine (orders, payments, inventory, fulfillment)│
 │  • Messaging (real-time, async, broadcast, groups)         │
-│  • Wallet (multi-currency, top-up, withdrawal, escrow)     │
+│  • Direct orders: buyer pays seller (no wallet or escrow)   │
 │  • Marketplace (templates, services, featured placement)   │
 │  • External Data Gateway (tenant-registered sources)       │
 └─────────────────────────────────────────────────────────────┘
@@ -79,7 +83,7 @@ Every business has a unique **digital fingerprint** — their story, catalog, lo
 ┌─────────────────────────────────────────────────────────────┐
 │  LAYER 1: INFRASTRUCTURE (Reliability + Scale + Security)  │
 │  • Multi-region PostgreSQL + Redis + Object Storage        │
-│  • Event-driven architecture (Kafka/EventBridge)           │
+│  • Event-driven architecture (Kafka/EventBridge; planned)  │
 │  • Zero-trust networking + CSP + SSRF protection           │
 │  • Observability (metrics, logs, traces, alerts)           │
 │  • Audit logging (financial + security + compliance)       │
@@ -98,7 +102,7 @@ Every business has a unique **digital fingerprint** — their story, catalog, lo
 | **AI Dynamic Pricing** | Template prices auto-adjusted by demand + quality + competitive density signals | Patent 1 | ✅ Designed |
 | **Social-Commerce Discovery** | Unified ranking combining social graph + geography + category + real-time trending | Patent 3 | ✅ Designed |
 | **Unified Business Identity** | One showroom = website + social profile + store + inbox + analytics | — | ✅ Built |
-| **Local-First Payments** | Stripe (global) + Chapa/Telebirr/M-Pesa (local) + COD + wallet escrow | — | ✅ Built |
+| **Local-First Payments** | Direct to seller (bank transfer, Telebirr, COD); Chapa/Stripe for plan billing | — | ✅ Built (no M-Pesa, no escrow) |
 | **Network-Embedded Commerce** | Every showroom is a node in a social graph — discovery is organic, not paid | — | ✅ Built |
 
 ---
@@ -107,7 +111,7 @@ Every business has a unique **digital fingerprint** — their story, catalog, lo
 
 ### For the Business Owner (The "Maker")
 
-```
+```text
 Discover Nodbusiness
        │
        ▼
@@ -123,7 +127,7 @@ Discover Nodbusiness
 ┌──────────────────────────────────────────┐
 │  Organic Growth Loop                     │
 │  • Customers follow from social feed     │
-│  • Orders → Wallet → Withdrawal          │
+│  • Orders → paid directly to seller      │
 │  • Reviews → Verification badge          │
 │  • Referrals → Template credits          │
 └──────────────────────────────────────────┘
@@ -141,7 +145,7 @@ Discover Nodbusiness
 
 ### For the Customer (The "Discoverer")
 
-```
+```text
 Open App / Visit Showroom URL
        │
        ▼
@@ -157,7 +161,7 @@ Open App / Visit Showroom URL
 ┌──────────────────────────────────────────┐
 │  Seamless Transaction                    │
 │  • Browse → Cart → Checkout              │
-│  • Chapa / Stripe / COD / Wallet         │
+│  • Direct pay / COD; Chapa/Stripe plans  │
 │  • Order tracking + chat with seller     │
 │  • Review → feeds discovery algorithm    │
 └──────────────────────────────────────────┘
@@ -167,7 +171,7 @@ Open App / Visit Showroom URL
 
 ## 6. Strategic Positioning Map
 
-```
+```text
                     HIGH SOCIAL
                            ▲
                            │
@@ -200,7 +204,7 @@ Open App / Visit Showroom URL
 |---|-----------|---------------------------|
 | 1 | **Business Owns Their Data** | Export anytime. No lock-in. GDPR/CCPA by default. |
 | 2 | **Social Is Native, Not Bolted On** | Follow, share, review, message — built into every surface. |
-| 3 | **Payments Are Local First** | Chapa/Telebirr/M-Pesa/COD before Stripe. No forced USD. |
+| 3 | **Payments Are Local First** | Direct local payment (bank, Telebirr, COD) before cards. No forced USD. |
 | 4 | **Quality Wins Over Quantity** | AI pricing + quality-adjusted revenue share reward excellence. |
 | 5 | **External Data Is a First-Class Citizen** | Sections bind to live APIs — not static CSV imports. |
 | 6 | **Mobile-First, PWA-Always** | Works offline. Installs from browser. No app store gatekeeper. |
@@ -213,7 +217,7 @@ Open App / Visit Showroom URL
 
 ## 8. The Flywheel (How We Compound)
 
-```
+```text
 ┌─────────────────────┐
 │  MORE BUSINESSES    │
 │  publish showrooms  │
@@ -283,7 +287,7 @@ Open App / Visit Showroom URL
 | Build a generic CMS | Saturated, low margin | Showroom = business-specific, opinionated |
 | Compete on "AI generates your whole site" | Wix/Shopify own this patent thicket | Patent 4: external data binding, not AI layout |
 | Become a logistics company | Asset-heavy, low margin | Integrate with local logistics APIs (Patent 4) |
-| Issue credit cards | Regulatory burden, not core | Partner with fintechs; wallet is our layer |
+| Issue credit cards | Regulatory burden, not core | Partner with fintechs; the platform holds no funds |
 | Host user content on our domains only | Limits SEO, brand | Custom domains + PWA + subdomain option |
 
 ---

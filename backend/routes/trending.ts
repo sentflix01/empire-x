@@ -27,7 +27,7 @@ async function loadTrending(isReal: boolean, guest: boolean): Promise<Record<str
     pool.query(
       `SELECT p.id,p.author_id,p.author_name,p.author_avatar,p.content,p.image_url,p.post_type,p.like_count,p.comment_count,p.created_at,up.display_name,up.avatar_url
        FROM posts p ${personProfileJoin('p.author_id', 'up')} ${realPostJoin}
-       WHERE p.created_at > NOW()-INTERVAL '48 hours' ${postWhere} ORDER BY p.like_count DESC, p.comment_count DESC LIMIT 10`,
+       WHERE p.created_at > NOW()-INTERVAL '48 hours' AND p.removed_at IS NULL ${postWhere} ORDER BY p.like_count DESC, p.comment_count DESC LIMIT 10`,
     ),
     pool.query(
       `SELECT DISTINCT id,seller_id,title,price,currency,images,category,view_count,average_rating::float8 AS average_rating

@@ -1,0 +1,36 @@
+{
+  "id": "F-001",
+  "title": "29 of 30 Business & Commerce types start from the same Studio sample with only the name swapped",
+  "phase": "P3-ux",
+  "severity": "High",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "ISO/IEC 25010:2023 functional suitability (functional appropriateness)",
+    "Nielsen heuristic 2: match between system and the real world"
+  ],
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts:135-146",
+    "frontend-next/lib/businessLayouts.ts:4-7"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "node ../note/2026-11-27-business-commerce-audit/scripts/template-sameness.cjs",
+    "Open Studio on Business & Commerce › Pharmacy & Drugstore › Starter sample"
+  ],
+  "expected": "Each type starts from sections and sample content that match how real stores of that type sell (size guide for fashion, listings and viewings for real estate, delivery zones for groceries, prescription notes for pharmacies).",
+  "actual": "After removing the type name, the 30 Starter samples have 2 distinct contents (29 identical + Import/Export), same for Premium. A pharmacy, a gas station and a real estate agency all start with products '<type> Standard — From 2,100 ETB', '<type> Premium — From 4,700 ETB' and 'Bulk Order'.",
+  "evidence": [
+    "evidence/template-sameness.json",
+    "evidence/run/template-pharmacy-drugstore-1440.png",
+    "evidence/run/template-real-estate-agency-1440.png",
+    "evidence/run/template-gas-station-1440.png"
+  ],
+  "impact": "Owners with no web skills must invent the structure themselves; most real-store patterns are not suggested, so sites look generic next to Shopify industry themes and real reference sites.",
+  "fix": "Add per-subcategory starter content (sections in real-store order and type-fitting sample items) with special packs for types whose selling differs (real estate, pharmacy, gas station, wholesale, printing). Keep wording free of factual claims.",
+  "effort": "M",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "regression_test": "frontend-next/test/business/commerceStarterContent.test.ts"
+}

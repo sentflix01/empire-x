@@ -21,6 +21,8 @@ import { getPrimaryFrontendUrl } from './frontendUrl';
 import { addMonths, planForTier, quote, QUOTE_ERROR_MESSAGES, type CurrentSubscription, type PaidTier, type Quote } from './subscriptionBilling';
 import { apiBaseUrl, initializeCheckout, verifyTransaction } from './chapaClient';
 import { canPublishBusinessSite } from './businessSubscriptionPolicy';
+import { publishCheck } from './publishAcknowledgements';
+import { findSamplePhotos, findSampleSiteImages } from './samplePhotos';
 import { announceShowroomPublished, type PublishedShowroom } from './showroomAnnouncement';
 import { invalidateSubCache } from '../middleware/tierLimit';
 import { personProfileJoin } from './personProfile';
@@ -75,9 +77,9 @@ export async function startCheckout(input: StartCheckoutInput): Promise<{ checko
 
   const txRef = `nbsub-${crypto.randomUUID()}`;
   await pool.query(
-    `INSERT INTO subscription_payments (business_id, user_id, provider, provider_ref, kind, tier, months, amount, currency, draft_id)
-     VALUES ($1, $2, 'chapa', $3, $4, $5, $6, $7, 'ETB', $8)`,
-    [input.businessId, input.userId, txRef, q.kind, q.tier, q.months, q.amount, input.draftId ?? null],
+    `INSERT INTO subscription_payments (business_id, user_id, provider, provider_ref, kind, tier, months, amount, currency, draft_id, business_name)
+     VALUES ($1, $2, 'chapa', $3, $4, $5, $6, $7, 'ETB', $8, $9)`,
+    [input.businessId, input.userId, txRef, q.kind, q.tier, q.months, q.amount, input.draftId ?? null, owner?.business_name ?? null],
   );
 
   const frontend = getPrimaryFrontendUrl();
@@ -112,7 +114,8 @@ export type ConfirmOutcome = 'paid' | 'already_paid' | 'pending' | 'failed' | 'n
 
 interface PaymentRow {
   id: string;
-  business_id: string;
+  /** NULL once the business was deleted (migrate95); the receipt is kept. */
+  business_id: string | null;
   user_id: string | null;
   kind: string;
   tier: PaidTier;
@@ -124,12 +127,12 @@ interface PaymentRow {
 
 /** Re-verifies with Chapa and applies the payment once. Safe to call any number of times. */
 export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmOutcome; businessId?: string }> {
-  const { rows: [known] } = await pool.query<{ status: string; business_id: string }>(
+  const { rows: [known] } = await pool.query<{ status: string; business_id: string | null }>(
     'SELECT status, business_id FROM subscription_payments WHERE provider_ref = $1',
     [txRef],
   );
   if (!known) return { outcome: 'not_found' };
-  if (known.status === 'paid') return { outcome: 'already_paid', businessId: known.business_id };
+  if (known.status === 'paid') return { outcome: 'already_paid', businessId: known.business_id ?? undefined };
 
   const verification = await verifyTransaction(txRef);
   if (!verification.paid) {
@@ -139,9 +142,9 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
           WHERE provider_ref = $1 AND status = 'pending'`,
         [txRef, `chapa:${verification.status}`],
       );
-      return { outcome: 'failed', businessId: known.business_id };
+      return { outcome: 'failed', businessId: known.business_id ?? undefined };
     }
-    return { outcome: 'pending', businessId: known.business_id };
+    return { outcome: 'pending', businessId: known.business_id ?? undefined };
   }
 
   const client = await pool.connect();
@@ -155,7 +158,24 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
       [txRef],
     ));
     if (!payment) { await client.query('ROLLBACK'); return { outcome: 'not_found' }; }
-    if (payment.status === 'paid') { await client.query('COMMIT'); return { outcome: 'already_paid', businessId: payment.business_id }; }
+    if (payment.status === 'paid') { await client.query('COMMIT'); return { outcome: 'already_paid', businessId: payment.business_id ?? undefined }; }
+
+    if (!payment.business_id) {
+      // The owner deleted the business while this checkout was open, and the
+      // money arrived afterwards. Keep a receipt and flag it for a refund;
+      // there is no business to start a plan on.
+      await client.query(
+        `UPDATE subscription_payments
+            SET status = 'paid', paid_at = NOW(), failure_reason = 'business_deleted: refund due',
+                receipt_number = COALESCE(receipt_number, 'NB-' || to_char(NOW(), 'YYYY') || '-' || lpad(nextval('subscription_receipt_seq')::text, 6, '0')),
+                updated_at = NOW()
+          WHERE id = $1`,
+        [payment.id],
+      );
+      await client.query('COMMIT');
+      logger.error({ txRef }, 'Subscription paid after its business was deleted: refund due');
+      return { outcome: 'failed' };
+    }
 
     const expected = Number(payment.amount);
     if (verification.currency !== 'ETB' || verification.amount === null || verification.amount + 0.005 < expected) {
@@ -165,7 +185,7 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
       );
       await client.query('COMMIT');
       logger.error({ txRef, got: verification.amount, currency: verification.currency, expected }, 'Chapa payment amount did not match the quote');
-      return { outcome: 'failed', businessId: payment.business_id };
+      return { outcome: 'failed', businessId: payment.business_id ?? undefined };
     }
 
     const { rows: [sub] } = await client.query<CurrentSubscription>(
@@ -222,7 +242,7 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
       );
     }
     if (payment.draft_id && payment.user_id) {
-      draftToPublish = { id: payment.draft_id, ownerId: payment.user_id, businessId: payment.business_id };
+      draftToPublish = { id: payment.draft_id, ownerId: payment.user_id, businessId: payment.business_id ?? undefined };
     }
     await client.query('COMMIT');
   } catch (err) {
@@ -237,11 +257,16 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
   // Publish the draft the owner was publishing when the plan was required.
   if (draftToPublish) {
     try {
-      const { rows: [draft] } = await pool.query<{ sections: unknown }>(
-        `SELECT sections FROM showrooms WHERE id = $1 AND owner_id = $2 AND business_id = $3 AND status = 'draft'`,
+      const { rows: [draft] } = await pool.query<{ sections: unknown; cover_image: string | null; logo_url: string | null }>(
+        `SELECT sections, cover_image, logo_url FROM showrooms WHERE id = $1 AND owner_id = $2 AND business_id = $3 AND status = 'draft'`,
         [draftToPublish.id, draftToPublish.ownerId, draftToPublish.businessId],
       );
-      if (draft && await canPublishBusinessSite(draftToPublish.businessId, draftToPublish.ownerId, draft.sections)) {
+      // The plan was the only thing checked before payment (ninth review, 11 Dec 2026): sample photos and the
+      // "Before you publish" topics must pass too, or the draft stays a draft for the owner to finish and publish.
+      const ready = !!draft && await canPublishBusinessSite(draftToPublish.businessId, draftToPublish.ownerId, draft.sections)
+        && !findSamplePhotos(draft.sections).length && !findSampleSiteImages(draft).length
+        && !(await publishCheck(pool, draftToPublish.businessId, draft.sections, draftToPublish.ownerId)).missing.length;
+      if (ready) {
         const { rows: [site] } = await pool.query<PublishedShowroom>(
           `UPDATE showrooms SET status = 'published', expires_at = NULL, updated_at = NOW()
             WHERE id = $1 AND status = 'draft' RETURNING id, owner_id, slug, title, description, cover_image`,
@@ -286,6 +311,24 @@ export async function paymentHistory(businessId: string, limit = 50): Promise<Pa
       ORDER BY created_at DESC
       LIMIT $2`,
     [businessId, Math.min(Math.max(limit, 1), 100)],
+  );
+  return rows;
+}
+
+/**
+ * Paid receipts of businesses the user has deleted (business_id was set to
+ * NULL, decision 2026-12-07). They no longer belong to any business's
+ * history, so they are listed per payer.
+ */
+export async function deletedBusinessReceipts(userId: string, limit = 100): Promise<Array<PaymentHistoryRow & { business_name: string | null }>> {
+  const { rows } = await pool.query<PaymentHistoryRow & { business_name: string | null }>(
+    `SELECT id, kind, tier, months, amount, currency, status, provider, receipt_number, NULL AS checkout_url,
+            period_start, period_end, paid_at, created_at, business_name
+       FROM subscription_payments
+      WHERE user_id = $1 AND business_id IS NULL AND status = 'paid'
+      ORDER BY paid_at DESC NULLS LAST, created_at DESC
+      LIMIT $2`,
+    [userId, Math.min(Math.max(limit, 1), 100)],
   );
   return rows;
 }

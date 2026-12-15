@@ -1,0 +1,1178 @@
+[
+  {
+    "site": "template:Taxi Service:starter",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:starter",
+    "check": "hero button",
+    "value": "book a ride",
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:starter",
+    "check": "prices say what they are for (per km, trip, day, kg or wash)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:starter",
+    "check": "includes a booking, quote or rental action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:starter",
+    "check": "includes licences or insurance",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:starter",
+    "check": "includes vehicles or fleet",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:premium",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:premium",
+    "check": "hero button",
+    "value": "book a ride",
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:premium",
+    "check": "prices say what they are for (per km, trip, day, kg or wash)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:premium",
+    "check": "includes a booking, quote or rental action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:premium",
+    "check": "includes licences or insurance",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Taxi Service:premium",
+    "check": "includes vehicles or fleet",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:starter",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:starter",
+    "check": "hero button",
+    "value": "Get a price",
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:starter",
+    "check": "prices say what they are for (per km, trip, day, kg or wash)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:starter",
+    "check": "includes a booking, quote or rental action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:starter",
+    "check": "includes licences or insurance",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:starter",
+    "check": "includes vehicles or fleet",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:premium",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:premium",
+    "check": "hero button",
+    "value": "Get a price",
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:premium",
+    "check": "prices say what they are for (per km, trip, day, kg or wash)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:premium",
+    "check": "includes a booking, quote or rental action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:premium",
+    "check": "includes licences or insurance",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Courier Service:premium",
+    "check": "includes vehicles or fleet",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:starter",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:starter",
+    "check": "hero button",
+    "value": "See our cars",
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:starter",
+    "check": "prices say what they are for (per km, trip, day, kg or wash)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:starter",
+    "check": "includes a booking, quote or rental action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:starter",
+    "check": "includes licences or insurance",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:starter",
+    "check": "includes vehicles or fleet",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:premium",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:premium",
+    "check": "hero button",
+    "value": "See our cars",
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:premium",
+    "check": "prices say what they are for (per km, trip, day, kg or wash)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:premium",
+    "check": "includes a booking, quote or rental action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:premium",
+    "check": "includes licences or insurance",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Rental:premium",
+    "check": "includes vehicles or fleet",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:starter",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:starter",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:starter",
+    "check": "hero button",
+    "value": "Book a wash",
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:starter",
+    "check": "prices say what they are for (per km, trip, day, kg or wash)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:starter",
+    "check": "includes a booking, quote or rental action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:starter",
+    "check": "includes licences or insurance",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:starter",
+    "check": "includes vehicles or fleet",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:premium",
+    "check": "shows generic \"Standard Service / Express Service / Business Contract\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:premium",
+    "check": "shows invented \"500+ customers served\" or similar",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:premium",
+    "check": "hero button",
+    "value": "Book a wash",
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:premium",
+    "check": "prices say what they are for (per km, trip, day, kg or wash)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:premium",
+    "check": "includes a booking, quote or rental action",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:premium",
+    "check": "includes licences or insurance",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Car Wash:premium",
+    "check": "includes vehicles or fleet",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "owner adds \"Airport transfer\" (60 min, 1200 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "owner sets booking hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "publish topics",
+    "value": "responsibility, bookings, transport",
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "taxi",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Book · From 150 ETB · Request · Book a transfer · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "Airport transfer: times offered in a day",
+    "value": 10,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "transfer asks for pick-up and drop-off",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "transfer asks for the flight number",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "transfer asks for passengers and luggage",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "Airport transfer: booking stored",
+    "value": "confirmed · 1200.00",
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "Airport transfer: trip or vehicle details stored for the owner",
+    "value": true,
+    "detail": "{\"bags\":0,\"flight\":\"ET 302\",\"pickup\":\"Bole airport, terminal 2\",\"dropoff\":\"Kazanchis, near the UNECA gate\",\"passengers\":1}"
+  },
+  {
+    "site": "taxi",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "taxi",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "courier",
+    "check": "wording warning for \"Guaranteed delivery in one hour.\"",
+    "value": true,
+    "detail": "Guaranteed (claims)"
+  },
+  {
+    "site": "courier",
+    "check": "wording warning for \"100% safe rides.\"",
+    "value": true,
+    "detail": "100% safe (claims)"
+  },
+  {
+    "site": "courier",
+    "check": "wording warning for \"Duty-free cars for everyone.\"",
+    "value": true,
+    "detail": "Duty-free (transport)"
+  },
+  {
+    "site": "courier",
+    "check": "wording warning for \"Cheapest tyres in Ethiopia.\"",
+    "value": true,
+    "detail": "Cheapest (claims)"
+  },
+  {
+    "site": "courier",
+    "check": "publish topics",
+    "value": "responsibility, transport",
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "courier",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · From 150 ETB · Request · Get Quote · Choose package · Track · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "quote form opens for a guest",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "quote asks where from and where to",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "quote asks for weight or size",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "a parcel can be tracked by number",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "quote request stored",
+    "value": "quote · requested · Quote: Parcel to the regions",
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "quote keeps from, to and the load for the owner",
+    "value": true,
+    "detail": "{\"size\":null,\"to_place\":\"Hawassa\",\"weight_kg\":12,\"from_place\":\"Bole, near Edna Mall\"}"
+  },
+  {
+    "site": "courier",
+    "check": "owner creates a tracking number",
+    "value": 201,
+    "detail": "UXRR5VFCZC"
+  },
+  {
+    "site": "courier",
+    "check": "owner moves it to \"On the way\"",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "site shows a \"Track your parcel\" box",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "guest sees the delivery status on /track",
+    "value": "On the way",
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "tracking page hides the owner's private note",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "package button label",
+    "value": "Choose package",
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "courier",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "movers",
+    "check": "publish topics",
+    "value": "responsibility, client_photos, transport, payments",
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "movers",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "search data type",
+    "value": "MovingCompany",
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Get Quote · Send request · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "quote form opens for a guest",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "quote asks where from and where to",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "quote asks for home size or what is moved",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "quote asks for floors or a lift",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "quote asks for the move date",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "quote request stored",
+    "value": "quote · requested · Quote: House move",
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "quote keeps from, to and the load for the owner",
+    "value": true,
+    "detail": "{\"lift_to\":false,\"floor_to\":null,\"to_place\":\"CMC, Summit\",\"home_size\":\"Studio or 1 room\",\"lift_from\":false,\"floor_from\":null,\"from_place\":\"Bole, near Edna Mall\"}"
+  },
+  {
+    "site": "movers",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "movers",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "rental",
+    "check": "owner adds a car rented by the day",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "owner can record self-drive or with driver, deposit and licence rules on the car",
+    "value": true,
+    "detail": "{\"driver\":1500,\"deposit\":10000,\"licence\":true}"
+  },
+  {
+    "site": "rental",
+    "check": "publish topics",
+    "value": "responsibility, bookings, transport, payments",
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "rental",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "search data type",
+    "value": "AutoRental",
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Check dates · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "car cards shown",
+    "value": 1,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "price for the rental before booking",
+    "value": "3 days · 1 vehicle · 10,500 ETB",
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "labels say pick-up and return (not check-in and check-out)",
+    "value": true,
+    "detail": "pick-up, return, Pick-up, Return, pick-up, Pick-up, Pick-up"
+  },
+  {
+    "site": "rental",
+    "check": "asks self-drive or with a driver",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "asks for the driver's licence",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "shows the deposit",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "rental request stored",
+    "value": "rental · requested · 3 days · 10500.00 ETB",
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "rental keeps the driver choice and the licence tick (no number)",
+    "value": true,
+    "detail": "{\"deposit\":10000,\"with_driver\":false,\"licence_confirmed\":true}"
+  },
+  {
+    "site": "rental",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "rental",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "import",
+    "check": "publish topics",
+    "value": "responsibility, transport, payments",
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "import",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "search data type",
+    "value": "AutoDealer",
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Ask about this car · Book a viewing · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "listing has fields for year, mileage, fuel and duty",
+    "value": true,
+    "detail": "2016 · 82,000 km · Petrol · Automatic · Duty paid"
+  },
+  {
+    "site": "import",
+    "check": "button on a car",
+    "value": "Book a viewing",
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "a car opens a shop order (quantity, delivery)",
+    "value": false,
+    "detail": "View Toyota Vitz 2016Abay Auto Import 338db2NamePhoneEmailPreferred dayAnything to add (optional)Ask for a viewingNothing is paid or reserved. The seller contac"
+  },
+  {
+    "site": "import",
+    "check": "a visitor can ask for a test drive or viewing",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "viewing stored as an enquiry, not a shop order",
+    "value": true,
+    "detail": "enquiry · requested · Viewing: Toyota Vitz 2016 · 0.00"
+  },
+  {
+    "site": "import",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "import",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "carwash",
+    "check": "owner adds \"Full wash\" (40 min, 400 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "owner sets booking hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "publish topics",
+    "value": "responsibility, bookings, transport",
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "carwash",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "search data type",
+    "value": "AutoWash",
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Book a wash · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "Full wash: times offered in a day",
+    "value": 15,
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "wash asks for the vehicle (type, model or plate)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "Full wash: booking stored",
+    "value": "confirmed · 400.00",
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "Full wash: trip or vehicle details stored for the owner",
+    "value": true,
+    "detail": "{\"plate\":\"AA 3-B12345\",\"vehicle_type\":\"Car\"}"
+  },
+  {
+    "site": "carwash",
+    "check": "package button label",
+    "value": "Choose package",
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "carwash",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "tyres",
+    "check": "publish topics",
+    "value": "responsibility, transport, payments",
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "tyres",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "search data type",
+    "value": "TireShop",
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Buy Now · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "tyres can be searched or filtered by size",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "choosing 265/65 R17 hides the other size",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "button on a tyre",
+    "value": "Buy Now",
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "fitting can be booked with the tyres",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "tyres",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "roadside",
+    "check": "publish topics",
+    "value": "responsibility, transport",
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "roadside",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "search data type",
+    "value": "AutomotiveBusiness",
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "hero \"Call now\" dials the phone",
+    "value": true,
+    "detail": "tel:+251911000708"
+  },
+  {
+    "site": "roadside",
+    "check": "a visitor can send their location",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "towing service says Call (tel: link)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "roadside",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

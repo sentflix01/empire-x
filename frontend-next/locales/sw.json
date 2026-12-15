@@ -187,9 +187,12 @@
   "promo": {
     "textLevel": "Show the text over the animation",
     "textLevelValue": "{{n}}% text",
-    "watchBuilder": "Build, edit & sell your way",
-    "builderTitle": "Build, edit & sell your way, no code",
-    "builderDescription": "An animation with subtitles, in seven steps. Many website makers build a site quickly, but changing it later needs code. On Nodbusiness a website is made of pieces: choose what you are building, such as a hotel, a shop, a city office or a company; start from a ready template or from scratch; add pieces such as a cover, rooms, photos and prices with +; tap a piece to fill a simple form with photos, words and prices while the preview updates; edit, move up or down, delete or add any piece at any time; pick a colour and see it on computer, tablet and phone; publish and sell, as booking requests and orders arrive; later change a photo and tap Update. A city office, a company, a child and a grandmother build their own sites the same way."
+    "watchBuilder": "For business owners",
+    "builderTitle": "For business owners: build, change and sell, no code",
+    "builderDescription": "The real Nodbusiness app, with subtitles, for business owners: a template is a ready stack of parts; build a website from scratch part by part (things you sell with prices, opening hours, how to pay, a map, a video), pick a colour, see it on phone, tablet and computer, and publish; on the live site, change a price, add Today's offer, move it up, delete the map and tap Update, with no code; add a second business, a café with a menu website, switch between your businesses, and sell: an order comes in, you set the price and confirm the payment the customer made straight to you.",
+    "watchStory": "For customers",
+    "storyTitle": "For customers: everything near you",
+    "storyDescription": "The real Nodbusiness app, with subtitles, for customers: react, comment, save and share in the For You feed; scroll the Business feed and visit a shop; find milk on the Nearby map at two shops with two prices; search sorted cheapest first and nearest first; read a supermarket's reviews, fill a cart, order, pay the shop directly, tap I've paid, follow the delivery and give five stars; request a hotel room; compare two restaurants' prices and order; book a salon appointment for a free time; and set a price-drop alert, see what you saved, Explore and invite friends."
   },
   "landing": {
     "navLabel": "Main",
@@ -198,7 +201,7 @@
     "videoDescription": "How Nodbusiness works, as an animation: a person shares a photo on the Personal feed, builds a website from a template or from sections by adding photos, pasting links and filling forms, publishes it to the Business feed, and customers order, message and pay them directly.",
     "watch": "Watch",
     "guideLength": "3 min",
-    "builderLength": "2 min",
+    "builderLength": "4 min",
     "builtFor": "Built for every kind of organisation",
     "howEyebrow": "How it works",
     "howTitle": "One app to build, connect, buy and sell.",
@@ -313,7 +316,8 @@
     "heroSell": "Buy or sell it.",
     "heroLead": "Share your moments, build your showroom, and buy or sell with anyone: people, creators and businesses, in one app.",
     "exploreLink": "Or explore as a guest",
-    "heroConnect": "Connect & share it."
+    "heroConnect": "Connect & share it.",
+    "storyLength": "4 min"
   },
   "onboarding": {
     "nameRequired": "Add the name people will see.",

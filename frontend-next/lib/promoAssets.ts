@@ -4,7 +4,7 @@
  * scripts/promo/scenes by scripts/promo/render.mjs.
  *
  * Each clip has a small and a large rendition, each an H.264 MP4 (plays in
- * every browser) with a WebP poster. The guide, builder and landing clips carry English
+ * every browser) with a WebP poster. The guide, builder, story and landing clips carry English
  * text drawn into the picture (scripts/promo/copy.js). When a clip changes, bump the -vN suffix
  * here and in the render script: browsers and the service worker keep the old
  * file under its old name.
@@ -16,7 +16,14 @@ export type PromoRendition = {
   poster: string;
 };
 
-export type PromoClip = { small: PromoRendition; large: PromoRendition; captions?: string };
+export type PromoClip = {
+  small: PromoRendition;
+  large: PromoRendition;
+  /** English subtitles (WebVTT), the same text that is drawn into the picture. */
+  captions?: string;
+  /** Amharic subtitles (WebVTT), same cues and timings; shown by default when the app is in Amharic. */
+  captionsAm?: string;
+};
 
 const rendition = (name: string, width: number, height: number, version: string): PromoRendition => {
   const base = `/promo/${name}-${width}x${height}-${version}`;
@@ -28,22 +35,45 @@ export const PROMO = {
   banner: { small: rendition('banner', 640, 240, 'v2'), large: rendition('banner', 1280, 480, 'v2') },
   /** 59 s, 9:16, English subtitles: the phone on the landing hero (loops). */
   landing: { small: rendition('landing', 480, 854, 'v4'), large: rendition('landing', 720, 1280, 'v4') },
-  /** 170 s, 9:16, English titles and subtitles: the full guide; loads only when opened. */
+  /**
+   * 195 s, 9:16, English titles and subtitles: "Get started", for anyone. A
+   * new person signs up, scrolls the For You and Business feeds, likes,
+   * follows, sets up a profile and a business, and publishes a website with a
+   * video. Real app screens (scripts/promo/real/capture-start.mjs); loads
+   * only when opened. Replaced guide-v5 on 14 Dec 2026 (the old files stay).
+   */
   guide: {
-    small: rendition('guide', 480, 854, 'v4'),
-    large: rendition('guide', 720, 1280, 'v4'),
+    small: rendition('start', 480, 854, 'v1'),
+    large: rendition('start', 720, 1280, 'v1'),
     /** The same subtitles as a WebVTT track, for caption tools (CC). */
-    captions: '/promo/guide-v4.en.vtt',
+    captions: '/promo/start-v1.en.vtt',
+    captionsAm: '/promo/start-v1.am.vtt',
   },
   /**
-   * 114 s, 9:16, English titles and subtitles: how anyone builds a website from
-   * pieces, edits, moves, deletes or adds any piece later with no code, then
-   * publishes and sells. The landing page's second video; loads only when opened.
+   * 231 s, 9:16, English titles and subtitles: "For business owners". What a
+   * template is, a website built from scratch and published, the live site
+   * changed with no code (edit, add, move, delete, Update), a second business
+   * with a menu, switching between them, and selling. Real app screens
+   * (capture-owner.mjs); loads only when opened. Replaced builder-v3.
    */
   builder: {
-    small: rendition('builder', 480, 854, 'v2'),
-    large: rendition('builder', 720, 1280, 'v2'),
-    captions: '/promo/builder-v2.en.vtt',
+    small: rendition('owner', 480, 854, 'v1'),
+    large: rendition('owner', 720, 1280, 'v1'),
+    captions: '/promo/owner-v1.en.vtt',
+    captionsAm: '/promo/owner-v1.am.vtt',
+  },
+  /**
+   * About 4 min, 9:16, English titles and subtitles: "For customers". The
+   * feeds, the Nearby map, search by price and distance, a supermarket order
+   * from home (tracking, a review), a hotel room, food, a salon booking and
+   * the helpers. Real app screens (capture-customer.mjs); loads only when
+   * opened. Replaced story-v2.
+   */
+  story: {
+    small: rendition('customer', 480, 854, 'v1'),
+    large: rendition('customer', 720, 1280, 'v1'),
+    captions: '/promo/customer-v1.en.vtt',
+    captionsAm: '/promo/customer-v1.am.vtt',
   },
 } as const satisfies Record<string, PromoClip>;
 

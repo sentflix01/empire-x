@@ -73,11 +73,12 @@ describe('LandingContent', () => {
     expect(demo.compareDocumentPosition(guest) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('offers both full videos without loading either', () => {
+  it('offers the three audience videos without loading any', () => {
     render(<LandingContent templateCount={20} />);
     // One copy in the desktop hero, one in the section under it for phones and tablets.
     expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: /Build, edit & sell your way/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /For business owners/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /For customers/ })).toHaveLength(2);
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
   });
 
@@ -98,7 +99,8 @@ describe('LandingContent', () => {
     const { container } = render(<LandingContent templateCount={20} />);
     const footer = container.querySelector('footer')!;
     const hrefs = [...footer.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    for (const tab of ['privacy', 'terms', 'cookies', 'accessibility']) expect(hrefs).toContain(`/service-agreement?tab=${tab}`);
+    for (const tab of ['privacy', 'terms', 'cookies', 'refunds', 'accessibility']) expect(hrefs).toContain(`/service-agreement?tab=${tab}`);
+    expect(hrefs).toContain('/community-guidelines');
     const contact = [...footer.querySelectorAll('a')].find((a) => a.getAttribute('href')?.startsWith('mailto:'));
     expect(contact?.getAttribute('href')).toContain(CONTACT_EMAIL);
     expect(footer).toHaveTextContent(LEGAL_ADDRESS);

@@ -6,18 +6,19 @@
 
 ## 2. Why does it exist?
 
-Trust-and-safety primitives: report content/user, blocklist management, admin moderation queue actions.
+Trust-and-safety loop: anyone signed in reports content or a person; admins work the queue (most severe reasons first, with the target's preview, owner and link) and act on a report — remove the content (soft removal, kept as evidence), warn or ban its owner, or dismiss. Actions resolve the report and the other open reports on the same target, record who resolved it, write `audit_logs` and notify the owner and the reporters. Rules live in `backend/lib/moderation.ts`; flow in `docs/trust-safety/ABUSE_REPORTING.md` §0. This is the only report API (the admin duplicate was removed, audit NB-036/NB-060).
 
 ## 3. What does it do?
 
 
-### Endpoints (3)
+### Endpoints (4)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `POST` | `/api/moderation/report` | auth | 8 |
-| `GET` | `/api/moderation/reports` | admin | 26 |
-| `PUT` | `/api/moderation/reports/:id` | admin | 42 |
+| `POST` | `/api/moderation/report` | auth | 27 |
+| `GET` | `/api/moderation/reports` | admin | 46 |
+| `PUT` | `/api/moderation/reports/:id` | admin | 60 |
+| `POST` | `/api/moderation/reports/:id/action` | admin | 73 |
 
 ## 4. What does it touch?
 

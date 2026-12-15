@@ -191,6 +191,10 @@ describe('paying to publish a saved draft', () => {
          VALUES ($1, $2, 'Draft Probe', 'Business & Commerce', '[{"type":"hero"}]', 'draft', $3, NOW() + INTERVAL '3 days') RETURNING id`,
         [draftOwner.id, biz.id, `draft-probe-${tag()}`],
       );
+      // The owner confirmed the "Before you publish" topics; paying does not skip them (ninth review).
+      const { publishCheck, acknowledge } = require('../../lib/publishAcknowledgements');
+      const check = await publishCheck(pool, biz.id, [{ type: 'hero' }], draftOwner.id);
+      await acknowledge(pool, biz.id, draftOwner.id, check.topics.map((t) => t.id));
       const start = await request(app).post('/api/subscriptions/checkout').set(auth(draftOwner))
         .send({ business_id: biz.id, plan: 'normal', months: 1, draft_id: draft.id });
       expect(start.status).toBe(200);
@@ -199,8 +203,83 @@ describe('paying to publish a saved draft', () => {
       expect(res.body.status).toBe('paid');
       const site = (await pool.query('SELECT status, expires_at FROM showrooms WHERE id = $1', [draft.id])).rows[0];
       expect(site).toMatchObject({ status: 'published', expires_at: null });
+      expect(res.body.draft_status).toBe('published');
     } finally {
       await deleteUser(draftOwner.id);
+    }
+  });
+
+  // Ninth review (11 Dec 2026): paying checks the plan only; a draft that still has a sample photo stays a draft.
+  it('keeps a draft with a sample photo as a draft after paying', async () => {
+    const draftOwner = await createUser();
+    try {
+      const { rows: [biz] } = await pool.query(
+        `INSERT INTO businesses (owner_id, business_name, business_category) VALUES ($1, 'Sample Probe', 'shop') RETURNING id`, [draftOwner.id],
+      );
+      const { rows: [draft] } = await pool.query(
+        `INSERT INTO showrooms (owner_id, business_id, title, category, sections, status, slug, expires_at)
+         VALUES ($1, $2, 'Sample Probe', 'Business & Commerce', $4, 'draft', $3, NOW() + INTERVAL '3 days') RETURNING id`,
+        [draftOwner.id, biz.id, `sample-probe-${tag()}`, JSON.stringify([{ type: 'hero', heroImage: 'https://images.unsplash.com/photo-1?w=1200&nb-sample=1' }])],
+      );
+      const start = await request(app).post('/api/subscriptions/checkout').set(auth(draftOwner))
+        .send({ business_id: biz.id, plan: 'normal', months: 1, draft_id: draft.id });
+      expect(start.status).toBe(200);
+      await payInSandbox(start.body.tx_ref);
+      const res = await request(app).get(`/api/subscriptions/payments/${start.body.tx_ref}/status`).set(auth(draftOwner));
+      expect(res.body.status).toBe('paid');
+      expect((await pool.query('SELECT status FROM showrooms WHERE id = $1', [draft.id])).rows[0].status).toBe('draft');
+      expect(res.body.draft_status).toBe('draft');
+    } finally {
+      await deleteUser(draftOwner.id);
+    }
+  });
+
+  it('keeps a draft as a draft when its "Before you publish" topics are not confirmed', async () => {
+    const draftOwner = await createUser();
+    try {
+      const { rows: [biz] } = await pool.query(
+        `INSERT INTO businesses (owner_id, business_name, business_category) VALUES ($1, 'Topic Probe', 'shop') RETURNING id`, [draftOwner.id],
+      );
+      const { rows: [draft] } = await pool.query(
+        `INSERT INTO showrooms (owner_id, business_id, title, category, sections, status, slug, expires_at)
+         VALUES ($1, $2, 'Topic Probe', 'Business & Commerce', '[{"type":"hero"}]', 'draft', $3, NOW() + INTERVAL '3 days') RETURNING id`,
+        [draftOwner.id, biz.id, `topic-probe-${tag()}`],
+      );
+      const start = await request(app).post('/api/subscriptions/checkout').set(auth(draftOwner))
+        .send({ business_id: biz.id, plan: 'normal', months: 1, draft_id: draft.id });
+      await payInSandbox(start.body.tx_ref);
+      const res = await request(app).get(`/api/subscriptions/payments/${start.body.tx_ref}/status`).set(auth(draftOwner));
+      expect(res.body.status).toBe('paid');
+      expect((await pool.query('SELECT status FROM showrooms WHERE id = $1', [draft.id])).rows[0].status).toBe('draft');
+      expect(res.body.draft_status).toBe('draft');
+    } finally {
+      await deleteUser(draftOwner.id);
+    }
+  });
+
+  it('keeps a receipt and flags a refund when the business was deleted before the money arrived', async () => {
+    const lateOwner = await createUser();
+    try {
+      const { rows: [biz] } = await pool.query(
+        `INSERT INTO businesses (owner_id, business_name, business_category) VALUES ($1, 'Late Payer', 'shop') RETURNING id`, [lateOwner.id],
+      );
+      const start = await request(app).post('/api/subscriptions/checkout').set(auth(lateOwner))
+        .send({ business_id: biz.id, plan: 'normal', months: 1 });
+      expect(start.status).toBe(200);
+      // The business is deleted while the owner is still on Chapa's page.
+      await pool.query('UPDATE subscription_payments SET business_id = NULL WHERE provider_ref = $1', [start.body.tx_ref]);
+      await pool.query('DELETE FROM businesses WHERE id = $1', [biz.id]);
+
+      await payInSandbox(start.body.tx_ref);
+      const res = await request(app).get(`/api/subscriptions/payments/${start.body.tx_ref}/status`).set(auth(lateOwner));
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ outcome: 'failed', status: 'paid', business_id: null });
+      expect(res.body.receipt_number).toMatch(/^NB-\d{4}-\d{6}$/);
+      const row = (await pool.query('SELECT failure_reason, business_name FROM subscription_payments WHERE provider_ref = $1', [start.body.tx_ref])).rows[0];
+      expect(row).toEqual({ failure_reason: 'business_deleted: refund due', business_name: 'Late Payer' });
+    } finally {
+      await pool.query('DELETE FROM subscription_payments WHERE user_id = $1', [lateOwner.id]);
+      await deleteUser(lateOwner.id);
     }
   });
 });

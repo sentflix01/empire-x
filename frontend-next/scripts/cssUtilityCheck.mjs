@@ -41,6 +41,8 @@ export const ALLOWED = new Set([
   'bg-light',
   // Prose in a code comment ("text-only stories").
   'text-only',
+  // createImageBitmap's imageOrientation value in lib/optimizeImage.ts, not a class.
+  'from-image',
   // Content-Security-Policy directive in lib/csp.ts, not a class.
   'font-src',
   // SVG attribute of the map pins drawn in lib/leafletAssets.ts, not a class.

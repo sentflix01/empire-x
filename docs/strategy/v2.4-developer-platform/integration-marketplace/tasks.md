@@ -1,6 +1,8 @@
 # Integration Marketplace — Tasks
 
-## Status: 🔴 Not Started
+> Last reviewed: 2026-12-05
+
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---
 
@@ -112,7 +114,7 @@ Business intelligence tools:
 ## Step 3 — Integration Routes
 
 - [ ] Add to `backend/routes/developer.js`:
-  ```
+  ```http
   GET  /api/integrations              — public: list all approved integrations
   GET  /api/integrations/:slug        — public: single integration detail
   POST /api/integrations              — submit new integration (developer)

@@ -1,0 +1,34 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-28",
+  "environment": "local",
+  "id": "F-001",
+  "title": "All 30 Beauty & Personal Care types start from one generic Studio sample",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness"
+  ],
+  "location": [
+    "frontend-next/lib/showroomTemplateSamples.ts:56-103",
+    "frontend-next/lib/showroomTemplateSamples.ts:106-203",
+    "frontend-next/lib/starterContent.ts:14-17"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "cd frontend-next; node ../note/2026-11-28-beauty-personal-care-audit/scripts/template-sameness.cjs",
+    "source ~/.nodbusiness-local/env.sh; BEAUTY_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-28-beauty-personal-care-audit/scripts/beauty-audit-run.mjs note/2026-11-28-beauty-personal-care-audit/evidence/run"
+  ],
+  "expected": "A hair salon, nail studio or massage studio starts from its own service menu, durations and section order, like the reference sites (research §4).",
+  "actual": "One distinct Starter and one distinct Premium sample for all 30 types. A Hair Salon starts with \"Starter Offer / Best Value / Premium Package\", services \"Consultation, Delivery, After-Sales Support\" and plans \"Basic, Pro, Enterprise\".",
+  "evidence": [
+    "evidence/template-sameness-before.json",
+    "evidence/run/template-hair-salon-1440.png",
+    "evidence/run/template-weight-loss-1440.png"
+  ],
+  "impact": "Owners must rewrite every item; many will publish a salon offering \"Delivery\" and \"Enterprise\" plans, which looks untrustworthy.",
+  "fix": "Beauty starter content per type (services with time and price, section order per subcategory), behind beauty_starter_content.",
+  "effort": "M",
+  "regression_test": "frontend-next/test/business/beautyStarterContent.test.ts"
+}

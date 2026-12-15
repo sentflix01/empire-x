@@ -408,3 +408,15 @@ describe('validateUrl — never throws', () => {
     );
   });
 });
+
+describe('isBlockedIp — CGNAT 100.64.0.0/10 (DOC-222)', () => {
+  test.each(['100.64.0.1', '100.100.100.200', '100.127.255.255'])('blocks %s', (ip) => {
+    expect(isBlockedIp(ip)).toBe(true);
+  });
+  test.each(['100.63.255.255', '100.128.0.0', '8.8.8.8'])('allows %s', (ip) => {
+    expect(isBlockedIp(ip)).toBe(false);
+  });
+  test('blocks the IPv4-mapped IPv6 form of a CGNAT address', () => {
+    expect(isBlockedIp('::ffff:100.64.0.1')).toBe(true);
+  });
+});

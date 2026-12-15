@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-007",
+  "title": "All hospitality sites tell search engines they are a generic LocalBusiness",
+  "severity": "Low",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/sharePreview.ts"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "Hotel, LodgingBusiness, Hostel, Campground, TravelAgency, AutoRental, EventVenue …",
+  "actual": "search data type = LocalBusiness on 5 of 5 sites.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Weaker search results for hotels and tours.",
+  "fix": "Map the 30 types to schema.org types in lib/sharePreview.ts.",
+  "effort": "S",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}

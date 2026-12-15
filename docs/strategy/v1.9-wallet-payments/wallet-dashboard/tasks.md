@@ -1,6 +1,10 @@
+> **RETIRED (2026-10-16):** Do not build this version. Nodbusiness no longer holds customer funds: wallet top-ups, debits, refunds and platform order checkout return 410, commission is 0%, and buyers pay sellers directly. Only `GET /api/wallet/me` and withdrawals of legacy balances remain. Holding customer funds would need a payment-institution licence. See `docs/decisions/platform-model-decisions.md` and `project-brain/DECISIONS.md` (2026-10-16). Kept as historical planning material only.
+
 # Wallet Dashboard — Tasks
 
-## Status: 🔴 Not Started
+> Last reviewed: 2026-12-05
+
+## Status: 🔴 Not Started (recorded August 2026; not re-checked — parts may already exist, verify against the code before starting)
 
 ---
 

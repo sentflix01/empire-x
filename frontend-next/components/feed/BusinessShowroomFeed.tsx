@@ -129,9 +129,15 @@ export interface BusinessFeedCardProps {
   /** Average stars from verified customers (business_reviews) and how many reviewed. */
   ratingAvg?: number | null;
   ratingCount?: number;
+  /**
+   * Studio's template step shows each template as this card (owner, 14 Dec
+   * 2026). The sample has no business yet, so the strip never loads products;
+   * the caller makes the card display-only (inert).
+   */
+  preview?: boolean;
 }
 
-export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerified, ownerIsSeed, viewer, onMessage, ownerTickerText, ownerTickerType, distanceKm, relationship, ratingAvg, ratingCount }: BusinessFeedCardProps) {
+export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerified, ownerIsSeed, viewer, onMessage, ownerTickerText, ownerTickerType, distanceKm, relationship, ratingAvg, ratingCount, preview = false }: BusinessFeedCardProps) {
   const { t } = useTranslation();
   const [qrOpen, setQrOpen] = useState(false);
   const [purchaseModal, setPurchaseModal] = useState<{
@@ -384,6 +390,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
         showroomId={showroomId || null}
         profile={{ ...biz, business_name: bizName, display_name: bizName }}
         isOwner={!!viewer?.id && viewer.id === ownerId}
+        noProducts={preview}
         onBuy={(item) => setPurchaseModal({
           item: item as { id?: string; title: string; description?: string; price?: number; currency?: string; images?: string },
           seller: { user_id: ownerId, business_name: bizName },

@@ -1167,6 +1167,7 @@ items in the open list until confirmed.
   - Follow-up done (12 Nov 2026): `/api/search` people results now use the same rule: `distance_km` from `roundedDistanceKm` plus `distance_approx: true`, with radius and distance sort still on the exact distance. Products were unchanged (0.1 km) until "Business location" merged on 13 Nov 2026; since then every search distance, products included, is rounded up to 0.5 km. The search viewer id is now a bound `$3` parameter instead of text in the SQL.
   - Fixed (12 Nov 2026): `/api/search` wrote `lat`/`lon` into its distance SQL as `col-${lat}`, so a negative coordinate became a `--` comment and the search failed with 500. Coordinates and `radius_km` are now bound parameters. A `radius_km` that is not a positive finite number is ignored, and a coordinate of exactly 0 now counts as given. The DB test uses negative coordinates.
   - Code: `backend/routes/maps.ts`, `backend/routes/search.ts`, `backend/lib/locationPrivacy.ts`, `frontend-next/components/map/HomeMapTab.tsx`, `frontend-next/lib/personDistance.ts`. Tests: `backend/test/db/mapsPeoplePrivacy.db.test.js`, `backend/test/db/searchPeoplePrivacy.db.test.js`, `backend/test/integration/search.test.js`, `backend/test/locationPrivacy.test.js`, `backend/test/integration/maps.test.js`, `frontend-next/test/personDistance.test.ts`. Docs: `docs/backend/API.md` (Maps, Search).
+- **Amended 2026-12-09:** the first two Consequences bullets ("radius filter and nearest-first order use the exact distance" and the accepted "known limit") are superseded by the 2026-12-09 App batch entry, decision 4 (NB-006): the viewer and every person are snapped to a 0.01° (~1.1 km) grid before any distance, radius filter or sort (`snapToGrid`, `gridDistanceKm`, `snappedCoordinateSql` in `backend/lib/locationPrivacy.ts`), the radius is at least 1 km in 0.5 km steps (`clampRadiusKm`), ties are broken by user id, and there is no jitter. The core rule above is unchanged: no coordinates or pins for people, shown distance rounded up to 0.5 km.
 
 ### 2026-11-12 — Business location: exact pin only when the address is public
 
@@ -1179,6 +1180,7 @@ items in the open list until confirmed.
   4. Owners and admins always see the exact pin.
 - **Why:** "Nearest first" needs every business to have a location, but decision §2.3 keeps a private address hidden until an order. Exact coordinates were already leaking through `GET /api/businesses` and `/api/maps/*` even when the address was private; this closes that leak.
 - **Consequences:** `backend/lib/locationPrivacy.ts` (used by `lib/contactPrivacy.ts`, `routes/maps.ts`, `routes/products.ts`); pin validation on business create/update. Frontend: `components/map/LocationPinPicker.tsx`, `components/map/leafletLoader.tsx`, `hooks/useViewerLocation.ts` (one Addis Ababa fallback), the business editor (`views/BusinessCreate.tsx`). Tests: `backend/__tests__/locationPrivacy.test.ts`, `backend/test/db/businessLocation.db.test.js`, `frontend-next/test/map/useViewerLocation.test.tsx`, `frontend-next/e2e/business-location.spec.ts`. People's coordinates on the maps endpoint: done in "People on the map show a rounded distance, never coordinates".
+- **Amended 2026-12-09:** for products and businesses whose address is not public, the radius filter and nearest-first order now use the distance between ~1 km grid cells (viewer and pin both snapped), on `/api/maps/*`, `/api/search` and `/api/feed/businesses` (2026-12-09 App batch entry, decision 4; NB-006). "Public" means `public_contact_fields` includes `business_address` (`isAddressPublic` / `addressPublicSql`); those businesses keep the exact distance. The display rules above are unchanged.
 
 ### 2026-11-12 — Business reviews: verified customers only
 
@@ -1328,6 +1330,417 @@ items in the open list until confirmed.
 - **Why:** The 9 older categories were too coarse for owners to find a fitting template; a flat list of 30 types per category is hard to scan, so a middle level keeps each choice to about 10 options (progressive disclosure), and search serves owners who already know their type.
 - **Consequences:** Code: `frontend-next/lib/businessTaxonomy.ts`, `lib/businessLayouts.ts`, `components/business/BusinessTypePicker.tsx`, `views/BusinessCreate.tsx`, `lib/businessSectionsOnSave.ts`; `backend/lib/businessTaxonomy.ts`, `routes/businesses.ts`, `routes/search.ts` (also matches the type), `db/migrate92.js`. Tests: `frontend-next/test/business/businessTaxonomy.test.tsx` (every Studio type grouped once), `test/businessTemplateClaims.test.ts` (layouts make no claims), `backend/__tests__/businessTaxonomy.test.ts`, `backend/test/db/businessType.db.test.js`. Existing businesses keep their sections and template until the owner picks another template; on edit, changing the category or type never swaps the template by itself, and the owner's own sections are saved untouched (they are no longer re-filled with the business name). Cards, lists and search show one label, `businessTypeLabel()` (`frontend-next/lib/businessTypeLabel.ts`): the type, else the main category, else the older category's label, never a raw key. Follow-up the same day: Showroom Studio's template step uses the same subcategory chips (`components/business/SubcategoryChips.tsx`) with an "All" chip; search breaks ties by `POPULAR_TYPES` ("coffee" → Coffee Shop first); the unused 20-category list (`lib/showroomTaxonomy.ts`, `components/showroom/CategoryWizard.tsx`) was removed and Trade Secret #5 updated; all picker and layout wording is in `businessType.*` translation keys, with Amharic drafts in `frontend-next/locales/review/am-2026-11-25.csv` awaiting a native speaker (type names stay English, as in Studio). Shipped behind the `business_type_picker` flag (on by default; CONTRIBUTING: new features ship behind a flag): off brings back the older 9-category grid on Create/Edit Business (`components/business/LegacyCategoryPicker.tsx`) and hides Studio's groups, without a deploy; saved data is kept and the server still accepts the new fields. Public check `GET /api/flags/business-type-picker`; frontend hook `lib/useFeatureFlag.ts` (also used by stories).
 
+### 2026-11-28 — Category template reviews: two kinds of builder
+
+- **Status:** Accepted (owner, 27–28 Nov 2026; restated 28 Nov: "always remember these two kinds of developers until we finish the whole templates review implementation")
+- **Decision owner:** Project owner
+- **Context:** The 300 Studio templates (10 categories × 30 types) are reviewed one category at a time: Business & Commerce (27 Nov), Health & Medical (28 Nov), Beauty & Personal Care (28 Nov), then the rest.
+- **Decision:** Every category review separates two kinds of builder, until all 300 templates are reviewed:
+  - **A. No-code owner** — a small business owner building from a Studio template or builder sections. What A needs is **implemented** in that category's batch, behind feature flags.
+  - **B. Skilled developer or enterprise** — builds its own landing page or Telegram-style mini app that plugs into the business feed and business page. What B needs is **written as a plan only** in `docs/product/DEVELOPER_PLATFORM_PLAN.md` (one section per category), to be built in the future.
+  - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
+- **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
+
+### 2026-12-14 — Template cards look like the business feed card; feed cover uses the top photo first
+
+- **Status:** Template cards and grid size: Accepted (owner, 14 Dec 2026: "yes build it, including the feed cover
+  change"). Cover order: **Proposed (owner to confirm after seeing it live)**. The owner agreed to it, but it changes
+  how real published posts look, so it stays easy to reverse.
+- **Decision owner:** Project owner
+- **Context:** On Studio's template step every template showed the same two blue boxes ("Starter", "Premium") with
+  three item names, so the owner could not tell from the grid what a site would look like or whether it had photos.
+  The feed card's cover picture came only from the About photo or the first gallery photo. Starter samples have
+  neither section, so a published Starter site showed a plain colour band in the feed, with no picture.
+- **Decision:**
+  1. Each template on the template step is the real business feed card (`BusinessFeedCard` in a display-only,
+     inert `preview` mode) filled from the template's sample: name, tagline, category, cover, Spotlight strip and
+     contact bar (`lib/templateFeedPreview.ts`, `components/showroom/TemplateFeedTile.tsx`). It never loads
+     products (`BusinessSpotlight` `noProducts`). A "Starter | Premium" switch changes only the view. Clicking the
+     tile selects the template as before; the name row is the button for keyboards and screen readers. A "Sample
+     photos" label stays on each card.
+  2. A grid size control ("−  N per row  +") sets how many cards fit in a row: phone 1–3 (starts at 1), tablet 2–5
+     (2), laptop 2–6 (3), wide 3–8 (4), by the width the grid has. Narrow cards are scaled down as a whole so they
+     keep the feed's look; smaller cards load smaller photos; cards load only near the screen. The choice is kept per
+     size band in browser storage (`nb.studio.templateColumns`), a convenience only.
+  3. **Proposed:** the cover picture (`showrooms.cover_image`) is the top-of-page photo when the page shows the top
+     section, else the About photo, else the first gallery photo (`frontend-next/lib/showroomCover.ts`). The feed
+     card, share previews, chat site cards and the "now live" post use it. The server's sample-photo message now
+     says "Share picture (from the top photo, About or the gallery)".
+- **Options rejected:** a mini website pane on each card (owner preferred the feed card); two feed cards per tile
+  (too tall); fixed columns (owner asked to choose the size); keeping About/Gallery-only covers (Starter posts
+  without a picture).
+- **Sources:** owner messages of 14 Dec 2026 with screenshots of the template step and the business feed;
+  WCAG 2.2 (2.1.1 keyboard, 4.1.2 name/role/value, 4.1.3 status messages for the "N per row" count, 1.4.10 reflow).
+- **Consequences:** Sites already published keep their cover until the owner next saves or publishes in Studio. An
+  empty Gallery section on a business profile falls back to the cover, which may now be the top photo. Builder B:
+  `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Feed card preview and cover picture".
+- **How to reverse:** cover order: remove the hero line in `coverCandidates` (`lib/showroomCover.ts`) and restore
+  the label in `backend/lib/samplePhotos.ts`. Template cards: render the previous `WizardTemplateCard` mini panes
+  (git history of `views/ShowroomWizard.tsx` before this change).
+
+### 2026-12-14 — This branch's migrations renumbered 104–115
+
+- **Status:** Accepted (owner, 14 Dec 2026: "Merge and renumber")
+- **Decision owner:** Project owner
+- **Context:** `main` added its own migrate93–migrate103 (test-data cleanup, orders and billing receipts that outlive
+  the business, deletion requests, moderation, idempotency keys and job leases, minimum age and Terms, child-safety
+  reports, appeals, guest idempotency keys) while this branch used the same numbers for its own changes. The runner
+  records migrations by file name in `migration_ledger`, so a database that had run main's files would have
+  skipped ours.
+- **Decision:** Keep main's numbers. This branch's migrations move up by 11, in their original order:
+  93→104 (checkout pricing), 94→105 (appointments), 95→106 (staff, deposits, gift cards), 96→107 (menu orders),
+  97→108 (publish acknowledgements), 98→109 (hospitality), 99→110 (professional), 100→111 (education),
+  101→112 (transport), 102→113 (construction), 103→114 (agriculture), 104→115 (seventh review fixes).
+- **Consequences:** every mention in code, tests, docs and notes was updated with the files. Each migration is safe
+  to re-run; on a local database that ran the old names, the renamed files run again (checked 14 Dec: 12 applied,
+  then nothing to run). Then main was merged into this branch.
+
+### 2026-12-12 — Paid services go straight to completed
+
+- **Status:** Accepted (owner, 12 Dec 2026: "yes, let paid services go to completed")
+- **Decision owner:** Project owner
+- **Finding:** the payment loop check after the 300-type build run (`note/2026-12-11-300-type-build-run/README.md`)
+  showed that once a tour was paid, the owner's only next steps were "Mark as processing", "Mark as shipped" and
+  "Mark as delivered", shop steps that do not fit a tour, stay or event. The server allowed nothing else from `paid`.
+- **Decision:**
+  - For service orders (`product_type` `room`, `rental`, `tour`, `event`, `catering`, `quote`), the business may
+    set a `paid` or `confirmed` order straight to `completed`; Orders shows "Mark as completed" (and then the
+    Invoice) instead of "Mark as processing".
+  - Goods (`product`, `menu`, and `service`, which also carries goods requests) keep processing → shipped →
+    delivered. Only the business can complete; the customer cannot. Unpaid orders cannot be completed.
+  - Appointments, enrolments and school applications keep their own flows (attended / no-show, offer a place).
+- **Consequences:** Code: `backend/routes/orders.ts` (`SERVICE_ORDER_KINDS`), `frontend-next/views/Orders.tsx`.
+  Tests: `backend/test/db/serviceCompletion.db.test.js`, `frontend-next/test/orders/ownerOrderCards.test.tsx`.
+  API: `docs/backend/API.md` (PUT /api/orders/:id).
+
+### 2026-12-11 — 300-type build run: Studio stops example text and empty opening hours; forms say what is missing
+
+- **Status:** Accepted (owner, 11 Dec 2026: "keep both blocks"). This applies the owner's existing rule that a
+  sample's made-up details never go live (2026-11-14 placeholders, 2026-12-11 sample photos) to template text and
+  empty sections.
+- **Decision owner:** Project owner
+- **Finding:** the 300-type build run (`note/2026-12-11-300-type-build-run/README.md`) built all 600 samples on
+  the local stack as a no-code owner would. Every site published and worked for visitors, with 3,209 requests and
+  all 2xx. But:
+  - template instructions ("Add a name", "Add the price") went live on 578 sites;
+  - 137 sites had an Opening hours section that the public page hides;
+  - 20 section types could not be added from the Sections panel;
+  - 11 visitor forms kept Send grey with no reason.
+- **Decision (builder A):**
+  - **Example text:** Studio marks it in the form ("Example text") and refuses to publish until it is written
+    over or its row deleted. The check is in Studio only (`lib/sampleText.ts`, imported only by
+    `ShowroomCreate`).
+  - **Opening hours:** a section without days and times stops Publish, with "Use these hours" or "remove the
+    section" as the way out (`unsetHoursSection`).
+  - **Sections panel:** lists every section type.
+  - **Visitor forms:** a disabled Send button shows "To send, add …" in a polite live region
+    (`components/ui/MissingHint.tsx`).
+- **Builder B (plan only):** these Studio checks, and the placeholder check, move to the server before developer
+  write scopes open (`docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Consequences:**
+  - Code: `frontend-next/lib/sampleText.ts`, `views/ShowroomCreate.tsx`, `components/showroom/BuilderForm.tsx`,
+    `components/showroom/studio/SectionsPanel.tsx`, `lib/openingHours.ts`, `components/ui/MissingHint.tsx` and
+    the 11 forms.
+  - Tests: `test/showroom/sampleText.test.tsx`, `sectionsCatalogue.test.tsx`, `hoursOnPublish.test.tsx`,
+    `missingHint.test.tsx`, `test/education/educationSite.test.tsx`,
+    `test/construction/constructionSite.test.tsx`.
+
+### 2026-12-11 — Template sample photos are examples only; publishing is blocked until they are replaced
+
+- **Status:** Accepted (amends the 2026-11-14 builder-audit rule "no stock photos")
+- **Decision owner:** Project owner (@Sent), 10 Dec 2026
+- **Context:** The owner asked for every one of the 300 templates to show real, matching photos (cover, products,
+  rooms, work) so a template looks like a real business of its type. The 2026-11-14 audit had removed stock photos
+  because a visitor could take them for the business's own.
+- **Decision:**
+  - Templates show sample photos from Unsplash in the gallery, preview and Studio. Each address carries the marker
+    `nb-sample=1`.
+  - Studio marks each one "Sample photo", with the photographer's credit.
+  - A site cannot be published while any sample photo remains, for every account (demo included). The server returns
+    `409 sample_photos` naming each place; Studio says the same before sending. This is the same rule as the sample
+    contact details.
+  - The top of the page gains an optional background photo (`heroImage`), shown under a dark wash so white text
+    stays readable.
+  - Photos are found and checked one by one with the owner's own Unsplash API key, saved as a network secret on the
+    environment; the key is never in Git.
+- **Builder B (skilled developers, future):** apps that create sites through the API meet the same `sample_photos`
+  refusal; there is no bypass (`docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a).
+- **Consequences:** `backend/lib/samplePhotos.ts` and its frontend copy `frontend-next/lib/samplePhotos.ts` (parity
+  test); `routes/showrooms.ts` create and update; `PhotoField`, `SectionRenderer` hero, `builderSections` hero field;
+  tests `backend/__tests__/samplePhotos.test.ts`, `backend/test/db/samplePhotos.db.test.js`,
+  `frontend-next/test/showroom/samplePhotos.test.tsx`.
+- **Ninth review (11 Dec 2026), fixes to this rule:**
+  - Paying for a plan with a saved draft no longer publishes it while a sample photo is left or a "Before you publish"
+    topic is unconfirmed (both were skipped because the plan check answered first); the payment return page says
+    the site is saved but not published and links to Studio.
+  - The share picture and logo are checked; Studio clears the share picture when no About or gallery photo is left.
+  - The marker counts only as its own address parameter; messages use Studio's section names.
+  - Studio and the wizard found the type from the page address ("bakery pastry"), so no Food photos (and, for names
+    with "&", no own sample text) reached the builder; `canonicalTypeName` restores the type's own name for all 300
+    types (`frontend-next/test/business/templateNames.test.ts`).
+  - Unsplash photos load straight from Unsplash, not through the Next image optimizer (their hotlinking rule).
+  - **All 300 types filled (11 Dec 2026):** every type has a top-of-page photo; About, gallery (3 or 6) and item
+    photos where a matching photo was found, 1,912 photos in total (after the tenth review). Each was viewed before it was chosen: no logos,
+    text or watermarks, no recognisable person as the subject, Team photos left empty. The photos are data in
+    `frontend-next/lib/samplePhotoLibrary.ts`, generated from `note/2026-12-11-sample-photos/scripts/picks.py`;
+    the per-category table and the items left without a photo are in `note/2026-12-11-sample-photos/README.md`.
+    About and gallery photos go only into a sample that shows those sections, so the share picture is never a
+    sample photo the owner cannot see in Studio (found in the local-stack check;
+    `frontend-next/test/business/samplePhotoLibrary.test.ts`).
+
+### 2026-12-10 — Reference websites: each template is checked against the owner's 600 reference sites
+
+- **Status:** Accepted (owner, 10 Dec 2026: "the point is you check and view and open each website as a user in exact detail and strictly then check how our platform user accurate build it")
+- **Decision owner:** Project owner
+- **Method:** `note/2026-12-10-reference-sites-review/` opens each site in `note/template-reference-sites/sites.csv` in a real browser (desktop and phone), records menus, buttons, forms and features, and compares each type with what builder A can build. Sites that refuse automated visits are recorded as **blocked by the site** and are not worked around; public web search fills in, marked *(search)*.
+- **Decision (builder A, implemented for Business & Commerce):**
+  - **Photos** on items and service cards; **sizes and colours** (up to two choice lists) on items, picked by the buyer and checked by the server (flag `item_choices`).
+  - **"Our branches"** section (Freemium): name, address, hours, phone, services, with Call and Directions.
+  - **Sold by the metre** joins the units (decimals allowed).
+  - **Own starter for each of the 30 types** where the reference sites differ from their subcategory: repair and made-to-order requests, events, beauty services, parties, grooming, rentals by the day, branches, gift cards, how-to video; Real Estate lists in the Properties section.
+  - Order tracking already exists (the private `/order/<token>` link); no change.
+- **Decision (builder A, the other nine categories, starter content only, no new sections or flags):** each category's starter file gains `REFERENCE_PACKS`, merged over the subcategory and type packs (sections replaced, sample content added). What the reference sites showed and Premium now offers:
+  - **Health:** insurance and payment, branches, offers, own starters for spa, herbal, lab supplies, medical waste.
+  - **Food:** private dining and groups, gift cards, branches, cuts and sizes, food-truck "Where we are this week".
+  - **Construction:** branches, offers, design visits, prefab models, inspection packages, paint choices, tile samples.
+  - **Transport:** branches, plans, gift cards, fuel prices, container condition.
+  - **Education:** centres, free trial classes and visits, lesson packages, gift cards, "Request information".
+  - **Professional:** offices, published price lists (notary, registration, translation, assistants, mailing, funeral packages).
+  - **Agriculture:** "Where to buy", stores, practices and dealers, farm visits, gift cards, software plans, sample instructions, field days.
+  - **Hospitality:** offers and deals, gift vouchers, lists of properties, meetings and groups, private-trip requests, venue tours, cruise timetables, travel-service quotes.
+  - **Beauty:** salon lists, memberships, products next to services with choices, subscriptions and packages.
+  - Starter samples stay at most five Freemium sections; Premium uses no Pro section; the claims test still checks every type.
+  - **Review fixes (10 Dec 2026):** a reference pack only adds to Premium. `frontend-next/lib/starterMerge.ts` puts back any section the type had, in its old place, unless the pack names it in `drop`; a branches list replaces the single map. This restored opening hours, maps, team and process sections that hand-written lists had dropped (clinics, Chiropractic, Nutrition, Bakery, Meal Prep, Canteen, Tej, Prefab, Bajaj, Motorcycle Parts). Deliberate removals are named: Spa (no class timetable), Blood Bank (no insurers), Roadside Help (no place to visit), and own packs.
+  - **Second review (10 Dec 2026):** Business & Commerce now uses the same rule (its reference packs had dropped delivery, opening hours, brands, payment details, offers and "why buy here" from 23 shop types; Hardware, Car Care and Chemical Supplies had lost services and booking). The subcategory's sample text fills any restored section. Deliberate removals: Real Estate (items become properties) and Camera Rental (hiring replaces the offer and "why buy here"). Pharmacy gets its payment and social sections back. Hair Extensions and Wig Shop no longer list the same product as both a service and a shop item.
+  - **Third review (10 Dec 2026):** Premium keeps every Starter section, or shows the fuller section that replaces it (classes for a timetable; rooms, tours or rentals for a services list; a portfolio for a gallery; booking or rentals for a quote form); `test/business/starterMerge.test.ts` checks all 300 types. Fixed: crop and livestock farms show their licence in Premium; Marketing Agency's Premium shows its monthly packages; Electronics keeps its questions; travel services keep About; Snacks Brand and Coffee Export Starter no longer show opening hours or local delivery; Mailing Service plans are named apart from its services.
+  - **Sixth review (10 Dec 2026), item choices:** an independent code review found that two choice lists with the same label made an item impossible to order, that values differing only in case were recorded wrongly, that the server could check the picks against another item with the same name, and that choices typed on an item linked to a catalogue product were ignored. Fixed: labels made unique and values de-duplicated without case (same rule on both sides, parity test), the order request prefers the same-named item that matches what the buyer sent, and the Studio points to the product's own options for linked items (`docs/backend/API.md`, Item choices).
+  - **Eighth review (11 Dec 2026), every promise checked:** four independent reviewers checked each "A" fix in the ten comparison files against what all 600 samples contain. One promise was missing (Concrete Cutting's branches and offer), now added. About 120 content faults were fixed: text copied from another type (car questions at a chemical supplier, a flight question for Bajaj, parcel tracking for livestock, course-school text for study-abroad advice, hotel rooms for campgrounds), prices that disagreed between two sections, prices without a unit, Premium samples that lost the Starter's quote form or activities, and choices that showed as nonsense (placeholder text inside colour or size lists; a comma inside one quote choice split it in two). `test/business/sampleChoices.test.ts` now checks every choice in all 600 samples. Open item resolved the same day, see the next bullet.
+  - **Price per size (owner decision, 11 Dec 2026):** the owner chose to add it. Builder A: in Studio, an item with choices gets "Price for each choice (optional)", one box per value of the first list (usually the size). The site card lists them ("4 L: 1,100 ETB · 20 L: 4,800 ETB"), the order dialog shows the price of the picked size, and the server records that price from the published item, never one the browser sends; a size with no price falls back to the item's price. Only the first list takes prices, so a colour never changes the price. Orders stay requests the seller confirms; nothing is charged. Samples use it for paint (4 L, 20 L), white honey and berbere (250 g, 500 g, 1 kg). Builder B (plan): `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a. Ninth review: an item priced only per size can be ordered (the lowest size price stands in until a size is picked); the card hides size prices while `item_choices` is off; Studio shows a price saved under another case of the size; only the `options` list takes prices.
+  - **Plan periods** follow the field's "/month" style or start with "for"/"per"; the card, spotlight tile and request share one helper (`periodSuffix`), so an owner's bare "month" also reads "500 ETB month", not "500 ETBmonth".
+  - Tests: `test/business/starterMerge.test.ts` (no accidental loss; every section a sample turns on has content), `test/business/planPeriods.test.ts`.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a, one "from the reference websites" subsection per category (stock per branch, rewards, wishlists, recurring billing, business accounts; portals, online check-in, quizzes, directories, auctions, live status, instant quotes, course stores, donations).
+- **Capture result:** 462 of 600 links opened, 123 blocked by the site, 15 not reached, 3 on the wrong page; neither site viewable for 22 types (`note/2026-12-10-reference-sites-review/links-to-replace.md`).
+- **Not decided here (owner):** replacing the links in `links-to-replace.md`.
+- **Consequences:** Code: `backend/lib/itemChoices.ts`, `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/builderSections.ts`, `frontend-next/components/showroom/SectionRenderer.tsx`, `frontend-next/components/checkout/PurchaseModal.tsx`, `frontend-next/lib/commerceStarterContent.ts`. Tests: `backend/test/itemChoices.test.ts`, `backend/test/db/referenceSites.db.test.js`, `frontend-next/test/referenceSites/shopBasics.test.tsx`, `frontend-next/test/business/commerceStarterContent.test.ts`.
+
+### 2026-12-10 — Agriculture & Farming: units and minimums, availability, repeat requests, export lots, animals, farm visits
+
+- **Status:** Accepted (owner, 10 Dec 2026: "Units + minimum + availability", "Repeat requests", "Both", batch "Content + search + sections, Topic + registration, Vet visits + Call, Hectares + crop")
+- **Decision owner:** Project owner
+- **Finding:** Agriculture & Farming audit (`note/2026-12-10-agriculture-farming-audit/REPORT.md`, F-001 to F-015). Requests to order, bookings, quotes, tractor hire by the day and click-to-call worked, and every site fitted a phone; but nothing could be ordered by the kg, quintal or litre (whole numbers with no unit), a written minimum order was not applied, out-of-season produce said "Buy Now" with no pre-order or pick-up day, milk and vegetable boxes could not repeat, export lots were shop products with a generic sample request, a farm vet's visit asked nothing about the animals or the farm and Call did not dial, live animals said "Buy Now", pesticides and vet drugs had no registration line and a Buy button, ploughing and soil tests asked no hectares or crop, all 30 types shared one generic sample with "Starter Offer" and "500+", search data was `LocalBusiness`, and nothing covered pesticide, vet-medicine, organic or yield claims.
+- **Decision (builder A, implemented):**
+  - **Units on items** (kg, quintal, tonne, litre, tray, dozen, piece, head, bag, box, bunch, crate, stem): decimals (2 places) for weight and volume, whole numbers otherwise, up to 100,000; a **minimum order** applied on the server (422 `BELOW_MINIMUM`); **availability** (available now, pre-order from a date, sold out: 409 `SOLD_OUT`) with an optional **pick-up or delivery day** (today to 60 days; a pre-order from its date to 365 days). Stored in `orders.amount` and `orders.unit` (migrate114); the owner prices one unit and the total is price × amount.
+  - **Repeat requests** on items the owner marks repeatable: every day or every week from a first day, for 1–12 weeks; `orders.deliveries` counts them and the owner prices one delivery.
+  - **Export lots:** origin, process, grade, altitude, harvest, bags and score shown on the card, with "Request a sample" and "Ask for an offer" (`/lot-request`, quantity, unit, destination, port, Incoterm) instead of Buy (409 `EXPORT_LOT`). Exporters' quotes (Coffee, Flower, Spice, Oilseed, Cooperative) ask the lot, quantity and unit, destination and Incoterm.
+  - **"Animals for sale"** section (Freemium): breed, age, sex, weight and vaccinations; "Ask about this animal" and "Book a viewing" are stored as **enquiries** with no price, closed after 14 days.
+  - **Registration no.** on items, and **"Ask before buying"** (`/item-enquiry`) replaces Buy (409 `ASK_FIRST`).
+  - **Farm visits:** vets ask the animals, how many, what is wrong, the area, a landmark and "urgent"; a vet's services named "emergency", "urgent" or "24/7" say **Call**, and starter content turns the hero Call on. Soil tests, adviser and irrigation visits ask the crop, hectares and area; ploughing and irrigation quotes ask the hectares, crop and area.
+  - **Starter content** for all 30 types, schema.org types (VeterinaryCare, Store, GardenStore, ProfessionalService), suggested sections, the `agriculture` publish topic with wording warnings, and the guide page `/guide/agriculture` (draft, awaiting legal review).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Agriculture & Farming" (EUDR traceability, ECTA and ECX links, export contracts, farm and herd management, input marketplaces with agents, price feeds, e-vouchers, sensors, cold chain).
+- **Flags (all on):** `agriculture_starter_content`, `farm_units`, `repeat_orders`, `export_lots`, `animal_enquiries`, `farm_details`.
+- **Not decided here (owner):** a lawyer's review of `/guide/agriculture` (proclamation numbers, the EUDR date, ECTA rules); how long farm visit details with areas are kept in Orders; whether a repeat request should become separate orders per delivery; payment per delivery for repeats.
+- **Consequences:** Code: `backend/db/migrate114.js`, `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts` (units, minimum, availability and repeat on `/requests`; `/lot-request`, `/animal-enquiry`, `/item-enquiry`; vet and field details on appointments and quotes), `backend/lib/builderSectionRequirements.js`, `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/lib/agriculture.ts`, `frontend-next/components/agriculture/*`, `frontend-next/lib/agricultureStarterContent.ts`, `frontend-next/components/showroom/BuilderForm.tsx`, `frontend-next/components/checkout/PurchaseModal.tsx`, `frontend-next/components/showroom/SectionRenderer.tsx`. Tests: `backend/__tests__/agriculture.test.ts`, `backend/test/db/farmOrders.db.test.js`, `backend/test/db/farmEnquiries.db.test.js`, `frontend-next/test/agriculture/agricultureSite.test.tsx`, `frontend-next/test/business/agricultureStarterContent.test.ts`. API: `docs/backend/API.md`. This was the tenth and last category of the template review.
+
+### 2026-12-10 — Construction & Trade: job details, project quotes, equipment hire, property enquiries
+
+- **Status:** Accepted (owner, 10 Dec 2026: "Project fields + site visit", "Area + landmark + job", "Both", batch "Content + search + sections, Topic + warnings, Grade + project fields, Solar, cleaning, security, tiles")
+- **Decision owner:** Project owner
+- **Finding:** Construction & Trade audit (`note/2026-12-10-construction-trade-audit/REPORT.md`, F-001 to F-014). Quotes, bookings and weekly cleaning worked and every site fitted a phone; but a building quote had no site, size, drawings or visit and its budgets stopped at 200,000 ETB, home visits did not ask where or what, an apartment said "Buy Now" and opened a shop order, a machine was hired with car words and no operator, minimum hire or site, finished projects and licences had no facts or dates, solar, cleaning and guard quotes were generic, tiles had no m² to boxes, the hero "Call" did not dial, all 30 types shared one generic sample with "Starter Offer" and "500+", search data was `LocalBusiness`, and nothing covered contractor grades, permits or warranty and savings promises.
+- **Decision (builder A, implemented):**
+  - **Project quotes** (19 building and site types): where the site is, m², floors, drawings and permit, an optional **site visit** today to 60 days ahead; budget bands up to **"Over 10,000,000 ETB"** for these types only.
+  - **Home visits** (16 trades that come to the customer): area, landmark (optional), what needs doing and "urgent"; cleaning adds the kind of place and rooms. A hero **Call** for trades; services named "emergency", "urgent" or "24/7" at emergency trades say **Call**; Contact gains **"Areas we serve"**.
+  - **Solar** quotes: site, what to power, monthly bill, backup hours and roof, with an "Estimate only" size (same formula on the server). **Security** quotes: kind of site, guards and shifts.
+  - **"Properties"** section (Freemium): unit facts, payment plan and title status; "Ask about this unit" and "Book a site visit" are stored as **enquiries** with no price, closed after 14 days; the owner cannot price one.
+  - **Equipment hire:** room_types kind `equipment` with an operator price per day, hire without an operator allowed or not, deposit (shown, not charged), shortest hire 1–90 days and delivery to the site.
+  - **Licences** gain category and grade and "valid until"; Studio warns 60 days before and after; the site says "Expired" and never shows a lapsed licence as valid. **Our work** gains type, area, size, year, value and status (the area, not the address; ask the client first). **Tiles:** m² per box with a box calculator (10% extra).
+  - **Starter content** for all 30 types, schema.org types, suggested sections, the `construction` publish topic with wording warnings, and the guide page `/guide/construction` (draft, awaiting legal review); the real-estate guide is version 2 (off-plan). Machine hire, cleaning, security and waste stay `LocalBusiness` on purpose.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Construction & Trade" (project management and a client portal, estimating and BOQ, crew dispatch, drawings and BIM, permit and CRIS links, solar design tools, payment protection).
+- **Flags (all on):** `construction_starter_content`, `job_details`, `equipment_hire`, `unit_enquiries`.
+- **Not decided here (owner):** a lawyer's review of `/guide/construction` and the real-estate v2 page (grades, permits, escrow under Proclamation 1357/2024); how long job details with addresses are kept in Orders; whether the architect's consultation booking should ask the site; orders of tiles counted in m².
+- **Consequences:** Code: `backend/db/migrate113.js`, `backend/lib/construction.ts`, `backend/lib/roomTypes.ts`, `backend/lib/roomAvailability.ts`, `backend/routes/directOrders.ts` (job details on appointments, quotes and bookings; `/unit-enquiry`), `backend/routes/businessRooms.ts`, `backend/lib/builderSectionRequirements.js`, `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/lib/construction.ts`, `frontend-next/components/construction/*`, `frontend-next/lib/constructionStarterContent.ts`, `frontend-next/views/BusinessRooms.tsx`, `frontend-next/components/showroom/SectionRenderer.tsx`. Tests: `backend/__tests__/construction.test.ts`, `backend/test/db/constructionJobs.db.test.js`, `backend/test/db/equipmentAndUnits.db.test.js`, `frontend-next/test/construction/constructionSite.test.tsx`, `frontend-next/test/business/constructionStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-12-10 — Transport & Logistics: trip details, parallel vehicles, quote fields, parcel tracking, rental options, cars for sale
+
+- **Status:** Accepted (owner, 10 Dec 2026: "Trip details + parallel", "Fields + tracking", "Both, licence tick only", batch "Content + search + sections, Transport topic + warnings, Vehicle, tyre size, Call now")
+- **Decision owner:** Project owner
+- **Finding:** Transport & Logistics audit (`note/2026-12-09-transport-logistics-audit/REPORT.md`, F-001 to F-011). Bookings, quotes and day rentals were stored and every site had call and WhatsApp links; but rides did not ask where to and one ride blocked the business for its length, courier and moving quotes had no from, to or load, parcels could not be tracked, rentals had no driver, deposit or licence, a car for sale said "Buy Now" and opened a shop order, tyres could not be found by size, a wash did not ask for the car, "Call now" on roadside help did not dial, all 30 types shared one generic sample with "Request Delivery", search data was `LocalBusiness`, and nothing covered transport licences or import claims.
+- **Decision (builder A, implemented):**
+  - **Trip details** on bookings at ride businesses: pick-up, drop-off, passengers, bags and an optional flight number, shown in Orders, with "You pay the driver". The owner sets **"Vehicles at the same time"**, so that many rides can share a time.
+  - **Vehicle** (type and plate, optional) on car-service bookings.
+  - **Quote fields:** from and to, weight and size for parcels; home size, floors and lift for moves.
+  - **Parcel tracking:** the owner page "Deliveries" gives a delivery a 10-character reference number and moves it through booked → picked up → on the way → delivered; the public page `/track` shows the status and times only, and the "Track your parcel" section links to it. **No live location.**
+  - **Rental options per car:** with a driver and its price per day, a deposit (shown, not charged), self-drive allowed, licence required. Renters tick "I have a valid driving licence"; **no licence number is stored**; the card is checked at pick-up.
+  - **"Vehicles for sale"** section (Freemium) with year, mileage, fuel, gearbox and duty; "Ask about this car" and "Book a viewing" are stored as **enquiries** with no price, closed after 14 days.
+  - **Tyre-size filter** on item and product lists when two or more sizes are listed; the hero can show **Call now** and **WhatsApp** (the phone and WhatsApp in the Contact section, or the business profile); roadside services say "Call" instead of "Request".
+  - **Starter content** for all 30 types, schema.org types, suggested sections, the `transport` publish topic with wording warnings, and the guide page `/guide/transport` (draft, awaiting legal review). Rides and carriers stay `LocalBusiness` on purpose (schema.org has no type for them).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Transport & Logistics" (dispatch and driver app, live GPS, fleet and routes, proof of delivery, carrier and customs links).
+- **Flags (all on):** `transport_starter_content`, `transport_details`, `parcel_tracking`, `rental_options`, `vehicle_enquiries`.
+- **Not decided here (owner):** a lawyer's review of the Transport guide page and its proclamation, plate and import references; how long trip details (pick-up, drop-off, flight) are kept in Orders; whether visitors may send a live location to roadside help (today by WhatsApp); booking a tyre fitting with the tyres.
+- **Consequences:** Code: `backend/db/migrate112.js`, `backend/lib/transport.ts`, `backend/lib/slotAvailability.ts`, `backend/routes/directOrders.ts` (trip and vehicle details on appointments, quote fields, rental choice, `/vehicle-enquiry`), `backend/routes/businessRooms.ts`, `backend/routes/businessDeliveries.ts`, `backend/routes/tracking.ts`, `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/components/transport/*`, `frontend-next/app/track/*`, `frontend-next/views/BusinessDeliveries.tsx`, `frontend-next/lib/transport.ts`, `frontend-next/lib/transportStarterContent.ts`, `frontend-next/components/showroom/SectionRenderer.tsx`. Tests: `backend/__tests__/transport.test.ts`, `backend/test/db/transportBookings.db.test.js`, `backend/test/db/transportRentals.db.test.js`, `backend/test/db/parcelTracking.db.test.js`, `frontend-next/test/transport/transportSite.test.tsx`, `frontend-next/test/business/transportStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-12-09 — Education: enrolments with class sizes and a waiting list, school applications, learners, weekly lessons
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Enrol, owner confirms", "Count seats + waiting list", "Apply form + 'for my child'", batch "Starters + search data, Education topic + warnings, Suggested sections, Weekly recurring lessons")
+- **Decision owner:** Project owner
+- **Finding:** Education audit (`note/2026-12-09-education-audit/REPORT.md`, F-001 to F-010). Lesson and trial booking, packages and licences worked; "Book" on a course row opened a shop form with a delivery address and stored 0.00, seats were typed text with no waiting list, schools could not take an application for a child, bookings could not say a lesson was for a child, all 30 types shared one generic shop sample, search data was `LocalBusiness`, and nothing covered children's data or exam and licence promises.
+- **Decision (builder A, implemented):**
+  - **Enrolment.** On Education sites, "Enrol" (or "Sign up" when free) on a schedule row or a class opens a form with the course and its date, the learner (me or my child) and contact details; no address. It is an `enrolment` order at the listed price; the owner confirms within 7 days, then the learner pays as for other orders. A free one is confirmed at once.
+  - **Classes with a class size** (owner page "Classes", "Classes" section, Premium): start date, days and times, size, price or free, for children or not. The server counts seats; visitors see only places left. A full class takes a **waiting list** that holds no seat; the owner offers a freed place, refused with `CLASS_FULL` while the class is still full. Typed schedule rows are not counted.
+  - **"Apply for a place"** (Freemium): program, start, the child's first name and date of birth, the parent's details and consent. An `admission` order with no price; the owner contacts the parent or answers "No place available"; it closes after 60 days. **No medical or allergy notes.**
+  - **Learners on bookings** for teaching types: "For me / For my child" with the child's first name, an optional age and the parent's consent (a child under 16, PDPP 1321/2024).
+  - **Weekly lessons:** a service may allow the same weekly time for 2 to 12 weeks (bookings open 90 days ahead; 12 was 16 before the sixth review); all weeks must be free; one order per week linked by `series_id`; not with deposits or free services.
+  - **Starter content** for all 30 types, schema.org types and `Course` data, suggested sections, the `education` publish topic with wording warnings, and the guide page `/guide/education` (draft, awaiting legal review).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Education" (LMS, school management, parent portal, fee invoices with instalments).
+- **Flags (all on):** `education_starter_content`, `class_enrolment`, `school_applications`, `learner_details`, `weekly_lessons`.
+- **Not decided here (owner):** a lawyer's review of the Education guide page; how long enrolments and applications with a child's details are kept in Orders; whether typed schedule rows should count seats; "Book" on schedule rows in other categories.
+- **Consequences:** Code: `backend/db/migrate111.js`, `backend/lib/classes.ts`, `backend/routes/businessClasses.ts`, `backend/routes/directOrders.ts` (`/enrolments`, `/:id/offer-place`, `/school-application`, learners and weekly series on appointments), `backend/routes/businessAppointments.ts`, `backend/routes/sharePreview.ts` (courses), `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/components/education/*`, `frontend-next/views/BusinessClasses.tsx`, `frontend-next/lib/education.ts`, `frontend-next/lib/educationStarterContent.ts`. Tests: `backend/test/db/education.db.test.js`, `backend/test/db/educationBookings.db.test.js`, `frontend-next/test/education/educationSite.test.tsx`, `frontend-next/test/business/educationStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-12-05 — Professional Services: guest quote requests, job applications, meeting choice, licensed professions
+
+- **Status:** Accepted (owner, 5 Dec 2026: "Guest quote request", "Apply, no CV upload", "Yes, for legal & financial", batch "Starter content + search data, Meeting choice + package buttons, Planner date request + licence no., Licensed-professions topic")
+- **Decision owner:** Project owner
+- **Finding:** Professional Services audit (`note/2026-12-05-professional-services-audit/REPORT.md`, F-001 to F-010). Consultation booking and portfolios worked; "Get Quote" needed an account and asked only for a message, packages said "Buy Now" and lost "/month", recruiters could not take applications, planners could not be asked about a date, bookings did not ask how to meet, all 30 types shared one generic sample, search data was `LocalBusiness`, licences had no number, and nothing covered licensed professions ("We win every case" passed).
+- **Decision (builder A, implemented):**
+  - **Guest quote requests.** What is needed, a budget range (five fixed ranges), a deadline (today to two years) and contact details, with no account. It is a `requested` order (`product_type: 'quote'`) the owner prices like catering, or declines. A "Request a quote" section (Freemium) and every "Get Quote" card use it; the signed-in message stays as the flag-off fallback.
+  - **Job applications** on job cards: name, phone, email, a note and an optional https link, only for a job listed on the site. **No CV upload**, so no CVs are stored. No price can be set; the owner answers "Not taken forward"; unanswered applications close after 30 days.
+  - **Meeting choice** (in person, phone, video) per bookable service; the client must choose one of those offered.
+  - **Confidentiality:** "Please don't send confidential details yet" on booking and quote forms for legal and financial types (`CONFIDENTIAL_TYPES`). The public showroom response now includes the business type (already public in link previews).
+  - **Packages** say "Choose package" and the request keeps the period. **Licence number** on certificates.
+  - **Publish topic** `professions` for the 13 licensed types, with warnings on outcome promises and success rates; guide page `/guide/professions` (draft, awaiting legal review).
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Professional Services" (client portal, secure documents, e-signature, practice-management and CRM sync, applicant tracking).
+- **Flags (all on):** `professional_starter_content`, `quote_requests`, `job_applications`, `meeting_modes`.
+- **Not decided here (owner):** a lawyer's review of the professions guide page and its AABE, NBE and ECMA links; how long application and quote details are kept in Orders (PDPP 1321/2024); recording a client's permission for portfolio items.
+- **Consequences:** Code: `backend/db/migrate110.js`, `backend/routes/directOrders.ts` (`/quote-request`, `/job-application`, meeting modes), `backend/routes/businessAppointments.ts`, `backend/routes/showrooms.ts` (business type), `backend/lib/contentRules.ts` and its frontend copy, `frontend-next/components/professional/*`, `frontend-next/lib/professional.ts`, `frontend-next/lib/professionalStarterContent.ts`. Tests: `backend/test/db/professional.db.test.js`, `frontend-next/test/professional/professionalSite.test.tsx`, `frontend-next/test/business/professionalStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-12-04 — Hospitality & Tourism: tour departures with seats, date requests, rentals by day, stay rules
+
+- **Status:** Accepted (owner, 4 Dec 2026: "Departure dates + seats", "Venue request + rentals by day", "ETB only, guide explains", batch "Starter content + search data, Stay policy in booking, Fixed start times, Tourism publish topic")
+- **Decision owner:** Project owner
+- **Finding:** Hospitality & Tourism audit (`note/2026-12-04-hospitality-tourism-audit/REPORT.md`, F-001 to F-009). Rooms and day tours already worked; multi-day tours were refused (services stop at 8 hours), day tours started every 30 minutes, venues and car rental could not ask for dates, no rules were shown before booking, all 30 types shared one generic sample, search data was `LocalBusiness`, and nothing covered tourism licences, star grades or foreign-currency prices.
+- **Decision (builder A, implemented):**
+  - **Tours with departures.** A tour has days, a price per person, what is and is not included, and fixed departure dates with seats. Travellers book seats (up to 50 per booking) on one departure; seats are counted under a row lock so a departure is never oversold, and a request holds its seats for 48 hours, the same rule as rooms. A departure with bookings is closed, not deleted; seats never drop below those booked. Visitors see seats left, never who booked.
+  - **Fixed start times** (up to 12) for a bookable service, e.g. 09:00 and 14:00 for a day tour; without them, slots stay as before.
+  - **"Check a date"** for venues: date, guests and kind of event, priced by the owner like a catering request.
+  - **Rentals by day** reuse rooms (`kind = 'vehicle'`): price per day, pick-up and return dates, no double-booking. A unit's kind cannot change after creation.
+  - **Stay rules** (check-in, check-out, cancellation) and rental and tour rules are shown in the booking sheet before the request.
+  - **Currency:** prices stay in ETB. The guide page "Hotels, tours and travel" explains the NBE rule on foreign-currency prices, tourism licences and star grading; a warning appears when an owner types star wording ("5-star").
+  - **Publish topic** `tourism` for the category and for sites with tours or rentals.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Hospitality & Tourism" (channel manager and OTA sync, iCal, tour-system API).
+- **Flags (all on):** `hospitality_starter_content`, `tour_departures`, `fixed_start_times`, `date_requests`, `rentals_by_day`.
+- **Not decided here (owner):** a lawyer's review of the tourism guide page; checking the NBE and Ministry of Tourism links (not opened: network blocked); deposits or online payment for tours (today paid to the business directly); child or group prices.
+- **Consequences:** Code: `backend/db/migrate109.js`, `backend/lib/tours.ts`, `backend/routes/businessTours.ts`, `backend/routes/directOrders.ts` (`/tour-bookings`, `/event-request`, vehicles), `backend/lib/slotAvailability.ts`, `frontend-next/lib/hospitalityStarterContent.ts`, `frontend-next/components/tours/*`, `frontend-next/views/BusinessTours.tsx`. Tests: `backend/test/db/hospitality.db.test.js`, `frontend-next/test/hospitality/hospitalityBooking.test.tsx`, `frontend-next/test/business/hospitalityStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-11-30 — Before you publish: owners confirm the legal and sensitive topics their website touches
+
+- **Status:** Accepted (owner, 29 Nov 2026: "Required to publish", "Warn while typing", "I draft, lawyer reviews")
+- **Decision owner:** Project owner
+- **Context:** The four category reviews found rules owners must follow (health testimonials, alcohol and shisha, cosmetics, client photos, deposits, gift cards, offers, newsletters, payments). The owner asked that owners are told, while they build, which rules apply to their site, can read a plain guide with official sources, and agree to take responsibility before the site goes live.
+- **Decision (builder A, implemented):**
+  - **Topics.** One rule source (`frontend-next/lib/contentRules.ts`, server copy `backend/lib/contentRules.ts`, parity test) picks the topics a site touches from its business category and type, its sections, a deposit on a booked service, the "Alcohol 18+" label, and risky wording. "You are responsible for your website" always applies.
+  - **Required to publish.** Publishing (create, update, "Publish again") returns `409 acknowledgement_required` with the missing topics until the owner has confirmed each one at its current guide version. A refused first publish is kept as a draft; a live site is not changed. Confirmations are stored per business, topic and version (`publish_acknowledgements`, migrate108) with the user who confirmed. Bumping a topic's version asks owners again. Demo users are exempt as before.
+  - **Studio:** a "Before you publish" dialog lists the site's topics with a guide link each; every one must be ticked, then the site publishes. Risky wording found on the site is listed there too.
+  - **Warn while typing.** Text fields show a warning with a "Read why" link under wording such as "best", "No. 1", "guaranteed", "cure", "whitening", "lose 10 kg", "happy hour" and "shisha". Warnings never block.
+  - **Guide pages** at `/guide` and `/guide/<topic>` (public): the rule, what you must do, what Nodbusiness does, and official sources, marked **"Draft – awaiting legal review"** with a "not legal advice" line. Edit Business shows the rules for a sensitive type.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Publishing rules": apps and the API pass the same acknowledgement; there is no bypass.
+- **Flag (on):** `publish_acknowledgements` (off: no topic is required; warnings and guides stay).
+- **Not decided here (owner):** a lawyer's review of every guide page (then remove the draft badge, and bump versions where the substance changes); whether existing live sites must confirm before their next edit only (current behaviour) or by a date.
+- **Consequences:** Code: `backend/db/migrate108.js`, `backend/lib/publishAcknowledgements.ts`, `backend/routes/publishAcknowledgements.ts`, `backend/routes/showrooms.ts`, `frontend-next/lib/sellerGuide.ts`, `frontend-next/app/guide/*`, `frontend-next/components/showroom/PublishChecklistDialog.tsx`, `BuilderForm.tsx`, `views/BusinessCreate.tsx`. Tests: `backend/__tests__/contentRules.test.ts`, `backend/test/db/showroomLifecycle.db.test.js`, `frontend-next/test/publish/beforeYouPublish.test.tsx`. API: `docs/backend/API.md`.
+
+### 2026-11-29 — Food & Beverage: menu basket, ready times, tables, catering; no shisha; alcohol plainly with 18+
+
+- **Status:** Accepted (owner, 29 Nov 2026: "Rename to Lounge & Café", "Plain listing + 18+ note", "Menu basket", batch "do all as you recommended" with table reservations, order times and hours, catering requests, dietary and allergen tags)
+- **Decision owner:** Project owner
+- **Finding:** Food & Beverage audit (`note/2026-11-29-food-beverage-audit/REPORT.md`, F-001 to F-010). Ordering a dish was a one-dish request the owner priced by hand; no ready times, tables, catering requests or labels; the "Shisha Lounge" type advertised a product whose sale is banned; alcohol had no age note; all 30 types shared one sample with no menu.
+- **Decision (builder A, implemented):**
+  - **Menu basket.** Several dishes in one order, **priced by the server from the published menu**; only plain prices can be ordered at that price ("From …" stays a request); a dish linked to a product uses the product's price. Pickup or the business's delivery areas; one order with lines. Paid to the business directly (transfer, on collection or on delivery): the platform never holds money, and no payment account is required for menu orders.
+  - **Ready times** from the site's opening hours, every 15 minutes, today and tomorrow, after the owner's preparation time (default 30 minutes); nothing can be ordered for a closed time. Without an hours section, "as soon as possible".
+  - **Tables** are free bookings (`is_free`), confirmed straight away, with a party size; places per time are seats. Group services now start every 30 minutes.
+  - **Catering requests** carry the event date and guests and are priced by the owner like any request.
+  - **No shisha:** the type "Shisha Lounge" is now "Lounge & Café" (migrate107 moves existing businesses; old template links open the new type); the claims test refuses shisha wording.
+  - **Alcohol:** drinks listed plainly, labelled "Alcohol 18+", with "Alcohol is sold to adults 18 and over only" on the menu; alcohol types get no offer section; the claims test refuses happy hour, free drinks and similar.
+  - **Labels** (fasting/vegan, vegetarian, spicy, contains nuts/gluten/dairy/egg, alcohol 18+) are the owner's own statement, with a fasting filter on the menu; the platform does not certify them.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a "Food & Beverage".
+- **Flags (all on):** `food_starter_content`, `menu_ordering`, `order_times`, `catering_requests`.
+- **Not decided here (owner):** a legal check of the current alcohol advertising rules (sources differ, research §3); whether alcohol may be ordered for delivery; B2B minimum orders for wholesale; order retention.
+- **Consequences:** Code: `backend/db/migrate107.js`, `backend/lib/menuOrders.ts`, `backend/lib/checkoutPricing.ts` (`priceExtras`), `backend/routes/directOrders.ts`, `frontend-next/lib/foodStarterContent.ts`, `frontend-next/lib/dishTags.ts`, `frontend-next/components/food/*`. Tests: `backend/test/db/menuOrders.db.test.js`, `backend/test/db/foodRequests.db.test.js`, `backend/__tests__/menuOrders.test.ts`, `frontend-next/test/food/menuOrdering.test.tsx`, `frontend-next/test/business/foodStarterContent.test.ts`. API: `docs/backend/API.md`.
+
+### 2026-11-28 — Beauty & Personal Care: choose a stylist, optional deposits, gift cards and packages
+
+- **Status:** Accepted (owner, 28 Nov 2026: "Choose a stylist", "Optional deposit", "Strict for those types", batch "as you recommended" with stylist booking, deposits, gift cards and packages, portfolio from photos)
+- **Decision owner:** Project owner
+- **Finding:** Beauty & Personal Care audit (`note/2026-11-28-beauty-personal-care-audit/REPORT.md`, F-001 to F-011). All 30 types shared one generic sample; clients could not choose a stylist; pay-at-the-salon visits were shown as unpaid; no gift cards; service cards said "Buy Now"; generic search data.
+- **Decision (builder A, implemented):**
+  - **Choose a stylist.** Staff have a display name only, the services they do and optional own hours (otherwise the booking hours). Visitors pick a person or "anyone available"; "anyone" goes to the free person with the fewest bookings that day, inside the booking lock. Generic, so clinics can use it for doctors.
+  - **Deposits and paying at the visit.** A service may ask for a deposit, paid to the business directly and held 1–24 hours (never past an hour before the visit); an unpaid deposit releases the time. **Without a deposit a priced booking starts `confirmed`** (time held, paid at the visit, the guest may cancel). The plan first said `requested`; `confirmed` was chosen because `requested` tells the client the price is not set, and `confirmed` already works with Attended, No-show and reminders. This changes Health bookings too while `appointment_deposits` is on; off restores the full-price wait.
+  - **Gift cards and packages.** Sold through the direct-order flow; one code per order is issued when the owner confirms payment and emailed. Only its SHA-256 hash and last 4 characters are stored; re-sending replaces it. The owner redeems at the visit; a code can never be overdrawn. No online redemption yet.
+  - **Strict for medical-adjacent types.** No skin-lightening, weight or result wording in any Beauty sample (claims test over all 60); service-only reviews also for Weight Loss, Body Sculpting and Cosmetic Dentistry, which also never get a before & after sample.
+  - **Client photos:** the gallery and before & after editors remind owners to post client photos only with permission. The platform does not record that consent.
+- **Builder B (plan only):** `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a (scopes for staff, slots, bookings and gift offers; no scope ever returns a gift code).
+- **Flags (all on, switchable without a deploy):** `beauty_starter_content`, `appointment_staff`, `appointment_deposits`, `gift_cards`; `health_service_reviews` now also covers the three types above.
+- **Not decided here (owner):** a legal check of cosmetics advertising (no cosmetics claim list was found in Proclamation 1112/2019 or EFDA guidance); recording client photo consent in the platform; monthly memberships; online gift redemption; staff photos in booking; order retention for health-revealing bookings (still open from Health).
+- **Consequences:** Code: `backend/db/migrate106.js`, `backend/lib/slotAvailability.ts`, `backend/lib/giftCodes.ts`, `backend/routes/businessAppointments.ts`, `backend/routes/giftCards.ts`, `backend/routes/directOrders.ts`, `frontend-next/lib/beautyStarterContent.ts`, `frontend-next/components/appointments/*`, `frontend-next/components/gifts/*`. Tests: `backend/test/db/appointmentStaff.db.test.js`, `appointmentDeposits.db.test.js`, `giftCards.db.test.js`, `frontend-next/test/business/beautyStarterContent.test.ts`, `test/gifts/giftCards.test.tsx`. API: `docs/backend/API.md`.
+
+### 2026-11-28 — Health & Medical: service-only reviews, appointment booking without health details
+
+- **Status:** Accepted (owner, 28 Nov 2026: "Service-only reviews", "No health details", build all recommended items)
+- **Decision owner:** Project owner
+- **Finding:** Health & Medical audit (`note/2026-11-28-health-medical-audit/REPORT.md`, F-001 to F-007).
+  - All 30 types started from one sample with outcome and invented claims.
+  - Booking was a sign-in-only chat message.
+  - Mandatory reviews could publish treatment-outcome testimonials. The Ministry of Health Directive No. 1134/2026 on health-service advertising, as reported by The Reporter (full text not found), bans these in advertising, websites included.
+- **Decision:**
+  - **Reviews on Health & Medical businesses describe the service only.**
+    - Stars still count.
+    - The form asks about waiting time, staff, cleanliness and communication.
+    - Comments with treatment-outcome, cure or superiority wording (English and Amharic) are refused when posted and hidden on older reviews (`backend/lib/healthReviews.ts`).
+    - **To revisit after a legal review** of the directive, including whether the platform, as the publisher, carries duties of its own.
+  - **Booking asks no health details.**
+    - It asks for name, phone, email, service, time and an optional practical note that says not to include medical details.
+    - The position "health data is not collected" (`docs/compliance/ETHIOPIA_DATA_PROTECTION.md`) stays true.
+  - **Appointment booking is generic** (any business with bookable services). It is built on the direct-order flow: one order per booking, with the private link, paying the business, expiry and reviews.
+    - A booking is held until a day after its time, so "pay at the visit" works.
+    - The business marks Attended (completed) or No-show.
+    - Guests cancel before the time.
+    - The business row is locked while a slot is re-checked, so there is no double booking.
+    - Visitors see free times only, never how full a business is.
+    - Times are Addis Ababa local time (UTC+3).
+  - **Reminders** go about 24 hours before, once (claimed atomically), by email and in-app/Telegram.
+  - **Health starter content** per type with no claims; a category registry (`frontend-next/lib/starterContent.ts`) replaces the Business & Commerce-only wiring.
+- **Flags (all on):** `health_starter_content`, `health_service_reviews`, `appointment_booking`, `appointment_reminders`. The unused `business_hours` flag was removed.
+- **Open for the owner (not decided here):**
+  1. A legal review of Directive 1134/2026 and of the platform's role.
+  2. A booking at a health business can itself reveal health information (for example addiction treatment), and orders have no retention or deletion period. Decide one with a data-protection review (Proclamation 1321/2024 treats health data as sensitive).
+  3. Class seat counts and staff calendars.
+  4. Online lab results (health data).
+- **Consequences:**
+  - Code:
+    - `backend/db/migrate105.js`
+    - `backend/lib/slotAvailability.ts`, `backend/lib/appointmentReminders.ts`, `backend/lib/healthReviews.ts`
+    - `backend/routes/businessAppointments.ts`, `backend/routes/directOrders.ts` (appointments, cancel, attended, no-show)
+    - `frontend-next/components/appointments/*`, `frontend-next/lib/healthStarterContent.ts`
+  - Tests:
+    - `backend/test/db/appointments.db.test.js`, `backend/test/db/healthReviews.db.test.js`
+    - `frontend-next/test/appointments/appointmentBooking.test.tsx`, `frontend-next/test/business/healthStarterContent.test.ts`
+  - API: `docs/backend/API.md`
+  - Scheduler: `appointment-reminders` in `routes/internalJobs.ts` and `.github/workflows/scheduled-jobs.yml`
+
+### 2026-11-28 — Business & Commerce checkout: baskets, coupons, delivery zones and options
+
+- **Status:** Accepted (owner, 27 Nov 2026: "Real starter content, Variants + coupons, Delivery options + SEO, Multi-item checkout" for the first batch)
+- **Decision owner:** Project owner
+- **Finding:** Business & Commerce audit (`note/2026-11-27-business-commerce-audit/REPORT.md`, F-001 to F-011). A buyer could order one product per order; delivery fees shown on a site never reached the total; coupons only worked in the retired online checkout; options (size, colour) had no screens; each type started from the same Studio sample.
+- **Decision:**
+  - **One order per shop.** The cart checks out all items of one shop as one order with line items (`order_items`), like a WhatsApp cart message; items from different shops are refused (`MIXED_SHOPS`), so each order still goes to one seller who is paid directly. The platform still never holds money.
+  - **The server prices everything** (`backend/lib/checkoutPricing.ts`): product or option price, the seller's own coupon (active, in date, under its limit, minimum on the subtotal), and the delivery fee of the chosen zone (0 above the zone's free-over amount, checked after the discount). `POST /api/direct-orders/quote` shows the full price before ordering.
+  - **A coupon counts as used once, when the seller confirms payment**, not when the order is placed (same rule as the retired online checkout).
+  - **Delivery** is pickup or one of the business's zones (name, fee, optional free-over amount and time). Zones are replaced as a list; old ones stay inactive so past orders keep their area name.
+  - **Options** keep their own stock and optional price; a product with options needs one chosen; option stock is held and released with the order (`order_variant_reservations`).
+  - **Studio starter content** per Business & Commerce type, without claims on the owner's behalf; the claims test covers every Business & Commerce sample.
+  - **Search data** uses the schema.org type of the business type and only contact fields the owner made public (decision 2026-10-16).
+- **Flags (all on, switchable without a deploy):** `commerce_starter_content`, `checkout_coupons`, `product_variants`, `checkout_delivery`, `multi_item_checkout` (`docs/product/FEATURE_FLAGS.md`).
+- **Not decided here (owner):** which plan includes the live product grid (F-010); enforcing the plan's product limit; appointment slots, B2B minimum orders and volume prices, prescription upload (health data) and a property listing section — later batches.
+- **Consequences:** Code: `backend/db/migrate104.js`, `backend/lib/checkoutPricing.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessDelivery.ts`, `backend/routes/variants.ts`, `backend/services/orderInventory.ts`, `frontend-next/lib/commerceStarterContent.ts`. Tests: `backend/test/db/commerceCheckout.db.test.js`, `backend/test/db/commerceVisibility.db.test.js`, `frontend-next/test/business/commerceStarterContent.test.ts`. API: `docs/backend/API.md`.
+
 ### 2026-11-25 — Pages start in English and switch to the saved language after hydration
 
 - **Status:** Accepted (owner, 25 Nov 2026: "do it as recommended")
@@ -1396,3 +1809,391 @@ items in the open list until confirmed.
 - **Findings when building it:** 236 values in `am.json` were copies of the English, kept so the app showed English rather than a raw key. They are now drafts in the workbook and are no longer in `am.json`. The app looks the same because missing keys fall back to English. `am.json` stored "1 item" under `cart.itemCount`, a name English does not use, so the Amharic cart showed English for one item. It is now `cart.itemCount_one`. English had no singular for three showroom-wizard counts ("1 templates"), so `_one` forms were added.
 - **Guard:** `frontend-next/test/i18n/languageWorkbooks.test.ts` fails when a workbook is out of step with `en.json`, or a locale file differs from its approved rows. Anyone adding English text runs `language:export` in the same pull request.
 - **Consequences:** Afaan Oromo and Tigrinya start with English only; the app shows them once they are mostly translated and switched on in `lib/i18n.ts`. `exceljs` (development only, used by the scripts) brings two moderate `uuid` advisories that are not reachable from how the scripts use it. Guide: `language/README.md`.
+
+### 2026-12-04 — Backups go to a private bucket of their own; sign-in limits are shared across instances
+
+- **Status:** Accepted (owner, 4 Dec 2026: "start with backups and rate limits")
+- **Decision owner:** Project owner
+- **Decision:**
+  - **Backups (TD-022):** database dumps are stored only in a separate private R2 bucket (`BACKUP_R2_BUCKET_NAME`), ideally with a token limited to that bucket. The uploads bucket (`R2_BUCKET_NAME`) is public through `R2_PUBLIC_URL`, and dumps have guessable timestamp names, so `backend/scripts/backup-database.js` refuses it. A dump kept only on local disk is recorded as `not_durable`, so the stale-backup alert keeps firing. Retention deletes dumps older than `BACKUP_RETENTION_DAYS` but always keeps the newest 3. A run claim in `app_settings` stops two instances dumping at once.
+  - **Rate limits (TD-026):** the sign-in, sign-up, password, MFA and coupon limiters keep their counts in Redis by default (`RATE_LIMIT_STORE=auth`), so they hold across instances. They fall back to per-instance memory when Redis is missing or over quota, never to an error or to no limit. The global `/api` limiter stays per instance unless `RATE_LIMIT_STORE=all`, to protect the Upstash free-tier quota.
+- **Consequences:** The owner must create the private bucket and set the variables on Render (`docs/operations/BACKUPS.md`). If R2 uploads were ever configured, any `backups/` objects already in the public uploads bucket must be deleted. Code: `backend/lib/rateLimitStore.ts`, `backend/index.ts`, `backend/scripts/backup-database.js`; tests: `backend/test/rateLimitStore.test.js`, `backend/test/backupDatabase.test.js`.
+
+### 2026-12-04 — Frontend error tracking: errors only, loaded when idle, no IP or replay
+
+- **Status:** Accepted (owner, 4 Dec 2026: "do the error tracking next")
+- **Decision owner:** Project owner
+- **Decision:** The Next.js app reports errors to Sentry with `@sentry/nextjs` (TD-011). In the browser the SDK is loaded after the page is idle, not in the first-load script, so slow mobile connections are not delayed (about +2 KB instead of +66 KB gzipped). Errors before then are buffered. By default only errors are sent: performance tracing and Session Replay are left out of the bundle, and tracing can be brought back with `SENTRY_ENABLE_TRACING=true`. Events carry the user id only. Sentry's automatic collection of IP addresses, cookies, request bodies and local variables is turned off, and the existing URL scrubbing (`lib/redact.ts`) still applies. Nothing is sent without a DSN.
+- **Consequences:** The owner sets `NEXT_PUBLIC_SENTRY_DSN` on Vercel (and, for readable stack traces, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`), and turns on "Prevent Storing of IP Addresses" in the Sentry project. An error in the first second or two of a page load is sent slightly later. Code: `frontend-next/lib/sentry.ts`, `instrumentation-client.ts`, `instrumentation.ts`, `next.config.ts`; test: `frontend-next/test/sentryOptions.test.ts`.
+
+### 2026-12-05 — Redis TLS certificates are verified by default
+
+- **Status:** Accepted (owner, 5 Dec 2026: "all of it", approving the two security follow-ups from the documentation audit)
+- **Decision owner:** Project owner
+- **Decision:** The main Redis client now verifies `rediss://` server certificates by default, like the database and the Socket.IO adapter already did. Both Redis clients use one helper, `redisTlsOptions` in `backend/lib/redis.ts`, and turn verification off only when `REDIS_TLS_REJECT_UNAUTHORIZED=false`. Before this, the main client verified only when the variable was exactly `true`, so an unset variable encrypted traffic without authenticating the server.
+- **Consequences:** Upstash has valid certificates, so no setting is needed on Render. A Redis server with a self-signed certificate now fails the TLS handshake: the client logs errors and keeps retrying, and Redis-backed features fall back where they handle Redis errors (for example the rate-limit store uses per-instance memory), until the certificate is replaced or the variable is set to `false`. The second follow-up, an Origin check on the cookie routes, needed no change: `requireTrustedOrigin` already guards `/api/auth/refresh`, `/logout`, `/logout-all` and `/demo`. Test: `backend/test/redisTls.test.js`.
+
+### 2026-12-07 — Owners can delete a business; billing receipts and orders are kept
+
+- **Status:** Accepted (owner, 7 Dec 2026: "how can this user delete this business website … check all and fix them all"; then "allow the delete with the receipts in the database")
+- **Decision owner:** Project owner
+- **Decision:** Edit Business (`/business/edit?id=…`, reached from "Business settings" on the profile's business view) has a "Delete this business" section. The owner types the business name to confirm. `DELETE /api/businesses/:id` deletes the business and its website (showrooms cascade), archives its products, and keeps:
+  - **orders** — `migrate94` makes `orders.business_id` `ON DELETE SET NULL` (before, any business that had an order could not be deleted);
+  - **billing receipts**, including for paid plans — `migrate95` makes `subscription_payments.business_id` nullable and `ON DELETE SET NULL` and stores the business name on the receipt. The payer can still open the receipt. Unfinished checkouts are marked `expired`; if Chapa confirms one anyway, it is recorded as paid with a receipt and `failure_reason = 'business_deleted: refund due'`, and an error is logged so the payment can be refunded by hand.
+- **Consequences:** time left on a deleted business's plan is not refunded; the confirmation dialog says so. Billing history (`GET /api/subscriptions/payments`) is listed per business, so receipts of deleted businesses are listed per payer instead (`GET /api/subscriptions/payments/deleted-businesses`, "Receipts from deleted businesses" on the plan page, added 2026-12-08).
+- **Related fixes:** the owner's own business and website lists were sent with `Cache-Control: max-age=15, stale-while-revalidate=30`, and the business list was never invalidated, so a new or renamed business stayed missing from the profile for up to 45 s — the likely cause of owners creating the same business twice. Those lists are now `no-store` for the owner and invalidated on change; `POST /api/businesses` also answers a same-owner, same-name create within 2 minutes with the existing business.
+- **Code/tests:** `backend/routes/businesses.ts`, `backend/routes/showrooms.ts`, `backend/routes/subscriptionsEtb.ts`, `backend/lib/subscriptionPayments.ts`, `backend/db/migrate94.js`, `backend/db/migrate95.js`, `frontend-next/components/business/DeleteBusinessSection.tsx`; `backend/test/db/businessDelete.db.test.js`, `backend/test/db/subscriptionPayments.db.test.js`, `frontend-next/test/business/deleteBusiness.test.tsx`.
+- **Amended 2026-12-08:** direct deletion by the owner applies only to a fresh business; see the next entry.
+
+### 2026-12-08 — An active business is closed through a reviewed deletion request with a customer announcement
+
+- **Status:** Accepted (owner, 8 Dec 2026: "once this user start to sell product and service to there customers … this business owner should apply to the deletion service to the nodbusiness"; "the owner fill form to notify or announce to their customers"; points 2–5 "as per your recommendation")
+- **Decision owner:** Project owner
+- **Decision:**
+  - A business is **fresh** while it has no customer activity: no orders (by business or product), reviews (business or product), products/services/rooms/jobs/courses listed (any status), paid plan, messages from customers, newsletter subscribers, wishlist saves, partnerships, API keys or webhooks (`backend/lib/businessDeletion.ts`, `businessActivity`). Having been published does not count. Followers do not count: follows belong to the owner's account, not to one business.
+  - The owner deletes a fresh business directly. For any other business `DELETE /api/businesses/:id` answers `409 BUSINESS_ACTIVE`, and the owner applies with `POST /api/businesses/:id/deletion-requests`: a reason, details for the team, and — in the same form — the announcement title and message for customers, with an explicit agreement that it is sent. One open request per business.
+  - The Nodbusiness team reviews in Admin → Deletions. **Approve** is refused while any order is pending, paid or processing. Approval starts a **30-day closing period**: products are archived, rooms are switched off, the announcement is sent as a notification to every customer with an account (buyers, reviewers, people who messaged the business or saved its products, newsletter subscribers with an account), and the website and business profile show it. A scheduled job (`business-deletions`, every 15 minutes) deletes the business when the period ends, unless an order is still unfinished. **Reject** requires a note, which the owner sees. The owner can withdraw a pending request.
+  - Admins keep direct deletion for moderation; deleting someone else's business is audit-logged.
+- **Consequences:** an owner can no longer remove a business that has customers without the team's review; the announcement reaches customers who have an account (anonymous visitors see it on the website). Orders and receipts are kept as in the 2026-12-07 entry.
+- **Code/tests:** `backend/db/migrate96.js`, `backend/lib/businessDeletion.ts`, `backend/routes/businesses.ts`, `backend/routes/admin.ts`, `backend/routes/internalJobs.ts`, `.github/workflows/scheduled-jobs.yml`; `frontend-next/components/business/DeleteBusinessSection.tsx`, `frontend-next/components/business/ClosingNotice.tsx`, `frontend-next/components/admin/BusinessDeletionsPanel.tsx`; `backend/test/db/businessDelete.db.test.js`, `frontend-next/test/business/deleteBusiness.test.tsx`, `frontend-next/test/business/closingNotice.test.tsx`.
+
+### 2026-12-09 — This app is the pre-launch reference; free options first; agents decide on the owner's behalf
+
+- **Status:** Accepted (owner, 9 Dec 2026: "as long as it … cost always use free option in any situations because this app is only work as for development team, testing team … the main production app is the exact clone of this app … in every decision make research … from the most similar and most related platform behalf of me")
+- **Decision owner:** Project owner
+- **Decision:**
+  - This repository and its deployment are the **pre-launch reference app** for the development and testing teams. Production will be an exact clone. Every change is built to production standard: security, privacy, legal, performance, scalability, reliability, health and observability.
+  - **Free first:** when an option costs money, use the free option. If none meets the need, build the best free alternative and record the gap and the paid option here. Agents never buy or sign up for anything.
+  - **Agents decide open product, security, privacy and legal questions** on the owner's behalf. Each decision rests on researched best practice, the applicable law and how the most similar platforms handle it, and is recorded here as "Decided by agent on the owner's behalf", with its sources, the options rejected and how to reverse it.
+  - Actions only the owner can take (live secrets, provider account settings, payments) stay with the owner; agents prepare them and list the exact steps. Legal and policy texts record that a lawyer should review them before the production clone launches.
+- **Consequences:**
+  - The 2026-12-09 audit's cost findings change meaning. Free hosting tiers (Vercel Hobby, Render free, Supabase free) are acceptable here: Vercel's Hobby plan is limited to non-commercial use, and this deployment is internal. The paid upgrades in the audit roadmap (T1) move to the production clone's launch checklist.
+  - GitHub branch protection on a private repository needs a paid plan. The free alternative is to keep CI strict and run the same checks before merge; the paid option is recorded for the production clone.
+  - `AGENTS.md` carries these instructions so every agent session starts with them.
+- **Related documentation:** `AGENTS.md` (Owner's standing instructions), `audit-report/08-ROADMAP.md`.
+- **Amended 2026-12-09 (owner: "don't change or remove anything … add as more optional … keep `ask when a decision is unspecified` … helps to me to know and engage with each tasks"):** the existing rule to stop and surface unspecified decisions stays as written. These instructions are added on top of it: agents bring the owner a researched recommendation instead of a bare question; work that cannot wait uses the recommended option only when it is easy to reverse, recorded as **Status: Proposed (owner to confirm)**, with no deletion or move of existing content; and agents keep the owner informed at every step. The "decide on the owner's behalf" wording above is replaced by this.
+
+### 2026-12-09 — Generated documentation: what to keep (docs/log-report, docs/Production, docs-sync)
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all", recommended option C). Earlier status: Proposed.
+- **Amended 2026-12-10:** these steps were carried out on 9 Dec (commit `c967a7e0`, merged in #336) before the owner's rule "don't delete anything unless I ask". Every removed file is still in Git history and can be restored from the parent of that commit. Whether to restore them (all, only the pages, or not) is open for the owner (see the 2026-12-10 entry). The remote `docs-sync` branch is kept.
+- **Proposed by:** agent, after research, under the owner's standing instructions of 2026-12-09
+- **Context (measured 2026-12-09):**
+  - `docs/log-report/` has 862 pages, one per commit, that restate `git show --stat` and the first lines of the message. 179 of the index rows are merge commits that duplicate their branch commits. The newest report covers commit `34e9490a1` (2026-11-24). The 91 commits on `main` after it (69 without merges) have none.
+  - `docs/Production/` has 779 pages. About 142 are hand-written notes. 621 are generated placeholders ("narrative pending curation", line count and source path only). 45 describe deleted files. Endpoint tables in route pages are copied from the API catalogue and drift: `npm run production:sync:check` reports 88 pending changes.
+  - `.github/workflows/docs-sync.yml` regenerated all of this after every green CI run on `main` and force-pushed it to the `docs-sync` branch. `main` is protected, so the output reaches it only through a pull request that someone opens by hand. The last merge was #281 on 2026-11-24.
+- **What best practice says:**
+  - Reference must match the machinery. Generating it from the code is the way to keep it accurate. ([Diátaxis, Reference](https://diataxis.fr/reference/))
+  - Keep minimum viable documentation, update the docs in the same change as the code, and delete dead documentation; when unsure, default to deleting. ([Google documentation guide, Best practices](https://google.github.io/styleguide/docguide/best_practices.html))
+  - Docs as code: the same tools as code, including version control, review and automated tests in CI. ([Write the Docs, Docs as Code](https://www.writethedocs.org/guide/docs-as-code/))
+  - One source of truth per fact; link to it instead of copying. ([GitLab Documentation Style Guide](https://docs.gitlab.com/development/documentation/styleguide/))
+  - A changelog is curated for people; do not dump git logs into it. ([Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/))
+- **Options:**
+
+  | Option | For | Against |
+  |---|---|---|
+  | A. Keep everything and fix the bot (auto-merge its pull request, or push straight to `main`) | No content lost | Needs a protection bypass or a token that can push to `main`. It keeps 621 placeholders that look like documentation and a per-commit log that duplicates git. Uses Actions minutes on every merge |
+  | B. Generate in the same pull request: run `production:sync --check` and `log:sync` in CI | Always fresh | Forces a placeholder page for every new file and a log page for every commit: more noise, and more friction on every pull request |
+  | **C. Recommended: keep only generated reference that CI verifies; delete the rest** | One home per fact. The API reference stays fresh and checked. About 1,500 fewer files to search and clone | Loses the per-commit pages (git and pull requests hold the same facts). The 142 notes become frozen until the restructure moves them next to the code |
+  | D. Delete `docs/Production/` entirely, the notes included | Simplest | Loses the only written "why" for some modules |
+
+- **Recommendation: option C.**
+- **Done now (additive, easy to reverse):**
+  - `ci.yml` (docs-freshness job): a new step regenerates `docs/backend/API_REFERENCE.md` and `openapi.json` and fails a pull request whose committed copy differs (the `Generated:` date line is ignored).
+  - `docs-sync.yml`: the automatic trigger is paused; manual runs (`workflow_dispatch`) only. The old trigger is kept in a comment.
+  - Honest status banners in `docs/log-report/README.md` and `docs/Production/README.md` (NB-146): what each folder holds, that it is generated, and how fresh it is.
+  - `backend/lib/scorecard.ts`: the admin readiness scorecard no longer reports these trees as "pass".
+  - Updated `docs/README.md`, `docs/infrastructure/CI_CD_PIPELINE.md` (§7, docs-sync section) and the `project-brain/README.md` register.
+  - **To reverse:** revert the commit.
+- **Steps once the owner approves option C:**
+  1. Remove `docs/log-report/` and `scripts/generate-task-report.cjs`, and the `log:sync` script in the root `package.json`.
+  2. Remove the generated placeholders and the pages for deleted files: every file under `docs/Production/` that contains `AUTO-STUB`, `narrative pending curation`, `GROUPED-STUB` or `**HISTORICAL**` (634 files on 2026-12-09), plus `docs/Production/frontend-next/api.md` (the root `frontend-next/api/` folder no longer exists). Regenerate `docs/Production/INDEX.md` for the 142 remaining notes.
+  3. In the 41 route notes, replace the `### Endpoints (N)` table with a link to `docs/backend/API_REFERENCE.md`.
+  4. Rewrite `docs/Production/README.md` as "frozen module notes; code wins; do not add pages". Keep the folder exempt from the freshness gate except its README (`scripts/docs-freshness.mjs`, `GENERATED`).
+  5. Remove `scripts/production-docs-sync.cjs` and `.github/workflows/docs-sync.yml`. Remove the `production:sync` and `production:sync:check` scripts and the `docs-sync.yml` line in `ci.yml` `paths-ignore`. Delete the remote `docs-sync` branch.
+  6. Stop committing `docs/DOCS_FRESHNESS.md`: untrack it, add it to `.gitignore`, and keep `npm run docs:freshness` for local reports.
+  7. `backend/lib/scorecard.ts` and `frontend-next/views/Scorecard.tsx`: remove the `prodDocs` and `logReports` signals and the two tiles.
+  8. Update the remaining mentions: `docs/README.md`, `docs/infrastructure/CI_CD_PIPELINE.md`, `docs/infrastructure/COST_BREAKDOWN.md` (line 21), `docs/operations/DEPLOYMENT.md` (line 29) and the `project-brain/README.md` register.
+  9. Later: add a curated root `CHANGELOG.md` at release time (`audit-report/07-TARGET-DOCS-STRUCTURE.md` §4), and move the 142 notes into module header comments (§3.3).
+  10. Check the result:
+      - `node scripts/docs-freshness.mjs --changed origin/main`;
+      - a search for links into the removed paths (none at 2026-12-09 outside `audit-report/`, `note/` and this file);
+      - in `backend/`: `npm run docs:api` and `npx jest __tests__/openapi __tests__/generateApiDocs`.
+- Carried out 2026-12-09: steps 1–8 and 10. Removed `docs/log-report/` (862 files), `scripts/generate-task-report.cjs`, `scripts/production-docs-sync.cjs`, `.github/workflows/docs-sync.yml` and the `log:sync`, `production:sync` and `production:sync:check` scripts; removed 634 placeholder/historical pages and `docs/Production/frontend-next/api.md`, leaving 142 notes with a regenerated `INDEX.md` and a "frozen" README; the 41 route notes now link to `docs/backend/API_REFERENCE.md` instead of copying endpoint tables; `docs/DOCS_FRESHNESS.md` is untracked and git-ignored; `docs/Production/` (except its README) stays exempt from the freshness gate and its links are now checked as normal docs; scorecard signals, checks and tiles removed (new tests `backend/__tests__/scorecard.test.ts`, `frontend-next/views/__tests__/Scorecard.test.tsx`); mentions updated in `ci.yml`, `docs/README.md`, `CI_CD_PIPELINE.md`, `COST_BREAKDOWN.md`, `ENVIRONMENT_VARIABLES.md` (`LOG_BASE_COMMIT` row), `PRODUCTION_READINESS_SCORECARD.md`, a research note and the `project-brain/README.md` register (`DEPLOYMENT.md` had no mention left). Still open: delete the remote `docs-sync` branch (owner; agents do not push) and step 9 (later).
+
+### 2026-12-09 — Business-confidential documents (investor, patent, people, finance) in the code repository
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all", option C). The folders are removed only after the owner confirms the export to private storage. Earlier status: Proposed.
+- **Amended 2026-12-10 (owner: "as long as i ask you don't delete anything or try to remove so keep it"):** the folders **stay in the repository**. The removal steps below are not carried out unless the owner asks for them. The "Confidential: do not copy to the production clone" notices stay. The owner may still copy them to private storage; that is no longer a step before anything else.
+- **Proposed by:** agent, after research, under the owner's standing instructions of 2026-12-09
+- **Context:**
+  - The repository holds four business-confidential folders:
+    - `docs/investor/` (16 files): cap table, valuation, negotiation positions.
+    - `docs/patent/` (11): unfiled patent drafts, and a trade-secret register that says "CEO + 1 Lead Engineer only".
+    - `docs/people/` (9): compensation bands, equity plan, org chart.
+    - `docs/finance/` (3): projections, a projected cap table, funding rounds, tax and entity structure.
+  - Every collaborator, CI job and coding agent can read the repository. The production app will be cloned from it, so anything here is copied there, with its full history.
+  - No code, test or CI job reads these files.
+  - NB-188 is already done (commit `e2dcba66`): three patent drafts and the filing package were labelled "Attorney-Client Privileged" or "Attorney Work Product", although no attorney prepared or reviewed them. They now read "founder draft, not privileged".
+- **What the sources say:**
+  - Trade-secret protection depends on the owner having "taken reasonable measures to keep such information secret" ([18 U.S.C. § 1839(3)](https://www.law.cornell.edu/uscode/text/18/1839)). A register readable by every collaborator weakens that. A lawyer should confirm the equivalent under Ethiopian law before the production clone launches.
+  - Deleting a file leaves it in history. Removing it everywhere takes a history rewrite (git-filter-repo `--sensitive-data-removal --invert-paths`), a force-push, GitHub Support to purge cached views and pull-request refs, and a re-clone by every collaborator ([GitHub Docs, Removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository); [git-filter-repo](https://github.com/newren/git-filter-repo)).
+  - A repository created from a template starts with a single commit, while a fork includes the entire history ([GitHub Docs, Creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)).
+  - `audit-report/07-TARGET-DOCS-STRUCTURE.md` §1.4 places business-confidential material outside the code repository.
+- **Options:**
+
+  | Option | For | Against |
+  |---|---|---|
+  | A. Keep the files with "Confidential" banners | No work; nothing lost | Banners do not limit who can read them; every clone copies them, the production one included |
+  | B. Encrypt them in place (git-crypt or similar) | Stay next to the code | Key management for one person; ciphertext and full plaintext history still go to every clone |
+  | **C. Recommended: move them to the owner's private storage, leave one pointer page, and create the production repository without history** | Only the people who need them can read them; nothing confidential reaches production; free | The owner must export the files and keep the private copy current |
+  | D. Option C plus rewriting this repository's history | Removes them from this repository too | Irreversible; changes every commit SHA under open branches; needs a force-push and GitHub Support |
+
+- **Recommendation: option C now; option D optional, when no branches are open.**
+- **Done now (additive):**
+  - A "Confidential: do not copy to the production clone" notice under the title of all 39 files.
+  - The same note in the `docs/README.md` folder table and in the `project-brain/README.md` register.
+  - **To reverse:** revert the commit.
+- **Steps once the owner approves option C (all free):**
+  1. **Owner:** copy `docs/investor/`, `docs/patent/`, `docs/people/` and `docs/finance/` to private storage that only the people who need them can open. Examples: the owner's own cloud drive with sharing off, or a separate private GitHub repository with no other collaborators.
+  2. **Agent:** remove the four folders. Add `docs/CONFIDENTIAL_MATERIAL.md`, one pointer page that covers:
+     - what was there and where it lives now;
+     - the facts other pages rely on: no patents filed; subscriptions-only revenue (`backend/lib/subscriptionPlans.ts`); the people docs are templates;
+     - the open owner decisions: equity-issuing entity (`docs/DOCUMENTATION_AUDIT.md` O-10) and investor figures (NB-028);
+     - how to restore the files from the parent of the removal commit with `git archive`.
+  3. **Agent:** repoint the references to these folders:
+     - links: `docs/strategy/AI_ML_STRATEGY.md:79`, the four rows in `docs/README.md`;
+     - path mentions: `docs/strategy/LAUNCH_PREPARATION_GUIDE.md:1165`, `docs/strategy/GO_TO_MARKET_STRATEGY.md:147`, `docs/legal/PRE_LAUNCH_PROTECTION.md:13`, `docs/architecture/CURRENCY_AND_COMMISSION.md:70`.
+
+     Then update the `project-brain/README.md` register.
+  4. **Owner:** create the production repository **without this history**. From a clean checkout of the commit to ship, export a plain tree (`git archive --format=tar <commit>`), extract it to a new folder, then initialise a new repository there, make one initial commit, add the new private remote and push. Alternatively, mark this repository as a template in its GitHub settings and use "Use this template". Never fork or mirror-clone it for production. If the production repository is created before step 2, leave the four folders out of the export.
+  5. **Owner, optional (option D):** with no open pull requests, take a fresh mirror clone and run `git filter-repo --sensitive-data-removal --invert-paths --path docs/investor/ --path docs/patent/ --path docs/people/ --path docs/finance/` (git-filter-repo 2.47 or later). Then:
+     - add the pointer page from step 2 back;
+     - force-push the mirror;
+     - ask GitHub Support to purge cached views and pull-request refs;
+     - have every collaborator re-clone.
+
+     Short quotations of these files also appear in `audit-report/`, `DOCS_AUDIT_REPORT.md` and `docs/log-report/`. Search for "cap table" and "TRADE_SECRET" first.
+  6. **Owner:** keep the trade-secret register where only the people it names can open it, and have a lawyer confirm the "reasonable measures" under Ethiopian law before launch.
+
+### 2026-12-09 — One environment reference, checked in CI; one deploy-and-rollback procedure
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all"). Earlier status: Proposed.
+- **Decision owner:** Project owner (proposed by the operations-docs agent)
+- **Problem:** environment variables were documented in four places and the deploy procedure in three; the copies disagreed (audit NB-158, NB-159, NB-168). Rollback steps told people to `git revert … && git push origin main` or push an empty commit (NB-099), which bypasses review and, for a docs-only or empty commit, does not even start CI. The GitHub `DATABASE_URL` secret was described as both the 6543 transaction pooler and the direct 5432 host (NB-016).
+- **Proposal:**
+  - `docs/operations/ENVIRONMENT_VARIABLES.md` is the single reference for backend, frontend, script and workflow variables. `scripts/check-env-reference.cjs` (run as a backend Jest test and as a step in the CI docs job) fails on drift in either direction, on workflow secrets missing from the reference, and on dead names in `.env*.example` / `render.yaml`. Provider-injected names (`RENDER_GIT_COMMIT`, `VERCEL_*`, `NEXT_RUNTIME`, `CI`) sit on a commented allow-list.
+  - `docs/operations/DEPLOYMENT.md` is the single deploy, migration and rollback procedure. The old copies (`DEPLOYMENT_VARIABLES.md`, `GITHUB_SECRETS_SETUP.md`, `GITHUB_SECRETS_COPY_PASTE.md`, `docs/infrastructure/DEPLOYMENT_GUIDE.md`) keep their paths as pointers that say what moved where.
+  - Rollback order: (a) Render dashboard **Rollback** to a previous deploy (free plan: the two most recent previous deploys); (b) Vercel **Instant Rollback** (Hobby: the immediately previous production deployment only), then **Undo Rollback** once fixed, because Vercel stops assigning the domain to new production deploys after a rollback; (c) a revert pull request with an expedited review. Never push to `main`. Migrations are forward-only and must keep the previous app version working (expand → migrate → contract), so an app rollback never needs a schema rollback.
+  - The GitHub `DATABASE_URL` secret is the Supabase **session pooler (port 5432)**: `migrate-all.js` holds a session-level `pg_advisory_lock`, which a transaction pooler cannot keep, and the direct host is IPv6-only (GitHub runners have no IPv6). Render keeps the 6543 transaction pooler (`render.yaml`). **Conflict to confirm:** `backend/.env.production.example` and `DEMO_WORKSPACE_DEPLOYMENT.md` advise the session pooler for the Render runtime too; the reference follows `render.yaml` (6543) and does not change it.
+- **Sources:** Render rollbacks https://render.com/docs/rollbacks and https://render.com/articles/how-to-rollback-a-broken-deployment-quickly ; Vercel Instant Rollback https://vercel.com/docs/instant-rollback and CLI https://vercel.com/docs/cli/rollback ; Supabase connection modes https://supabase.com/docs/guides/database/connecting-to-postgres (checked 2026-12-09 through search results; the provider pages could not be fetched from this session).
+- **Options rejected:** keeping several copies with "keep in sync" notes (they drifted within weeks); a revert pushed to `main` as the primary rollback (slower than the platform rollback, skips review); paid plans for longer rollback history (free-first; listed in DEPLOYMENT.md § Production clone checklist).
+- **How to reverse:** remove the "Environment variable reference" step from `.github/workflows/ci.yml` and `backend/__tests__/envReference.test.ts`; restore the old file contents from git history.
+- **Owner actions:** check that the GitHub `DATABASE_URL` secret (repository or `production` environment) is the session pooler URL on port 5432; confirm the Render runtime URL choice above.
+
+### 2026-12-09 — Storage backup: daily copy of Supabase Storage to the private R2 bucket
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all"); stays off until the owner adds its GitHub secrets. Earlier status: Proposed.
+- **Decision owner:** Project owner (proposed by the operations-docs agent)
+- **Problem:** Supabase database backups do not include Storage objects, and the free plan has no restorable database backups at all. Identity documents, receipts and every uploaded image had no backup (audit NB-017, High); the docs claimed otherwise.
+- **Proposal:** `backend/scripts/backup-storage.js` run daily by `.github/workflows/storage-backup.yml`. It copies new or changed objects of `SUPABASE_BUCKET`, `PRIVATE_SUPABASE_BUCKET` and `RECEIPTS_SUPABASE_BUCKET` to `storage/<bucket>/` in the existing private backup bucket (`BACKUP_R2_BUCKET_NAME`). Files deleted in Supabase are moved to `storage-deleted/<date>/` and purged after `BACKUP_RETENTION_DAYS` (14), matching the database dumps: a mistaken delete is recoverable for two weeks, and erased personal data (GDPR Art. 17, Ethiopian Personal Data Protection Proclamation No. 1321/2024) leaves the backup within the same bounded window. It refuses to soft-delete more than half of a bucket's copies in one run. Without its secrets the workflow only warns. Cloudflare R2's free tier (10 GB-month) covers the current data.
+- **Options rejected:** accept the risk and document it only (the High finding stays open); a pure mirror without soft delete (a bad delete propagates within a day); dated full snapshots (multiplies storage beyond the free tier); running it inside the backend through the internal jobs endpoint (no new GitHub secrets, but loads the 512 MB free Render instance with file transfers and touches files owned by other work); Supabase Pro (paid, and still excludes Storage).
+- **How to reverse:** delete `.github/workflows/storage-backup.yml` (or leave its secrets unset) and remove the `storage/` and `storage-deleted/` prefixes from the backup bucket.
+- **Owner actions:** add the GitHub secrets listed in `docs/operations/BACKUPS.md` § Storage files, with an R2 token that can write the backup bucket; run the workflow once with *dry run*, then for real.
+
+### 2026-12-09 — Staging email uses a real free provider
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Accept all"). Earlier status: Proposed.
+- **Decision owner:** Project owner (proposed by the operations-docs agent)
+- **Problem:** the staging guide said to leave email unset so messages are logged; with `NODE_ENV=production` the mailer refuses to log and sign-up fails (audit NB-019).
+- **Proposal:** staging keeps `NODE_ENV=production` and sends through a separate Gmail account with an App Password (free, any test inbox, same transport as production). Alternatives documented in `docs/operations/STAGING_PREVIEWS.md` § Email on staging: an email-capture sandbox (Mailtrap free: about 50 test emails a month, https://mailtrap.io/pricing/) or Resend with a verified domain.
+- **Options rejected:** an `EMAIL_TRANSPORT=console` flag in the app (a code path that logs one-time codes in a production-mode server is an account-takeover risk if it is ever set on production); `NODE_ENV=development` on staging (turns off production security checks).
+- **How to reverse:** edit the staging table in `STAGING_PREVIEWS.md`; nothing in code depends on it.
+
+### 2026-12-09 — Legal texts and community guidelines aligned with the code (Part G)
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Confirm all"). Factual corrections applied. The choices listed under "Proposed" were confirmed; item 3 (appeal route) is superseded by the App batch decision 3 (in-app appeal, 180 days). A lawyer should review every changed text before the production clone launches.
+- **Decision owner:** Project owner (agent prepared the change and the recommendations)
+- **Findings:** audit NB-024, NB-025, NB-027, NB-030, NB-031, NB-117, NB-118, NB-119, NB-123, NB-124, NB-127 (`audit-report/06-FINDINGS-REGISTER.md`).
+- **Factual corrections (the texts said things the product does not do):**
+  - In-app Privacy Policy (`frontend-next/views/ServiceAgreement.tsx`) now lists the data the code collects: ID document and selfie (verification), receipts, phone and delivery address, live location, Telegram chat ID, security logs with IP (NB-024); and one provider list built from code and environment variables, including Upstash, Cloudflare R2 and Workers AI (the post/message classifier in `backend/lib/clef.ts`), Resend or Gmail, the configured AI provider (code default OpenAI), push services, Telegram and YouTube. Cloudflare is no longer described as a proxy in front of the API (NB-031). The single list is `docs/legal/PRIVACY_POLICY.md` §4.1; `DPA_TEMPLATE.md` and `GDPR_AUDIT.md` follow it. "Marketing emails (only with opt-in)" was removed: no marketing email exists.
+  - Cookie tab lists `refresh_token`, `nb_auth` and the demo cookies, as `docs/legal/COOKIE_POLICY.md` does; `access_token` (never set) and `_vercel_jwt` are gone (NB-123).
+  - Seller Agreement (in-app and `docs/legal/SELLER_AGREEMENT.md`): "Pending payouts will be held during investigation" and "admin decision is final" removed; Nodbusiness never holds funds (decision 2026-10-16), has no dispute tool and does not approve refunds for sellers. It may warn, restrict or suspend, and the seller can appeal (NB-027).
+  - Developer placeholders ("the safety contact (`CONTACT_EMAIL` in …)") replaced by nodbusinesses@gmail.com in user-facing docs (NB-118); addresses on the unregistered `nodbusiness.app` removed (NB-119).
+  - Moderation is described as built: automatic text check, human review of reports, remove / warn / suspend with a reason notification (`backend/lib/moderation.ts`), appeals by email; no in-app appeal or portal is promised.
+- **Added:** a public Community Guidelines page (`/community-guidelines`, `frontend-next/views/CommunityGuidelines.tsx`, source text `docs/trust-safety/COMMUNITY_STANDARDS.md`), also a Service Agreement tab, linked from the landing footer, Privacy & Security settings and the report dialog (NB-117); a Refund Policy tab from `docs/legal/REFUND_POLICY.md` (NB-127). Each tab shows its own "Last updated" date (`POLICY_DATES` in `frontend-next/lib/legalIdentity.ts`).
+- **Proposed (owner to confirm):**
+  1. **Retention schedule** (NB-025), one schedule in the app and in `PRIVACY_POLICY.md` §9: account deleted/anonymised at once on deletion; content and messages until deleted; ID documents until account deletion (owner decision 2026-11-06 kept); orders, receipts and plan payments **10 years**; reports **2 years**; security/audit logs and internal events **1 year**; server logs up to 30 days; error reports up to 90 days; backups **14 days**. Why: the code already deletes on request and keeps backups 14 days; the Federal Tax Administration Proclamation No. 983/2016 requires records for at least 5 years from the declaration, or the Commercial Code period if longer, which we could not confirm, so 10 years covers both; 1 year for security logs follows PCI DSS 10.5.1; 2 years for reports keeps repeat-abuse history. Rejected: the 7-year figure (no Ethiopian source), "account + 90 days" and 30-day backups (contradict the code), keeping logs and reports indefinitely (storage limitation, GDPR Art. 5(1)(e)). **Gaps where the code keeps data longer** (no purge job yet): orders/receipts/plan payments past 10 years; `reports` past 2 years; `audit_logs` and `telemetry_events` past 1 year; `audit_logs.actor_email` survives account deletion. Not built here; to be scheduled as backend work.
+  2. **Governing law and venue** (NB-124): Ethiopian law, courts of Addis Ababa, consumers keep their mandatory home-country protections — the text already published in the app; `TERMS_OF_SERVICE.md` §14 now matches. Rejected: per-country law (Ethiopia/Kenya/Nigeria/England) with ICC mediation and arbitration — the operator is one Ethiopian business, ICC fees are out of proportion to consumer claims, and the EU-style consumer rule is kept anyway. Old wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.
+  3. **Appeal route**: email nodbusinesses@gmail.com, subject "Appeal", within **30 days**, reviewed again by a person (where possible not the first decider), reply target **14 days**; works for suspended accounts (they cannot sign in). Constants `APPEAL_WINDOW_DAYS` / `APPEAL_REPLY_DAYS`. Rejected: 14-day window (old seller draft; too short), 48 h / 72 h SLAs and an in-app form (not built; would over-promise). Benchmark: Santa Clara Principles (notice with reason, timely human appeal). Follow-up outside this change: the moderation notification text in `backend/lib/moderation.ts` should state the appeal route.
+  4. **Guideline rules**: every rule in the earlier Community Standards is kept, in plain language; removed only what is false (in-app appeal process, placeholders). Old wording: `git show 0a49d138:docs/trust-safety/COMMUNITY_STANDARDS.md`. The in-app Seller Agreement keeps its 24 h / 48 h duties.
+  5. **Law citation** (NB-030): "Personal Data Protection Proclamation No. 1321/2024" is cited in the app. Several independent secondary sources agree on the number (approved April 2024, Negarit Gazette July 2024); the gazette text itself could not be fetched from this environment, so counsel must confirm. Also corrected in `ETHIOPIA_DATA_PROTECTION.md`: Electronic Transactions Proclamation No. 1205/2020 (not 1234/2021), Computer Crime Proclamation No. 958/2016 (not 1247/2021); added 813/2013 and 1185/2020. The unsourced "SCCs (Ethiopia DPA approved)" row and the GDPR-style penalty table are marked unverified rather than deleted. Rejected: citing 1309/2024 (no source).
+  6. **14-day plan refund** (NB-127): published as drafted in `REFUND_POLICY.md`. Rejected: no refunds at all (Shopify/Etsy style) — less consumer-friendly while Ethiopian cooling-off rules for distance contracts are unconfirmed.
+- **Known risk for counsel:** all providers are outside Ethiopia; Proclamation No. 1321/2024 restricts cross-border transfers and reportedly requires local storage. The app now states the transfer plainly and claims no mechanism.
+- **How to reverse:** each text is in `frontend-next/views/ServiceAgreement.tsx`, `frontend-next/views/CommunityGuidelines.tsx` and the docs named above; the previous versions are at commit `0a49d138`. Change the period, law or contact in the view and doc together and update `POLICY_DATES`.
+- **Sources:**
+  - Proclamation No. 1321/2024: https://www.mondaq.com/privacy-protection/1766200/ethiopian-personal-data-protection-law-proclamation-13212024-business-compliance-guide ; https://cipit.strathmore.edu/?p=4868 ; https://digitalpolicyalert.org/event/24927-adopted-personal-data-protection-proclamation-proclamation-no-13212024-including-data-protection-authority-governance ; https://www.michalsons.com/blog/the-ethiopian-data-protection-law/75488
+  - Electronic Transactions Proclamation No. 1205/2020: https://digitalpolicyalert.org/event/27370-electronic-transactions-proclamation-no-12052020-including-consumer-protection-regulation-adopted-by-ethiopian-government ; https://www.trade.gov/country-commercial-guides/ethiopia-digital-economy
+  - Proclamation No. 813/2013: https://www.tralac.org/images/docs/6961/ethiopia-proclomation-on-trade-competition-and-consumer-protection-2013.pdf
+  - Proclamation No. 1185/2020: https://www.article19.org/wp-content/uploads/2021/01/Hate-Speech-and-Disinformation-Prevention-and-Suppression-Proclamation.pdf
+  - Tax record keeping (Proclamation No. 983/2016): https://taxsummaries.pwc.com/ethiopia/corporate/tax-administration
+  - Santa Clara Principles: https://santaclaraprinciples.org/
+  - Comparable platforms: Jiji prohibited items https://jiji.ng/faq/prohibited-items ; Meta Community Standards (Amharic available) https://transparency.meta.com/am-et/policies/community-standards/restricted-goods-services/
+  - GDPR Art. 13 (transparency benchmark): https://gdpr-info.eu/art-13-gdpr/
+- **Code/tests:** `frontend-next/views/ServiceAgreement.tsx`, `frontend-next/views/CommunityGuidelines.tsx`, `frontend-next/app/community-guidelines/page.tsx`, `frontend-next/lib/legalIdentity.ts`, `frontend-next/lib/publicPaths.ts`, `frontend-next/components/feed/ReportDialog.tsx`, `frontend-next/components/landing/LandingContent.tsx`, `frontend-next/views/PrivacyAndSecurity.tsx`; `frontend-next/test/legalPages.test.tsx`, `frontend-next/test/communityGuidelines.test.tsx`, `frontend-next/test/landing/landingContent.test.tsx`.
+
+### 2026-12-09 — Onboarding path checked in CI; one local credential set; Compose frontend shares the backend network
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Confirm all"; originally Proposed)
+- **Decision owner:** Project owner (proposed by agent, audit NB-075, NB-076, NB-165, NB-175)
+- **Proposal:**
+  - **One local credential set** everywhere: role `nodbusiness`, password `nodbusiness_dev`, database `nodbusiness` (what `docker-compose.yml` already used). README and `docs/ONBOARDING.md` now create it; `backend/.env.example` still has a `postgres:yourpassword` placeholder for `DATABASE_URL` (owner of the env templates to align it).
+  - **Root `npm run dev`** is a dependency-free Node script (`scripts/dev.mjs`) that runs both servers on any OS, instead of adding `concurrently`.
+  - **Compose frontend shares the backend container's network** (`network_mode: "service:backend"`), so the Next.js `/api` rewrite and server rendering reach `localhost:3001` as the browser does. Rejected: a separate server-only API URL variable in `next.config.ts` (a frontend code change for a dev-only problem); `host` networking (Linux only).
+  - **`.github/workflows/onboarding.yml`** runs the guide on free GitHub-hosted runners: on pull requests that touch a setup file, every Monday, and on demand. It is not a required check (a path-filtered workflow cannot be one), and the Docker Compose job is `continue-on-error`, because Docker Hub's anonymous pull limit can fail it without a real defect. About 10 runner minutes per run, inside the free private-repo allowance.
+- **Sources:** GitHub, "Troubleshooting required status checks" (path-filtered workflows stay pending): https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks ; Docker, "Usage and limits" (Docker Hub pull limits): https://docs.docker.com/docker-hub/usage/ ; Compose `network_mode`: https://docs.docker.com/reference/compose-file/services/#network_mode
+- **How to reverse:** delete `.github/workflows/onboarding.yml`; set `continue-on-error: false` on the Docker job to make it blocking; restore the old `dev` script in the root `package.json`; in `docker-compose.yml`, remove `network_mode` and move the 3002 port back to the frontend service.
+
+### 2026-12-09 — Markdown link check: in-repo Node script, report-only at first
+
+- **Status:** Accepted (owner, 9 Dec 2026: "Confirm all"; originally Proposed)
+- **Decision owner:** Project owner (proposed by agent, audit NB-156)
+- **Proposal:** `scripts/check-md-links.mjs` (`npm run docs:links`) checks every tracked Markdown file offline: relative links, images and `#anchors` with GitHub's slug rules; external URLs are never fetched. Generated trees (`docs/Production/`, `docs/log-report/`, `API_REFERENCE.md`) only warn. CI runs it as the `docs-links` job in `ci.yml` with `continue-on-error: true`, so a broken link shows as a PR annotation but does not block. Recommended next step: make it blocking (remove `continue-on-error`) after a few weeks without false positives; it found exactly the 5 broken links the audit counted, 4 fixed by hand and 1 in generated output.
+- **Options rejected:** lychee (`lycheeverse/lychee-action`, `--offline --include-fragments`): free and mature, but a third-party binary to pin and update, and one more tool whose anchor rules would need checking against GitHub's; markdown-link-check: fetches external URLs by default (flaky, slow); no check (the count rose to 155 before the last manual sweep).
+- **Sources:** lychee: https://github.com/lycheeverse/lychee ; GitHub heading anchors: https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#section-links ; Write the Docs, "Docs as code" testing: https://www.writethedocs.org/guide/docs-as-code/
+- **How to reverse:** delete the `docs-links` job from `ci.yml` and `scripts/check-md-links.mjs`; or swap the step for `lycheeverse/lychee-action` pinned to a commit SHA with `args: --offline --include-fragments --no-progress '**/*.md'`.
+
+### 2026-12-09 — App batch: age 18+, child safety, appeals, location grid, private chat photos, evidence retention
+
+- **Status:** Accepted (owner, 9 Dec 2026, answering the researched brief: "18+, date of birth", "1 km grid", "Keep 180 days", "Accept all"). Implementation in progress; each part updates this entry's code and test list.
+- **Decision owner:** Project owner
+- **Research:** agent brief of 9 Dec 2026 (law: Revised Family Code Art. 215 majority at 18; Personal Data Protection Proclamation No. 1321/2024 treats under-16s as minors, counsel to confirm (NB-030); Computer Crime Proclamation 958/2016 duty to notify the security agency and police; Consumer Protection Proclamation 813/2013 on misleading advertising; DSA Art. 17 and 20 as the benchmark for statements of reasons and appeals. Platforms compared: Facebook Marketplace, Instagram, Telegram, WhatsApp, Jiji, Etsy, Discord, Tinder and Bumble).
+- **Decision:**
+  1. **Minimum age 18, date of birth at signup** for email and Google sign-up, checked on the server. Store only the birth year, the time the age was confirmed and the Terms version accepted; never the full date. Existing accounts confirm at their next sign-in before they can continue.
+  2. **Child-safety reports:** new report reasons `child_safety` and `underage`, at the top of the queue. A report instantly alerts every admin through the free channels already in the code (Telegram, email fallback) without any of the content in the alert. The reported item is hidden until reviewed and its evidence kept for 1 year. Admins report to the Ethiopian police and security agency by hand; NCMEC reporting is voluntary (not built). CSAM hash matching is a later item (Cloudflare's free tool needs media served through a Cloudflare-proxied domain).
+  3. **Appeals:** an in-app appeal against a moderation decision, one per decision, within 180 days, reviewed by a different admin than the one who decided. Banned users appeal from a signed-out `/appeal` page using a code sent to their email. Outcomes: upheld or reversed (reversal restores content or lifts the ban). Both sides are notified. Replaces the email-only appeal route proposed in the legal-texts entry.
+  4. **Location privacy:** snap both the viewer and the target to a ~1 km grid before any distance calculation, radius filter or sort; minimum radius 1 km in 0.5 km steps; no random jitter. Replaces two bullets of the 2026-11-12 decision ("radius filter and nearest-first use the exact distance" and the accepted known limit); its core rule stays (no coordinates or pins for people, distance rounded up to 0.5 km).
+  5. **Private chat photos:** new chat photos go to the private bucket and are served through links signed on read, valid 1 hour (60 seconds in moderator views). A one-off script moves existing public chat photos. Requires `PRIVATE_SUPABASE_BUCKET` in every environment.
+  6. **Webhooks and API keys:** removed from the paid feature lists and shown as "Coming soon, not included yet"; their create screens are off behind a flag until built. Also fix "Everything in Pro" on the Pro plan to "Everything in Premium".
+  7. **Admin delete:** keeps the open-orders and wallet block; an admin may override with a reason only when the user's open orders are unpaid and the wallet is empty. Audit-logged.
+  8. **Removed content and evidence:** moderator-removed content is purged 180 days after the decision or when an appeal closes, whichever is later; an evidence hold (child safety: 1 year) overrides this. Account deletion keeps removed, reported or held content until that purge and erases everything else at once. Changes the 2026-10-15 account-deletion decision accordingly.
+  9. **Guest checkout:** guests may send an `Idempotency-Key` of at least 32 characters, scoped to guest orders, valid 24 hours. The order link token for a direct order is derived from the key with a server secret, so a repeated request returns the link without storing anything new.
+  10. **Stale-backup alerts:** a backup older than 50 hours, or missing, sends a Telegram alert to every admin who linked Telegram, at most once a day, with email as the fallback.
+- **Consequences:** the community guidelines, terms, privacy notice and moderation ops docs are updated to describe what is built (appeals and the retention periods above).
+- **How to reverse:** each part is behind its own code path and migration; reversing a part means a new migration and a change to this entry. Purged data cannot be restored.
+- **Part E2 code/tests (decisions 6, 7, 9):** decision 6: `backend/lib/subscriptionPlans.ts` (`COMING_SOON_FEATURES`, plan `comingSoon` list; "Everything in Premium"), flag `business_integrations` (default off) in `backend/lib/featureFlags.ts` gating `POST /api/business-api-keys`, `POST` and `PUT /api/business-webhooks` (503 `FEATURE_DISABLED`; list and revoke stay open, rows kept), `frontend-next/views/BusinessSubscription.tsx` ("Coming soon, not included yet"), `TierGatedSection.tsx`; tests `backend/__tests__/businessSubscriptionPolicy.test.ts`, `ownershipChecks.test.ts`, `frontend-next/views/__tests__/BusinessSubscription.currency.test.tsx`. Checked against code: no custom-domain mapping and no white-label switch exist ("Powered by Nodbusiness" is always shown in `ShowroomView.tsx`), so "Custom domain support" and "White-label option" also moved to "Coming soon". Decision 7: `backend/lib/adminDeletionOverride.ts`, `backend/routes/admin.ts`, `frontend-next/components/admin/DeleteUserBlockedDialog.tsx`, `views/Admin.tsx`; tests `backend/test/db/adminDeleteOverride.db.test.js`, `frontend-next/test/admin/deleteUserBlockedDialog.test.tsx`. "Unpaid" means `requested`, `awaiting_payment` (cancelled, stock released) or `expired` with no reported payment (left as is); every other open status and any wallet balance still block. Decision 9: `backend/lib/idempotencyKey.ts`, `backend/routes/directOrders.ts`, `backend/db/migrate103.js`, `frontend-next/components/checkout/PurchaseModal.tsx`; tests `backend/test/db/orderIdempotency.db.test.js`, `backend/__tests__/idempotencyKey.test.ts`, `frontend-next/test/checkout/purchaseModal.test.tsx`. **Proposed (owner to confirm), easy to reverse:** (a) the override reason must be at least 20 characters, and the other party is told in-app (guest buyers by email); (b) the order-link secret is a purpose-bound key derived from `JWT_SECRET` (no new env var; rotating it only stops replays within 24 h from returning the link); (c) signed-in replays also return the derived link; (d) a guest key older than 24 hours is cleared from its old order so the unique index lets a new order use it.
+- **Part C2 code/tests (decision 3, appeals, NB-012):** `backend/db/migrate101.js` (creates `moderation_decisions` IF NOT EXISTS with the migrate100 columns, plus `appeals` and `appeal_codes`), `backend/lib/appeals.ts`, `backend/routes/appeals.ts` (mounted at `/api/appeals` in `backend/index.ts`, with per-IP limits on `/start` and `/verify`), `APPEAL_HINT`/`APPEAL_LINK` in `backend/lib/moderation.ts`; `frontend-next/app/appeal/page.tsx` (public, noindex), `views/AppealPage.tsx`, `app/(app)/account/standing/page.tsx`, `views/AccountStanding.tsx`, `components/appeals/DecisionList.tsx`, `components/admin/AppealsQueue.tsx` (Admin → Appeals tab), `lib/api/appeals.ts`; appeal wording in `views/CommunityGuidelines.tsx`, `views/ServiceAgreement.tsx`, `lib/legalIdentity.ts` (`APPEAL_WINDOW_DAYS` = 180), `docs/legal/`, `docs/trust-safety/`, `docs/backend/API.md`. Tests: `backend/test/db/appeals.db.test.js`, `frontend-next/test/appeals/*.test.tsx`, `test/admin/appealsQueue.test.tsx`, `test/communityGuidelines.test.tsx`.
+  - **Proposed (owner to confirm), part C2:** (a) when the deciding admin is the only active admin, they may review the appeal; `appeals.same_reviewer` and the `appeal.<outcome>` audit row record it, the queue warns, and it never applies to a `child_safety` decision (brief §3; reverse: make `reviewRule` in `lib/appeals.ts` always refuse the decider). (b) Appealable actions are `remove_content`, `warn`, `ban`; dismissals are not (DSA Art. 20 also covers reporters; add later if needed). (c) A reversed listing returns as a **draft**, not on sale, so the seller checks stock and price. (d) Reversing a ban leaves the account suspended when another suspension decision about the same person still stands. (e) After an upheld appeal `purge_after` = the later of 180 days after the decision and the close; after a reversal `purge_after` = NULL (nothing left to purge), so an evidence hold must not be stored only in `purge_after`. (f) The signed-out code is emailed only to accounts with at least one appealable decision (5 per address per hour; 10 per IP per 15 min); the answer is always `{ sent: true }`. (g) Child-safety decisions can be appealed (second admin only), although `TRUST_SAFETY_FRAMEWORK.md` §5 lists "CSAM: no appeal" as target design. (h) The appeal UI is English only for now; Amharic strings go through the language workbooks later.
+- **Part A2 code/tests (decision 1, minimum age 18):** `backend/db/migrate99.js`, `backend/lib/legalVersions.ts`, `backend/lib/ageRequirement.ts`, `backend/routes/auth.ts` (`/register`, `/google`, new `/google/complete` and `/confirm-age`, `/me` fields), `backend/middleware/auth.ts` (gate), `backend/socket.ts` (handshake refused until confirmed), seeds (`seed.js`, `seed-demo.js`, `seed-e2e.js`, `seed-e2e-messaging.js` mark personas and test accounts confirmed); web: `frontend-next/lib/legalVersions.ts`, `components/auth/{DateOfBirthField,AgeAndTermsForm,GoogleSignupCompletion,AgeGate}.tsx`, `views/Register.tsx`, `views/Login.tsx`. Tests: `backend/__tests__/{ageRequirement,ageGate,registerAge}.test.ts`, `backend/test/db/ageRequirement.db.test.js`, `frontend-next/test/{ageGate.test.tsx,ageGateResponse.test.ts,register.test.tsx}`, `frontend-next/e2e/signup.spec.ts`. Details not settled above, **Status: Proposed (owner to confirm)**: (a) an under-18 answer on the confirm screen restricts the account as a ban with `ban_reason = 'under_minimum_age'` that may still sign in only to see that, download its data or delete the account (brief option; plain bans block deletion), reversed by an admin unban or a reversed appeal, after which the person confirms again; (b) a refused date holds for 24 hours per hashed email or Google account (friction against an instant retry with another date; a mistyped year waits a day or writes to support); reverse by setting `AGE_REFUSAL_HOLD_SECONDS` to 0; (c) demo and seed personas and E2E test accounts are marked confirmed without a birth year; (d) age is counted on the Ethiopian date (UTC+3); (e) the Terms version is the ISO date of `POLICY_DATES.terms`, kept in step by a test; a new Terms version does not yet ask existing accounts to accept again, and there is no append-only consent history table (later item if counsel wants proof per version).
+- **Part B2 code/tests (decisions 2, 8, 10; NB-026, NB-201, NB-062):** `backend/db/migrate100.js` (reason check, `messages.removed_*`, `products.purged_at`, `evidence_holds`, `moderation_decisions`), `backend/lib/moderation.ts` (`createReport`, hide pending review, evidence hold, `alertUrgentReport`, `message` removable, one `moderation_decisions` row per action, `APPEAL_HINT` + `APPEAL_LINK = '/account/standing'` on removal, warning and suspension notices), `backend/routes/moderation.ts`, `backend/lib/moderationRetention.ts` (purge job `moderation-purge`, `retainedSql`), `backend/lib/accountData.ts` (deletion keeps evidence; an `expired` order without a reported payment no longer blocks deletion), `backend/lib/alerts.ts` (`notifyAllAdmins`: every admin, Telegram then email; SEV1 hourly, stale/missing backup daily), `backend/routes/internalJobs.ts`, `.github/workflows/scheduled-jobs.yml`, `backend/routes/messages.ts` + `backend/lib/messaging.ts` (hidden messages filtered, 404 on single-message actions), owner-delete guard in `backend/routes/posts.ts` and `backend/routes/products.ts`; frontend `components/feed/ReportDialog.tsx`, `views/ChatRoom.tsx` (reasons), `lib/socialApi.ts`, `components/admin/ReportsQueue.tsx`, `lib/api/moderation.ts`, `locales/en.json`, `language/*.xlsx`. Tests: `backend/test/db/childSafety.db.test.js`, `backend/test/db/accountExport.db.test.js`, `backend/test/db/scheduledJobs.db.test.js`, `backend/test/integration/internalJobs.test.js`, `frontend-next/test/admin/reportsQueue.test.tsx`, `frontend-next/test/feed/reportDialogChildSafety.test.tsx`. Docs: ABUSE_REPORTING §0/§2/§3.3, CONTENT_MODERATION_OPS §0 (child-safety runbook, retention table, appeals contract), MONITORING, DATABASE, API, account-deletion-decisions.
+  - **Appeals contract (`moderation_decisions`):** one row per moderator action on a report (`id, report_id, target_type, target_id, action, reason, decided_by, decided_at, appeal_pending, appeal_closed_at, purge_after, purged_at`). The appeals feature sets `appeal_pending = TRUE` while an appeal is open and `appeal_pending = FALSE` plus `appeal_closed_at` when it closes; a reversal restores the content (clears `removed_at`). The purge never touches a target with `appeal_pending` or before `GREATEST(purge_after, appeal_closed_at)`. Content removed with the admin Content-tab buttons has no decision row and counts from `removed_at`.
+  - **Choices made in B2 (Proposed, owner to confirm; each easy to reverse in `lib/moderation.ts`):** (a) `underage` reports get the same auto-hide, hold and alert as `child_safety`; (b) abuse limit: a reporter's sixth child-safety report in 24 hours is queued first but hides nothing and alerts nobody (brief scenario 2); (c) `self_harm` added as a reason (NB-201), sorted third, no alert yet; (d) a `warn` or `ban` on an item hidden pending review also confirms the removal; `dismiss` restores it and releases the hold; (e) one alert per reported item per 24 hours; (f) other SEV2 alerts (error spike, payment rate) stay dashboard-only; (g) a removed chat message cannot be deleted even by an admin, and owners cannot delete removed posts, comments or listings (they are evidence until the purge); (h) an `expired` direct order blocks deletion only when `payment_reported_at` is set. Not built: SHA-256 of held files, CSAM hash matching, an `audit_logs` field for police/INSA reference numbers.
+- **Part D2 code/tests (decisions 4 and 5, NB-006, NB-207, NB-077, NB-059):** Location grid: `backend/lib/locationPrivacy.ts` (`snapToGrid`, `gridDistanceKm`, `privacyDistanceKm`, `clampRadiusKm`, `snappedCoordinateSql`, `addressPublicSql`, `canSeeLiveLocation`), `backend/routes/maps.ts`, `backend/routes/search.ts`, `backend/routes/feed.ts`, `backend/routes/locations.ts`, `backend/socket.ts` (`join_business_tracking`). Private chat photos: `backend/lib/chatMedia.ts`, `backend/lib/privateFiles.ts` (`privateFileLinks`, `PRIVATE_STORAGE_UNAVAILABLE`), `backend/routes/messages.ts` (`POST /conversations/:id/attachments`, `GET /messages/:id/media`, signing in the list, send response and `new_message`), `backend/routes/privateFiles.ts`, `backend/scripts/migrate-chat-photos.ts` (`npm run migrate:chat-photos`), `frontend-next/lib/chatPhotos.ts`, `frontend-next/views/ChatRoom.tsx`, `frontend-next/components/messaging/MessageBubble.tsx`. Report buttons: `frontend-next/components/feed/ReportButton.tsx`, `ReportDialog.tsx`, `views/ProductDetail.tsx`, `views/ShowroomView.tsx`, `components/profile/BusinessProfile.tsx`, `components/business/BusinessReviews.tsx`. Tests: `backend/__tests__/locationPrivacy.test.ts` (trilateration regression), `backend/test/integration/maps.test.js`, `backend/test/integration/search.test.js`, `backend/test/db/searchPeoplePrivacy.db.test.js`, `backend/__tests__/chatMedia.test.ts`, `backend/__tests__/migrateChatPhotos.test.ts`, `backend/test/db/chatPhotos.db.test.js`, `backend/test/db/messaging.db.test.js`, `frontend-next/test/messaging/chatPhotos.test.tsx`, `frontend-next/test/reportButton.test.tsx`. Docs: `docs/backend/API.md` (Maps "Location grid", Search, Business feed, Messages), `docs/backend/SUBSCRIPTIONS.md` (live location), `docs/operations/ENVIRONMENT_VARIABLES.md`. No migration was needed (102 unused).
+- **Part D2 choices not settled above — Status: Proposed (owner to confirm):** (a) the grid is 0.01° (≈1.1 km; narrower east–west far from the equator), the same grid as the coarse business pin; (b) a radius below 1 km is clamped up and rounded to the nearest 0.5 km step, not rejected; the maps cap it at 100 km, search at 200 km; (c) products always use the grid; a business or site keeps the exact distance only when `public_contact_fields` includes `business_address`; (d) image messages must carry the sender's own `private:messages/<chat>/<sender>/…` reference, while `file` messages still accept `https` links; (e) the migration script keeps a public copy while any message still points at it and only reads this app's own storage; (f) a business profile or website is reported through the owner's account (`target_type: user`, with the business or site named in `details`) because the API has no `business`/`showroom` report target; adding those targets to `lib/moderation.ts` is left to the moderation part. Reverse each by changing the constant or call site named above.
+
+### 2026-12-09 — Owner answers on the Proposed items of the docs and app batches
+
+- **Status:** Accepted (owner, 9 Dec 2026)
+- **Decision owner:** Project owner
+- **Answers:**
+  - **Legal texts (Part G):** "Confirm all". Retention schedule, governing law and venue are accepted; the email appeal route (item 3) is superseded by the in-app appeal of App batch decision 3. A lawyer still reviews every legal text before the production clone launches.
+  - **Child-safety appeals (App batch C2 (g)):** "Appeal, 2nd admin". Child-safety decisions can be appealed and only an admin other than the decider may review them, never the only-admin exception of C2 (a). `docs/trust-safety/TRUST_SAFETY_FRAMEWORK.md` §5 now says so; its "CSAM: no appeal" line is struck through, not deleted.
+  - **Age details (App batch A2):** "No 24-hour block". A2 (b) is changed: the refusal hold is now **off by default** and stays available as an option. `ageRefusalHoldSeconds()` in `backend/lib/ageRequirement.ts` reads `AGE_REFUSAL_HOLD_SECONDS` (default 0, capped at 30 days); `checkAgeAndTerms` in `backend/routes/auth.ts` neither stores nor checks the hold when it is 0. Why: a mistyped year can be corrected at once, and the hold was only friction, never proof of age. Abuse scenario accepted: a child can retry at once with an older date; the confirm-age gate, reports (`underage` reason, B2 (a)) and moderation remain the controls. Reverse: set `AGE_REFUSAL_HOLD_SECONDS=86400`. A2 (a), (c), (d), (e) are confirmed as written. Tests: `backend/__tests__/registerAge.test.ts` (default: corrected retry works and stores no hold; with the variable set: the retry is refused for the email and the Google account). Docs: `docs/backend/API.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
+  - **Everything else:** "Confirm all". Onboarding and link check (above), and the Proposed sub-items of App batch parts B2, C2 (except (g) as above, which is confirmed in its stricter form), D2 and E2 are accepted as written.
+
+### 2026-12-09 — A recurring error reopens its resolved Live Error Feed entry
+
+- **Status:** Accepted (owner, 9 Dec 2026: "confirm the reopen rule")
+- **Decision owner:** Project owner
+- **Decision:** `error_events.fingerprint` is unique, so a recurrence can only update the existing row. The upsert used to skip the update when the row was resolved or last seen over 24 hours ago, which dropped the new occurrence entirely: a fixed bug that came back never reappeared in the feed. A recurrence now increments the count, updates `last_seen_at`, and marks the event unresolved again (clearing who resolved it and the note), as error trackers treat a regression.
+- **Consequences:** resolving an error that still happens brings it back on the next occurrence. Browser reports (`POST /api/devops/errors/report`) are now recorded with the page path the browser sent, not the report endpoint, and cannot set level `critical`.
+- **Code/tests:** `backend/lib/errorCollector.ts`, `backend/routes/devops.ts`; `backend/test/db/devopsConsole.db.test.js`.
+
+### 2026-12-10 — Keep everything; delete only on the owner's ask; cleanup only for cost; docs always current
+
+- **Status:** Accepted (owner, 10 Dec 2026)
+- **Decision owner:** Project owner
+- **Owner's words:** "as long as i ask you don't delete anything or try to remove so keep it. only clean unnecessary thing that take cost and not help for this project even when you clean them let me know each but the docs don't touch it and if you can make it updated every time"
+- **Rule (added to `AGENTS.md`, "Owner's standing instructions"):**
+  1. Nothing is deleted, removed or moved away (files, folders, docs, branches, data, history) unless the owner asks for that item. Additive changes are preferred: mark something outdated instead of removing it.
+  2. Cleanup is allowed only for things that cost money or paid quota and do not help the project. Each item is listed for the owner first (what it costs, why it does not help, how to undo), done only after the owner approves it, and reported afterwards.
+  3. Docs are never removed. Every change updates the docs it affects in the same change, and regenerates generated references, so the docs match the code.
+- **Effect on earlier decisions:**
+  - Business-confidential folders (2026-12-09): they stay in the repository; no removal step is carried out.
+  - Generated documentation (2026-12-09): the removal was already done in #336 (`c967a7e0`) before this rule. **Owner, 10 Dec 2026: "restore the docs without the workflow".** `docs/log-report/` and `docs/Production/` are restored exactly as they were before `c967a7e0` (nothing had changed them since), with a dated status note at the top of each README. Not restored: `.github/workflows/docs-sync.yml` (it used paid GitHub Actions minutes) and its two generator scripts, so the pages are no longer regenerated. `scripts/check-md-links.mjs` and `scripts/docs-freshness.mjs` treat both folders as generated again (warnings only, not dated), as before. `docs/DOCS_FRESHNESS.md` stays a local report (`npm run docs:freshness`).
+  - Merged working branches (`claude/*`) and the remote `docs-sync` branch are kept.
+- **How to reverse:** remove the three bullets dated 2026-12-10 from `AGENTS.md`.
+
+
+### 2026-12-10 — Reactions pop up from the reaction button (hover or click); removed from the ⋯ menus
+
+- **Status:** Accepted. Owner, 17 Nov 2026: "move those reaction emojis from the right-click and the popup page to the front: when the user clicks the reaction button, the emojis pop up and the user selects one."
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **One reaction button** (`components/feed/ReactButton.tsx`) on posts, comments and replies.
+     - Hovering with a mouse (about 350 ms) or clicking/tapping opens the emoji row: the quick reactions plus "+" for every emoji.
+     - Picking an emoji saves it. Picking the current reaction again, or "Remove reaction", removes it.
+  2. **The ⋯ menus** for posts and comments no longer show the emoji row. The long-press and right-click picker on the heart is gone.
+  3. **Accessibility:**
+     - The row is labelled ("Choose a reaction"); Esc closes it and returns focus to the button.
+     - Keyboard users land on the first emoji.
+     - Touch devices open on tap only, never on hover.
+- **Consequences:**
+  - Code: `components/feed/ReactButton.tsx` (new), `PostCard.tsx`, `PostMoreMenu.tsx`, `CommentMenu.tsx`.
+  - Tests: `test/feed/PostInteractions.test.tsx`.
+  - Real-stack check: `note/2026-12-10-reactions/reactions-run.mjs` (12/12; screenshots in `shots/`).
+- **How to reverse:** put the `ReactionPicker` row back at the top of `PostMoreMenu`/`CommentMenu` and restore the heart's quick ❤️ toggle.
+
+### 2026-12-10 — Promo videos with AI-made people: labelled, free first, real app screens
+
+- **Status:** Accepted (owner, 10 Dec 2026: "AI-made people + the real app screens placed on their phones + voice-over and captions… free only for now"; TikTok, Reels and Telegram, Amharic).
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **AI-made people.** Promo videos may show AI-made people using the app. The video carries the label "AI-generated people · real Nodbusiness app" and never presents them as real customers. This follows the rule against fake reviews and testimonials. No real person's face or likeness is used.
+  2. **Real phone screens.** Every phone screen shows the **real app**, recorded from the local stack with demo data. Shots are never faked UI.
+  3. **Free first.** The kit (storyboard, prompts, screen recordings, captions, compositor, draft video) is free. Paid AI video generation, for example through the Vercel AI Gateway (Veo, Kling, Seedance, Wan, HeyGen), is used only if the owner approves a budget.
+  4. **Amended the same day** (owner: "do it all by yourself with free"; no AI Gateway balance, no GPU here):
+     - The finished video uses **illustrated characters**, drawn and animated here for free (`tools/make-scenes.mjs`).
+     - It is labelled "Illustrated characters · real Nodbusiness app".
+     - Photo-real AI people stay an option for later, with the "AI-generated people" label.
+  5. **On the landing page** (owner, 10 Dec 2026: "add the video to the landing page"): the finished video is the third "Watch" row in the landing hero, "See it in action: Selam Café", next to the guide and builder videos. It plays in the same phone-shaped player, is downloaded only when pressed, has English captions and no sound track. The landing videos still explain the features; this one shows the app in use.
+- **Consequences:** `note/2026-12-10-promo-ai-people/` holds the kit and how to finish it (`README.md`). The landing copies are `frontend-next/public/promo/story-{480x854,720x1280}-v1.mp4` (with posters and `story-v1.en.vtt`), made from `build/nodbusiness-promo-am.mp4` with ffmpeg (`-an`, poster at 3 s) and referenced only through `lib/promoAssets.ts` (`PROMO.story`) and `PromoGuide video="story"`. To fit three rows on a 1280×720 laptop, the desktop hero phone is sized `min(46svh,460px)` instead of `min(54svh,520px)`; `e2e/landing-hero-fit.spec.ts` checks it.
+- **How to reverse:** stop using the kit; for the landing page, remove the third `PromoGuide` row in `components/landing/LandingContent.tsx` (the phone size can go back to `54svh`).
+- **Amended 2026-12-11** (owner: "I don't like those human animation… make it the screen like the first two videos"): the landing copy of the story no longer uses illustrated people. It is rebuilt in the guide's animated style with real app screens and no people (`story-v2`, see the entry "Promo videos show the real app" below). The kit in `note/2026-12-10-promo-ai-people/` and the `story-v1` files stay as they are for social posts.
+
+### 2026-12-11 — Promo videos show the real app in the animated style
+
+- **Status:** Accepted (owner, 10–11 Dec 2026: "the first two video animation flow is very smooth and nice; the only thing I need is replace those picture with real… even in the third video… delete those human animation and make it the screen like the first two videos").
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **Real screens, same motion.** In the guide ("Watch how it works") and builder ("Build, edit & sell your way") videos, every drawn app screen is replaced by **screenshots of the real app** at the same moments. Each shot keeps its length, title card, subtitles, camera and gliding hand, so the flow stays as smooth as before. Stills cross-fade, or slide by exactly the distance the real page scrolled. No raw screen recording is used (that is what made the first story video jumpy).
+  2. **The story video** (Selam Café) is rebuilt the same way: real screens, English subtitles, no illustrated people.
+  3. **Nothing faked.** The stills come from the local stack with demo data (`@example.com` users, removed after each capture). Where the real app differs from the drawing, the subtitle is reworded to match the app (new `*R` keys in `copy.js`), never the other way round. The computer/tablet/phone still is three real screenshots of the live demo site.
+  4. **Still drawn:** the guide's intro and finale, the builder's "problem", "anyone can build" and finale scenes (ideas, not app screens), the landing hero loop and the feed banner.
+- **Consequences:**
+  - New: `frontend-next/scripts/promo/real/` (seed, capture scripts, stills, `README.md`), `scenes/real.js`, `scenes/guideReal.js`, `scenes/builderReal.js`, `scenes/story.html`, `scenes/storyShots.js`.
+  - Renders: `guide-v5`, `builder-v3`, `story-v2` in `frontend-next/public/promo/`, referenced through `lib/promoAssets.ts`. The older files stay.
+  - The capture found and fixed three app bugs: at 360 px the post box and the chat box pushed their send buttons off screen (`CreatePostForm.tsx`, `Composer.tsx`, `min-w-0`), and seven Studio pieces, including "Rooms & booking", could not be added back once removed because they were in no Sections group (`SectionsPanel.tsx`; test `test/showroom/sectionGroups.test.ts`).
+  - After a visible UI change, re-capture (`scripts/promo/real/README.md`) and bump the scene version.
+- **Options rejected:** screen recordings cut together (not smooth, the owner's complaint about the first story video); keeping the drawn screens (the owner asked for the real app); illustrated or AI people (the owner asked to remove them).
+- **How to reverse:** point `lib/promoAssets.ts` back to `guide-v4`, `builder-v2` and `story-v1` (those files are kept).
+
+### 2026-12-14 — Three audience videos replace the landing videos
+
+- **Status:** Accepted (owner, 12–14 Dec 2026: three videos, "1) for anyone… signup and setup personal and business profile in detail, 2) for business owners… build their business from scratch… add another business, 3) for customers… comparing prices, trust… nearby… supermarket… hotel… food"; rules: detailed, real app only, smooth, main features first; a free-licence YouTube video; TikTok left out). The Premium-plan item below (4) was Proposed and is now **Accepted (owner, 14 Dec 2026: "approve … the Proposed items")**. The Amharic title of the "Get started" video, "በኖድቢዝነስ ይጀምሩ", was approved the same day (`language/amharic.xlsx`, `locales/am.json`). Owner, 14 Dec 2026 ("without generating any video can we translate only the context?"): the other two titles, their Watch buttons and all three descriptions are approved in Amharic. Amharic subtitles were added without a new render: `public/promo/{start,owner,customer}-v1.am.vtt`, the same cues and timings as English, shown by default when the app is in Amharic and offered in the CC menu otherwise. The words drawn into the picture stay English. The assistant drafted these texts, so a native speaker should review them before the production clone launches. Reverse: remove `captionsAm` from `lib/promoAssets.ts` and set the `promo.*` rows back to Draft in the workbook.
+- **Decision owner:** Project owner
+- **Decision:**
+  1. The landing page's three video slots play **"Get started"** (`start-v1`, anyone: sign-up, the For You and Business feeds, like, follow, profile with a YouTube link, a business, a website with a Video part, Feed Spotlight, the publish checklist, the video on the site and in the feed), **"For business owners"** (`owner-v1`: what a template is, a site from scratch, publish, change the live site with no code, a second business with a menu, switching, selling) and **"For customers"** (`customer-v1`: the For You feed with react, comment, save and share to a friend in Messages; the Business feed; the Nearby map finding milk at two shops with two prices; Search sorted cheapest first and nearest first; a supermarket order from home with its stars and reviews, a cart, "I've paid", delivery tracking and a 5-star review; a hotel room request; two restaurants' prices compared; a salon appointment at a real free time; a price-drop alert, Saved, notifications, Explore, invite a friend).
+  2. Same engine and style as the 11 Dec videos (`scenes/engine.js`, `scenes/real.js`), real app screens only, a few big words per scene, title cards between chapters. New smooth motions: a tall still panned like a real scroll (`pan`), pages pushed in from the right (`push`), sheets that rise (`sheet`).
+  3. **The YouTube video.** The demo link is *Big Buck Bunny* (Blender Foundation, CC BY 3.0). YouTube refuses to play videos to the cloud computer that captures the screens ("Video unavailable"), so the real player is captured with its real thumbnail and play button, and 6 s of the film itself (`real/shots/film/`) are laid into the player's box while it "plays". This is the only composited moment; it is listed in `real/README.md`. Credit: "Big Buck Bunny © Blender Foundation, peach.blender.org, CC BY 3.0".
+  4. **Accepted (owner, 14 Dec 2026; was Proposed):** the Video and Map website parts need a paid plan to publish. The demo gives the new businesses in the videos (Liya Toy Shop, Abebe Café) a Premium plan in the local database, as the seed already does for the other demo shops, and video 1 says "Video part (Premium plan)" on screen. Reverse: remove the two `INSERT INTO business_subscriptions` lines from `capture-start.mjs` / `capture-owner.mjs` and show the plan page instead.
+- **Found while capturing:**
+  - Fixed: at 360 px the Message button on another person's profile ran off the screen (`views/Profile.tsx`, row wraps; test `e2e/reflow-targets.spec.ts`).
+  - Fixed: an order link (`/orders?order=<id>`, from an order card in a chat) opened an empty "My Sales" for a buyer who sells nothing, and for anyone it never opened the order's details (it looked for the card while the list was still loading). `views/Orders.tsx`; test `test/orders/orderLinkBuyer.test.tsx` (fails without the fix).
+  - Fixed: the Nearby map's product search and product pins never found a real shop's products, because products are created without coordinates and only a product's own coordinates were used. A product without coordinates now takes its business's pin (`backend/routes/maps.ts`), still rounded to about 1 km like every product pin, so nothing more is shown than the business pin itself. Test `backend/test/db/mapsProductLocation.db.test.js` (fails without the fix); `docs/backend/API.md` updated.
+  - Seller steps Kebede cannot see in video 3 (the shop confirming the payment, the delivery updates, the order completed) are written to the local database by the capture script; the owner video shows the seller's side of the same flow in the real app.
+  - Not fixed (listed for the owner): on the Business feed, tapping **Newest** while the location is still being found is undone when the location arrives (the feed switches back to Near you).
+  - Gaps shown as they are, not faked: no side-by-side compare screen, no sort by rating, no in-app payment (buyers pay the seller directly), no wishlist page (the heart and the price-drop alert are on the product page; alerts are under Saved → Alerts), no TikTok player (owner: leave TikTok out).
+- **Consequences:** new `scripts/promo/real/capture-start.mjs`, `capture-owner.mjs`, `capture-customer.mjs`, `scenes/start.html`, `owner.html`, `customer.html` with their `*Shots.js`; `lib/promoAssets.ts` points the guide/builder/story slots at the new files; landing titles, descriptions and lengths updated in all locales.
+- **Options rejected:** cut-together screen recordings (jumpy); a paid stock video or a TikTok link (owner: free licence, TikTok out); a faked YouTube player UI (the player in the video is the real one).
+- **How to reverse:** point `lib/promoAssets.ts` back to `guide-v5`, `builder-v3` and `story-v2` and restore the old landing strings (all files are kept).

@@ -15,12 +15,11 @@ import {
   Share2, Trash2, UserMinus, UserPlus, VolumeX, MessageSquareOff, Users,
 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import ReactionPicker from '@/components/feed/ReactionPicker';
 import ReportDialog from '@/components/feed/ReportDialog';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import {
   hidePost, postLink, relationship, setBlocked, setMuted, toggleFollow, toggleSave, updatePostSettings,
-  type CommentPolicy, type Reaction, type Relationship,
+  type CommentPolicy, type Relationship,
 } from '@/lib/socialApi';
 
 export interface MenuPost {
@@ -38,13 +37,11 @@ export interface MenuPost {
 const item = 'flex min-h-11 w-full items-center gap-3 px-4 text-left text-sm hover:bg-secondary/70 disabled:opacity-50';
 const POLICY_KEY: Record<CommentPolicy, string> = { everyone: 'postMenu.policyEveryone', followers: 'postMenu.policyFollowers', off: 'postMenu.policyOff' };
 
-export default function PostMoreMenu({ post, isAuthor, isAdmin, signedIn, myReaction, onReact, onReply, onEdit, onDelete, onHidden, onRemoved, onSettings }: {
+export default function PostMoreMenu({ post, isAuthor, isAdmin, signedIn, onReply, onEdit, onDelete, onHidden, onRemoved, onSettings }: {
   post: MenuPost;
   isAuthor: boolean;
   isAdmin: boolean;
   signedIn: boolean;
-  myReaction: Reaction | null;
-  onReact: (r: Reaction) => void;
   onReply: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -95,11 +92,6 @@ export default function PostMoreMenu({ post, isAuthor, isAdmin, signedIn, myReac
           </button>
         </PopoverTrigger>
         <PopoverContent side="top" align="end" className="w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl p-0">
-          {signedIn && (
-            <div className="border-b border-border/60 px-2 py-2">
-              <ReactionPicker current={myReaction} onPick={(r) => { onReact(r); close(); }} size="sm" />
-            </div>
-          )}
           <div role="menu" aria-label={t('postMenu.actions')} className="max-h-[60dvh] overflow-y-auto py-1">
             {isAuthor ? (
               <>

@@ -6,34 +6,35 @@
 
 ## 2. Why does it exist?
 
-Platform administration: dashboard stats aggregation, user ban/unban + role changes (evicts auth cache), verification review approvals, revenue stats, content takedown tools. requireAdmin everywhere.
+Platform administration: dashboard stats aggregation, user ban/unban + role changes (evicts auth cache), verification review approvals, revenue stats, content takedown tools. requireAdmin everywhere. Every state change writes `audit_logs` (`user.ban`, `user.unban`, `user.role_change`, `user.delete`, `verification.grant`/`revoke`, `post.remove`, `product.remove`, business deletion review). Removing a post or product hides it and keeps it (reason required). Deleting a user anonymizes the account like `DELETE /api/auth/me`, so the other party's orders stay. Report moderation is in `routes/moderation.ts`.
 
 ## 3. What does it do?
 
 
-### Endpoints (19)
+### Endpoints (20)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/admin/stats` | admin | 25 |
-| `GET` | `/api/admin/users` | admin | 53 |
-| `PUT` | `/api/admin/users/:id/role` | admin | 86 |
-| `DELETE` | `/api/admin/users/:id` | admin | 107 |
-| `POST` | `/api/admin/users/:id/ban` | admin | 135 |
-| `POST` | `/api/admin/users/:id/unban` | admin | 161 |
-| `GET` | `/api/admin/verifications` | admin | 174 |
-| `POST` | `/api/admin/verifications/:userId` | admin | 189 |
-| `DELETE` | `/api/admin/verifications/:userId` | admin | 208 |
-| `GET` | `/api/admin/posts` | admin | 220 |
-| `DELETE` | `/api/admin/posts/:id` | admin | 234 |
-| `GET` | `/api/admin/products` | admin | 247 |
-| `DELETE` | `/api/admin/products/:id` | admin | 261 |
-| `GET` | `/api/admin/orders` | admin | 267 |
-| `GET` | `/api/admin/reports` | admin | 282 |
-| `PUT` | `/api/admin/reports/:id` | admin | 291 |
-| `PUT` | `/api/admin/users/:id/verify` | admin | 299 |
-| `GET` | `/api/admin/stats/revenue` | admin | 307 |
-| `GET` | `/api/admin/audit-logs` | admin | 327 |
+| `GET` | `/api/admin/stats` | admin | 37 |
+| `GET` | `/api/admin/users` | admin | 65 |
+| `PUT` | `/api/admin/users/:id/role` | admin | 98 |
+| `DELETE` | `/api/admin/users/:id` | admin | 128 |
+| `POST` | `/api/admin/users/:id/ban` | admin | 165 |
+| `POST` | `/api/admin/users/:id/unban` | admin | 177 |
+| `GET` | `/api/admin/verifications` | admin | 192 |
+| `POST` | `/api/admin/verifications/:userId` | admin | 207 |
+| `DELETE` | `/api/admin/verifications/:userId` | admin | 227 |
+| `GET` | `/api/admin/business-deletions` | admin | 243 |
+| `POST` | `/api/admin/business-deletions/:id/approve` | admin | 275 |
+| `POST` | `/api/admin/business-deletions/:id/reject` | admin | 283 |
+| `GET` | `/api/admin/posts` | admin | 294 |
+| `DELETE` | `/api/admin/posts/:id` | admin | 329 |
+| `GET` | `/api/admin/products` | admin | 339 |
+| `DELETE` | `/api/admin/products/:id` | admin | 353 |
+| `GET` | `/api/admin/orders` | admin | 356 |
+| `PUT` | `/api/admin/users/:id/verify` | admin | 374 |
+| `GET` | `/api/admin/stats/revenue` | admin | 383 |
+| `GET` | `/api/admin/audit-logs` | admin | 403 |
 
 ## 4. What does it touch?
 

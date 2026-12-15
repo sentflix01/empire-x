@@ -1,0 +1,31 @@
+{
+  "phase": "P2-functional",
+  "status": "POSITIVE",
+  "found_on": "2026-12-05",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; PRO_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs note/2026-12-05-professional-services-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-05-professional-services-audit/scripts/pro-audit-run.mjs (PRO_AFTER=1)",
+  "kind": "positive",
+  "id": "F-010",
+  "title": "Consultation booking, portfolio and phone layout already work",
+  "severity": "Info",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/components/appointments/",
+    "frontend-next/components/showroom/SectionRenderer.tsx"
+  ],
+  "expected": "\u2014",
+  "actual": "Consultation confirmed (1,500 ETB); portfolio shown; 0 page errors and no sideways scroll at 375 px on 6 of 6 sites.",
+  "evidence": [
+    "evidence/run/law-375.png"
+  ],
+  "impact": "\u2014",
+  "fix": "Keep.",
+  "effort": "S"
+}

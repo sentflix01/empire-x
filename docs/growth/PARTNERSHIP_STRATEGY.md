@@ -2,7 +2,7 @@
 
 > Strategic partners who can accelerate Nodbusiness growth globally.
 > Ethiopian reference market partners included as examples — framework applies globally.
-> Last updated: August 2026
+> Last updated: 2026-12-05
 
 ---
 
@@ -29,7 +29,7 @@
 
 ### 1. Ethio Telecom / Telebirr
 
-**Why critical:** Telebirr has 30M+ users — the largest payment network in Ethiopia. Chapa already supports Telebirr as a payment method, but a direct partnership unlocks:
+**Why critical:** Telebirr has 30M+ users (undated figure; needs a dated source) — the largest payment network in Ethiopia. Chapa already supports Telebirr as a payment method, but a direct partnership unlocks:
 
 | Benefit | Details |
 |---|---|
@@ -39,7 +39,7 @@
 | USSD access | Basic Nodbusiness functionality via USSD for feature phones |
 | Data zero-rating | Nodbusiness doesn't count against Telebirr data bundles |
 
-**Approach:** B2B pitch to Ethio Telecom Business Division. Offer Telebirr as exclusive primary payment method for 12 months.
+**Approach:** B2B pitch to Ethio Telecom Business Division. Offer Telebirr prominence for 12 months. (Not "exclusive": plans are billed through Chapa and Stripe, and sellers choose their own payment methods.)
 
 ---
 
@@ -108,7 +108,7 @@ Already integrated. Deepen the partnership:
 
 ---
 
-### 7. USAID / World Bank / IFC Ethiopia Office
+### 7. World Bank / IFC Ethiopia Office (USAID: verify status — largely dismantled in 2025)
 
 **Why:** They fund SMB digitisation programmes — Nodbusiness can be the platform.
 
@@ -117,7 +117,7 @@ Already integrated. Deepen the partnership:
 | Grant funding | $50K–500K grants for "digital marketplace for SMBs" |
 | Technical assistance | Their SMB clients onboarded to Nodbusiness |
 | Research partnership | Data on Ethiopian digital commerce |
-| Credibility | "Supported by USAID" builds enormous trust |
+| Credibility | A named funder's support builds trust (use a funder's name only with written permission) |
 
 ---
 
@@ -151,7 +151,7 @@ Already integrated. Deepen the partnership:
 
 | Category | Why | Approach |
 |---|---|---|
-| Fashion (habesha clothing) | Largest product category | Free Pro account + affiliate commission |
+| Fashion (habesha clothing) | Largest product category | Free Pro account (affiliate payouts would need the platform to pay out money; not offered) |
 | Food bloggers | Ethiopian food is global phenomenon | Feature in Explore + commission on referrals |
 | Tech YouTubers | Early adopter reach | Early access + "first review" program |
 

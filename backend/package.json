@@ -10,14 +10,16 @@
   },
   "overrides": {
     "brace-expansion": ">=5.0.12",
-    "engine.io": ">=6.6.12",
+    "engine.io": ">=6.6.13",
     "js-yaml": ">=4.3.1",
     "nanoid": ">=5.1.5",
     "uuid": "$uuid",
     "browserslist": ">=4.25.0",
     "proxy-addr": ">=2.0.8",
     "fast-copy": ">=4.0.5",
-    "ws": ">=8.23.1"
+    "ws": ">=8.23.1",
+    "glob@>=9": "^14.0.9",
+    "minimatch@>=7": "^11.0.12"
   },
   "scripts": {
     "dev": "tsx watch index.ts",
@@ -25,13 +27,14 @@
     "build": "tsc --project tsconfig.json",
     "test": "node test/e2e.test.js",
     "test:unit": "jest --runInBand",
-    "test:keploy:record": "keploy record -c 'node index.js'",
-    "test:keploy:test": "keploy test -c 'node index.js'",
+    "test:keploy:record": "keploy record -c 'npx tsx index.ts'",
+    "test:keploy:test": "keploy test -c 'npx tsx index.ts'",
     "typecheck": "tsc --noEmit",
     "migrate": "node db/migrate-all.js",
     "migrate:status": "node db/migrate-all.js --status",
     "migrate:demo": "node db/migrate-demo.js",
     "migrate:verification-docs": "tsx scripts/migrate-verification-documents.ts",
+    "migrate:chat-photos": "tsx scripts/migrate-chat-photos.ts",
     "seed": "node db/seed.js",
     "seed:e2e": "node db/seed-e2e.js",
     "seed:e2e:messaging": "node db/seed-e2e-messaging.js",
@@ -52,6 +55,9 @@
       "js",
       "json"
     ],
+    "moduleNameMapper": {
+      "^(\\.\\./utils/mailer)\\.js$": "$1"
+    },
     "transform": {
       "^.+\\.(t|j)s$": [
         "ts-jest",

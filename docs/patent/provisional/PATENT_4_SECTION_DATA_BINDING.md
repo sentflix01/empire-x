@@ -1,6 +1,15 @@
 # Provisional Patent Application Draft — PATENT 4
 
-> **Classification:** CONFIDENTIAL — Attorney Work Product (draft)
+> **Confidential: do not copy to the production clone.** This is business-confidential
+> material (investor, patent, people or finance). Do not share it outside the people who
+> need it, and leave the `docs/investor/`, `docs/patent/`, `docs/people/` and
+> `docs/finance/` folders out when the production repository is created.
+> Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
+> entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
+
+> Last reviewed: 2026-12-09
+
+> **Classification:** CONFIDENTIAL — founder draft; not privileged (no attorney has prepared or reviewed it; audit NB-188)
 > **Working Title:** Method and System for Composing Multi-Tenant Web Pages from Sections
 > Bound to Tenant-Registered External Data Sources via Declarative Mappings Through a
 > Secured Proxy Gateway
@@ -110,13 +119,13 @@ in response to a request for the public web page, retrieving, by a server-side g
 content from the external endpoint, wherein retrieving comprises validating a destination
 address against a blocklist of private network ranges, refusing to follow redirects, injecting
 the decrypted credentials according to a registered authentication mode, enforcing a request
-quota associated with the tenant and the section, and caching retrieved content for a
+quota keyed on the requesting visitor, the showroom and the section, and caching retrieved content for a
 configured duration; generating display objects by applying the declarative field mappings to
 the cached content; recording a health record describing an outcome of the retrieving; and
 transmitting the public web page including the section populated with the display objects.
 
 **Claim 2.** The method of Claim 1, wherein validating comprises resolving DNS names and
-rejecting destinations resolving to loopback, link-local, unique-local, or RFC1918 ranges.
+rejecting destinations resolving to loopback, link-local, unique-local, RFC1918 or carrier-grade NAT (100.64.0.0/10) ranges.
 
 **Claim 3.** The method of Claim 1, wherein cached content from a most recent successful
 retrieval is served when retrieval fails, and the health record drives such fallback.

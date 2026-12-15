@@ -1,3 +1,4 @@
+import { UNITS } from "./agriculture";
 /**
  * builderSections.ts
  * The Showroom Studio section catalogue: what each section is called, which
@@ -9,13 +10,24 @@
  * never keys. A field the form no longer shows becomes "hidden" so saved
  * values are kept (see serializeShowroomSections).
  */
+// Relative, not "@/": the backend parity test loads this file too.
+import { DISH_TAGS } from "./dishTags";
 
 export interface RepeaterItemField {
   key: string;
   label: string;
-  /** "product": pick one of the owner's catalogue products; Buy Now then sells it. "image": Add photo. */
-  type: "text" | "textarea" | "product" | "image";
+  /** "product": pick one of the owner's catalogue products; Buy Now then sells it. "image": Add photo. "tags": tick labels from `options`. */
+  /** "choicePrices": a price box for each value of the item's first choice list (price per size). */
+  type: "text" | "textarea" | "product" | "image" | "tags" | "select" | "toggle" | "date" | "choicePrices";
+  options?: readonly string[];
   placeholder?: string;
+  /**
+   * Fields shown in a fold-out under each item (Agriculture audit F-002 to F-006, F-009):
+   * "sell" = More selling options (unit, minimum, season, repeat, ask first, registration);
+   * "lot" = Export lot details;
+   * "choices" = Sizes, colours or other choices the buyer picks.
+   */
+  group?: "sell" | "lot" | "choices";
 }
 
 export interface BuilderField {
@@ -54,10 +66,14 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "title",    label: "Business name",          type: "text", placeholder: "Your Business Name" },
       { key: "subtitle", label: "One line about you",     type: "text", placeholder: "Fresh bread every morning" },
       { key: "cta",      label: "Button words",           type: "text", placeholder: "Contact Us", hint: "The button takes visitors to what you sell." },
+      { key: "heroImage", label: "Background photo", type: "image", hint: "A wide photo of your shop, work or products. Text stays readable on top of it." },
       { key: "heroBg",   label: "Colour 1", type: "hidden" },
       { key: "heroBg2",  label: "Colour 2", type: "hidden" },
       { key: "siteFont", label: "Lettering", type: "hidden" },
       { key: "whatsappButton", label: "WhatsApp button", type: "hidden" },
+      // Transport & Logistics audit F-007: taxis, roadside help and movers are called, not browsed.
+      { key: "heroCall", label: "Add a Call now button", type: "toggle", hint: "Calls the phone in your Contact section (or on your business profile)." },
+      { key: "heroWhatsApp", label: "Add a WhatsApp button", type: "toggle", hint: "Opens a chat with the WhatsApp number in your Contact section." },
     ],
   },
   {
@@ -80,7 +96,35 @@ export const SECTION_TYPES: SectionType[] = [
           { key: "name",  label: "Name",        type: "text", placeholder: "Product name" },
           { key: "desc",  label: "Short description", type: "text", placeholder: "Brief description" },
           { key: "price", label: "Price",       type: "text", placeholder: "250 ETB" },
+          // Reference-sites review (Dec 2026): every reference shop shows a photo of each product.
+          { key: "photo", label: "Photo (optional)", type: "image" },
+          // Reference-sites review (Dec 2026): sizes and colours the buyer picks.
+          { key: "optionsLabel", label: "Choice name (optional)", type: "text", placeholder: "Size", group: "choices" },
+          { key: "options", label: "Choices, separated by commas", type: "text", placeholder: "S, M, L, XL", group: "choices" },
+          // Owner decision 11 Dec 2026: a price for each size (4 L and 20 L paint, 250 g and 1 kg honey).
+          { key: "optionPrices", label: "Price for each choice (optional)", type: "choicePrices", group: "choices" },
+          { key: "options2Label", label: "Second choice name (optional)", type: "text", placeholder: "Colour", group: "choices" },
+          { key: "options2", label: "Second choices, separated by commas", type: "text", placeholder: "Black, Navy, White", group: "choices" },
+          // Construction & Trade audit F-010: tiles and flooring sold by the box.
+          { key: "boxCoverage", label: "m² per box (tiles and flooring, optional)", type: "text", placeholder: "1.44" },
           { key: "product_id", label: "Sell as product (optional)", type: "product" },
+          // Agriculture & Farming audit F-002 to F-005, F-009: selling by weight, season and repeat.
+          { key: "unit", label: "Sold by", type: "select", options: ["", ...UNITS], group: "sell" },
+          { key: "minOrder", label: "Minimum order (optional)", type: "text", placeholder: "50", group: "sell" },
+          { key: "availability", label: "Availability", type: "select", options: ["now", "preorder", "soldout"], group: "sell" },
+          { key: "availableFrom", label: "Available from (pre-orders)", type: "date", group: "sell" },
+          { key: "repeatable", label: "Can be ordered every day or week", type: "toggle", group: "sell" },
+          { key: "askFirst", label: "Ask before buying (no Buy button)", type: "toggle", group: "sell" },
+          { key: "registrationNo", label: "Registration no. (pesticides, seed, vet medicines)", type: "text", placeholder: "Registration number", group: "sell" },
+          // Agriculture & Farming audit F-006: export lots take a sample or an offer, not Buy.
+          { key: "exportLot", label: "This is an export lot (sample or offer instead of Buy)", type: "toggle", group: "lot" },
+          { key: "origin", label: "Origin", type: "text", placeholder: "Gedeb, Yirgacheffe", group: "lot" },
+          { key: "process", label: "Process", type: "text", placeholder: "Washed / Natural / Honey", group: "lot" },
+          { key: "grade", label: "Grade", type: "text", placeholder: "Grade 1", group: "lot" },
+          { key: "altitude", label: "Altitude", type: "text", placeholder: "1,950–2,200 m", group: "lot" },
+          { key: "harvest", label: "Harvest", type: "text", placeholder: "2025/26", group: "lot" },
+          { key: "bags", label: "Bags available", type: "text", placeholder: "120 (60 kg)", group: "lot" },
+          { key: "score", label: "Cup score (optional)", type: "text", placeholder: "87.5", group: "lot" },
         ],
       },
     ],
@@ -92,6 +136,7 @@ export const SECTION_TYPES: SectionType[] = [
       { ...TITLE("Gallery"), key: "galleryTitle" },
       {
         key: "galleryImages", label: "Photos", type: "repeater",
+        hint: "Only post photos of clients with their permission, and take them down if they ask.",
         itemFields: [
           { key: "url",     label: "Photo",   type: "image" },
           { key: "caption", label: "Caption (optional)", type: "text", placeholder: "Our shop on a busy morning" },
@@ -110,6 +155,7 @@ export const SECTION_TYPES: SectionType[] = [
           { key: "name", label: "Service name", type: "text",     placeholder: "Haircut" },
           { key: "desc", label: "What's included", type: "textarea", placeholder: "Wash, cut and style" },
           { key: "price", label: "Price (optional)", type: "text", placeholder: "From 500 ETB" },
+          { key: "photo", label: "Photo (optional)", type: "image" },
           { key: "product_id", label: "Sell as product (optional)", type: "product" },
         ],
       },
@@ -124,6 +170,8 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "email",    label: "Email",          type: "text", placeholder: "hello@example.com" },
       { key: "hours",    label: "Opening hours",  type: "text", placeholder: "Mon–Sat 8:00–18:00" },
       { key: "whatsapp", label: "WhatsApp number", type: "text", placeholder: "+251 91 234 5678" },
+      // Construction & Trade audit F-006: where a trade travels to.
+      { key: "areas",    label: "Areas we serve (optional)", type: "text", placeholder: "Bole, CMC, Ayat and Summit" },
     ],
   },
   {
@@ -223,11 +271,19 @@ export const SECTION_TYPES: SectionType[] = [
       { ...TITLE("Our Work"), key: "portTitle" },
       {
         key: "portfolio", label: "Projects", type: "repeater",
+        // Construction & Trade audit F-003: project facts, with privacy for clients' homes.
+        hint: "Show the area, not the exact address, and ask the client before you name them or show their home.",
         itemFields: [
           { key: "title",  label: "Project name", type: "text",     placeholder: "Kitchen renovation" },
           { key: "desc",   label: "What you did", type: "textarea", placeholder: "New cabinets and tiles" },
           { key: "image",  label: "Photo",        type: "image" },
           { key: "client", label: "For (optional)", type: "text",   placeholder: "Client name" },
+          { key: "kind",     label: "Type of project (optional)", type: "text", placeholder: "Residential G+2" },
+          { key: "location", label: "Area (optional)",            type: "text", placeholder: "Ayat (area only)" },
+          { key: "size",     label: "Size (optional)",            type: "text", placeholder: "320 m²" },
+          { key: "year",     label: "Year (optional)",            type: "text", placeholder: "2025" },
+          { key: "value",    label: "Contract value (optional)",  type: "text", placeholder: "Only with the client's permission" },
+          { key: "status",   label: "Status (optional)",          type: "text", placeholder: "Finished / In progress" },
         ],
       },
     ],
@@ -241,6 +297,7 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "baTitle", label: "Section heading", type: "text", placeholder: "Before & After" },
       {
         key: "baPairs", label: "Pairs", type: "repeater",
+        hint: "Only post photos of clients with their permission, and take them down if they ask.",
         itemFields: [
           { key: "label",  label: "Label (optional)", type: "text",  placeholder: "Kitchen renovation" },
           { key: "before", label: "Before photo",     type: "image" },
@@ -288,6 +345,24 @@ export const SECTION_TYPES: SectionType[] = [
       { ...TITLE("Watch Our Story"), key: "vidTitle" },
       { key: "vidUrl",   label: "YouTube link", type: "text", placeholder: "https://youtu.be/…", hint: "On YouTube tap Share, then Copy link, and paste it here." },
       { key: "vidDesc",  label: "Caption (optional)", type: "text", placeholder: "How we make our coffee" },
+    ],
+  },
+  {
+    // Reference-sites review (Dec 2026): shops, pharmacies, fuel stations and clinics list every branch.
+    key: "branches", label: "Our branches", icon: "MapPinned", tier: "freemium",
+    purpose: "Each branch with its address, hours and phone. Visitors tap Call or Directions for the one near them.",
+    fields: [
+      { ...TITLE("Our branches"), key: "branchesTitle" },
+      {
+        key: "branches", label: "Branches", type: "repeater",
+        itemFields: [
+          { key: "name",     label: "Branch name",            type: "text", placeholder: "Bole branch" },
+          { key: "address",  label: "Address or landmark",    type: "text", placeholder: "Bole Road, near Edna Mall"},
+          { key: "hours",    label: "Opening hours",          type: "text", placeholder: "Mon–Sat 8:00–20:00" },
+          { key: "phone",    label: "Phone (optional)",       type: "text", placeholder: "+251 91 234 5678" },
+          { key: "services", label: "What this branch offers (optional)", type: "text", placeholder: "Car wash, shop, diesel" },
+        ],
+      },
     ],
   },
   {
@@ -341,13 +416,183 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
+    // Food & Beverage audit F-006: a request with the event date and guests, priced by the owner.
+    key: "catering", label: "Catering request", icon: "ChefHat", tier: "freemium",
+    purpose: "A form for events: the date, the number of guests and what they want. You get a request and send the price.",
+    fields: [
+      { ...TITLE("Ask for a quote"), key: "cateringTitle" },
+      { key: "cateringDesc", label: "A few words", type: "textarea", placeholder: "Weddings, meetings and holidays. Tell us the date and number of guests." },
+    ],
+  },
+  {
+    // Beauty & Personal Care audit F-005: the business's gift cards and visit
+    // packages (set up on Edit Business), bought through the direct-order checkout.
+    key: "gift_cards", label: "Gift cards & packages", icon: "Gift", tier: "premium",
+    purpose: "Sell gift cards and packages of visits. Buyers pay you directly; you redeem the code at the visit.",
+    tierLabel: "Premium feature",
+    tierFeatures: ["Gift cards", "Packages of visits", "Codes redeemed at your business"],
+    fields: [
+      { ...TITLE("Gift cards"), key: "giftTitle" },
+      { key: "giftDesc", label: "A few words", type: "textarea", placeholder: "A gift they will enjoy. Valid for a year." },
+    ],
+  },
+  {
     key: "rooms", label: "Rooms & booking", icon: "BedDouble", tier: "premium",
     purpose: "Your rooms with prices; guests pick dates and you get a booking request. Booked nights close by themselves.",
     tierLabel: "Premium feature",
     tierFeatures: ["Availability calendar", "No double-booking", "Close nights yourself"],
     fields: [
       { ...TITLE("Our rooms"), key: "roomsTitle", hint: "Add rooms, prices and closed nights on the Rooms page (Business → Rooms)." },
-      { key: "roomsDesc", label: "A few words", type: "textarea", placeholder: "Breakfast included. Check-in from 2 pm." },
+      { key: "roomsDesc", label: "A few words", type: "textarea", placeholder: "Breakfast included." },
+      // Hospitality audit F-006: shown to guests before they send a booking request.
+      { key: "checkInTime", label: "Check-in from", type: "text", placeholder: "14:00" },
+      { key: "checkOutTime", label: "Check-out by", type: "text", placeholder: "11:00" },
+      { key: "stayPolicy", label: "Cancellation and payment rules", type: "textarea", placeholder: "Free cancellation up to 3 days before arrival. Pay at check-in." },
+    ],
+  },
+  {
+    // Hospitality & Tourism audit F-002: tours with departure dates and seats.
+    key: "tours", label: "Tours & departures", icon: "Map", tier: "premium",
+    purpose: "Your tours with days, a price per person and departure dates; travellers book seats and you confirm.",
+    tierLabel: "Premium feature",
+    tierFeatures: ["Departure dates with seats", "Price per person", "No overbooking"],
+    fields: [
+      { ...TITLE("Our tours"), key: "toursTitle", hint: "Add tours and departure dates on the Tours page (Business → Tours)." },
+      { key: "toursDesc", label: "A few words", type: "textarea", placeholder: "Small groups with a licensed guide." },
+      { key: "tourPolicy", label: "Cancellation and payment rules", type: "textarea", placeholder: "Pay 30% to confirm; the rest on the first day." },
+    ],
+  },
+  {
+    // Hospitality & Tourism audit F-005: vehicles rented by the day (the rooms calendar).
+    key: "rentals", label: "Rentals by day", icon: "Car", tier: "premium",
+    purpose: "Your cars with a price per day; visitors choose pick-up and return dates and you get a request. Booked days close by themselves.",
+    tierLabel: "Premium feature",
+    tierFeatures: ["Pick-up and return dates", "Price per day", "No double-booking"],
+    fields: [
+      { ...TITLE("Our cars"), key: "rentalsTitle", hint: "Add vehicles, prices and closed days on the Rooms page (Business → Rooms, Vehicles)." },
+      { key: "rentalsDesc", label: "A few words", type: "textarea", placeholder: "All cars come with a driver. Fuel is extra." },
+      { key: "rentalPolicy", label: "Rental rules", type: "textarea", placeholder: "Pick-up from 8 am. Free cancellation up to 2 days before." },
+    ],
+  },
+  {
+    // Hospitality & Tourism audit F-004: a venue or event request with the date, guests and kind of event.
+    key: "event_request", label: "Check a date", icon: "CalendarHeart", tier: "freemium",
+    purpose: "Visitors ask about a date: the kind of event, the date and the number of guests. You get a request and send the price.",
+    fields: [
+      { ...TITLE("Check a date"), key: "eventTitle" },
+      { key: "eventDesc", label: "A few words", type: "textarea", placeholder: "Tell us the date, the kind of event and how many guests." },
+    ],
+  },
+  {
+    // Transport & Logistics audit F-005: cars for sale, with an enquiry or a viewing request (never a shop order).
+    key: "vehicles_for_sale", label: "Vehicles for sale", icon: "Car", tier: "freemium",
+    purpose: "Cars you sell, with the year, mileage, fuel, gearbox and duty. Visitors ask about a car or book a viewing; nothing is paid on the website.",
+    fields: [
+      { ...TITLE("Cars for sale"), key: "vehiclesTitle" },
+      { key: "vehiclesDesc", label: "A few words (optional)", type: "textarea", placeholder: "All cars inspected. Test drives on request." },
+      {
+        key: "vehicles", label: "Vehicles", type: "repeater",
+        itemFields: [
+          { key: "name",    label: "Make and model",          type: "text",     placeholder: "Toyota Vitz" },
+          { key: "photo",   label: "Photo",                   type: "image" },
+          { key: "price",   label: "Price (optional)",        type: "text",     placeholder: "1,850,000 ETB or Call for price" },
+          { key: "year",    label: "Year",                    type: "text",     placeholder: "2016" },
+          { key: "mileage", label: "Mileage",                 type: "text",     placeholder: "84,000 km" },
+          { key: "fuel",    label: "Fuel",                    type: "text",     placeholder: "Petrol / Diesel / Electric / Hybrid" },
+          { key: "gearbox", label: "Gearbox",                 type: "text",     placeholder: "Automatic / Manual" },
+          { key: "duty",    label: "Duty and customs",        type: "text",     placeholder: "Duty paid, plate registered" },
+          { key: "desc",    label: "More about it (optional)", type: "textarea", placeholder: "One owner, full service history" },
+        ],
+      },
+    ],
+  },
+  {
+    // Agriculture & Farming audit F-008: animals for sale, with a question or a viewing (never a shop order).
+    key: "animals", label: "Animals for sale", icon: "PawPrint", tier: "freemium",
+    purpose: "Cattle, sheep, goats or other animals you sell, with the breed, age, sex, weight and vaccinations. Visitors ask about an animal or book a viewing; nothing is paid on the website.",
+    fields: [
+      { ...TITLE("Animals for sale"), key: "animalsTitle" },
+      { key: "animalsDesc", label: "A few words (optional)", type: "textarea", placeholder: "All animals vaccinated. Viewing at the farm on weekdays." },
+      {
+        key: "animals", label: "Animals", type: "repeater",
+        itemFields: [
+          { key: "name",       label: "Name",                     type: "text",     placeholder: "Borana ram, 2 years" },
+          { key: "photo",      label: "Photo",                    type: "image" },
+          { key: "breed",      label: "Breed",                    type: "text",     placeholder: "Borana" },
+          { key: "age",        label: "Age",                      type: "text",     placeholder: "2 years" },
+          { key: "sex",        label: "Sex",                      type: "text",     placeholder: "Male / Female" },
+          { key: "weight",     label: "Weight (about)",           type: "text",     placeholder: "40 kg" },
+          { key: "vaccinated", label: "Vaccinations",             type: "text",     placeholder: "Vaccinated against anthrax and PPR (say which, and when)" },
+          { key: "price",      label: "Price (optional)",         type: "text",     placeholder: "18,000 ETB or Call for price" },
+          { key: "desc",       label: "More about it (optional)", type: "textarea", placeholder: "Good for breeding" },
+        ],
+      },
+    ],
+  },
+  {
+    // Construction & Trade audit F-005: flats, houses and plots, with an enquiry or a site visit (never a shop order).
+    key: "properties", label: "Properties", icon: "Building2", tier: "freemium",
+    purpose: "Flats, houses or plots you sell, with the size, bedrooms, ready date, payment plan and title status. Visitors ask a question or book a site visit; nothing is paid on the website.",
+    fields: [
+      { ...TITLE("Homes for sale"), key: "unitsTitle" },
+      { key: "unitsDesc", label: "A few words (optional)", type: "textarea", placeholder: "Apartments in Ayat, ready in 2027. Show flat open on Saturdays." },
+      {
+        key: "units", label: "Units", type: "repeater",
+        itemFields: [
+          { key: "name",         label: "Name",                     type: "text",     placeholder: "Block B, 3-bedroom" },
+          { key: "photo",        label: "Photo",                    type: "image" },
+          { key: "unit_type",    label: "Type",                     type: "text",     placeholder: "Apartment / Villa / Shop / Plot" },
+          { key: "size",         label: "Size",                     type: "text",     placeholder: "142 m²" },
+          { key: "bedrooms",     label: "Bedrooms",                 type: "text",     placeholder: "3" },
+          { key: "floor",        label: "Floor (optional)",         type: "text",     placeholder: "4th floor" },
+          { key: "price",        label: "Price (optional)",         type: "text",     placeholder: "From 9,800,000 ETB or Call for price" },
+          { key: "ready",        label: "Ready date",               type: "text",     placeholder: "Ready now / June 2027 (expected)" },
+          { key: "payment_plan", label: "Payment plan (optional)",  type: "text",     placeholder: "30% on contract, the rest by stage" },
+          { key: "title_status", label: "Title status",             type: "text",     placeholder: "Title deed ready / Title after handover (say exactly where it is)" },
+          { key: "desc",         label: "More about it (optional)", type: "textarea", placeholder: "Two balconies, lift, parking for one car" },
+        ],
+      },
+    ],
+  },
+  {
+    // Transport & Logistics audit F-003: visitors type the tracking number the business gave them.
+    key: "parcel_tracking", label: "Track a delivery", icon: "PackageSearch", tier: "freemium",
+    purpose: "A box where customers type their tracking number and see whether their delivery is booked, picked up, on the way or delivered.",
+    fields: [
+      { ...TITLE("Track your delivery"), key: "trackTitle", hint: "Create tracking numbers and update each delivery on the Deliveries page (Business → Deliveries)." },
+      { key: "trackDesc", label: "A few words (optional)", type: "textarea", placeholder: "Enter the 10-letter number on your receipt." },
+    ],
+  },
+  {
+    // Professional Services audit F-002: a guest quote request with a budget range and a deadline.
+    key: "quote_request", label: "Request a quote", icon: "FileText", tier: "freemium",
+    purpose: "Visitors tell you what they need, their budget and when they need it. You get a request in Orders and send the price.",
+    fields: [
+      { ...TITLE("Request a quote"), key: "quoteTitle" },
+      { key: "quoteDesc", label: "A few words", type: "textarea", placeholder: "Tell us about your project and we will reply with a price within two working days." },
+      { key: "quoteServices", label: "Services to choose from (optional)", type: "text", placeholder: "Bookkeeping, Tax filing, Company audit", hint: "Separate with commas. Leave empty to let visitors type what they need." },
+    ],
+  },
+  {
+    // Education audit F-002/F-003: classes with a start date, a class size and a waiting list.
+    key: "classes", label: "Classes & courses", icon: "GraduationCap", tier: "premium",
+    purpose: "Your classes with a start date, days and times, a price and a class size; learners enrol and you confirm. Full classes get a waiting list.",
+    tierLabel: "Premium feature",
+    tierFeatures: ["Places left on every class", "No overbooking", "Waiting list"],
+    fields: [
+      { ...TITLE("Classes & courses"), key: "classesTitle", hint: "Add classes, start dates and class sizes on the Classes page (Business → Classes)." },
+      { key: "classesDesc", label: "A few words", type: "textarea", placeholder: "Small classes. Books included." },
+    ],
+  },
+  {
+    // Education audit F-004: a parent applies for a place for a child.
+    key: "school_application", label: "Apply for a place", icon: "ClipboardList", tier: "freemium",
+    purpose: "Parents apply for a place for their child: the program, when they would start, the child's first name and date of birth. You reply from Orders.",
+    fields: [
+      { ...TITLE("Apply for a place"), key: "applyTitle" },
+      { key: "applyDesc", label: "A few words", type: "textarea", placeholder: "Applications for the new school year are open. We reply within a week." },
+      { key: "programs", label: "Programs to choose from (optional)", type: "text", placeholder: "Nursery, KG 1, KG 2, KG 3", hint: "Separate with commas. Leave empty to let parents type it." },
+      { key: "terms", label: "Start dates to choose from (optional)", type: "text", placeholder: "September 2027, January 2028", hint: "Separate with commas." },
     ],
   },
   {
@@ -442,6 +687,11 @@ export const SECTION_TYPES: SectionType[] = [
         itemFields: [
           { key: "name",   label: "Certificate or licence name", type: "text", placeholder: "Certificate or licence name" },
           { key: "issuer", label: "Issued by",                   type: "text", placeholder: "Issued by" },
+          // Construction & Trade audit F-004: contractor category and grade, and when the licence lapses.
+          { key: "grade",  label: "Category and grade (optional)", type: "text", placeholder: "General Contractor, grade 3" },
+          // Professional Services audit F-009: clients can check a licence with the regulator.
+          { key: "number", label: "Licence no. (optional)",      type: "text", placeholder: "Licence or registration number" },
+          { key: "validUntil", label: "Valid until (optional)",  type: "text", placeholder: "2027-07-07 (year-month-day)" },
           { key: "year",   label: "Year",                        type: "text", placeholder: "Year" },
         ],
       },
@@ -492,6 +742,8 @@ export const SECTION_TYPES: SectionType[] = [
           { key: "desc",  label: "A few words (optional)", type: "text", placeholder: "With fresh injera" },
           { key: "price", label: "Price", type: "text", placeholder: "180 ETB" },
           { key: "photo", label: "Photo (optional)", type: "image" },
+          // Food & Beverage audit F-007: fasting, spicy and allergen labels the owner ticks.
+          { key: "tags", label: "Labels (optional)", type: "tags", options: DISH_TAGS },
           { key: "product_id", label: "Sell as product (optional)", type: "product" },
         ],
       },
@@ -606,12 +858,17 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Business & Commerce":    ["hero", "items", "brands", "gallery", "contact", "social"],
   "Health & Medical":       ["hero", "services", "certifications", "team", "contact"],
   "Food & Beverage":        ["hero", "menu", "gallery", "delivery", "offer", "contact", "social"],
-  "Construction & Trade":   ["hero", "services", "before_after", "certifications", "portfolio", "contact"],
-  "Transport & Logistics":  ["hero", "services", "pricing", "contact"],
-  "Education":              ["hero", "services", "event_schedule", "features", "contact"],
-  "Professional Services":  ["hero", "services", "certifications", "portfolio", "team", "contact"],
-  "Agriculture & Farming":  ["hero", "items", "about", "contact"],
-  "Hospitality & Tourism":  ["hero", "rooms", "gallery", "services", "event_schedule", "contact", "social"],
+  // Construction & Trade audit F-013: quotes, visits, properties and machines for hire.
+  "Construction & Trade":   ["hero", "services", "quote_request", "booking", "certifications", "portfolio", "properties", "rentals", "before_after", "faq", "contact"],
+  // Transport & Logistics audit F-010: ride booking, quotes, tracking, cars for sale and rentals, licences. Each type's starter picks its own.
+  "Transport & Logistics":  ["hero", "services", "booking", "quote_request", "parcel_tracking", "vehicles_for_sale", "rentals", "certifications", "faq", "contact"],
+  // Education audit F-002 to F-004, F-009: classes with places, an application for a place, teachers and licences.
+  "Education":              ["hero", "classes", "services", "school_application", "event_schedule", "team", "booking", "certifications", "faq", "contact"],
+  // Professional Services audit F-002, F-006: a quote request, licences and the planners' "Check a date".
+  "Professional Services":  ["hero", "services", "quote_request", "certifications", "pricing", "portfolio", "team", "event_request", "faq", "contact"],
+  // Agriculture & Farming audit F-014: products by the unit, quotes, farm visits, animals and certificates.
+  "Agriculture & Farming":  ["hero", "items", "services", "quote_request", "booking", "animals", "certifications", "gallery", "faq", "contact"],
+  "Hospitality & Tourism":  ["hero", "rooms", "tours", "rentals", "event_request", "gallery", "services", "faq", "contact"],
   "Beauty & Personal Care": ["hero", "services", "gallery", "before_after", "pricing", "contact", "social"],
 };
 
@@ -650,7 +907,7 @@ export const BUILDER_CATEGORY_META = [
 export const BUILDER_TEMPLATES: Record<string, string[]> = {
   "Business & Commerce":    ["Fashion & Clothing Store","Electronics & Appliances","Pharmacy & Drugstore","Supermarket & Grocery","Real Estate Agency","Auto Parts & Garage","Wholesale Supplier","Import/Export","Furniture & Decor","Bookshop & Stationery","Hardware Store","Toys & Children","Sports Equipment","Jewelry Shop","Office Supplies","Pet Shop","Printing & Branding","Music Instruments","Gas Station","Cleaning Supplies","Textile & Fabric","Baby & Maternity","Thrift Store","Chemical Supplies","Cosmetics Store","Gift Shop","Camera Rental","Luggage Store","Religious Products","Car Care Products"],
   "Health & Medical":       ["Medical Clinic","Dental Clinic","Gym & Fitness","Spa & Wellness","Mental Health","Nutrition Coaching","Veterinary Clinic","Eye Care & Optical","Physiotherapy","Diagnostic Lab","Herbal Medicine","Home Healthcare","Blood Bank","Maternity Clinic","Oncology Center","Dermatology","Pediatric Clinic","Speech Therapy","Occupational Therapy","Chiropractic","Lab Supplies","Ambulance Service","Medical Waste","Safety Training","Fertility Clinic","Sleep Clinic","Podiatry","Addiction Treatment","Medical Tourism","Public Health"],
-  "Food & Beverage":        ["Catering Business","Bakery & Pastry","Coffee Shop","Juice Bar","Food Delivery","Ethiopian Restaurant","Pizza & Italian","Chinese & Asian","Shisha Lounge","Ice Cream Shop","Meal Prep Service","Butcher Shop","Fish Market","Honey & Organic","Beverage Distributor","Snacks Brand","Tej & Traditional","Canteen Service","Cooking Classes","Spice Shop","Smoothie Bar","Coffee Export","Craft Brewery","Vegan Restaurant","Food Truck","Oil Distributor","Bottled Water","Ice Supply","Street Food Aggregator","Restaurant Supply"],
+  "Food & Beverage":        ["Catering Business","Bakery & Pastry","Coffee Shop","Juice Bar","Food Delivery","Ethiopian Restaurant","Pizza & Italian","Chinese & Asian","Lounge & Café","Ice Cream Shop","Meal Prep Service","Butcher Shop","Fish Market","Honey & Organic","Beverage Distributor","Snacks Brand","Tej & Traditional","Canteen Service","Cooking Classes","Spice Shop","Smoothie Bar","Coffee Export","Craft Brewery","Vegan Restaurant","Food Truck","Oil Distributor","Bottled Water","Ice Supply","Street Food Aggregator","Restaurant Supply"],
   "Construction & Trade":   ["Construction Company","Architect & Interior","Solar Energy","Cleaning Services","Security Services","Plumbing & Electrical","Real Estate Developer","Glass & Aluminum","Tile & Flooring","Paint Shop","Water & Sanitation","Metal Fabrication","Roofing Contractor","Generator Supply","Landscaping","Elevator Services","Pool Construction","Event Equipment","Prefab Buildings","Scaffolding","Demolition","Flooring Install","Insulation","Concrete Cutting","Surveying","Heavy Equipment","Fire Safety","Waterproofing","Waste Management","Building Inspection"],
   "Transport & Logistics":  ["Courier Service","Car Rental","Travel Agency","Moving Service","Taxi Service","Bajaj Service","Vehicle Import","Auto Body Repair","Tire Shop","Car Wash","License Assistance","Roadside Help","Vehicle Tracking","Boat Transport","Air Cargo","Bicycle Shop","Truck Stop","Fuel Transport","Livestock Transport","Refrigerated Transport","Motorcycle Parts","Car Battery","Vehicle Leasing","Auto Glass","Container Sales","Port Handling","Courier Franchise","School Bus","Tour Charter","Airport Shuttle"],
   "Education":              ["Driving School","Language School","Kindergarten","Exam Prep","Vocational Training","Music School","Art School","Sports Academy","Test Prep Center","Online Learning","Adult Literacy","Special Needs","Religious School","Study Abroad","Scholarship Info","Entrepreneurship","Public Speaking","Summer Camp","School Supply","Educational Toys","Teacher Training","Parenting Workshop","STEM Robotics","Agri Training","Nursing School","Aviation Training","Hospitality Training","Computer Training","Photography Class","Culinary School"],

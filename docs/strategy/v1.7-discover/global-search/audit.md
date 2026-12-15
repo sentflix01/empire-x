@@ -1,6 +1,8 @@
 # Global Search — Audit
 
-## Current Architecture
+> Last reviewed: 2026-12-05
+
+## Architecture as audited (August 2026 — may describe planned routes that were never built)
 
 - Backend: `GET /api/search?q=xxx` — full-text PostgreSQL search
 - Returns: `{ users[], products[], showrooms[], posts[] }`
@@ -9,7 +11,7 @@
 ## Global Standard Search UX
 
 ### Phase 1 — Search Input
-```
+```text
 User types → debounce 300ms → show instant suggestions dropdown
 ```
 
@@ -19,7 +21,7 @@ Suggestions dropdown shows:
 - Quick results: first 3 matching users + first 3 matching products
 
 ### Phase 2 — Results Page
-```
+```text
 User hits Enter / clicks result → full results page with tabs
 ```
 

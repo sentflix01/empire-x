@@ -1,0 +1,1442 @@
+[
+  {
+    "site": "template:Coffee Farm:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:starter",
+    "check": "shows generic \"Standard Service / Express Service\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:starter",
+    "check": "shows invented \"500+\" or \"N years\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:starter",
+    "check": "hero button",
+    "value": "See our lots",
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:starter",
+    "check": "prices say the unit (kg, quintal, tray, litre, head, hectare, sample)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:starter",
+    "check": "mentions a season, harvest or availability",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:starter",
+    "check": "includes a licence, registration or certificate",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:starter",
+    "check": "includes a sample, bulk or wholesale request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:premium",
+    "check": "shows generic \"Standard Service / Express Service\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:premium",
+    "check": "shows invented \"500+\" or \"N years\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:premium",
+    "check": "hero button",
+    "value": "See our lots",
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:premium",
+    "check": "prices say the unit (kg, quintal, tray, litre, head, hectare, sample)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:premium",
+    "check": "mentions a season, harvest or availability",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:premium",
+    "check": "includes a licence, registration or certificate",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Coffee Farm:premium",
+    "check": "includes a sample, bulk or wholesale request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:starter",
+    "check": "shows generic \"Standard Service / Express Service\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:starter",
+    "check": "shows invented \"500+\" or \"N years\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:starter",
+    "check": "hero button",
+    "value": "See what we sell",
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:starter",
+    "check": "prices say the unit (kg, quintal, tray, litre, head, hectare, sample)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:starter",
+    "check": "mentions a season, harvest or availability",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:starter",
+    "check": "includes a licence, registration or certificate",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:starter",
+    "check": "includes a sample, bulk or wholesale request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:premium",
+    "check": "shows generic \"Standard Service / Express Service\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:premium",
+    "check": "shows invented \"500+\" or \"N years\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:premium",
+    "check": "hero button",
+    "value": "See what we sell",
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:premium",
+    "check": "prices say the unit (kg, quintal, tray, litre, head, hectare, sample)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:premium",
+    "check": "mentions a season, harvest or availability",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:premium",
+    "check": "includes a licence, registration or certificate",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Poultry Farm:premium",
+    "check": "includes a sample, bulk or wholesale request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:starter",
+    "check": "shows generic \"Standard Service / Express Service\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:starter",
+    "check": "shows invented \"500+\" or \"N years\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:starter",
+    "check": "hero button",
+    "value": "See our services",
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:starter",
+    "check": "prices say the unit (kg, quintal, tray, litre, head, hectare, sample)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:starter",
+    "check": "mentions a season, harvest or availability",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:starter",
+    "check": "includes a licence, registration or certificate",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:starter",
+    "check": "includes a sample, bulk or wholesale request",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:premium",
+    "check": "shows generic \"Standard Service / Express Service\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:premium",
+    "check": "shows invented \"500+\" or \"N years\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:premium",
+    "check": "hero button",
+    "value": "See our services",
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:premium",
+    "check": "prices say the unit (kg, quintal, tray, litre, head, hectare, sample)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:premium",
+    "check": "mentions a season, harvest or availability",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:premium",
+    "check": "includes a licence, registration or certificate",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Veterinary Services:premium",
+    "check": "includes a sample, bulk or wholesale request",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:starter",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:starter",
+    "check": "shows generic \"Standard Service / Express Service\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:starter",
+    "check": "shows invented \"500+\" or \"N years\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:starter",
+    "check": "hero button",
+    "value": "See prices",
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:starter",
+    "check": "prices say the unit (kg, quintal, tray, litre, head, hectare, sample)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:starter",
+    "check": "mentions a season, harvest or availability",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:starter",
+    "check": "includes a licence, registration or certificate",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:starter",
+    "check": "includes a sample, bulk or wholesale request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:premium",
+    "check": "shows generic \"Starter Offer / Best Value / Premium Package\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:premium",
+    "check": "shows generic \"Standard Service / Express Service\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:premium",
+    "check": "shows invented \"500+\" or \"N years\"",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:premium",
+    "check": "hero button",
+    "value": "See prices",
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:premium",
+    "check": "prices say the unit (kg, quintal, tray, litre, head, hectare, sample)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:premium",
+    "check": "mentions a season, harvest or availability",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:premium",
+    "check": "includes a licence, registration or certificate",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "template:Agri Supplies:premium",
+    "check": "includes a sample, bulk or wholesale request",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "publish topics",
+    "value": "responsibility, agriculture, payments",
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "coffee",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Request a sample · Ask for an offer · Send request · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "lots show grade, process, altitude and bags as fields",
+    "value": true,
+    "detail": "Gedeb, Yirgacheffe · Washed · Grade 1 · 1,950–2,200 m · 2025/26 · 120 (60 kg) bags | Guji · Natural · Grade 1 · 2,000–2,300 m · 80 (60 kg) bags"
+  },
+  {
+    "site": "coffee",
+    "check": "lots have no Buy button",
+    "value": true,
+    "detail": "Request a sample · Ask for an offer · Request a sample · Ask for an offer · Send request"
+  },
+  {
+    "site": "coffee",
+    "check": "sample request stored",
+    "value": "quote · requested · Sample: Yirgacheffe Grade 1, washed",
+    "detail": "{\"lot\":\"Yirgacheffe Grade 1, washed\",\"port\":\"Hamburg\",\"unit\":\"kg\",\"amount\":1,\"incoterm\":\"FOB\",\"lot_request\":\"sample\",\"destination_country\":\"Germany\"}"
+  },
+  {
+    "site": "coffee",
+    "check": "quote form fields",
+    "value": "What do you need? · What you want to buy and where it goes · Lot (optional) · Quantity · Unit · Country it goes to · Port (optional) · Terms (optional) · Tell us a little more · Budget (optional) · Needed by (optional) · Name · Phone · Email",
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "quote form on the page",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "quote asks the quantity (kg, bags, containers)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "quote asks where it goes (country, port, Incoterm)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "quote asks which lot",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "quote request stored",
+    "value": "quote · requested · Quote: Sample of a lot",
+    "detail": "{\"lot\":\"Yirgacheffe Grade 1, washed\",\"port\":\"Hamburg\",\"unit\":\"bag (60 kg)\",\"amount\":320,\"incoterm\":\"FOB\",\"destination_country\":\"Germany\"}"
+  },
+  {
+    "site": "coffee",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "coffee",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "vegetables",
+    "check": "publish topics",
+    "value": "responsibility, agriculture, payments",
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "vegetables",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Buy Now · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "button on \"Tomatoes\"",
+    "value": "Buy Now",
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Tomatoes\": quantity says the unit (kg, tray, litre, quintal, chick)",
+    "value": true,
+    "detail": "How many kg"
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Tomatoes\": quantity allows part units (2.5 kg)",
+    "value": true,
+    "detail": "step 0.01"
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Tomatoes\": order shows a minimum",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Tomatoes\": order asks a pick-up or delivery day",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Tomatoes\": order can repeat (every day or week)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Tomatoes\": order stored (asked 2.5, field showed 2.5)",
+    "value": "service · requested · qty 3 · 2.5 kg · 0.00",
+    "detail": "{\"unit\":\"kg\",\"amount\":2.5}"
+  },
+  {
+    "site": "vegetables",
+    "check": "out-of-season product marked (next harvest)",
+    "value": true,
+    "detail": "Pre-order: available from 10 Mar 2027"
+  },
+  {
+    "site": "vegetables",
+    "check": "button on \"Weekly vegetable box\"",
+    "value": "Buy Now",
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Weekly vegetable box\": quantity says the unit (kg, tray, litre, quintal, chick)",
+    "value": false,
+    "detail": "How many boxes"
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Weekly vegetable box\": quantity allows part units (2.5 kg)",
+    "value": false,
+    "detail": "step 1"
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Weekly vegetable box\": order shows a minimum",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Weekly vegetable box\": order asks a pick-up or delivery day",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Weekly vegetable box\": order can repeat (every day or week)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Weekly vegetable box\": repeat shows the number of deliveries",
+    "value": "4 deliveries",
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "\"Weekly vegetable box\": order stored (asked 1, field showed 1)",
+    "value": "service · requested · qty 1 · 1 box × 4 · 0.00",
+    "detail": "{\"unit\":\"box\",\"amount\":1,\"order_day\":\"2026-12-12\",\"deliveries\":4,\"repeat_every\":\"week\",\"repeat_weeks\":4}"
+  },
+  {
+    "site": "vegetables",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "vegetables",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "poultry",
+    "check": "publish topics",
+    "value": "responsibility, agriculture, payments",
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "poultry",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Buy Now · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "button on \"Day-old chicks (layers)\"",
+    "value": "Buy Now",
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "\"Day-old chicks (layers)\": quantity says the unit (kg, tray, litre, quintal, chick)",
+    "value": false,
+    "detail": "How many pieces"
+  },
+  {
+    "site": "poultry",
+    "check": "\"Day-old chicks (layers)\": quantity allows part units (2.5 kg)",
+    "value": false,
+    "detail": "step 1"
+  },
+  {
+    "site": "poultry",
+    "check": "\"Day-old chicks (layers)\": order shows a minimum",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "\"Day-old chicks (layers)\": order asks a pick-up or delivery day",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "\"Day-old chicks (layers)\": order can repeat (every day or week)",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "\"Day-old chicks (layers)\": 5 is refused below the minimum",
+    "value": true,
+    "detail": "The minimum order is 50 pieces"
+  },
+  {
+    "site": "poultry",
+    "check": "\"Day-old chicks (layers)\": order stored (asked 50, field showed 50)",
+    "value": "service · requested · qty 50 · 50 piece · 0.00",
+    "detail": "{\"unit\":\"piece\",\"amount\":50}"
+  },
+  {
+    "site": "poultry",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "poultry",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "dairy",
+    "check": "publish topics",
+    "value": "responsibility, agriculture, payments",
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "dairy",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Buy Now · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "button on \"Fresh milk\"",
+    "value": "Buy Now",
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "\"Fresh milk\": quantity says the unit (kg, tray, litre, quintal, chick)",
+    "value": true,
+    "detail": "How many litres"
+  },
+  {
+    "site": "dairy",
+    "check": "\"Fresh milk\": quantity allows part units (2.5 kg)",
+    "value": true,
+    "detail": "step 0.01"
+  },
+  {
+    "site": "dairy",
+    "check": "\"Fresh milk\": order shows a minimum",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "\"Fresh milk\": order asks a pick-up or delivery day",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "\"Fresh milk\": order can repeat (every day or week)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "\"Fresh milk\": repeat shows the number of deliveries",
+    "value": "7 deliveries",
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "\"Fresh milk\": order stored (asked 2, field showed 2)",
+    "value": "service · requested · qty 2 · 2 litre × 7 · 0.00",
+    "detail": "{\"unit\":\"litre\",\"amount\":2,\"order_day\":\"2026-12-12\",\"deliveries\":7,\"repeat_every\":\"day\",\"repeat_weeks\":1}"
+  },
+  {
+    "site": "dairy",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "dairy",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "vet",
+    "check": "owner adds \"Farm visit\" (90 min, 1000 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "owner sets booking hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "publish topics",
+    "value": "responsibility, bookings, agriculture",
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "vet",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "search data type",
+    "value": "VeterinaryCare",
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · 60 ETB per animal · Request · Book a visit · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "Farm visit: times offered in a day",
+    "value": 7,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "visit asks which animals and how many",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "visit asks where the farm is",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "visit asks what the problem is",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "Farm visit: booking stored",
+    "value": "confirmed · 1000.00",
+    "detail": "{\"area\":\"Ada'a, Kebele 05\",\"animal\":\"Cattle\",\"urgent\":true,\"problem\":\"Two cows not eating since yesterday\",\"landmark\":null,\"animals_count\":2}"
+  },
+  {
+    "site": "vet",
+    "check": "hero \"Call now\" dials the phone",
+    "value": true,
+    "detail": "tel:+251911000905"
+  },
+  {
+    "site": "vet",
+    "check": "emergency service button",
+    "value": "Call",
+    "detail": "tel:+251911000905"
+  },
+  {
+    "site": "vet",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "vet",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "livestock",
+    "check": "publish topics",
+    "value": "responsibility, agriculture, payments",
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "livestock",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "search data type",
+    "value": "LocalBusiness",
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Ask about this animal · Book a viewing · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "a visitor can ask about an animal or book a viewing",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "button on \"Borana ram, 2 years\"",
+    "value": "Ask about this animal · Book a viewing · Ask about this animal · Book a viewing",
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "animal facts",
+    "value": "Borana · 2 years · Male · About 40 kg",
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "viewing request stored",
+    "value": "enquiry · requested · Viewing: Borana ram, 2 years",
+    "detail": "{\"enquiry\":\"viewing\",\"animal_for_sale\":\"Borana ram, 2 years\"}"
+  },
+  {
+    "site": "livestock",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "livestock",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "agrochem",
+    "check": "wording warning for \"100% organic, no chemicals ever.\"",
+    "value": true,
+    "detail": "100% organic (agriculture)"
+  },
+  {
+    "site": "agrochem",
+    "check": "wording warning for \"Doubles your yield in one season.\"",
+    "value": true,
+    "detail": "Doubles your yield (agriculture)"
+  },
+  {
+    "site": "agrochem",
+    "check": "wording warning for \"Kills all pests, safe for everyone.\"",
+    "value": true,
+    "detail": "Kills all pests (agriculture)"
+  },
+  {
+    "site": "agrochem",
+    "check": "wording warning for \"Guaranteed harvest or your money back.\"",
+    "value": true,
+    "detail": "Guaranteed (claims) | Guaranteed harvest (agriculture)"
+  },
+  {
+    "site": "agrochem",
+    "check": "wording warning for \"Our feed makes chickens lay every day.\"",
+    "value": true,
+    "detail": "lay every day (agriculture)"
+  },
+  {
+    "site": "agrochem",
+    "check": "wording warning for \"Cures all cattle diseases.\"",
+    "value": true,
+    "detail": "Cures (claims) | Cures all cattle diseases (agriculture)"
+  },
+  {
+    "site": "agrochem",
+    "check": "wording warning for \"The best coffee in Ethiopia.\"",
+    "value": true,
+    "detail": "best (claims)"
+  },
+  {
+    "site": "agrochem",
+    "check": "publish topics",
+    "value": "responsibility, agriculture, payments",
+    "detail": ""
+  },
+  {
+    "site": "agrochem",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "agrochem",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "agrochem",
+    "check": "search data type",
+    "value": "Store",
+    "detail": ""
+  },
+  {
+    "site": "agrochem",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Ask before buying · Buy Now · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "agrochem",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "agrochem",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "agrochem",
+    "check": "products show a registration number as a field",
+    "value": true,
+    "detail": "Registration no. Add the registration number"
+  },
+  {
+    "site": "agrochem",
+    "check": "restricted products can be enquiry-only (no Buy button)",
+    "value": true,
+    "detail": "Ask before buying"
+  },
+  {
+    "site": "agrochem",
+    "check": "\"Ask before buying\" stored",
+    "value": "enquiry · requested · Question: Insecticide 1 L",
+    "detail": "{\"enquiry\":\"question\",\"product\":\"Insecticide 1 L\"}"
+  },
+  {
+    "site": "agrochem",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "agrochem",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "feed",
+    "check": "publish topics",
+    "value": "responsibility, agriculture, payments",
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "feed",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "search data type",
+    "value": "Store",
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Buy Now · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "button on \"Layer feed\"",
+    "value": "Buy Now",
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "\"Layer feed\": quantity says the unit (kg, tray, litre, quintal, chick)",
+    "value": true,
+    "detail": "How many quintals"
+  },
+  {
+    "site": "feed",
+    "check": "\"Layer feed\": quantity allows part units (2.5 kg)",
+    "value": true,
+    "detail": "step 0.01"
+  },
+  {
+    "site": "feed",
+    "check": "\"Layer feed\": order shows a minimum",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "\"Layer feed\": order asks a pick-up or delivery day",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "\"Layer feed\": order can repeat (every day or week)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "\"Layer feed\": 1 is refused below the minimum",
+    "value": true,
+    "detail": "The minimum order is 5 quintals"
+  },
+  {
+    "site": "feed",
+    "check": "\"Layer feed\": order stored (asked 5.5, field showed 5.5)",
+    "value": "service · requested · qty 6 · 5.5 quintal · 0.00",
+    "detail": "{\"unit\":\"quintal\",\"amount\":5.5}"
+  },
+  {
+    "site": "feed",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "feed",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "machinery",
+    "check": "owner adds a tractor hired by the day (equipment)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "publish topics",
+    "value": "responsibility, bookings, agriculture, payments",
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "machinery",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "search data type",
+    "value": "Store",
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · 3,500 ETB per hectare · Request · 2,200 ETB per hectare · Send request · Check dates · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "quote form fields",
+    "value": "What do you need? · Your field · Crop (optional) · Hectares · Where: area, kebele or woreda · Tell us a little more · Budget (optional) · Needed by (optional) · Name · Phone · Email",
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "quote form on the page",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "quote asks how many hectares",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "quote asks where the farm is",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "quote request stored",
+    "value": "quote · requested · Quote: Ploughing",
+    "detail": "{\"area\":\"Asella, Kebele 02\",\"crop\":\"Wheat\",\"hectares\":4}"
+  },
+  {
+    "site": "machinery",
+    "check": "tractor hire price before booking",
+    "value": "2 days · 1 machine · 12,000 ETB",
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "hire asks where the farm is",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "machinery",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  },
+  {
+    "site": "soil",
+    "check": "owner adds \"Soil test (bring a sample)\" (30 min, 800 ETB)",
+    "value": 201,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "owner sets booking hours",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "publish topics",
+    "value": "responsibility, bookings, agriculture",
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "site publishes from builder sections",
+    "value": true,
+    "detail": "201 "
+  },
+  {
+    "site": "soil",
+    "check": "page loads",
+    "value": 200,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "search data type",
+    "value": "ProfessionalService",
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "buttons on the page",
+    "value": "Try Demo · Go back · Choose package · Book a test · ?PageGuide · AIAssistant",
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "click-to-call link (tel:)",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "WhatsApp link",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "Soil test (bring a sample): times offered in a day",
+    "value": 22,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "test asks the crop and field size",
+    "value": true,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "test says how results come back",
+    "value": false,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "Soil test (bring a sample): booking stored",
+    "value": "confirmed · 800.00",
+    "detail": "{\"area\":null,\"crop\":\"Wheat\",\"hectares\":1.5}"
+  },
+  {
+    "site": "soil",
+    "check": "page errors",
+    "value": 0,
+    "detail": ""
+  },
+  {
+    "site": "soil",
+    "check": "no sideways scroll at 375 px",
+    "value": true,
+    "detail": "scrollWidth 375"
+  }
+]

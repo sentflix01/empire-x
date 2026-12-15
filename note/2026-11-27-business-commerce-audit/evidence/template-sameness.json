@@ -1,0 +1,77 @@
+{
+  "types": 30,
+  "samples": {
+    "starter": {
+      "distinctContents": 2,
+      "groups": [
+        "29 types (Fashion & Clothing Store, Jewelry Shop, Cosmetics Store, ...)",
+        "Import/Export"
+      ]
+    },
+    "premium": {
+      "distinctContents": 2,
+      "groups": [
+        "29 types (Fashion & Clothing Store, Jewelry Shop, Cosmetics Store, ...)",
+        "Import/Export"
+      ]
+    }
+  },
+  "layouts": {
+    "full_site": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"Welcome to our {TYPE}\",\"cta\":\"Learn More\"},{\"type\":\"about\",\"title\":\"About Us\"},{\"type\":\"services\",\"title\":\"What We ",
+    "booking": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"Book your visit with us\",\"cta\":\"Book Now\"},{\"type\":\"services\",\"title\":\"Our Services\"},{\"type\":\"team\",\"title\":\"Meet ",
+    "catalog": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"Browse our products\",\"cta\":\"Shop Now\"},{\"type\":\"featured_products\",\"title\":\"Featured\"},{\"type\":\"products\",\"title\":\"",
+    "landing": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"Get in touch today\",\"cta\":\"Contact Us\"},{\"type\":\"features\",\"title\":\"Why Choose Us\",\"items\":[{\"title\":\"Quality\",\"des",
+    "menu": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"See our menu\",\"cta\":\"View Menu\"},{\"type\":\"menu\",\"title\":\"Our Menu\"},{\"type\":\"gallery\",\"title\":\"Gallery\"},{\"type\":\"h",
+    "courses": "[{\"type\":\"hero\",\"title\":\"{TYPE}\",\"subtitle\":\"E{TYPE}plore our programs\",\"cta\":\"View Courses\"},{\"type\":\"courses\",\"title\":\"Our Courses\"},{\"type\":\"instructor\",\"tit"
+  },
+  "examplePharmacyStarter": {
+    "sections": [
+      "hero",
+      "items",
+      "services",
+      "features",
+      "contact",
+      "social"
+    ],
+    "items": [
+      {
+        "name": "Pharmacy & Drugstore Standard",
+        "desc": "Reliable everyday option",
+        "price": "From 2,100 ETB",
+        "icon": "fa-box"
+      },
+      {
+        "name": "Pharmacy & Drugstore Premium",
+        "desc": "Higher quality package",
+        "price": "From 4,700 ETB",
+        "icon": "fa-star"
+      },
+      {
+        "name": "Bulk Order",
+        "desc": "For shops, offices, and resellers",
+        "price": "Get Quote",
+        "icon": "fa-boxes-stacked"
+      }
+    ],
+    "services": [
+      {
+        "name": "Consultation",
+        "desc": "Understand customer needs and recommend the right solution",
+        "price": "Free",
+        "icon": "fa-comments"
+      },
+      {
+        "name": "Delivery",
+        "desc": "Fast local delivery and clear order updates",
+        "price": "From 400 ETB",
+        "icon": "fa-truck"
+      },
+      {
+        "name": "After-Sales Support",
+        "desc": "Help customers after purchase",
+        "price": "Included",
+        "icon": "fa-headset"
+      }
+    ]
+  }
+}

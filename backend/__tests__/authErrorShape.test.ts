@@ -31,8 +31,8 @@ const shape = (body: Record<string, unknown>, code: string, error: string) => {
 
 describe('requireAuth', () => {
   it('missing bearer token', async () => {
-    const res = await request(app).get('/private').set('X-Request-ID', 'req-123').expect(401);
-    expect(res.body).toEqual({ error: 'Authentication required', code: 'UNAUTHORIZED', request_id: 'req-123' });
+    const res = await request(app).get('/private').set('X-Request-ID', 'req-12345').expect(401);
+    expect(res.body).toEqual({ error: 'Authentication required', code: 'UNAUTHORIZED', request_id: 'req-12345' });
   });
 
   it('malformed token', async () => {

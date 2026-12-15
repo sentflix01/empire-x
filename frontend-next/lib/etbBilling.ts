@@ -53,13 +53,16 @@ export interface PaymentStatusResult {
   business_id: string;
   payment_id: string;
   draft_id: string | null;
+  /** 'published' once the saved draft went live; 'draft' while the owner still has to finish it. */
+  draft_status?: string | null;
   checkout_url?: string | null;
 }
 
 export interface SubscriptionReceipt {
   receipt_number: string;
   business_name: string;
-  business_id: string;
+  /** Null once the business has been deleted; the receipt is kept. */
+  business_id: string | null;
   plan: string;
   tier: PaidTier;
   kind: PaymentKind;
@@ -131,4 +134,11 @@ export async function getPayments(businessId: string): Promise<SubscriptionPayme
 export async function getReceipt(paymentId: string): Promise<SubscriptionReceipt> {
   const { data } = await client.get(`/api/subscriptions/payments/${encodeURIComponent(paymentId)}/receipt`);
   return data as SubscriptionReceipt;
+}
+
+/** Paid receipts of businesses the user has deleted; kept, and listed by payer. */
+export async function getDeletedBusinessReceipts(): Promise<Array<SubscriptionPayment & { business_name: string | null }>> {
+  const { data } = await client.get('/api/subscriptions/payments/deleted-businesses');
+  const payments = (data as { payments?: unknown } | null)?.payments;
+  return Array.isArray(payments) ? (payments as Array<SubscriptionPayment & { business_name: string | null }>) : [];
 }

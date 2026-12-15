@@ -309,6 +309,11 @@ function PrivacyAndSecurityView() {
           description="Update your account password regularly"
           href="/account"
         />
+        <LinkRow
+          label="Account standing"
+          description="Moderation decisions about you, and how to appeal them"
+          href="/account/standing"
+        />
         <ToggleRow
           label="Two-Factor Authentication"
           description="Add an extra layer of security with TOTP (coming soon)"
@@ -349,7 +354,8 @@ function PrivacyAndSecurityView() {
       <Section title="Legal" icon={FileText} iconColor="text-muted-foreground" iconBg="bg-secondary">
         <LinkRow label="Privacy Policy" description="How we collect, use and protect your data" href="/service-agreement?tab=privacy" />
         <LinkRow label="Terms of Service" description="Rules and conditions for using Nodbusiness" href="/service-agreement?tab=terms" />
-        <LinkRow label="Cookie Policy" description="How we use cookies and tracking" href="/service-agreement?tab=cookies" />
+        <LinkRow label="Cookie Policy" description="The cookies we use and why" href="/service-agreement?tab=cookies" />
+        <LinkRow label="Community Guidelines" description="What is allowed, how we enforce it and how to appeal" href="/community-guidelines" />
         <div className="px-4 py-3 flex items-start gap-2">
           <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">

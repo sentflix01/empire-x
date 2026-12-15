@@ -1,0 +1,31 @@
+{
+  "id": "F-005",
+  "title": "Coupon codes owners create are ignored by the live checkout",
+  "phase": "P2-functional",
+  "severity": "Medium",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "standards": [
+    "ISO/IEC 25010:2023 functional correctness"
+  ],
+  "location": [
+    "backend/routes/coupons.ts:9-35",
+    "backend/routes/directOrders.ts:403-470",
+    "backend/routes/orders.ts:380-390"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; cd frontend-next; BC_CHROMIUM=/opt/pw-browsers/chromium node ../note/2026-11-27-business-commerce-audit/scripts/bc-audit-run.mjs ../note/2026-11-27-business-commerce-audit/evidence/run",
+    "Create order with coupon_code NEW15 for a 2,400 ETB item"
+  ],
+  "expected": "A valid code from the seller lowers the total, checked on the server, and is counted when the seller confirms payment.",
+  "actual": "Coupons only applied in the retired Stripe checkout (orders.ts). POST /api/direct-orders ignores coupon_code; totals stayed 2,400.00 / 18,500.00 / 950.00 ETB. PurchaseModal has no code field.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Owners can create promotions (CouponsManage) that silently do nothing; buyers told to use a code get no discount.",
+  "fix": "Validate coupon_code in direct orders with the existing coupon rules (seller, active, expiry, usage limit, minimum order), store code and discount on the order, count usage on confirmed payment, add a code field in checkout.",
+  "effort": "S",
+  "found_on": "2026-11-28",
+  "environment": "local"
+}

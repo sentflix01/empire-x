@@ -20,7 +20,8 @@ const dns = require('dns');
 
 /**
  * Returns true when an IPv4 address string belongs to a private / blocked range:
- *   10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16
+ *   10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16,
+ *   100.64.0.0/10 (carrier-grade NAT, blocked by services/ssrfValidator.ts)
  */
 function isPrivateIpv4(ip) {
   const parts = ip.split('.').map(Number);
@@ -31,6 +32,7 @@ function isPrivateIpv4(ip) {
   if (a === 192 && b === 168) return true;
   if (a === 127) return true;
   if (a === 169 && b === 254) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
   return false;
 }
 

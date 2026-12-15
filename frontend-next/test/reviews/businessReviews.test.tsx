@@ -115,3 +115,22 @@ describe('BusinessReviews', () => {
     expect(http.get).not.toHaveBeenCalled();
   });
 });
+
+describe('health businesses: service-only reviews (owner decision 2026-11-28)', () => {
+  it('asks about the service and shows why an outcome comment was refused', async () => {
+    http.get.mockResolvedValue({ data: { can_review: true, reason: null, review: null, service_only: true } });
+    http.post.mockRejectedValue({ error: 'Reviews of health businesses can only describe the service.', code: 'HEALTH_OUTCOME_REVIEW' });
+    render(<RateBusinessPrompt businessId="b1" businessName="Selam Clinic" />);
+    expect(await screen.findByTestId('rate-business-service-only')).toHaveTextContent('do not describe treatment results');
+    fireEvent.click(screen.getByRole('radio', { name: '5 stars' }));
+    fireEvent.change(screen.getByLabelText('Comment (optional)'), { target: { value: 'They cured me' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send review' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('only describe the service');
+  });
+
+  it('marks a hidden outcome comment in the list', async () => {
+    http.get.mockResolvedValue({ data: { reviews: [{ id: 'r1', business_id: 'b1', reviewer_id: 'u2', rating: 5, comment: null, comment_hidden: true, created_at: '2026-11-20T10:00:00Z' }], average_rating: 5, review_count: 1, next_offset: null, service_only: true } });
+    render(<BusinessReviews businessId="b1" businessName="Selam Clinic" />);
+    expect(await screen.findByText(/Comment hidden/)).toBeInTheDocument();
+  });
+});

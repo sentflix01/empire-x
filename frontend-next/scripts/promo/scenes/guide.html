@@ -4,7 +4,9 @@
   2x = 720 x 1280). Opens from the "Watch how it works" button; never autoplays.
   Each step opens with a title card; subtitles explain every moment, callout
   bubbles name every tap, and the screens carry real words (copy.js).
-  Shots are in shots.js. Rendered by scripts/promo/render.mjs (?lang=en).
+  App screens are real (guideReal.js: stills of the real app, captured by
+  scripts/promo/real/capture-guide.mjs); intro and finale are drawn (shots.js).
+  Rendered by scripts/promo/render.mjs (?lang=en).
 -->
 <html>
 <head>
@@ -14,11 +16,14 @@
 <script src="common.js"></script>
 <script src="engine.js"></script>
 <script src="shots.js"></script>
+<script src="../real/shots/taps.js"></script>
+<script src="real.js"></script>
+<script src="guideReal.js"></script>
 </head>
 <body>
 <svg id="svg" width="360" height="640" viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg"></svg>
 <script>
-const S = window.SHOTS;
+const S = { ...window.SHOTS, ...window.REAL_GUIDE };
 const slow = (shot, k) => Object.assign(shot, { k });
 window.ENGINE.run([S.intro(), S.life(), S.feedScroll(), S.friendBiz(), S.bizFeed(), S.searchNear(), S.compareHotels(), slow(S.start(), 0.75), S.pathA(), S.pathB(), S.fill(), S.style(), S.publish(), S.feed(), S.buyers(), S.finale()],
   { titleCards: true, captions: 'full' });

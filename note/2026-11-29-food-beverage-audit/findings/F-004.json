@@ -1,0 +1,28 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-11-29",
+  "environment": "local",
+  "id": "F-004",
+  "title": "No pickup or delivery time, and orders ignore opening hours",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional appropriateness"
+  ],
+  "location": [
+    "frontend-next/components/checkout/PurchaseModal.tsx"
+  ],
+  "steps": [
+    "source ~/.nodbusiness-local/env.sh; FOOD_CHROMIUM=/opt/pw-browsers/chromium node note/2026-11-29-food-beverage-audit/scripts/food-audit-run.mjs note/2026-11-29-food-beverage-audit/evidence/run"
+  ],
+  "expected": "The visitor picks when to collect; nothing can be ordered for a time the place is closed.",
+  "actual": "No time is asked; a request at midnight looks the same as one at noon.",
+  "evidence": [
+    "evidence/run/results.json"
+  ],
+  "impact": "Kitchens cannot plan; customers arrive to cold food or a closed door.",
+  "fix": "Ready times from the site's hours, after the owner's preparation time.",
+  "effort": "M",
+  "regression_test": "backend/test/db/menuOrders.db.test.js"
+}

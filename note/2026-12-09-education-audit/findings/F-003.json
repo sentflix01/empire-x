@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-09",
+  "environment": "local",
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; EDU_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-09-education-audit/scripts/edu-audit-run.mjs note/2026-12-09-education-audit/evidence/run"
+  ],
+  "regression_test": "note/2026-12-09-education-audit/scripts/edu-audit-run.mjs (EDU_AFTER=1)",
+  "kind": "defect",
+  "id": "F-003",
+  "title": "Seats are typed text: a full class can still be booked, there is no waiting list, and bookings do not reduce the seats",
+  "severity": "High",
+  "standards": [
+    "ISO/IEC 25010:2023 functional correctness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "frontend-next/lib/builderSections.ts (event_schedule.seats)"
+  ],
+  "expected": "The owner sets a class size; seats left fall as learners enrol; a full class shows 'Join the waiting list'.",
+  "actual": "'General English B1' with 0 seats still shows 'Book'. Seats are a free-text field and never change after an enrolment.",
+  "evidence": [
+    "evidence/run/lang-1440.png"
+  ],
+  "impact": "Classes are oversold or the owner turns people away by phone.",
+  "fix": "Class size on schedule rows counted on the server from enrolments; 'Full · join the waiting list' when none are left.",
+  "effort": "M"
+}

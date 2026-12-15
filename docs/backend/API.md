@@ -1,11 +1,17 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-11-23
+Last reviewed: 2026-12-14
 
-> Base URL: `http://localhost:3001` (dev) · `https://api.nodbusiness.app` (production)
-> Frontend: `https://nodbusiness.app`
+> **Scope:** this guide explains the main flows with examples. It does not
+> list every endpoint. The complete, generated list is
+> [API_REFERENCE.md](API_REFERENCE.md) (with `docs/backend/openapi.json`, regenerated
+> with `cd backend && npm run docs:api`). When the two differ, the code and
+> the generated reference are right.
+>
+> Base URL: `http://localhost:3001` (dev) · `https://nodbusiness-backend-9psf.onrender.com` (production, Render)
+> Frontend: `https://nodbusiness.vercel.app` (production, Vercel). No custom domain is live yet.
 > All endpoints return JSON. All protected endpoints require `Authorization: Bearer <token>`.
-> Errors follow `{ "error": "message" }` format.
+> Errors follow `{ "error": "message", "code": "CODE" }` (see [Error Responses](#error-responses)); `code` may be missing on older routes.
 > An ID in the path that is not a UUID answers `404` (the route is skipped; see `backend/lib/uuidParams.ts`). A request body in a format the API does not read (for example `text/plain`) is treated as empty, so validation answers `400`/`422`, not `500`.
 > **Text limits** (audit F-058, `backend/lib/textLimits.ts`): JSON bodies are at most 2 MB, and every text field has a maximum length — product `title` 200, `description` 5,000, post/comment `content` 5,000, `business_name` 100, website `sections` 200,000, any other text 10,000 characters. Longer text answers `422 { "code": "TEXT_TOO_LONG", "field", "max", "error" }` before the route runs; a larger body answers `413`.
 
@@ -18,8 +24,21 @@ Register a new account. Sends OTP to email.
 
 **Request:**
 ```json
-{ "email": "user@example.com", "password": "violet-harbour-tram-91", "full_name": "Abebe Kebede" }
+{ "email": "user@example.com", "password": "violet-harbour-tram-91", "full_name": "Abebe Kebede",
+  "date_of_birth": "1990-05-17", "accepted_terms_version": "2026-12-09" }
 ```
+**Minimum age 18** (decision 2026-12-09 "App batch", part 1; NB-011): `date_of_birth` (ISO `YYYY-MM-DD`)
+and `accepted_terms_version` (must equal `TERMS_VERSION` in `backend/lib/legalVersions.ts`) are required.
+The age is counted on today's date in Ethiopia (UTC+3). Under 18 answers
+`422 { "code": "AGE_REQUIREMENT", "error": "Sorry, you need to be 18 or older to use Nodbusiness." }` and
+creates nothing. A retry with a corrected date works at once (owner, 9 Dec 2026). An optional
+hold can be turned on with `AGE_REFUSAL_HOLD_SECONDS` (e.g. `86400`): the same answer is then given
+for that email for that long (a hashed key in `auth_security_state`), so an instant retry with
+another date does not work. A missing or impossible
+date answers `422 VALIDATION_ERROR` with `fields: [{ field: "date_of_birth" }]`; a missing or old Terms
+version answers `422 TERMS_NOT_ACCEPTED` / `TERMS_VERSION_OUTDATED` with `current_terms_version`. Only
+`users.birth_year`, `age_confirmed_at`, `terms_version_accepted` and `terms_accepted_at` are stored; the
+full date is never stored or logged.
 **Password rules** (also for `reset-password` and `change-password`; `backend/lib/passwordPolicy.ts`, audit F-017): 8–128 characters, not one of 17,950 common passwords (`backend/data/common-passwords.txt`, case-insensitive), not the email address or its local part. A failing password answers `422 VALIDATION_ERROR` with a message to show.
 **Response 201:**
 ```json
@@ -32,7 +51,7 @@ Register a new account. Sends OTP to email.
 Re-registering an unverified email replaces its password and name with the new request's,
 so only the person who can read the inbox ends up controlling the account.
 
-**Errors:** 400 (missing fields), 403 (account suspended), 409 (verified account with this email exists), 503 (`OTP_DELIVERY_FAILED`)
+**Errors:** 422 (missing fields, password rules, date of birth, Terms, `AGE_REQUIREMENT`), 403 (account suspended), 409 (verified account with this email exists), 503 (`OTP_DELIVERY_FAILED`)
 
 ---
 
@@ -76,9 +95,10 @@ Sign in without a password, with a 6-digit code sent by email (new-user audit NU
 - `POST /login-code` `{ "email" }` → always `200 { "sent": true }`, so the answer never says whether an account exists. Only verified, active Real accounts get a code. 422 for a malformed email.
 - `POST /login-code/verify` `{ "email", "code" }` → the same answer as `/login`: `{ access_token }`, or `{ mfa_required, mfa_token }` when two-factor sign-in is on.
   - **401 `INVALID_LOGIN_CODE`:** the code is wrong or expired, the account is unknown or unverified.
-  - **429:** the account is locked.
+  - **429:** the address is locked (answered the same whether or not it has an account).
   - **422:** the code is not 6 digits.
 - **Code rules:** a code lasts 10 minutes and works once. 5 wrong tries cancel it. The account lockout still applies.
+- **Across codes (audit NB-042):** wrong codes are also counted per address for an hour, whichever code they were for; asking for a new code does not reset that count. The 10th wrong code in an hour locks the address for 15 minutes (the same lockout as failed passwords, so password sign-in is locked too, and a lockout alert is emailed to the account), cancels the current code, and each further wrong code in that hour locks it again. A successful code sign-in clears the count. At most 5 codes are emailed per address per hour; further requests still answer `200 { "sent": true }` but send nothing.
 - **Rate limit:** 10 requests per window per address (`rl:login-code:`).
 
 ---
@@ -115,7 +135,41 @@ Login or register with Google ID token.
 
 Linking by email: a verified local account keeps its password and gains Google sign-in. An
 unverified local account is marked verified, and its password and pending OTP are cleared,
-because whoever created it never proved they own the inbox.
+because whoever created it never proved they own the inbox. Its age and Terms answers are
+cleared too, so the owner confirms their own (`AGE_CONFIRMATION_REQUIRED` below).
+
+**Response 200 for a Google account with no Nodbusiness account** (decision 2026-12-09): nothing is created yet.
+```json
+{ "signup_required": true, "signup_token": "eyJhbG...", "email": "new@example.com", "name": "New Person", "terms_version": "2026-12-09" }
+```
+The signup token is a JWT (audience `nodbusiness-google-signup`, 15 minutes) holding the Google
+account id, email and name. Finish with `POST /api/auth/google/complete`.
+
+### POST /api/auth/google/complete
+Body `{ signup_token, date_of_birth, accepted_terms_version }`. Same age and Terms rules as
+`/register` (the optional refusal hold, when `AGE_REFUSAL_HOLD_SECONDS` is set, is keyed to the Google account). Adult: creates the
+account with the birth year and Terms version and answers `201 { access_token, onboarding_mode: null, is_demo: false }`.
+Errors: 401 `SIGNUP_TOKEN_EXPIRED` (expired, forged or other-purpose token), 409 `ACCOUNT_EXISTS`
+(an account for that email or Google account exists by now; continue with Google to sign in),
+422 as for `/register`, 404 in Demo or admin-only mode. Rate-limited with `/google`.
+
+### POST /api/auth/confirm-age
+Requires auth. For accounts made before the age check. Body `{ date_of_birth, accepted_terms_version }`.
+18 or older: stores the birth year, time and Terms version, `200 { confirmed: true }`. Under 18:
+the account is restricted (`is_banned = TRUE`, `ban_reason = 'under_minimum_age'`) and the answer is
+`403 AGE_RESTRICTED`; no second try is possible. Demo personas get `200` and nothing changes.
+
+### Minimum-age gate (all routes using `requireAuth`)
+- A real account with `age_confirmed_at IS NULL` (demo and seed personas excepted) gets
+  `403 { "code": "AGE_CONFIRMATION_REQUIRED" }` on every route except `GET /api/auth/me`,
+  `POST /api/auth/confirm-age`, `GET /api/auth/me/export`, `DELETE /api/auth/me` and
+  `POST /api/auth/logout-all` (`/refresh` and `/logout` do not use `requireAuth`). Routes with
+  optional sign-in treat it as a guest, and the Socket.IO handshake is refused.
+- An account restricted as under 18 gets `403 { "code": "AGE_RESTRICTED" }` except on `GET /me`,
+  `GET /me/export`, `DELETE /me` and `POST /logout-all`. Unlike other bans it can still sign in
+  (password, code, Google, refresh), only to reach those.
+- `GET /api/auth/me` returns `needs_age_confirmation` and `age_restricted`; the web app shows the
+  matching screen (`frontend-next/components/auth/AgeGate.tsx`).
 
 ---
 
@@ -152,6 +206,17 @@ messages sent, seller data, partnerships and wallet ledger.
 keeps financial records (see `docs/decisions/account-deletion-decisions.md`).
 Errors: 422 without the confirmation or with a wrong password, 403 demo account,
 409 `WALLET_BALANCE` / `OPEN_ORDERS` / last admin.
+
+### DELETE /api/admin/users/:id
+Admin "delete user": anonymizes the account like `DELETE /api/auth/me`. Body
+`{ reason?, override? }`. A 409 `OPEN_ORDERS` / `WALLET_BALANCE` also returns
+`overridable` and `open_orders: [{ id, status, role, unpaid }]`. When
+`overridable` is true (wallet empty, every open order unpaid), resending with
+`override: true` and a `reason` of at least 20 characters cancels the unpaid
+orders (stock released), deletes the account and answers
+`{ success: true, cancelled_order_ids }`; a shorter reason gives 400
+`OVERRIDE_REASON_REQUIRED`. Audit: `user.delete` or `user.delete.override`.
+See `docs/decisions/account-deletion-decisions.md`.
 
 ### POST /api/auth/forgot-password
 Request password reset email. Always returns success (prevents user enumeration).
@@ -382,22 +447,37 @@ Delete product. Requires auth (must be seller or admin).
 ### GET /api/orders
 List orders (buyer or seller's orders). Requires auth.
 Optional: `buyer_id`, `seller_id`, `status`
+Returns `{ orders, next_cursor }`. Each order has its columns plus `product_images` and, for a booking with a chosen
+person, `staff_name` (the display name clients see), for a gift order `gift_kind` (`gift_card` or `package`), and `business_name` (the seller's business, for the buyer's card).
 
 ### POST /api/orders
-Create an order. Requires auth.
+Create a cash-on-delivery order. Requires auth. The seller, title and prices come from the
+product on the server; client values for them are ignored.
 
 **Request:**
 ```json
 {
-  "seller_id": "uuid",
   "product_id": "uuid",
-  "product_title": "Habesha Dress",
   "quantity": 2,
-  "unit_price": 1500,
-  "total_price": 3000,
-  "currency": "ETB"
+  "buyer_name": "optional",
+  "buyer_phone": "optional",
+  "delivery_address": "optional",
+  "notes": "optional",
+  "partnership_code": "optional"
 }
 ```
+**201:** the order (`pending`). The order row and its stock reservation are written in one
+transaction: either both exist or neither does.
+**409:** the stock changed while ordering. **422:** invalid quantity, your own product, not in stock.
+
+**Optional header `Idempotency-Key`** (audit NB-047): 8–128 characters of `A-Z a-z 0-9 . _ : -`,
+for example a UUID; a malformed key answers `422`. The client generates one key per checkout
+attempt and resends it with any retry of the same order. Keys are scoped to the signed-in buyer
+(unique per `(buyer_id, idempotency_key)`, migrate98). A repeat with a known key creates nothing:
+it answers the same status (`201`) with the order the first request made and the header
+`Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
+one order and one stock reservation exist. Reusing a key for a different product, quantity or
+kind of order answers `422`.
 
 ### PUT /api/orders/:id
 Update order status. Requires auth (buyer, seller, or admin).
@@ -405,10 +485,12 @@ Update order status. Requires auth (buyer, seller, or admin).
 **Request:** `{ "status": "completed" }`
 **Status values:** `pending | awaiting_payment | payment_reported | paid | confirmed | processing | shipped | delivered | completed | cancelled | expired`
 
+The seller moves goods `paid`/`confirmed` → `processing` → `shipped` → `delivered`. For service orders (`product_type` `room`, `rental`, `tour`, `event`, `catering`, `quote`) the seller may also set a `paid` or `confirmed` order straight to `completed`; the buyer cannot. Other changes return `403`.
+
 Order responses never include the private-link token hash or the receipt storage key; they include `has_receipt` instead.
 
 ### POST /api/orders/checkout/session, POST /api/orders/checkout/chapa
-**Retired: `410 PLATFORM_COLLECTION_RETIRED`.** NodBusiness never collects buyer money
+**Retired: `410 PLATFORM_COLLECTION_RETIRED`.** Nodbusiness never collects buyer money
 ([platform model decisions](../decisions/platform-model-decisions.md)). Buyers pay the seller
 directly; see Direct orders.
 
@@ -426,6 +508,41 @@ accounts. Never includes the pickup address. The response adds `payment_window_d
 `seller_id` resolves the seller's business when they have exactly one. A product with no
 business of its own (or through its showroom) uses the seller's business the same way;
 `POST /api/direct-orders` resolves the business with the same rule.
+Since the Business & Commerce audit (2026-11-27) it also returns what checkout can offer:
+`features` (`coupons`, `variants`, `delivery`, `multi_item`, from the flags of the same names),
+`delivery` (`{ pickup, zones: [{ id, name, fee, free_over, eta_text }] }`, or `null` when the
+business set no zones) and, for a product, `options` (`[{ id, name, value, price, in_stock }]`).
+
+### POST /api/direct-orders/quote
+Public (optional auth), 120 per 15 minutes. The full price before ordering, nothing stored.
+Same body as `POST /api/direct-orders` or `POST /api/direct-orders/cart` (without buyer details).
+**200:** `{ currency, items: [{ product_id, variant_id, title, variant_label, quantity, unit_price,
+line_total }], subtotal, coupon_code, discount, delivery_method, delivery_zone, delivery_fee, total }`.
+Prices always come from the database (`backend/lib/checkoutPricing.ts`); a price in the body is
+ignored. Total = subtotal − discount + delivery fee; the delivery fee is 0 when subtotal − discount
+reaches the zone's `free_over`. **422** with `code`: `COUPON_INVALID`, `COUPON_MINIMUM`,
+`OPTION_REQUIRED`, `OUT_OF_STOCK`, `MIXED_SHOPS` (items from two shops), `TOTAL_TOO_HIGH`,
+`VALIDATION_ERROR`. **503 `FEATURE_OFF`:** a coupon, option or cart while its flag is off.
+Placing an order (`POST /api/direct-orders` or `/cart`) at a shop with active delivery areas also needs
+`delivery_method` (`pickup` or `delivery` with a zone): otherwise **422 `DELIVERY_REQUIRED`**, so an address can never
+skip the fee (review 2026-11-29). A quote may come before that choice.
+
+### POST /api/direct-orders/cart
+Public (optional auth), same rate limit as orders; flag `multi_item_checkout`. One order for
+several products from one shop (audit F-003):
+```json
+{ "items": [{ "product_id": "uuid", "variant_id": "optional uuid", "quantity": 2 }],
+  "coupon_code": "optional", "delivery_method": "pickup | delivery", "delivery_zone_id": "uuid when delivery",
+  "buyer_name": "Abebe", "buyer_phone": "+251911000000", "buyer_email": "buyer@example.com",
+  "delivery_address": "required for delivery", "notes": "optional" }
+```
+Up to 50 different items. **201:** as `POST /api/direct-orders`, with `order.items` and `pricing`.
+The order's `product_title` reads "First item + N more", `item_count` is the number of lines and
+`unit_price` is null; each line is in `order_items` with its own stock hold.
+
+### GET /api/direct-orders/:id/items
+Buyer, seller or admin. `{ items: [...] }` (empty for orders placed before line items existed).
+The private link view (`GET /link/:token`) includes `order.items` too.
 
 ### POST /api/direct-orders/requests
 Public (optional auth), same rate limit as orders. **Request to order** a website item that is
@@ -436,7 +553,9 @@ not a catalogue product (a service, package or best seller typed into a website 
   "delivery_address": "optional", "notes": "optional" }
 ```
 The item must appear (by name, case-insensitive) in that seller's published site, Business
-profile or profile business sections; otherwise **404**. **201:** `{ order, access_token,
+profile or profile business sections; otherwise **404**. Cars, flats and animals for sale
+(`vehicles_for_sale`, `properties`, `animals` sections) are enquiry-only and never match (seventh review,
+2026-12-10). **201:** `{ order, access_token,
 order_url, business, payment_accounts }` with `status: "requested"`, no price, and
 `listed_price_text` (the price shown on the website). The private link is emailed. A request
 without an answer expires after 7 days. **422:** invalid contact details, or requesting from
@@ -445,7 +564,8 @@ your own business.
 ### POST /api/direct-orders/:id/set-price `{ "unit_price": 150 }`
 Seller or admin only. Confirms a `requested` order at that unit price (total = price ×
 quantity), moves it to `awaiting_payment` with a new 7-day payment window, and tells the buyer.
-**409 `NO_PAYMENT_ACCOUNTS`:** add a payment account first. **409:** not a request.
+**409 `NO_PAYMENT_ACCOUNTS`:** add a payment account first. **409:** not a request. **422:** the total
+(price × amount × nights × deliveries) would pass 9,999,999,999.99 ETB.
 
 ### POST /api/direct-orders/:id/decline-request
 Seller or admin only. Moves a `requested` order to `cancelled` and tells the buyer.
@@ -463,14 +583,42 @@ Public (optional auth). Rate limited to 10 per 15 minutes per IP.
   "buyer_email": "buyer@example.com",
   "delivery_address": "optional",
   "notes": "optional",
-  "partnership_code": "optional"
+  "partnership_code": "optional",
+  "variant_id": "optional: the chosen option (size, colour…)",
+  "coupon_code": "optional: the seller's code",
+  "delivery_method": "optional: pickup | delivery",
+  "delivery_zone_id": "uuid, required for delivery"
 }
 ```
-**201:** `{ order, access_token, order_url, business, payment_accounts }`. The order starts as
+Priced by the same rules as `/quote`. A product with options needs `variant_id`. The order keeps
+`subtotal`, `discount_amount`, `coupon_code`, `delivery_method`, `delivery_zone_name`, `delivery_fee`,
+`variant_label` and `item_count`.
+**201:** `{ order, pricing, access_token, order_url, business, payment_accounts }`. The order starts as
 `awaiting_payment` and its stock is reserved. The private link `/order/<access_token>` is also
 emailed; only a SHA-256 hash of the token is stored.
 **409 `NO_PAYMENT_ACCOUNTS`:** the seller has no active payment account.
 **422:** invalid contact details, or a seller buying their own product.
+
+**Optional header `Idempotency-Key`** (audit NB-047): 8–128 characters of `A-Z a-z 0-9 . _ : -`,
+for example a UUID; a malformed key answers `422`. The client generates one key per checkout
+attempt and resends it with any retry of the same order. Keys are scoped to the signed-in buyer
+(unique per `(buyer_id, idempotency_key)`, migrate98). A repeat with a known key creates nothing:
+it answers the same status (`201`) with the order the first request made and the header
+`Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
+one order and one stock reservation exist. Reusing a key for a different product, quantity or
+kind of order answers `422`.
+**Guests** (DECISIONS 2026-12-09 App batch, decision 9) may send a key too, of at least
+**32 characters** (shorter answers `422`); it is scoped to guest orders (one guest order per key,
+`uq_orders_guest_idempotency_key`, migrate103) and honoured for **24 hours** from the order's
+`created_at`. A guest replay must repeat the same `buyer_email` (any letter case), product and
+quantity, or it answers `422`. After 24 hours the old order's key is cleared and the request
+makes a new order.
+**Order link on replay.** With a key, the link token is derived as
+`HMAC(server secret, "order-link-v1" + key + order id)` (base64url; the secret is a purpose-bound
+key derived from `JWT_SECRET`), and only its SHA-256 hash is stored, as for random links. A replay
+recomputes it and answers with the same `access_token` and `order_url`. A replay of an order made
+before this change (its stored hash is of a random token) still answers `access_token: null` and
+`order_url: null`; existing links keep working.
 
 ### GET /api/direct-orders/link/:token
 Public, by private link. Returns the order, the seller's contact details (including the pickup
@@ -485,13 +633,307 @@ and `receipt` (optional JPEG, PNG, WebP or PDF, up to 5 MB, stored in the privat
 private bucket is configured.
 
 ### POST /api/direct-orders/:id/confirm-payment
-Seller or admin only. Moves an open order to `paid`. Anyone else gets `404`.
+Seller or admin only. Moves an open order to `paid`. Anyone else gets `404`. A coupon used on the
+order counts as used once, here (never on order creation).
 
 ### POST /api/direct-orders/:id/reject-payment
 Seller or admin only. Moves `payment_reported` back to `awaiting_payment` and tells the buyer.
 
 ### GET /api/direct-orders/link/:token/receipt, GET /api/direct-orders/:id/receipt
 Returns a short-lived signed URL, `{ "url": "..." }`, for the buyer (by link) or the seller/admin.
+
+### Appointments (Health & Medical audit 2026-11-28, flag `appointment_booking`)
+Bookable services and hours live under `/api/businesses/:businessId` (`backend/routes/businessAppointments.ts`):
+- `GET /services`: public, active services (`id, name, description, duration_minutes, buffer_minutes, price` (null = price
+  on request), `currency, capacity, active`) and `enabled` (the flag for the caller). The owner also sees hidden ones.
+- `POST /services`, `PUT /services/:serviceId`, `DELETE /services/:serviceId`: owner or admin. Name up to 120,
+  duration 5–480 minutes, break after 0–120, price above 0 or empty, places per time (capacity) 1–100, up to 50 services.
+  A service with bookings is hidden instead of deleted.
+- `GET /services/:serviceId/slots?date=YYYY-MM-DD&party=1`: public, free start times only
+  (`{ date, slots: [{ starts_at, ends_at }] }`), never how full the business is. Times are Addis Ababa local
+  (UTC+3); dates from today up to 90 days ahead; slots start at least 30 minutes from now.
+- `GET /availability`, `PUT /availability` `{ parallel, rules: [{ weekday (0 = Sunday), from: "HH:MM", to: "HH:MM", open? }] }`:
+  owner; `parallel` is how many bookings can run at once (1–50). `POST /availability/blocks` `{ starts_at, ends_at, note? }`
+  and `DELETE /availability/blocks/:blockId` close and reopen times.
+- `GET /appointments?from&to`: owner calendar (service, time, party, name, phone, note, status). No health fields exist.
+
+Booking is on the direct-order flow (`backend/routes/directOrders.ts`):
+- `POST /api/direct-orders/appointments` `{ service_id, starts_at, party_size?, buyer_name, buyer_phone, buyer_email, notes? }`:
+  guests welcome, same rate limit as orders. The business row is locked while the slot is re-checked: a taken time answers
+  **409 `SLOT_TAKEN`**. Priced services start `awaiting_payment` (pay to the business's accounts or at the visit);
+  price-on-request services start `requested`. The booking is held until a day after its time. **201:**
+  `{ order, access_token, order_url, business, payment_accounts }`; the private link is emailed.
+- `POST /api/direct-orders/link/:token/cancel` (guest) and `POST /api/direct-orders/:id/cancel-booking` (signed-in buyer):
+  cancel before the time while unpaid.
+- `POST /api/direct-orders/:id/set-price` on a price-on-request booking keeps the booking rules: with
+  `appointment_deposits` on it becomes `confirmed` (paid at the visit); otherwise `awaiting_payment`. Either way it is
+  held until a day after the visit (not 7 days), and no payment account is needed (review 2026-11-29).
+- `POST /api/direct-orders/:id/attended` (seller, from an hour before the start): `completed`, so the customer can review.
+  `POST /api/direct-orders/:id/no-show` (seller, after the start): `cancelled` with `no_show: true`.
+- Reminders (flag `appointment_reminders`): about 24 hours before, by email and in-app/Telegram for signed-in customers;
+  `POST /api/internal/jobs/appointment-reminders` runs it on demand.
+
+**Staff and deposits** (Beauty & Personal Care audit 2026-11-28, migrate106; builder A):
+- Services also take `deposit_amount` (above 0 and not above the price, or empty = pay at the visit) and
+  `deposit_hold_hours` (1–24, default 3). With flag `appointment_deposits` off, public lists show `deposit_amount: null`.
+- Flag `appointment_staff`: `GET /services` adds `staff_enabled`, `deposits_enabled` and per service `staff: [{ id, display_name }]`
+  (display names only). `GET /services/:serviceId/slots?staff_id=<id>|any` gives one person's free times
+  (404 when that person does not do the service). A person with their own hours works only those; otherwise the business's.
+- Owner: `GET /staff`; `POST /staff` `{ display_name (1–60), service_ids?, rules? }` (up to 30 people);
+  `PUT /staff/:staffId` `{ display_name?, active?, service_ids?, rules? }` (only this business's services are linked);
+  `DELETE /staff/:staffId` (hidden instead when it has bookings). The owner calendar adds `staff_name` and `deposit_amount`.
+- `POST /api/direct-orders/appointments` also takes `staff_id` (an id or `any`). "Anyone" picks the free person with
+  the fewest bookings that day, inside the same lock. With `appointment_deposits` on: a deposit starts `awaiting_payment`
+  for the deposit (stored as `deposit_amount`; `total_price` stays the full price) and is held `deposit_hold_hours`
+  (never past an hour before the visit, at least 15 minutes), then released by the expiry job; no deposit starts
+  `confirmed` (paid at the visit; the guest can still cancel). Orders show `staff_name` and `deposit_amount`.
+
+### Menu orders, catering requests and tables (Food & Beverage audit 2026-11-29)
+On the direct-order flow (`backend/routes/directOrders.ts`, `backend/lib/menuOrders.ts`, migrate107); builder A:
+- `GET /api/direct-orders/menu/times?showroom_id=` (flag `order_times`): ready times every 15 minutes inside the published
+  site's `hours` section (Addis Ababa time), today and tomorrow, after the business's `order_prep_minutes` (default 30).
+  `{ times: [iso…] | null, prep_minutes }`; `null` means no hours section ("as soon as possible").
+- `POST /api/direct-orders/menu/quote` and `POST /api/direct-orders/menu` (flag `menu_ordering`)
+  `{ showroom_id, items: [{ dish, group?, quantity }], delivery_method?, delivery_zone_id?, ready_at?, coupon_code?,
+  buyer_name, buyer_phone, buyer_email, delivery_address?, notes? }`. Prices come from the published menu: only plain
+  prices ("180 ETB") can be ordered (**422 `PRICE_ON_REQUEST`** for "From …" or "Get Quote"); a dish linked to a product
+  uses the product's price and holds its stock, and is **422 `OUT_OF_STOCK`** when that product is sold out or removed
+  (never sold at the price typed on the menu); a dish no longer on the menu is **422 `NOT_ON_MENU`**. The quote and the
+  times share the product quote's limit (120 per 15 minutes). Coupon and delivery fee are priced as
+  for products. With `order_times` on and an hours section: **422 `READY_TIME_REQUIRED`**, **`READY_TIME_INVALID`** or
+  **`CLOSED`**. At a shop with delivery areas a choice is required (**`DELIVERY_REQUIRED`**). The order is
+  `product_type: 'menu'`, `awaiting_payment` (paid to the business by transfer, on collection or on delivery), with
+  `order_items` lines, `ready_at` and `showroom_id`, and is held until 6 hours after `ready_at`. No payment account is
+  required.
+- `POST /api/direct-orders/catering` (flag `catering_requests`) `{ showroom_id, event_date (today to 2 years), guest_count,
+  details, buyer_* }`: only for a published site with a `catering` section; a `requested` order with `event_date` and
+  `guest_count`, priced by the owner with `set-price`.
+- Table reservations: `POST /api/businesses/:businessId/services` takes `is_free` (no price, no deposit). A free booking is
+  `confirmed` with `total_price` 0. Services with more than one place per time start every 30 minutes; places are counted
+  across overlapping bookings (seats for tables).
+- `GET/PUT /api/businesses/:businessId/delivery` also carry `order_prep_minutes` (0–1440).
+
+### Tours, date requests, rentals and fixed start times (Hospitality & Tourism audit 2026-12-04)
+Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/routes/directOrders.ts`, migrate109:
+- `GET /api/businesses/:businessId/tours` (flag `tour_departures`): active tours (`name, description, itinerary, included,
+  not_included, photo_url, days` 1–60, `price_per_person, currency`) with active departures from tomorrow on
+  `{ id, start_date, seats_left }`; the owner also sees hidden tours, closed and past dates, and seats and booked counts.
+- `POST /tours`, `PUT /tours/:tourId`, `DELETE /tours/:tourId`: owner or admin; a tour with bookings is hidden instead
+  of deleted. `POST /tours/:tourId/departures { start_date (tomorrow to 365 days ahead), seats 1–500 }` (one per date), `PUT …/departures/:id`
+  (`seats` never below those booked, **422**; `active`), `DELETE …/departures/:id` (closed instead when it has bookings).
+- `POST /api/direct-orders/tour-bookings { departure_id, people 1–50, buyer_*, notes? }`: a `requested` order,
+  `product_type: 'tour'`, `tour_departure_id`, `event_date` = the departure date, `guest_count` = people,
+  `total_price` = price per person × people, held 48 hours like rooms. Seats are counted under a row lock:
+  **409 `SEATS_UNAVAILABLE`** with `seats_left`; a closed departure is **404**, one already left is **422**.
+- `POST /api/direct-orders/event-request` (flag `date_requests`) `{ showroom_id, event_date, guest_count, event_type
+  (Wedding · Engagement · Birthday · Meeting or conference · Holiday party · Other), details?, buyer_* }`: only for a
+  published site with an `event_request` section; a `requested` order, `product_type: 'event'`, priced by the owner.
+- Rooms take `kind` (`room` · `vehicle`, set on create only): `GET /api/businesses/:businessId/rooms?kind=vehicle`;
+  creating a vehicle needs the flag `rentals_by_day`. `POST /api/direct-orders/bookings` on a vehicle is a
+  `product_type: 'rental'` order priced per day (pick-up to return), with the same 48-hour hold and no double-booking.
+- Services take `start_times` (up to 12 `HH:MM`, sorted, no repeats; `null` or `[]` clears them). With the flag
+  `fixed_start_times` on, slots start only at those times inside the hours.
+
+### Quote requests, job applications and meeting modes (Professional Services audit 2026-12-05)
+Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointments.ts`, migrate110:
+- `POST /api/direct-orders/quote-request` (flag `quote_requests`, guest) `{ showroom_id, service ≤120, details ≤2000,
+  budget? (Under 10,000 ETB · 10,000 – 50,000 ETB · 50,000 – 200,000 ETB · Over 200,000 ETB · Not sure yet),
+  needed_by? (YYYY-MM-DD, today to 2 years), buyer_name, buyer_phone, buyer_email }`: only for a published site;
+  a `requested` order, `product_type: 'quote'`, title `Quote: <service>`, priced by the owner with `set-price`.
+  **422** for missing details or an unknown budget.
+- `POST /api/direct-orders/job-application` (flag `job_applications`, guest) `{ showroom_id, job_title, note? ≤1000,
+  link? (https only), buyer_* }`: the title must match a job in the site's `job_openings` section (case-insensitive),
+  otherwise **404**. A `requested` order, `product_type: 'application'`, notes = the note and `Link: <url>`; no file
+  upload. `set-price` returns **409**; `decline-request` closes it ("not taken forward"); unanswered it expires after
+  30 days and the owner is told.
+- Services take `meeting_modes` (`in_person` · `phone` · `video`, kept in that order; `null` or `[]` clears them,
+  anything else **422**). With modes set, `POST /api/direct-orders/appointments` needs `meeting_mode` from them
+  (**422** "Choose how you would like to meet").
+- Orders carry `meeting_mode`, `budget_text` and `needed_by` (YYYY-MM-DD).
+- `GET /api/showrooms/slug/:slug` includes the business's `business_type` (public, as in link previews).
+
+### Classes, enrolments, school applications and weekly lessons (Education audit 2026-12-09)
+Builder A; `backend/routes/businessClasses.ts`, `backend/lib/classes.ts`, `backend/routes/directOrders.ts`,
+`backend/routes/businessAppointments.ts`, migrate111:
+- `GET /api/businesses/:businessId/classes` (flag `class_enrolment`): upcoming active classes with `seats_left`; the
+  owner also gets `capacity`, `seats_held` and `waiting`. Visitors get places left but not the class size, so they
+  cannot work out how many enrolled or wait.
+- `POST|PUT|DELETE /api/businesses/:businessId/classes[/:classId]` (owner) `{ name ≤120, description? ≤1000,
+  starts_on (YYYY-MM-DD, today onwards; an unchanged date of a class that has started is accepted on PUT), schedule_text? ≤200, weeks? 1–104, capacity 1–500, price > 0 or
+  is_free: true, for_children?, active? }`; up to 100 upcoming classes (**409** beyond). Deleting a class
+  that has enrolments hides it instead (`hidden: true`). A new start date or name on PUT moves the open enrolments
+  with it (title, `event_date`, and the waiting-list and unconfirmed holds); the size is checked under the class lock.
+- `POST /api/direct-orders/enrolments` (flag `class_enrolment`, guest) `{ class_id }` or `{ showroom_id, item_title, item_date? }`
+  (a row of the site's schedule, matched by title, and by date when two rows share a title: **404** "Choose the course
+  date" without it; only on Education sites, by the site's or the business's category, not supply shops, otherwise
+  **404**; a row priced "Free" is a sign-up, an empty price is "Price on request"), with `buyer_name`, `buyer_phone`, `buyer_email` and the learner
+  (`for_child`, `learner_name ≤60`, `learner_age? ≤20`, `guardian_consent: true` for a child; a class marked for
+  children requires a child). A `product_type: 'enrolment'` order at the listed price, held 7 days for the owner to
+  confirm; free = confirmed at once. A full class stores it with `waitlisted: true` (no seat held).
+- `POST /api/direct-orders/:id/offer-place` (owner): takes a waiting-list enrolment off the list. **409**
+  `CLASS_FULL` while the class is still full; **409** `CLASS_CLOSED` once the class has started, is hidden or the
+  waiting-list place lapsed; **409** for anything not on a waiting list. `set-price` on a class enrolment whose 7-day
+  hold lapsed returns **409** `HOLD_LAPSED` (its seat may be taken).
+- `POST /api/direct-orders/link/:token/cancel` and `POST /api/direct-orders/:id/cancel-booking` (buyer) also cancel an
+  enrolment or leave a waiting list, while it is requested, awaiting payment or confirmed and before the class starts.
+- `POST /api/direct-orders/school-application` (flag `school_applications`, guest) `{ showroom_id, program,
+  child_first_name ≤60, child_birth_date (a real YYYY-MM-DD date, under 19; **422** otherwise), start_term, note? ≤500, guardian_consent: true,
+  buyer_* }`: only for a site with a `school_application` section; program and start must match its lists when set.
+  A `product_type: 'admission'` order with no price: `set-price` returns **409**, `decline-request` answers "No place
+  available", unanswered it closes after 60 days.
+- `POST /api/direct-orders/appointments` takes the learner fields above (flag `learner_details`) and `weeks` 2 to the
+  service's `weekly_max_weeks` (flag `weekly_lessons`): every week must be free (**409** `SLOT_TAKEN` names the taken week); one
+  order per week, linked by `series_id`; not with deposits or free services (**422**); the last week must be within the
+  90 days bookings open (**422** names how many weeks fit).
+- Services take `weekly_max_weeks` (2–12, `null` clears; the column allows up to 16). Orders carry `class_id`, `waitlisted`, `learner_name`,
+  `learner_age`, `learner_birth_date`, `start_term`, `guardian_consent_at` and `series_id`.
+- `GET /api/share-preview/showroom/:slug` adds `courses` (up to 20 upcoming classes, no seat counts) when the site has a Classes
+  section.
+
+### Trips, vehicles, shipments, rentals, vehicle enquiries and parcel tracking (Transport audit 2026-12-09)
+Builder A; `backend/lib/transport.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessRooms.ts`,
+`backend/routes/businessDeliveries.ts`, `backend/routes/tracking.ts`, `backend/lib/slotAvailability.ts`, migrate112:
+- `POST /api/direct-orders/appointments` (flag `transport_details`): at a ride business (Taxi Service, Bajaj Service,
+  School Bus, Airport Shuttle, Tour Charter) it requires `pickup` and `dropoff` (≤200 each) and `passengers` 1–60,
+  with optional `bags` 0–60 and `flight` (e.g. `ET 302`). At a car-service business (Car Wash, Auto Body Repair, Tire
+  Shop, Auto Glass, Car Battery, Motorcycle Parts, Roadside Help, Vehicle Tracking) it takes optional
+  `vehicle_type` (Car, SUV or pick-up, Minibus or van, Truck, Motorcycle, Bajaj) and `plate` ≤15. **422** with a
+  plain message when a field is wrong. Stored in `orders.transport_details` (JSON, ≤4,000 bytes) and shown in Orders.
+- Rides share a time across the business's vehicles: for a ride service with capacity 1 at a ride business, a time is
+  free while fewer than the business's "Vehicles at the same time" (`appointment_parallel`) are booked.
+- `POST /api/direct-orders/quote-request` (flag `transport_details`): at a parcel business (Courier Service, Courier
+  Franchise, Air Cargo, Boat Transport, Fuel, Livestock and Refrigerated Transport, Port Handling) it requires
+  `from_place` and `to_place` (≤200) and takes `weight_kg` (>0, ≤100,000) and `size` ≤80; at Moving Service it
+  requires `from_place`, `to_place` and `home_size` (from a fixed list) and takes `floor_from`, `floor_to` 0–60,
+  `lift_from`, `lift_to`. Stored in `transport_details`.
+- Vehicles (`room_types` with `kind: 'vehicle'`) take `self_drive`, `driver_price_per_day` (>0 or `null`),
+  `deposit_amount` (>0 or `null`) and `licence_required` (flag `rental_options`; **422** on other kinds).
+  `POST /api/direct-orders/bookings` on such a vehicle takes `with_driver` and, for self-drive with a licence rule,
+  `licence_confirmed: true` (**422** without it). The driver price is added per day; the deposit is shown, not
+  charged. **No licence number is accepted or stored.**
+- `POST /api/direct-orders/vehicle-enquiry` (flag `vehicle_enquiries`, guest) `{ showroom_id, vehicle, kind:
+  'question'|'viewing', message? ≤1000 (required for a question), preferred_date (viewing: today to 60 days ahead),
+  buyer_* }`: only for a vehicle listed in the site's `vehicles_for_sale` section. A `product_type: 'enquiry'` order
+  with no price; nothing is paid or reserved; it closes after 14 days.
+- `GET|POST /api/businesses/:businessId/deliveries`, `PUT|DELETE /api/businesses/:businessId/deliveries/:deliveryId`
+  (owner or admin, flag `parcel_tracking`): `{ label? ≤120, order_id? }` creates a delivery with a 10-character
+  reference number (no 0, O, 1 or I) at status `booked`; `{ status: booked|picked_up|on_the_way|delivered, label? }`
+  moves it on and records the time. **409** `ALREADY_TRACKED` for an order that has a number, also for two taps at
+  once (unique index, migrate115); up to 2,000 open
+  deliveries per business.
+- `GET /api/track/:ref` (public, 60 lookups per 15 minutes): the status, its label, the times of each step, the
+  business name and phone (the phone only when the owner made it public; no name or phone for a hidden or private
+  business). Never the owner's label, the order, the sender or the receiver; no location. **404** for
+  an unknown number; **503** `FEATURE_OFF` when the flag is off. Pages `/track` and `/track/:ref` are `noindex`.
+- Account deletion clears `transport_details` on the person's orders.
+
+### Job details, project quotes, equipment hire and property enquiries (Construction audit 2026-12-10)
+Builder A; `backend/lib/construction.ts`, `backend/routes/directOrders.ts`, `backend/routes/businessRooms.ts`,
+`backend/lib/roomTypes.ts`, migrate113:
+- `POST /api/direct-orders/appointments` (flag `job_details`): at a trade that comes to the customer (16 types, e.g.
+  Plumbing & Electrical, Cleaning Services, Landscaping) it requires `area` ≤120 and `job` ≤500 and takes `landmark`
+  ≤200 and `urgent`; Cleaning Services also requires `place_kind` (Home, Office, Shop, Other) and `rooms` 1–50.
+  **422** with a plain message when a field is wrong. Stored in `orders.job_details` (JSON, ≤4,000 bytes) and shown in
+  Orders.
+- `POST /api/direct-orders/quote-request` (flag `job_details`): at a building or site business (19 types) it requires
+  `site_area` ≤120, `size_m2` 1–1,000,000, `floors` 0–100, `plans` (No drawings yet, Drawings ready, Drawings and
+  building permit) and takes `site_visit_date` (today to 60 days ahead); budgets may use the project bands up to "Over
+  10,000,000 ETB" (refused at other types). Solar Energy requires `site_area`, `loads` (from a fixed list, at least
+  one), `monthly_bill`, `backup_hours` 1–24 and `roof`. Security Services requires `site_area`, `site_kind`, `guards`
+  1–200 and `shifts` (Day, Night, Day and night (24 h)).
+- Machines (`room_types` with `kind: 'equipment'`, flag `equipment_hire` with `rentals_by_day`) take the rental options
+  of vehicles (`driver_price_per_day` is the operator price per day, `self_drive` means hire without an operator) and
+  `min_days` 1–90 and `delivery_offered`; **422** on other kinds. `GET /api/businesses/:businessId/rooms?kind=equipment` lists
+  them. `POST /api/direct-orders/bookings` on a machine takes `with_operator` (alias of `with_driver`),
+  `deliver_to_site` and `site_location` ≤200 (required when delivering; refused when not offered); **422** below the
+  shortest hire. The operator price is added per day; the deposit is shown, not charged.
+- `POST /api/direct-orders/unit-enquiry` (flag `unit_enquiries`, guest) `{ showroom_id, unit, kind:
+  'question'|'visit', message? ≤1000 (required for a question), preferred_date (visit: today to 60 days ahead),
+  buyer_* }`: only for a unit listed in the site's `properties` section. A `product_type: 'enquiry'` order with no
+  price; nothing is paid or reserved; it closes after 14 days; `set-price` answers **409**.
+- Account deletion clears `job_details` on the person's orders.
+
+### Item choices (reference-sites review 2026-12-10)
+Builder A; `backend/lib/itemChoices.ts`, `backend/routes/directOrders.ts`. Flag `item_choices`.
+- A website item may list `optionsLabel`/`options` and `options2Label`/`options2` (comma-separated, up to 30 values
+  each). `POST /api/direct-orders/requests` then needs `choices: { "<label>": "<value>" }` (for example `{ "Size": "M", "Colour": "Navy" }`) with one value from each list;
+  **422** "Choose the size" when one is missing and "XXL is not a size this item comes in" for a value not listed.
+  The server reads the lists from the published item, so a client cannot invent one. The stored `product_title`
+  carries the picks, for example "Linen shirt (Size: M · Colour: Navy)" (up to 200 characters).
+- Values that differ only in case count once ("s, S" is one value). A second list with the same label as the first
+  is named "<label> 2" ("Size" and "Size 2"), so both picks are kept. When two published items share a name, the
+  request is checked against the one the buyer saw: with `choices`, the one whose lists accept them; without, the
+  one that has no lists. A website item linked to a catalogue product is bought with the product's own options.
+- **Price per size (owner decision 2026-12-11):** an item may also hold `optionPrices: { "<first-list value>": "<price>" }`
+  (for example `{ "4 L": "1,100 ETB", "20 L": "4,800 ETB" }`, up to 60 characters each). Only the first list takes
+  prices; keys match its values ignoring case, and keys it does not list are dropped. The stored `listed_price_text`
+  is the price for the picked value, read from the published item (a `listed_price` the client sends is ignored);
+  a value with no price falls back to the item's own `price`. Nothing is charged: the seller still confirms the price.
+
+### Farm units, repeat orders, export lots, animals and farm visits (Agriculture audit 2026-12-10)
+Builder A; `backend/lib/agriculture.ts`, `backend/routes/directOrders.ts`, migrate114 (`orders.amount NUMERIC(12,2)`,
+`orders.unit`, `orders.deliveries`). The server reads each item's rules from the published sections, so a client
+cannot skip them:
+- `POST /api/direct-orders/requests` on a website item the owner sells by a unit (flag `farm_units`; `unit` one of kg,
+  quintal, tonne, litre, tray, dozen, piece, head, bag, box, bunch, crate, stem, metre) takes `amount` (kg, quintal, tonne,
+  litre and metre up to 2 decimals; other units whole numbers; up to 100,000) instead of `quantity`; **422** `BELOW_MINIMUM` under
+  the item's `minOrder`. It takes `order_day` (today to 60 days ahead; a pre-order from its `availableFrom` date to
+  365 days ahead) and `order_method` (`pickup` | `delivery`). **409** `SOLD_OUT`, `ASK_FIRST` (the item is "Ask before
+  buying") or `EXPORT_LOT` (flag `export_lots`). Stored: `amount`, `unit`, `quantity` (the amount rounded up) and the
+  details in `orders.job_details`.
+- `repeat: { every: 'day'|'week', weeks: 1–12 }` (flag `repeat_orders`) on an item marked repeatable needs `order_day`
+  (the first day); `deliveries` is weeks × 7 or weeks. **422** on other items.
+- `POST /api/direct-orders/:id/set-price` on such a request prices one unit; the total is price × (amount or quantity) ×
+  nights × deliveries, rounded to 2 decimals.
+- `POST /api/direct-orders/lot-request` (flag `export_lots`, guest) `{ showroom_id, lot, kind: 'sample'|'offer', amount
+  0.01–1,000,000, unit (kg, bag (60 kg), tonne, container, box, stem), destination_country ≤80, port? ≤80, incoterm?
+  (EXW, FCA, FOB, CFR, CIF, DAP), message? ≤1000, buyer_* }`: only for an item marked as an export lot. A
+  `product_type: 'quote'` order titled "Sample: …" or "Offer: …" that the owner prices or declines.
+- `POST /api/direct-orders/animal-enquiry` (flag `animal_enquiries`, guest) `{ showroom_id, animal, kind:
+  'question'|'viewing', message? (required for a question), preferred_date (viewing: today to 60 days ahead), buyer_* }`:
+  only for an animal in the site's `animals` section. `POST /api/direct-orders/item-enquiry` (flag `farm_units`) `{
+  showroom_id, item, message, buyer_* }`: only for an "Ask before buying" item. Both are `product_type: 'enquiry'`
+  orders with no price; they close after 14 days; `set-price` answers **409**.
+- `POST /api/direct-orders/appointments` (flag `farm_details`): Veterinary Services require `animal` (Cattle, Sheep or
+  goats, Poultry, Camels, Horses or donkeys, Bees, Fish, Dogs or cats, Other), `animals_count` 1–100,000, `problem`
+  ≤500 and `area` ≤120, and take `landmark` ≤200 and `urgent`; Soil Testing, Extension Services and Irrigation require
+  `crop` ≤80 and take `hectares` (0.01–100,000, 2 decimals) and `area`.
+- `POST /api/direct-orders/quote-request`: Coffee Farm, Flower Export, Spice Farm, Oilseed Farming and Cooperative
+  (flag `export_lots`) require `amount`, `unit` and `destination_country` and take `lot`, `port` and `incoterm`; Farm
+  Machinery and Irrigation (flag `farm_details`) require `hectares` and `area` and take `crop`.
+- Orders and `GET /api/direct-orders/link/:token` return `amount`, `unit` and `deliveries`.
+
+### Gift cards and packages (Beauty & Personal Care audit 2026-11-28, flag `gift_cards`)
+Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftCards.ts`):
+- `GET /gift-offers`: public, active offers (`kind` `gift_card` with `value`, or `package` with `visits` and an optional
+  `service_id`/`service_name`; `price`, `valid_days`) and `enabled`. The owner also sees hidden ones.
+- `POST /gift-offers`, `PUT /gift-offers/:offerId`, `DELETE /gift-offers/:offerId`: owner. Price above 0; a card's value
+  defaults to its price; 1–100 visits; valid 30–1095 days (default 365); up to 20 offers; sold offers are hidden, not deleted.
+- `GET /gift-codes`: owner list (last 4 characters, balance or visits left, buyer and recipient name; never the code).
+- `POST /gift-codes/lookup` `{ code }` and `POST /gift-codes/redeem` `{ code, amount | visits, note? }`: owner, 20 tries a
+  minute. A use never takes more than is left (409 with what is left), even when two run at once; expired codes answer 409.
+
+Buying is on the direct-order flow:
+- `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes? }`: guests
+  welcome; an order with `product_type: 'gift'`, `awaiting_payment`, paid to the business directly.
+- `POST /api/direct-orders/:id/confirm-payment` on a gift order issues one code (answer adds `gift_code_issued`) and
+  emails it to the buyer. Only the code's SHA-256 hash and last 4 characters are stored.
+- `GET /api/direct-orders/link/:token` adds `gift: { kind, code_last4, balance, visits_left, expires_at, expired }`.
+- `POST /api/direct-orders/:id/resend-gift-code` (seller): a new code replaces the old one and is emailed.
+
+### Business delivery options (`/api/businesses/:businessId/delivery`)
+Owner or admin only; flag `checkout_delivery` for changes.
+- `GET`: `{ pickup_enabled, zones: [{ id, name, fee, free_over, eta_text }] }`.
+- `PUT` `{ pickup_enabled: boolean, zones: [{ name, fee, free_over?, eta_text? }] }` replaces the list
+  (up to 30 areas, unique names, fee 0–1,000,000, `free_over` empty or above 0, time up to 60 characters).
+  Pickup or at least one area is required. Older areas stay stored (inactive) so past orders keep
+  their name. **403** for anyone else.
+
+### Product options (`/api/variants`)
+Flag `product_variants` for changes. `POST /api/variants/product/:productId` and `PUT /api/variants/:id`
+take `name` (up to 40, e.g. "Size"), `value` (up to 60, e.g. "XL"), `price` (empty = the product price,
+else above 0), `stock` (whole number from 0) and `sku` (up to 60); up to 100 options per product.
+Only the product's seller or an admin may change them.
 
 ### Business payment accounts
 - `GET /api/businesses/:id/payment-accounts`: owner only.
@@ -504,6 +946,20 @@ Returns a short-lived signed URL, `{ "url": "..." }`, for the buyer (by link) or
 Businesses and profiles expose only the contact fields listed in `public_contact_fields`.
 `businesses.pickup_address` is shown to a buyer only after they place an order.
 
+### POST /api/businesses · PUT /api/businesses/:id — writable fields
+Only these fields are written (audit NB-038): `business_name`,
+`business_category`, `business_main_category`, `business_subcategory`,
+`business_type`, `business_template`, `business_description`,
+`business_logo_url`, `business_cover_url`, `business_sections`,
+`business_theme_color`, `business_contact_email`, `business_contact_phone`,
+`business_address`, `business_hours`, `pickup_address`,
+`public_contact_fields`, `visibility`, `latitude`, `longitude`.
+`id`, `owner_id`, `created_at` and `updated_at` are ignored (the owner is
+always the caller). Any other key, including the server-managed
+`average_rating`, `review_count` and `legacy_migrated_at`, answers
+`422 VALIDATION_ERROR` with one `fields` entry per rejected key, and nothing
+is saved.
+
 ---
 
 ## Business visibility and guest access
@@ -514,7 +970,7 @@ A business is `public` (default) or `private`, set with `visibility` on
 
 **Private businesses.** For a signed-out request:
 - Direct reads return `401 { code: "SIGN_IN_REQUIRED" }`: site by slug or id, business, product, checkout-info and `POST /api/direct-orders`.
-- Lists and other surfaces simply leave them out: showrooms, businesses, products, reviews, variants, search, maps, live location, trending and the sitemap.
+- Lists and other surfaces leave them out: showrooms, businesses, products, reviews, variants, search, maps, live location, trending and the sitemap.
 - Link previews return `404`.
 
 Signed-in users, owners and admins see private businesses as usual.
@@ -531,7 +987,9 @@ For everyone, an announcement post is hidden once its site is unpublished, expir
 
 ### GET /api/maps/nearby?lat=9.0&lon=38.75&type=all|products|businesses|people&radius=10&limit=50
 
-`lat` and `lon` are required (`400` otherwise). `radius` is in km (default 10);
+`lat` and `lon` are required (`400` otherwise). `radius` is in km (default 10
+when missing or not a positive number), rounded to a 0.5 km step, at least
+1 km (smaller values are raised to 1 km) and at most 100 km;
 `limit` is per type (default 50, at most 200). The response has one array per
 requested type: `products`, `businesses`, `people`. Products and businesses
 carry `latitude`, `longitude` and `distance_km`, protected as described in
@@ -548,7 +1006,8 @@ and never with coordinates:
 
 - `distance_km` is rounded **up** to the next 0.5 km, so it means "within this
   distance". The smallest value is `0.5`, shown as "< 0.5 km". Results are
-  sorted nearest first and filtered by `radius` on the server.
+  sorted nearest first (ties by user id) and filtered by `radius` on the
+  server, both on the distance between grid cells (see Location grid below).
 - Left out: the viewer, people who turned off "appear in search"
   (`user_profiles.searchable = false`), and anyone the viewer blocked or who
   blocked the viewer — the same rules as people in `/api/search`.
@@ -559,6 +1018,30 @@ See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
 
 Active products matching `q` (2–120 characters) within `radius_km`, plus the
 businesses that sell them: `{ businesses, geo_products, products_matched, total_matches }`.
+`radius_km` must be greater than 0 and at most 100 (`400` otherwise); it is
+rounded to a 0.5 km step and raised to at least 1 km.
+
+A product's place is its own coordinates or, when it has none (the product
+forms do not ask for them), its business's map pin (the product's
+`business_id`, or its showroom's business). This also applies to the product
+pins of `/api/maps/nearby`. Product pins are always rounded to about 1 km
+(Location grid below), so they reveal no more than the business's own pin.
+Fixed 14 Dec 2026: before, no product of a real shop was ever found on the map.
+
+### Location grid (trilateration protection)
+
+Every distance used for a radius filter or a nearest-first order of **people,
+products and businesses whose street address is private** is computed between
+grid cells: both the viewer's point and the target's pin are snapped to a
+0.01° grid (about 1.1 km) before the distance is calculated, on `/api/maps/*`,
+`/api/search` and `/api/feed/businesses`. Repeating a query from chosen points
+therefore cannot place anyone more precisely than their cell, and two viewer
+points in the same cell get identical answers. There is no random jitter.
+Radii are at least 1 km, in 0.5 km steps. A business that made its street
+address public keeps the exact distance (it already shows the exact pin).
+Shown distances are still rounded up to 0.5 km. See
+`backend/lib/locationPrivacy.ts` and
+[DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-09, decision 4).
 
 ## Business location (map pin)
 
@@ -584,7 +1067,7 @@ address is public").
 The Business feed, merged and ordered on the server. Optional auth.
 - Same visibility as `/api/showrooms` and `/api/businesses`: real/demo, paid plan, unexpired sites, guests see public businesses only. A business with its own published site appears once, as the site: linked by `business_id`, or with the same name. (A second card would show the business profile's template sample sections instead of the site the owner keeps up to date.)
 - `sort=nearest` needs `lat` and `lon` (`400` otherwise): businesses with a map pin by distance, then those without a pin, newest first. `sort=recent` (default): newest first.
-- `radius_km` (with `sort=nearest`, 1–100, chosen by the viewer): only businesses whose pin is within that distance; businesses without a pin drop out. Values outside 0 < x ≤ 100 give `400`. Without it, nearest first has no distance limit.
+- `radius_km` (with `sort=nearest`, 1–100, chosen by the viewer): only businesses whose pin is within that distance; businesses without a pin drop out. Values outside 0 < x ≤ 100 give `400`; others are rounded to a 0.5 km step and raised to at least 1 km. Without it, nearest first has no distance limit. A business with a private street address is measured between grid cells (see Location grid); ties keep the newest first.
 - `limit` 1–30 (default 20). `next_offset` is `null` on the last page.
 
 Response:
@@ -611,6 +1094,24 @@ Owner (or admin for PUT). Only these fields are written: `title` (≤ 120), `des
 - Errors: `400 { error, message, field }` with `error` one of `invalid_field`, `field_too_long`, `invalid_status`, `invalid_slug`, `invalid_showroom_sections`; `field` names the place, e.g. `sections[2].facebook`.
 - The address (`slug`) is made from the title on create (non-Latin titles: `site…`) and never changes on update unless a different free `slug` is sent; a taken one is `409 { error: 'slug_taken', field: 'slug' }`.
 - Publishing needs a Business profile (`409 business_profile_required` / `business_selection_required`) and a plan covering the sections (`402 subscription_required`).
+- **Before you publish** (flag `publish_acknowledgements`): publishing also needs the owner's confirmation of every topic the site touches. Otherwise `409 { error: 'acknowledgement_required', businessId, draftId, topics: [{ id, title, slug, version, summary, acknowledged }], missing: [topicId], message }`. A first publish is kept as a draft (`draftId`); an edit to a live site is not saved. Confirm with `POST /api/businesses/:businessId/acknowledgements`, then publish again (`PUT` the draft).
+- **Sample photos** (owner decision 10 Dec 2026, every account, demo included): template photos carry the marker `nb-sample=1` in their address and are examples only. Publishing a site that still holds one returns `409 { error: 'sample_photos', draftId, photos: ['Products: Linen shirt', 'Photo gallery', ...], message }`, checked before the topic confirmations. A first publish or a draft keeps its edits as a draft; an edit to a live site is not saved. Replace or remove each photo, then publish again (`backend/lib/samplePhotos.ts`).
+  Ninth review (11 Dec 2026): the marker counts only as its own address parameter (any case; `nb-sample=10` is not
+  it); the site's `cover_image` (share picture) and `logo_url` are checked too ("Share picture (from the top photo,
+  About or the gallery)", "Logo"); places are named as in Studio ("Things you sell: Linen shirt", "Photos"). A POST that also
+  needs a plan answers `402` first; paying for that plan (`draft_id` on checkout) publishes the draft only when no
+  sample photo is left and its "Before you publish" topics are confirmed, otherwise it stays a draft.
+  Cover picture (14 Dec 2026, Proposed): Studio sends as `cover_image` the top-of-page photo when the page shows the
+  top section, else the About photo, else the first gallery photo, else `null` (`frontend-next/lib/showroomCover.ts`).
+  The business feed card, share previews and the "now live" post show it.
+  `GET /api/subscriptions/payments/:ref/status` returns `draft_status` (`published` or `draft`) so the return page
+  can say which.
+
+### POST /api/businesses/:businessId/publish-check
+Owner or admin. Body `{ sections }` (the site's sections). Returns `{ topics, missing, phrases: [{ phrase, topic, reason }], required }`: the topics the site touches (from the business type, the sections, a deposit on a booked service and risky wording), whether each is confirmed at its current version, and the risky wording found. `required` is false when the flag is off (then `missing` is empty). 403 for anyone else, 404 for an unknown business.
+
+### POST /api/businesses/:businessId/acknowledgements
+Owner only: an admin cannot confirm on the owner's behalf (403), and an admin's own edit of someone else's site is never asked to confirm. Body `{ topics: [topicId] }` (at most 40). Records each known topic at its current guide version for this business and user; repeats are ignored. `201 { acknowledged }`; `400` when no topic is given; 403 / 404 as above. Topics and guide pages: `frontend-next/lib/contentRules.ts`, `/guide`.
 - **Unpublish:** `PUT { status: 'archived' }`; visitors get 404, the owner still sees it, nothing expires. **Publish again:** `PUT { status: 'published' }`, with the same plan check.
 
 ### GET /api/showrooms/slug/:slug
@@ -705,9 +1206,9 @@ The hotel answers with `POST /api/direct-orders/:id/set-price` (`unit_price` per
 Optional auth. `q` needs at least 2 characters.
 - `type`: `all` (default), `users`, `products`, `showrooms`, `businesses`, `posts`. Unknown values mean `all`.
 - `sort`: `relevance` (default), `recent`, `distance`, `price_asc`, `price_desc`. Unknown values mean `relevance`.
-- With `lat`/`lon`, `sort=distance` puts the nearest first and `radius_km` (0–200; anything else is ignored) keeps results within that distance. Businesses and sites use the business's map pin; products and people their own location.
+- With `lat`/`lon`, `sort=distance` puts the nearest first (ties by id) and `radius_km` (greater than 0 and at most 200; anything else is ignored; rounded to a 0.5 km step and raised to at least 1 km) keeps results within that distance. Businesses and sites use the business's map pin; products and people their own location.
 - `businesses` finds businesses on a paid plan by name, category or description (guests: public businesses only), returning `id, owner_id, business_name, business_category, business_description, business_logo_url, created_at, distance_km`.
-- Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the exact distance on the server; the rounding only applies to what is sent.
+- Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the distance between grid cells (see Location grid under Maps), exact only for a business or site whose street address is public.
 - `lat` (−90 to 90) and `lon` (−180 to 180) may be negative or 0; values out of range are ignored. They and `radius_km` are bound as query parameters.
 - **People** (`users`) also get `distance_approx: true` when they have a distance. Left out: people who turned off "appear in search" (the viewer still finds their own profile) and anyone the viewer blocked or who blocked the viewer. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
 - Guests get no people or posts, and no private businesses.
@@ -715,12 +1216,19 @@ Optional auth. `q` needs at least 2 characters.
 ## Scheduled jobs (internal)
 
 ### POST /api/internal/jobs/:name
-Runs one scheduled job now: `subscription-lifecycle`, `direct-order-expiry`,
-`stories-cleanup` or `auth-state-cleanup`. Called every 15 minutes by
-`.github/workflows/scheduled-jobs.yml` because the backend host sleeps when idle.
+Runs one scheduled job now. `.github/workflows/scheduled-jobs.yml` calls them because the
+backend host sleeps when idle:
+
+| Cadence | Jobs |
+|---|---|
+| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it) |
+| By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
+
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs
-`Authorization: Bearer <JOBS_SECRET>` (otherwise `401`). Returns `409` when the
-same job is already running (Postgres advisory lock), `500` without details on failure.
+`Authorization: Bearer <JOBS_SECRET>` (otherwise `401`). A run holds a lease row in
+`job_leases` (migrate98) that expires on its own; while it is held, another call answers
+`409 { status: "already_running", running_for_s }`. `500` without details on failure.
 
 ## Share previews
 
@@ -764,6 +1272,18 @@ the final text), or one `error` event (`{ "error", "code" }`). The `FOLLOW_UPS` 
 writes is never streamed. The provider call is
 cancelled when the client disconnects. The web app falls back to
 `POST /api/ai/chat` if streaming is unavailable.
+
+### Per-user AI quota
+`/api/ai/generate-description` (default 30 per hour) and `/api/ai/chat` plus
+`/api/ai/chat/stream` (default 50 per hour together) are limited per user.
+Over the limit the answer is `429` with `code: "AI_RATE_LIMITED"`,
+`retry_after` (seconds) and a `Retry-After` header. Counts are shared through
+Redis; without Redis, or while it fails, each instance counts in memory, so the
+limit never switches off.
+
+The former `POST /api/ai/generate` (free-form prompt with caller-chosen
+`max_tokens`) was removed; it now answers `404`. Product descriptions use
+`POST /api/ai/generate-description`, which builds the prompt on the server.
 
 ---
 
@@ -871,11 +1391,18 @@ Changes a group's `name`, `description` or `avatar_url` (admins only). One-to-on
 
 ### GET /api/messages/conversations/:id/messages
 Members only. `limit` (1–500, default 100) and `before` (an ISO date) page back through older messages. Messages come oldest-first.
+A privately stored photo comes back with `content` set to a link signed at read time and `media_expires_at`: valid 1 hour for members, 60 seconds for a site admin who is not in the chat (moderator view). If a link cannot be made, the message has `content: null` and `media_unavailable: true`. The `private:` reference never leaves the server. Photos sent before private chat photos may still be public `https` links until `npm run migrate:chat-photos` moves them.
+
+### POST /api/messages/conversations/:id/attachments
+Multipart, one photo in the field `file` (JPEG, PNG, WebP or HEIC, at most 10 MB; the bytes must match the type). Members who may post in the chat only. Stored in private storage under `messages/<chat>/<sender>/`. Answers **201** `{ "ref": "private:messages/…", "url": "<1-hour link>", "expires_at": "…" }`; send `ref` as the `content` of an `image` message. **503** `PRIVATE_STORAGE_UNAVAILABLE` when production has no private bucket (`PRIVATE_SUPABASE_BUCKET`); the server log names the missing setting. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-09, decision 5).
+
+### GET /api/messages/:id/media
+A fresh link for one photo message whose link expired: `{ "url", "expires_at" }` (1 hour for members, 60 seconds for an admin outside the chat). **404** for people outside the chat, a message the member deleted for themselves or cleared, or a message with no stored photo.
 
 ### POST /api/messages/conversations/:id/messages
 `{ "content": "Hello!", "type": "text" | "image" | "file", "reply_to_id"? }`
 - **Cards are made by the server:** `product`, `order_update` and `context` messages get **422** here. Share a product with `POST /api/messages/share-product` (`{ conversation_id, product_id }`), which builds the card from the real product.
-- **Content:** 1–4,000 characters, trimmed. Photos and files must be `https` links.
+- **Content:** 1–4,000 characters, trimmed. A photo (`image`) must be a `ref` the sender uploaded to this chat with `POST …/attachments` (**422** for any URL or another chat's or person's reference). Files (`file`) must be `https` links. The response and the `new_message` event carry the photo as a 1-hour signed link.
 - **Replies:** `reply_to_id` must be a message in the same chat.
 - **Who can post:** in a channel, only admins post. A one-to-one chat stops while either person blocks the other.
 - **On send:** updates the chat list summary, emits `new_message` to the chat, and creates a `message` notification (plus web push) for every other member.
@@ -1009,6 +1536,35 @@ Update a flag in Redis. **Requires admin.**
 
 ---
 
+## Appeals against moderation decisions (NB-012)
+
+Code: `backend/routes/appeals.ts`, rules in `backend/lib/appeals.ts`, tables in `backend/db/migrate101.js`.
+The person a moderation decision was about (content removed, warned or suspended) can appeal it **once**,
+within **180 days** of the decision. A dismissed report cannot be appealed. The generated reference marks
+`/mine` and `POST /` as public because they take either kind of token below; neither works without one.
+
+### GET /api/appeals/mine · POST /api/appeals `{ "decision_id", "statement" }`
+Auth: a normal access token, **or** an appeal token from the signed-out flow (suspended accounts use this).
+`/mine` returns `{ decisions: [{ id, target_type, action, reason, decided_at, appeal_deadline, target_preview, can_appeal, appeal }] }`.
+`POST` answers `201 { appeal }`; `404 NOT_FOUND` (no such decision, or it is about someone else), `409 APPEAL_EXISTS`,
+`422 APPEAL_WINDOW_CLOSED`, `422 NOT_APPEALABLE`, `422 STATEMENT_INVALID` (10–2,000 characters).
+
+### POST /api/appeals/start `{ "email" }` · POST /api/appeals/verify `{ "email", "code" }`
+Signed out. `start` always answers `200 { "sent": true }`; a 6-digit code (10 minutes) is emailed only when the
+address has an account with an appealable decision, at most 5 an hour per address (and 10 requests per 15 minutes per IP).
+`verify` answers `200 { appeal_token, expires_in: 1800 }` or `401 INVALID_CODE`; 5 wrong tries cancel a code, and
+10 wrong codes in an hour answer `429 TOO_MANY_ATTEMPTS`. The appeal token is accepted only by the two routes above;
+every other route refuses it (`401 INVALID_TOKEN`).
+
+### GET /api/appeals/queue?status=pending|upheld|reversed|all · POST /api/appeals/:id/decide `{ "outcome": "upheld" | "reversed", "note" }`
+Admin only. Each queue row has `can_review` and `review_blocked_reason`. The admin who made the decision cannot
+review its appeal (`403 DIFFERENT_ADMIN_REQUIRED`) unless no other admin exists; that exception is stored as
+`same_reviewer: true` and in the audit log, and never applies to a `child_safety` decision. A note is required
+(`422 NOTE_REQUIRED`) and is sent to the person. `reversed` restores removed content (a listing comes back as a draft)
+or lifts the suspension (unless another suspension still stands) or withdraws the warning. The decision gets
+`appeal_pending = false`, `appeal_closed_at`, and `purge_after` = the later of 180 days after the decision and now
+(none after a reversal). Audit actions: `appeal.submit`, `appeal.upheld`, `appeal.reversed`.
+
 ## Notifications
 
 ### GET /api/notifications
@@ -1033,7 +1589,7 @@ Mark one notification as read. Requires auth.
 Upload a file (image). Requires auth.
 
 **Request:** `multipart/form-data` with `file` field
-**Response:** `{ "url": "https://pub-xxx.r2.dev/filename.jpg" }`
+**Response:** `{ "url": "https://<storage-host>/<bucket>/<key>.jpg" }` — the host depends on the active storage provider (Supabase Storage in production; R2 or `/uploads/...` locally). A file whose bytes do not match its type gets `415 { error, code: "MAGIC_BYTE_MISMATCH" }`
 **Limits:** `MAX_FILE_SIZE_MB` (default 10MB); images, videos, PDFs only
 
 ### POST /api/upload/multiple
@@ -1049,8 +1605,19 @@ nothing is stored and the answer is `415 { code: "MAGIC_BYTE_MISMATCH", index }`
 
 ## Health
 
+### GET /livez
+Liveness: `200 {"status":"ok"}` while the process serves HTTP. No database or
+Redis call. Render's health check (`render.yaml`).
+
+### GET /readyz
+Readiness: `200 {"status":"ok","checks":{"database":"connected","redis":"connected"|"not configured"}}`
+when the database answers (3 s limit) and, if `REDIS_URL` is set, Redis is
+connected; otherwise `503` with `"status":"unavailable"` and the same `checks`.
+
 ### GET /health
-Public health check.
+Public status check (kept for uptime monitors and tools). `ai`, `email` and
+`storage` are included only for a signed-in admin (Bearer access token);
+other callers get `status`, `timestamp`, `version`, `database` and `redis`.
 
 **Response:**
 ```json
@@ -1061,21 +1628,37 @@ Public health check.
   "services": {
     "database": "connected",
     "redis": "connected",
-    "ai": "openai",
-    "email": "resend",
-    "storage": "r2"
+    "ai": "gemini",
+    "email": "smtp",
+    "storage": "supabase"
   }
 }
 ```
+
+Possible values (`backend/lib/health.ts`): `database` `connected` | `error`;
+`redis` `connected` | `not configured` | the client status; `ai` the provider
+name (`gemini`, `openai`, `anthropic`) or `not configured`; `email` `resend` |
+`smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`.
+
+When the database query fails the endpoint answers **503** with
+`"status": "degraded"` and `"database": "error"`, so uptime monitors alert.
 
 ---
 
 ## Error Responses
 
-All errors follow this format:
+Errors built with the shared helper (`backend/lib/apiError.ts`) have this shape:
 ```json
-{ "error": "Human-readable error message" }
+{ "error": "Human-readable error message", "code": "MACHINE_READABLE_CODE", "request_id": "…" }
 ```
+`code` is stable and safe to branch on (for example `VALIDATION_ERROR`,
+`NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `PLATFORM_COLLECTION_RETIRED`,
+`MAGIC_BYTE_MISMATCH`, `OTP_DELIVERY_FAILED`); `request_id` appears when the
+request has one (the caller's `X-Request-ID` when it matches `^[\w-]{8,64}$`,
+otherwise one the server generated; also sent back in the `X-Request-ID`
+response header); 422 validation errors add `fields: [{ field, message }]`.
+Some older routes still answer with `{ "error" }` only, so treat `code` as
+optional when reading.
 
 | Status | Meaning |
 |---|---|
@@ -1084,147 +1667,21 @@ All errors follow this format:
 | 403 | Forbidden — authenticated but not authorized |
 | 404 | Not found |
 | 409 | Conflict — duplicate (e.g., email already registered) |
+| 410 | Gone — retired route (`PLATFORM_COLLECTION_RETIRED`: wallet top-up, platform checkout) |
+| 415 | Unsupported media — file content does not match its type |
+| 422 | Validation error — `fields` lists each problem |
 | 413 | File too large |
 | 429 | Rate limited |
 | 500 | Server error — check Sentry |
-| 503 | Service unavailable — Stripe/AI not configured, or `AUTH_UNAVAILABLE`: the server could not check the token's account (for example the database is unreachable). The session is still valid; retry later and do not sign the person out. Sent by `requireAuth` and by `optionalAuth` when a token was sent. |
+| 503 | Service unavailable — an optional provider (for example AI or plan billing) is not configured, or `AUTH_UNAVAILABLE`: the server could not check the token's account (for example the database is unreachable). The session is still valid; retry later and do not sign the person out. Sent by `requireAuth` and by `optionalAuth` when a token was sent. |
 
 ---
 
-## Mewacho — Group Money Collections
+## Removed: Mewacho group collections
 
-> ምውጮ (Mewacho) is the group money collection module. Groups are like group chats whose primary purpose is pooling money together for a specific goal.
-
-### GET /api/mewacho/groups
-List all groups the current user is a member of. Requires auth.
-
-**Response 200:**
-```json
-[
-  {
-    "id": "uuid",
-    "name": "Sara's Birthday",
-    "purpose": "birthday",
-    "target_amount": "10000.00",
-    "total_collected": "4500.00",
-    "member_count": 12,
-    "my_role": "admin",
-    "status": "active",
-    "invite_code": "ab12cd34ef"
-  }
-]
-```
-
----
-
-### POST /api/mewacho/groups
-Create a new group. Requires auth. Creator is automatically added as admin.
-
-**Request:**
-```json
-{
-  "name": "Office Trip to Hawassa",
-  "description": "Annual office trip collection",
-  "purpose": "trip",
-  "target_amount": 50000,
-  "cover_photo": "https://..."
-}
-```
-**Purpose values:** `birthday` · `charity` · `wedding` · `trip` · `office` · `fundraising` · `general`
-
-**Response 201:** Full group object.
-
----
-
-### GET /api/mewacho/groups/join/:invite_code
-Join a group via invite link. Requires auth. Returns `already_member: true` if already joined.
-
-**Response 200:** `{ "group": { ... }, "already_member": false }`
-
----
-
-### GET /api/mewacho/groups/:id
-Get full group detail. Requires auth (must be a member).
-
-**Response 200:**
-```json
-{
-  "group": { "id": "uuid", "name": "...", "total_collected": "4500.00", ... },
-  "members": [{ "user_id": "uuid", "role": "admin", "display_name": "Abebe", ... }],
-  "contributions": [{ "amount": "500.00", "display_name": "Sara", "status": "confirmed", ... }],
-  "activity": [{ "type": "contribution", "content": "Sara contributed 500 ETB via Stripe", ... }],
-  "withdrawals": [{ "amount": "1000.00", "status": "pending", ... }],
-  "my_role": "admin"
-}
-```
-
----
-
-### POST /api/mewacho/groups/:id/contribute
-Create a Stripe Checkout session to contribute to a group. Requires auth (must be a member).
-
-**Request:**
-```json
-{ "amount": 500, "is_anonymous": false }
-```
-**Response 200:**
-```json
-{ "checkout_url": "https://checkout.stripe.com/...", "session_id": "cs_...", "contribution_id": "uuid" }
-```
-The contribution is recorded as `pending` until the Stripe webhook confirms payment.
-
----
-
-### POST /api/mewacho/groups/:id/message
-Post a chat message in the group feed. Requires auth (must be a member).
-
-**Request:** `{ "content": "Looking forward to the trip!" }`
-**Response 201:** Activity object with `type: "message"`.
-
----
-
-### POST /api/mewacho/groups/:id/withdraw
-Request a withdrawal from the group. Requires auth (must be admin).
-
-Withdrawals over 5,000 ETB or groups with multiple admins require approval from all admins before processing.
-
-**Request:**
-```json
-{
-  "amount": 2000,
-  "destination_type": "bank",
-  "destination_ref": "1000123456789",
-  "note": "Venue deposit"
-}
-```
-**destination_type values:** `bank` · `telebirr` · `cbe`
-
-**Response 201:** Withdrawal object with `status: "pending"` or `"approved"`.
-
----
-
-### PUT /api/mewacho/withdrawals/:wid/approve
-Approve a pending withdrawal. Requires auth (must be admin of the group).
-
-**Response 200:** Updated withdrawal object.
-
----
-
-### PUT /api/mewacho/withdrawals/:wid/reject
-Reject a pending withdrawal. Requires auth (must be admin of the group).
-
-**Response 200:** Updated withdrawal object with `status: "rejected"`.
-
----
-
-### POST /api/mewacho/webhook
-Stripe webhook for contribution payment confirmation. Raw body required (registered before JSON middleware).
-
-**Handled events:** `checkout.session.completed`
-
-On payment confirmation:
-- Contribution status updated to `confirmed`
-- Activity feed entry created: `"Abebe contributed 500 ETB via Stripe"`
-- Push notification sent to all group members
-
-> Set `STRIPE_MEWACHO_WEBHOOK_SECRET` in Render env vars. Create a separate Stripe webhook endpoint pointing to `https://nodbusiness-backend.onrender.com/api/mewacho/webhook` with the `checkout.session.completed` event selected.
+The Mewacho group-contribution API (groups, contributions, withdrawals, a
+Stripe webhook) was removed from the code; `backend/index.ts` mounts no
+`/api/mewacho` route. Collecting money on a group's behalf would contradict
+the 2026-10-16 platform model, under which Nodbusiness never holds funds
+(`docs/decisions/platform-model-decisions.md`). The `mewacho_*` tables are
+still created by `migrate26.js` but are unused (see `docs/architecture/ERD.md`).

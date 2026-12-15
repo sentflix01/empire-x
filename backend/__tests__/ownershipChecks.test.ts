@@ -32,6 +32,16 @@ jest.mock('../socket', () => ({
 }));
 jest.mock('../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../lib/redis', () => ({ getRedis: () => null }));
+// Product options are behind product_variants (audit 2026-11-27); on here. Webhooks and API keys keep the
+// real business_integrations check, which the FF_BUSINESS_INTEGRATIONS tests below switch off.
+jest.mock('../lib/featureFlags', () => {
+  const actual = jest.requireActual('../lib/featureFlags') as typeof import('../lib/featureFlags');
+  return {
+    ...actual,
+    isEnabled: jest.fn((name: Parameters<typeof actual.isEnabled>[0], userId?: string | null) =>
+      name === 'business_integrations' ? actual.isEnabled(name, userId ?? null) : Promise.resolve(true)),
+  };
+});
 
 const mockPool = pool as unknown as { query: jest.Mock };
 const app = express();
@@ -138,6 +148,7 @@ describe('F-H6 webhook and API key ownership without checkTierLimit', () => {
   const ownerScope = 'business_id IN (SELECT id FROM businesses WHERE owner_id = $2)';
 
   it('lets the owner disable a webhook, scoped to the businesses they own', async () => {
+    process.env.FF_BUSINESS_INTEGRATIONS = 'true';
     mockPool.query
       .mockResolvedValueOnce({ rows: [{ id: 'wh-1' }] })
       .mockResolvedValueOnce({ rows: [{ id: 'wh-1', is_enabled: false }] });
@@ -149,6 +160,7 @@ describe('F-H6 webhook and API key ownership without checkTierLimit', () => {
     expect(select[1]).toEqual(['wh-1', 'owner-1']);
     expect(update[0]).toContain(ownerScope);
     expect(update[1]).toEqual(['wh-1', 'owner-1', false]);
+    delete process.env.FF_BUSINESS_INTEGRATIONS;
   });
 
   it('lets the owner delete a webhook', async () => {
@@ -173,5 +185,36 @@ describe('F-H6 webhook and API key ownership without checkTierLimit', () => {
     expect(sql).toContain(ownerScope);
     expect(sql).not.toContain('updated_at');
     expect(params).toEqual(['key-1', 'owner-1']);
+  });
+});
+
+// DECISIONS 2026-12-09 App batch, decision 6 (NB-003, NB-034): webhooks and API
+// keys are not built, so creating or changing them is off behind a flag.
+describe('business_integrations flag (default off)', () => {
+  beforeEach(() => { process.env.FF_BUSINESS_INTEGRATIONS = 'false'; });
+  afterAll(() => { delete process.env.FF_BUSINESS_INTEGRATIONS; });
+
+  it.each([
+    ['post', '/api/business-api-keys', { name: 'k' }],
+    ['post', '/api/business-webhooks', { url: 'https://example.com/hook', events: ['order.created'] }],
+    ['put', '/api/business-webhooks/wh-1', { is_enabled: true }],
+  ] as const)('%s %s answers 503 FEATURE_DISABLED without touching the database', async (method, path, body) => {
+    const response = await request(app)[method](path).set('x-user-id', 'owner-1').send(body);
+    expect(response.status).toBe(503);
+    expect(response.body.code).toBe('FEATURE_DISABLED');
+    expect(mockPool.query).not.toHaveBeenCalled();
+  });
+
+  it('still lets an owner revoke an existing key and delete an existing webhook', async () => {
+    mockPool.query.mockResolvedValue({ rows: [], rowCount: 1 });
+    expect((await request(app).delete('/api/business-api-keys/key-1').set('x-user-id', 'owner-1')).status).toBe(200);
+    expect((await request(app).delete('/api/business-webhooks/wh-1').set('x-user-id', 'owner-1')).status).toBe(200);
+  });
+
+  it('is registered with a default of off', async () => {
+    delete process.env.FF_BUSINESS_INTEGRATIONS;
+    const { getAllFlags } = jest.requireActual('../lib/featureFlags') as typeof import('../lib/featureFlags');
+    const flags = await getAllFlags();
+    expect(flags.business_integrations).toMatchObject({ enabled: false, rollout: 0 });
   });
 });

@@ -36,11 +36,56 @@ describe('Service Agreement page', () => {
     const { container } = render(<ServiceAgreement />);
     openAll();
     const text = container.textContent ?? '';
-    for (const name of ['Supabase', 'Cloudflare', 'Chapa', 'Stripe', 'Gmail', 'Google Gemini', 'OpenStreetMap', 'Open Food Facts', 'Sentry']) {
+    for (const name of ['Supabase', 'Render', 'Vercel', 'Upstash', 'Cloudflare', 'Chapa', 'Stripe', 'Resend', 'Gmail', 'OpenAI',
+      'Google Gemini', 'Anthropic', 'Telegram', 'YouTube', 'OpenStreetMap', 'Open Food Facts', 'Sentry']) {
       expect(text).toContain(name);
     }
-    expect(text).toMatch(/Legal basis/);
-    expect(text).toMatch(/International transfers/);
+    expect(text).toMatch(/Legal Basis/);
+    expect(text).toMatch(/International Transfers/);
+    // NB-024: the categories the code collects are disclosed.
+    for (const category of ['ID document', 'selfie', 'receipt', 'delivery address', 'live location', 'Telegram chat ID']) {
+      expect(text).toContain(category);
+    }
+    // NB-030: the Ethiopian law is cited by its number; NB-031: no API proxy claim.
+    expect(text).toContain('Proclamation No. 1321/2024');
+    expect(text).not.toMatch(/network in front of the API/);
+  });
+
+  it('publishes one retention schedule that matches the code (NB-025)', () => {
+    const { container } = render(<ServiceAgreement />);
+    openAll();
+    const text = container.textContent ?? '';
+    expect(text).toContain('Backups: 14 days');
+    expect(text).not.toMatch(/7-day retention|Server logs: 90 days/);
+  });
+
+  it('lists only the cookies the app sets (NB-123)', () => {
+    const { container } = render(<ServiceAgreement />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cookie Policy' }));
+    openAll();
+    const text = container.textContent ?? '';
+    for (const name of ['refresh_token', 'nb_auth', 'demo_session']) expect(text).toContain(name);
+    expect(text).not.toMatch(/access_token|_vercel_jwt/);
+  });
+
+  it('has a refund tab and a seller agreement that never holds payouts (NB-127, NB-027)', () => {
+    const { container } = render(<ServiceAgreement />);
+    fireEvent.click(screen.getByRole('button', { name: 'Refund Policy' }));
+    openAll();
+    expect(container.textContent).toContain('Within 14 days');
+    fireEvent.click(screen.getByRole('button', { name: 'Seller Agreement' }));
+    openAll();
+    const text = container.textContent ?? '';
+    expect(text).toContain('never holds customer funds');
+    expect(text).not.toMatch(/payouts will be held|decision is final/i);
+  });
+
+  it('shows the Community Guidelines tab with how to appeal (NB-117)', () => {
+    render(<ServiceAgreement />);
+    fireEvent.click(screen.getByRole('button', { name: 'Community Guidelines' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Community Guidelines' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /If you think we got it wrong/ })).toBeTruthy();
+    expect(screen.getByText(/Last updated 9 December 2026/)).toBeTruthy();
   });
 
   it('publishes an accessibility statement with the target, known limits and a contact (F-055)', () => {

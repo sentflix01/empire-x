@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/lib/CartContext";
 import ShareButton from "@/components/ui/ShareButton";
+import ReportButton from "@/components/feed/ReportButton";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
 import { toast } from "sonner";
 import { Trans, useTranslation } from "react-i18next";
@@ -294,6 +295,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
               <Heart className={`w-4 h-4 ${wishlisted ? "fill-current" : ""}`} aria-hidden="true" />
             </Button>
             <ShareButton title={product.title} text={product.description?.slice(0, 100)} url={typeof window !== 'undefined' ? window.location.href : `${process.env.NEXT_PUBLIC_APP_URL || ''}/products/${id}`} size="md" label={t('common.share')} />
+            <ReportButton targetType="product" targetId={product.id} ownerId={product.seller_id} iconOnly className="border border-border" />
           </div>
 
           {/* Price Alert */}

@@ -1,6 +1,6 @@
 import pool from '../db/pool';
 import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier } from '../lib/businessSubscriptionPolicy';
-import { getPublicPlan, isBillingCurrency, isPlanKey, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
+import { COMING_SOON_FEATURES, getPublicPlan, isBillingCurrency, isPlanKey, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
 import { SECTION_TYPES } from '../../frontend-next/lib/builderSections';
 
 jest.mock('../db/pool', () => ({ __esModule: true, default: { query: jest.fn() } }));
@@ -140,5 +140,25 @@ describe('builder section subscription requirements', () => {
     expect(businessTierMeetsRequirement('pro', 'premium')).toBe(true);
     expect(businessTierMeetsRequirement('normal', 'pro')).toBe(false);
     expect(businessTierMeetsRequirement('freemium', 'normal')).toBe(false);
+  });
+});
+
+// DECISIONS 2026-12-09 App batch, decision 6 (NB-003, NB-034, NB-112).
+describe('plan feature lists sell only what is built', () => {
+  const notBuilt = ['webhook', 'api key', 'custom domain', 'white-label'];
+
+  it.each(Object.entries(PLANS))('%s lists no unbuilt feature as included', (_key, plan) => {
+    const features = plan.features.map(f => f.toLowerCase());
+    for (const term of notBuilt) expect(features.some(f => f.includes(term))).toBe(false);
+  });
+
+  it('shows the unbuilt features on Pro as coming soon, in a separate list', () => {
+    expect(getPublicPlan(PLANS.pro_monthly).comingSoon).toEqual([...COMING_SOON_FEATURES]);
+    expect(getPublicPlan(PLANS.normal_monthly).comingSoon).toEqual([]);
+  });
+
+  it('Pro includes everything in Premium, not "Everything in Pro"', () => {
+    expect(PLANS.pro_monthly.features).toContain('Everything in Premium');
+    expect(PLANS.pro_monthly.features).not.toContain('Everything in Pro');
   });
 });

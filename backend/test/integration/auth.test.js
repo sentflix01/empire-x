@@ -64,6 +64,9 @@ jest.mock('google-auth-library', () => ({
 }));
 
 const authRouter = require('../../routes/auth');
+const { TERMS_VERSION } = require('../../lib/legalVersions');
+// Signup needs an adult date of birth and the current Terms version (decision 2026-12-09).
+const ADULT = { date_of_birth: '1990-05-01', accepted_terms_version: TERMS_VERSION };
 const { sendOtpEmail } = require('../../utils/mailer');
 const { getRedis } = require('../../lib/redis');
 
@@ -128,7 +131,7 @@ describe('POST /api/auth/register', () => {
   it('returns 409 when a verified email already exists', async () => {
     mockPool.query.mockResolvedValueOnce({ rows: [{ id: 'existing-id', is_verified: true }] }); // SELECT check
     const app = buildApp();
-    const res = await request(app).post('/api/auth/register').send({ email: 'exists@b.com', password: 'violet-harbour-tram-91' });
+    const res = await request(app).post('/api/auth/register').send({ email: 'exists@b.com', password: 'violet-harbour-tram-91' , ...ADULT });
     expect(res.status).toBe(409);
     expect(res.body).toHaveProperty('error');
   });
@@ -138,7 +141,7 @@ describe('POST /api/auth/register', () => {
       .mockResolvedValueOnce({ rows: [{ id: 'pending-id', is_verified: false, is_banned: false }] }) // SELECT check
       .mockResolvedValueOnce({ rows: [] }); // UPDATE OTP
     const app = buildApp();
-    const res = await request(app).post('/api/auth/register').send({ email: ' Pending@b.com ', password: 'violet-harbour-tram-91' });
+    const res = await request(app).post('/api/auth/register').send({ email: ' Pending@b.com ', password: 'violet-harbour-tram-91' , ...ADULT });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ pendingVerification: true });
     expect(mockPool.query).toHaveBeenCalledWith(
@@ -152,7 +155,7 @@ describe('POST /api/auth/register', () => {
       .mockResolvedValueOnce({ rows: [] }) // no existing user
       .mockResolvedValueOnce({ rows: [{ id: 'new-user-id', email: 'new@b.com' }] }); // INSERT
     const app = buildApp();
-    const res = await request(app).post('/api/auth/register').send({ email: 'new@b.com', password: 'violet-harbour-tram-91' });
+    const res = await request(app).post('/api/auth/register').send({ email: 'new@b.com', password: 'violet-harbour-tram-91' , ...ADULT });
     expect(res.status).toBe(201);
     expect(res.body).toHaveProperty('message');
   });
@@ -163,7 +166,7 @@ describe('POST /api/auth/register', () => {
       .mockResolvedValueOnce({ rows: [{ id: 'new-user-id', email: 'new@b.com' }] });
     sendOtpEmail.mockRejectedValueOnce(new Error('SMTP unavailable'));
     const app = buildApp();
-    const res = await request(app).post('/api/auth/register').send({ email: 'new@b.com', password: 'violet-harbour-tram-91' });
+    const res = await request(app).post('/api/auth/register').send({ email: 'new@b.com', password: 'violet-harbour-tram-91' , ...ADULT });
     expect(res.status).toBe(503);
     expect(res.body).toHaveProperty('code', 'OTP_DELIVERY_FAILED');
   });

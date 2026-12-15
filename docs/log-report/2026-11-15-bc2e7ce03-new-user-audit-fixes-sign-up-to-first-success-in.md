@@ -12,8 +12,6 @@ Maintenance work implementing: **New-user audit + fixes: sign-up to first succes
 Production (read-only) and local-stack journey on a phone: timings, Core Web
 Vitals, axe, headers, sign-up edge cases, onboarding, first post, logout,
 reset, limits. Findings NU-1..NU-21 with quick wins and code suggestions.
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01T7nF7mx71XSa1CHG7bLVaa
 
 ## 3. What was done?
 

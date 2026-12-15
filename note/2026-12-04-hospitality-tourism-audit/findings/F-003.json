@@ -1,0 +1,30 @@
+{
+  "phase": "P2-functional",
+  "kind": "defect",
+  "status": "CONFIRMED",
+  "found_on": "2026-12-04",
+  "environment": "local",
+  "id": "F-003",
+  "title": "Day tours offer a start every 30 minutes instead of fixed departure times",
+  "severity": "Medium",
+  "standards": [
+    "ISO/IEC 25010:2023 functional completeness",
+    "Market practice: see research/market-and-rules.md"
+  ],
+  "location": [
+    "backend/lib/appointments.ts"
+  ],
+  "steps": [
+    "bash note/2026-11-05-international-audit/scripts/local-stack.sh up",
+    "source ~/.nodbusiness-local/env.sh; HOSP_CHROMIUM=/opt/pw-browsers/chromium node note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs note/2026-12-04-hospitality-tourism-audit/evidence/run"
+  ],
+  "expected": "A coffee tour leaves at 09:00 and 14:00; visitors see only those times with places left.",
+  "actual": "19 start times a day (07:00, 07:30, 08:00 …); the booking itself works (3 people, 4,500 ETB, confirmed).",
+  "evidence": [
+    "evidence/run/daytour-book-1440.png"
+  ],
+  "impact": "Guests pick 07:30 for a tour that only runs at 09:00; the owner has to rearrange.",
+  "fix": "Optional fixed start times on a group service.",
+  "effort": "S",
+  "regression_test": "note/2026-12-04-hospitality-tourism-audit/scripts/hosp-audit-run.mjs (HOSP_AFTER=1)"
+}
