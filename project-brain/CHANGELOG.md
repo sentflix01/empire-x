@@ -38,6 +38,7 @@
 - Unsplash batch 15: the two roll-up banner items show a blank banner stand instead of a large-format printer.
 - Photo batch 16: Sports Academy "Taekwondo" shows a taekwondo team in doboks (Flickr, CC BY-SA 2.0, credited)
   instead of a silhouette kick; 198 Unsplash and 35 Commons/Flickr item photos.
+- Unsplash batch 17: Ice Supply "Block ice" shows a real block of ice instead of a rendered cube.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

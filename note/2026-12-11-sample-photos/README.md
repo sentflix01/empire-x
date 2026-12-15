@@ -222,6 +222,13 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Unsplash pick is commented out in `picks_added.py` and its record kept; its photo stays in the library, unused.
 - Totals after batch 16: 233 items with a sample photo (198 Unsplash, 35 Commons and Flickr); 2,092 Unsplash
   photos in the library, 10 of them unused.
+- Batch 17 (15 Dec 2026, 7 searches): Ice Supply "Block ice" now shows a real photographed block of clear ice
+  on snow (REGINE THOLEN, Unsplash) instead of a rendered cube. The old pick is kept as a comment in
+  `picks_added.py`. Other wordings found nothing usable: fuel-station shops (brand signage: TotalEnergies,
+  "bonjour", "EASY JOY", "Arashi"), car-wash bucket and mitt (no plain shampoo bottle; one labelled bottle) and
+  pull-up banners at exhibitions (posters with readable text).
+- Totals after batch 17: 233 items with a sample photo (198 Unsplash, 35 Commons and Flickr); 2,093 Unsplash
+  photos in the library, 11 of them unused.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -331,9 +338,9 @@ Unsplash batches 4 to 10 (see "Item photos added") then filled the last 27. No n
 photo. The four weakest fits (Gas Station "Shop", Speech Therapy "Parent guidance session", Camera Rental
 "Wedding shoot kit" and Sports Academy "Taekwondo") were replaced in batch 11. Still the first to replace with
 the owner's own photos: Gas Station
-"Shop" (a general shop, not one at a fuel station), Car Care Products "Car shampoo 1 L" (foam close-up), Ice
-Supply "Block ice" (rendered cube) and the two roll-up banner items (now a rendered blank stand); the owner's
-own photos would fit best. Sports Academy "Taekwondo" moved to a stage photo of a taekwondo team in batch 16.
+"Shop" (a general shop, not one at a fuel station), Car Care Products "Car shampoo 1 L" (foam close-up) and the two roll-up banner items (now a rendered blank stand); the owner's
+own photos would fit best. Sports Academy "Taekwondo" moved to a stage photo of a taekwondo team in batch 16. Ice Supply "Block ice" moved to a real
+block of ice in batch 17.
 
 Fourth Openverse round (15 Dec 2026): searches in Openverse's other collections (Nappy, Rawpixel, StockSnap,
 WordPress photo directory) returned nothing usable for the last items. Nappy and Rawpixel had no matches; the

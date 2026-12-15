@@ -1970,6 +1970,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1774878520736-6cacbcce1b7b": { name: "Caroline", username: "carolinentmt" },
   "photo-1774929104311-23cbc0d9c1ca": { name: "PortCalls Asia", username: "portcalls" },
   "photo-1775112077888-8fa36e9bbc51": { name: "Long Chung", username: "chungj07" },
+  "photo-1775126703312-b25d1ece9cbb": { name: "REGINE THOLEN", username: "designbytholen" },
   "photo-1775259608525-cf332eaf89d3": { name: "Haydn", username: "hgpound" },
   "photo-1775403834267-fe58bef7d35c": { name: "Peter Muniz", username: "petepxl" },
   "photo-1775449053619-89b5265f611a": { name: "Peaky_82", username: "peaky_82" },
