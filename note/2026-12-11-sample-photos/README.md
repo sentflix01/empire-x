@@ -122,6 +122,25 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   (already a Hair Extensions photo). No results for a barber cape seen from behind or a taekwondo dobok.
 - Totals after batch 5: 220 items with a sample photo (183 Unsplash, 37 Commons and Flickr), 2,069 different
   Unsplash photos in the library.
+- Batch 6 (15 Dec 2026, 24 searches with new wording): 6 item photos: a person's hands filling a cup at a water
+  dispenser (office supply), barbers at work with clients in striped capes seen from behind (barber cape), the
+  side of an orange sewer-vacuum truck with no lettering (emergency septic emptying), a small white-and-blue bus on
+  an empty road, number plate too small to read (minibus with driver), a stethoscope, pill box, thermometer and
+  plasters on white (travel medical cover), and a martial-arts class on a beach at sunset, faces small and
+  backlit (Taekwondo; the uniforms are karate-style, so a real dobok photo should replace it when one is found).
+  Two of the six were already in the library for other types. Rejected after viewing: camera bodies and kits
+  (Canon, Fujifilm, RED and other brand names, lens markings), a belt with the M2W logo, every gas-station shop
+  (brand signs), a child's drawing with a name on it, a military tent cot (stencilled text), a truck bed with a
+  number plate, a hair-colour session (not extension removal) and a salon flat-lay (business cards).
+- Totals after batch 6: 226 items with a sample photo (189 Unsplash, 37 Commons and Flickr), 2,073 different
+  Unsplash photos in the library.
+- Batch 7 (15 Dec 2026, 18 searches with new wording): 2 item photos: a bed inside a safari tent with the desert
+  outside, a guest small and far away in the doorway (Desert Camp "Camp bed"), and a plain clear spray bottle
+  with no label (Vet Pharmacy "Wound spray"). Rejected after viewing: every camera body and kit (brand names),
+  convenience stores and kiosks (signs and product brands), a speech-therapy session (clear faces and a
+  Post-it logo), braiding and extension photos (faces, or braiding rather than removal).
+- Totals after batch 7: 228 items with a sample photo (191 Unsplash, 37 Commons and Flickr), 2,075 different
+  Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -227,11 +246,33 @@ Second Openverse round (15 Dec 2026, Flickr only, new search words): 4 more item
 Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron logos), the Commons cement truck
 (brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
 or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
-Unsplash batches 4 and 5 (see "Item photos added") then filled 14 more. Still without a photo (13): Camera Rental "Wedding
-shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session"; Bottled Water "Office
-supply"; Water & Sanitation "Emergency septic emptying"; Sports Academy "Taekwondo"; Vet Pharmacy "Wound spray";
-Desert Camp "Camp bed"; Tourist Car Rental "Minibus with driver"; Travel Insurance "Medical cover"; Barber Supply
-"Barber cape"; Hair Extensions "Extension removal".
+Unsplash batches 4 to 7 (see "Item photos added") then filled 22 more. Still without a photo (5): Camera Rental
+"Wedding shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session"; Hair
+Extensions "Extension removal".
+
+Third Openverse round (15 Dec 2026, Flickr only): 9 searches ran before the daily limit stopped it again. Nothing
+passed: a camp cot inside a tent (a number plate readable through the window), a barbershop (signs and faces in
+the mirror), a taekwondo match (recognisable children), cattle spraying (a brand label on the tank) and a cattle
+injection (vaccination, not a wound spray).
+
+### Photo sources checked (15 Dec 2026)
+
+Every free source that could fill the last items, and what happened from this environment:
+
+| Source | Licence | Result |
+|---|---|---|
+| Unsplash API (demo key) | Unsplash licence | In use; 50 searches an hour. Most remaining items fail on brand names (cameras, gas stations) or faces (therapy). |
+| Wikimedia Commons | CC0, CC BY, CC BY-SA, public domain | In use for 21 items; most requests from this cloud environment now get 429 (robot policy). |
+| Openverse (Flickr and others) | same | In use for 16 items; anonymous limit of 1,000 requests a day, reached twice today. A free API key raises it but needs an email address (owner action). |
+| Europeana API (public demo key `api2demo`) | CC0, CC BY, CC BY-SA, public domain filter | Works; tried for 13 items. Mostly museum and archive photos (old buses, magazine covers, sponsor banners); nothing passed. |
+| Smithsonian Open Access (`DEMO_KEY`) | CC0 | Demo key rate-limited (429); museum objects, unlikely to fit. |
+| Library of Congress | mostly public domain | Reachable, keyless; historic photos only. |
+| Pexels | Pexels licence | API key issuance paused. |
+| Pixabay | Pixabay licence | Needs an owner account and key; no permanent hotlinking, so copies must live in our storage (DECISIONS 2026-12-15). |
+| StockSnap, ISO Republic, Kaboompics, Rawpixel | CC0 or free licences | Blocked from this environment (403 or a Cloudflare challenge); no public API. Not tried further: no browser spoofing. |
+| Google Images | mixed, mostly copyrighted | Rejected (DECISIONS 2026-12-14). |
+| Photos taken by the owner or a local photographer in Ethiopia | owner's own | Best fit for the last 7 (Ethiopian context, no brands); needs the owner. |
+| AI-generated images | depends on the tool | Not used: needs an owner decision (labelling as illustrations, tool terms, no real brands or people). |
 
 The "Add a ..." placeholder items stay without a photo on purpose. Next option: Pixabay, which needs an owner
 account and key and copies of the photos in our storage (DECISIONS 2026-12-15).
