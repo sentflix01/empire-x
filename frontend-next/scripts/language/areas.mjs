@@ -74,6 +74,7 @@ export const AREAS = {
   mfa: 'Two-factor sign-in',
   showrooms: 'Showrooms (business websites)',
   showroomWizard: 'Showroom setup wizard',
+  studio: 'Showroom builder (Studio)',
   promo: 'Promotions',
   referral: 'Referral',
   coupons: 'Coupons',
@@ -142,7 +143,9 @@ export function whereItAppears(key, usage) {
   const area = AREAS[group] ?? group;
   const base = key.replace(/_(one|other|zero|two|few|many)$/, '');
   const screens = [...(usage.get(key) ?? usage.get(base) ?? [])].slice(0, 3);
-  return screens.length ? `${area} · ${screens.join(', ')}` : area;
+  const where = screens.length ? `${area} · ${screens.join(', ')}` : area;
+  // The publish checklist is a legal acknowledgement: flag it for the reviewer.
+  return key.startsWith('studio.checklist.') ? `${where} · legal text, needs legal review` : where;
 }
 
 export function areaOrder(key) {

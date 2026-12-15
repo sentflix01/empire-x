@@ -2,6 +2,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { HealthRecord } from '../../types/externalApi';
 import { apiFetch } from '@/lib/api/client';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -63,11 +65,12 @@ interface StatusBadgeProps {
 }
 
 function StatusBadge({ status, httpStatus }: StatusBadgeProps) {
+  const { t } = useTranslation();
   if (status === 'healthy') {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-subtle text-success-subtle-foreground">
         <span className="w-1.5 h-1.5 rounded-full bg-success inline-block" />
-        Healthy
+        {t('studio.data.healthy')}
       </span>
     );
   }
@@ -76,7 +79,7 @@ function StatusBadge({ status, httpStatus }: StatusBadgeProps) {
     return (
       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-destructive-subtle text-destructive-subtle-foreground">
         <span className="w-1.5 h-1.5 rounded-full bg-destructive inline-block" />
-        Failing{httpStatus ? ` (${httpStatus})` : ''}
+        {t('studio.data.failing')}{httpStatus ? ` (${httpStatus})` : ''}
       </span>
     );
   }
@@ -85,7 +88,7 @@ function StatusBadge({ status, httpStatus }: StatusBadgeProps) {
   return (
     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-secondary text-muted-foreground">
       <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/30 inline-block" />
-      Never fetched
+      {t('studio.data.neverFetched')}
     </span>
   );
 }
@@ -93,6 +96,7 @@ function StatusBadge({ status, httpStatus }: StatusBadgeProps) {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function DataSourceStatusPanel({ showroomId }: Props) {
+  const { t } = useTranslation();
   const [records, setRecords] = useState<HealthRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -107,12 +111,12 @@ export default function DataSourceStatusPanel({ showroomId }: Props) {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body?.error ?? `Failed to load health data (${res.status})`);
+        throw new Error(body?.error ?? tx('studio.data.loadFailed', 'Failed to load health data ({{status}})', { status: res.status }));
       }
       const data: HealthRecord[] = await res.json();
       setRecords(data);
     } catch (err: any) {
-      setError(err?.message ?? 'Unknown error');
+      setError(err?.message ?? tx('studio.data.unknownError', 'Unknown error'));
     } finally {
       setLoading(false);
     }
@@ -173,7 +177,7 @@ export default function DataSourceStatusPanel({ showroomId }: Props) {
           onClick={fetchHealth}
           className="mt-3 text-xs text-primary underline underline-offset-2 hover:text-primary-subtle-foreground"
         >
-          Try again
+          {t('orders.tryAgain')}
         </button>
       </div>
     );
@@ -182,7 +186,7 @@ export default function DataSourceStatusPanel({ showroomId }: Props) {
   if (records.length === 0) {
     return (
       <div className="p-6 text-center text-sm text-muted-foreground">
-        No external data sources configured for this showroom.
+        {t('studio.data.none')}
       </div>
     );
   }
@@ -190,12 +194,12 @@ export default function DataSourceStatusPanel({ showroomId }: Props) {
   return (
     <div className="p-4 space-y-3">
       <div className="flex items-center justify-between mb-1">
-        <h3 className="text-sm font-semibold text-foreground">Data Source Status</h3>
+        <h3 className="text-sm font-semibold text-foreground">{t('studio.data.title')}</h3>
         <button
           onClick={fetchHealth}
           className="text-xs text-primary underline underline-offset-2 hover:text-primary-subtle-foreground"
         >
-          Refresh all
+          {t('studio.data.refreshAll')}
         </button>
       </div>
 
@@ -225,7 +229,7 @@ export default function DataSourceStatusPanel({ showroomId }: Props) {
             {/* Footer row: last-fetched + refresh button */}
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <span className="text-[11px] text-muted-foreground">
-                Last fetched: {formatTimestamp(record.fetched_at)}
+                {t('studio.data.lastFetched', { when: formatTimestamp(record.fetched_at) })}
               </span>
               {sourceId && (
                 <button
@@ -234,7 +238,7 @@ export default function DataSourceStatusPanel({ showroomId }: Props) {
                   onClick={() => handleRefresh(record)}
                   className="text-[11px] px-2.5 py-1 rounded-lg border border-primary/30 text-primary bg-primary-subtle hover:bg-primary-subtle transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                 >
-                  {isRefreshing ? 'Refreshing…' : 'Refresh Cache'}
+                  {isRefreshing ? t('studio.data.refreshing') : t('studio.data.refreshCache')}
                 </button>
               )}
             </div>

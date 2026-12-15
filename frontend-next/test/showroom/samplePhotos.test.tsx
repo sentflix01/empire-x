@@ -16,6 +16,7 @@ import PhotoField from '@/components/showroom/PhotoField';
 import SafeImage from '@/components/ui/SafeImage';
 import SectionRenderer from '@/components/showroom/SectionRenderer';
 import { getSectionType, SECTION_TYPES } from '@/lib/builderSections';
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 // The server copy is loaded by path at run time, not imported statically: the Vercel preview builds
 // frontend-next/ alone (no backend/), and `next build` type-checks test files as well.

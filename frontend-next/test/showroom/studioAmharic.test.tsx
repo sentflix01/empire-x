@@ -1,0 +1,36 @@
+/**
+ * Studio follows the chosen language. Approved Amharic shows in Amharic, and
+ * any text without an approved translation yet falls back to English, never
+ * to a raw key such as "studio.source.title".
+ */
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import React from 'react';
+import i18n from '@/lib/i18n';
+
+vi.mock('@/lib/api/client', () => ({ apiFetch: vi.fn() }));
+
+import ExternalDataSourcePanel from '@/components/showroom/ExternalDataSourcePanel';
+
+afterEach(async () => { i18n.removeResourceBundle('am', 'translation'); await i18n.changeLanguage('en'); });
+
+describe('Studio language', () => {
+  it('shows approved Amharic, falls back to English for the rest, and never shows a raw key', async () => {
+    i18n.addResourceBundle('am', 'translation', {
+      studio: { source: { title: 'የውጭ የመረጃ ምንጭ', urlRequired: 'URL ያስፈልጋል' } },
+    }, true, true);
+    await i18n.changeLanguage('am');
+    const { container } = render(<ExternalDataSourcePanel showroomId="s1" sectionKey="menu" sectionLabel="Menu" />);
+
+    expect(screen.getByText('የውጭ የመረጃ ምንጭ')).toBeInTheDocument();
+    // Not approved in Amharic yet: English, not the key.
+    expect(screen.getByRole('button', { name: 'Save Source' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'No Authentication' })).toBeInTheDocument();
+
+    // Messages set inside handlers follow the language too.
+    fireEvent.click(screen.getByRole('button', { name: 'Save Source' }));
+    expect(await screen.findByText('URL ያስፈልጋል')).toBeInTheDocument();
+
+    expect(container.textContent).not.toMatch(/studio\.\w/);
+  });
+});

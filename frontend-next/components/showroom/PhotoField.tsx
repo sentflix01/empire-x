@@ -4,6 +4,7 @@ import { ImagePlus, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { uploadFile } from '@/lib/uploadFile';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import SafeImage from '@/components/ui/SafeImage';
+import { Trans, useTranslation } from 'react-i18next';
 import { isSamplePhoto } from '@/lib/samplePhotos';
 import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
 
@@ -21,6 +22,7 @@ export default function PhotoField({ id, label, value, onChange }: {
   value?: string;
   onChange: (url: string) => void;
 }) {
+  const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -30,13 +32,13 @@ export default function PhotoField({ id, label, value, onChange }: {
   const pick = async (file?: File) => {
     if (!file) return;
     setError('');
-    if (!file.type.startsWith('image/')) { setError('Choose a photo (JPG, PNG or WebP).'); return; }
-    if (file.size > MAX_BYTES) { setError('This photo is over 10 MB. Choose a smaller one.'); return; }
+    if (!file.type.startsWith('image/')) { setError(t('studio.photo.wrongType')); return; }
+    if (file.size > MAX_BYTES) { setError(t('studio.photo.tooBig')); return; }
     setBusy(true);
     try {
       onChange(await uploadFile(file));
     } catch (err) {
-      setError(apiErrorMessage(err, 'Could not upload this photo. Try again.'));
+      setError(apiErrorMessage(err, t('studio.photo.uploadFailed')));
     } finally {
       setBusy(false);
       if (input.current) input.current.value = '';
@@ -50,42 +52,42 @@ export default function PhotoField({ id, label, value, onChange }: {
       {value ? (
         <div className="flex items-center gap-2">
           <SafeImage fill={false} width={64} height={64} src={value} alt="" className="h-16 w-16 shrink-0 rounded-lg border border-border/60 object-cover" />
-          <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={`Change photo: ${label}`}
+          <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={t('studio.photo.changeFor', { label })}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium hover:bg-secondary disabled:opacity-50">
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
-            Change photo
+            {t('studio.photo.change')}
           </button>
-          <button type="button" onClick={() => onChange('')} disabled={busy} aria-label={`Remove ${label.toLowerCase()}`}
+          <button type="button" onClick={() => onChange('')} disabled={busy} aria-label={t('studio.removeSection', { name: label.toLowerCase() })}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive-subtle hover:text-destructive disabled:opacity-50">
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={busy ? undefined : `Add photo: ${label}`}
+        <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={busy ? undefined : t('studio.photo.addFor', { label })}
           className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/30 text-sm font-medium text-primary-subtle-foreground hover:bg-primary-subtle disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="h-4 w-4" aria-hidden="true" />}
-          {busy ? 'Uploading…' : 'Add photo'}
+          {busy ? t('studio.photo.uploading') : t('studio.photo.add')}
         </button>
       )}
       {sample && (
         <p className="mt-1.5 text-xs text-muted-foreground" data-testid="sample-photo">
-          <span className="mr-1.5 inline-block rounded-full bg-warning-subtle px-2 py-0.5 font-semibold text-warning-subtle-foreground">Sample photo</span>
-          An example only. Use <span className="font-medium">Change photo</span> to add your own, or remove it, before you publish.
+          <span className="mr-1.5 inline-block rounded-full bg-warning-subtle px-2 py-0.5 font-semibold text-warning-subtle-foreground">{t('studio.photo.sampleBadge')}</span>
+          <Trans i18nKey="studio.photo.sampleText" components={{ b: <span className="font-medium" /> }} />
           {credit && (
-            <> Photo by{' '}
-              <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.profileUrl}>{credit.name}</a>
-              {credit.license && (
-                <> ({credit.licenseUrl
-                  ? <a className="underline" target="_blank" rel="license noopener noreferrer" href={credit.licenseUrl}>{credit.license}</a>
-                  : credit.license})</>
-              )}
-              {' '}on{' '}
-              <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.sourceUrl}>{credit.source}</a>.
+            <>{' '}
+              <Trans i18nKey={credit.license ? 'studio.photo.creditLicensed' : 'studio.photo.credit'}
+                values={{ name: credit.name, license: credit.license, source: credit.source }} components={{
+                  a: <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.profileUrl} />,
+                  l: credit.licenseUrl
+                    ? <a className="underline" target="_blank" rel="license noopener noreferrer" href={credit.licenseUrl} />
+                    : <span />,
+                  s: <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.sourceUrl} />,
+                }} />
             </>
           )}
         </p>
       )}
-      <p role="status" className="sr-only">{busy ? `Uploading ${label.toLowerCase()}…` : ''}</p>
+      <p role="status" className="sr-only">{busy ? t('studio.photo.uploadingFor', { label: label.toLowerCase() }) : ''}</p>
       {error && <p role="alert" className="mt-1 text-xs text-destructive">{error}</p>}
     </div>
   );

@@ -7,6 +7,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import PublishBusinessDialog from '@/components/showroom/PublishBusinessDialog';
 import { getBusinessCategoryForBuilder } from '@/lib/showroomCategoryMapping';
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 const base = { open: true, businesses: [], defaultName: 'Fashion Clothing Store', defaultCategory: 'shop', busy: false, onOpenChange: vi.fn(), onCreate: vi.fn(), onChoose: vi.fn() };
 

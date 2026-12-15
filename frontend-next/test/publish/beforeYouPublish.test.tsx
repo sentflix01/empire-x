@@ -21,6 +21,7 @@ import { GUIDE, GUIDE_STATUS } from '@/lib/sellerGuide';
 import { TOPICS, riskyPhrases, topicsFor } from '@/lib/contentRules';
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import { getShowroomTemplateSamples } from '@/lib/showroomTemplateSamples';
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 beforeEach(() => { http.post.mockReset(); });
 

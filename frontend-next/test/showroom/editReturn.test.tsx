@@ -13,7 +13,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import React from 'react';
 import { setSearchParams } from '../setup';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', is_demo: false } }) }));
 vi.mock('@/lib/api/entities', () => ({
   entities: {

@@ -5,6 +5,7 @@
  * component that visitors actually see.
  */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import BusinessSpotlight from '@/components/feed/BusinessSpotlight';
 import { SPOTLIGHT_LABELS, chosenSlides } from '@/lib/spotlight';
 import { getSectionType } from '@/lib/builderSections';
@@ -40,6 +41,7 @@ export default function FeedSpotlightPreview({
   onFillSection,
   description = '',
 }: FeedSpotlightPreviewProps) {
+  const { t } = useTranslation();
   // What the strip really draws (it reports back once products are known);
   // the header and the note always agree with it.
   const [drawn, setDrawn] = useState<string[] | null>(null);
@@ -56,31 +58,31 @@ export default function FeedSpotlightPreview({
       {/* Section header */}
       <div className="flex items-center gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Live Preview
+          {t('showroomWizard.livePreview')}
         </p>
         <span className="h-px flex-1 bg-border" />
         <p className="text-[11px] text-muted-foreground">
           {spotlightMode === 'off'
-            ? 'Spotlight off'
+            ? t('studio.spot.off')
             : spotlightMode === null || !status
-            ? 'Automatic mode'
+            ? t('studio.spot.auto')
             : notShown.length > 0
-            ? `${shown + notShown.length} tabs`
+            ? t('studio.spot.tabs', { count: shown + notShown.length })
             : shown > 1
-            ? `${shown} tabs`
-            : shown === 1 ? '1 section' : 'Automatic mode'}
+            ? t('studio.spot.tabs', { count: shown })
+            : shown === 1 ? t('studio.spot.oneSection') : t('studio.spot.auto')}
         </p>
       </div>
       {unpublishedChanges && (
         <p data-testid="spotlight-unpublished-note" className="rounded-lg bg-primary/10 px-3 py-2 text-[11px] text-foreground">
-          This preview uses your latest changes. Tap Update to publish them, and your feed card shows them too.
+          {t('studio.spot.unpublishedNote')}
         </p>
       )}
 
       {spotlightMode === 'off' ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/50 px-4 py-8 text-center">
           <p className="text-sm text-muted-foreground">
-            Spotlight is off — visitors see your description in its place.
+            {t('studio.spot.offNote')}
           </p>
         </div>
       ) : (
@@ -114,16 +116,16 @@ export default function FeedSpotlightPreview({
       {/* Ticked sections without content are dashed tabs in this preview only (owner, 17 Nov 2026). */}
       {notShown.length > 0 && (
         <p data-testid="spotlight-empty-note" className="text-[11px] text-muted-foreground">
-          Dashed tabs ({notShown.map((t) => getSectionType(t)?.label ?? SPOTLIGHT_LABELS[t] ?? t).join(', ')}) have no content yet: on your card visitors see &ldquo;See more on our page&rdquo; there until you fill them in.
+          {t('studio.spot.emptyNote', { tabs: notShown.map((id) => getSectionType(id)?.label ?? SPOTLIGHT_LABELS[id] ?? id).join(', ') })}
         </p>
       )}
 
       <p className="text-[11px] text-muted-foreground text-center leading-relaxed">
         {spotlightMode === 'off'
-          ? 'Switch to Automatic or Choose sections to show a spotlight strip.'
+          ? t('studio.spot.hintOff')
           : spotlightSectionIds.length > 1
-          ? 'Visitors can click the tabs to switch between your chosen sections.'
-          : 'Fill in your sections with content to see it here. Products, services and prices show as cards.'}
+          ? t('studio.spot.hintTabs')
+          : t('studio.spot.hintFill')}
       </p>
     </div>
   );
