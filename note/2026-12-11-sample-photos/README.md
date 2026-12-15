@@ -148,6 +148,17 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   fuel-station shops (shop and brand signs).
 - Totals after batch 8: 229 items with a sample photo (192 Unsplash, 37 Commons and Flickr), 2,076 different
   Unsplash photos in the library.
+- Batch 9 (15 Dec 2026, 22 searches with new wording): 3 item photos: the dark top plate of a camera, dials and
+  hot shoe only, no brand or model name (Camera Rental "Camera body"); a camera on a tripod beside a camera
+  backpack at sunset, no readable brand (Camera Rental "Wedding shoot kit"; an outdoor shoot kit rather than a
+  wedding scene); and a consultation seen as hands only, a professional with a clipboard facing a client
+  (Speech Therapy "Parent guidance session"; the client holds a tissue, so the owner may want a calmer photo).
+  Rejected after viewing: every other camera body, bag and kit (Sony, Sigma, Panasonic, Zenit, Nikon, Canon,
+  Samsung, Manfrotto, Incase, Tamron names), therapy and family scenes with clear faces, and every shop and
+  fuel-station shop (brand signs or product labels: Leonco Express, Banca Junior, Coca-Cola, Tropicana, Advance
+  Auto Parts).
+- Totals after batch 9: 232 items with a sample photo (195 Unsplash, 37 Commons and Flickr), 2,079 different
+  Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -253,8 +264,14 @@ Second Openverse round (15 Dec 2026, Flickr only, new search words): 4 more item
 Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron logos), the Commons cement truck
 (brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
 or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
-Unsplash batches 4 to 8 (see "Item photos added") then filled 23 more. Still without a photo (4): Camera Rental
-"Wedding shoot kit" and "Camera body"; Gas Station "Shop"; Speech Therapy "Parent guidance session".
+Unsplash batches 4 to 9 (see "Item photos added") then filled 26 more. Still without a photo (1): Gas Station
+"Shop" (every photo found shows brand signs or product labels).
+
+Fourth Openverse round (15 Dec 2026): searches in Openverse's other collections (Nappy, Rawpixel, StockSnap,
+WordPress photo directory) returned nothing usable for the last items. Nappy and Rawpixel had no matches; the
+first run dropped every non-Flickr result because of a thumbnail filter in the curation script (fixed and rerun).
+StockSnap and WordPress then returned camera and fuel-station photos, but only fuel pumps and branded stations
+(Shell, BP, Texaco), no shop.
 
 Third Openverse round (15 Dec 2026, Flickr only): 9 searches ran before the daily limit stopped it again. Nothing
 passed: a camp cot inside a tent (a number plate readable through the window), a barbershop (signs and faces in
@@ -273,12 +290,13 @@ Every free source that could fill the last items, and what happened from this en
 | Europeana API (public demo key `api2demo`) | CC0, CC BY, CC BY-SA, public domain filter | Works; tried for 13 items. Mostly museum and archive photos (old buses, magazine covers, sponsor banners); nothing passed. |
 | Smithsonian Open Access (`DEMO_KEY`) | CC0 | Demo key rate-limited (429); museum objects, unlikely to fit. |
 | Library of Congress | mostly public domain | Reachable, keyless; historic photos only. |
+| Unsplash production access | Unsplash licence | Free. The app owner applies on the Unsplash developer page; approval raises the limit from 50 searches an hour to thousands. Owner action; it would remove the main bottleneck. |
 | Pexels | Pexels licence | API key issuance paused. |
 | PxHere | labelled CC0 | Reachable, but results are poorly matched and many are reposts of other photographers' work, so the CC0 label cannot be trusted. Not used. |
 | Pixabay | Pixabay licence | Needs an owner account and key; no permanent hotlinking, so copies must live in our storage (DECISIONS 2026-12-15). |
 | StockSnap, ISO Republic, Kaboompics, Rawpixel | CC0 or free licences | Blocked from this environment (403 or a Cloudflare challenge); no public API. Not tried further: no browser spoofing. |
 | Google Images | mixed, mostly copyrighted | Rejected (DECISIONS 2026-12-14). |
-| Photos taken by the owner or a local photographer in Ethiopia | owner's own | Best fit for the last 4 (Ethiopian context, no brands); needs the owner. |
+| Photos taken by the owner or a local photographer in Ethiopia | owner's own | Best fit for the last item (Ethiopian context, no brands); needs the owner. |
 | AI-generated images | depends on the tool | Not used: needs an owner decision (labelling as illustrations, tool terms, no real brands or people). |
 
 The "Add a ..." placeholder items stay without a photo on purpose. Next option: Pixabay, which needs an owner
