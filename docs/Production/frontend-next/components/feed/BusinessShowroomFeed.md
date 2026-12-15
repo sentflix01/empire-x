@@ -14,6 +14,12 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+In feed mode it shows the Business feed (`GET /api/feed/businesses`) with a
+"Near you" / "Newest" switch. "Near you" asks for the viewer's location. The
+viewer's latest choice always wins: a "Near you" still waiting for the
+location, or an earlier load still in flight, never undoes a later tap on
+"Newest" (fixed 15 Dec 2026; `test/feed/businessFeed.test.tsx`).
+
 Extracted facts (auto):
 - Lines: ~811
 - API references:

@@ -566,6 +566,12 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
   // How far "Near you" looks; null = no limit. The viewer moves it freely.
   const [feedRadius, setFeedRadius] = useState<number | null>(null);
   const radiusRef = React.useRef<number | null>(null);
+  // The viewer's latest sort choice and the latest feed load win: an earlier
+  // choice still waiting for the location, or an earlier load still in
+  // flight, must not undo a newer one (e.g. tapping Newest while "Near you"
+  // is still finding the location).
+  const sortRequestRef = React.useRef(0);
+  const loadSeqRef = React.useRef(0);
 
   const loadFeedPage = useCallback(async (sort: BusinessFeedSort, offset: number) => {
     const point = sort === 'nearest' ? pointRef.current : null;
@@ -592,27 +598,32 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
   }, []);
 
   const loadFeedBusinesses = useCallback(async (sort: BusinessFeedSort = feedSort) => {
+    const seq = ++loadSeqRef.current;
     setLoading(true);
     setFeedError('');
     try {
       const { cards, meta, owners, next } = await loadFeedPage(sort, 0);
+      if (seq !== loadSeqRef.current) return; // a newer load replaced this one
       setFeedBusinesses(cards);
       setFeedMeta(meta);
       setOwnerProfiles(owners);
       setNextOffset(next);
     } catch (err) {
+      if (seq !== loadSeqRef.current) return;
       setFeedBusinesses([]);
       setFeedError(feedLoadErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (seq === loadSeqRef.current) setLoading(false);
     }
   }, [feedSort, loadFeedPage]);
 
   const loadMoreFeed = useCallback(async () => {
     if (nextOffset === null || loadingMore) return;
     setLoadingMore(true);
+    const seq = loadSeqRef.current;
     try {
       const { cards, meta, owners, next } = await loadFeedPage(feedSort, nextOffset);
+      if (seq !== loadSeqRef.current) return; // the feed was reloaded meanwhile; this page belongs to the old list
       setFeedBusinesses((prev) => [...prev, ...cards.filter((c) => !prev.some((p) => p.id === c.id))]);
       setFeedMeta((prev) => ({ ...prev, ...meta }));
       setOwnerProfiles((prev) => ({ ...prev, ...owners }));
@@ -622,7 +633,12 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
   }, [feedSort, loadFeedPage, loadingMore, nextOffset]);
 
   const chooseSort = useCallback(async (sort: BusinessFeedSort) => {
-    if (sort === 'nearest' && !pointRef.current) pointRef.current = await requestLocation();
+    const request = ++sortRequestRef.current;
+    if (sort === 'nearest' && !pointRef.current) {
+      const point = await requestLocation();
+      pointRef.current = pointRef.current ?? point;
+      if (request !== sortRequestRef.current) return; // the viewer chose again meanwhile
+    }
     setFeedSort(sort);
     void loadFeedBusinesses(sort);
   }, [loadFeedBusinesses, requestLocation]);
