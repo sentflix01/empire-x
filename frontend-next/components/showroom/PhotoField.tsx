@@ -75,11 +75,14 @@ export default function PhotoField({ id, label, value, onChange }: {
           <Trans i18nKey="studio.photo.sampleText" components={{ b: <span className="font-medium" /> }} />
           {credit && (
             <>{' '}
-              <Trans i18nKey="studio.photo.credit" values={{ name: credit.name }} components={{
-                a: <a className="underline" target="_blank" rel="noopener noreferrer"
-                  href={`https://unsplash.com/@${encodeURIComponent(credit.username)}?utm_source=nodbusiness&utm_medium=referral`} />,
-                u: <a className="underline" target="_blank" rel="noopener noreferrer" href="https://unsplash.com/?utm_source=nodbusiness&utm_medium=referral" />,
-              }} />
+              <Trans i18nKey={credit.license ? 'studio.photo.creditLicensed' : 'studio.photo.credit'}
+                values={{ name: credit.name, license: credit.license, source: credit.source }} components={{
+                  a: <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.profileUrl} />,
+                  l: credit.licenseUrl
+                    ? <a className="underline" target="_blank" rel="license noopener noreferrer" href={credit.licenseUrl} />
+                    : <span />,
+                  s: <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.sourceUrl} />,
+                }} />
             </>
           )}
         </p>

@@ -1341,6 +1341,47 @@ items in the open list until confirmed.
   - Each category's `REPORT.md` and `IMPLEMENTATION.md` label every item A or B. New data built for A (bookings, staff, gift codes…) is designed so that B can later reach it through a scoped API, with the same server-side rules.
 - **Consequences:** `note/template-reference-sites/README.md` lists this under "How each category is reviewed". Plan: `docs/product/DEVELOPER_PLATFORM_PLAN.md`.
 
+### 2026-12-14 — Wikimedia Commons sample photos, and a photo credit line on template cards and the preview
+
+- **Status:** Credit line: Accepted (owner, 14 Dec 2026: "yes use Wikimedia Commons and add the credit line").
+  Commons as a source: Accepted by the owner; the licence rules below are **Proposed (owner to confirm)**, and a
+  lawyer should review the licence handling before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** Unsplash has no usable photo for about 50 template items, most of them Ethiopian (krar, hand
+  crosses, kitfo, beyaynetu, tej, teff, Axum, the Lake Tana monasteries). Photos found through Google Images are
+  mostly copyrighted, its licence filter only repeats what each site claims, its image API is paid after 100
+  searches a day, and scraping it breaks its terms. Before this change, credits appeared only next to a sample photo
+  in Studio's photo field, not on the template cards or in the website preview.
+- **Decision:**
+  - **Credit line (Accepted):** under each template card ("Photos: A and B on Unsplash.") for the photos the card
+    shows, and at the foot of Studio's website preview for the sample photos still on the page. Published sites
+    never carry sample photos (publishing is blocked), so they need no credit line.
+  - **Commons photos (Proposed licence rules):**
+    - Use them only for items Unsplash has no photo for; an Unsplash photo always wins.
+    - Allowed licences: public domain, CC0, CC BY and CC BY-SA (any version). Never NC (non-commercial) or ND
+      (no derivatives).
+    - Skip files flagged with restrictions (personality rights, trademarks).
+    - The same viewing rules as Unsplash apply: no logos, readable text, watermarks or recognisable person as the
+      subject.
+    - Credit format (the "TASL" practice Creative Commons recommends): author linked to the file page, licence name
+      linked to the licence, "on Wikimedia Commons". The photos are shown unchanged apart from scaling and
+      cropping to the frame.
+    - Photos are hotlinked from `upload.wikimedia.org` at the thumbnail widths Wikimedia serves (330, 500, 960, 1280,
+      1920), carry the `nb-sample=1` marker like every sample photo, and so block publishing until replaced.
+- **Options rejected:** Google Images (copyright, unreliable licence filter, paid API, terms); Pexels and Pixabay
+  first (their licences are simpler, but they have few Ethiopian subjects; they remain the next option for general
+  items).
+- **How to reverse:** empty `COMMONS_PHOTOS` and `COMMONS_ITEMS` in `frontend-next/lib/sampleCommonsPhotos.ts` (or
+  run `commons_add.py` with an empty `picks_commons.py`); the items go back to having no photo. The credit line is
+  `components/showroom/SamplePhotoCreditLine.tsx`, used in `TemplateFeedTile.tsx` and `BuilderPreview.tsx`.
+- **Sources:** Creative Commons, "Recommended practices for attribution"; Wikimedia Commons, "Reusing content
+  outside Wikimedia" and the licence of each file page; Unsplash API guidelines (attribution).
+- **Consequences:** `frontend-next/lib/sampleCommonsPhotos.ts`, `lib/samplePhotoCredit.ts` (one credit shape for both
+  sources), `lib/samplePhotos.ts` (`samplePhotosIn`), `lib/samplePhotoLibrary.ts` and `scripts/lib.tail.ts`,
+  `lib/templateFeedPreview.ts`; data and checks in `note/2026-12-11-sample-photos/commons_photos.json`,
+  `scripts/picks_commons.py` and `scripts/commons_add.py`; tests `test/showroom/samplePhotoCredits.test.tsx`,
+  `templateFeedTiles.test.tsx`, `sectionsLive.test.tsx`, `test/business/samplePhotoLibrary.test.ts`.
+
 ### 2026-12-14 — Template cards look like the business feed card; feed cover uses the top photo first
 
 - **Status:** Template cards and grid size: Accepted (owner, 14 Dec 2026: "yes build it, including the feed cover
@@ -1809,6 +1850,8 @@ items in the open list until confirmed.
 - **Findings when building it:** 236 values in `am.json` were copies of the English, kept so the app showed English rather than a raw key. They are now drafts in the workbook and are no longer in `am.json`. The app looks the same because missing keys fall back to English. `am.json` stored "1 item" under `cart.itemCount`, a name English does not use, so the Amharic cart showed English for one item. It is now `cart.itemCount_one`. English had no singular for three showroom-wizard counts ("1 templates"), so `_one` forms were added.
 - **Guard:** `frontend-next/test/i18n/languageWorkbooks.test.ts` fails when a workbook is out of step with `en.json`, or a locale file differs from its approved rows. Anyone adding English text runs `language:export` in the same pull request.
 - **Consequences:** Afaan Oromo and Tigrinya start with English only; the app shows them once they are mostly translated and switched on in `lib/i18n.ts`. `exceljs` (development only, used by the scripts) brings two moderate `uuid` advisories that are not reachable from how the scripts use it. Guide: `language/README.md`.
+- **Update 2026-12-04 (page tours):** The page tours (`components/PageGuide.tsx`) kept their English and Amharic text inside the component, out of reach of the workbooks and of any third language. Their 220 steps and 5 buttons now live in `locales/*.json` under `tours.*` (445 rows per workbook, area "Page tours"). Two steps no tour used (`welcome`, `feedGuestBanner`) were dropped. The existing Amharic is kept as Approved so nothing changes on screen; much of it mixes in English words ("Feedዎን ያጣሩ … Nearby፣ Following") and should be among the first rows the Amharic reviewer checks. `language:export` now also fills new rows from text already in `locales/<code>.json`.
+- **Update 2026-12-15 (showroom builder, part 1 of 2):** The website builder's editor (Studio): `views/ShowroomCreate.tsx`, `components/showroom/studio/*`, the publish dialogs (`PublishBusinessDialog`, `PublishChecklistDialog`), `PhotoField`, `HoursField`, `ProductPicker`, `ShowroomDoctorPanel`, `NewsletterSignupsPanel` and the external data panels (`ExternalDataSourcePanel`, `FieldMapperPanel`, `DataSourceStatusPanel`). 320 strings under `studio.*`, area "Showroom builder (Studio)". Their Amharic drafts went straight into `language/amharic.xlsx` as "Draft - please check" with the new `npm run language:export -- --drafts am=<file.json>` option, so nothing Amharic is live until a reviewer approves it. Kept in English on purpose: the sample template text (the publish check compares against it), opening-hour day names as stored (only their labels are translated), section names in the catalogue and the content-rule topics from `lib/contentRules` (part 2). The publish checklist rows are marked "legal text, needs legal review" for the translator. `test/i18n/usedKeys.test.ts` now also checks that every `tx(key, 'English')` key exists and that its English matches `en.json`; the shared test mock renders `<Trans>` links and bold text as real elements. Part 2: the section catalogue, the published website and showroom pages, and the sample-photo credit line on template cards (`SamplePhotoCreditLine`).
 
 ### 2026-12-04 — Backups go to a private bucket of their own; sign-in limits are shared across instances
 

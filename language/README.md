@@ -1,17 +1,18 @@
 # Translations
 
-Last updated: 14 December 2026
+Last updated: 15 December 2026
 
 One spreadsheet per language. Each one holds every piece of text in the
 Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 614 lines approved and live; 1,888 drafts to check; 2 English changed; 84 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 1,056 lines approved and live (page tours included); 2,208 drafts to check (showroom builder included); 2 English changed; 87 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 14 December 2026. The first sheet of each file,
+The counts above are from 15 December 2026 (3,353 lines). Rows marked "legal text, needs legal review" in the
+"Where it appears" column are the publish checklist: a legal translator should check them. The first sheet of each file,
 "How to translate", always shows the current counts.
 
 ## For translators

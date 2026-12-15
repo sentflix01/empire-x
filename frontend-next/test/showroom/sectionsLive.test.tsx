@@ -221,6 +221,17 @@ describe('the Studio preview is the published renderer', () => {
   });
 });
 
+describe('sample photo credits in the Studio preview', () => {
+  it('credits the sample photos still on the page at its foot, and shows no line without one', () => {
+    const SAMPLE = 'https://images.unsplash.com/photo-1422363119751-1d2b703a7546?auto=format&w=1600&nb-sample=1';
+    const { unmount } = render(<BuilderPreview formData={{ ...FILLED, heroImage: SAMPLE }} activeSections={['hero']} mode="mobile" showWhatsapp={false} fontFamily="Inter" />);
+    expect(screen.getByTestId('sample-photo-credits').textContent).toMatch(/^Photo: .+ on Unsplash\.$/);
+    unmount();
+    render(<BuilderPreview formData={{ ...FILLED, heroImage: '/uploads/me.jpg' }} activeSections={['hero']} mode="mobile" showWhatsapp={false} fontFamily="Inter" />);
+    expect(screen.queryByTestId('sample-photo-credits')).toBeNull();
+  });
+});
+
 describe('Add photo', () => {
   it('uploads the chosen picture and keeps its address', async () => {
     upload.uploadFile.mockResolvedValue('https://cdn.example.test/new.jpg');
