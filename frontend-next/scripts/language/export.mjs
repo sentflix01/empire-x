@@ -57,7 +57,9 @@ export async function exportLanguage(lang, { english, usage, drafts }) {
   const existing = await readWorkbook(file);
   const seeded = existing.size === 0;
   const localeFile = path.join(LOCALES, `${lang.code}.json`);
-  const live = seeded && fs.existsSync(localeFile) ? new Map(flatten(readJson(localeFile))) : new Map();
+  // Text already in locales/<code>.json fills rows the workbook does not have yet
+  // (first run, or keys moved into the translation system later).
+  const live = fs.existsSync(localeFile) ? new Map(flatten(readJson(localeFile))) : new Map();
   const langDrafts = seeded && lang.code === 'am' ? drafts : new Map();
 
   const rows = english.map(([id, en], index) => {

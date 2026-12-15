@@ -81,6 +81,20 @@ export const AREAS = {
   ai: 'AI assistant',
   push: 'Push notifications',
   notFound: 'Page not found',
+  tours: 'Page tours (step-by-step guides)',
+};
+
+/** Page tour steps: the first word of the step name → the page it explains. */
+const TOUR_PAGES = {
+  header: 'every page', navigation: 'every page', mobile: 'every page', generic: 'every page',
+  landing: 'Landing page', register: 'Register', login: 'Sign in', onboard: 'First-time setup',
+  feed: 'Feed', marketplace: 'Marketplace', product: 'Product pages', scan: 'Scan products',
+  businesses: 'Businesses', biz: 'Create or edit a business', inventory: 'Inventory', sub: 'Subscription',
+  showroom: 'Showrooms', showrooms: 'Showrooms', profile: 'Profile', messages: 'Messages', chat: 'A chat',
+  notif: 'Notifications', notifications: 'Notifications', friends: 'Friends', order: 'Orders', orders: 'Orders',
+  cart: 'Cart', wallet: 'Wallet', bookmarks: 'Saved items', nearby: 'Nearby map', hashtag: 'Hashtag page',
+  coupons: 'Coupons', referral: 'Referral', scorecard: 'Scorecard', analytics: 'Analytics', settings: 'Settings',
+  account: 'Account', privacy: 'Privacy', admin: 'Admin', devops: 'DevOps', explore: 'Explore', search: 'Search',
 };
 
 const DIRS = ['app', 'components', 'views', 'lib', 'hooks'];
@@ -123,6 +137,8 @@ export function keyUsage() {
 
 export function whereItAppears(key, usage) {
   const group = key.split('.')[0];
+  const step = /^tours\.steps\.([a-z]+)/.exec(key)?.[1];
+  if (step) return `${AREAS.tours} · ${TOUR_PAGES[step] ?? step}`;
   const area = AREAS[group] ?? group;
   const base = key.replace(/_(one|other|zero|two|few|many)$/, '');
   const screens = [...(usage.get(key) ?? usage.get(base) ?? [])].slice(0, 3);
