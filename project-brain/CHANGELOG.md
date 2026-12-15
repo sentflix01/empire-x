@@ -21,6 +21,8 @@
   were checked; the list is in `note/2026-12-11-sample-photos/README.md`, "Photo sources checked".
 - Unsplash batch 7: 2 more items (desert camp bed, wound spray); 228 items with a sample photo, 5 still without
   one.
+- Unsplash batch 8: 1 more item (clip-in extension removal); 229 items with a sample photo, 4 still without one
+  (two camera items, a gas-station shop, a speech-therapy parent session).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

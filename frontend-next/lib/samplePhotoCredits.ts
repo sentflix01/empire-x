@@ -1985,6 +1985,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1780283574966-66e246461730": { name: "Bayu Syaits", username: "bayusyaits" },
   "photo-1780300022510-67d060355a14": { name: "Qeis Ismail", username: "trileafu" },
   "photo-1780394799229-ee29ad4b0900": { name: "Mota Ehdaei", username: "motaehdaei" },
+  "photo-1780504542368-0c5be0c95f86": { name: "Amari Shutters", username: "asnanya" },
   "photo-1780511879762-156c25c75ac2": { name: "CGXL MEDIA", username: "cgxlmedia" },
   "photo-1780558852670-3f49298ecc1f": { name: "Luay Barani", username: "luaybarani" },
   "photo-1780590098621-02afa2e41504": { name: "Yanping Ma", username: "maro_of_sengu" },
