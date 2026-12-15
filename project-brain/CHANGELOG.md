@@ -31,6 +31,8 @@
   session", Camera Rental "Wedding shoot kit", Sports Academy "Taekwondo") with sharper, better-fitting photos.
 - Unsplash batch 12: replaced 4 more weak item photos found in a review of all 196 (juice case, bird-watching
   endemics trip, private guiding, baptism gift set); 4 weak ones remain for the owner's own photos.
+- Unsplash batch 13: replaced 2 weak Flickr item photos (container fitting, pet nail clipping) with Unsplash
+  photos; 198 Unsplash and 35 Commons/Flickr item photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

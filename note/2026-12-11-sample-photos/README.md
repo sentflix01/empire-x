@@ -192,6 +192,16 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   "Roll-up banner" (a large-format printer, not a stand).
 - Totals after batch 12: still 233 items with a sample photo; 2,088 Unsplash photos in the library, 8 of them
   now unused.
+- Batch 13 (15 Dec 2026, 5 searches): a review of the Commons and Flickr item photos (the Flickr thumbnails and
+  2 Commons thumbnails loaded; Wikimedia refused the rest of the quick thumbnail requests, so those were not
+  re-checked) found 2 weak fits, both replaced by Unsplash photos after viewing them at full size: Container Sales
+  "Fitting" (a yellow container converted into a building with fitted windows, replacing a 3D render) and Pet
+  Shop "Nail clipping" (a clipper trimming a claw, replacing a paw under a blanket). Their Flickr records stay in
+  commons_photos.json; the two lines in picks_commons.py are commented out, not deleted. New searches for car
+  shampoo, roll-up banners (trade show booths) and block ice found nothing better (car brands and number plates,
+  3D renders, glaciers).
+- Totals after batch 13: 233 items with a sample photo (198 Unsplash, 35 Commons and Flickr); 2,090 Unsplash
+  photos in the library, 8 of them unused.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
