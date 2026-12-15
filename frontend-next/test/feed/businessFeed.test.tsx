@@ -4,7 +4,7 @@
  * nearest first (GET /api/feed/businesses).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import React from 'react';
 
 const http = vi.hoisted(() => ({ get: vi.fn() }));
@@ -85,5 +85,37 @@ describe('Business feed', () => {
     render(<BusinessShowroomFeed />);
     await waitFor(() => expect(screen.getAllByTestId('biz-distance')).toHaveLength(2));
     expect(http.get.mock.calls.every((c) => c[1].params.sort === 'nearest')).toBe(true);
+  });
+  it('keeps Newest when the viewer taps it while the location is still being found', async () => {
+    Object.defineProperty(navigator, 'permissions', { value: { query: () => Promise.resolve({ state: 'granted' }) }, configurable: true });
+    let give: (() => void) | null = null;
+    Object.defineProperty(navigator, 'geolocation', {
+      value: { getCurrentPosition: (ok: (p: unknown) => void) => { give = () => ok({ coords: { latitude: 9.03, longitude: 38.75 } }); } },
+      configurable: true,
+    });
+    render(<BusinessShowroomFeed />);
+    await waitFor(() => expect(give).not.toBeNull()); // "Near you" is waiting for the location
+    fireEvent.click(screen.getByRole('button', { name: 'Newest' }));
+    expect(await screen.findByText('Dawit Fashion')).toBeTruthy();
+    await act(async () => { give!(); await new Promise((r) => setTimeout(r, 20)); });
+    expect(screen.getByRole('button', { name: 'Newest' }).getAttribute('aria-pressed')).toBe('true');
+    expect(http.get.mock.calls.every((c) => c[1].params.sort === 'recent')).toBe(true);
+    expect(screen.queryByTestId('biz-distance')).toBeNull();
+  });
+
+  it('shows the latest choice even when an earlier, slower load answers last', async () => {
+    let slow: (() => void) | null = null;
+    render(<BusinessShowroomFeed />);
+    await screen.findByText('Dawit Fashion');
+    http.get.mockImplementation((_url: string, opts: { params: { sort: string } }) => (opts.params.sort === 'nearest'
+      ? new Promise((resolve) => { slow = () => resolve(page('nearest')); })
+      : Promise.resolve(page('recent'))));
+    fireEvent.click(screen.getByRole('button', { name: /Near you/ }));
+    await waitFor(() => expect(slow).not.toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Newest' }));
+    await waitFor(() => expect(http.get.mock.calls.at(-1)![1].params.sort).toBe('recent'));
+    await act(async () => { slow!(); await new Promise((r) => setTimeout(r, 20)); });
+    expect(screen.getByRole('button', { name: 'Newest' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByTestId('biz-distance')).toBeNull();
   });
 });

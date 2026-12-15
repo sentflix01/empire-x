@@ -194,6 +194,20 @@ Still without a photo (31), with the reason:
   "Taekwondo"; Barber Supply "Barber cape"; Beauty Equipment "Facial steamer". Retry them from an environment
   Wikimedia accepts, or skip them.
 
+Second Openverse round (15 Dec 2026, Flickr only, new search words): 4 more items, each viewed at full size.
+206 items have a sample photo in total.
+
+| Type | Item | Photo (author, licence) |
+|---|---|---|
+| Dermatology | Acne follow-up | unbranded cream jar close-up (sunshinecity, CC BY 2.0) |
+| Chemical Supplies | Industrial detergent 20 L | plain white jerry cans (laxmanrao1925, public domain) |
+| Pet Shop | Nail clipping | dog's paw and nails (Tobyotter, CC BY 2.0) |
+| Real Estate Agency | Villa with garden, CMC | house with lawn and garden in Harare, people small and not recognisable (Tips For Travellers, CC BY 2.0) |
+
+Rejected in this round: camera bodies and the lens flat-lay (Sony, Canon, Tamron logos), the Commons cement truck
+(brand readable on the bags at full size), a dermatoscope (brand logo); no usable result for car fitting, cement
+or mole check. The remaining searches wait for Openverse's daily limit (1,000 anonymous searches a day) to reset.
+
 The "Add a ..." placeholder items stay without a photo on purpose. Next option: Pixabay, which needs an owner
 account and key and copies of the photos in our storage (DECISIONS 2026-12-15).
 
