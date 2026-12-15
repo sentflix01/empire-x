@@ -1,5 +1,29 @@
 # Project Brain Changelog
 
+## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
+
+- Each template card has a credit line for the sample photos it shows ("Photos: A and B on Unsplash."), and the
+  foot of Studio's website preview credits the sample photos still on the page
+  (`components/showroom/SamplePhotoCreditLine.tsx`).
+- Sample photos can also come from Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA only), credited with
+  author, licence and source, for items Unsplash has no photo for. The licence rules are Proposed (DECISIONS
+  2026-12-14); photos are added with `note/2026-12-11-sample-photos/scripts/commons_add.py`.
+- First Commons batch: 21 items in 17 types now show a photo (krar, hand crosses, kitfo, beyaynetu, tej, birz,
+  teff, Axum, Lake Tana and others); 190 items with a sample photo in total.
+
+## 2026-12-14 — Missing item photos, batch 3
+
+- 56 more items show a sample photo (52 new photos), by the same rules; 169 items, 123 types and 2,057 library
+  photos in total (`note/2026-12-11-sample-photos/README.md`, "Item photos added").
+- Download pings for the new photos are queued and sent by `ping.py` within the demo key's hourly limit.
+
+## 2026-12-14 — Missing item photos, batch 2
+
+- 32 more items show a sample photo (30 types, 28 new photos), by the same rules; 114 items and 2,005 library
+  photos in total (`note/2026-12-11-sample-photos/README.md`, "Item photos added").
+- `add_items.py` adds to the download-ping queue instead of replacing it; the pings for all 93 new photos are sent
+  by `ping.py` within the demo key's hourly limit.
+
 ## 2026-12-14 — Missing item photos, batch 1
 
 - 82 more items now show a sample photo (63 types), chosen and viewed by the same rules as the photo library.

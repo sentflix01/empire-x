@@ -116,6 +116,20 @@ describe('template step', () => {
     expect(api.get).not.toHaveBeenCalledWith('/api/products', expect.anything());
   });
 
+  it('credits the photographers of the photos the card shows, and a credit link does not select the template', async () => {
+    render(<ShowroomWizard />);
+    const tile = tileFor('Dental Clinic');
+    const credits = await within(tile).findByTestId('sample-photo-credits');
+    expect(credits.textContent).toMatch(/^Photos?: .+ on Unsplash\.$/);
+    const shown = Array.from(within(tile).getByTestId('template-feed-card').querySelectorAll('img'), (i) => i.getAttribute('src'));
+    expect(shown.length).toBeGreaterThan(0);
+    const links = within(credits).getAllByRole('link');
+    expect(links.at(-1)).toHaveAttribute('href', 'https://unsplash.com/?utm_source=nodbusiness&utm_medium=referral');
+    expect(links[0].getAttribute('href')).toMatch(/^https:\/\/unsplash\.com\/@/);
+    fireEvent.click(links[0]);
+    expect(within(tileFor('Dental Clinic')).getByRole('button', { name: /^Dental Clinic/ })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('Starter | Premium only switches the view; the name button selects the template', () => {
     render(<ShowroomWizard />);
     const tile = tileFor('Dental Clinic');

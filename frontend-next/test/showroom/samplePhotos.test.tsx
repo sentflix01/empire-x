@@ -61,7 +61,7 @@ describe('sample photos', () => {
   });
 
   it('marks a sample photo in Studio and credits the photographer', () => {
-    expect(samplePhotoCredit(SAMPLE)).toEqual({ name: 'Brooke Lark', username: 'brookelark' });
+    expect(samplePhotoCredit(SAMPLE)).toMatchObject({ name: 'Brooke Lark', source: 'Unsplash', profileUrl: 'https://unsplash.com/@brookelark?utm_source=nodbusiness&utm_medium=referral' });
     render(<PhotoField id="p" label="Photo" value={SAMPLE} onChange={() => {}} />);
     const note = screen.getByTestId('sample-photo');
     expect(note.textContent).toMatch(/Sample photo.*example only/);

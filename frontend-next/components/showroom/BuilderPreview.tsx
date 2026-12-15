@@ -13,6 +13,8 @@ import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
 import { serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { siteFontFamily } from "@/lib/siteFonts";
+import SamplePhotoCreditLine from "@/components/showroom/SamplePhotoCreditLine";
+import { samplePhotosIn } from "@/lib/samplePhotos";
 import SectionRenderer, { firstProductsIndex, isCatalogueSection, resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots } from "@/components/showroom/SectionRenderer";
 
 interface Props {
@@ -118,6 +120,8 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
       )}
       <div className="px-5 py-6 bg-secondary text-center">
         <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">© {new Date().getFullYear()} {title}. Powered by <BrandLogo className="w-3.5 h-3.5" /> Nodbusiness</p>
+        {/* Credits for the sample photos still on the page (only in Studio: a site with one cannot be published). */}
+        <SamplePhotoCreditLine urls={samplePhotosIn(sections)} className="mx-auto mt-2 max-w-2xl text-[11px] leading-relaxed" />
       </div>
     </div>
   );

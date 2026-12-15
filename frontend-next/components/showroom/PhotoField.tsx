@@ -73,10 +73,14 @@ export default function PhotoField({ id, label, value, onChange }: {
           An example only. Use <span className="font-medium">Change photo</span> to add your own, or remove it, before you publish.
           {credit && (
             <> Photo by{' '}
-              <a className="underline" target="_blank" rel="noopener noreferrer"
-                href={`https://unsplash.com/@${encodeURIComponent(credit.username)}?utm_source=nodbusiness&utm_medium=referral`}>{credit.name}</a>
+              <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.profileUrl}>{credit.name}</a>
+              {credit.license && (
+                <> ({credit.licenseUrl
+                  ? <a className="underline" target="_blank" rel="license noopener noreferrer" href={credit.licenseUrl}>{credit.license}</a>
+                  : credit.license})</>
+              )}
               {' '}on{' '}
-              <a className="underline" target="_blank" rel="noopener noreferrer" href="https://unsplash.com/?utm_source=nodbusiness&utm_medium=referral">Unsplash</a>.
+              <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.sourceUrl}>{credit.source}</a>.
             </>
           )}
         </p>

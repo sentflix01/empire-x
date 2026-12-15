@@ -10,6 +10,9 @@ photos where a matching photo was found. Decision: `project-brain/DECISIONS.md` 
   `&auto=format&fit=crop&w=<w>&q=80&nb-sample=1`; widths 1600 (top of page), 1200 (About, gallery), 800 (items).
 - The server refuses to publish while one is left (`409 sample_photos`); Studio labels each one "Sample photo"
   and credits the photographer (`frontend-next/lib/samplePhotoCredits.ts`).
+- Since 14 Dec 2026 the template cards (a line under each card, for the photos the card shows) and the foot of
+  Studio's website preview credit the sample photos too: "Photos: A and B on Unsplash."
+  (`components/showroom/SamplePhotoCreditLine.tsx`).
 - Each photo was viewed on a contact sheet (and the uncertain ones again, larger) before it was chosen: no logos,
   text or watermarks; no recognisable person as the subject (hands, backs and small figures only); Team photos
   are left empty. Ethiopian or East African context was preferred, but accuracy came first.
@@ -42,6 +45,7 @@ blades" and Teff Farming "Teff by the kg" (searches returned none, or only spice
 ## Totals
 
 - 300 of 300 types have a top-of-page photo; 1,912 different photos; 2,247 photo places filled across types.
+  After the item batches below (14 Dec 2026): 2,057 different photos.
 - Tests: `frontend-next/test/business/samplePhotoLibrary.test.ts` (marked, credited, from images.unsplash.com,
   each item photo matches a real item, samples cannot be published, no hidden About or gallery photo) and
   `frontend-next/test/showroom/samplePhotos.test.tsx`.
@@ -80,6 +84,61 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Waste collection bags, Dermatology, Travel Insurance, the Supermarket's cooking oil and milk). Rejected after
   viewing: every camera, car battery, flour bag and call-centre headset photo (readable brands), the wooden-cross
   and krar searches (wrong object), and several dishes that were not Ethiopian.
+- Batch 2 (49 searches): 32 item photos for 30 types, 28 of them new photos (for example korarima, mangoes,
+  kibe butter, a family tukul in the highlands, an endemic-bird trip, the Bike Tour's city ride, electrical
+  installation, business cards, chef knives, takeaway boxes, contact lenses and a dental filling). Rejected after
+  viewing: injera (the search returned injection pens), teff, Axum, Simien, Lake Tana (a soft-drink logo),
+  tukul (Himalayan huts), minced meat, cement bags, facial steamers (no results), henna powder, a minibus (maker
+  logo), a taekwondo class (shop signs; it was tai chi), the electronic keyboard (model name), children's
+  faces for "Kids haircut" (the photo used shows the back of the head), and five picks already used in their type.
+- Totals after batch 2: 114 items, 88 types, 2,005 different photos in the library. `add_items.py` now adds to
+  the ping queue instead of replacing it.
+- Batch 3 (70 searches): 56 item photos, 52 of them new photos (for example a maternity dress, a blender,
+  electronics and bicycle repair, a picture book, sesame, a rice sack, a prefab house, tile fitting, shoe
+  insoles, a walking safari, an airport minibus for a guesthouse pickup, a market photo tour, a wig on a stand,
+  a brow touch-up with gloved hands, henna powder, creamy white honey and plain flour sacks). Rejected after
+  viewing: convenience-shop goods, gutter and septic trucks, road signs and copyright images (readable brands or
+  signs), parenting photos (faces), teff, nail clipping, the krar, Axum, Lake Tana, clipper blades and a camp
+  bed (no usable result), cement sacks (look like sandbags), a barber cape (skull print), an injera platter
+  (film-edge text), jar labels on the white-honey photos, and two picks already used in their type.
+- Totals after batch 3: 169 items, 123 types, 2,057 different photos in the library.
+
+## Wikimedia Commons photos (14 Dec 2026)
+
+For items Unsplash has no usable photo for (mostly Ethiopian: krar, hand crosses, kitfo, beyaynetu, tej, teff,
+Axum, the Lake Tana monasteries), photos come from Wikimedia Commons (owner, 14 Dec 2026; DECISIONS 2026-12-14,
+licence rules Proposed). Google Images was rejected: most results are copyrighted, its licence filter only repeats
+what each site claims, its API is paid after 100 searches a day, and scraping breaks its terms.
+
+- **Licences:** public domain, CC0, CC BY and CC BY-SA only; never NC or ND; files flagged with restrictions
+  (personality rights, trademarks) are skipped. The same viewing rules as above apply.
+- **Credit:** author (linked to the file page), licence (linked) and "on Wikimedia Commons", in Studio's photo
+  field, under the template cards and at the foot of the preview.
+- **Addresses:** hotlinked from `upload.wikimedia.org` at a width Wikimedia serves (330, 500, 960, 1280, 1920; it
+  refuses others), or the original when it is smaller, with `?nb-sample=1`.
+- **An Unsplash photo always wins:** Commons photos fill only items without one.
+- **Files:** `commons_photos.json` (each photo's record from the Commons API: file path, width, author, licence,
+  licence address, file page), `scripts/picks_commons.py` (type → item → photo) and `scripts/commons_add.py`, which
+  checks the licence, author, type, item and one-photo-per-type rule, then writes
+  `frontend-next/lib/sampleCommonsPhotos.ts`. `gen.py` and `add_items.py` do not touch that file.
+  Run from the repo root: `python3 -I note/2026-12-11-sample-photos/scripts/commons_add.py`.
+- **Finding photos:** Commons' search engine answered "too busy" from this environment, so photos were taken from
+  Commons categories ("Category:Krar", "Category:Kitfo"…) through the API, with a descriptive User-Agent and
+  pauses that honour Wikimedia's rate limit (`retry-after`). No key is needed.
+- **First Commons batch (14 Dec 2026): 21 items in 17 types, 21 photos**, each viewed first:
+  Barber Supply "Clipper blades" (unbranded clippers); Butcher Shop "Minced beef (1 kg)"; Car Battery "Car battery
+  70 Ah"; Cooking Classes "Ethiopian cooking class" (cleaning the stove); Desert Camp "Hut with bedding" (Afar
+  village); Ethiopian Restaurant "Beyaynetu" and "Special kitfo"; Historical Tour and Tour Operator "Private tour"
+  (Axum stelae); Lake Cruise "Island monasteries trip" (Lake Tana); Music Instruments "Krar" and Music School "Krar
+  or masinko lessons" (museum krars); Pilgrimage Tour "Axum pilgrimage" and "Group pilgrimage"; Religious Products
+  "Wooden cross for the home" and Souvenir Shop "Wooden cross" (Ethiopian hand crosses); Teff Farming "White teff
+  (magna)", "Mixed teff (sergegna)" and "Teff by the kg"; Tej & Traditional "Tej (bottle)" and "Birz". Licences:
+  CC BY-SA 3.0/4.0, CC BY 2.0/3.0, CC0 and public domain. Every address was loaded at 330 and 960 px.
+- **Rejected after viewing or not found:** cement bags (all branded), fitfit/Ertib (no match), barber cape, camp
+  bed, taekwondo and septic emptying (no category or no usable photo). The per-category tables below were written
+  before this batch; the items above now have a photo.
+- Totals after the first Commons batch: 190 items with a photo (169 Unsplash, 21 Commons); 2,057 Unsplash and 21
+  Commons photos.
 
 ## Found in the local-stack check
 

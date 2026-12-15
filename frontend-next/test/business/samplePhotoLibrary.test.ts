@@ -1,6 +1,7 @@
 /**
- * The templates' example photos (DECISIONS 2026-12-11): every sample photo is
- * an Unsplash address marked nb-sample=1 with a credited photographer, each
+ * The templates' example photos (DECISIONS 2026-12-11 and 2026-12-14): every
+ * sample photo is an Unsplash address, or a Wikimedia Commons address under an
+ * allowed licence, marked nb-sample=1 with a credited author; each
  * library entry fits a real type and item, and a sample that still has them
  * cannot be published.
  */
@@ -11,6 +12,7 @@ import { SAMPLE_PHOTO_LIBRARY, SAMPLE_PHOTO_IDS, samplePhotoUrl, withSamplePhoto
 import { SAMPLE_PHOTO_CREDITS } from '@/lib/samplePhotoCredits';
 import { findSamplePhotos, isSamplePhoto, samplePhotoId } from '@/lib/samplePhotos';
 import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
+import { COMMONS_ITEMS, COMMONS_PHOTOS } from '@/lib/sampleCommonsPhotos';
 import { serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 
 /** Categories whose 30 types all have their photos (grows as categories are done). */
@@ -26,16 +28,17 @@ function strings(node: unknown, out: string[] = []): string[] {
 }
 
 describe('sample photo library', () => {
-  it('every photo address in every sample is a marked, credited Unsplash photo', () => {
+  it('every photo address in every sample is a marked, credited Unsplash or Commons photo', () => {
     const bad: string[] = [];
     for (const { category, type } of TYPES) {
       for (const sample of getShowroomTemplateSamples(type, category)) {
         for (const s of strings(sample.formData)) {
-          if (!/unsplash|nb-sample/i.test(s)) continue;
+          if (!/unsplash|wikimedia|nb-sample/i.test(s)) continue;
           const where = `${type} / ${sample.id}: ${s.slice(0, 80)}`;
-          if (!/^https:\/\/images\.unsplash\.com\/(flagged\/)?photo-/.test(s)) bad.push(`${where}: not an images.unsplash.com photo`);
+          const commons = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(s);
+          if (!commons && !/^https:\/\/images\.unsplash\.com\/(flagged\/)?photo-/.test(s)) bad.push(`${where}: not an Unsplash or Commons photo`);
           if (!isSamplePhoto(s) || !s.includes('nb-sample=1')) bad.push(`${where}: no nb-sample=1 marker`);
-          if (!/[?&]ixid=/.test(s)) bad.push(`${where}: no ixid`);
+          if (!commons && !/[?&]ixid=/.test(s)) bad.push(`${where}: no ixid`);
           if (!samplePhotoCredit(s)) bad.push(`${where}: no credit`);
         }
       }
@@ -43,8 +46,28 @@ describe('sample photo library', () => {
     expect(bad).toEqual([]);
   });
 
+  it('Commons photos have an allowed licence, an author and a used entry, and fill only items without an Unsplash photo', () => {
+    const allowed = /^(Public domain|CC0( 1\.0)?|CC BY(-SA)? (1\.0|2\.0|2\.5|3\.0|4\.0))$/;
+    const used = new Set(Object.values(COMMONS_ITEMS).flatMap((items) => Object.values(items)));
+    for (const [id, p] of Object.entries(COMMONS_PHOTOS)) {
+      expect(p.license, id).toMatch(allowed);
+      expect(p.license, id).not.toMatch(/NC|ND/);
+      expect(p.author.trim(), id).not.toBe('');
+      if (!/^(Public domain|CC0)/.test(p.license)) expect(p.licenseUrl, id).toMatch(/^https:\/\/creativecommons\.org\//);
+      expect(used.has(id), `${id} is not used`).toBe(true);
+      expect(samplePhotoCredit(samplePhotoUrl(id, 800))).toMatchObject({ source: 'Wikimedia Commons', name: p.author, license: p.license });
+    }
+    for (const [type, items] of Object.entries(COMMONS_ITEMS)) {
+      const own = new Set(Object.keys(SAMPLE_PHOTO_LIBRARY[type]?.items ?? {}).map((k) => k.toLowerCase()));
+      for (const [item, id] of Object.entries(items)) {
+        expect(COMMONS_PHOTOS[id], `${type} / ${item}`).toBeTruthy();
+        expect(own.has(item.toLowerCase()), `${type} / ${item} already has an Unsplash photo`).toBe(false);
+      }
+    }
+  });
+
   it('every library photo has a credit, and every credit is used', () => {
-    const used = new Set(SAMPLE_PHOTO_IDS.map((id) => samplePhotoId(samplePhotoUrl(id, 800))));
+    const used = new Set(SAMPLE_PHOTO_IDS.filter((id) => !COMMONS_PHOTOS[id]).map((id) => samplePhotoId(samplePhotoUrl(id, 800))));
     expect([...used].filter((p) => !p || !SAMPLE_PHOTO_CREDITS[p])).toEqual([]);
     expect(Object.keys(SAMPLE_PHOTO_CREDITS).filter((p) => !used.has(p))).toEqual([]);
     for (const c of Object.values(SAMPLE_PHOTO_CREDITS)) { expect(c.name.trim()).not.toBe(''); expect(c.username).toMatch(/^[A-Za-z0-9_-]+$/); }
@@ -59,10 +82,11 @@ describe('sample photo library', () => {
       const itemNames = new Set(getShowroomTemplateSamples(type, category).flatMap((x) =>
         ['items', 'dishes', 'services', 'portfolio', 'units', 'animals', 'vehicles'].flatMap((k) =>
           (Array.isArray(x.formData[k]) ? x.formData[k] : []).map((e: Record<string, unknown>) => String(e?.name ?? e?.title ?? '').trim().toLowerCase()))));
-      for (const item of Object.keys(lib.items ?? {})) if (!itemNames.has(item.toLowerCase())) problems.push(`${type}: no item "${item}"`);
-      for (const id of [lib.hero, lib.about, ...(lib.gallery ?? []), ...Object.values(lib.items ?? {})]) if (id && !SAMPLE_PHOTO_IDS.includes(id)) problems.push(`${type}: unknown photo ${id}`);
+      const items = { ...COMMONS_ITEMS[type], ...lib.items };
+      for (const item of Object.keys(items)) if (!itemNames.has(item.toLowerCase())) problems.push(`${type}: no item "${item}"`);
+      for (const id of [lib.hero, lib.about, ...(lib.gallery ?? []), ...Object.values(items)]) if (id && !SAMPLE_PHOTO_IDS.includes(id)) problems.push(`${type}: unknown photo ${id}`);
       if (lib.gallery && lib.gallery.length % 3) problems.push(`${type}: gallery of ${lib.gallery.length} (the grid has 3 columns)`);
-      const ids = [lib.hero, lib.about, ...(lib.gallery ?? []), ...Object.values(lib.items ?? {})].filter(Boolean);
+      const ids = [lib.hero, lib.about, ...(lib.gallery ?? []), ...Object.values(items)].filter(Boolean);
       if (new Set(ids).size !== ids.length) problems.push(`${type}: a photo is used twice`);
     }
     expect(problems).toEqual([]);

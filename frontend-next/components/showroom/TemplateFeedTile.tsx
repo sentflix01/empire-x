@@ -14,6 +14,9 @@
  *   when the tile is narrower, so it keeps the feed's look at any grid size.
  * - Cards (and their photos) are only drawn once the tile comes near the
  *   screen.
+ * - Under the card, a credit line names the photographers of the sample
+ *   photos the card shows (owner, 14 Dec 2026). It reads the photos from the
+ *   drawn card, so it credits exactly what is on screen.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +24,8 @@ import { Check, ImageIcon } from 'lucide-react';
 import { BusinessFeedCard } from '@/components/feed/BusinessShowroomFeed';
 import { canonicalTypeName, getShowroomTemplateSamples, type SampleOptions, type ShowroomSampleId } from '@/lib/showroomTemplateSamples';
 import { PREVIEW_PHOTO_WIDTHS, templateFeedBusiness } from '@/lib/templateFeedPreview';
+import { isSamplePhoto } from '@/lib/samplePhotos';
+import SamplePhotoCreditLine from '@/components/showroom/SamplePhotoCreditLine';
 
 /** Width (px) the feed card is drawn at before scaling: about a feed card on a phone. */
 export const FEED_CARD_WIDTH = 340;
@@ -68,6 +73,25 @@ function useWidth<T extends Element>(ref: React.RefObject<T | null>) {
   return width;
 }
 
+/** The sample photo addresses of the images drawn inside the element, kept up to date. */
+function useShownSamplePhotos<T extends Element>(ref: React.RefObject<T | null>, key: unknown) {
+  const [urls, setUrls] = useState<string[]>([]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) { setUrls([]); return; }
+    const read = () => {
+      const next = [...new Set(Array.from(el.querySelectorAll('img'), (img) => img.getAttribute('src') ?? '').filter(isSamplePhoto))];
+      setUrls((prev) => (prev.length === next.length && prev.every((u, i) => u === next[i]) ? prev : next));
+    };
+    read();
+    if (typeof MutationObserver === 'undefined') return;
+    const mo = new MutationObserver(read);
+    mo.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+    return () => mo.disconnect();
+  }, [ref, key]);
+  return urls;
+}
+
 export default function TemplateFeedTile({ template, selected, onSelect, sampleOptions, ownerName }: TemplateFeedTileProps) {
   const { t } = useTranslation();
   const [sampleId, setSampleId] = useState<ShowroomSampleId>('starter');
@@ -79,6 +103,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
   const narrow = width > 0 && width < 200;
   // Smaller cards load smaller photos.
   const widths = scale < 0.6 ? { cover: 400, photo: 200 } : PREVIEW_PHOTO_WIDTHS;
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const biz = useMemo(() => {
     if (!near) return null;
@@ -88,6 +113,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
     // widths only changes with the scale band.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [near, template.id, template.category, sampleOptions, sampleId, widths.cover]);
+  const shownPhotos = useShownSamplePhotos(cardRef, biz);
 
   const labels: Record<ShowroomSampleId, string> = {
     starter: t('showroomWizard.starter', 'Starter'),
@@ -137,6 +163,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
       <div ref={boxRef} className="mt-1.5 w-full overflow-hidden px-1.5">
         {biz ? (
           <div
+            ref={cardRef}
             data-testid="template-feed-card"
             inert
             aria-hidden="true"
@@ -152,6 +179,11 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
             style={{ aspectRatio: `${FEED_CARD_WIDTH} / ${PLACEHOLDER_HEIGHT}` }}
           />
         )}
+      </div>
+
+      {/* Credits for the sample photos on the card; its links open the photographer's page, not the template. */}
+      <div onClick={(e) => e.stopPropagation()} className="px-2 pt-1">
+        <SamplePhotoCreditLine urls={shownPhotos} className={`line-clamp-2 leading-snug ${narrow ? 'text-[9px]' : 'text-[10px]'}`} />
       </div>
 
       {/* The name row: selects the template (keyboard and screen readers). */}
