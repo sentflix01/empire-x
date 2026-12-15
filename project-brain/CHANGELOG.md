@@ -9,6 +9,8 @@
   levelling, goat transport, container fitting, children's bicycle, copyright advice, guard training, herbicide
   spraying, Simien expedition, style guide); 202 items with a sample photo in total, 31 searched items still
   without one (`note/2026-12-11-sample-photos/README.md`, "Openverse batch results").
+- Second Openverse round: 4 more items (acne follow-up, industrial detergent 20 L, pet nail clipping, villa with
+  garden); 206 items with a sample photo.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

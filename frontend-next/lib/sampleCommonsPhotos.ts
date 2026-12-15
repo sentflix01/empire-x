@@ -85,6 +85,10 @@ export const FLICKR_PHOTOS: Record<string, FlickrPhoto> = {
   "fl-3686052509": { server: "2592", id: "3686052509", secret: "cd4f967b32", owner: "12394349@N06", width: 1024, author: "Bryn Pinzgauer", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
   "fl-3782076149": { server: "3582", id: "3782076149", secret: "0d9c56e3ac", owner: "8070429@N06", width: 1024, author: "ollesvensson", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
   "fl-49370077208": { server: "65535", id: "49370077208", secret: "f1ca174099", owner: "186095195@N02", width: 1024, author: "chocolatedazzles", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
+  "fl-49748946426": { server: "65535", id: "49748946426", secret: "e5c02beea2", owner: "187809852@N05", width: 1024, author: "laxmanrao1925", license: "Public domain", licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/" },
+  "fl-557120644": { server: "1052", id: "557120644", secret: "ae851368f9", owner: "8327374@N02", width: 1024, author: "Tips For Travellers", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
+  "fl-6176711134": { server: "6156", id: "6176711134", secret: "5277c9a5da", owner: "78428166@N00", width: 1024, author: "Tobyotter", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
+  "fl-786584004": { server: "1059", id: "786584004", secret: "be4c5d74e0", owner: "11247388@N00", width: 1024, author: "sunshinecity", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/" },
 };
 
 /** Template type -> item name -> photo id ("wm-…" Commons or "fl-…" Flickr). */
@@ -94,8 +98,10 @@ export const COMMONS_ITEMS: Record<string, Record<string, string>> = {
   "Bicycle Shop": { "Children’s bicycle": "fl-34652857855" },
   "Butcher Shop": { "Minced beef (1 kg)": "wm-162636651" },
   "Car Battery": { "Car battery 70 Ah": "wm-62640427" },
+  "Chemical Supplies": { "Industrial detergent 20 L": "fl-49748946426" },
   "Container Sales": { "Fitting": "fl-29323443690" },
   "Cooking Classes": { "Ethiopian cooking class": "wm-36704000" },
+  "Dermatology": { "Acne follow-up": "fl-786584004" },
   "Desert Camp": { "Hut with bedding": "wm-18497632" },
   "Ethiopian Restaurant": { "Beyaynetu": "wm-35955252", "Special kitfo": "wm-36015849" },
   "Flooring Install": { "Floor levelling": "fl-3686052509" },
@@ -109,7 +115,9 @@ export const COMMONS_ITEMS: Record<string, Record<string, string>> = {
   "Music Instruments": { "Keyboard 61 keys": "fl-49370077208", "Krar": "wm-54623743" },
   "Music School": { "Krar or masinko lessons": "wm-12678132" },
   "Oil Distributor": { "Bulk order": "fl-14439857372" },
+  "Pet Shop": { "Nail clipping": "fl-6176711134" },
   "Pilgrimage Tour": { "Axum pilgrimage": "wm-89756084", "Group pilgrimage": "wm-129468535" },
+  "Real Estate Agency": { "Villa with garden, CMC": "fl-557120644" },
   "Religious Products": { "Wooden cross for the home": "wm-50723107" },
   "Security Consulting": { "Staff training": "fl-3782076149" },
   "Souvenir Shop": { "Wooden cross": "wm-129366629" },
