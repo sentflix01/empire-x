@@ -43,6 +43,7 @@
   Weight Loss (both had the same hero as another type); hero overrides now live in `picks_added.py` (`H`).
 - Unsplash batch 19: new hero photos for Dairy Processing (cheese vats in a dairy) and Feed Mill (sacks of feed pellets).
 - Unsplash batch 20: Photography Class gets its own hero photo (two people adjusting cameras) instead of sharing Camera Rental's.
+- Unsplash batch 21: new hero photos for Agri Training (farmers learning in a field) and Medical Waste (a used syringe in a disposable dish).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

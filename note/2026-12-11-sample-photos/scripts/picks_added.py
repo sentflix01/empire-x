@@ -145,6 +145,10 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "beehive#13", the same kind of photo as Beekeeping: now farmers learning together in a field (batch 21).
+  "Agri Training": "id:o5g8QKq_Puc",
+  # Was "hospital-corridor#5" (an empty corridor): now a used syringe and swabs in a disposable dish (batch 21).
+  "Medical Waste": "id:BBdKPGfEGUI",
   # Was "dairy-milk#29" (a cow in a field): now cheese vats and moulds in a dairy (batch 19).
   "Dairy Processing": "id:SH7MH8iZrh0",
   # Was "grain-sacks#2" (a small truck on a road): now sacks of feed pellets (batch 19).
