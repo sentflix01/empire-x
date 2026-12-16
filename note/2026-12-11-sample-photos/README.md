@@ -75,6 +75,8 @@ photos are therefore added without it:
   Since batch 18 it also holds `H[type] = "id:<photo id>"`, a hero (top of page) photo that replaces the hero
   in `picks.py`; the `picks.py` value is kept as the record of the first pick. `add_items.py` applies `H` with
   the same checks, and `gen.py` merges it when the whole library is rebuilt.
+  Since batch 22 it also holds `B[type] = "id:<photo id>"`, an About photo that replaces the About photo in
+  `picks.py` in the same way (same checks, same record-keeping, also merged by `gen.py`).
 - `scripts/add_items.py` — adds them to `samplePhotoLibrary.ts` and `samplePhotoCredits.ts` in place, and writes
   `$S/pings.json` for `ping.py`. It stops without changing anything if a type is unknown, an address is not a
   plain photo address, or a photo would be used twice in one type; running it again changes nothing. Run from the
@@ -273,6 +275,24 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   two templates would look alike), papers in a car (readable ticket text) and a hand-over that is a branded
   lighter, not a key. Still weak: License Assistance (a road through a windscreen).
 - Totals after batch 21: 2,101 Unsplash photos in the library.
+- About review (16 Dec 2026): all 300 About photos were viewed on contact sheets, and the library was checked
+  for photos shared between types. Eight About photos were each used by two types (Body Sculpting and Resort &
+  Spa, Container Sales and Prefab Buildings, Culinary School and Weight Loss, Farm Software and Organic
+  Certification, Immigration and Visa Service, Medical Clinic and Medical Tourism, Metal Fabrication and
+  Vocational Training, Security Consulting and Security Services), and one hero (Coffee Farm and Coffee Tour).
+  Weak About photos noted for later: Cooking Classes and Permanent Makeup (a clear face as the subject),
+  Cleaning Services and Notary Public (a readable brand or name), Adult Literacy (dictionary text), Flooring
+  Install (wall tiles, not a floor).
+- Batch 22 (16 Dec 2026, 9 searches): the new `B` table for About photos. Coffee Tour hero: hands pounding coffee
+  in a wooden mortar (Taylor Flowe), instead of Coffee Farm's hero. Organic Certification About: a farmer
+  kneeling to check his crop, face turned away (Muhammad Sohail Arif Moeeni). Weight Loss About: a bowl of mixed
+  salad (Jonathan Ybema). Viewed at full size: no logos, readable text or recognisable faces. Rejected: hospital
+  beds with a readable bed brand, a meeting room with a company logo and clear faces, a prefab house next to a
+  branded digger and one wrapped in branded sheathing, an open passport showing part of its number, a workshop
+  with readable signs, a resort pool (Resort & Spa's hero is already a pool), and photos already in another
+  type's gallery (Oncology Center, Vegan Restaurant). Still shared: six About photos (all the pairs above except
+  Farm Software / Organic Certification and Culinary School / Weight Loss).
+- Totals after batch 22: 2,104 Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

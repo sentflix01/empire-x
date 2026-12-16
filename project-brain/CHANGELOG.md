@@ -44,6 +44,7 @@
 - Unsplash batch 19: new hero photos for Dairy Processing (cheese vats in a dairy) and Feed Mill (sacks of feed pellets).
 - Unsplash batch 20: Photography Class gets its own hero photo (two people adjusting cameras) instead of sharing Camera Rental's.
 - Unsplash batch 21: new hero photos for Agri Training (farmers learning in a field) and Medical Waste (a used syringe in a disposable dish).
+- Unsplash batch 22: About-photo overrides (`B` in `picks_added.py`); Coffee Tour gets its own hero, and Organic Certification and Weight Loss their own About photos, instead of sharing them with another type.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

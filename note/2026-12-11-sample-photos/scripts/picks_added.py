@@ -145,6 +145,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "coffee-farm#21", the same hero photo as Coffee Farm: now hands pounding coffee in a wooden mortar (batch 22).
+  "Coffee Tour": "id:us5Ti3ladQY",
   # Was "beehive#13", the same kind of photo as Beekeeping: now farmers learning together in a field (batch 21).
   "Agri Training": "id:o5g8QKq_Puc",
   # Was "hospital-corridor#5" (an empty corridor): now a used syringe and swabs in a disposable dish (batch 21).
@@ -161,4 +163,13 @@ H = {
   "Photography Class": "id:lnvPEHYepug",
   # Was "meal-prep#0", the same hero photo as Meal Prep Service: now a plate with a measuring tape.
   "Weight Loss": "id:YQQJHawSM_4",
+}
+
+# B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
+# batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
+B = {
+  # Was "farm-tablet#16", the same About photo as Farm Software: now a farmer kneeling to check his crop.
+  "Organic Certification": "id:MJDJWB_9-SE",
+  # Was "meal-prep#1", the same About photo as Culinary School: now a bowl of mixed salad.
+  "Weight Loss": "id:r8A-FTlLY3c",
 }

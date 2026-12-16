@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Add the item photos (A) and hero overrides (H) in picks_added.py to the generated library, in place.
+"""Add the item photos (A), hero overrides (H) and About overrides (B) in picks_added.py to the generated
+library, in place.
 
 gen.py rebuilds the whole library from picks.py and the cached Unsplash search
 results, which are not kept in Git. This script needs no cache: each added
@@ -26,6 +27,7 @@ ns = {}
 exec(open(f'{HERE}/picks_added.py').read(), ns)
 A = ns['A']
 H = ns.get('H', {})
+B = ns.get('B', {})  # About-photo overrides, same rules as H
 REC = json.load(open(os.path.join(HERE, '..', 'added_photos.json')))
 
 
@@ -80,9 +82,9 @@ for t, items in A.items():
         pings[uid] = r['download_location']
         added += 1
 
-# Hero overrides (H): same checks as items; the hero photo must not be used elsewhere in the type.
-heroes = 0
-for t, ref in H.items():
+# Hero (H) and About (B) overrides: same checks as items; the photo must not be used elsewhere in the type.
+heroes = abouts = 0
+for slot, t, ref in [('hero', t, r) for t, r in H.items()] + [('about', t, r) for t, r in B.items()]:
     if t not in lib:
         errors.append(f'unknown type {t!r}')
         continue
@@ -92,20 +94,24 @@ for t, ref in H.items():
     mm = re.match(r'https://images\.unsplash\.com/((?:flagged/)?([A-Za-z0-9_-]+))\?ixid=([A-Za-z0-9_-]+)', r['raw'])
     path, pid, ixid = mm.group(1), mm.group(2), mm.group(3)
     if not ixid.startswith(PREFIX) or not pid.startswith('photo-'):
-        errors.append(f'{t} / hero: not a plain photo address')
+        errors.append(f'{t} / {slot}: not a plain photo address')
         continue
     e = lib[t]
-    if e.get('hero') == uid:
+    if e.get(slot) == uid:
         continue
-    used = [e.get('about'), *e.get('gallery', []), *e.get('items', {}).values()]
+    other = 'about' if slot == 'hero' else 'hero'
+    used = [e.get(other), *e.get('gallery', []), *e.get('items', {}).values()]
     if uid in used:
-        errors.append(f'{t} / hero: photo {uid} is already used in this type')
+        errors.append(f'{t} / {slot}: photo {uid} is already used in this type')
         continue
-    e['hero'] = uid
+    e[slot] = uid
     photos.setdefault(uid, f'{path}|{ixid[len(PREFIX):]}')
     credits[pid] = (r['name'], r['username'])
     pings[uid] = r['download_location']
-    heroes += 1
+    if slot == 'hero':
+        heroes += 1
+    else:
+        abouts += 1
 
 if errors:
     sys.exit('\n'.join(errors))
@@ -132,4 +138,5 @@ if os.environ.get('S'):
     queued = json.load(open(pf)) if os.path.exists(pf) else {}
     queued.update(pings)
     json.dump(queued, open(pf, 'w'), indent=0)
-print(f'{added} item photos added; {heroes} hero photos replaced; {len(photos)} photos in the library')
+print(f'{added} item photos added; {heroes} hero photos replaced; {abouts} About photos replaced; '
+      f'{len(photos)} photos in the library')

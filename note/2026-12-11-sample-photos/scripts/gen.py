@@ -15,6 +15,8 @@ for _t,_items in _ns['A'].items():
     P.setdefault(_t,{}).setdefault('items',{}).update(_items)
 for _t,_hero in _ns.get('H',{}).items():
     P.setdefault(_t,{})['hero']=_hero  # hero overrides (picks_added.py H)
+for _t,_about in _ns.get('B',{}).items():
+    P.setdefault(_t,{})['about']=_about  # About overrides (picks_added.py B)
 def res(ref):
     if ref.startswith('id:'):
         r=ADDED[ref[3:]]
