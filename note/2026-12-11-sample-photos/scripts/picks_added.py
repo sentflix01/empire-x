@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Event Equipment" / "Chairs and tables" was the same photo as Wedding Planner's hero: now round tables and chairs set in an event hall (batch 31).
+  "Event Equipment": {"Chairs and tables": "id:_Djr0iDc7ys"},
+  # "Horticulture" / "Garden setup" was the same photo as Landscaping's hero: now hands digging a raised garden bed (batch 31).
+  "Horticulture": {"Garden setup": "id:SI4hH-e76g8"},
   # "Taxi Service" / "Airport pick-up" was the same photo as Airport Greet's hero: now taxis at an airport terminal at night (batch 30).
   "Taxi Service": {"Airport pick-up": "id:S4aUC-535w4"},
   # "Port Handling" / "Container clearing and forwarding" was the same photo as Business Registration's hero: now a container terminal with cranes at dusk (batch 30).
@@ -57,7 +61,8 @@ A = {
   "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ"},
   "Fish Market": {"Fish for gulash (1 kg)": "id:pLdx-3swj-g", "Nile perch fillet (1 kg)": "id:GIpcS2IXsdc"},
   "Flower Export": {"Bouquets for local buyers": "id:21XW-kI2GG8"},
-  "Food Delivery": {"Bottled water": "id:N-MqWXXZvNY", "Fasting lunch box": "id:sosOqjx31Go"},
+  # "Food Delivery" / "Lunch box" was the same photo as Nutrition Coaching's hero: now a steel lunch box with rice, chicken and fruit (batch 31).
+  "Food Delivery": {"Bottled water": "id:N-MqWXXZvNY", "Fasting lunch box": "id:sosOqjx31Go", "Lunch box": "id:FttWZx9-wCk"},
   "Food Truck": {"Soft drink": "id:ujenujDrMjc", "Veggie wrap": "id:7O9lUwmU5mA"},
   "Fruit Orchard": {"Mangoes": "id:Dyc95dKuGp4"},
   "Funeral Services": {"Mourning tent and chairs": "id:RKYvBvSlevE"},
@@ -115,7 +120,8 @@ A = {
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
   "Sleep Clinic": {"Follow-up visit": "id:8WYkI3cEZm8"},
   "Snacks Brand": {"Kolo (250 g)": "id:g__QWsAjhg8", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
-  "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA"},
+  # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
+  "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
   "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo"},
   "Spice Farm": {"Korarima (Ethiopian cardamom)": "id:TRj2G4-yBy4"},
   "Spice Shop": {"Mitmita (250 g)": "id:Nzxqc-Vb6zw", "Shiro powder (1 kg)": "id:3o3pZBSn-IU"},

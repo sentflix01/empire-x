@@ -375,6 +375,14 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   papers" (every document photo found showed readable forms or a brand) and Airport Shuttle "Private airport
   transfer" (the candidates showed airline or car brands, or were already used).
 - Totals after batch 30: 2,137 Unsplash photos in the library; 29 heroes are still also another type's item photo (Addiction Treatment and Airport Greet are now clear; Business Registration is still an Air Cargo item).
+- Batch 31 (16 Dec 2026, 6 searches): Spa & Wellness "Relaxation massage": hot stones placed on a back, no face
+  (engin akyurt), instead of Massage Therapy's hero. Food Delivery "Lunch box": a steel lunch box with rice, chicken
+  and fruit (Syamsul Haj), instead of Nutrition Coaching's hero. Horticulture "Garden setup": hands digging a raised
+  garden bed (Emma Renly), instead of Landscaping's hero. Event Equipment "Chairs and tables": round tables and chairs
+  in an event hall (Rakib Khan), instead of Wedding Planner's hero. Viewed at full size. Not replaced yet: Podiatry
+  "Foot assessment" (the unused candidates showed a staff ID badge with a name and face) and Aromatherapy
+  "Aromatherapy massage".
+- Totals after batch 31: 2,141 Unsplash photos in the library; 26 heroes are still also another type's item photo.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
