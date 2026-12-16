@@ -293,6 +293,15 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   type's gallery (Oncology Center, Vegan Restaurant). Still shared: six About photos (all the pairs above except
   Farm Software / Organic Certification and Culinary School / Weight Loss).
 - Totals after batch 22: 2,104 Unsplash photos in the library.
+- Batch 23 (16 Dec 2026, 6 searches): three more About photos through `B`, so these types no longer share one.
+  Medical Tourism: a private hospital room with an armchair (Max Tcvetkov). Prefab Buildings: two orange site
+  cabins (Jan Antonin Kolar). Vocational Training: hands sewing denim at a machine (reza erfanian). Viewed at full
+  size: no logos or recognisable faces; a sign behind the cabins is too small to read at page size. Rejected: a
+  globe with readable place names, a sewing class (clear faces, a machine brand), another sewing machine with a
+  readable brand, and a CCTV desk (a monitor logo and stickers). The aesthetic-clinic search returned nothing.
+  Still shared: Body Sculpting and Resort & Spa, Immigration and Visa Service, Security Consulting and Security
+  Services.
+- Totals after batch 23: 2,107 Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
