@@ -312,6 +312,16 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Visa Service, Security Consulting and Security Services. Still weak: Cleaning Services (a readable brand),
   Flooring Install (wall tiles) and Permanent Makeup (a clear face).
 - Totals after batch 24: 2,111 Unsplash photos in the library.
+- Batch 25 (16 Dec 2026, 11 searches): three more About photos through `B`. Cleaning Services: a gloved hand with a
+  plain spray bottle (Towfiqu barbhuiya), instead of an "ECO CLEAN" brand label. Flooring Install: a tiler spreading
+  adhesive on a floor (Wesley Pacífico), instead of wall tiles. Security Consulting: a card reader in a concrete
+  corridor (Jakub Żerdzicki), instead of sharing Security Services' photo. Viewed at full size: no logos, readable
+  text or recognisable faces. Rejected: a mop bucket with a readable brand, a floor fitter with a clear face,
+  woodworking and carpentry photos offered as flooring, a form with readable text and a brand for Visa Service,
+  meeting photos with clear faces for Security Consulting, and a brow-tattoo photo already used as Permanent
+  Makeup's "Touch-up visit" item. Still shared: Immigration and Visa Service (every visa and passport photo carries
+  text). Still weak: Permanent Makeup (a clear face); the brow-tattoo searches returned only body tattoos.
+- Totals after batch 25: 2,114 Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
