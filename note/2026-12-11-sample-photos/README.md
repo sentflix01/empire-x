@@ -331,6 +331,22 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   a Driving School item; most steering-wheel photos show a car maker's logo. No two types now share a hero or an
   About photo.
 - Totals after batch 26: 2,117 Unsplash photos in the library.
+- Cross-type review (16 Dec 2026): 295 photos appear in more than one type. The most visible are heroes (the
+  template card cover) that are also another type's About photo (16) or item (about 40). From batch 27 these are
+  replaced in the other type, keeping the hero.
+- Batch 27 (16 Dec 2026, 10 searches): five About photos that were another type's hero. Architecture Firm: a
+  white architectural model on grass (maks_d), instead of Architect & Interior's hero. Real Estate Developer: a
+  concrete building going up with bamboo scaffolding (Design Hills), instead of Real Estate Agency's hero.
+  Chiropractic: a spine model on a treatment couch (Julius Toltesi), instead of Podiatry's hero. Construction
+  Company: a yellow hard hat on wooden pallets (Richard Heinen), instead of Real Estate Developer's hero. Waste
+  Management: a refuse truck passing a park, with a badge too small to read (Egor Komarov), instead of
+  Environmental's hero. Viewed at full size. Rejected: an architect's shirt with a "KRA" logo, a website wireframe
+  offered as architecture, recycling bottles with Coca-Cola and meiji labels, bins beside a PENSKE truck, and
+  peanuts and wine corks offered as feed pellets. Feed Mill's About photo (Agri Supplies' hero) is still open:
+  the one good pellet photo is already Feed Mill's own hero.
+- Totals after batch 27: 2,122 Unsplash photos in the library. Still a hero in one type and the About photo in
+  another: Feed Mill, Nutrition Coaching, Toys & Children, Farm Producer, Travel Agency, Language School, School
+  Supply, Printing & Branding, Religious Products, Resort & Spa and Veterinary Services.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
