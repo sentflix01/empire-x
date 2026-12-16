@@ -2,6 +2,55 @@
 
 [← Guide home](README.md)
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **AA** | Level AA (of WCAG) | The middle accessibility level that laws such as the European Accessibility Act require |
+| **AI** | Artificial Intelligence | The app's AI assistant, paid per use |
+| **API** | Application Programming Interface | The backend that the website and apps call: `api.nodbusiness.com` |
+| **AVIF** | AV1 Image File Format | A modern image format that is much smaller than JPEG, good for slow networks |
+| **AWS** | Amazon Web Services | Amazon's cloud; used in the Level 3 (High) design |
+| **AZ** | Availability Zone | A separate data centre inside one cloud region; "Multi-AZ" keeps running if one fails |
+| **CBE** | Commercial Bank of Ethiopia | The largest Ethiopian bank; "CBE Birr" is its mobile money |
+| **CCPA/CPRA** | California Consumer Privacy Act / California Privacy Rights Act | California's privacy laws, relevant if you serve US users |
+| **COPPA** | Children's Online Privacy Protection Act | US law on data of children under 13 |
+| **CPU** | Central Processing Unit | The processor; server sizes are given as CPUs and GB of memory |
+| **DPA** | Data Processing Agreement | The contract with each provider that handles personal data for you |
+| **ETH1** | Wingu Africa's Addis Ababa data centre | A local data centre option for data that must stay in Ethiopia |
+| **EU** | European Union | Also the region where the servers run (Frankfurt) |
+| **GB** | Gigabyte | Unit of memory or storage |
+| **GDPR** | General Data Protection Regulation | The EU privacy law; the strictest common standard, used as the baseline |
+| **HTTP** | HyperText Transfer Protocol | How browsers and servers talk; HTTP/3 is the newest, faster version |
+| **IP** | Internet Protocol (address) | The numeric address of a computer on the internet |
+| **ISO** | International Organization for Standardization | ISO 27001 is the information-security certificate enterprises ask for |
+| **JS** | JavaScript | The language the frontend and backend are written in |
+| **KB** | Kilobyte | 1,000 bytes; used for page-size budgets |
+| **MB** | Megabyte | 1,000 KB |
+| **NAT** | Network Address Translation | A cloud gateway that lets private servers reach the internet (charged per GB on AWS) |
+| **NBE** | National Bank of Ethiopia | Ethiopia's central bank and payments regulator |
+| **NDPA** | Nigeria Data Protection Act (2023) | Nigeria's privacy law |
+| **NDPC** | Nigeria Data Protection Commission | The regulator under the NDPA |
+| **ODPC** | Office of the Data Protection Commissioner (Kenya) | Kenya's privacy regulator |
+| **OTP** | One-Time Password | The 6-digit code sent by SMS or email to log in or verify |
+| **PCI** | Payment Card Industry | The card networks' security body (PCI DSS) |
+| **PDPL** | Personal Data Protection Law (Egypt) | Egypt's privacy law |
+| **PITR** | Point-In-Time Recovery | Restoring the database to any minute in the past days, not just last night's backup |
+| **POPIA** | Protection of Personal Information Act (South Africa) | South Africa's privacy law |
+| **PWA** | Progressive Web App | A website that installs like an app and works offline |
+| **RAM** | Random Access Memory | Server memory |
+| **RDS** | Relational Database Service (AWS) | AWS managed Postgres |
+| **SAQ** | Self-Assessment Questionnaire (PCI) | SAQ A is the simplest level, possible because Chapa/Stripe host the checkout |
+| **SMS** | Short Message Service | Text messages, used for OTP codes |
+| **SOC** | System and Organization Controls (SOC 2) | An audit report on security controls; Type II covers a period of time |
+| **UK** | United Kingdom | United Kingdom |
+| **US** | United States | United States |
+| **USSD** | Unstructured Supplementary Service Data | The *123# phone menus used for mobile money on basic phones |
+| **WCAG** | Web Content Accessibility Guidelines | The accessibility standard; WCAG 2.2 AA is the target |
+| **XL** | Extra Large | A database compute size on Supabase |
+
 "Users" below means **registered users**. For a social marketplace, roughly 10–30% are active on a given day. All capacity figures are estimates to confirm with a load test on staging.
 
 ## The matrix: find your situation

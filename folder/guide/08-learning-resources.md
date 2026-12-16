@@ -2,6 +2,28 @@
 
 [← Guide home](README.md)
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **ASVS** | Application Security Verification Standard (OWASP) | A detailed security checklist the app is tested against |
+| **AWS** | Amazon Web Services | Amazon's cloud; used in the Level 3 (High) design |
+| **CD** | Continuous Delivery / Deployment | Automatically releasing tested code to staging or production |
+| **CI** | Continuous Integration | Automatically building and testing every change (GitHub Actions) |
+| **DevOps** | Development + Operations | The practice of the same team building, releasing and running the software |
+| **DNS** | Domain Name System | The internet's address book: turns nodbusiness.com into server addresses |
+| **DORA** | DevOps Research and Assessment | Google research group whose four metrics measure delivery speed and stability |
+| **IBM** | International Business Machines | The company that publishes the Coursera CI/CD course |
+| **IO** | Input/Output (in "Socket.IO") | Part of the name of the real-time chat library Socket.IO |
+| **LFS162** | Linux Foundation course 162 | The free "Introduction to DevOps and SRE" course |
+| **OWASP** | Open Worldwide Application Security Project | The non-profit behind the Top 10 and ASVS security standards |
+| **SLO** | Service Level Objective | Your own target, e.g. "99.5% of requests succeed" |
+| **SRE** | Site Reliability Engineering | Google's discipline for running reliable production services |
+| **SSL** | Secure Sockets Layer | Old name for TLS; "SSL certificate" still means the HTTPS certificate |
+| **TLS** | Transport Layer Security | The encryption behind HTTPS |
+
 This chapter keeps **only resources directly about the five topics** of this guide. Each one is mapped to the lessons of the [course](05-dev-to-production-course.md) where you use it. General programming, framework and interview-style courses were removed on purpose; the git history keeps the earlier version. Free unless marked **(paid)**. All links checked on 2026-12-15.
 
 | Topic | What it means here | Course lessons |

@@ -2,6 +2,38 @@
 
 [← Guide home](README.md)
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **ASVS** | Application Security Verification Standard (OWASP) | A detailed security checklist the app is tested against |
+| **CDN** | Content Delivery Network | Servers around the world that keep copies of pages and images close to users |
+| **CPU** | Central Processing Unit | The processor; server sizes are given as CPUs and GB of memory |
+| **CU** | Compute Unit | Neon's billing unit for database compute (per CU-hour) |
+| **DAU** | Daily Active Users | How many different people use the app on a given day |
+| **DSA** | Digital Services Act (EU) | EU law on online platforms and marketplaces |
+| **FX** | Foreign Exchange | Converting birr to dollars and back; regulated by the NBE |
+| **FXD** | Foreign Exchange Directive (NBE) | The NBE directive series; FXD/04/2026 allows international virtual cards |
+| **GB** | Gigabyte | Unit of memory or storage |
+| **GDPR** | General Data Protection Regulation | The EU privacy law; the strictest common standard, used as the baseline |
+| **MB** | Megabyte | 1,000 KB |
+| **NBE** | National Bank of Ethiopia | Ethiopia's central bank and payments regulator |
+| **NDPA** | Nigeria Data Protection Act (2023) | Nigeria's privacy law |
+| **ODPC** | Office of the Data Protection Commissioner (Kenya) | Kenya's privacy regulator |
+| **OWASP** | Open Worldwide Application Security Project | The non-profit behind the Top 10 and ASVS security standards |
+| **PAYG** | Pay As You Go | Billing only for what you use, no fixed plan |
+| **PDF** | Portable Document Format | A document file |
+| **PDP** | Personal Data Protection Proclamation (Ethiopia) | Ethiopia's privacy law, Proclamation No. 1321/2024 |
+| **PITR** | Point-In-Time Recovery | Restoring the database to any minute in the past days, not just last night's backup |
+| **POPIA** | Protection of Personal Information Act (South Africa) | South Africa's privacy law |
+| **R2** | Cloudflare R2 | Cloudflare's file storage for uploads and images (free up to 10 GB) |
+| **SMS** | Short Message Service | Text messages, used for OTP codes |
+| **SSL** | Secure Sockets Layer | Old name for TLS; "SSL certificate" still means the HTTPS certificate |
+| **TLS** | Transport Layer Security | The encryption behind HTTPS |
+| **WCAG** | Web Content Accessibility Guidelines | The accessibility standard; WCAG 2.2 AA is the target |
+
 Checked 2026-12-15 by web search. Where official pages could not be read in full, the figure is marked **(secondary)**. Verify every price on the provider's live pricing page before paying.
 
 ## Hosting and infrastructure prices

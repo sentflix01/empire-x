@@ -1,5 +1,24 @@
 # nodbusiness.com production guide: start here
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **ADR** | Architecture Decision Record | A numbered decision written in the repo, e.g. ADR-016 on paying foreign providers |
+| **AWS** | Amazon Web Services | Amazon's cloud; used in the Level 3 (High) design |
+| **EU** | European Union | Also the region where the servers run (Frankfurt) |
+| **FXD** | Foreign Exchange Directive (NBE) | The NBE directive series; FXD/04/2026 allows international virtual cards |
+| **ID** | Identifier / Identity document | A unique code, or a national ID / Fayda card in verification |
+| **NBE** | National Bank of Ethiopia | Ethiopia's central bank and payments regulator |
+| **PITR** | Point-In-Time Recovery | Restoring the database to any minute in the past days, not just last night's backup |
+| **SLO** | Service Level Objective | Your own target, e.g. "99.5% of requests succeed" |
+| **SMS** | Short Message Service | Text messages, used for OTP codes |
+| **SRE** | Site Reliability Engineering | Google's discipline for running reliable production services |
+| **USD** | United States Dollar | Currency used for all prices in this guide |
+| **WAF** | Web Application Firewall | A filter in front of the site that blocks attacks and bad bots |
+
 > **Written:** 2026-12-15 · **Status:** Proposed (owner to read and confirm) · **Type:** documentation only, nothing has been built or bought.
 > All prices are indicative USD list prices checked in December 2026. Verify each one on the provider's pricing page before you pay.
 
@@ -26,6 +45,7 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | 6 | [06 – Owner checklist and open decisions](06-owner-checklist.md) | To see what only you can do (accounts, payments, legal) and what you must decide. |
 | 7 | [07 – Sources](07-sources.md) | To check a price or a claim. |
 | 8 | [08 – Learning resources](08-learning-resources.md) | To learn the five topics: migration, process, management, system and monitoring, with resources mapped to each lesson. |
+| 9 | [09 – Glossary](09-glossary.md) | To look up any acronym (PITR, WAF, SLO…). Each page also has its own acronym table at the top. |
 
 ## The answer in one page
 
@@ -66,6 +86,7 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | 06 Owner checklist | **This week:** decide D1, D2, D5 and D6, and start the long-lead items (bank card, Chapa verification, SMS sender ID, lawyer). |
 | 07 Sources | Re-check every price on the day you pay, and save a dated copy of the pricing page. |
 | 08 Learning resources | Use only the topic-focused resources: the course and the official production checklists first, then the Google SRE chapters. Buy *Release It!* first if you buy one paid item. Follow the 4-week plan, one topic per week. |
+| 09 Glossary | Keep it open in a second tab while you read. When a provider's docs use an acronym that isn't listed, look it up once and add it here. |
 
 ## How this guide relates to the rest of `folder/`
 

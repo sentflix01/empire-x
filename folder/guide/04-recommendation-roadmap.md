@@ -2,6 +2,28 @@
 
 [← Guide home](README.md)
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **AI** | Artificial Intelligence | The app's AI assistant, paid per use |
+| **API** | Application Programming Interface | The backend that the website and apps call: `api.nodbusiness.com` |
+| **AWS** | Amazon Web Services | Amazon's cloud; used in the Level 3 (High) design |
+| **CPU** | Central Processing Unit | The processor; server sizes are given as CPUs and GB of memory |
+| **DAU** | Daily Active Users | How many different people use the app on a given day |
+| **DB** | Database | Where the app's data is stored (Postgres) |
+| **DR** | Disaster Recovery | How the service comes back after a major failure (e.g. a whole region down) |
+| **EU** | European Union | Also the region where the servers run (Frankfurt) |
+| **ID** | Identifier / Identity document | A unique code, or a national ID / Fayda card in verification |
+| **ISO** | International Organization for Standardization | ISO 27001 is the information-security certificate enterprises ask for |
+| **PITR** | Point-In-Time Recovery | Restoring the database to any minute in the past days, not just last night's backup |
+| **SMS** | Short Message Service | Text messages, used for OTP codes |
+| **SOC** | System and Organization Controls (SOC 2) | An audit report on security controls; Type II covers a period of time |
+| **USD** | United States Dollar | Currency used for all prices in this guide |
+| **VPS** | Virtual Private Server | A rented virtual machine you manage yourself (e.g. Hetzner) |
+
 ## My recommendation in five sentences
 
 1. **Launch `nodbusiness.com` on Level 1 (Low, ≈ $110–200/month)** in **EU Frankfurt**, with Cloudflare in front. It is the cheapest setup that meets every non-negotiable in [01](01-principles-and-non-negotiables.md).

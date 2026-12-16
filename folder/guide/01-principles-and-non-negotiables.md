@@ -2,6 +2,34 @@
 
 [← Guide home](README.md)
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **API** | Application Programming Interface | The backend that the website and apps call: `api.nodbusiness.com` |
+| **CI** | Continuous Integration | Automatically building and testing every change (GitHub Actions) |
+| **DB** | Database | Where the app's data is stored (Postgres) |
+| **DSS** | Data Security Standard (PCI DSS) | The card industry's security rules |
+| **HSTS** | HTTP Strict Transport Security | Header that tells browsers to always use HTTPS for the site |
+| **HTTPS** | HTTP Secure | HTTP encrypted with TLS: the padlock in the browser |
+| **IO** | Input/Output (in "Socket.IO") | Part of the name of the real-time chat library Socket.IO |
+| **OAuth** | Open Authorization | The standard behind "Sign in with Google" |
+| **OSM** | OpenStreetMap | The free, community-made world map the app uses |
+| **OTP** | One-Time Password | The 6-digit code sent by SMS or email to log in or verify |
+| **PCI** | Payment Card Industry | The card networks' security body (PCI DSS) |
+| **PPR** | Partial Prerendering (Next.js) | Serving most of a page from cache and filling the dynamic parts later |
+| **R2** | Cloudflare R2 | Cloudflare's file storage for uploads and images (free up to 10 GB) |
+| **SAQ** | Self-Assessment Questionnaire (PCI) | SAQ A is the simplest level, possible because Chapa/Stripe host the checkout |
+| **SLA** | Service Level Agreement | A provider's written uptime promise, with refunds if missed |
+| **SMS** | Short Message Service | Text messages, used for OTP codes |
+| **SSL** | Secure Sockets Layer | Old name for TLS; "SSL certificate" still means the HTTPS certificate |
+| **TD** | Technical Debt (register) | A known shortcut recorded in the repo, e.g. TD-022 |
+| **TLS** | Transport Layer Security | The encryption behind HTTPS |
+| **URL** | Uniform Resource Locator | A web address |
+| **VAPID** | Voluntary Application Server Identification | The key pair that lets the server send web push notifications |
+
 ## What "production" means for nodbusiness.com
 
 Production is the place where **real people trust you with their money, their messages, their business and their personal data**. A professional setup is not about how much you spend. It is a set of promises you can keep:

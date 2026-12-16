@@ -2,6 +2,58 @@
 
 [← Guide home](README.md)
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **AA** | Level AA (of WCAG) | The middle accessibility level that laws such as the European Accessibility Act require |
+| **AI** | Artificial Intelligence | The app's AI assistant, paid per use |
+| **API** | Application Programming Interface | The backend that the website and apps call: `api.nodbusiness.com` |
+| **ASVS** | Application Security Verification Standard (OWASP) | A detailed security checklist the app is tested against |
+| **CA** | Certificate Authority | A company that issues HTTPS certificates (e.g. Let's Encrypt) |
+| **CAA** | Certification Authority Authorization (DNS record) | A DNS record that says which CAs may issue certificates for nodbusiness.com |
+| **CDN** | Content Delivery Network | Servers around the world that keep copies of pages and images close to users |
+| **CI** | Continuous Integration | Automatically building and testing every change (GitHub Actions) |
+| **CNAME** | Canonical Name (DNS record) | A DNS record that points one name to another, e.g. `www` → Vercel |
+| **CSP** | Content Security Policy | A browser header that limits which scripts and sources a page may load |
+| **DB** | Database | Where the app's data is stored (Postgres) |
+| **DDoS** | Distributed Denial of Service | An attack that floods the site with traffic to knock it offline |
+| **DKIM** | DomainKeys Identified Mail | Email signing that proves mail really comes from nodbusiness.com |
+| **DMARC** | Domain-based Message Authentication, Reporting and Conformance | Email rule telling inboxes what to do with mail that fails SPF/DKIM |
+| **DNS** | Domain Name System | The internet's address book: turns nodbusiness.com into server addresses |
+| **DNSSEC** | DNS Security Extensions | Signs DNS answers so nobody can fake them |
+| **FXD** | Foreign Exchange Directive (NBE) | The NBE directive series; FXD/04/2026 allows international virtual cards |
+| **HSTS** | HTTP Strict Transport Security | Header that tells browsers to always use HTTPS for the site |
+| **HTTPS** | HTTP Secure | HTTP encrypted with TLS: the padlock in the browser |
+| **ID** | Identifier / Identity document | A unique code, or a national ID / Fayda card in verification |
+| **IO** | Input/Output (in "Socket.IO") | Part of the name of the real-time chat library Socket.IO |
+| **KYC** | Know Your Customer | Checking a seller's identity before paying them out |
+| **MX** | Mail Exchanger (DNS record) | A DNS record saying which server receives email for the domain |
+| **NBE** | National Bank of Ethiopia | Ethiopia's central bank and payments regulator |
+| **OAuth** | Open Authorization | The standard behind "Sign in with Google" |
+| **OSM** | OpenStreetMap | The free, community-made world map the app uses |
+| **OTP** | One-Time Password | The 6-digit code sent by SMS or email to log in or verify |
+| **OWASP** | Open Worldwide Application Security Project | The non-profit behind the Top 10 and ASVS security standards |
+| **PITR** | Point-In-Time Recovery | Restoring the database to any minute in the past days, not just last night's backup |
+| **PMTiles** | Protomaps Tiles | A single-file map format you can host cheaply on R2 |
+| **PR** | Pull Request | A proposed change on GitHub, reviewed before merging |
+| **R2** | Cloudflare R2 | Cloudflare's file storage for uploads and images (free up to 10 GB) |
+| **RUM** | Real User Monitoring | Measuring speed on real users' devices (e.g. Vercel Speed Insights) |
+| **SMS** | Short Message Service | Text messages, used for OTP codes |
+| **SPF** | Sender Policy Framework | DNS record listing which servers may send email for the domain |
+| **SSL** | Secure Sockets Layer | Old name for TLS; "SSL certificate" still means the HTTPS certificate |
+| **TIN** | Taxpayer Identification Number | The business tax number needed for payments and invoices |
+| **TLS** | Transport Layer Security | The encryption behind HTTPS |
+| **TXT** | Text (DNS record) | A DNS record for verification and email rules (SPF, DMARC) |
+| **URL** | Uniform Resource Locator | A web address |
+| **USD** | United States Dollar | Currency used for all prices in this guide |
+| **VAPID** | Voluntary Application Server Identification | The key pair that lets the server send web push notifications |
+| **VAT** | Value Added Tax | Value Added Tax |
+| **WAF** | Web Application Firewall | A filter in front of the site that blocks attacks and bad bots |
+| **WCAG** | Web Content Accessibility Guidelines | The accessibility standard; WCAG 2.2 AA is the target |
+
 A step-by-step course for a full-stack developer setting up a professional production environment for the first time. Work through it in order. Each lesson says **what**, **why**, **how** and a **done when** check. It assumes **Level 1 (Low)** from [02](02-budget-levels.md). Notes say what changes at other levels.
 
 > **Learning:** each lesson has matching free courses and docs in [08 – Learning resources](08-learning-resources.md).

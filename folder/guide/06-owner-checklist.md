@@ -2,6 +2,27 @@
 
 [← Guide home](README.md)
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **API** | Application Programming Interface | The backend that the website and apps call: `api.nodbusiness.com` |
+| **DNS** | Domain Name System | The internet's address book: turns nodbusiness.com into server addresses |
+| **FX** | Foreign Exchange | Converting birr to dollars and back; regulated by the NBE |
+| **FXD** | Foreign Exchange Directive (NBE) | The NBE directive series; FXD/04/2026 allows international virtual cards |
+| **ID** | Identifier / Identity document | A unique code, or a national ID / Fayda card in verification |
+| **NBE** | National Bank of Ethiopia | Ethiopia's central bank and payments regulator |
+| **OAuth** | Open Authorization | The standard behind "Sign in with Google" |
+| **R2** | Cloudflare R2 | Cloudflare's file storage for uploads and images (free up to 10 GB) |
+| **SLO** | Service Level Objective | Your own target, e.g. "99.5% of requests succeed" |
+| **SMS** | Short Message Service | Text messages, used for OTP codes |
+| **TIN** | Taxpayer Identification Number | The business tax number needed for payments and invoices |
+| **USD** | United States Dollar | Currency used for all prices in this guide |
+| **VAPID** | Voluntary Application Server Identification | The key pair that lets the server send web push notifications |
+| **VAT** | Value Added Tax | Value Added Tax |
+
 Things only you can do or decide. I can prepare everything around them: record lists, environment-variable lists, drafts and audits.
 
 ## A. Decisions you need to make

@@ -2,6 +2,55 @@
 
 [← Guide home](README.md)
 
+## Acronyms on this page
+
+Every acronym used on this page, A to Z. The full list for the whole guide is in [09 – Glossary](09-glossary.md).
+
+| Acronym | Stands for | What it means here |
+|---|---|---|
+| **AI** | Artificial Intelligence | The app's AI assistant, paid per use |
+| **API** | Application Programming Interface | The backend that the website and apps call: `api.nodbusiness.com` |
+| **AVIF** | AV1 Image File Format | A modern image format that is much smaller than JPEG, good for slow networks |
+| **AWS** | Amazon Web Services | Amazon's cloud; used in the Level 3 (High) design |
+| **AZ** | Availability Zone | A separate data centre inside one cloud region; "Multi-AZ" keeps running if one fails |
+| **CDN** | Content Delivery Network | Servers around the world that keep copies of pages and images close to users |
+| **CPU** | Central Processing Unit | The processor; server sizes are given as CPUs and GB of memory |
+| **DAU** | Daily Active Users | How many different people use the app on a given day |
+| **DDoS** | Distributed Denial of Service | An attack that floods the site with traffic to knock it offline |
+| **DevOps** | Development + Operations | The practice of the same team building, releasing and running the software |
+| **DKIM** | DomainKeys Identified Mail | Email signing that proves mail really comes from nodbusiness.com |
+| **DMARC** | Domain-based Message Authentication, Reporting and Conformance | Email rule telling inboxes what to do with mail that fails SPF/DKIM |
+| **DNS** | Domain Name System | The internet's address book: turns nodbusiness.com into server addresses |
+| **DR** | Disaster Recovery | How the service comes back after a major failure (e.g. a whole region down) |
+| **ECS** | Elastic Container Service (AWS) | AWS service that runs containers; used in the Level 3 design |
+| **GB** | Gigabyte | Unit of memory or storage |
+| **GCP** | Google Cloud Platform | Google's cloud, an alternative to AWS |
+| **GDPR** | General Data Protection Regulation | The EU privacy law; the strictest common standard, used as the baseline |
+| **HTTP** | HyperText Transfer Protocol | How browsers and servers talk; HTTP/3 is the newest, faster version |
+| **IO** | Input/Output (in "Socket.IO") | Part of the name of the real-time chat library Socket.IO |
+| **ISO** | International Organization for Standardization | ISO 27001 is the information-security certificate enterprises ask for |
+| **MB** | Megabyte | 1,000 KB |
+| **NDPA** | Nigeria Data Protection Act (2023) | Nigeria's privacy law |
+| **ODPC** | Office of the Data Protection Commissioner (Kenya) | Kenya's privacy regulator |
+| **OTP** | One-Time Password | The 6-digit code sent by SMS or email to log in or verify |
+| **PITR** | Point-In-Time Recovery | Restoring the database to any minute in the past days, not just last night's backup |
+| **PMTiles** | Protomaps Tiles | A single-file map format you can host cheaply on R2 |
+| **PPR** | Partial Prerendering (Next.js) | Serving most of a page from cache and filling the dynamic parts later |
+| **R2** | Cloudflare R2 | Cloudflare's file storage for uploads and images (free up to 10 GB) |
+| **RAM** | Random Access Memory | Server memory |
+| **RDS** | Relational Database Service (AWS) | AWS managed Postgres |
+| **RPO** | Recovery Point Objective | The most data you can afford to lose, measured in time |
+| **RTO** | Recovery Time Objective | How long the service may be down before it is back |
+| **SES** | Simple Email Service (AWS) | AWS email sending |
+| **SLA** | Service Level Agreement | A provider's written uptime promise, with refunds if missed |
+| **SMS** | Short Message Service | Text messages, used for OTP codes |
+| **SOC** | System and Organization Controls (SOC 2) | An audit report on security controls; Type II covers a period of time |
+| **SPF** | Sender Policy Framework | DNS record listing which servers may send email for the domain |
+| **SRE** | Site Reliability Engineering | Google's discipline for running reliable production services |
+| **USD** | United States Dollar | Currency used for all prices in this guide |
+| **WAF** | Web Application Firewall | A filter in front of the site that blocks attacks and bad bots |
+| **XL** | Extra Large | A database compute size on Supabase |
+
 Each level is a **complete** setup, not a sketch. Each one lists the stack, the monthly cost, what users experience, pros and cons, the ceiling (when it stops being enough) and what you must do to run it.
 
 > **Prices:** indicative USD list prices checked in December 2026 ([sources](07-sources.md)). "Verify" means confirm on the provider's pricing page before paying. Transaction fees (Chapa, Stripe), SMS and AI usage are pay-per-use and are listed separately because they grow with your business, not with your plan.
