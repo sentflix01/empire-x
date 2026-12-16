@@ -264,6 +264,15 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Training (beehives), Medical Waste (a hospital corridor) and License Assistance (a road through a
   windscreen).
 - Totals after batch 20: 2,099 Unsplash photos in the library.
+- Batch 21 (16 Dec 2026, 7 searches): two more heroes through `H`. Agri Training: farmers bent over a tool in a
+  field, faces hidden or looking down (EqualStock), instead of beehives that repeated Beekeeping. Medical Waste: a
+  used syringe and swabs in a disposable kidney dish (Mat Napo), instead of an empty hospital corridor. Viewed at
+  full size: no logos, readable text or recognisable faces. Rejected: farmers seated in a circle (clear faces), a
+  pile of syringes and vials (readable drug and brand labels), an autoclave bag ("BIOHAZARD" text), and for
+  License Assistance, hands on steering wheels (the logo-free ones are already Driving School item photos, so the
+  two templates would look alike), papers in a car (readable ticket text) and a hand-over that is a branded
+  lighter, not a key. Still weak: License Assistance (a road through a windscreen).
+- Totals after batch 21: 2,101 Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
