@@ -302,6 +302,16 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Still shared: Body Sculpting and Resort & Spa, Immigration and Visa Service, Security Consulting and Security
   Services.
 - Totals after batch 23: 2,107 Unsplash photos in the library.
+- Batch 24 (16 Dec 2026, 9 searches): four more About photos through `B`. Body Sculpting: a contouring device on
+  skin (Patient Perfect), instead of Resort & Spa's lounge. Notary Public: a fountain pen and a wax seal (SHAN LU),
+  instead of a stamp with a readable name. Cooking Classes: hands chopping peppers (Meagan Stone), instead of
+  people with clear faces. Adult Literacy: a hand writing notes in pencil (T. S. W), instead of dictionary text.
+  Viewed at full size: no logos, readable text or recognisable faces. Rejected: a guard whose face is lit enough to
+  recognise, a mop bucket and brow pencils with readable brands, a woodworking photo offered as flooring, a
+  travel photo with a clear face, and three photos already used by other types. Still shared: Immigration and
+  Visa Service, Security Consulting and Security Services. Still weak: Cleaning Services (a readable brand),
+  Flooring Install (wall tiles) and Permanent Makeup (a clear face).
+- Totals after batch 24: 2,111 Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
