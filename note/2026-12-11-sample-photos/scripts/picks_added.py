@@ -153,6 +153,8 @@ H = {
   "Flooring Install": "id:CfeAuRrPA7w",
   # Was "financial-planning#27", the same hero photo as Online Learning: now a laptop showing a calendar.
   "Virtual Assistant": "id:5QgGvT1smdI",
+  # Was "camera-lens#15", the same hero photo as Camera Rental: now two people adjusting cameras (batch 20).
+  "Photography Class": "id:lnvPEHYepug",
   # Was "meal-prep#0", the same hero photo as Meal Prep Service: now a plate with a measuring tape.
   "Weight Loss": "id:YQQJHawSM_4",
 }

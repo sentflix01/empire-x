@@ -1779,6 +1779,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1743850849923-7d6ac84b6710": { name: "Andy Kennedy", username: "packetdiscards" },
   "photo-1744063907521-b9b733bd79cb": { name: "Shahabudin Ibragimov", username: "sb_dn" },
   "photo-1744571712832-355eba4ee00c": { name: "Logan Voss", username: "loganvoss" },
+  "photo-1744726885807-a07923b9a3a6": { name: "Phuong Nguyen", username: "phuongtography" },
   "photo-1744868562210-fffb7fa882d9": { name: "Albert Stoynov", username: "albertstoynov" },
   "photo-1745327883348-8d78cb4661b0": { name: "Jakub Klucký", username: "jakubklucky" },
   "photo-1745327883508-b6cd32e5dde5": { name: "Jakub Klucký", username: "jakubklucky" },

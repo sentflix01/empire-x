@@ -253,6 +253,17 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   a photography class. Still weak: Agri Training (beehives), Medical Waste (a hospital corridor), License
   Assistance (a road through a windscreen), and Camera Rental and Photography Class sharing a hero.
 - Totals after batch 19: 2,098 Unsplash photos in the library.
+- Batch 20 (16 Dec 2026, 4 Unsplash searches, plus Openverse/Flickr searches for the other weak heroes):
+  Photography Class gets its own hero through `H`, so it no longer shares Camera Rental's: two people adjusting
+  film cameras, hands and shirts only (Phuong Nguyen). Viewed at full size: no faces; the only mark is a faint,
+  rotated model name on the camera's top plate that is barely readable even when enlarged. Rejected: a group
+  with long lenses (a readable "Canon" strap and a face in profile), a group of young people outdoors (a clear
+  smiling face, no cameras), and hands on cameras showing "SONY" or "FUJINON". For Agri Training and Medical
+  Waste the Openverse/Flickr candidates (an extension worker with farmers, a medical-waste site with a soldier)
+  show clear faces; no free License Assistance photo fits better than the current one. Still weak: Agri
+  Training (beehives), Medical Waste (a hospital corridor) and License Assistance (a road through a
+  windscreen).
+- Totals after batch 20: 2,099 Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
