@@ -366,6 +366,15 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Sandoval), instead of Vet Pharmacy's hero. Viewed at full size: no logos, readable text or recognisable faces.
 - Totals after batch 29: 2,133 Unsplash photos in the library. No About photo is now another type's hero. Next:
   31 heroes that are also another type's item photo.
+- Batch 30 (16 Dec 2026, 8 searches): first item photos that were another type's hero. Mental Health "Family
+  session": hands of four generations (Barnabas Piper), instead of Addiction Treatment's hero. Special Needs "Parent
+  support group": a group sitting together, seen from behind (Mike Kilcoyne), instead of Addiction Treatment's hero.
+  Port Handling "Container clearing and forwarding": a container terminal with cranes at dusk (Albert Stoynov),
+  instead of Business Registration's hero. Taxi Service "Airport pick-up": taxis at an airport terminal at night
+  (MACAU PHOTOGRAPHY), instead of Airport Greet's hero. Viewed at full size. Not replaced yet: Air Cargo "Customs
+  papers" (every document photo found showed readable forms or a brand) and Airport Shuttle "Private airport
+  transfer" (the candidates showed airline or car brands, or were already used).
+- Totals after batch 30: 2,137 Unsplash photos in the library; 29 heroes are still also another type's item photo (Addiction Treatment and Airport Greet are now clear; Business Registration is still an Air Cargo item).
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

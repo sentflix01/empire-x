@@ -52,6 +52,7 @@
 - Unsplash batch 27: Architecture Firm, Real Estate Developer, Chiropractic, Construction Company and Waste Management get their own About photos instead of another type's hero.
 - Unsplash batch 28: Nutrition Coaching, Toys & Children, Farm Producer, Travel Agency and Language School get their own About photos instead of another type's hero.
 - Unsplash batch 29: Feed Mill, School Supply, Printing & Branding, Religious Products, Resort & Spa and Veterinary Services get their own About photos; no About photo is now another type's hero.
+- Unsplash batch 30: Mental Health "Family session", Special Needs "Parent support group", Port Handling "Container clearing and forwarding" and Taxi Service "Airport pick-up" get their own item photos instead of another type's hero.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
