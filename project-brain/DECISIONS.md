@@ -2295,8 +2295,9 @@ items in the open list until confirmed.
 
 - **Status:** Accepted (owner, 15 Dec 2026: "show all sections that templates uses but dont repeat and shows already
   the card shows … for free template only use free sections and for premium include the premium sections"; "all the
-  tabs in the template preview must work on the real also"). The tile layouts for the new types (below) are
-  **Proposed (owner to confirm after seeing them)**; each is one `case` in `lib/spotlightTiles.ts`, easy to change.
+  tabs in the template preview must work on the real also"). The tile layouts for the new types (below):
+  **Accepted (owner, 16 Dec 2026: "mark the tab designs accepted", after seeing them live)**; earlier status Proposed
+  (owner to confirm after seeing them). Each is one `case` in `lib/spotlightTiles.ts`, easy to change.
 - **Decision owner:** Project owner
 - **Context:** On Studio's template step (DECISIONS 2026-12-14) each card's Spotlight strip used Automatic mode, so it
   showed one section only (usually Items), and the owner could not see what the template contains. 16 section types
