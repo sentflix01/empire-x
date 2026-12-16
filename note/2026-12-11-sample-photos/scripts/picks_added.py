@@ -163,11 +163,17 @@ H = {
   "Photography Class": "id:lnvPEHYepug",
   # Was "meal-prep#0", the same hero photo as Meal Prep Service: now a plate with a measuring tape.
   "Weight Loss": "id:YQQJHawSM_4",
+  # Was "windshield#6", a road seen through a windscreen: now a hand on a steering wheel (batch 26).
+  "License Assistance": "id:KA57F1K2WLk",
 }
 
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "passport#20", the same About photo as Immigration: now an adviser going through a form with a client (batch 26).
+  "Visa Service": "id:MhqUBTxQ3Hw",
+  # Was "eyelash-extensions#14", a clear face: now a gloved hand practising brow strokes on practice skin (batch 26).
+  "Permanent Makeup": "id:jyVByltnYoo",
   # Was "cleaning-supplies#23", an "ECO CLEAN" brand label: now a gloved hand with a plain spray bottle (batch 25).
   "Cleaning Services": "id:ho-p7qLBewk",
   # Was "ceramic-tiles#12", wall tiles: now a tiler spreading adhesive on a floor (batch 25).

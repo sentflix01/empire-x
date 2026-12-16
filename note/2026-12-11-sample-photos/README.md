@@ -322,6 +322,15 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   Makeup's "Touch-up visit" item. Still shared: Immigration and Visa Service (every visa and passport photo carries
   text). Still weak: Permanent Makeup (a clear face); the brow-tattoo searches returned only body tattoos.
 - Totals after batch 25: 2,114 Unsplash photos in the library.
+- Batch 26 (16 Dec 2026, 6 searches): two About photos and one hero. Permanent Makeup About: a gloved hand
+  practising brow strokes on practice skin (Học Viện Chăm Sóc Sắc Đẹp Á Âu), instead of a clear face. Visa Service
+  About: an adviser going through a form with a client, no faces and print too small to read (Olena Kholina),
+  instead of sharing Immigration's passport photo. License Assistance hero: a hand on a steering wheel with no
+  logo (Marek Studzinski), instead of a road seen through a windscreen. Viewed at full size. Rejected: pigment
+  cups with a drink brand, an eyelash procedure showing most of a face, and a steering-wheel photo already used as
+  a Driving School item; most steering-wheel photos show a car maker's logo. No two types now share a hero or an
+  About photo.
+- Totals after batch 26: 2,117 Unsplash photos in the library.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
