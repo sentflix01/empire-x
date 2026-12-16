@@ -347,6 +347,16 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
 - Totals after batch 27: 2,122 Unsplash photos in the library. Still a hero in one type and the About photo in
   another: Feed Mill, Nutrition Coaching, Toys & Children, Farm Producer, Travel Agency, Language School, School
   Supply, Printing & Branding, Religious Products, Resort & Spa and Veterinary Services.
+- Batch 28 (16 Dec 2026, 6 searches): five more About photos that were another type's hero. Nutrition Coaching:
+  vegetables and apples on a kitchen counter (K15 Photos), instead of Culinary School's hero. Toys & Children: a
+  wooden shape sorter (Angie Dutton), instead of Educational Toys' hero. Farm Producer: a field of cabbages (Jina
+  Oh), instead of Organic Certification's hero. Travel Agency: a suitcase, a toy plane and an old map on yellow
+  (Mehdi Mirzaie), instead of Visa Service's hero. Language School: a class taking notes at a table, no faces
+  (sarah b), instead of Special Needs' hero. Viewed at full size. Rejected: a farmer beside a readable sign, a
+  suitcase with a booking app and a camera brand, pencils with readable brand names (twice, so School Supply stays
+  open), and three photos already used in other types (a salad bowl, wooden blocks, a writing class).
+- Totals after batch 28: 2,127 Unsplash photos in the library. Still a hero in one type and the About photo in
+  another: Feed Mill, School Supply, Printing & Branding, Religious Products, Resort & Spa and Veterinary Services.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
