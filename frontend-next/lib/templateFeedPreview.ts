@@ -8,12 +8,17 @@
  * preview cannot drift from the real card:
  *   - title, description (the hero subtitle), category, theme colour;
  *   - the cover picture (lib/showroomCover.ts);
- *   - the sections the Spotlight strip and the contact bar read.
+ *   - the sections the Spotlight strip and the contact bar read;
+ *   - the Spotlight set to every section the sample uses, once each, in page
+ *     order, except what the card already shows (hero, contact, social links,
+ *     map). So a Starter card shows the Starter sections and a Premium card the
+ *     Premium ones (owner, 15 Dec 2026).
  * Sample photos are loaded small, because the cards are small.
  */
 import { serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 import { showroomToFeedBusiness } from '@/lib/feedBusiness';
 import { showroomCoverImage } from '@/lib/showroomCover';
+import { ON_CARD_TYPES, canSpotlight } from '@/lib/spotlight';
 import type { ShowroomTemplateSample } from '@/lib/showroomTemplateSamples';
 import { smallCommonsPhoto, smallFlickrPhoto } from '@/lib/sampleCommonsPhotos';
 
@@ -45,6 +50,15 @@ function withSmallPhotos(value: unknown, width: number): unknown {
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+/**
+ * The Spotlight tabs of a template's card: every section the sample uses that
+ * the strip can draw, once each, in page order. ON_CARD_TYPES (shown elsewhere
+ * on the card) are never tabs; canSpotlight already leaves them out.
+ */
+export function templateSpotlightTabs(activeSections: readonly string[]): string[] {
+  return [...new Set(activeSections)].filter((type) => !ON_CARD_TYPES.includes(type) && canSpotlight(type));
+}
+
 /** The feed card entry for one template sample. */
 export function templateFeedBusiness(
   sample: ShowroomTemplateSample,
@@ -55,6 +69,7 @@ export function templateFeedBusiness(
   const cover = showroomCoverImage(fields, sample.activeSections);
   const small = withSmallPhotos(fields, widths.photo) as Row;
   const title = String(fields.title ?? '').trim();
+  const tabs = templateSpotlightTabs(sample.activeSections);
   const entry = showroomToFeedBusiness({
     id: `template-${opts.templateId}-${sample.id}`,
     owner_id: '',
@@ -67,8 +82,8 @@ export function templateFeedBusiness(
     description: String(fields.subtitle ?? '').slice(0, 1000),
     sections: serializeShowroomSections(sample.activeSections, small),
     slug: '',
-    spotlight_mode: null,
-    spotlight_section_ids: [],
+    spotlight_mode: tabs.length > 1 ? 'carousel' : tabs.length === 1 ? 'single' : null,
+    spotlight_section_ids: tabs,
   });
   return { ...entry, id: String(entry.id) };
 }

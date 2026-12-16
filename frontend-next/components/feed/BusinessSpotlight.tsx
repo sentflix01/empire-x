@@ -51,6 +51,12 @@ export interface BusinessSpotlightProps {
    * cards never set this, so the feed only shows sections with content.
    */
   showEmptyChosen?: boolean;
+  /**
+   * Studio's template step (owner, 16 Dec 2026): only the tab row and the
+   * strip's arrows and dots work; the cards themselves and "See all" are
+   * display-only (inert).
+   */
+  displayOnly?: boolean;
   /** With showEmptyChosen: "Fill it in" on a dashed card opens that section in Studio. */
   onFillSection?: (type: string) => void;
   /**
@@ -83,7 +89,7 @@ const frame = 'border-t border-border/40 overflow-hidden';
 export default function BusinessSpotlight({
   sections, spotlightMode, spotlightSectionIds, themeColor, ownerId, businessId,
   profile = {}, onBuy, isOwner = false, visitHref, eager = false, onShownChange,
-  showEmptyChosen = false, onFillSection, noProducts = false,
+  showEmptyChosen = false, onFillSection, noProducts = false, displayOnly = false,
 }: BusinessSpotlightProps) {
   const { t } = useTranslation();
   const [rootRef, inView] = useInView<HTMLElement>(eager);
@@ -223,7 +229,7 @@ export default function BusinessSpotlight({
           <h4 className="biz-text truncate text-xs font-bold uppercase tracking-wide" style={{ ...themeTextStyle(themeColor) }}>{label(current.section)}</h4>
         )}
         {visitHref && (
-          <Link href={visitHref} className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
+          <Link href={visitHref} inert={displayOnly || undefined} className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
             See all <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         )}
@@ -238,6 +244,7 @@ export default function BusinessSpotlight({
         onBuy={isOwner ? undefined : onBuy}
         onFillSection={onFillSection}
         visitHref={visitHref}
+        displayOnly={displayOnly}
       />
       </div>
     </section>
@@ -264,8 +271,10 @@ function EmptySpotlight({ rootRef, profile, visitHref, themeColor }: {
 }
 
 /** The sideways-sliding row: snaps to each card, arrows and dots page through it. */
-export function TileStrip({ tiles, label, themeColor, onBuy, onFillSection, visitHref }: {
+export function TileStrip({ tiles, label, themeColor, onBuy, onFillSection, visitHref, displayOnly = false }: {
   tiles: SpotlightTile[]; label: string; themeColor: string; onBuy?: (item: Record<string, any>) => void; onFillSection?: (type: string) => void; visitHref?: string;
+  /** The cards are display-only (inert); the arrows and dots still page through them. */
+  displayOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const row = useRef<HTMLUListElement | null>(null);
@@ -305,6 +314,7 @@ export function TileStrip({ tiles, label, themeColor, onBuy, onFillSection, visi
         <ul
           ref={row}
           onScroll={measure}
+          inert={displayOnly || undefined}
           tabIndex={0}
           aria-label={t('spotlight.stripLabel', { label, count: tiles.length })}
           className="no-scrollbar flex h-full snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 px-4 py-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50"

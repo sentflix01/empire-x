@@ -1432,8 +1432,9 @@ items in the open list until confirmed.
   1. Each template on the template step is the real business feed card (`BusinessFeedCard` in a display-only,
      inert `preview` mode) filled from the template's sample: name, tagline, category, cover, Spotlight strip and
      contact bar (`lib/templateFeedPreview.ts`, `components/showroom/TemplateFeedTile.tsx`). It never loads
-     products (`BusinessSpotlight` `noProducts`). A "Starter | Premium" switch changes only the view. Clicking the
-     tile selects the template as before; the name row is the button for keyboards and screen readers. A "Sample
+     products (`BusinessSpotlight` `noProducts`). *(Updated 16 Dec 2026: the Spotlight's tab row, arrows and dots now
+     work on these cards; see decision 2026-12-15 "Template cards show every section", item 5.)* A "Starter | Premium"
+     switch changes only the view. Clicking the tile selects the template as before; the name row is the button for keyboards and screen readers. A "Sample
      photos" label stays on each card.
   2. A grid size control ("−  N per row  +") sets how many cards fit in a row: phone 1–3 (starts at 1), tablet 2–5
      (2), laptop 2–6 (3), wide 3–8 (4), by the width the grid has. Narrow cards are scaled down as a whole so they
@@ -2289,3 +2290,51 @@ items in the open list until confirmed.
 - **Consequences:** new `scripts/promo/real/capture-start.mjs`, `capture-owner.mjs`, `capture-customer.mjs`, `scenes/start.html`, `owner.html`, `customer.html` with their `*Shots.js`; `lib/promoAssets.ts` points the guide/builder/story slots at the new files; landing titles, descriptions and lengths updated in all locales.
 - **Options rejected:** cut-together screen recordings (jumpy); a paid stock video or a TikTok link (owner: free licence, TikTok out); a faked YouTube player UI (the player in the video is the real one).
 - **How to reverse:** point `lib/promoAssets.ts` back to `guide-v5`, `builder-v3` and `story-v2` and restore the old landing strings (all files are kept).
+
+### 2026-12-15 — Template cards show every section as a Spotlight tab; every such tab works on real cards
+
+- **Status:** Accepted (owner, 15 Dec 2026: "show all sections that templates uses but dont repeat and shows already
+  the card shows … for free template only use free sections and for premium include the premium sections"; "all the
+  tabs in the template preview must work on the real also"). The tile layouts for the new types (below) are
+  **Proposed (owner to confirm after seeing them)**; each is one `case` in `lib/spotlightTiles.ts`, easy to change.
+- **Decision owner:** Project owner
+- **Context:** On Studio's template step (DECISIONS 2026-12-14) each card's Spotlight strip used Automatic mode, so it
+  showed one section only (usually Items), and the owner could not see what the template contains. 16 section types
+  used by the 300 templates (Hours, How to pay, Branches, Properties, Vehicles, Animals, Get a quote, Catering,
+  Events, Tracking, Apply, Gift cards, Tours, Classes, Rentals, Rooms) had no Spotlight card at all.
+- **Decision:**
+  1. A template card's Spotlight is set to every section its sample uses, once each, in page order, except what the
+     card already shows elsewhere (`ON_CARD_TYPES` in `lib/spotlight.ts`: top section, contact, social links, map)
+     (`templateSpotlightTabs` in `lib/templateFeedPreview.ts`). The Starter card shows the Starter sample's sections,
+     the Premium card the Premium sample's, which already include the premium-only sections.
+  2. A sample section with nothing to show yet (for example Hours without days, or a catalogue before products) is a
+     dashed tab saying what to add (`showEmptyChosen` on the preview card), never hidden.
+  3. The 16 types are Spotlight types for real businesses too (`SPOTLIGHT_TILE_TYPES`): owners can choose them in
+     Studio's Spotlight panel (Hours and How to pay are no longer excluded), the server already accepted them, and the
+     feed draws them. Automatic mode is unchanged: it still picks one selling section (decision 2026-10-24).
+  4. Tile layouts: Properties, Vehicles, Animals and Branches as item cards (picture, name, price or detail); Hours
+     as one card with grouped days ("Mon–Sat 8:00 AM – 6:00 PM"), only once days and times are set; How to pay as
+     one card with the owner's note (the accounts themselves stay on the website, which loads them live); request
+     forms and sections whose items live on the website (Get a quote, Catering, Events, Tracking, Apply, Gift cards,
+     Tours, Classes, Rentals, Rooms) as one card with the section's heading and description, and "See all" opens the
+     website. Labels: `spotlight.labels.*` in `locales/en.json` (other languages fall back to English).
+  5. **Accepted (owner, 16 Dec 2026: "yes make the tab row clickable on template cards"):** on a template card the
+     Spotlight's tab row and the strip's arrows and dots work, so people can open every section before choosing.
+     They never select the template; a click anywhere else on the card still does, and the name row stays the
+     button for keyboards and screen readers. Everything else on the card (cover, header, cards in the strip, "See
+     all", contact bar) stays display-only (`inert`), via `BusinessSpotlight` `displayOnly` and `BusinessFeedCard`
+     `preview`. Keyboard: Tab reaches the active tab, ← / → move between tabs (WAI-ARIA tabs pattern).
+- **Options rejected:** a full mini website on each template card (owner chose the feed card on 14 Dec); showing hero,
+  contact, social or map as tabs (repeats the card); loading tours, classes, rooms or payment accounts for every
+  feed card (one extra request per card per section; the website already shows them).
+- **Sources:** owner messages and screenshot of 15 Dec 2026; WCAG 2.2 4.1.2 (tabs keep `role="tab"` and
+  `aria-selected`), 2.1.1 (tab row is keyboard operable, unchanged).
+- **Consequences:** Code: `frontend-next/lib/spotlight.ts`, `lib/spotlightTiles.ts`, `lib/templateFeedPreview.ts`,
+  `components/feed/BusinessShowroomFeed.tsx`, `components/showroom/studio/FeedSpotlightPanel.tsx`,
+  `locales/en.json`. Tests: `frontend-next/test/showroom/templateSpotlightTabs.test.tsx` (all 300 templates, both
+  samples), `test/showroom/spotlightAndColours.test.tsx`, `backend/__tests__/showroomInput.test.ts`. No database or
+  API change. The demo seed (`backend/db/seed-demo.js`) still leaves Hours and How to pay out of demo tabs.
+- **How to reverse:** clickable tabs: put `inert`, `aria-hidden="true"` and `pointer-events-none` back on the card
+  wrapper in `TemplateFeedTile.tsx`. All tabs: set `spotlight_mode: null, spotlight_section_ids: []` again in
+  `templateFeedBusiness` and drop `showEmptyChosen={preview}`; to stop real cards drawing a type, remove it from `SPOTLIGHT_TILE_TYPES` (saved
+  choices with that type are then skipped, not lost).

@@ -124,6 +124,14 @@ describe('Feed Spotlight on create/update (shared with the spotlight route)', ()
     expect(r.fields.spotlight_section_ids).toBe('["about","items","stats"]');
   });
 
+  // Every section a template uses can be a Spotlight tab (owner, 15 Dec 2026).
+  it('accepts the section types the template step shows as tabs', () => {
+    const tabs = ['hours', 'payment_info', 'branches', 'properties', 'vehicles_for_sale', 'animals', 'quote_request', 'catering',
+      'event_request', 'parcel_tracking', 'school_application', 'gift_cards', 'tours', 'classes', 'rentals', 'rooms'];
+    const r = checkShowroomInput({ spotlight_mode: 'carousel', spotlight_section_ids: tabs });
+    expect(r.ok && r.fields.spotlight_section_ids).toBe(JSON.stringify(tabs));
+  });
+
   it('refuses unknown types, bad modes, non-arrays and more than 20 sections', () => {
     expect(checkShowroomInput({ spotlight_section_ids: ['nope'] }).ok).toBe(false);
     expect(checkShowroomInput({ spotlight_mode: 'all' }).ok).toBe(false);

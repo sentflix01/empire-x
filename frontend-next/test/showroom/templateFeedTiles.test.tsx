@@ -108,12 +108,30 @@ describe('template step', () => {
     render(<ShowroomWizard />);
     const tile = tileFor('Dental Clinic');
     const card = within(tile).getByTestId('template-feed-card');
-    expect(card).toHaveAttribute('aria-hidden', 'true');
-    expect(card.hasAttribute('inert')).toBe(true);
+    // Display-only except the Spotlight's tabs, arrows and dots (owner, 16 Dec 2026).
+    expect(card.hasAttribute('inert')).toBe(false);
+    expect(card.querySelector('h3')?.closest('[inert]')).not.toBeNull();
+    expect(card.querySelector('ul')?.hasAttribute('inert')).toBe(true);
+    expect(within(card).getByRole('link', { name: /See all/ }).hasAttribute('inert')).toBe(true);
+    expect(card.querySelector('[role="tab"]')?.closest('[inert]')).toBeNull();
     expect(card.querySelector('h3')?.textContent).toBeTruthy();
     // The feed card's cover picture is the sample's top photo.
     expect(card.querySelector('img')?.getAttribute('src')).toMatch(/images\.unsplash\.com/);
     expect(api.get).not.toHaveBeenCalledWith('/api/products', expect.anything());
+  });
+
+  it('a tab switches the section shown without selecting the template; the card itself still selects it', () => {
+    render(<ShowroomWizard />);
+    const tile = tileFor('Dental Clinic');
+    const card = within(tile).getByTestId('template-feed-card');
+    const tabs = within(card).getAllByRole('tab');
+    expect(tabs.length).toBeGreaterThan(1);
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(tabs[1]);
+    expect(within(card).getAllByRole('tab')[1]).toHaveAttribute('aria-selected', 'true');
+    expect(within(tileFor('Dental Clinic')).getByRole('button', { name: /^Dental Clinic/ })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(card.querySelector('h3')!);
+    expect(within(tileFor('Dental Clinic')).getByRole('button', { name: /^Dental Clinic/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('credits the photographers of the photos the card shows, and a credit link does not select the template', async () => {

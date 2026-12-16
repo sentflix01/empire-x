@@ -43,7 +43,20 @@ export const SPOTLIGHT_LABELS: Record<string, string> = {
   certifications: 'Certified', brands: 'Brands', caseStudies: 'Case studies',
   partners: 'Partners', awards: 'Awards', industries: 'Industries', process: 'Process',
   booking: 'Booking', video: 'Video',
+  // Sections the templates use (owner, 15 Dec 2026).
+  hours: 'Hours', payment_info: 'How to pay', branches: 'Branches', properties: 'Properties',
+  vehicles_for_sale: 'Vehicles', animals: 'Animals', quote_request: 'Get a quote', catering: 'Catering',
+  event_request: 'Events', parcel_tracking: 'Tracking', school_application: 'Apply', gift_cards: 'Gift cards',
+  tours: 'Tours', classes: 'Classes', rentals: 'Rentals', rooms: 'Rooms',
 };
+
+/**
+ * Section types a feed card already shows outside the Spotlight strip (the
+ * cover and name from the top section, the contact bar, the address), so
+ * they are never Spotlight tabs (owner, 15 Dec 2026: "don't repeat what the
+ * card already shows").
+ */
+export const ON_CARD_TYPES: readonly string[] = ['hero', 'contact', 'social', 'map'];
 
 
 /** The offer's last day ends at midnight after it ("Last day" is inclusive). */
@@ -87,7 +100,26 @@ export function spotlightMissing(s: SpotlightSection | undefined, productCount: 
     stats: 'Add at least one number.',
     team: 'Add at least one person.',
     booking: 'Write what people can book.',
+    hours: 'Add your days and times.',
+    payment_info: 'Write a short note for buyers, for example the accounts you take.',
+    branches: 'Add at least one branch.',
+    properties: 'Add at least one property.',
+    vehicles_for_sale: 'Add at least one vehicle.',
+    animals: 'Add at least one animal.',
   };
+  const intro: Record<string, string> = {
+    quote_request: 'Write what people can ask a quote for.',
+    catering: 'Write what you cater.',
+    event_request: 'Write what events you host.',
+    parcel_tracking: 'Write how to find the tracking number.',
+    school_application: 'Write who can apply.',
+    gift_cards: 'Write the gift cards you offer.',
+    tours: 'Write about your tours.',
+    classes: 'Write about your classes.',
+    rentals: 'Write what you rent out.',
+    rooms: 'Write what every room has.',
+  };
+  if (intro[type]) return intro[type];
   return hints[type] ?? 'Add at least one item.';
 }
 
@@ -122,6 +154,10 @@ export const SPOTLIGHT_TILE_TYPES: readonly string[] = [
   ...SPOTLIGHT_PRIORITY,
   'team', 'faq', 'features', 'stats', 'before_after', 'certifications', 'brands', 'caseStudies',
   'partners', 'awards', 'industries', 'process', 'delivery', 'job_openings', 'booking', 'video',
+  // Every other section a template uses, except what the card already shows (ON_CARD_TYPES).
+  'hours', 'payment_info', 'branches', 'properties', 'vehicles_for_sale', 'animals',
+  'quote_request', 'catering', 'event_request', 'parcel_tracking', 'school_application',
+  'gift_cards', 'tours', 'classes', 'rentals', 'rooms',
 ];
 export const canSpotlight = (type: unknown) => SPOTLIGHT_TILE_TYPES.includes(String(type));
 const rank = (type: unknown) => {

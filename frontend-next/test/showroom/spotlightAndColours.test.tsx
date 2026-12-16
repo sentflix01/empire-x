@@ -46,8 +46,11 @@ describe('FeedSpotlightPanel', () => {
   it('offers only sections the strip can draw, and flags empty ones', () => {
     renderPanel();
     const labels = screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent ?? '');
-    expect(labels.some((l) => /Rooms/.test(l))).toBe(false);
+    // Rooms can be a tab since 15 Dec 2026 (every section a template uses); it says what it needs.
+    expect(labels.find((l) => /Rooms/.test(l))).toMatch(/No content yet\. Write what every room has\./);
+    // What the card already shows is never offered.
     expect(labels.some((l) => /Contact/.test(l))).toBe(false);
+    expect(labels.some((l) => /Hero|Top of page/.test(l))).toBe(false);
     expect(labels.find((l) => /Questions/.test(l))).toMatch(/No content yet\. Add at least one question\./);
   });
 
