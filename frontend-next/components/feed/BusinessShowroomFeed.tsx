@@ -131,10 +131,12 @@ export interface BusinessFeedCardProps {
   ratingCount?: number;
   /**
    * Studio's template step shows each template as this card (owner, 14 Dec
-   * 2026). The sample has no business yet, so the strip never loads products;
-   * the caller makes the card display-only (inert). A sample section with
-   * nothing to show yet is a dashed tab saying what to add, so every section
-   * the template uses has its tab (owner, 15 Dec 2026).
+   * 2026). The sample has no business yet, so the strip never loads products.
+   * The card is display-only (inert) except the Spotlight's tab row and its
+   * scroll arrows, so people can look inside every section (owner, 16 Dec
+   * 2026). A sample section with nothing to show yet is a dashed tab saying
+   * what to add, so every section the template uses has its tab (owner,
+   * 15 Dec 2026).
    */
   preview?: boolean;
 }
@@ -193,7 +195,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
   return (
     <div className="rounded-2xl border border-border/50 overflow-hidden bg-card shadow-sm">
       {/* Cover */}
-      <div className="relative h-24 overflow-hidden">
+      <div className="relative h-24 overflow-hidden" inert={preview || undefined}>
         {coverUrl
           ? <NextImage src={coverUrl} alt={`${bizName}'s cover`} fill className="object-cover" unoptimized />
           : <div className="w-full h-full" style={{ background: `linear-gradient(135deg, ${color}, ${color}99)` }}>
@@ -215,7 +217,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
       </div>
 
       {/* Header */}
-      <div className="px-4 pb-3 -mt-6 relative">
+      <div className="px-4 pb-3 -mt-6 relative" inert={preview || undefined}>
         <div className="flex items-end justify-between">
           <div className="flex items-end gap-2">
             <div className="w-14 h-14 rounded-xl border-4 border-white overflow-hidden shrink-0 shadow-sm"
@@ -394,6 +396,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
         isOwner={!!viewer?.id && viewer.id === ownerId}
         noProducts={preview}
         showEmptyChosen={preview}
+        displayOnly={preview}
         onBuy={(item) => setPurchaseModal({
           item: item as { id?: string; title: string; description?: string; price?: number; currency?: string; images?: string },
           seller: { user_id: ownerId, business_name: bizName },
@@ -404,6 +407,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
            1. feed_ticker builder section (set in Showroom Studio)
            2. profile-level ticker_text (set in ProfileEdit)
            3. contact section phone/email inside the showroom sections (auto-generated) */}
+      <div className="contents" inert={preview || undefined}>
       {(() => {
         // Source 1: explicit feed_ticker builder section
         const tickerSection = sections.find((s: Record<string, any>) => s.type === 'feed_ticker');
@@ -453,6 +457,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
 
         return null;
       })()}
+      </div>
 
       {/* Inline PurchaseModal */}
       {purchaseModal && (

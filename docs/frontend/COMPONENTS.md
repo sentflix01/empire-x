@@ -235,7 +235,9 @@ sample uses as a tab, once, except what the card already shows
 (`ON_CARD_TYPES`: top section, contact, social links, map); a sample section
 still to fill is a dashed tab (`templateSpotlightTabs` in
 `lib/templateFeedPreview.ts`, DECISIONS 2026-12-15). Every such tab type can
-also be chosen for a real card.
+also be chosen for a real card. On those template cards only the tab row and
+the strip's arrows and dots work (`displayOnly`); the rest of the card is
+`inert`, and a click there selects the template.
 When a live site is edited, Studio keeps unpublished changes per site
 (`…:edit:<id>`) with the live version they started from. On return it shows
 "Not live yet" (Discard) or "Updated elsewhere" (Use my older changes / Keep

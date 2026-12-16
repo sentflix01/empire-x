@@ -5,9 +5,11 @@
  * "let every template look like the business feed").
  *
  * - The card is the real BusinessFeedCard in display-only mode: it is inert
- *   (no focus, no clicks inside), and clicking anywhere on the tile selects
- *   the template, as before. The name row under the card is the button for
- *   keyboards and screen readers.
+ *   (no focus, no clicks inside) except the Spotlight's tab row and the
+ *   strip's arrows and dots, so people can open every section of the
+ *   template (owner, 16 Dec 2026). Those controls never select the template;
+ *   clicking anywhere else on the tile does, as before. The name row under
+ *   the card is the button for keyboards and screen readers.
  * - "Starter | Premium" switches which sample the card shows. It only changes
  *   the view; the next step still shows both samples.
  * - The card is drawn at the width of a feed card and scaled down as a whole
@@ -123,7 +125,11 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
   return (
     <div
       data-testid="template-tile"
-      onClick={onSelect}
+      onClick={(e) => {
+        // A tab, arrow or dot inside the card only changes what the card shows.
+        if ((e.target as Element).closest?.('[data-testid="template-feed-card"] button')) return;
+        onSelect();
+      }}
       className={`relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-card ${
         selected ? 'border-primary shadow-md ring-2 ring-primary/70' : 'border-border/50 hover:border-primary/40'
       }`}
@@ -159,15 +165,13 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
         )}
       </div>
 
-      {/* The feed card, display-only. */}
+      {/* The feed card: display-only except the Spotlight's tabs, arrows and dots. */}
       <div ref={boxRef} className="mt-1.5 w-full overflow-hidden px-1.5">
         {biz ? (
           <div
             ref={cardRef}
             data-testid="template-feed-card"
-            inert
-            aria-hidden="true"
-            className="pointer-events-none select-none"
+            className="select-none"
             style={scale < 1 ? { width: FEED_CARD_WIDTH, zoom: scale } : undefined}
           >
             <BusinessFeedCard biz={biz} ownerName={ownerName} preview />

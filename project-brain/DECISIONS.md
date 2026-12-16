@@ -1432,8 +1432,9 @@ items in the open list until confirmed.
   1. Each template on the template step is the real business feed card (`BusinessFeedCard` in a display-only,
      inert `preview` mode) filled from the template's sample: name, tagline, category, cover, Spotlight strip and
      contact bar (`lib/templateFeedPreview.ts`, `components/showroom/TemplateFeedTile.tsx`). It never loads
-     products (`BusinessSpotlight` `noProducts`). A "Starter | Premium" switch changes only the view. Clicking the
-     tile selects the template as before; the name row is the button for keyboards and screen readers. A "Sample
+     products (`BusinessSpotlight` `noProducts`). *(Updated 16 Dec 2026: the Spotlight's tab row, arrows and dots now
+     work on these cards; see decision 2026-12-15 "Template cards show every section", item 5.)* A "Starter | Premium"
+     switch changes only the view. Clicking the tile selects the template as before; the name row is the button for keyboards and screen readers. A "Sample
      photos" label stays on each card.
   2. A grid size control ("−  N per row  +") sets how many cards fit in a row: phone 1–3 (starts at 1), tablet 2–5
      (2), laptop 2–6 (3), wide 3–8 (4), by the width the grid has. Narrow cards are scaled down as a whole so they
@@ -2317,6 +2318,12 @@ items in the open list until confirmed.
      forms and sections whose items live on the website (Get a quote, Catering, Events, Tracking, Apply, Gift cards,
      Tours, Classes, Rentals, Rooms) as one card with the section's heading and description, and "See all" opens the
      website. Labels: `spotlight.labels.*` in `locales/en.json` (other languages fall back to English).
+  5. **Accepted (owner, 16 Dec 2026: "yes make the tab row clickable on template cards"):** on a template card the
+     Spotlight's tab row and the strip's arrows and dots work, so people can open every section before choosing.
+     They never select the template; a click anywhere else on the card still does, and the name row stays the
+     button for keyboards and screen readers. Everything else on the card (cover, header, cards in the strip, "See
+     all", contact bar) stays display-only (`inert`), via `BusinessSpotlight` `displayOnly` and `BusinessFeedCard`
+     `preview`. Keyboard: Tab reaches the active tab, ← / → move between tabs (WAI-ARIA tabs pattern).
 - **Options rejected:** a full mini website on each template card (owner chose the feed card on 14 Dec); showing hero,
   contact, social or map as tabs (repeats the card); loading tours, classes, rooms or payment accounts for every
   feed card (one extra request per card per section; the website already shows them).
@@ -2327,6 +2334,7 @@ items in the open list until confirmed.
   `locales/en.json`. Tests: `frontend-next/test/showroom/templateSpotlightTabs.test.tsx` (all 300 templates, both
   samples), `test/showroom/spotlightAndColours.test.tsx`, `backend/__tests__/showroomInput.test.ts`. No database or
   API change. The demo seed (`backend/db/seed-demo.js`) still leaves Hours and How to pay out of demo tabs.
-- **How to reverse:** set `spotlight_mode: null, spotlight_section_ids: []` again in `templateFeedBusiness` and drop
-  `showEmptyChosen={preview}`; to stop real cards drawing a type, remove it from `SPOTLIGHT_TILE_TYPES` (saved
+- **How to reverse:** clickable tabs: put `inert`, `aria-hidden="true"` and `pointer-events-none` back on the card
+  wrapper in `TemplateFeedTile.tsx`. All tabs: set `spotlight_mode: null, spotlight_section_ids: []` again in
+  `templateFeedBusiness` and drop `showEmptyChosen={preview}`; to stop real cards drawing a type, remove it from `SPOTLIGHT_TILE_TYPES` (saved
   choices with that type are then skipped, not lost).
