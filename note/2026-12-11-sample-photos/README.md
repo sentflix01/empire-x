@@ -357,6 +357,15 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   open), and three photos already used in other types (a salad bowl, wooden blocks, a writing class).
 - Totals after batch 28: 2,127 Unsplash photos in the library. Still a hero in one type and the About photo in
   another: Feed Mill, School Supply, Printing & Branding, Religious Products, Resort & Spa and Veterinary Services.
+- Batch 29 (16 Dec 2026, 6 searches): the last six About photos that were another type's hero. Feed Mill: grain
+  silos under an evening sky (Jim Witkowski), instead of Agri Supplies' hero. School Supply: plain notebooks with
+  an apple (White Wings), instead of Office Supplies' hero. Printing & Branding: red ink on a screen-printing
+  press (Anthony Roberts), instead of Printing & Design's hero. Religious Products: prayer beads hanging in a shop
+  (engin akyurt), instead of Religious School's hero. Resort & Spa: sun loungers under umbrellas in a garden (sidath
+  vimukthi), instead of Spa & Wellness' hero. Veterinary Services: hands checking a small dog, no face (Dave
+  Sandoval), instead of Vet Pharmacy's hero. Viewed at full size: no logos, readable text or recognisable faces.
+- Totals after batch 29: 2,133 Unsplash photos in the library. No About photo is now another type's hero. Next:
+  31 heroes that are also another type's item photo.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
