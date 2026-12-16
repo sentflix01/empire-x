@@ -21,7 +21,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **TIN** | Taxpayer Identification Number | The business tax number needed for payments and invoices |
 | **USD** | United States Dollar | Currency used for all prices in this guide |
 | **VAPID** | Voluntary Application Server Identification | The key pair that lets the server send web push notifications |
-| **VAT** | Value Added Tax | Value Added Tax |
+| **VAT** | Value Added Tax | Sales tax on goods and services; 15% in Ethiopia |
 
 Things only you can do or decide. I can prepare everything around them: record lists, environment-variable lists, drafts and audits.
 

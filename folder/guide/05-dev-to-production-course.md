@@ -50,7 +50,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **URL** | Uniform Resource Locator | A web address |
 | **USD** | United States Dollar | Currency used for all prices in this guide |
 | **VAPID** | Voluntary Application Server Identification | The key pair that lets the server send web push notifications |
-| **VAT** | Value Added Tax | Value Added Tax |
+| **VAT** | Value Added Tax | Sales tax on goods and services; 15% in Ethiopia |
 | **WAF** | Web Application Firewall | A filter in front of the site that blocks attacks and bad bots |
 | **WCAG** | Web Content Accessibility Guidelines | The accessibility standard; WCAG 2.2 AA is the target |
 

@@ -45,9 +45,9 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **SAQ** | Self-Assessment Questionnaire (PCI) | SAQ A is the simplest level, possible because Chapa/Stripe host the checkout |
 | **SMS** | Short Message Service | Text messages, used for OTP codes |
 | **SOC** | System and Organization Controls (SOC 2) | An audit report on security controls; Type II covers a period of time |
-| **UK** | United Kingdom | United Kingdom |
-| **US** | United States | United States |
-| **USSD** | Unstructured Supplementary Service Data | The *123# phone menus used for mobile money on basic phones |
+| **UK** | United Kingdom | Part of the "global" market (UK privacy law follows GDPR) |
+| **US** | United States | Part of the "global" market (state privacy laws such as CCPA) |
+| **USSD** | Unstructured Supplementary Service Data | The \*123# phone menus used for mobile money on basic phones |
 | **WCAG** | Web Content Accessibility Guidelines | The accessibility standard; WCAG 2.2 AA is the target |
 | **XL** | Extra Large | A database compute size on Supabase |
 

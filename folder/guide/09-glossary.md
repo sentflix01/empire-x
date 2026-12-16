@@ -100,13 +100,13 @@ Every acronym used anywhere in the guide, A to Z, with the chapters where it app
 | **TIN** | Taxpayer Identification Number | The business tax number needed for payments and invoices | 05, 06 |
 | **TLS** | Transport Layer Security | The encryption behind HTTPS | 01, 05, 07, 08 |
 | **TXT** | Text (DNS record) | A DNS record for verification and email rules (SPF, DMARC) | 05 |
-| **UK** | United Kingdom | United Kingdom | 03 |
+| **UK** | United Kingdom | Part of the "global" market (UK privacy law follows GDPR) | 03 |
 | **URL** | Uniform Resource Locator | A web address | 01, 05 |
-| **US** | United States | United States | 03 |
+| **US** | United States | Part of the "global" market (state privacy laws such as CCPA) | 03 |
 | **USD** | United States Dollar | Currency used for all prices in this guide | Home, 02, 04, 05, 06 |
-| **USSD** | Unstructured Supplementary Service Data | The *123# phone menus used for mobile money on basic phones | 03 |
+| **USSD** | Unstructured Supplementary Service Data | The \*123# phone menus used for mobile money on basic phones | 03 |
 | **VAPID** | Voluntary Application Server Identification | The key pair that lets the server send web push notifications | 01, 05, 06 |
-| **VAT** | Value Added Tax | Value Added Tax | 05, 06 |
+| **VAT** | Value Added Tax | Sales tax on goods and services; 15% in Ethiopia | 05, 06 |
 | **VPS** | Virtual Private Server | A rented virtual machine you manage yourself (e.g. Hetzner) | 04 |
 | **WAF** | Web Application Firewall | A filter in front of the site that blocks attacks and bad bots | Home, 02, 05 |
 | **WCAG** | Web Content Accessibility Guidelines | The accessibility standard; WCAG 2.2 AA is the target | 03, 05, 07 |
