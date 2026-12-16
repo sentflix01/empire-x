@@ -29,12 +29,12 @@ This chapter keeps **only resources directly about the five topics** of this gui
 | Topic | What it means here | Course lessons |
 |---|---|---|
 | **1. Migration** | Moving from `nodbusiness.vercel.app` (development) to `nodbusiness.com` (production) | 0, 1, 4, 5, 6, 7, 8, 12 |
-| **2. Process** | How code travels: branches, CI, staging, release tags, approval, rollback | 3, 9 |
+| **2. Process** | How code travels: branches, CI (Continuous Integration), staging, release tags, approval, rollback | 3, 9 |
 | **3. Management** | Running production: accounts and access, secrets, costs, on-call, incidents, postmortems | 2, 11, 13 |
 | **4. System** | Making the system production-ready and able to grow: failure handling, capacity, scaling | 5, 6, Level 2–3 |
-| **5. Monitoring** | Knowing it works: errors, uptime, real-user speed, service targets (SLOs), alerts, load tests | 10, 12 |
+| **5. Monitoring** | Knowing it works: errors, uptime, real-user speed, service targets (Service Level Objectives, SLOs), alerts, load tests | 10, 12 |
 
-> **✅ My recommendation:** the most direct material for your exact stack is **the guide's course (chapter 05) plus the official production checklists in Topic 1**. No video course covers "Vercel + Render + Supabase + Cloudflare, development to production", because these products change too often. Use the books and SRE chapters below to understand the *why*.
+> **✅ My recommendation:** the most direct material for your exact stack is **the guide's course (chapter 05) plus the official production checklists in Topic 1**. No video course covers "Vercel + Render + Supabase + Cloudflare, development to production", because these products change too often. Use the books and SRE (Site Reliability Engineering) chapters below to understand the *why*.
 
 ---
 
@@ -81,7 +81,7 @@ This chapter keeps **only resources directly about the five topics** of this gui
 | [Atlassian incident management guides](https://www.atlassian.com/incident-management) and [postmortems](https://www.atlassian.com/incident-management/postmortem) | Practical templates and roles | 13 |
 | [Bitwarden help centre](https://bitwarden.com/help/) | Managing production secrets and 2FA recovery codes | 2 |
 | [Vercel spend management](https://vercel.com/docs/spend-management), [Supabase spend cap](https://supabase.com/docs/guides/platform/spend-cap) | Keeping costs under control | 2, 13 |
-| [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) | The security checklist production must pass before launch | 11 |
+| [OWASP (Open Worldwide Application Security Project) ASVS (Application Security Verification Standard)](https://owasp.org/www-project-application-security-verification-standard/) | The security checklist production must pass before launch | 11 |
 | **(paid)** [*Accelerate*](https://itrevolution.com/product/accelerate/) by Forsgren, Humble and Kim (book) | The research on what makes delivery teams fast *and* stable, and the four metrics to track | 13 |
 
 ## Topic 4 – System: production-ready and able to grow
@@ -94,7 +94,7 @@ This chapter keeps **only resources directly about the five topics** of this gui
 | [Socket.IO: using multiple nodes](https://socket.io/docs/v4/using-multiple-nodes/) | Running chat on more than one server | 2 |
 | [BullMQ docs](https://docs.bullmq.io) | Background jobs and workers at scale | 2 |
 | **(paid)** [*Designing Data-Intensive Applications*](https://dataintensive.net) by Martin Kleppmann (book) | Replication, consistency, queues: the theory behind growing to millions | 2 → 3 |
-| [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/) | The checklist for the Level 3 AWS design | 3 |
+| [AWS (Amazon Web Services) Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/) | The checklist for the Level 3 AWS design | 3 |
 
 ## Topic 5 – Monitoring: knowing production works
 
@@ -147,7 +147,7 @@ These are tutorial and course sites, not reference docs: you follow lessons and 
 | [Atlassian Incident Management Handbook](https://www.atlassian.com/incident-management/handbook) | A complete incident process you can copy | 13 |
 | [Vercel Academy: Optimize your Vercel account](https://vercel.com/academy/optimize-your-vercel-account) | Auditing the account for security, cost and operations | 2, 13 |
 | [Vercel Academy: Vercel Firewall](https://vercel.com/academy/vercel-firewall) | Hands-on: attacking a site and protecting it | 11 |
-| [DORA capabilities](https://dora.dev/capabilities/) and [DORA metrics guide](https://dora.dev/guides/dora-metrics-four-keys/) | Measuring and improving how you ship: deployment frequency, lead time, failure rate, recovery time | 13 |
+| [DORA (DevOps Research and Assessment) capabilities](https://dora.dev/capabilities/) and [DORA metrics guide](https://dora.dev/guides/dora-metrics-four-keys/) | Measuring and improving how you ship: deployment frequency, lead time, failure rate, recovery time | 13 |
 
 ### 4. System: reliability and production readiness
 

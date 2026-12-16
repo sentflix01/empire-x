@@ -43,22 +43,22 @@ Production is the place where **real people trust you with their money, their me
 | **Changes are safe** | Every change is tested on staging first, released on purpose, and can be rolled back in minutes. |
 | **It is legal** | Business registration, terms, privacy policy, Ethiopian Personal Data Protection Proclamation 1321/2024, payment provider contracts, all reviewed by a lawyer before launch. |
 
-> **✅ My recommendation:** adopt these six promises as your internal service standard and check them once a month. Don't publish a formal uptime promise (SLA) to users until Level 2. Promise only what the setup can keep.
+> **✅ My recommendation:** adopt these six promises as your internal service standard and check them once a month. Don't publish a formal uptime promise (Service Level Agreement, SLA) to users until Level 2. Promise only what the setup can keep.
 
 ## Non-negotiables at every budget level
 
 These hold at **every** level, including Zero. If a level can't meet one of them, this guide says so.
 
 1. **Production and staging share no data or secrets.** Separate databases, separate storage buckets, separate API keys, separate OAuth clients, separate webhook URLs. Staging uses **test** payment keys only. ([caution: isolate the demo database](../recommendation/06-database/database-security/isolate-demo-database.md))
-2. **New secrets for production.** Generate fresh `JWT_SECRET`, `OTP_SALT`, `API_PROXY_SECRET`, VAPID keys and similar values. Never reuse a staging or prototype secret. Never commit a secret. Names are listed in `backend/.env.production.example`; values go only into the hosting dashboards and a password manager.
-3. **HTTPS everywhere, with HSTS** (switched on after a week of stable HTTPS; see lesson 4 of the course). Cloudflare SSL mode **Full (strict)**. TLS verification **on** for the database and Redis. ([security: TLS for DB and Redis](../recommendation/13-security/security-security/tls-verification-db-and-redis.md))
+2. **New secrets for production.** Generate fresh `JWT_SECRET`, `OTP_SALT`, `API_PROXY_SECRET`, VAPID (Voluntary Application Server Identification) keys and similar values. Never reuse a staging or prototype secret. Never commit a secret. Names are listed in `backend/.env.production.example`; values go only into the hosting dashboards and a password manager.
+3. **HTTPS everywhere, with HSTS** (HTTP Strict Transport Security) (switched on after a week of stable HTTPS; see lesson 4 of the course). Cloudflare SSL mode **Full (strict)**. TLS verification **on** for the database and Redis. ([security: TLS for DB and Redis](../recommendation/13-security/security-security/tls-verification-db-and-redis.md))
 4. **Backups outside the server, and one tested restore before launch.** Backups written to the container disk are lost on every redeploy (TD-022). ([forbidden: backups on ephemeral disk](../recommendation/17-backup-dr/backup-dr-forbidden/backups-on-ephemeral-disk.md), [restore drill](../recommendation/17-backup-dr/backup-dr-improvement/restore-drill-before-launch.md))
 5. **No file storage on the server disk.** Uploads go to object storage (Cloudflare R2 or Supabase Storage). ([forbidden: container disk storage](../recommendation/10-storage-media-cdn/storage-media-cdn-forbidden/container-disk-file-storage.md))
 6. **Error tracking and uptime alerts on day one** (Sentry for errors, an uptime monitor for `/livez` and the home page).
-7. **Every production release goes through CI and staging first.** A failed check blocks the release. The pipeline in `.github/workflows/deploy.yml` already enforces "no deploy without green CI". The course in [05](05-dev-to-production-course.md) extends it to staging → production.
+7. **Every production release goes through CI (Continuous Integration) and staging first.** A failed check blocks the release. The pipeline in `.github/workflows/deploy.yml` already enforces "no deploy without green CI". The course in [05](05-dev-to-production-course.md) extends it to staging → production.
 8. **Hosting terms are respected.** Vercel Hobby is for personal, non-commercial use, and the public OpenStreetMap tile servers forbid heavy production use. ([forbidden: Vercel Hobby commercial use](../recommendation/04-frontend-platform/frontend-platform-forbidden/vercel-hobby-commercial-use.md), [forbidden: public OSM tile servers](../recommendation/10-storage-media-cdn/storage-media-cdn-forbidden/public-osm-tile-servers.md))
-9. **Payments never touch card numbers.** Use the providers' hosted checkout (Chapa, Stripe), so you stay at PCI DSS SAQ A. The platform never holds customer funds (an existing project decision).
-10. **Never use Twilio-type global SMS for Ethiopian OTP.** It costs about $0.34 per SMS against about $0.03 locally. ([forbidden: Twilio for Ethiopian OTP](../recommendation/11-identity-auth/identity-auth-forbidden/twilio-for-ethiopian-otp.md))
+9. **Payments never touch card numbers.** Use the providers' hosted checkout (Chapa, Stripe), so you stay at PCI DSS (Payment Card Industry Data Security Standard) SAQ A, the simplest compliance level. The platform never holds customer funds (an existing project decision).
+10. **Never use Twilio-type global SMS for Ethiopian OTP (One-Time Password).** It costs about $0.34 per SMS against about $0.03 locally. ([forbidden: Twilio for Ethiopian OTP](../recommendation/11-identity-auth/identity-auth-forbidden/twilio-for-ethiopian-otp.md))
 11. **Owner accounts are protected.** 2FA (an authenticator app or passkey, not SMS) on GitHub, Cloudflare, Vercel, Render, Supabase, the payment providers, the domain and email. Recovery codes stored offline.
 12. **Lawyer review before launch** of the terms, privacy policy, cookie notice, merchant agreement and refund policy.
 

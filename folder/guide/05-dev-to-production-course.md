@@ -100,7 +100,7 @@ If you copy the code into a second repository or folder for production, you get 
 | Shared (one copy) | Separate per environment |
 |---|---|
 | Git repository and code | Database and storage buckets |
-| CI tests | All secrets (`JWT_SECRET`, `OTP_SALT`, API keys, webhook secrets) |
+| CI (Continuous Integration) tests | All secrets (`JWT_SECRET`, `OTP_SALT`, API keys, webhook secrets) |
 | Docker image recipe (`backend/Dockerfile`) | Domains, OAuth clients, webhook URLs |
 | Documentation | Feature-flag values, log and error projects (or tagged environments) |
 
@@ -129,7 +129,7 @@ The **same tested commit** goes first to staging and then, unchanged, to product
 1. **A business identity.** Use Cloudflare **Email Routing** (free) to create `admin@`, `security@`, `support@`, `privacy@` and `billing@nodbusiness.com`, forwarded to your inbox. Sign production accounts up with `admin@nodbusiness.com`, not a personal address. Then the business owns the accounts and you can add staff later.
 2. **A password manager** (Bitwarden free, or 1Password) holds every production secret. **Never** put secrets in chat, email, Notion or Git.
 3. **2FA everywhere** with an authenticator app or passkey: GitHub, Cloudflare, Vercel, Render, Supabase, Chapa, Stripe, Google Cloud, Resend, Sentry, Upstash. Store the recovery codes offline (paper in a safe place).
-4. **A way to pay.** An international virtual card from an Ethiopian bank (Dashen, Abay, Awash or Nib launched these after NBE Directive FXD/04/2026). Put one card on every provider, and set **spend limits and billing alerts** on each.
+4. **A way to pay.** An international virtual card from an Ethiopian bank (Dashen, Abay, Awash or Nib launched these after NBE (National Bank of Ethiopia) Directive FXD/04/2026). Put one card on every provider, and set **spend limits and billing alerts** on each.
 5. **Separate production projects.** In Supabase, Render and Vercel, create **new** projects or services for production, with names ending in `-prod`. Don't reuse the prototype's.
 6. **Decision about the public repository.** This repository is **public** and contains confidential folders (`docs/investor/`, `docs/patent/`, `docs/people/`, `docs/finance/`). Production code being public is fine (no secrets are in Git), but **confidential business documents in a public repository are visible to anyone**. This is your decision ([06](06-owner-checklist.md)): keep it public, make it private (GitHub Free private repositories get 2,000 Actions minutes a month, and approval gates for deployments need a paid plan on private repositories), or keep the code public and move the confidential documents to a private place. I won't move or delete anything without your explicit instruction.
 
@@ -172,23 +172,23 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 
 | Name | Type | Points to | Cloudflare proxy | Why |
 |---|---|---|---|---|
-| `nodbusiness.com` (apex) | A / CNAME (flattened) | The value Vercel shows under *Project → Domains* | **DNS only (grey)** | Vercel serves the frontend through its own CDN and certificates. Vercel advises against putting another proxy in front. |
+| `nodbusiness.com` (apex) | A / CNAME (flattened) | The value Vercel shows under *Project → Domains* | **DNS only (grey)** | Vercel serves the frontend through its own CDN (Content Delivery Network) and certificates. Vercel advises against putting another proxy in front. |
 | `www` | CNAME | The value Vercel shows | DNS only (grey) | Redirects to the apex (set in Vercel) |
-| `api` | CNAME | The production Render service host (`…onrender.com`) | **Proxied (orange)** after Render has issued its certificate | Cloudflare WAF, DDoS protection and rate limiting in front of the API |
+| `api` | CNAME | The production Render service host (`…onrender.com`) | **Proxied (orange)** after Render has issued its certificate | Cloudflare WAF (Web Application Firewall), DDoS (Distributed Denial of Service) protection and rate limiting in front of the API |
 | `rt` (Level 2) | CNAME | The realtime service | Proxied, WebSockets on | Separate Socket.IO host |
 | `status` (Level 2) | CNAME | The status-page provider | DNS only | Status page |
-| Email | MX + TXT | Cloudflare Email Routing (inbound), Resend (outbound) | — | `support@…` addresses |
-| SPF | TXT `@` | `v=spf1 include:<Resend's value> ~all` (one SPF record only) | — | Email authenticity |
-| DKIM | TXT/CNAME | The values Resend shows | — | Email authenticity |
-| DMARC | TXT `_dmarc` | Start `p=none; rua=mailto:dmarc@nodbusiness.com`, after 2–4 weeks move to `p=quarantine`, then `p=reject` | — | Stops spoofing of your domain |
+| Email | MX (Mail Exchanger) + TXT (Text) | Cloudflare Email Routing (inbound), Resend (outbound) | — | `support@…` addresses |
+| SPF (Sender Policy Framework) | TXT `@` | `v=spf1 include:<Resend's value> ~all` (one SPF record only) | — | Email authenticity |
+| DKIM (DomainKeys Identified Mail) | TXT/CNAME | The values Resend shows | — | Email authenticity |
+| DMARC (Domain-based Message Authentication, Reporting and Conformance) | TXT `_dmarc` | Start `p=none; rua=mailto:dmarc@nodbusiness.com`, after 2–4 weeks move to `p=quarantine`, then `p=reject` | — | Stops spoofing of your domain |
 
 ### Zone settings
 1. **SSL/TLS mode: Full (strict).** Never "Flexible" (it sends traffic unencrypted to your server).
 2. **Always Use HTTPS** on. **Minimum TLS 1.2.**
-3. **DNSSEC** on (one click, because Cloudflare is the registrar).
-4. **HSTS:** turn it on only after everything works on HTTPS for a week. Start with `max-age` of 1 month, then 1 year. Add `includeSubDomains` and preload only when you are sure.
+3. **DNSSEC** (DNS Security Extensions) on (one click, because Cloudflare is the registrar).
+4. **HSTS (HTTP Strict Transport Security):** turn it on only after everything works on HTTPS for a week. Start with `max-age` of 1 month, then 1 year. Add `includeSubDomains` and preload only when you are sure.
 5. **WAF:** the free managed ruleset on. A rate-limiting rule for `api.nodbusiness.com/api/auth/*`. Bot Fight Mode, then test that the mobile app and webhooks still work. **Allow-list the Chapa and Stripe webhook paths** so the WAF never blocks payments.
-6. **CAA records** (which certificate authorities may issue for your domain): add them **after** all certificates are issued, and include every CA your providers use (check Vercel and Render docs). A wrong CAA record blocks certificate renewal.
+6. **CAA (Certification Authority Authorization) records** (which certificate authorities may issue for your domain): add them **after** all certificates are issued, and include every CA (Certificate Authority) your providers use (check Vercel and Render docs). A wrong CAA record blocks certificate renewal.
 7. **Origin lock-down (Level 2+):** make the API accept traffic only via Cloudflare ([security note](../recommendation/13-security/security-security/origin-lockdown-behind-cloudflare.md)).
 8. **Auto-renew** the domain and keep the registrar lock on.
 
@@ -211,7 +211,7 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 4. **Seed only reference data** (categories, plans, feature-flag defaults). No test users, no fake products, no prototype data.
 5. **Production must not know the demo database.** Leave the `DEMO_*` variables **unset** in production.
 6. **Storage buckets:** a public bucket for public images and a private bucket for documents and receipts (private files are served by short-lived signed URLs, already in `backend/lib/privateFiles.ts`). Create them by hand or in code reviewed in a PR. The runtime auto-create of a public bucket must be removed first ([security note](../recommendation/10-storage-media-cdn/storage-media-cdn-security/remove-auto-created-public-bucket.md)).
-7. **Backups:** Supabase daily backups (Pro). **Plus** an encrypted nightly `pg_dump` to Cloudflare R2 from GitHub Actions (off-site and off-provider). Later, **PITR**.
+7. **Backups:** Supabase daily backups (Pro). **Plus** an encrypted nightly `pg_dump` to Cloudflare R2 from GitHub Actions (off-site and off-provider). Later, **PITR** (Point-In-Time Recovery).
 
 **Done when:** an empty production database with all migrations, and you have **restored a backup into a scratch project** and seen the tables.
 
@@ -268,13 +268,13 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 
 | Service | Production action | Watch out |
 |---|---|---|
-| **Chapa** | Complete business verification (KYC: trade licence, TIN, bank account). Get **live** keys. Set the webhook to `https://api.nodbusiness.com/api/orders/webhook` | Approval takes time: start in Phase A |
+| **Chapa** | Complete business verification (KYC (Know Your Customer): trade licence, TIN (Taxpayer Identification Number), bank account). Get **live** keys. Set the webhook to `https://api.nodbusiness.com/api/orders/webhook` | Approval takes time: start in Phase A |
 | **Stripe** (USD subscriptions, outside Ethiopia) | Live keys, webhook `https://api.nodbusiness.com/api/subscriptions/webhook`, new `STRIPE_WEBHOOK_SECRET` | Stripe needs a business entity in a supported country. Check eligibility (open decision). |
 | **Google sign-in** | A **new** OAuth client for production. Authorised origin `https://nodbusiness.com`. Consent-screen branding, privacy and terms URLs | Google verifies the app before public use |
 | **Email (Resend)** | Verify the domain `nodbusiness.com` (SPF/DKIM/DMARC from lesson 4) | Warm up: start with transactional email only |
 | **SMS OTP (Ethiopia)** | A local aggregator account. Register a **sender ID** "Nodbusiness" with the operators | Registration can take weeks. Add bot protection (Turnstile) on OTP sends ([SMS pumping](../recommendation/11-identity-auth/identity-auth-security/sms-pumping-protection.md)) |
 | **WhatsApp OTP** (optional) | A Meta Business account and an approved authentication template | Business verification needed |
-| **Web push** | **New** VAPID keys. Push subscriptions belong to the domain, so prototype subscriptions don't carry over ([caution](../recommendation/19-migration-from-prototype/migration-from-prototype-caution/push-subscriptions-tied-to-origin.md)) | — |
+| **Web push** | **New** VAPID (Voluntary Application Server Identification) keys. Push subscriptions belong to the domain, so prototype subscriptions don't carry over ([caution](../recommendation/19-migration-from-prototype/migration-from-prototype-caution/push-subscriptions-tied-to-origin.md)) | — |
 | **AI provider** | A separate production key with a **hard monthly spend cap** | Per-user limits already exist in the code |
 | **Sentry** | Production environment, release tracking, alert rules to your phone | Scrub personal data in events |
 | **Upstash** | A production database in Frankfurt, TLS, budget cap | Separate from staging |
@@ -317,7 +317,7 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 | Site up: `https://nodbusiness.com` | UptimeRobot / Better Stack, 1–5 min checks | Phone push + email |
 | API up: `/livez`, ready: `/readyz` | same | Phone |
 | Errors (frontend + backend) | Sentry, with release tags | Email/phone for new issues and spikes |
-| Performance as users feel it | Vercel Speed Insights / `web-vitals` RUM, by country and network | Weekly review |
+| Performance as users feel it | Vercel Speed Insights / `web-vitals` RUM (Real User Monitoring), by country and network | Weekly review |
 | Logs | Render logs (plus a log drain at Level 2) | Searched during incidents |
 | Costs | Billing alerts on every provider | Email |
 | Backups | Supabase daily + nightly encrypted `pg_dump` to R2 | Email on failure |
@@ -335,8 +335,8 @@ feature branch ──PR──► main ──auto──► STAGING (nodbusiness.v
 ## Lesson 11 – Security, privacy and legal before launch
 
 **Security (I can run these audits on request, using the repository's `security-audit` and `a11y-audit` skills):**
-- An OWASP ASVS 5.0 Level 2 review (Level 3 for payments and admin), dependency audit, secret scan, CSP and security headers, rate limits, admin 2FA, Turnstile on sign-up, login and OTP.
-- An accessibility audit against WCAG 2.2 AA.
+- An OWASP (Open Worldwide Application Security Project) ASVS (Application Security Verification Standard) 5.0 Level 2 review (Level 3 for payments and admin), dependency audit, secret scan, CSP (Content Security Policy) and security headers, rate limits, admin 2FA, Turnstile on sign-up, login and OTP.
+- An accessibility audit against WCAG (Web Content Accessibility Guidelines) 2.2 AA.
 - The code basics from [01](01-principles-and-non-negotiables.md) merged and tested on staging.
 - From Level 2: an external penetration test ([note](../recommendation/13-security/security-security/pre-launch-pen-test.md)).
 

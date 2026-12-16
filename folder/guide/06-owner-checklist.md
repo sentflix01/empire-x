@@ -36,7 +36,7 @@ Things only you can do or decide. I can prepare everything around them: record l
 | D5 | **Public or private repository** (confidential folders are publicly visible today) | Decide soon. Options: (a) keep public, (b) make private (approval gates then need a paid GitHub plan, and Actions minutes become limited), (c) keep the code public and move confidential documents elsewhere. Nothing moves without your explicit instruction. | Investor, patent, people and finance documents are readable by anyone | — |
 | D6 | **Release model**: production only by tag + your approval | Yes | Stops untested code reaching real users | — |
 | D7 | **Stripe eligibility** for USD subscriptions (needs a supported-country business entity) | Ask a lawyer/accountant. Use Chapa for Ethiopia regardless. | Global payments | Lawyer / accountant |
-| D8 | **Escrow, payouts and FX for merchants** | Keep the rule "the platform never holds customer funds" until licensed advice | NBE licensing | Lawyer |
+| D8 | **Escrow, payouts and FX (Foreign Exchange) for merchants** | Keep the rule "the platform never holds customer funds" until licensed advice | NBE (National Bank of Ethiopia) licensing | Lawyer |
 | D9 | **Zero-budget beta first or straight to Level 1** | Straight to Level 1 for `nodbusiness.com`. Do any beta on it with invited users. | Users' first impression | — |
 
 > **✅ My recommendation:** decide **D1, D2, D5 and D6 this week**, because they block building. D3 is settled for now (Frankfurt). Book the lawyer now for **D4, D7 and D8**. D9 follows from D1.
@@ -47,7 +47,7 @@ Things only you can do or decide. I can prepare everything around them: record l
 - [ ] Create the business email aliases with Cloudflare Email Routing (`admin@`, `support@`, `security@`, `privacy@`, `billing@`).
 - [ ] Get an international virtual card from an Ethiopian bank (after NBE Directive FXD/04/2026: for example Dashen, Abay, Awash, Nib). Check limits and fees.
 - [ ] Set up a password manager. Turn on 2FA on every account. Store recovery codes offline.
-- [ ] Business registration, trade licence, TIN. Ask an accountant about VAT.
+- [ ] Business registration, trade licence, TIN (Taxpayer Identification Number). Ask an accountant about VAT.
 - [ ] Start **Chapa live-account verification** (takes time).
 - [ ] Start **SMS sender-ID registration** with a local aggregator (takes time).
 - [ ] Engage a **lawyer** for the legal pages and decision D4.
@@ -61,7 +61,7 @@ Things only you can do or decide. I can prepare everything around them: record l
 - [ ] Create the production Upstash database (Frankfurt, budget cap).
 - [ ] Add the Cloudflare DNS records and zone settings from [lesson 4](05-dev-to-production-course.md).
 - [ ] Generate and enter the production secrets (never through chat).
-- [ ] Create the production OAuth client, Resend domain, live Chapa/Stripe webhooks, VAPID keys.
+- [ ] Create the production OAuth client, Resend domain, live Chapa/Stripe webhooks, VAPID (Voluntary Application Server Identification) keys.
 - [ ] Create the GitHub `production` and `staging` environments, add yourself as required reviewer, add the secrets.
 - [ ] Turn on billing alerts and spend limits on every provider.
 
@@ -85,7 +85,7 @@ Things only you can do or decide. I can prepare everything around them: record l
 5. A staging banner and `noindex`.
 6. Backup-to-R2 and restore-drill workflows for production.
 7. Security, privacy and accessibility audits before launch.
-8. Update `docs/` (deployment, environment variables, current state, SLO) and record the accepted decisions in `project-brain/DECISIONS.md`.
+8. Update `docs/` (deployment, environment variables, current state, SLO (Service Level Objective)) and record the accepted decisions in `project-brain/DECISIONS.md`.
 
 > **✅ My recommendation:** when you say "build it", let me start with **items 1 and 2** (code basics and the staging/production pipeline). They need no accounts or money, and everything else depends on them.
 

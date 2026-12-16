@@ -65,8 +65,8 @@ Each level is a **complete** setup, not a sketch. Each one lists the stack, the 
 | Real payments | Avoid, or tiny pilot only | Yes | Yes | Yes |
 | Servers | 1 shared, **sleeps** | 1 always-on API | 2+ autoscaling API, separate realtime and worker | Many, multi-zone, standby region |
 | Expected availability | No promise (cold starts, pauses) | ~99.5–99.9% | ~99.9% | 99.95%+ |
-| Data loss on disaster (RPO) | up to 24 h (your own nightly dump) | up to 24 h (daily backup); minutes with the PITR add-on | ≤ 2 min (PITR) | ≤ 5 min across regions |
-| Time to recover (RTO) | hours | ~1 h | < 30 min | < 1 h, even for a full region loss |
+| Data loss on disaster (Recovery Point Objective, RPO) | up to 24 h (your own nightly dump) | up to 24 h (daily backup); minutes with the PITR (Point-In-Time Recovery) add-on | ≤ 2 min (PITR) | ≤ 5 min across regions |
+| Time to recover (Recovery Time Objective, RTO) | hours | ~1 h | < 30 min | < 1 h, even for a full region loss |
 | People needed | You | You (a few hours a week) | You + 1 part-time DevOps / on-call rota | 2–3 infrastructure/SRE engineers + 24/7 on-call |
 | Code fixes needed | Basics ([01](01-principles-and-non-negotiables.md)) | Basics | Basics + scale-out fixes | All P0 + P1 |
 
@@ -84,7 +84,7 @@ User numbers are model estimates for this app (a database-heavy social marketpla
 
 | Layer | Choice | Free limit to watch |
 |---|---|---|
-| Domain, DNS, CDN, DDoS, basic WAF | **Cloudflare Free** (DNS, proxy, free managed WAF ruleset, Turnstile bot check, Email Routing for `support@nodbusiness.com`) | None for normal use |
+| Domain, DNS, CDN (Content Delivery Network), DDoS (Distributed Denial of Service), basic WAF (Web Application Firewall) | **Cloudflare Free** (DNS, proxy, free managed WAF ruleset, Turnstile bot check, Email Routing for `support@nodbusiness.com`) | None for normal use |
 | Frontend | **Vercel Hobby** (the current setup) | **Personal and non-commercial use only.** Acceptable for a non-commercial beta. Must move to Pro before you sell anything. |
 | Backend API | **Render Free** web service (Frankfurt) | **Sleeps after 15 min idle**, so the first visitor waits 30–60 s. 750 instance hours per month. No disk. Render itself says "not for production". |
 | Database | **Supabase Free** (Postgres) | 500 MB database, **pauses after 7 days without activity**, **no backups**, 2 projects per account |
@@ -94,7 +94,7 @@ User numbers are model estimates for this app (a database-heavy social marketpla
 | Email | **Resend Free** | 3,000 emails/month, 100/day |
 | Errors / uptime | **Sentry Developer** (free), **UptimeRobot** free (5-min checks) | 5k errors/month on Sentry |
 | Maps | **Protomaps** PMTiles file on R2 (OpenStreetMap data, self-hosted, free) | Attribution to OpenStreetMap required |
-| Sign-in | Email + Google sign-in (free). **No SMS OTP**, because SMS always costs money. | — |
+| Sign-in | Email + Google sign-in (free). **No SMS OTP** (One-Time Password), because SMS always costs money. | — |
 | Payments | Chapa **test mode**, or a very small live pilot | Chapa charges per transaction only |
 
 ### What users experience
@@ -137,7 +137,7 @@ You want to **take real payments**, **open sign-up to the public**, or pass **ab
 | Point-in-time recovery (optional at first) | Supabase PITR add-on, 7 days. Turn it on once real money flows daily: it cuts possible data loss from 24 hours to minutes. | 0 (later +100) |
 | Redis | **Upstash** pay-as-you-go **with a monthly budget cap** (or the $10 fixed plan) | 0–10 |
 | File storage + backups | **Supabase Storage** (100 GB included in Pro, already wired in the code: `SUPABASE_BUCKET`, `PRIVATE_SUPABASE_BUCKET`) for uploads, plus **Cloudflare R2** for an off-site copy of the nightly backups. Move uploads to R2 later for free egress. | 0–5 |
-| Email | **Resend** (paid tier once over 3,000 emails a month), domain `nodbusiness.com` verified with SPF, DKIM and DMARC | 0–20 |
+| Email | **Resend** (paid tier once over 3,000 emails a month), domain `nodbusiness.com` verified with SPF (Sender Policy Framework), DKIM (DomainKeys Identified Mail) and DMARC (Domain-based Message Authentication, Reporting and Conformance) | 0–20 |
 | Errors, uptime, logs | Sentry Developer (free) → Team when the team grows, UptimeRobot or Better Stack free, Render log stream | 0 |
 | Maps | Protomaps PMTiles on R2 | 0 |
 | Bot protection on sign-up and OTP | **Cloudflare Turnstile** (free) | 0 |
@@ -194,7 +194,7 @@ Rate limits and presence in Redis, schedulers only in the worker with one leader
 
 | Layer | Choice | ≈ USD/month |
 |---|---|--:|
-| Edge | **Cloudflare Pro** + Advanced Rate Limiting, then **Business** ($200: 100% uptime SLA, more WAF rules, custom certificates) once in several countries | 25–250 |
+| Edge | **Cloudflare Pro** + Advanced Rate Limiting, then **Business** ($200: 100% uptime SLA (Service Level Agreement), more WAF rules, custom certificates) once in several countries | 25–250 |
 | Frontend | **Vercel Pro**, 2–3 seats + usage. Do fixes #7/#8 (call the API directly, static/PPR pages) so most pages are served from cache. Spend management alerts on. | 60–400 |
 | API | **Render** Professional workspace, **2–4 × Pro instances** (2 CPU/4 GB) with autoscaling, behind Render's load balancer | 200–450 |
 | Realtime (Socket.IO) | 1–2 × Standard/Pro on `rt.nodbusiness.com`, Redis adapter on | 25–170 |
@@ -203,12 +203,12 @@ Rate limits and presence in Redis, schedulers only in the worker with one leader
 | Redis | **Two** Upstash databases: an evicting cache, and a **non-evicting** one for BullMQ queues (fixed plans) | 30–120 |
 | Storage + media | R2 + **Cloudflare Images** for resizing/AVIF; malware scan on upload | 20–80 |
 | Search | Postgres full-text search fixed for Amharic; **Typesense** (self-hosted on a small server, or Typesense Cloud) if needed | 0–60 |
-| Email | Resend scale tier or Amazon SES | 20–90 |
+| Email | Resend scale tier or Amazon SES (Simple Email Service) | 20–90 |
 | Observability | **Sentry Team**, **Better Stack** (uptime, status page `status.nodbusiness.com`, on-call, logs) or **Grafana Cloud** | 50–150 |
 | Staging | Scaled-down copy of the production layout (same shape, smallest sizes) | 50–100 |
 | **Total infrastructure** | | **≈ 800–2,500** |
 
-**One-off costs at this level:** an external penetration test (≈ $3k–10k for a small web app, quote needed), a lawyer for the multi-country terms and data-protection registrations, and possibly a Kenya ODPC or Nigeria NDPA registration fee.
+**One-off costs at this level:** an external penetration test (≈ $3k–10k for a small web app, quote needed), a lawyer for the multi-country terms and data-protection registrations, and possibly a Kenya ODPC (Office of the Data Protection Commissioner) or Nigeria NDPA (Nigeria Data Protection Act) registration fee.
 
 ### What users experience
 - Survives a single server crash with no visible downtime (other instances take over).
@@ -228,7 +228,7 @@ Rate limits and presence in Redis, schedulers only in the worker with one leader
 - Render and Supabase have upper limits. Very large scale needs Level 3.
 
 ### Ceiling: move to Level 3 when
-Above about 100,000 daily active users, above ~20,000 concurrent sockets, the database at the largest practical instance size, a regulator or enterprise customer asking for multi-region DR, SOC 2 or ISO 27001, or a planned national-scale launch (a spike of hundreds of thousands of sign-ups).
+Above about 100,000 daily active users, above ~20,000 concurrent sockets, the database at the largest practical instance size, a regulator or enterprise customer asking for multi-region DR (Disaster Recovery), SOC (System and Organization Controls) 2 or ISO (International Organization for Standardization) 27001, or a planned national-scale launch (a spike of hundreds of thousands of sign-ups).
 
 > **✅ My recommendation for Level 2:** **stay with Render + Supabase and scale them**. Don't migrate clouds at this stage: a migration under growth pressure is the riskiest thing you can do.
 > - Finish the scale-out code work **before** you need it (start at about 3,000 daily users).
@@ -247,8 +247,8 @@ The same architecture as the full blueprint, but with fewer premium vendors:
 
 | Layer | Lean choice |
 |---|---|
-| Cloud | **AWS** (or GCP): ECS Fargate for api/realtime/worker across 3 availability zones, Terraform/OpenTofu |
-| Database | **RDS or Aurora PostgreSQL**, Multi-AZ, 1–3 read replicas, RDS Proxy, cross-region snapshot copies |
+| Cloud | **AWS** (Amazon Web Services) (or GCP (Google Cloud Platform)): ECS (Elastic Container Service) Fargate for api/realtime/worker across 3 availability zones, Terraform/OpenTofu |
+| Database | **RDS (Relational Database Service) or Aurora PostgreSQL**, Multi-AZ, 1–3 read replicas, RDS Proxy, cross-region snapshot copies |
 | Cache/queues | **ElastiCache for Valkey** (cache) + a separate non-evicting Valkey (BullMQ) |
 | Edge | **Cloudflare Business** (Enterprise when bot management becomes necessary) |
 | Frontend | Vercel Pro (Enterprise only if needed) |
@@ -263,7 +263,7 @@ The complete, quality-first design already written in [`../real/`](../real/): AW
 Fast everywhere (multi-region reads, edge caching), no visible downtime even for a data-centre failure, very little data lost even if a whole region fails.
 
 ### Pros
-- No practical ceiling, with formal compliance (SOC 2, ISO 27001, GDPR) that banks, enterprises and investors expect.
+- No practical ceiling, with formal compliance (SOC 2, ISO 27001, GDPR (General Data Protection Regulation)) that banks, enterprises and investors expect.
 - Full control of networking, data residency and performance.
 
 ### Cons
@@ -276,7 +276,7 @@ Fast everywhere (multi-region reads, edge caching), no visible downtime even for
 > - Aurora Global Database when a regulator or customer requires multi-region recovery.
 > - Cloudflare Enterprise when bot attacks need it.
 >
-> Budget for **people before tools**: one good SRE is worth more than enterprise contracts.
+> Budget for **people before tools**: one good SRE (Site Reliability Engineering) is worth more than enterprise contracts.
 
 ---
 

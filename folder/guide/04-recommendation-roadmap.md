@@ -38,7 +38,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 |---|---|
 | Stay on free tiers for real users | Vercel Hobby forbids commercial use. Render Free sleeps. Supabase Free has no backups and pauses. Fails non-negotiables 4, 8 and "it is up". |
 | A single cheap VPS (Hetzner, Oracle Always Free) running everything | Cheap, but you become the database administrator, backup operator and security patcher. One mistake loses data. Hetzner raised prices twice in 2026, and its cost-optimised plans were temporarily unavailable. Oracle Always Free can reclaim idle instances. Good for experiments, weak for a trusted marketplace with one engineer. |
-| Jump straight to AWS / the full blueprint | $40k+/month before the first user, and it needs an infrastructure team. Money is better spent on product and growth until the signals below fire. |
+| Jump straight to AWS (Amazon Web Services) / the full blueprint | $40k+/month before the first user, and it needs an infrastructure team. Money is better spent on product and growth until the signals below fire. |
 | Self-host Next.js to avoid Vercel | Possible later (OpenNext). At launch, Vercel Pro at $20/month is cheaper than your time spent running it. |
 
 ### Region: why Frankfurt (for now)
@@ -63,7 +63,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **A. Prepare** | Owner decisions ([06](06-owner-checklist.md)), business registration and trade licence, Chapa live-account approval, international virtual card, lawyer review of the legal pages, code basics from [01](01-principles-and-non-negotiables.md) | All "before launch" items in 06 ticked |
 | **B. Build** | Lessons 3–10 of the [course](05-dev-to-production-course.md) | Production stack green: health checks, a restore test, staging → production release rehearsed |
 | **C. Closed beta** | 50–500 invited users and merchants on `nodbusiness.com`. Real but small payments. Watch errors, speed and support requests daily | 2 weeks with no P1 incident, error rate < 1%, p95 API < 500 ms |
-| **D. Public launch** | Open sign-up in Ethiopia. Marketing. PITR on. | Go/no-go checklist in lesson 12 |
+| **D. Public launch** | Open sign-up in Ethiopia. Marketing. PITR (Point-In-Time Recovery) on. | Go/no-go checklist in lesson 12 |
 | **E. Grow** | Middle stack ([02, Level 2](02-budget-levels.md)) after the scale-out code changes | Triggers below |
 | **F. Expand** | Payment providers and lawyers per new country ([03](03-markets-and-scale.md)) | Country checklist done |
 | **G. Scale** | Level 3a, then 3b, following [`../real/`](../real/) | Triggers below |
@@ -88,8 +88,8 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | > 5,000 daily active users or > 1,000 concurrent sockets | Start Level 2 code work |
 | Daily real-money transactions | Turn on PITR now (Level 1 add-on) |
 | A second country, or a partner asking for an uptime commitment | Level 2 + Cloudflare Business + status page |
-| > 100,000 DAU, > 20,000 concurrent sockets, the largest DB size reached, or SOC 2/ISO asked for | Level 3a |
-| A national-scale launch, regulators requiring multi-region DR, > 1M DAU | Level 3b (full blueprint) |
+| > 100,000 DAU, > 20,000 concurrent sockets, the largest DB size reached, or SOC (System and Organization Controls) 2/ISO asked for | Level 3a |
+| A national-scale launch, regulators requiring multi-region DR (Disaster Recovery), > 1M DAU | Level 3b (full blueprint) |
 
 > **✅ My recommendation:** review these triggers on the **first Monday of every month** (15 minutes, using Render, Supabase, Sentry and analytics numbers). Act when one has held for a week. Never upgrade because of a single spike.
 

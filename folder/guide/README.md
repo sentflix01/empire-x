@@ -66,13 +66,13 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | Level | Monthly cost | Good for | Main risk |
 |---|--:|---|---|
 | **0. Zero** | $0 (+ ~$10/yr domain) | Closed beta, about 1,000 invited users, no or very small real payments | No uptime guarantee, no proper backups, Vercel Hobby forbids commercial use. Not a real production setup. |
-| **1. Low** | about **$110–200** | Public launch in Ethiopia, about 1,000–30,000 registered users | One server and one database. A failure means minutes of downtime. Daily backups (and PITR once payments run daily) keep data loss small. |
+| **1. Low** | about **$110–200** | Public launch in Ethiopia, about 1,000–30,000 registered users | One server and one database. A failure means minutes of downtime. Daily backups (and Point-In-Time Recovery, PITR, once payments run daily) keep data loss small. |
 | **2. Middle** | about **$800–2,500** | Ethiopia plus Africa, about 30,000–500,000 users | Needs the scale-out code changes and some on-call discipline. |
 | **3. High** | about **$5k–25k** (lean) to **$40k–270k** (full blueprint) | Millions of users, Africa plus global | Cost and team size. Needs 2–3 dedicated infrastructure engineers. |
 
 **My recommendation:** launch `nodbusiness.com` on **Level 1 (Low)**, in the **EU Frankfurt** region (the same region as today's backend), with Cloudflare in front. Use Level 0 only for a short invite-only beta. Move to Level 2 when the triggers in [04](04-recommendation-roadmap.md) fire, and to Level 3 only when traffic and revenue justify it. The existing detailed blueprint in [`../real/`](../real/) is the Level 3 (High) design.
 
-**Why Low instead of Zero for real users:** for roughly $4–6 a day you get a server that never sleeps, daily database backups, a business-use licence for the frontend host, and an uptime level users can trust. Your earlier blocker (paying foreign providers from Ethiopia, ADR-016) has eased: since NBE Directive FXD/04/2026 (12 February 2026), Ethiopian banks issue international virtual cards (for example Dashen, Abay, Awash and Nib). See [06](06-owner-checklist.md).
+**Why Low instead of Zero for real users:** for roughly $4–6 a day you get a server that never sleeps, daily database backups, a business-use licence for the frontend host, and an uptime level users can trust. Your earlier blocker (paying foreign providers from Ethiopia, ADR-016) has eased: since NBE (National Bank of Ethiopia) Directive FXD/04/2026 (12 February 2026), Ethiopian banks issue international virtual cards (for example Dashen, Abay, Awash and Nib). See [06](06-owner-checklist.md).
 
 ## My recommendation for each part
 
@@ -85,7 +85,7 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | 05 Course | Do the lessons in order. **Never skip** the restore test (lesson 5) and the rollback rehearsal (lesson 9). |
 | 06 Owner checklist | **This week:** decide D1, D2, D5 and D6, and start the long-lead items (bank card, Chapa verification, SMS sender ID, lawyer). |
 | 07 Sources | Re-check every price on the day you pay, and save a dated copy of the pricing page. |
-| 08 Learning resources | Use only the topic-focused resources: the course and the official production checklists first, then the Google SRE chapters. Buy *Release It!* first if you buy one paid item. Follow the 4-week plan, one topic per week. |
+| 08 Learning resources | Use only the topic-focused resources: the course and the official production checklists first, then the Google SRE (Site Reliability Engineering) chapters. Buy *Release It!* first if you buy one paid item. Follow the 4-week plan, one topic per week. |
 | 09 Glossary | Keep it open in a second tab while you read. When a provider's docs use an acronym that isn't listed, look it up once and add it here. |
 
 ## How this guide relates to the rest of `folder/`
@@ -93,7 +93,7 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | Part | What it is | Status |
 |---|---|---|
 | [`guide/`](./) (this) | The staged plan: four budget levels, three markets, the migration course | **Current. Start here.** |
-| [`real/`](../real/) | The full quality-first blueprint for a million-user launch on AWS + Cloudflare Enterprise + Vercel Enterprise | Kept. It is the detailed design of **Level 3 (High)**. |
+| [`real/`](../real/) | The full quality-first blueprint for a million-user launch on AWS (Amazon Web Services) + Cloudflare Enterprise + Vercel Enterprise | Kept. It is the detailed design of **Level 3 (High)**. |
 | [`recommendation/`](../recommendation/) | Suggestions, cautions and forbidden practices per layer | Kept. Many apply at every level. This guide links to them. |
 | [`research-notes/`](../research-notes/) | Evidence behind `real/` | Kept as evidence. |
 
