@@ -49,6 +49,7 @@
 - Unsplash batch 24: new About photos for Body Sculpting (no longer shared with Resort & Spa), Notary Public, Cooking Classes and Adult Literacy.
 - Unsplash batch 25: new About photos for Cleaning Services, Flooring Install and Security Consulting (no longer shared with Security Services).
 - Unsplash batch 26: new About photos for Permanent Makeup and Visa Service (no longer shared with Immigration) and a new License Assistance hero; no two types share a hero or About photo any more.
+- Unsplash batch 27: Architecture Firm, Real Estate Developer, Chiropractic, Construction Company and Waste Management get their own About photos instead of another type's hero.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
