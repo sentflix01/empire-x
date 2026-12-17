@@ -2344,8 +2344,9 @@ items in the open list until confirmed.
 
 - **Status:** Accepted (owner, 17 Dec 2026), Step 1 of 2: there are two ways to change the page, the form ("Your words
   and photos") and the Live preview, and both change the same page; a toggle hides **only the form** (the Sections
-  list stays); Delete **asks first** ("Ask before deleting", chosen over delete-at-once with Undo). The details marked
-  *Proposed* below are **Proposed (owner to confirm)**. Step 2 (typing straight onto the page: headings, then photos,
+  list stays); Delete **asks first** ("Ask before deleting", chosen over delete-at-once with Undo). The details that
+  were Proposed (items 5–7 and English-only labels) are **Accepted (owner, 17 Dec 2026: "1. yes. 2, yes. 3. ok.
+  4. ok.")**. Step 2 (typing straight onto the page: headings, then photos,
   then item names and prices) waits for the owner's go-ahead after seeing Step 1.
 - **Decision owner:** Project owner
 - **Context:** On Studio step 3 the Live preview was view-only. Owners had to find a section in the form or the list
@@ -2365,11 +2366,11 @@ items in the open list until confirmed.
   5. **"Hide form" / "Show form"** in the Live preview header (computer and tablet) hides only the form. On a
      computer the form column goes and the preview widens; on a tablet the left side shows only Sections. With the
      form hidden, **Edit** opens just that section's form beside the preview ("Edit: {section}", ✕ and Esc close it,
-     focus goes back to the Edit button). *Proposed:* the choice is remembered on this device
+     focus goes back to the Edit button). *Accepted (was Proposed):* the choice is remembered on this device
      (`localStorage` `nb_studio_form_hidden`), and the form shows by default.
-  6. *Proposed:* on a phone there is no "Hide form" (Edit and Preview are already separate tabs); Edit in the preview
+  6. *Accepted (was Proposed):* on a phone there is no "Hide form" (Edit and Preview are already separate tabs); Edit in the preview
      switches to the Edit tab at that section.
-  7. *Proposed:* behind the flag `studio_preview_editing`, **on** (100%) by default, public check
+  7. *Accepted (was Proposed):* behind the flag `studio_preview_editing`, **on** (100%) by default, public check
      `GET /api/flags/studio-preview-editing`. Off: the preview is view-only and there is no toggle, as before.
 - **Options rejected:** Delete at once with an Undo toast (owner chose to be asked); hiding the Sections list with
   the form (owner: only the form); a floating editor over the preview (it hides the section being edited); typing
@@ -2384,7 +2385,7 @@ items in the open list until confirmed.
 - **Consequences:** Code: `frontend-next/views/ShowroomCreate.tsx`, `components/showroom/BuilderPreview.tsx`,
   `components/showroom/studio/PreviewSectionFrame.tsx` (new), `components/showroom/studio/SectionsPanel.tsx`
   (`selectedKey`, `onSelect`; `TierBadge` and `SectionIcon` exported), `locales/en.json` (`studio.previewEdit.*`;
-  other languages fall back to English until translated), `backend/lib/featureFlags.ts`, `backend/routes/flags.ts`.
+  other languages fall back to English until translated, accepted by the owner 17 Dec 2026), `backend/lib/featureFlags.ts`, `backend/routes/flags.ts`.
   Tests: `frontend-next/test/showroom/previewEditing.test.tsx`, `test/showroom/previewSectionFrame.test.tsx` (with an
   axe check). Docs: `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`, regenerated
   `docs/backend/API_REFERENCE.md` and `openapi.json`. No database change; the saved showroom format is unchanged.
