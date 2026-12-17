@@ -399,6 +399,14 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   hero. Chiropractic "Follow-up session": a therapist guiding a grip exercise, hands only (Sincerely Media), instead of
   Body Sculpting's hero. Viewed at full size.
 - Totals after batch 33: 2,151 Unsplash photos in the library; 17 heroes are still also another type's item photo.
+- Batch 34 (17 Dec 2026, 6 searches): Real Estate Developer "Payment plans": a model house with a key on a table
+  (Tierra Mallorca), instead of Accounting & Tax's hero. Architect & Interior "Site supervision": a site worker checking
+  rebar, seen from above (Toni Reed), instead of Building Inspection's hero. Computer Training "Graphic design basics":
+  a hand sketching a 3D shape on a tablet (Shawn Rain), instead of Graphic Design's hero. Cosmetics Store "Make-up
+  session": make-up brushes on a dark surface (Anna Evans), instead of Makeup Agency's hero. Aromatherapy "Aromatherapy
+  massage": oiled hands massaging a foot (Filipp Romanovski), instead of Massage Therapy's hero. Viewed at full size.
+  Not replaced: Speech Therapy "Therapy session" (every candidate showed a child's face).
+- Totals after batch 34: 2,156 Unsplash photos in the library; 12 heroes are still also another type's item photo.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

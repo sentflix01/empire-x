@@ -2,6 +2,14 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Aromatherapy" / "Aromatherapy massage" was the same photo as Massage Therapy's hero: now oiled hands massaging a foot (batch 34).
+  "Aromatherapy": {"Aromatherapy massage": "id:78mqSQBcBTY"},
+  # "Computer Training" / "Graphic design basics" was the same photo as Graphic Design's hero: now a hand sketching a 3D shape on a tablet (batch 34).
+  "Computer Training": {"Graphic design basics": "id:BMLneUXDeWg"},
+  # "Architect & Interior" / "Site supervision" was the same photo as Building Inspection's hero: now a site worker checking rebar, seen from above (batch 34).
+  "Architect & Interior": {"Site supervision": "id:dSjrv4w1g1Q"},
+  # "Real Estate Developer" / "Payment plans" was the same photo as Accounting & Tax's hero: now a model house with a key on a table (batch 34).
+  "Real Estate Developer": {"Payment plans": "id:rgJ1J8SDEAY"},
   # "Chiropractic" / "Follow-up session" was the same photo as Body Sculpting's hero: now a therapist guiding a grip exercise, hands only (batch 33).
   "Chiropractic": {"Follow-up session": "id:1qDH4R1SLn4"},
   # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
@@ -51,7 +59,8 @@ A = {
   "Coffee Shop": {"Chechebsa": "id:wUi30yTt89g"},
   "Concrete Cutting": {"Floor sawing": "id:ZYXXtS8_xXQ"},
   "Container Sales": {"Fitting": "id:CxSuOhNF_q0"},
-  "Cosmetics Store": {"Matte lipstick": "id:NnsqpLjiA94"},
+  # "Cosmetics Store" / "Make-up session" was the same photo as Makeup Agency's hero: now make-up brushes on a dark surface (batch 34).
+  "Cosmetics Store": {"Matte lipstick": "id:NnsqpLjiA94", "Make-up session": "id:W69XtU15eRM"},
   "Courier Franchise": {"International documents": "id:GQXtl7L4Ldc"},
   "Craft Brewery": {"Beef sliders": "id:XVtL4oRMhdY", "Ginger soda": "id:n_tX6yYBVjc"},
   "Culinary School": {"Ethiopian cuisine short course": "id:yWG-ndhxvqY"},
