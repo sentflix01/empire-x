@@ -390,6 +390,15 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   model of a foot (Anne Nygård), instead of Reflexology's hero. Viewed at full size. Not replaced yet: Agro-Processing
   "Edible oil" (every bottle showed a brand label) and Educational Toys "Early reading books" (readable book titles).
 - Totals after batch 32: 2,145 Unsplash photos in the library; 22 heroes are still also another type's item photo.
+- Batch 33 (17 Dec 2026, 6 searches): Flooring Install "Wooden and vinyl floors": a fan of wood and vinyl floor
+  samples (Penny Lim), instead of Glass & Aluminum's hero. Architecture Firm "Interior design": a finished living room
+  with fireplace and shelves (Tile Merchant Ireland), instead of Real Estate Agency's hero. Environmental "Waste plan":
+  separate waste bins beside a building (Ries Bosch), instead of Waste Management's hero. Extension Services "Farm visit
+  and advice": a farmer pointing across a hay field, seen from behind (Rebecca Ritchie), and Organic Certification
+  "Farm inspection": a man checking a wheat field, seen from behind (Mihajlo Sivč), both instead of Farm Software's
+  hero. Chiropractic "Follow-up session": a therapist guiding a grip exercise, hands only (Sincerely Media), instead of
+  Body Sculpting's hero. Viewed at full size.
+- Totals after batch 33: 2,151 Unsplash photos in the library; 17 heroes are still also another type's item photo.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

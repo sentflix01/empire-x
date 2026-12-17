@@ -2,6 +2,14 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Chiropractic" / "Follow-up session" was the same photo as Body Sculpting's hero: now a therapist guiding a grip exercise, hands only (batch 33).
+  "Chiropractic": {"Follow-up session": "id:1qDH4R1SLn4"},
+  # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
+  "Environmental": {"Waste plan": "id:yNo7pGe6VNA"},
+  # "Architecture Firm" / "Interior design" was the same photo as Real Estate Agency's hero: now a finished living room with fireplace and shelves (batch 33).
+  "Architecture Firm": {"Interior design": "id:TPzXRLb64XM"},
+  # "Flooring Install" / "Wooden and vinyl floors" was the same photo as Glass & Aluminum's hero: now a fan of wood and vinyl floor samples (batch 33).
+  "Flooring Install": {"Wooden and vinyl floors": "id:7m3ReTvWFKk"},
   # "Moving Service" / "Office move" was the same photo as Courier Franchise's hero: now archive boxes packed on an office shelf (batch 32).
   "Moving Service": {"Office move": "id:4Ie6yROSsRM"},
   # "Cooperative" / "Grain for buyers" was the same photo as Agro-Processing's hero: now open sacks of beans and grain (batch 32).
@@ -57,7 +65,8 @@ A = {
   "Engineering": {"Site supervision": "id:MThcHX1xBAs"},
   "Entrepreneurship": {"Mentoring session": "id:5QgIuuBxKwM"},
   "Ethiopian Restaurant": {"Shiro": "id:Fq-5Sd64p0Q"},
-  "Extension Services": {"Business plan for your farm": "id:KdeqA3aTnBY", "Training for farmer groups": "id:vWjwXHGd13Y"},
+  # "Extension Services" / "Farm visit and advice" was the same photo as Farm Software's hero: now a farmer pointing across a hay field, seen from behind (batch 33).
+  "Extension Services": {"Business plan for your farm": "id:KdeqA3aTnBY", "Training for farmer groups": "id:vWjwXHGd13Y", "Farm visit and advice": "id:NWrp3FK68yE"},
   "Eye Care & Optical": {"Contact lens fitting": "id:KJOAin3cego", "Contact lenses": "id:LuG3RG5BJVw"},
   "Farm Software": {"Free demo": "id:5mb398I76Jo"},
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE"},
@@ -101,7 +110,8 @@ A = {
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
   "Oncology Center": {"Follow-up visit": "id:8WYkI3cEZm8"},
-  "Organic Certification": {"Group certification for cooperatives": "id:dGxOgeXAXm8"},
+  # "Organic Certification" / "Farm inspection" was the same photo as Farm Software's hero: now a man checking a wheat field, seen from behind (batch 33).
+  "Organic Certification": {"Group certification for cooperatives": "id:dGxOgeXAXm8", "Farm inspection": "id:TP3bvMatFUc"},
   "Pediatric Clinic": {"Growth check-up": "id:oXosnj63Tqs"},
   "Perfume Shop": {"Gift set": "id:oE99v6kcxV4"},
   "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao"},

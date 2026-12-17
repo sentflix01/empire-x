@@ -55,6 +55,7 @@
 - Unsplash batch 30: Mental Health "Family session", Special Needs "Parent support group", Port Handling "Container clearing and forwarding" and Taxi Service "Airport pick-up" get their own item photos instead of another type's hero.
 - Unsplash batch 31: Spa & Wellness "Relaxation massage", Food Delivery "Lunch box", Horticulture "Garden setup" and Event Equipment "Chairs and tables" get their own item photos instead of another type's hero.
 - Unsplash batch 32: Nutrition Coaching "Meal plan", Cooperative "Grain for buyers", Moving Service "Office move" and Podiatry "Foot assessment" get their own item photos instead of another type's hero.
+- Unsplash batch 33: Flooring Install, Architecture Firm, Environmental, Extension Services, Organic Certification and Chiropractic get their own item photos instead of another type's hero.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
