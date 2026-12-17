@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Moving Service" / "Office move" was the same photo as Courier Franchise's hero: now archive boxes packed on an office shelf (batch 32).
+  "Moving Service": {"Office move": "id:4Ie6yROSsRM"},
+  # "Cooperative" / "Grain for buyers" was the same photo as Agro-Processing's hero: now open sacks of beans and grain (batch 32).
+  "Cooperative": {"Grain for buyers": "id:NV7JE-epsPg"},
   # "Event Equipment" / "Chairs and tables" was the same photo as Wedding Planner's hero: now round tables and chairs set in an event hall (batch 31).
   "Event Equipment": {"Chairs and tables": "id:_Djr0iDc7ys"},
   # "Horticulture" / "Garden setup" was the same photo as Landscaping's hero: now hands digging a raised garden bed (batch 31).
@@ -91,7 +95,8 @@ A = {
   "Men's Salon": {"Kids haircut": "id:6GWkM_uT81A"},
   "Music Instruments": {"Repair and set-up": "id:ii9TaOZhHwU"},
   "Nail Studio": {"Gift set": "id:ZLTlHeKbh04"},
-  "Nutrition Coaching": {"Follow-up session": "id:O9yqcq3QHSM"},
+  # "Nutrition Coaching" / "Meal plan" was the same photo as Meal Prep Service's hero: now rows of portioned meal boxes with rice, beef and vegetables (batch 32).
+  "Nutrition Coaching": {"Follow-up session": "id:O9yqcq3QHSM", "Meal plan": "id:Hmhn6g_Owg4"},
   "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0"},
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
@@ -104,7 +109,8 @@ A = {
   "Photo Tour": {"Market photo tour": "id:-ts92kxGCLk"},
   "Physiotherapy": {"Home visit": "id:YgY1ITp8PMM"},
   "Pizza & Italian": {"Soft drink": "id:L9IrG3ccbjs"},
-  "Podiatry": {"Insoles fitting": "id:ET8QMvuQnAA"},
+  # "Podiatry" / "Foot assessment" was the same photo as Reflexology's hero: now an anatomical model of a foot (batch 32).
+  "Podiatry": {"Insoles fitting": "id:ET8QMvuQnAA", "Foot assessment": "id:_W94Eb1iNYc"},
   "Prefab Buildings": {"Prefab house": "id:mA3KWYWiSZ4"},
   "Printing & Branding": {"Branded T-shirts and caps": "id:2Tr2Wz_nHxk", "Business cards": "id:e9bYbRFCM9I", "Roll-up banner": "id:0GywLiHMUTU"},
   "Printing & Design": {"Banner and roll-up": "id:0GywLiHMUTU", "Branded T-shirts": "id:0y3DOYVP2bs"},

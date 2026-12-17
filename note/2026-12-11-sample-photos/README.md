@@ -383,6 +383,13 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   "Foot assessment" (the unused candidates showed a staff ID badge with a name and face) and Aromatherapy
   "Aromatherapy massage".
 - Totals after batch 31: 2,141 Unsplash photos in the library; 26 heroes are still also another type's item photo.
+- Batch 32 (17 Dec 2026, 6 searches): Nutrition Coaching "Meal plan": rows of portioned meal boxes with rice, beef
+  and vegetables (Richard R), instead of Meal Prep Service's hero. Cooperative "Grain for buyers": open sacks of beans
+  and grain (Rosa Ferreira), instead of Agro-Processing's hero. Moving Service "Office move": archive boxes packed on
+  an office shelf (Anastasiia Krutota), instead of Courier Franchise's hero. Podiatry "Foot assessment": an anatomical
+  model of a foot (Anne Nygård), instead of Reflexology's hero. Viewed at full size. Not replaced yet: Agro-Processing
+  "Edible oil" (every bottle showed a brand label) and Educational Toys "Early reading books" (readable book titles).
+- Totals after batch 32: 2,145 Unsplash photos in the library; 22 heroes are still also another type's item photo.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
