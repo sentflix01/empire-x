@@ -1,8 +1,9 @@
 /**
  * Report buttons on products, business reviews, business profiles and
- * websites (NB-059): signed-in non-owners only; product and review reports
- * use their own API targets; a business or website reports the owner's
- * account with the business named (the API has no business/site target yet).
+ * websites (NB-059): signed-in non-owners only; product, review and website
+ * reports use their own API targets (a website is "showroom", DECISIONS
+ * 2026-12-18); a business reports the owner's account with the business named
+ * (the API has no business target yet).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -48,6 +49,14 @@ describe('ReportButton', () => {
     expect(screen.getByText('Report business')).toBeTruthy();
     await sendReport();
     expect(report).toHaveBeenCalledWith('user', 'owner', 'scam', 'Reported business: Shop (business b-1)');
+  });
+
+  it('reports a website with the showroom target, not its owner', async () => {
+    render(<ReportButton targetType="showroom" targetId="site-1" ownerId="owner" subject="site" iconOnly />);
+    fireEvent.click(screen.getByRole('button', { name: 'Report this website' }));
+    expect(screen.getByText('Report website')).toBeTruthy();
+    await sendReport();
+    expect(report).toHaveBeenCalledWith('showroom', 'site-1', 'scam', '');
   });
 
   it('is hidden from guests and from the owner', () => {

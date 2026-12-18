@@ -6,7 +6,7 @@
  */
 import client from './client';
 
-export type ReportTargetType = 'user' | 'post' | 'product' | 'comment' | 'message' | 'business_review';
+export type ReportTargetType = 'user' | 'post' | 'product' | 'comment' | 'message' | 'business_review' | 'showroom';
 export type ReportStatus = 'pending' | 'reviewed' | 'resolved' | 'dismissed';
 export type ModerationAction = 'remove_content' | 'warn' | 'ban' | 'dismiss';
 
@@ -37,7 +37,7 @@ export interface ModerationReport {
 }
 
 /** Targets the backend can hide; accounts take warn or ban. */
-export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review'];
+export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review', 'showroom'];
 
 /** Reasons the backend treats as child safety (top of the queue, hidden at once, admins alerted). */
 export const CHILD_SAFETY_REASONS: ReadonlyArray<string> = ['child_safety', 'underage'];
@@ -54,4 +54,41 @@ export async function actOnReport(reportId: string, action: ModerationAction, re
 /** Admin "remove" on a post or product: hidden everywhere, kept as evidence. A reason is required. */
 export async function removeAsAdmin(targetType: 'post' | 'product', id: string, reason: string, reportId?: string): Promise<void> {
   await client.delete(`/api/admin/${targetType === 'post' ? 'posts' : 'products'}/${id}`, { data: { reason, report_id: reportId } });
+}
+
+// ── Websites (Admin → Websites; DECISIONS 2026-12-18) ───────────────────────
+
+export type AdminSiteFilter = 'all' | 'published' | 'taken_down';
+
+export interface AdminSite {
+  id: string;
+  title: string;
+  slug: string | null;
+  category: string;
+  status: 'draft' | 'published' | 'archived';
+  created_at: string;
+  view_count: number;
+  removed_at: string | null;
+  removal_reason: string | null;
+  status_before_removal: string | null;
+  owner_id: string;
+  owner_email: string | null;
+  owner_name: string | null;
+  open_reports: number;
+}
+
+export async function fetchAdminSites(q = '', filter: AdminSiteFilter = 'all', limit = 50): Promise<AdminSite[]> {
+  const { data } = await client.get<{ showrooms: AdminSite[] }>('/api/admin/showrooms', { params: { q, filter, limit: String(limit) } });
+  return Array.isArray(data?.showrooms) ? data.showrooms : [];
+}
+
+/** Takes a website down: hidden everywhere, kept, the owner told why and able to appeal. A reason is required. */
+export async function takeDownSite(id: string, reason: string): Promise<void> {
+  await client.post(`/api/admin/showrooms/${id}/takedown`, { reason });
+}
+
+/** Puts a taken-down website back with the status it had before. A reason is required (sent to the owner). */
+export async function restoreSite(id: string, reason: string): Promise<{ status: string }> {
+  const { data } = await client.post<{ status: string }>(`/api/admin/showrooms/${id}/restore`, { reason });
+  return data;
 }

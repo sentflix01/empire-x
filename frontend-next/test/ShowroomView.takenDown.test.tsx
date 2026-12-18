@@ -1,0 +1,65 @@
+/**
+ * A website moderation took down (DECISIONS 2026-12-18): its address answers
+ * 410 site_unavailable. Visitors see "This website is unavailable" with no
+ * business details, even when the server render still had the site; the
+ * owner also sees the reason and a link to appeal.
+ */
+import React from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+
+const SLUG = 'fake-shop';
+vi.mock('next/navigation', () => ({
+  useParams: () => ({ slug: SLUG }),
+  useRouter: () => ({ back: vi.fn(), push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => `/showroom/${SLUG}`,
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock('next/link', () => ({ default: ({ href, children, ...p }: any) => <a href={href} {...p}>{children}</a> }));
+const get = vi.fn();
+vi.mock('@/lib/api/client', () => ({ default: { get: (...a: unknown[]) => get(...a), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
+vi.mock('@/lib/api/entities', () => ({
+  entities: {
+    Showroom: { get: vi.fn().mockResolvedValue(null) },
+    Product: { filterPage: vi.fn().mockResolvedValue({ items: [], nextCursor: null }) },
+    UserProfile: { filter: vi.fn().mockResolvedValue([]) },
+  },
+}));
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@/components/business/BusinessReviews', () => ({ default: () => null }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+import ShowroomViewPage from '@/views/ShowroomView';
+
+// lib/api/client.ts rejects with the response body plus the HTTP status.
+const gone = (data: Record<string, unknown>) => ({ ...data, status: 410 });
+const cached = { id: 's-1', slug: SLUG, owner_id: 'o-1', status: 'published', title: 'Fake Shop Bole', sections: '[]' };
+
+describe('a taken-down website', () => {
+  beforeEach(() => { get.mockReset(); });
+
+  it('shows visitors that it is unavailable, without the reason, replacing the server copy', async () => {
+    get.mockRejectedValue(gone({ error: 'site_unavailable', message: 'This website is unavailable.' }));
+    render(<ShowroomViewPage initialShowroom={cached} />);
+    expect(await screen.findByRole('heading', { name: 'This website is unavailable' })).toBeTruthy();
+    expect(screen.queryByText(/Fake Shop Bole/)).toBeNull();
+    expect(screen.queryByText(/Reason:/)).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Appeal this decision' })).toBeNull();
+  });
+
+  it('shows its owner the reason and the way to appeal', async () => {
+    get.mockRejectedValue(gone({ error: 'site_unavailable', is_owner: true, removal_reason: 'Sells fake phones' }));
+    render(<ShowroomViewPage />);
+    expect(await screen.findByRole('heading', { name: 'Your website was taken down' })).toBeTruthy();
+    expect(screen.getByText(/Sells fake phones/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Appeal this decision' })).toHaveAttribute('href', '/account/standing');
+  });
+
+  it('keeps "not found" for a site that never existed', async () => {
+    get.mockRejectedValue({ error: 'Showroom not found', status: 404 });
+    render(<ShowroomViewPage />);
+    const heading = await screen.findByRole('heading', { level: 1 });
+    expect(heading.textContent).not.toBe('This website is unavailable');
+    expect(screen.queryByRole('link', { name: 'Appeal this decision' })).toBeNull();
+  });
+});

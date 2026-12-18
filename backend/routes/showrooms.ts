@@ -40,12 +40,11 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
   try {
     const { owner_id, category, sort = '-created_at', limit = '50' } = req.query as Record<string, string>;
     const requestedStatus = typeof req.query.status === 'string' ? req.query.status : undefined;
-    // Only a signed-in user asking for their own sites sees drafts and archived
-    // sites. A guest has no id, so "no owner_id" must not match "no user"
-    // (audit NB-524: guests were shown every account's drafts).
-    const ownList = !!req.user && !!owner_id && owner_id === req.user.id;
+    // Only a signed-in owner asking for their own list sees every status. Without the owner_id
+    // check, a signed-out request (undefined === undefined) listed drafts and taken-down sites.
+    const ownList = Boolean(owner_id) && owner_id === req.user?.id;
     const status = requestedStatus ?? (ownList ? undefined : 'published');
-    if (ownList && await isBusinessOwnerBlocked(owner_id)) {
+    if (owner_id && owner_id === req.user?.id && await isBusinessOwnerBlocked(owner_id)) {
       res.status(423).json({ error: 'business_profile_blocked', message: 'This business profile is blocked until its subscription is renewed.' });
       return;
     }
@@ -68,6 +67,12 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
   }
 });
 
+/** Answer to an edit, publish or delete of a site moderation took down (DECISIONS 2026-12-18). */
+const SITE_TAKEN_DOWN = {
+  error: 'site_taken_down',
+  message: 'This website was taken down by our team, so it cannot be changed, published or deleted. Check your notifications for the reason; you can appeal in Privacy & Security → Account standing.',
+};
+
 router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? `AND owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
@@ -79,7 +84,21 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
     // financial sites (Professional Services audit F-003).
     const { rows } = await pool.query(`SELECT showrooms.*, (SELECT b.business_type FROM businesses b WHERE b.id = showrooms.business_id) AS business_type
       FROM showrooms WHERE slug=$1 AND status='published' ${realFilter} AND (expires_at IS NULL OR expires_at > NOW())`, [req.params.slug]);
-    if (!rows.length) { res.status(404).json({ error: 'Showroom not found' }); return; }
+    if (!rows.length) {
+      // A site taken down by moderation answers "unavailable" (410), not "not found" (DECISIONS 2026-12-18).
+      // Only its owner is told why; visitors see no reason and no business details.
+      const { rows: [down] } = await pool.query<{ owner_id: string; removal_reason: string | null; removed_at: Date }>(
+        'SELECT owner_id, removal_reason, removed_at FROM showrooms WHERE slug=$1 AND removed_at IS NOT NULL', [req.params.slug]);
+      if (down) {
+        const isOwner = down.owner_id === req.user?.id;
+        res.status(410).json({
+          error: 'site_unavailable', message: 'This website is unavailable.',
+          ...(isOwner ? { is_owner: true, removal_reason: down.removal_reason, removed_at: down.removed_at } : {}),
+        });
+        return;
+      }
+      res.status(404).json({ error: 'Showroom not found' }); return;
+    }
     const access = rows[0].business_id ? await getBusinessSubscriptionAccess(String(rows[0].business_id)) : null;
     const isOwner = rows[0].owner_id === req.user?.id;
     if (!isOwner && rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;
@@ -373,10 +392,11 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 
 router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown; cover_image: string | null; logo_url: string | null }>('SELECT owner_id, status, expires_at, business_id, sections, cover_image, logo_url FROM showrooms WHERE id=$1', [req.params.id]);
+    const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown; cover_image: string | null; logo_url: string | null; removed_at: Date | null }>('SELECT owner_id, status, expires_at, business_id, sections, cover_image, logo_url, removed_at FROM showrooms WHERE id=$1', [req.params.id]);
     const existing = currentRows[0];
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return; }
     if (existing.status === 'draft' && existing.expires_at && new Date(existing.expires_at).getTime() <= Date.now()) {
       res.status(410).json({ error: 'draft_expired', message: 'This website draft expired after three days. Start a new draft to continue.' });
       return;
@@ -473,9 +493,11 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const existing = await getRecord<{ owner_id: string }>('showrooms', req.params.id);
+    const existing = await getRecord<{ owner_id: string; removed_at?: string | null }>('showrooms', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
     if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    // A taken-down site is evidence until the decision or an appeal is settled.
+    if (existing.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return; }
     await deleteRecord('showrooms', req.params.id);
     siteListChanged();
     res.json({ success: true });

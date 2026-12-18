@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **536** across **66** mounted modules · Generated: 2026-12-18
+> Endpoints: **539** across **66** mounted modules · Generated: 2026-12-18
 
 | Legend | Meaning |
 |---|---|
@@ -18,7 +18,7 @@ with `422 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND
 Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these codes: `401 UNAUTHORIZED` (no token), `401 INVALID_TOKEN`, `401 TOKEN_EXPIRED` (refresh and retry), `401 TOKEN_REVOKED`, `401 USER_NOT_FOUND`, `403 ACCOUNT_SUSPENDED`, `403 ADMIN_REQUIRED`, `403 MFA_SETUP_REQUIRED`, and `503 AUTH_UNAVAILABLE` when the check itself fails on the server (for example the database is unavailable); the session is still good, so retry rather than sign out. `optionalAuth` continues as a guest for a missing or bad token but answers the same `503 AUTH_UNAVAILABLE` when a token was sent and the check fails.
 
 ## Contents
-- [`admin`](#admin--admin) (20)
+- [`admin`](#admin--admin) (23)
 - [`ai`](#ai--ai) (4)
 - [`appeals`](#appeals--appeals-against-moderation-decisions-audit-nb-012) (6)
 - [`auth`](#auth--authentication-endpoints) (25)
@@ -106,10 +106,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:378 |
 | `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:388 |
 | `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:402 |
-| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:405 |
-| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:423 |
-| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:432 |
-| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:452 |
+| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:411 |
+| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:442 |
+| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:459 |
+| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:474 |
+| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:492 |
+| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:501 |
+| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:521 |
 
 ## ai — ai
 
@@ -794,17 +797,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:39 |
-| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:71 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:97 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:122 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:179 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:208 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:226 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:239 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:273 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:286 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:374 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:474 |
+| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:76 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:116 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:141 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:198 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:227 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:245 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:258 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:292 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:305 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:393 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:494 |
 
 ## social — how you relate to another person, and your privacy.
 

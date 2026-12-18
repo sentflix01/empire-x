@@ -30,7 +30,7 @@ const REASON_LABELS: Record<string, string> = {
   inappropriate: 'Inappropriate', auto_flagged: 'Flagged automatically', spam: 'Spam', other: 'Something else',
 };
 const TARGET_LABELS: Record<string, string> = {
-  post: 'Post', product: 'Listing', comment: 'Comment', message: 'Message', business_review: 'Business review', user: 'Account',
+  post: 'Post', product: 'Listing', comment: 'Comment', message: 'Message', business_review: 'Business review', showroom: 'Website', user: 'Account',
 };
 const RESTORED = 'Content restored';
 const ACTION_DONE: Record<ModerationAction, string> = {
@@ -44,16 +44,18 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
   const childSafety = CHILD_SAFETY_REASONS.includes(report.reason);
   const pending = Boolean(report.target_pending_review);
   const canRemove = REMOVABLE_TARGETS.includes(report.target_type) && !report.target_missing && (pending || !report.target_removed);
+  const isSite = report.target_type === 'showroom';
   const reasonId = `report-reason-${report.id}`;
 
   const act = async (action: ModerationAction) => {
     if (action !== 'dismiss' && !reason.trim()) { toast.error('Write the reason first; the owner is told why.'); return; }
+    if (action === 'remove_content' && isSite && !window.confirm('Take this website down? Visitors see "This website is unavailable" until it is restored.')) return;
     if (action === 'ban' && !window.confirm('Suspend this account? They are signed out right away.')) return;
     if (action === 'dismiss' && pending && !window.confirm('Restore this content? Everyone can see it again and the evidence hold ends.')) return;
     setBusy(action);
     try {
       await actOnReport(report.id, action, reason.trim());
-      toast.success(action === 'dismiss' && pending ? RESTORED : ACTION_DONE[action]);
+      toast.success(action === 'dismiss' && pending ? RESTORED : action === 'remove_content' && isSite ? 'Website taken down' : ACTION_DONE[action]);
       onDone(report.id);
     } catch (err) {
       toast.error(String(apiErrorBody(err)?.error ?? 'Action failed'));
@@ -70,7 +72,7 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
           {REASON_LABELS[report.reason] ?? report.reason}
         </span>
         {pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">hidden until you decide</span>}
-        {report.target_removed && !pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">already removed</span>}
+        {report.target_removed && !pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{isSite ? 'already taken down' : 'already removed'}</span>}
         {report.target_held && (
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
             evidence kept{report.target_held_until ? ` until ${new Date(report.target_held_until).toLocaleDateString()}` : ''}
@@ -107,7 +109,7 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
       <div className="flex flex-wrap gap-2 mt-2">
         {canRemove && (
           <Button size="sm" variant="destructive" className="h-8 text-xs rounded-full" disabled={busy !== null} onClick={() => act('remove_content')}>
-            {busy === 'remove_content' && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}{pending ? 'Confirm removal' : 'Remove content'}
+            {busy === 'remove_content' && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}{pending ? 'Confirm removal' : isSite ? 'Take down website' : 'Remove content'}
           </Button>
         )}
         <Button size="sm" variant="outline" className="h-8 text-xs rounded-full" disabled={busy !== null || report.target_missing} onClick={() => act('warn')}>

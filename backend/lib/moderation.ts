@@ -11,7 +11,8 @@
  *     the content (DECISIONS 2026-12-09, decision 2; audit NB-026).
  *   - removeContent(): hides a post, product, comment, chat message or
  *     business review instead of deleting it, so the evidence stays
- *     (ABUSE_REPORTING.md §3.3).
+ *     (ABUSE_REPORTING.md §3.3). For a website (target 'showroom') it is a
+ *     takedown: takeDownSite() (DECISIONS 2026-12-18).
  *   - banAccount(): suspends an account and ends its sessions.
  *   - actOnReport(): remove / warn / ban / dismiss, resolves the report (and
  *     the other open reports on the same target), writes audit_logs and
@@ -32,16 +33,17 @@ import { claimAlert, notifyAllAdmins } from './alerts';
 // Keeps the stored last-message preview off hidden messages (older app versions read it).
 import { refreshLastMessage } from './messaging';
 import { getPrimaryFrontendUrl } from './frontendUrl';
+import { invalidateCache } from '../middleware/cache';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
-export const REPORT_TARGET_TYPES = ['user', 'post', 'product', 'comment', 'message', 'business_review'] as const;
+export const REPORT_TARGET_TYPES = ['user', 'post', 'product', 'comment', 'message', 'business_review', 'showroom'] as const;
 export type ReportTargetType = typeof REPORT_TARGET_TYPES[number];
 export const REPORT_STATUSES = ['pending', 'reviewed', 'resolved', 'dismissed'] as const;
 export const MODERATION_ACTIONS = ['remove_content', 'warn', 'ban', 'dismiss'] as const;
 export type ModerationAction = typeof MODERATION_ACTIONS[number];
 /** Targets that can be hidden; accounts are handled with warn or ban. */
-export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review'];
+export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review', 'showroom'];
 
 /**
  * Reasons in queue order, most severe first. The values are the ones the
@@ -134,7 +136,7 @@ export interface ReportRow extends Record<string, unknown> {
 }
 
 /** Where an admin opens the reported thing in the app. */
-export function targetLink(row: { target_type: string; target_id: string; target_post_id?: unknown; target_conversation_id?: unknown; target_owner_id?: unknown }): string | null {
+export function targetLink(row: { target_type: string; target_id: string; target_post_id?: unknown; target_conversation_id?: unknown; target_owner_id?: unknown; target_slug?: unknown }): string | null {
   switch (row.target_type) {
     case 'post': return `/feed?post=${row.target_id}`;
     case 'comment': return row.target_post_id ? `/feed?post=${String(row.target_post_id)}` : null;
@@ -142,6 +144,8 @@ export function targetLink(row: { target_type: string; target_id: string; target
     case 'user': return `/profile/${row.target_id}`;
     case 'message': return row.target_conversation_id ? `/messages/${String(row.target_conversation_id)}` : null;
     case 'business_review': return row.target_owner_id ? `/profile/${String(row.target_owner_id)}` : null;
+    // A taken-down site shows "unavailable" at its address; the Websites tab lists it with its status.
+    case 'showroom': return row.target_slug ? `/showroom/${encodeURIComponent(String(row.target_slug))}` : null;
     default: return null;
   }
 }
@@ -159,17 +163,18 @@ export async function listReports(status: string, limit: number, offset: number)
        FROM (
          SELECT r.*, ${SEVERITY_SQL} AS severity,
                 reporter.email AS reporter_email, resolver.email AS resolved_by_email,
-                COALESCE(tp.author_id, tpr.seller_id, tc.author_id, tm.sender_id, tbr.reviewer_id, tu.id) AS target_owner_id,
+                COALESCE(tp.author_id, tpr.seller_id, tc.author_id, tm.sender_id, tbr.reviewer_id, tsr.owner_id, tu.id) AS target_owner_id,
                 LEFT(COALESCE(tp.content, tpr.title, tc.content,
                        CASE WHEN tm.type = 'text' THEN tm.content WHEN tm.id IS NOT NULL THEN '[' || tm.type || ']' END,
-                       tbr.comment, tup.display_name), 280) AS target_preview,
-                COALESCE(tp.image_url, tpr.images) AS target_media,
-                (tp.removed_at IS NOT NULL OR tpr.removed_at IS NOT NULL OR tc.removed_at IS NOT NULL OR tm.removed_at IS NOT NULL OR tbr.status = 'hidden') AS target_removed,
+                       tbr.comment, tsr.title || COALESCE(' - ' || tsr.description, ''), tup.display_name), 280) AS target_preview,
+                COALESCE(tp.image_url, tpr.images, tsr.cover_image) AS target_media,
+                (tp.removed_at IS NOT NULL OR tpr.removed_at IS NOT NULL OR tc.removed_at IS NOT NULL OR tm.removed_at IS NOT NULL OR COALESCE(tbr.status = 'hidden', FALSE)
+                  OR tsr.removed_at IS NOT NULL) AS target_removed,
                 COALESCE(tp.removal_reason, tpr.removal_reason, tc.removal_reason, tm.removal_reason) = '${PENDING_REVIEW}'
                   OR (tbr.status = 'hidden' AND hold.auto_hidden IS TRUE) AS target_pending_review,
                 (hold.id IS NOT NULL) AS target_held, hold.hold_until AS target_held_until,
-                (tp.id IS NULL AND tpr.id IS NULL AND tc.id IS NULL AND tm.id IS NULL AND tbr.id IS NULL AND tu.id IS NULL) AS target_missing,
-                tc.post_id AS target_post_id, tm.conversation_id AS target_conversation_id
+                (tp.id IS NULL AND tpr.id IS NULL AND tc.id IS NULL AND tm.id IS NULL AND tbr.id IS NULL AND tsr.id IS NULL AND tu.id IS NULL) AS target_missing,
+                tc.post_id AS target_post_id, tm.conversation_id AS target_conversation_id, tsr.slug AS target_slug
            FROM reports r
            LEFT JOIN users reporter ON reporter.id = r.reporter_id
            LEFT JOIN users resolver ON resolver.id = r.resolved_by
@@ -178,6 +183,7 @@ export async function listReports(status: string, limit: number, offset: number)
            LEFT JOIN comments tc ON r.target_type = 'comment' AND tc.id = r.target_id
            LEFT JOIN messages tm ON r.target_type = 'message' AND tm.id = r.target_id
            LEFT JOIN business_reviews tbr ON r.target_type = 'business_review' AND tbr.id = r.target_id
+           LEFT JOIN showrooms tsr ON r.target_type = 'showroom' AND tsr.id = r.target_id
            LEFT JOIN users tu ON r.target_type = 'user' AND tu.id = r.target_id
            LEFT JOIN user_profiles tup ON tup.user_id = tu.id
            LEFT JOIN evidence_holds hold ON hold.target_type = r.target_type AND hold.target_id = r.target_id
@@ -249,6 +255,7 @@ export interface RemovalResult { ownerId: string; conversationId?: string | null
 export async function removeContent(
   db: Queryable, targetType: ReportTargetType, targetId: string, actorId: string, reason: string | null,
 ): Promise<RemovalResult | null> {
+  if (targetType === 'showroom') return takeDownSite(db, targetId, actorId, reason);
   if (targetType === 'business_review') {
     const { rows: [review] } = await db.query('SELECT reviewer_id, business_id, status FROM business_reviews WHERE id = $1', [targetId]);
     if (!review) return null;
@@ -280,6 +287,53 @@ export async function removeContent(
   }
   if (conversationId) await refreshLastMessage(db, conversationId);
   return { ownerId: String(existing.owner_id), conversationId };
+}
+
+// ── Websites: takedown and restore (DECISIONS 2026-12-18) ───────────────────
+
+/**
+ * Takes a website down: status 'archived' (every public query reads
+ * status = 'published', so search, feeds, the business profile, link
+ * previews and orders drop it at once), removed_at/by/reason recorded and the
+ * old status kept for a restore. The row and its sections stay as evidence;
+ * the database refuses to publish it again (showrooms_removed_not_published,
+ * migrate116) and the public address answers "unavailable" (410).
+ * Idempotent: a site already taken down keeps its first takedown.
+ * Returns the owner, or null when there is no such site.
+ */
+export async function takeDownSite(db: Queryable, siteId: string, actorId: string, reason: string | null): Promise<RemovalResult | null> {
+  const { rows: [site] } = await db.query('SELECT owner_id, removed_at FROM showrooms WHERE id = $1', [siteId]);
+  if (!site) return null;
+  if (!site.removed_at) {
+    await db.query(
+      `UPDATE showrooms SET status_before_removal = status, status = 'archived',
+              removed_at = NOW(), removed_by = $2, removal_reason = $3, updated_at = NOW()
+        WHERE id = $1 AND removed_at IS NULL`,
+      [siteId, actorId, reason],
+    );
+  }
+  return { ownerId: String(site.owner_id) };
+}
+
+/**
+ * Undoes a takedown: the status the site had before comes back (a published
+ * site is live again at the same address). Returns the owner and the status,
+ * or null when the site does not exist or is not taken down.
+ */
+export async function restoreSite(db: Queryable, siteId: string): Promise<{ ownerId: string; status: string } | null> {
+  const { rows: [site] } = await db.query(
+    `UPDATE showrooms SET status = COALESCE(status_before_removal, 'draft'), status_before_removal = NULL,
+            removed_at = NULL, removed_by = NULL, removal_reason = NULL, updated_at = NOW()
+      WHERE id = $1 AND removed_at IS NOT NULL
+      RETURNING owner_id, status`,
+    [siteId],
+  );
+  return site ? { ownerId: String(site.owner_id), status: String(site.status) } : null;
+}
+
+/** Drops the cached public website lists after a takedown or restore has committed. */
+export function siteListChanged(): void {
+  invalidateCache('showrooms:list').catch(() => undefined);
 }
 
 // ── Child-safety reports: hide pending review, evidence hold, alert ─────────
@@ -366,6 +420,7 @@ const SNAPSHOT_SQL: Record<ReportTargetType, string> = {
   comment: 'SELECT to_jsonb(t) AS row, t.author_id AS owner_id FROM comments t WHERE t.id = $1',
   message: `SELECT to_jsonb(t) - 'search_vector' AS row, t.sender_id AS owner_id FROM messages t WHERE t.id = $1`,
   business_review: 'SELECT to_jsonb(t) AS row, t.reviewer_id AS owner_id FROM business_reviews t WHERE t.id = $1',
+  showroom: 'SELECT to_jsonb(t) AS row, t.owner_id AS owner_id FROM showrooms t WHERE t.id = $1',
   user: `SELECT jsonb_build_object('id', u.id, 'created_at', u.created_at, 'profile', to_jsonb(p)) AS row, u.id AS owner_id
            FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.id = $1`,
 };
@@ -374,6 +429,7 @@ const SNAPSHOT_SQL: Record<ReportTargetType, string> = {
 export function fileRefsOf(targetType: ReportTargetType, row: Record<string, unknown>): string[] {
   const refs: unknown[] = [];
   if (targetType === 'post') refs.push(row.image_url);
+  if (targetType === 'showroom') refs.push(row.cover_image, row.logo_url);
   if (targetType === 'message' && (row.type === 'image' || row.type === 'file')) refs.push(row.content);
   if (targetType === 'product' && typeof row.images === 'string') {
     try {
@@ -543,11 +599,12 @@ const OWNER_SQL: Record<ReportTargetType, string> = {
   comment: 'SELECT author_id AS owner_id FROM comments WHERE id = $1',
   message: 'SELECT sender_id AS owner_id FROM messages WHERE id = $1',
   business_review: 'SELECT reviewer_id AS owner_id FROM business_reviews WHERE id = $1',
+  showroom: 'SELECT owner_id FROM showrooms WHERE id = $1',
   user: 'SELECT id AS owner_id FROM users WHERE id = $1',
 };
 
 const TARGET_LABEL: Record<ReportTargetType, string> = {
-  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', user: 'account',
+  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', showroom: 'website', user: 'account',
 };
 
 export interface ActionResult {
@@ -565,7 +622,7 @@ export interface ActionResult {
 
 /** Owner's notice. The appeal hint is added to every decision an owner can appeal (removal, warning, suspension). */
 function ownerNotice(action: ModerationAction, label: string, reason: string | null): { title: string; body: string } {
-  const title = action === 'remove_content' ? `Your ${label} was removed`
+  const title = action === 'remove_content' ? (label === 'website' ? 'Your website was taken down' : `Your ${label} was removed`)
     : action === 'ban' ? 'Your account has been suspended' : `Warning about your ${label}`;
   const base = action === 'warn'
     ? `Your ${label} was reported and breaks the community guidelines. Reason: ${reason}. Further breaches can lead to removal or suspension.`
@@ -684,7 +741,7 @@ export async function actOnReport(reportId: string, action: ModerationAction, re
     // Tell each person who reported it what happened (not the automated flags).
     const reporters = [...new Set(closed.map((r) => r.reporter_id).filter((id): id is string => Boolean(id) && id !== ownerId))];
     const outcomeText = action === 'dismiss' ? 'We reviewed it and found no breach of our guidelines.'
-      : action === 'remove_content' ? `We removed the ${label}.`
+      : action === 'remove_content' ? (label === 'website' ? 'We took the website down.' : `We removed the ${label}.`)
         : action === 'ban' ? 'We suspended the account responsible.' : 'We warned the person responsible.';
     for (const reporterId of reporters) {
       await notify(client, reporterId, 'Update on your report', `Thanks for your report about a ${label}. ${outcomeText}`, null);
@@ -704,6 +761,7 @@ export async function actOnReport(reportId: string, action: ModerationAction, re
   }
 
   if (hiddenMessageConversation) emitMessageDeleted(hiddenMessageConversation, String(result.report.target_id));
+  if (result.report.target_type === 'showroom' && result.content_removed) siteListChanged();
   if (bannedUserId) await endBannedSessions(bannedUserId);
   await auditLog({
     actor_id: actor.id, actor_email: actor.email ?? null,
@@ -745,4 +803,94 @@ export async function setReportStatus(reportId: string, status: string, note: st
     metadata: { target_type: report.target_type, target_id: report.target_id, note },
   });
   return report;
+}
+
+// ── Admin takedown without a report (Admin → Websites) ──────────────────────
+
+export interface SiteTakedownResult { owner_id: string; decision_id: string; already_down: boolean }
+
+/**
+ * An admin takes a website down from the Websites tab (or with a report id
+ * from the queue's link). Unlike the post and product remove buttons this
+ * writes a moderation_decisions row, so the owner gets a statement of reasons
+ * and can appeal it like any other removal (DECISIONS 2026-12-18). The open
+ * reports on the site are resolved by the same decision. One transaction.
+ */
+export async function takeDownSiteAsAdmin(siteId: string, reason: string | null, actor: Actor, reportId: string | null = null): Promise<SiteTakedownResult | null> {
+  if (!reason) throw new ModerationError(422, 'Give a reason; the owner is told why.', 'REASON_REQUIRED');
+  const client = await pool.connect();
+  let result: SiteTakedownResult | null = null;
+  try {
+    await client.query('BEGIN');
+    const { rows: [site] } = await client.query('SELECT owner_id, removed_at FROM showrooms WHERE id = $1 FOR UPDATE', [siteId]);
+    if (!site) { await client.query('ROLLBACK'); return null; }
+    if (String(site.owner_id) === actor.id) throw new ModerationError(400, 'You cannot act on your own website.', 'SELF_ACTION');
+    const alreadyDown = Boolean(site.removed_at);
+    await takeDownSite(client, siteId, actor.id, reason);
+    const { rows: [decision] } = await client.query(
+      `INSERT INTO moderation_decisions (report_id, target_type, target_id, action, reason, decided_by, purge_after)
+       VALUES ($1, 'showroom', $2, 'remove_content', $3, $4, NOW() + make_interval(days => $5)) RETURNING id`,
+      [reportId, siteId, reason, actor.id, REMOVED_CONTENT_RETENTION_DAYS],
+    );
+    const { rows: closed } = await client.query(
+      `UPDATE reports SET status = 'resolved', resolution_action = 'remove_content', resolution_note = $1, resolved_by = $2, resolved_at = NOW()
+        WHERE target_type = 'showroom' AND target_id = $3 AND status IN ('pending','reviewed')
+        RETURNING reporter_id`,
+      [reason, actor.id, siteId],
+    );
+    const ownerId = String(site.owner_id);
+    if (!alreadyDown) {
+      const notice = ownerNotice('remove_content', 'website', reason);
+      await notify(client, ownerId, notice.title, notice.body, APPEAL_LINK);
+    }
+    const reporters = [...new Set(closed.map((r) => r.reporter_id).filter((id): id is string => Boolean(id) && id !== ownerId))];
+    for (const reporterId of reporters) {
+      await notify(client, reporterId, 'Update on your report', 'Thanks for your report about a website. We took the website down.', null);
+    }
+    await client.query('COMMIT');
+    result = { owner_id: ownerId, decision_id: String(decision.id), already_down: alreadyDown };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+  siteListChanged();
+  await auditLog({
+    actor_id: actor.id, actor_email: actor.email ?? null, action: 'showroom.takedown', entity_type: 'showroom', entity_id: siteId,
+    metadata: { reason, report_id: reportId, owner_id: result.owner_id, decision_id: result.decision_id, already_down: result.already_down },
+  });
+  return result;
+}
+
+/**
+ * An admin puts a taken-down website back (a mistake, or the owner fixed the
+ * problem). The site returns to the status it had before; the owner is told.
+ * Returns null when the site does not exist or is not taken down.
+ */
+export async function restoreSiteAsAdmin(siteId: string, note: string | null, actor: Actor): Promise<{ owner_id: string; status: string } | null> {
+  if (!note) throw new ModerationError(422, 'Give a reason for the restore; it is kept in the audit log and sent to the owner.', 'REASON_REQUIRED');
+  const client = await pool.connect();
+  let restored: { ownerId: string; status: string } | null = null;
+  try {
+    await client.query('BEGIN');
+    restored = await restoreSite(client, siteId);
+    if (restored) {
+      const change = restored.status === 'published' ? 'Your website is live again at the same address.' : 'Your website is back in your Studio.';
+      await notify(client, restored.ownerId, 'Your website was restored', `${change} Note from our team: ${note}`.slice(0, 1000), null);
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+  if (!restored) return null;
+  siteListChanged();
+  await auditLog({
+    actor_id: actor.id, actor_email: actor.email ?? null, action: 'showroom.restore', entity_type: 'showroom', entity_id: siteId,
+    metadata: { note, owner_id: restored.ownerId, status: restored.status },
+  });
+  return { owner_id: restored.ownerId, status: restored.status };
 }
