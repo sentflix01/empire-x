@@ -43,6 +43,10 @@ the file list at the commit it audits. They contain no secret values and no pers
   `docs/people/`, `docs/finance/`) are readable by anyone, and branch protection (NB-002) is now available on the
   free plan. Raised to the owner the same day; owner-only decision.
 
+- **`folder/` is out of scope (owner instruction, 2026-12-18).** It holds the owner's production-ready documents.
+  Audits do not open it or raise findings about it; they cover the working app (nodbusiness.vercel.app and what it
+  uses) only. See `project-brain/DECISIONS.md`, entry 2026-12-18 "Audit scope excludes folder/".
+
 ## How to run
 
 1. Owner: sign in to Supabase (and optionally connect Render) so fewer items end up NOT VERIFIED.

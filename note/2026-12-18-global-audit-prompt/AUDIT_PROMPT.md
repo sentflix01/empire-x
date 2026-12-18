@@ -67,6 +67,12 @@ Audit **file by file and page by page**, against global standards, in these dime
   identity data.
 - Confidential folders `docs/investor/`, `docs/patent/`, `docs/people/`, `docs/finance/`: cite paths and whether
   their banners are present. Never quote their content.
+- **`folder/` is out of scope (owner instruction, 2026-12-18; `project-brain/DECISIONS.md`).** It holds the owner's
+  production-ready documents. Do not open, read, quote, list the contents of, rate, rename, move or link to any
+  file in it, and do not connect to any service it describes. Record it once as "out of scope by owner instruction"
+  and raise no finding about it. The audit covers the working app only: nodbusiness.vercel.app, the backend API it
+  calls, the providers it uses (Vercel, Render, Supabase, Upstash, Sentry, payment and email providers), and the
+  repository code and docs that build and describe that app.
 - Redact emails, phone numbers, names and IDs of real people in any evidence you copy (logs, error events).
 
 ### 2.3 Evidence or NOT VERIFIED
@@ -219,8 +225,9 @@ follows risk:
 |---|---|---|
 | T1, deep | The 30 high-risk backend files (`inventory/backend.md` §10), every route file, all middleware, auth/session/MFA/payment/webhook/upload/admin/devops/proxy/AI code, `db/pool`, migration runner; the 25 priority pages (`inventory/frontend-pages.md` §6); `proxy.ts`, `AppLayout.tsx`, API client and auth store; all workflows, Dockerfile, `render.yaml`, `next.config.ts` | Line-by-line read. Every endpoint checked for authentication, authorisation (ownership/IDOR), validation, rate limit, error shape, logging, query cost |
 | T2, full | Every other source file in `backend/` and `frontend-next/` (lib, services, components, hooks, stores, views, remaining pages, migrations, scripts), every hand-written doc in `docs/`, `project-brain/`, root Markdown | Complete read against the checklist for its type (§7.3) |
-| T3, characterised | Tests (map coverage, do not judge line by line), generated docs (`docs/Production/`, `docs/log-report/`, API reference: check freshness and generator only), `public/` assets (sizes, unused, licences), `note/`, `audit-report/`, `screenshoot/`, `language/*.xlsx`, `.kiro/`, `folder/`, `implementation plan/` | Aggregate characterisation with counts; sample at least 10 % for accuracy |
+| T3, characterised | Tests (map coverage, do not judge line by line), generated docs (`docs/Production/`, `docs/log-report/`, API reference: check freshness and generator only), `public/` assets (sizes, unused, licences), `note/`, `audit-report/`, `screenshoot/`, `language/*.xlsx`, `.kiro/`, `implementation plan/` | Aggregate characterisation with counts; sample at least 10 % for accuracy |
 | Confidential | `docs/investor/`, `docs/patent/`, `docs/people/`, `docs/finance/` | Paths and banners only |
+| Out of scope (owner) | `folder/` (owner instruction 2026-12-18) | Not opened or listed; one line in the coverage manifest: "out of scope by owner instruction" |
 
 ### 7.2 Workflow for the auditor
 

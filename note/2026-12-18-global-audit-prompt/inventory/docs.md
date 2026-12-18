@@ -1,5 +1,8 @@
 # Inventory: documentation and governance layer (read-only), empire-x @ 0581839 (2026-12-18)
 
+> **Scope note (2026-12-18, owner instruction):** `folder/` is out of scope for every audit. The `folder/` lines
+> below were written before that instruction; they are kept as history and are not audit evidence.
+
 Scope read: project-brain/, root *.md, docs/ (hand-written), audit-report/ (9 files), note/README + note/2026-11-05-international-audit/, .claude/skills/*/SKILL.md, .kiro/specs, folder/, implementation plan/, language/README.md.
 Clone is shallow (132 commits), so history-based checks are limited.
 

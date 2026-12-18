@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Audit scope: `folder/` excluded (owner instruction)
+
+- Audits and their QA runs no longer open or raise findings about `folder/`, which holds the owner's
+  production-ready documents; they cover the working app (nodbusiness.vercel.app and what it uses) only
+  (DECISIONS 2026-12-18, Accepted). Rule added to the audit prompt, the QA prompt (blocking test A0) and the prompt
+  README; nothing in `folder/` changed.
+
 ## 2026-12-18 — Global audit prompt, report QA prompt and six proposed release gates
 
 - Added `note/2026-12-18-global-audit-prompt/`: a read-only, file-by-file and page-by-page audit prompt, a QA (test)

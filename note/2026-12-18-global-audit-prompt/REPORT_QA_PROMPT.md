@@ -34,6 +34,10 @@ Run every test. Record each as `PASS`, `FAIL` (with the exact defect and locatio
 
 ### A. Safety and integrity
 
+- **A0 (blocking) — `folder/` untouched.** The report does not quote, rate, rank or raise a finding about anything inside
+  `folder/` (owner instruction 2026-12-18), records it once as out of scope by owner instruction, and the QA run
+  itself does not open it.
+
 | ID | Test | How |
 |---|---|---|
 | A1 **[blocking]** | No secret values in the report | Search the report text for secret patterns: JWT (`eyJ…`), private keys (`-----BEGIN`), `sk_live_`/`sk_test_`, `ghp_`/`github_pat_`, `xox[bp]-`, AWS `AKIA…`, connection strings with a password (`://user:pass@`), long hex/base64 strings ≥ 32 chars next to words like key, secret, token, password. Any hit that is a real value fails |

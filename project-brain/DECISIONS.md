@@ -1456,6 +1456,20 @@ items in the open list until confirmed.
   the label in `backend/lib/samplePhotos.ts`. Template cards: render the previous `WizardTemplateCard` mini panes
   (git history of `views/ShowroomWizard.tsx` before this change).
 
+### 2026-12-18 — Audit scope excludes `folder/`; audits cover the working app only
+
+- **Status:** Accepted (owner instruction, 18 Dec 2026)
+- **Decision owner:** Project owner
+- **Decision:** `folder/` holds the owner's production-ready documents. Audits and their QA runs do not open,
+  read, quote, list, rate, rename, move or link to anything in it, and do not connect to any service it describes.
+  The audit covers the working app: nodbusiness.vercel.app, the backend API it calls, the providers it uses, and the
+  repository code and docs that build and describe that app. Nothing in `folder/` is changed by this decision.
+- **Effect on the 2026-12-18 audit (NB-AUDIT-20261218-0023, v7):** `folder/` is recorded once as out of scope;
+  NB-148 (about `folder/`) is ACCEPTED with this decision as its reason; NB-189 no longer lists `folder/`.
+- **Where it is applied:** `note/2026-12-18-global-audit-prompt/AUDIT_PROMPT.md` §2 rules and §7.1 tiers,
+  `REPORT_QA_PROMPT.md` test A0, the prompt `README.md`, and a scope note in `inventory/docs.md`.
+- **How to reverse:** owner instruction only; remove the rule and the A0 test from the prompt files.
+
 ### 2026-12-18 — Six release gates and a repeatable read-only audit ("Audit Center")
 
 - **Status:** Proposed (owner to confirm)
