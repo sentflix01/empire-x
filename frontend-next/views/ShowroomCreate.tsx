@@ -528,6 +528,27 @@ function ShowroomCreate({
     setFormData(prev => ({ ...prev, [key]: value }));
   };
 
+  // Typing on the page: Esc puts the words back and Undo back where it stood
+  // when the typing box opened, so no empty or cancelled step is left behind.
+  const typingMark = useRef<{ top: unknown; redo: any[] } | null>(null);
+  const markTypingStart = () => {
+    typingMark.current = { top: undoStack[undoStack.length - 1] ?? null, redo: redoStack };
+  };
+  const revertTypedField = (key: string, value: unknown) => {
+    const mark = typingMark.current;
+    typingMark.current = null;
+    setFormData(prev => ({ ...prev, [key]: value }));
+    lastEdit.current = { key: "", at: 0 };
+    setVersion(v => v + 1);
+    if (!mark) return;
+    setUndoStack(u => {
+      if (mark.top === null) return [];
+      const i = u.lastIndexOf(mark.top);
+      return i >= 0 ? u.slice(0, i + 1) : u;
+    });
+    setRedoStack(mark.redo);
+  };
+
   // Style choices are saved with the top section, so the published site uses them too.
   const fontFamily = typeof formData.siteFont === "string" && formData.siteFont ? formData.siteFont : "Inter";
   const showWhatsapp = formData.whatsappButton !== false;
@@ -654,6 +675,8 @@ function ShowroomCreate({
     onRemove: removeSection,
     onAddAfter: insertSectionAfter,
     onFieldChange: (key: string, value: unknown) => updateField(key, value),
+    onTypingStart: markTypingStart,
+    onFieldRevert: revertTypedField,
     onPhotoChange: (key: string, value: unknown) => updateField(key, value),
   };
   // The preview is memoised; keep its callbacks stable and read the latest handlers.
@@ -668,6 +691,8 @@ function ShowroomCreate({
     onRemove: (k) => previewEditRef.current.onRemove(k),
     onAddAfter: (a, n) => previewEditRef.current.onAddAfter(a, n),
     onFieldChange: inlineTextOn ? (k, v) => previewEditRef.current.onFieldChange(k, v) : undefined,
+    onTypingStart: inlineTextOn ? () => previewEditRef.current.onTypingStart() : undefined,
+    onFieldRevert: inlineTextOn ? (k, v) => previewEditRef.current.onFieldRevert(k, v) : undefined,
     onPhotoChange: inlinePhotosOn ? (k, v) => previewEditRef.current.onPhotoChange(k, v) : undefined,
     listText: inlineTextOn && inlineItemsOn,
   } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, selectedSection, activeSections]);

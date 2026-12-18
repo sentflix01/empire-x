@@ -92,6 +92,19 @@ describe('typing on the page', () => {
     expect(screen.queryByTestId('inline-text-editor')).toBeNull();
   });
 
+  it('with Studio\'s revert, opening the box marks Undo and Esc reverts instead of changing', () => {
+    const { editing, container } = setup();
+    editing.onTypingStart = vi.fn();
+    editing.onFieldRevert = vi.fn();
+    fireEvent.click(container.querySelector('[data-inline-field="subtitle"]')!);
+    expect(editing.onTypingStart).toHaveBeenCalledTimes(1);
+    const box = screen.getByTestId('inline-text-editor');
+    fireEvent.change(box, { target: { value: 'Something else' } });
+    fireEvent.keyDown(box, { key: 'Escape' });
+    expect(editing.onFieldRevert).toHaveBeenCalledWith('subtitle', 'Fresh bread every morning');
+    expect(editing.onFieldChange).toHaveBeenCalledTimes(1);
+  });
+
   it('one-line words stay on one line; the button opens the box instead of acting', () => {
     const { editing, container } = setup();
     const cta = container.querySelector('[data-inline-field="cta"]') as HTMLElement;

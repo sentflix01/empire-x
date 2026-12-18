@@ -195,6 +195,28 @@ describe('Studio: editing from the Live preview', () => {
     expect(screen.queryByText('Selam Cakes')).toBeNull();
   });
 
+  it('Esc after typing on the page leaves Undo as it was (no empty or cancelled step)', () => {
+    vi.useFakeTimers();
+    try {
+      setWidth(1440);
+      render(<ShowroomCreate />);
+      const undo = screen.getByRole('button', { name: /Undo/ });
+      // An earlier change, so Undo has one step before typing starts.
+      act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes'));
+      act(() => { vi.advanceTimersByTime(2000); });
+      act(() => lastEditing!.onTypingStart!());
+      act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes and Bread'));
+      act(() => { vi.advanceTimersByTime(2000); }); // a pause: typing again would start a new Undo step
+      act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes and Breads'));
+      act(() => lastEditing!.onFieldRevert!('title', 'Selam Cakes'));
+      expect(screen.getByText('Selam Cakes')).toBeInTheDocument();
+      // One Undo now takes back the earlier change, not the cancelled typing.
+      fireEvent.click(undo);
+      expect(screen.queryByText(/Selam Cakes/)).toBeNull();
+      expect(undo).toBeDisabled();
+    } finally { vi.useRealTimers(); }
+  });
+
   it('a photo changed on the page goes to the same field as the form, with Undo', () => {
     setWidth(1440);
     render(<ShowroomCreate />);
