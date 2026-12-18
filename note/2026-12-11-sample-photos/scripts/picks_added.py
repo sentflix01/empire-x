@@ -55,7 +55,8 @@ A = {
   "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:8tyKRb0B3iA"},
   "Bike Tour": {"City bike tour": "id:hfhra5dsnXg"},
   "Bird Watching": {"Endemics trip": "id:_60HCmp1nOA"},
-  "Body Sculpting": {"Consultation": "id:E0xu1n9yiPk", "Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Body Sculpting" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a clinician measuring a waist (batch 37).
+  "Body Sculpting": {"Consultation": "id:E0xu1n9yiPk", "Follow-up visit": "id:oThoRP1zGzE"},
   "Bookshop & Stationery": {"Amharic novel": "id:6H9H-tYPUQQ", "Grade 12 exam guide": "id:gdeIn8lsTzs"},
   "Bottled Water": {"Water 20 L": "id:dhn9yzJ9ZBw", "Office supply": "id:eqGB4f-WHWA"},
   "Call Center": {"Outbound calls": "id:_aXa21cf7rY", "After-hours answering": "id:EH9f0TI5wco"},
@@ -105,7 +106,8 @@ A = {
   "Hair Salon": {"Gift set": "id:f94JPVrDbnY"},
   "Hardware Store": {"Fitting or installation": "id:nvY2UmZI_Vg", "Cement 50 kg": "id:NcxMCxDuzPY"},
   "Henna Art": {"Henna powder": "id:NF-BEvY2Wuc"},
-  "Herbal Medicine": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Herbal Medicine" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now hands over bowls of dried herbs (batch 37).
+  "Herbal Medicine": {"Follow-up visit": "id:FDPRFKTdyb0"},
   "Honey & Organic": {"Teff flour (5 kg)": "id:MBax9o0WwYQ", "White honey": "id:et7L0_eip5c"},
   "Hostel": {"Laundry": "id:S6jnHcI2Y-M"},
   "Hotel Restaurant": {"Fasting platter": "id:RTwZwRqcyVs", "Lunch set menu": "id:mmnKI8kMxpc"},
@@ -127,7 +129,8 @@ A = {
   "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0"},
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
-  "Oncology Center": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
+  "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8"},
   # "Organic Certification" / "Farm inspection" was the same photo as Farm Software's hero: now a man checking a wheat field, seen from behind (batch 33).
   "Organic Certification": {"Group certification for cooperatives": "id:dGxOgeXAXm8", "Farm inspection": "id:TP3bvMatFUc"},
   "Pediatric Clinic": {"Growth check-up": "id:oXosnj63Tqs"},
@@ -152,7 +155,8 @@ A = {
   "Safety Training": {"Fire safety training": "id:3B-U7W0UpMc", "Workplace safety briefing": "id:PWOV__8cRpw"},
   "School Supply": {"School uniforms": "id:v14PeWOLhyc"},
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
-  "Sleep Clinic": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Sleep Clinic" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a pulse sensor on a patient's finger (batch 37).
+  "Sleep Clinic": {"Follow-up visit": "id:U2EDiBqK0Es"},
   "Snacks Brand": {"Kolo (250 g)": "id:g__QWsAjhg8", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
   "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
