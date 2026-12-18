@@ -11,7 +11,9 @@
  *    with R2_PUBLIC_URL.
  *  - Supabase Storage public objects — backend/middleware/upload.ts
  *    (`<project>.supabase.co/storage/v1/object/public/...`).
- *  - The backend API host (legacy `/uploads/` media, lib/media.ts).
+ *  - The backend API host (legacy `/uploads/` media, lib/media.ts). A local
+ *    http://localhost API stays listed, but `isOptimizableImageUrl` sends
+ *    local-network hosts unoptimized: Next 16's optimizer refuses them.
  *  - NEXT_PUBLIC_IMAGE_HOSTS: comma-separated extra https hosts, e.g. an R2
  *    custom domain. Read at build time; changing it needs a rebuild.
  */
@@ -99,5 +101,44 @@ export function isOptimizableImageUrl(src: string, patterns: RemoteImagePattern[
   } catch {
     return false;
   }
+  if (isLocalNetworkHost(url.hostname)) return false;
   return patterns.some((p) => matchesImagePattern(p, url));
+}
+
+/**
+ * True for a host the Next.js 16 optimizer refuses to fetch: localhost and
+ * literal loopback, private, link-local or unspecified IP addresses. The
+ * optimizer blocks them on purpose (SSRF; `images.dangerouslyAllowLocalIP`
+ * stays off) and answers 400 '"url" parameter is not allowed', so such an
+ * image would not draw. The local stack's uploads (http://localhost:3001/
+ * uploads/...) are the case this covers: they load straight from the
+ * backend instead. Production storage hosts are public https hosts.
+ */
+export function isLocalNetworkHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (host === 'localhost' || host.endsWith('.localhost')) return true;
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 100 && b >= 64 && b <= 127)
+    );
+  }
+  if (host.includes(':')) {
+    return (
+      host === '::1' ||
+      host === '::' ||
+      host.startsWith('fc') ||
+      host.startsWith('fd') ||
+      host.startsWith('fe80:') ||
+      host.startsWith('::ffff:')
+    );
+  }
+  return false;
 }
