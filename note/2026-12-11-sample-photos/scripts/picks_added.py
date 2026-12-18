@@ -2,6 +2,12 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Lake Cruise" / "Private boat" was the same photo as Boat Transport's "Boat hire for groups": now the bow of a wooden boat on a green mountain lake (batch 45).
+  "Lake Cruise": {"Private boat": "id:O453M2Liufs"},
+  # "Meal Prep Service" / "Vegetarian meal" was the same photo as Food Delivery's "Fasting lunch box": now a bowl of roasted vegetables, salad and couscous (batch 45).
+  "Meal Prep Service": {"Vegetarian meal": "id:C1Gw9cnYGbE"},
+  # "Educational Toys" / "Building blocks" was the same photo as Toys & Children's "Building blocks set": now a bowl of painted wooden house and car blocks (batch 45).
+  "Educational Toys": {"Building blocks": "id:DJSJVSTOHp0"},
   # "Natural Soap" / "Soap gift box" was the same photo as Beauty Box's "Gift box": now five handmade soap bars on a knitted cloth with rosebuds (batch 44).
   "Natural Soap": {"Soap gift box": "id:IwiLSSJXBTc"},
   # "Roadside Help" / "Battery jump start" was the same photo as Auto Parts & Garage's "Car battery 70Ah": now a hand with pliers at a car battery terminal (batch 44).
@@ -210,7 +216,8 @@ A = {
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
   # "Sports Academy": {"Taekwondo": "id:HN_4K2diUWs"},
   "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg"},
-  "Street Food Aggregator": {"Kolo": "id:g__QWsAjhg8", "Ertib": "id:-GOmnu8Ca_0"},
+  # "Street Food Aggregator" / "Fresh juice" was the same photo as Lounge & Café's "Fresh juice": now a glass of orange juice with cut oranges on a wooden table (batch 45).
+  "Street Food Aggregator": {"Kolo": "id:g__QWsAjhg8", "Ertib": "id:-GOmnu8Ca_0", "Fresh juice": "id:TmOGarNOGFs"},
   "Supermarket & Grocery": {"Cooking oil 3 L": "id:IImMljDvM80", "Fresh milk 1 L": "id:7PtZqfr-C10", "Teff flour 5 kg": "id:Cw9_TQKGHwo"},
   "Tej & Traditional": {"Shiro": "id:Fq-5Sd64p0Q"},
   "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI"},
@@ -223,7 +230,8 @@ A = {
   # "Travel Insurance" / "Medical cover" was the same photo as Safety Training's "First aid course": now a hand sorting tablets in a pill organiser (batch 40).
   "Travel Insurance": {"Group cover": "id:SIOdjcYotms", "Trip cover": "id:ONpGBpns3cs", "Medical cover": "id:1TL8AoEDj_c"},
   "Truck Stop": {"Meals for drivers": "id:YCIsQDGfd40", "Shower and rest room": "id:lJewNo29uf0"},
-  "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE"},
+  # "Vehicle Import" / "Pre-purchase inspection" was the same photo as Auto Parts & Garage's "Car service": now a hand shining a small torch into an engine bay (batch 45).
+  "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE", "Pre-purchase inspection": "id:ZFIgxM5BP5g"},
   "Vehicle Leasing": {"Pick-up lease": "id:YhsS8zptm2o"},
   "Vet Pharmacy": {"Dewormer": "id:Ci1nQNQDfmA", "Wound spray": "id:mPkTQZq9Ork"},
   "Veterinary Clinic": {"Farm visit": "id:9uryP82JHqU"},
