@@ -2666,3 +2666,30 @@ items in the open list until confirmed.
   once its 150 ms fade ends. No code change was needed in part 3.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_LIST_ITEMS=false` or the admin flag route): items are
   added and removed in the form only; typing and photos on the page stay.
+
+### 2026-12-18 — A backend deploy only passes once Render runs the deployed commit
+
+- **Status:** Accepted (owner, 18 Dec 2026: "add the commit check to health and deploy").
+- **Decision owner:** Project owner
+- **Context:** The deploy of `a07e9ca` (website takedown, PR #406) was green in GitHub, but Render's new instance
+  never opened its port: Render timed out after 15 minutes and kept serving the previous build. The deploy job only
+  checked that Render accepted the deploy hook, and the post-deploy health check only checked that `/health`
+  answered, which the old build still did. The next deploy (`b964da4`) went live, so the cause looked one-off.
+- **Decision:**
+  1. `GET /health` returns `commit`: the Git SHA the instance was built from (`RENDER_GIT_COMMIT`, which Render
+     sets at build and run time on every runtime, Docker included; else `GIT_COMMIT`, baked into the image from the
+     same build argument). Only a 7–40 character hex value is shown; anything else is `null`.
+  2. The deploy workflow's `deploy-backend` job waits up to 30 minutes for `/health` to report that commit, or a
+     newer one that contains it, and fails (with a Telegram alert when configured) if it does not. A present but
+     `null` `commit` fails at once, because the deploy cannot be confirmed. Details in
+     `docs/infrastructure/CI_CD_PIPELINE.md` § deploy-backend.
+- **Disclosure:** the SHA is public on `/health`. The repository is private, so it reveals nothing an outsider can
+  look up; Vercel and most hosts show the deployed commit the same way. `version` was already public.
+- **Options rejected:** polling Render's API for the deploy status (needs a Render API key as a new secret, and
+  ties the check to one host); a fixed longer wait before the health check (still cannot tell old code from new);
+  a Render-side health check only (`/livez` keeps a broken new instance from taking traffic, but cannot make the
+  GitHub deploy fail).
+- **Cost:** free. Up to 30 extra GitHub Actions minutes on a failed deploy, normally 2–5.
+- **To reverse:** delete the "Wait until Render runs this commit" and "Notify Telegram when Render did not switch"
+  steps and the job's `timeout-minutes` in `.github/workflows/deploy.yml`. The `commit` field can stay; remove it
+  from `lib/health.ts`, `index.ts` and the `Dockerfile` only if it is not wanted.

@@ -1645,7 +1645,13 @@ connected; otherwise `503` with `"status":"unavailable"` and the same `checks`.
 ### GET /health
 Public status check (kept for uptime monitors and tools). `ai`, `email` and
 `storage` are included only for a signed-in admin (Bearer access token);
-other callers get `status`, `timestamp`, `version`, `database` and `redis`.
+other callers get `status`, `timestamp`, `version`, `commit`, `database` and `redis`.
+
+`commit` is the Git commit SHA this instance was built from: Render's
+`RENDER_GIT_COMMIT`, or `GIT_COMMIT` baked into the Docker image as a
+fallback; `null` when neither is a hex SHA (for example a local run). The
+deploy workflow reads it to confirm Render switched to the commit it deployed
+([CI_CD_PIPELINE.md § deploy-backend](../infrastructure/CI_CD_PIPELINE.md#4-deploy-backend)).
 
 **Response:**
 ```json
@@ -1653,6 +1659,7 @@ other callers get `status`, `timestamp`, `version`, `database` and `redis`.
   "status": "ok",
   "timestamp": "2026-07-04T12:00:00Z",
   "version": "1.0.0",
+  "commit": "b964da4439a459f02499f55e67e6017c3d59ea63",
   "services": {
     "database": "connected",
     "redis": "connected",

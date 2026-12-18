@@ -44,6 +44,7 @@ production clone copies it. What the clone must change is listed in
 | `BACKEND_URL` | same | No | Alias of `API_URL` for the self-ping. Also a GitHub secret. |
 | `ADMIN_ONLY_MODE` | `true` / unset | No | `true` = only admins can sign in (maintenance lock). |
 | `ENABLE_STARTUP_CACHE_WARM` | `false` | No | `true` warms caches after start (one Redis GET, maybe one SETEX). |
+| `GIT_COMMIT` | *(do not set)* | ❌ Don't set | The commit SHA shown as `commit` on `/health`, which the deploy workflow waits for ([CI_CD_PIPELINE.md § deploy-backend](../infrastructure/CI_CD_PIPELINE.md#4-deploy-backend)). `/health` reads the platform-injected Render commit variable first; the Dockerfile copies that same build argument into `GIT_COMMIT` as a fallback. Not a hex SHA → `null`. |
 
 ### Database
 
@@ -304,7 +305,7 @@ server**. Never point them at a hosted database.
 
 The code also reads values the platforms inject, kept out of the tables on
 purpose (allow-list in `scripts/check-env-reference.cjs`): `RENDER_GIT_COMMIT`
-(Render; Sentry release), `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` and
+(Render; Sentry release and `commit` on `/health`), `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA` and
 `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` (Vercel), `NEXT_RUNTIME` (Next.js) and
 `CI` (GitHub Actions).
 
