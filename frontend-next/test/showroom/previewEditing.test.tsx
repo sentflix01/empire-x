@@ -232,6 +232,27 @@ describe('Studio: editing from the Live preview', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('a list item moved, copied or deleted on the page is its own Undo step, even right after typing', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    act(() => lastEditing!.onFieldChange!('items', [{ name: 'Scarf' }]));
+    act(() => lastEditing!.onListChange!('items', [{ name: 'Scarf' }, { name: 'Scarf' }]));
+    fireEvent.click(undo);
+    expect(undo).toBeEnabled(); // the typing is still there to undo
+    fireEvent.click(undo);
+    expect(undo).toBeDisabled();
+  });
+
+  it('list items flag off: no item buttons on the page; typing and photos stay', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-list-items') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.onListChange).toBeUndefined());
+    expect(lastEditing?.onFieldChange).toBeDefined();
+    expect(lastEditing?.onPhotoChange).toBeDefined();
+  });
+
   it('a photo changed on the page goes to the same field as the form, with Undo', () => {
     setWidth(1440);
     render(<ShowroomCreate />);

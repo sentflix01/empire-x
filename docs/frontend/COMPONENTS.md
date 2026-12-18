@@ -298,6 +298,33 @@ words (two items at 500 ETB) their own elements, in page order, and a change
 is saved by replacing only that entry (`slotValue` in `lib/inlinePhotos.ts`).
 The typing box is named after the entry, for example "Price (Scarf)".
 
+With the flag `studio_inline_list_items` (Step 3) each list item on the page
+gets a small toolbar, `components/showroom/studio/InlineItemControls.tsx`:
+Move earlier, Move later, Copy and Delete (a `ConfirmDialog` first). The frame
+finds each item with `findItemElements` (`lib/inlineListItems.ts`): the
+elements that show the item's words and photo, widened to the largest box that
+holds nothing of another item or of the section's heading. Items with nothing on
+the page are left out. `moveItem`, `copyItem` and `removeItem` build the new
+list, which Studio saves through `PreviewEditing.onListChange` as its own Undo
+step. A toolbar shows on the item pointed at or tapped and on keyboard focus,
+the focus follows the item after a move, and a `role="status"` line says what
+changed. Studio passes `lockedLists` (sections whose list comes from an enabled
+data source) so those get no buttons. The photo buttons of a narrow card move
+below the item toolbar.
+
+"Add item" (part 2) sits under the last item found (`data-item-add`). It adds
+`emptyItem(sectionKey)` and calls `PreviewEditing.onOpenItem`, which opens the
+section where it is filled in (the form, the one-section panel when the form is
+hidden, or the Edit tab on a phone) and focuses the new item's first field
+(`[data-item-card="n"]`); while that is pending the form's and the panel's own
+first-field focus step aside. In `BuilderForm`, each list item card has Move up,
+Move down and Copy under its remove button (same flag); they save through the
+optional `onListChange` prop (Studio: its own Undo step), else `onChange`.
+Checked in part 3 on a phone (tap shows the toolbar, 32 px buttons, toolbars
+stay on screen) and with the keyboard only (Tab reaches each item toolbar, a
+focused toolbar is fully shown, focus stays with the moved item, moves are
+announced in the status line).
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves

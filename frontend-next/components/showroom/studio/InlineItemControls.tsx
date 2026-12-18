@@ -1,0 +1,94 @@
+'use client';
+/**
+ * Move, copy and delete a list item on the page in Studio's Live preview
+ * (Step 3, flag studio_inline_list_items, DECISIONS 2026-12-18). Each item
+ * of the chosen or pointed-at section (a product, a menu item, a plan, a team
+ * member, a question …) gets a small toolbar in its top-right corner: Move
+ * earlier, Move later, Copy and Delete (asks first, as deleting a section and
+ * a photo do). The list is saved through the same field as the form, so the
+ * form, the preview and Undo follow.
+ *
+ * The toolbar shows on the item the pointer is on, on the item tapped, and on
+ * keyboard focus. Its buttons stay in the tab order, so it works without a
+ * mouse; after a move or copy the focus stays with the item that was used.
+ */
+import React, { useState } from 'react';
+import { ArrowLeft, ArrowRight, Copy, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+
+export interface PlacedItem {
+  index: number;
+  /** What the buttons say this item is: its name, else "Products 2". */
+  name: string;
+  /** The item's top-right corner, inside the section frame. */
+  right: number;
+  top: number;
+}
+
+export type ItemAction = 'earlier' | 'later' | 'copy' | 'delete';
+
+interface Props {
+  items: PlacedItem[];
+  /** How many items the list has (the last one cannot move later). */
+  count: number;
+  /** The item the pointer is on or that was tapped (its toolbar shows). */
+  active: number | null;
+  /** Delete is called only after the owner confirms. */
+  onAction: (index: number, action: ItemAction) => void;
+}
+
+const btn = 'flex h-8 w-8 items-center justify-center rounded-md text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 disabled:hover:bg-transparent';
+
+export default function InlineItemControls({ items, count, active, onAction }: Props) {
+  const { t } = useTranslation();
+  const [removing, setRemoving] = useState<PlacedItem | null>(null);
+
+  return (
+    <>
+      {items.map((it) => (
+        <div
+          key={it.index}
+          role="toolbar"
+          aria-label={t('studio.inlineItem.toolbar', { name: it.name })}
+          data-item-toolbar={it.index}
+          // Clicks here are the toolbar's own, not a click on the section or the item.
+          onClick={(e) => e.stopPropagation()}
+          className={`absolute z-20 flex -translate-x-full items-center gap-0.5 rounded-lg border border-border bg-card p-0.5 font-sans text-foreground shadow-lg transition-opacity
+            ${active === it.index ? 'opacity-100' : 'opacity-0 focus-within:opacity-100'}`}
+          style={{ left: it.right - 6, top: it.top + 6 }}
+        >
+          <button type="button" className={btn} data-action="earlier" disabled={it.index === 0}
+            aria-label={t('studio.inlineItem.earlier', { name: it.name })} title={t('studio.inlineItem.earlier', { name: it.name })}
+            onClick={() => onAction(it.index, 'earlier')}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button type="button" className={btn} data-action="later" disabled={it.index >= count - 1}
+            aria-label={t('studio.inlineItem.later', { name: it.name })} title={t('studio.inlineItem.later', { name: it.name })}
+            onClick={() => onAction(it.index, 'later')}>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button type="button" className={btn} data-action="copy"
+            aria-label={t('studio.inlineItem.copy', { name: it.name })} title={t('studio.inlineItem.copy', { name: it.name })}
+            onClick={() => onAction(it.index, 'copy')}>
+            <Copy className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button type="button" className={`${btn} hover:bg-destructive-subtle hover:text-destructive`} data-action="delete"
+            aria-label={t('studio.inlineItem.remove', { name: it.name })} title={t('studio.inlineItem.remove', { name: it.name })}
+            onClick={() => setRemoving(it)}>
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      ))}
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onOpenChange={(o) => { if (!o) setRemoving(null); }}
+        title={t('studio.inlineItem.confirmTitle', { name: removing?.name ?? '' })}
+        description={t('studio.inlineItem.confirmBody')}
+        confirmLabel={t('studio.inlineItem.confirmAction')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={() => { if (removing) onAction(removing.index, 'delete'); }}
+      />
+    </>
+  );
+}
