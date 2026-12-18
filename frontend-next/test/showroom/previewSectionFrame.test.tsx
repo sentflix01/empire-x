@@ -82,6 +82,11 @@ describe('Live preview section toolbar', () => {
     const names = within(picker).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
     expect(names.length).toBeGreaterThan(10);
     expect(names.some((n) => /FAQ|Questions/i.test(n ?? ''))).toBe(false);
+    // A Premium or Pro badge is in the button's name, as it is in its visible text (WCAG 2.5.3).
+    for (const btn of within(picker).getAllByRole('button')) {
+      const visible = btn.textContent!.replace(/\s+/g, '');
+      expect(btn.getAttribute('aria-label')!.replace(/\s+/g, '').endsWith(visible)).toBe(true);
+    }
     fireEvent.click(within(picker).getByRole('button', { name: /^Add Our team/ }));
     expect(editing.onAddAfter).toHaveBeenCalledWith('about', 'team');
   });

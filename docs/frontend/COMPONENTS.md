@@ -332,6 +332,10 @@ the field, `https://` added to bare links, and counters for the name (120) and
 description (1000). Fields are 16 px on phones (no iOS zoom). The top bar shows
 one save status and a **Save draft** button (More menu on phones); Publish is
 disabled with a spinner while working. `SectionsPanel` has a search box.
+Buttons that add a section are named with `addSectionName(t, section)`, which
+includes a Premium or Pro badge ("Add Big button Premium") so the name holds
+the button's visible text (WCAG 2.5.3); keep a `{' '}` between the name and
+the `TierBadge` so the text reads with a space.
 With the flag `studio_section_drag` (DECISIONS 2026-12-18, Step 4) each row
 of "On your page" also has a ⋮⋮ grip (`data-section-grip`, `aria-hidden`, not
 in the tab order: the arrows are the keyboard way). `SectionsPanel` takes an

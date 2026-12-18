@@ -48,6 +48,18 @@ export function TierBadge({ tier }: { tier: SectionType['tier'] }) {
   );
 }
 
+/**
+ * The spoken name of a button that adds a section. A Premium or Pro badge is
+ * part of the button's visible text, so it is in the name too (WCAG 2.5.3
+ * Label in Name: voice-control users say what they see).
+ */
+export function addSectionName(t: (key: string, opts?: Record<string, unknown>) => string, sec: Pick<SectionType, 'label' | 'tier'>): string {
+  if (sec.tier === 'premium' || sec.tier === 'pro') {
+    return t('studio.addSectionTier', { name: sec.label, tier: t(sec.tier === 'pro' ? 'billing.tier.pro' : 'billing.tier.premium') });
+  }
+  return t('studio.addSection', { name: sec.label });
+}
+
 export function SectionIcon({ icon, active }: { icon: string; active?: boolean }) {
   const Icon = ICONS[icon] ?? Circle;
   return (
@@ -285,10 +297,11 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
               <ul>
                 {available.map((sec) => (
                   <li key={sec.key}>
-                    <button type="button" onClick={() => onToggle(sec.key)} aria-label={t('studio.addSection', { name: sec.label })}
+                    <button type="button" onClick={() => onToggle(sec.key)} aria-label={addSectionName(t as never, sec)}
                       className={`flex min-h-12 w-full items-center gap-2 px-3 py-1 text-left ${dark ? 'hover:bg-muted-foreground/40' : 'hover:bg-secondary/50'}`}>
                       <SectionIcon icon={sec.icon} />
                       <span className="min-w-0 flex-1 truncate text-sm">{sec.label}</span>
+                      {' '}
                       <TierBadge tier={sec.tier} />
                       <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-primary/30 text-primary">
                         <Plus className="h-4 w-4" />

@@ -3019,6 +3019,7 @@
     "addTo": "Add to the {{area}}",
     "addArea": "Add · {{area}}",
     "addSection": "Add {{name}}",
+    "addSectionTier": "Add {{name}} {{tier}}",
     "spot": {
       "off": "Spotlight off",
       "auto": "Automatic mode",

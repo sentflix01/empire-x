@@ -2720,8 +2720,15 @@ items in the open list until confirmed.
   on the preview still works. 320 px wide (WCAG 1.4.10 reflow): the rows with their grip fit and the page does
   not scroll sideways. Phone: a finger swipe that starts on a row (not its grip) scrolls the list and moves
   nothing, so the grip's `touch-action: none` does not trap scrolling.
-- **Found while checking (already on main, not part of this change):** axe `label-content-name-mismatch`
-  (WCAG 2.5.3 Label in Name, level A) on the catalogue rows that show a Premium or Pro badge: the button is named
-  "Add Big button" while its visible text is "Big button Premium". Listed for the owner as a small follow-up.
+- **Found while checking, and fixed (owner, 18 Dec 2026: "Fix catalogue names too"):** axe
+  `label-content-name-mismatch` (WCAG 2.5.3 Label in Name, level A) on the "Add a section" buttons that show a
+  Premium or Pro badge, in the Sections list and in the preview's "Add a section below" picker. This was already on
+  main. The button was named "Add Big button" while its visible text is "Big button Premium", so a voice-control
+  user saying what they see did not match it. Now `addSectionName` (in `SectionsPanel.tsx`) names it "Add Big
+  button Premium" (new text `studio.addSectionTier`, "Add {{name}} {{tier}}"), and a space between the name and the
+  badge makes the button's text read "Big button Premium" rather than "Big buttonPremium" (the space is not drawn:
+  the button lays them out with flex). Checked on a blank page with axe-core 4.14.1 (every case failed without the
+  space and passed with it) and in the real app: axe finds nothing on the Sections list, the preview and the
+  picker, on a computer and a phone. Tests check that each badged button's name ends with its visible text.
 - **How to reverse:** turn the flag off (`FF_STUDIO_SECTION_DRAG=false` or the admin flag route): the grips go
   from the list and the preview, and sections move with the arrows only, as before.

@@ -17,7 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
-import { SECTION_GROUPS, SectionIcon, TierBadge } from '@/components/showroom/studio/SectionsPanel';
+import { SECTION_GROUPS, SectionIcon, TierBadge, addSectionName } from '@/components/showroom/studio/SectionsPanel';
 import InlineTextEditor from '@/components/showroom/studio/InlineTextEditor';
 import InlinePhotoControls, { type PlacedPhoto } from '@/components/showroom/studio/InlinePhotoControls';
 import { findPhotoElements, photoSlots, slotValue, type PhotoSlot } from '@/lib/inlinePhotos';
@@ -143,10 +143,11 @@ function AddSectionPicker({ after, label, editing }: { after: string; label: str
                 {g.available.map((sec) => (
                   <li key={sec.key}>
                     <button type="button" onClick={() => { setOpen(false); setQuery(''); editing.onAddAfter(after, sec.key); }}
-                      aria-label={t('studio.addSection', { name: sec.label })}
+                      aria-label={addSectionName(t as never, sec)}
                       className="flex min-h-11 w-full items-center gap-2 px-3 py-1 text-left hover:bg-secondary/60 focus-visible:bg-secondary/60 focus-visible:outline-none">
                       <SectionIcon icon={sec.icon} />
                       <span className="min-w-0 flex-1 truncate text-sm">{sec.label}</span>
+                      {' '}
                       <TierBadge tier={sec.tier} />
                     </button>
                   </li>
