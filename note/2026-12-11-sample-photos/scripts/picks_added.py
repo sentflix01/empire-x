@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Medical Tourism" / "Travel and stay arrangement" was the same photo as Luggage Store's "Cabin suitcase": now a quiet recovery room with a bed and two chairs (batch 39).
+  "Medical Tourism": {"Travel and stay arrangement": "id:t6ncbjktNZk"},
   # "Language School" / "Placement test" was the same photo as Exam Prep's "Grade 12 national exam preparation": now a student writing in a squared notebook (batch 38).
   "Language School": {"Placement test": "id:itirDl7ETbI"},
   # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).

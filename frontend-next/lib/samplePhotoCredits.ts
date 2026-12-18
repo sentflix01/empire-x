@@ -1247,6 +1247,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1645005513709-77336f075dc8": { name: "Sincerely Media", username: "sincerelymedia" },
   "photo-1645005513713-9e2b92a687d3": { name: "Sincerely Media", username: "sincerelymedia" },
   "photo-1645005513751-e22717a66ae6": { name: "Sincerely Media", username: "sincerelymedia" },
+  "photo-1645131506334-bb66f3f02bcc": { name: "Guy Thibeault", username: "ermitage_saint_antoine_lac_bouchette" },
   "photo-1645445522156-9ac06bc7a767": { name: "Jimmy Nilsson Masth", username: "jimmynilssonmasth" },
   "photo-1645520719499-6856445fe4ad": { name: "Richard Bell", username: "maplerockdesign" },
   "photo-1645664148883-2cc9832954bb": { name: "Hyundai Motor Group", username: "hyundaimotorgroup" },
