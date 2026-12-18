@@ -2732,3 +2732,84 @@ items in the open list until confirmed.
   (`<ISO>|<offset>`) still work. No migration: the existing `idx_posts_created_at` index drives both phases.
 - **How to reverse:** raise `RANKED_POOL` and `RANKED_WINDOW_HOURS` (a very large window restores scoring of every post),
   or revert the ranked-feed block in `backend/routes/posts.ts`.
+
+### 2026-12-18 — Studio: move, copy and delete list items on the page (Step 3, parts 1–3)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Start Step 3", with the four recommended choices below).
+- **Decision owner:** Project owner
+- **Context:** Step 2 made the words and photos of list items changeable on the page; moving, copying and deleting
+  an item still needed the form, and the form could only add and remove items.
+- **Decision:**
+  1. Each list item on the page (a product, menu item, plan, team member, question …) gets a small toolbar in its
+     top-right corner: Move earlier, Move later, Copy and Delete. It shows on the item the pointer is on, on the item
+     tapped, and on keyboard focus; the buttons stay in the tab order and the focus follows the item after a move.
+     A status line tells screen readers what changed.
+  2. Delete asks first ("Delete Linen shirt? It leaves your page. Undo brings it back."), as deleting a section and a
+     photo do (the owner's "Ask before deleting").
+  3. A copy goes right after the original and keeps everything, its photo and any catalogue product link included.
+  4. Buttons, not dragging (WCAG 2.2 2.5.7 Dragging Movements needs a non-drag way anyway); dragging may come later,
+     next to the buttons.
+  5. Each move, copy or delete is its own Undo step, also right after typing in the same list. The whole new list is
+     saved through the same field as the form.
+  6. Lists filled from an enabled connected data source get no item buttons (the form hides those lists too).
+  7. Behind the flag `studio_inline_list_items`, **on** (100%), public check `GET /api/flags/studio-inline-list-items`.
+- **How items are found:** the page is drawn by the published site's own code, which Studio does not change. An
+  item's box is the largest element around the elements that show its words and photo that holds nothing of another
+  item or of the section's heading and photos (`findItemElements`). An item with nothing on the page (empty) has no
+  box: the form is the way to it. In a section with one item the box may be the whole list.
+- **Options rejected:** drag only (fails WCAG 2.5.7, hard on phones); adding data attributes to the site's renderers
+  (changes the published site's code for an editor feature); delete without asking (the owner asked to be asked).
+- **Sources:** owner messages of 18 Dec 2026; how Wix, Squarespace and Shopify's theme editor offer copy, delete and
+  move on a selected item; WCAG 2.2 2.5.7, 2.5.8 (targets at least 24 px; these are 32 px), 4.1.2, 4.1.3 (status
+  messages), 2.4.3 (focus order).
+- **Consequences:** Code: `frontend-next/lib/inlineListItems.ts`, `components/showroom/studio/InlineItemControls.tsx`,
+  `components/showroom/studio/PreviewSectionFrame.tsx`, `views/ShowroomCreate.tsx`, `locales/en.json`
+  (`studio.inlineItem.*`), `backend/lib/featureFlags.ts`, `backend/routes/flags.ts`. Tests:
+  `frontend-next/test/showroom/inlineListItems.test.tsx`, `test/showroom/previewEditing.test.tsx`. Docs:
+  `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`, regenerated API reference. No database or saved
+  format change; the server's section size limit still applies to copies.
+- **Part 2 (same day, owner: "Continue to part 2"):** "Add item" under the last item on the page adds an empty item at
+  the end (as the form's Add does) and opens it where it is filled in: the form, or the one-section panel when the form
+  is hidden, or the Edit tab on a phone, with the focus in its first field (an empty item has nothing on the page to
+  type over; choice 3 of the plan). The form's item cards get Move up, Move down and Copy under their remove button,
+  behind the same flag, so both ways can do the same things; each is its own Undo step there too. Code:
+  `lib/inlineListItems.ts` (`emptyItem`), `PreviewSectionFrame.tsx`, `BuilderForm.tsx` (`onListChange` prop),
+  `views/ShowroomCreate.tsx` (`openItem`), `locales/en.json` (`builder.form.moveItemUp`, `moveItemDown`, `copyItem`,
+  `studio.inlineItem.added`).
+- **Part 3 (checks, 18 Dec 2026):** Step 3 is complete. On a phone (iPhone 13 size, touch) a tap on an item
+  shows its toolbar; the buttons are 32×32 px (WCAG 2.2 SC 2.5.8 target size, AA minimum 24 px); every toolbar
+  stays inside the screen; Move earlier works; Delete asks first and Cancel keeps the item; Add item switches to
+  the Edit tab with the new item's first field focused. With the keyboard alone, Tab reaches each item toolbar
+  (after the section's own buttons and links), Enter moves the item, focus stays on a button of the same item
+  (on "Move earlier" when "Move later" became disabled at the end of the list), and the status line announces
+  "{name} moved to place {n} of {count}." A focused toolbar is fully shown (`focus-within`, WCAG SC 2.4.7)
+  once its 150 ms fade ends. No code change was needed in part 3.
+- **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_LIST_ITEMS=false` or the admin flag route): items are
+  added and removed in the form only; typing and photos on the page stay.
+
+### 2026-12-18 — A backend deploy only passes once Render runs the deployed commit
+
+- **Status:** Accepted (owner, 18 Dec 2026: "add the commit check to health and deploy").
+- **Decision owner:** Project owner
+- **Context:** The deploy of `a07e9ca` (website takedown, PR #406) was green in GitHub, but Render's new instance
+  never opened its port: Render timed out after 15 minutes and kept serving the previous build. The deploy job only
+  checked that Render accepted the deploy hook, and the post-deploy health check only checked that `/health`
+  answered, which the old build still did. The next deploy (`b964da4`) went live, so the cause looked one-off.
+- **Decision:**
+  1. `GET /health` returns `commit`: the Git SHA the instance was built from (`RENDER_GIT_COMMIT`, which Render
+     sets at build and run time on every runtime, Docker included; else `GIT_COMMIT`, baked into the image from the
+     same build argument). Only a 7–40 character hex value is shown; anything else is `null`.
+  2. The deploy workflow's `deploy-backend` job waits up to 30 minutes for `/health` to report that commit, or a
+     newer one that contains it, and fails (with a Telegram alert when configured) if it does not. A present but
+     `null` `commit` fails at once, because the deploy cannot be confirmed. Details in
+     `docs/infrastructure/CI_CD_PIPELINE.md` § deploy-backend.
+- **Disclosure:** the SHA is public on `/health`. The repository is private, so it reveals nothing an outsider can
+  look up; Vercel and most hosts show the deployed commit the same way. `version` was already public.
+- **Options rejected:** polling Render's API for the deploy status (needs a Render API key as a new secret, and
+  ties the check to one host); a fixed longer wait before the health check (still cannot tell old code from new);
+  a Render-side health check only (`/livez` keeps a broken new instance from taking traffic, but cannot make the
+  GitHub deploy fail).
+- **Cost:** free. Up to 30 extra GitHub Actions minutes on a failed deploy, normally 2–5.
+- **To reverse:** delete the "Wait until Render runs this commit" and "Notify Telegram when Render did not switch"
+  steps and the job's `timeout-minutes` in `.github/workflows/deploy.yml`. The `commit` field can stay; remove it
+  from `lib/health.ts`, `index.ts` and the `Dockerfile` only if it is not wanted.

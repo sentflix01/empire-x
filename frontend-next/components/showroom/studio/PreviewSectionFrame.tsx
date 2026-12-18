@@ -10,7 +10,7 @@
  * (a tap chooses one, for touch screens). Its buttons are always in the tab
  * order, so it works without a mouse.
  */
-import React, { useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, PenLine, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -22,6 +22,9 @@ import InlineTextEditor from '@/components/showroom/studio/InlineTextEditor';
 import InlinePhotoControls, { type PlacedPhoto } from '@/components/showroom/studio/InlinePhotoControls';
 import { findPhotoElements, photoSlots, slotValue, type PhotoSlot } from '@/lib/inlinePhotos';
 import { inlineTextFields, markInlineFields, type InlineField } from '@/lib/inlineTextFields';
+import InlineItemControls, { type ItemAction, type PlacedItem } from '@/components/showroom/studio/InlineItemControls';
+import { copyItem, emptyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
+import { addItemLabel } from '@/lib/sectionText';
 
 /** What the preview can ask Studio to do with a section, by its key. */
 export interface PreviewEditing {
@@ -60,6 +63,19 @@ export interface PreviewEditing {
    * The value is the photo's address, or a whole list when the photo is in one.
    */
   onPhotoChange?: (key: string, value: unknown) => void;
+  /**
+   * List items on the page (flag studio_inline_list_items, DECISIONS
+   * 2026-12-18, Step 3): each item of the chosen or pointed-at section gets
+   * Move earlier, Move later, Copy and Delete. The value is the whole new list.
+   */
+  onListChange?: (key: string, list: unknown[]) => void;
+  /**
+   * After "Add item" on the page: open the new, empty item where it is filled
+   * in (the form, or the one-section panel when the form is hidden), at its first field.
+   */
+  onOpenItem?: (sectionKey: string, listKey: string, index: number, opener: HTMLElement | null) => void;
+  /** Sections whose list comes from a connected data source: no item buttons (the form hides that list too). */
+  lockedLists?: string[];
 }
 
 interface FrameProps {
@@ -166,6 +182,77 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const [layoutTick, setLayoutTick] = useState(0);
   const canPhoto = Boolean(editing.onPhotoChange && data);
   const showPhotos = canPhoto && (selected || hovered);
+  const savePhoto = (slot: PhotoSlot, url: string) => {
+    editing.onSelect(sectionKey);
+    editing.onPhotoChange?.(slot.field, slotValue(slot, data ?? {}, url));
+  };
+
+  // List items: Move, Copy and Delete on each item of the chosen or pointed-at section.
+  const listField = listFieldOf(sectionKey);
+  const listItems = listField && Array.isArray(data?.[listField.key]) ? (data![listField.key] as unknown[]) : [];
+  const canItems = Boolean(editing.onListChange && data && listField && !editing.lockedLists?.includes(sectionKey));
+  const [focusWithin, setFocusWithin] = useState(false);
+  const showItems = canItems && (selected || hovered || focusWithin);
+  // Pictures load and the page reflows: place the buttons again.
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    if (!root || !(showPhotos || showItems)) return;
+    const bump = () => setLayoutTick((n) => n + 1);
+    const ro = new ResizeObserver(bump);
+    ro.observe(root);
+    root.addEventListener('load', bump, true);
+    return () => { ro.disconnect(); root.removeEventListener('load', bump, true); };
+  }, [showPhotos, showItems]);
+  const [items, setItems] = useState<PlacedItem[]>([]);
+  /** Where "Add item" goes: under the last item, or at the bottom of the section when none shows. */
+  const [addAt, setAddAt] = useState<{ left: number; top: number } | null>(null);
+  const [activeItem, setActiveItem] = useState<number | null>(null);
+  const [itemNote, setItemNote] = useState('');
+  const itemBoxes = useRef<Map<number, HTMLElement>>(new Map());
+  const pendingFocus = useRef<{ index: number; action: ItemAction } | null>(null);
+  /** What the pointer is on: the items are found only once the section is pointed at. */
+  const pointerOn = useRef<EventTarget | null>(null);
+  const nameOfItem = (index: number) => itemName(listItems[index])
+    || t('studio.inlinePhoto.listLabel', { label: (listField && localFields?.find((f) => f.key === listField.key)?.label) ?? listField?.label ?? '', n: index + 1 });
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    let next: PlacedItem[] = [];
+    itemBoxes.current = new Map();
+    if (root && showItems && data) {
+      const f = root.getBoundingClientRect();
+      const bar = toolbarRef.current?.getBoundingClientRect();
+      itemBoxes.current = findItemElements(root, sectionKey, data, toolbarRef.current);
+      const on = pointerOn.current;
+      if (on instanceof Node) {
+        const hit = Array.from(itemBoxes.current).find(([, el]) => el.contains(on));
+        if (hit) setActiveItem(hit[0]);
+      }
+      next = Array.from(itemBoxes.current).sort(([a], [b]) => a - b).map(([index, el]) => {
+        const r = el.getBoundingClientRect();
+        let top = Math.max(0, r.top - f.top);
+        const right = Math.min(f.width, r.right - f.left);
+        // Keep clear of the section's own toolbar in the top-right corner.
+        if (bar && bar.width && top < bar.bottom - f.top && right > bar.left - f.left) top = bar.bottom - f.top;
+        return { index, name: nameOfItem(index), right, top };
+      });
+    }
+    setItems((prev) => (next.length === prev.length && next.every((p, i) => p.index === prev[i].index && p.name === prev[i].name
+      && Math.abs(p.right - prev[i].right) < 1 && Math.abs(p.top - prev[i].top) < 1) ? prev : next));
+    let add: { left: number; top: number } | null = null;
+    if (root && showItems) {
+      const f = root.getBoundingClientRect();
+      const boxes = Array.from(itemBoxes.current.values()).map((el) => el.getBoundingClientRect());
+      if (boxes.length) {
+        const last = boxes.reduce((a, b) => (b.bottom > a.bottom || (b.bottom === a.bottom && b.right > a.right) ? b : a));
+        add = { left: last.left - f.left + last.width / 2, top: Math.min(f.height - 44, last.bottom - f.top + 4) };
+      } else {
+        add = { left: f.width / 2, top: Math.max(0, f.height - 52) };
+      }
+    }
+    setAddAt((prev) => (prev && add && Math.abs(prev.left - add.left) < 1 && Math.abs(prev.top - add.top) < 1) || (!prev && !add) ? prev : add);
+    // nameOfItem reads data and the labels, which are deps here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showItems, data, sectionKey, layoutTick, localFields, t]);
   useLayoutEffect(() => {
     const root = frameRef.current;
     let next: PlacedPhoto[] = [];
@@ -178,26 +265,72 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         const entry = slot.index === undefined ? null : (data[slot.field] as Array<Record<string, unknown>> | undefined)?.[slot.index];
         const entryName = entry ? [entry.name, entry.title, entry.caption].find((v) => typeof v === 'string' && v.trim()) as string | undefined : undefined;
         const name = slot.index === undefined ? label(slot.field) : entryName?.trim() || t('studio.inlinePhoto.listLabel', { label: label(slot.field), n: slot.index + 1 });
-        return { slot, name, left: Math.max(0, r.left - f.left), top: Math.max(0, r.top - f.top) };
+        let top = Math.max(0, r.top - f.top);
+        const left = Math.max(0, r.left - f.left);
+        // An item's toolbar sits in the card's top-right corner: on a narrow card the photo's
+        // buttons (top-left, about 180 by 36 px) go below it rather than under it.
+        for (const bar of Array.from(root.querySelectorAll<HTMLElement>('[data-item-toolbar]'))) {
+          const b = bar.getBoundingClientRect();
+          const x0 = left + 8, y0 = top + 8;
+          if (b.width && x0 < b.right - f.left && x0 + 180 > b.left - f.left && y0 < b.bottom - f.top && y0 + 36 > b.top - f.top) top = b.bottom - f.top - 4;
+        }
+        return { slot, name, left, top };
       });
     }
     // Only a real change updates (no render loop).
     setPhotos((prev) => (next.length === prev.length && next.every((p, i) => p.slot.field === prev[i].slot.field && p.slot.index === prev[i].slot.index
       && p.slot.sub === prev[i].slot.sub && p.name === prev[i].name && Math.abs(p.left - prev[i].left) < 1 && Math.abs(p.top - prev[i].top) < 1) ? prev : next));
-  }, [showPhotos, data, sectionKey, layoutTick, localFields, t]);
-  // Pictures load and the page reflows: place the buttons again.
-  useLayoutEffect(() => {
+    // items: the item toolbars the photo buttons keep clear of.
+  }, [showPhotos, data, sectionKey, layoutTick, localFields, t, items]);
+  // After a move, copy or delete, the focus goes to the same item's buttons in their new place.
+  useEffect(() => {
+    const want = pendingFocus.current;
     const root = frameRef.current;
-    if (!root || !showPhotos) return;
-    const bump = () => setLayoutTick((n) => n + 1);
-    const ro = new ResizeObserver(bump);
-    ro.observe(root);
-    root.addEventListener('load', bump, true);
-    return () => { ro.disconnect(); root.removeEventListener('load', bump, true); };
-  }, [showPhotos]);
-  const savePhoto = (slot: PhotoSlot, url: string) => {
+    if (!want || !root) return;
+    pendingFocus.current = null;
+    const bar = root.querySelector<HTMLElement>(`[data-item-toolbar="${want.index}"]`);
+    const buttons = bar ? Array.from(bar.querySelectorAll<HTMLButtonElement>('button')) : [];
+    const target = buttons.find((b) => b.dataset.action === want.action && !b.disabled) ?? buttons.find((b) => !b.disabled);
+    if (target) { setActiveItem(want.index); target.focus(); } else toolbarRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+  }, [items]);
+  const itemAt = (node: EventTarget | null): number | null => {
+    if (!(node instanceof Node)) return null;
+    // A list photo's own buttons ("items:1:photo") belong to that item.
+    const chip = node instanceof Element ? node.closest('[data-inline-photo]')?.getAttribute('data-inline-photo') : null;
+    if (chip && listField && chip.startsWith(`${listField.key}:`)) { const n = Number(chip.split(':')[1]); if (Number.isInteger(n)) return n; }
+    for (const [index, el] of itemBoxes.current) if (el.contains(node)) return index;
+    return null;
+  };
+  const onItem = (index: number, action: ItemAction | 'add') => {
+    if (!listField || !editing.onListChange) return;
+    const name = nameOfItem(index);
+    const count = listItems.length;
+    let next: unknown[];
+    let focus = index;
+    if (action === 'add') {
+      next = [...listItems, emptyItem(sectionKey)];
+      setItemNote(t('studio.inlineItem.added'));
+      editing.onSelect(sectionKey);
+      editing.onListChange(listField.key, next);
+      editing.onOpenItem?.(sectionKey, listField.key, next.length - 1, document.activeElement as HTMLElement | null);
+      return;
+    }
+    if (action === 'earlier' || action === 'later') {
+      next = moveItem(listItems, index, action === 'earlier' ? -1 : 1);
+      focus = index + (action === 'earlier' ? -1 : 1);
+      setItemNote(t('studio.inlineItem.moved', { name, n: focus + 1, count }));
+    } else if (action === 'copy') {
+      next = copyItem(listItems, index);
+      setItemNote(t('studio.inlineItem.copied', { name }));
+    } else {
+      next = removeItem(listItems, index);
+      focus = Math.min(index, next.length - 1);
+      setItemNote(t('studio.inlineItem.removed', { name }));
+    }
+    if (next === listItems) return;
     editing.onSelect(sectionKey);
-    editing.onPhotoChange?.(slot.field, slotValue(slot, data ?? {}, url));
+    pendingFocus.current = { index: focus, action };
+    editing.onListChange(listField.key, next);
   };
 
   // After each render, mark the words that can be typed in (the page is drawn
@@ -228,7 +361,15 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
       ref={frameRef}
       onClickCapture={onClickCapture}
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseLeave={() => { setHovered(false); setActiveItem(null); pointerOn.current = null; }}
+      onMouseOver={(e) => {
+        // (Not gated on showItems: entering the section and this first mouseover come together.)
+        if (!canItems || (e.target as HTMLElement).closest?.('[data-item-toolbar]')) return;
+        pointerOn.current = e.target;
+        setActiveItem(itemAt(e.target));
+      }}
+      onFocus={() => setFocusWithin(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false); }}
       id={`preview-section-${sectionKey}`}
       data-preview-section={sectionKey}
       data-selected={selected || undefined}
@@ -238,6 +379,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         // Portalled dialogs and menus bubble here through React: only real clicks on the page count.
         if (!e.currentTarget.contains(e.target as Node) || (e.target as HTMLElement).closest('[data-preview-toolbar]')) return;
         editing.onSelect(sectionKey);
+        // A tap on an item shows its buttons (touch screens have no pointer to rest on it).
+        if (canItems) setActiveItem(itemAt(e.target));
       }}
       className={`group/frame relative scroll-mt-2 outline-offset-[-2px] ${selected
         ? 'outline-2 outline-solid outline-primary'
@@ -271,6 +414,17 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         </button>
       </div>
       {children}
+      {showItems && <InlineItemControls items={items} count={listItems.length} active={activeItem} onAction={onItem} />}
+      {showItems && addAt && listField && (
+        <button type="button" data-item-add=""
+          onClick={(e) => { e.stopPropagation(); onItem(listItems.length, 'add'); }}
+          className="absolute z-20 inline-flex min-h-9 -translate-x-1/2 items-center gap-1.5 rounded-full border border-primary/40 bg-card px-3 font-sans text-xs font-semibold text-primary shadow-lg hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          style={{ left: addAt.left, top: addAt.top }}>
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          {addItemLabel(sectionKey, (localFields?.find((f) => f.key === listField.key) ?? { key: listField.key, label: listField.label }) as never, t as never)}
+        </button>
+      )}
+      {canItems && <p role="status" className="sr-only">{itemNote}</p>}
       {showPhotos && <InlinePhotoControls photos={photos} onSave={savePhoto} onStart={() => editing.onSelect(sectionKey)} />}
       {typing && frameRef.current && editing.onFieldChange && (
         <InlineTextEditor

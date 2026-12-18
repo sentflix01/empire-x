@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Canteen Service" / "Tea or coffee" was the same photo as Coffee Shop's "Black coffee": now a glass of tea on a saucer with sugar cubes (batch 41).
+  "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI"},
+  # "Waterproofing" / "Leak inspection" was the same photo as Roofing Contractor's "Roof repair and leaks": now water damage at a ceiling corner (batch 41).
+  "Waterproofing": {"Leak inspection": "id:aRUdvi4lFC4"},
   # "Cattle Ranch" / "Fattening on contract" was the same photo as Veterinary Services's "Farm visit and check-up": now a herd feeding on hay (batch 40).
   "Cattle Ranch": {"Fattening on contract": "id:F_X2IHqXhYI"},
   # "Surveying" / "Topographic survey" was the same photo as Engineering's "Structural design": now a total station on a tripod at an old stone site (batch 40).
@@ -161,14 +165,16 @@ A = {
   "Physiotherapy": {"Home visit": "id:YgY1ITp8PMM"},
   "Pizza & Italian": {"Soft drink": "id:L9IrG3ccbjs"},
   # "Podiatry" / "Foot assessment" was the same photo as Reflexology's hero: now an anatomical model of a foot (batch 32).
-  "Podiatry": {"Insoles fitting": "id:ET8QMvuQnAA", "Foot assessment": "id:_W94Eb1iNYc"},
+  # "Podiatry" / "Nail care" was the same photo as Nail Studio's "Pedicure": now lotion being applied to a bare foot (batch 41).
+  "Podiatry": {"Insoles fitting": "id:ET8QMvuQnAA", "Foot assessment": "id:_W94Eb1iNYc", "Nail care": "id:UOYv29Mn9aM"},
   # "Prefab Buildings" / "Prefab site office" was the same photo as Container Sales's "20-foot container": now a small prefab cabin on a stone terrace (batch 40).
   "Prefab Buildings": {"Prefab house": "id:mA3KWYWiSZ4", "Prefab site office": "id:YzWHZVvs-ZY"},
   "Printing & Branding": {"Branded T-shirts and caps": "id:2Tr2Wz_nHxk", "Business cards": "id:e9bYbRFCM9I", "Roll-up banner": "id:0GywLiHMUTU"},
   "Printing & Design": {"Banner and roll-up": "id:0GywLiHMUTU", "Branded T-shirts": "id:0y3DOYVP2bs"},
   "Public Health": {"Community health talk": "id:1tAtO-9HYNM"},
   "Public Speaking": {"Presentation practice": "id:2vLe7yNQ-RA"},
-  "Real Estate Appraisal": {"Machinery valuation": "id:SiA697XF2ds"},
+  # "Real Estate Appraisal" / "Property valuation" was the same photo as Building Inspection's "Inspection before you buy": now house keys beside rows of model houses (batch 41).
+  "Real Estate Appraisal": {"Machinery valuation": "id:SiA697XF2ds", "Property valuation": "id:IKI_Qboskl0"},
   "Religious Products": {"Baptism gift set": "id:JQ6r8SqY5iQ", "Prayer book": "id:9pw4TKvT3po"},
   "Restaurant Supply": {"Chef knives set": "id:tyDgjiJbz54", "Takeaway boxes (100)": "id:pxz1DfpNEs0"},
   "Roofing Contractor": {"Gutters and downpipes": "id:uLFLi2fjhQk"},
