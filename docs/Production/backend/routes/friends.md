@@ -20,6 +20,7 @@ Friend graph operations: friend request send/accept/reject, friend list retrieva
 ## 4. What does it touch?
 
 **Notes:**
+- Both lists leave out people blocked either way (`notBlockedSql`); suggestions also leave out `searchable = false` (audit NB-481).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

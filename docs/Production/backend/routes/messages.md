@@ -68,6 +68,7 @@ Chat REST layer backing Socket.IO: conversation lists, message history paginatio
 ## 4. What does it touch?
 
 **Notes:**
+- Search and pins use `visibleToSql` from `lib/messaging.ts`: messages deleted or cleared for the caller, or from chats they left, are not returned (audit NB-549).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

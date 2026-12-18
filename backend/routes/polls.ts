@@ -3,16 +3,21 @@ import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { requireSignInForPersonal } from '../lib/siteVisibility';
+import { authorVisibleSql, notBlockedSql } from '../lib/socialGraph';
 
 const router = Router();
 
+// Only a poll the person may see can be voted on or read: the author's "who
+// sees my posts" and blocks, as for the post itself (NB-504).
 router.post('/:postId/vote', requireAuth, async (req: Request, res: Response) => {
   const { option_id } = req.body as { option_id?: string };
   if (!option_id) { res.status(400).json({ error: 'option_id is required' }); return; }
   try {
     const { rows: posts } = await pool.query(
-      `SELECT p.id, p.poll_options, p.poll_ends_at FROM posts p JOIN users u ON u.id=p.author_id WHERE p.id=$1 AND p.post_type='poll' AND p.removed_at IS NULL ${req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : ''}`,
-      [req.params.postId],
+      `SELECT p.id, p.poll_options, p.poll_ends_at FROM posts p JOIN users u ON u.id=p.author_id WHERE p.id=$1 AND p.post_type='poll' AND p.removed_at IS NULL
+          AND ${authorVisibleSql('$2', 'p.author_id')} AND ${notBlockedSql('$2', 'p.author_id')}
+          ${req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : ''}`,
+      [req.params.postId, req.user!.id],
     );
     if (!posts.length) { res.status(404).json({ error: 'Poll not found' }); return; }
     const post = posts[0] as { id: string; poll_options: string; poll_ends_at: Date | null };
@@ -48,8 +53,9 @@ router.get('/:postId/results', optionalAuth, requireSignInForPersonal, async (re
     const { rows } = await pool.query(
       `SELECT p.post_type,p.poll_options,
               (SELECT COUNT(*) FROM poll_votes pv ${voteJoin} WHERE pv.post_id=p.id)::int AS total_votes
-       FROM posts p JOIN users u ON u.id=p.author_id WHERE p.id=$1 AND p.removed_at IS NULL ${realAuthorFilter}`,
-      [req.params.postId],
+       FROM posts p JOIN users u ON u.id=p.author_id WHERE p.id=$1 AND p.removed_at IS NULL ${realAuthorFilter}
+        AND ${req.user ? `${authorVisibleSql('$2', 'p.author_id')} AND ${notBlockedSql('$2', 'p.author_id')}` : authorVisibleSql(null, 'p.author_id')}`,
+      req.user ? [req.params.postId, req.user.id] : [req.params.postId],
     );
     if (!rows.length) { res.status(404).json({ error: 'Poll not found' }); return; }
     const post = rows[0] as { post_type: string; poll_options: string; total_votes: number };

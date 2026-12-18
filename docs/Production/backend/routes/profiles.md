@@ -30,6 +30,7 @@ User profile system: fetch/upsert profile rows, follow/unfollow toggle inside a 
 ## 4. What does it touch?
 
 **Notes:**
+- Browsing (no `user_id` / `user_ids`) leaves out `searchable = false` and people blocked either way, after the cache too, and caps `limit` at 60 (audit NB-508).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

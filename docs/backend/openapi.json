@@ -9167,7 +9167,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/friends.ts:9"
+        "x-source": "backend/routes/friends.ts:16"
       }
     },
     "/api/businesses/{businessId}/gift-offers": {
@@ -11373,7 +11373,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1157"
+        "x-source": "backend/routes/messages.ts:1159"
       }
     },
     "/api/messages/messages/{id}/pin": {
@@ -11416,7 +11416,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1307"
+        "x-source": "backend/routes/messages.ts:1309"
       },
       "delete": {
         "operationId": "delete_messages_messages_id_pin",
@@ -11454,7 +11454,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1333"
+        "x-source": "backend/routes/messages.ts:1335"
       }
     },
     "/api/messages/conversations/{convId}/pins": {
@@ -11494,7 +11494,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1355"
+        "x-source": "backend/routes/messages.ts:1357"
       }
     },
     "/api/messages/saved/{id}": {
@@ -11537,7 +11537,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1376"
+        "x-source": "backend/routes/messages.ts:1379"
       },
       "delete": {
         "operationId": "delete_messages_saved_id",
@@ -11575,7 +11575,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1398"
+        "x-source": "backend/routes/messages.ts:1401"
       }
     },
     "/api/messages/saved": {
@@ -11602,7 +11602,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1410"
+        "x-source": "backend/routes/messages.ts:1413"
       }
     },
     "/api/messages/share-product": {
@@ -11632,7 +11632,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1439"
+        "x-source": "backend/routes/messages.ts:1442"
       }
     },
     "/api/messages/{id}": {
@@ -11675,7 +11675,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1492"
+        "x-source": "backend/routes/messages.ts:1495"
       },
       "delete": {
         "operationId": "delete_messages_id",
@@ -11713,7 +11713,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1493"
+        "x-source": "backend/routes/messages.ts:1496"
       }
     },
     "/api/messages/{id}/for-me": {
@@ -11753,7 +11753,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1494"
+        "x-source": "backend/routes/messages.ts:1497"
       }
     },
     "/api/messages/{id}/forward": {
@@ -11796,7 +11796,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1495"
+        "x-source": "backend/routes/messages.ts:1498"
       }
     },
     "/api/auth/mfa/status": {
@@ -12688,7 +12688,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/polls.ts:9"
+        "x-source": "backend/routes/polls.ts:12"
       }
     },
     "/api/polls/{postId}/results": {
@@ -12726,7 +12726,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/polls.ts:44"
+        "x-source": "backend/routes/polls.ts:49"
       }
     },
     "/api/posts": {
@@ -14413,7 +14413,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:301"
+        "x-source": "backend/routes/profiles.ts:316"
       }
     },
     "/api/profiles": {
@@ -14438,7 +14438,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/profiles.ts:212"
+        "x-source": "backend/routes/profiles.ts:222"
       },
       "post": {
         "operationId": "post_profiles",
@@ -14466,7 +14466,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:264"
+        "x-source": "backend/routes/profiles.ts:279"
       }
     },
     "/api/profiles/me/upsert": {
@@ -14496,7 +14496,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:281"
+        "x-source": "backend/routes/profiles.ts:296"
       }
     },
     "/api/profiles/me/ticker": {
@@ -14526,7 +14526,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:319"
+        "x-source": "backend/routes/profiles.ts:334"
       }
     },
     "/api/profiles/follow/{targetUserId}": {
@@ -14569,7 +14569,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:345"
+        "x-source": "backend/routes/profiles.ts:360"
       }
     },
     "/api/proxy/{showroomId}/{sectionKey}": {
@@ -17400,7 +17400,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/trending.ts:54"
+        "x-source": "backend/routes/trending.ts:63"
       }
     },
     "/api/trending/warm": {
@@ -17425,7 +17425,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/trending.ts:76"
+        "x-source": "backend/routes/trending.ts:105"
       }
     },
     "/api/upload": {

@@ -1618,6 +1618,32 @@ Audit 2026-12-18, Medium batch 1:
   answers `{ success: true, tx_ref }` only; order details come from the
   authenticated order routes.
 
+## Who sees what: message search, pins, mutual friends, trending, polls, profile browse
+
+Audit 2026-12-18, Medium batch 2:
+
+- **Message search and pins** (`GET /api/messages/search`,
+  `GET /api/messages/conversations/:convId/pins`, NB-549): follow the same rule
+  as the chat itself. Messages deleted for the caller, from before they cleared
+  the chat, or from chats they left are not found and not listed as pinned.
+  The `total` count matches.
+- **Mutual friends** (`GET /api/friends/mutual`, NB-481): people who blocked
+  the caller, or whom the caller blocked, are left out of both lists. The
+  suggestion list (`combined`) also leaves out people who turned off "appear in
+  search" (`user_profiles.searchable = false`).
+- **Trending** (`GET /api/trending`, NB-504): the shared, cached list holds only
+  posts by authors whose posts are public. Each signed-in viewer then loses
+  posts by people blocked either way, posts they hid and authors they muted.
+  Suggested people leave out people out of search, blocked people and the
+  viewer. At most 10 posts and 8 people.
+- **Polls** (`POST /api/polls/:postId/vote`, `GET /api/polls/:postId/results`,
+  NB-504): only someone who may see the poll post may vote or read results:
+  the author's "who sees my posts" setting and blocks apply. Others get `404`.
+- **Browsing profiles** (`GET /api/profiles` without `user_id` / `user_ids`,
+  NB-508): leaves out people who turned off "appear in search" and people
+  blocked either way, and returns at most 60 rows whatever `limit` asks for.
+  A lookup by `user_id` or `user_ids` is unchanged.
+
 ---
 
 ## Feature Flags

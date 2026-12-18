@@ -476,7 +476,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/friends/mutual` | 🔒 auth | routes/friends.ts:9 |
+| `GET` | `/api/friends/mutual` | 🔒 auth | routes/friends.ts:16 |
 
 ## giftCards — gift cards and packages a business sells (Beauty &
 
@@ -572,18 +572,18 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1075 |
 | `DELETE` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1100 |
 | `GET` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1127 |
-| `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1157 |
-| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1307 |
-| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1333 |
-| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1355 |
-| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1376 |
-| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1398 |
-| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1410 |
-| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1439 |
-| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1492 |
-| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1493 |
-| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1494 |
-| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1495 |
+| `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1159 |
+| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1309 |
+| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1335 |
+| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1357 |
+| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1379 |
+| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1401 |
+| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1413 |
+| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1442 |
+| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1495 |
+| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1496 |
+| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1497 |
+| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1498 |
 
 ## mfa — managing two-factor sign-in (audit F-017). Mounted at
 
@@ -635,8 +635,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/polls/:postId/vote` | 🔒 auth | routes/polls.ts:9 |
-| `GET` | `/api/polls/:postId/results` | ⚪ optional | routes/polls.ts:44 |
+| `POST` | `/api/polls/:postId/vote` | 🔒 auth | routes/polls.ts:12 |
+| `GET` | `/api/polls/:postId/results` | ⚪ optional | routes/polls.ts:49 |
 
 ## posts — Social feed posts
 
@@ -707,12 +707,12 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:179 |
 | `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:186 |
 | `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:193 |
-| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:212 |
-| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:264 |
-| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:281 |
-| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:301 |
-| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:319 |
-| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:345 |
+| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:222 |
+| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:279 |
+| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:296 |
+| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:316 |
+| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:334 |
+| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:360 |
 
 ## proxy — Public Proxy Route
 
@@ -893,8 +893,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/trending/` | ⚪ optional | routes/trending.ts:54 |
-| `GET` | `/api/trending/warm` | ⚪ optional | routes/trending.ts:76 |
+| `GET` | `/api/trending/` | ⚪ optional | routes/trending.ts:63 |
+| `GET` | `/api/trending/warm` | ⚪ optional | routes/trending.ts:105 |
 
 ## upload — upload
 

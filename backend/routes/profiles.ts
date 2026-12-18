@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import type { Redis as RedisClient } from 'ioredis';
 import logger from '../lib/logger';
 import pool from '../db/pool';
-import { isBlockedEitherWay } from '../lib/socialGraph';
+import { isBlockedEitherWay, blockedEitherWay } from '../lib/socialGraph';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { SIGN_IN_REQUIRED } from '../lib/siteVisibility';
 import { listRecords, getRecord, createRecord, updateRecord } from '../utils/crud';
@@ -209,6 +209,16 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch profile' }); }
 });
 
+/** Most profiles one browse call returns (the people pickers ask for 40–60). */
+const BROWSE_LIMIT = 60;
+
+/** When browsing, drop people blocked either way with the viewer (NB-508). */
+async function withoutBlocked(rows: Array<Record<string, unknown>>, viewer: string | undefined, browsing: boolean): Promise<Array<Record<string, unknown>>> {
+  if (!viewer || !browsing || !rows.length) return rows;
+  const blocked = await blockedEitherWay(viewer, rows.map((r) => String(r.user_id)));
+  return blocked.size ? rows.filter((r) => !blocked.has(String(r.user_id))) : rows;
+}
+
 router.get('/', optionalAuth, async (req: Request, res: Response) => {
   const redis = getRedis();
   const { user_id, profile_type, sort = '-created_at', limit = 50 } = req.query as Record<string, string>;
@@ -220,7 +230,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
       if (cached) {
         const parsed = JSON.parse(cached) as Array<Record<string, unknown>>;
         const safe = await redactUnpaidBusinessProfiles(parsed, req.user?.id);
-        res.set('X-Cache', 'HIT'); res.json(safe); return;
+        res.set('X-Cache', 'HIT'); res.json(await withoutBlocked(safe, req.user?.id, !user_id && !req.query.user_ids)); return;
       }
     } catch { /* fall through */ }
   }
@@ -240,8 +250,13 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     // lookup by user_id still works, so a visitor can load their own profile.
     else if (!user_id && !userIds) conditions.push('NOT (u.is_demo = TRUE AND u.is_seed = FALSE)');
     if (!req.user) conditions.push(GUEST_PROFILE_SQL);
+    // Browsing (no user_id / user_ids) lists only people who appear in search,
+    // at most BROWSE_LIMIT at a time (NB-508). Blocks are taken out per viewer
+    // below, after the shared cache. Lookups by id are unchanged.
+    const browsing = !user_id && !userIds;
+    if (browsing) conditions.push('COALESCE(up.searchable, TRUE)');
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-    const lim = userIds ? Math.min(500, userIds.length * 2) : Math.min(parseInt(String(limit), 10) || 50, 500);
+    const lim = userIds ? Math.min(500, userIds.length * 2) : Math.min(parseInt(String(limit), 10) || 50, browsing ? BROWSE_LIMIT : 500);
     const sortDir = sort.startsWith('-') ? 'DESC' : 'ASC';
     // Explicit allowlist — never interpolate unsanitized user input as a column name
     const SORT_ALLOWLIST = new Set(['created_at', 'updated_at', 'follower_count', 'following_count', 'display_name']);
@@ -257,7 +272,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     const safeRows = await redactUnpaidBusinessProfiles(rows, req.user?.id);
     if (!redis.isNoOp && !includePrivateFields) (redis as RedisClient).setex(cacheKey, 60, JSON.stringify(safeRows)).catch(() => undefined);
     res.set('X-Cache', 'MISS');
-    res.json(safeRows);
+    res.json(await withoutBlocked(safeRows, req.user?.id, browsing));
   } catch { res.status(500).json({ error: 'Failed to fetch profiles' }); }
 });
 

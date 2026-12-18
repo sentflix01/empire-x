@@ -1154,6 +1154,8 @@ router.get('/messages/:id/reactions', requireAuth, async (req: Request, res: Res
 const searchLimiter = perUser(30, "You're searching too quickly. Wait a moment.");
 
 /** GET /api/messages/search?q=…&conversationId=…&limit=…&page=… */
+// Search and pins use the same visibility as the message list: nothing the
+// caller deleted for themselves or cleared (NB-549).
 router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Response) => {
   try {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
@@ -1220,7 +1222,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
              JOIN conversation_participants cp
                ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
              LEFT JOIN conversations c ON c.id = m.conversation_id
-            WHERE m.removed_at IS NULL AND (
+            WHERE m.removed_at IS NULL AND ${visibleToSql('$1')} AND (
                     m.search_vector @@ to_tsquery('simple', ${tsParam})
                     OR m.content ILIKE ${ilikeParam}
                   )
@@ -1237,7 +1239,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
              FROM messages m
              JOIN conversation_participants cp
                ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-            WHERE m.removed_at IS NULL AND (
+            WHERE m.removed_at IS NULL AND ${visibleToSql('$1')} AND (
                     m.search_vector @@ to_tsquery('simple', ${tsParam})
                     OR m.content ILIKE ${ilikeParam}
                   )
@@ -1271,7 +1273,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
            JOIN conversation_participants cp
              ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
            LEFT JOIN conversations c ON c.id = m.conversation_id
-          WHERE m.removed_at IS NULL AND m.content ILIKE $2
+          WHERE m.removed_at IS NULL AND ${visibleToSql('$1')} AND m.content ILIKE $2
             ${convFilterIlike}
           ORDER BY m.created_at DESC
           LIMIT ${limitParam} OFFSET ${offsetParam}`,
@@ -1284,7 +1286,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
            FROM messages m
            JOIN conversation_participants cp
              ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-          WHERE m.removed_at IS NULL AND m.content ILIKE $2
+          WHERE m.removed_at IS NULL AND ${visibleToSql('$1')} AND m.content ILIKE $2
             ${convFilterIlike}`,
         countIlikeParams,
       );
@@ -1361,11 +1363,12 @@ router.get('/conversations/:convId/pins', requireAuth, async (req: Request, res:
               up.display_name AS pinned_by_name
          FROM pinned_messages pm
          JOIN messages m ON m.id = pm.message_id
+         LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $2
          ${personProfileJoin('pm.pinned_by', 'up')}
-        WHERE pm.conversation_id = $1 AND m.removed_at IS NULL
+        WHERE pm.conversation_id = $1 AND m.removed_at IS NULL AND ${visibleToSql('$2')}
         ORDER BY pm.pinned_at DESC
         LIMIT 50`,
-      [found.conv.id],
+      [found.conv.id, req.user!.id],
     );
     res.set('Cache-Control', 'private, no-store');
     res.json(rows);

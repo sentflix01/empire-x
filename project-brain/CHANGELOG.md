@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Who sees what (audit Medium batch 2)
+
+- Message search and pinned messages leave out messages deleted or cleared for the person (NB-549).
+- Mutual friends leaves out blocked people, and suggestions leave out people who turned off "appear in search"
+  (NB-481).
+- Trending holds only public authors' posts and, per viewer, drops blocked, hidden and muted ones; suggested
+  people respect "appear in search"; polls follow the author's "who sees my posts" and blocks (NB-504).
+- Browsing profiles respects "appear in search" and blocks and returns at most 60 (NB-508).
+
 ## 2026-12-18 — Privacy and data-exposure fixes (audit Medium batch 1)
 
 - Saved messages need membership of the chat (NB-548); the public Chapa callback no longer returns the order with

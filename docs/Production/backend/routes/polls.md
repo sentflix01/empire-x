@@ -21,6 +21,7 @@ Poll interactions on posts: vote once-per-user enforcement, live vote_count tall
 ## 4. What does it touch?
 
 **Notes:**
+- Vote and results check that the caller may see the post: `authorVisibleSql` and `notBlockedSql`; otherwise `404` (audit NB-504).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 
