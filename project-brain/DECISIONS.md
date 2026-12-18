@@ -2522,8 +2522,8 @@ items in the open list until confirmed.
 
 ### 2026-12-18 — Local uploads load without the image optimizer
 
-- **Status:** Accepted (owner, 18 Dec 2026: "fix the localhost image optimizer issue"). The choice of fix is
-  **Proposed (owner to confirm)**.
+- **Status:** Accepted (owner, 18 Dec 2026: "fix the localhost image optimizer issue"). The choice of fix was accepted by the
+  owner on 18 Dec 2026 ("Accept and open PR").
 - **Decision owner:** Project owner
 - **Context:** On the local stack, an uploaded photo (`http://localhost:3001/uploads/...`) did not draw. Next.js 16's
   image optimizer refuses any image whose host resolves to a local, loopback or private IP address and answers
@@ -2531,7 +2531,7 @@ items in the open list until confirmed.
   `images.dangerouslyAllowLocalIP`, default off). `lib/imageHosts.ts` still listed the local API host as optimizable,
   so `SafeImage` sent those photos through the optimizer. Production storage hosts are public https hosts and were
   not affected; CI's production build and local testing were.
-- **Decision:** *Proposed:* keep the optimizer's guard on. `isOptimizableImageUrl` now returns false for `localhost`,
+- **Decision:** *Accepted (was Proposed):* keep the optimizer's guard on. `isOptimizableImageUrl` now returns false for `localhost`,
   `*.localhost` and literal loopback, private (10/8, 172.16/12, 192.168/16, 100.64/10), link-local (169.254/16,
   fe80::/10), unique-local (fc00::/7), unspecified and IPv4-mapped IPv6 addresses (`isLocalNetworkHost`). `SafeImage`
   then renders those images `unoptimized`, so the browser loads them straight from the backend. Public hosts are
