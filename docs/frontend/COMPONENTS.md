@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-11-15
+> Last updated: 2026-12-17
 
 ---
 
@@ -246,6 +246,22 @@ live version).
 with hex fields and "Use one colour"; the site's current colours always show as
 selected (a preset or the Custom swatch). Light colours stay readable: the site
 darkens them behind white text with `fillForWhiteText` (`lib/contrast.ts`).
+
+### Studio: editing from the Live preview
+With the flag `studio_preview_editing` (DECISIONS 2026-12-17), `ShowroomCreate`
+passes `editing` to `BuilderPreview`, which wraps each section in
+`PreviewSectionFrame`: an outline on hover, focus or when chosen, and a
+`role="toolbar"` with Edit, Move up, Move down, Add a section below (a popover
+of the sections not on the page, grouped as in `SectionsPanel`) and Delete,
+which asks first with `ConfirmDialog`. The added contact block and the footer
+have no frame; without `editing` (full-screen preview) there are no toolbars.
+Choosing a section in the preview outlines it in `SectionsPanel`
+(`selectedKey`) and scrolls the form to it; choosing a row name in the list
+(`onSelect`) scrolls the preview to it. "Hide form" in the preview header
+(computer and tablet, remembered in `nb_studio_form_hidden`) hides only the
+form; Edit then opens that one section's `BuilderForm` beside the preview
+("Edit: …", Esc or ✕ closes it and focus returns to Edit). On a phone Edit
+switches to the Edit tab at that section.
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):

@@ -16,6 +16,7 @@ import { serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { siteFontFamily } from "@/lib/siteFonts";
 import SamplePhotoCreditLine from "@/components/showroom/SamplePhotoCreditLine";
 import { samplePhotosIn } from "@/lib/samplePhotos";
+import PreviewSectionFrame, { type PreviewEditing } from "@/components/showroom/studio/PreviewSectionFrame";
 import SectionRenderer, { firstProductsIndex, isCatalogueSection, resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots } from "@/components/showroom/SectionRenderer";
 
 interface Props {
@@ -32,12 +33,18 @@ interface Props {
    * fills the available space edge-to-edge without the decorative grey shell.
    */
   compact?: boolean;
+  /**
+   * Editing from the preview (flag studio_preview_editing): each section gets
+   * a frame with Edit, Move, Delete and Add below. Left out, the preview is
+   * view-only, as on the full-screen preview.
+   */
+  editing?: PreviewEditing;
 }
 
 /** Same default as a published site without its own theme colour. */
 const THEME = "#D4AF37";
 
-function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontFamily, businessId = null, compact = false }: Props) {
+function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontFamily, businessId = null, compact = false, editing }: Props) {
   const { user } = useAuth();
   const { t } = useTranslation();
   const sections = useMemo(() => serializeShowroomSections(activeSections, d) as Array<Record<string, any>>, [activeSections, d]);
@@ -85,9 +92,9 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
       }}>
       {sections.length === 0 ? (
         <p className="p-10 text-center text-sm text-muted-foreground">{t("site.preview.empty")}</p>
-      ) : sections.map((section, i) => (
+      ) : sections.map((section, i) => {
+        const rendered = (
         <SectionRenderer
-          key={`${section.type}-${i}`}
           section={section}
           sectionIndex={i}
           products={isCatalogueSection(section.type) ? shown : []}
@@ -109,7 +116,14 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
           businessId={businessId}
           preview
         />
-      ))}
+        );
+        // section.type is the section's key (serializeShowroomSections).
+        return editing ? (
+          <PreviewSectionFrame key={String(section.type)} sectionKey={String(section.type)} index={i} count={sections.length} editing={editing}>
+            {rendered}
+          </PreviewSectionFrame>
+        ) : <React.Fragment key={`${section.type}-${i}`}>{rendered}</React.Fragment>;
+      })}
       {sections.length > 0 && !sections.some(s => s.type === "contact") && (
         <SectionRenderer section={{ type: "contact", title: t("site.contact.title") }} sectionIndex={sections.length} themeColor={THEME} profile={profile} preview />
       )}

@@ -35,7 +35,7 @@ export const SECTION_GROUPS = [
   { id: 'bottom', title: 'studio.groups.bottom', desc: 'studio.groups.bottomDesc', keys: ['payment_info', 'delivery', 'parcel_tracking', 'branches', 'hours', 'map', 'contact', 'social', 'newsletter', 'save_showroom', 'feed_ticker'] },
 ];
 
-function TierBadge({ tier }: { tier: SectionType['tier'] }) {
+export function TierBadge({ tier }: { tier: SectionType['tier'] }) {
   const { t } = useTranslation();
   if (tier !== 'premium' && tier !== 'pro') return null;
   return (
@@ -47,7 +47,7 @@ function TierBadge({ tier }: { tier: SectionType['tier'] }) {
   );
 }
 
-function SectionIcon({ icon, active }: { icon: string; active?: boolean }) {
+export function SectionIcon({ icon, active }: { icon: string; active?: boolean }) {
   const Icon = ICONS[icon] ?? Circle;
   return (
     <span aria-hidden="true" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? "bg-primary text-white" : "bg-secondary text-muted-foreground"}`}>
@@ -64,6 +64,10 @@ export interface SectionsPanelProps {
   completion: number;
   plan: { label: string; price: number; tier: string };
   dark?: boolean;
+  /** The section chosen here or in the Live preview (flag studio_preview_editing). */
+  selectedKey?: string | null;
+  /** Choosing a row shows that section in the preview. Left out, rows are plain text. */
+  onSelect?: (key: string) => void;
 }
 
 /**
@@ -71,7 +75,7 @@ export interface SectionsPanelProps {
  * live site) plus the catalogue to add more. Rows are at least 44px tall and
  * every control is a labelled button, so it works by touch and screen reader.
  */
-export default function SectionsPanel({ activeSections, onToggle, onMove, completion, plan, dark = false }: SectionsPanelProps) {
+export default function SectionsPanel({ activeSections, onToggle, onMove, completion, plan, dark = false, selectedKey = null, onSelect }: SectionsPanelProps) {
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
   const onPage = activeSections.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s));
@@ -111,10 +115,19 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
           {onPage.length === 0 && <p className="px-3 pb-3 text-sm text-muted-foreground">{t('studio.nothingYet')}</p>}
           <ol>
             {onPage.map((sec, i) => (
-              <li key={sec.key} className={`flex min-h-12 items-center gap-2 px-3 py-1 ${dark ? 'hover:bg-muted-foreground/40' : 'hover:bg-secondary/50'}`}>
+              <li key={sec.key} data-selected={selectedKey === sec.key || undefined}
+                className={`flex min-h-12 items-center gap-2 px-3 py-1 ${selectedKey === sec.key ? 'bg-primary-subtle ring-1 ring-inset ring-primary' : ''} ${dark ? 'hover:bg-muted-foreground/40' : 'hover:bg-secondary/50'}`}>
                 <span className="w-4 shrink-0 text-center text-xs font-semibold text-muted-foreground">{i + 1}</span>
                 <SectionIcon icon={sec.icon} active />
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{sec.label}</span>
+                {onSelect ? (
+                  <button type="button" onClick={() => onSelect(sec.key)} aria-current={selectedKey === sec.key ? 'true' : undefined}
+                    aria-label={t('studio.previewEdit.showInPreview', { name: sec.label })}
+                    className="min-w-0 flex-1 truncate rounded text-left text-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    {sec.label}
+                  </button>
+                ) : (
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{sec.label}</span>
+                )}
                 <TierBadge tier={sec.tier} />
                 <button type="button" onClick={() => onMove(sec.key, -1)} disabled={i === 0} aria-label={t('studio.moveUp', { name: sec.label })}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-25">
