@@ -52,6 +52,12 @@ RUN mkdir -p /app/backups && chown -R expressjs:nodejs /app/backups
 USER expressjs
 
 EXPOSE 10000
+# The commit this image was built from, shown as `commit` on /health so the
+# deploy workflow can confirm Render runs the commit it deployed. Render passes
+# RENDER_GIT_COMMIT as a build argument; it also sets it at run time, which
+# lib/health.ts reads first. Empty (and so ignored) in a local build.
+ARG RENDER_GIT_COMMIT=""
+ENV GIT_COMMIT=$RENDER_GIT_COMMIT
 ENV NODE_ENV=production
 ENV PORT=10000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \

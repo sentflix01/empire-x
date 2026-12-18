@@ -119,6 +119,7 @@ Check these **after every deploy** to confirm the new container is healthy.
   "status": "ok",
   "timestamp": "2026-09-20T08:00:00Z",
   "version": "1.0.0",
+  "commit": "<Git SHA this instance runs, or null>",
   "services": {
     "database": "connected",
     "redis": "connected | not configured",
