@@ -298,6 +298,20 @@ words (two items at 500 ETB) their own elements, in page order, and a change
 is saved by replacing only that entry (`slotValue` in `lib/inlinePhotos.ts`).
 The typing box is named after the entry, for example "Price (Scarf)".
 
+With the flag `studio_inline_list_items` (Step 3) each list item on the page
+gets a small toolbar, `components/showroom/studio/InlineItemControls.tsx`:
+Move earlier, Move later, Copy and Delete (a `ConfirmDialog` first). The frame
+finds each item with `findItemElements` (`lib/inlineListItems.ts`): the
+elements that show the item's words and photo, widened to the largest box that
+holds nothing of another item or of the section's heading. Items with nothing on
+the page are left out. `moveItem`, `copyItem` and `removeItem` build the new
+list, which Studio saves through `PreviewEditing.onListChange` as its own Undo
+step. A toolbar shows on the item pointed at or tapped and on keyboard focus,
+the focus follows the item after a move, and a `role="status"` line says what
+changed. Studio passes `lockedLists` (sections whose list comes from an enabled
+data source) so those get no buttons. The photo buttons of a narrow card move
+below the item toolbar.
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves

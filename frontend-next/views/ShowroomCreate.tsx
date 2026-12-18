@@ -199,6 +199,22 @@ function ShowroomCreate({
   const inlinePhotosOn = useFeatureFlag("studio-inline-photos", true);
   // Type item names, descriptions and prices on the page (owner, 18 Dec 2026): Step 2, part 3.
   const inlineItemsOn = useFeatureFlag("studio-inline-items", true);
+  // Move, copy and delete list items on the page (Step 3, DECISIONS 2026-12-18).
+  const inlineListItemsOn = useFeatureFlag("studio-inline-list-items", true);
+  // Lists filled from a connected data source (editing a live site): the form
+  // hides them, so the page offers no item buttons on them either.
+  const [lockedLists, setLockedLists] = useState<string[]>([]);
+  useEffect(() => {
+    if (!editId || !inlineListItemsOn) { setLockedLists([]); return; }
+    let live = true;
+    apiFetch(`/api/showrooms/${editId}/external-sources`, { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((sources: Array<{ section_key?: string; is_enabled?: boolean }>) => {
+        if (live) setLockedLists(Array.isArray(sources) ? sources.filter((s) => s?.is_enabled && s.section_key).map((s) => String(s.section_key)) : []);
+      })
+      .catch(() => { /* no sources known: the buttons show; the server keeps the list as saved */ });
+    return () => { live = false; };
+  }, [editId, inlineListItemsOn]);
   const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true, educationStarter: true, transportStarter: true, constructionStarter: true, agricultureStarter: true });
   const starterOptions: SampleOptions = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
   sampleOptionsRef.current = starterOptions;
@@ -684,6 +700,8 @@ function ShowroomCreate({
     onTypingStart: markTypingStart,
     onFieldRevert: revertTypedField,
     onPhotoChange: (key: string, value: unknown) => updateField(key, value),
+    // Each move, copy or delete is its own Undo step (typing merges quick keystrokes).
+    onListChange: (key: string, list: unknown[]) => { pushUndo(); setFormData(prev => ({ ...prev, [key]: list })); },
   };
   // The preview is memoised; keep its callbacks stable and read the latest handlers.
   const previewEditRef = useRef(previewEditHandlers);
@@ -701,7 +719,9 @@ function ShowroomCreate({
     onFieldRevert: inlineTextOn ? (k, v) => previewEditRef.current.onFieldRevert(k, v) : undefined,
     onPhotoChange: inlinePhotosOn ? (k, v) => previewEditRef.current.onPhotoChange(k, v) : undefined,
     listText: inlineTextOn && inlineItemsOn,
-  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, selectedSection, activeSections]);
+    onListChange: inlineListItemsOn ? (k, l) => previewEditRef.current.onListChange(k, l) : undefined,
+    lockedLists,
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, lockedLists, selectedSection, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";
