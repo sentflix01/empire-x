@@ -59,6 +59,7 @@
 - Unsplash batch 34: Real Estate Developer, Architect & Interior, Computer Training, Cosmetics Store and Aromatherapy get their own item photos instead of another type's hero.
 - Unsplash batch 35: Addiction Treatment (two items), Parenting Workshop and Speech Therapy get their own item photos instead of another type's hero.
 - Unsplash batch 36: Agro-Processing "Edible oil" and Pilgrimage Tour "Lalibela pilgrimage" get their own item photos instead of another type's hero.
+- Unsplash batch 37: Sleep Clinic, Herbal Medicine, Oncology Center and Body Sculpting get their own "Follow-up visit" photo instead of one photo shared by five clinics.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
