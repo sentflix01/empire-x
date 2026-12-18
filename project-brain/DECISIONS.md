@@ -2667,7 +2667,7 @@ items in the open list until confirmed.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_LIST_ITEMS=false` or the admin flag route): items are
   added and removed in the form only; typing and photos on the page stay.
 
-### 2026-12-18 — Studio: drag sections to a new place (Step 4, parts 1–2: the Sections list and the Live preview)
+### 2026-12-18 — Studio: drag sections to a new place (Step 4, parts 1–3: the Sections list and the Live preview)
 
 - **Status:** Accepted (owner, 18 Dec 2026: "Start Step 4", with the four recommended choices below).
 - **Decision owner:** Project owner
@@ -2711,6 +2711,17 @@ items in the open list until confirmed.
   (landscape, touch), dragging Contact from the bottom to the top edge scrolled the preview to the top, showed the
   line above the first section, and dropped Contact there; Undo restored the order. On an iPhone 13 size screen the
   preview had no grips and its 10 arrow buttons.
-- **Still to come:** part 3, phone, keyboard and screen-reader checks and the finishing work.
+- **Part 3 (checks, 18 Dec 2026):** Step 4 is complete; no code change was needed. Keyboard: Tab through the
+  Sections list goes name, Move up, Move down, Remove for each row and never stops on a grip; Enter on "Move
+  Contact up" moves it. Screen readers: every grip (list and preview) is `aria-hidden` with no tab stop, the list
+  reads as "On your page" with numbered rows and named buttons, and moves are announced in status lines. axe-core
+  (WCAG 2.0–2.2 A and AA rules) on the Sections list and the preview, on a computer and a phone, found nothing in
+  the drag; its one finding was already on main, in the "Add a section" catalogue (see below). Hide form: dragging
+  on the preview still works. 320 px wide (WCAG 1.4.10 reflow): the rows with their grip fit and the page does
+  not scroll sideways. Phone: a finger swipe that starts on a row (not its grip) scrolls the list and moves
+  nothing, so the grip's `touch-action: none` does not trap scrolling.
+- **Found while checking (already on main, not part of this change):** axe `label-content-name-mismatch`
+  (WCAG 2.5.3 Label in Name, level A) on the catalogue rows that show a Premium or Pro badge: the button is named
+  "Add Big button" while its visible text is "Big button Premium". Listed for the owner as a small follow-up.
 - **How to reverse:** turn the flag off (`FF_STUDIO_SECTION_DRAG=false` or the admin flag route): the grips go
   from the list and the preview, and sections move with the arrows only, as before.
