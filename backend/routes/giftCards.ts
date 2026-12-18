@@ -230,9 +230,16 @@ router.post('/gift-codes/lookup', requireAuth, codeLimiter, async (req: Request,
 router.post('/gift-codes/redeem', requireAuth, codeLimiter, async (req: Request, res: Response) => {
   if (!idsOk(req, res)) return;
   const body = (req.body ?? {}) as Record<string, unknown>;
-  const client = await pool.connect();
+  // Check the feature and ownership before taking one of the pool's few
+  // connections, so non-owners cannot hold them all (audit NB-526).
   try {
     if (await featureOff(req, res) || !(await ownedBusiness(req, res))) return;
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Access check failed');
+    apiError.serverError(res, 'Could not check access'); return;
+  }
+  const client = await pool.connect();
+  try {
     await client.query('BEGIN');
     const result = await redeemGiftCode(client as never, req.params.businessId, String(body.code ?? ''),
       { amount: body.amount === undefined ? undefined : Number(body.amount), visits: body.visits === undefined ? undefined : Number(body.visits), note: (body.note as string) ?? null },

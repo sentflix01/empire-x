@@ -117,6 +117,7 @@ Authenticator-app codes (TOTP, RFC 6238: 6 digits, 30 s) with 10 one-time recove
 | `POST /api/auth/mfa/recovery-codes` | yes | `{ code }` | `{ recovery_codes }` (old ones stop working) |
 
 **Admins:** while `ADMIN_MFA_REQUIRED` is on (default in production), admin-only routes answer `403 { code: "MFA_SETUP_REQUIRED" }` until the admin turns it on in Settings. Not available in Demo.
+The same rule applies where an admin acts on someone else's business (`PUT`/`DELETE /api/businesses/:id`, deletion requests, payment accounts): an admin without two-factor sign-in gets `403 Forbidden`, as any non-owner does (audit NB-574). Admin edits of a business are written to `audit_logs` (`business.admin_update`, the changed field names only).
 
 ---
 
@@ -976,12 +977,14 @@ A business is `public` (default) or `private`, set with `visibility` on
 Signed-in users, owners and admins see private businesses as usual.
 
 **Personal content needs sign-in.** For a signed-out request:
-- `/api/posts` (feed, post, comments) and hashtag posts return only announcement posts of live, public business sites. Any other post returns `401 SIGN_IN_REQUIRED`.
+- `/api/posts` (feed, post, comments) and hashtag posts (`/api/hashtags/:name` and `/api/hashtags/:name/posts`) return only announcement posts of live, public business sites. Any other post returns `401 SIGN_IN_REQUIRED`.
 - Profiles return only business profiles whose owner has a public business. Personal profiles return `401`, and lists leave them out.
 - Search, maps and trending return no people or personal posts.
 - Stories, poll results and `/api/profile-partnerships/profile/:userId` return `401`.
 
 For everyone, an announcement post is hidden once its site is unpublished, expired or hidden by a lapsed subscription.
+
+Hashtag posts and post search follow the feed's rules for signed-in users too: the author's "who sees my posts", blocks either way, the viewer's mutes and hidden posts, and a like count the author hid (`like_count: null` for everyone but the author) (audit NB-502, NB-503). `GET /api/showrooms` lists only published sites unless a signed-in user asks for their own (`owner_id` = their id); a guest asking for `status=draft` or `archived` gets `404` (audit NB-524). People suggestions (`GET /api/suggestions/people`) never show an email address: a member with no name shows as "Member" (audit NB-525).
 
 ## Maps
 
@@ -1211,6 +1214,7 @@ Optional auth. `q` needs at least 2 characters.
 - Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the distance between grid cells (see Location grid under Maps), exact only for a business or site whose street address is public.
 - `lat` (−90 to 90) and `lon` (−180 to 180) may be negative or 0; values out of range are ignored. They and `radius_km` are bound as query parameters.
 - **People** (`users`) also get `distance_approx: true` when they have a distance. Left out: people who turned off "appear in search" (the viewer still finds their own profile) and anyone the viewer blocked or who blocked the viewer. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
+- **Posts** follow the feed's rules for the signed-in viewer (see "Personal content needs sign-in" above); a hidden like count is `null`.
 - Guests get no people or posts, and no private businesses.
 
 ## Scheduled jobs (internal)

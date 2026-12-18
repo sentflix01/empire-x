@@ -3,8 +3,31 @@ import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { optionalAuth } from '../middleware/auth';
 import { announcementLiveSql, guestPostSql } from '../lib/siteVisibility';
+import { attachPostViewerState, feedFilterSql } from '../lib/socialGraph';
 
 const router = Router();
+
+/**
+ * Posts tagged `tag` that this viewer may see, with the same rules as the main
+ * feed: guests get announcements of live public sites only; everyone gets the
+ * author's "who sees my posts", blocks both ways, their own mutes and hidden
+ * posts, and hidden like counts (audit NB-502).
+ */
+async function visibleTaggedPosts(req: Request, tag: string): Promise<Array<Record<string, unknown>>> {
+  const viewer = req.user?.id ?? null;
+  const params: unknown[] = [tag];
+  if (viewer) params.push(viewer);
+  const { rows } = await pool.query(
+    `SELECT p.* FROM posts p JOIN post_hashtags ph ON ph.post_id=p.id JOIN hashtags h ON h.id=ph.hashtag_id JOIN users u ON u.id=p.author_id
+      WHERE h.name=$1 ${req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : ''}
+        AND ${viewer ? announcementLiveSql('p') : guestPostSql('p')}
+        AND ${feedFilterSql(viewer ? '$2' : null)}
+      ORDER BY p.created_at DESC LIMIT 50`,
+    params,
+  );
+  await attachPostViewerState(viewer ?? undefined, rows);
+  return rows;
+}
 
 export function extractHashtags(content: string): string[] {
   return [...new Set((content.match(/#([a-zA-Z0-9_\u00C0-\u024F]+)/g) ?? []).map((t) => t.slice(1).toLowerCase()))];
@@ -70,11 +93,7 @@ router.get('/:name', optionalAuth, async (req: Request, res: Response) => {
     const tag = req.params.name.toLowerCase().replace(/^#/, '');
     const { rows: hashtag } = await pool.query('SELECT * FROM hashtags WHERE name=$1', [tag]);
     if (!hashtag.length) { res.status(404).json({ error: 'Hashtag not found' }); return; }
-    const realFilter = req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : '';
-    const { rows: posts } = await pool.query(
-      `SELECT p.* FROM posts p JOIN post_hashtags ph ON ph.post_id=p.id JOIN hashtags h ON h.id=ph.hashtag_id JOIN users u ON u.id=p.author_id WHERE h.name=$1 AND p.removed_at IS NULL ${realFilter} ORDER BY p.created_at DESC LIMIT 50`,
-      [tag],
-    );
+    const posts = await visibleTaggedPosts(req, tag);
     let realTag = hashtag[0];
     if (req.realOnly) {
       const { rows: countRows } = await pool.query(
@@ -92,11 +111,7 @@ router.get('/:name', optionalAuth, async (req: Request, res: Response) => {
 router.get('/:name/posts', optionalAuth, async (req: Request, res: Response) => {
   try {
     const tag = req.params.name.toLowerCase().replace(/^#/, '');
-    const { rows } = await pool.query(
-      `SELECT p.* FROM posts p JOIN post_hashtags ph ON ph.post_id=p.id JOIN hashtags h ON h.id=ph.hashtag_id JOIN users u ON u.id=p.author_id WHERE h.name=$1 AND p.removed_at IS NULL ${req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : ''} AND ${req.user ? announcementLiveSql('p') : guestPostSql('p')} ORDER BY p.created_at DESC LIMIT 50`,
-      [tag],
-    );
-    res.json(rows);
+    res.json(await visibleTaggedPosts(req, tag));
   } catch { res.status(500).json({ error: 'Failed to fetch hashtag posts' }); }
 });
 

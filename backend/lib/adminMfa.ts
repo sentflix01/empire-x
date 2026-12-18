@@ -8,3 +8,12 @@ export function adminMfaRequired(): boolean {
   if (v === 'false') return false;
   return process.env.NODE_ENV === 'production';
 }
+
+/**
+ * True when this user may use admin powers: an admin who, where the rule is on,
+ * has two-factor sign-in turned on. The same rule as middleware requireAdmin,
+ * for routes where an admin overrides an owner check (audit NB-574).
+ */
+export function isAdminWithMfa(user: { role?: string; mfa_enabled?: boolean } | null | undefined): boolean {
+  return !!user && user.role === 'admin' && (!adminMfaRequired() || !!user.mfa_enabled);
+}

@@ -40,12 +40,16 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
   try {
     const { owner_id, category, sort = '-created_at', limit = '50' } = req.query as Record<string, string>;
     const requestedStatus = typeof req.query.status === 'string' ? req.query.status : undefined;
-    const status = requestedStatus ?? (owner_id === req.user?.id ? undefined : 'published');
-    if (owner_id && owner_id === req.user?.id && await isBusinessOwnerBlocked(owner_id)) {
+    // Only a signed-in user asking for their own sites sees drafts and archived
+    // sites. A guest has no id, so "no owner_id" must not match "no user"
+    // (audit NB-524: guests were shown every account's drafts).
+    const ownList = !!req.user && !!owner_id && owner_id === req.user.id;
+    const status = requestedStatus ?? (ownList ? undefined : 'published');
+    if (ownList && await isBusinessOwnerBlocked(owner_id)) {
       res.status(423).json({ error: 'business_profile_blocked', message: 'This business profile is blocked until its subscription is renewed.' });
       return;
     }
-    if (status && status !== 'published' && owner_id !== req.user?.id && req.user?.role !== 'admin') {
+    if (status && status !== 'published' && !ownList && req.user?.role !== 'admin') {
       res.status(404).json({ error: 'Showroom not found' });
       return;
     }
@@ -55,7 +59,7 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
     if (category) filter.category = category;
     res.json(await listRecords('showrooms', {
       filter, sort, limit, realOnly: req.realOnly,
-      paidBusinessGrace: status === 'published' && owner_id !== req.user?.id,
+      paidBusinessGrace: status === 'published' && !ownList,
       publicOnly: !req.user,
     }));
   } catch (err) {

@@ -69,9 +69,9 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 | SSRF validator | `services/ssrfValidator.ts` | Blocks server-side request forgery |
 | Subscription webhook verification | `routes/subscriptions.ts`, `routes/subscriptionsEtb.ts` | Stripe signature (`STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`); Chapa HMAC-SHA256 (`CHAPA_WEBHOOK_SECRET`) |
 | External API credential encryption | `routes/externalSources.ts` | AES-256-GCM, key from `EXTERNAL_API_ENCRYPTION_KEY` |
-| Two-factor sign-in (TOTP) | `routes/mfa.ts` | Optional for users, enforceable for admins (`ADMIN_MFA_REQUIRED`) |
+| Two-factor sign-in (TOTP) | `routes/mfa.ts`, `lib/adminMfa.ts` | Optional for users, enforceable for admins (`ADMIN_MFA_REQUIRED`), including admin overrides on owner routes in `routes/businesses.ts` (`isAdminWithMfa`, audit NB-574) |
 | HttpOnly refresh cookie, in-memory access token | `routes/auth.ts`, `frontend-next/lib/api/client.ts` | Access token never stored in JS-readable storage (TD-014) |
-| Audit log (partial) | `lib/auditLogger.ts`, `audit_logs` table | Written from `routes/orders.ts` and `routes/wallet.ts` only; admin, subscription and direct-order actions not yet covered (TD-012) |
+| Audit log (partial) | `lib/auditLogger.ts`, `audit_logs` table | Written from `routes/orders.ts`, `routes/wallet.ts` and `routes/businesses.ts` (admin business edits and deletes; every payment-account create, update and delete, with the account number masked to its last 4 characters, audit NB-574). Other admin, subscription and direct-order actions not yet covered (TD-012) |
 
 ### ❌ Not Yet Implemented (Prioritized)
 
