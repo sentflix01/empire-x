@@ -61,6 +61,7 @@
 - Unsplash batch 36: Agro-Processing "Edible oil" and Pilgrimage Tour "Lalibela pilgrimage" get their own item photos instead of another type's hero.
 - Unsplash batch 37: Sleep Clinic, Herbal Medicine, Oncology Center and Body Sculpting get their own "Follow-up visit" photo instead of one photo shared by five clinics.
 - Unsplash batch 38: Nutrition Coaching "Follow-up session" and Language School "Placement test" get their own photos instead of sharing another type's item photo.
+- Unsplash batch 39: Medical Tourism, Wedding Venue, Waste Management, Dental Clinic, Bottled Water, Law Firm and Beauty School each get their own item photo instead of sharing another type's (48 shared item photos left).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
