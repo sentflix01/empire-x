@@ -17650,7 +17650,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:71"
+        "x-source": "backend/routes/verification.ts:73"
       }
     },
     "/api/verification/request": {
@@ -17680,7 +17680,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:88"
+        "x-source": "backend/routes/verification.ts:90"
       }
     },
     "/api/verification/status": {
@@ -17707,7 +17707,37 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:136"
+        "x-source": "backend/routes/verification.ts:138"
+      }
+    },
+    "/api/verification/withdraw": {
+      "post": {
+        "operationId": "post_verification_withdraw",
+        "tags": [
+          "verification"
+        ],
+        "summary": "POST /api/verification/withdraw",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/verification.ts:166"
       }
     },
     "/api/verification/my-request": {
@@ -17734,7 +17764,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:156"
+        "x-source": "backend/routes/verification.ts:177"
       }
     },
     "/api/verification": {
@@ -17764,7 +17794,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/verification.ts:166"
+        "x-source": "backend/routes/verification.ts:187"
       }
     },
     "/api/verification/{id}/documents": {
@@ -17804,7 +17834,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:183"
+        "x-source": "backend/routes/verification.ts:204"
       }
     },
     "/api/verification/{id}/approve": {
@@ -17850,7 +17880,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/verification.ts:220"
+        "x-source": "backend/routes/verification.ts:250"
       }
     },
     "/api/verification/{id}/reject": {
@@ -17896,7 +17926,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/verification.ts:241"
+        "x-source": "backend/routes/verification.ts:271"
       }
     },
     "/api/wallet/me": {

@@ -10,7 +10,8 @@
  *  - uploads never submitted go after 24 hours, recent ones stay;
  *  - account deletion empties the whole verification/<user>/ folder;
  *  - approve, reject, the admin badge grant and admin document views are
- *    recorded (reviewed_by, audit rows), and a new request resets the record.
+ *    recorded (reviewed_by, audit rows), and a new request resets the record;
+ *  - withdrawing deletes the images at once (after an evidence hold ends).
  */
 const fs = require('fs');
 const path = require('path');
@@ -30,6 +31,7 @@ jest.mock('../../utils/mailer', () => ({
 
 const { pool, createUser, accessToken, deleteUser } = require('./helpers');
 const migrate117 = require('../../db/migrate117');
+const migrate118 = require('../../db/migrate118');
 const { runVerificationCleanup, deleteVerificationFolder } = require('../../lib/verificationRetention');
 const { listPrivateFiles } = require('../../lib/privateFiles');
 
@@ -79,6 +81,7 @@ function buildApp() {
 let app;
 beforeAll(async () => {
   await migrate117(pool);
+  await migrate118(pool);
   app = buildApp();
 });
 afterAll(async () => {
@@ -252,5 +255,86 @@ describe('review record and audit trail', () => {
     expect(res.status).toBe(201);
     const row = await one('SELECT status, documents_deleted_at, reviewed_by FROM verification_requests WHERE id = $1', [old.rowId]);
     expect(row).toMatchObject({ status: 'pending', documents_deleted_at: null, reviewed_by: null });
+  });
+});
+
+describe('withdraw verification (POST /api/verification/withdraw)', () => {
+  test('migrate118 is idempotent and allows the withdrawn status', async () => {
+    await migrate118(pool);
+    const def = await one(
+      "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname = 'verification_requests_status_check'",
+    );
+    expect(def.def).toMatch(/withdrawn/);
+  });
+
+  test('a pending request is withdrawn and every upload deleted at once', async () => {
+    const user = await newUser();
+    const r = await requestRow(user, { status: 'pending', daysAgo: null });
+    const unsubmitted = storeFile(user.id);
+    const res = await request(app).post('/api/verification/withdraw').set(auth(user));
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ outcome: 'withdrawn', documents_deleted: true });
+    for (const ref of [r.selfie, r.id, unsubmitted]) expect(exists(ref)).toBe(false);
+    const row = await one('SELECT status, selfie_url, consent_withdrawn_at, documents_deleted_at FROM verification_requests WHERE id = $1', [r.rowId]);
+    expect(row).toMatchObject({ status: 'withdrawn', selfie_url: null });
+    expect(row.consent_withdrawn_at).not.toBeNull();
+    expect(row.documents_deleted_at).not.toBeNull();
+    const audit = await one("SELECT metadata FROM audit_logs WHERE action = 'verification.withdraw' AND entity_id = $1", [r.rowId]);
+    expect(audit.metadata).toMatchObject({ previous_status: 'pending', documents_deleted: true });
+
+    const status = await request(app).get('/api/verification/status').set(auth(user));
+    expect(status.body.request).toMatchObject({ status: 'withdrawn', has_documents: false });
+    // Nothing left to withdraw.
+    expect((await request(app).post('/api/verification/withdraw').set(auth(user))).status).toBe(409);
+  });
+
+  test('an admin cannot approve or reject a withdrawn request', async () => {
+    const admin = await newUser();
+    await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [admin.id]);
+    const user = await newUser();
+    const r = await requestRow(user, { status: 'pending', daysAgo: null });
+    await request(app).post('/api/verification/withdraw').set(auth(user));
+    expect((await request(app).put(`/api/verification/${r.rowId}/approve`).set(auth(admin)).send({})).status).toBe(409);
+    expect((await request(app).put(`/api/verification/${r.rowId}/reject`).set(auth(admin)).send({})).status).toBe(409);
+    expect((await one('SELECT status FROM verification_requests WHERE id = $1', [r.rowId])).status).toBe('withdrawn');
+  });
+
+  test('an approved person deletes the images now and keeps the result', async () => {
+    const user = await newUser();
+    const r = await requestRow(user, { status: 'approved', daysAgo: 2 });
+    const res = await request(app).post('/api/verification/withdraw').set(auth(user));
+    expect(res.body).toMatchObject({ outcome: 'documents_deleted', documents_deleted: true });
+    expect(exists(r.selfie)).toBe(false);
+    expect((await one('SELECT status FROM verification_requests WHERE id = $1', [r.rowId])).status).toBe('approved');
+  });
+
+  test('under an evidence hold the images stay until the hold ends, then go at once', async () => {
+    const user = await newUser();
+    const r = await requestRow(user, { status: 'rejected', daysAgo: 1 });
+    await pool.query(
+      `INSERT INTO evidence_holds (target_type, target_id, reason, hold_until) VALUES ('user', $1, 'test hold', NOW() + interval '1 year')`,
+      [user.id],
+    );
+    const res = await request(app).post('/api/verification/withdraw').set(auth(user));
+    expect(res.body).toMatchObject({ documents_deleted: false });
+    expect(exists(r.selfie)).toBe(true);
+    await runVerificationCleanup(pool);
+    expect(exists(r.selfie)).toBe(true);
+    await pool.query("UPDATE evidence_holds SET released_at = NOW() WHERE target_type = 'user' AND target_id = $1", [user.id]);
+    // Withdrawn consent: no 30-day wait once the hold is released.
+    await runVerificationCleanup(pool);
+    expect(exists(r.selfie)).toBe(false);
+    expect(exists(r.id)).toBe(false);
+  });
+
+  test('a new request after withdrawal clears the withdrawal', async () => {
+    const user = await newUser();
+    const r = await requestRow(user, { status: 'pending', daysAgo: null });
+    await request(app).post('/api/verification/withdraw').set(auth(user));
+    const res = await request(app).post('/api/verification/request').set(auth(user))
+      .send({ selfie_ref: storeFile(user.id), id_document_ref: storeFile(user.id) });
+    expect(res.status).toBe(201);
+    const row = await one('SELECT status, consent_withdrawn_at, documents_deleted_at FROM verification_requests WHERE id = $1', [r.rowId]);
+    expect(row).toMatchObject({ status: 'pending', consent_withdrawn_at: null, documents_deleted_at: null });
   });
 });

@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **541** across **66** mounted modules · Generated: 2026-12-18
+> Endpoints: **542** across **66** mounted modules · Generated: 2026-12-18
 
 | Legend | Meaning |
 |---|---|
@@ -81,7 +81,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`trending`](#trending--trending) (2)
 - [`upload`](#upload--upload) (2)
 - [`variants`](#variants--variants) (4)
-- [`verification`](#verification--verification) (8)
+- [`verification`](#verification--verification) (9)
 - [`wallet`](#wallet--wallet-management) (9)
 - [`wishlists`](#wishlists--wishlists) (14)
 
@@ -915,14 +915,15 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/verification/documents` | 🔒 auth | routes/verification.ts:71 |
-| `POST` | `/api/verification/request` | 🔒 auth | routes/verification.ts:88 |
-| `GET` | `/api/verification/status` | 🔒 auth | routes/verification.ts:136 |
-| `GET` | `/api/verification/my-request` | 🔒 auth | routes/verification.ts:156 |
-| `GET` | `/api/verification/` | 👑 admin | routes/verification.ts:166 |
-| `GET` | `/api/verification/:id/documents` | 🔒 auth | routes/verification.ts:183 |
-| `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:220 |
-| `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:241 |
+| `POST` | `/api/verification/documents` | 🔒 auth | routes/verification.ts:73 |
+| `POST` | `/api/verification/request` | 🔒 auth | routes/verification.ts:90 |
+| `GET` | `/api/verification/status` | 🔒 auth | routes/verification.ts:138 |
+| `POST` | `/api/verification/withdraw` | 🔒 auth | routes/verification.ts:166 |
+| `GET` | `/api/verification/my-request` | 🔒 auth | routes/verification.ts:177 |
+| `GET` | `/api/verification/` | 👑 admin | routes/verification.ts:187 |
+| `GET` | `/api/verification/:id/documents` | 🔒 auth | routes/verification.ts:204 |
+| `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:250 |
+| `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:271 |
 
 ## wallet — Wallet management
 

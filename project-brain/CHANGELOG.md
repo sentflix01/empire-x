@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Withdraw identity verification
+
+- The profile's verification card can withdraw a pending request or delete the ID photos after a review; the photos
+  are deleted at once (after an evidence hold, if one applies). The badge stays after a review (Proposed).
+
 ## 2026-12-18 — Identity documents deleted 30 days after review (audit NB-472)
 
 - Verification selfies and ID documents are deleted 30 days after approval or rejection; uploads never submitted

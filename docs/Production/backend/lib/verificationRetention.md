@@ -26,6 +26,10 @@ were never deleted, and account deletion removed only the two files the request 
   Without private storage configured it does step 1 only and logs a warning.
 - `deleteVerificationFolder(userId)`: called by account deletion (`routes/auth.ts`, `routes/admin.ts`) after the
   commit; deletes every file in the person's verification folder. Never throws.
+- `withdrawVerification(userId)`: `POST /api/verification/withdraw`. Closes a pending request as `withdrawn`, or
+  keeps a reviewed request's result; deletes the images and the whole folder at once unless an evidence hold covers
+  the user (then `consent_withdrawn_at` makes the daily job delete them as soon as the hold is released). Writes a
+  `verification.withdraw` audit row.
 - `verificationRetentionDays()`: reads `VERIFICATION_DOC_RETENTION_DAYS` (whole days, at least 1; else 30).
 
 ## 4. What does it touch?

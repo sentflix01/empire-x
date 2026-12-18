@@ -8,8 +8,9 @@ retention period in `docs/legal/PRIVACY_POLICY.md` §9).
 `backend/lib/verificationRetention.ts` (daily `verification-cleanup` job),
 `backend/db/migrate117.js` and the verification routes; see DECISIONS
 2026-12-18 "Identity documents are deleted 30 days after the review decision
-(NB-472)". The "Withdraw verification" button (section on consent) is not
-built and waits for the owner.
+(NB-472)". The "Withdraw verification" button was added the same day (owner:
+"Add withdraw button"; DECISIONS "People can withdraw identity
+verification").
 
 **Audit finding:** NB-472 (High, privacy; gates G2, G3; related NB-451, NB-218,
 NB-566). Uploaded verification files that are never submitted, or are replaced

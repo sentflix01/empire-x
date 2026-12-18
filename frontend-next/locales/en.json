@@ -1993,7 +1993,20 @@
     "uploadId": "Upload ID Document",
     "submitting": "Submitting...",
     "submit": "Submit for Review",
-    "privacy": "🔒 Your documents are stored securely and only visible to Nodbusiness admins. We do not share your personal data with third parties."
+    "privacy": "🔒 Your documents are stored securely and only visible to Nodbusiness admins. We delete them 30 days after the review, or sooner if you withdraw. We do not share your personal data with third parties.",
+    "withdraw": "Withdraw request",
+    "withdrawTitle": "Withdraw your verification request?",
+    "withdrawBody": "Your request is cancelled and your selfie and ID photos are deleted now. You can apply again later.",
+    "withdrawConfirm": "Withdraw",
+    "deletePhotos": "Delete my ID photos now",
+    "deletePhotosTitle": "Delete your ID photos now?",
+    "deletePhotosBody": "Your selfie and ID photos are deleted now instead of 30 days after the review. The result of the review stays.",
+    "deletePhotosConfirm": "Delete photos",
+    "withdrawn": "Request withdrawn. Your photos were deleted.",
+    "photosDeleted": "Your ID photos were deleted.",
+    "withdrawKept": "Done. We have to keep your photos a little longer for legal or safety reasons, and delete them as soon as that ends.",
+    "withdrawFailed": "Could not withdraw. Please try again.",
+    "withdrawnNote": "You withdrew your last request."
   },
   "partners": {
     "loadOfferingsFailed": "Could not load this business’s active offerings",

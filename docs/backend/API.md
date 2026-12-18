@@ -1551,6 +1551,19 @@ re-opens the same row (`verification_requests` has `UNIQUE(user_id)`), resetting
 it to `pending`, and the replaced documents are deleted. Responses include
 `has_selfie` / `has_id_document` instead of the references.
 
+### POST /api/verification/withdraw
+Requires auth; no body. The caller withdraws consent (owner decision
+2026-12-18). A `pending` request becomes `withdrawn` (admins can no longer
+approve or reject it: `409`); for an `approved` or `rejected` request the
+status and badge stay. Either way the selfie, ID document and every other file
+under `verification/<user id>/` are deleted at once and a
+`verification.withdraw` audit row is written. Answers
+`200 { success, outcome: 'withdrawn' | 'documents_deleted', documents_deleted }`;
+`documents_deleted` is `false` only while an evidence hold covers the account,
+and the daily job deletes the files as soon as it is released. `409` when there
+is no pending request and no stored image. `GET /api/verification/status`
+returns `request.has_documents` so the app knows when to offer this.
+
 ### GET /api/verification/:id/documents
 For the request's owner or an admin (everyone else gets 404). Answers
 `{ selfie, id_document }`, each `{ url, expires_in: 300 }` (or

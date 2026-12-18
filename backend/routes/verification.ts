@@ -11,6 +11,7 @@ import {
 } from '../lib/privateFiles';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { auditLog } from '../lib/auditLogger';
+import { withdrawVerification } from '../lib/verificationRetention';
 
 /**
  * Identity verification (audit F-013).
@@ -27,7 +28,8 @@ import { auditLog } from '../lib/auditLogger';
  * or rejection, uploads never submitted are deleted after 24 hours, and the
  * whole verification/<user>/ folder goes with the account
  * (lib/verificationRetention.ts). The row stays as the text record, with
- * documents_deleted_at set (migrate117.js).
+ * documents_deleted_at set (migrate117.js). The person can withdraw at any
+ * time (POST /withdraw): images are deleted at once (migrate118.js).
  * Older rows may still hold public URLs until
  * scripts/migrate-verification-documents.ts moves them.
  */
@@ -114,7 +116,7 @@ router.post('/request', requireAuth, async (req: Request, res: Response) => {
         `UPDATE verification_requests
             SET verification_type=$2, selfie_url=$3, id_document_url=$4, supporting_docs=$5, reason=$6,
                 status='pending', admin_note=NULL, reviewed_by=NULL, reviewed_at=NULL, resolved_at=NULL,
-                documents_deleted_at=NULL, created_at=NOW(), updated_at=NOW()
+                documents_deleted_at=NULL, consent_withdrawn_at=NULL, created_at=NOW(), updated_at=NOW()
           WHERE id=$7 AND user_id=$1 RETURNING *`,
         [...params, existing[0].id],
       )
@@ -140,7 +142,8 @@ router.get('/status', requireAuth, async (req: Request, res: Response) => {
       [req.user!.id],
     );
     const { rows: request } = await pool.query(
-      `SELECT id, status, verification_type, admin_note, created_at, COALESCE(resolved_at, reviewed_at) AS reviewed_at
+      `SELECT id, status, verification_type, admin_note, created_at, COALESCE(resolved_at, reviewed_at) AS reviewed_at,
+              (selfie_url IS NOT NULL OR id_document_url IS NOT NULL) AS has_documents
          FROM verification_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1`,
       [req.user!.id],
     );
@@ -151,6 +154,24 @@ router.get('/status', requireAuth, async (req: Request, res: Response) => {
       request: request[0] ?? null,
     });
   } catch { res.status(500).json({ error: 'Failed to fetch verification status' }); }
+});
+
+/**
+ * POST /api/verification/withdraw — the person withdraws consent. A pending
+ * request is closed as 'withdrawn'; for a reviewed request the images are
+ * deleted and the result (and badge) stays. 409 when there is nothing to
+ * withdraw. `documents_deleted` is false only while the images must be kept
+ * for a safety review; they are deleted when it ends.
+ */
+router.post('/withdraw', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const result = await withdrawVerification(req.user!.id);
+    if (result.outcome === 'nothing') { res.status(409).json({ error: 'There is no request or stored photo to withdraw.' }); return; }
+    res.json({ success: true, outcome: result.outcome, documents_deleted: result.documents_deleted });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'verification withdraw failed');
+    res.status(500).json({ error: 'Could not withdraw the verification request' });
+  }
 });
 
 router.get('/my-request', requireAuth, async (req: Request, res: Response) => {
@@ -212,6 +233,15 @@ router.get('/:id/documents', requireAuth, async (req: Request, res: Response) =>
   }
 });
 
+/** 409 when the person withdrew the request, else 404. */
+async function notFoundOrWithdrawn(res: Response, id: string): Promise<void> {
+  const { rows } = /^[0-9a-f-]{36}$/i.test(id)
+    ? await pool.query("SELECT 1 FROM verification_requests WHERE id=$1 AND status='withdrawn'", [id])
+    : { rows: [] };
+  if (rows.length) res.status(409).json({ error: 'The person withdrew this request.' });
+  else res.status(404).json({ error: 'Request not found' });
+}
+
 /** Who decided, for the audit row. */
 function reviewer(req: Request): { actor_id: string; actor_email: string | null; ip_address: string | null; user_agent: string | null } {
   return { actor_id: req.user!.id, actor_email: req.user!.email ?? null, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null };
@@ -223,10 +253,10 @@ router.put('/:id/approve', requireAuth, requireAdmin, async (req: Request, res: 
     const { rows } = await pool.query(
       `UPDATE verification_requests
           SET status='approved',admin_note=$1,resolved_at=NOW(),reviewed_by=$3,reviewed_at=NOW(),updated_at=NOW()
-        WHERE id=$2 RETURNING user_id,verification_type`,
+        WHERE id=$2 AND status <> 'withdrawn' RETURNING user_id,verification_type`,
       [note ?? null, req.params.id, req.user!.id],
     );
-    if (!rows.length) { res.status(404).json({ error: 'Request not found' }); return; }
+    if (!rows.length) { await notFoundOrWithdrawn(res, String(req.params.id)); return; }
     const { user_id, verification_type } = rows[0] as { user_id: string; verification_type: string };
     await pool.query(`UPDATE user_profiles SET is_verified=TRUE,verification_type=$1,verified_at=NOW() WHERE user_id=$2`, [verification_type, user_id]);
     await pool.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [user_id]);
@@ -244,10 +274,10 @@ router.put('/:id/reject', requireAuth, requireAdmin, async (req: Request, res: R
     const { rows } = await pool.query(
       `UPDATE verification_requests
           SET status='rejected',admin_note=$1,resolved_at=NOW(),reviewed_by=$3,reviewed_at=NOW(),updated_at=NOW()
-        WHERE id=$2 RETURNING user_id`,
+        WHERE id=$2 AND status <> 'withdrawn' RETURNING user_id`,
       [note ?? null, req.params.id, req.user!.id],
     );
-    if (!rows.length) { res.status(404).json({ error: 'Request not found' }); return; }
+    if (!rows.length) { await notFoundOrWithdrawn(res, String(req.params.id)); return; }
     await auditLog({
       ...reviewer(req), action: 'verification.reject', entity_type: 'verification_request', entity_id: String(req.params.id),
       metadata: { user_id: (rows[0] as { user_id: string }).user_id, note: note ?? null },

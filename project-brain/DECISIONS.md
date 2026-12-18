@@ -2846,8 +2846,8 @@ items in the open list until confirmed.
   account deletion (no storage limitation for sensitive data); 90 days or longer (no need shown; the text record is
   what later checks use). A table of uploads was not added: the storage folder is listed instead, so nothing new
   must be kept in step.
-- **Open for the owner:** a "Withdraw verification" button so a person can withdraw consent and delete the images
-  before the decision (not built; awaiting the owner). Pending requests that nobody reviews keep their images; a
+- **Open for the owner:** ~~a "Withdraw verification" button~~ built 18 Dec 2026, see "People can withdraw identity
+  verification". Pending requests that nobody reviews keep their images; a
   limit for those (for example 90 days) is a separate decision.
 - **Cost:** free. One storage list call per person with a verification folder per day.
 - **To reverse:** remove `verification-cleanup` from `JOBS` in `backend/routes/internalJobs.ts` and from the daily
@@ -2922,3 +2922,33 @@ items in the open list until confirmed.
   picker, on a computer and a phone. Tests check that each badged button's name ends with its visible text.
 - **How to reverse:** turn the flag off (`FF_STUDIO_SECTION_DRAG=false` or the admin flag route): the grips go
   from the list and the preview, and sections move with the arrows only, as before.
+
+### 2026-12-18 — People can withdraw identity verification (NB-472 follow-up)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Add withdraw button"). Point 2 (the badge stays) is **Proposed (owner to
+  confirm)**.
+- **Decision owner:** Project owner
+- **Context:** Consent is the legal basis for verification images (Privacy Policy §3), and consent must be as easy to
+  withdraw as to give (Proclamation 1321/2024; GDPR Art. 7(3) as the reference standard). Advice:
+  `note/2026-12-18-nb472-verification-retention/README.md`.
+- **Decision:**
+  1. The profile's verification card offers **Withdraw request** while a request is pending, and **Delete my ID photos
+     now** after a review while the photos are still stored. Both ask for confirmation. `POST /api/verification/withdraw`.
+  2. A pending request becomes `withdrawn` (`migrate118.js`); admins can no longer decide it. An approved or rejected
+     request keeps its result: **the badge stays**, because the check was done lawfully while consent was given and
+     the text record still supports it. *(Proposed: the alternative is to remove the badge too.)*
+  3. The images and every other file in the person's verification folder are deleted at once, and a
+     `verification.withdraw` audit row is written. While an evidence hold covers the account the images stay, the
+     person is told they are kept "for legal or safety reasons" (the hold itself is not revealed, so a fraud subject is
+     not tipped off), and the daily job deletes them as soon as the hold is released (`consent_withdrawn_at`).
+  4. A new request later clears the withdrawal.
+- **Options rejected:** deleting the whole request row (loses the record that a request existed and was withdrawn);
+  withdrawing only before review (a reviewed person could not get their photos deleted sooner than 30 days); saying
+  "a safety review is open" (reveals a hold).
+- **To reverse point 2 (remove the badge on withdrawal):** in `withdrawVerification` (`backend/lib/verificationRetention.ts`)
+  also run the `DELETE /api/admin/verifications/:userId` updates for the user, and change the confirmation text
+  `verification.deletePhotosBody`. **To remove the feature:** drop the button from
+  `frontend-next/components/profile/VerificationRequest.tsx` and the route from `backend/routes/verification.ts`;
+  `migrate118.js` can stay.
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Verification), `docs/legal/PRIVACY_POLICY.md` §9, in-app notice.

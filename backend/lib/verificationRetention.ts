@@ -17,6 +17,12 @@
  *   - Account deletion: the whole verification/<userId>/ folder goes after
  *     the deletion commits (deleteVerificationFolder), not only the two
  *     files the row pointed at.
+ *   - Withdrawal (withdrawVerification, POST /api/verification/withdraw):
+ *     the person withdraws consent. A pending request becomes 'withdrawn';
+ *     a reviewed one keeps its status and badge. Either way the images and
+ *     the whole folder are deleted at once, or, while an evidence hold
+ *     covers the user, as soon as the hold is released (consent_withdrawn_at,
+ *     migrate118.js).
  *
  * runVerificationCleanup() runs daily as the `verification-cleanup`
  * scheduled job (routes/internalJobs.ts, .github/workflows/scheduled-jobs.yml)
@@ -76,8 +82,9 @@ async function purgeReviewed(db: Queryable, days: number, result: VerificationCl
   const { rows } = await db.query(
     `WITH due AS (
        SELECT vr.id, vr.selfie_url, vr.id_document_url FROM verification_requests vr
-        WHERE vr.status IN ('approved', 'rejected')
-          AND vr.resolved_at < NOW() - make_interval(days => $1::int)
+        WHERE ((vr.status IN ('approved', 'rejected') AND vr.resolved_at < NOW() - make_interval(days => $1::int))
+               OR vr.status = 'withdrawn' OR vr.consent_withdrawn_at IS NOT NULL)
+          AND vr.status <> 'pending'
           AND (vr.selfie_url IS NOT NULL OR vr.id_document_url IS NOT NULL)
           AND NOT ${heldSql('user', 'vr.user_id')}
         ORDER BY vr.resolved_at
@@ -86,7 +93,7 @@ async function purgeReviewed(db: Queryable, days: number, result: VerificationCl
      UPDATE verification_requests vr
         SET selfie_url = NULL, id_document_url = NULL, documents_deleted_at = NOW(), updated_at = NOW()
        FROM due
-      WHERE vr.id = due.id AND vr.status IN ('approved', 'rejected')
+      WHERE vr.id = due.id AND vr.status <> 'pending'
      RETURNING due.selfie_url AS selfie_ref, due.id_document_url AS id_ref`,
     [days, REVIEWED_BATCH],
   );
@@ -182,4 +189,68 @@ export async function deleteVerificationFolder(userId: string): Promise<{ delete
     logger.error({ err: (err as Error).message }, 'verification folder deletion failed; the daily verification-cleanup job retries it');
   }
   return report;
+}
+
+export interface WithdrawResult {
+  /** 'nothing' when there is no pending request and no stored image to withdraw. */
+  outcome: 'withdrawn' | 'documents_deleted' | 'nothing';
+  /** False while an evidence hold keeps the images; they go when it is released. */
+  documents_deleted: boolean;
+  request_id: string | null;
+}
+
+/**
+ * The person withdraws consent to identity verification (owner, 18 Dec 2026:
+ * "Add withdraw button"). A pending request is closed as 'withdrawn'; an
+ * approved or rejected one keeps its status (and badge) but loses its images.
+ * Images and every other file in verification/<userId>/ are deleted after
+ * the commit, unless an evidence hold covers the user.
+ */
+export async function withdrawVerification(userId: string): Promise<WithdrawResult> {
+  const client = await pool.connect();
+  let row: { id: string; status: string; selfie_url: string | null; id_document_url: string | null } | undefined;
+  let held = false;
+  try {
+    await client.query('BEGIN');
+    ({ rows: [row] } = await client.query(
+      `SELECT id, status, selfie_url, id_document_url FROM verification_requests
+        WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+      [userId],
+    ));
+    const hasImages = Boolean(row?.selfie_url || row?.id_document_url);
+    if (!row || (row.status !== 'pending' && !hasImages)) {
+      await client.query('ROLLBACK');
+      return { outcome: 'nothing', documents_deleted: false, request_id: row?.id ?? null };
+    }
+    held = (await client.query(`SELECT ${heldSql('user', '$1::uuid')} AS held`, [userId])).rows[0].held === true;
+    await client.query(
+      `UPDATE verification_requests
+          SET status = CASE WHEN status = 'pending' THEN 'withdrawn' ELSE status END,
+              resolved_at = CASE WHEN status = 'pending' THEN NOW() ELSE resolved_at END,
+              consent_withdrawn_at = NOW(),
+              selfie_url = CASE WHEN $2 THEN selfie_url ELSE NULL END,
+              id_document_url = CASE WHEN $2 THEN id_document_url ELSE NULL END,
+              documents_deleted_at = CASE WHEN $2 THEN documents_deleted_at ELSE NOW() END,
+              updated_at = NOW()
+        WHERE id = $1`,
+      [row.id, held],
+    );
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+  const files = { deleted: 0, external: 0, failed: 0 };
+  if (!held) {
+    // Legacy public URLs live outside the folder; private files are all inside it.
+    addReport(files, await deleteStoredFiles([row.selfie_url, row.id_document_url].filter((r) => r && !isPrivateRef(r))));
+    addReport(files, await deleteVerificationFolder(userId));
+  }
+  await auditLog({
+    actor_id: userId, action: 'verification.withdraw', entity_type: 'verification_request', entity_id: row.id,
+    metadata: { previous_status: row.status, documents_deleted: !held, files },
+  });
+  return { outcome: row.status === 'pending' ? 'withdrawn' : 'documents_deleted', documents_deleted: !held, request_id: row.id };
 }
