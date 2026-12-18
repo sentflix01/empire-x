@@ -3303,6 +3303,16 @@
       "group": "Empty words in {{name}}",
       "chip": "Add {{field}}",
       "inForm": "{{field}} is filled in on the form for this section."
+    },
+    "inlineDetail": {
+      "group": "Contact details and links in {{name}}",
+      "add": "Add {{field}}",
+      "change": "Change {{field}}",
+      "save": "Save",
+      "emptyRemoves": "Leave it empty and save to remove it.",
+      "saved": "{{field}} saved.",
+      "removed": "{{field}} removed.",
+      "linkHint": "In Studio this opens a box to change it."
     }
   },
   "tours": {

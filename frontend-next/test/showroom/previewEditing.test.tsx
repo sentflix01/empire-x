@@ -348,6 +348,30 @@ describe('Studio: editing from the Live preview', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('a contact detail or link saved on the page is its own Undo step, even when saved quickly after another', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    expect(lastEditing!.onDetailChange).toBeDefined();
+    // Any top-level field goes through the same handler; the title is the one this stand-in preview shows.
+    act(() => lastEditing!.onDetailChange!('title', 'Selam Cakes'));
+    act(() => lastEditing!.onDetailChange!('title', 'Selam Bakery'));
+    expect(screen.getByText('Selam Bakery')).toBeInTheDocument();
+    fireEvent.click(undo);
+    expect(screen.getByText('Selam Cakes')).toBeInTheDocument();
+    fireEvent.click(undo);
+    expect(screen.queryByText(/Selam Cakes|Selam Bakery/)).toBeNull();
+    expect(undo).toBeDisabled();
+  });
+
+  it('contact details flag off: links on the page are not changed there', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-details') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.onDetailChange).toBeUndefined());
+    expect(lastEditing?.onFieldChange).toBeDefined();
+  });
+
   it('missing words flag off: no "Add …" on the page; typing stays', async () => {
     http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-add-missing-words') } }));
     setWidth(1440);

@@ -355,6 +355,14 @@ U+2060), then opens `InlineTextEditor` with `fresh` over the drawn stand-in:
 empty, with the label as placeholder; Esc or an empty close calls
 `onFieldRevert(key, '')`. Studio's draft autosave and publish payload run
 `withoutStandIns` so a stand-in is never stored.
+With `studio_inline_details` (Step 5 part 2) the frame marks each phone, email,
+WhatsApp and social link it finds by address (`lib/inlineDetails.ts`:
+`detailFields`, `findDetailElement`) with `data-inline-detail`. A click on one
+is caught (the link is not followed) and opens `InlineDetailEditor`, a small
+labelled dialog under it with the field rule's keyboard and `checkField`
+message; a save calls `PreviewEditing.onDetailChange(key, value)` (Studio: its
+own Undo step). Fields not on the page as a link (empty ones, the video link)
+get "Add …" or "Change …" chips (`data-add-detail`).
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

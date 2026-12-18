@@ -2798,7 +2798,28 @@ items in the open list until confirmed.
 - **Found while checking (already on main, not part of this change):** on a phone the top section's "Change photo"
   and "Remove photo" buttons overlap the section's own toolbar. Listed for the owner.
 - **Feature flag:** `studio_add_missing_words` (on). Public check: `GET /api/flags/studio-add-missing-words`.
-- **Still to come:** part 2, contact details and links on the page; part 3, phone, keyboard and screen-reader checks.
 - **How to reverse:** turn the flag off (`FF_STUDIO_ADD_MISSING_WORDS=false` or the admin flag route): no chips;
   empty words are filled in on the form only. Typing over words already on the page stays.
+- **Part 2: contact details and links on the page** (owner, 18 Dec 2026: "Continue to part 2"). The contact
+  section's phone, email and WhatsApp number and the social section's seven links are drawn as links
+  (`tel:`, `mailto:`, `https://wa.me/…`, the link itself); Studio finds each by its address (`lib/inlineDetails.ts`)
+  without changing how sections draw. In Studio a click on one opens a small box under it instead of following the
+  link (the link also gets a screen-reader hint "In Studio this opens a box to change it."). The box has the
+  field's label, the right keyboard (`type="tel"`, `email`, `url`) and the form's own checks
+  (`lib/builderFieldRules.ts`): a wrong value keeps the box open, with `aria-invalid` and a message saying what is
+  wrong (choice 3); `https://` is added to a bare link; `javascript:` and similar links are refused. Enter or Save
+  keeps it, Esc, Cancel or a press outside leaves it as it was; saving it empty removes it (the box says so). Each
+  save is its own Undo step. Empty ones, and the video link (which shows a player, not a link), get "Add Email" or
+  "Change YouTube link" chips on the chosen section, next to part 1's chips. Focus goes back to the link (or its
+  chip) when the box closes; a status line says "Email saved." or "Email removed.". The phone numbers of branches
+  (inside a list) stay in the form with the rest of the branch.
+- **Part 2 checks:** unit tests (which fields; finding each link; a click opens the box and does not follow the
+  link; Enter saves; a wrong number keeps the box open with its message; Esc and Cancel; an empty save removes it
+  and the chip comes back; `https://` added and `javascript:` refused; the video chip; focus returns; flag off) and
+  Studio tests (two quick saves are two Undo steps; flag off). In tests, all 10 phone, email and social fields were
+  found as links on the page; the video link gets a chip.
+- **Part 2 feature flag:** `studio_inline_details` (on). Public check: `GET /api/flags/studio-inline-details`.
+  **How to reverse:** turn it off (`FF_STUDIO_INLINE_DETAILS=false`): links on the Studio preview are left alone
+  and these fields change in the form only.
+- **Still to come:** part 3, phone, keyboard and screen-reader checks.
 

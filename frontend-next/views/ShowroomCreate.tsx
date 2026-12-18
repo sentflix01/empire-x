@@ -207,6 +207,8 @@ function ShowroomCreate({
   const sectionDragOn = useFeatureFlag("studio-section-drag", true);
   // Step 5 (DECISIONS 2026-12-18): "Add …" for a section's empty words, typed on the page.
   const addMissingWordsOn = useFeatureFlag("studio-add-missing-words", true);
+  // Step 5 part 2: phone, WhatsApp, email, social and video links changed on the page.
+  const inlineDetailsOn = useFeatureFlag("studio-inline-details", true);
   // Lists filled from a connected data source (editing a live site): the form
   // hides them, so the page offers no item buttons on them either.
   const [lockedLists, setLockedLists] = useState<string[]>([]);
@@ -775,6 +777,8 @@ function ShowroomCreate({
     onTypingStart: markTypingStart,
     onFieldRevert: revertTypedField,
     onFieldStandIn: standInField,
+    // A contact detail or link saved from its box on the page: its own Undo step.
+    onDetailChange: (key: string, value: string) => { pushUndo(); setFormData(prev => ({ ...prev, [key]: value })); },
     onPhotoChange: (key: string, value: unknown) => updateField(key, value),
     // Each move, copy, add or delete is its own Undo step (typing merges quick keystrokes).
     onListChange: setListField,
@@ -799,12 +803,13 @@ function ShowroomCreate({
     listText: inlineTextOn && inlineItemsOn,
     addWords: inlineTextOn && addMissingWordsOn,
     onFieldStandIn: inlineTextOn && addMissingWordsOn ? (k, v) => previewEditRef.current.onFieldStandIn(k, v) : undefined,
+    onDetailChange: inlineDetailsOn ? (k, v) => previewEditRef.current.onDetailChange(k, v) : undefined,
     onListChange: inlineListItemsOn ? (k, l) => previewEditRef.current.onListChange(k, l) : undefined,
     onOpenItem: inlineListItemsOn ? (k, l, i, o) => previewEditRef.current.onOpenItem(k, l, i, o) : undefined,
     lockedLists,
     // Phones drag in the Sections list only; the preview keeps its arrows (Step 4, choice 2).
     onReorder: sectionDragOn && layout !== "phone" ? (k, b) => previewEditRef.current.onReorder(k, b) : undefined,
-  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, addMissingWordsOn, layout, lockedLists, selectedSection, activeSections]);
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, addMissingWordsOn, inlineDetailsOn, layout, lockedLists, selectedSection, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";

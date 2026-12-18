@@ -26,6 +26,8 @@ import InlineItemControls, { type ItemAction, type PlacedItem } from '@/componen
 import { copyItem, emptyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
 import { addItemLabel } from '@/lib/sectionText';
 import { startPreviewDrag } from '@/lib/previewSectionDrag';
+import InlineDetailEditor from '@/components/showroom/studio/InlineDetailEditor';
+import { detailFields, findDetailElement, type DetailField } from '@/lib/inlineDetails';
 
 /** What the preview can ask Studio to do with a section, by its key. */
 export interface PreviewEditing {
@@ -90,6 +92,12 @@ export interface PreviewEditing {
   addWords?: boolean;
   /** Puts a stand-in into an empty field for "Add …": the next keystroke joins its Undo step. */
   onFieldStandIn?: (key: string, value: unknown) => void;
+  /**
+   * Contact details and links on the page (flag studio_inline_details, Step 5
+   * part 2): a phone, WhatsApp, email, social or video link, checked like the
+   * form; each save is its own Undo step. Left out, they change in the form.
+   */
+  onDetailChange?: (key: string, value: string) => void;
 }
 
 interface FrameProps {
@@ -102,6 +110,7 @@ interface FrameProps {
   children: React.ReactNode;
 }
 
+const chipClass = 'inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-primary/60 bg-card px-2.5 text-xs font-semibold text-primary shadow hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 const toolBtn = 'flex h-9 w-9 items-center justify-center rounded-md text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 disabled:hover:bg-transparent';
 
 /** "Add a section below": the sections not on the page yet, grouped as in the Sections list. */
@@ -246,6 +255,66 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     setAddNote(t('studio.addWords.inForm', { field: p.field.label }));
     editing.onEdit(sectionKey, p.opener);
   }, [data, editing, sectionKey, t]);
+
+  // Contact details and links (Step 5 part 2): a click on a phone, email,
+  // WhatsApp or social link opens a small box (instead of following the link);
+  // the ones not on the page as a link get "Add …" or "Change …" chips.
+  const canDetails = Boolean(editing.onDetailChange && data);
+  const details = canDetails ? detailFields(sectionKey, data!) : [];
+  const [detail, setDetail] = useState<{ field: DetailField; anchor: HTMLElement } | null>(null);
+  const [detailsOnPage, setDetailsOnPage] = useState('');
+  const [detailNote, setDetailNote] = useState('');
+  const detailHintId = useId();
+  // Runs after every render on purpose: the published section redraws its links
+  // whenever its words change. It sets state only when the set of links found
+  // changes, so it cannot loop.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    if (!root) return;
+    root.querySelectorAll('[data-inline-detail]').forEach((el) => {
+      el.removeAttribute('data-inline-detail');
+      el.removeAttribute('aria-describedby');
+    });
+    const found: string[] = [];
+    for (const d of details) {
+      const el = findDetailElement(root, d, toolbarRef.current);
+      if (!el) continue;
+      el.setAttribute('data-inline-detail', d.key);
+      el.setAttribute('aria-describedby', detailHintId);
+      found.push(d.key);
+    }
+    const joined = found.join(',');
+    if (joined !== detailsOnPage) setDetailsOnPage(joined);
+  });
+  const detailChips = canDetails && selected && !typing && !detail
+    ? details.filter((d) => !detailsOnPage.split(',').includes(d.key)) : [];
+  const openDetail = (key: string, anchor: HTMLElement) => {
+    const field = details.find((d) => d.key === key);
+    if (!field) return;
+    editing.onSelect(sectionKey);
+    setDetailNote('');
+    setDetail({ field, anchor });
+  };
+  // Focus goes back after the box has closed and the page has redrawn: to the
+  // link (or the new one after a save), else its chip, else the section's tools.
+  const refocus = useRef<{ key: string; anchor: HTMLElement } | null>(null);
+  const closeDetail = () => {
+    if (detail) refocus.current = { key: detail.field.key, anchor: detail.anchor };
+    setDetail(null);
+  };
+  useEffect(() => {
+    const r = refocus.current;
+    if (detail || !r) return;
+    refocus.current = null;
+    const root = frameRef.current;
+    const back = root?.querySelector<HTMLElement>(`[data-inline-detail="${r.key}"]`)
+      || root?.querySelector<HTMLElement>(`[data-add-detail="${r.key}"]`)
+      || (r.anchor.isConnected ? r.anchor : null)
+      || root?.querySelector<HTMLElement>('[data-add-word], [data-add-detail]')
+      || toolbarRef.current?.querySelector<HTMLElement>('button');
+    back?.focus({ preventScroll: true });
+  }, [detail]);
   /** "Price (Linen shirt)" for words of a list entry; the field's own label otherwise. */
   const typingLabel = (f: InlineField) => {
     if (f.index === undefined || !f.sub) return labelOf(f.field);
@@ -424,7 +493,15 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
 
   /** A click on words that can be typed in opens the typing box instead of the page's own action. */
   const onClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!canType || !e.currentTarget.contains(e.target as Node)) return;
+    if (!e.currentTarget.contains(e.target as Node)) return;
+    const link = canDetails ? (e.target as HTMLElement).closest<HTMLElement>('[data-inline-detail]') : null;
+    if (link && e.currentTarget.contains(link) && !toolbarRef.current?.contains(link)) {
+      e.preventDefault();
+      e.stopPropagation();
+      openDetail(link.getAttribute('data-inline-detail')!, link);
+      return;
+    }
+    if (!canType) return;
     const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-inline-field]');
     if (!hit || !e.currentTarget.contains(hit) || toolbarRef.current?.contains(hit)) return;
     const f = fields.find((x) => x.key === hit.getAttribute('data-inline-field'));
@@ -527,18 +604,48 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           fresh={typing.fresh}
         />
       )}
-      {missing.length > 0 && (
-        <div role="group" aria-label={t('studio.addWords.group', { name: label })} data-add-words=""
-          onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-2 left-2 z-20 flex max-w-[75%] flex-wrap gap-1.5 font-sans">
-          {missing.map((f) => (
-            <button key={f.key} type="button" data-add-word={f.key} onClick={(e) => startAdd(f, e.currentTarget)}
-              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-primary/60 bg-card px-2.5 text-xs font-semibold text-primary shadow hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('studio.addWords.chip', { field: labelOf(f.key) })}
-            </button>
-          ))}
+      {(missing.length > 0 || detailChips.length > 0) && (
+        <div onClick={(e) => e.stopPropagation()} className="absolute bottom-2 left-2 z-20 flex max-w-[75%] flex-wrap gap-1.5 font-sans">
+          {missing.length > 0 && (
+            <div role="group" aria-label={t('studio.addWords.group', { name: label })} data-add-words="" className="contents">
+              {missing.map((f) => (
+                <button key={f.key} type="button" data-add-word={f.key} onClick={(e) => startAdd(f, e.currentTarget)} className={chipClass}>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('studio.addWords.chip', { field: labelOf(f.key) })}
+                </button>
+              ))}
+            </div>
+          )}
+          {detailChips.length > 0 && (
+            <div role="group" aria-label={t('studio.inlineDetail.group', { name: label })} data-add-details="" className="contents">
+              {detailChips.map((d) => (
+                <button key={d.key} type="button" data-add-detail={d.key} onClick={(e) => openDetail(d.key, e.currentTarget)} className={chipClass}>
+                  {d.value ? <PenLine className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {t(d.value ? 'studio.inlineDetail.change' : 'studio.inlineDetail.add', { field: labelOf(d.key) })}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
+      )}
+      {detail && frameRef.current && editing.onDetailChange && (
+        <InlineDetailEditor
+          frame={frameRef.current}
+          anchor={detail.anchor}
+          field={detail.field}
+          label={labelOf(detail.field.key)}
+          onSave={(v) => {
+            editing.onDetailChange!(detail.field.key, v);
+            setDetailNote(t(v ? 'studio.inlineDetail.saved' : 'studio.inlineDetail.removed', { field: labelOf(detail.field.key) }));
+          }}
+          onClose={closeDetail}
+        />
+      )}
+      {canDetails && (
+        <>
+          <span id={detailHintId} hidden>{t('studio.inlineDetail.linkHint')}</span>
+          <p role="status" className="sr-only">{detailNote}</p>
+        </>
       )}
       {editing.addWords && <p role="status" className="sr-only">{addNote}</p>}
       <ConfirmDialog
