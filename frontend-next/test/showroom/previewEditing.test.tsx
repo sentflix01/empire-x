@@ -184,6 +184,25 @@ describe('Studio: editing from the Live preview', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('typing on the page changes the same field as the form, and Undo takes it back', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    expect(undo).toBeDisabled();
+    act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes'));
+    expect(screen.getByText('Selam Cakes')).toBeInTheDocument(); // the Studio header shows the business name
+    fireEvent.click(undo);
+    expect(screen.queryByText('Selam Cakes')).toBeNull();
+  });
+
+  it('typing flag off: the section tools stay, typing on the page does not', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-text') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.onFieldChange).toBeUndefined());
+    expect(lastEditing?.onRemove).toBeDefined();
+  });
+
   it('flag off: the preview is view-only and there is no "Hide form"', async () => {
     http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-preview-editing') } }));
     setWidth(1440);

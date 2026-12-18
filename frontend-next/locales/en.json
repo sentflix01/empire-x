@@ -3265,6 +3265,11 @@
       "panelTitle": "Edit: {{name}}",
       "closePanel": "Close the section form",
       "showInPreview": "Show {{name}} in the preview"
+    },
+    "inlineEdit": {
+      "label": "{{field}}, typing on the page",
+      "hint": "Enter to keep · Esc to undo",
+      "hintMulti": "Ctrl+Enter to keep · Esc to undo"
     }
   },
   "tours": {

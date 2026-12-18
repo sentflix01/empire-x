@@ -10,7 +10,7 @@
  * (a tap chooses one, for touch screens). Its buttons are always in the tab
  * order, so it works without a mouse.
  */
-import React, { useId, useState } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, PenLine, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -18,6 +18,8 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
 import { SECTION_GROUPS, SectionIcon, TierBadge } from '@/components/showroom/studio/SectionsPanel';
+import InlineTextEditor from '@/components/showroom/studio/InlineTextEditor';
+import { inlineTextFields, markInlineFields, type InlineField } from '@/lib/inlineTextFields';
 
 /** What the preview can ask Studio to do with a section, by its key. */
 export interface PreviewEditing {
@@ -31,10 +33,18 @@ export interface PreviewEditing {
   onAddAfter: (key: string, newKey: string) => void;
   /** Every section key on the page, to offer only the others under Add. */
   activeSections: string[];
+  /**
+   * Type on the page (flag studio_inline_text, DECISIONS 2026-12-18): a
+   * click on a section's words opens a typing box over them. Each change
+   * goes to the same field as the form. Left out, words are not typable.
+   */
+  onFieldChange?: (key: string, value: string) => void;
 }
 
 interface FrameProps {
   sectionKey: string;
+  /** The section's fields as the preview draws them (to find its words on the page). */
+  data?: Record<string, unknown>;
   index: number;
   count: number;
   editing: PreviewEditing;
@@ -106,15 +116,46 @@ function AddSectionPicker({ after, label, editing }: { after: string; label: str
   );
 }
 
-export default function PreviewSectionFrame({ sectionKey, index, count, editing, children }: FrameProps) {
+export default function PreviewSectionFrame({ sectionKey, data, index, count, editing, children }: FrameProps) {
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
   const [confirming, setConfirming] = useState(false);
   const label = getSection(sectionKey)?.label ?? sectionKey;
   const selected = editing.selectedKey === sectionKey;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string } | null>(null);
+  const canType = Boolean(editing.onFieldChange && data);
+  const fields = canType ? inlineTextFields(sectionKey, data!) : [];
+  const localFields = getSection(sectionKey)?.fields;
+  const labelOf = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
+
+  // After each render, mark the words that can be typed in (the page is drawn
+  // by the site's own code, so this finds them rather than changing it).
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    if (!root) return;
+    if (!canType) { root.querySelectorAll('[data-inline-field]').forEach((el) => el.removeAttribute('data-inline-field')); return; }
+    markInlineFields(root, fields, toolbarRef.current);
+  });
+
+  /** A click on words that can be typed in opens the typing box instead of the page's own action. */
+  const onClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!canType || !e.currentTarget.contains(e.target as Node)) return;
+    const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-inline-field]');
+    if (!hit || !e.currentTarget.contains(hit) || toolbarRef.current?.contains(hit)) return;
+    const f = fields.find((x) => x.key === hit.getAttribute('data-inline-field'));
+    if (!f) return;
+    e.preventDefault();
+    e.stopPropagation();
+    editing.onSelect(sectionKey);
+    setTyping({ field: { ...f, label: labelOf(f.key) }, target: hit, value: f.value });
+  };
 
   return (
     <div
+      ref={frameRef}
+      onClickCapture={onClickCapture}
       id={`preview-section-${sectionKey}`}
       data-preview-section={sectionKey}
       data-selected={selected || undefined}
@@ -130,6 +171,7 @@ export default function PreviewSectionFrame({ sectionKey, index, count, editing,
         : 'hover:outline-2 hover:outline-dashed hover:outline-primary/60 focus-within:outline-2 focus-within:outline-dashed focus-within:outline-primary/60'}`}
     >
       <div
+        ref={toolbarRef}
         role="toolbar"
         aria-label={t('studio.previewEdit.toolbar', { name: label })}
         data-preview-toolbar=""
@@ -156,6 +198,16 @@ export default function PreviewSectionFrame({ sectionKey, index, count, editing,
         </button>
       </div>
       {children}
+      {typing && frameRef.current && editing.onFieldChange && (
+        <InlineTextEditor
+          frame={frameRef.current}
+          target={typing.target}
+          field={typing.field}
+          value={typing.value}
+          onChange={(v) => editing.onFieldChange!(typing.field.key, v)}
+          onClose={() => setTyping(null)}
+        />
+      )}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

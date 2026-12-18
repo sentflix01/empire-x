@@ -2393,3 +2393,50 @@ items in the open list until confirmed.
   view-only and the form always shows. To change only the Delete question, swap `ConfirmDialog` in
   `PreviewSectionFrame.tsx` for a direct `onRemove` with an Undo toast. To forget "Hide form", stop reading
   `nb_studio_form_hidden` in `ShowroomCreate.tsx`.
+
+### 2026-12-18 — Studio: type on the page in the Live preview (Step 2, part 1: words)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "start step 2", following the plan agreed on 17 Dec: words first, then
+  photos, then item names and prices). The details marked *Proposed* below are **Proposed (owner to confirm)**. Photos
+  and item names and prices (parts 2 and 3) wait for the owner after seeing this part.
+- **Decision owner:** Project owner
+- **Context:** Step 1 (decision 2026-12-17) let owners edit, move, add and delete sections from the Live preview,
+  but words could only be changed in the form.
+- **Decision:**
+  1. A click on a section's words in the Live preview opens a typing box exactly over them, in the page's own
+     lettering, size and colour; the words underneath are hidden while it is open. Each change goes to the same
+     field as the form, so the form, the preview and Undo follow as in the form.
+  2. *Proposed:* which words: every plain text field with words in it (headings, descriptions, the line about you,
+     button words, the address). Phone numbers, emails and links stay in the form, which checks them as you type.
+     Words the page shows differently from the field (shortened, or joined with other words) are not typable.
+  3. *Proposed:* Enter keeps one-line words (Ctrl+Enter for several lines), a click elsewhere also keeps them, Esc
+     puts the old words back; a hint above the box says so. A click on a button's words opens the box and does not
+     run the button.
+  4. *Proposed:* keyboard: the words are not extra Tab stops (a page with many would be slow to move through);
+     keyboard and screen-reader users change the same words with the section's **Edit** button (Step 1), which
+     opens that section's form. The typing box itself is a labelled textbox ("Business name, typing on the page").
+  5. *Proposed:* behind its own flag `studio_inline_text`, **on** (100%), public check
+     `GET /api/flags/studio-inline-text`, so typing can be turned off without losing Step 1's section tools.
+- **How it works (no change to the published site):** the page is still drawn by `SectionRenderer`. After each
+  render Studio finds the element showing each field's words (`lib/inlineTextFields.ts`) and marks it; the typing
+  box (`components/showroom/studio/InlineTextEditor.tsx`) is placed over it. Studio never edits the page's own
+  elements' text, so React keeps control of the page.
+- **Options rejected:** making the page's elements `contenteditable` (React then loses track of the text and can
+  show stale words or crash; pasted formatting would need cleaning); changing every section in `SectionRenderer`
+  to draw its own editor (about 40 places in the code visitors use, high risk for no gain to visitors); a pop-up
+  editor beside the text (not "on the page", as the owner asked).
+- **Sources:** owner messages of 17–18 Dec 2026; WCAG 2.2 2.1.1 Keyboard (the same change is available by keyboard
+  through Edit), 4.1.2 Name, Role, Value (the box is a labelled textbox), 1.4.12 Text Spacing and 1.4.4 Resize Text
+  (the box copies the page's computed sizes and grows with the words); React documentation on `contentEditable`
+  (React warns against managing children of editable elements); site builders such as Wix and Squarespace let
+  owners click text on the page to type in it.
+- **Consequences:** Code: `frontend-next/lib/inlineTextFields.ts` and `components/showroom/studio/InlineTextEditor.tsx`
+  (new), `components/showroom/studio/PreviewSectionFrame.tsx`, `components/showroom/BuilderPreview.tsx`,
+  `views/ShowroomCreate.tsx`, `app/globals.css`, `locales/en.json` (`studio.inlineEdit.*`; other languages fall back
+  to English until translated), `backend/lib/featureFlags.ts`, `backend/routes/flags.ts`. Tests:
+  `frontend-next/test/showroom/inlineText.test.tsx`, `test/showroom/previewEditing.test.tsx`. Docs:
+  `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`, regenerated API reference. No database or saved
+  format change. Known small gap: Esc after typing leaves one Undo step that changes nothing.
+- **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_TEXT=false` or the admin flag route): words change in the
+  form only and Step 1's section tools stay. To remove it for good, drop `onFieldChange` from `previewEditing` in
+  `ShowroomCreate.tsx`.

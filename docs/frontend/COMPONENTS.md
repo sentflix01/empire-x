@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-17
+> Last updated: 2026-12-18
 
 ---
 
@@ -262,6 +262,21 @@ Choosing a section in the preview outlines it in `SectionsPanel`
 form; Edit then opens that one section's `BuilderForm` beside the preview
 ("Edit: …", Esc or ✕ closes it and focus returns to Edit). On a phone Edit
 switches to the Edit tab at that section.
+
+With the flag `studio_inline_text` (DECISIONS 2026-12-18) the frame also
+lets owners type on the page. The page is still drawn by `SectionRenderer`,
+unchanged: after each render `markInlineFields` (`lib/inlineTextFields.ts`)
+finds the element that shows each plain text field's words
+(`inlineTextFields`: text and multi-line fields whose rule is text, with words
+in them) and marks it `data-inline-field`. A click there (caught before the
+page's own action, so a button's words do not act) opens
+`InlineTextEditor`: a textarea placed over the element with its computed
+lettering, size, colour and padding, while the text underneath is hidden
+(`data-inline-editing`, `app/globals.css`). Each change calls `updateField`,
+the same as the form, so the form, the preview and Undo follow. Enter (Ctrl+
+Enter for multi-line), blur or a click elsewhere keeps it; Esc puts the old
+words back. Words the page shows differently from the field (shortened or
+joined with other text) are not marked and change in the form.
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):

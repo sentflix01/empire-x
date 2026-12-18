@@ -586,3 +586,14 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .globe-signal, .globe-glow { animation: none; display: none; }
 }
+
+/* Studio Live preview: text that can be typed in on the page (DECISIONS 2026-12-18,
+   flag studio_inline_text). Marked by PreviewSectionFrame with data-inline-field; while the
+   typing box is open over it, the text underneath is hidden (data-inline-editing), so only
+   one copy shows. Backgrounds (a button's colour) stay. */
+[data-preview-section] [data-inline-field] { cursor: text; border-radius: 2px; }
+[data-preview-section] [data-inline-field]:hover {
+  outline: 1px dashed hsl(var(--primary));
+  outline-offset: 2px;
+}
+[data-inline-editing], [data-inline-editing] * { color: transparent !important; text-shadow: none !important; }
