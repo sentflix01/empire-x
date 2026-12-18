@@ -2585,7 +2585,14 @@ items in the open list until confirmed.
   `frontend-next/test/showroom/inlineListItems.test.tsx`, `test/showroom/previewEditing.test.tsx`. Docs:
   `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`, regenerated API reference. No database or saved
   format change; the server's section size limit still applies to copies.
-- **Still to come (Step 3, parts 2 and 3):** "Add item" after the last item on the page (opens the new item in the
-  form), Move and Copy in the form too, and the phone check.
+- **Part 2 (same day, owner: "Continue to part 2"):** "Add item" under the last item on the page adds an empty item at
+  the end (as the form's Add does) and opens it where it is filled in: the form, or the one-section panel when the form
+  is hidden, or the Edit tab on a phone, with the focus in its first field (an empty item has nothing on the page to
+  type over; choice 3 of the plan). The form's item cards get Move up, Move down and Copy under their remove button,
+  behind the same flag, so both ways can do the same things; each is its own Undo step there too. Code:
+  `lib/inlineListItems.ts` (`emptyItem`), `PreviewSectionFrame.tsx`, `BuilderForm.tsx` (`onListChange` prop),
+  `views/ShowroomCreate.tsx` (`openItem`), `locales/en.json` (`builder.form.moveItemUp`, `moveItemDown`, `copyItem`,
+  `studio.inlineItem.added`).
+- **Still to come (Step 3, part 3):** the phone check and the finishing work.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_LIST_ITEMS=false` or the admin flag route): items are
   added and removed in the form only; typing and photos on the page stay.

@@ -312,6 +312,15 @@ changed. Studio passes `lockedLists` (sections whose list comes from an enabled
 data source) so those get no buttons. The photo buttons of a narrow card move
 below the item toolbar.
 
+"Add item" (part 2) sits under the last item found (`data-item-add`). It adds
+`emptyItem(sectionKey)` and calls `PreviewEditing.onOpenItem`, which opens the
+section where it is filled in (the form, the one-section panel when the form is
+hidden, or the Edit tab on a phone) and focuses the new item's first field
+(`[data-item-card="n"]`); while that is pending the form's and the panel's own
+first-field focus step aside. In `BuilderForm`, each list item card has Move up,
+Move down and Copy under its remove button (same flag); they save through the
+optional `onListChange` prop (Studio: its own Undo step), else `onChange`.
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves

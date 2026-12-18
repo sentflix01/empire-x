@@ -12,11 +12,12 @@ vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).rea
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn().mockRejectedValue(new Error('offline')) }, apiFetch: vi.fn() }));
 vi.mock('@/lib/socket', () => ({ getIO: () => null }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'owner-1' } }) }));
-vi.mock('@/lib/api/entities', () => ({ entities: { Product: { filterPage: vi.fn().mockResolvedValue({ items: [] }) } } }));
+vi.mock('@/lib/api/entities', () => ({ entities: { Product: { filterPage: vi.fn().mockResolvedValue({ items: [] }), filter: vi.fn().mockResolvedValue([]) } } }));
 
 import BuilderPreview from '@/components/showroom/BuilderPreview';
+import BuilderForm from '@/components/showroom/BuilderForm';
 import type { PreviewEditing } from '@/components/showroom/studio/PreviewSectionFrame';
-import { copyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
+import { copyItem, emptyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
 
 class RO { observe() {} disconnect() {} unobserve() {} }
 
@@ -138,6 +139,17 @@ describe('item buttons on the page', () => {
     expect(screen.getByRole('toolbar', { name: 'Item: Linen shirt' })).toHaveAttribute('data-item-toolbar', '1');
   });
 
+  it('"Add" under the list adds an empty item at the end and opens it to fill in', () => {
+    const { editing, container } = setup({ onOpenItem: vi.fn() });
+    const add = container.querySelector<HTMLButtonElement>('[data-item-add]')!;
+    expect(add).toHaveAccessibleName(/^Add /);
+    fireEvent.click(add);
+    expect(editing.onListChange).toHaveBeenCalledWith('items', [...ITEMS, emptyItem('items')]);
+    expect(editing.onOpenItem).toHaveBeenCalledWith('items', 'items', 3, expect.anything());
+    expect(screen.getByText('A new item was added at the end. Fill it in on the form.')).toBeInTheDocument();
+    expect(Object.values(emptyItem('items')).every((v) => v === '')).toBe(true);
+  });
+
   it('a section not chosen or pointed at shows no item buttons', () => {
     setup({ selectedKey: null });
     expect(screen.queryByRole('toolbar', { name: /^Item: / })).toBeNull();
@@ -149,5 +161,31 @@ describe('item buttons on the page', () => {
     unmount();
     setup({ lockedLists: ['items'] });
     expect(screen.queryByRole('toolbar', { name: /^Item: / })).toBeNull();
+  });
+});
+
+describe('Move and Copy in the form too', () => {
+  function form(onListChange?: (k: string, l: unknown[]) => void) {
+    const onChange = vi.fn();
+    render(<BuilderForm activeSections={['items']} formData={{ items: ITEMS }} onChange={onChange} onListChange={onListChange} />);
+    return onChange;
+  }
+
+  it('each item has Move up, Move down and Copy; Studio saves each as its own step', () => {
+    const onListChange = vi.fn();
+    const onChange = form(onListChange);
+    expect(screen.getAllByRole('button', { name: /^Move .* 1 up$/ })[0]).toBeDisabled();
+    expect(screen.getAllByRole('button', { name: /^Move .* 3 down$/ })[0]).toBeDisabled();
+    fireEvent.click(screen.getAllByRole('button', { name: /^Move .* 2 up$/ })[0]);
+    expect(onListChange).toHaveBeenLastCalledWith('items', [ITEMS[1], ITEMS[0], ITEMS[2]]);
+    fireEvent.click(screen.getAllByRole('button', { name: /^Copy .* 3$/ })[0]);
+    expect(onListChange).toHaveBeenLastCalledWith('items', [...ITEMS, ITEMS[2]]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('without Studio\'s handler, the change goes through onChange', () => {
+    const onChange = form();
+    fireEvent.click(screen.getAllByRole('button', { name: /^Move .* 1 down$/ })[0]);
+    expect(onChange).toHaveBeenCalledWith('items', [ITEMS[1], ITEMS[0], ITEMS[2]]);
   });
 });

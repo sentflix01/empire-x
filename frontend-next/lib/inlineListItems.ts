@@ -30,6 +30,14 @@ export function itemName(item: unknown): string | undefined {
   return typeof v === 'string' ? v.trim() : undefined;
 }
 
+/** A new, empty item for the section's list, as the form's "Add" makes it (switches left off). */
+export function emptyItem(sectionKey: string): ListItem {
+  const f = getSectionType(sectionKey)?.fields.find((x) => x.type === 'repeater');
+  const item: ListItem = {};
+  for (const x of f?.itemFields ?? []) if ((x.type as string) !== 'toggle') item[x.key] = '';
+  return item;
+}
+
 /** The list with item `index` moved one place earlier (-1) or later (1). Unchanged at either end. */
 export function moveItem<T>(list: T[], index: number, dir: -1 | 1): T[] {
   const to = index + dir;

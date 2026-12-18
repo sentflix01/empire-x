@@ -23,7 +23,8 @@ import InlinePhotoControls, { type PlacedPhoto } from '@/components/showroom/stu
 import { findPhotoElements, photoSlots, slotValue, type PhotoSlot } from '@/lib/inlinePhotos';
 import { inlineTextFields, markInlineFields, type InlineField } from '@/lib/inlineTextFields';
 import InlineItemControls, { type ItemAction, type PlacedItem } from '@/components/showroom/studio/InlineItemControls';
-import { copyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
+import { copyItem, emptyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
+import { addItemLabel } from '@/lib/sectionText';
 
 /** What the preview can ask Studio to do with a section, by its key. */
 export interface PreviewEditing {
@@ -68,6 +69,11 @@ export interface PreviewEditing {
    * Move earlier, Move later, Copy and Delete. The value is the whole new list.
    */
   onListChange?: (key: string, list: unknown[]) => void;
+  /**
+   * After "Add item" on the page: open the new, empty item where it is filled
+   * in (the form, or the one-section panel when the form is hidden), at its first field.
+   */
+  onOpenItem?: (sectionKey: string, listKey: string, index: number, opener: HTMLElement | null) => void;
   /** Sections whose list comes from a connected data source: no item buttons (the form hides that list too). */
   lockedLists?: string[];
 }
@@ -198,6 +204,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     return () => { ro.disconnect(); root.removeEventListener('load', bump, true); };
   }, [showPhotos, showItems]);
   const [items, setItems] = useState<PlacedItem[]>([]);
+  /** Where "Add item" goes: under the last item, or at the bottom of the section when none shows. */
+  const [addAt, setAddAt] = useState<{ left: number; top: number } | null>(null);
   const [activeItem, setActiveItem] = useState<number | null>(null);
   const [itemNote, setItemNote] = useState('');
   const itemBoxes = useRef<Map<number, HTMLElement>>(new Map());
@@ -230,6 +238,18 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     }
     setItems((prev) => (next.length === prev.length && next.every((p, i) => p.index === prev[i].index && p.name === prev[i].name
       && Math.abs(p.right - prev[i].right) < 1 && Math.abs(p.top - prev[i].top) < 1) ? prev : next));
+    let add: { left: number; top: number } | null = null;
+    if (root && showItems) {
+      const f = root.getBoundingClientRect();
+      const boxes = Array.from(itemBoxes.current.values()).map((el) => el.getBoundingClientRect());
+      if (boxes.length) {
+        const last = boxes.reduce((a, b) => (b.bottom > a.bottom || (b.bottom === a.bottom && b.right > a.right) ? b : a));
+        add = { left: last.left - f.left + last.width / 2, top: Math.min(f.height - 44, last.bottom - f.top + 4) };
+      } else {
+        add = { left: f.width / 2, top: Math.max(0, f.height - 52) };
+      }
+    }
+    setAddAt((prev) => (prev && add && Math.abs(prev.left - add.left) < 1 && Math.abs(prev.top - add.top) < 1) || (!prev && !add) ? prev : add);
     // nameOfItem reads data and the labels, which are deps here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showItems, data, sectionKey, layoutTick, localFields, t]);
@@ -281,12 +301,20 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     for (const [index, el] of itemBoxes.current) if (el.contains(node)) return index;
     return null;
   };
-  const onItem = (index: number, action: ItemAction) => {
+  const onItem = (index: number, action: ItemAction | 'add') => {
     if (!listField || !editing.onListChange) return;
     const name = nameOfItem(index);
     const count = listItems.length;
     let next: unknown[];
     let focus = index;
+    if (action === 'add') {
+      next = [...listItems, emptyItem(sectionKey)];
+      setItemNote(t('studio.inlineItem.added'));
+      editing.onSelect(sectionKey);
+      editing.onListChange(listField.key, next);
+      editing.onOpenItem?.(sectionKey, listField.key, next.length - 1, document.activeElement as HTMLElement | null);
+      return;
+    }
     if (action === 'earlier' || action === 'later') {
       next = moveItem(listItems, index, action === 'earlier' ? -1 : 1);
       focus = index + (action === 'earlier' ? -1 : 1);
@@ -387,6 +415,15 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
       </div>
       {children}
       {showItems && <InlineItemControls items={items} count={listItems.length} active={activeItem} onAction={onItem} />}
+      {showItems && addAt && listField && (
+        <button type="button" data-item-add=""
+          onClick={(e) => { e.stopPropagation(); onItem(listItems.length, 'add'); }}
+          className="absolute z-20 inline-flex min-h-9 -translate-x-1/2 items-center gap-1.5 rounded-full border border-primary/40 bg-card px-3 font-sans text-xs font-semibold text-primary shadow-lg hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          style={{ left: addAt.left, top: addAt.top }}>
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          {addItemLabel(sectionKey, (localFields?.find((f) => f.key === listField.key) ?? { key: listField.key, label: listField.label }) as never, t as never)}
+        </button>
+      )}
       {canItems && <p role="status" className="sr-only">{itemNote}</p>}
       {showPhotos && <InlinePhotoControls photos={photos} onSave={savePhoto} onStart={() => editing.onSelect(sectionKey)} />}
       {typing && frameRef.current && editing.onFieldChange && (

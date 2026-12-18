@@ -264,6 +264,8 @@ function ShowroomCreate({
   const spotlightFill = useRef<((type: string) => void) | null>(null);
   // "Fill it in" from the Spotlight dialog: show the editor and bring that
   // section's form into view, focused (owner, 16 Nov 2026).
+  /** A new item from "Add item" on the page is waiting for the focus: the form and panel skip their first-field focus. */
+  const itemFocusPending = useRef(false);
   const openSectionForm = useCallback((type: string) => {
     setSectionsOpen(false);
     setMobileTab("content");
@@ -271,6 +273,8 @@ function ShowroomCreate({
     const reveal = () => {
       const el = document.getElementById(`builder-section-${type}`);
       if (!el) { if (tries++ < 20) window.setTimeout(reveal, 50); return; }
+      // The new item takes the focus instead (once).
+      if (itemFocusPending.current) { itemFocusPending.current = false; return; }
       el.scrollIntoView({ block: "start", behavior: "smooth" });
       const field = el.querySelector<HTMLElement>("input:not([type=hidden]), textarea, select");
       (field ?? el).focus({ preventScroll: true });
@@ -630,6 +634,7 @@ function ShowroomCreate({
     if (!editKey) return;
     // Into the panel's first field, as "Fill it in" does for the form.
     const id = window.setTimeout(() => {
+      if (itemFocusPending.current) { itemFocusPending.current = false; return; }
       const panel = editPanelRef.current;
       const field = panel?.querySelector<HTMLElement>("input:not([type=hidden]), textarea, select");
       (field ?? panel)?.focus({ preventScroll: true });
@@ -660,6 +665,40 @@ function ShowroomCreate({
     pushUndo();
     setActiveSections((prev) => prev.filter((k) => k !== key));
     toast.success(t("studio.previewEdit.removed", { name: localSection(key)?.label ?? key }));
+  };
+  /** A list moved, copied, added to or deleted from (page or form): its own Undo step. */
+  const setListField = (key: string, list: unknown[]) => { pushUndo(); setFormData(prev => ({ ...prev, [key]: list })); };
+  /**
+   * "Add item" on the page: open the section where it is filled in, then put the
+   * focus in the new item's first field (after the section's own reveal).
+   */
+  const itemFocusTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(itemFocusTimer.current), []);
+  const openItem = (key: string, listKey: string, index: number, opener: HTMLElement | null) => {
+    setSelectedSection(key);
+    if (layout === "phone") openSectionForm(key);
+    else if (formHidden) { if (editKey !== key) { editOpener.current = opener; setEditKey(key); } }
+    else { if (layout === "tablet") setTabletPane("content"); openSectionForm(key); }
+    itemFocusPending.current = true;
+    let tries = 0;
+    const go = () => {
+      const scope = formHidden && layout !== "phone" ? editPanelRef.current : document.getElementById(`builder-section-${key}`);
+      const field = scope?.querySelector<HTMLElement>(`[data-item-card="${index}"] input:not([type=hidden]), [data-item-card="${index}"] textarea`);
+      if (!field) {
+        if (tries++ < 20) { itemFocusTimer.current = window.setTimeout(go, 50); return; }
+        // Not found: the section itself takes the focus, as Edit does.
+        itemFocusPending.current = false;
+        (scope?.querySelector<HTMLElement>("input:not([type=hidden]), textarea, select") ?? scope)?.focus({ preventScroll: true });
+        return;
+      }
+      itemFocusTimer.current = undefined;
+      // Left on for the form's or the panel's own first-field focus to see and skip, then cleared.
+      window.setTimeout(() => { itemFocusPending.current = false; }, 1500);
+      field.scrollIntoView({ block: "center", behavior: "smooth" });
+      field.focus({ preventScroll: true });
+    };
+    window.clearTimeout(itemFocusTimer.current);
+    itemFocusTimer.current = window.setTimeout(go, 60);
   };
   // One pending scroll at a time; it stops when Studio closes (it used to keep
   // retrying for up to a second after the page had gone).
@@ -700,8 +739,9 @@ function ShowroomCreate({
     onTypingStart: markTypingStart,
     onFieldRevert: revertTypedField,
     onPhotoChange: (key: string, value: unknown) => updateField(key, value),
-    // Each move, copy or delete is its own Undo step (typing merges quick keystrokes).
-    onListChange: (key: string, list: unknown[]) => { pushUndo(); setFormData(prev => ({ ...prev, [key]: list })); },
+    // Each move, copy, add or delete is its own Undo step (typing merges quick keystrokes).
+    onListChange: setListField,
+    onOpenItem: openItem,
   };
   // The preview is memoised; keep its callbacks stable and read the latest handlers.
   const previewEditRef = useRef(previewEditHandlers);
@@ -720,6 +760,7 @@ function ShowroomCreate({
     onPhotoChange: inlinePhotosOn ? (k, v) => previewEditRef.current.onPhotoChange(k, v) : undefined,
     listText: inlineTextOn && inlineItemsOn,
     onListChange: inlineListItemsOn ? (k, l) => previewEditRef.current.onListChange(k, l) : undefined,
+    onOpenItem: inlineListItemsOn ? (k, l, i, o) => previewEditRef.current.onOpenItem(k, l, i, o) : undefined,
     lockedLists,
   } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, lockedLists, selectedSection, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
@@ -1148,7 +1189,7 @@ function ShowroomCreate({
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
-        <BuilderForm activeSections={activeSections} formData={formData} onChange={updateField} sampleText={sampleTextMarks} />
+        <BuilderForm activeSections={activeSections} formData={formData} onChange={updateField} sampleText={sampleTextMarks} onListChange={setListField} />
       </div>
     </div>
   );
@@ -1205,7 +1246,7 @@ function ShowroomCreate({
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
-        <BuilderForm activeSections={[editKey]} formData={formData} onChange={updateField} sampleText={sampleTextMarks} />
+        <BuilderForm activeSections={[editKey]} formData={formData} onChange={updateField} sampleText={sampleTextMarks} onListChange={setListField} />
       </div>
     </div>
   ) : null;

@@ -3290,7 +3290,8 @@
       "confirmAction": "Delete item",
       "moved": "{{name}} moved to place {{n}} of {{count}}.",
       "copied": "{{name}} copied. The copy is right after it.",
-      "removed": "{{name}} deleted. Undo brings it back."
+      "removed": "{{name}} deleted. Undo brings it back.",
+      "added": "A new item was added at the end. Fill it in on the form."
     }
   },
   "tours": {
@@ -5770,7 +5771,10 @@
       "sourceOffEmpty": "(No manual data entered; section will appear empty.)",
       "empty": "Add a section from Sections to start.",
       "tabContent": "Content",
-      "tabSources": "Data Sources"
+      "tabSources": "Data Sources",
+      "moveItemUp": "Move {{label}} {{n}} up",
+      "moveItemDown": "Move {{label}} {{n}} down",
+      "copyItem": "Copy {{label}} {{n}}"
     },
     "publish": {
       "aSection": "A section",

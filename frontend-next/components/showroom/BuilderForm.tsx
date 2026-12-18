@@ -1,9 +1,10 @@
 'use client'
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
 import { addItemLabel, ruleLabel, singular as singularLabel } from "@/lib/sectionText";
-import { Plus, X, Database } from "lucide-react";
+import { Plus, X, Database, ArrowUp, ArrowDown, Copy } from "lucide-react";
+import { copyItem, moveItem } from "@/lib/inlineListItems";
 import ExternalDataSourcePanel from "./ExternalDataSourcePanel";
 import FieldMapperPanel, { FieldDef } from "./FieldMapperPanel";
 import DataSourceStatusPanel from "./DataSourceStatusPanel";
@@ -23,6 +24,11 @@ import { itemChoiceLists } from "@/lib/itemChoices";
 
 /** Template example text in this form ("Add who issued it"), passed in by Studio. */
 const SampleTextContext = createContext<ReadonlySet<string> | null>(null);
+/**
+ * Moving or copying a list item in the form (Step 3, flag studio_inline_list_items):
+ * Studio saves it as its own Undo step, as on the page. Left out, it goes through onChange.
+ */
+const ListChangeContext = createContext<((key: string, list: unknown[]) => void) | null>(null);
 
 // 16 px text on phones: iOS Safari zooms the page into any smaller field on focus.
 const inputClass = "w-full text-base sm:text-sm px-3 py-2 min-h-11 rounded-xl border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive";
@@ -180,6 +186,8 @@ interface Props {
   showroomId?: string;
   /** Template example text to mark as "Example text". */
   sampleText?: ReadonlySet<string>;
+  /** A list item moved or copied (its own Undo step in Studio). */
+  onListChange?: (key: string, list: unknown[]) => void;
 }
 
 /** Tab identifiers for the builder top-level tabs */
@@ -304,6 +312,23 @@ function RepeaterField({ secKey, field, value, onChange }: any) {
   const itemChoices = useFeatureFlag("item-choices", true);
   const groupOn: Record<string, boolean> = { choices: itemChoices, sell: farmUnits, lot: exportLots };
   const plain = field.itemFields.filter((f: any) => !f.group);
+  // Move and Copy, as on the page (Step 3, DECISIONS 2026-12-18).
+  const arrangeOn = useFeatureFlag("studio-inline-list-items", true);
+  const onListChange = useContext(ListChangeContext);
+  const listRef = useRef<HTMLDivElement>(null);
+  const arrange = (idx: number, action: "up" | "down" | "copy") => {
+    const next = action === "copy" ? copyItem(items, idx) : moveItem(items, idx, action === "up" ? -1 : 1);
+    if (next === items) return;
+    (onListChange ?? ((_k: string, l: unknown[]) => onChange(l)))(field.key, next);
+    // The focus goes with the item to its new place (or stays on Copy).
+    const to = action === "copy" ? idx : idx + (action === "up" ? -1 : 1);
+    requestAnimationFrame(() => {
+      const card = listRef.current?.querySelector<HTMLElement>(`[data-item-card="${to}"]`);
+      const buttons = card ? Array.from(card.querySelectorAll<HTMLButtonElement>("[data-arrange]")) : [];
+      (buttons.find((b) => b.dataset.arrange === action && !b.disabled) ?? buttons.find((b) => !b.disabled))?.focus();
+    });
+  };
+  const arrangeBtn = "w-8 h-8 rounded-full bg-card text-muted-foreground flex items-center justify-center hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 disabled:hover:bg-card transition-colors";
 
   const add = () => {
     const item: Record<string, unknown> = {};
@@ -322,17 +347,35 @@ function RepeaterField({ secKey, field, value, onChange }: any) {
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" ref={listRef}>
       {items.map((item, idx) => (
-        <div key={idx} className="relative p-2.5 bg-secondary/40 rounded-xl border border-border/50 space-y-2">
-          <button
-            type="button"
-            onClick={() => remove(idx)}
-            className="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-destructive-subtle text-destructive flex items-center justify-center hover:bg-destructive-subtle transition-colors"
-            aria-label={t("builder.form.removeItem", { label: field.label, n: idx + 1 })}
-          >
-            <X className="w-3 h-3" />
-          </button>
+        <div key={idx} data-item-card={idx} className="relative p-2.5 bg-secondary/40 rounded-xl border border-border/50 space-y-2">
+          <div className="absolute top-1.5 right-1.5 flex flex-col items-center gap-1">
+            <button
+              type="button"
+              onClick={() => remove(idx)}
+              className="w-8 h-8 rounded-full bg-destructive-subtle text-destructive flex items-center justify-center hover:bg-destructive-subtle transition-colors"
+              aria-label={t("builder.form.removeItem", { label: field.label, n: idx + 1 })}
+            >
+              <X className="w-3 h-3" />
+            </button>
+            {arrangeOn && (
+              <>
+                <button type="button" data-arrange="up" className={arrangeBtn} disabled={idx === 0} onClick={() => arrange(idx, "up")}
+                  aria-label={t("builder.form.moveItemUp", { label: field.label, n: idx + 1 })} title={t("builder.form.moveItemUp", { label: field.label, n: idx + 1 })}>
+                  <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button type="button" data-arrange="down" className={arrangeBtn} disabled={idx === items.length - 1} onClick={() => arrange(idx, "down")}
+                  aria-label={t("builder.form.moveItemDown", { label: field.label, n: idx + 1 })} title={t("builder.form.moveItemDown", { label: field.label, n: idx + 1 })}>
+                  <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button type="button" data-arrange="copy" className={arrangeBtn} onClick={() => arrange(idx, "copy")}
+                  aria-label={t("builder.form.copyItem", { label: field.label, n: idx + 1 })} title={t("builder.form.copyItem", { label: field.label, n: idx + 1 })}>
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </>
+            )}
+          </div>
           <div className="pr-9 space-y-2">
             {plain.map((sub: any) => <ItemField key={sub.key} fieldKey={field.key} idx={idx} sub={sub} item={item} update={update} />)}
             {GROUPS.map((g) => {
@@ -499,10 +542,12 @@ function SectionWithExternalSource({
   );
 }
 
-export default function BuilderForm({ sampleText, ...props }: Props) {
+export default function BuilderForm({ sampleText, onListChange, ...props }: Props) {
   return (
     <SampleTextContext.Provider value={sampleText ?? null}>
-      <BuilderFormInner {...props} />
+      <ListChangeContext.Provider value={onListChange ?? null}>
+        <BuilderFormInner {...props} />
+      </ListChangeContext.Provider>
     </SampleTextContext.Provider>
   );
 }
