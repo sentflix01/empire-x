@@ -102,3 +102,49 @@ export function markInlineFields(root: HTMLElement, fields: Array<{ key: string;
   }
   return n;
 }
+
+/**
+ * The section's own words that are empty (flag studio_add_missing_words,
+ * DECISIONS 2026-12-18, Step 5): plain-word fields with nothing in them, so
+ * nothing on the page to click. Studio offers "Add …" for each on the chosen
+ * section. Words of list entries are left out (a new entry is added with
+ * "Add item"); phone, email and link fields are left out (their own checks).
+ */
+export function emptyTextFields(sectionKey: string, data: Record<string, unknown>): InlineField[] {
+  const sec = getSectionType(sectionKey);
+  if (!sec) return [];
+  const out: InlineField[] = [];
+  for (const f of sec.fields) {
+    if (f.type !== 'text' && f.type !== 'textarea') continue;
+    const rule = fieldRule(f.key, f.label);
+    if (rule.kind !== 'text') continue;
+    const value = data[f.key];
+    if (value !== undefined && value !== null && (typeof value !== 'string' || value.trim())) continue;
+    out.push({ key: f.key, field: f.key, label: f.label, multiline: f.type === 'textarea', maxLength: rule.maxLength });
+  }
+  return out;
+}
+
+/** Ends a stand-in ("Add …"): an invisible word joiner, never typed by owners. */
+export const STAND_IN_MARK = '\u2060';
+
+/** The stand-in put into an empty field while its typing box is open. */
+export function standInFor(label: string): string {
+  return `${label}${STAND_IN_MARK}`;
+}
+
+/**
+ * The form's values with any stand-in left empty, for saving a draft or
+ * publishing: a stand-in only lives while its typing box is open and must
+ * never be stored or shown on the live site.
+ */
+export function withoutStandIns<T extends Record<string, unknown>>(data: T): T {
+  let out: T | null = null;
+  for (const [k, v] of Object.entries(data)) {
+    if (typeof v === 'string' && v.endsWith(STAND_IN_MARK)) {
+      out ??= { ...data };
+      (out as Record<string, unknown>)[k] = '';
+    }
+  }
+  return out ?? data;
+}

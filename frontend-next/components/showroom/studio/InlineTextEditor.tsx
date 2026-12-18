@@ -28,6 +28,12 @@ interface Props {
    */
   onRevert?: (value: string) => void;
   onClose: () => void;
+  /**
+   * Words that were empty ("Add …", Step 5): the box starts empty with the
+   * field's name as a hint, and Esc, or closing it still empty, leaves the
+   * field empty with no Undo step (onRevert with '').
+   */
+  fresh?: boolean;
 }
 
 const COPIED = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'textAlign', 'color',
@@ -39,7 +45,7 @@ function placeOf(frame: HTMLElement, target: HTMLElement) {
   return { left: r.left - f.left, top: r.top - f.top, width: Math.max(r.width, 48), height: r.height };
 }
 
-export default function InlineTextEditor({ frame, target, field, value, onChange, onRevert, onClose }: Props) {
+export default function InlineTextEditor({ frame, target, field, value, onChange, onRevert, onClose, fresh = false }: Props) {
   const { t } = useTranslation();
   const hintId = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -80,7 +86,13 @@ export default function InlineTextEditor({ frame, target, field, value, onChange
     el.style.height = `${Math.max(place.height, el.scrollHeight)}px`;
   }, [text, place.height, place.width]);
 
-  const close = () => { if (closed.current) return; closed.current = true; onClose(); };
+  const close = () => {
+    if (closed.current) return;
+    closed.current = true;
+    // Nothing typed into words that were empty: they stay empty.
+    if (fresh && !text.trim()) (onRevert ?? onChange)('');
+    onClose();
+  };
   const change = (v: string) => { setText(v); onChange(v); };
 
   return (
@@ -91,6 +103,7 @@ export default function InlineTextEditor({ frame, target, field, value, onChange
         maxLength={field.maxLength}
         rows={1}
         spellCheck
+        placeholder={fresh ? field.label : undefined}
         aria-label={t('studio.inlineEdit.label', { field: field.label })}
         aria-describedby={hintId}
         data-testid="inline-text-editor"
@@ -100,6 +113,7 @@ export default function InlineTextEditor({ frame, target, field, value, onChange
           if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
+            if (fresh) { setText(''); (onRevert ?? onChange)(''); closed.current = true; onClose(); return; }
             if (text !== original.current) (onRevert ?? onChange)(original.current);
             close();
           } else if (e.key === 'Enter' && (!field.multiline || e.ctrlKey || e.metaKey)) {
@@ -109,7 +123,7 @@ export default function InlineTextEditor({ frame, target, field, value, onChange
         }}
         onBlur={close}
         onClick={(e) => e.stopPropagation()}
-        className="absolute z-30 m-0 block resize-none overflow-hidden rounded-sm border-0 bg-transparent outline-2 outline-offset-2 outline-solid outline-primary"
+        className="absolute z-30 m-0 block resize-none overflow-hidden rounded-sm border-0 bg-transparent outline-2 outline-offset-2 outline-solid outline-primary placeholder:text-current placeholder:opacity-60"
         style={{ ...look, left: place.left, top: place.top, width: place.width, caretColor: look.color as string, whiteSpace: 'pre-wrap', overflowWrap: 'break-word' }}
       />
       <span

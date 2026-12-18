@@ -2952,3 +2952,89 @@ items in the open list until confirmed.
   `migrate118.js` can stay.
 - **Cost:** free.
 - **Related documentation:** `docs/backend/API.md` (Verification), `docs/legal/PRIVACY_POLICY.md` §9, in-app notice.
+
+### 2026-12-18 — Studio: fill in what is missing, on the page (Step 5, part 1: empty words)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Start Step 5", with the four recommended choices below).
+- **Decision owner:** Project owner
+- **Context:** after Steps 1–4, words that are empty (a removed subtitle, no button words, an empty section heading)
+  are not drawn on the page, so there was nothing to click: they could only be filled in on the form. Contact
+  details and links (phone, WhatsApp, email, social links, the video link: 12 fields) and switches, choices and
+  dates (about 10 fields) also needed the form.
+- **Decision (the four choices):**
+  1. Empty words show as "Add …" chips on the chosen section only (not faint placeholder text in every section,
+     which looks busy and can be mistaken for real words). Studio only; never on the published site.
+  2. A tap opens an empty typing box (the field's name as a hint), not sample words.
+  3. (Part 2) A wrong phone, email or link keeps its box open with a message saying what is wrong.
+  4. Switches, choices and dates stay in the form (the section's Edit button opens it).
+- **How it works (part 1):** each empty plain-word field of the chosen section (not phone, email or link fields,
+  not the words of list entries, which come with "Add item") gets a chip "Add One line about you" at the section's
+  bottom left (32 px tall, in a group "Empty words in Top of your page"). A tap puts the field's name in as a
+  stand-in, ending in an invisible word joiner (U+2060) so it is told apart from the same words elsewhere, so the
+  page draws it where it belongs; the Step 2 typing box then opens over it, empty, with the field's name as its
+  hint. Typing fills the field (the form follows); Enter or a click elsewhere keeps it. Esc, or closing it with
+  nothing typed, leaves the field empty and Undo where it was (no step). The stand-in is one Undo step whose
+  "before" is the empty field and the first keystroke joins it however long the owner waits, so one Undo empties
+  the field again and never brings the stand-in back. A stand-in is never stored: the draft autosave and the
+  publish payload empty any value ending in the mark (`withoutStandIns`). While the box is open the form shows the
+  stand-in in that field until the first keystroke. Some sections draw a field only together with other content
+  (for example a team heading with its members): checked in tests, 80 of the 90 plain-word fields show on their
+  own; for the others the tap puts the field back to empty and opens the form at that section, and a status line
+  says so.
+- **Checks:** unit tests (which fields are empty; chips only on the chosen section and with the flag; typing,
+  Enter, Esc, closing empty; a field the section does not draw opens the form; a stand-in is never saved) and
+  Studio tests (a slow first keystroke still undoes in one step; the draft saved while the box is open has no
+  stand-in; flag off). In the real app on a 1440 px screen and an iPhone 13 size screen: emptying "One line about
+  you" in the form showed the chip on the chosen top section; a tap opened the empty, focused box with its hint;
+  after a 1.5 s pause, typing showed on the page and in the form; one Undo emptied it and the chip came back; Esc
+  after typing left it empty.
+- **Found while checking (already on main, not part of this change):** on a phone the top section's "Change photo"
+  and "Remove photo" buttons overlap the section's own toolbar. Listed for the owner.
+- **Feature flag:** `studio_add_missing_words` (on). Public check: `GET /api/flags/studio-add-missing-words`.
+- **How to reverse:** turn the flag off (`FF_STUDIO_ADD_MISSING_WORDS=false` or the admin flag route): no chips;
+  empty words are filled in on the form only. Typing over words already on the page stays.
+- **Part 2: contact details and links on the page** (owner, 18 Dec 2026: "Continue to part 2"). The contact
+  section's phone, email and WhatsApp number and the social section's seven links are drawn as links
+  (`tel:`, `mailto:`, `https://wa.me/…`, the link itself); Studio finds each by its address (`lib/inlineDetails.ts`)
+  without changing how sections draw. In Studio a click on one opens a small box under it instead of following the
+  link (the link also gets a screen-reader hint "In Studio this opens a box to change it."). The box has the
+  field's label, the right keyboard (`type="tel"`, `email`, `url`) and the form's own checks
+  (`lib/builderFieldRules.ts`): a wrong value keeps the box open, with `aria-invalid` and a message saying what is
+  wrong (choice 3); `https://` is added to a bare link; `javascript:` and similar links are refused. Enter or Save
+  keeps it, Esc, Cancel or a press outside leaves it as it was; saving it empty removes it (the box says so). Each
+  save is its own Undo step. Empty ones, and the video link (which shows a player, not a link), get "Add Email" or
+  "Change YouTube link" chips on the chosen section, next to part 1's chips. Focus goes back to the link (or its
+  chip) when the box closes; a status line says "Email saved." or "Email removed.". The phone numbers of branches
+  (inside a list) stay in the form with the rest of the branch.
+- **Part 2 checks:** unit tests (which fields; finding each link; a click opens the box and does not follow the
+  link; Enter saves; a wrong number keeps the box open with its message; Esc and Cancel; an empty save removes it
+  and the chip comes back; `https://` added and `javascript:` refused; the video chip; focus returns; flag off) and
+  Studio tests (two quick saves are two Undo steps; flag off). In tests, all 10 phone, email and social fields were
+  found as links on the page; the video link gets a chip.
+- **Part 2 feature flag:** `studio_inline_details` (on). Public check: `GET /api/flags/studio-inline-details`.
+  **How to reverse:** turn it off (`FF_STUDIO_INLINE_DETAILS=false`): links on the Studio preview are left alone
+  and these fields change in the form only.
+- **Part 3: phone, keyboard and screen-reader checks** (owner, 18 Dec 2026: "Continue to part 3"). Checked in the
+  real app on a 1440 px screen, an iPhone 13 size screen and a 320 px wide screen (WCAG 1.4.10 reflow), with
+  axe-core (WCAG 2.2 A and AA) on the chosen section and on the open box, Tab and Esc runs, and the accessibility
+  tree. Found and fixed:
+  1. Tab could leave the box while it stayed open, and Esc then did nothing. The box is now a modal dialog
+     (`aria-modal`) and Tab and Shift+Tab stay inside it (WAI-ARIA dialog pattern); Esc, Cancel or Save leave it.
+  2. After typing words opened from an "Add …" chip, focus was left on the page body (WCAG 2.4.3). It now goes to
+     that chip if the words are still empty, else to the next chip, else to the section's tools.
+  3. After removing a contact detail, focus was left on the page body too: Studio hands the preview its words a
+     moment later (`useDeferredValue`), so focus was put on the old link just before it went. Focus now waits for
+     the page to redraw, then goes to the link or its new chip.
+  4. The chips were drawn over the bottom of the chosen section and covered its content (axe `target-size` on the
+     contact section's "Chat on WhatsApp" button). They now sit in a row below the section's content, so the
+     chosen section is about 40 px taller in Studio while chips show; nothing is covered.
+  5. The Save button's hover colour (`bg-primary/90`) had a contrast of 4.32:1 with its white words; it now darkens
+     on hover instead (`hover:brightness-90`).
+  After the fixes: no axe findings on any of the three screens; the box stays inside the screen (304 px wide on a
+  320 px screen); chips are 32 px tall and the box buttons 36 px (WCAG 2.5.8 asks for 24 px); every link Studio
+  opens a box from has the description "In Studio this opens a box to change it."; the box is a dialog named after
+  the field, its field is marked invalid with the message as its description and an alert. Not checked: a real
+  screen reader (VoiceOver, TalkBack, NVDA) and a phone's on-screen keyboard covering the box; the box scrolls
+  itself into view and phones also scroll a focused field into view. Listed for the owner to try on a phone.
+  The phone overlap of the top section's photo buttons with its toolbar (above) is still open.
+

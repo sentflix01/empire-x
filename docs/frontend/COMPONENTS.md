@@ -348,6 +348,25 @@ section's toolbar on the Live preview (`PreviewEditing.onReorder(key, before)`);
 (`data-preview-drop-line`), scrolling of the preview's own scroll box near its
 edges, Esc to cancel, and `data-dragging` on the moved frame. Studio passes no
 `onReorder` to the preview on phones.
+With `studio_add_missing_words` (Step 5) the chosen frame lists its empty
+plain-word fields (`emptyTextFields`) as "Add …" chips (`data-add-word`). A tap
+calls `PreviewEditing.onFieldStandIn` with `standInFor(label)` (the label plus
+U+2060), then opens `InlineTextEditor` with `fresh` over the drawn stand-in:
+empty, with the label as placeholder; Esc or an empty close calls
+`onFieldRevert(key, '')`. Studio's draft autosave and publish payload run
+`withoutStandIns` so a stand-in is never stored.
+With `studio_inline_details` (Step 5 part 2) the frame marks each phone, email,
+WhatsApp and social link it finds by address (`lib/inlineDetails.ts`:
+`detailFields`, `findDetailElement`) with `data-inline-detail`. A click on one
+is caught (the link is not followed) and opens `InlineDetailEditor`, a small
+labelled dialog under it with the field rule's keyboard and `checkField`
+message; a save calls `PreviewEditing.onDetailChange(key, value)` (Studio: its
+own Undo step). Fields not on the page as a link (empty ones, the video link)
+get "Add …" or "Change …" chips (`data-add-detail`). The chips sit in a row
+(`data-add-chips`) below the section's content, in the page flow, so they never
+cover it. The box is a modal dialog: Tab stays inside it. When a box closes,
+focus waits for the page to redraw (Studio's preview data is deferred) and then
+goes to the link, its chip, the first chip or the section's tools.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.
