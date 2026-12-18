@@ -14,7 +14,7 @@
 > | Sanctions / PEP screening | ❌ Not implemented | No screening code in `backend/` |
 > | Automated transaction monitoring | ❌ Not implemented | No monitoring code; admins can ban accounts manually |
 > | Audit trail | ✅ `audit_logs` table for admin and money-related actions | `lib/auditLogger.ts` |
-> | Record keeping | ⚠️ Partial: verification documents are kept until the account is deleted (owner decision 2026-11-06) | `verification.ts` header |
+> | Record keeping | ⚠️ Partial: verification images are deleted 30 days after the review decision; a text record of the decision (type, status, dates, reviewer) stays until the account is deleted (owner decision 2026-12-18, audit NB-472; replaces 2026-11-06) | `verification.ts` header |
 >
 > **Scope changed on 2026-10-16.** Nodbusiness no longer collects or holds
 > buyer money (`docs/decisions/platform-model-decisions.md`): buyers pay

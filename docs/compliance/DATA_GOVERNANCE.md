@@ -94,7 +94,7 @@ Highest sensitivity — legal, financial, and identity data:
 | User passwords | Tier 3 | Supabase DB (bcrypt hash only) | Until account deletion |
 | Showroom / product data | Tier 1–2 | Supabase DB | Until deleted by user |
 | Orders and transactions | Tier 3 | Supabase DB | 10 years (proposed); buyer contact removed at once on account deletion. **Gap:** no purge job |
-| Verification documents (selfie, ID) | Tier 4 | Private Supabase Storage bucket (provider encryption at rest; links valid 5 minutes, owner and admins only) | Until the account is deleted (owner decision 2026-11-06) |
+| Verification documents (selfie, ID) | Tier 4 | Private Supabase Storage bucket (provider encryption at rest; links valid 5 minutes, owner and admins only) | 30 days after the review decision; uploads never submitted 24 h; a text record of the decision until account deletion (owner decision 2026-12-18, audit NB-472) |
 | Chat messages | Tier 2 | Supabase DB (no application-level encryption) | Until deleted by the sender or account deletion (messages by `sender_id` are deleted then) |
 | File uploads (images) | Tier 2 | Supabase Storage (public bucket) | Until deleted by user |
 | Telemetry events and audit logs | Tier 3 | Supabase DB (`telemetry_events`, `audit_logs` with IP and user agent) | 1 year (proposed). **Gap:** no purge job; `audit_logs.actor_email` stays after account deletion |

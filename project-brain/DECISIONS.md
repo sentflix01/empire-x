@@ -801,6 +801,8 @@ items in the open list until confirmed.
   4. **Erasure:** deleting an account deletes the person's stored files (identity documents, profile images, post and story media, chat files) after the database change commits.
 - **Consequences:** Production must set `PRIVATE_SUPABASE_BUCKET` (a bucket with public access disabled) and run `npm run migrate:verification-docs -- --apply` once to move existing documents. No admin screen shows the documents yet; admins use the API endpoint.
 - **Open:** retention after review (delete on decision, or after N days) — owner and counsel.
+  **Answered 2026-12-18:** images are deleted 30 days after the review decision; see "Identity documents are deleted
+  30 days after the review decision (NB-472)". Point 3 above is replaced by that entry.
 - **Related documentation:** `docs/backend/API.md` (Verification), `docs/operations/ENVIRONMENT_VARIABLES.md`, `note/2026-11-05-international-audit/FIXES.md`
 
 ### 2026-11-06 — Accessible colour shades for text and white-on-colour fills
@@ -2813,3 +2815,44 @@ items in the open list until confirmed.
 - **To reverse:** delete the "Wait until Render runs this commit" and "Notify Telegram when Render did not switch"
   steps and the job's `timeout-minutes` in `.github/workflows/deploy.yml`. The `commit` field can stay; remove it
   from `lib/health.ts`, `index.ts` and the `Dockerfile` only if it is not wanted.
+
+### 2026-12-18 — Identity documents are deleted 30 days after the review decision (NB-472)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Fix and use 30 days"). Counsel to confirm the period before the
+  production clone launches.
+- **Decision owner:** Project owner
+- **Context:** Audit NB-472. Selfies and ID documents were kept until account deletion (2026-11-06, point 3, with
+  retention after review left open). Uploads that were never submitted were never deleted, and account deletion
+  removed only the two files the request row pointed at, so those uploads stayed after erasure. Ethiopia's Personal
+  Data Protection Proclamation 1321/2024 treats facial images as biometric, sensitive data and requires storage
+  limitation. Comparable platforms keep uploaded IDs briefly (Meta: 30 days; Airbnb deletes face-matching data right
+  after the match). Advice, options and sources: `note/2026-12-18-nb472-verification-retention/README.md`.
+- **Decision:**
+  1. A request's selfie and ID document are deleted `VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or
+     rejection (`resolved_at`). Pending requests keep them until the decision.
+  2. An active evidence hold on the user (`evidence_holds`, `target_type = 'user'`) keeps them until it is released.
+  3. The row stays as the text record (type, status, dates, reviewer) with `documents_deleted_at`; it goes with the
+     account. A new request clears `documents_deleted_at` and the reviewer.
+  4. Uploads that no request points at are deleted once they are 24 hours old. This also retries files whose earlier
+     deletion failed (references are cleared before files are deleted).
+  5. Account deletion deletes every file under `verification/<user id>/`, submitted or not, after the commit.
+  6. Approval and rejection record `reviewed_by` and `reviewed_at` and write `verification.approve` /
+     `verification.reject` audit rows; an admin opening someone's documents writes `verification.documents_view`.
+     Granting a badge from the admin screen also approves the user's pending request, so its 30-day clock starts
+     (the admin screen reviews by badge and never closed requests before).
+  7. The daily `verification-cleanup` job (`backend/lib/verificationRetention.ts`, `scheduled-jobs.yml`) does 1 and
+     4 and writes one `verification.documents_purge` audit row with counts.
+- **Options rejected:** delete at the decision (no time to handle an appeal or a mistaken rejection); keep until
+  account deletion (no storage limitation for sensitive data); 90 days or longer (no need shown; the text record is
+  what later checks use). A table of uploads was not added: the storage folder is listed instead, so nothing new
+  must be kept in step.
+- **Open for the owner:** a "Withdraw verification" button so a person can withdraw consent and delete the images
+  before the decision (not built; awaiting the owner). Pending requests that nobody reviews keep their images; a
+  limit for those (for example 90 days) is a separate decision.
+- **Cost:** free. One storage list call per person with a verification folder per day.
+- **To reverse:** remove `verification-cleanup` from `JOBS` in `backend/routes/internalJobs.ts` and from the daily
+  list in `.github/workflows/scheduled-jobs.yml`, or set `VERIFICATION_DOC_RETENTION_DAYS` very high. Images already
+  deleted cannot be restored. `migrate117.js` can stay (its rollback is in its header).
+- **Related documentation:** `docs/legal/PRIVACY_POLICY.md` §9, in-app notice (`frontend-next/views/ServiceAgreement.tsx`),
+  `docs/backend/API.md` (Verification), `docs/operations/ENVIRONMENT_VARIABLES.md`, `docs/compliance/DATA_GOVERNANCE.md`,
+  `docs/compliance/ETHIOPIA_DATA_PROTECTION.md`, `docs/compliance/AML_KYC_POLICY.md`

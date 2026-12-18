@@ -4,6 +4,13 @@ Advice for the owner, 18 December 2026. Not legal advice: a lawyer should
 review the chosen periods before the production clone launches (as for every
 retention period in `docs/legal/PRIVACY_POLICY.md` §9).
 
+**Status (18 Dec 2026):** the owner chose "Fix and use 30 days". Built in
+`backend/lib/verificationRetention.ts` (daily `verification-cleanup` job),
+`backend/db/migrate117.js` and the verification routes; see DECISIONS
+2026-12-18 "Identity documents are deleted 30 days after the review decision
+(NB-472)". The "Withdraw verification" button (section on consent) is not
+built and waits for the owner.
+
 **Audit finding:** NB-472 (High, privacy; gates G2, G3; related NB-451, NB-218,
 NB-566). Uploaded verification files that are never submitted, or are replaced
 outside `/request`, are kept forever, including after account deletion.

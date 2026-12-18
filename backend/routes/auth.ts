@@ -34,6 +34,7 @@ import { requireAuth, invalidateUserCache, UNDER_AGE_BAN_REASON } from '../middl
 import { evictSocketUser, forceDisconnectUser } from '../socket';
 import { anonymizeAccount, deletionBlocker, exportAccountData } from '../lib/accountData';
 import { deleteStoredFiles } from '../lib/storedFiles';
+import { deleteVerificationFolder } from '../lib/verificationRetention';
 import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeTokenId, setValue } from '../lib/authSecurityStore';
 import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
@@ -1371,6 +1372,9 @@ router.delete('/me', requireAuth, async (req: Request, res: Response) => {
   // Files go only after the database change committed, so a refused or failed
   // deletion never loses them. Failures are logged; the account stays deleted.
   const files = await deleteStoredFiles(fileRefs);
+  // Also every verification upload, submitted or not (NB-472).
+  const idFiles = await deleteVerificationFolder(userId);
+  files.deleted += idFiles.deleted; files.failed += idFiles.failed;
   if (files.failed) logger.warn({ userId, ...files }, 'account deletion: some stored files could not be deleted');
   res.clearCookie('refresh_token', {
     httpOnly: true,

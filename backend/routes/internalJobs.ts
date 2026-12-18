@@ -30,6 +30,7 @@ import { deleteExpiredAuthState } from '../lib/authSecurityStore';
 import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
 import { purgeRemovedContent } from '../lib/moderationRetention';
+import { runVerificationCleanup } from '../lib/verificationRetention';
 
 const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscription-lifecycle') as {
   runBusinessSubscriptionLifecycle: () => Promise<unknown>;
@@ -62,6 +63,8 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'showroom-digests':          { leaseSeconds: 2 * 60 * 60, run: () => runScheduledDigests() },
   // Removed content past 180 days / a closed appeal, unless held (DECISIONS 2026-12-09, decision 8)
   'moderation-purge':          { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeRemovedContent(pool) },
+  // Identity images 30 days after the review decision; unsubmitted uploads after 24 h (NB-472)
+  'verification-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: () => runVerificationCleanup(pool) },
   // One-time data patches, run by hand
   'feed-ticker-backfill':      { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate83(pool) },
   'demo-spotlight-carousel':   { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate84(pool) },

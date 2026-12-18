@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Identity documents deleted 30 days after review (audit NB-472)
+
+- Verification selfies and ID documents are deleted 30 days after approval or rejection; uploads never submitted
+  after 24 hours; account deletion now removes every verification upload, not only the submitted pair. Admin
+  approvals, rejections and document views are audit-logged, and granting a badge from the admin screen closes the
+  pending request. Privacy Policy §9 and the in-app notice updated (DECISIONS 2026-12-18, Accepted).
+
 ## 2026-12-18 — Accessibility: dialogs, Stories, quote form, page titles (audit NB-297 to NB-300)
 
 - Hand-built modal dialogs keep keyboard focus inside and return it on close (`useDialogFocus`), now also the

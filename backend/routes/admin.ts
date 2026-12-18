@@ -12,6 +12,7 @@ import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
 import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
 import { sendCustomEmail } from '../utils/mailer';
 import { deleteStoredFiles } from '../lib/storedFiles';
+import { deleteVerificationFolder } from '../lib/verificationRetention';
 import { revokeAllSessions } from '../lib/authSecurityStore';
 import { ModerationError, banAccountRow, cleanReason, endBannedSessions, removeContent, restoreSiteAsAdmin, takeDownSiteAsAdmin } from '../lib/moderation';
 import { isUuid, uuidParams } from '../lib/uuidParams';
@@ -194,6 +195,9 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   forceDisconnectUser(userId);
   // Files go only after the database change committed (same as self-delete).
   const files = await deleteStoredFiles(fileRefs);
+  // Also every verification upload, submitted or not (NB-472).
+  const idFiles = await deleteVerificationFolder(userId);
+  files.deleted += idFiles.deleted; files.failed += idFiles.failed;
   if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files could not be deleted');
   for (const email of new Set(guestEmails)) {
     void sendCustomEmail(email, 'Your Nodbusiness order was cancelled',
@@ -265,7 +269,19 @@ router.post('/verifications/:userId', async (req: Request, res: Response) => {
     );
     if (!rows.length) { res.status(404).json({ error: 'User profile not found' }); return; }
     await pool.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [req.params.userId]);
-    await auditLog({ ...actor(req), action: 'verification.grant', entity_type: 'user', entity_id: req.params.userId, metadata: { verification_type, note: verification_note || null } });
+    // The admin screen reviews by granting the badge: that is the decision on
+    // the person's pending request, which starts its 30-day document
+    // retention (NB-472, lib/verificationRetention.ts).
+    const { rows: closed } = await pool.query(
+      `UPDATE verification_requests
+          SET status='approved', resolved_at=NOW(), reviewed_by=$2, reviewed_at=NOW(), updated_at=NOW()
+        WHERE user_id=$1 AND status='pending' RETURNING id`,
+      [req.params.userId, req.user!.id],
+    );
+    await auditLog({
+      ...actor(req), action: 'verification.grant', entity_type: 'user', entity_id: req.params.userId,
+      metadata: { verification_type, note: verification_note || null, request_id: (closed[0] as { id?: string } | undefined)?.id ?? null },
+    });
     res.json({ success: true, ...rows[0] });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Grant verification error');

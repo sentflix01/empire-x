@@ -1258,7 +1258,7 @@ backend host sleeps when idle:
 | Cadence | Jobs |
 |---|---|
 | Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
-| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old; answers `500` when a run made no durable backup, audit NB-296), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old; answers `500` when a run made no durable backup, audit NB-296), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `verification-cleanup` (deletes identity-verification images `VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or rejection and uploads never submitted after 24 hours, unless an evidence hold covers the user; audit NB-472) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
 
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs
@@ -1527,6 +1527,15 @@ Identity documents are private (audit F-013): they are stored outside public
 media and are never returned as URLs in lists. Only the owner and admins can
 view them, through links that expire after 5 minutes.
 
+Retention (audit NB-472, owner decision 2026-12-18): the daily
+`verification-cleanup` job deletes a request's images
+`VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or rejection,
+unless an evidence hold covers the user, and deletes uploads no request points
+at once they are 24 hours old. The row stays with `selfie_url` and
+`id_document_url` set to `null` and `documents_deleted_at` set; the documents
+endpoint then answers `{ selfie: null, id_document: null }`. Account deletion
+removes the row and every file under `verification/<user id>/`.
+
 ### POST /api/verification/documents
 Stores one document privately. Requires auth. `multipart/form-data` with
 `kind` (`selfie` or `id`) and `file` (JPEG, PNG, WebP, HEIC/HEIF or PDF, up to
@@ -1547,6 +1556,17 @@ For the request's owner or an admin (everyone else gets 404). Answers
 `{ selfie, id_document }`, each `{ url, expires_in: 300 }` (or
 `{ url, legacy: true }` for a public URL not yet moved by
 `npm run migrate:verification-docs`), with `Cache-Control: private, no-store`.
+Each `null` once the documents were deleted. When an admin (not the owner)
+opens them, a `verification.documents_view` audit row records who, when and
+whose documents, without file references.
+
+### PUT /api/verification/:id/approve, PUT /api/verification/:id/reject
+Admin only. Body `{ note? }`. Sets the status, `admin_note`, `resolved_at`,
+`reviewed_at` and `reviewed_by` (the admin), and writes a `verification.approve`
+or `verification.reject` audit row. Approval also sets the verified badge.
+`resolved_at` starts the 30-day document retention. Granting a badge from the
+admin screen (`POST /api/admin/verifications/:userId`) also approves that user's
+pending request the same way.
 
 ### GET /api/private-files/*
 Local development only: serves a private file for a signed, unexpired link

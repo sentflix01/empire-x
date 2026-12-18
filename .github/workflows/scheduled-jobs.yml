@@ -10,9 +10,11 @@ name: Scheduled jobs
 #                     auth-state-cleanup business-deletions alert-checks
 #   daily 01:23 UTC   database-backup (skips if the last successful backup is
 #                     under 23 h old), showroom-digests (7-day throttle per
-#                     showroom) and moderation-purge (deletes moderator-removed
+#                     showroom), moderation-purge (deletes moderator-removed
 #                     content 180 days after the decision or a closed appeal,
-#                     unless an evidence hold keeps it)
+#                     unless an evidence hold keeps it) and verification-cleanup
+#                     (deletes identity images 30 days after the review
+#                     decision and uploads never submitted after 24 h, NB-472)
 #
 # A 409 means the previous run of that job still holds its lease. It is shown
 # as a warning; once that run has been going for over an hour it fails the run,
@@ -72,7 +74,7 @@ jobs:
             exit 1
           fi
           if [ "$JOB_SET" = "daily" ]; then
-            jobs="database-backup showroom-digests moderation-purge"; max_time=1200
+            jobs="database-backup showroom-digests moderation-purge verification-cleanup"; max_time=1200
           else
             jobs="subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup business-deletions alert-checks appointment-reminders"; max_time=300
           fi

@@ -22,7 +22,7 @@ export const POLICIES_UPDATED = '9 December 2026';
  */
 export const POLICY_DATES = {
   terms: '9 December 2026',
-  privacy: '9 December 2026',
+  privacy: '18 December 2026',
   cookies: '9 December 2026',
   seller: '9 December 2026',
   refunds: '9 December 2026',

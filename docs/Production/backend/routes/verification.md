@@ -6,7 +6,9 @@
 
 ## 2. Why does it exist?
 
-Creator/business badge verification requests: submit selfie+ID references, admin approve/reject updating profile verification columns. NOTE schema drift bug tracked TD (routes write columns migrate13 lacks).
+Creator/business badge verification requests: submit selfie+ID references, admin approve/reject updating profile verification columns. Approve and reject record `reviewed_by` and write
+audit rows; an admin opening someone's documents is audit-logged. Images are deleted 30 days after the decision by
+`lib/verificationRetention.ts` (audit NB-472). NOTE schema drift bug tracked TD (routes write columns migrate13 lacks).
 
 ## 3. What does it do?
 

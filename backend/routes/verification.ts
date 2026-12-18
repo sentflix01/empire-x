@@ -10,6 +10,7 @@ import {
   DEFAULT_LINK_SECONDS, PRIVATE_FILE_MIME_TYPES, isPrivateRef, privateFileLink, storePrivateFile,
 } from '../lib/privateFiles';
 import { deleteStoredFiles } from '../lib/storedFiles';
+import { auditLog } from '../lib/auditLogger';
 
 /**
  * Identity verification (audit F-013).
@@ -18,7 +19,15 @@ import { deleteStoredFiles } from '../lib/storedFiles';
  * The verification_requests.selfie_url and id_document_url columns hold a
  * private reference ("private:verification/<user>/<file>"), never a public URL.
  * Only the owner and admins can get a short-lived link to view them
- * (owner decision 2026-11-06: admins only; kept until the account is deleted).
+ * (owner decision 2026-11-06: admins only). Every admin view, approval and
+ * rejection writes an audit row.
+ *
+ * Retention (audit NB-472, owner decision 2026-12-18 "Fix and use 30 days"):
+ * the images are deleted VERIFICATION_DOC_RETENTION_DAYS (30) after approval
+ * or rejection, uploads never submitted are deleted after 24 hours, and the
+ * whole verification/<user>/ folder goes with the account
+ * (lib/verificationRetention.ts). The row stays as the text record, with
+ * documents_deleted_at set (migrate117.js).
  * Older rows may still hold public URLs until
  * scripts/migrate-verification-documents.ts moves them.
  */
@@ -105,7 +114,7 @@ router.post('/request', requireAuth, async (req: Request, res: Response) => {
         `UPDATE verification_requests
             SET verification_type=$2, selfie_url=$3, id_document_url=$4, supporting_docs=$5, reason=$6,
                 status='pending', admin_note=NULL, reviewed_by=NULL, reviewed_at=NULL, resolved_at=NULL,
-                created_at=NOW(), updated_at=NOW()
+                documents_deleted_at=NULL, created_at=NOW(), updated_at=NOW()
           WHERE id=$7 AND user_id=$1 RETURNING *`,
         [...params, existing[0].id],
       )
@@ -181,6 +190,15 @@ router.get('/:id/documents', requireAuth, async (req: Request, res: Response) =>
     const row = rows[0] as { user_id: string; selfie_url: string | null; id_document_url: string | null } | undefined;
     // Same answer for "missing" and "not yours", so request IDs cannot be probed.
     if (!row || (row.user_id !== req.user!.id && req.user!.role !== 'admin')) { res.status(404).json({ error: 'Request not found' }); return; }
+    if (row.user_id !== req.user!.id) {
+      // Who opened whose identity documents, and when (NB-472). No file references in the log.
+      await auditLog({
+        actor_id: req.user!.id, actor_email: req.user!.email ?? null, action: 'verification.documents_view',
+        entity_type: 'verification_request', entity_id: String(req.params.id),
+        metadata: { user_id: row.user_id, selfie: Boolean(row.selfie_url), id_document: Boolean(row.id_document_url) },
+        ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+      });
+    }
     const link = async (ref: string | null) => {
       if (!ref) return null;
       if (isPrivateRef(ref)) return { url: await privateFileLink(ref), expires_in: DEFAULT_LINK_SECONDS };
@@ -194,17 +212,28 @@ router.get('/:id/documents', requireAuth, async (req: Request, res: Response) =>
   }
 });
 
+/** Who decided, for the audit row. */
+function reviewer(req: Request): { actor_id: string; actor_email: string | null; ip_address: string | null; user_agent: string | null } {
+  return { actor_id: req.user!.id, actor_email: req.user!.email ?? null, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null };
+}
+
 router.put('/:id/approve', requireAuth, requireAdmin, async (req: Request, res: Response) => {
   const { note } = req.body as { note?: string };
   try {
     const { rows } = await pool.query(
-      `UPDATE verification_requests SET status='approved',admin_note=$1,resolved_at=NOW() WHERE id=$2 RETURNING user_id,verification_type`,
-      [note ?? null, req.params.id],
+      `UPDATE verification_requests
+          SET status='approved',admin_note=$1,resolved_at=NOW(),reviewed_by=$3,reviewed_at=NOW(),updated_at=NOW()
+        WHERE id=$2 RETURNING user_id,verification_type`,
+      [note ?? null, req.params.id, req.user!.id],
     );
     if (!rows.length) { res.status(404).json({ error: 'Request not found' }); return; }
     const { user_id, verification_type } = rows[0] as { user_id: string; verification_type: string };
     await pool.query(`UPDATE user_profiles SET is_verified=TRUE,verification_type=$1,verified_at=NOW() WHERE user_id=$2`, [verification_type, user_id]);
     await pool.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [user_id]);
+    await auditLog({
+      ...reviewer(req), action: 'verification.approve', entity_type: 'verification_request', entity_id: String(req.params.id),
+      metadata: { user_id, verification_type, note: note ?? null },
+    });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to approve request' }); }
 });
@@ -213,10 +242,16 @@ router.put('/:id/reject', requireAuth, requireAdmin, async (req: Request, res: R
   const { note } = req.body as { note?: string };
   try {
     const { rows } = await pool.query(
-      `UPDATE verification_requests SET status='rejected',admin_note=$1,resolved_at=NOW() WHERE id=$2 RETURNING id`,
-      [note ?? null, req.params.id],
+      `UPDATE verification_requests
+          SET status='rejected',admin_note=$1,resolved_at=NOW(),reviewed_by=$3,reviewed_at=NOW(),updated_at=NOW()
+        WHERE id=$2 RETURNING user_id`,
+      [note ?? null, req.params.id, req.user!.id],
     );
     if (!rows.length) { res.status(404).json({ error: 'Request not found' }); return; }
+    await auditLog({
+      ...reviewer(req), action: 'verification.reject', entity_type: 'verification_request', entity_id: String(req.params.id),
+      metadata: { user_id: (rows[0] as { user_id: string }).user_id, note: note ?? null },
+    });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to reject request' }); }
 });
