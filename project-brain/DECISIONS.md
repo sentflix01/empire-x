@@ -2925,8 +2925,8 @@ items in the open list until confirmed.
 
 ### 2026-12-18 — People can withdraw identity verification (NB-472 follow-up)
 
-- **Status:** Accepted (owner, 18 Dec 2026: "Add withdraw button"). Point 2 (the badge stays) is **Proposed (owner to
-  confirm)**.
+- **Status:** Accepted (owner, 18 Dec 2026: "Add withdraw button"; point 2, the badge stays: "Keep the badge").
+  Counsel to confirm the wording before the production clone launches.
 - **Decision owner:** Project owner
 - **Context:** Consent is the legal basis for verification images (Privacy Policy §3), and consent must be as easy to
   withdraw as to give (Proclamation 1321/2024; GDPR Art. 7(3) as the reference standard). Advice:
@@ -2936,7 +2936,7 @@ items in the open list until confirmed.
      now** after a review while the photos are still stored. Both ask for confirmation. `POST /api/verification/withdraw`.
   2. A pending request becomes `withdrawn` (`migrate118.js`); admins can no longer decide it. An approved or rejected
      request keeps its result: **the badge stays**, because the check was done lawfully while consent was given and
-     the text record still supports it. *(Proposed: the alternative is to remove the badge too.)*
+     the text record still supports it. (Owner chose this over removing the badge, 18 Dec 2026.)
   3. The images and every other file in the person's verification folder are deleted at once, and a
      `verification.withdraw` audit row is written. While an evidence hold covers the account the images stay, the
      person is told they are kept "for legal or safety reasons" (the hold itself is not revealed, so a fraud subject is
