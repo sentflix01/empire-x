@@ -17,7 +17,7 @@ const ACTION_LABELS: Record<string, string> = {
   remove_content: 'Content removed', warn: 'Warning', ban: 'Account suspended',
 };
 const TARGET_LABELS: Record<string, string> = {
-  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', user: 'account',
+  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', showroom: 'website', user: 'account',
 };
 const STATUS_TEXT: Record<string, string> = {
   pending: 'Appeal sent: waiting for review',

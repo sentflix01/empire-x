@@ -13,7 +13,7 @@ import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverrid
 import { sendCustomEmail } from '../utils/mailer';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { revokeAllSessions } from '../lib/authSecurityStore';
-import { banAccountRow, cleanReason, endBannedSessions, removeContent } from '../lib/moderation';
+import { ModerationError, banAccountRow, cleanReason, endBannedSessions, removeContent, restoreSiteAsAdmin, takeDownSiteAsAdmin } from '../lib/moderation';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 
 const router = Router();
@@ -400,6 +400,75 @@ router.get('/products', async (req: Request, res: Response) => {
 });
 
 router.delete('/products/:id', (req: Request, res: Response) => removeFromAdmin(req, res, 'product'));
+
+// ── Websites (DECISIONS 2026-12-18) ─────────────────────────────────────────
+
+/**
+ * Websites for the admin Websites tab: newest first, optionally searched by
+ * title, address or owner email, or only the taken-down ones. Each row says
+ * how many reports are open on it.
+ */
+router.get('/showrooms', async (req: Request, res: Response) => {
+  try {
+    const { q = '', filter = 'all', limit = '50', cursor } = req.query as Record<string, string>;
+    const lim = Math.min(parseInt(limit) || 50, 200);
+    const cursorTs = cursor ? new Date(cursor) : new Date();
+    if (isNaN(cursorTs.getTime())) { res.status(400).json({ error: 'Invalid cursor value' }); return; }
+    const search = String(q).trim().slice(0, 100);
+    const { rows } = await pool.query(
+      `SELECT s.id, s.title, s.slug, s.category, s.status, s.created_at, s.updated_at, s.view_count,
+              s.removed_at, s.removal_reason, s.status_before_removal, s.business_id, s.owner_id,
+              u.email AS owner_email, p.display_name AS owner_name,
+              (SELECT COUNT(*)::int FROM reports r WHERE r.target_type = 'showroom' AND r.target_id = s.id AND r.status IN ('pending','reviewed')) AS open_reports
+         FROM showrooms s
+         JOIN users u ON u.id = s.owner_id
+         LEFT JOIN user_profiles p ON p.user_id = s.owner_id
+        WHERE s.created_at < $1
+          AND ($2 = '' OR s.title ILIKE '%' || $2 || '%' OR s.slug ILIKE '%' || $2 || '%' OR u.email ILIKE '%' || $2 || '%')
+          AND ($3 <> 'taken_down' OR s.removed_at IS NOT NULL)
+          AND ($3 <> 'published' OR s.status = 'published')
+        ORDER BY s.created_at DESC
+        LIMIT $4`,
+      [cursorTs, search.replace(/[%_\\]/g, (c) => `\\${c}`), filter, lim],
+    );
+    res.json({ showrooms: rows, next_cursor: rows.length === lim ? rows[rows.length - 1].created_at : null });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Admin list showrooms error');
+    res.status(500).json({ error: 'Failed to fetch websites' });
+  }
+});
+
+/** Takes a website down: hidden everywhere, kept as evidence, the owner told why and able to appeal. */
+router.post('/showrooms/:id/takedown', async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const reason = cleanReason(body.reason);
+  if (!reason) { res.status(422).json({ error: 'Give a reason for the takedown; the owner is told why.', code: 'REASON_REQUIRED' }); return; }
+  const reportId = isUuid(body.report_id) ? body.report_id : null;
+  try {
+    const result = await takeDownSiteAsAdmin(req.params.id, reason, { id: req.user!.id, email: req.user!.email ?? null }, reportId);
+    if (!result) { res.status(404).json({ error: 'Website not found' }); return; }
+    res.json({ success: true, taken_down: true, already_down: result.already_down, decision_id: result.decision_id });
+  } catch (err) {
+    if (err instanceof ModerationError) { res.status(err.status).json({ error: err.message, code: err.code }); return; }
+    logger.error({ err: (err as Error).message }, 'Admin take down showroom error');
+    res.status(500).json({ error: 'Failed to take the website down' });
+  }
+});
+
+/** Puts a taken-down website back with the status it had before. */
+router.post('/showrooms/:id/restore', async (req: Request, res: Response) => {
+  const note = cleanReason(((req.body ?? {}) as Record<string, unknown>).reason);
+  if (!note) { res.status(422).json({ error: 'Give a reason for the restore; the owner is told.', code: 'REASON_REQUIRED' }); return; }
+  try {
+    const result = await restoreSiteAsAdmin(req.params.id, note, { id: req.user!.id, email: req.user!.email ?? null });
+    if (!result) { res.status(404).json({ error: 'No taken-down website with that id' }); return; }
+    res.json({ success: true, restored: true, status: result.status });
+  } catch (err) {
+    if (err instanceof ModerationError) { res.status(err.status).json({ error: err.message, code: err.code }); return; }
+    logger.error({ err: (err as Error).message }, 'Admin restore showroom error');
+    res.status(500).json({ error: 'Failed to restore the website' });
+  }
+});
 
 // ── Orders ────────────────────────────────────────────────────────────────────
 router.get('/orders', async (req: Request, res: Response) => {

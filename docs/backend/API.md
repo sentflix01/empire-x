@@ -1116,9 +1116,37 @@ Owner only: an admin cannot confirm on the owner's behalf (403), and an admin's 
 
 ### GET /api/showrooms/slug/:slug
 Published, unexpired sites only. Counts a view for visitors, not for the owner.
+A site taken down by moderation answers `410 { error: 'site_unavailable', message }`; for its signed-in owner the
+body also has `is_owner: true`, `removal_reason` and `removed_at` (DECISIONS 2026-12-18). The page shows "This
+website is unavailable".
+
+### GET /api/showrooms
+Published sites, unless a signed-in owner asks for their own list (`owner_id` = their id), which has every status.
+Before 18 Dec 2026 a signed-out request without `owner_id` listed every status.
 
 ### DELETE /api/showrooms/:id
 Owner or admin; permanent.
+
+### Taken-down websites
+While a site is taken down, `PUT` and `DELETE /api/showrooms/:id` answer `423 { error: 'site_taken_down', message }`
+for everyone, the owner and admins included; a moderator restores it instead.
+
+### POST /api/moderation/report with `target_type: "showroom"`
+Reports a website (its id). Admin → Reports shows it as **Website** with a link to its address; **Take down website**
+is the `remove_content` action. A child-safety reason holds the evidence and alerts admins but does not hide the site
+by itself.
+
+### GET /api/admin/showrooms?q=&filter=all|published|taken_down&limit=50&cursor=
+Admin only. Websites newest first, searched by title, address or owner email: `{ showrooms: [{ id, title, slug,
+category, status, created_at, view_count, removed_at, removal_reason, status_before_removal, owner_id, owner_email,
+owner_name, open_reports }], next_cursor }`.
+
+### POST /api/admin/showrooms/:id/takedown `{ "reason", "report_id"? }` · POST /api/admin/showrooms/:id/restore `{ "reason" }`
+Admin only. Takedown hides the site everywhere and keeps it (`422 REASON_REQUIRED` without a reason; `404` unknown
+site; `400 SELF_ACTION` on your own site). It writes a `moderation_decisions` row (the owner can appeal), closes the
+open reports on the site, notifies the owner and the reporters, and is audit-logged as `showroom.takedown`. Repeating it
+answers `already_down: true`. Restore brings back the status the site had (`{ status }`), tells the owner, and is
+audit-logged as `showroom.restore`; `404` when the site is not taken down. A reversed appeal restores it the same way.
 
 ### PATCH /api/showrooms/:id/spotlight
 Owner or admin. Body: `spotlight_mode` (`single` · `carousel` · `off` · `null` for Automatic), `spotlight_section_ids` (section types, **in the owner's tab order**), `spotlight_carousel_count`. The ids are de-duplicated, retired types (`testimonials`) are dropped, unknown types and more than 20 ids are refused with `422`. On the card, every chosen section that has content becomes a tab, in this order (decision "Feed Spotlight: the owner's sections, in the owner's order", 2026-11-14).
