@@ -2389,3 +2389,213 @@ items in the open list until confirmed.
   wrapper in `TemplateFeedTile.tsx`. All tabs: set `spotlight_mode: null, spotlight_section_ids: []` again in
   `templateFeedBusiness` and drop `showEmptyChosen={preview}`; to stop real cards drawing a type, remove it from `SPOTLIGHT_TILE_TYPES` (saved
   choices with that type are then skipped, not lost).
+
+### 2026-12-17 — Studio: edit, move, delete and add sections from the Live preview; "Hide form"
+
+- **Status:** Accepted (owner, 17 Dec 2026), Step 1 of 2: there are two ways to change the page, the form ("Your words
+  and photos") and the Live preview, and both change the same page; a toggle hides **only the form** (the Sections
+  list stays); Delete **asks first** ("Ask before deleting", chosen over delete-at-once with Undo). The details that
+  were Proposed (items 5–7 and English-only labels) are **Accepted (owner, 17 Dec 2026: "1. yes. 2, yes. 3. ok.
+  4. ok.")**. Step 2 (typing straight onto the page: headings, then photos,
+  then item names and prices) waits for the owner's go-ahead after seeing Step 1.
+- **Decision owner:** Project owner
+- **Context:** On Studio step 3 the Live preview was view-only. Owners had to find a section in the form or the list
+  to change it (owner's screenshot and message, 17 Dec 2026).
+- **Decision:**
+  1. Each section in the Live preview has a toolbar: **Edit · Move up · Move down · Add a section below · Delete**
+     (`components/showroom/studio/PreviewSectionFrame.tsx`, used by `BuilderPreview` when it gets `editing`). It
+     shows on hover, on keyboard focus and on the chosen section (a tap chooses one on touch screens). The contact
+     block Studio adds when the page has none and the footer have no toolbar. The full-screen preview stays view-only.
+  2. **Delete** opens "Remove {section}?" (the app's `ConfirmDialog`); only **Remove** removes it. The section's
+     words and photos stay in the draft, so adding it back restores them; Undo also brings it back.
+  3. **Add a section below** lists the sections not on the page, in the Sections list's groups, with Premium / Pro
+     badges and a search box, and puts the chosen one right after this section (`insertSectionAfter`, with Undo).
+  4. The list, the form and the preview stay in step: choosing a section in the preview outlines it in the list and
+     scrolls the form to it (without taking focus); choosing a row name in the list outlines the section in the
+     preview and scrolls to it. Move, Delete and Add in either place change the same `activeSections`.
+  5. **"Hide form" / "Show form"** in the Live preview header (computer and tablet) hides only the form. On a
+     computer the form column goes and the preview widens; on a tablet the left side shows only Sections. With the
+     form hidden, **Edit** opens just that section's form beside the preview ("Edit: {section}", ✕ and Esc close it,
+     focus goes back to the Edit button). *Accepted (was Proposed):* the choice is remembered on this device
+     (`localStorage` `nb_studio_form_hidden`), and the form shows by default.
+  6. *Accepted (was Proposed):* on a phone there is no "Hide form" (Edit and Preview are already separate tabs); Edit in the preview
+     switches to the Edit tab at that section.
+  7. *Accepted (was Proposed):* behind the flag `studio_preview_editing`, **on** (100%) by default, public check
+     `GET /api/flags/studio-preview-editing`. Off: the preview is view-only and there is no toggle, as before.
+- **Options rejected:** Delete at once with an Undo toast (owner chose to be asked); hiding the Sections list with
+  the form (owner: only the form); a floating editor over the preview (it hides the section being edited); typing
+  straight onto the page in this step (Step 2, after the owner sees Step 1).
+- **Sources:** owner messages of 17 Dec 2026; WAI-ARIA Authoring Practices: toolbar pattern (`role="toolbar"`,
+  labelled buttons) and alert dialog pattern (confirm before a destructive action); WCAG 2.2 2.1.1 Keyboard (toolbar
+  buttons stay in the tab order and appear on focus), 2.4.3 Focus Order and 2.4.11 Focus Not Obscured (focus returns
+  to Edit when the panel closes), 4.1.2 Name, Role, Value (every button is named after its section); OWASP: no
+  server change, the sections are still checked by the server when saved (`backend/lib/showroomInput.ts`). Similar
+  site builders (Wix, Squarespace, Shopify theme editor) all let owners pick, move, add and delete sections on the
+  page itself, with a section toolbar and an "add section" point between sections.
+- **Consequences:** Code: `frontend-next/views/ShowroomCreate.tsx`, `components/showroom/BuilderPreview.tsx`,
+  `components/showroom/studio/PreviewSectionFrame.tsx` (new), `components/showroom/studio/SectionsPanel.tsx`
+  (`selectedKey`, `onSelect`; `TierBadge` and `SectionIcon` exported), `locales/en.json` (`studio.previewEdit.*`;
+  other languages fall back to English until translated, accepted by the owner 17 Dec 2026), `backend/lib/featureFlags.ts`, `backend/routes/flags.ts`.
+  Tests: `frontend-next/test/showroom/previewEditing.test.tsx`, `test/showroom/previewSectionFrame.test.tsx` (with an
+  axe check). Docs: `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`, regenerated
+  `docs/backend/API_REFERENCE.md` and `openapi.json`. No database change; the saved showroom format is unchanged.
+- **How to reverse:** turn the flag off (`FF_STUDIO_PREVIEW_EDITING=false` or the admin flag route): the preview is
+  view-only and the form always shows. To change only the Delete question, swap `ConfirmDialog` in
+  `PreviewSectionFrame.tsx` for a direct `onRemove` with an Undo toast. To forget "Hide form", stop reading
+  `nb_studio_form_hidden` in `ShowroomCreate.tsx`.
+
+### 2026-12-18 — Studio: type on the page in the Live preview (Step 2, part 1: words)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "start step 2", following the plan agreed on 17 Dec: words first, then
+  photos, then item names and prices). The details that were Proposed (items 2–5) are **Accepted (owner, 18 Dec 2026: "Yes, continue to photos",
+  after seeing them)**. Photos
+  and item names and prices (parts 2 and 3) wait for the owner after seeing this part.
+- **Decision owner:** Project owner
+- **Context:** Step 1 (decision 2026-12-17) let owners edit, move, add and delete sections from the Live preview,
+  but words could only be changed in the form.
+- **Decision:**
+  1. A click on a section's words in the Live preview opens a typing box exactly over them, in the page's own
+     lettering, size and colour; the words underneath are hidden while it is open. Each change goes to the same
+     field as the form, so the form, the preview and Undo follow as in the form.
+  2. *Accepted (was Proposed):* which words: every plain text field with words in it (headings, descriptions, the line about you,
+     button words, the address). Phone numbers, emails and links stay in the form, which checks them as you type.
+     Words the page shows differently from the field (shortened, or joined with other words) are not typable.
+  3. *Accepted (was Proposed):* Enter keeps one-line words (Ctrl+Enter for several lines), a click elsewhere also keeps them, Esc
+     puts the old words back; a hint above the box says so. A click on a button's words opens the box and does not
+     run the button.
+  4. *Accepted (was Proposed):* keyboard: the words are not extra Tab stops (a page with many would be slow to move through);
+     keyboard and screen-reader users change the same words with the section's **Edit** button (Step 1), which
+     opens that section's form. The typing box itself is a labelled textbox ("Business name, typing on the page").
+  5. *Accepted (was Proposed):* behind its own flag `studio_inline_text`, **on** (100%), public check
+     `GET /api/flags/studio-inline-text`, so typing can be turned off without losing Step 1's section tools.
+- **How it works (no change to the published site):** the page is still drawn by `SectionRenderer`. After each
+  render Studio finds the element showing each field's words (`lib/inlineTextFields.ts`) and marks it; the typing
+  box (`components/showroom/studio/InlineTextEditor.tsx`) is placed over it. Studio never edits the page's own
+  elements' text, so React keeps control of the page.
+- **Options rejected:** making the page's elements `contenteditable` (React then loses track of the text and can
+  show stale words or crash; pasted formatting would need cleaning); changing every section in `SectionRenderer`
+  to draw its own editor (about 40 places in the code visitors use, high risk for no gain to visitors); a pop-up
+  editor beside the text (not "on the page", as the owner asked).
+- **Sources:** owner messages of 17–18 Dec 2026; WCAG 2.2 2.1.1 Keyboard (the same change is available by keyboard
+  through Edit), 4.1.2 Name, Role, Value (the box is a labelled textbox), 1.4.12 Text Spacing and 1.4.4 Resize Text
+  (the box copies the page's computed sizes and grows with the words); React documentation on `contentEditable`
+  (React warns against managing children of editable elements); site builders such as Wix and Squarespace let
+  owners click text on the page to type in it.
+- **Consequences:** Code: `frontend-next/lib/inlineTextFields.ts` and `components/showroom/studio/InlineTextEditor.tsx`
+  (new), `components/showroom/studio/PreviewSectionFrame.tsx`, `components/showroom/BuilderPreview.tsx`,
+  `views/ShowroomCreate.tsx`, `app/globals.css`, `locales/en.json` (`studio.inlineEdit.*`; other languages fall back
+  to English until translated), `backend/lib/featureFlags.ts`, `backend/routes/flags.ts`. Tests:
+  `frontend-next/test/showroom/inlineText.test.tsx`, `test/showroom/previewEditing.test.tsx`. Docs:
+  `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`, regenerated API reference. No database or saved
+  format change. Known small gap: Esc after typing leaves one Undo step that changes nothing. **Fixed 18 Dec 2026** (owner: "all", after the list of next steps): opening the typing box marks where Undo stands (`onTypingStart`), and Esc puts the words back through `onFieldRevert`, which also returns Undo and Redo to that mark, so no empty or cancelled step is left (`views/ShowroomCreate.tsx`, `components/showroom/studio/InlineTextEditor.tsx`, `PreviewSectionFrame.tsx`; tests in `test/showroom/inlineText.test.tsx` and `test/showroom/previewEditing.test.tsx`).
+- **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_TEXT=false` or the admin flag route): words change in the
+  form only and Step 1's section tools stay. To remove it for good, drop `onFieldChange` from `previewEditing` in
+  `ShowroomCreate.tsx`.
+
+### 2026-12-18 — Studio: change and remove photos on the page in the Live preview (Step 2, part 2)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Yes, continue to photos"). The details that were Proposed (items 3–6) are
+  **Accepted (owner, 18 Dec 2026: "Yes, continue to items", after seeing them)**. Item names and prices (part 3) wait for the owner after seeing this part.
+- **Decision owner:** Project owner
+- **Context:** Part 1 (same date) let owners type words on the page; photos could only be changed in the form.
+- **Decision:**
+  1. Each photo of the section that is chosen (clicked, or chosen in the Sections list) or pointed at gets two
+     buttons in its top-left corner: **Change photo** and **Remove**. This covers the section's own photos (top
+     background, About photo, offer photo …) and photos of list entries (items, gallery, team …).
+  2. **Change photo** opens the file picker and uses exactly the form's checks and upload (photos only, 10 MB at
+     most; `photoFileProblem` is now shared with `PhotoField`, and the server still checks every upload). The new
+     photo is saved through the same field as the form, so the form's thumbnail, the preview and Undo follow.
+  3. *Accepted (was Proposed):* **Remove** asks first ("Remove this photo (Linen shirt)?" · Cancel / Remove photo), as the owner
+     chose for deleting sections; Undo also brings it back. Removing a list entry's photo keeps the entry.
+  4. *Accepted (was Proposed):* a list entry's photo is named after the entry ("Change photo: Linen shirt"), else "Items 2".
+  5. *Accepted (was Proposed):* keyboard: the buttons appear when the section is chosen, so keyboard users choose it by its name in
+     the Sections list and Tab to them (no extra Tab stops on sections that are not chosen).
+  6. *Accepted (was Proposed):* behind its own flag `studio_inline_photos`, **on** (100%), public check
+     `GET /api/flags/studio-inline-photos`.
+- **How it works (no change to the published site):** as for words, Studio finds the picture that shows each photo
+  field (`lib/inlinePhotos.ts`, also through the image optimizer's address) and places the buttons over it
+  (`components/showroom/studio/InlinePhotoControls.tsx`). Using a button chooses the section, so the buttons stay
+  while the file picker or the question is open.
+- **Options rejected:** clicking the photo itself (the top section's photo sits under a dark layer and items' photos
+  are links, so a click there is ambiguous); dragging a file onto the photo (possible later; no keyboard way);
+  removing without asking (owner chose to be asked before deleting).
+- **Sources:** owner messages of 17–18 Dec 2026; WCAG 2.2 2.1.1 Keyboard, 2.4.7 Focus Visible and 4.1.2 Name, Role,
+  Value (named buttons, reachable by keyboard once the section is chosen), 3.3.1 Error Identification (a wrong file
+  says what to choose, as in the form); OWASP File Upload Cheat Sheet (type and size checked in the browser for a
+  quick message, and by the server on every upload, unchanged).
+- **Consequences:** Code: `frontend-next/lib/inlinePhotos.ts` and
+  `components/showroom/studio/InlinePhotoControls.tsx` (new), `components/showroom/studio/PreviewSectionFrame.tsx`,
+  `components/showroom/PhotoField.tsx` (shared check), `views/ShowroomCreate.tsx`, `locales/en.json`
+  (`studio.inlinePhoto.*`; other languages fall back to English), `backend/lib/featureFlags.ts`,
+  `backend/routes/flags.ts`. Tests: `frontend-next/test/showroom/inlinePhotos.test.tsx`,
+  `test/showroom/previewEditing.test.tsx`. Docs: `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`,
+  regenerated API reference. No database, upload route or saved format change.
+- **Found while checking (local only, not changed):** on the local stack a newly uploaded top background photo does
+  not draw, in the form's way too: Next.js's image optimizer refuses `localhost` addresses ("url parameter is not
+  allowed"), while `lib/imageHosts.ts` counts local uploads as optimizable. Production uploads are on https
+  storage hosts, so it does not happen there. **Fixed 18 Dec 2026** (owner: "fix the localhost image optimizer
+  issue"): see the entry "Local uploads load without the image optimizer" below.
+- **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_PHOTOS=false` or the admin flag route): photos change in
+  the form only; words and section tools stay.
+
+### 2026-12-18 — Studio: type item names, descriptions and prices on the page (Step 2, part 3)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Yes, continue to items"). The details marked *Proposed* below were accepted by
+  the owner on 18 Dec 2026 ("Accept and open PR"). With this part, Step 2 (typing straight onto the page) is complete.
+- **Decision owner:** Project owner
+- **Context:** Parts 1 and 2 (same date) made a section's own words and its photos changeable on the page; the
+  words of list entries (an item's name and price) still had to be changed in the form.
+- **Decision:**
+  1. The words of each list entry can be typed on the page in the same typing box as part 1: item names,
+     descriptions and prices, and the same for other lists (plans, team members, questions, services …).
+  2. Each change replaces only that entry in its list (the other entries, its photo and its choices stay), through
+     the same field as the form, with Undo.
+  3. *Accepted (was Proposed):* which words: an entry's plain text fields with words in them, as in part 1. Words a section shows
+     differently (a price per size, "4 L: 1,100 ETB · 20 L: 4,800 ETB"; links; product choices) stay in the form.
+  4. *Accepted (was Proposed):* two entries with the same words (two items at 500 ETB) each keep their own words, in page order.
+  5. *Accepted (was Proposed):* the typing box is named after the entry ("Price (Scarf), typing on the page"), else "Items 2".
+  6. *Accepted (was Proposed):* behind its own flag `studio_inline_items`, **on** (100%), public check
+     `GET /api/flags/studio-inline-items`; it needs `studio_inline_text`.
+- **Options rejected:** a pop-up "edit item" card on the page (more clicks than typing in place, and the form already
+  has the full card); changing prices through the item's product link (the product's own price is changed on the
+  product, not in the website).
+- **Sources:** owner messages of 17–18 Dec 2026; WCAG 2.2 4.1.2 Name, Role, Value (the box names the entry and the
+  field), 2.1.1 Keyboard (the same words by the section's Edit button and the form).
+- **Consequences:** Code: `frontend-next/lib/inlineTextFields.ts` (list words; search that skips words already
+  used), `lib/inlinePhotos.ts` (`slotValue` shared), `components/showroom/studio/PreviewSectionFrame.tsx`,
+  `views/ShowroomCreate.tsx`, `locales/en.json` (`studio.inlineEdit.listLabel`), `backend/lib/featureFlags.ts`,
+  `backend/routes/flags.ts`. Tests: `frontend-next/test/showroom/inlineText.test.tsx`,
+  `test/showroom/previewEditing.test.tsx`. Docs: `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`,
+  regenerated API reference. No database or saved format change.
+- **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_ITEMS=false` or the admin flag route): list words change
+  in the form only; headings, words and photos on the page stay.
+
+### 2026-12-18 — Local uploads load without the image optimizer
+
+- **Status:** Accepted (owner, 18 Dec 2026: "fix the localhost image optimizer issue"). The choice of fix was accepted by the
+  owner on 18 Dec 2026 ("Accept and open PR").
+- **Decision owner:** Project owner
+- **Context:** On the local stack, an uploaded photo (`http://localhost:3001/uploads/...`) did not draw. Next.js 16's
+  image optimizer refuses any image whose host resolves to a local, loopback or private IP address and answers
+  `400 "url" parameter is not allowed` (an SSRF guard; `node_modules/next/dist/server/image-optimizer.js`,
+  `images.dangerouslyAllowLocalIP`, default off). `lib/imageHosts.ts` still listed the local API host as optimizable,
+  so `SafeImage` sent those photos through the optimizer. Production storage hosts are public https hosts and were
+  not affected; CI's production build and local testing were.
+- **Decision:** *Accepted (was Proposed):* keep the optimizer's guard on. `isOptimizableImageUrl` now returns false for `localhost`,
+  `*.localhost` and literal loopback, private (10/8, 172.16/12, 192.168/16, 100.64/10), link-local (169.254/16,
+  fe80::/10), unique-local (fc00::/7), unspecified and IPv4-mapped IPv6 addresses (`isLocalNetworkHost`). `SafeImage`
+  then renders those images `unoptimized`, so the browser loads them straight from the backend. Public hosts are
+  unchanged.
+- **Options rejected:** `images.dangerouslyAllowLocalIP: true` (opens the optimizer to the server's own network, an SSRF
+  risk Next.js warns against, and the setting would reach production builds); turning it on only in development (CI's
+  production build and the local stack's production mode would still fail, and the setting is easy to copy into
+  production); removing the localhost entry from `images.remotePatterns` (any `next/image` that is not a `SafeImage`
+  would then throw for a local upload instead of drawing).
+- **Sources:** Next.js 16 `images.dangerouslyAllowLocalIP` docs (`node_modules/next/dist/docs/01-app/03-api-reference/
+  02-components/image.md`); OWASP Top 10:2025 A01 (SSRF folded into broken access control) and the OWASP SSRF
+  Prevention Cheat Sheet; RFC 1918, RFC 6598, RFC 3927, RFC 4193, RFC 4291.
+- **Consequences:** Code: `frontend-next/lib/imageHosts.ts`. Tests: `frontend-next/lib/__tests__/imageHosts.test.ts`.
+  Docs: `docs/Production/frontend-next/next-config.md`. Checked on the local stack: a newly uploaded top
+  background photo draws (loaded from `localhost:3001/uploads`, natural width 640). Local images are not resized or
+  converted to webp/avif, which only matters for local testing.
+- **How to reverse:** remove the `isLocalNetworkHost` check from `isOptimizableImageUrl`.

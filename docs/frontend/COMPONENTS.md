@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-11-15
+> Last updated: 2026-12-18
 
 ---
 
@@ -246,6 +246,57 @@ live version).
 with hex fields and "Use one colour"; the site's current colours always show as
 selected (a preset or the Custom swatch). Light colours stay readable: the site
 darkens them behind white text with `fillForWhiteText` (`lib/contrast.ts`).
+
+### Studio: editing from the Live preview
+With the flag `studio_preview_editing` (DECISIONS 2026-12-17), `ShowroomCreate`
+passes `editing` to `BuilderPreview`, which wraps each section in
+`PreviewSectionFrame`: an outline on hover, focus or when chosen, and a
+`role="toolbar"` with Edit, Move up, Move down, Add a section below (a popover
+of the sections not on the page, grouped as in `SectionsPanel`) and Delete,
+which asks first with `ConfirmDialog`. The added contact block and the footer
+have no frame; without `editing` (full-screen preview) there are no toolbars.
+Choosing a section in the preview outlines it in `SectionsPanel`
+(`selectedKey`) and scrolls the form to it; choosing a row name in the list
+(`onSelect`) scrolls the preview to it. "Hide form" in the preview header
+(computer and tablet, remembered in `nb_studio_form_hidden`) hides only the
+form; Edit then opens that one section's `BuilderForm` beside the preview
+("Edit: …", Esc or ✕ closes it and focus returns to Edit). On a phone Edit
+switches to the Edit tab at that section.
+
+With the flag `studio_inline_text` (DECISIONS 2026-12-18) the frame also
+lets owners type on the page. The page is still drawn by `SectionRenderer`,
+unchanged: after each render `markInlineFields` (`lib/inlineTextFields.ts`)
+finds the element that shows each plain text field's words
+(`inlineTextFields`: text and multi-line fields whose rule is text, with words
+in them) and marks it `data-inline-field`. A click there (caught before the
+page's own action, so a button's words do not act) opens
+`InlineTextEditor`: a textarea placed over the element with its computed
+lettering, size, colour and padding, while the text underneath is hidden
+(`data-inline-editing`, `app/globals.css`). Each change calls `updateField`,
+the same as the form, so the form, the preview and Undo follow. Enter (Ctrl+
+Enter for multi-line), blur or a click elsewhere keeps it; Esc puts the old
+words back and Undo where it stood when the box opened (`onTypingStart`,
+`onFieldRevert`), so no empty or cancelled Undo step is left. Words the page shows differently from the field (shortened or
+joined with other text) are not marked and change in the form.
+
+With the flag `studio_inline_photos` (DECISIONS 2026-12-18, part 2) each
+photo of the chosen or pointed-at section gets `InlinePhotoControls`: Change
+photo and Remove in the photo's top-left corner. `photoSlots`
+(`lib/inlinePhotos.ts`) lists the section's own image fields and the image
+fields of its list entries; `findPhotoElements` finds the `<img>` showing each
+(also through the image optimizer's `/_next/image?url=` address). Change
+photo uses `photoFileProblem` (shared with `PhotoField`) and `uploadFile`;
+Remove asks first with `ConfirmDialog`. A list photo is saved by replacing
+only that entry (`slotValue`). Using either button chooses the section, so the
+buttons stay while the file picker or the question is open. Keyboard: choose
+the section by its name in the Sections list, then Tab to the buttons.
+
+With the flag `studio_inline_items` (part 3) `inlineTextFields(…, true)`
+also lists the words of each list entry (`items.0.price`: list, entry, field;
+plain text sub-fields only). `markInlineFields` gives entries with the same
+words (two items at 500 ETB) their own elements, in page order, and a change
+is saved by replacing only that entry (`slotValue` in `lib/inlinePhotos.ts`).
+The typing box is named after the entry, for example "Price (Scarf)".
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):

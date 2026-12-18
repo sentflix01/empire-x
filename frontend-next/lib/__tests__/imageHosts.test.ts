@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 // Next's own matcher, used here only to prove ours agrees with it.
 const { matchRemotePattern } = require('next/dist/shared/lib/match-remote-pattern');
 import nextConfig from '../../next.config';
-import { isOptimizableImageUrl, matchesImagePattern, remoteImagePatterns } from '../imageHosts';
+import { isLocalNetworkHost, isOptimizableImageUrl, matchesImagePattern, remoteImagePatterns } from '../imageHosts';
 
 const patterns = remoteImagePatterns({ apiBase: 'https://api.example-backend.com', extraHosts: 'media.example.org, bad host, ' });
 
@@ -58,8 +58,29 @@ describe('remote image hosts (audit NB-058)', () => {
 
   it('allows the local http API only for a localhost API base', () => {
     const local = remoteImagePatterns({ apiBase: 'http://localhost:3001', extraHosts: '' });
-    expect(isOptimizableImageUrl('http://localhost:3001/uploads/a.png', local)).toBe(true);
+    // Listed for the local stack, but Next 16's optimizer refuses local
+    // addresses, so the image loads directly instead (unoptimized).
+    expect(isOptimizableImageUrl('http://localhost:3001/uploads/a.png', local)).toBe(false);
     const prod = remoteImagePatterns({ apiBase: 'https://api.example-backend.com', extraHosts: '' });
     expect(prod.some((p) => p.protocol === 'http')).toBe(false);
+  });
+});
+
+describe('isLocalNetworkHost', () => {
+  it('flags hosts the Next.js optimizer refuses', () => {
+    for (const h of ['localhost', 'app.localhost', '127.0.0.1', '10.0.0.5', '172.16.0.1', '172.31.9.9', '192.168.1.2',
+      '169.254.169.254', '0.0.0.0', '100.64.0.1', '[::1]', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1']) {
+      expect(isLocalNetworkHost(h)).toBe(true);
+    }
+  });
+  it('leaves public hosts alone', () => {
+    for (const h of ['pub-abc.r2.dev', 'proj.supabase.co', '172.32.0.1', '8.8.8.8', 'localhost.example.com', '2001:db8::1']) {
+      expect(isLocalNetworkHost(h)).toBe(false);
+    }
+  });
+  it('sends a listed host on a private address unoptimized', () => {
+    const p = remoteImagePatterns({ apiBase: 'https://api.example-backend.com', extraHosts: '' });
+    p.push({ protocol: 'https', hostname: '10.0.0.5' });
+    expect(isOptimizableImageUrl('https://10.0.0.5/a.png', p)).toBe(false);
   });
 });

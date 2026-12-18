@@ -7,7 +7,7 @@ import { apiFetch } from "@/lib/api/client";
 import { Trans, useTranslation } from 'react-i18next';
 import { tx } from '@/lib/tx';
 
-import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PenLine, RotateCcw, RotateCw, Save, X } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PanelLeftClose, PanelLeftOpen, PenLine, RotateCcw, RotateCw, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, getSectionType } from "@/lib/builderSections";
 import { checkField, fieldRule } from "@/lib/builderFieldRules";
@@ -27,6 +27,8 @@ import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { hasCategoryStarter } from "@/lib/starterContent";
 import BuilderForm from "@/components/showroom/BuilderForm";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
+import type { PreviewEditing } from "@/components/showroom/studio/PreviewSectionFrame";
+import { useLocalizedSections } from "@/lib/useLocalizedSections";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { VisibilitySelect, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 import PublishBusinessDialog, { type NewBusiness } from '@/components/showroom/PublishBusinessDialog';
@@ -42,6 +44,8 @@ import { spotlightSectionIds as spotlightSectionIdsFrom } from '@/lib/spotlightS
 /** Distance from viewport top the sheet cannot go above — equals app header h-14. */
 const PHONE_SHEET_MIN_TOP = 56;
 const PHONE_EDITOR_TOP_KEY  = 'nb_studio_phone_editor_top';
+/** "Hide form" in Studio's Live preview, remembered on this device. */
+const FORM_HIDDEN_KEY = 'nb_studio_form_hidden';
 const PHONE_SECTION_TOP_KEY = 'nb_studio_phone_section_top';
 
 function readSheetTop(key: string): number | null {
@@ -187,6 +191,14 @@ function ShowroomCreate({
   const transportStarterOn = useFeatureFlag("transport-starter-content", true);
   const constructionStarterOn = useFeatureFlag("construction-starter-content", true);
   const agricultureStarterOn = useFeatureFlag("agriculture-starter-content", true);
+  // Edit from the Live preview (owner, 17 Dec 2026): section toolbar, list/preview sync, "Hide form".
+  const previewEditingOn = useFeatureFlag("studio-preview-editing", true);
+  // Type on the page in the Live preview (owner, 18 Dec 2026): Step 2, plain words first.
+  const inlineTextOn = useFeatureFlag("studio-inline-text", true);
+  // Change or remove photos on the page (owner, 18 Dec 2026): Step 2, part 2.
+  const inlinePhotosOn = useFeatureFlag("studio-inline-photos", true);
+  // Type item names, descriptions and prices on the page (owner, 18 Dec 2026): Step 2, part 3.
+  const inlineItemsOn = useFeatureFlag("studio-inline-items", true);
   const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true, educationStarter: true, transportStarter: true, constructionStarter: true, agricultureStarter: true });
   const starterOptions: SampleOptions = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
   sampleOptionsRef.current = starterOptions;
@@ -516,6 +528,27 @@ function ShowroomCreate({
     setFormData(prev => ({ ...prev, [key]: value }));
   };
 
+  // Typing on the page: Esc puts the words back and Undo back where it stood
+  // when the typing box opened, so no empty or cancelled step is left behind.
+  const typingMark = useRef<{ top: unknown; redo: any[] } | null>(null);
+  const markTypingStart = () => {
+    typingMark.current = { top: undoStack[undoStack.length - 1] ?? null, redo: redoStack };
+  };
+  const revertTypedField = (key: string, value: unknown) => {
+    const mark = typingMark.current;
+    typingMark.current = null;
+    setFormData(prev => ({ ...prev, [key]: value }));
+    lastEdit.current = { key: "", at: 0 };
+    setVersion(v => v + 1);
+    if (!mark) return;
+    setUndoStack(u => {
+      if (mark.top === null) return [];
+      const i = u.lastIndexOf(mark.top);
+      return i >= 0 ? u.slice(0, i + 1) : u;
+    });
+    setRedoStack(mark.redo);
+  };
+
   // Style choices are saved with the top section, so the published site uses them too.
   const fontFamily = typeof formData.siteFont === "string" && formData.siteFont ? formData.siteFont : "Inter";
   const showWhatsapp = formData.whatsappButton !== false;
@@ -549,6 +582,129 @@ function ShowroomCreate({
       return a;
     });
   };
+
+  // ── Editing from the Live preview (flag studio_preview_editing) ──
+  // The preview, the Sections list and the form all change the same
+  // activeSections and formData, so each way shows the others' changes.
+  const { getSection: localSection } = useLocalizedSections();
+  /** The section chosen in the list or the preview: outlined in both. */
+  const [selectedSection, setSelectedSection] = useState<string | null>(null);
+  /** "Hide form" (desktop and tablet): only the form hides; the list stays. Remembered on this device. */
+  const [formHidden, setFormHidden] = useState(false);
+  useEffect(() => {
+    try { setFormHidden(localStorage.getItem(FORM_HIDDEN_KEY) === "1"); } catch { /* private mode */ }
+  }, []);
+  const toggleFormHidden = () => {
+    const next = !formHidden;
+    setFormHidden(next);
+    try { localStorage.setItem(FORM_HIDDEN_KEY, next ? "1" : "0"); } catch { /* ok */ }
+    if (!next) setEditKey(null);
+  };
+  /** With the form hidden: the one section being edited in the side panel. */
+  const [editKey, setEditKey] = useState<string | null>(null);
+  const editOpener = useRef<HTMLElement | null>(null);
+  const editPanelRef = useRef<HTMLDivElement | null>(null);
+  const closeEditPanel = useCallback(() => {
+    setEditKey(null);
+    const opener = editOpener.current;
+    editOpener.current = null;
+    if (opener && opener.isConnected) requestAnimationFrame(() => opener.focus());
+  }, []);
+  useEffect(() => {
+    if (!editKey) return;
+    // Into the panel's first field, as "Fill it in" does for the form.
+    const id = window.setTimeout(() => {
+      const panel = editPanelRef.current;
+      const field = panel?.querySelector<HTMLElement>("input:not([type=hidden]), textarea, select");
+      (field ?? panel)?.focus({ preventScroll: true });
+    }, 30);
+    return () => window.clearTimeout(id);
+  }, [editKey]);
+  // A section that leaves the page cannot stay chosen or open.
+  useEffect(() => {
+    if (selectedSection && !activeSections.includes(selectedSection)) setSelectedSection(null);
+    if (editKey && !activeSections.includes(editKey)) setEditKey(null);
+  }, [activeSections, selectedSection, editKey]);
+
+  /** Add `newKey` right after `afterKey` (the preview's "Add a section below"). */
+  const insertSectionAfter = (afterKey: string, newKey: string) => {
+    if (activeSections.includes(newKey) || !getSectionType(newKey)) return;
+    pushUndo();
+    setActiveSections((prev) => {
+      if (prev.includes(newKey)) return prev;
+      const i = prev.indexOf(afterKey);
+      return i === -1 ? [...prev, newKey] : [...prev.slice(0, i + 1), newKey, ...prev.slice(i + 1)];
+    });
+    setSelectedSection(newKey);
+    scrollPreviewTo(newKey);
+  };
+  /** Remove after the owner confirmed in the preview. Words and photos stay in formData, so adding it back restores them. */
+  const removeSection = (key: string) => {
+    if (!activeSections.includes(key)) return;
+    pushUndo();
+    setActiveSections((prev) => prev.filter((k) => k !== key));
+    toast.success(t("studio.previewEdit.removed", { name: localSection(key)?.label ?? key }));
+  };
+  // One pending scroll at a time; it stops when Studio closes (it used to keep
+  // retrying for up to a second after the page had gone).
+  const scrollTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(scrollTimer.current), []);
+  const scrollPreviewTo = (key: string) => {
+    let tries = 0;
+    const go = () => {
+      const el = document.querySelector<HTMLElement>(`[data-preview-section="${CSS.escape(key)}"]`);
+      if (!el) { if (tries++ < 20) scrollTimer.current = window.setTimeout(go, 50); return; }
+      scrollTimer.current = undefined;
+      el.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
+    window.clearTimeout(scrollTimer.current);
+    scrollTimer.current = window.setTimeout(go, 30);
+  };
+  /** Scroll the form to a section without taking focus (a click in the preview). */
+  const scrollFormTo = (key: string) => {
+    const el = document.getElementById(`builder-section-${key}`);
+    el?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+  const previewEditHandlers = {
+    onSelect: (key: string) => {
+      setSelectedSection(key);
+      if (layout !== "phone" && !formHidden && (layout === "desktop" || tabletPane === "content")) scrollFormTo(key);
+    },
+    onEdit: (key: string, opener: HTMLElement | null) => {
+      setSelectedSection(key);
+      if (layout === "phone") { openSectionForm(key); return; }
+      if (formHidden) { editOpener.current = opener; setEditKey(key); return; }
+      if (layout === "tablet") setTabletPane("content");
+      openSectionForm(key);
+    },
+    onMove: (key: string, dir: -1 | 1) => { setSelectedSection(key); moveSection(key, dir); scrollPreviewTo(key); },
+    onRemove: removeSection,
+    onAddAfter: insertSectionAfter,
+    onFieldChange: (key: string, value: unknown) => updateField(key, value),
+    onTypingStart: markTypingStart,
+    onFieldRevert: revertTypedField,
+    onPhotoChange: (key: string, value: unknown) => updateField(key, value),
+  };
+  // The preview is memoised; keep its callbacks stable and read the latest handlers.
+  const previewEditRef = useRef(previewEditHandlers);
+  useEffect(() => { previewEditRef.current = previewEditHandlers; });
+  const previewEditing = React.useMemo<PreviewEditing | undefined>(() => previewEditingOn ? {
+    selectedKey: selectedSection,
+    activeSections,
+    onSelect: (k) => previewEditRef.current.onSelect(k),
+    onEdit: (k, o) => previewEditRef.current.onEdit(k, o),
+    onMove: (k, d) => previewEditRef.current.onMove(k, d),
+    onRemove: (k) => previewEditRef.current.onRemove(k),
+    onAddAfter: (a, n) => previewEditRef.current.onAddAfter(a, n),
+    onFieldChange: inlineTextOn ? (k, v) => previewEditRef.current.onFieldChange(k, v) : undefined,
+    onTypingStart: inlineTextOn ? () => previewEditRef.current.onTypingStart() : undefined,
+    onFieldRevert: inlineTextOn ? (k, v) => previewEditRef.current.onFieldRevert(k, v) : undefined,
+    onPhotoChange: inlinePhotosOn ? (k, v) => previewEditRef.current.onPhotoChange(k, v) : undefined,
+    listText: inlineTextOn && inlineItemsOn,
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, selectedSection, activeSections]);
+  /** Choosing a row in the Sections list shows that section in the preview. */
+  const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
+  const formIsHidden = previewEditingOn && formHidden && layout !== "phone";
 
   // One payload for drafts and publishing (audit 2026-11-14: publish used to
   // build sections a second way, sent a new slug on every edit, and never set
@@ -954,6 +1110,8 @@ function ShowroomCreate({
       completion={completion}
       plan={sectionPlanRequirement}
       dark={darkBuilder}
+      selectedKey={previewEditingOn ? selectedSection : null}
+      onSelect={previewEditingOn ? selectFromList : undefined}
     />
   );
 
@@ -982,6 +1140,13 @@ function ShowroomCreate({
           <Eye className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
           <p className="flex-1 text-sm font-bold">{t('showroomWizard.livePreview')}</p>
           <span className="text-xs text-muted-foreground">{previewMode === "mobile" ? t('studio.device.phone') : previewMode === "tablet" ? t('studio.device.tablet') : t('studio.device.computer')}</span>
+          {previewEditingOn && (
+            <button type="button" onClick={toggleFormHidden} aria-pressed={formHidden}
+              className="ml-1 inline-flex min-h-8 items-center gap-1 rounded-full border border-border px-2.5 text-xs font-semibold hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              {formHidden ? <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden="true" /> : <PanelLeftClose className="h-3.5 w-3.5" aria-hidden="true" />}
+              {formHidden ? t('studio.previewEdit.showForm') : t('studio.previewEdit.hideForm')}
+            </button>
+          )}
         </div>
       )}
       {/* On phone: no padding wrapper — let BuilderPreview fill edge-to-edge */}
@@ -994,10 +1159,36 @@ function ShowroomCreate({
           fontFamily={fontFamily}
           businessId={selectedBusinessId || null}
           compact={isPhone}
+          editing={previewEditing}
         />
       </div>
     </div>
   );
+
+  // With the form hidden: the one section chosen with Edit in the preview.
+  const editPanel = editKey ? (
+    <div
+      ref={editPanelRef}
+      role="region"
+      aria-label={t('studio.previewEdit.panelTitle', { name: localSection(editKey)?.label ?? editKey })}
+      tabIndex={-1}
+      onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); closeEditPanel(); } }}
+      data-testid="preview-edit-panel"
+      className={`flex h-full min-h-0 flex-col outline-none ${darkBuilder ? "bg-inverse" : "bg-card"}`}
+    >
+      <div className={`flex shrink-0 items-center gap-1.5 border-b px-3 py-2 ${darkBuilder ? "border-foreground/20" : "border-border/60"}`}>
+        <PenLine className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <p className="min-w-0 flex-1 truncate text-sm font-bold">{t('studio.previewEdit.panelTitle', { name: localSection(editKey)?.label ?? editKey })}</p>
+        <button type="button" onClick={closeEditPanel} aria-label={t('studio.previewEdit.closePanel')}
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
+        <BuilderForm activeSections={[editKey]} formData={formData} onChange={updateField} sampleText={sampleTextMarks} />
+      </div>
+    </div>
+  ) : null;
 
   const paneTab = (active: boolean) => `flex min-h-11 flex-1 items-center justify-center gap-1.5 text-sm font-semibold
     ${active ? (darkBuilder ? "text-white/80 bg-muted-foreground/60" : "text-primary bg-primary-subtle") : (darkBuilder ? "text-muted-foreground" : "text-muted-foreground hover:text-foreground")}`;
@@ -1212,15 +1403,18 @@ function ShowroomCreate({
               </span>
             </div>
 
-            {/* ── Editor pane (resizable) ── */}
+            {/* ── Editor pane (resizable); with "Hide form", only the section opened with Edit ── */}
+            {(!formIsHidden || editPanel) && (
             <div
               style={{ width: editorDrag.size }}
               className="flex shrink-0 min-h-0 flex-col overflow-hidden"
             >
-              {editor}
+              {formIsHidden ? editPanel : editor}
             </div>
+            )}
 
             {/* ── Drag handle: editor ↔ preview ── */}
+            {(!formIsHidden || editPanel) && (
             <div
               role="separator"
               aria-label={t('studio.resizeEditor')}
@@ -1237,6 +1431,7 @@ function ShowroomCreate({
                 ))}
               </span>
             </div>
+            )}
 
             {/* ── Live preview (fills remaining space) ── */}
             <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
@@ -1252,6 +1447,9 @@ function ShowroomCreate({
               style={{ width: tabletDrag.size }}
               className={`flex shrink-0 flex-col border-r ${darkBuilder ? "border-foreground/20" : "border-border/60"}`}
             >
+              {formIsHidden ? (
+                <div className="min-h-0 flex-1 overflow-hidden">{editPanel ?? sectionsPanel}</div>
+              ) : (<>
               <div role="tablist" aria-label={t('studio.panels')} className={`flex shrink-0 border-b ${darkBuilder ? "border-foreground/20 bg-inverse" : "border-border/60 bg-card"}`}>
                 <button type="button" role="tab" aria-selected={tabletPane === "sections"} onClick={() => setTabletPane("sections")} className={paneTab(tabletPane === "sections")}>
                   <Layers className="h-4 w-4" aria-hidden="true" />Sections · {activeSections.length}
@@ -1261,6 +1459,7 @@ function ShowroomCreate({
                 </button>
               </div>
               <div className="min-h-0 flex-1 overflow-hidden">{tabletPane === "sections" ? sectionsPanel : editor}</div>
+              </>)}
             </div>
 
             {/* ── Drag handle: left pane ↔ preview ── */}

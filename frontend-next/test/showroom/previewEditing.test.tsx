@@ -1,0 +1,277 @@
+/**
+ * Editing from Studio's Live preview (owner, 17 Dec 2026; flag
+ * studio_preview_editing): each preview section has Edit, Move, Delete (asks
+ * first) and Add below; the list, the form and the preview stay in step; and
+ * "Hide form" hides only the form, with Edit then opening that one section.
+ */
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
+import React from 'react';
+import type { PreviewEditing } from '@/components/showroom/studio/PreviewSectionFrame';
+
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', is_demo: false } }) }));
+vi.mock('@/lib/api/entities', () => ({
+  entities: {
+    Business: { filter: vi.fn().mockResolvedValue([]), update: vi.fn(), create: vi.fn() },
+    Showroom: { create: vi.fn(), update: vi.fn() },
+    UserProfile: { filter: vi.fn().mockResolvedValue([]), update: vi.fn() },
+  },
+}));
+const http = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('@/lib/api/client', () => ({ apiFetch: vi.fn(), default: http }));
+vi.mock('@/components/showroom/BuilderForm', () => ({
+  default: ({ activeSections }: { activeSections: string[] }) => (
+    <div data-testid="form">
+      {activeSections.map((k) => (
+        <div key={k} id={`builder-section-${k}`} tabIndex={-1}><label>{k} field<input aria-label={`${k} field`} /></label></div>
+      ))}
+    </div>
+  ),
+}));
+// The preview as a row of buttons that call what Studio handed it.
+let lastEditing: PreviewEditing | undefined;
+vi.mock('@/components/showroom/BuilderPreview', () => ({
+  default: ({ activeSections, editing }: { activeSections: string[]; editing?: PreviewEditing }) => {
+    lastEditing = editing;
+    return (
+      <div data-testid="preview" data-selected={editing?.selectedKey ?? ''}>
+        <output data-testid="order">{activeSections.join(',')}</output>
+        {editing && activeSections.map((k) => (
+          <span key={k} data-preview-section={k}>
+            <button type="button" onClick={(e) => editing.onEdit(k, e.currentTarget)}>edit {k}</button>
+            <button type="button" onClick={() => editing.onSelect(k)}>select {k}</button>
+          </span>
+        ))}
+      </div>
+    );
+  },
+}));
+
+import ShowroomCreate from '@/views/ShowroomCreate';
+
+function setWidth(width: number) {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string) => {
+      const min = Number(/min-width:\s*(\d+)/.exec(query)?.[1] ?? 0);
+      const max = Number(/max-width:\s*(\d+)/.exec(query)?.[1] ?? Infinity);
+      return { matches: width >= min && width <= max, media: query, addEventListener: () => {}, removeEventListener: () => {} };
+    },
+  });
+}
+const order = () => screen.getByTestId('order').textContent!.split(',');
+
+beforeEach(() => {
+  localStorage.clear();
+  lastEditing = undefined;
+  Element.prototype.scrollIntoView = vi.fn();
+  http.get.mockReset().mockRejectedValue(new Error('offline')); // flags keep their fallback (on)
+});
+
+describe('Studio: editing from the Live preview', () => {
+  it('"Hide form" hides only the form; the Sections list stays; the choice is remembered', () => {
+    setWidth(1440);
+    const { unmount } = render(<ShowroomCreate />);
+    expect(screen.getByTestId('form')).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Hide form' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(toggle);
+    expect(screen.queryByTestId('form')).toBeNull();
+    expect(screen.getByRole('complementary', { name: 'Sections' })).toBeInTheDocument();
+    expect(screen.getByTestId('preview')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show form' })).toHaveAttribute('aria-pressed', 'true');
+    expect(localStorage.getItem('nb_studio_form_hidden')).toBe('1');
+    unmount();
+    render(<ShowroomCreate />);
+    expect(screen.queryByTestId('form')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show form' }));
+    expect(screen.getByTestId('form')).toBeInTheDocument();
+  });
+
+  it('with the form hidden, Edit opens only that section; Esc closes it and focus goes back', async () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    fireEvent.click(screen.getByRole('button', { name: 'Hide form' }));
+    const key = order()[1];
+    const opener = screen.getByRole('button', { name: `edit ${key}` });
+    opener.focus();
+    fireEvent.click(opener);
+    const panel = screen.getByTestId('preview-edit-panel');
+    expect(within(panel).getByLabelText(`${key} field`)).toBeInTheDocument();
+    expect(within(panel).getAllByRole('textbox')).toHaveLength(1);
+    await waitFor(() => expect(within(panel).getByLabelText(`${key} field`)).toHaveFocus());
+    fireEvent.keyDown(panel, { key: 'Escape' });
+    expect(screen.queryByTestId('preview-edit-panel')).toBeNull();
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it('with the form shown, Edit brings that section of the form into view', async () => {
+    vi.useFakeTimers();
+    try {
+      setWidth(1440);
+      render(<ShowroomCreate />);
+      const key = order()[1];
+      fireEvent.click(screen.getByRole('button', { name: `edit ${key}` }));
+      act(() => { vi.advanceTimersByTime(200); });
+      expect(screen.getByLabelText(`${key} field`)).toHaveFocus();
+      expect(screen.getByTestId('preview')).toHaveAttribute('data-selected', key);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('Add below puts the new section right after, and Undo takes it away', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const before = order();
+    const newKey = ['faq', 'team', 'gallery', 'video'].find((k) => !before.includes(k))!;
+    act(() => lastEditing!.onAddAfter(before[0], newKey));
+    expect(order()).toEqual([before[0], newKey, ...before.slice(1)]);
+    expect(screen.getByTestId('preview')).toHaveAttribute('data-selected', newKey);
+    fireEvent.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(order()).toEqual(before);
+  });
+
+  it('Delete (after the preview asked) and Move change the same list; Undo brings a section back', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const before = order();
+    act(() => lastEditing!.onMove(before[1], -1));
+    expect(order().slice(0, 2)).toEqual([before[1], before[0]]);
+    act(() => lastEditing!.onRemove(before[1]));
+    expect(order()).not.toContain(before[1]);
+    fireEvent.click(screen.getByRole('button', { name: /Undo/ }));
+    expect(order()).toContain(before[1]);
+  });
+
+  it('choosing a section in the list outlines it in the preview, and the other way round', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const key = order()[0];
+    const list = screen.getByRole('complementary', { name: 'Sections' });
+    const row = within(list).getAllByRole('button', { name: /^Show .* in the preview$/ })[0];
+    fireEvent.click(row);
+    expect(screen.getByTestId('preview')).toHaveAttribute('data-selected', key);
+    expect(row).toHaveAttribute('aria-current', 'true');
+    const second = order()[1];
+    fireEvent.click(screen.getByRole('button', { name: `select ${second}` }));
+    expect(within(list).getAllByRole('button', { name: /^Show .* in the preview$/ })[1]).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('on a tablet with the form hidden: the left side shows Sections, or the section opened with Edit', () => {
+    setWidth(768);
+    render(<ShowroomCreate />);
+    fireEvent.click(screen.getByRole('button', { name: 'Hide form' }));
+    expect(screen.queryByRole('tab', { name: /Edit/ })).toBeNull();
+    expect(screen.getByRole('region', { name: 'On your page' })).toBeInTheDocument();
+    const key = order()[0];
+    fireEvent.click(screen.getByRole('button', { name: `edit ${key}` }));
+    expect(screen.getByTestId('preview-edit-panel')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close the section form' }));
+    expect(screen.getByRole('region', { name: 'On your page' })).toBeInTheDocument();
+  });
+
+  it('on a phone: Edit in the preview opens the Edit tab at that section; no "Hide form"', async () => {
+    vi.useFakeTimers();
+    try {
+      setWidth(320);
+      render(<ShowroomCreate />);
+      fireEvent.click(screen.getByRole('tab', { name: /Preview/ }));
+      expect(screen.queryByRole('button', { name: 'Hide form' })).toBeNull();
+      const key = order()[1];
+      fireEvent.click(screen.getByRole('button', { name: `edit ${key}` }));
+      act(() => { vi.advanceTimersByTime(200); });
+      expect(screen.getByRole('tab', { name: /Edit/ })).toHaveAttribute('aria-selected', 'true');
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('typing on the page changes the same field as the form, and Undo takes it back', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    expect(undo).toBeDisabled();
+    act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes'));
+    expect(screen.getByText('Selam Cakes')).toBeInTheDocument(); // the Studio header shows the business name
+    fireEvent.click(undo);
+    expect(screen.queryByText('Selam Cakes')).toBeNull();
+  });
+
+  it('Esc after typing on the page leaves Undo as it was (no empty or cancelled step)', () => {
+    vi.useFakeTimers();
+    try {
+      setWidth(1440);
+      render(<ShowroomCreate />);
+      const undo = screen.getByRole('button', { name: /Undo/ });
+      // An earlier change, so Undo has one step before typing starts.
+      act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes'));
+      act(() => { vi.advanceTimersByTime(2000); });
+      act(() => lastEditing!.onTypingStart!());
+      act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes and Bread'));
+      act(() => { vi.advanceTimersByTime(2000); }); // a pause: typing again would start a new Undo step
+      act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes and Breads'));
+      act(() => lastEditing!.onFieldRevert!('title', 'Selam Cakes'));
+      expect(screen.getByText('Selam Cakes')).toBeInTheDocument();
+      // One Undo now takes back the earlier change, not the cancelled typing.
+      fireEvent.click(undo);
+      expect(screen.queryByText(/Selam Cakes/)).toBeNull();
+      expect(undo).toBeDisabled();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('a pending scroll to a section stops when Studio closes', () => {
+    vi.useFakeTimers();
+    try {
+      setWidth(1440);
+      const { unmount } = render(<ShowroomCreate />);
+      const scrolls = () => spy.mock.calls.filter(([s]) => String(s).startsWith('[data-preview-section=')).length;
+      const spy = vi.spyOn(document, 'querySelector');
+      act(() => lastEditing!.onMove(order()[1], -1)); // schedules a scroll to the moved section
+      unmount(); // Studio closes before it runs (CI hit this as "document is not defined")
+      act(() => { vi.advanceTimersByTime(2000); });
+      expect(scrolls()).toBe(0);
+      spy.mockRestore();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('a photo changed on the page goes to the same field as the form, with Undo', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    expect(undo).toBeDisabled();
+    act(() => lastEditing!.onPhotoChange!('heroImage', 'https://cdn.example.test/new.jpg'));
+    expect(undo).toBeEnabled();
+  });
+
+  it('items flag off: entry words are not typable; headings and photos stay', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-items') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.listText).toBe(false));
+    expect(lastEditing?.onFieldChange).toBeDefined();
+    expect(lastEditing?.onPhotoChange).toBeDefined();
+  });
+
+  it('photos flag off: no photo buttons, typing and section tools stay', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-photos') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.onPhotoChange).toBeUndefined());
+    expect(lastEditing?.onFieldChange).toBeDefined();
+  });
+
+  it('typing flag off: the section tools stay, typing on the page does not', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-text') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.onFieldChange).toBeUndefined());
+    expect(lastEditing?.onRemove).toBeDefined();
+  });
+
+  it('flag off: the preview is view-only and there is no "Hide form"', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-preview-editing') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Hide form' })).toBeNull());
+    expect(lastEditing).toBeUndefined();
+    expect(screen.getByTestId('form')).toBeInTheDocument();
+  });
+});
