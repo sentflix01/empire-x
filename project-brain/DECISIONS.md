@@ -1463,8 +1463,8 @@ items in the open list until confirmed.
 - **Decision:** The audit made 26 public requests against the prompt's limit of 25: 22 to the app and 4 reads of
   public Vercel terms and Vercel, Render and Supabase pricing pages (for owner action 10). The owner accepts the
   deviation. No gate depends on the 4 extra reads, which are marked NOT VERIFIED in the report.
-- **Still open:** whether future audit prompts may read public provider pricing pages. Until decided, the limit
-  in `note/2026-12-18-global-audit-prompt/AUDIT_PROMPT.md` stays at 25 app requests and no other hosts.
+- **Future audits (owner answer, 18 Dec 2026):** keep the limit. At most 25 public requests, to the app's own hosts
+  only; no provider pricing or terms pages. Written into `note/2026-12-18-global-audit-prompt/AUDIT_PROMPT.md` §3.
 - **How to reverse:** not applicable (a record of an accepted deviation for one audit run).
 
 ### 2026-12-18 — Audit scope excludes `folder/`; audits cover the working app only

@@ -3,7 +3,8 @@
 ## 2026-12-18 — Audit request-limit deviation accepted
 
 - The owner accepted the 26-vs-25 public request deviation of audit NB-AUDIT-20261218-0023 (DECISIONS
-  2026-12-18). The prompt's limit is unchanged.
+  2026-12-18). The prompt's limit is unchanged, and the owner chose to keep it for future audits: 25 requests,
+  app hosts only, no provider pricing or terms pages.
 
 ## 2026-12-18 — Audit scope: `folder/` excluded (owner instruction)
 
