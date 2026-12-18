@@ -193,6 +193,12 @@ function ShowroomCreate({
   const agricultureStarterOn = useFeatureFlag("agriculture-starter-content", true);
   // Edit from the Live preview (owner, 17 Dec 2026): section toolbar, list/preview sync, "Hide form".
   const previewEditingOn = useFeatureFlag("studio-preview-editing", true);
+  // Type on the page in the Live preview (owner, 18 Dec 2026): Step 2, plain words first.
+  const inlineTextOn = useFeatureFlag("studio-inline-text", true);
+  // Change or remove photos on the page (owner, 18 Dec 2026): Step 2, part 2.
+  const inlinePhotosOn = useFeatureFlag("studio-inline-photos", true);
+  // Type item names, descriptions and prices on the page (owner, 18 Dec 2026): Step 2, part 3.
+  const inlineItemsOn = useFeatureFlag("studio-inline-items", true);
   const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true, educationStarter: true, transportStarter: true, constructionStarter: true, agricultureStarter: true });
   const starterOptions: SampleOptions = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
   sampleOptionsRef.current = starterOptions;
@@ -647,6 +653,8 @@ function ShowroomCreate({
     onMove: (key: string, dir: -1 | 1) => { setSelectedSection(key); moveSection(key, dir); scrollPreviewTo(key); },
     onRemove: removeSection,
     onAddAfter: insertSectionAfter,
+    onFieldChange: (key: string, value: unknown) => updateField(key, value),
+    onPhotoChange: (key: string, value: unknown) => updateField(key, value),
   };
   // The preview is memoised; keep its callbacks stable and read the latest handlers.
   const previewEditRef = useRef(previewEditHandlers);
@@ -659,7 +667,10 @@ function ShowroomCreate({
     onMove: (k, d) => previewEditRef.current.onMove(k, d),
     onRemove: (k) => previewEditRef.current.onRemove(k),
     onAddAfter: (a, n) => previewEditRef.current.onAddAfter(a, n),
-  } : undefined, [previewEditingOn, selectedSection, activeSections]);
+    onFieldChange: inlineTextOn ? (k, v) => previewEditRef.current.onFieldChange(k, v) : undefined,
+    onPhotoChange: inlinePhotosOn ? (k, v) => previewEditRef.current.onPhotoChange(k, v) : undefined,
+    listText: inlineTextOn && inlineItemsOn,
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, selectedSection, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";

@@ -81,6 +81,9 @@ router.get([
   '/item-choices',
   '/appointment-reminders',
   '/studio-preview-editing',
+  '/studio-inline-text',
+  '/studio-inline-photos',
+  '/studio-inline-items',
 ], optionalAuth, async (req: Request, res: Response) => {
   const name = req.path.slice(1).replace(/-/g, '_') as Parameters<typeof isEnabled>[0];
   try {

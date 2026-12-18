@@ -8560,6 +8560,81 @@
         "x-source": "backend/routes/flags.ts:34"
       }
     },
+    "/api/flags/studio-inline-items": {
+      "get": {
+        "operationId": "get_flags_studio_inline_items",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/studio-inline-items",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
+    "/api/flags/studio-inline-photos": {
+      "get": {
+        "operationId": "get_flags_studio_inline_photos",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/studio-inline-photos",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
+    "/api/flags/studio-inline-text": {
+      "get": {
+        "operationId": "get_flags_studio_inline_text",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/studio-inline-text",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
     "/api/flags/studio-preview-editing": {
       "get": {
         "operationId": "get_flags_studio_preview_editing",
@@ -8757,7 +8832,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:91"
+        "x-source": "backend/routes/flags.ts:94"
       }
     },
     "/api/flags/language-picker": {
@@ -8782,7 +8857,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:98"
+        "x-source": "backend/routes/flags.ts:101"
       }
     },
     "/api/flags": {
@@ -8809,7 +8884,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:104"
+        "x-source": "backend/routes/flags.ts:107"
       }
     },
     "/api/flags/{name}": {
@@ -8849,7 +8924,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:118"
+        "x-source": "backend/routes/flags.ts:121"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -8893,7 +8968,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:125"
+        "x-source": "backend/routes/flags.ts:128"
       }
     },
     "/api/friends/mutual": {

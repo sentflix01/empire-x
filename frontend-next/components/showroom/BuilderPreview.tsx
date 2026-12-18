@@ -119,7 +119,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         );
         // section.type is the section's key (serializeShowroomSections).
         return editing ? (
-          <PreviewSectionFrame key={String(section.type)} sectionKey={String(section.type)} index={i} count={sections.length} editing={editing}>
+          <PreviewSectionFrame key={String(section.type)} sectionKey={String(section.type)} data={section} index={i} count={sections.length} editing={editing}>
             {rendered}
           </PreviewSectionFrame>
         ) : <React.Fragment key={`${section.type}-${i}`}>{rendered}</React.Fragment>;

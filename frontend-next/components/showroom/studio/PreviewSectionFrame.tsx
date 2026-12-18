@@ -10,7 +10,7 @@
  * (a tap chooses one, for touch screens). Its buttons are always in the tab
  * order, so it works without a mouse.
  */
-import React, { useId, useState } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, PenLine, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -18,6 +18,10 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
 import { SECTION_GROUPS, SectionIcon, TierBadge } from '@/components/showroom/studio/SectionsPanel';
+import InlineTextEditor from '@/components/showroom/studio/InlineTextEditor';
+import InlinePhotoControls, { type PlacedPhoto } from '@/components/showroom/studio/InlinePhotoControls';
+import { findPhotoElements, photoSlots, slotValue, type PhotoSlot } from '@/lib/inlinePhotos';
+import { inlineTextFields, markInlineFields, type InlineField } from '@/lib/inlineTextFields';
 
 /** What the preview can ask Studio to do with a section, by its key. */
 export interface PreviewEditing {
@@ -31,10 +35,30 @@ export interface PreviewEditing {
   onAddAfter: (key: string, newKey: string) => void;
   /** Every section key on the page, to offer only the others under Add. */
   activeSections: string[];
+  /**
+   * Type on the page (flag studio_inline_text, DECISIONS 2026-12-18): a
+   * click on a section's words opens a typing box over them. Each change
+   * goes to the same field as the form. Left out, words are not typable.
+   */
+  onFieldChange?: (key: string, value: unknown) => void;
+  /**
+   * Also the words of list entries: item names, descriptions and prices, plans,
+   * questions … (flag studio_inline_items, DECISIONS 2026-12-18, part 3). Saved
+   * by replacing only that entry in its list.
+   */
+  listText?: boolean;
+  /**
+   * Photos on the page (flag studio_inline_photos, DECISIONS 2026-12-18): each
+   * photo of the chosen or pointed-at section gets Change photo and Remove.
+   * The value is the photo's address, or a whole list when the photo is in one.
+   */
+  onPhotoChange?: (key: string, value: unknown) => void;
 }
 
 interface FrameProps {
   sectionKey: string;
+  /** The section's fields as the preview draws them (to find its words on the page). */
+  data?: Record<string, unknown>;
   index: number;
   count: number;
   editing: PreviewEditing;
@@ -106,15 +130,97 @@ function AddSectionPicker({ after, label, editing }: { after: string; label: str
   );
 }
 
-export default function PreviewSectionFrame({ sectionKey, index, count, editing, children }: FrameProps) {
+export default function PreviewSectionFrame({ sectionKey, data, index, count, editing, children }: FrameProps) {
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
   const [confirming, setConfirming] = useState(false);
   const label = getSection(sectionKey)?.label ?? sectionKey;
   const selected = editing.selectedKey === sectionKey;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string } | null>(null);
+  const canType = Boolean(editing.onFieldChange && data);
+  const fields = canType ? inlineTextFields(sectionKey, data!, Boolean(editing.listText)) : [];
+  const localFields = getSection(sectionKey)?.fields;
+  const labelOf = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
+  /** "Price (Linen shirt)" for words of a list entry; the field's own label otherwise. */
+  const typingLabel = (f: InlineField) => {
+    if (f.index === undefined || !f.sub) return labelOf(f.field);
+    const list = localFields?.find((x) => x.key === f.field);
+    const sub = list?.itemFields?.find((x) => x.key === f.sub)?.label ?? f.sub;
+    const entry = (data?.[f.field] as Array<Record<string, unknown>> | undefined)?.[f.index];
+    const entryName = entry ? [entry.name, entry.title, entry.question].find((v) => typeof v === 'string' && v.trim()) as string | undefined : undefined;
+    return t('studio.inlineEdit.listLabel', { field: sub, entry: entryName?.trim() || t('studio.inlinePhoto.listLabel', { label: list?.label ?? f.field, n: f.index + 1 }) });
+  };
+
+  // Photos: buttons on each photo while the section is chosen or pointed at.
+  const [hovered, setHovered] = useState(false);
+  const [photos, setPhotos] = useState<PlacedPhoto[]>([]);
+  const [layoutTick, setLayoutTick] = useState(0);
+  const canPhoto = Boolean(editing.onPhotoChange && data);
+  const showPhotos = canPhoto && (selected || hovered);
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    let next: PlacedPhoto[] = [];
+    if (root && showPhotos && data) {
+      const label = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
+      const f = root.getBoundingClientRect();
+      next = findPhotoElements(root, photoSlots(sectionKey, data), toolbarRef.current).map(({ slot, img }) => {
+        const r = img.getBoundingClientRect();
+        // A photo in a list is named after its entry (an item's name), else "Items 2".
+        const entry = slot.index === undefined ? null : (data[slot.field] as Array<Record<string, unknown>> | undefined)?.[slot.index];
+        const entryName = entry ? [entry.name, entry.title, entry.caption].find((v) => typeof v === 'string' && v.trim()) as string | undefined : undefined;
+        const name = slot.index === undefined ? label(slot.field) : entryName?.trim() || t('studio.inlinePhoto.listLabel', { label: label(slot.field), n: slot.index + 1 });
+        return { slot, name, left: Math.max(0, r.left - f.left), top: Math.max(0, r.top - f.top) };
+      });
+    }
+    // Only a real change updates (no render loop).
+    setPhotos((prev) => (next.length === prev.length && next.every((p, i) => p.slot.field === prev[i].slot.field && p.slot.index === prev[i].slot.index
+      && p.slot.sub === prev[i].slot.sub && p.name === prev[i].name && Math.abs(p.left - prev[i].left) < 1 && Math.abs(p.top - prev[i].top) < 1) ? prev : next));
+  }, [showPhotos, data, sectionKey, layoutTick, localFields, t]);
+  // Pictures load and the page reflows: place the buttons again.
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    if (!root || !showPhotos) return;
+    const bump = () => setLayoutTick((n) => n + 1);
+    const ro = new ResizeObserver(bump);
+    ro.observe(root);
+    root.addEventListener('load', bump, true);
+    return () => { ro.disconnect(); root.removeEventListener('load', bump, true); };
+  }, [showPhotos]);
+  const savePhoto = (slot: PhotoSlot, url: string) => {
+    editing.onSelect(sectionKey);
+    editing.onPhotoChange?.(slot.field, slotValue(slot, data ?? {}, url));
+  };
+
+  // After each render, mark the words that can be typed in (the page is drawn
+  // by the site's own code, so this finds them rather than changing it).
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    if (!root) return;
+    if (!canType) { root.querySelectorAll('[data-inline-field]').forEach((el) => el.removeAttribute('data-inline-field')); return; }
+    markInlineFields(root, fields, toolbarRef.current);
+  });
+
+  /** A click on words that can be typed in opens the typing box instead of the page's own action. */
+  const onClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!canType || !e.currentTarget.contains(e.target as Node)) return;
+    const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-inline-field]');
+    if (!hit || !e.currentTarget.contains(hit) || toolbarRef.current?.contains(hit)) return;
+    const f = fields.find((x) => x.key === hit.getAttribute('data-inline-field'));
+    if (!f) return;
+    e.preventDefault();
+    e.stopPropagation();
+    editing.onSelect(sectionKey);
+    setTyping({ field: { ...f, label: typingLabel(f) }, target: hit, value: f.value });
+  };
 
   return (
     <div
+      ref={frameRef}
+      onClickCapture={onClickCapture}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       id={`preview-section-${sectionKey}`}
       data-preview-section={sectionKey}
       data-selected={selected || undefined}
@@ -130,6 +236,7 @@ export default function PreviewSectionFrame({ sectionKey, index, count, editing,
         : 'hover:outline-2 hover:outline-dashed hover:outline-primary/60 focus-within:outline-2 focus-within:outline-dashed focus-within:outline-primary/60'}`}
     >
       <div
+        ref={toolbarRef}
         role="toolbar"
         aria-label={t('studio.previewEdit.toolbar', { name: label })}
         data-preview-toolbar=""
@@ -156,6 +263,18 @@ export default function PreviewSectionFrame({ sectionKey, index, count, editing,
         </button>
       </div>
       {children}
+      {showPhotos && <InlinePhotoControls photos={photos} onSave={savePhoto} onStart={() => editing.onSelect(sectionKey)} />}
+      {typing && frameRef.current && editing.onFieldChange && (
+        <InlineTextEditor
+          frame={frameRef.current}
+          target={typing.target}
+          field={typing.field}
+          value={typing.value}
+          onChange={(v) => editing.onFieldChange!(typing.field.field,
+            typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v))}
+          onClose={() => setTyping(null)}
+        />
+      )}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

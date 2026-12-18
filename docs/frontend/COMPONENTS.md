@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-17
+> Last updated: 2026-12-18
 
 ---
 
@@ -262,6 +262,40 @@ Choosing a section in the preview outlines it in `SectionsPanel`
 form; Edit then opens that one section's `BuilderForm` beside the preview
 ("Edit: …", Esc or ✕ closes it and focus returns to Edit). On a phone Edit
 switches to the Edit tab at that section.
+
+With the flag `studio_inline_text` (DECISIONS 2026-12-18) the frame also
+lets owners type on the page. The page is still drawn by `SectionRenderer`,
+unchanged: after each render `markInlineFields` (`lib/inlineTextFields.ts`)
+finds the element that shows each plain text field's words
+(`inlineTextFields`: text and multi-line fields whose rule is text, with words
+in them) and marks it `data-inline-field`. A click there (caught before the
+page's own action, so a button's words do not act) opens
+`InlineTextEditor`: a textarea placed over the element with its computed
+lettering, size, colour and padding, while the text underneath is hidden
+(`data-inline-editing`, `app/globals.css`). Each change calls `updateField`,
+the same as the form, so the form, the preview and Undo follow. Enter (Ctrl+
+Enter for multi-line), blur or a click elsewhere keeps it; Esc puts the old
+words back. Words the page shows differently from the field (shortened or
+joined with other text) are not marked and change in the form.
+
+With the flag `studio_inline_photos` (DECISIONS 2026-12-18, part 2) each
+photo of the chosen or pointed-at section gets `InlinePhotoControls`: Change
+photo and Remove in the photo's top-left corner. `photoSlots`
+(`lib/inlinePhotos.ts`) lists the section's own image fields and the image
+fields of its list entries; `findPhotoElements` finds the `<img>` showing each
+(also through the image optimizer's `/_next/image?url=` address). Change
+photo uses `photoFileProblem` (shared with `PhotoField`) and `uploadFile`;
+Remove asks first with `ConfirmDialog`. A list photo is saved by replacing
+only that entry (`slotValue`). Using either button chooses the section, so the
+buttons stay while the file picker or the question is open. Keyboard: choose
+the section by its name in the Sections list, then Tab to the buttons.
+
+With the flag `studio_inline_items` (part 3) `inlineTextFields(…, true)`
+also lists the words of each list entry (`items.0.price`: list, entry, field;
+plain text sub-fields only). `markInlineFields` gives entries with the same
+words (two items at 500 ETB) their own elements, in page order, and a change
+is saved by replacing only that entry (`slotValue` in `lib/inlinePhotos.ts`).
+The typing box is named after the entry, for example "Price (Scarf)".
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):

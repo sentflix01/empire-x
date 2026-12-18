@@ -7,8 +7,7 @@ import SafeImage from '@/components/ui/SafeImage';
 import { Trans, useTranslation } from 'react-i18next';
 import { isSamplePhoto } from '@/lib/samplePhotos';
 import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
-
-const MAX_BYTES = 10 * 1024 * 1024;
+import { photoFileProblem } from '@/lib/inlinePhotos';
 
 /**
  * "Add photo" for website sections: pick a picture from the phone or computer,
@@ -32,8 +31,9 @@ export default function PhotoField({ id, label, value, onChange }: {
   const pick = async (file?: File) => {
     if (!file) return;
     setError('');
-    if (!file.type.startsWith('image/')) { setError(t('studio.photo.wrongType')); return; }
-    if (file.size > MAX_BYTES) { setError(t('studio.photo.tooBig')); return; }
+    // Same checks as photos changed on the page in the Live preview (lib/inlinePhotos.ts).
+    const problem = photoFileProblem(file);
+    if (problem) { setError(t(problem)); return; }
     setBusy(true);
     try {
       onChange(await uploadFile(file));

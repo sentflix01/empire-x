@@ -184,6 +184,51 @@ describe('Studio: editing from the Live preview', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('typing on the page changes the same field as the form, and Undo takes it back', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    expect(undo).toBeDisabled();
+    act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes'));
+    expect(screen.getByText('Selam Cakes')).toBeInTheDocument(); // the Studio header shows the business name
+    fireEvent.click(undo);
+    expect(screen.queryByText('Selam Cakes')).toBeNull();
+  });
+
+  it('a photo changed on the page goes to the same field as the form, with Undo', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    expect(undo).toBeDisabled();
+    act(() => lastEditing!.onPhotoChange!('heroImage', 'https://cdn.example.test/new.jpg'));
+    expect(undo).toBeEnabled();
+  });
+
+  it('items flag off: entry words are not typable; headings and photos stay', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-items') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.listText).toBe(false));
+    expect(lastEditing?.onFieldChange).toBeDefined();
+    expect(lastEditing?.onPhotoChange).toBeDefined();
+  });
+
+  it('photos flag off: no photo buttons, typing and section tools stay', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-photos') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.onPhotoChange).toBeUndefined());
+    expect(lastEditing?.onFieldChange).toBeDefined();
+  });
+
+  it('typing flag off: the section tools stay, typing on the page does not', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-text') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.onFieldChange).toBeUndefined());
+    expect(lastEditing?.onRemove).toBeDefined();
+  });
+
   it('flag off: the preview is view-only and there is no "Hide form"', async () => {
     http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-preview-editing') } }));
     setWidth(1440);
