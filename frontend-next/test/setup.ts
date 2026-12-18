@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
 
 // jsdom has no layout, so it lacks document.elementFromPoint, which every browser
 // has. input-otp (the code boxes) calls it on a timer once focused (its
@@ -80,3 +80,10 @@ vi.mock('next/font/google', () => ({
   Playfair_Display: fakeFont('Playfair Display'),
   Space_Grotesk: fakeFont('Space Grotesk'),
 }));
+
+// Feature-flag answers are cached for the page session (lib/useFeatureFlag.ts).
+// Each test starts from a clean cache, as a fresh page load would. The event
+// clears it without importing the module, which some tests mock.
+beforeEach(() => {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('nb:viewer-changed'));
+});

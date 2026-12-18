@@ -2759,3 +2759,37 @@ items in the open list until confirmed.
   picker, on a computer and a phone. Tests check that each badged button's name ends with its visible text.
 - **How to reverse:** turn the flag off (`FF_STUDIO_SECTION_DRAG=false` or the admin flag route): the grips go
   from the list and the preview, and sections move with the arrows only, as before.
+
+### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
+
+- **Status:** Accepted (owner, 18 Dec 2026: "fix all this") for items 1–3. Item 4 is an owner step. Item 5 is
+  **Open (owner to decide)**.
+- **Decision owner:** Project owner
+- **Context:** On 18 Dec 2026 the live app showed rows of `429 Too Many Requests` and printed an HTML page as the
+  feed's error. Two separate causes:
+  - Cloudflare, in front of Render, answered with a bot challenge (`cf-mitigated: challenge`, "Just a moment...")
+    on every path, `/health` included, on and off every few minutes. No Render incident was posted. Requests reach
+    Render from Vercel's servers (the `/api` rewrite), so Cloudflare sees datacenter addresses, which community
+    reports say it challenges more often.
+  - `API_PROXY_SECRET` is not set in Vercel, so the backend cannot see visitors' addresses: everyone behind the
+    web app shares one bucket of our own limiter (500 calls per 15 minutes site-wide, 10 Demo starts).
+- **Decision:**
+  1. `frontend-next/lib/api/client.ts` turns an edge challenge or an HTML 429/502/503/504 page into one error,
+     `{ error: "The service is busy right now. Please try again in a moment.", code: "SERVICE_BUSY", status }`, and
+     retries a GET once after 1.5–3 seconds (or a `Retry-After` of 10 seconds or less). Other methods are never
+     retried, so nothing is done twice.
+  2. Error reports pause for 30 seconds after such an answer; a `SERVICE_BUSY` rejection is never reported.
+  3. Feature-flag checks are shared: one answer per flag for five minutes, reused by every component, dropped when
+     the signed-in person changes. A guest feed load made 7 API calls, 4 of them flag checks (one twice).
+  4. **Owner step:** set the same random 32+ character `API_PROXY_SECRET` in Render and in Vercel (Production and
+     Preview, marked Sensitive), then redeploy both. The backend now warns at start-up and the Vercel proxy logs a
+     warning while it is missing.
+  5. **Open:** if the challenges continue, either (a) ask Render support, with `cf-ray` values, why their edge
+     challenges this service, or (b) let the browser call the API on Render directly (CORS plus cross-site cookie
+     changes), so Cloudflare sees visitors instead of Vercel's servers. (b) is an architecture and security change
+     (cookies, CSRF, the refresh cookie's SameSite rules) and needs the owner's decision first. Recommended: (a) first.
+- **Options rejected:** retrying every method (could repeat an order or a payment); retrying more than once (more
+  load on an edge that is already refusing); raising our own limits instead of fixing the shared address.
+- **Cost:** free. Render's paid plans do not change its edge protection as far as its docs say.
+- **To reverse:** revert the commit; the client, reporter and flag hook go back to one request per call.
+- **Runbook:** `docs/operations/RUNBOOKS.md` Runbook 9.

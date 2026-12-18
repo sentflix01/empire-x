@@ -504,10 +504,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/livez` | 🌐 public | index.ts:129 |
 | `GET` | `/readyz` | 🌐 public | index.ts:130 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:344 |
-| `GET` | `/health` | ⚪ optional | index.ts:344 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:421 |
-| `GET` | `/metrics` | 👑 admin | index.ts:421 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:351 |
+| `GET` | `/health` | ⚪ optional | index.ts:351 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:428 |
+| `GET` | `/metrics` | 👑 admin | index.ts:428 |
 
 ## internalJobs — run scheduled jobs on request.
 
