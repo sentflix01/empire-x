@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Language School" / "Placement test" was the same photo as Exam Prep's "Grade 12 national exam preparation": now a student writing in a squared notebook (batch 38).
+  "Language School": {"Placement test": "id:itirDl7ETbI"},
   # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).
   "Pilgrimage Tour": {"Lalibela pilgrimage": "id:H0J7-9_3Yms"},
   # "Agro-Processing" / "Edible oil" was the same photo as Oil Distributor's hero: now edible oil pouring from a press spout (batch 36).
@@ -125,7 +127,8 @@ A = {
   "Music Instruments": {"Repair and set-up": "id:ii9TaOZhHwU"},
   "Nail Studio": {"Gift set": "id:ZLTlHeKbh04"},
   # "Nutrition Coaching" / "Meal plan" was the same photo as Meal Prep Service's hero: now rows of portioned meal boxes with rice, beef and vegetables (batch 32).
-  "Nutrition Coaching": {"Follow-up session": "id:O9yqcq3QHSM", "Meal plan": "id:Hmhn6g_Owg4"},
+  # "Nutrition Coaching" / "Follow-up session" was the same photo as Catering Business's "Office lunch": now a food diary beside healthy bowls (batch 38).
+  "Nutrition Coaching": {"Follow-up session": "id:SS-fmXU7UyM", "Meal plan": "id:Hmhn6g_Owg4"},
   "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0"},
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
