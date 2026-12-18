@@ -11,13 +11,13 @@
  * order, so it works without a mouse.
  */
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, PenLine, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, PenLine, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
-import { SECTION_GROUPS, SectionIcon, TierBadge } from '@/components/showroom/studio/SectionsPanel';
+import { SECTION_GROUPS, SectionIcon, TierBadge, addSectionName } from '@/components/showroom/studio/SectionsPanel';
 import InlineTextEditor from '@/components/showroom/studio/InlineTextEditor';
 import InlinePhotoControls, { type PlacedPhoto } from '@/components/showroom/studio/InlinePhotoControls';
 import { findPhotoElements, photoSlots, slotValue, type PhotoSlot } from '@/lib/inlinePhotos';
@@ -25,6 +25,7 @@ import { inlineTextFields, markInlineFields, type InlineField } from '@/lib/inli
 import InlineItemControls, { type ItemAction, type PlacedItem } from '@/components/showroom/studio/InlineItemControls';
 import { copyItem, emptyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
 import { addItemLabel } from '@/lib/sectionText';
+import { startPreviewDrag } from '@/lib/previewSectionDrag';
 
 /** What the preview can ask Studio to do with a section, by its key. */
 export interface PreviewEditing {
@@ -76,6 +77,12 @@ export interface PreviewEditing {
   onOpenItem?: (sectionKey: string, listKey: string, index: number, opener: HTMLElement | null) => void;
   /** Sections whose list comes from a connected data source: no item buttons (the form hides that list too). */
   lockedLists?: string[];
+  /**
+   * Drag a section by the grip in its toolbar (flag studio_section_drag,
+   * Step 4 part 2): it lands before `before`, or at the end when null. Left
+   * out (and on phones), sections move with the arrows only.
+   */
+  onReorder?: (key: string, before: string | null) => void;
 }
 
 interface FrameProps {
@@ -136,10 +143,11 @@ function AddSectionPicker({ after, label, editing }: { after: string; label: str
                 {g.available.map((sec) => (
                   <li key={sec.key}>
                     <button type="button" onClick={() => { setOpen(false); setQuery(''); editing.onAddAfter(after, sec.key); }}
-                      aria-label={t('studio.addSection', { name: sec.label })}
+                      aria-label={addSectionName(t as never, sec)}
                       className="flex min-h-11 w-full items-center gap-2 px-3 py-1 text-left hover:bg-secondary/60 focus-visible:bg-secondary/60 focus-visible:outline-none">
                       <SectionIcon icon={sec.icon} />
                       <span className="min-w-0 flex-1 truncate text-sm">{sec.label}</span>
+                      {' '}
                       <TierBadge tier={sec.tier} />
                     </button>
                   </li>
@@ -160,6 +168,38 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const label = getSection(sectionKey)?.label ?? sectionKey;
   const selected = editing.selectedKey === sectionKey;
   const frameRef = useRef<HTMLDivElement>(null);
+  // Dragging by the grip (Step 4 part 2). The arrows stay the keyboard way.
+  const [dragNote, setDragNote] = useState('');
+  const stopDrag = useRef<(() => void) | null>(null);
+  const announceMove = useRef(false);
+  useEffect(() => () => stopDrag.current?.(), []);
+  useEffect(() => {
+    // After a drop the frame re-renders in its new place: say where it is now.
+    if (!announceMove.current) return;
+    announceMove.current = false;
+    setDragNote(t('studio.sectionDrag.moved', { name: label, n: index + 1, count }));
+  }, [index, count, label, t]);
+  const startDrag = (e: React.PointerEvent) => {
+    const frame = frameRef.current;
+    if (!editing.onReorder || !frame || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setDragNote('');
+    stopDrag.current = startPreviewDrag({
+      frame,
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      onDrop: (before) => {
+        stopDrag.current = null;
+        announceMove.current = true;
+        editing.onReorder?.(sectionKey, before);
+      },
+      onCancel: (byEsc) => {
+        stopDrag.current = null;
+        if (byEsc) setDragNote(t('studio.sectionDrag.cancelled', { name: label, n: index + 1 }));
+      },
+    });
+  };
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string } | null>(null);
   const canType = Boolean(editing.onFieldChange && data);
@@ -382,7 +422,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         // A tap on an item shows its buttons (touch screens have no pointer to rest on it).
         if (canItems) setActiveItem(itemAt(e.target));
       }}
-      className={`group/frame relative scroll-mt-2 outline-offset-[-2px] ${selected
+      className={`group/frame relative scroll-mt-2 outline-offset-[-2px] data-[dragging]:opacity-50 ${selected
         ? 'outline-2 outline-solid outline-primary'
         : 'hover:outline-2 hover:outline-dashed hover:outline-primary/60 focus-within:outline-2 focus-within:outline-dashed focus-within:outline-primary/60'}`}
     >
@@ -394,6 +434,12 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         className={`absolute right-2 top-2 z-20 flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5 font-sans text-foreground shadow-lg transition-opacity
           ${selected ? 'opacity-100' : 'opacity-0 group-hover/frame:opacity-100 focus-within:opacity-100'}`}
       >
+        {editing.onReorder && count > 1 && (
+          <span aria-hidden="true" data-preview-grip="" title={t('studio.sectionDrag.grip', { name: label })} onPointerDown={startDrag}
+            className="flex h-9 w-6 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground">
+            <GripVertical className="h-4 w-4" />
+          </span>
+        )}
         <span className="max-w-[8rem] truncate px-2 text-xs font-semibold" aria-hidden="true">{label}</span>
         <button type="button" className={toolBtn} onClick={(e) => editing.onEdit(sectionKey, e.currentTarget)}
           aria-label={t('studio.previewEdit.edit', { name: label })} title={t('studio.previewEdit.edit', { name: label })}>
@@ -414,6 +460,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         </button>
       </div>
       {children}
+      {editing.onReorder && <p role="status" data-drag-note="" className="sr-only">{dragNote}</p>}
       {showItems && <InlineItemControls items={items} count={listItems.length} active={activeItem} onAction={onItem} />}
       {showItems && addAt && listField && (
         <button type="button" data-item-add=""

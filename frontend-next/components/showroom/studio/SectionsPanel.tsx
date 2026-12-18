@@ -1,12 +1,13 @@
 'use client';
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
-  ArrowDown, ArrowUp, Plus, Search, X, Circle, type LucideIcon, UtensilsCrossed, Clock, Wallet,
+  ArrowDown, ArrowUp, GripVertical, Plus, Search, X, Circle, type LucideIcon, UtensilsCrossed, Clock, Wallet,
   Award, Briefcase, CalendarCheck, FolderOpen, GitBranch, Handshake, HelpCircle, Images, Info, Mail, MapPin, Megaphone, MessageSquareQuote, PlayCircle, Send, ShoppingBag, Sparkles, Tag, TrendingUp, Users, Zap, Share2, Building2, Package, Navigation, Bookmark,
   FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Car, PackageSearch, PawPrint, MapPinned,
   ArrowLeftRight, BarChart2, BedDouble, CalendarDays, ChefHat, Gift, HardHat, Heart, Hotel, Map as MapIcon, Sprout, Store, Truck,
 } from 'lucide-react';
 import { type SectionType } from '@/lib/builderSections';
+import { gapAt, placeFromGap } from '@/lib/sectionOrder';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { Trans, useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -47,6 +48,18 @@ export function TierBadge({ tier }: { tier: SectionType['tier'] }) {
   );
 }
 
+/**
+ * The spoken name of a button that adds a section. A Premium or Pro badge is
+ * part of the button's visible text, so it is in the name too (WCAG 2.5.3
+ * Label in Name: voice-control users say what they see).
+ */
+export function addSectionName(t: (key: string, opts?: Record<string, unknown>) => string, sec: Pick<SectionType, 'label' | 'tier'>): string {
+  if (sec.tier === 'premium' || sec.tier === 'pro') {
+    return t('studio.addSectionTier', { name: sec.label, tier: t(sec.tier === 'pro' ? 'billing.tier.pro' : 'billing.tier.premium') });
+  }
+  return t('studio.addSection', { name: sec.label });
+}
+
 export function SectionIcon({ icon, active }: { icon: string; active?: boolean }) {
   const Icon = ICONS[icon] ?? Circle;
   return (
@@ -68,14 +81,24 @@ export interface SectionsPanelProps {
   selectedKey?: string | null;
   /** Choosing a row shows that section in the preview. Left out, rows are plain text. */
   onSelect?: (key: string) => void;
+  /**
+   * Flag studio_section_drag: each row gets a grip to drag it to a new place;
+   * `to` counts the rows shown. Left out, rows move with the arrows only.
+   */
+  onReorder?: (key: string, to: number) => void;
 }
+
+/** Pixels from the list's top or bottom edge where a drag scrolls it. */
+const EDGE = 48;
+
+type Drag = { key: string; name: string; from: number; gap: number; pointerId: number };
 
 /**
  * The website as an ordered list of pieces ("On your page", same order as the
  * live site) plus the catalogue to add more. Rows are at least 44px tall and
  * every control is a labelled button, so it works by touch and screen reader.
  */
-export default function SectionsPanel({ activeSections, onToggle, onMove, completion, plan, dark = false, selectedKey = null, onSelect }: SectionsPanelProps) {
+export default function SectionsPanel({ activeSections, onToggle, onMove, completion, plan, dark = false, selectedKey = null, onSelect, onReorder }: SectionsPanelProps) {
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
   const onPage = activeSections.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s));
@@ -90,6 +113,96 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
     available: group.keys.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s) && !activeSections.includes(s!.key) && matches(s!)),
   }));
   const noMatch = q !== '' && groups.every((g) => g.available.length === 0);
+
+  // ── Dragging a row (flag studio_section_drag). The grip is for pointer and
+  // touch only; keyboard and screen-reader users have the arrow buttons
+  // (WCAG 2.2 SC 2.5.7: dragging always has a single-pointer alternative).
+  const scrollBox = useRef<HTMLDivElement>(null);
+  const rowList = useRef<HTMLOListElement>(null);
+  const [drag, setDragState] = useState<Drag | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const setDrag = (d: Drag | null) => { dragRef.current = d; setDragState(d); };
+  const [dragNote, setDragNote] = useState('');
+  const pointerY = useRef(0);
+  const count = onPage.length;
+  // The latest values for the window listeners, without re-adding them.
+  const live = useRef({ count, onReorder, t });
+  useEffect(() => { live.current = { count, onReorder, t }; });
+
+  const startDrag = (e: React.PointerEvent, key: string, name: string, from: number) => {
+    if (!onReorder || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    pointerY.current = e.clientY;
+    setDragNote('');
+    setDrag({ key, name, from, gap: from, pointerId: e.pointerId });
+  };
+
+  const dragging = drag !== null;
+  useEffect(() => {
+    if (!dragging) return;
+    let frame = 0;
+    const put = (d: Drag | null) => { dragRef.current = d; setDragState(d); };
+    const gapUnder = (y: number) =>
+      gapAt(y, Array.from(rowList.current?.children ?? []).map((el) => el.getBoundingClientRect()));
+    const update = () => {
+      const d = dragRef.current;
+      if (!d) return;
+      const gap = gapUnder(pointerY.current);
+      if (gap !== d.gap) put({ ...d, gap });
+    };
+    const mine = (e: PointerEvent) => e.pointerId === dragRef.current?.pointerId;
+    const onMoveEvt = (e: PointerEvent) => { if (!mine(e)) return; pointerY.current = e.clientY; update(); };
+    const finish = (drop: boolean) => {
+      const d = dragRef.current;
+      if (!d) return;
+      put(null);
+      const { count: n, onReorder: reorder, t: tr } = live.current;
+      const to = placeFromGap(d.from, d.gap, n);
+      if (drop && to !== d.from && reorder) {
+        reorder(d.key, to);
+        setDragNote(tr('studio.sectionDrag.moved', { name: d.name, n: to + 1, count: n }));
+      } else if (!drop) {
+        setDragNote(tr('studio.sectionDrag.cancelled', { name: d.name, n: d.from + 1 }));
+      }
+    };
+    const onUp = (e: PointerEvent) => { if (mine(e)) finish(true); };
+    const onCancel = (e: PointerEvent) => { if (mine(e)) finish(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Esc ends the drag only; Studio's own Esc handlers do not also run.
+      e.preventDefault();
+      e.stopPropagation();
+      finish(false);
+    };
+    // Near the list's top or bottom edge the list scrolls, faster closer in.
+    const tick = () => {
+      const box = scrollBox.current;
+      if (box) {
+        const r = box.getBoundingClientRect();
+        const y = pointerY.current;
+        let step = 0;
+        if (y < r.top + EDGE) step = -Math.ceil(((r.top + EDGE - y) / EDGE) * 12);
+        else if (y > r.bottom - EDGE) step = Math.ceil(((y - (r.bottom - EDGE)) / EDGE) * 12);
+        if (step) { box.scrollTop += step; update(); }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    window.addEventListener('pointermove', onMoveEvt);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', onMoveEvt);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [dragging]);
+
+  const dropTo = drag ? placeFromGap(drag.from, drag.gap, count) : -1;
+  const showLine = drag !== null && dropTo !== drag.from;
 
   return (
     <div className={`flex h-full min-h-0 flex-col ${surface}`}>
@@ -109,14 +222,25 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
         </Popover>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div ref={scrollBox} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${drag ? 'select-none' : ''}`}>
         <section aria-label={t('studio.onPage')} className={`border-b ${line}`}>
           <h3 className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t('studio.onPageOrder')}</h3>
           {onPage.length === 0 && <p className="px-3 pb-3 text-sm text-muted-foreground">{t('studio.nothingYet')}</p>}
-          <ol>
+          <ol ref={rowList}>
             {onPage.map((sec, i) => (
-              <li key={sec.key} data-selected={selectedKey === sec.key || undefined}
-                className={`flex min-h-12 items-center gap-2 px-3 py-1 ${selectedKey === sec.key ? 'bg-primary-subtle ring-1 ring-inset ring-primary' : ''} ${dark ? 'hover:bg-muted-foreground/40' : 'hover:bg-secondary/50'}`}>
+              <li key={sec.key} data-selected={selectedKey === sec.key || undefined} data-dragging={drag?.key === sec.key || undefined}
+                className={`relative flex min-h-12 items-center gap-2 px-3 py-1 ${selectedKey === sec.key ? 'bg-primary-subtle ring-1 ring-inset ring-primary' : ''} ${drag?.key === sec.key ? 'opacity-60' : ''} ${dark ? 'hover:bg-muted-foreground/40' : 'hover:bg-secondary/50'}`}>
+                {showLine && (drag!.gap === i || (i === count - 1 && drag!.gap === count)) && (
+                  <span aria-hidden="true" data-drop-line
+                    className={`pointer-events-none absolute inset-x-2 z-10 h-0.5 rounded-full bg-primary ${drag!.gap === i ? '-top-px' : '-bottom-px'}`} />
+                )}
+                {onReorder && (
+                  <span aria-hidden="true" data-section-grip={sec.key} title={t('studio.sectionDrag.grip', { name: sec.label })}
+                    onPointerDown={(e) => startDrag(e, sec.key, sec.label, i)}
+                    className={`-ml-2 flex h-9 w-6 shrink-0 touch-none items-center justify-center rounded text-muted-foreground hover:text-foreground ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}>
+                    <GripVertical className="h-4 w-4" />
+                  </span>
+                )}
                 <span className="w-4 shrink-0 text-center text-xs font-semibold text-muted-foreground">{i + 1}</span>
                 <SectionIcon icon={sec.icon} active />
                 {onSelect ? (
@@ -144,6 +268,7 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
               </li>
             ))}
           </ol>
+          {onReorder && <p role="status" className="sr-only">{dragNote}</p>}
         </section>
 
         <div className={`sticky top-0 z-10 border-b px-3 py-2 ${line} ${dark ? 'bg-inverse' : 'bg-card'}`}>
@@ -172,10 +297,11 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
               <ul>
                 {available.map((sec) => (
                   <li key={sec.key}>
-                    <button type="button" onClick={() => onToggle(sec.key)} aria-label={t('studio.addSection', { name: sec.label })}
+                    <button type="button" onClick={() => onToggle(sec.key)} aria-label={addSectionName(t as never, sec)}
                       className={`flex min-h-12 w-full items-center gap-2 px-3 py-1 text-left ${dark ? 'hover:bg-muted-foreground/40' : 'hover:bg-secondary/50'}`}>
                       <SectionIcon icon={sec.icon} />
                       <span className="min-w-0 flex-1 truncate text-sm">{sec.label}</span>
+                      {' '}
                       <TierBadge tier={sec.tier} />
                       <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-primary/30 text-primary">
                         <Plus className="h-4 w-4" />

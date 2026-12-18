@@ -3019,6 +3019,7 @@
     "addTo": "Add to the {{area}}",
     "addArea": "Add · {{area}}",
     "addSection": "Add {{name}}",
+    "addSectionTier": "Add {{name}} {{tier}}",
     "spot": {
       "off": "Spotlight off",
       "auto": "Automatic mode",
@@ -3292,6 +3293,11 @@
       "copied": "{{name}} copied. The copy is right after it.",
       "removed": "{{name}} deleted. Undo brings it back.",
       "added": "A new item was added at the end. Fill it in on the form."
+    },
+    "sectionDrag": {
+      "grip": "Drag to move {{name}}",
+      "moved": "{{name}} moved to place {{n}} of {{count}}.",
+      "cancelled": "{{name}} stays in place {{n}}."
     }
   },
   "tours": {

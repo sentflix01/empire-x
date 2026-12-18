@@ -2693,3 +2693,69 @@ items in the open list until confirmed.
 - **To reverse:** delete the "Wait until Render runs this commit" and "Notify Telegram when Render did not switch"
   steps and the job's `timeout-minutes` in `.github/workflows/deploy.yml`. The `commit` field can stay; remove it
   from `lib/health.ts`, `index.ts` and the `Dockerfile` only if it is not wanted.
+
+### 2026-12-18 — Studio: drag sections to a new place (Step 4, parts 1–3: the Sections list and the Live preview)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Start Step 4", with the four recommended choices below).
+- **Decision owner:** Project owner
+- **Context:** sections move one place at a time with the arrow buttons (in the Sections list and in each
+  section's toolbar on the Live preview). Moving a section from the bottom of a long page to the top took many
+  clicks. Comparable builders: Shopify's theme editor drags sections by a handle in the sidebar list and has move
+  up and down on the page; Squarespace and Wix drag on the page; Notion drags blocks by a ⋮⋮ grip. On phones they
+  drag from a small grip so the rest of the screen still scrolls.
+- **Decision (the four choices):**
+  1. Dragging works in the Sections list (part 1, this entry) and later on the Live preview (part 2), each next to
+     the arrow buttons.
+  2. Phones drag from the grip in the Sections list; on the preview they keep the arrows.
+  3. The arrow buttons stay everywhere. WCAG 2.2 SC 2.5.7 (Dragging Movements, AA) needs a single-pointer way
+     that does not drag, and keyboard and screen-reader users (SC 2.1.1) use the arrows. The grip is therefore
+     `aria-hidden` and not in the tab order (a focusable button that does nothing on Enter would mislead).
+  4. List items (Step 3) stay buttons only; no item dragging.
+- **How it works (part 1):** each row of "On your page" has a ⋮⋮ grip (24×36 px, at least the 24 px of WCAG 2.2
+  SC 2.5.8). Pressing it with a mouse, pen or finger and moving shows a line where the section will land; near
+  the list's top or bottom edge the list scrolls. Letting go moves the section as one Undo step; Esc cancels
+  (and only ends the drag, not other Esc actions). A status line announces "Contact moved to place 1 of 5."
+  Only the grip takes touch (`touch-action: none`), so the list still scrolls with a finger elsewhere. A second
+  finger and a right click are ignored. Positions count the shown sections; an unknown or retired key from an
+  old draft keeps its slot, the same rule as the arrows (`lib/sectionOrder.ts`). No new library: pointer events
+  work for mouse, pen and touch (the browser's own drag and drop does not work with touch), so nothing is paid
+  or added to the bundle.
+- **Checks:** unit tests for the order helpers and the panel drag (down, to the end, to the top, dropped in
+  place, Esc, right click, second finger) and a Studio test (one Undo step; flag off leaves no grips). In the
+  real app on a 1440 px screen, dragging Contact from place 5 to the top moved it on the page too, showed the
+  drop line, announced the move, Esc left the order unchanged and Undo restored it; on an iPhone 13 size screen a
+  touch drag did the same.
+- **Feature flag:** `studio_section_drag` (on). Public check: `GET /api/flags/studio-section-drag`.
+- **Part 2 (the Live preview):** each section's toolbar on the preview starts with the same ⋮⋮ grip (24×36 px,
+  `aria-hidden`, not in the tab order) on computers and tablets. Dragging it dims the section, shows a line across
+  the preview where it will land and scrolls the preview near its top and bottom edges (faster closer to the
+  edge). The drop places the section before the one under the line (or at the end); it is one Undo step, the
+  section stays chosen, and its status line says "Contact moved to place 1 of 5." Esc cancels; a drop right
+  above or below where it started, a right click and a second finger move nothing; closing the preview mid-drag
+  ends it cleanly. Phones get no grip on the preview (choice 2): there the preview's arrows stay and dragging is in
+  the Sections list. Code: `lib/previewSectionDrag.ts` (the drag, without React state on every pointer move) and
+  `moveSectionBefore` in `lib/sectionOrder.ts`. Checked in the real app: on a 1440 px screen and on an iPad Mini
+  (landscape, touch), dragging Contact from the bottom to the top edge scrolled the preview to the top, showed the
+  line above the first section, and dropped Contact there; Undo restored the order. On an iPhone 13 size screen the
+  preview had no grips and its 10 arrow buttons.
+- **Part 3 (checks, 18 Dec 2026):** Step 4 is complete; no code change was needed. Keyboard: Tab through the
+  Sections list goes name, Move up, Move down, Remove for each row and never stops on a grip; Enter on "Move
+  Contact up" moves it. Screen readers: every grip (list and preview) is `aria-hidden` with no tab stop, the list
+  reads as "On your page" with numbered rows and named buttons, and moves are announced in status lines. axe-core
+  (WCAG 2.0–2.2 A and AA rules) on the Sections list and the preview, on a computer and a phone, found nothing in
+  the drag; its one finding was already on main, in the "Add a section" catalogue (see below). Hide form: dragging
+  on the preview still works. 320 px wide (WCAG 1.4.10 reflow): the rows with their grip fit and the page does
+  not scroll sideways. Phone: a finger swipe that starts on a row (not its grip) scrolls the list and moves
+  nothing, so the grip's `touch-action: none` does not trap scrolling.
+- **Found while checking, and fixed (owner, 18 Dec 2026: "Fix catalogue names too"):** axe
+  `label-content-name-mismatch` (WCAG 2.5.3 Label in Name, level A) on the "Add a section" buttons that show a
+  Premium or Pro badge, in the Sections list and in the preview's "Add a section below" picker. This was already on
+  main. The button was named "Add Big button" while its visible text is "Big button Premium", so a voice-control
+  user saying what they see did not match it. Now `addSectionName` (in `SectionsPanel.tsx`) names it "Add Big
+  button Premium" (new text `studio.addSectionTier`, "Add {{name}} {{tier}}"), and a space between the name and the
+  badge makes the button's text read "Big button Premium" rather than "Big buttonPremium" (the space is not drawn:
+  the button lays them out with flex). Checked on a blank page with axe-core 4.14.1 (every case failed without the
+  space and passed with it) and in the real app: axe finds nothing on the Sections list, the preview and the
+  picker, on a computer and a phone. Tests check that each badged button's name ends with its visible text.
+- **How to reverse:** turn the flag off (`FF_STUDIO_SECTION_DRAG=false` or the admin flag route): the grips go
+  from the list and the preview, and sections move with the arrows only, as before.
