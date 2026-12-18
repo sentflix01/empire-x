@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Demolition" / "Rubble removal" was the same photo as Waste Management's "Construction waste removal": now broken concrete and brick rubble (batch 43).
+  "Demolition": {"Rubble removal": "id:PVBwY1kUU7g"},
+  # "Cooking Classes" / "Private class" was the same photo as Culinary School's "Ethiopian cuisine short course": now floured hands rolling out flatbread on a wooden board (batch 43).
+  "Cooking Classes": {"Private class": "id:-ZByQCXMucQ"},
   # "Teacher Training" / "Early childhood teaching" was the same photo as Kindergarten's "KG 1 to KG 3": now a training room with a whiteboard and yellow chairs (batch 42).
   "Teacher Training": {"Early childhood teaching": "id:aihI4_1lTTg"},
   # "Canteen Service" / "Tea or coffee" was the same photo as Coffee Shop's "Black coffee": now a glass of tea on a saucer with sugar cubes (batch 41).
@@ -75,7 +79,8 @@ A = {
   "Baby & Maternity": {"Baby carrier": "id:m9nKZ9y-atE", "Maternity dress": "id:-ABgj_gy_D4"},
   "Bakery & Pastry": {"Dabo": "id:lKDioOEj7v4"},
   "Barber Supply": {"Barber cape": "id:iOdWp__E6AA", "Clipper blades": "id:wQHiUMEZs_k"},
-  "Bed & Breakfast": {"Airport pickup": "id:XDw-MK_Kp6Q"},
+  # "Bed & Breakfast" / "Twin room" was the same photo as Hotel & Guesthouse's "Family room": now two single iron beds in a sunlit attic room (batch 43).
+  "Bed & Breakfast": {"Airport pickup": "id:XDw-MK_Kp6Q", "Twin room": "id:vFXMsnuOMTg"},
   "Beekeeping": {"White honey": "id:ZlIbeZy7ml4"},
   "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:8tyKRb0B3iA"},
   "Bike Tour": {"City bike tour": "id:hfhra5dsnXg"},
@@ -183,7 +188,8 @@ A = {
   "Restaurant Supply": {"Chef knives set": "id:tyDgjiJbz54", "Takeaway boxes (100)": "id:pxz1DfpNEs0"},
   "Roofing Contractor": {"Gutters and downpipes": "id:uLFLi2fjhQk"},
   "Safari Lodge": {"Walking safari": "id:tekkcatH1V8"},
-  "Safety Training": {"Fire safety training": "id:3B-U7W0UpMc", "Workplace safety briefing": "id:PWOV__8cRpw"},
+  # "Safety Training" / "First aid course" was the same photo as Public Health's "Health worker training": now hands tying a splint to a leg during first-aid practice (batch 43).
+  "Safety Training": {"Fire safety training": "id:3B-U7W0UpMc", "Workplace safety briefing": "id:PWOV__8cRpw", "First aid course": "id:d31Hi_TjBdg"},
   "School Supply": {"School uniforms": "id:v14PeWOLhyc"},
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
   # "Sleep Clinic" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a pulse sensor on a patient's finger (batch 37).
