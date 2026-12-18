@@ -19,6 +19,8 @@ import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
 import { SECTION_GROUPS, SectionIcon, TierBadge } from '@/components/showroom/studio/SectionsPanel';
 import InlineTextEditor from '@/components/showroom/studio/InlineTextEditor';
+import InlinePhotoControls, { type PlacedPhoto } from '@/components/showroom/studio/InlinePhotoControls';
+import { findPhotoElements, photoSlots, slotValue, type PhotoSlot } from '@/lib/inlinePhotos';
 import { inlineTextFields, markInlineFields, type InlineField } from '@/lib/inlineTextFields';
 
 /** What the preview can ask Studio to do with a section, by its key. */
@@ -39,6 +41,12 @@ export interface PreviewEditing {
    * goes to the same field as the form. Left out, words are not typable.
    */
   onFieldChange?: (key: string, value: string) => void;
+  /**
+   * Photos on the page (flag studio_inline_photos, DECISIONS 2026-12-18): each
+   * photo of the chosen or pointed-at section gets Change photo and Remove.
+   * The value is the photo's address, or a whole list when the photo is in one.
+   */
+  onPhotoChange?: (key: string, value: unknown) => void;
 }
 
 interface FrameProps {
@@ -130,6 +138,46 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const localFields = getSection(sectionKey)?.fields;
   const labelOf = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
 
+  // Photos: buttons on each photo while the section is chosen or pointed at.
+  const [hovered, setHovered] = useState(false);
+  const [photos, setPhotos] = useState<PlacedPhoto[]>([]);
+  const [layoutTick, setLayoutTick] = useState(0);
+  const canPhoto = Boolean(editing.onPhotoChange && data);
+  const showPhotos = canPhoto && (selected || hovered);
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    let next: PlacedPhoto[] = [];
+    if (root && showPhotos && data) {
+      const label = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
+      const f = root.getBoundingClientRect();
+      next = findPhotoElements(root, photoSlots(sectionKey, data), toolbarRef.current).map(({ slot, img }) => {
+        const r = img.getBoundingClientRect();
+        // A photo in a list is named after its entry (an item's name), else "Items 2".
+        const entry = slot.index === undefined ? null : (data[slot.field] as Array<Record<string, unknown>> | undefined)?.[slot.index];
+        const entryName = entry ? [entry.name, entry.title, entry.caption].find((v) => typeof v === 'string' && v.trim()) as string | undefined : undefined;
+        const name = slot.index === undefined ? label(slot.field) : entryName?.trim() || t('studio.inlinePhoto.listLabel', { label: label(slot.field), n: slot.index + 1 });
+        return { slot, name, left: Math.max(0, r.left - f.left), top: Math.max(0, r.top - f.top) };
+      });
+    }
+    // Only a real change updates (no render loop).
+    setPhotos((prev) => (next.length === prev.length && next.every((p, i) => p.slot.field === prev[i].slot.field && p.slot.index === prev[i].slot.index
+      && p.slot.sub === prev[i].slot.sub && p.name === prev[i].name && Math.abs(p.left - prev[i].left) < 1 && Math.abs(p.top - prev[i].top) < 1) ? prev : next));
+  }, [showPhotos, data, sectionKey, layoutTick, localFields, t]);
+  // Pictures load and the page reflows: place the buttons again.
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    if (!root || !showPhotos) return;
+    const bump = () => setLayoutTick((n) => n + 1);
+    const ro = new ResizeObserver(bump);
+    ro.observe(root);
+    root.addEventListener('load', bump, true);
+    return () => { ro.disconnect(); root.removeEventListener('load', bump, true); };
+  }, [showPhotos]);
+  const savePhoto = (slot: PhotoSlot, url: string) => {
+    editing.onSelect(sectionKey);
+    editing.onPhotoChange?.(slot.field, slotValue(slot, data ?? {}, url));
+  };
+
   // After each render, mark the words that can be typed in (the page is drawn
   // by the site's own code, so this finds them rather than changing it).
   useLayoutEffect(() => {
@@ -156,6 +204,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     <div
       ref={frameRef}
       onClickCapture={onClickCapture}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       id={`preview-section-${sectionKey}`}
       data-preview-section={sectionKey}
       data-selected={selected || undefined}
@@ -198,6 +248,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         </button>
       </div>
       {children}
+      {showPhotos && <InlinePhotoControls photos={photos} onSave={savePhoto} onStart={() => editing.onSelect(sectionKey)} />}
       {typing && frameRef.current && editing.onFieldChange && (
         <InlineTextEditor
           frame={frameRef.current}

@@ -2397,7 +2397,8 @@ items in the open list until confirmed.
 ### 2026-12-18 — Studio: type on the page in the Live preview (Step 2, part 1: words)
 
 - **Status:** Accepted (owner, 18 Dec 2026: "start step 2", following the plan agreed on 17 Dec: words first, then
-  photos, then item names and prices). The details marked *Proposed* below are **Proposed (owner to confirm)**. Photos
+  photos, then item names and prices). The details that were Proposed (items 2–5) are **Accepted (owner, 18 Dec 2026: "Yes, continue to photos",
+  after seeing them)**. Photos
   and item names and prices (parts 2 and 3) wait for the owner after seeing this part.
 - **Decision owner:** Project owner
 - **Context:** Step 1 (decision 2026-12-17) let owners edit, move, add and delete sections from the Live preview,
@@ -2406,16 +2407,16 @@ items in the open list until confirmed.
   1. A click on a section's words in the Live preview opens a typing box exactly over them, in the page's own
      lettering, size and colour; the words underneath are hidden while it is open. Each change goes to the same
      field as the form, so the form, the preview and Undo follow as in the form.
-  2. *Proposed:* which words: every plain text field with words in it (headings, descriptions, the line about you,
+  2. *Accepted (was Proposed):* which words: every plain text field with words in it (headings, descriptions, the line about you,
      button words, the address). Phone numbers, emails and links stay in the form, which checks them as you type.
      Words the page shows differently from the field (shortened, or joined with other words) are not typable.
-  3. *Proposed:* Enter keeps one-line words (Ctrl+Enter for several lines), a click elsewhere also keeps them, Esc
+  3. *Accepted (was Proposed):* Enter keeps one-line words (Ctrl+Enter for several lines), a click elsewhere also keeps them, Esc
      puts the old words back; a hint above the box says so. A click on a button's words opens the box and does not
      run the button.
-  4. *Proposed:* keyboard: the words are not extra Tab stops (a page with many would be slow to move through);
+  4. *Accepted (was Proposed):* keyboard: the words are not extra Tab stops (a page with many would be slow to move through);
      keyboard and screen-reader users change the same words with the section's **Edit** button (Step 1), which
      opens that section's form. The typing box itself is a labelled textbox ("Business name, typing on the page").
-  5. *Proposed:* behind its own flag `studio_inline_text`, **on** (100%), public check
+  5. *Accepted (was Proposed):* behind its own flag `studio_inline_text`, **on** (100%), public check
      `GET /api/flags/studio-inline-text`, so typing can be turned off without losing Step 1's section tools.
 - **How it works (no change to the published site):** the page is still drawn by `SectionRenderer`. After each
   render Studio finds the element showing each field's words (`lib/inlineTextFields.ts`) and marks it; the typing
@@ -2440,3 +2441,49 @@ items in the open list until confirmed.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_TEXT=false` or the admin flag route): words change in the
   form only and Step 1's section tools stay. To remove it for good, drop `onFieldChange` from `previewEditing` in
   `ShowroomCreate.tsx`.
+
+### 2026-12-18 — Studio: change and remove photos on the page in the Live preview (Step 2, part 2)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Yes, continue to photos"). The details marked *Proposed* below are
+  **Proposed (owner to confirm)**. Item names and prices (part 3) wait for the owner after seeing this part.
+- **Decision owner:** Project owner
+- **Context:** Part 1 (same date) let owners type words on the page; photos could only be changed in the form.
+- **Decision:**
+  1. Each photo of the section that is chosen (clicked, or chosen in the Sections list) or pointed at gets two
+     buttons in its top-left corner: **Change photo** and **Remove**. This covers the section's own photos (top
+     background, About photo, offer photo …) and photos of list entries (items, gallery, team …).
+  2. **Change photo** opens the file picker and uses exactly the form's checks and upload (photos only, 10 MB at
+     most; `photoFileProblem` is now shared with `PhotoField`, and the server still checks every upload). The new
+     photo is saved through the same field as the form, so the form's thumbnail, the preview and Undo follow.
+  3. *Proposed:* **Remove** asks first ("Remove this photo (Linen shirt)?" · Cancel / Remove photo), as the owner
+     chose for deleting sections; Undo also brings it back. Removing a list entry's photo keeps the entry.
+  4. *Proposed:* a list entry's photo is named after the entry ("Change photo: Linen shirt"), else "Items 2".
+  5. *Proposed:* keyboard: the buttons appear when the section is chosen, so keyboard users choose it by its name in
+     the Sections list and Tab to them (no extra Tab stops on sections that are not chosen).
+  6. *Proposed:* behind its own flag `studio_inline_photos`, **on** (100%), public check
+     `GET /api/flags/studio-inline-photos`.
+- **How it works (no change to the published site):** as for words, Studio finds the picture that shows each photo
+  field (`lib/inlinePhotos.ts`, also through the image optimizer's address) and places the buttons over it
+  (`components/showroom/studio/InlinePhotoControls.tsx`). Using a button chooses the section, so the buttons stay
+  while the file picker or the question is open.
+- **Options rejected:** clicking the photo itself (the top section's photo sits under a dark layer and items' photos
+  are links, so a click there is ambiguous); dragging a file onto the photo (possible later; no keyboard way);
+  removing without asking (owner chose to be asked before deleting).
+- **Sources:** owner messages of 17–18 Dec 2026; WCAG 2.2 2.1.1 Keyboard, 2.4.7 Focus Visible and 4.1.2 Name, Role,
+  Value (named buttons, reachable by keyboard once the section is chosen), 3.3.1 Error Identification (a wrong file
+  says what to choose, as in the form); OWASP File Upload Cheat Sheet (type and size checked in the browser for a
+  quick message, and by the server on every upload, unchanged).
+- **Consequences:** Code: `frontend-next/lib/inlinePhotos.ts` and
+  `components/showroom/studio/InlinePhotoControls.tsx` (new), `components/showroom/studio/PreviewSectionFrame.tsx`,
+  `components/showroom/PhotoField.tsx` (shared check), `views/ShowroomCreate.tsx`, `locales/en.json`
+  (`studio.inlinePhoto.*`; other languages fall back to English), `backend/lib/featureFlags.ts`,
+  `backend/routes/flags.ts`. Tests: `frontend-next/test/showroom/inlinePhotos.test.tsx`,
+  `test/showroom/previewEditing.test.tsx`. Docs: `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`,
+  regenerated API reference. No database, upload route or saved format change.
+- **Found while checking (local only, not changed):** on the local stack a newly uploaded top background photo does
+  not draw, in the form's way too: Next.js's image optimizer refuses `localhost` addresses ("url parameter is not
+  allowed"), while `lib/imageHosts.ts` counts local uploads as optimizable. Production uploads are on https
+  storage hosts, so it does not happen there. A fix (load local uploads unoptimized) is left for the owner to
+  decide.
+- **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_PHOTOS=false` or the admin flag route): photos change in
+  the form only; words and section tools stay.

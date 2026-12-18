@@ -195,6 +195,8 @@ function ShowroomCreate({
   const previewEditingOn = useFeatureFlag("studio-preview-editing", true);
   // Type on the page in the Live preview (owner, 18 Dec 2026): Step 2, plain words first.
   const inlineTextOn = useFeatureFlag("studio-inline-text", true);
+  // Change or remove photos on the page (owner, 18 Dec 2026): Step 2, part 2.
+  const inlinePhotosOn = useFeatureFlag("studio-inline-photos", true);
   const sampleOptionsRef = useRef<SampleOptions>({ commerceStarter: true, healthStarter: true, beautyStarter: true, foodStarter: true, hospitalityStarter: true, professionalStarter: true, educationStarter: true, transportStarter: true, constructionStarter: true, agricultureStarter: true });
   const starterOptions: SampleOptions = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
   sampleOptionsRef.current = starterOptions;
@@ -650,6 +652,7 @@ function ShowroomCreate({
     onRemove: removeSection,
     onAddAfter: insertSectionAfter,
     onFieldChange: (key: string, value: string) => updateField(key, value),
+    onPhotoChange: (key: string, value: unknown) => updateField(key, value),
   };
   // The preview is memoised; keep its callbacks stable and read the latest handlers.
   const previewEditRef = useRef(previewEditHandlers);
@@ -663,7 +666,8 @@ function ShowroomCreate({
     onRemove: (k) => previewEditRef.current.onRemove(k),
     onAddAfter: (a, n) => previewEditRef.current.onAddAfter(a, n),
     onFieldChange: inlineTextOn ? (k, v) => previewEditRef.current.onFieldChange(k, v) : undefined,
-  } : undefined, [previewEditingOn, inlineTextOn, selectedSection, activeSections]);
+    onPhotoChange: inlinePhotosOn ? (k, v) => previewEditRef.current.onPhotoChange(k, v) : undefined,
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, selectedSection, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";

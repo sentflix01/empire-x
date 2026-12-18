@@ -195,6 +195,23 @@ describe('Studio: editing from the Live preview', () => {
     expect(screen.queryByText('Selam Cakes')).toBeNull();
   });
 
+  it('a photo changed on the page goes to the same field as the form, with Undo', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    expect(undo).toBeDisabled();
+    act(() => lastEditing!.onPhotoChange!('heroImage', 'https://cdn.example.test/new.jpg'));
+    expect(undo).toBeEnabled();
+  });
+
+  it('photos flag off: no photo buttons, typing and section tools stay', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-photos') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.onPhotoChange).toBeUndefined());
+    expect(lastEditing?.onFieldChange).toBeDefined();
+  });
+
   it('typing flag off: the section tools stay, typing on the page does not', async () => {
     http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-text') } }));
     setWidth(1440);

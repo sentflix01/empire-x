@@ -3270,6 +3270,13 @@
       "label": "{{field}}, typing on the page",
       "hint": "Enter to keep · Esc to undo",
       "hintMulti": "Ctrl+Enter to keep · Esc to undo"
+    },
+    "inlinePhoto": {
+      "remove": "Remove photo: {{label}}",
+      "listLabel": "{{label}} {{n}}",
+      "confirmTitle": "Remove this photo ({{label}})?",
+      "confirmBody": "The photo leaves your page. Undo brings it back.",
+      "confirmAction": "Remove photo"
     }
   },
   "tours": {

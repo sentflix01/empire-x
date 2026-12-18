@@ -278,6 +278,18 @@ Enter for multi-line), blur or a click elsewhere keeps it; Esc puts the old
 words back. Words the page shows differently from the field (shortened or
 joined with other text) are not marked and change in the form.
 
+With the flag `studio_inline_photos` (DECISIONS 2026-12-18, part 2) each
+photo of the chosen or pointed-at section gets `InlinePhotoControls`: Change
+photo and Remove in the photo's top-left corner. `photoSlots`
+(`lib/inlinePhotos.ts`) lists the section's own image fields and the image
+fields of its list entries; `findPhotoElements` finds the `<img>` showing each
+(also through the image optimizer's `/_next/image?url=` address). Change
+photo uses `photoFileProblem` (shared with `PhotoField`) and `uploadFile`;
+Remove asks first with `ConfirmDialog`. A list photo is saved by replacing
+only that entry (`slotValue`). Using either button chooses the section, so the
+buttons stay while the file picker or the question is open. Keyboard: choose
+the section by its name in the Sections list, then Tab to the buttons.
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves
