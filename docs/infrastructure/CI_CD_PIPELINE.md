@@ -214,7 +214,9 @@ checks; daily the database backup and showroom digests (job list:
 [API.md](../backend/API.md#post-apiinternaljobsname)). Each set has its own concurrency group.
 A `409` (the previous run still holds its lease) shows as a warning annotation, and fails the
 run once that job has been running for over an hour. Needs the `JOBS_SECRET`
-and `BACKEND_URL` secrets. Because the repository is private, each run counts against the
+and `BACKEND_URL` secrets; without them the run fails with an error annotation (audit
+NB-301; the repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS=true` makes it a warning-only
+skip). The `database-backup` job answers `500` when it made no durable backup (NB-296). Because the repository is private, each run counts against the
 2,000 free Actions minutes per month (see COST_BREAKDOWN.md).
 
 ### Weekly Restore Drill
@@ -222,7 +224,8 @@ File: `.github/workflows/restore-drill.yml`
 
 Runs Mondays at 04:23 UTC and on manual dispatch. Downloads the newest R2 backup, fails if it
 is older than 48 hours, restores it into a Postgres 17 service container and runs
-`backend/scripts/verify-backup.js`. Skips with a warning when the backup secrets are missing.
+`backend/scripts/verify-backup.js`. Fails with an error annotation when the backup secrets are
+missing (audit NB-301), unless the repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS` is `true`.
 See docs/operations/BACKUPS.md (audit NB-066).
 
 ### Onboarding path

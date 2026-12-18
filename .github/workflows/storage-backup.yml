@@ -5,7 +5,11 @@ name: Daily Storage Backup
 # not include Storage objects; without this job a deleted bucket loses them.
 # Script: backend/scripts/backup-storage.js. Runbook: docs/operations/BACKUPS.md.
 #
-# OFF until its secrets exist: without them the job only prints a warning.
+# Needs its secrets: without them the run FAILS (it used to only warn).
+# Missing secrets FAIL the run (audit NB-301), so a green run always means the
+# job really ran. To go back to a warning-only skip, set the repository
+# variable ALLOW_UNCONFIGURED_SAFETY_JOBS=true (Settings → Secrets and
+# variables → Actions → Variables). Decision: project-brain/DECISIONS.md, 2026-12-18.
 # Secrets (Settings → Secrets and variables → Actions):
 #   SUPABASE_URL, SUPABASE_STORAGE_KEY          (source; server-only sb_secret_ key)
 #   SUPABASE_BUCKET, PRIVATE_SUPABASE_BUCKET    (bucket names; RECEIPTS_SUPABASE_BUCKET optional)
@@ -51,14 +55,21 @@ jobs:
     steps:
       - name: Check secrets
         id: secrets
+        env:
+          ALLOW_UNCONFIGURED: ${{ vars.ALLOW_UNCONFIGURED_SAFETY_JOBS }}
         run: |
           missing=""
           for v in SUPABASE_URL SUPABASE_STORAGE_KEY SUPABASE_BUCKET BACKUP_R2_BUCKET_NAME BACKUP_R2_ACCOUNT_ID BACKUP_R2_ACCESS_KEY_ID BACKUP_R2_SECRET_ACCESS_KEY; do
             [ -n "${!v}" ] || missing="$missing $v"
           done
           if [ -n "$missing" ]; then
-            echo "::warning title=Storage backup SKIPPED::Missing Actions secrets:${missing}. Storage files are NOT backed up (audit NB-017)."
             echo "configured=false" >> "$GITHUB_OUTPUT"
+            if [ "$ALLOW_UNCONFIGURED" = "true" ]; then
+              echo "::warning title=Storage backup SKIPPED::Missing Actions secrets:${missing}. Storage files are NOT backed up (audit NB-017)."
+            else
+              echo "::error title=Storage backup NOT RUN::Missing Actions secrets:${missing}. Storage files are NOT backed up (audit NB-017, NB-301)."
+              exit 1
+            fi
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi

@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Backup and safety jobs no longer green when nothing ran (audit NB-296, NB-301)
+
+- The daily `database-backup` job now answers `500` when a run made no durable backup (skipped or left on local
+  disk), so the scheduled-jobs run goes red. The scheduled-jobs, storage-backup and restore-drill workflows fail
+  when their secrets are missing, unless the repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS` is `true`
+  (DECISIONS 2026-12-18, Proposed). The 50-hour backup page (owner decision 10) is unchanged; a 26-hour page is
+  recommended to the owner.
+
 ## 2026-12-18 — Audit request-limit deviation accepted
 
 - The owner accepted the 26-vs-25 public request deviation of audit NB-AUDIT-20261218-0023 (DECISIONS

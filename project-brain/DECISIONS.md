@@ -2599,3 +2599,40 @@ items in the open list until confirmed.
   background photo draws (loaded from `localhost:3001/uploads`, natural width 640). Local images are not resized or
   converted to webp/avif, which only matters for local testing.
 - **How to reverse:** remove the `isLocalNetworkHost` check from `isOptimizableImageUrl`.
+
+### 2026-12-18 — Safety jobs go red when they did not really run (audit NB-296, NB-301)
+
+- **Status:** Proposed (owner to confirm). The part for NB-296 (the backup job answers `500` when no durable backup was
+  made) follows the existing rule "a failure is recorded and fails the workflow run" and needs no new decision; the
+  part for NB-301 (missing secrets fail the run) is new behaviour and is Proposed.
+- **Decision owner:** Project owner
+- **Context:** The 2026-12-18 audit found two ways the safety workflows stay green while nothing is protected.
+  (1) `runScheduledBackup()` returned `{ ok: false, reason }` for a skipped or local-only dump (no `DATABASE_URL`,
+  Neon quota, R2 auth/network failure, no private bucket), and the job route answered `200 done`. (2) The
+  scheduled-jobs, storage-backup and restore-drill workflows exit green with only a warning when their secrets are
+  missing. Read-only check of the latest runs (18 Dec 2026): the storage backup (daily) and the restore drill
+  (14 Dec) both reported "SKIPPED" for missing secrets and finished green; the 15-minute `alert-checks` job reported
+  `backup_missing` (SEV2). GitHub e-mails only on failed scheduled runs, so a green skip alerts no one.
+- **Decision:** *Proposed:* (1) `runScheduledBackup()` throws `BackupNotDurableError` when a run made no durable
+  backup, after the outcome is recorded, so the job answers `500` and the workflow fails; `already_running` still
+  answers `200`. (2) The three workflows fail with an `::error` annotation ("… NOT RUN") when their secrets are
+  missing. The repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS=true` restores the old warning-only skip for all
+  three.
+- **Expected effect until the owner sets the secrets:** the storage-backup run fails daily and the restore drill fails
+  weekly, each with a GitHub failure e-mail. That is the intended signal; it costs no extra Actions minutes (the
+  failing step stops the job sooner than a full run would).
+- **Options rejected:** keeping the warning (a green run that proves nothing is the finding); failing only on
+  schedule and not on manual dispatch (the same false comfort); a separate "configured" status check (more moving
+  parts for the same result).
+- **Not changed (owner decision 10, 2026-12-09):** the Telegram page for a missing or stale backup stays at 50 hours.
+  Recommendation for the owner: page at 26 hours (one missed daily run plus margin), matching the SEV3 dashboard
+  threshold, because with 50 hours a second missed backup is noticed only on day three. Not applied without the
+  owner's confirmation.
+- **Sources:** NIST SP 800-34 Rev. 1 (contingency plan testing); CIS Controls v8.1 safeguard 11.5 (test data
+  recovery); Google SRE Book ch. 26 "Data Integrity" (a backup is proven only by a restore); GitHub Docs,
+  "Notifications for workflow runs" (scheduled-run failure e-mails).
+- **Consequences:** Code: `backend/scripts/backup-database.js`; tests: `backend/test/backupDatabase.test.js`.
+  Workflows: `scheduled-jobs.yml`, `storage-backup.yml`, `restore-drill.yml`. Docs: `docs/operations/BACKUPS.md`,
+  `docs/infrastructure/CI_CD_PIPELINE.md`, `docs/infrastructure/DISASTER_RECOVERY.md`, `docs/backend/API.md`.
+- **How to reverse:** (2) set the repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS=true`, or revert the three
+  workflow edits; (1) revert the `BackupNotDurableError` throw in `runScheduledBackup()`.

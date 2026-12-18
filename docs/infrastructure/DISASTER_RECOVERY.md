@@ -14,7 +14,7 @@
 > `storage-backup.yml` copies them to R2 once its secrets exist; until then they have no
 > backup (open risk, audit NB-017; [BACKUPS.md § Storage files](../operations/BACKUPS.md#storage-files)).
 > **Restore proof:** `.github/workflows/restore-drill.yml` restores the newest R2 backup weekly
-> and verifies it (`docs/operations/BACKUPS.md`). It skips with a warning until its R2 secrets
+> and verifies it (`docs/operations/BACKUPS.md`). It fails (red run, audit NB-301) until its R2 secrets
 > are set in GitHub Actions, so the RPO is unproven until a run reports "Restore drill passed".
 
 ---

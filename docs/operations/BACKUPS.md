@@ -27,7 +27,11 @@ NB-035). Two triggers run the same script:
    `POST /api/internal/jobs/database-backup` daily at 01:23 UTC (and wakes the server).
    `runScheduledBackup()` skips when the last backup with status `ok` is under 23 hours old,
    so a second call the same day does nothing. A failure is recorded and answers `500`, which
-   fails the workflow run.
+   fails the workflow run. So does a run that made **no durable backup** (audit NB-296): no
+   `DATABASE_URL`, Neon compute quota, an R2 auth or network failure (`skipped`), or no private
+   bucket so the dump stayed on local disk (`not_durable`). The outcome stays recorded as
+   `skipped` / `not_durable`; only `already_running` (another instance is dumping) still
+   answers `200`. Without `JOBS_SECRET` and `BACKEND_URL` the workflow itself fails (NB-301).
 2. **In-process fallback.** `startBackupSchedule()` in `index.ts` checks hourly while the
    server is awake and runs when the last recorded outcome is over 24 hours old.
 
@@ -227,9 +231,12 @@ end of the job and is never uploaded as an artifact.
 It needs these GitHub Actions secrets (the same names the backend uses):
 `BACKUP_R2_BUCKET_NAME`, and `BACKUP_R2_ACCOUNT_ID`, `BACKUP_R2_ACCESS_KEY_ID`,
 `BACKUP_R2_SECRET_ACCESS_KEY` (or the `R2_*` uploads equivalents). A read-only
-token for the backup bucket is enough. **Without them the drill is skipped
-with a warning annotation** — a green run then proves nothing; check the run
-summary for "Restore drill passed".
+token for the backup bucket is enough. **Without them the drill fails with
+an error annotation** ("Restore drill NOT RUN", audit NB-301), so a green run
+always means a restore was tested; the run summary says "Restore drill
+passed". To go back to a warning-only skip, set the repository variable
+`ALLOW_UNCONFIGURED_SAFETY_JOBS=true` (DECISIONS 2026-12-18, Proposed); a
+green run then proves nothing again.
 
 ---
 
@@ -256,7 +263,10 @@ storage backup below is switched on. A deleted bucket or file is gone.
 - Refuses to soft-delete more than half of a bucket's copies in one run (a
   wrong key that lists nothing must not empty the backup); the run fails and
   alerts instead.
-- Without its secrets the workflow prints a warning and does nothing.
+- Without its secrets the workflow fails with an error annotation ("Storage
+  backup NOT RUN", audit NB-301), so it stays red until it is switched on. The
+  repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS=true` turns that back
+  into a warning-only skip.
 
 **Turn it on (owner):** in GitHub → Settings → Secrets and variables →
 Actions add `SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_BUCKET`,
