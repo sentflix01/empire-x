@@ -2,6 +2,17 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Language School" / "Placement test" was the same photo as Exam Prep's "Grade 12 national exam preparation": now a student writing in a squared notebook (batch 38).
+  "Language School": {"Placement test": "id:itirDl7ETbI"},
+  # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).
+  "Pilgrimage Tour": {"Lalibela pilgrimage": "id:H0J7-9_3Yms"},
+  # "Agro-Processing" / "Edible oil" was the same photo as Oil Distributor's hero: now edible oil pouring from a press spout (batch 36).
+  "Agro-Processing": {"Edible oil": "id:dDWVq_XEhus"},
+  # "Parenting Workshop" / "Positive parenting workshop" was the same photo as Mental Health's hero: now a parent's hands holding a child's (batch 35).
+  "Parenting Workshop": {"Positive parenting workshop": "id:2x-s8iKJfrI"},
+  # "Addiction Treatment" / "Counselling session" was the same photo as Mental Health's hero: now hands in a counselling session (batch 35).
+  # "Addiction Treatment" / "Family support session" was the same photo as Parenting Workshop's hero: now a supportive hand on another's (batch 35).
+  "Addiction Treatment": {"Counselling session": "id:Lq_zjxdWr-U", "Family support session": "id:ls2rTqdQcoA"},
   # "Aromatherapy" / "Aromatherapy massage" was the same photo as Massage Therapy's hero: now oiled hands massaging a foot (batch 34).
   "Aromatherapy": {"Aromatherapy massage": "id:78mqSQBcBTY"},
   # "Computer Training" / "Graphic design basics" was the same photo as Graphic Design's hero: now a hand sketching a 3D shape on a tablet (batch 34).
@@ -46,7 +57,8 @@ A = {
   "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:8tyKRb0B3iA"},
   "Bike Tour": {"City bike tour": "id:hfhra5dsnXg"},
   "Bird Watching": {"Endemics trip": "id:_60HCmp1nOA"},
-  "Body Sculpting": {"Consultation": "id:E0xu1n9yiPk", "Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Body Sculpting" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a clinician measuring a waist (batch 37).
+  "Body Sculpting": {"Consultation": "id:E0xu1n9yiPk", "Follow-up visit": "id:oThoRP1zGzE"},
   "Bookshop & Stationery": {"Amharic novel": "id:6H9H-tYPUQQ", "Grade 12 exam guide": "id:gdeIn8lsTzs"},
   "Bottled Water": {"Water 20 L": "id:dhn9yzJ9ZBw", "Office supply": "id:eqGB4f-WHWA"},
   "Call Center": {"Outbound calls": "id:_aXa21cf7rY", "After-hours answering": "id:EH9f0TI5wco"},
@@ -96,7 +108,8 @@ A = {
   "Hair Salon": {"Gift set": "id:f94JPVrDbnY"},
   "Hardware Store": {"Fitting or installation": "id:nvY2UmZI_Vg", "Cement 50 kg": "id:NcxMCxDuzPY"},
   "Henna Art": {"Henna powder": "id:NF-BEvY2Wuc"},
-  "Herbal Medicine": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Herbal Medicine" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now hands over bowls of dried herbs (batch 37).
+  "Herbal Medicine": {"Follow-up visit": "id:FDPRFKTdyb0"},
   "Honey & Organic": {"Teff flour (5 kg)": "id:MBax9o0WwYQ", "White honey": "id:et7L0_eip5c"},
   "Hostel": {"Laundry": "id:S6jnHcI2Y-M"},
   "Hotel Restaurant": {"Fasting platter": "id:RTwZwRqcyVs", "Lunch set menu": "id:mmnKI8kMxpc"},
@@ -114,11 +127,13 @@ A = {
   "Music Instruments": {"Repair and set-up": "id:ii9TaOZhHwU"},
   "Nail Studio": {"Gift set": "id:ZLTlHeKbh04"},
   # "Nutrition Coaching" / "Meal plan" was the same photo as Meal Prep Service's hero: now rows of portioned meal boxes with rice, beef and vegetables (batch 32).
-  "Nutrition Coaching": {"Follow-up session": "id:O9yqcq3QHSM", "Meal plan": "id:Hmhn6g_Owg4"},
+  # "Nutrition Coaching" / "Follow-up session" was the same photo as Catering Business's "Office lunch": now a food diary beside healthy bowls (batch 38).
+  "Nutrition Coaching": {"Follow-up session": "id:SS-fmXU7UyM", "Meal plan": "id:Hmhn6g_Owg4"},
   "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0"},
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
-  "Oncology Center": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
+  "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8"},
   # "Organic Certification" / "Farm inspection" was the same photo as Farm Software's hero: now a man checking a wheat field, seen from behind (batch 33).
   "Organic Certification": {"Group certification for cooperatives": "id:dGxOgeXAXm8", "Farm inspection": "id:TP3bvMatFUc"},
   "Pediatric Clinic": {"Growth check-up": "id:oXosnj63Tqs"},
@@ -143,11 +158,13 @@ A = {
   "Safety Training": {"Fire safety training": "id:3B-U7W0UpMc", "Workplace safety briefing": "id:PWOV__8cRpw"},
   "School Supply": {"School uniforms": "id:v14PeWOLhyc"},
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
-  "Sleep Clinic": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Sleep Clinic" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a pulse sensor on a patient's finger (batch 37).
+  "Sleep Clinic": {"Follow-up visit": "id:U2EDiBqK0Es"},
   "Snacks Brand": {"Kolo (250 g)": "id:g__QWsAjhg8", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
   "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
-  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo"},
+  # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
+  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo"},
   "Spice Farm": {"Korarima (Ethiopian cardamom)": "id:TRj2G4-yBy4"},
   "Spice Shop": {"Mitmita (250 g)": "id:Nzxqc-Vb6zw", "Shiro powder (1 kg)": "id:3o3pZBSn-IU"},
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
