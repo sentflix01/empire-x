@@ -2490,8 +2490,8 @@ items in the open list until confirmed.
 
 ### 2026-12-18 — Studio: type item names, descriptions and prices on the page (Step 2, part 3)
 
-- **Status:** Accepted (owner, 18 Dec 2026: "Yes, continue to items"). The details marked *Proposed* below are
-  **Proposed (owner to confirm)**. With this part, Step 2 (typing straight onto the page) is complete.
+- **Status:** Accepted (owner, 18 Dec 2026: "Yes, continue to items"). The details marked *Proposed* below were accepted by
+  the owner on 18 Dec 2026 ("Accept and open PR"). With this part, Step 2 (typing straight onto the page) is complete.
 - **Decision owner:** Project owner
 - **Context:** Parts 1 and 2 (same date) made a section's own words and its photos changeable on the page; the
   words of list entries (an item's name and price) still had to be changed in the form.
@@ -2500,11 +2500,11 @@ items in the open list until confirmed.
      descriptions and prices, and the same for other lists (plans, team members, questions, services …).
   2. Each change replaces only that entry in its list (the other entries, its photo and its choices stay), through
      the same field as the form, with Undo.
-  3. *Proposed:* which words: an entry's plain text fields with words in them, as in part 1. Words a section shows
+  3. *Accepted (was Proposed):* which words: an entry's plain text fields with words in them, as in part 1. Words a section shows
      differently (a price per size, "4 L: 1,100 ETB · 20 L: 4,800 ETB"; links; product choices) stay in the form.
-  4. *Proposed:* two entries with the same words (two items at 500 ETB) each keep their own words, in page order.
-  5. *Proposed:* the typing box is named after the entry ("Price (Scarf), typing on the page"), else "Items 2".
-  6. *Proposed:* behind its own flag `studio_inline_items`, **on** (100%), public check
+  4. *Accepted (was Proposed):* two entries with the same words (two items at 500 ETB) each keep their own words, in page order.
+  5. *Accepted (was Proposed):* the typing box is named after the entry ("Price (Scarf), typing on the page"), else "Items 2".
+  6. *Accepted (was Proposed):* behind its own flag `studio_inline_items`, **on** (100%), public check
      `GET /api/flags/studio-inline-items`; it needs `studio_inline_text`.
 - **Options rejected:** a pop-up "edit item" card on the page (more clicks than typing in place, and the form already
   has the full card); changing prices through the item's product link (the product's own price is changed on the
