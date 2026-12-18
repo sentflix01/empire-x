@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Teacher Training" / "Early childhood teaching" was the same photo as Kindergarten's "KG 1 to KG 3": now a training room with a whiteboard and yellow chairs (batch 42).
+  "Teacher Training": {"Early childhood teaching": "id:aihI4_1lTTg"},
   # "Canteen Service" / "Tea or coffee" was the same photo as Coffee Shop's "Black coffee": now a glass of tea on a saucer with sugar cubes (batch 41).
   "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI"},
   # "Waterproofing" / "Leak inspection" was the same photo as Roofing Contractor's "Roof repair and leaks": now water damage at a ceiling corner (batch 41).
@@ -25,14 +27,16 @@ A = {
   # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).
   "Pilgrimage Tour": {"Lalibela pilgrimage": "id:H0J7-9_3Yms"},
   # "Agro-Processing" / "Edible oil" was the same photo as Oil Distributor's hero: now edible oil pouring from a press spout (batch 36).
-  "Agro-Processing": {"Edible oil": "id:dDWVq_XEhus"},
+  # "Agro-Processing" / "Packed teff flour" was the same photo as Seed Multiplication's "Teff seed": now plain sacks stacked against a wall (batch 42).
+  "Agro-Processing": {"Edible oil": "id:dDWVq_XEhus", "Packed teff flour": "id:75NM8EgQkqc"},
   # "Parenting Workshop" / "Positive parenting workshop" was the same photo as Mental Health's hero: now a parent's hands holding a child's (batch 35).
   "Parenting Workshop": {"Positive parenting workshop": "id:2x-s8iKJfrI"},
   # "Addiction Treatment" / "Counselling session" was the same photo as Mental Health's hero: now hands in a counselling session (batch 35).
   # "Addiction Treatment" / "Family support session" was the same photo as Parenting Workshop's hero: now a supportive hand on another's (batch 35).
   "Addiction Treatment": {"Counselling session": "id:Lq_zjxdWr-U", "Family support session": "id:ls2rTqdQcoA"},
   # "Aromatherapy" / "Aromatherapy massage" was the same photo as Massage Therapy's hero: now oiled hands massaging a foot (batch 34).
-  "Aromatherapy": {"Aromatherapy massage": "id:78mqSQBcBTY"},
+  # "Aromatherapy" / "Blend for sleep" was the same photo as Herbal Beauty's "Hair oil": now a diffuser beside an unlabelled dropper bottle (batch 42).
+  "Aromatherapy": {"Aromatherapy massage": "id:78mqSQBcBTY", "Blend for sleep": "id:_yrs-219QVg"},
   # "Computer Training" / "Graphic design basics" was the same photo as Graphic Design's hero: now a hand sketching a 3D shape on a tablet (batch 34).
   "Computer Training": {"Graphic design basics": "id:BMLneUXDeWg"},
   # "Architect & Interior" / "Site supervision" was the same photo as Building Inspection's hero: now a site worker checking rebar, seen from above (batch 34).
@@ -217,7 +221,9 @@ A = {
   "Beauty Equipment": {"Facial steamer": "id:5RzO9Ne1Avo"},
   "Water & Sanitation": {"Emergency septic emptying": "id:4BJKhAkikQI"},
   "Waxing Salon": {"Gift set": "id:c7ep_zsHDk4", "Full leg wax": "id:uVr9DOk15hU", "Underarm wax": "id:k8lvbvqCc6w"},
-  "Weight Loss": {"First consultation": "id:NFvdKIhxYlU", "Weekly check-in": "id:CJdZ800-Fbs"},
+  # "Weight Loss" / "Meal planning session" was the same photo as Food Delivery's "Fasting lunch box": now fresh vegetables and herbs laid out on a grey table (batch 42).
+  # "Weight Loss" / "Weekly check-in" was the same photo as Meal Prep Service's "Fasting meal": now a bathroom scale (batch 42).
+  "Weight Loss": {"First consultation": "id:NFvdKIhxYlU", "Weekly check-in": "id:TLEI9o1HdY4", "Meal planning session": "id:HRqvi4QnJlM"},
   "Wholesale Supplier": {"Rice, 50 kg bag": "id:xiV6ld82kI0", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
   "Wig Shop": {"Wig fitting": "id:EyVXt7F1oIo", "Wig styling": "id:KvnmATPKTsE"},
 }
