@@ -2553,8 +2553,8 @@ items in the open list until confirmed.
 ### 2026-12-18 — Websites can be reported and taken down; a taken-down site shows "unavailable"
 
 - **Status:** Accepted (owner, 18 Dec 2026: "yes build both, show unavailable page") for reporting, admin takedown
-  and the "unavailable" page. Items marked *Proposed (owner to confirm)* below were chosen while building and can be
-  reversed as described.
+  and the "unavailable" page. Items 5–8 were proposed while building and accepted by the owner on 18 Dec 2026
+  ("accept all four proposed choices and merge the PR"); each can still be reversed as described.
 - **Decision owner:** Project owner
 - **Context:** Admins could hide posts, listings, comments, messages and reviews, but not a whole website. Only its owner
   could unpublish or delete a site, so removing a scam or impersonating site needed a database change by hand. The
@@ -2577,16 +2577,16 @@ items in the open list until confirmed.
   4. **Restore:** an admin (Admin → Websites → Restore, `POST /api/admin/showrooms/:id/restore`, reason required and
      sent to the owner) or a reversed appeal puts the site back with its old status. A site that was live is live
      again at the same address.
-  5. *Proposed (owner to confirm):* while taken down, the owner cannot edit, publish or delete the site (`423
+  5. *Accepted (was Proposed; owner, 18 Dec 2026):* while taken down, the owner cannot edit, publish or delete the site (`423
      site_taken_down`); it stays as evidence until the decision or an appeal is settled. Reverse: remove the
      `removed_at` checks in `PUT`/`DELETE /api/showrooms/:id`.
-  6. *Proposed (owner to confirm):* the owner's paid plan keeps running during a takedown; nothing is refunded or
+  6. *Accepted (was Proposed; owner, 18 Dec 2026):* the owner's paid plan keeps running during a takedown; nothing is refunded or
      paused automatically. Reverse: no code to undo; a pause would be new work in `lib/subscriptionPayments.ts`.
-  7. *Proposed (owner to confirm):* a child-safety report on a **website** is queued first and pages the admins, and
+  7. *Accepted (was Proposed; owner, 18 Dec 2026):* a child-safety report on a **website** is queued first and pages the admins, and
      its evidence is held, but it does **not** hide the whole site on its own, unlike a post. One report must not be
      able to take a business offline; an admin decides. Reverse: add `showroom` to `hideForReview` in
      `backend/lib/moderation.ts`.
-  8. *Proposed (owner to confirm):* taken-down websites are not purged by the daily moderation purge (keep-everything
+  8. *Accepted (was Proposed; owner, 18 Dec 2026):* taken-down websites are not purged by the daily moderation purge (keep-everything
      rule, 2026-12-10); deleting one is a manual owner decision. Reverse: add a showroom branch to
      `backend/lib/moderationRetention.ts`.
 - **Also fixed:** `GET /api/showrooms` without `owner_id` and without sign-in listed every status (drafts and
