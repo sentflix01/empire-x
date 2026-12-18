@@ -161,6 +161,13 @@ Runs only after CI and database migrations succeed, then fires the Render deploy
 - Includes the exact `workflow_run.head_sha` as the hook's `ref` so Render cannot deploy a newer, untested main commit
 - Render automatic deploys are disabled in `render.yaml`; the Render service must be synced to this setting
 - Waits for HTTP 2xx response from Render
+- **Then waits until Render runs that commit** (added 18 Dec 2026). A 2xx from the hook only means Render queued a build. On 18 Dec 2026 the build of `a07e9ca` passed, the new instance never opened its port, Render timed out after 15 minutes and kept the old code, and this job and the health check stayed green. The step "Wait until Render runs this commit" now polls `secrets.BACKEND_URL` `/health` every 20 seconds and reads its `commit` field ([API.md § GET /health](../backend/API.md#get-health)):
+  - passes when `commit` is the deployed SHA, or a newer commit that already contains it (checked with the GitHub compare API, for example after a manual Render deploy);
+  - keeps waiting while the old build answers (no `commit` field) or the service is not answering;
+  - fails at once if `commit` is present but `null` (Render gave no `RENDER_GIT_COMMIT`, so the deploy cannot be confirmed);
+  - fails after 30 minutes (`DEPLOY_WAIT_SECONDS`; the job's limit is 40) and sends a Telegram alert when `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set. The health check job is then skipped.
+  - Only a warning, no check, when `BACKEND_URL` is not set.
+- **When it fails:** open the backend service's **Events** in the Render dashboard. If the deploy failed or timed out, read its log, fix the cause, or use **Manual Deploy → Deploy latest commit** when it was a one-off. Then re-run the failed deploy job so the check confirms it.
 
 ### 5. deploy-frontend
 Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.

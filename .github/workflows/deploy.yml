@@ -176,6 +176,9 @@ jobs:
     if: needs.gate.outputs.proceed == 'true' && needs.migrate.result == 'success'
     runs-on: ubuntu-latest
     environment: production
+    # The live-commit wait below allows 30 minutes (Render's own deploy
+    # timeout is 15 minutes, plus the build).
+    timeout-minutes: 40
 
     steps:
       - name: Check Render deploy hook
@@ -204,6 +207,71 @@ jobs:
         env:
           DEPLOY_COMMIT: ${{ github.event.workflow_run.head_sha }}
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+
+      # Render answering the hook only means it queued a build. On 18 Dec 2026
+      # the build passed but the new instance never opened its port; Render
+      # timed out after 15 minutes and kept the old code, while this job and
+      # the health check stayed green. So wait until /health reports this
+      # commit (or a newer one that contains it) and fail the job if it does
+      # not within DEPLOY_WAIT_SECONDS. See docs/infrastructure/CI_CD_PIPELINE.md.
+      - name: Wait until Render runs this commit
+        id: live_commit
+        run: |
+          if [ -z "$BACKEND_URL" ]; then
+            echo "::warning::BACKEND_URL secret is not set, so the live commit cannot be checked."
+            exit 0
+          fi
+          DEADLINE=$(( $(date +%s) + DEPLOY_WAIT_SECONDS ))
+          LIVE=""
+          while :; do
+            BODY=$(curl -s --connect-timeout 10 --max-time 20 "$BACKEND_URL/health" || true)
+            HAS=$(printf '%s' "$BODY" | jq -r 'if type == "object" and has("commit") then "yes" else "no" end' 2>/dev/null || echo no)
+            LIVE=$(printf '%s' "$BODY" | jq -r '.commit // ""' 2>/dev/null || echo "")
+            if [ "$HAS" = "yes" ] && [ -z "$LIVE" ]; then
+              echo "::error::/health has a commit field but it is empty: Render did not provide RENDER_GIT_COMMIT, so this deploy cannot be confirmed. See docs/infrastructure/CI_CD_PIPELINE.md."
+              exit 1
+            fi
+            if [ -n "$LIVE" ]; then
+              case "$DEPLOY_COMMIT" in "$LIVE"*)
+                echo "✅ Render is running $DEPLOY_COMMIT."
+                exit 0 ;;
+              esac
+              # A newer commit is live (for example a manual Render deploy):
+              # accept it when it already contains this one.
+              STATUS=$(gh api "repos/$GITHUB_REPOSITORY/compare/$DEPLOY_COMMIT...$LIVE" --jq .status 2>/dev/null || echo unknown)
+              if [ "$STATUS" = "ahead" ] || [ "$STATUS" = "identical" ]; then
+                echo "✅ Render is running $LIVE, which contains $DEPLOY_COMMIT."
+                exit 0
+              fi
+            fi
+            if [ "$(date +%s)" -ge "$DEADLINE" ]; then break; fi
+            echo "⏳ Live commit: ${LIVE:-unknown (old build without the commit field, or not answering)} — waiting for $DEPLOY_COMMIT"
+            sleep 20
+          done
+          echo "::error::Render did not start $DEPLOY_COMMIT within $((DEPLOY_WAIT_SECONDS / 60)) minutes; it still runs ${LIVE:-an unknown commit}. Open the service's Events in Render: if the deploy failed or timed out, fix it or use Manual Deploy → Deploy latest commit."
+          exit 1
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          DEPLOY_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          DEPLOY_WAIT_SECONDS: 1800
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Notify Telegram when Render did not switch
+        if: failure() && steps.live_commit.outcome == 'failure'
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "ℹ️ Telegram secrets not set — skipping notification"
+            exit 0
+          fi
+          MSG=$'<b>Backend deploy did not go live</b>\nCommit: <code>'"${DEPLOY_COMMIT}"$'</code>\nRender still runs the previous build. Check the service Events in Render, then use Manual Deploy if needed.'
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -d chat_id="$TELEGRAM_CHAT_ID" \
+            -d parse_mode="HTML" \
+            --data-urlencode text="$MSG" > /dev/null || true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DEPLOY_COMMIT: ${{ github.event.workflow_run.head_sha }}
 
   # ── Deploy Frontend to Vercel ─────────────────────────────────────────────
   deploy-frontend:

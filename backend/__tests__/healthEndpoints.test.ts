@@ -5,7 +5,7 @@
  */
 import express from 'express';
 import request from 'supertest';
-import { livez, buildReadyz, buildHealth, type HealthDeps } from '../lib/health';
+import { livez, buildReadyz, buildHealth, deployedCommit, type HealthDeps } from '../lib/health';
 
 function setup(overrides: Partial<HealthDeps> & { admin?: boolean } = {}) {
   const query = jest.fn().mockResolvedValue({ rows: [{ '?column?': 1 }] });
@@ -85,5 +85,25 @@ describe('GET /health', () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(503);
     expect(res.body).toMatchObject({ status: 'degraded', services: { database: 'error' } });
+  });
+
+  it('reports the deployed commit, or null when it is unknown', async () => {
+    const sha = 'a07e9ca6aed5c044490e40b5b5e52f505654a728';
+    expect((await request(setup({ commit: sha }).app).get('/health')).body.commit).toBe(sha);
+    expect((await request(setup().app).get('/health')).body).toHaveProperty('commit', null);
+  });
+});
+
+describe('deployedCommit', () => {
+  it('prefers RENDER_GIT_COMMIT, falls back to GIT_COMMIT, and lower-cases the SHA', () => {
+    expect(deployedCommit({ RENDER_GIT_COMMIT: ' A07E9CA6AED5C044490E40B5B5E52F505654A728 ', GIT_COMMIT: 'b964da4' })).toBe('a07e9ca6aed5c044490e40b5b5e52f505654a728');
+    expect(deployedCommit({ GIT_COMMIT: 'b964da4' })).toBe('b964da4');
+  });
+
+  it('returns null for a missing, empty or non-SHA value', () => {
+    expect(deployedCommit({})).toBeNull();
+    expect(deployedCommit({ RENDER_GIT_COMMIT: '', GIT_COMMIT: '' })).toBeNull();
+    expect(deployedCommit({ RENDER_GIT_COMMIT: '<script>alert(1)</script>' })).toBeNull();
+    expect(deployedCommit({ GIT_COMMIT: 'abc' })).toBeNull();
   });
 });
