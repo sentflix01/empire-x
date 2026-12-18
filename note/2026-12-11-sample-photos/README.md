@@ -407,6 +407,8 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
   massage": oiled hands massaging a foot (Filipp Romanovski), instead of Massage Therapy's hero. Viewed at full size.
   Not replaced: Speech Therapy "Therapy session" (every candidate showed a child's face).
 - Totals after batch 34: 2,156 Unsplash photos in the library; 12 heroes are still also another type's item photo.
+- Batch 35 (18 Dec 2026, 8 searches): Addiction Treatment "Counselling session" (hands in a counselling session) and "Family support session" (a supportive hand), Parenting Workshop "Positive parenting workshop" (a parent's hand holding a child's) and Speech Therapy "Therapy session" (wooden alphabet letters) get their own photos instead of Mental Health's, Parenting Workshop's and Educational Toys' heroes. Not replaced: Lab Supplies "Delivery to your lab" (every box or van candidate showed a brand or lettering), Hotel Restaurant "Fasting platter" (no Ethiopian fasting platter in the results) and a flash-card photo (a team shirt logo).
+- Totals after batch 35: 2,160 Unsplash photos in the library; 9 heroes are still also another type's item photo.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

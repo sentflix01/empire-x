@@ -57,6 +57,7 @@
 - Unsplash batch 32: Nutrition Coaching "Meal plan", Cooperative "Grain for buyers", Moving Service "Office move" and Podiatry "Foot assessment" get their own item photos instead of another type's hero.
 - Unsplash batch 33: Flooring Install, Architecture Firm, Environmental, Extension Services, Organic Certification and Chiropractic get their own item photos instead of another type's hero.
 - Unsplash batch 34: Real Estate Developer, Architect & Interior, Computer Training, Cosmetics Store and Aromatherapy get their own item photos instead of another type's hero.
+- Unsplash batch 35: Addiction Treatment (two items), Parenting Workshop and Speech Therapy get their own item photos instead of another type's hero.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

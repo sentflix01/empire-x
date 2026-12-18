@@ -2,6 +2,11 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Parenting Workshop" / "Positive parenting workshop" was the same photo as Mental Health's hero: now a parent's hands holding a child's (batch 35).
+  "Parenting Workshop": {"Positive parenting workshop": "id:2x-s8iKJfrI"},
+  # "Addiction Treatment" / "Counselling session" was the same photo as Mental Health's hero: now hands in a counselling session (batch 35).
+  # "Addiction Treatment" / "Family support session" was the same photo as Parenting Workshop's hero: now a supportive hand on another's (batch 35).
+  "Addiction Treatment": {"Counselling session": "id:Lq_zjxdWr-U", "Family support session": "id:ls2rTqdQcoA"},
   # "Aromatherapy" / "Aromatherapy massage" was the same photo as Massage Therapy's hero: now oiled hands massaging a foot (batch 34).
   "Aromatherapy": {"Aromatherapy massage": "id:78mqSQBcBTY"},
   # "Computer Training" / "Graphic design basics" was the same photo as Graphic Design's hero: now a hand sketching a 3D shape on a tablet (batch 34).
@@ -147,7 +152,8 @@ A = {
   "Snacks Brand": {"Kolo (250 g)": "id:g__QWsAjhg8", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
   "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
-  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo"},
+  # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
+  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo"},
   "Spice Farm": {"Korarima (Ethiopian cardamom)": "id:TRj2G4-yBy4"},
   "Spice Shop": {"Mitmita (250 g)": "id:Nzxqc-Vb6zw", "Shiro powder (1 kg)": "id:3o3pZBSn-IU"},
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
