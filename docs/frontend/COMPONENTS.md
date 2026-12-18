@@ -275,7 +275,8 @@ lettering, size, colour and padding, while the text underneath is hidden
 (`data-inline-editing`, `app/globals.css`). Each change calls `updateField`,
 the same as the form, so the form, the preview and Undo follow. Enter (Ctrl+
 Enter for multi-line), blur or a click elsewhere keeps it; Esc puts the old
-words back. Words the page shows differently from the field (shortened or
+words back and Undo where it stood when the box opened (`onTypingStart`,
+`onFieldRevert`), so no empty or cancelled Undo step is left. Words the page shows differently from the field (shortened or
 joined with other text) are not marked and change in the form.
 
 With the flag `studio_inline_photos` (DECISIONS 2026-12-18, part 2) each

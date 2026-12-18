@@ -41,6 +41,13 @@ export interface PreviewEditing {
    * goes to the same field as the form. Left out, words are not typable.
    */
   onFieldChange?: (key: string, value: unknown) => void;
+  /** A typing box opened: Studio remembers where Undo stands. */
+  onTypingStart?: () => void;
+  /**
+   * Esc in the typing box: the field gets its words back and Undo returns to
+   * where it stood when typing started (no empty or cancelled Undo step).
+   */
+  onFieldRevert?: (key: string, value: unknown) => void;
   /**
    * Also the words of list entries: item names, descriptions and prices, plans,
    * questions … (flag studio_inline_items, DECISIONS 2026-12-18, part 3). Saved
@@ -212,6 +219,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     e.preventDefault();
     e.stopPropagation();
     editing.onSelect(sectionKey);
+    editing.onTypingStart?.();
     setTyping({ field: { ...f, label: typingLabel(f) }, target: hit, value: f.value });
   };
 
@@ -272,6 +280,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           value={typing.value}
           onChange={(v) => editing.onFieldChange!(typing.field.field,
             typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v))}
+          onRevert={editing.onFieldRevert ? (v) => editing.onFieldRevert!(typing.field.field,
+            typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v)) : undefined}
           onClose={() => setTyping(null)}
         />
       )}

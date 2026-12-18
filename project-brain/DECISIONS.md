@@ -2437,7 +2437,7 @@ items in the open list until confirmed.
   to English until translated), `backend/lib/featureFlags.ts`, `backend/routes/flags.ts`. Tests:
   `frontend-next/test/showroom/inlineText.test.tsx`, `test/showroom/previewEditing.test.tsx`. Docs:
   `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`, regenerated API reference. No database or saved
-  format change. Known small gap: Esc after typing leaves one Undo step that changes nothing.
+  format change. Known small gap: Esc after typing leaves one Undo step that changes nothing. **Fixed 18 Dec 2026** (owner: "all", after the list of next steps): opening the typing box marks where Undo stands (`onTypingStart`), and Esc puts the words back through `onFieldRevert`, which also returns Undo and Redo to that mark, so no empty or cancelled step is left (`views/ShowroomCreate.tsx`, `components/showroom/studio/InlineTextEditor.tsx`, `PreviewSectionFrame.tsx`; tests in `test/showroom/inlineText.test.tsx` and `test/showroom/previewEditing.test.tsx`).
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_TEXT=false` or the admin flag route): words change in the
   form only and Step 1's section tools stay. To remove it for good, drop `onFieldChange` from `previewEditing` in
   `ShowroomCreate.tsx`.

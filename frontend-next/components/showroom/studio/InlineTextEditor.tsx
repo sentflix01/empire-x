@@ -22,6 +22,11 @@ interface Props {
   field: InlineField;
   value: string;
   onChange: (value: string) => void;
+  /**
+   * Esc after typing: put the original words back without a new Undo step.
+   * Left out, Esc sends the original words through onChange.
+   */
+  onRevert?: (value: string) => void;
   onClose: () => void;
 }
 
@@ -34,7 +39,7 @@ function placeOf(frame: HTMLElement, target: HTMLElement) {
   return { left: r.left - f.left, top: r.top - f.top, width: Math.max(r.width, 48), height: r.height };
 }
 
-export default function InlineTextEditor({ frame, target, field, value, onChange, onClose }: Props) {
+export default function InlineTextEditor({ frame, target, field, value, onChange, onRevert, onClose }: Props) {
   const { t } = useTranslation();
   const hintId = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -95,7 +100,7 @@ export default function InlineTextEditor({ frame, target, field, value, onChange
           if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
-            if (text !== original.current) onChange(original.current);
+            if (text !== original.current) (onRevert ?? onChange)(original.current);
             close();
           } else if (e.key === 'Enter' && (!field.multiline || e.ctrlKey || e.metaKey)) {
             e.preventDefault();
