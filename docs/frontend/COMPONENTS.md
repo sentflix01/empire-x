@@ -332,6 +332,12 @@ the field, `https://` added to bare links, and counters for the name (120) and
 description (1000). Fields are 16 px on phones (no iOS zoom). The top bar shows
 one save status and a **Save draft** button (More menu on phones); Publish is
 disabled with a spinner while working. `SectionsPanel` has a search box.
+With the flag `studio_section_drag` (DECISIONS 2026-12-18, Step 4) each row
+of "On your page" also has a ⋮⋮ grip (`data-section-grip`, `aria-hidden`, not
+in the tab order: the arrows are the keyboard way). `SectionsPanel` takes an
+optional `onReorder(key, to)`; a pointer drag (mouse, pen or touch) shows a
+drop line (`data-drop-line`), scrolls the list near its edges, cancels on Esc
+and announces the new place. `lib/sectionOrder.ts` holds the order helpers.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

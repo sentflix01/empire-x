@@ -10,6 +10,7 @@ import { tx } from '@/lib/tx';
 import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PanelLeftClose, PanelLeftOpen, PenLine, RotateCcw, RotateCw, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, getSectionType } from "@/lib/builderSections";
+import { moveSectionTo } from "@/lib/sectionOrder";
 import { checkField, fieldRule } from "@/lib/builderFieldRules";
 import { Button } from "@/components/ui/button";
 import SectionsPanel from "@/components/showroom/studio/SectionsPanel";
@@ -201,6 +202,8 @@ function ShowroomCreate({
   const inlineItemsOn = useFeatureFlag("studio-inline-items", true);
   // Move, copy and delete list items on the page (Step 3, DECISIONS 2026-12-18).
   const inlineListItemsOn = useFeatureFlag("studio-inline-list-items", true);
+  // Step 4 (DECISIONS 2026-12-18): drag sections to a new place by a grip.
+  const sectionDragOn = useFeatureFlag("studio-section-drag", true);
   // Lists filled from a connected data source (editing a live site): the form
   // hides them, so the page offers no item buttons on them either.
   const [lockedLists, setLockedLists] = useState<string[]>([]);
@@ -601,6 +604,14 @@ function ShowroomCreate({
       [a[i], a[ni]] = [a[ni], a[i]];
       return a;
     });
+  };
+
+  /** A drag in the Sections list: `to` counts the sections the list shows. One Undo step. */
+  const reorderSection = (key: string, to: number) => {
+    const next = moveSectionTo(activeSections, key, to, (k) => Boolean(getSectionType(k)));
+    if (next === activeSections) return;
+    pushUndo();
+    setActiveSections(next);
   };
 
   // ── Editing from the Live preview (flag studio_preview_editing) ──
@@ -1168,6 +1179,7 @@ function ShowroomCreate({
       activeSections={activeSections}
       onToggle={toggleSection}
       onMove={moveSection}
+      onReorder={sectionDragOn ? reorderSection : undefined}
       completion={completion}
       plan={sectionPlanRequirement}
       dark={darkBuilder}
