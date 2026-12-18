@@ -1117,7 +1117,25 @@
     "watch": "Watch",
     "noStories": "No stories yet",
     "viewStory": "View story",
-    "storyExpired": "Story expired"
+    "storyExpired": "Story expired",
+    "someone": "Someone",
+    "viewStoryOf": "View {{name}}'s story",
+    "viewerLabel": "{{name}}'s story",
+    "viewerRole": "story viewer",
+    "position": "Story {{current}} of {{total}}.",
+    "pausedStatus": "Paused.",
+    "pause": "Pause story",
+    "play": "Play story",
+    "close": "Close story",
+    "previous": "Previous story",
+    "next": "Next story",
+    "noReplies": "No replies yet. Start the conversation.",
+    "likeCount_one": "Like ({{count}} like)",
+    "likeCount_other": "Like ({{count}} likes)",
+    "repliesCount_one": "Replies ({{count}} reply)",
+    "repliesCount_other": "Replies ({{count}} replies)",
+    "replyPlaceholder": "Reply to story",
+    "sendReply": "Send story reply"
   },
   "admin": {
     "title": "Admin Panel",
@@ -5927,7 +5945,9 @@
       "message": "Message",
       "sending": "Sending...",
       "send": "Send Request",
-      "requestTitle": "Request a quote"
+      "requestTitle": "Request a quote",
+      "phonePlaceholder": "e.g. 0911 234 567",
+      "requiredNote": "Fields marked * are required."
     },
     "close": "Close",
     "view": {

@@ -11,6 +11,7 @@ import { useStartChat } from '@/lib/messaging';
 import UserIdentity from '@/components/ui/UserIdentity';
 import { uniquePeople } from '@/lib/chatDisplay';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 interface Person { user_id: string; display_name?: string | null; avatar_url?: string | string[] | null; headline?: string | null; is_verified?: boolean }
 
@@ -24,9 +25,12 @@ export default function NewMessageDialog({ suggestions, me, onClose }: {
   const [results, setResults] = useState<Person[] | null>(null);
   const [searching, setSearching] = useState(false);
   const input = useRef<HTMLInputElement | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
   const chat = useStartChat();
+  // Keeps Tab inside the dialog and returns focus on close (audit NB-300).
+  useDialogFocus(panel, true, { autoFocus: false });
 
   useEffect(() => {
     input.current?.focus();
@@ -53,7 +57,7 @@ export default function NewMessageDialog({ suggestions, me, onClose }: {
 
   return (
     <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="new-message-title" onClick={(e) => e.stopPropagation()}
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="new-message-title" onClick={(e) => e.stopPropagation()}
         className="flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-border/30 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
           <h2 id="new-message-title" className="text-base font-semibold">{t('messages.newMessageLabel')}</h2>

@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export interface Choice { label: string; value: string; destructive?: boolean }
 
@@ -18,6 +19,8 @@ export default function ChoiceDialog({ title, description, choices, onChoose, on
   const panel = useRef<HTMLDivElement | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  // Keeps Tab inside the dialog (audit NB-300); this dialog picks its own first focus.
+  useDialogFocus(panel, true, { autoFocus: false });
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     panel.current?.querySelector<HTMLElement>('button')?.focus();

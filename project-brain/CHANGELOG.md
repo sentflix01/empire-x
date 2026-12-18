@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Accessibility: dialogs, Stories, quote form, page titles (audit NB-297 to NB-300)
+
+- Hand-built modal dialogs keep keyboard focus inside and return it on close (`useDialogFocus`), now also the
+  messaging dialogs, photo viewer and chat members. The Stories viewer can be paused (button, press and hold),
+  works with Escape and the arrow keys and is a labelled dialog. The public site's "Get a quote" form has labelled
+  fields, autofill hints, an Ethiopian phone example and a sign-in link back to the site. About 48 pages that all
+  read "Nodbusiness" now have their own title; signed-in pages are marked noindex.
+
 ## 2026-12-18 — Feed performance (audit NB-013, NB-014)
 
 - The ranked home feed scores only the newest 500 visible posts of the last 7 days, then shows older posts newest

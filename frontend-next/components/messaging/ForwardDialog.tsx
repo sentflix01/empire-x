@@ -6,6 +6,7 @@ import client from '@/lib/api/client';
 import { chatTitle, chatAvatar, type ChatSummary } from '@/lib/chatDisplay';
 import { messagePreview, type ChatMessage } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export default function ForwardDialog({ message, currentChatId, me, onForward, onClose }: {
   message: ChatMessage;
@@ -18,8 +19,11 @@ export default function ForwardDialog({ message, currentChatId, me, onForward, o
   const [chats, setChats] = useState<ChatSummary[] | null>(null);
   const [q, setQ] = useState('');
   const search = useRef<HTMLInputElement | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  // Keeps Tab inside the dialog and returns focus on close (audit NB-300).
+  useDialogFocus(panel, true, { autoFocus: false });
 
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +42,7 @@ export default function ForwardDialog({ message, currentChatId, me, onForward, o
 
   return (
     <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={t('messages.forward')} onClick={(e) => e.stopPropagation()}
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={t('messages.forward')} onClick={(e) => e.stopPropagation()}
         className="flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-sm sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-border/30 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
           <p className="flex items-center gap-2 text-sm font-semibold"><Forward className="h-4 w-4 text-primary" aria-hidden="true" />{t('messages.forwardTo')}</p>

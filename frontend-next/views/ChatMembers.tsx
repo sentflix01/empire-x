@@ -21,6 +21,7 @@ import PeoplePicker, { PersonAvatar, type Person } from '@/components/messaging/
 import { MAX_GROUP_MEMBERS } from '@/components/messaging/CreateGroupDialog';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { token } from '@/lib/colorTokens';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 interface Member { user_id: string; role?: string | null; display_name?: string | null; avatar_url?: string | string[] | null }
 interface Group { id: string; type: string; name?: string | null; description?: string | null; my_role?: string | null; members?: Member[] }
@@ -42,6 +43,9 @@ function ChatMembers() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [adding, setAdding] = useState(false);
+  const addDialog = useRef<HTMLDivElement | null>(null);
+  // Moves focus into "Add people", keeps Tab inside and returns it on close (audit NB-300).
+  useDialogFocus(addDialog, adding);
   const [toAdd, setToAdd] = useState<Person[]>([]);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
@@ -225,8 +229,8 @@ function ChatMembers() {
 
       {adding && group && (
         <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" onClick={() => setAdding(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="add-people-title" onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl">
+          <div ref={addDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="add-people-title" onClick={(e) => e.stopPropagation()}
+            className="outline-none flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl">
             <div className="flex items-center justify-between border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
               <h2 id="add-people-title" className="text-base font-semibold">{t('messages.group.addPeople')}</h2>
               <button type="button" onClick={() => setAdding(false)} className="h-9 rounded-full px-3 text-sm text-muted-foreground hover:bg-secondary">{t('common.cancel')}</button>

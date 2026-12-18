@@ -30,3 +30,13 @@ sonner toasts, and auth failures are handled globally by interceptors.
 **Integrations:** zustand stores
 
 **Source file:** `frontend-next/views/Stories`
+
+## Accessibility (2026-12-18, audit NB-299)
+
+The viewer is a labelled modal dialog (`useDialogFocus`). Stories advance every
+5 seconds only while playing: the Pause/Play button, pressing and holding the
+story, and the open replies panel all pause it, and resuming keeps the time
+already watched. Escape closes and returns focus to the story thumbnail; ← and
+→ move between stories (not while typing a reply). A live region announces
+"Story N of M". Strings come from `stories.*` in `locales/en.json`. Test:
+`frontend-next/test/stories/storiesViewer.a11y.test.tsx`.

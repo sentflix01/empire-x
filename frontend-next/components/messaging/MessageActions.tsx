@@ -12,6 +12,7 @@ import ReactionPicker from '@/components/feed/ReactionPicker';
 import { cn } from '@/lib/utils';
 import { messageActions, messagePreview, type ChatMessage } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export interface MessageActionHandlers {
   onReact: (emoji: string) => void;
@@ -35,6 +36,8 @@ export default function MessageActions({ message, me, pinned, reducedMotion = fa
   const [confirmDelete, setConfirmDelete] = useState(false);
   const panel = useRef<HTMLDivElement | null>(null);
   const opener = useRef<Element | null>(null);
+  // Keeps Tab inside the actions sheet while it is open (audit NB-300).
+  useDialogFocus(panel, !!message, { autoFocus: false });
 
   useEffect(() => {
     if (!message) return;
