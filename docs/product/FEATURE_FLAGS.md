@@ -4,7 +4,7 @@
 > rollout rules every engineer follows.
 > **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
 > truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
-> Last updated: 2026-12-14
+> Last updated: 2026-12-18
 
 ---
 
@@ -90,6 +90,9 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 | `two_factor_auth` | ❌ off | TOTP two-factor authentication |
 | ~~`business_hours`~~ | removed 2026-11-28 | Was never checked by any code; replaced by `appointment_booking` (Health & Medical audit) |
 | `business_type_picker` | ✅ on (100%) | Create/Edit Business picks Category › Subcategory › Type, and Showroom Studio's template step shows the same groups. Off: the older 9-category grid comes back; saved data is kept. Public check: `GET /api/flags/business-type-picker`. Decision 2026-11-25 |
+| `studio_inline_items` | ✅ on (100%) | Showroom Studio Live preview: the words of list entries can be typed on the page too (item names, descriptions and prices; plans, team members, questions …); each change replaces only that entry in its list, with Undo. Needs `studio_inline_text`. Off: list words change in the form only (headings and photos stay). Public check: `GET /api/flags/studio-inline-items`. Decision 2026-12-18 (Step 2, part 3) |
+| `studio_inline_photos` | ✅ on (100%) | Showroom Studio Live preview: each photo of the chosen (or pointed-at) section, including photos of list entries such as items, has Change photo (same checks and upload as the form: photos only, 10 MB at most) and Remove (asks first); the photo is saved through the same field as the form, with Undo. Off: photos change in the form only. Public check: `GET /api/flags/studio-inline-photos`. Decision 2026-12-18 (Step 2, part 2) |
+| `studio_inline_text` | ✅ on (100%) | Showroom Studio Live preview: a click on a section's words (headings, descriptions, the line about you, button words, the address) opens a typing box over them in the page's own lettering; each change goes to the same field as the form, Enter (Ctrl+Enter for several lines) or a click elsewhere keeps it, Esc puts it back. Only plain text fields with words in them; phone, email and links stay in the form. Off: words change in the form only (section tools stay, flag `studio_preview_editing`). Public check: `GET /api/flags/studio-inline-text`. Decision 2026-12-18 |
 | `studio_preview_editing` | ✅ on (100%) | Showroom Studio step 3: each section in the Live preview has Edit, Move up, Move down, Add a section below and Delete (asks "Remove …?" first); the preview, the Sections list and the form stay in step; "Hide form" (computer and tablet) hides only the form, and Edit then opens that one section beside the preview. Off: the preview is view-only and the form always shows. Public check: `GET /api/flags/studio-preview-editing`. Decision 2026-12-17 |
 | `commerce_starter_content` | ✅ on (100%) | Showroom Studio opens each Business & Commerce type on its own section order and sample items, with no claims on the owner's behalf (audit F-001, F-002). Off: the older shared sample. Public check: `GET /api/flags/commerce-starter-content`. Audit 2026-11-27 |
 | `checkout_coupons` | ✅ on (100%) | Buyers enter the seller's coupon code in checkout; the server checks seller, dates, limit and minimum order and lowers the total; usage counts when the seller confirms payment (F-005). Off: the code field hides and codes are refused (503). Public check: `GET /api/flags/checkout-coupons`. Audit 2026-11-27 |
