@@ -40,7 +40,13 @@ export interface PreviewEditing {
    * click on a section's words opens a typing box over them. Each change
    * goes to the same field as the form. Left out, words are not typable.
    */
-  onFieldChange?: (key: string, value: string) => void;
+  onFieldChange?: (key: string, value: unknown) => void;
+  /**
+   * Also the words of list entries: item names, descriptions and prices, plans,
+   * questions … (flag studio_inline_items, DECISIONS 2026-12-18, part 3). Saved
+   * by replacing only that entry in its list.
+   */
+  listText?: boolean;
   /**
    * Photos on the page (flag studio_inline_photos, DECISIONS 2026-12-18): each
    * photo of the chosen or pointed-at section gets Change photo and Remove.
@@ -134,9 +140,18 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string } | null>(null);
   const canType = Boolean(editing.onFieldChange && data);
-  const fields = canType ? inlineTextFields(sectionKey, data!) : [];
+  const fields = canType ? inlineTextFields(sectionKey, data!, Boolean(editing.listText)) : [];
   const localFields = getSection(sectionKey)?.fields;
   const labelOf = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
+  /** "Price (Linen shirt)" for words of a list entry; the field's own label otherwise. */
+  const typingLabel = (f: InlineField) => {
+    if (f.index === undefined || !f.sub) return labelOf(f.field);
+    const list = localFields?.find((x) => x.key === f.field);
+    const sub = list?.itemFields?.find((x) => x.key === f.sub)?.label ?? f.sub;
+    const entry = (data?.[f.field] as Array<Record<string, unknown>> | undefined)?.[f.index];
+    const entryName = entry ? [entry.name, entry.title, entry.question].find((v) => typeof v === 'string' && v.trim()) as string | undefined : undefined;
+    return t('studio.inlineEdit.listLabel', { field: sub, entry: entryName?.trim() || t('studio.inlinePhoto.listLabel', { label: list?.label ?? f.field, n: f.index + 1 }) });
+  };
 
   // Photos: buttons on each photo while the section is chosen or pointed at.
   const [hovered, setHovered] = useState(false);
@@ -197,7 +212,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     e.preventDefault();
     e.stopPropagation();
     editing.onSelect(sectionKey);
-    setTyping({ field: { ...f, label: labelOf(f.key) }, target: hit, value: f.value });
+    setTyping({ field: { ...f, label: typingLabel(f) }, target: hit, value: f.value });
   };
 
   return (
@@ -255,7 +270,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           target={typing.target}
           field={typing.field}
           value={typing.value}
-          onChange={(v) => editing.onFieldChange!(typing.field.key, v)}
+          onChange={(v) => editing.onFieldChange!(typing.field.field,
+            typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v))}
           onClose={() => setTyping(null)}
         />
       )}

@@ -14,24 +14,47 @@ import { getSectionType } from '@/lib/builderSections';
 import { fieldRule } from '@/lib/builderFieldRules';
 
 export interface InlineField {
+  /** Unique in the section: the field ("title"), or list, entry and field ("items.0.price"). */
   key: string;
+  /** The section field it is saved in (the list, for words of a list entry). */
+  field: string;
+  /** In a list: the entry and its field. */
+  index?: number;
+  sub?: string;
   label: string;
   multiline: boolean;
   maxLength: number;
 }
 
-/** The fields of a section that can be typed in on the page, with their current text. */
-export function inlineTextFields(sectionKey: string, data: Record<string, unknown>): Array<InlineField & { value: string }> {
+/**
+ * The words of a section that can be typed in on the page, with their current
+ * text: the section's own fields and, with `lists`, the words of each list
+ * entry (an item's name, description and price; a plan; a question …).
+ */
+export function inlineTextFields(sectionKey: string, data: Record<string, unknown>, lists = false): Array<InlineField & { value: string }> {
   const sec = getSectionType(sectionKey);
   if (!sec) return [];
-  return sec.fields.flatMap((f) => {
-    if (f.type !== 'text' && f.type !== 'textarea') return [];
-    const rule = fieldRule(f.key, f.label);
-    if (rule.kind !== 'text') return [];
-    const value = data[f.key];
-    if (typeof value !== 'string' || !value.trim()) return [];
-    return [{ key: f.key, label: f.label, multiline: f.type === 'textarea', maxLength: rule.maxLength, value }];
-  });
+  const out: Array<InlineField & { value: string }> = [];
+  for (const f of sec.fields) {
+    if (f.type === 'text' || f.type === 'textarea') {
+      const rule = fieldRule(f.key, f.label);
+      const value = data[f.key];
+      if (rule.kind !== 'text' || typeof value !== 'string' || !value.trim()) continue;
+      out.push({ key: f.key, field: f.key, label: f.label, multiline: f.type === 'textarea', maxLength: rule.maxLength, value });
+    } else if (lists && f.type === 'repeater' && Array.isArray(data[f.key])) {
+      const subs = (f.itemFields ?? []).filter((x) => (x.type === 'text' || x.type === 'textarea') && fieldRule(x.key, x.label).kind === 'text');
+      (data[f.key] as unknown[]).forEach((item, index) => {
+        if (!item || typeof item !== 'object') return;
+        for (const x of subs) {
+          const value = (item as Record<string, unknown>)[x.key];
+          if (typeof value !== 'string' || !value.trim()) continue;
+          out.push({ key: `${f.key}.${index}.${x.key}`, field: f.key, index, sub: x.key, label: x.label,
+            multiline: x.type === 'textarea', maxLength: fieldRule(x.key, x.label).maxLength, value });
+        }
+      });
+    }
+  }
+  return out;
 }
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -42,7 +65,7 @@ const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
  * the section shows the text differently (shortened, joined with other text)
  * or not at all: then the form is the way to change it.
  */
-export function findTextElement(root: HTMLElement, value: string, skip?: Element | null): HTMLElement | null {
+export function findTextElement(root: HTMLElement, value: string, skip?: Element | null, used?: Set<Element>): HTMLElement | null {
   const want = norm(value);
   if (!want) return null;
   let found: HTMLElement | null = null;
@@ -56,6 +79,8 @@ export function findTextElement(root: HTMLElement, value: string, skip?: Element
       if (text.includes(want)) for (const c of Array.from(el.children)) { if (!found) walk(c); }
       return;
     }
+    // Already used for other words with the same text (two items at the same price): the next one.
+    if (used && Array.from(used).some((u) => el === u || el.contains(u))) return;
     // The whole text matches: prefer a child that also matches on its own.
     found = el;
     for (const c of Array.from(el.children)) {
@@ -72,8 +97,8 @@ export function markInlineFields(root: HTMLElement, fields: Array<{ key: string;
   let n = 0;
   const used = new Set<Element>();
   for (const f of fields) {
-    const el = findTextElement(root, f.value, skip);
-    if (el && !used.has(el)) { el.setAttribute('data-inline-field', f.key); used.add(el); n++; }
+    const el = findTextElement(root, f.value, skip, used);
+    if (el) { el.setAttribute('data-inline-field', f.key); used.add(el); n++; }
   }
   return n;
 }

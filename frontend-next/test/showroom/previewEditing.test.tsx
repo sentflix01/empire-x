@@ -204,6 +204,15 @@ describe('Studio: editing from the Live preview', () => {
     expect(undo).toBeEnabled();
   });
 
+  it('items flag off: entry words are not typable; headings and photos stay', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-items') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.listText).toBe(false));
+    expect(lastEditing?.onFieldChange).toBeDefined();
+    expect(lastEditing?.onPhotoChange).toBeDefined();
+  });
+
   it('photos flag off: no photo buttons, typing and section tools stay', async () => {
     http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-photos') } }));
     setWidth(1440);

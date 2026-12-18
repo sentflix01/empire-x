@@ -3269,7 +3269,8 @@
     "inlineEdit": {
       "label": "{{field}}, typing on the page",
       "hint": "Enter to keep · Esc to undo",
-      "hintMulti": "Ctrl+Enter to keep · Esc to undo"
+      "hintMulti": "Ctrl+Enter to keep · Esc to undo",
+      "listLabel": "{{field}} ({{entry}})"
     },
     "inlinePhoto": {
       "remove": "Remove photo: {{label}}",

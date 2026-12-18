@@ -2444,8 +2444,8 @@ items in the open list until confirmed.
 
 ### 2026-12-18 — Studio: change and remove photos on the page in the Live preview (Step 2, part 2)
 
-- **Status:** Accepted (owner, 18 Dec 2026: "Yes, continue to photos"). The details marked *Proposed* below are
-  **Proposed (owner to confirm)**. Item names and prices (part 3) wait for the owner after seeing this part.
+- **Status:** Accepted (owner, 18 Dec 2026: "Yes, continue to photos"). The details that were Proposed (items 3–6) are
+  **Accepted (owner, 18 Dec 2026: "Yes, continue to items", after seeing them)**. Item names and prices (part 3) wait for the owner after seeing this part.
 - **Decision owner:** Project owner
 - **Context:** Part 1 (same date) let owners type words on the page; photos could only be changed in the form.
 - **Decision:**
@@ -2455,12 +2455,12 @@ items in the open list until confirmed.
   2. **Change photo** opens the file picker and uses exactly the form's checks and upload (photos only, 10 MB at
      most; `photoFileProblem` is now shared with `PhotoField`, and the server still checks every upload). The new
      photo is saved through the same field as the form, so the form's thumbnail, the preview and Undo follow.
-  3. *Proposed:* **Remove** asks first ("Remove this photo (Linen shirt)?" · Cancel / Remove photo), as the owner
+  3. *Accepted (was Proposed):* **Remove** asks first ("Remove this photo (Linen shirt)?" · Cancel / Remove photo), as the owner
      chose for deleting sections; Undo also brings it back. Removing a list entry's photo keeps the entry.
-  4. *Proposed:* a list entry's photo is named after the entry ("Change photo: Linen shirt"), else "Items 2".
-  5. *Proposed:* keyboard: the buttons appear when the section is chosen, so keyboard users choose it by its name in
+  4. *Accepted (was Proposed):* a list entry's photo is named after the entry ("Change photo: Linen shirt"), else "Items 2".
+  5. *Accepted (was Proposed):* keyboard: the buttons appear when the section is chosen, so keyboard users choose it by its name in
      the Sections list and Tab to them (no extra Tab stops on sections that are not chosen).
-  6. *Proposed:* behind its own flag `studio_inline_photos`, **on** (100%), public check
+  6. *Accepted (was Proposed):* behind its own flag `studio_inline_photos`, **on** (100%), public check
      `GET /api/flags/studio-inline-photos`.
 - **How it works (no change to the published site):** as for words, Studio finds the picture that shows each photo
   field (`lib/inlinePhotos.ts`, also through the image optimizer's address) and places the buttons over it
@@ -2487,3 +2487,35 @@ items in the open list until confirmed.
   decide.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_PHOTOS=false` or the admin flag route): photos change in
   the form only; words and section tools stay.
+
+### 2026-12-18 — Studio: type item names, descriptions and prices on the page (Step 2, part 3)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Yes, continue to items"). The details marked *Proposed* below are
+  **Proposed (owner to confirm)**. With this part, Step 2 (typing straight onto the page) is complete.
+- **Decision owner:** Project owner
+- **Context:** Parts 1 and 2 (same date) made a section's own words and its photos changeable on the page; the
+  words of list entries (an item's name and price) still had to be changed in the form.
+- **Decision:**
+  1. The words of each list entry can be typed on the page in the same typing box as part 1: item names,
+     descriptions and prices, and the same for other lists (plans, team members, questions, services …).
+  2. Each change replaces only that entry in its list (the other entries, its photo and its choices stay), through
+     the same field as the form, with Undo.
+  3. *Proposed:* which words: an entry's plain text fields with words in them, as in part 1. Words a section shows
+     differently (a price per size, "4 L: 1,100 ETB · 20 L: 4,800 ETB"; links; product choices) stay in the form.
+  4. *Proposed:* two entries with the same words (two items at 500 ETB) each keep their own words, in page order.
+  5. *Proposed:* the typing box is named after the entry ("Price (Scarf), typing on the page"), else "Items 2".
+  6. *Proposed:* behind its own flag `studio_inline_items`, **on** (100%), public check
+     `GET /api/flags/studio-inline-items`; it needs `studio_inline_text`.
+- **Options rejected:** a pop-up "edit item" card on the page (more clicks than typing in place, and the form already
+  has the full card); changing prices through the item's product link (the product's own price is changed on the
+  product, not in the website).
+- **Sources:** owner messages of 17–18 Dec 2026; WCAG 2.2 4.1.2 Name, Role, Value (the box names the entry and the
+  field), 2.1.1 Keyboard (the same words by the section's Edit button and the form).
+- **Consequences:** Code: `frontend-next/lib/inlineTextFields.ts` (list words; search that skips words already
+  used), `lib/inlinePhotos.ts` (`slotValue` shared), `components/showroom/studio/PreviewSectionFrame.tsx`,
+  `views/ShowroomCreate.tsx`, `locales/en.json` (`studio.inlineEdit.listLabel`), `backend/lib/featureFlags.ts`,
+  `backend/routes/flags.ts`. Tests: `frontend-next/test/showroom/inlineText.test.tsx`,
+  `test/showroom/previewEditing.test.tsx`. Docs: `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`,
+  regenerated API reference. No database or saved format change.
+- **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_ITEMS=false` or the admin flag route): list words change
+  in the form only; headings, words and photos on the page stay.

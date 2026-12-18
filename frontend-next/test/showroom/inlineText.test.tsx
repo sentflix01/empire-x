@@ -112,3 +112,52 @@ describe('typing on the page', () => {
     expect(screen.queryByTestId('inline-text-editor')).toBeNull();
   });
 });
+
+describe('typing the words of list entries (item names, descriptions, prices)', () => {
+  const ITEMS = [
+    { name: 'Linen shirt', desc: 'Sizes S–XXL', price: '500 ETB' },
+    { name: 'Scarf', price: '500 ETB' },
+  ];
+
+  it('lists entry words only when asked, each with its entry and field', () => {
+    expect(inlineTextFields('items', { itemsTitle: 'Things', items: ITEMS }).map((f) => f.key)).toEqual(['itemsTitle']);
+    const all = inlineTextFields('items', { itemsTitle: 'Things', items: ITEMS }, true);
+    expect(all.map((f) => f.key)).toEqual(['itemsTitle', 'items.0.name', 'items.0.desc', 'items.0.price', 'items.1.name', 'items.1.price']);
+    expect(all.find((f) => f.key === 'items.1.price')).toEqual(expect.objectContaining({ field: 'items', index: 1, sub: 'price', value: '500 ETB' }));
+  });
+
+  it('two entries with the same price each get their own words on the page', () => {
+    document.body.innerHTML = '<div id="root"><div><h3>Linen shirt</h3><div><p id="p1">500 ETB</p></div></div><div><h3>Scarf</h3><div><p id="p2">500 ETB</p></div></div></div>';
+    const root = document.getElementById('root')!;
+    markInlineFields(root, inlineTextFields('items', { items: ITEMS }, true));
+    expect(document.getElementById('p1')).toHaveAttribute('data-inline-field', 'items.0.price');
+    expect(document.getElementById('p2')).toHaveAttribute('data-inline-field', 'items.1.price');
+  });
+
+  function setupItems(listText: boolean) {
+    const editing: PreviewEditing = {
+      selectedKey: null, activeSections: ['items'],
+      onSelect: vi.fn(), onEdit: vi.fn(), onMove: vi.fn(), onRemove: vi.fn(), onAddAfter: vi.fn(),
+      onFieldChange: vi.fn(), listText,
+    };
+    const utils = render(<BuilderPreview formData={{ itemsTitle: 'Things', items: ITEMS }} activeSections={['items']} mode="desktop" showWhatsapp={false} fontFamily="Inter" editing={editing} />);
+    return { editing, ...utils };
+  }
+
+  it('typing the second item\'s price changes only that entry', () => {
+    const { editing, container } = setupItems(true);
+    fireEvent.click(container.querySelector('[data-inline-field="items.1.price"]')!);
+    const box = screen.getByRole('textbox', { name: 'Price (Scarf), typing on the page' });
+    expect(box).toHaveValue('500 ETB');
+    fireEvent.change(box, { target: { value: '650 ETB' } });
+    expect(editing.onFieldChange).toHaveBeenLastCalledWith('items', [ITEMS[0], { ...ITEMS[1], price: '650 ETB' }]);
+    expect(ITEMS[1].price).toBe('500 ETB');
+  });
+
+  it('flag off: entry words are not typable; the heading still is', () => {
+    const { container } = setupItems(false);
+    expect(container.querySelector('[data-inline-field^="items."]')).toBeNull();
+    expect(container.querySelector('[data-inline-field="itemsTitle"]')).toBeTruthy();
+  });
+});
+

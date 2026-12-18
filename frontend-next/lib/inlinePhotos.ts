@@ -54,8 +54,8 @@ export function photoSlots(sectionKey: string, data: Record<string, unknown>): P
   return out;
 }
 
-/** The value to save for a slot: the new url in place, keeping the rest of the list as it is. */
-export function slotValue(slot: PhotoSlot, data: Record<string, unknown>, url: string): unknown {
+/** The value to save for a slot (a photo, or words in a list entry): the new value in place, keeping the rest of the list as it is. */
+export function slotValue(slot: { field: string; index?: number; sub?: string }, data: Record<string, unknown>, url: string): unknown {
   if (slot.index === undefined || !slot.sub) return url;
   const list = Array.isArray(data[slot.field]) ? [...(data[slot.field] as unknown[])] : [];
   const item = list[slot.index];

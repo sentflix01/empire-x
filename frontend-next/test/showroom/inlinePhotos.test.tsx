@@ -50,7 +50,7 @@ describe('which photos and where they are saved', () => {
     expect(next[0]).toEqual({ ...ITEMS[0], photo: 'https://cdn.example.test/new.jpg' });
     expect(next[1]).toBe(ITEMS[1]);
     expect(ITEMS[0].photo).toBe('https://cdn.example.test/shirt.jpg');
-    expect(slotValue({ field: 'heroImage', label: 'x', url: 'a' }, {}, 'b')).toBe('b');
+    expect(slotValue({ field: 'heroImage' }, {}, 'b')).toBe('b');
   });
 
   it('finds the picture through the image optimizer\'s address, outside the toolbar', () => {

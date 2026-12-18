@@ -290,6 +290,13 @@ only that entry (`slotValue`). Using either button chooses the section, so the
 buttons stay while the file picker or the question is open. Keyboard: choose
 the section by its name in the Sections list, then Tab to the buttons.
 
+With the flag `studio_inline_items` (part 3) `inlineTextFields(…, true)`
+also lists the words of each list entry (`items.0.price`: list, entry, field;
+plain text sub-fields only). `markInlineFields` gives entries with the same
+words (two items at 500 ETB) their own elements, in page order, and a change
+is saved by replacing only that entry (`slotValue` in `lib/inlinePhotos.ts`).
+The typing box is named after the entry, for example "Price (Scarf)".
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves

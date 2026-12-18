@@ -58,6 +58,7 @@ const DEFAULT_FLAGS = {
   // New business type picker (DECISIONS 2026-11-25). Off brings back the older category grid without a deploy.
   business_type_picker:  { enabled: true,  rollout: 100, description: 'Create/Edit Business picks Category › Subcategory › Type, and Studio\'s template step shows the same groups. Off: the older 9-category grid; saved data is kept' },
   // Business & Commerce audit 2026-11-27 (note/2026-11-27-business-commerce-audit). Each is switchable without a deploy.
+  studio_inline_items: { enabled: true, rollout: 100, description: 'Studio Live preview: type the words of list entries on the page (item names, descriptions, prices, plans, questions); only that entry changes. Needs studio_inline_text. Off: list words change in the form only' },
   studio_inline_photos: { enabled: true, rollout: 100, description: 'Studio Live preview: each photo of the chosen section has Change photo (same checks and upload as the form) and Remove (asks first). Off: photos change in the form only' },
   studio_inline_text: { enabled: true, rollout: 100, description: 'Studio Live preview: click a section\'s words (headings, descriptions, button words) and type over them; each change goes to the same field as the form. Off: words change in the form only' },
   studio_preview_editing: { enabled: true, rollout: 100, description: 'Studio step 3: each section in the Live preview has Edit, Move, Delete (asks first) and Add below, and a toggle hides the form. Off: the preview is view-only as before' },
