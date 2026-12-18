@@ -28,6 +28,7 @@ import { getPrimaryFrontendUrl } from './frontendUrl';
 import { invalidateUserCache } from '../middleware/auth';
 import { emitNotification } from '../socket';
 import { sendCustomEmail } from '../utils/mailer';
+import { restoreSite, siteListChanged } from './moderation';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
@@ -82,6 +83,7 @@ function ownedDecisionIdsSql(param: string): string {
     UNION ALL SELECT d.id FROM moderation_decisions d JOIN comments t ON d.target_type = 'comment' AND t.id = d.target_id WHERE t.author_id = ${param}
     UNION ALL SELECT d.id FROM moderation_decisions d JOIN messages t ON d.target_type = 'message' AND t.id = d.target_id WHERE t.sender_id = ${param}
     UNION ALL SELECT d.id FROM moderation_decisions d JOIN business_reviews t ON d.target_type = 'business_review' AND t.id = d.target_id WHERE t.reviewer_id = ${param}
+    UNION ALL SELECT d.id FROM moderation_decisions d JOIN showrooms t ON d.target_type = 'showroom' AND t.id = d.target_id WHERE t.owner_id = ${param}
     UNION ALL SELECT d.id FROM moderation_decisions d WHERE d.target_type = 'user' AND d.target_id = ${param}`;
 }
 
@@ -90,11 +92,12 @@ const TARGET_JOINS = `
   LEFT JOIN products tpr ON d.target_type = 'product' AND tpr.id = d.target_id
   LEFT JOIN comments tc ON d.target_type = 'comment' AND tc.id = d.target_id
   LEFT JOIN messages tm ON d.target_type = 'message' AND tm.id = d.target_id
-  LEFT JOIN business_reviews tbr ON d.target_type = 'business_review' AND tbr.id = d.target_id`;
-const OWNER_SQL = `COALESCE(tp.author_id, tpr.seller_id, tc.author_id, tm.sender_id, tbr.reviewer_id,
+  LEFT JOIN business_reviews tbr ON d.target_type = 'business_review' AND tbr.id = d.target_id
+  LEFT JOIN showrooms tsr ON d.target_type = 'showroom' AND tsr.id = d.target_id`;
+const OWNER_SQL = `COALESCE(tp.author_id, tpr.seller_id, tc.author_id, tm.sender_id, tbr.reviewer_id, tsr.owner_id,
   CASE WHEN d.target_type = 'user' THEN d.target_id END)`;
 const PREVIEW_SQL = `LEFT(COALESCE(tp.content, tpr.title, tc.content,
-  CASE WHEN tm.type = 'text' THEN tm.content WHEN tm.id IS NOT NULL THEN '[' || tm.type || ']' END, tbr.comment), 200)`;
+  CASE WHEN tm.type = 'text' THEN tm.content WHEN tm.id IS NOT NULL THEN '[' || tm.type || ']' END, tbr.comment, tsr.title), 200)`;
 const DEADLINE_SQL = `d.decided_at + make_interval(days => ${APPEAL_WINDOW_DAYS})`;
 
 export interface MyDecision {
@@ -403,6 +406,8 @@ export async function listAppeals(status: string, limit: number, offset: number,
 
 /** Undoes a removal. Returns false when there is nothing to restore. */
 async function restoreContent(db: Queryable, targetType: string, targetId: string): Promise<boolean> {
+  // A website comes back with the status it had before the takedown (DECISIONS 2026-12-18).
+  if (targetType === 'showroom') return (await restoreSite(db, targetId)) !== null;
   if (targetType === 'business_review') {
     const { rows: [review] } = await db.query(
       `UPDATE business_reviews SET status = 'visible', updated_at = NOW() WHERE id = $1 AND status = 'hidden' RETURNING business_id`, [targetId],
@@ -531,7 +536,8 @@ export async function decideAppeal(appealId: string, outcomeInput: unknown, note
       appellant = { id: String(row.appellant_user_id), email: String(row.appellant_email), was_banned: Boolean(row.appellant_banned) };
       const title = outcome === 'reversed' ? 'Your appeal was successful' : 'Your appeal was reviewed: the decision stands';
       const change = outcome === 'reversed'
-        ? (action === 'remove_content' ? (String(row.target_type) === 'product' ? 'Your listing is back as a draft; publish it again when it is ready.' : 'Your content is visible again.')
+        ? (action === 'remove_content' ? (String(row.target_type) === 'product' ? 'Your listing is back as a draft; publish it again when it is ready.'
+          : String(row.target_type) === 'showroom' ? 'Your website is back as it was before it was taken down.' : 'Your content is visible again.')
           : action === 'ban' ? (banLifted ? 'Your account is active again; you can sign in.' : 'Another suspension on your account still applies.')
             : 'The warning has been withdrawn.')
         : 'We looked at it again and the decision stays in place.';
@@ -546,6 +552,7 @@ export async function decideAppeal(appealId: string, outcomeInput: unknown, note
     client.release();
   }
 
+  if (result.restored && String(decision.target_type) === 'showroom') siteListChanged();
   if (result.ban_lifted && appellant) await invalidateUserCache(appellant.id);
   await auditLog({
     actor_id: actor.id, actor_email: actor.email ?? null, action: `appeal.${outcome}`, entity_type: 'appeal', entity_id: appealId,

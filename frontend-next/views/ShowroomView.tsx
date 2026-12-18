@@ -178,6 +178,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const catalogRequestId = useRef(0);
   const [loading, setLoading] = useState(!serverShowroom);
   const [signInRequired, setSignInRequired] = useState(false);
+  // Set when moderation took the site down (API 410); the owner also gets the reason.
+  const [takenDown, setTakenDown] = useState<TakenDown | null>(null);
   const [showQr, setShowQr] = useState(false);
   const [rating, setRating] = useState({ average: 0, count: 0 });
   const onRatingSummary = useCallback((r: { average: number; count: number }) => setRating(r), []);
@@ -193,6 +195,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
     keepServerShowroom.current = false;
     if (!keep) setLoading(true);
     setSignInRequired(false);
+    setTakenDown(null);
     try {
       const s = slugParam
         ? (await client.get(`/api/showrooms/slug/${slugParam}`)).data
@@ -202,6 +205,9 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
       // A failed refresh keeps the server copy rather than blanking the page.
       if (!keep) setShowroom(null);
       if (!keep) setSignInRequired(isSignInRequired(err));
+      // A takedown always wins over the server copy: the site must not stay on screen.
+      const down = takenDownFrom(err);
+      if (down) { setShowroom(null); setTakenDown(down); }
     } finally {
       setLoading(false);
     }
@@ -287,6 +293,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   }, [showroom?.owner_id, siteBusinessId, nextProductCursor, productsLoadingMore, productSearch, productCategory]);
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  if (takenDown) return <TakenDownNotice down={takenDown} />;
   if (!showroom && signInRequired) return <SignInRequired />;
   if (!showroom) return <UnavailableNotice title={t('site.view.notFound')} message={t('site.view.notFoundBody')} />;
 
@@ -367,8 +374,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
                 <RatingSummary average={rating.average} count={rating.count} />
               </a>
             )}
-            {/* The API has no website report target yet: the owner's account is reported, with the site named (NB-059). */}
-            <ReportButton targetType="user" targetId={showroom.owner_id} ownerId={showroom.owner_id} subject="site" iconOnly
+            {/* The website itself is reported (DECISIONS 2026-12-18); moderators can take it down from the report. */}
+            <ReportButton targetType="showroom" targetId={showroom.id} ownerId={showroom.owner_id} subject="site" iconOnly
               context={`Reported website: ${showroom.title ?? ''} (site ${showroom.id}${showroom.business_id ? `, business ${showroom.business_id}` : ''})`} className="h-8 min-h-8 w-8 min-w-8" />
             {isOwner && (
               <>
@@ -510,6 +517,47 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           </div>
         )}
       </div>
+  );
+}
+
+type TakenDown = { isOwner: boolean; reason: string | null };
+
+/**
+ * The API's answer for a site moderation took down: 410 site_unavailable
+ * (owner: with the reason). lib/api/client.ts rejects with the response body
+ * plus `status`.
+ */
+function takenDownFrom(err: unknown): TakenDown | null {
+  const body = err && typeof err === 'object' ? err as Record<string, unknown> : null;
+  if (body?.status !== 410 || body.error !== 'site_unavailable') return null;
+  return {
+    isOwner: body.is_owner === true,
+    reason: typeof body.removal_reason === 'string' ? body.removal_reason : null,
+  };
+}
+
+/**
+ * "This website is unavailable" for a site moderation took down. Visitors get
+ * no reason and no business details; the owner sees the reason and the way
+ * to appeal (Account standing).
+ */
+function TakenDownNotice({ down }: { down: TakenDown }) {
+  const { t } = useTranslation();
+  if (!down.isOwner) {
+    return <UnavailableNotice title={tx('site.view.takenDown', 'This website is unavailable')}
+      message={tx('site.view.takenDownBody', 'This website is not available on Nodbusiness right now.')} />;
+  }
+  return (
+    <div className="max-w-2xl mx-auto text-center py-20" data-testid="site-taken-down-owner">
+      <BrandLogo size={48} className="w-12 h-12 text-primary/40 mx-auto mb-3" />
+      <h1 className="font-display text-xl font-bold">{tx('site.view.takenDownOwner', 'Your website was taken down')}</h1>
+      <p className="text-sm text-muted-foreground mt-1">{tx('site.view.takenDownOwnerBody', 'Our team took this website down, so visitors see that it is unavailable. Your content is kept, but you cannot edit, publish or delete it while the decision stands.')}</p>
+      {down.reason && <p className="text-sm mt-3"><span className="font-medium">{tx('site.view.takenDownReason', 'Reason')}:</span> {down.reason}</p>}
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <Link href="/account/standing"><Button className="rounded-full">{tx('site.view.takenDownAppeal', 'Appeal this decision')}</Button></Link>
+        <Link href="/"><Button variant="outline" className="rounded-full">{t('site.view.goHome')}</Button></Link>
+      </div>
+    </div>
   );
 }
 

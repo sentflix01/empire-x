@@ -2550,6 +2550,69 @@ items in the open list until confirmed.
   converted to webp/avif, which only matters for local testing.
 - **How to reverse:** remove the `isLocalNetworkHost` check from `isOptimizableImageUrl`.
 
+### 2026-12-18 — Websites can be reported and taken down; a taken-down site shows "unavailable"
+
+- **Status:** Accepted (owner, 18 Dec 2026: "yes build both, show unavailable page") for reporting, admin takedown
+  and the "unavailable" page. Items 5–8 were proposed while building and accepted by the owner on 18 Dec 2026
+  ("accept all four proposed choices and merge the PR"); each can still be reversed as described.
+- **Decision owner:** Project owner
+- **Context:** Admins could hide posts, listings, comments, messages and reviews, but not a whole website. Only its owner
+  could unpublish or delete a site, so removing a scam or impersonating site needed a database change by hand. The
+  website "Report" button reported the owner's account with the site named in the details, because the API had no
+  website target (NB-059).
+- **Decision:**
+  1. A website is a report target: `target_type: 'showroom'` (`POST /api/moderation/report`). The website page's
+     Report button sends the site itself. Business profiles are still reported through the owner's account.
+  2. **Takedown** (`remove_content` on a website report, or Admin → Websites → Take down,
+     `POST /api/admin/showrooms/:id/takedown`): the site is set to `archived` with `removed_at`/`removed_by`/
+     `removal_reason`, and its old status is kept in `status_before_removal`. Every public read uses
+     `status = 'published'`, so the site drops out of search, feeds, the business profile, link previews, the
+     sitemap and ordering at once. The row and its sections are kept. The database refuses to publish it while it is
+     taken down (`showrooms_removed_not_published`, `migrate116.js`). Takedown needs a reason; the owner gets a
+     statement of reasons with the appeal link; reporters are told; open reports on the site close; an audit row
+     `showroom.takedown` and a `moderation_decisions` row are written (so the owner can appeal).
+  3. **Unavailable page:** the site's address answers `410 { error: 'site_unavailable' }`. Visitors see "This
+     website is unavailable" with no reason and no business details. The signed-in owner also sees the reason and an
+     "Appeal this decision" link (`/account/standing`).
+  4. **Restore:** an admin (Admin → Websites → Restore, `POST /api/admin/showrooms/:id/restore`, reason required and
+     sent to the owner) or a reversed appeal puts the site back with its old status. A site that was live is live
+     again at the same address.
+  5. *Accepted (was Proposed; owner, 18 Dec 2026):* while taken down, the owner cannot edit, publish or delete the site (`423
+     site_taken_down`); it stays as evidence until the decision or an appeal is settled. Reverse: remove the
+     `removed_at` checks in `PUT`/`DELETE /api/showrooms/:id`.
+  6. *Accepted (was Proposed; owner, 18 Dec 2026):* the owner's paid plan keeps running during a takedown; nothing is refunded or
+     paused automatically. Reverse: no code to undo; a pause would be new work in `lib/subscriptionPayments.ts`.
+  7. *Accepted (was Proposed; owner, 18 Dec 2026):* a child-safety report on a **website** is queued first and pages the admins, and
+     its evidence is held, but it does **not** hide the whole site on its own, unlike a post. One report must not be
+     able to take a business offline; an admin decides. Reverse: add `showroom` to `hideForReview` in
+     `backend/lib/moderation.ts`.
+  8. *Accepted (was Proposed; owner, 18 Dec 2026):* taken-down websites are not purged by the daily moderation purge (keep-everything
+     rule, 2026-12-10); deleting one is a manual owner decision. Reverse: add a showroom branch to
+     `backend/lib/moderationRetention.ts`.
+- **Also fixed:** `GET /api/showrooms` without `owner_id` and without sign-in listed every status (drafts and
+  archived sites), because `owner_id === req.user?.id` was `undefined === undefined`. It now lists only published
+  sites unless a signed-in owner asks for their own list.
+- **Options rejected:** setting a taken-down site to `draft` (drafts expire and can be republished by the owner);
+  filtering `removed_at IS NULL` in each of the ~20 public queries (easy to miss one); answering 404 instead of 410
+  (the owner asked for an "unavailable" page, and 410 tells search engines to drop the address); showing visitors the
+  reason (it could harm a business whose appeal later succeeds).
+- **Sources:** EU Digital Services Act Art. 16–17 (notice and action, statement of reasons) and Art. 20 (internal
+  appeals), followed already for posts (decision 2026-12-09); Ethiopia's Hate Speech and Disinformation Proclamation
+  No. 1185/2020 (platform duty to act on notices; counsel to confirm); RFC 9110 §15.5.11 (410 Gone); how website
+  builders and marketplaces handle it (a suspended store or site shows a neutral "unavailable" page to visitors and the
+  reason only to the owner, who can appeal); OWASP ASVS 5.0 V8 (authorization on every admin action) and V16
+  (security logging).
+- **Consequences:** Code: `backend/db/migrate116.js`, `backend/lib/moderation.ts` (`takeDownSite`, `restoreSite`,
+  `takeDownSiteAsAdmin`, `restoreSiteAsAdmin`), `backend/lib/appeals.ts`, `backend/routes/admin.ts`,
+  `backend/routes/showrooms.ts`; `frontend-next/views/ShowroomView.tsx`, `components/admin/WebsitesPanel.tsx`,
+  `components/admin/ReportsQueue.tsx`, `views/Admin.tsx` (Websites tab). Tests: `backend/test/db/siteTakedown.db.test.js`,
+  `frontend-next/test/admin/websitesPanel.test.tsx`, `frontend-next/test/ShowroomView.takenDown.test.tsx`,
+  `frontend-next/test/reportButton.test.tsx`. Docs: `docs/backend/API.md`, `docs/backend/DATABASE.md`,
+  `docs/trust-safety/CONTENT_MODERATION_OPS.md`, generated API reference. Legal text: a lawyer should review the
+  takedown and appeal wording before the production clone launches.
+- **How to reverse:** hide the Websites tab and the "Take down website" button; restore any taken-down sites from
+  Admin → Websites; then the rollback in `migrate116.js`.
+
 ### 2026-12-18 — Studio: move, copy and delete list items on the page (Step 3, parts 1–3)
 
 - **Status:** Accepted (owner, 18 Dec 2026: "Start Step 3", with the four recommended choices below).
