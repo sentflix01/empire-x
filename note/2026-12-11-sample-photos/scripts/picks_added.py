@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Cattle Ranch" / "Fattening on contract" was the same photo as Veterinary Services's "Farm visit and check-up": now a herd feeding on hay (batch 40).
+  "Cattle Ranch": {"Fattening on contract": "id:F_X2IHqXhYI"},
+  # "Surveying" / "Topographic survey" was the same photo as Engineering's "Structural design": now a total station on a tripod at an old stone site (batch 40).
+  "Surveying": {"Topographic survey": "id:-tcGBtU7O6Q"},
   # "Beauty School" / "Braiding course" was the same photo as Hair Salon's "Box braids": now finished cornrows seen from above (batch 39).
   "Beauty School": {"Braiding course": "id:Dxhqg3QZzac"},
   # "Law Firm" / "Contract review" was the same photo as Business Registration's "Sole trader registration": now a pen resting on a notepad (batch 39).
@@ -46,7 +50,8 @@ A = {
   # "Event Equipment" / "Chairs and tables" was the same photo as Wedding Planner's hero: now round tables and chairs set in an event hall (batch 31).
   "Event Equipment": {"Chairs and tables": "id:_Djr0iDc7ys"},
   # "Horticulture" / "Garden setup" was the same photo as Landscaping's hero: now hands digging a raised garden bed (batch 31).
-  "Horticulture": {"Garden setup": "id:SI4hH-e76g8"},
+  # "Horticulture" / "Seedlings tray" was the same photo as Fruit Orchard's "Seedlings": now young seedlings in a nursery tray (batch 40).
+  "Horticulture": {"Garden setup": "id:SI4hH-e76g8", "Seedlings tray": "id:E2LU2TGohZ4"},
   # "Taxi Service" / "Airport pick-up" was the same photo as Airport Greet's hero: now taxis at an airport terminal at night (batch 30).
   "Taxi Service": {"Airport pick-up": "id:S4aUC-535w4"},
   # "Port Handling" / "Container clearing and forwarding" was the same photo as Business Registration's hero: now a container terminal with cranes at dusk (batch 30).
@@ -157,7 +162,8 @@ A = {
   "Pizza & Italian": {"Soft drink": "id:L9IrG3ccbjs"},
   # "Podiatry" / "Foot assessment" was the same photo as Reflexology's hero: now an anatomical model of a foot (batch 32).
   "Podiatry": {"Insoles fitting": "id:ET8QMvuQnAA", "Foot assessment": "id:_W94Eb1iNYc"},
-  "Prefab Buildings": {"Prefab house": "id:mA3KWYWiSZ4"},
+  # "Prefab Buildings" / "Prefab site office" was the same photo as Container Sales's "20-foot container": now a small prefab cabin on a stone terrace (batch 40).
+  "Prefab Buildings": {"Prefab house": "id:mA3KWYWiSZ4", "Prefab site office": "id:YzWHZVvs-ZY"},
   "Printing & Branding": {"Branded T-shirts and caps": "id:2Tr2Wz_nHxk", "Business cards": "id:e9bYbRFCM9I", "Roll-up banner": "id:0GywLiHMUTU"},
   "Printing & Design": {"Banner and roll-up": "id:0GywLiHMUTU", "Branded T-shirts": "id:0y3DOYVP2bs"},
   "Public Health": {"Community health talk": "id:1tAtO-9HYNM"},
@@ -192,7 +198,8 @@ A = {
   "Tourist Car Rental": {"Airport transfer": "id:XDw-MK_Kp6Q", "Minibus with driver": "id:cyLCf_8mnKE"},
   "Tourist Info": {"Guide booking": "id:Ra-R3rpRhVg"},
   "Toys & Children": {"Picture book": "id:uCUpEmcgxzw"},
-  "Travel Insurance": {"Group cover": "id:SIOdjcYotms", "Trip cover": "id:ONpGBpns3cs", "Medical cover": "id:S1v7hVUiCg0"},
+  # "Travel Insurance" / "Medical cover" was the same photo as Safety Training's "First aid course": now a hand sorting tablets in a pill organiser (batch 40).
+  "Travel Insurance": {"Group cover": "id:SIOdjcYotms", "Trip cover": "id:ONpGBpns3cs", "Medical cover": "id:1TL8AoEDj_c"},
   "Truck Stop": {"Meals for drivers": "id:YCIsQDGfd40", "Shower and rest room": "id:lJewNo29uf0"},
   "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE"},
   "Vehicle Leasing": {"Pick-up lease": "id:YhsS8zptm2o"},
