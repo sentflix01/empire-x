@@ -17,6 +17,7 @@ const LABELS: Partial<Record<ReportSubject, [string, string]>> = {
   business_review: ['report.buttonReview', 'Report this review'],
   business: ['report.buttonBusiness', 'Report this business'],
   site: ['report.buttonSite', 'Report this website'],
+  showroom: ['report.buttonSite', 'Report this website'],
 };
 
 export default function ReportButton({

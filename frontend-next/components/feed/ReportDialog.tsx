@@ -20,15 +20,17 @@ const TITLES: Record<ReportSubject, [string, string]> = {
   user: ['report.titleUser', 'Report person'],
   product: ['report.titleProduct', 'Report product'],
   business_review: ['report.titleReview', 'Report review'],
+  showroom: ['report.titleSite', 'Report website'],
   business: ['report.titleBusiness', 'Report business'],
   site: ['report.titleSite', 'Report website'],
 };
 
 /**
- * Report a post, comment, person, product or business review with a plain
- * reason; the team reviews it. A business or website is reported through its
+ * Report a post, comment, person, product, business review or website with a
+ * plain reason; the team reviews it. A website is its own target ("showroom",
+ * DECISIONS 2026-12-18). A business profile is still reported through its
  * owner's account (targetType "user") with `subject` and `context` saying
- * which business, until the API accepts business and site targets (NB-059).
+ * which business, until the API accepts a business target (NB-059).
  */
 export default function ReportDialog({ open, onOpenChange, targetType, targetId, subject, context }: {
   open: boolean;

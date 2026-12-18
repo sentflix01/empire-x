@@ -8,6 +8,7 @@ import SafeImage from '@/components/ui/SafeImage';
  *  1. Overview      — key platform metrics + revenue chart + quick actions
  *  2. Users         — search, ban, promote, delete users
  *  3. Content       — posts + products moderation
+ *  3a. Websites     — take a business website down or restore it (DECISIONS 2026-12-18)
  *  4. Orders        — order list with status overview
  *  5. Reports       — reported content queue
  *  6. Verification  — grant/revoke verified badges
@@ -46,6 +47,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import BusinessDeletionsPanel from '@/components/admin/BusinessDeletionsPanel';
 import ReportsQueue from '@/components/admin/ReportsQueue';
 import AppealsQueue from '@/components/admin/AppealsQueue';
+import WebsitesPanel from '@/components/admin/WebsitesPanel';
 import { fetchReports, removeAsAdmin, type ModerationReport } from '@/lib/api/moderation';
 
 // ── Tab definition ────────────────────────────────────────────────────────────
@@ -53,6 +55,7 @@ const TABS = [
   { key: 'overview',   label: 'Overview',      icon: BarChart3,    color: 'text-primary'   },
   { key: 'users',      label: 'Users',         icon: Users,        color: 'text-primary'    },
   { key: 'content',    label: 'Content',       icon: FileText,     color: 'text-brand-secondary'  },
+  { key: 'websites',   label: 'Websites',      icon: Globe,        color: 'text-primary'   },
   { key: 'orders',     label: 'Orders',        icon: Package,      color: 'text-success' },
   { key: 'reports',    label: 'Reports',       icon: AlertTriangle,color: 'text-destructive'     },
   { key: 'appeals',    label: 'Appeals',       icon: Scale,        color: 'text-primary'     },
@@ -885,6 +888,7 @@ function Admin() {
         )}
 
         {/* ══ Reports ══════════════════════════════════════════════════════ */}
+        {tab === 'websites' && <WebsitesPanel />}
         {tab === 'reports' && <ReportsQueue reports={reports} onResolved={reloadReports} />}
 
         {/* ══ Appeals ══════════════════════════════════════════════════════ */}
