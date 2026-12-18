@@ -253,6 +253,64 @@ describe('Studio: editing from the Live preview', () => {
     expect(lastEditing?.onPhotoChange).toBeDefined();
   });
 
+  it('a section dragged in the Sections list moves on the page as one Undo step', () => {
+    if (typeof window.PointerEvent === 'undefined') {
+      (window as unknown as { PointerEvent: unknown }).PointerEvent = class extends MouseEvent {
+        pointerId: number; pointerType: string;
+        constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerId = init.pointerId ?? 1; this.pointerType = init.pointerType ?? 'mouse'; }
+      };
+    }
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const before = order();
+    const first = document.querySelector('[data-section-grip]') as HTMLElement;
+    expect(first).not.toBeNull();
+    const rows = Array.from(first.closest('ol')!.children) as HTMLElement[];
+    rows.forEach((li, i) => {
+      li.getBoundingClientRect = () => ({ top: i * 50, bottom: i * 50 + 50, left: 0, right: 300, width: 300, height: 50, x: 0, y: i * 50, toJSON: () => ({}) });
+    });
+    const box = first.closest('.overflow-y-auto') as HTMLElement;
+    box.getBoundingClientRect = () => ({ top: -500, bottom: 5000, left: 0, right: 300, width: 300, height: 5500, x: 0, y: -500, toJSON: () => ({}) });
+    fireEvent.pointerDown(first, { clientY: 25, pointerId: 1, button: 0 });
+    act(() => { window.dispatchEvent(new window.PointerEvent('pointermove', { clientY: rows.length * 50 + 10, pointerId: 1 })); });
+    act(() => { window.dispatchEvent(new window.PointerEvent('pointerup', { pointerId: 1 })); });
+    expect(order()).toEqual([...before.slice(1), before[0]]);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    fireEvent.click(undo);
+    expect(order()).toEqual(before);
+    expect(undo).toBeDisabled();
+  });
+
+  it('a section dragged on the Live preview lands before the one dropped on, as one Undo step', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const before = order();
+    const last = before[before.length - 1];
+    act(() => lastEditing!.onReorder!(last, before[0]));
+    expect(order()).toEqual([last, ...before.slice(0, -1)]);
+    expect(screen.getByTestId('preview')).toHaveAttribute('data-selected', last);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    fireEvent.click(undo);
+    expect(order()).toEqual(before);
+    expect(undo).toBeDisabled();
+  });
+
+  it('on a phone the preview offers no dragging (the Sections list does)', () => {
+    setWidth(390);
+    render(<ShowroomCreate />);
+    expect(lastEditing).toBeDefined();
+    expect(lastEditing!.onReorder).toBeUndefined();
+  });
+
+  it('section drag flag off: no grips; the arrows stay', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-section-drag') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(document.querySelector('[data-section-grip]')).toBeNull());
+    expect(lastEditing?.onReorder).toBeUndefined();
+    expect(screen.getAllByRole('button', { name: /^Move .* down$/ }).length).toBeGreaterThan(0);
+  });
+
   it('a photo changed on the page goes to the same field as the form, with Undo', () => {
     setWidth(1440);
     render(<ShowroomCreate />);
