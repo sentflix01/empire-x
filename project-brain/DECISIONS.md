@@ -2483,8 +2483,8 @@ items in the open list until confirmed.
 - **Found while checking (local only, not changed):** on the local stack a newly uploaded top background photo does
   not draw, in the form's way too: Next.js's image optimizer refuses `localhost` addresses ("url parameter is not
   allowed"), while `lib/imageHosts.ts` counts local uploads as optimizable. Production uploads are on https
-  storage hosts, so it does not happen there. A fix (load local uploads unoptimized) is left for the owner to
-  decide.
+  storage hosts, so it does not happen there. **Fixed 18 Dec 2026** (owner: "fix the localhost image optimizer
+  issue"): see the entry "Local uploads load without the image optimizer" below.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_PHOTOS=false` or the admin flag route): photos change in
   the form only; words and section tools stay.
 
@@ -2519,3 +2519,33 @@ items in the open list until confirmed.
   regenerated API reference. No database or saved format change.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_ITEMS=false` or the admin flag route): list words change
   in the form only; headings, words and photos on the page stay.
+
+### 2026-12-18 — Local uploads load without the image optimizer
+
+- **Status:** Accepted (owner, 18 Dec 2026: "fix the localhost image optimizer issue"). The choice of fix was accepted by the
+  owner on 18 Dec 2026 ("Accept and open PR").
+- **Decision owner:** Project owner
+- **Context:** On the local stack, an uploaded photo (`http://localhost:3001/uploads/...`) did not draw. Next.js 16's
+  image optimizer refuses any image whose host resolves to a local, loopback or private IP address and answers
+  `400 "url" parameter is not allowed` (an SSRF guard; `node_modules/next/dist/server/image-optimizer.js`,
+  `images.dangerouslyAllowLocalIP`, default off). `lib/imageHosts.ts` still listed the local API host as optimizable,
+  so `SafeImage` sent those photos through the optimizer. Production storage hosts are public https hosts and were
+  not affected; CI's production build and local testing were.
+- **Decision:** *Accepted (was Proposed):* keep the optimizer's guard on. `isOptimizableImageUrl` now returns false for `localhost`,
+  `*.localhost` and literal loopback, private (10/8, 172.16/12, 192.168/16, 100.64/10), link-local (169.254/16,
+  fe80::/10), unique-local (fc00::/7), unspecified and IPv4-mapped IPv6 addresses (`isLocalNetworkHost`). `SafeImage`
+  then renders those images `unoptimized`, so the browser loads them straight from the backend. Public hosts are
+  unchanged.
+- **Options rejected:** `images.dangerouslyAllowLocalIP: true` (opens the optimizer to the server's own network, an SSRF
+  risk Next.js warns against, and the setting would reach production builds); turning it on only in development (CI's
+  production build and the local stack's production mode would still fail, and the setting is easy to copy into
+  production); removing the localhost entry from `images.remotePatterns` (any `next/image` that is not a `SafeImage`
+  would then throw for a local upload instead of drawing).
+- **Sources:** Next.js 16 `images.dangerouslyAllowLocalIP` docs (`node_modules/next/dist/docs/01-app/03-api-reference/
+  02-components/image.md`); OWASP Top 10:2025 A01 (SSRF folded into broken access control) and the OWASP SSRF
+  Prevention Cheat Sheet; RFC 1918, RFC 6598, RFC 3927, RFC 4193, RFC 4291.
+- **Consequences:** Code: `frontend-next/lib/imageHosts.ts`. Tests: `frontend-next/lib/__tests__/imageHosts.test.ts`.
+  Docs: `docs/Production/frontend-next/next-config.md`. Checked on the local stack: a newly uploaded top
+  background photo draws (loaded from `localhost:3001/uploads`, natural width 640). Local images are not resized or
+  converted to webp/avif, which only matters for local testing.
+- **How to reverse:** remove the `isLocalNetworkHost` check from `isOptimizableImageUrl`.
