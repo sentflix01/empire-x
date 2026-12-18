@@ -2550,7 +2550,7 @@ items in the open list until confirmed.
   converted to webp/avif, which only matters for local testing.
 - **How to reverse:** remove the `isLocalNetworkHost` check from `isOptimizableImageUrl`.
 
-### 2026-12-18 — Studio: move, copy and delete list items on the page (Step 3, part 1)
+### 2026-12-18 — Studio: move, copy and delete list items on the page (Step 3, parts 1–3)
 
 - **Status:** Accepted (owner, 18 Dec 2026: "Start Step 3", with the four recommended choices below).
 - **Decision owner:** Project owner
@@ -2593,6 +2593,13 @@ items in the open list until confirmed.
   `lib/inlineListItems.ts` (`emptyItem`), `PreviewSectionFrame.tsx`, `BuilderForm.tsx` (`onListChange` prop),
   `views/ShowroomCreate.tsx` (`openItem`), `locales/en.json` (`builder.form.moveItemUp`, `moveItemDown`, `copyItem`,
   `studio.inlineItem.added`).
-- **Still to come (Step 3, part 3):** the phone check and the finishing work.
+- **Part 3 (checks, 18 Dec 2026):** Step 3 is complete. On a phone (iPhone 13 size, touch) a tap on an item
+  shows its toolbar; the buttons are 32×32 px (WCAG 2.2 SC 2.5.8 target size, AA minimum 24 px); every toolbar
+  stays inside the screen; Move earlier works; Delete asks first and Cancel keeps the item; Add item switches to
+  the Edit tab with the new item's first field focused. With the keyboard alone, Tab reaches each item toolbar
+  (after the section's own buttons and links), Enter moves the item, focus stays on a button of the same item
+  (on "Move earlier" when "Move later" became disabled at the end of the list), and the status line announces
+  "{name} moved to place {n} of {count}." A focused toolbar is fully shown (`focus-within`, WCAG SC 2.4.7)
+  once its 150 ms fade ends. No code change was needed in part 3.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_LIST_ITEMS=false` or the admin flag route): items are
   added and removed in the form only; typing and photos on the page stay.

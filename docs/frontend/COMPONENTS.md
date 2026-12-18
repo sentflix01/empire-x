@@ -320,6 +320,10 @@ hidden, or the Edit tab on a phone) and focuses the new item's first field
 first-field focus step aside. In `BuilderForm`, each list item card has Move up,
 Move down and Copy under its remove button (same flag); they save through the
 optional `onListChange` prop (Studio: its own Undo step), else `onChange`.
+Checked in part 3 on a phone (tap shows the toolbar, 32 px buttons, toolbars
+stay on screen) and with the keyboard only (Tab reaches each item toolbar, a
+focused toolbar is fully shown, focus stays with the moved item, moves are
+announced in the status line).
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
