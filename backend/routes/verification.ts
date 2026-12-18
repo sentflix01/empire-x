@@ -233,57 +233,68 @@ router.get('/:id/documents', requireAuth, async (req: Request, res: Response) =>
   }
 });
 
-/** 409 when the person withdrew the request, else 404. */
-async function notFoundOrWithdrawn(res: Response, id: string): Promise<void> {
-  const { rows } = /^[0-9a-f-]{36}$/i.test(id)
-    ? await pool.query("SELECT 1 FROM verification_requests WHERE id=$1 AND status='withdrawn'", [id])
-    : { rows: [] };
-  if (rows.length) res.status(409).json({ error: 'The person withdrew this request.' });
-  else res.status(404).json({ error: 'Request not found' });
+/**
+ * The admin's decision (NB-474). One transaction: the request, the badge and
+ * the audit row change together.
+ *  - approve: only a pending request (409 once decided or withdrawn);
+ *  - reject: a pending or approved request; rejecting an approved one removes
+ *    the badge, the same as revoking it from the admin screen.
+ */
+async function decide(req: Request, res: Response, decision: 'approved' | 'rejected'): Promise<void> {
+  const id = String(req.params.id);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { res.status(404).json({ error: 'Request not found' }); return; }
+  const { note } = (req.body ?? {}) as { note?: string };
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows: [row] } = await client.query<{ user_id: string; status: string; verification_type: string }>(
+      'SELECT user_id, status, verification_type FROM verification_requests WHERE id=$1 FOR UPDATE', [id],
+    );
+    if (!row) { await client.query('ROLLBACK'); res.status(404).json({ error: 'Request not found' }); return; }
+    const allowed = decision === 'approved' ? ['pending'] : ['pending', 'approved'];
+    if (!allowed.includes(row.status)) {
+      await client.query('ROLLBACK');
+      res.status(409).json({
+        error: row.status === 'withdrawn' ? 'The person withdrew this request.' : `This request is already ${row.status}.`,
+        status: row.status,
+      });
+      return;
+    }
+    await client.query(
+      `UPDATE verification_requests
+          SET status=$2, admin_note=$3, resolved_at=NOW(), reviewed_by=$4, reviewed_at=NOW(), updated_at=NOW()
+        WHERE id=$1`,
+      [id, decision, note ?? null, req.user!.id],
+    );
+    const badgeRevoked = decision === 'rejected' && row.status === 'approved';
+    if (decision === 'approved') {
+      // The badge lives on the profile only. users.is_verified is the email
+      // check that sign-in and password reset rely on: never touched here.
+      await client.query('UPDATE user_profiles SET is_verified=TRUE,verification_type=$1,verified_at=NOW() WHERE user_id=$2', [row.verification_type, row.user_id]);
+    } else if (badgeRevoked) {
+      await client.query(
+        'UPDATE user_profiles SET is_verified=FALSE,verification_type=NULL,verified_at=NULL,verification_note=NULL WHERE user_id=$1', [row.user_id],
+      );
+    }
+    await client.query(
+      `INSERT INTO audit_logs (actor_id, actor_email, action, entity_type, entity_id, metadata, ip_address, user_agent)
+       VALUES ($1,$2,$3,'verification_request',$4,$5,$6,$7)`,
+      [req.user!.id, req.user!.email ?? null, decision === 'approved' ? 'verification.approve' : 'verification.reject', id,
+        JSON.stringify({ user_id: row.user_id, verification_type: row.verification_type, previous_status: row.status, badge_revoked: badgeRevoked, note: note ?? null }),
+        req.ip ?? null, req.get('user-agent') ?? null],
+    );
+    await client.query('COMMIT');
+    res.json({ success: true, badge_revoked: badgeRevoked });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    logger.error({ err: (err as Error).message, decision }, 'verification decision failed');
+    res.status(500).json({ error: decision === 'approved' ? 'Failed to approve request' : 'Failed to reject request' });
+  } finally {
+    client.release();
+  }
 }
 
-/** Who decided, for the audit row. */
-function reviewer(req: Request): { actor_id: string; actor_email: string | null; ip_address: string | null; user_agent: string | null } {
-  return { actor_id: req.user!.id, actor_email: req.user!.email ?? null, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null };
-}
-
-router.put('/:id/approve', requireAuth, requireAdmin, async (req: Request, res: Response) => {
-  const { note } = req.body as { note?: string };
-  try {
-    const { rows } = await pool.query(
-      `UPDATE verification_requests
-          SET status='approved',admin_note=$1,resolved_at=NOW(),reviewed_by=$3,reviewed_at=NOW(),updated_at=NOW()
-        WHERE id=$2 AND status <> 'withdrawn' RETURNING user_id,verification_type`,
-      [note ?? null, req.params.id, req.user!.id],
-    );
-    if (!rows.length) { await notFoundOrWithdrawn(res, String(req.params.id)); return; }
-    const { user_id, verification_type } = rows[0] as { user_id: string; verification_type: string };
-    await pool.query(`UPDATE user_profiles SET is_verified=TRUE,verification_type=$1,verified_at=NOW() WHERE user_id=$2`, [verification_type, user_id]);
-    await pool.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [user_id]);
-    await auditLog({
-      ...reviewer(req), action: 'verification.approve', entity_type: 'verification_request', entity_id: String(req.params.id),
-      metadata: { user_id, verification_type, note: note ?? null },
-    });
-    res.json({ success: true });
-  } catch { res.status(500).json({ error: 'Failed to approve request' }); }
-});
-
-router.put('/:id/reject', requireAuth, requireAdmin, async (req: Request, res: Response) => {
-  const { note } = req.body as { note?: string };
-  try {
-    const { rows } = await pool.query(
-      `UPDATE verification_requests
-          SET status='rejected',admin_note=$1,resolved_at=NOW(),reviewed_by=$3,reviewed_at=NOW(),updated_at=NOW()
-        WHERE id=$2 AND status <> 'withdrawn' RETURNING user_id`,
-      [note ?? null, req.params.id, req.user!.id],
-    );
-    if (!rows.length) { await notFoundOrWithdrawn(res, String(req.params.id)); return; }
-    await auditLog({
-      ...reviewer(req), action: 'verification.reject', entity_type: 'verification_request', entity_id: String(req.params.id),
-      metadata: { user_id: (rows[0] as { user_id: string }).user_id, note: note ?? null },
-    });
-    res.json({ success: true });
-  } catch { res.status(500).json({ error: 'Failed to reject request' }); }
-});
+router.put('/:id/approve', requireAuth, requireAdmin, (req: Request, res: Response) => decide(req, res, 'approved'));
+router.put('/:id/reject', requireAuth, requireAdmin, (req: Request, res: Response) => decide(req, res, 'rejected'));
 
 module.exports = router;

@@ -1576,8 +1576,14 @@ whose documents, without file references.
 ### PUT /api/verification/:id/approve, PUT /api/verification/:id/reject
 Admin only. Body `{ note? }`. Sets the status, `admin_note`, `resolved_at`,
 `reviewed_at` and `reviewed_by` (the admin), and writes a `verification.approve`
-or `verification.reject` audit row. Approval also sets the verified badge.
-`resolved_at` starts the 30-day document retention. Granting a badge from the
+or `verification.reject` audit row, all in one transaction (NB-474). Approve
+works only on a `pending` request; reject on a `pending` or `approved` one, and
+rejecting an approved request removes the badge (`badge_revoked: true` in the
+answer and the audit row). Anything else answers `409` with the current
+`status`. The badge is `user_profiles.is_verified`; `users.is_verified` is the
+email check used by sign-in and password reset and is never changed by a badge
+decision (before 18 Dec 2026, revoking a badge cleared it). `resolved_at` starts
+the 30-day document retention. Granting a badge from the
 admin screen (`POST /api/admin/verifications/:userId`) also approves that user's
 pending request the same way.
 
@@ -1585,6 +1591,32 @@ pending request the same way.
 Local development only: serves a private file for a signed, unexpired link
 issued by the endpoint above. With a private Supabase bucket configured the
 links point at Supabase and this route answers 404.
+
+---
+
+## Access rules for saved messages, cart, wishlist, push and the Chapa callback
+
+Audit 2026-12-18, Medium batch 1:
+
+- **Saved messages** (`POST /api/messages/saved/:id`, `GET /api/messages/saved`,
+  NB-548): only a member of the message's chat who can still see it (not
+  deleted or cleared for them) may save it; the list leaves out messages from
+  chats the person left and messages they hid. Others get `404`.
+- **Cart, wishlist, price alerts** (`POST /api/cart/add`, `POST /api/wishlists`,
+  `POST /api/wishlists/price-alerts` and their `GET` lists, NB-476): only
+  products a buyer may see — `active` or `sold_out` and not removed by a
+  moderator, or the caller's own — can be added (`404` otherwise, also for a
+  malformed id). Items whose product later goes private are left out of the
+  lists and come back if it is published again.
+- **Push** (NB-527, NB-528): `POST /api/push/subscribe` stores one row per
+  browser endpoint and gives it to whoever subscribed last on that browser.
+  `DELETE /api/push/unsubscribe` (body `{ endpoint }`) turns push off;
+  `DELETE /api/push/subscribe` is kept as an alias for app versions already
+  deployed. Signing out drops the browser's subscription. Until `migrate119`
+  every subscribe answered `500` (the table had no unique endpoint).
+- **Chapa callback** `GET /api/orders/chapa/verify/:tx_ref` (public, NB-553):
+  answers `{ success: true, tx_ref }` only; order details come from the
+  authenticated order routes.
 
 ---
 

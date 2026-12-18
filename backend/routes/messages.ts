@@ -1376,11 +1376,16 @@ router.get('/conversations/:convId/pins', requireAuth, async (req: Request, res:
 router.post('/saved/:id', requireAuth, saveLimiter, async (req: Request, res: Response) => {
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
-    const { rows: [msg] } = await pool.query<{ id: string }>(
-      'SELECT id FROM messages WHERE removed_at IS NULL AND id=$1',
-      [req.params.id],
+    // Only a member who can still see the message may save it (NB-548), the same
+    // rule as pin, react and forward. "Not yours" answers like "missing".
+    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>(
+      `SELECT m.id, m.conversation_id FROM messages m
+         LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $2
+        WHERE m.removed_at IS NULL AND m.id = $1 AND ${visibleToSql('$2')}`,
+      [req.params.id, req.user!.id],
     );
-    if (!msg) { apiError.notFound(res, 'Message not found'); return; }
+    const conv = msg ? await getConversation(msg.conversation_id) : null;
+    if (!msg || !conv || !(await memberRole(conv, req.user!.id))) { apiError.notFound(res, 'Message not found'); return; }
     await pool.query(
       'INSERT INTO saved_messages (user_id, message_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
       [req.user!.id, msg.id],
@@ -1404,18 +1409,26 @@ router.delete('/saved/:id', requireAuth, async (req: Request, res: Response) => 
 /** GET /api/messages/saved — list saved messages for the caller */
 router.get('/saved', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(
+    // Only messages the caller can still see: still a member of the chat, and not
+    // deleted or cleared for them (NB-548).
+    const { rows } = await pool.query<{ conversation_id: string } & Record<string, unknown>>(
       `SELECT sm.id, sm.user_id, sm.message_id, sm.saved_at,
               m.content, m.type, m.sender_id, m.conversation_id, m.created_at AS message_created_at
          FROM saved_messages sm
          JOIN messages m ON m.id = sm.message_id
-        WHERE sm.user_id = $1 AND m.removed_at IS NULL
+         LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
+        WHERE sm.user_id = $1 AND m.removed_at IS NULL AND ${visibleToSql('$1')}
         ORDER BY sm.saved_at DESC
         LIMIT 100`,
       [req.user!.id],
     );
+    const member = new Map<string, boolean>();
+    for (const id of new Set(rows.map((r) => String(r.conversation_id)))) {
+      const conv = await getConversation(id);
+      member.set(id, Boolean(conv && (await memberRole(conv, req.user!.id))));
+    }
     res.set('Cache-Control', 'private, no-store');
-    res.json(rows);
+    res.json(rows.filter((r) => member.get(String(r.conversation_id))));
   } catch (err) { fail(res, err, 'load saved messages'); }
 });
 

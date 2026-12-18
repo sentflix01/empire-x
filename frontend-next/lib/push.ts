@@ -84,12 +84,36 @@ export async function unsubscribeFromPush(): Promise<boolean> {
     const subscription = await reg?.pushManager.getSubscription();
     if (!subscription) return true;
 
-    await client.delete("/api/push/subscribe", {
-      data: { endpoint: subscription.endpoint },
-    });
+    // The browser subscription goes even if the server call fails, so this
+    // device stops receiving notifications either way (NB-527).
+    let removedOnServer = true;
+    try {
+      await client.delete("/api/push/unsubscribe", {
+        data: { endpoint: subscription.endpoint },
+      });
+    } catch {
+      removedOnServer = false;
+    }
     await subscription.unsubscribe();
-    return true;
+    return removedOnServer;
   } catch {
     return false;
+  }
+}
+
+/**
+ * On sign-out: drop this browser's push subscription so the next person on a
+ * shared device does not receive the previous account's notifications
+ * (NB-528). No API call (the token is already gone); the server row is
+ * removed the next time a send to it answers 410. Never throws.
+ */
+export async function dropDevicePushSubscription(): Promise<void> {
+  try {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    const reg = await navigator.serviceWorker.getRegistration(SW_PATH);
+    const subscription = await reg?.pushManager.getSubscription();
+    await subscription?.unsubscribe();
+  } catch {
+    /* best effort */
   }
 }

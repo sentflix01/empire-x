@@ -268,7 +268,8 @@ router.post('/verifications/:userId', async (req: Request, res: Response) => {
       [verification_type, verification_note || null, req.params.userId],
     );
     if (!rows.length) { res.status(404).json({ error: 'User profile not found' }); return; }
-    await pool.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [req.params.userId]);
+    // The badge is on the profile only; users.is_verified is the email check
+    // that sign-in and password reset rely on, so it is not changed here.
     // The admin screen reviews by granting the badge: that is the decision on
     // the person's pending request, which starts its 30-day document
     // retention (NB-472, lib/verificationRetention.ts).
@@ -295,7 +296,8 @@ router.delete('/verifications/:userId', async (req: Request, res: Response) => {
       `UPDATE user_profiles SET is_verified=FALSE,verification_type=NULL,verified_at=NULL,verification_note=NULL WHERE user_id=$1`,
       [req.params.userId],
     );
-    await pool.query('UPDATE users SET is_verified=FALSE WHERE id=$1', [req.params.userId]);
+    // Not users.is_verified: that is the email check, and clearing it sent the
+    // person back through email verification and blocked password reset.
     await auditLog({ ...actor(req), action: 'verification.revoke', entity_type: 'user', entity_id: req.params.userId });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to revoke verification' }); }

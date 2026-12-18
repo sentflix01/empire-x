@@ -6,7 +6,7 @@
 
 ## 2. Why does it exist?
 
-Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by order/payment/social events.
+Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by order/payment/social events. One row per browser endpoint, owned by whoever subscribed last on it (NB-528, `migrate119`); `DELETE /unsubscribe` and its alias `DELETE /subscribe` turn it off (NB-527).
 
 ## 3. What does it do?
 

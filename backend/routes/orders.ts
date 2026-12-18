@@ -763,7 +763,9 @@ router.get('/chapa/verify/:tx_ref', async (req: Request, res: Response) => {
       emitNotification(order.seller_id as string, sellerNotif as Record<string,unknown>);
     }
     if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/orders/success?tx_ref=${encodeURIComponent(String(tx_ref))}&provider=chapa`); return; }
-    res.json({ success:true, tx_ref, order:rows[0]??null });
+    // Public callback: confirm only. Order details come from the authenticated
+    // order routes, which strip buyer contact and secrets (NB-553).
+    res.json({ success:true, tx_ref });
   } catch (err) { logger.error({err},'Chapa verify error'); apiError.serverError(res,'Failed to verify Chapa payment'); }
 });
 

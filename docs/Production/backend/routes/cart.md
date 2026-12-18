@@ -6,7 +6,7 @@
 
 ## 2. Why does it exist?
 
-Shopping cart: add/update/remove line items incl. variant selection, cart totals computation feeding checkout session creation.
+Shopping cart: add/update/remove line items incl. variant selection, cart totals computation feeding checkout session creation. Only products a buyer may see can be added or listed (`lib/productVisibility.ts`, NB-476).
 
 ## 3. What does it do?
 

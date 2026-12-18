@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **542** across **66** mounted modules · Generated: 2026-12-18
+> Endpoints: **543** across **66** mounted modules · Generated: 2026-12-18
 
 | Legend | Meaning |
 |---|---|
@@ -62,7 +62,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`profiles`](#profiles--profiles) (11)
 - [`proxy`](#proxy--public-proxy-route) (1)
 - [`publishAcknowledgements`](#publishacknowledgements--before-you-publish-owner-decision) (2)
-- [`push`](#push--push) (3)
+- [`push`](#push--push) (4)
 - [`referral`](#referral--referral) (3)
 - [`returns`](#returns--returns) (6)
 - [`reviews`](#reviews--reviews) (4)
@@ -98,21 +98,21 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:230 |
 | `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:245 |
 | `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:260 |
-| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:292 |
-| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:308 |
-| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:340 |
-| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:348 |
-| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:359 |
-| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:394 |
-| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:404 |
-| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:418 |
-| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:427 |
-| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:458 |
-| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:475 |
-| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:490 |
-| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:508 |
-| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:517 |
-| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:537 |
+| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:293 |
+| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:310 |
+| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:342 |
+| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:350 |
+| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:361 |
+| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:396 |
+| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:406 |
+| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:420 |
+| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:429 |
+| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:460 |
+| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:477 |
+| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:492 |
+| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:510 |
+| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:519 |
+| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:539 |
 
 ## ai — ai
 
@@ -280,11 +280,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/cart/` | 🔒 auth | routes/cart.ts:9 |
-| `POST` | `/api/cart/add` | 🔒 auth | routes/cart.ts:27 |
-| `PUT` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:55 |
-| `DELETE` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:77 |
-| `DELETE` | `/api/cart/` | 🔒 auth | routes/cart.ts:84 |
+| `GET` | `/api/cart/` | 🔒 auth | routes/cart.ts:10 |
+| `POST` | `/api/cart/add` | 🔒 auth | routes/cart.ts:28 |
+| `PUT` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:60 |
+| `DELETE` | `/api/cart/:itemId` | 🔒 auth | routes/cart.ts:82 |
+| `DELETE` | `/api/cart/` | 🔒 auth | routes/cart.ts:89 |
 
 ## commission — Platform commission tracking
 
@@ -577,13 +577,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1333 |
 | `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1355 |
 | `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1376 |
-| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1393 |
-| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1405 |
-| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1426 |
-| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1479 |
-| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1480 |
-| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1481 |
-| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1482 |
+| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1398 |
+| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1410 |
+| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1439 |
+| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1492 |
+| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1493 |
+| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1494 |
+| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1495 |
 
 ## mfa — managing two-factor sign-in (audit F-017). Mounted at
 
@@ -733,7 +733,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/push/vapid-public-key` | 🌐 public | routes/push.ts:54 |
 | `POST` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:59 |
-| `DELETE` | `/api/push/unsubscribe` | 🔒 auth | routes/push.ts:74 |
+| `DELETE` | `/api/push/unsubscribe` | 🔒 auth | routes/push.ts:84 |
+| `DELETE` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:87 |
 
 ## referral — referral
 
@@ -922,8 +923,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/verification/my-request` | 🔒 auth | routes/verification.ts:177 |
 | `GET` | `/api/verification/` | 👑 admin | routes/verification.ts:187 |
 | `GET` | `/api/verification/:id/documents` | 🔒 auth | routes/verification.ts:204 |
-| `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:250 |
-| `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:271 |
+| `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:297 |
+| `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:298 |
 
 ## wallet — Wallet management
 
@@ -943,20 +944,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/wishlists/` | 🔒 auth | routes/wishlists.ts:8 |
-| `GET` | `/api/price-alerts/` | 🔒 auth | routes/wishlists.ts:8 |
-| `GET` | `/api/wishlists/check/:productId` | 🔒 auth | routes/wishlists.ts:19 |
-| `GET` | `/api/price-alerts/check/:productId` | 🔒 auth | routes/wishlists.ts:19 |
-| `POST` | `/api/wishlists/` | 🔒 auth | routes/wishlists.ts:26 |
-| `POST` | `/api/price-alerts/` | 🔒 auth | routes/wishlists.ts:26 |
-| `DELETE` | `/api/wishlists/:productId` | 🔒 auth | routes/wishlists.ts:35 |
-| `DELETE` | `/api/price-alerts/:productId` | 🔒 auth | routes/wishlists.ts:35 |
-| `GET` | `/api/wishlists/price-alerts` | 🔒 auth | routes/wishlists.ts:44 |
-| `GET` | `/api/price-alerts/price-alerts` | 🔒 auth | routes/wishlists.ts:44 |
-| `POST` | `/api/wishlists/price-alerts` | 🔒 auth | routes/wishlists.ts:54 |
-| `POST` | `/api/price-alerts/price-alerts` | 🔒 auth | routes/wishlists.ts:54 |
-| `DELETE` | `/api/wishlists/price-alerts/:productId` | 🔒 auth | routes/wishlists.ts:67 |
-| `DELETE` | `/api/price-alerts/price-alerts/:productId` | 🔒 auth | routes/wishlists.ts:67 |
+| `GET` | `/api/wishlists/` | 🔒 auth | routes/wishlists.ts:16 |
+| `GET` | `/api/price-alerts/` | 🔒 auth | routes/wishlists.ts:16 |
+| `GET` | `/api/wishlists/check/:productId` | 🔒 auth | routes/wishlists.ts:28 |
+| `GET` | `/api/price-alerts/check/:productId` | 🔒 auth | routes/wishlists.ts:28 |
+| `POST` | `/api/wishlists/` | 🔒 auth | routes/wishlists.ts:35 |
+| `POST` | `/api/price-alerts/` | 🔒 auth | routes/wishlists.ts:35 |
+| `DELETE` | `/api/wishlists/:productId` | 🔒 auth | routes/wishlists.ts:45 |
+| `DELETE` | `/api/price-alerts/:productId` | 🔒 auth | routes/wishlists.ts:45 |
+| `GET` | `/api/wishlists/price-alerts` | 🔒 auth | routes/wishlists.ts:54 |
+| `GET` | `/api/price-alerts/price-alerts` | 🔒 auth | routes/wishlists.ts:54 |
+| `POST` | `/api/wishlists/price-alerts` | 🔒 auth | routes/wishlists.ts:65 |
+| `POST` | `/api/price-alerts/price-alerts` | 🔒 auth | routes/wishlists.ts:65 |
+| `DELETE` | `/api/wishlists/price-alerts/:productId` | 🔒 auth | routes/wishlists.ts:79 |
+| `DELETE` | `/api/price-alerts/price-alerts/:productId` | 🔒 auth | routes/wishlists.ts:79 |
 
 ---
 

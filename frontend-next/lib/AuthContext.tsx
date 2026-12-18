@@ -4,6 +4,7 @@ import React, { createContext, useState, useContext, useEffect, useCallback, Rea
 import client, { clearToken, ensureFreshToken, getAccessToken, AGE_GATE_EVENT, DEMO_ENDED_EVENT, SESSION_EXPIRED_EVENT } from '@/lib/api/client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
 import { setSentryUser } from '@/lib/sentry';
+import { dropDevicePushSubscription } from '@/lib/push';
 
 /** Where a visitor goes when their Demo practice session has ended. */
 export const DEMO_ENDED_REDIRECT = '/landing?demo=ended';
@@ -197,6 +198,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const logout = (redirectTo?: string) => {
+    // This device stops receiving the account's push notifications (NB-528).
+    void dropDevicePushSubscription();
     // Clear local state immediately so the old account cannot remain visible.
     clearToken();
     clearUserLocalData();

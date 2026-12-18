@@ -1,5 +1,18 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Privacy and data-exposure fixes (audit Medium batch 1)
+
+- Saved messages need membership of the chat (NB-548); the public Chapa callback no longer returns the order with
+  buyer details (NB-553); order-confirmation and digest emails escape member text and subjects drop line breaks
+  (NB-306); cart, wishlist and price alerts only take and show visible products (NB-476).
+- Push: turning it off works (NB-527); a shared browser's subscription moves to the account signed in, and sign-out
+  drops it (NB-528). Found on the way: subscribing had always failed with 500 because the table had no unique
+  endpoint; `migrate119` adds it.
+- Verification decisions: approve only from pending, reject of an approved request removes the badge, one
+  transaction (NB-474). Found on the way: badge grant/revoke also changed `users.is_verified`, the email check,
+  so revoking a badge sent people back through email verification and blocked password reset; badge changes now
+  touch the profile only.
+
 ## 2026-12-18 — Withdraw identity verification
 
 - The profile's verification card can withdraw a pending request or delete the ID photos after a review; the photos

@@ -4,6 +4,7 @@
  */
 import client, { storeToken, clearToken } from './client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
+import { dropDevicePushSubscription } from '@/lib/push';
 
 // Login and account recovery always start from the canonical Real identity.
 // The server treats this only as a request to clear any stale Demo selector;
@@ -103,6 +104,7 @@ export const auth = {
     // Always call the backend to revoke the refresh token cookie server-side,
     // using the current account environment even if the caller immediately
     // changes the selected mode. Wait briefly so navigation cannot cancel it.
+    await dropDevicePushSubscription(); // NB-528: no notifications for the next person on this device
     clearToken();
     clearUserLocalData();
     try {

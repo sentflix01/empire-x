@@ -66,7 +66,22 @@ const smtpSettings = () => [process.env.SMTP_HOST, process.env.SMTP_USER, proces
  * One rule for every email (codes, resets, orders, digests): Resend only when
  * its key is set, falling back to SMTP if Resend fails; otherwise SMTP.
  */
-async function sendEmail(to: string, subject: string, html: string): Promise<void> {
+/**
+ * Escapes text for an email's HTML body (NB-306). Every value a member can
+ * type — product titles, site names, notes — goes through this.
+ */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+}
+
+/** A subject line: no line breaks or control characters (header injection), at most 200 characters. */
+export function safeSubject(subject: string): string {
+  // eslint-disable-next-line no-control-regex
+  return String(subject).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
+}
+
+async function sendEmail(to: string, rawSubject: string, html: string): Promise<void> {
+  const subject = safeSubject(rawSubject);
   if (process.env.RESEND_API_KEY) {
     try {
       return await sendViaResend(to, subject, html);
@@ -154,8 +169,8 @@ export async function sendOrderConfirmation(to: string, order: OrderLike): Promi
       </div>
       <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px;">
         <h2 style="color:#166534;margin:0 0 12px;">✅ Order Confirmed!</h2>
-        <p style="color:#374151;margin:0;"><strong>${order.product_title}</strong></p>
-        <p style="color:#6b7280;margin:4px 0 0;">Qty: ${order.quantity} · Total: ${order.total_price?.toLocaleString() ?? '—'} ${order.currency ?? 'ETB'}</p>
+        <p style="color:#374151;margin:0;"><strong>${escapeHtml(order.product_title)}</strong></p>
+        <p style="color:#6b7280;margin:4px 0 0;">Qty: ${escapeHtml(order.quantity)} · Total: ${escapeHtml(order.total_price?.toLocaleString() ?? '—')} ${escapeHtml(order.currency ?? 'ETB')}</p>
       </div>
       <p style="color:#374151;font-size:14px;margin-top:20px;">
         Your order has been placed successfully. The seller will process it shortly.
@@ -175,4 +190,4 @@ export async function sendCustomEmail(to: string, subject: string, html: string)
   await sendEmail(to, subject, html);
 }
 
-module.exports = { sendOtpEmail, sendPasswordResetEmail, sendOrderConfirmation, sendCustomEmail };
+module.exports = { sendOtpEmail, sendPasswordResetEmail, sendOrderConfirmation, sendCustomEmail, escapeHtml, safeSubject };

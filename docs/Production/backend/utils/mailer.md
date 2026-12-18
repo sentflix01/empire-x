@@ -15,3 +15,5 @@ Resend API first, SMTP (nodemailer) fallback, console output last (dev prints OT
 ## 4. What does it touch?
 
 Inline references only — nothing external.
+
+**Escaping (NB-306, 2026-12-18):** `escapeHtml()` must wrap every member-typed value in an email body; `safeSubject()` (applied to every send) removes line breaks and control characters from subjects and caps them at 200 characters. `scripts/showroom-digests.js` has its own copy of the same escape rule.
