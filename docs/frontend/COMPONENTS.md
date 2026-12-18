@@ -348,6 +348,13 @@ section's toolbar on the Live preview (`PreviewEditing.onReorder(key, before)`);
 (`data-preview-drop-line`), scrolling of the preview's own scroll box near its
 edges, Esc to cancel, and `data-dragging` on the moved frame. Studio passes no
 `onReorder` to the preview on phones.
+With `studio_add_missing_words` (Step 5) the chosen frame lists its empty
+plain-word fields (`emptyTextFields`) as "Add …" chips (`data-add-word`). A tap
+calls `PreviewEditing.onFieldStandIn` with `standInFor(label)` (the label plus
+U+2060), then opens `InlineTextEditor` with `fresh` over the drawn stand-in:
+empty, with the label as placeholder; Esc or an empty close calls
+`onFieldRevert(key, '')`. Studio's draft autosave and publish payload run
+`withoutStandIns` so a stand-in is never stored.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

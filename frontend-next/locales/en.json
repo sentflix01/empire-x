@@ -3298,6 +3298,11 @@
       "grip": "Drag to move {{name}}",
       "moved": "{{name}} moved to place {{n}} of {{count}}.",
       "cancelled": "{{name}} stays in place {{n}}."
+    },
+    "addWords": {
+      "group": "Empty words in {{name}}",
+      "chip": "Add {{field}}",
+      "inForm": "{{field}} is filled in on the form for this section."
     }
   },
   "tours": {

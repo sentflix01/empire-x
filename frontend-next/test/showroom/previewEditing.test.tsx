@@ -311,6 +311,52 @@ describe('Studio: editing from the Live preview', () => {
     expect(screen.getAllByRole('button', { name: /^Move .* down$/ }).length).toBeGreaterThan(0);
   });
 
+  it('"Add …": a slow first keystroke joins the stand-in, so one Undo leaves the words empty again', () => {
+    vi.useFakeTimers();
+    try {
+      setWidth(1440);
+      render(<ShowroomCreate />);
+      const undo = screen.getByRole('button', { name: /Undo/ });
+      expect(undo).toBeDisabled();
+      act(() => lastEditing!.onTypingStart!());
+      act(() => lastEditing!.onFieldStandIn!('title', 'Business name\u2060'));
+      act(() => { vi.advanceTimersByTime(5000); }); // the owner thinks before typing
+      act(() => lastEditing!.onFieldChange!('title', 'Selam Cakes'));
+      expect(screen.getByText('Selam Cakes')).toBeInTheDocument();
+      fireEvent.click(undo);
+      expect(screen.queryByText(/Selam Cakes|Business name/)).toBeNull();
+      expect(undo).toBeDisabled();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('"Add …": a draft saved while the typing box is open never holds the stand-in', () => {
+    vi.useFakeTimers();
+    try {
+      setWidth(1440);
+      render(<ShowroomCreate />);
+      act(() => lastEditing!.onFieldChange!('subtitle', 'Fresh bread'));
+      act(() => lastEditing!.onTypingStart!());
+      act(() => lastEditing!.onFieldStandIn!('title', 'Business name\u2060'));
+      act(() => { vi.advanceTimersByTime(3000); }); // the draft autosaves
+      const drafts = Object.keys(localStorage).map((k) => { try { return JSON.parse(localStorage.getItem(k)!); } catch { return null; } })
+        .filter((d) => d && d.formData);
+      expect(drafts.length).toBeGreaterThan(0);
+      for (const d of drafts) {
+        expect(d.formData.subtitle).toBe('Fresh bread');
+        expect(String(d.formData.title ?? '')).not.toContain('\u2060');
+      }
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('missing words flag off: no "Add …" on the page; typing stays', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-add-missing-words') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.addWords).toBe(false));
+    expect(lastEditing?.onFieldStandIn).toBeUndefined();
+    expect(lastEditing?.onFieldChange).toBeDefined();
+  });
+
   it('a photo changed on the page goes to the same field as the form, with Undo', () => {
     setWidth(1440);
     render(<ShowroomCreate />);

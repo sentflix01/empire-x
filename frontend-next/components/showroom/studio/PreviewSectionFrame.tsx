@@ -21,7 +21,7 @@ import { SECTION_GROUPS, SectionIcon, TierBadge, addSectionName } from '@/compon
 import InlineTextEditor from '@/components/showroom/studio/InlineTextEditor';
 import InlinePhotoControls, { type PlacedPhoto } from '@/components/showroom/studio/InlinePhotoControls';
 import { findPhotoElements, photoSlots, slotValue, type PhotoSlot } from '@/lib/inlinePhotos';
-import { inlineTextFields, markInlineFields, type InlineField } from '@/lib/inlineTextFields';
+import { emptyTextFields, findTextElement, inlineTextFields, markInlineFields, standInFor, type InlineField } from '@/lib/inlineTextFields';
 import InlineItemControls, { type ItemAction, type PlacedItem } from '@/components/showroom/studio/InlineItemControls';
 import { copyItem, emptyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
 import { addItemLabel } from '@/lib/sectionText';
@@ -83,6 +83,13 @@ export interface PreviewEditing {
    * out (and on phones), sections move with the arrows only.
    */
   onReorder?: (key: string, before: string | null) => void;
+  /**
+   * "Add …" for the chosen section's empty words (flag
+   * studio_add_missing_words, Step 5 part 1). Needs onFieldChange.
+   */
+  addWords?: boolean;
+  /** Puts a stand-in into an empty field for "Add …": the next keystroke joins its Undo step. */
+  onFieldStandIn?: (key: string, value: unknown) => void;
 }
 
 interface FrameProps {
@@ -201,11 +208,44 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     });
   };
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string } | null>(null);
+  const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string; fresh?: boolean } | null>(null);
   const canType = Boolean(editing.onFieldChange && data);
   const fields = canType ? inlineTextFields(sectionKey, data!, Boolean(editing.listText)) : [];
   const localFields = getSection(sectionKey)?.fields;
   const labelOf = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
+
+  // "Add …" for empty words (Step 5 part 1): on the chosen section only. A
+  // tap puts the field's name in as a stand-in so the page draws it, then the
+  // typing box opens over it, empty. Esc, or leaving it empty, puts it back
+  // with no Undo step. If the section does not draw these words on its own,
+  // the form opens at the section instead.
+  const missing = canType && editing.addWords && selected && !typing ? emptyTextFields(sectionKey, data!) : [];
+  const pendingAdd = useRef<{ field: InlineField; marker: string; opener: HTMLElement | null } | null>(null);
+  const [addNote, setAddNote] = useState('');
+  const startAdd = (f: InlineField, opener: HTMLElement | null) => {
+    if (!editing.onFieldChange) return;
+    // The field's name, with an invisible word joiner so it is told apart from the same words elsewhere.
+    const name = labelOf(f.key);
+    const marker = standInFor(name);
+    editing.onSelect(sectionKey);
+    editing.onTypingStart?.();
+    setAddNote('');
+    pendingAdd.current = { field: { ...f, label: name }, marker, opener };
+    (editing.onFieldStandIn ?? editing.onFieldChange)(f.field, marker);
+  };
+  useLayoutEffect(() => {
+    const p = pendingAdd.current;
+    const root = frameRef.current;
+    if (!p || !root) return;
+    // Runs when the section's words change: wait for the stand-in to arrive.
+    if (data?.[p.field.field] !== p.marker) return;
+    pendingAdd.current = null;
+    const el = findTextElement(root, p.marker, toolbarRef.current);
+    if (el) { setTyping({ field: p.field, target: el, value: '', fresh: true }); return; }
+    (editing.onFieldRevert ?? editing.onFieldChange)?.(p.field.field, '');
+    setAddNote(t('studio.addWords.inForm', { field: p.field.label }));
+    editing.onEdit(sectionKey, p.opener);
+  }, [data, editing, sectionKey, t]);
   /** "Price (Linen shirt)" for words of a list entry; the field's own label otherwise. */
   const typingLabel = (f: InlineField) => {
     if (f.index === undefined || !f.sub) return labelOf(f.field);
@@ -484,8 +524,23 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           onRevert={editing.onFieldRevert ? (v) => editing.onFieldRevert!(typing.field.field,
             typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v)) : undefined}
           onClose={() => setTyping(null)}
+          fresh={typing.fresh}
         />
       )}
+      {missing.length > 0 && (
+        <div role="group" aria-label={t('studio.addWords.group', { name: label })} data-add-words=""
+          onClick={(e) => e.stopPropagation()}
+          className="absolute bottom-2 left-2 z-20 flex max-w-[75%] flex-wrap gap-1.5 font-sans">
+          {missing.map((f) => (
+            <button key={f.key} type="button" data-add-word={f.key} onClick={(e) => startAdd(f, e.currentTarget)}
+              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-dashed border-primary/60 bg-card px-2.5 text-xs font-semibold text-primary shadow hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('studio.addWords.chip', { field: labelOf(f.key) })}
+            </button>
+          ))}
+        </div>
+      )}
+      {editing.addWords && <p role="status" className="sr-only">{addNote}</p>}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

@@ -2759,3 +2759,46 @@ items in the open list until confirmed.
   picker, on a computer and a phone. Tests check that each badged button's name ends with its visible text.
 - **How to reverse:** turn the flag off (`FF_STUDIO_SECTION_DRAG=false` or the admin flag route): the grips go
   from the list and the preview, and sections move with the arrows only, as before.
+
+### 2026-12-18 — Studio: fill in what is missing, on the page (Step 5, part 1: empty words)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Start Step 5", with the four recommended choices below).
+- **Decision owner:** Project owner
+- **Context:** after Steps 1–4, words that are empty (a removed subtitle, no button words, an empty section heading)
+  are not drawn on the page, so there was nothing to click: they could only be filled in on the form. Contact
+  details and links (phone, WhatsApp, email, social links, the video link: 12 fields) and switches, choices and
+  dates (about 10 fields) also needed the form.
+- **Decision (the four choices):**
+  1. Empty words show as "Add …" chips on the chosen section only (not faint placeholder text in every section,
+     which looks busy and can be mistaken for real words). Studio only; never on the published site.
+  2. A tap opens an empty typing box (the field's name as a hint), not sample words.
+  3. (Part 2) A wrong phone, email or link keeps its box open with a message saying what is wrong.
+  4. Switches, choices and dates stay in the form (the section's Edit button opens it).
+- **How it works (part 1):** each empty plain-word field of the chosen section (not phone, email or link fields,
+  not the words of list entries, which come with "Add item") gets a chip "Add One line about you" at the section's
+  bottom left (32 px tall, in a group "Empty words in Top of your page"). A tap puts the field's name in as a
+  stand-in, ending in an invisible word joiner (U+2060) so it is told apart from the same words elsewhere, so the
+  page draws it where it belongs; the Step 2 typing box then opens over it, empty, with the field's name as its
+  hint. Typing fills the field (the form follows); Enter or a click elsewhere keeps it. Esc, or closing it with
+  nothing typed, leaves the field empty and Undo where it was (no step). The stand-in is one Undo step whose
+  "before" is the empty field and the first keystroke joins it however long the owner waits, so one Undo empties
+  the field again and never brings the stand-in back. A stand-in is never stored: the draft autosave and the
+  publish payload empty any value ending in the mark (`withoutStandIns`). While the box is open the form shows the
+  stand-in in that field until the first keystroke. Some sections draw a field only together with other content
+  (for example a team heading with its members): checked in tests, 80 of the 90 plain-word fields show on their
+  own; for the others the tap puts the field back to empty and opens the form at that section, and a status line
+  says so.
+- **Checks:** unit tests (which fields are empty; chips only on the chosen section and with the flag; typing,
+  Enter, Esc, closing empty; a field the section does not draw opens the form; a stand-in is never saved) and
+  Studio tests (a slow first keystroke still undoes in one step; the draft saved while the box is open has no
+  stand-in; flag off). In the real app on a 1440 px screen and an iPhone 13 size screen: emptying "One line about
+  you" in the form showed the chip on the chosen top section; a tap opened the empty, focused box with its hint;
+  after a 1.5 s pause, typing showed on the page and in the form; one Undo emptied it and the chip came back; Esc
+  after typing left it empty.
+- **Found while checking (already on main, not part of this change):** on a phone the top section's "Change photo"
+  and "Remove photo" buttons overlap the section's own toolbar. Listed for the owner.
+- **Feature flag:** `studio_add_missing_words` (on). Public check: `GET /api/flags/studio-add-missing-words`.
+- **Still to come:** part 2, contact details and links on the page; part 3, phone, keyboard and screen-reader checks.
+- **How to reverse:** turn the flag off (`FF_STUDIO_ADD_MISSING_WORDS=false` or the admin flag route): no chips;
+  empty words are filled in on the form only. Typing over words already on the page stays.
+
