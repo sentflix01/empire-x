@@ -2,6 +2,16 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Beauty School" / "Braiding course" was the same photo as Hair Salon's "Box braids": now finished cornrows seen from above (batch 39).
+  "Beauty School": {"Braiding course": "id:Dxhqg3QZzac"},
+  # "Law Firm" / "Contract review" was the same photo as Business Registration's "Sole trader registration": now a pen resting on a notepad (batch 39).
+  "Law Firm": {"Contract review": "id:OuTruf749dM"},
+  # "Waste Management" / "Business collection contract" was the same photo as Environmental's "Environmental impact assessment": now commercial bins in a car park (batch 39).
+  "Waste Management": {"Business collection contract": "id:R65Kmc1bB6s"},
+  # "Wedding Venue" / "Decoration and lighting" was the same photo as Event Management's "Day coordination": now a long candle-lit table under string lights (batch 39).
+  "Wedding Venue": {"Decoration and lighting": "id:1tCM_oBKja0"},
+  # "Medical Tourism" / "Travel and stay arrangement" was the same photo as Luggage Store's "Cabin suitcase": now a quiet recovery room with a bed and two chairs (batch 39).
+  "Medical Tourism": {"Travel and stay arrangement": "id:t6ncbjktNZk"},
   # "Language School" / "Placement test" was the same photo as Exam Prep's "Grade 12 national exam preparation": now a student writing in a squared notebook (batch 38).
   "Language School": {"Placement test": "id:itirDl7ETbI"},
   # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).
@@ -60,7 +70,8 @@ A = {
   # "Body Sculpting" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a clinician measuring a waist (batch 37).
   "Body Sculpting": {"Consultation": "id:E0xu1n9yiPk", "Follow-up visit": "id:oThoRP1zGzE"},
   "Bookshop & Stationery": {"Amharic novel": "id:6H9H-tYPUQQ", "Grade 12 exam guide": "id:gdeIn8lsTzs"},
-  "Bottled Water": {"Water 20 L": "id:dhn9yzJ9ZBw", "Office supply": "id:eqGB4f-WHWA"},
+  # "Bottled Water" / "Office supply" was the same photo as Electronics & Appliances's "Delivery and installation": now rows of 20-litre water-cooler jugs (batch 39).
+  "Bottled Water": {"Water 20 L": "id:dhn9yzJ9ZBw", "Office supply": "id:s07YyIaOkDU"},
   "Call Center": {"Outbound calls": "id:_aXa21cf7rY", "After-hours answering": "id:EH9f0TI5wco"},
   "Camera Rental": {"Video light kit": "id:S6OSYUlvJxo", "Wedding shoot kit": "id:8q_3BQW4RXo", "Camera body": "id:v-s6EEMSzYc"},
   "Campground": {"Campfire and dinner": "id:TRys9NU8GiQ"},
@@ -78,7 +89,8 @@ A = {
   "Culinary School": {"Ethiopian cuisine short course": "id:yWG-ndhxvqY"},
   "Cultural Guide": {"Private guiding": "id:LPMIFsTF8lQ"},
   "Dairy Processing": {"Butter (kibe)": "id:CJj2iQn6IsE", "Yoghurt (ergo)": "id:S1HuosAnX-Y"},
-  "Dental Clinic": {"Filling": "id:8BkF0sTC6Uo"},
+  # "Dental Clinic" / "Filling" was the same photo as Cosmetic Dentistry's "Teeth cleaning": now a gloved hand choosing an instrument from a tray (batch 39).
+  "Dental Clinic": {"Filling": "id:1lbvRjeF2JE"},
   "Dermatology": {"Skin consultation": "id:0_I5KGJCu3Y", "Mole check": "id:PNdOpC-6q-I"},
   "Desert Camp": {"Camp bed": "id:QES7r23uXx4"},
   "Eco-Lodge": {"Family tukul": "id:AGG0yz1YGgk"},
