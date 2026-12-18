@@ -81,12 +81,20 @@ export default function InlineDetailEditor({ frame, anchor, field, label, onSave
     <div
       ref={box}
       role="dialog"
+      aria-modal="true"
       aria-labelledby={`${id}-label`}
       data-testid="inline-detail-editor"
       data-field={field.key}
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); return; }
+        // Tab stays in the box (WAI-ARIA dialog pattern); Esc, Cancel or Save leave it.
+        if (e.key === 'Tab' && box.current) {
+          const stops = Array.from(box.current.querySelectorAll<HTMLElement>('input, button'));
+          const first = stops[0]; const last = stops[stops.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+        }
       }}
       className="absolute z-30 rounded-xl border border-border bg-card p-3 font-sans text-foreground shadow-xl"
       style={{ left: place.left, top: place.top, width: place.width }}
@@ -114,7 +122,7 @@ export default function InlineDetailEditor({ frame, anchor, field, label, onSave
           {t('common.cancel')}
         </button>
         <button type="button" onClick={save}
-          className="inline-flex min-h-9 items-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          className="inline-flex min-h-9 items-center rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
           {t('studio.inlineDetail.save')}
         </button>
       </div>

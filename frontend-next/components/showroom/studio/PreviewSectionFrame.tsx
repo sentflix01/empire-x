@@ -229,6 +229,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   // with no Undo step. If the section does not draw these words on its own,
   // the form opens at the section instead.
   const missing = canType && editing.addWords && selected && !typing ? emptyTextFields(sectionKey, data!) : [];
+  const typedRef = useRef<string | undefined>(undefined);
   const pendingAdd = useRef<{ field: InlineField; marker: string; opener: HTMLElement | null } | null>(null);
   const [addNote, setAddNote] = useState('');
   const startAdd = (f: InlineField, opener: HTMLElement | null) => {
@@ -296,25 +297,35 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     setDetailNote('');
     setDetail({ field, anchor });
   };
-  // Focus goes back after the box has closed and the page has redrawn: to the
-  // link (or the new one after a save), else its chip, else the section's tools.
-  const refocus = useRef<{ key: string; anchor: HTMLElement } | null>(null);
+  // Focus goes back once a box has closed and the page has redrawn (Studio
+  // hands the preview its words a moment later, useDeferredValue): to the link
+  // (or the new one after a save), else the field's chip, else the first chip,
+  // else the section's tools. Never left on the page's body (WCAG 2.4.3).
+  const refocus = useRef<{ key: string; kind: 'detail' | 'word'; anchor: HTMLElement | null; expect?: string; at: number } | null>(null);
+  const savedDetail = useRef<string | undefined>(undefined);
   const closeDetail = () => {
-    if (detail) refocus.current = { key: detail.field.key, anchor: detail.anchor };
+    if (detail) refocus.current = { key: detail.field.key, kind: 'detail', anchor: detail.anchor, expect: savedDetail.current, at: Date.now() };
+    savedDetail.current = undefined;
     setDetail(null);
   };
-  useEffect(() => {
+  // Runs after every render, after the links are marked above.
+  useLayoutEffect(() => {
     const r = refocus.current;
-    if (detail || !r) return;
-    refocus.current = null;
+    if (!r || detail || typing) return;
+    if (Date.now() - r.at > 2000) { refocus.current = null; return; }
+    if (r.expect !== undefined && String(data?.[r.key] ?? '') !== r.expect) return; // not redrawn yet
     const root = frameRef.current;
-    const back = root?.querySelector<HTMLElement>(`[data-inline-detail="${r.key}"]`)
-      || root?.querySelector<HTMLElement>(`[data-add-detail="${r.key}"]`)
-      || (r.anchor.isConnected ? r.anchor : null)
+    // The link has gone but its chip is not drawn yet (the next render adds it).
+    if (r.kind === 'detail' && !root?.querySelector(`[data-inline-detail="${r.key}"]`)
+      && detailsOnPage.split(',').includes(r.key)) return;
+    refocus.current = null;
+    const back = (r.kind === 'detail' && root?.querySelector<HTMLElement>(`[data-inline-detail="${r.key}"]`))
+      || root?.querySelector<HTMLElement>(`[data-add-${r.kind === 'detail' ? 'detail' : 'word'}="${r.key}"]`)
+      || (r.anchor?.isConnected ? r.anchor : null)
       || root?.querySelector<HTMLElement>('[data-add-word], [data-add-detail]')
       || toolbarRef.current?.querySelector<HTMLElement>('button');
     back?.focus({ preventScroll: true });
-  }, [detail]);
+  });
   /** "Price (Linen shirt)" for words of a list entry; the field's own label otherwise. */
   const typingLabel = (f: InlineField) => {
     if (f.index === undefined || !f.sub) return labelOf(f.field);
@@ -596,16 +607,21 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           target={typing.target}
           field={typing.field}
           value={typing.value}
-          onChange={(v) => editing.onFieldChange!(typing.field.field,
-            typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v))}
-          onRevert={editing.onFieldRevert ? (v) => editing.onFieldRevert!(typing.field.field,
-            typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v)) : undefined}
-          onClose={() => setTyping(null)}
+          onChange={(v) => { typedRef.current = v; editing.onFieldChange!(typing.field.field,
+            typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v)); }}
+          onRevert={editing.onFieldRevert ? (v) => { typedRef.current = v; editing.onFieldRevert!(typing.field.field,
+            typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v)); } : undefined}
+          onClose={() => {
+            // A box opened from an "Add …" chip gives focus back to the chips (or the tools).
+            if (typing.fresh) refocus.current = { key: typing.field.field, kind: 'word', anchor: null, expect: typedRef.current, at: Date.now() };
+            typedRef.current = undefined;
+            setTyping(null);
+          }}
           fresh={typing.fresh}
         />
       )}
       {(missing.length > 0 || detailChips.length > 0) && (
-        <div onClick={(e) => e.stopPropagation()} className="absolute bottom-2 left-2 z-20 flex max-w-[75%] flex-wrap gap-1.5 font-sans">
+        <div onClick={(e) => e.stopPropagation()} data-add-chips="" className="relative z-20 flex flex-wrap gap-1.5 px-2 pb-2 pt-1 font-sans">
           {missing.length > 0 && (
             <div role="group" aria-label={t('studio.addWords.group', { name: label })} data-add-words="" className="contents">
               {missing.map((f) => (
@@ -635,6 +651,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           field={detail.field}
           label={labelOf(detail.field.key)}
           onSave={(v) => {
+            savedDetail.current = v;
             editing.onDetailChange!(detail.field.key, v);
             setDetailNote(t(v ? 'studio.inlineDetail.saved' : 'studio.inlineDetail.removed', { field: labelOf(detail.field.key) }));
           }}

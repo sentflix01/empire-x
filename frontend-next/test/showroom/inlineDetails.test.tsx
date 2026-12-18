@@ -182,6 +182,53 @@ describe('contact details and links on the page', () => {
     expect(screen.getByRole('button', { name: /^Change / })).toHaveFocus();
   });
 
+  it('Tab and Shift+Tab stay in the box; it is a modal dialog named after the field', () => {
+    render(<Harness onDetail={vi.fn()} start={CONTACT} />);
+    act(() => { fireEvent.click(phoneLink()); });
+    const box = screen.getByRole('dialog', { name: 'Phone' });
+    expect(box).toHaveAttribute('aria-modal', 'true');
+    const input = screen.getByRole('textbox', { name: 'Phone' });
+    const save = screen.getByRole('button', { name: 'Save' });
+    save.focus();
+    fireEvent.keyDown(save, { key: 'Tab' });
+    expect(input).toHaveFocus();
+    fireEvent.keyDown(input, { key: 'Tab', shiftKey: true });
+    expect(save).toHaveFocus();
+  });
+
+  it('when the page redraws a moment later, focus waits for it: removing a detail lands on its new chip', () => {
+    // Studio hands the preview its words a moment later (useDeferredValue): the parent here holds the save back.
+    function Late() {
+      const [data, setData] = useState<Record<string, unknown>>({ ...CONTACT, email: 'hello@selam.et' });
+      const [late, setLate] = useState<Record<string, unknown> | null>(null);
+      const editing: PreviewEditing = {
+        selectedKey: 'contact', activeSections: ['contact'],
+        onSelect: vi.fn(), onEdit: vi.fn(), onMove: vi.fn(), onRemove: vi.fn(), onAddAfter: vi.fn(), onFieldChange: vi.fn(),
+        onDetailChange: (k, v) => setLate({ ...data, [k]: v }),
+      };
+      return (
+        <>
+          <button type="button" onClick={() => { if (late) setData(late); }}>redraw</button>
+          <BuilderPreview formData={data} activeSections={['contact']} mode="desktop" showWhatsapp={false} fontFamily="Inter" editing={editing} />
+        </>
+      );
+    }
+    render(<Late />);
+    act(() => { fireEvent.click(document.querySelector<HTMLElement>('a[href^="mailto:"]')!); });
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: '' } });
+    act(() => { fireEvent.keyDown(screen.getByRole('textbox', { name: 'Email' }), { key: 'Enter' }); });
+    // Not redrawn yet: focus is not moved to the old link that is about to go.
+    expect(document.querySelector('a[href^="mailto:"]')).not.toHaveFocus();
+    act(() => { screen.getByRole('button', { name: 'redraw' }).click(); });
+    expect(screen.getByRole('button', { name: 'Add Email' })).toHaveFocus();
+  });
+
+  it('the chips sit below the section in the page flow, never over its content', () => {
+    render(<Harness onDetail={vi.fn()} start={CONTACT} />);
+    const row = document.querySelector('[data-add-chips]')!;
+    expect(row.className).not.toMatch(/\babsolute\b/);
+  });
+
   it('with the flag off, links are left alone and there are no chips', () => {
     render(<Harness onDetail={vi.fn()} details={false} start={CONTACT} />);
     expect(phoneLink()).not.toHaveAttribute('data-inline-detail');

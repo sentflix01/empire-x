@@ -362,7 +362,11 @@ is caught (the link is not followed) and opens `InlineDetailEditor`, a small
 labelled dialog under it with the field rule's keyboard and `checkField`
 message; a save calls `PreviewEditing.onDetailChange(key, value)` (Studio: its
 own Undo step). Fields not on the page as a link (empty ones, the video link)
-get "Add …" or "Change …" chips (`data-add-detail`).
+get "Add …" or "Change …" chips (`data-add-detail`). The chips sit in a row
+(`data-add-chips`) below the section's content, in the page flow, so they never
+cover it. The box is a modal dialog: Tab stays inside it. When a box closes,
+focus waits for the page to redraw (Studio's preview data is deferred) and then
+goes to the link, its chip, the first chip or the section's tools.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

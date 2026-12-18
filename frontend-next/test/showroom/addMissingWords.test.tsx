@@ -116,6 +116,9 @@ describe('"Add …" on the page', () => {
     expect(screen.getByTestId('subtitle')).toHaveTextContent('Fresh bread every morning');
     expect(spy.onFieldRevert).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Add One line about you' })).toBeNull();
+    // Focus is not left on the page's body: it goes to the section's tools.
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement?.closest('[data-preview-section="hero"]')).not.toBeNull();
   });
 
   it('Esc leaves the words empty with no Undo step, and the chip comes back', () => {
@@ -127,7 +130,7 @@ describe('"Add …" on the page', () => {
     fireEvent.keyDown(box, { key: 'Escape' });
     expect(spy.onFieldRevert).toHaveBeenLastCalledWith('subtitle', '');
     expect(screen.getByTestId('subtitle')).toHaveTextContent('');
-    expect(screen.getByRole('button', { name: 'Add One line about you' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add One line about you' })).toHaveFocus();
   });
 
   it('closing the box with nothing typed leaves the words empty', () => {

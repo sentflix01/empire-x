@@ -2821,5 +2821,27 @@ items in the open list until confirmed.
 - **Part 2 feature flag:** `studio_inline_details` (on). Public check: `GET /api/flags/studio-inline-details`.
   **How to reverse:** turn it off (`FF_STUDIO_INLINE_DETAILS=false`): links on the Studio preview are left alone
   and these fields change in the form only.
-- **Still to come:** part 3, phone, keyboard and screen-reader checks.
+- **Part 3: phone, keyboard and screen-reader checks** (owner, 18 Dec 2026: "Continue to part 3"). Checked in the
+  real app on a 1440 px screen, an iPhone 13 size screen and a 320 px wide screen (WCAG 1.4.10 reflow), with
+  axe-core (WCAG 2.2 A and AA) on the chosen section and on the open box, Tab and Esc runs, and the accessibility
+  tree. Found and fixed:
+  1. Tab could leave the box while it stayed open, and Esc then did nothing. The box is now a modal dialog
+     (`aria-modal`) and Tab and Shift+Tab stay inside it (WAI-ARIA dialog pattern); Esc, Cancel or Save leave it.
+  2. After typing words opened from an "Add …" chip, focus was left on the page body (WCAG 2.4.3). It now goes to
+     that chip if the words are still empty, else to the next chip, else to the section's tools.
+  3. After removing a contact detail, focus was left on the page body too: Studio hands the preview its words a
+     moment later (`useDeferredValue`), so focus was put on the old link just before it went. Focus now waits for
+     the page to redraw, then goes to the link or its new chip.
+  4. The chips were drawn over the bottom of the chosen section and covered its content (axe `target-size` on the
+     contact section's "Chat on WhatsApp" button). They now sit in a row below the section's content, so the
+     chosen section is about 40 px taller in Studio while chips show; nothing is covered.
+  5. The Save button's hover colour (`bg-primary/90`) had a contrast of 4.32:1 with its white words; it now darkens
+     on hover instead (`hover:brightness-90`).
+  After the fixes: no axe findings on any of the three screens; the box stays inside the screen (304 px wide on a
+  320 px screen); chips are 32 px tall and the box buttons 36 px (WCAG 2.5.8 asks for 24 px); every link Studio
+  opens a box from has the description "In Studio this opens a box to change it."; the box is a dialog named after
+  the field, its field is marked invalid with the message as its description and an alert. Not checked: a real
+  screen reader (VoiceOver, TalkBack, NVDA) and a phone's on-screen keyboard covering the box; the box scrolls
+  itself into view and phones also scroll a focused field into view. Listed for the owner to try on a phone.
+  The phone overlap of the top section's photo buttons with its toolbar (above) is still open.
 
