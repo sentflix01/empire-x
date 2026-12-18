@@ -2339,3 +2339,57 @@ items in the open list until confirmed.
   wrapper in `TemplateFeedTile.tsx`. All tabs: set `spotlight_mode: null, spotlight_section_ids: []` again in
   `templateFeedBusiness` and drop `showEmptyChosen={preview}`; to stop real cards drawing a type, remove it from `SPOTLIGHT_TILE_TYPES` (saved
   choices with that type are then skipped, not lost).
+
+### 2026-12-17 — Studio: edit, move, delete and add sections from the Live preview; "Hide form"
+
+- **Status:** Accepted (owner, 17 Dec 2026), Step 1 of 2: there are two ways to change the page, the form ("Your words
+  and photos") and the Live preview, and both change the same page; a toggle hides **only the form** (the Sections
+  list stays); Delete **asks first** ("Ask before deleting", chosen over delete-at-once with Undo). The details that
+  were Proposed (items 5–7 and English-only labels) are **Accepted (owner, 17 Dec 2026: "1. yes. 2, yes. 3. ok.
+  4. ok.")**. Step 2 (typing straight onto the page: headings, then photos,
+  then item names and prices) waits for the owner's go-ahead after seeing Step 1.
+- **Decision owner:** Project owner
+- **Context:** On Studio step 3 the Live preview was view-only. Owners had to find a section in the form or the list
+  to change it (owner's screenshot and message, 17 Dec 2026).
+- **Decision:**
+  1. Each section in the Live preview has a toolbar: **Edit · Move up · Move down · Add a section below · Delete**
+     (`components/showroom/studio/PreviewSectionFrame.tsx`, used by `BuilderPreview` when it gets `editing`). It
+     shows on hover, on keyboard focus and on the chosen section (a tap chooses one on touch screens). The contact
+     block Studio adds when the page has none and the footer have no toolbar. The full-screen preview stays view-only.
+  2. **Delete** opens "Remove {section}?" (the app's `ConfirmDialog`); only **Remove** removes it. The section's
+     words and photos stay in the draft, so adding it back restores them; Undo also brings it back.
+  3. **Add a section below** lists the sections not on the page, in the Sections list's groups, with Premium / Pro
+     badges and a search box, and puts the chosen one right after this section (`insertSectionAfter`, with Undo).
+  4. The list, the form and the preview stay in step: choosing a section in the preview outlines it in the list and
+     scrolls the form to it (without taking focus); choosing a row name in the list outlines the section in the
+     preview and scrolls to it. Move, Delete and Add in either place change the same `activeSections`.
+  5. **"Hide form" / "Show form"** in the Live preview header (computer and tablet) hides only the form. On a
+     computer the form column goes and the preview widens; on a tablet the left side shows only Sections. With the
+     form hidden, **Edit** opens just that section's form beside the preview ("Edit: {section}", ✕ and Esc close it,
+     focus goes back to the Edit button). *Accepted (was Proposed):* the choice is remembered on this device
+     (`localStorage` `nb_studio_form_hidden`), and the form shows by default.
+  6. *Accepted (was Proposed):* on a phone there is no "Hide form" (Edit and Preview are already separate tabs); Edit in the preview
+     switches to the Edit tab at that section.
+  7. *Accepted (was Proposed):* behind the flag `studio_preview_editing`, **on** (100%) by default, public check
+     `GET /api/flags/studio-preview-editing`. Off: the preview is view-only and there is no toggle, as before.
+- **Options rejected:** Delete at once with an Undo toast (owner chose to be asked); hiding the Sections list with
+  the form (owner: only the form); a floating editor over the preview (it hides the section being edited); typing
+  straight onto the page in this step (Step 2, after the owner sees Step 1).
+- **Sources:** owner messages of 17 Dec 2026; WAI-ARIA Authoring Practices: toolbar pattern (`role="toolbar"`,
+  labelled buttons) and alert dialog pattern (confirm before a destructive action); WCAG 2.2 2.1.1 Keyboard (toolbar
+  buttons stay in the tab order and appear on focus), 2.4.3 Focus Order and 2.4.11 Focus Not Obscured (focus returns
+  to Edit when the panel closes), 4.1.2 Name, Role, Value (every button is named after its section); OWASP: no
+  server change, the sections are still checked by the server when saved (`backend/lib/showroomInput.ts`). Similar
+  site builders (Wix, Squarespace, Shopify theme editor) all let owners pick, move, add and delete sections on the
+  page itself, with a section toolbar and an "add section" point between sections.
+- **Consequences:** Code: `frontend-next/views/ShowroomCreate.tsx`, `components/showroom/BuilderPreview.tsx`,
+  `components/showroom/studio/PreviewSectionFrame.tsx` (new), `components/showroom/studio/SectionsPanel.tsx`
+  (`selectedKey`, `onSelect`; `TierBadge` and `SectionIcon` exported), `locales/en.json` (`studio.previewEdit.*`;
+  other languages fall back to English until translated, accepted by the owner 17 Dec 2026), `backend/lib/featureFlags.ts`, `backend/routes/flags.ts`.
+  Tests: `frontend-next/test/showroom/previewEditing.test.tsx`, `test/showroom/previewSectionFrame.test.tsx` (with an
+  axe check). Docs: `docs/product/FEATURE_FLAGS.md`, `docs/frontend/COMPONENTS.md`, regenerated
+  `docs/backend/API_REFERENCE.md` and `openapi.json`. No database change; the saved showroom format is unchanged.
+- **How to reverse:** turn the flag off (`FF_STUDIO_PREVIEW_EDITING=false` or the admin flag route): the preview is
+  view-only and the form always shows. To change only the Delete question, swap `ConfirmDialog` in
+  `PreviewSectionFrame.tsx` for a direct `onRemove` with an Undo toast. To forget "Hide form", stop reading
+  `nb_studio_form_hidden` in `ShowroomCreate.tsx`.

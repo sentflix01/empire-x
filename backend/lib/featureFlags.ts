@@ -58,6 +58,7 @@ const DEFAULT_FLAGS = {
   // New business type picker (DECISIONS 2026-11-25). Off brings back the older category grid without a deploy.
   business_type_picker:  { enabled: true,  rollout: 100, description: 'Create/Edit Business picks Category › Subcategory › Type, and Studio\'s template step shows the same groups. Off: the older 9-category grid; saved data is kept' },
   // Business & Commerce audit 2026-11-27 (note/2026-11-27-business-commerce-audit). Each is switchable without a deploy.
+  studio_preview_editing: { enabled: true, rollout: 100, description: 'Studio step 3: each section in the Live preview has Edit, Move, Delete (asks first) and Add below, and a toggle hides the form. Off: the preview is view-only as before' },
   commerce_starter_content: { enabled: true, rollout: 100, description: 'Studio starts each Business & Commerce type on its own sections and sample items (F-001). Off: the older shared sample' },
   checkout_coupons:      { enabled: true,  rollout: 100, description: 'Buyers enter a seller\'s coupon code in checkout; the server checks it and lowers the total (F-005). Off: codes are refused with 503 and the field hides' },
   product_variants:      { enabled: true,  rollout: 100, description: 'Owners add size/colour options with their own stock and price; buyers pick one in checkout (F-006). Off: option editor and picker hide; orders with an option are refused' },

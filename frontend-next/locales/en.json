@@ -3249,6 +3249,22 @@
       "deleting": "Deleting…",
       "yesDelete": "Yes, delete",
       "cancel": "Cancel"
+    },
+    "previewEdit": {
+      "toolbar": "{{name}} section tools",
+      "edit": "Edit {{name}}",
+      "addBelow": "Add a section below {{name}}",
+      "addTitle": "Add below {{name}}",
+      "noneLeft": "Every section is already on your page.",
+      "confirmTitle": "Remove {{name}}?",
+      "confirmBody": "The section leaves your page. Its words and photos are kept in this draft, so adding it back brings them back. Undo also works.",
+      "confirmAction": "Remove",
+      "removed": "{{name}} removed",
+      "hideForm": "Hide form",
+      "showForm": "Show form",
+      "panelTitle": "Edit: {{name}}",
+      "closePanel": "Close the section form",
+      "showInPreview": "Show {{name}} in the preview"
     }
   },
   "tours": {
