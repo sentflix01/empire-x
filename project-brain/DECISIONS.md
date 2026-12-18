@@ -1456,6 +1456,31 @@ items in the open list until confirmed.
   the label in `backend/lib/samplePhotos.ts`. Template cards: render the previous `WizardTemplateCard` mini panes
   (git history of `views/ShowroomWizard.tsx` before this change).
 
+### 2026-12-18 — Six release gates and a repeatable read-only audit ("Audit Center")
+
+- **Status:** Proposed (owner to confirm)
+- **Decision owner:** Project owner
+- **Context:** The owner asked for a global-standard, read-only audit that compares against the previous
+  "Audit Center" snapshot and updates six release gates. No gate model and no Audit Center existed; the latest
+  snapshot is `audit-report/` (2026-12-09, NB-001…NB-293), and its register has no status column.
+- **Proposal:**
+  1. Six gates, each PASS, CONDITIONAL (signed, dated risk acceptance), FAIL or NOT VERIFIED: **G1 Security**,
+     **G2 Privacy, legal & trust-and-safety**, **G3 Reliability & data protection**, **G4 Performance &
+     scalability**, **G5 Accessibility, UX & brand consistency**, **G6 Engineering, release & documentation**.
+     Mandatory criteria are in `note/2026-12-18-global-audit-prompt/AUDIT_PROMPT.md` §6. A gate never passes while a
+     mandatory criterion is NOT VERIFIED. Overall GO only when all six pass.
+  2. Each audit run is a private artifact "Nodbusiness Audit Center — <AUDIT_ID>" and becomes the next run's
+     snapshot. Finding IDs continue the NB series and never change; every earlier finding gets a delta status
+     (FIXED, IMPROVED, OPEN, WORSENED, REOPENED, ACCEPTED, NOT VERIFIED, OBSOLETE).
+  3. A separate QA prompt (`REPORT_QA_PROMPT.md`) must ACCEPT a report before it is used for a release decision.
+- **Sources:** `.claude/skills/audit-finding/SKILL.md` (severity and release impact); OWASP Top 10:2025, ASVS 5.0,
+  WCAG 2.2, Core Web Vitals, Google SRE golden signals, OpenSSF Scorecard; the baseline `audit-report/`.
+- **Options rejected:** reuse the 2026-11 GO / NO-GO single verdict (too coarse to show what blocks release);
+  gates per team or per package (do not match the owner's dimensions); scores only (a score can rise while a
+  blocking issue stays open).
+- **How to reverse:** the proposal is only text in `note/2026-12-18-global-audit-prompt/`; change §6 of the prompt or
+  drop this entry. Nothing in the application depends on it.
+
 ### 2026-12-15 — Owner answers on the open Proposed items
 
 - **Status:** Accepted (owner, 15 Dec 2026; each answer was the recommended option)

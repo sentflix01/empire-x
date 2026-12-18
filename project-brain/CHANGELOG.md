@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Global audit prompt, report QA prompt and six proposed release gates
+
+- Added `note/2026-12-18-global-audit-prompt/`: a read-only, file-by-file and page-by-page audit prompt, a QA (test)
+  prompt for its report, and repository inventories at commit `0581839`. No application change.
+- Six release gates recorded as Proposed (DECISIONS 2026-12-18). Found while preparing: the repository is public on
+  GitHub, although the docs describe it as private.
+
 ## 2026-12-15 — Sample photos from Flickr through Openverse
 
 - Sample photos can also come from Flickr, found through Openverse, under the same licence and credit rules as
