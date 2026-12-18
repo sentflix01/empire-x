@@ -58,6 +58,7 @@
 - Unsplash batch 33: Flooring Install, Architecture Firm, Environmental, Extension Services, Organic Certification and Chiropractic get their own item photos instead of another type's hero.
 - Unsplash batch 34: Real Estate Developer, Architect & Interior, Computer Training, Cosmetics Store and Aromatherapy get their own item photos instead of another type's hero.
 - Unsplash batch 35: Addiction Treatment (two items), Parenting Workshop and Speech Therapy get their own item photos instead of another type's hero.
+- Unsplash batch 36: Agro-Processing "Edible oil" and Pilgrimage Tour "Lalibela pilgrimage" get their own item photos instead of another type's hero.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
