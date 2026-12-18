@@ -645,14 +645,20 @@ function ShowroomCreate({
     setActiveSections((prev) => prev.filter((k) => k !== key));
     toast.success(t("studio.previewEdit.removed", { name: localSection(key)?.label ?? key }));
   };
+  // One pending scroll at a time; it stops when Studio closes (it used to keep
+  // retrying for up to a second after the page had gone).
+  const scrollTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(scrollTimer.current), []);
   const scrollPreviewTo = (key: string) => {
     let tries = 0;
     const go = () => {
       const el = document.querySelector<HTMLElement>(`[data-preview-section="${CSS.escape(key)}"]`);
-      if (!el) { if (tries++ < 20) window.setTimeout(go, 50); return; }
+      if (!el) { if (tries++ < 20) scrollTimer.current = window.setTimeout(go, 50); return; }
+      scrollTimer.current = undefined;
       el.scrollIntoView({ block: "start", behavior: "smooth" });
     };
-    window.setTimeout(go, 30);
+    window.clearTimeout(scrollTimer.current);
+    scrollTimer.current = window.setTimeout(go, 30);
   };
   /** Scroll the form to a section without taking focus (a click in the preview). */
   const scrollFormTo = (key: string) => {

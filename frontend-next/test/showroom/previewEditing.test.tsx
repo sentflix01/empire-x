@@ -217,6 +217,21 @@ describe('Studio: editing from the Live preview', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('a pending scroll to a section stops when Studio closes', () => {
+    vi.useFakeTimers();
+    try {
+      setWidth(1440);
+      const { unmount } = render(<ShowroomCreate />);
+      const scrolls = () => spy.mock.calls.filter(([s]) => String(s).startsWith('[data-preview-section=')).length;
+      const spy = vi.spyOn(document, 'querySelector');
+      act(() => lastEditing!.onMove(order()[1], -1)); // schedules a scroll to the moved section
+      unmount(); // Studio closes before it runs (CI hit this as "document is not defined")
+      act(() => { vi.advanceTimersByTime(2000); });
+      expect(scrolls()).toBe(0);
+      spy.mockRestore();
+    } finally { vi.useRealTimers(); }
+  });
+
   it('a photo changed on the page goes to the same field as the form, with Undo', () => {
     setWidth(1440);
     render(<ShowroomCreate />);
