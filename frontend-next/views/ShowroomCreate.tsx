@@ -10,7 +10,7 @@ import { tx } from '@/lib/tx';
 import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PanelLeftClose, PanelLeftOpen, PenLine, RotateCcw, RotateCw, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, getSectionType } from "@/lib/builderSections";
-import { moveSectionTo } from "@/lib/sectionOrder";
+import { moveSectionBefore, moveSectionTo } from "@/lib/sectionOrder";
 import { checkField, fieldRule } from "@/lib/builderFieldRules";
 import { Button } from "@/components/ui/button";
 import SectionsPanel from "@/components/showroom/studio/SectionsPanel";
@@ -614,6 +614,15 @@ function ShowroomCreate({
     setActiveSections(next);
   };
 
+  /** A drag on the Live preview: the section lands before `before` (null: at the end). One Undo step. */
+  const reorderSectionBefore = (key: string, before: string | null) => {
+    const next = moveSectionBefore(activeSections, key, before);
+    if (next === activeSections) return;
+    pushUndo();
+    setActiveSections(next);
+    setSelectedSection(key);
+  };
+
   // ── Editing from the Live preview (flag studio_preview_editing) ──
   // The preview, the Sections list and the form all change the same
   // activeSections and formData, so each way shows the others' changes.
@@ -753,6 +762,7 @@ function ShowroomCreate({
     // Each move, copy, add or delete is its own Undo step (typing merges quick keystrokes).
     onListChange: setListField,
     onOpenItem: openItem,
+    onReorder: reorderSectionBefore,
   };
   // The preview is memoised; keep its callbacks stable and read the latest handlers.
   const previewEditRef = useRef(previewEditHandlers);
@@ -773,7 +783,9 @@ function ShowroomCreate({
     onListChange: inlineListItemsOn ? (k, l) => previewEditRef.current.onListChange(k, l) : undefined,
     onOpenItem: inlineListItemsOn ? (k, l, i, o) => previewEditRef.current.onOpenItem(k, l, i, o) : undefined,
     lockedLists,
-  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, lockedLists, selectedSection, activeSections]);
+    // Phones drag in the Sections list only; the preview keeps its arrows (Step 4, choice 2).
+    onReorder: sectionDragOn && layout !== "phone" ? (k, b) => previewEditRef.current.onReorder(k, b) : undefined,
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, layout, lockedLists, selectedSection, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";

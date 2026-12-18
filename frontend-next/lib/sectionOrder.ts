@@ -52,3 +52,18 @@ export function moveSectionTo(
   let n = 0;
   return active.map((k) => (isShown(k) ? next[n++] : k));
 }
+
+/**
+ * Moves `key` to just before `before` (or to the end when `before` is null),
+ * as a drop between two sections of the Live preview does. Returns the same
+ * array when nothing moves.
+ */
+export function moveSectionBefore(active: string[], key: string, before: string | null): string[] {
+  const from = active.indexOf(key);
+  if (from === -1 || before === key) return active;
+  if (before !== null && !active.includes(before)) return active;
+  const rest = active.filter((k) => k !== key);
+  const at = before === null ? rest.length : rest.indexOf(before);
+  const next = [...rest.slice(0, at), key, ...rest.slice(at)];
+  return next.every((k, i) => k === active[i]) ? active : next;
+}

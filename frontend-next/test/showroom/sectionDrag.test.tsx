@@ -9,7 +9,8 @@ import React from 'react';
 vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 import SectionsPanel from '@/components/showroom/studio/SectionsPanel';
-import { gapAt, moveSectionTo, placeFromGap } from '@/lib/sectionOrder';
+import PreviewSectionFrame, { type PreviewEditing } from '@/components/showroom/studio/PreviewSectionFrame';
+import { gapAt, moveSectionBefore, moveSectionTo, placeFromGap } from '@/lib/sectionOrder';
 
 // jsdom has no PointerEvent; a MouseEvent with a pointerId is enough here.
 beforeAll(() => {
@@ -153,5 +154,134 @@ describe('Sections list drag', () => {
     expect(onReorder).not.toHaveBeenCalled();
     up();
     expect(onReorder).not.toHaveBeenCalled(); // dropped where it started
+  });
+});
+
+describe('moveSectionBefore', () => {
+  it('puts the section before another, or at the end', () => {
+    const a = ['hero', 'about', 'gallery', 'contact'];
+    expect(moveSectionBefore(a, 'contact', 'hero')).toEqual(['contact', 'hero', 'about', 'gallery']);
+    expect(moveSectionBefore(a, 'hero', 'contact')).toEqual(['about', 'gallery', 'hero', 'contact']);
+    expect(moveSectionBefore(a, 'hero', null)).toEqual(['about', 'gallery', 'contact', 'hero']);
+  });
+  it('returns the same list when nothing moves', () => {
+    const a = ['hero', 'about', 'gallery'];
+    expect(moveSectionBefore(a, 'about', 'gallery')).toBe(a);
+    expect(moveSectionBefore(a, 'about', 'about')).toBe(a);
+    expect(moveSectionBefore(a, 'gallery', null)).toBe(a);
+    expect(moveSectionBefore(a, 'zzz', 'hero')).toBe(a);
+    expect(moveSectionBefore(a, 'hero', 'zzz')).toBe(a);
+  });
+});
+
+describe('Live preview drag', () => {
+  const KEYS = ['hero', 'about', 'gallery', 'contact'];
+  const H = 200;
+
+  function preview(onReorder?: PreviewEditing['onReorder']) {
+    const editing: PreviewEditing = {
+      selectedKey: null, activeSections: KEYS,
+      onSelect: vi.fn(), onEdit: vi.fn(), onMove: vi.fn(), onRemove: vi.fn(), onAddAfter: vi.fn(),
+      onReorder,
+    };
+    const ui = (keys: string[]) => (
+      <div style={{ overflowY: 'auto' }} data-testid="box">
+        <div>
+          {keys.map((k, i) => (
+            <PreviewSectionFrame key={k} sectionKey={k} index={i} count={keys.length} editing={editing}>
+              <p>{k} content</p>
+            </PreviewSectionFrame>
+          ))}
+        </div>
+      </div>
+    );
+    const utils = render(ui(KEYS));
+    const rect = (top: number, h: number) => ({ top, bottom: top + h, left: 0, right: 800, width: 800, height: h, x: 0, y: top, toJSON: () => ({}) });
+    const place = () => {
+      Array.from(document.querySelectorAll('[data-preview-section]')).forEach((f, i) => {
+        (f as HTMLElement).getBoundingClientRect = () => rect(i * H, H);
+      });
+      screen.getByTestId('box').getBoundingClientRect = () => rect(-1000, 5000);
+    };
+    place();
+    return { ...utils, rerenderWith: (keys: string[]) => { utils.rerender(ui(keys)); place(); } };
+  }
+  const pgrip = (k: string) => document.querySelector(`[data-preview-section="${k}"] [data-preview-grip]`) as HTMLElement;
+
+  it('shows no grip when dragging is not offered (flag off, or a phone)', () => {
+    preview(undefined);
+    expect(document.querySelector('[data-preview-grip]')).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Move .* up$/ }).length).toBe(4);
+  });
+
+  it('the grip is for pointers only and sits in the section toolbar', () => {
+    preview(vi.fn());
+    const g = pgrip('about');
+    expect(g).toHaveAttribute('aria-hidden', 'true');
+    expect(g.tabIndex).toBe(-1);
+    expect(g.closest('[role="toolbar"]')).not.toBeNull();
+  });
+
+  it('drags a section up before another, with a drop line, and announces its new place', () => {
+    const onReorder = vi.fn();
+    const { rerenderWith } = preview(onReorder);
+    fireEvent.pointerDown(pgrip('contact'), { clientY: 3 * H + 20, pointerId: 1, button: 0 });
+    expect(document.querySelector('[data-preview-section="contact"]')).toHaveAttribute('data-dragging');
+    move(H + 50); // the top half of About: the gap before it
+    const line = document.querySelector('[data-preview-drop-line]') as HTMLElement;
+    expect(line.style.display).toBe('block');
+    expect(line.style.top).toBe(`${H - 2}px`);
+    up();
+    expect(onReorder).toHaveBeenCalledWith('contact', 'about');
+    expect(document.querySelector('[data-preview-drop-line]')).toBeNull();
+    expect(document.querySelector('[data-dragging]')).toBeNull();
+    rerenderWith(['hero', 'contact', 'about', 'gallery']);
+    expect(document.querySelector('[data-preview-section="contact"] [data-drag-note]')).toHaveTextContent('Contact moved to place 2 of 4.');
+  });
+
+  it('drags a section down to the end', () => {
+    const onReorder = vi.fn();
+    preview(onReorder);
+    fireEvent.pointerDown(pgrip('hero'), { clientY: 20, pointerId: 1, button: 0, pointerType: 'pen' });
+    move(4 * H + 30);
+    up();
+    expect(onReorder).toHaveBeenCalledWith('hero', null);
+  });
+
+  it('a drop next to where it started, Esc, a right click or another finger moves nothing', () => {
+    const onReorder = vi.fn();
+    const outer = vi.fn();
+    preview(onReorder);
+    fireEvent.pointerDown(pgrip('about'), { clientY: H + 20, pointerId: 1, button: 0 });
+    move(2 * H + 50); // the gap right under About: the same place
+    expect((document.querySelector('[data-preview-drop-line]') as HTMLElement).style.display).toBe('none');
+    up();
+    document.addEventListener('keydown', outer);
+    fireEvent.pointerDown(pgrip('about'), { clientY: H + 20, pointerId: 1, button: 0 });
+    move(3 * H + 150);
+    act(() => { fireEvent.keyDown(document.body, { key: 'Escape' }); });
+    up();
+    expect(outer).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', outer);
+    expect(document.querySelector('[data-preview-section="about"] [data-drag-note]')).toHaveTextContent('About us stays in place 2.');
+    fireEvent.pointerDown(pgrip('about'), { clientY: H + 20, pointerId: 1, button: 2, pointerType: 'mouse' });
+    expect(document.querySelector('[data-dragging]')).toBeNull();
+    fireEvent.pointerDown(pgrip('about'), { clientY: H + 20, pointerId: 1, button: 0, pointerType: 'touch' });
+    act(() => { window.dispatchEvent(new window.PointerEvent('pointermove', { clientY: 0, pointerId: 2 })); });
+    act(() => { window.dispatchEvent(new window.PointerEvent('pointerup', { pointerId: 2 })); });
+    expect(document.querySelector('[data-dragging]')).not.toBeNull();
+    up();
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it('a drag in progress ends cleanly when the preview closes', () => {
+    const onReorder = vi.fn();
+    const { unmount } = preview(onReorder);
+    fireEvent.pointerDown(pgrip('hero'), { clientY: 20, pointerId: 1, button: 0 });
+    expect(document.querySelector('[data-preview-drop-line]')).not.toBeNull();
+    unmount();
+    expect(document.querySelector('[data-preview-drop-line]')).toBeNull();
+    up();
+    expect(onReorder).not.toHaveBeenCalled();
   });
 });

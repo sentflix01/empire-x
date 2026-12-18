@@ -2667,7 +2667,7 @@ items in the open list until confirmed.
 - **How to reverse:** turn the flag off (`FF_STUDIO_INLINE_LIST_ITEMS=false` or the admin flag route): items are
   added and removed in the form only; typing and photos on the page stay.
 
-### 2026-12-18 — Studio: drag sections to a new place (Step 4, part 1: the Sections list)
+### 2026-12-18 — Studio: drag sections to a new place (Step 4, parts 1–2: the Sections list and the Live preview)
 
 - **Status:** Accepted (owner, 18 Dec 2026: "Start Step 4", with the four recommended choices below).
 - **Decision owner:** Project owner
@@ -2699,7 +2699,18 @@ items in the open list until confirmed.
   drop line, announced the move, Esc left the order unchanged and Undo restored it; on an iPhone 13 size screen a
   touch drag did the same.
 - **Feature flag:** `studio_section_drag` (on). Public check: `GET /api/flags/studio-section-drag`.
-- **Still to come:** part 2, a grip in each section's toolbar on the Live preview (desktop and tablet) with a drop
-  line and page scrolling near the edges; part 3, phone, keyboard and screen-reader checks and the docs.
+- **Part 2 (the Live preview):** each section's toolbar on the preview starts with the same ⋮⋮ grip (24×36 px,
+  `aria-hidden`, not in the tab order) on computers and tablets. Dragging it dims the section, shows a line across
+  the preview where it will land and scrolls the preview near its top and bottom edges (faster closer to the
+  edge). The drop places the section before the one under the line (or at the end); it is one Undo step, the
+  section stays chosen, and its status line says "Contact moved to place 1 of 5." Esc cancels; a drop right
+  above or below where it started, a right click and a second finger move nothing; closing the preview mid-drag
+  ends it cleanly. Phones get no grip on the preview (choice 2): there the preview's arrows stay and dragging is in
+  the Sections list. Code: `lib/previewSectionDrag.ts` (the drag, without React state on every pointer move) and
+  `moveSectionBefore` in `lib/sectionOrder.ts`. Checked in the real app: on a 1440 px screen and on an iPad Mini
+  (landscape, touch), dragging Contact from the bottom to the top edge scrolled the preview to the top, showed the
+  line above the first section, and dropped Contact there; Undo restored the order. On an iPhone 13 size screen the
+  preview had no grips and its 10 arrow buttons.
+- **Still to come:** part 3, phone, keyboard and screen-reader checks and the finishing work.
 - **How to reverse:** turn the flag off (`FF_STUDIO_SECTION_DRAG=false` or the admin flag route): the grips go
-  and sections move with the arrows only, as before.
+  from the list and the preview, and sections move with the arrows only, as before.

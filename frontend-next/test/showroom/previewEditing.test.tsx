@@ -281,11 +281,33 @@ describe('Studio: editing from the Live preview', () => {
     expect(undo).toBeDisabled();
   });
 
+  it('a section dragged on the Live preview lands before the one dropped on, as one Undo step', () => {
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    const before = order();
+    const last = before[before.length - 1];
+    act(() => lastEditing!.onReorder!(last, before[0]));
+    expect(order()).toEqual([last, ...before.slice(0, -1)]);
+    expect(screen.getByTestId('preview')).toHaveAttribute('data-selected', last);
+    const undo = screen.getByRole('button', { name: /Undo/ });
+    fireEvent.click(undo);
+    expect(order()).toEqual(before);
+    expect(undo).toBeDisabled();
+  });
+
+  it('on a phone the preview offers no dragging (the Sections list does)', () => {
+    setWidth(390);
+    render(<ShowroomCreate />);
+    expect(lastEditing).toBeDefined();
+    expect(lastEditing!.onReorder).toBeUndefined();
+  });
+
   it('section drag flag off: no grips; the arrows stay', async () => {
     http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-section-drag') } }));
     setWidth(1440);
     render(<ShowroomCreate />);
     await waitFor(() => expect(document.querySelector('[data-section-grip]')).toBeNull());
+    expect(lastEditing?.onReorder).toBeUndefined();
     expect(screen.getAllByRole('button', { name: /^Move .* down$/ }).length).toBeGreaterThan(0);
   });
 

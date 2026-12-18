@@ -338,6 +338,12 @@ in the tab order: the arrows are the keyboard way). `SectionsPanel` takes an
 optional `onReorder(key, to)`; a pointer drag (mouse, pen or touch) shows a
 drop line (`data-drop-line`), scrolls the list near its edges, cancels on Esc
 and announces the new place. `lib/sectionOrder.ts` holds the order helpers.
+On computers and tablets the same grip (`data-preview-grip`) starts each
+section's toolbar on the Live preview (`PreviewEditing.onReorder(key, before)`);
+`lib/previewSectionDrag.ts` runs that drag on the DOM: a fixed drop line
+(`data-preview-drop-line`), scrolling of the preview's own scroll box near its
+edges, Esc to cancel, and `data-dragging` on the moved frame. Studio passes no
+`onReorder` to the preview on phones.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.
