@@ -185,7 +185,7 @@ describe('personal content needs sign-in', () => {
     user = MEMBER;
     const posts = require('../../routes/posts');
     await request(app('/api/posts', posts)).get('/api/posts?feed=true');
-    const feedSql = pool.query.mock.calls.find(([sql]) => /FROM posts p WHERE/.test(sql))[0];
+    const feedSql = pool.query.mock.calls.find(([sql]) => /FROM posts p\s+WHERE/.test(sql))[0];
     expect(feedSql).toContain(announcementLiveSql('p'));
     expect(feedSql).not.toContain(guestPostSql('p'));
   });

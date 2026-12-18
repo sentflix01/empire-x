@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-18 — Feed performance (audit NB-013, NB-014)
+
+- The ranked home feed scores only the newest 500 visible posts of the last 7 days, then shows older posts newest
+  first by keyset, so each request reads a bounded number of rows (DECISIONS 2026-12-18, Proposed). The Business
+  feed's nearest first now finds the nearest businesses in SQL instead of among the newest 300.
+
 ## 2026-12-18 — Backup and safety jobs no longer green when nothing ran (audit NB-296, NB-301)
 
 - The daily `database-backup` job now answers `500` when a run made no durable backup (skipped or left on local

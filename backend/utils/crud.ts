@@ -12,6 +12,7 @@
 import pool from '../db/pool';
 import type { FilterObject, WhereResult, SortResult, ListOptions } from '../lib/types';
 import { notPrivateBusinessSql, productNotPrivateSql } from '../lib/siteVisibility';
+import { privacyDistanceSql, snapPoint, type GeoPoint } from '../lib/locationPrivacy';
 
 /** publicOnly: hide rows that belong to a private business (anonymous readers). */
 type ReadScope = { realOnly?: boolean; paidBusinessGrace?: boolean; publicOnly?: boolean };
@@ -165,6 +166,40 @@ export async function listRecords<T extends Record<string, unknown>>(
 }
 
 /**
+ * Like listRecords, but nearest first from a viewer's point (audit NB-014):
+ * rows with a map pin by privacy distance (lib/locationPrivacy.ts), then rows
+ * without a pin, newest first. A site (showroom) is measured from its
+ * business's pin. With maxKm only pinned rows within that distance return.
+ * The same visibility clauses as listRecords apply.
+ */
+export async function listNearestRecords<T extends Record<string, unknown>>(
+  table: 'businesses' | 'showrooms',
+  viewer: GeoPoint,
+  options: { filter?: FilterObject; limit?: number; maxKm?: number | null } & ReadScope = {},
+): Promise<T[]> {
+  const { filter = {}, limit = 50, maxKm = null, realOnly = false, paidBusinessGrace = false, publicOnly = false } = options;
+  validateTable(table);
+  const { clause, values } = buildWhere(filter);
+  const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
+  const cell = snapPoint(viewer);
+  const n = values.length;
+  const params: unknown[] = [...values, viewer.lat, viewer.lon, cell.lat, cell.lon];
+  const businessDistance = privacyDistanceSql('b', `$${n + 1}`, `$${n + 2}`, `$${n + 3}`, `$${n + 4}`);
+  const distance = table === 'businesses'
+    ? `(SELECT ${businessDistance} FROM businesses b WHERE b.id = businesses.id)`
+    : `(SELECT ${businessDistance} FROM businesses b WHERE b.id = showrooms.business_id)`;
+  let within = '';
+  if (maxKm !== null) { params.push(maxKm); within = ` AND ${distance} <= $${params.length}::float8 + 1e-9`; }
+  params.push(lim);
+  const { rows } = await pool.query(
+    `SELECT * FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${within}
+     ORDER BY ${distance} ASC NULLS LAST, ${table}.created_at DESC LIMIT $${params.length}`,
+    params,
+  );
+  return rows as T[];
+}
+
+/**
  * Fetch a single record by primary key (UUID).
  * Returns null when the record does not exist.
  */
@@ -240,6 +275,7 @@ export async function deleteRecord(table: string, id: string): Promise<void> {
 // All existing require('../utils/crud') callers continue to work unchanged.
 module.exports = {
   listRecords,
+  listNearestRecords,
   getRecord,
   createRecord,
   updateRecord,

@@ -640,25 +640,25 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/posts/` | ⚪ optional | routes/posts.ts:64 |
-| `GET` | `/api/posts/:id` | ⚪ optional | routes/posts.ts:149 |
-| `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:160 |
-| `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:221 |
-| `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:256 |
-| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:278 |
-| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:286 |
-| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:333 |
-| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:363 |
-| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:373 |
-| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:393 |
-| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:400 |
-| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:409 |
-| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:448 |
-| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:474 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:529 |
-| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:544 |
-| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:557 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:575 |
+| `GET` | `/api/posts/` | ⚪ optional | routes/posts.ts:92 |
+| `GET` | `/api/posts/:id` | ⚪ optional | routes/posts.ts:222 |
+| `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:233 |
+| `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:294 |
+| `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:329 |
+| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:351 |
+| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:359 |
+| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:406 |
+| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:436 |
+| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:446 |
+| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:466 |
+| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:473 |
+| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:482 |
+| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:521 |
+| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:547 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:602 |
+| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:617 |
+| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:630 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:648 |
 
 ## privateFiles — GET /api/private-files/<key>?expires=…&signature=… — local development only.
 

@@ -130,6 +130,19 @@ export function haversineSql(lat1: string, lon1: string, lat2: string, lon2: str
   return `6371*2*ASIN(SQRT(POWER(SIN(((${lat2}-${lat1})*PI()/180)/2),2)+COS(${lat1}*PI()/180)*COS(${lat2}*PI()/180)*POWER(SIN(((${lon2}-${lon1})*PI()/180)/2),2)))`;
 }
 
+/**
+ * SQL for privacyDistanceKm between a viewer and a business row (alias), in
+ * km, or NULL when the business has no pin: exact when the address is public,
+ * otherwise between grid cells. latParam/lonParam hold the viewer's exact
+ * point; snappedLatParam/snappedLonParam the viewer's cell (snapPoint), so
+ * the SQL order matches the route's own sort (audit NB-014).
+ */
+export function privacyDistanceSql(alias: string, latParam: string, lonParam: string, snappedLatParam: string, snappedLonParam: string): string {
+  return `(CASE WHEN ${alias}.latitude IS NULL OR ${alias}.longitude IS NULL THEN NULL
+    WHEN ${addressPublicSql(alias)} THEN ${haversineSql(`${latParam}::float8`, `${lonParam}::float8`, `CAST(${alias}.latitude AS float8)`, `CAST(${alias}.longitude AS float8)`)}
+    ELSE ${haversineSql(`${snappedLatParam}::float8`, `${snappedLonParam}::float8`, snappedCoordinateSql(`${alias}.latitude`), snappedCoordinateSql(`${alias}.longitude`))} END)`;
+}
+
 /** Distances are reported in buckets of this size, in kilometres. */
 export const DISTANCE_BUCKET_KM = 0.5;
 

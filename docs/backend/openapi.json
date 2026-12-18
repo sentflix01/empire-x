@@ -12701,7 +12701,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/posts.ts:64"
+        "x-source": "backend/routes/posts.ts:92"
       },
       "post": {
         "operationId": "post_posts",
@@ -12729,7 +12729,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:160"
+        "x-source": "backend/routes/posts.ts:233"
       }
     },
     "/api/posts/{id}": {
@@ -12767,7 +12767,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/posts.ts:149"
+        "x-source": "backend/routes/posts.ts:222"
       },
       "put": {
         "operationId": "put_posts_id",
@@ -12808,7 +12808,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:221"
+        "x-source": "backend/routes/posts.ts:294"
       },
       "delete": {
         "operationId": "delete_posts_id",
@@ -12846,7 +12846,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:256"
+        "x-source": "backend/routes/posts.ts:329"
       }
     },
     "/api/posts/{id}/like": {
@@ -12884,7 +12884,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/posts.ts:278"
+        "x-source": "backend/routes/posts.ts:351"
       },
       "post": {
         "operationId": "post_posts_id_like",
@@ -12925,7 +12925,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:286"
+        "x-source": "backend/routes/posts.ts:359"
       }
     },
     "/api/posts/{id}/reaction": {
@@ -12968,7 +12968,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:333"
+        "x-source": "backend/routes/posts.ts:406"
       },
       "delete": {
         "operationId": "delete_posts_id_reaction",
@@ -13006,7 +13006,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:363"
+        "x-source": "backend/routes/posts.ts:436"
       }
     },
     "/api/posts/{id}/reactions": {
@@ -13046,7 +13046,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:373"
+        "x-source": "backend/routes/posts.ts:446"
       }
     },
     "/api/posts/{id}/hide": {
@@ -13089,7 +13089,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:393"
+        "x-source": "backend/routes/posts.ts:466"
       },
       "delete": {
         "operationId": "delete_posts_id_hide",
@@ -13127,7 +13127,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:400"
+        "x-source": "backend/routes/posts.ts:473"
       }
     },
     "/api/posts/{id}/settings": {
@@ -13170,7 +13170,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:409"
+        "x-source": "backend/routes/posts.ts:482"
       }
     },
     "/api/posts/{id}/comments": {
@@ -13208,7 +13208,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/posts.ts:448"
+        "x-source": "backend/routes/posts.ts:521"
       },
       "post": {
         "operationId": "post_posts_id_comments",
@@ -13249,7 +13249,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:474"
+        "x-source": "backend/routes/posts.ts:547"
       }
     },
     "/api/posts/{postId}/comments/{commentId}": {
@@ -13297,7 +13297,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:529"
+        "x-source": "backend/routes/posts.ts:602"
       },
       "put": {
         "operationId": "put_posts_postId_comments_commentId",
@@ -13346,7 +13346,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:544"
+        "x-source": "backend/routes/posts.ts:617"
       }
     },
     "/api/posts/{postId}/comments/{commentId}/reaction": {
@@ -13397,7 +13397,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:557"
+        "x-source": "backend/routes/posts.ts:630"
       },
       "delete": {
         "operationId": "delete_posts_postId_comments_commentId_reaction",
@@ -13443,7 +13443,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:575"
+        "x-source": "backend/routes/posts.ts:648"
       }
     },
     "/api/private-files/{key}": {

@@ -33,18 +33,46 @@ uuidParams(router, ['id', 'postId', 'commentId']);
 /** Guests may open only announcement posts of live, public business sites. */
 /**
  * The ranked feed orders by a score, not by time, so it cannot page by
- * created_at. Its cursor is "<snapshot ISO>|<offset>": every page scores posts
- * against the same snapshot time and only includes posts created before it, so
- * the order is stable and no post is skipped or repeated.
+ * created_at alone. It works in two phases (audit NB-013):
+ *
+ * 1. Ranked: only the newest RANKED_POOL visible posts from the last
+ *    RANKED_WINDOW_HOURS before a snapshot time are scored, so a request
+ *    reads a bounded number of rows however many posts exist. Its cursor is
+ *    "<snapshot ISO>|<offset>"; every page scores against the same snapshot,
+ *    so the order is stable and no post is skipped or repeated.
+ * 2. Older: once the ranked posts run out, the feed continues with every
+ *    older post, newest first, by keyset. Its cursor is
+ *    "k|<created_at in epoch microseconds>|<post id>".
+ *
+ * The window matches the recency score, which reaches 0 after 168 hours.
+ * DECISIONS 2026-12-18 ("Ranked feed scores a bounded window", Proposed).
  */
-export function parseFeedCursor(cursor: string | undefined, now = new Date()): { snapshot: Date; offset: number } | null {
+export const RANKED_POOL = 500;
+export const RANKED_WINDOW_HOURS = 168;
+
+export type FeedCursor =
+  | { snapshot: Date; offset: number }
+  | { after: { us: string; id: string } };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function parseFeedCursor(cursor: string | undefined, now = new Date()): FeedCursor | null {
   if (!cursor) return { snapshot: now, offset: 0 };
+  if (cursor.startsWith('k|')) {
+    const [, us, id] = cursor.split('|');
+    if (!/^\d{1,17}$/.test(us ?? '') || !UUID_RE.test(id ?? '')) return null;
+    return { after: { us, id } };
+  }
   const [iso, rawOffset] = cursor.split('|');
   const snapshot = new Date(iso);
   const offset = rawOffset === undefined ? 0 : Number(rawOffset);
   if (Number.isNaN(snapshot.getTime()) || !Number.isInteger(offset) || offset < 0 || offset > 10_000) return null;
   return { snapshot, offset };
 }
+
+/** Epoch microseconds of a post's created_at, as text (exact; a JS Date keeps only milliseconds). */
+const CREATED_US_SQL = `(EXTRACT(EPOCH FROM p.created_at)*1000000)::bigint::text`;
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 
 /** Visibility and blocks for one post (mutes and "not interested" only shape feeds). */
 async function viewerMaySeePost(postId: string, viewer?: string): Promise<boolean> {
@@ -74,30 +102,75 @@ router.get('/', optionalAuth, cacheMiddleware('posts:list', 60, { varyByUser: tr
     if (feed==='true' && !author_id && !post_type) {
       const page = parseFeedCursor(cursor);
       if (!page) { res.status(400).json({ error: 'Invalid cursor value' }); return; }
+      const viewerId = req.user?.id;
+
+      // Older posts, newest first, strictly below (us, id). The plain
+      // created_at bound lets the created_at index drive the scan.
+      const olderPosts = async (after: { us: string; id: string }, n: number) => {
+        const { rows } = await pool.query(
+          `SELECT p.*, ${CREATED_US_SQL} AS feed_cursor_us FROM posts p
+           WHERE p.created_at <= 'epoch'::timestamptz + $2::bigint * interval '1 microsecond'
+             AND (p.created_at, p.id) < ('epoch'::timestamptz + $2::bigint * interval '1 microsecond', $3::uuid)
+             ${realFilter} AND ${feedFilterSql(viewerId ? '$4' : null)}
+           ORDER BY p.created_at DESC, p.id DESC LIMIT $1`,
+          [n, after.us, after.id, ...(viewerId ? [viewerId] : [])],
+        );
+        return rows as Array<Record<string, unknown>>;
+      };
+      const keysetCursor = (row: Record<string, unknown>) => `k|${row.feed_cursor_us}|${row.id}`;
+      const send = async (rows: Array<Record<string, unknown>>, next: string | null) => {
+        for (const r of rows) delete r.feed_cursor_us;
+        await attachPostViewerState(viewerId, rows);
+        res.json({ posts: rows, next_cursor: next });
+      };
+
+      if ('after' in page) {
+        const rows = await olderPosts(page.after, lim);
+        await send(rows, rows.length === lim ? keysetCursor(rows[rows.length - 1]) : null);
+        return;
+      }
+
       let followedIds: string[] = [];
-      if (req.user?.id) {
-        const { rows: fw } = await pool.query('SELECT followed_id FROM follows WHERE follower_id=$1 LIMIT 500', [req.user.id]);
+      if (viewerId) {
+        const { rows: fw } = await pool.query('SELECT followed_id FROM follows WHERE follower_id=$1 LIMIT 500', [viewerId]);
         followedIds = fw.map((r: {followed_id:string}) => r.followed_id);
       }
       const idList = `{${followedIds.map(id=>`"${id}"`).join(',')}}`;
+      // The bounded candidate set: newest visible posts in the window before the snapshot.
+      const rankedPool = (snap: string, viewerParam: string | null) => `(SELECT p.* FROM posts p
+           WHERE p.created_at < ${snap} AND p.created_at >= ${snap}::timestamptz - interval '${RANKED_WINDOW_HOURS} hours'
+             ${realFilter} AND ${feedFilterSql(viewerParam)}
+           ORDER BY p.created_at DESC, p.id DESC LIMIT ${RANKED_POOL})`;
       const { rows } = await pool.query(
         `SELECT p.*,
            CASE WHEN p.author_id=ANY($3::uuid[]) THEN 30 ELSE 0 END AS social_boost,
            GREATEST(0, 168-EXTRACT(EPOCH FROM ($2::timestamptz-p.created_at))/3600.0) AS recency_score,
            (p.like_count*0.4 + p.comment_count*0.3) AS engagement_score
-         FROM posts p WHERE p.created_at < $2 ${realFilter} AND ${feedFilterSql(req.user?.id ? '$5' : null)}
+         FROM ${rankedPool('$2', viewerId ? '$5' : null)} p
          ORDER BY
            (CASE WHEN p.author_id=ANY($3::uuid[]) THEN 30 ELSE 0 END
             + GREATEST(0, 168-EXTRACT(EPOCH FROM ($2::timestamptz-p.created_at))/3600.0)
             + p.like_count*0.4 + p.comment_count*0.3) DESC,
            p.created_at DESC, p.id DESC LIMIT $1 OFFSET $4`,
-        [lim, page.snapshot, idList, page.offset, ...(req.user?.id ? [req.user.id] : [])],
+        [lim, page.snapshot, idList, page.offset, ...(viewerId ? [viewerId] : [])],
+      ) as { rows: Array<Record<string, unknown>> };
+      if (rows.length === lim) {
+        await send(rows, `${page.snapshot.toISOString()}|${page.offset + rows.length}`);
+        return;
+      }
+      // The ranked posts ran out on this page: continue below the oldest of
+      // them (or below the snapshot when there were none) and fill the page.
+      const { rows: [edge] } = await pool.query(
+        `SELECT ${CREATED_US_SQL} AS us, p.id FROM ${rankedPool('$1', viewerId ? '$2' : null)} p
+         ORDER BY p.created_at ASC, p.id ASC LIMIT 1`,
+        [page.snapshot, ...(viewerId ? [viewerId] : [])],
       );
-      await attachPostViewerState(req.user?.id, rows as Array<Record<string,unknown>>);
-      res.json({
-        posts: rows,
-        next_cursor: rows.length===lim ? `${page.snapshot.toISOString()}|${page.offset + rows.length}` : null,
-      });
+      const after = edge
+        ? { us: String(edge.us), id: String(edge.id) }
+        : { us: String(page.snapshot.getTime() * 1000), id: NIL_UUID };
+      const older = await olderPosts(after, lim - rows.length);
+      const all = [...rows, ...older];
+      await send(all, older.length === lim - rows.length ? keysetCursor(older[older.length - 1]) : null);
       return;
     }
 
@@ -582,3 +655,5 @@ router.delete('/:postId/comments/:commentId/reaction', requireAuth, async (req: 
 
 module.exports = router;
 module.exports.parseFeedCursor = parseFeedCursor;
+module.exports.RANKED_POOL = RANKED_POOL;
+module.exports.RANKED_WINDOW_HOURS = RANKED_WINDOW_HOURS;

@@ -303,7 +303,11 @@ Follow or unfollow a user. Requires auth.
 
 ### GET /api/posts
 List posts. Optional query params:
-- `feed=true` — smart feed (recent + popular + random)
+- `feed=true` — ranked home feed. It scores only the newest 500 visible posts from the 7 days before a
+  snapshot time (recency, likes and comments, +30 for people the viewer follows), then continues with every
+  older post, newest first (audit NB-013; DECISIONS 2026-12-18, Proposed). `next_cursor` is opaque: pass it
+  back as `cursor`. It is `"<snapshot ISO>|<offset>"` while ranked posts last and `"k|<µs>|<post id>"` after
+  them; a short ranked page is filled with older posts. A malformed cursor gives `400`.
 - `author_id=uuid` — filter by author
 - `post_type=text|image|product|task|event|poll`
 - `sort=-created_at` · `limit=30`
@@ -1069,7 +1073,7 @@ address is public").
 ### GET /api/feed/businesses?sort=nearest|recent&lat=&lon=&radius_km=&limit=20&offset=0
 The Business feed, merged and ordered on the server. Optional auth.
 - Same visibility as `/api/showrooms` and `/api/businesses`: real/demo, paid plan, unexpired sites, guests see public businesses only. A business with its own published site appears once, as the site: linked by `business_id`, or with the same name. (A second card would show the business profile's template sample sections instead of the site the owner keeps up to date.)
-- `sort=nearest` needs `lat` and `lon` (`400` otherwise): businesses with a map pin by distance, then those without a pin, newest first. `sort=recent` (default): newest first.
+- `sort=nearest` needs `lat` and `lon` (`400` otherwise): businesses with a map pin by distance, then those without a pin, newest first. The database picks the nearest 300 sites and 300 business profiles with the same privacy distance (and radius), so a near business is found however many newer ones exist (audit NB-014). `sort=recent` (default): newest first, from the newest 300 of each kind.
 - `radius_km` (with `sort=nearest`, 1–100, chosen by the viewer): only businesses whose pin is within that distance; businesses without a pin drop out. Values outside 0 < x ≤ 100 give `400`; others are rounded to a 0.5 km step and raised to at least 1 km. Without it, nearest first has no distance limit. A business with a private street address is measured between grid cells (see Location grid); ties keep the newest first.
 - `limit` 1–30 (default 20). `next_offset` is `null` on the last page.
 

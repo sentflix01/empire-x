@@ -6,7 +6,7 @@
 
 ## 2. Why does it exist?
 
-The social feed engine: smart ranked feed (recency + engagement + social boost) and chronological lists with keyset cursor pagination, post create (text/image/poll) with hashtag sync, like/comment/save counters, poll voting, delete.
+The social feed engine: smart ranked feed (recency + engagement + social boost, scored over a bounded window: the newest 500 visible posts of the last 7 days, then older posts by keyset, audit NB-013) and chronological lists with keyset cursor pagination, post create (text/image/poll) with hashtag sync, like/comment/save counters, poll voting, delete.
 
 ## 3. What does it do?
 

@@ -2699,3 +2699,36 @@ items in the open list until confirmed.
   takedown and appeal wording before the production clone launches.
 - **How to reverse:** hide the Websites tab and the "Take down website" button; restore any taken-down sites from
   Admin → Websites; then the rollback in `migrate116.js`.
+
+### 2026-12-18 — Ranked feed scores a bounded window; Business feed finds the nearest in SQL (audit NB-013, NB-014)
+
+- **Status:** Proposed (owner to confirm) for the ranked home feed (NB-013), because it changes which posts can rank.
+  The Business feed change (NB-014) only makes "nearest first" do what it already promised and needs no decision.
+- **Decision owner:** Project owner
+- **Context:** The ranked home feed (`GET /api/posts?feed=true`) scored and sorted every visible post on each request,
+  then paged with OFFSET, so its cost grew with the whole posts table. The Business feed's nearest first looked only at
+  the newest 300 sites and 300 business profiles, so once 300 newer businesses existed a near one could not appear.
+- **Decision:** *Proposed:* the ranked feed scores only the newest 500 visible posts from the 7 days before the
+  snapshot (`RANKED_POOL`, `RANKED_WINDOW_HOURS` in `backend/routes/posts.ts`); after them it continues with every older
+  post, newest first, by a keyset cursor (`k|<µs>|<id>`). The 7 days match the recency score, which is already 0 after
+  168 hours. Effect on users: a post older than 7 days (or past the newest 500) no longer outranks newer posts because of
+  many likes or because the viewer follows its author; it still appears, in time order, after the ranked posts. No post
+  is skipped or repeated. The Business feed picks its candidates by privacy distance in SQL (`listNearestRecords`,
+  `privacyDistanceSql`), with the radius applied in the query, keeping the location-privacy grid of 2026-12-09
+  decision 4.
+- **How similar platforms do it:** ranked feeds rank a bounded candidate set rather than the whole corpus (Instagram,
+  X and LinkedIn describe candidate generation followed by ranking); Facebook's and X's feeds also fall back to
+  chronological content once ranked candidates are used up.
+- **Options rejected:** an index on the score expression (the score depends on the request time and the viewer's
+  follows, so it cannot be indexed); a materialised score table refreshed by a job (more moving parts; worth it only at
+  far larger scale); keeping popular old posts in the window (a second candidate query; can be added later if the owner
+  wants old popular posts to resurface).
+- **Sources:** Use the Index, Luke, "Paging Through Results" (keyset instead of OFFSET); PostgreSQL 16 docs, row
+  constructor comparison; OWASP API Security Top 10 2023 API4 (unrestricted resource consumption).
+- **Consequences:** Code: `backend/routes/posts.ts`, `backend/routes/feed.ts`, `backend/utils/crud.ts`,
+  `backend/lib/locationPrivacy.ts`. Tests: `backend/test/integration/feedPaging.test.js`,
+  `backend/test/db/feedRanking.db.test.js`, `backend/test/db/businessFeed.db.test.js`. Docs: `docs/backend/API.md`,
+  `docs/Production/backend/routes/posts.md`, `feed.md`, `utils/crud.md`, `lib/locationPrivacy.md`. Old cursors
+  (`<ISO>|<offset>`) still work. No migration: the existing `idx_posts_created_at` index drives both phases.
+- **How to reverse:** raise `RANKED_POOL` and `RANKED_WINDOW_HOURS` (a very large window restores scoring of every post),
+  or revert the ranked-feed block in `backend/routes/posts.ts`.

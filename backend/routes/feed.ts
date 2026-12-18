@@ -27,13 +27,13 @@ import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import { optionalAuth } from '../middleware/auth';
-import { listRecords } from '../utils/crud';
+import { listRecords, listNearestRecords } from '../utils/crud';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { clampRadiusKm, privacyDistanceKm, roundedDistanceKm } from '../lib/locationPrivacy';
 
 const router = Router();
 
-/** How many rows of each kind are considered before ordering. */
+/** How many rows of each kind are considered before ordering (the nearest or the newest of each kind). */
 const POOL_SIZE = 300;
 
 const nameKey = (value: unknown) => String(value ?? '').trim().toLocaleLowerCase();
@@ -61,10 +61,20 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
   const viewerId = req.user?.id ?? null;
 
   try {
-    const [businessRows, showroomRows] = await Promise.all([
-      listRecords<Record<string, unknown>>('businesses', { sort: '-created_at', limit: POOL_SIZE, realOnly: req.realOnly, paidBusinessGrace: true, publicOnly: !req.user }),
-      listRecords<Record<string, unknown>>('showrooms', { filter: { status: 'published' }, sort: '-created_at', limit: POOL_SIZE, realOnly: req.realOnly, paidBusinessGrace: true, publicOnly: !req.user }),
-    ]);
+    const scope = { realOnly: req.realOnly, paidBusinessGrace: true, publicOnly: !req.user };
+    // Nearest first picks its candidates by distance in SQL, with the same
+    // privacy distance the sort below uses, so a near business is found
+    // however many newer ones exist (audit NB-014: it used to look only at
+    // the newest 300). Newest first takes the newest of each kind.
+    const [businessRows, showroomRows] = sort === 'nearest'
+      ? await Promise.all([
+        listNearestRecords<Record<string, unknown>>('businesses', { lat, lon }, { limit: POOL_SIZE, maxKm: radiusKm, ...scope }),
+        listNearestRecords<Record<string, unknown>>('showrooms', { lat, lon }, { filter: { status: 'published' }, limit: POOL_SIZE, maxKm: radiusKm, ...scope }),
+      ])
+      : await Promise.all([
+        listRecords<Record<string, unknown>>('businesses', { sort: '-created_at', limit: POOL_SIZE, ...scope }),
+        listRecords<Record<string, unknown>>('showrooms', { filter: { status: 'published' }, sort: '-created_at', limit: POOL_SIZE, ...scope }),
+      ]);
 
     // Exact pins stay on the server: they only feed the distance.
     const pinIds = [...new Set([...businessRows.map((b) => b.id), ...showroomRows.map((s) => s.business_id)].filter(Boolean).map(String))];
