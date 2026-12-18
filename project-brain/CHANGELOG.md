@@ -66,6 +66,7 @@
 - Unsplash batch 41: Waterproofing, Real Estate Appraisal, Podiatry and Canteen Service each get their own item photo instead of sharing another type's (40 shared item photos left).
 - Unsplash batch 42: Weight Loss (two items), Agro-Processing, Aromatherapy and Teacher Training get their own item photos instead of sharing another type's (36 shared item photos left).
 - Unsplash batch 43: Bed & Breakfast, Safety Training, Cooking Classes and Demolition get their own item photos instead of sharing another type's (32 shared item photos left).
+- Unsplash batch 44: Roadside Help, Printing & Design, Natural Soap, Cooperative and Vocational Training get their own item photos instead of sharing another type's (27 shared item photos left).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

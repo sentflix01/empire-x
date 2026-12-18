@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Natural Soap" / "Soap gift box" was the same photo as Beauty Box's "Gift box": now five handmade soap bars on a knitted cloth with rosebuds (batch 44).
+  "Natural Soap": {"Soap gift box": "id:IwiLSSJXBTc"},
+  # "Roadside Help" / "Battery jump start" was the same photo as Auto Parts & Garage's "Car battery 70Ah": now a hand with pliers at a car battery terminal (batch 44).
+  "Roadside Help": {"Battery jump start": "id:VBjfOtGtmc4"},
   # "Demolition" / "Rubble removal" was the same photo as Waste Management's "Construction waste removal": now broken concrete and brick rubble (batch 43).
   "Demolition": {"Rubble removal": "id:PVBwY1kUU7g"},
   # "Cooking Classes" / "Private class" was the same photo as Culinary School's "Ethiopian cuisine short course": now floured hands rolling out flatbread on a wooden board (batch 43).
@@ -58,7 +62,8 @@ A = {
   # "Moving Service" / "Office move" was the same photo as Courier Franchise's hero: now archive boxes packed on an office shelf (batch 32).
   "Moving Service": {"Office move": "id:4Ie6yROSsRM"},
   # "Cooperative" / "Grain for buyers" was the same photo as Agro-Processing's hero: now open sacks of beans and grain (batch 32).
-  "Cooperative": {"Grain for buyers": "id:NV7JE-epsPg"},
+  # "Cooperative" / "Honey from our members" was the same photo as Honey & Organic's "Forest honey (500 g)": now hands lifting a honeycomb frame with bees from a hive (batch 44).
+  "Cooperative": {"Grain for buyers": "id:NV7JE-epsPg", "Honey from our members": "id:0K9yfCe-yx4"},
   # "Event Equipment" / "Chairs and tables" was the same photo as Wedding Planner's hero: now round tables and chairs set in an event hall (batch 31).
   "Event Equipment": {"Chairs and tables": "id:_Djr0iDc7ys"},
   # "Horticulture" / "Garden setup" was the same photo as Landscaping's hero: now hands digging a raised garden bed (batch 31).
@@ -179,7 +184,8 @@ A = {
   # "Prefab Buildings" / "Prefab site office" was the same photo as Container Sales's "20-foot container": now a small prefab cabin on a stone terrace (batch 40).
   "Prefab Buildings": {"Prefab house": "id:mA3KWYWiSZ4", "Prefab site office": "id:YzWHZVvs-ZY"},
   "Printing & Branding": {"Branded T-shirts and caps": "id:2Tr2Wz_nHxk", "Business cards": "id:e9bYbRFCM9I", "Roll-up banner": "id:0GywLiHMUTU"},
-  "Printing & Design": {"Banner and roll-up": "id:0GywLiHMUTU", "Branded T-shirts": "id:0y3DOYVP2bs"},
+  # "Printing & Design" / "Business cards" was the same photo as Printing & Branding's "Business cards": now two stacks of blank white cards (batch 44).
+  "Printing & Design": {"Banner and roll-up": "id:0GywLiHMUTU", "Branded T-shirts": "id:0y3DOYVP2bs", "Business cards": "id:Hp-hPYqMX1w"},
   "Public Health": {"Community health talk": "id:1tAtO-9HYNM"},
   "Public Speaking": {"Presentation practice": "id:2vLe7yNQ-RA"},
   # "Real Estate Appraisal" / "Property valuation" was the same photo as Building Inspection's "Inspection before you buy": now house keys beside rows of model houses (batch 41).
@@ -223,7 +229,8 @@ A = {
   "Veterinary Clinic": {"Farm visit": "id:9uryP82JHqU"},
   "Veterinary Services": {"Emergency farm visit": "id:9uryP82JHqU", "Vaccination day": "id:Mvhx9L1xSUc"},
   "Visa Service": {"Visa extension help": "id:sW02MHv37yk", "e-Visa help": "id:OgT83CPGbQI"},
-  "Vocational Training": {"Electrical installation": "id:PkHf7BUWbtk"},
+  # "Vocational Training" / "Electrical installation" was the same photo as Plumbing & Electrical's "Wiring and sockets": now an electrician fitting a wall box, seen from behind (batch 44).
+  "Vocational Training": {"Electrical installation": "id:39Npb2siceI"},
   "Beauty Equipment": {"Facial steamer": "id:5RzO9Ne1Avo"},
   "Water & Sanitation": {"Emergency septic emptying": "id:4BJKhAkikQI"},
   "Waxing Salon": {"Gift set": "id:c7ep_zsHDk4", "Full leg wax": "id:uVr9DOk15hU", "Underarm wax": "id:k8lvbvqCc6w"},
