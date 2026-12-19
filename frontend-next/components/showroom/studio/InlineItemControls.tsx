@@ -59,7 +59,8 @@ export default function InlineItemControls({ items, count, active, onAction, wor
           onClick={(e) => e.stopPropagation()}
           className={`absolute z-20 flex -translate-x-full items-center gap-0.5 rounded-lg border border-border bg-card p-0.5 font-sans text-foreground shadow-lg transition-opacity
             ${active === it.index ? 'opacity-100' : 'opacity-0 focus-within:opacity-100'}`}
-          style={{ left: it.right - 6, top: it.top + 6 }}
+          // Kept inside the section on a narrow card (a 320 px screen): 32 px buttons, 2 px apart, 2 px padding, 1 px border.
+          style={{ left: Math.max(it.right - 6, (words ? 5 : 4) * 34 + 4 + 4), top: it.top + 6 }}
         >
           {words && <WordsMenu name={t('studio.wordsMenu.item', { name: it.name })} build={() => words(it.index)} className={btn} />}
           <button type="button" className={btn} data-action="earlier" disabled={it.index === 0}

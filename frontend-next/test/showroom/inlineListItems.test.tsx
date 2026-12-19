@@ -94,6 +94,14 @@ describe('item buttons on the page', () => {
     expect(screen.getAllByRole('toolbar', { name: /^Item: / })).toHaveLength(3);
   });
 
+  it('an item toolbar never starts left of the section (a narrow card on a 320 px screen)', () => {
+    setup(); // jsdom has no layout: every card's right edge is at 0
+    for (const bar of screen.getAllByRole('toolbar', { name: /^Item: / })) {
+      // 4 buttons of 34 px + padding: its left edge (after the -100% shift) is at 4 px or more.
+      expect(parseFloat(bar.style.left)).toBe(4 * 34 + 8);
+    }
+  });
+
   it('Move later saves the whole list with the item one place on, and says so', () => {
     const { editing } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Move Linen shirt later' }));

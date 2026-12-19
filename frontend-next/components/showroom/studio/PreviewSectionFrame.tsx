@@ -20,7 +20,7 @@ import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
 import { SECTION_GROUPS, SectionIcon, TierBadge, addSectionName } from '@/components/showroom/studio/SectionsPanel';
 import InlineTextEditor from '@/components/showroom/studio/InlineTextEditor';
-import InlinePhotoControls, { type PlacedPhoto } from '@/components/showroom/studio/InlinePhotoControls';
+import InlinePhotoControls, { COMPACT_PHOTO_WIDTH, type PlacedPhoto } from '@/components/showroom/studio/InlinePhotoControls';
 import { findPhotoElements, photoSlots, slotValue, type PhotoSlot } from '@/lib/inlinePhotos';
 import { emptyTextFields, findTextElement, inlineTextFields, markInlineFields, standInFor, type InlineField } from '@/lib/inlineTextFields';
 import InlineItemControls, { type ItemAction, type PlacedItem } from '@/components/showroom/studio/InlineItemControls';
@@ -446,12 +446,12 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           const x0 = left + 8, y0 = top + 8;
           if (b.width && x0 < b.right - f.left && x0 + 180 > b.left - f.left && y0 < b.bottom - f.top && y0 + 36 > b.top - f.top) top = b.bottom - f.top - 4;
         }
-        return { slot, name, left, top };
+        return { slot, name, left, top, width: r.width };
       });
     }
     // Only a real change updates (no render loop).
     setPhotos((prev) => (next.length === prev.length && next.every((p, i) => p.slot.field === prev[i].slot.field && p.slot.index === prev[i].slot.index
-      && p.slot.sub === prev[i].slot.sub && p.name === prev[i].name && Math.abs(p.left - prev[i].left) < 1 && Math.abs(p.top - prev[i].top) < 1) ? prev : next));
+      && p.slot.sub === prev[i].slot.sub && p.name === prev[i].name && Math.abs(p.left - prev[i].left) < 1 && ((p.width ?? 0) >= COMPACT_PHOTO_WIDTH) === ((prev[i].width ?? 0) >= COMPACT_PHOTO_WIDTH) && Math.abs(p.top - prev[i].top) < 1) ? prev : next));
     // items: the item toolbars the photo buttons keep clear of.
   }, [showPhotos, data, sectionKey, layoutTick, localFields, t, items]);
   // After a move, copy or delete, the focus goes to the same item's buttons in their new place.
@@ -615,7 +615,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         // A tap on an item shows its buttons (touch screens have no pointer to rest on it).
         if (canItems) setActiveItem(itemAt(e.target));
       }}
-      className={`group/frame relative scroll-mt-2 outline-offset-[-2px] data-[dragging]:opacity-50 ${selected
+      // @container: on a narrow section (a 320 px screen) the toolbar drops its name to fit (WCAG 1.4.10).
+      className={`group/frame @container relative scroll-mt-2 outline-offset-[-2px] data-[dragging]:opacity-50 ${selected
         ? 'outline-2 outline-solid outline-primary'
         : 'hover:outline-2 hover:outline-dashed hover:outline-primary/60 focus-within:outline-2 focus-within:outline-dashed focus-within:outline-primary/60'}`}
     >
@@ -633,7 +634,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
             <GripVertical className="h-4 w-4" />
           </span>
         )}
-        <span className="max-w-[8rem] truncate px-2 text-xs font-semibold" aria-hidden="true">{label}</span>
+        <span className="max-w-[8rem] truncate px-2 text-xs font-semibold @max-sm:hidden" aria-hidden="true">{label}</span>
         <button type="button" className={toolBtn} onClick={(e) => editing.onEdit(sectionKey, e.currentTarget)}
           aria-label={t('studio.previewEdit.edit', { name: label })} title={t('studio.previewEdit.edit', { name: label })}>
           <PenLine className="h-4 w-4" aria-hidden="true" />

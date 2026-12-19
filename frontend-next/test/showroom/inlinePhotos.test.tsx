@@ -131,6 +131,10 @@ describe('changing photos on the page', () => {
     setup('hero', ['hero'], HERO);
     const place = document.querySelector<HTMLElement>('[data-inline-photo]')!;
     expect(place.style.top).toBe('124px'); // the toolbar's bottom (120) - 4 + 8
+    // A 200 px photo is narrow: Change photo shows its icon only, and keeps its full name.
+    const change = screen.getByRole('button', { name: 'Change photo: Background photo' });
+    expect(change).toHaveTextContent('');
+    expect(change).toHaveAttribute('title', 'Change photo: Background photo');
   });
 
   it('on a wide section the photo buttons stay in the photo\'s corner, clear of the toolbar on the right', () => {
@@ -142,6 +146,7 @@ describe('changing photos on the page', () => {
     };
     setup('hero', ['hero'], HERO);
     expect(document.querySelector<HTMLElement>('[data-inline-photo]')!.style.top).toBe('8px');
+    expect(screen.getByRole('button', { name: 'Change photo: Background photo' })).toHaveTextContent('Change photo');
   });
 
   it('flag off: no photo buttons', () => {

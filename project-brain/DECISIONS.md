@@ -2895,4 +2895,20 @@ items in the open list until confirmed.
 - **Part 2 feature flag:** `studio_words_menu` (on). Public check: `GET /api/flags/studio-words-menu`. **How to
   reverse:** turn it off (`FF_STUDIO_WORDS_MENU=false`): no Words button; words are reached by clicking them or in the
   form.
+- **Part 4, checks:** full gates (lint with no errors, type check, all 3419 frontend tests, the production build, the
+  CSS check, backend type check and flag tests, docs freshness). In the real app on a 1440 px screen, an iPhone 13 size
+  screen and a 320 px wide screen (WCAG 1.4.10 reflow), every section of the starter page: the Words menu opened by
+  keyboard, listed the section's words with its name and words as each entry's name (screen readers read "Business
+  name Fashion & Clothing Store"), stayed inside the screen, had no axe findings (WCAG 2.2 A and AA), and Esc gave
+  focus back to the button; axe on the whole preview with toolbars showing: no findings. Found and fixed:
+  1. On a 320 px screen the section toolbar, one button wider with Words, was 348 px and started 25 px off the screen.
+     Each section frame is now a CSS container (`@container`) and the toolbar's section name (shown for sighted users
+     only; every button already says it) hides when the section is narrower than 24rem (384 px): 232 px, inside.
+  2. On a 320 px screen the left product cards' toolbars (174 px with Words, on 140 px cards) started 26 px off the
+     screen. An entry's toolbar now never starts left of the section.
+  3. (Already on main since Step 2.) On narrow product cards the "Change photo" button (about 180 px with Remove)
+     spilled over the next card and covered its Remove button. On a photo narrower than 220 px, Change photo now
+     shows its icon only (36 px, with its full name for screen readers and as a tooltip).
+  Not checked: a real screen reader (VoiceOver, TalkBack, NVDA); listed for the owner. A production build right after
+  the local dev server failed on unrelated pages with stale dev files in `.next`; with a clean `.next` it passes.
 
