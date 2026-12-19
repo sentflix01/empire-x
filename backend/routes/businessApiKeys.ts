@@ -43,7 +43,7 @@ const integrationsFlag = requireFeatureFlag(
 // ── Helper: get business_id for authenticated user ─────────────────────────────
 async function getBusinessId(userId: string): Promise<string | null> {
   const { rows } = await pool.query(
-    'SELECT id FROM businesses WHERE owner_id = $1 LIMIT 1',
+    'SELECT id FROM businesses WHERE owner_id = $1 ORDER BY created_at, id LIMIT 1',
     [userId],
   );
   return rows[0]?.id ?? null;

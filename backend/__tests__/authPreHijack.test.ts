@@ -3,6 +3,10 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import pool from '../db/pool';
 
+// These tests cover account linking, not the sign-in nonce (NB-330), which
+// test/db/auditMediumBatch5.db.test.js covers against a real database.
+process.env.GOOGLE_NONCE_REQUIRED = 'false';
+
 // Audit 2026-10-15 F-H1: an attacker who registers a victim's email first must
 // not keep a working password after the victim registers or uses Google.
 

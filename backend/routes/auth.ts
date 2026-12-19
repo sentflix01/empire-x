@@ -29,13 +29,13 @@ import {
   clearDemoSessionCookie, clearDemoTrack1Cookie, setDemoSessionCookie, setDemoTrack1Cookie,
   signDemoAccessToken, signDemoSessionCookie, verifyDemoTrack1Cookie, isDemoSessionSecretValid,
 } from '../middleware/demoEnvironment';
-import { sendOtpEmail, sendPasswordResetEmail } from '../utils/mailer';
+import { sendCustomEmail, sendOtpEmail, sendPasswordResetEmail } from '../utils/mailer';
 import { requireAuth, invalidateUserCache, UNDER_AGE_BAN_REASON } from '../middleware/auth';
 import { evictSocketUser, forceDisconnectUser } from '../socket';
 import { anonymizeAccount, deletionBlocker, exportAccountData } from '../lib/accountData';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { deleteVerificationFolder } from '../lib/verificationRetention';
-import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeTokenId, setValue } from '../lib/authSecurityStore';
+import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeTokenId, setValue, takeValue } from '../lib/authSecurityStore';
 import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
 import { newPasswordProblem } from '../lib/passwordPolicy';
@@ -404,6 +404,7 @@ router.post('/register', async (req: Request, res: Response) => {
 // 900,000-value space within the 15-minute OTP window.
 const OTP_ATTEMPT_MAX = 10;
 const OTP_ATTEMPT_TTL = 15 * 60; // matches OTP expiry
+const OTP_REFUSED = 'This code is not valid or has expired. Check it, or request a new code.';
 
 router.post('/verify-otp', async (req: Request, res: Response) => {
   const { email, otpCode } = req.body as { email?: string; otpCode?: string };
@@ -418,44 +419,28 @@ router.post('/verify-otp', async (req: Request, res: Response) => {
       is_demo: boolean; is_seed: boolean; onboarding_mode: 'demo' | 'real' | null;
     }>('SELECT id, otp_code, otp_expires, is_demo, is_seed FROM users WHERE email = $1', [email.toLowerCase()]);
 
-    if (!rows.length) {
-      apiError.notFound(res, 'User not found');
-      return;
-    }
-    const user = rows[0];
-
-    if (!user.otp_code || !user.otp_expires) {
-      apiError.validationError(res, 'No verification code is pending. Request a new code.');
-      return;
-    }
-
-    // Check expiry before OTP to prevent timing side-channel
-    if (new Date() > new Date(user.otp_expires)) {
-      apiError.validationError(res, 'Verification code has expired');
-      return;
-    }
-
-    // ── Brute-force protection: per-email attempt counter ─────────────────
-    // Counted in Postgres so the limit holds when Redis is unavailable.
-    const trackAttempts = !(user.is_demo || user.is_seed);
+    // Unknown address, no code, expired code and wrong code all get the same
+    // answer, and attempts are counted for every address, so the answers do
+    // not show whether an account exists (NB-375).
+    const user: (typeof rows)[number] | null = rows[0] ?? null;
+    const trackAttempts = !(user?.is_demo || user?.is_seed);
     const attemptKey = `otp_attempts:${email.toLowerCase()}`;
     if (trackAttempts) {
+      // Counted in Postgres so the limit holds when Redis is unavailable.
       const attempts = await incrementCounter(attemptKey, OTP_ATTEMPT_TTL);
       if (attempts > OTP_ATTEMPT_MAX) {
         // Invalidate the OTP so the user must request a fresh code
-        await pool.query(
-          'UPDATE users SET otp_code = NULL, otp_expires = NULL WHERE id = $1',
-          [user.id],
-        );
+        if (user) await pool.query('UPDATE users SET otp_code = NULL, otp_expires = NULL WHERE id = $1', [user.id]);
         await clearValue(attemptKey);
         apiError.validationError(res, 'Too many failed attempts. Please request a new verification code.');
         return;
       }
     }
-    // ─────────────────────────────────────────────────────────────────────
-
-    if (!verifyOtp(otpCode, user.otp_code)) {
-      apiError.validationError(res, 'Invalid verification code');
+    const usable = Boolean(user?.otp_code && user.otp_expires && new Date() <= new Date(user.otp_expires));
+    // The comparison runs either way, so timing does not tell the cases apart.
+    const matches = verifyOtp(otpCode, usable ? user!.otp_code! : hashOtp(crypto.randomUUID()));
+    if (!user || !usable || !matches) {
+      apiError.validationError(res, OTP_REFUSED);
       return;
     }
 
@@ -653,6 +638,24 @@ router.post('/onboarding-mode', (_req: Request, res: Response) => {
 
 const LOCKOUT_THRESHOLD = 5;
 const LOCKOUT_TTL_SECONDS = 15 * 60; // 15 minutes
+/**
+ * Wrong passwords for one address from all networks before it is locked
+ * everywhere (and its owner is emailed). Five wrong passwords lock the
+ * address only for the network they came from, so a stranger cannot lock
+ * someone out of their own account (NB-375, DECISIONS 2026-12-19).
+ */
+const ACCOUNT_LOCKOUT_THRESHOLD = 20;
+/** Sent to the owner when the everywhere lock starts; holds no link or personal data. */
+const LOCKOUT_ALERT_HTML = `
+  <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#fff;">
+    <h1 style="color:#d97706;font-size:24px;margin:0 0 16px;">Nodbusiness</h1>
+    <p>Someone tried to sign in to your account with a wrong password many times, from more than one network.
+       Sign-in with a password is paused for 15 minutes.</p>
+    <p>If this was you, wait and try again, or reset your password from the sign-in page.
+       If it was not you, reset your password from the sign-in page.</p>
+  </div>`;
+/** Network part of a lockout key: a hash, so no IP address is stored. */
+const networkKey = (req: Request) => crypto.createHash('sha256').update(String(req.ip ?? 'unknown')).digest('hex').slice(0, 16);
 
 // ── Sign in with an emailed code, no password (new-user audit NU-18) ─────────
 // POST /api/auth/login-code        { email }        → always { sent: true }
@@ -796,47 +799,45 @@ router.post('/login', async (req: Request, res: Response) => {
       'SELECT id, email, password_hash, is_verified, role, is_banned, ban_reason, is_demo, is_seed, onboarding_mode FROM users WHERE email = $1',
       [email.toLowerCase()],
     );
-    if (!rows.length) {
-      await bcrypt.compare(password, DUMMY_BCRYPT_HASH);
-      res.status(401).json({ error: 'Invalid email or password' });
-      return;
-    }
-    const user = rows[0];
-    if (blocksSignIn(user)) {
-      res.status(403).json({ error: 'Account suspended. Contact support.' });
-      return;
-    }
+    const user: (typeof rows)[number] | null = rows[0] ?? null;
 
-    // ── Account lockout check ────────────────────────────────────────────
-    // Lockout state lives in Postgres so it holds when Redis is unavailable.
-    const trackLogin = !(user.is_demo || user.is_seed);
-    const lockoutKey = `lockout:${user.email}`;
-    const failedKey = `failed_login:${user.email}`;
+    // ── Lockout (NB-375) ─────────────────────────────────────────────────
+    // State lives in Postgres so it holds when Redis is unavailable. Unknown
+    // addresses are counted and locked exactly like accounts, so neither the
+    // 401 nor the 429 shows whether an account exists. Five wrong passwords
+    // lock the address for this network; twenty from anywhere lock it
+    // everywhere (the same key the emailed sign-in code uses).
+    const address = email.toLowerCase();
+    const trackLogin = !(user?.is_demo || user?.is_seed);
+    const net = networkKey(req);
+    const accountLockKey = `lockout:${address}`;
+    const networkLockKey = `lockout:${address}:${net}`;
+    const accountFailedKey = `failed_login:${address}`;
+    const networkFailedKey = `failed_login:${address}:${net}`;
 
-    if (trackLogin && (await getValue(lockoutKey)) !== null) {
+    if (trackLogin && ((await getValue(accountLockKey)) !== null || (await getValue(networkLockKey)) !== null)) {
       res.status(429).json({ error: 'Too many failed attempts. Please try again in 15 minutes.' });
       return;
     }
 
-    if (!user.password_hash) {
-      await bcrypt.compare(password, DUMMY_BCRYPT_HASH);
-      res.status(401).json({ error: 'Invalid email or password' });
-      return;
-    }
-    const match = await bcrypt.compare(password, user.password_hash);
+    const match = user?.password_hash
+      ? await bcrypt.compare(password, user.password_hash)
+      : (await bcrypt.compare(password, DUMMY_BCRYPT_HASH), false);
     if (!match) {
-      // ── Increment failed login counter ───────────────────────────────
       if (trackLogin) {
         try {
-          const attempts = await incrementCounter(failedKey, LOCKOUT_TTL_SECONDS);
-          if (attempts >= LOCKOUT_THRESHOLD) {
-            await setValue(lockoutKey, 1, LOCKOUT_TTL_SECONDS);
-            await clearValue(failedKey);
-            logger.warn({ userId: user.id, email: user.email }, 'Account locked after 5 failed login attempts');
-            try {
-              await sendPasswordResetEmail(user.email, 'lockout-alert');
-            } catch {
-              // Best-effort alert — don't fail the response
+          const fromHere = await incrementCounter(networkFailedKey, LOCKOUT_TTL_SECONDS);
+          const everywhere = await incrementCounter(accountFailedKey, LOCKOUT_TTL_SECONDS);
+          if (fromHere >= LOCKOUT_THRESHOLD) {
+            await setValue(networkLockKey, 1, LOCKOUT_TTL_SECONDS);
+            await clearValue(networkFailedKey);
+          }
+          if (everywhere >= ACCOUNT_LOCKOUT_THRESHOLD) {
+            await setValue(accountLockKey, 1, LOCKOUT_TTL_SECONDS);
+            await clearValue(accountFailedKey);
+            if (user) {
+              logger.warn({ userId: user.id }, 'Account locked after repeated failed sign-ins from several networks');
+              try { await sendCustomEmail(user.email, 'Sign-in to your Nodbusiness account was paused', LOCKOUT_ALERT_HTML); } catch { /* best-effort alert */ }
             }
           }
         } catch (err) {
@@ -846,9 +847,18 @@ router.post('/login', async (req: Request, res: Response) => {
       res.status(401).json({ error: 'Invalid email or password' });
       return;
     }
+    if (!user) { res.status(401).json({ error: 'Invalid email or password' }); return; }
+    // Only someone with the right password learns that the account is suspended.
+    if (blocksSignIn(user)) {
+      res.status(403).json({ error: 'Account suspended. Contact support.' });
+      return;
+    }
 
     // ── Successful login — clear failed attempts ─────────────────────────
-    if (trackLogin) await clearValue(failedKey).catch(() => undefined);
+    if (trackLogin) {
+      await clearValue(networkFailedKey).catch(() => undefined);
+      await clearValue(accountFailedKey).catch(() => undefined);
+    }
 
     if (!user.is_verified) {
       const otp = generateOtp();
@@ -960,10 +970,33 @@ router.post('/mfa/verify', async (req: Request, res: Response) => {
   }
 });
 
+// ── POST /api/auth/google/nonce ───────────────────────────────────────────────
+// Google sign-in nonce (audit NB-330). The app asks for one before opening the
+// Google window; Google copies it into the ID token; POST /google accepts a
+// token only when its nonce is one this server issued in the last 10 minutes
+// and not used before. A token from a sign-in this server did not start, or a
+// token replayed after use, is refused. Only a hash of the nonce is stored.
+const GOOGLE_NONCE_TTL_SECONDS = 10 * 60;
+const googleNonceKey = (nonce: string) => `google_nonce:${crypto.createHash('sha256').update(nonce).digest('hex')}`;
+/** GOOGLE_NONCE_REQUIRED=false accepts tokens without a nonce, for an app version deployed before this check. */
+const googleNonceRequired = () => process.env.GOOGLE_NONCE_REQUIRED !== 'false';
+
+router.post('/google/nonce', async (_req: Request, res: Response) => {
+  try {
+    const nonce = crypto.randomBytes(32).toString('base64url');
+    await setValue(googleNonceKey(nonce), 1, GOOGLE_NONCE_TTL_SECONDS);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ nonce, expires_in: GOOGLE_NONCE_TTL_SECONDS });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'google nonce could not be stored');
+    apiError.serverError(res, 'Google sign-in is temporarily unavailable. Please try again in a moment.');
+  }
+});
+
 // ── POST /api/auth/google ─────────────────────────────────────────────────────
 
 router.post('/google', async (req: Request, res: Response) => {
-  const { id_token } = req.body as { id_token?: string };
+  const { id_token, nonce } = req.body as { id_token?: string; nonce?: unknown };
   if (!id_token) {
     apiError.validationError(res, 'id_token is required');
     return;
@@ -1021,6 +1054,17 @@ router.post('/google', async (req: Request, res: Response) => {
   if (!payload) {
     res.status(401).json({ error: 'Google sign-in could not be verified.' });
     return;
+  }
+
+  // The token must carry the nonce the app sent, issued here and unused (NB-330).
+  const sentNonce = typeof nonce === 'string' && nonce.length <= 128 ? nonce : null;
+  if (sentNonce || googleNonceRequired()) {
+    const bound = Boolean(sentNonce && payload.nonce === sentNonce) && await takeValue(googleNonceKey(sentNonce!));
+    if (!bound) {
+      logger.warn({ hasNonce: Boolean(payload.nonce), sentNonce: Boolean(sentNonce) }, 'Google ID token refused: nonce missing, different or already used');
+      res.status(401).json({ error: 'Google sign-in could not be verified. Please try again.', code: 'GOOGLE_NONCE_INVALID' });
+      return;
+    }
   }
 
   try {

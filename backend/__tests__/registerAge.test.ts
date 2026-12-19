@@ -10,6 +10,10 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import pool from '../db/pool';
 
+// These tests cover account linking, not the sign-in nonce (NB-330), which
+// test/db/auditMediumBatch5.db.test.js covers against a real database.
+process.env.GOOGLE_NONCE_REQUIRED = 'false';
+
 const mockVerifyIdToken = jest.fn();
 jest.mock('google-auth-library', () => ({
   OAuth2Client: jest.fn().mockImplementation(() => ({ verifyIdToken: mockVerifyIdToken })),

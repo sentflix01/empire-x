@@ -77,6 +77,7 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 | `OTP_SALT` | 64 hex chars | **Yes in production** (32+ chars) | Server refuses to start without it (audit F-017). `render.yaml` generates it. |
 | `JWT_REFRESH_EXPIRES_IN` | `7d` | No | Refresh token lifetime. Access tokens are always 15 min. |
 | `GOOGLE_CLIENT_ID` | `<number>-….apps.googleusercontent.com` | ✅ Yes (production) | Active Web OAuth client; must equal `NEXT_PUBLIC_GOOGLE_CLIENT_ID`. The backend never needs the client secret. |
+| `GOOGLE_NONCE_REQUIRED` | `true` (unset) | No | Google sign-in must carry a one-time nonce from `POST /api/auth/google/nonce` (audit NB-330). Set `false` only for a short time while an older frontend that sends no nonce is still deployed; a sent nonce is always checked. |
 | `MFA_ENCRYPTION_KEY` | 32+ random chars | No | Encrypts TOTP secrets and hashes recovery codes; falls back to `JWT_SECRET`. Changing it makes existing authenticator setups unreadable. |
 | `ADMIN_MFA_REQUIRED` | `true` / `false` | No | Admins need two-factor sign-in for admin routes. Default on in production. |
 | `EXTERNAL_API_ENCRYPTION_KEY` | 64 hex chars | No | AES-256-GCM key for external API credentials at rest. |
@@ -209,6 +210,8 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `VAPID_SUBJECT` | `mailto:support@nodbusiness.app` | No | Contact sent to push services (default shown). |
 | `PUSH_EXTRA_HOSTS` | (empty) | No | Extra push service hosts a browser subscription may use, comma-separated exact hosts. Chrome/Edge/Opera (`fcm.googleapis.com`), Firefox (`updates.push.services.mozilla.com`), Safari (`*.push.apple.com`) and Windows (`*.notify.windows.com`) are always allowed (audit NB-529). |
 | `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | Per-user Telegram notifications (`routes/telegram.ts`). Also a GitHub secret for alerts. |
+| `TELEGRAM_BOT_USERNAME` | `example_bot` | No | The bot's public username (without @), used for the one-time `t.me/<bot>?start=…` link (audit NB-530). Linking is off unless this, the token and the webhook secret are all set. |
+| `TELEGRAM_WEBHOOK_SECRET` | 16–256 characters `A-Za-z0-9_-` | No (secret) | Shared secret Telegram sends in `X-Telegram-Bot-Api-Secret-Token`; must equal the `secret_token` given to `setWebhook`. `POST /api/telegram/webhook` answers 401 without it. Generate with `openssl rand -hex 32`. |
 
 ### Observability
 

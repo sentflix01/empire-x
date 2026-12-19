@@ -1709,6 +1709,37 @@ Audit 2026-12-18, Medium batch 4:
 
 ---
 
+## Sign-in and integration safety
+
+Audit 2026-12-18, Medium batch 5:
+
+- **Account enumeration** (NB-375): `POST /api/auth/verify-otp` answers an
+  unknown address exactly like a wrong or expired code (`400`). `POST
+  /api/auth/login` counts and locks unknown addresses like real ones, and says
+  an account is suspended (`403`) only after the right password.
+- **Lockout** (NB-375): five wrong passwords lock the address for that network
+  for 15 minutes (`429`); the owner can still sign in from another network.
+  Twenty wrong passwords from anywhere lock it everywhere for 15 minutes and
+  email the owner. Demo and seed accounts are not locked.
+- **Google sign-in nonce** (NB-330): the app first calls `POST
+  /api/auth/google/nonce` → `{ nonce, expires_in: 600 }` and passes the nonce to
+  Google. `POST /api/auth/google` takes `{ id_token, nonce }`; the token must
+  carry the same nonce, issued by this server and not used before, else `401
+  { code: 'GOOGLE_NONCE_INVALID' }`. Env `GOOGLE_NONCE_REQUIRED` (default on).
+- **Telegram linking** (NB-530): `POST /api/telegram/link` → `{ url,
+  expires_in: 900 }`, a one-time `t.me` link. Telegram calls `POST
+  /api/telegram/webhook` (header `X-Telegram-Bot-Api-Secret-Token`, else
+  `401`); only private chats are linked. `POST /api/telegram/connect` with a
+  typed chat id answers `410 { code: 'TELEGRAM_LINK_REQUIRED' }`. `GET
+  /api/telegram/status` adds `linking_available`, `bot_username` and
+  `needs_relink`.
+- **Live location** (NB-531): `POST /api/locations/update` takes `business_id`;
+  an owner of several businesses must send it (`400 BUSINESS_ID_REQUIRED`), it
+  must be theirs (`404`) and its own plan is checked. Other tier-gated routes
+  accept the same optional `business_id`.
+
+---
+
 ## Feature Flags
 
 ### GET /api/flags

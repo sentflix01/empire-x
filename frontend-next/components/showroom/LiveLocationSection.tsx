@@ -74,7 +74,7 @@ export function LiveLocationSection({ businessId, title: titleProp, isOwner = fa
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
-          await client.post('/api/locations/update', { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy_m: pos.coords.accuracy });
+          await client.post('/api/locations/update', { business_id: businessId, lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy_m: pos.coords.accuracy });
           toast.success(tx('site.live.shared', 'Your location is on your website for the next 10 minutes.'));
           await load();
         } catch (err) {

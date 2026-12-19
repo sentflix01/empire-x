@@ -3077,7 +3077,8 @@ items in the open list until confirmed.
 
 ### 2026-12-19 — Reported content is kept until it is reviewed (NB-506, NB-550)
 
-- **Status:** Proposed (owner to confirm). Counsel to confirm before the production clone launches.
+- **Status:** Accepted (owner, 19 Dec 2026: "Accept and continue", option 1). Counsel to confirm before the
+  production clone launches.
 - **Decision owner:** Project owner
 - **Context:** moderators review reports after they are filed. Until now, the author of a reported chat message
   could delete it for everyone (24 hours), a group admin could delete the whole chat, and a post author could delete
@@ -3110,6 +3111,50 @@ items in the open list until confirmed.
   - Rows already hidden with `removal_reason = 'author_deleted'` are purged on the normal schedule.
 - **Cost:** free.
 - **Related documentation:** `docs/backend/API.md` (Moderation cannot be bypassed).
+
+### 2026-12-19 — Sign-in lockout per network, and Telegram linking through the bot (NB-375, NB-530)
+
+- **Status:** Proposed (owner to confirm). Counsel to confirm before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:**
+  - NB-375: the login lockout was per account. Five wrong passwords from anyone locked the owner out for
+    15 minutes, so anyone who knew an address could keep its owner out. Unknown addresses were never locked and
+    some answers differed (`verify-otp` said 404 for an unknown address), which showed whether an account exists.
+  - NB-530: Telegram alerts went to any chat id the person typed. Anyone could have another person's chat, or a
+    group, sent their order, message and appointment alerts. Telegram cannot check a typed id.
+- **Proposed rule:**
+  1. Five wrong passwords lock the address for that network (hash of the IP) for 15 minutes. Twenty wrong
+     passwords from anywhere lock it everywhere for 15 minutes and email the owner. Unknown addresses are counted
+     and answered exactly like accounts.
+  2. A Telegram chat is linked only through the bot: a one-time `t.me` link (15 minutes), Start in Telegram,
+     and the bot's webhook (shared secret header) stores the chat Telegram names. Private chats only.
+  3. Chats typed in before this change are kept in the database but get no alerts until the person links
+     again; the settings screen asks them to.
+- **Options considered (lockout):**
+  1. Per network plus a higher everywhere limit (recommended). The owner can still sign in from their own
+     network during an attack from elsewhere; a spread-out attack is still stopped at 20.
+  2. Per account only (before). Simple, but lets anyone lock any owner out.
+  3. Per IP only. Never locks owners out, but a botnet with many IPs is never stopped.
+  4. CAPTCHA after a few failures. Stronger, but the free options add a third-party script and data transfer;
+     can be added later.
+- **Options considered (Telegram):**
+  1. Deep link plus webhook (recommended; Telegram's documented bot-linking pattern).
+  2. Telegram Login Widget. Also verified, but needs the bot's domain set in BotFather and an extra script.
+  3. Typed chat id (before). Unverifiable.
+- **Sources:** OWASP Authentication Cheat Sheet (account lockout, avoiding user enumeration); OWASP ASVS 5.0 V6
+  (authentication); NIST SP 800-63B §5.2.2 (rate limiting, at most 100 failed attempts); Telegram Bot API
+  (`setWebhook` `secret_token`, deep linking `/start` parameter).
+- **Owner steps (Telegram):** set `TELEGRAM_BOT_USERNAME` and `TELEGRAM_WEBHOOK_SECRET` on Render, then register
+  the webhook once with Telegram's `setWebhook` (`url` = `<API>/api/telegram/webhook`, `secret_token` = the same
+  secret, `allowed_updates` = `["message"]`). Until then the card says Telegram is not available yet.
+- **How to reverse:**
+  - Lockout: in the `routes/auth.ts` login handler, count and lock only the `lockout:<address>` key at five
+    failures (the code before NB-375, in git history).
+  - Telegram: `notifyUser` and `/status` stop requiring `telegram_verified_at`; restore the `/connect` handler
+    from git history. migrate121 can stay (it only adds a table and a column).
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
+  `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
 
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 

@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **545** across **66** mounted modules · Generated: 2026-12-19
+> Endpoints: **548** across **66** mounted modules · Generated: 2026-12-19
 
 | Legend | Meaning |
 |---|---|
@@ -21,7 +21,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`admin`](#admin--admin) (23)
 - [`ai`](#ai--ai) (4)
 - [`appeals`](#appeals--appeals-against-moderation-decisions-audit-nb-012) (6)
-- [`auth`](#auth--authentication-endpoints) (25)
+- [`auth`](#auth--authentication-endpoints) (26)
 - [`businessApiKeys`](#businessapikeys--business-api-key-management) (3)
 - [`businessAppointments`](#businessappointments--bookable-services-weekly-hours-and-the) (14)
 - [`businessClasses`](#businessclasses--a-schools-course-intakes-and-classes-with-a) (4)
@@ -76,7 +76,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`subscriptions`](#subscriptions--business-subscription-lifecycle) (5)
 - [`subscriptionsEtb`](#subscriptionsetb--prepaid-etb-subscriptions-through-chapa-phase-1) (10)
 - [`suggestions`](#suggestions--suggestions) (2)
-- [`telegram`](#telegram--telegram) (6)
+- [`telegram`](#telegram--telegram) (8)
 - [`tracking`](#tracking--public-parcel-tracking-transport--logistics-audit-f-003) (1)
 - [`trending`](#trending--trending) (2)
 - [`upload`](#upload--upload) (2)
@@ -139,30 +139,31 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `POST` | `/api/auth/register` | 🌐 public | routes/auth.ts:307 |
-| `POST` | `/api/auth/verify-otp` | 🌐 public | routes/auth.ts:408 |
-| `POST` | `/api/auth/resend-otp` | 🌐 public | routes/auth.ts:500 |
-| `POST` | `/api/auth/demo` | 🌐 public | routes/auth.ts:537 |
-| `POST` | `/api/auth/demo/exit` | 🌐 public | routes/auth.ts:606 |
-| `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:626 |
-| `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:644 |
-| `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:650 |
-| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:695 |
-| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:729 |
-| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:783 |
-| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:902 |
-| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:965 |
-| `POST` | `/api/auth/google/complete` | 🌐 public | routes/auth.ts:1141 |
-| `POST` | `/api/auth/confirm-age` | 🔒 auth | routes/auth.ts:1204 |
-| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1270 |
-| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1319 |
-| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1332 |
-| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1391 |
-| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1427 |
-| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1478 |
-| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1500 |
-| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1539 |
-| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1628 |
-| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1668 |
+| `POST` | `/api/auth/verify-otp` | 🌐 public | routes/auth.ts:409 |
+| `POST` | `/api/auth/resend-otp` | 🌐 public | routes/auth.ts:485 |
+| `POST` | `/api/auth/demo` | 🌐 public | routes/auth.ts:522 |
+| `POST` | `/api/auth/demo/exit` | 🌐 public | routes/auth.ts:591 |
+| `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:611 |
+| `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:629 |
+| `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:635 |
+| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:698 |
+| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:732 |
+| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:786 |
+| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:912 |
+| `POST` | `/api/auth/google/nonce` | 🌐 public | routes/auth.ts:984 |
+| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:998 |
+| `POST` | `/api/auth/google/complete` | 🌐 public | routes/auth.ts:1185 |
+| `POST` | `/api/auth/confirm-age` | 🔒 auth | routes/auth.ts:1248 |
+| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1314 |
+| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1363 |
+| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1376 |
+| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1435 |
+| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1471 |
+| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1522 |
+| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1544 |
+| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1583 |
+| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1672 |
+| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1712 |
 
 ## businessApiKeys — Business API key management
 
@@ -521,8 +522,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/locations/update` | 🔒 auth | routes/locations.ts:36 |
-| `GET` | `/api/locations/:businessId` | ⚪ optional | routes/locations.ts:110 |
+| `POST` | `/api/locations/update` | 🔒 auth | routes/locations.ts:38 |
+| `GET` | `/api/locations/:businessId` | ⚪ optional | routes/locations.ts:114 |
 
 ## maps — maps
 
@@ -878,12 +879,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/telegram/connect` | 🔒 auth | routes/telegram.ts:39 |
-| `POST` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:62 |
-| `DELETE` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:63 |
-| `GET` | `/api/telegram/status` | 🔒 auth | routes/telegram.ts:65 |
-| `PUT` | `/api/telegram/notifications` | 🔒 auth | routes/telegram.ts:79 |
-| `POST` | `/api/telegram/test` | 🔒 auth | routes/telegram.ts:95 |
+| `POST` | `/api/telegram/connect` | 🔒 auth | routes/telegram.ts:74 |
+| `POST` | `/api/telegram/link` | 🔒 auth | routes/telegram.ts:86 |
+| `POST` | `/api/telegram/webhook` | 🌐 public | routes/telegram.ts:119 |
+| `POST` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:161 |
+| `DELETE` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:162 |
+| `GET` | `/api/telegram/status` | 🔒 auth | routes/telegram.ts:164 |
+| `PUT` | `/api/telegram/notifications` | 🔒 auth | routes/telegram.ts:186 |
+| `POST` | `/api/telegram/test` | 🔒 auth | routes/telegram.ts:202 |
 
 ## tracking — public parcel tracking (Transport & Logistics audit F-003;
 

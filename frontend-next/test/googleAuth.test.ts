@@ -45,6 +45,8 @@ describe('renderGoogleSignInButton', () => {
   beforeEach(() => {
     vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', VALID_CLIENT_ID);
     mockPost.mockReset();
+    // The server's sign-in nonce (POST /api/auth/google/nonce) unless a test says otherwise.
+    mockPost.mockResolvedValue({ data: { nonce: 'server-nonce' } });
     mockStoreToken.mockReset();
   });
   afterEach(() => { vi.unstubAllEnvs(); });
@@ -76,15 +78,33 @@ describe('renderGoogleSignInButton', () => {
     expect(el.querySelector('button')?.textContent).toContain('Sign up with Google');
   });
 
-  it('click opens popup to Google auth URL', async () => {
-    const spy = vi.spyOn(window, 'open').mockReturnValue({ closed: false } as Window);
+  it('click opens the popup at once, then sends it to Google with the server nonce (NB-330)', async () => {
+    const popup = { closed: false } as Window & { location: unknown };
+    const spy = vi.spyOn(window, 'open').mockReturnValue(popup);
+    mockPost.mockResolvedValueOnce({ data: { nonce: 'server-nonce' } });
     const { renderGoogleSignInButton } = await import('@/lib/googleAuth');
     const el = document.createElement('div');
     renderGoogleSignInButton(el, { onSuccess: vi.fn(), onError: vi.fn() });
     el.querySelector('button')!.click();
     expect(spy).toHaveBeenCalledOnce();
-    expect(spy.mock.calls[0][0]).toContain('accounts.google.com/o/oauth2/v2/auth');
+    expect(mockPost).toHaveBeenCalledWith('/api/auth/google/nonce', {});
+    await vi.waitFor(() => expect(String(popup.location)).toContain('accounts.google.com/o/oauth2/v2/auth'));
+    expect(new URL(String(popup.location)).searchParams.get('nonce')).toBe('server-nonce');
     spy.mockRestore();
+  });
+
+  it('a failed nonce request closes the popup and reports an error', async () => {
+    const close = vi.fn();
+    vi.spyOn(window, 'open').mockReturnValue({ closed: false, close } as unknown as Window);
+    mockPost.mockRejectedValueOnce(new Error('offline'));
+    const { renderGoogleSignInButton } = await import('@/lib/googleAuth');
+    const el = document.createElement('div');
+    const onError = vi.fn();
+    renderGoogleSignInButton(el, { onSuccess: vi.fn(), onError });
+    el.querySelector('button')!.click();
+    await vi.waitFor(() => expect(onError).toHaveBeenCalled());
+    expect(close).toHaveBeenCalled();
+    expect(onError.mock.calls[0][0].message).toMatch(/could not start/i);
   });
 
   it('popup blocked → onError', async () => {
@@ -142,7 +162,9 @@ describe('renderGoogleSignInButton', () => {
       return origAdd(type, handler as EventListenerOrEventListenerObject, ...rest);
     });
 
-    vi.spyOn(window, 'open').mockReturnValue({ closed: false } as Window);
+    const popup = { closed: false } as Window & { location: unknown };
+    vi.spyOn(window, 'open').mockReturnValue(popup);
+    mockPost.mockResolvedValueOnce({ data: { nonce: 'server-nonce' } });
     mockPost.mockResolvedValueOnce({ data: { access_token: 'at-xyz' } });
 
     const { renderGoogleSignInButton } = await import('@/lib/googleAuth');
@@ -154,14 +176,21 @@ describe('renderGoogleSignInButton', () => {
     // By this point capturedHandler should be set (synchronous in Promise constructor)
     expect(capturedHandler).not.toBeNull();
 
+    await vi.waitFor(() => expect(String(popup.location)).toContain('state='));
+    const state = new URL(String(popup.location)).searchParams.get('state');
+    // An answer for another sign-in (different state) is ignored.
+    capturedHandler!({
+      origin: window.location.origin,
+      data: { type: 'GOOGLE_OAUTH_CALLBACK', id_token: 'other-token', state: 'someone-else' },
+    } as MessageEvent);
     // Fire the message event directly on the captured handler
     capturedHandler!({
       origin: window.location.origin,
-      data: { type: 'GOOGLE_OAUTH_CALLBACK', id_token: 'fake-id-token' },
+      data: { type: 'GOOGLE_OAUTH_CALLBACK', id_token: 'fake-id-token', state },
     } as MessageEvent);
 
     await vi.waitFor(() => expect(onSuccess).toHaveBeenCalled(), { timeout: 3000 });
-    expect(mockPost).toHaveBeenCalledWith('/api/auth/google', { id_token: 'fake-id-token' }, {
+    expect(mockPost).toHaveBeenCalledWith('/api/auth/google', { id_token: 'fake-id-token', nonce: 'server-nonce' }, {
       headers: { 'X-Account-Mode': 'real' },
     });
     expect(mockStoreToken).toHaveBeenCalledWith('at-xyz');
@@ -178,7 +207,9 @@ describe('renderGoogleSignInButton', () => {
       return origAdd(type, handler as EventListenerOrEventListenerObject, ...rest);
     });
 
-    vi.spyOn(window, 'open').mockReturnValue({ closed: false } as Window);
+    const popup = { closed: false } as Window & { location: unknown };
+    vi.spyOn(window, 'open').mockReturnValue(popup);
+    mockPost.mockResolvedValueOnce({ data: { nonce: 'server-nonce' } });
     const { renderGoogleSignInButton } = await import('@/lib/googleAuth');
     const el = document.createElement('div');
     const onError = vi.fn();
@@ -186,10 +217,12 @@ describe('renderGoogleSignInButton', () => {
 
     el.querySelector('button')!.click();
     expect(capturedHandler).not.toBeNull();
+    await vi.waitFor(() => expect(String(popup.location)).toContain('state='));
+    const state = new URL(String(popup.location)).searchParams.get('state');
 
     capturedHandler!({
       origin: window.location.origin,
-      data: { type: 'GOOGLE_OAUTH_CALLBACK', error: 'access_denied' },
+      data: { type: 'GOOGLE_OAUTH_CALLBACK', error: 'access_denied', state },
     } as MessageEvent);
 
     await vi.waitFor(() => expect(onError).toHaveBeenCalled());

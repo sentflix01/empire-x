@@ -62,20 +62,33 @@ function localSubSet(businessId: string, value: CachedSub): void {
 // ── Business-id lookup cache (avoids repeated DB SELECTs for the same user) ──
 // owner_id → business_id mapping never changes once a business is created.
 
-const localBizCache = new Map<string, { id: string | null; expiresAt: number }>();
+const localBizCache = new Map<string, { id: string | null; several: boolean; expiresAt: number }>();
 const BIZ_LOCAL_TTL = 300_000; // 5 minutes
 
-async function getBusinessId(userId: string): Promise<string | null> {
+/**
+ * The owner's first business (oldest first, so the answer is always the same:
+ * the query used to have no ORDER BY, audit NB-531), and whether they own more.
+ */
+async function getBusinessId(userId: string): Promise<{ id: string | null; several: boolean }> {
   const cached = localBizCache.get(userId);
-  if (cached && Date.now() < cached.expiresAt) return cached.id;
+  if (cached && Date.now() < cached.expiresAt) return { id: cached.id, several: cached.several };
 
   const { rows } = await pool.query(
-    'SELECT id FROM businesses WHERE owner_id = $1 LIMIT 1',
+    'SELECT id FROM businesses WHERE owner_id = $1 ORDER BY created_at, id LIMIT 2',
     [userId],
   );
   const id = rows[0]?.id ?? null;
-  localBizCache.set(userId, { id, expiresAt: Date.now() + BIZ_LOCAL_TTL });
-  return id;
+  const several = rows.length > 1;
+  localBizCache.set(userId, { id, several, expiresAt: Date.now() + BIZ_LOCAL_TTL });
+  return { id, several };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A business the caller named (body business_id, or ?business_id=), if any. */
+function requestedBusinessId(req: Request): unknown {
+  const fromBody = (req.body as { business_id?: unknown } | undefined)?.business_id;
+  return fromBody ?? req.query?.business_id;
 }
 
 async function getTierForBusiness(businessId: string): Promise<CachedSub> {
@@ -150,7 +163,10 @@ export async function invalidateSubCache(businessId: string): Promise<void> {
 /**
  * Express middleware factory that gates a route behind a minimum subscription tier.
  */
-export function checkTierLimit(feature: TierFeature): RequestHandler {
+export function checkTierLimit(
+  feature: TierFeature,
+  { requireChoiceWhenSeveral = false }: { requireChoiceWhenSeveral?: boolean } = {},
+): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       if (!req.user?.id) {
@@ -158,7 +174,33 @@ export function checkTierLimit(feature: TierFeature): RequestHandler {
         return;
       }
 
-      const businessId = await getBusinessId(req.user.id);
+      // The caller may name one of their businesses (audit NB-531): an owner
+      // of several must not have the feature, and its tier, applied to
+      // whichever business the database returns first.
+      const named = requestedBusinessId(req);
+      let businessId: string | null;
+      if (named != null && named !== '') {
+        if (typeof named !== 'string' || !UUID.test(named)) {
+          res.status(400).json({ error: 'business_id must be a business id', code: 'VALIDATION_ERROR' });
+          return;
+        }
+        const { rows } = await pool.query('SELECT id FROM businesses WHERE id = $1 AND owner_id = $2', [named, req.user.id]);
+        if (!rows.length) {
+          res.status(404).json({ error: 'Business not found', code: 'BUSINESS_NOT_FOUND' });
+          return;
+        }
+        businessId = rows[0].id;
+      } else {
+        const found = await getBusinessId(req.user.id);
+        businessId = found.id;
+        const several = found.several;
+        // For a feature whose effect is public (live location), an owner of
+        // several businesses must say which one (audit NB-531).
+        if (several && requireChoiceWhenSeveral) {
+          res.status(400).json({ error: 'Choose which business this is for.', code: 'BUSINESS_ID_REQUIRED' });
+          return;
+        }
+      }
       if (!businessId) {
         // No business — default to freemium check
         const required = FEATURE_MIN_TIER[feature];

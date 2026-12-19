@@ -6,13 +6,16 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 /**
- * GET /api/telegram/status (backend routes/telegram.ts). The backend does not
- * send a bot link or username yet, so the screen must not assume them.
+ * GET /api/telegram/status (backend routes/telegram.ts). A chat is linked
+ * only through the bot (audit NB-530): POST /api/telegram/link returns a
+ * one-time t.me link, and pressing Start in Telegram connects that chat.
  */
 interface TelegramStatus {
   connected: boolean;
   notifications_enabled: boolean;
   bot_configured?: boolean;
+  linking_available?: boolean;
+  needs_relink?: boolean;
   connect_url?: string | null;
   bot_username?: string | null;
 }
@@ -22,6 +25,8 @@ export default function TelegramSettings() {
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
+  const [linkUrl, setLinkUrl] = useState<string | null>(null);
+  const [linking, setLinking] = useState(false);
 
   useEffect(() => { loadStatus(); }, []);
 
@@ -32,6 +37,17 @@ export default function TelegramSettings() {
       setStatus(data);
     } catch {}
     setLoading(false);
+  };
+
+  const handleGetLink = async () => {
+    setLinking(true);
+    try {
+      const { data } = await client.post("/api/telegram/link", {});
+      setLinkUrl(typeof data?.url === "string" ? data.url : null);
+    } catch {
+      toast.error("Could not create a Telegram link. Try again.");
+    }
+    setLinking(false);
   };
 
   const handleToggle = async () => {
@@ -59,6 +75,8 @@ export default function TelegramSettings() {
     setDisconnecting(false);
   };
 
+  const connectUrl = linkUrl ?? status?.connect_url ?? null;
+
   if (loading) return (
     <div className="flex items-center gap-2 py-4">
       <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
@@ -85,34 +103,48 @@ export default function TelegramSettings() {
       {!status?.connected ? (
         /* Connect flow */
         <div className="space-y-3">
-          {status?.connect_url && (
-            <div className="bg-secondary/40 rounded-xl p-4 space-y-2">
-              <p className="text-sm font-medium">How to connect:</p>
-              <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
-                <li>Click <strong>Open Telegram Bot</strong> below</li>
-                <li>Press <strong>Start</strong> in the Telegram chat</li>
-                <li>Come back here and refresh</li>
-              </ol>
-            </div>
+          {status?.needs_relink && (
+            <p className="text-sm text-muted-foreground" role="status">
+              Your earlier Telegram connection needs to be confirmed. Connect again with the link below to keep getting alerts.
+            </p>
           )}
-          {status?.connect_url ? (
-            <div className="flex gap-2">
-              <a
-                href={status.connect_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1"
-              >
-                <Button className="w-full rounded-full bg-[#2CA5E0] hover:bg-[#1A94D2] text-white">
-                  <ExternalLink className="w-4 h-4 mr-2" /> Open Telegram Bot
+          {connectUrl ? (
+            <>
+              <div className="bg-secondary/40 rounded-xl p-4 space-y-2">
+                <p className="text-sm font-medium">How to connect:</p>
+                <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+                  <li>Click <strong>Open Telegram Bot</strong> below</li>
+                  <li>Press <strong>Start</strong> in the Telegram chat</li>
+                  <li>Come back here and refresh</li>
+                </ol>
+                <p className="text-xs text-muted-foreground">The link works once and expires in 15 minutes.</p>
+              </div>
+              <div className="flex gap-2">
+                <a
+                  href={connectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1"
+                >
+                  <Button className="w-full rounded-full bg-[#2CA5E0] hover:bg-[#1A94D2] text-white">
+                    <ExternalLink className="w-4 h-4 mr-2" /> Open Telegram Bot
+                  </Button>
+                </a>
+                <Button variant="outline" className="rounded-full" onClick={loadStatus}>
+                  Refresh
                 </Button>
-              </a>
-              <Button variant="outline" className="rounded-full" onClick={loadStatus}>
-                Refresh
-              </Button>
-            </div>
+              </div>
+            </>
+          ) : status?.linking_available ? (
+            <Button
+              className="w-full rounded-full bg-[#2CA5E0] hover:bg-[#1A94D2] text-white"
+              onClick={handleGetLink}
+              disabled={linking}
+            >
+              {linking ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <MessageCircle className="w-4 h-4 mr-2" />}
+              Connect Telegram
+            </Button>
           ) : (
-            // The button used to open "#": the backend has no bot link yet.
             <p className="text-sm text-muted-foreground" role="status">
               Connecting Telegram is not available yet. We will let you know when it is.
             </p>

@@ -51,6 +51,18 @@ export async function getValue(key: string): Promise<number | null> {
   return rows.length ? Number(rows[0].count) : null;
 }
 
+/**
+ * Removes `key` and says whether it was there and unexpired, in one statement,
+ * so a single-use value (a sign-in nonce) cannot be used twice at once.
+ */
+export async function takeValue(key: string): Promise<boolean> {
+  const { rows } = await pool.query<{ live: boolean }>(
+    'DELETE FROM auth_security_state WHERE key = $1 RETURNING expires_at > NOW() AS live',
+    [key],
+  );
+  return rows.length > 0 && rows[0].live === true;
+}
+
 export async function clearValue(key: string): Promise<void> {
   await pool.query('DELETE FROM auth_security_state WHERE key = $1', [key]);
 }

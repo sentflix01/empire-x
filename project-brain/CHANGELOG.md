@@ -1,11 +1,20 @@
 # Project Brain Changelog
 
+## 2026-12-19 — Sign-in and integration safety (audit Medium batch 5)
+
+- Sign-in answers no longer show whether an account exists; a lockout from one network no longer locks the owner
+  out everywhere (NB-375; DECISIONS 2026-12-19, Proposed).
+- Google sign-in needs a one-time nonce from the server (NB-330).
+- Telegram is linked through the bot with a one-time link; typed chat ids are refused and earlier ones get no
+  alerts until linked again (NB-530; migrate121; DECISIONS 2026-12-19, Proposed).
+- Live location goes to the business the owner chose (NB-531). NB-499 was the same bug as NB-525, fixed earlier.
+
 ## 2026-12-19 — Moderation cannot be bypassed (audit Medium batch 4)
 
 - Admin powers on someone else's data need two-factor sign-in, as the admin tools do, and are audit-logged (NB-505).
 - Reported, held or removed posts, comments and messages cannot be edited or deleted by their author until reviewed;
   deleting a post or comment with a kept reply hides it instead of deleting the reply (NB-506, NB-550; DECISIONS
-  2026-12-19, Proposed).
+  2026-12-19, Accepted).
 - Post edits, comments, comment edits and message edits get the content check (NB-507).
 
 ## 2026-12-19 — Abuse limits on uploads, stories, push and polls (audit Medium batch 3)

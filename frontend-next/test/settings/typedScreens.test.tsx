@@ -50,6 +50,18 @@ describe('Telegram settings', () => {
     expect(link.getAttribute('href')).toBe('https://t.me/example_bot?start=abc');
   });
 
+  it('asks the API for a one-time link and never takes a typed chat id (NB-530)', async () => {
+    answer({ '/api/telegram/status': { connected: false, notifications_enabled: false, bot_configured: true, linking_available: true, needs_relink: true } });
+    vi.mocked(client.post).mockResolvedValueOnce({ data: { url: 'https://t.me/example_bot?start=one-time-token-123', expires_in: 900 } } as never);
+    render(<TelegramSettings />);
+    expect(await screen.findByText(/earlier Telegram connection needs to be confirmed/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Connect Telegram/ }));
+    const link = await screen.findByRole('link', { name: /Open Telegram Bot/ });
+    expect(link.getAttribute('href')).toBe('https://t.me/example_bot?start=one-time-token-123');
+    expect(client.post).toHaveBeenCalledWith('/api/telegram/link', {});
+  });
+
   it('never says "@undefined" when connected', async () => {
     answer({ '/api/telegram/status': { connected: true, notifications_enabled: true } });
     render(<TelegramSettings />);

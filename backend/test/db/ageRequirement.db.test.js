@@ -8,6 +8,8 @@
  * account, which can still be deleted. migrate99 is idempotent and marks the
  * seeded demo personas confirmed.
  */
+// Covers the age check, not the Google sign-in nonce (NB-330, auditMediumBatch5.db.test.js).
+process.env.GOOGLE_NONCE_REQUIRED = 'false';
 const request = require('supertest');
 const express = require('express');
 const cookieParser = require('cookie-parser');

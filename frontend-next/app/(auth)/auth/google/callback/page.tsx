@@ -29,9 +29,10 @@ export default function GoogleCallbackPage() {
     const errorDescription = params.get('error_description');
     const state   = params.get('state');
 
+    // The state goes back too: the opener takes only the answer to its own sign-in (NB-330).
     const payload = idToken
-      ? { type: 'GOOGLE_OAUTH_CALLBACK', id_token: idToken }
-      : { type: 'GOOGLE_OAUTH_CALLBACK', error: errorDescription || error || 'no_id_token' };
+      ? { type: 'GOOGLE_OAUTH_CALLBACK', id_token: idToken, state }
+      : { type: 'GOOGLE_OAUTH_CALLBACK', error: errorDescription || error || 'no_id_token', state };
 
     // ── 1. BroadcastChannel (primary, COOP-safe) ─────────────────────────────
     if (state && typeof BroadcastChannel !== 'undefined') {
