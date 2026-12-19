@@ -22,6 +22,7 @@ Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by o
 ## 4. What does it touch?
 
 **Notes:**
+- Endpoints and keys are checked with `lib/pushEndpoint.ts`; at most 10 per account; sends time out after 10 s; rows stored before the check are dropped (audit NB-529).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

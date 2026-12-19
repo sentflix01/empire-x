@@ -29,6 +29,7 @@ audit rows; an admin opening someone's documents is audit-logged. Images are del
 ## 4. What does it touch?
 
 **Notes:**
+- `POST /documents`: per-account limiter (10 an hour, Redis-shared when configured) and at most 4 files no request uses (audit NB-473).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

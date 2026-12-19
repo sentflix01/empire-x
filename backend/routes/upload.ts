@@ -3,7 +3,8 @@ import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
-import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES } from '../middleware/upload';
+import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, deletePublicUpload } from '../middleware/upload';
+import { recordUpload } from '../lib/uploadLedger';
 import { signDemoAssetToken } from '../middleware/demoEnvironment';
 
 const router = Router();
@@ -61,6 +62,16 @@ async function storeFile(req: Request, file: Express.Multer.File): Promise<Store
     url = `${apiBase}/uploads/${relativePath}${assetToken}`;
   } else {
     throw Object.assign(new Error('Upload failed — no storage configured'), { statusCode: 500 });
+  }
+  // Who uploaded it: account deletion deletes only the person's own files, and
+  // stories take only the person's own uploads (NB-576, NB-532). Without the
+  // record the file could never be deleted with the account, so the upload fails.
+  try {
+    await recordUpload(req.user!.id, url, file.mimetype, file.size ?? null);
+  } catch (err) {
+    await deletePublicUpload(url).catch(() => undefined);
+    logger.error({ err: (err as Error).message }, 'upload: could not record the uploader');
+    throw Object.assign(new Error('Upload failed. Try again.'), { statusCode: 500 });
   }
   return { url, filename: file.originalname, mimetype: file.mimetype, size: file.size };
 }

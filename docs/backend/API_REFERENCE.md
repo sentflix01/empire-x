@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **543** across **66** mounted modules · Generated: 2026-12-18
+> Endpoints: **545** across **66** mounted modules · Generated: 2026-12-19
 
 | Legend | Meaning |
 |---|---|
@@ -94,25 +94,25 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/admin/users` | 👑 admin | routes/admin.ts:68 |
 | `PUT` | `/api/admin/users/:id/role` | 👑 admin | routes/admin.ts:101 |
 | `DELETE` | `/api/admin/users/:id` | 👑 admin | routes/admin.ts:140 |
-| `POST` | `/api/admin/users/:id/ban` | 👑 admin | routes/admin.ts:218 |
-| `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:230 |
-| `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:245 |
-| `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:260 |
-| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:293 |
-| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:310 |
-| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:342 |
-| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:350 |
-| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:361 |
-| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:396 |
-| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:406 |
-| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:420 |
-| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:429 |
-| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:460 |
-| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:477 |
-| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:492 |
-| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:510 |
-| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:519 |
-| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:539 |
+| `POST` | `/api/admin/users/:id/ban` | 👑 admin | routes/admin.ts:219 |
+| `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:231 |
+| `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:246 |
+| `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:261 |
+| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:294 |
+| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:311 |
+| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:343 |
+| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:351 |
+| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:362 |
+| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:397 |
+| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:407 |
+| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:421 |
+| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:430 |
+| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:461 |
+| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:478 |
+| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:493 |
+| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:511 |
+| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:520 |
+| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:540 |
 
 ## ai — ai
 
@@ -156,13 +156,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1270 |
 | `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1319 |
 | `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1332 |
-| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1390 |
-| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1426 |
-| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1477 |
-| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1499 |
-| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1538 |
-| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1627 |
-| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1667 |
+| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1391 |
+| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1427 |
+| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1478 |
+| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1500 |
+| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1539 |
+| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1628 |
+| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1668 |
 
 ## businessApiKeys — Business API key management
 
@@ -637,8 +637,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/polls/:postId/vote` | 🔒 auth | routes/polls.ts:12 |
-| `GET` | `/api/polls/:postId/results` | ⚪ optional | routes/polls.ts:49 |
+| `POST` | `/api/polls/:postId/vote` | 🔒 auth | routes/polls.ts:33 |
+| `GET` | `/api/polls/:postId/results` | ⚪ optional | routes/polls.ts:78 |
 
 ## posts — Social feed posts
 
@@ -733,10 +733,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/push/vapid-public-key` | 🌐 public | routes/push.ts:54 |
-| `POST` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:59 |
-| `DELETE` | `/api/push/unsubscribe` | 🔒 auth | routes/push.ts:84 |
-| `DELETE` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:87 |
+| `GET` | `/api/push/vapid-public-key` | 🌐 public | routes/push.ts:63 |
+| `POST` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:68 |
+| `DELETE` | `/api/push/unsubscribe` | 🔒 auth | routes/push.ts:107 |
+| `DELETE` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:110 |
 
 ## referral — referral
 
@@ -833,14 +833,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:51 |
-| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:66 |
-| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:81 |
-| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:93 |
-| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:102 |
-| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:116 |
-| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:124 |
-| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:141 |
+| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:53 |
+| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:68 |
+| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:83 |
+| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:112 |
+| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:121 |
+| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:137 |
+| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:145 |
+| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:162 |
 
 ## subscriptions — Business subscription lifecycle
 
@@ -902,8 +902,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/upload/` | 🔒 auth | routes/upload.ts:105 |
-| `POST` | `/api/upload/multiple` | 🔒 auth | routes/upload.ts:129 |
+| `POST` | `/api/upload/` | 🔒 auth | routes/upload.ts:116 |
+| `POST` | `/api/upload/multiple` | 🔒 auth | routes/upload.ts:140 |
 
 ## variants — variants
 
@@ -918,15 +918,15 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/verification/documents` | 🔒 auth | routes/verification.ts:73 |
-| `POST` | `/api/verification/request` | 🔒 auth | routes/verification.ts:90 |
-| `GET` | `/api/verification/status` | 🔒 auth | routes/verification.ts:138 |
-| `POST` | `/api/verification/withdraw` | 🔒 auth | routes/verification.ts:166 |
-| `GET` | `/api/verification/my-request` | 🔒 auth | routes/verification.ts:177 |
-| `GET` | `/api/verification/` | 👑 admin | routes/verification.ts:187 |
-| `GET` | `/api/verification/:id/documents` | 🔒 auth | routes/verification.ts:204 |
-| `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:297 |
-| `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:298 |
+| `POST` | `/api/verification/documents` | 🔒 auth | routes/verification.ts:107 |
+| `POST` | `/api/verification/request` | 🔒 auth | routes/verification.ts:131 |
+| `GET` | `/api/verification/status` | 🔒 auth | routes/verification.ts:179 |
+| `POST` | `/api/verification/withdraw` | 🔒 auth | routes/verification.ts:207 |
+| `GET` | `/api/verification/my-request` | 🔒 auth | routes/verification.ts:218 |
+| `GET` | `/api/verification/` | 👑 admin | routes/verification.ts:228 |
+| `GET` | `/api/verification/:id/documents` | 🔒 auth | routes/verification.ts:245 |
+| `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:338 |
+| `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:339 |
 
 ## wallet — Wallet management
 

@@ -1644,6 +1644,41 @@ Audit 2026-12-18, Medium batch 2:
   blocked either way, and returns at most 60 rows whatever `limit` asks for.
   A lookup by `user_id` or `user_ids` is unchanged.
 
+## Abuse limits: uploads, stories, push, polls, verification documents
+
+Audit 2026-12-18, Medium batch 3:
+
+- **Who uploaded a file** (NB-576): `POST /api/upload` and `/api/upload/multiple`
+  record each public file's uploader (`uploaded_files`, `migrate120`). If that
+  record cannot be written, the upload fails with `500` and the file is removed.
+  Deleting an account (`DELETE /api/auth/me`, `DELETE /api/admin/users/:id`)
+  and the removed-content purge delete only files that the person (or the
+  removed content's author) uploaded. A URL they only referenced, such as
+  someone else's photo in a post, is kept.
+- **Stories** (`POST /api/stories`, NB-532): `media_url` must be a file the
+  caller uploaded with `POST /api/upload`. Otherwise `400`
+  `STORY_MEDIA_NOT_UPLOADED`. `media_type`, if sent, must be `image` or `video`.
+  The stored type comes from the checked upload. `caption` must be text.
+  `POST /api/stories/:id/reactions` takes one emoji (`400` otherwise; default ❤️).
+- **Push** (`POST /api/push/subscribe`, NB-529): the endpoint must be an `https`
+  URL on a browser push service: `fcm.googleapis.com`,
+  `updates.push.services.mozilla.com`, `*.push.apple.com` or
+  `*.notify.windows.com` (more with `PUSH_EXTRA_HOSTS`). Otherwise `400`
+  `PUSH_ENDPOINT_NOT_ALLOWED`. Keys must have the browser's shape (`400`
+  `PUSH_KEYS_INVALID`). Each account keeps at most 10 browsers; the oldest go.
+  Sending waits at most 10 s per browser, and rows stored before the check are
+  dropped instead of being sent to.
+- **Polls** (`POST /api/polls/:postId/vote`, NB-509): one transaction that locks
+  the poll. Counts come from the votes themselves, so votes cast at the same
+  moment all count. A second vote is `409` (it was sometimes `500`).
+  `GET /api/polls/:postId/results` counts from the votes in every mode, so
+  `poll_options` adds up to `total_votes`.
+- **Verification documents** (`POST /api/verification/documents`, NB-473): at
+  most 10 uploads an hour per account (`429` `DOCUMENT_UPLOAD_LIMIT`), and at most
+  4 uploaded files that no request uses yet (`429`
+  `TOO_MANY_UNSUBMITTED_DOCUMENTS`). Unsent files are deleted after 24 hours,
+  which frees the allowance.
+
 ---
 
 ## Feature Flags

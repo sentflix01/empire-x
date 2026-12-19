@@ -7,6 +7,8 @@ import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 import { notBlockedSql } from '../lib/socialGraph';
 import { isEnabled } from '../lib/featureFlags';
+import { isEmoji } from '../lib/emoji';
+import { ownUpload } from '../lib/uploadLedger';
 
 const router = Router();
 
@@ -79,12 +81,29 @@ router.get('/user/:userId', optionalAuth, requireSignInForPersonal, async (req: 
 });
 
 router.post('/', requireAuth, async (req: Request, res: Response) => {
-  const { media_url, media_type, caption } = req.body as Record<string, string>;
-  if (!media_url) { res.status(400).json({ error: 'media_url is required' }); return; }
+  const { media_url, media_type, caption } = req.body as Record<string, unknown>;
+  if (typeof media_url !== 'string' || !media_url.trim() || media_url.length > 2048) {
+    res.status(400).json({ error: 'media_url is required' }); return;
+  }
+  if (media_type !== undefined && media_type !== 'image' && media_type !== 'video') {
+    res.status(400).json({ error: 'media_type must be "image" or "video"' }); return;
+  }
+  if (caption !== undefined && caption !== null && typeof caption !== 'string') {
+    res.status(400).json({ error: 'caption must be text' }); return;
+  }
   try {
+    // Only the person's own upload (POST /api/upload): media from anywhere else
+    // skipped the upload checks and showed viewers' IP addresses to that host
+    // (NB-532). The type comes from the checked upload, not from the request.
+    const upload = await ownUpload(req.user!.id, media_url);
+    const kind = upload?.mime_type?.startsWith('video/') ? 'video' : upload?.mime_type?.startsWith('image/') ? 'image' : null;
+    if (!upload || !kind) {
+      res.status(400).json({ error: 'Upload the photo or video first, then share it as a story.', code: 'STORY_MEDIA_NOT_UPLOADED' });
+      return;
+    }
     const { rows } = await pool.query(
       `INSERT INTO stories (user_id, media_url, media_type, caption) VALUES ($1,$2,$3,$4) RETURNING *`,
-      [req.user!.id, media_url, media_type ?? 'image', caption ?? null],
+      [req.user!.id, media_url, kind, caption ?? null],
     );
     res.status(201).json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to create story' }); }
@@ -107,7 +126,9 @@ router.post('/:id/reactions', requireAuth, async (req: Request, res: Response) =
       await pool.query('DELETE FROM story_reactions WHERE id=$1', [existing[0].id]);
       res.json({ reacted: false }); return;
     }
-    const { emoji = '❤️' } = req.body as { emoji?: string };
+    // One emoji, as for message and comment reactions (NB-532).
+    const { emoji = '❤️' } = req.body as { emoji?: unknown };
+    if (!isEmoji(emoji)) { res.status(400).json({ error: 'emoji must be a single emoji' }); return; }
     await pool.query('INSERT INTO story_reactions (story_id, user_id, emoji) VALUES ($1,$2,$3)', [req.params.id, req.user!.id, emoji]);
     res.status(201).json({ reacted: true });
   } catch { res.status(500).json({ error: 'Failed to react to story' }); }

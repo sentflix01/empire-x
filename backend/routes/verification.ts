@@ -1,13 +1,15 @@
 import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
+import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import { requireAuth, requireAdmin } from '../middleware/auth';
 import { personProfileJoin } from '../lib/personProfile';
 import { fileFilter, validateFileBytes } from '../middleware/upload';
 import {
-  DEFAULT_LINK_SECONDS, PRIVATE_FILE_MIME_TYPES, isPrivateRef, privateFileLink, storePrivateFile,
+  DEFAULT_LINK_SECONDS, PRIVATE_FILE_MIME_TYPES, isPrivateRef, listPrivateFiles, privateFileLink, storePrivateFile,
 } from '../lib/privateFiles';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { auditLog } from '../lib/auditLogger';
@@ -63,6 +65,38 @@ function acceptDocument(req: Request, res: Response, next: NextFunction): void {
 
 const ownPrefix = (userId: string) => `private:verification/${userId}/`;
 
+/**
+ * One account may not fill private storage (NB-473): at most
+ * DOCUMENT_UPLOADS_PER_HOUR uploads an hour, and at most
+ * MAX_UNSUBMITTED_DOCUMENTS uploaded files that no request uses yet (a selfie
+ * and an ID, each retaken once). Unsubmitted files are deleted after 24 hours
+ * (lib/verificationRetention.ts), which frees the allowance.
+ */
+const DOCUMENT_UPLOADS_PER_HOUR = 10;
+const MAX_UNSUBMITTED_DOCUMENTS = 4;
+const documentLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, limit: DOCUMENT_UPLOADS_PER_HOUR, standardHeaders: true, legacyHeaders: false,
+  // Tests upload many files as one user; the cap below is tested instead.
+  skip: () => process.env.NODE_ENV === 'test',
+  store: buildRateLimitStore('verification-docs:', 'sensitive'),
+  // Runs after requireAuth, so every request has a user.
+  keyGenerator: (req: Request) => `verification-docs:${req.user?.id ?? 'none'}`,
+  message: { error: 'Too many document uploads. Try again in an hour.', code: 'DOCUMENT_UPLOAD_LIMIT' },
+});
+
+/** Files under the person's verification folder that no request points at. */
+async function unsubmittedDocuments(userId: string): Promise<number> {
+  const files = (await listPrivateFiles(`verification/${userId}`)).filter((e) => e.ref).map((e) => e.ref as string);
+  if (!files.length) return 0;
+  const { rows } = await pool.query(
+    `SELECT selfie_url AS ref FROM verification_requests WHERE user_id = $1 AND selfie_url = ANY($2::text[])
+      UNION SELECT id_document_url FROM verification_requests WHERE user_id = $1 AND id_document_url = ANY($2::text[])`,
+    [userId, files],
+  );
+  const used = new Set((rows as Array<{ ref: string }>).map((r) => r.ref));
+  return files.filter((f) => !used.has(f)).length;
+}
+
 /** Rows leave the API without storage references; viewers use GET /:id/documents. */
 function withoutDocumentRefs<T extends Record<string, unknown>>(row: T): Omit<T, 'selfie_url' | 'id_document_url'> & { has_selfie: boolean; has_id_document: boolean } {
   const { selfie_url, id_document_url, ...rest } = row;
@@ -70,7 +104,7 @@ function withoutDocumentRefs<T extends Record<string, unknown>>(row: T): Omit<T,
 }
 
 /** POST /api/verification/documents — store one selfie or identity document privately. */
-router.post('/documents', requireAuth, acceptDocument, async (req: Request, res: Response) => {
+router.post('/documents', requireAuth, documentLimiter, acceptDocument, async (req: Request, res: Response) => {
   const file = req.file;
   const kind = (req.body as { kind?: string }).kind;
   if (kind !== 'selfie' && kind !== 'id') { res.status(400).json({ error: 'kind must be "selfie" or "id"' }); return; }
@@ -78,6 +112,13 @@ router.post('/documents', requireAuth, acceptDocument, async (req: Request, res:
   try {
     const mismatch = await validateFileBytes(file.buffer, file.mimetype);
     if (mismatch) { res.status(415).json({ error: mismatch, code: 'MAGIC_BYTE_MISMATCH' }); return; }
+    if (await unsubmittedDocuments(req.user!.id) >= MAX_UNSUBMITTED_DOCUMENTS) {
+      res.status(429).json({
+        error: 'You have photos waiting that are not sent yet. Send your request, or wait a day and upload again.',
+        code: 'TOO_MANY_UNSUBMITTED_DOCUMENTS',
+      });
+      return;
+    }
     const ref = await storePrivateFile(`verification/${req.user!.id}`, file.buffer, file.mimetype);
     res.status(201).json({ ref, kind });
   } catch (err) {

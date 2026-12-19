@@ -122,8 +122,9 @@ describe('NB-527 / NB-528 push subscriptions', () => {
     expect(rows).toHaveLength(1);
   });
 
-  const endpoint = `https://push.example.test/${Date.now()}`;
-  const keys = { p256dh: 'p', auth: 'a' };
+  // A real push service host and key shapes: other endpoints are refused (NB-529).
+  const endpoint = `https://fcm.googleapis.com/fcm/send/batch1-${Date.now()}`;
+  const keys = { p256dh: `B${'A'.repeat(86)}`, auth: 'A'.repeat(22) };
 
   test('the endpoint moves to the account that subscribed last on the browser', async () => {
     const a = await newUser(); const b = await newUser();

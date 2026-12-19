@@ -3038,3 +3038,38 @@ items in the open list until confirmed.
   itself into view and phones also scroll a focused field into view. Listed for the owner to try on a phone.
   The phone overlap of the top section's photo buttons with its toolbar (above) is still open.
 
+### 2026-12-19 — Files are deleted with an account only if the person uploaded them (NB-576)
+
+- **Status:** Proposed (owner to confirm). Counsel to confirm before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** account deletion deleted every app storage URL in the person's rows. Rows such as a post's image
+  take any URL, so a member could point a post at someone else's photo, delete their own account, and that photo
+  was deleted. Uploads now record their uploader (`uploaded_files`, `migrate120`), and deletion and the
+  removed-content purge delete only the uploader's own files. For files uploaded **before** this change, the
+  uploader was never recorded. `migrate120` attributes a file to the only account that uses it.
+- **Proposed rule for older files:** a file used by **two or more** accounts before 19 Dec 2026 is **kept** when
+  one of them deletes their account, because the uploader cannot be told apart. New uploads are always deleted with
+  their uploader's account.
+- **Options considered:**
+  1. Keep shared older files (recommended). No one can delete another person's file. The cost: a few older
+     files the deleting person did upload, and someone else also used, stay in storage.
+  2. Delete shared older files, as before. Full erasure for the deleting person, but the attack in NB-576 stays
+     open for every file uploaded before today.
+  3. Ask an admin to review shared older files at each deletion. Accurate, but manual work with no screen for it
+     yet.
+- **Why option 1:** GDPR Art. 17 and Ethiopia's Personal Data Protection Proclamation No. 1321/2024 (erasure)
+  apply to the person's own data. A file another account also uses is not clearly theirs, and deleting it harms
+  the other person (integrity, OWASP A01 broken access control). Large platforms keep media another account still
+  uses (for example, a forwarded chat photo stays for the recipient). The purge already keeps files other rows still
+  use.
+- **Also chosen, easy to change:**
+  - At most 10 push browsers per account (`MAX_SUBSCRIPTIONS_PER_USER`).
+  - Verification documents: 10 uploads an hour and 4 unsent files.
+  - Product photos in a purge count as the seller's.
+- **How to reverse:**
+  - Option 2: insert the shared URLs into `uploaded_files` with the owner of your choice, or call
+    `deleteStoredFiles` without `ownerId` in `routes/auth.ts` and `routes/admin.ts`.
+  - The limits are constants in `lib/pushEndpoint.ts` and `routes/verification.ts`.
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Abuse limits), `docs/Production/backend/lib/uploadLedger.md`,
+  `docs/Production/backend/lib/storedFiles.md`.

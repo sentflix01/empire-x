@@ -207,6 +207,7 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `VAPID_PUBLIC_KEY` | base64url | No | Web push. Generate once, keep forever. The frontend fetches it from the API. |
 | `VAPID_PRIVATE_KEY` | base64url | No | Secret. |
 | `VAPID_SUBJECT` | `mailto:support@nodbusiness.app` | No | Contact sent to push services (default shown). |
+| `PUSH_EXTRA_HOSTS` | (empty) | No | Extra push service hosts a browser subscription may use, comma-separated exact hosts. Chrome/Edge/Opera (`fcm.googleapis.com`), Firefox (`updates.push.services.mozilla.com`), Safari (`*.push.apple.com`) and Windows (`*.notify.windows.com`) are always allowed (audit NB-529). |
 | `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | Per-user Telegram notifications (`routes/telegram.ts`). Also a GitHub secret for alerts. |
 
 ### Observability

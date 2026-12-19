@@ -46,9 +46,15 @@ const html = Buffer.from('<html><script>alert(1)</script></html>');
 const REQUEST_ID = '11111111-2222-4333-8444-555555555555';
 
 async function uploadDoc(kind: 'selfie' | 'id', user = 'user-a') {
-  return request(app).post('/api/verification/documents').set('x-user-id', user)
+  const res = await request(app).post('/api/verification/documents').set('x-user-id', user)
     .field('kind', kind).attach('file', png, { filename: `${kind}.png`, contentType: 'image/png' });
+  // The upload asks which earlier files a request uses (NB-473); forget that call.
+  mockQuery.mockClear();
+  return res;
 }
+
+// Default answer: no request uses any uploaded file yet.
+beforeEach(() => { mockQuery.mockResolvedValue({ rows: [] }); });
 
 afterEach(() => {
   mockQuery.mockReset();
@@ -69,6 +75,20 @@ describe('POST /api/verification/documents', () => {
     const res = await request(app).post('/api/verification/documents').field('kind', 'selfie')
       .attach('file', html, { filename: 'me.png', contentType: 'image/png' });
     expect(res.status).toBe(415);
+  });
+
+  it('refuses a fifth file while four uploaded files are not used by any request (NB-473)', async () => {
+    for (let i = 0; i < 4; i++) expect((await uploadDoc('selfie', 'user-cap')).status).toBe(201);
+    const res = await uploadDoc('selfie', 'user-cap');
+    expect(res.status).toBe(429);
+    expect(res.body.code).toBe('TOO_MANY_UNSUBMITTED_DOCUMENTS');
+  });
+
+  it('allows more files once a request uses the earlier ones', async () => {
+    const refs: string[] = [];
+    for (let i = 0; i < 4; i++) refs.push((await uploadDoc('id', 'user-used')).body.ref);
+    mockQuery.mockResolvedValue({ rows: refs.slice(0, 2).map((ref) => ({ ref })) });
+    expect((await uploadDoc('id', 'user-used')).status).toBe(201);
   });
 
   it('requires a valid kind', async () => {

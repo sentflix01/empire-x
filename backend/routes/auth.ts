@@ -1371,7 +1371,8 @@ router.delete('/me', requireAuth, async (req: Request, res: Response) => {
   forceDisconnectUser(userId);
   // Files go only after the database change committed, so a refused or failed
   // deletion never loses them. Failures are logged; the account stays deleted.
-  const files = await deleteStoredFiles(fileRefs);
+  // Only files this person uploaded; a URL they merely referenced stays (NB-576).
+  const files = await deleteStoredFiles(fileRefs, { ownerId: userId });
   // Also every verification upload, submitted or not (NB-472).
   const idFiles = await deleteVerificationFolder(userId);
   files.deleted += idFiles.deleted; files.failed += idFiles.failed;
