@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-11
+> **Last updated:** 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -80,7 +80,7 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 | `MFA_ENCRYPTION_KEY` | 32+ random chars | No | Encrypts TOTP secrets and hashes recovery codes; falls back to `JWT_SECRET`. Changing it makes existing authenticator setups unreadable. |
 | `ADMIN_MFA_REQUIRED` | `true` / `false` | No | Admins need two-factor sign-in for admin routes. Default on in production. |
 | `EXTERNAL_API_ENCRYPTION_KEY` | 64 hex chars | No | AES-256-GCM key for external API credentials at rest. |
-| `API_PROXY_SECRET` | 32+ chars | No | Shared with the frontend: lets the Next.js proxy pass the visitor's IP (`lib/trustedClientIp.ts`). Without it the header is ignored. |
+| `API_PROXY_SECRET` | 32+ chars | **Yes in production** (start-up warning if missing) | Shared with the frontend: lets the Next.js proxy pass the visitor's IP (`lib/trustedClientIp.ts`). Without it the header is ignored and every visitor counts as Vercel's outbound address, so all of them share one rate-limit bucket (500 API calls per 15 minutes for the whole site, 10 Demo starts). As of 18 Dec 2026 it is **not set in Vercel**: owner to set the same value in both. |
 | `JOBS_SECRET` | 32+ chars | Yes for scheduled jobs | Bearer secret for `POST /api/internal/jobs/:name`; same value as the GitHub secret. Unset disables the endpoint. |
 
 ### CORS / frontend origins
@@ -271,7 +271,7 @@ Every value belongs to a **separate** Supabase project.
 | `NEXT_PUBLIC_APP_URL` | `https://nodbusiness.vercel.app` | Production | ✅ Yes | SEO metadata. |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | `<number>-….apps.googleusercontent.com` | All | ✅ Yes | Same client as backend `GOOGLE_CLIENT_ID`. |
 | `NEXT_PUBLIC_IMAGE_HOSTS` | `media.example.com` | All | No | Extra https hosts for the image optimizer; `*.r2.dev`, Supabase public objects and the API host are built in (`lib/imageHosts.ts`). |
-| `API_PROXY_SECRET` | same as backend | All | No | **Server-only, never `NEXT_PUBLIC_`.** Lets the proxy forward the visitor IP (`lib/clientIpForwarding.ts`). |
+| `API_PROXY_SECRET` | same as backend | All | **Yes in production** | **Server-only, never `NEXT_PUBLIC_`; mark it Sensitive.** Lets the proxy forward the visitor IP (`lib/clientIpForwarding.ts`); the proxy logs one warning per instance when it is missing. |
 | `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. Must be a full DSN (`https://<key>@<host>/<project id>`); a malformed value now turns error tracking off instead of logging "Invalid Sentry Dsn". Surrounding quotes are removed. The DSN is public (it is in every visitor's JavaScript). A Vercel "Sensitive" variable cannot be read back, so check the value by searching the live site's JavaScript for `ingest`; until December 2026 production held the literal text `[SENSITIVE]`. After changing it, start a fresh build: a redeploy that reuses the build cache keeps the old value. |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Defaults to `NODE_ENV`. |
 | `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Needs `SENTRY_ENABLE_TRACING=true` at build. |

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import client from '@/lib/api/client';
+import { fetchFeatureFlag } from '@/lib/useFeatureFlag';
 import en from '@/locales/en.json';
 
 type GuideStep = { target: string; title: string; description: string };
@@ -483,10 +483,10 @@ export default function PageGuide() {
   useEffect(() => {
     setMounted(true);
     let active = true;
-    client.get('/api/flags/page-guided-tours').then(({ data }) => {
+    void fetchFeatureFlag('page-guided-tours').then((enabledForUser) => {
       // The flag only decides whether the guide opens by itself; the launcher
       // always works (F-031, default off). Never open over a sign-in form.
-      if (!active || data?.enabled_for_user !== true) return;
+      if (!active || enabledForUser !== true) return;
       if (NO_AUTO_OPEN.has(tourId)) return;
       try {
         // Backwards compat: treat legacy key as done for LANDING and FEED

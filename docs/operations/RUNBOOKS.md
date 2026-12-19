@@ -3,7 +3,7 @@
 > Step-by-step response procedures for common incidents.
 > The goal is consistent, calm, fast recovery — not heroics.
 > When something goes wrong, open this document first.
-> **Last updated:** 2026-12-09 (rewritten for the deployed stack)
+> **Last updated:** 2026-12-18 (Runbook 9: 429s from the edge challenge or our own limiter); 2026-12-09 (rewritten for the deployed stack)
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase (PostgreSQL + Storage) ·
 > Upstash Redis (optional) · UptimeRobot + Sentry + Render/Vercel logs
 > (see [DEPLOYMENT.md](DEPLOYMENT.md) and [MONITORING.md](MONITORING.md))
@@ -258,6 +258,20 @@ curl -X POST "$API_URL/api/upload" -H "Authorization: Bearer <token>" -F "file=@
 If Resend fails and SMTP is fully configured, the mailer falls back to SMTP (`backend/utils/mailer.ts`).
 
 **Step 5 — Test** by registering a test account and watching the Render logs
+
+---
+
+## Runbook 9: API calls fail with 429 "Just a moment..." (edge challenge) or our own 429
+
+**Symptom**: the app shows "The service is busy right now. Please try again in a moment." or, before 18 Dec 2026, an HTML page as an error. The browser console lists many `429 (Too Many Requests)` calls.
+
+**Step 1 — Which 429 is it?** Run `curl -s -D - -o /dev/null https://nodbusiness-backend-9psf.onrender.com/livez`.
+- `cf-mitigated: challenge` with an HTML "Just a moment..." body: **Cloudflare at Render's edge** is challenging requests. Our code is not involved; scripts cannot pass a challenge. It came and went every few minutes on 18 Dec 2026 and hit even `/health`.
+- JSON `{"error":"Too many requests, try again later"}` with `ratelimit-*` headers: **our own limiter** (`backend/index.ts`, 500 calls per 15 minutes per address; stricter on sign-in, Demo and similar routes).
+
+**Step 2 — Edge challenge:** check https://status.render.com. If there is no incident and it keeps happening, open a Render support ticket from the dashboard with the service name, a few `cf-ray` values from the responses and the times (UTC). The app already copes: GET requests are retried once after 1.5–3 seconds, people see the busy message instead of HTML, and error reports pause for 30 seconds (`frontend-next/lib/api/client.ts`, `components/GlobalErrorReporter.tsx`).
+
+**Step 3 — Our own limiter:** check that `API_PROXY_SECRET` is set to the same 32+ character value in Render and in Vercel (Production and Preview). Without it every visitor counts as Vercel's address and they share one bucket; the backend warns at start-up and the Vercel proxy logs `[api-proxy] API_PROXY_SECRET is not set`. After setting it, redeploy both.
 
 ---
 

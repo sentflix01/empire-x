@@ -5,7 +5,8 @@ A = {
   # "Mountain Climb" / "Ras Dashen climb" was the same photo as Tour Operator's "4-day Simien trek": now two hikers crossing a rocky ridge with peaks behind (batch 46).
   "Mountain Climb": {"Ras Dashen climb": "id:MOaF9peUqbY"},
   # "Cleaning Services" / "Move-in or move-out clean" was the same photo as Cleaning Supplies' "Floor cleaner 5 L": now an empty, freshly finished apartment with light wood floors (batch 46).
-  "Cleaning Services": {"Move-in or move-out clean": "id:nQlVMCHPysY"},
+  # "Cleaning Services" / "Office cleaning" was the same photo as Cleaning Supplies' "Office cleaning pack": now a gleaming, freshly cleaned office corridor (batch 47).
+  "Cleaning Services": {"Move-in or move-out clean": "id:nQlVMCHPysY", "Office cleaning": "id:KPFNMyyokwk"},
   # "Lake Cruise" / "Private boat" was the same photo as Boat Transport's "Boat hire for groups": now the bow of a wooden boat on a green mountain lake (batch 45).
   "Lake Cruise": {"Private boat": "id:O453M2Liufs"},
   # "Meal Prep Service" / "Vegetarian meal" was the same photo as Food Delivery's "Fasting lunch box": now a bowl of roasted vegetables, salad and couscous (batch 45).
@@ -89,7 +90,8 @@ A = {
   "Mental Health": {"Family session": "id:Cp8A9ankh18"},
   "Agri Training": {"Vegetable growing": "id:q13Zq1Jufks"},
   "Agrochemical": {"Fungicide, 1 kg": "id:792-GkRUtes"},
-  "Auto Parts & Garage": {"Brake check": "id:ii4XEyJEm_I", "Car battery 70Ah": "id:ovGrEUgrkyE"},
+  # "Auto Parts & Garage" / "Car battery 70Ah" was the same photo as its earlier photo, whose credit showed a review-site web address: now a clamp on the terminal of a plain car battery on grass (batch 47).
+  "Auto Parts & Garage": {"Brake check": "id:ii4XEyJEm_I", "Car battery 70Ah": "id:ID7LtHknZEQ"},
   "Aviation Training": {"Ground handling course": "id:XlTgH05X5uc", "Ticketing and reservations": "id:tzJKdu4bxuM"},
   "Baby & Maternity": {"Baby carrier": "id:m9nKZ9y-atE", "Maternity dress": "id:-ABgj_gy_D4"},
   "Bakery & Pastry": {"Dabo": "id:lKDioOEj7v4"},
@@ -343,4 +345,11 @@ B = {
   "Organic Certification": "id:MJDJWB_9-SE",
   # Was "meal-prep#1", the same About photo as Culinary School: now a bowl of mixed salad.
   "Weight Loss": "id:r8A-FTlLY3c",
+}
+
+# G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
+# batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
+G = {
+  # Was "ovGrEUgrkyE" (credit showed a review-site web address): now a close-up of a battery terminal post (batch 47).
+  "Car Battery": {"ovGrEUgrkyE": "id:uOMG6m4-n1k"},
 }

@@ -21,6 +21,40 @@ interface ErrorPayload {
   context?: Record<string, unknown>;
 }
 
+// ── Quiet while the API is busy ─────────────────────────────────────────────
+// lib/api/client.ts announces SERVICE_BUSY_EVENT when the API's edge answers
+// with a challenge or an overload page. Every failed call then logged an
+// error, and each report was one more request the edge refused (18 Dec 2026).
+// Reports are dropped until the quiet period ends, and the busy error itself
+// is never reported. The event name and code are repeated here so this file
+// needs only the client's default export, which many tests mock.
+const SERVICE_BUSY_EVENT = 'nb:service-busy';
+const SERVICE_BUSY_CODE = 'SERVICE_BUSY';
+let quietUntil = 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener(SERVICE_BUSY_EVENT, (e) => {
+    const until = Number((e as CustomEvent<{ until?: number }>).detail?.until);
+    quietUntil = Number.isFinite(until) ? until : Date.now() + 30_000;
+  });
+}
+
+function isBusyError(reason: unknown): boolean {
+  return Boolean(reason && typeof reason === 'object' && (reason as { code?: unknown }).code === SERVICE_BUSY_CODE);
+}
+
+/** A readable message for a rejection: API errors are plain objects, not Errors. */
+function reasonMessage(reason: unknown): string {
+  if (reason instanceof Error) return reason.message;
+  if (reason && typeof reason === 'object') {
+    const r = reason as { error?: unknown; message?: unknown; status?: unknown };
+    const text = typeof r.error === 'string' ? r.error : typeof r.message === 'string' ? r.message : '';
+    const status = typeof r.status === 'number' ? ` (HTTP ${r.status})` : '';
+    if (text) return `${text.slice(0, 300)}${status}`;
+    try { return JSON.stringify(reason).slice(0, 300); } catch { return 'Unhandled rejection'; }
+  }
+  return String(reason || 'Unhandled rejection');
+}
+
 // ── Buffer for pre-mount errors ──────────────────────────────────────────────
 const buffer: ErrorPayload[] = [];
 let mounted = false;
@@ -66,6 +100,7 @@ function extractMsg(args: unknown[]): string {
 }
 
 function capture(payload: ErrorPayload) {
+  if (Date.now() < quietUntil) return;
   if (!shouldReport(payload.message)) return;
   send(payload);
 }
@@ -94,8 +129,9 @@ if (typeof window !== 'undefined') {
   });
 
   window.addEventListener('unhandledrejection', (e) => {
+    if (isBusyError(e.reason)) { e.preventDefault(); return; } // already shown to the person; not a bug
     capture({
-      message: e.reason instanceof Error ? e.reason.message : String(e.reason || 'Unhandled rejection'),
+      message: reasonMessage(e.reason),
       name: e.reason instanceof Error ? e.reason.name : 'UnhandledRejection',
       stack: e.reason instanceof Error ? e.reason.stack : null,
       context: { source: 'unhandledrejection' },

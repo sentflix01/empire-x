@@ -163,6 +163,7 @@
 - Unsplash batch 44: Roadside Help, Printing & Design, Natural Soap, Cooperative and Vocational Training get their own item photos instead of sharing another type's (27 shared item photos left).
 - Unsplash batch 45: Educational Toys, Street Food Aggregator, Vehicle Import, Meal Prep Service and Lake Cruise get their own item photos instead of sharing another type's (22 shared item photos left).
 - Unsplash batch 46: Cleaning Services, Mountain Climb and Waxing Salon get their own item photos instead of sharing another type's (19 shared item photos left).
+- Unsplash batch 47: Cleaning Services gets its own office-cleaning photo (18 shared item photos left); Auto Parts & Garage and the Car Battery gallery drop the photos whose credit showed a review-site web address; the photo script can now replace a gallery photo (`G` in `picks_added.py`).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
