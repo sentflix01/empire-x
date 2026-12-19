@@ -11,6 +11,7 @@ import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PanelLeftCl
 import { toast } from "sonner";
 import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, getSectionType } from "@/lib/builderSections";
 import { moveSectionBefore, moveSectionTo } from "@/lib/sectionOrder";
+import { withoutStandIns } from "@/lib/inlineTextFields";
 import { checkField, fieldRule } from "@/lib/builderFieldRules";
 import { Button } from "@/components/ui/button";
 import SectionsPanel from "@/components/showroom/studio/SectionsPanel";
@@ -204,6 +205,10 @@ function ShowroomCreate({
   const inlineListItemsOn = useFeatureFlag("studio-inline-list-items", true);
   // Step 4 (DECISIONS 2026-12-18): drag sections to a new place by a grip.
   const sectionDragOn = useFeatureFlag("studio-section-drag", true);
+  // Step 5 (DECISIONS 2026-12-18): "Add …" for a section's empty words, typed on the page.
+  const addMissingWordsOn = useFeatureFlag("studio-add-missing-words", true);
+  // Step 5 part 2: phone, WhatsApp, email, social and video links changed on the page.
+  const inlineDetailsOn = useFeatureFlag("studio-inline-details", true);
   // Lists filled from a connected data source (editing a live site): the form
   // hides them, so the page offers no item buttons on them either.
   const [lockedLists, setLockedLists] = useState<string[]>([]);
@@ -507,7 +512,8 @@ function ShowroomCreate({
       } catch { /* start a new local draft */ }
       // Editing a live site: remember which live version these changes start from.
       const edit = editId ? { savedAt: Date.now(), baseUpdatedAt: editSnapshot?.updatedAt ?? null } : {};
-      localStorage.setItem(draftKey, JSON.stringify({ formData, activeSections, createdAt, businessId, ...edit }));
+      // A stand-in ("Add …" typing box still open) is never stored.
+      localStorage.setItem(draftKey, JSON.stringify({ formData: withoutStandIns(formData), activeSections, createdAt, businessId, ...edit }));
       setSavedVersion(version);
     }, 1500);
     return () => clearTimeout(timer);
@@ -549,6 +555,18 @@ function ShowroomCreate({
   const updateField = (key: string, value: any) => {
     pushUndo(key);
     setFormData(prev => ({ ...prev, [key]: value }));
+  };
+
+  /**
+   * "Add …" on the page (Step 5): the field's name goes in as a stand-in so the
+   * page draws it, as one Undo step whose "before" is the empty field. The
+   * first keystroke joins that step however long the owner waits, so Undo
+   * never brings the stand-in back.
+   */
+  const standInField = (key: string, value: unknown) => {
+    pushUndo(key);
+    setFormData(prev => ({ ...prev, [key]: value }));
+    lastEdit.current = { key, at: Number.POSITIVE_INFINITY };
   };
 
   // Typing on the page: Esc puts the words back and Undo back where it stood
@@ -758,6 +776,9 @@ function ShowroomCreate({
     onFieldChange: (key: string, value: unknown) => updateField(key, value),
     onTypingStart: markTypingStart,
     onFieldRevert: revertTypedField,
+    onFieldStandIn: standInField,
+    // A contact detail or link saved from its box on the page: its own Undo step.
+    onDetailChange: (key: string, value: string) => { pushUndo(); setFormData(prev => ({ ...prev, [key]: value })); },
     onPhotoChange: (key: string, value: unknown) => updateField(key, value),
     // Each move, copy, add or delete is its own Undo step (typing merges quick keystrokes).
     onListChange: setListField,
@@ -780,12 +801,15 @@ function ShowroomCreate({
     onFieldRevert: inlineTextOn ? (k, v) => previewEditRef.current.onFieldRevert(k, v) : undefined,
     onPhotoChange: inlinePhotosOn ? (k, v) => previewEditRef.current.onPhotoChange(k, v) : undefined,
     listText: inlineTextOn && inlineItemsOn,
+    addWords: inlineTextOn && addMissingWordsOn,
+    onFieldStandIn: inlineTextOn && addMissingWordsOn ? (k, v) => previewEditRef.current.onFieldStandIn(k, v) : undefined,
+    onDetailChange: inlineDetailsOn ? (k, v) => previewEditRef.current.onDetailChange(k, v) : undefined,
     onListChange: inlineListItemsOn ? (k, l) => previewEditRef.current.onListChange(k, l) : undefined,
     onOpenItem: inlineListItemsOn ? (k, l, i, o) => previewEditRef.current.onOpenItem(k, l, i, o) : undefined,
     lockedLists,
     // Phones drag in the Sections list only; the preview keeps its arrows (Step 4, choice 2).
     onReorder: sectionDragOn && layout !== "phone" ? (k, b) => previewEditRef.current.onReorder(k, b) : undefined,
-  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, layout, lockedLists, selectedSection, activeSections]);
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, addMissingWordsOn, inlineDetailsOn, layout, lockedLists, selectedSection, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";
@@ -795,14 +819,16 @@ function ShowroomCreate({
   // the colour or share image). The server makes the address from the title
   // once and keeps it, so shared links and QR codes keep working.
   const buildShowroomPayload = (status: 'draft' | 'published', businessId: string | null = selectedBusinessId) => {
-    const title = String(formData.title ?? '').trim();
-    const sections = serializeShowroomSections(activeSections, formData);
-    const hex = typeof formData.heroBg === 'string' && /^#[0-9a-fA-F]{6}$/.test(formData.heroBg) ? formData.heroBg : undefined;
+    // A stand-in ("Add …" typing box still open) never reaches the live site.
+    const data = withoutStandIns(formData);
+    const title = String(data.title ?? '').trim();
+    const sections = serializeShowroomSections(activeSections, data);
+    const hex = typeof data.heroBg === 'string' && /^#[0-9a-fA-F]{6}$/.test(data.heroBg) ? data.heroBg : undefined;
     // Top photo first, then About, then Gallery (lib/showroomCover.ts).
-    const cover = showroomCoverImage(formData, activeSections);
+    const cover = showroomCoverImage(data, activeSections);
     return {
       title,
-      description: String(formData.subtitle || '').slice(0, 1000),
+      description: String(data.subtitle || '').slice(0, 1000),
       category: categoryParam || 'business',
       sections: JSON.stringify(sections),
       ...(businessId ? { business_id: businessId } : {}),
