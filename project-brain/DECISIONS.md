@@ -2865,4 +2865,22 @@ items in the open list until confirmed.
   about 310 px wide on a 390 px screen). They already stepped below an item's toolbar; they now step below the
   section's toolbar too, the same way. On a wide screen they stay in the photo's corner. Checked on an iPhone 13
   size screen (toolbar 173–215 px, buttons from 219 px: no overlap) and in tests (narrow and wide).
+- **Part 2, the "Words" menu (section words and links):** each section's toolbar has a "Words" button (a "T", named
+  "Words and links in Top of your page") after Edit. It opens a menu (Radix `DropdownMenu`: Enter, Space or ArrowDown
+  opens it, arrow keys, Home and End move, Esc closes and gives focus back to the button) listing the section's own
+  words and links in the form's order, each with its current words under its name. Choosing one does what a click or
+  chip does: words on the page open the Step 2 typing box over them; empty words ("Add One line about you") the Step 5
+  empty box; a phone, email or link (Step 5 part 2) its box, under the link or else under the button; words the
+  section does not show on their own (such as a team heading with no members) say so and open the form at the
+  section. When that box closes (Enter, Esc, Save, Cancel), focus goes back to the Words button. Words of list entries
+  are not in this menu (part 3). The menu stays 8 px inside the screen.
+- **Part 2 checks:** unit tests (the order and names; typing, Esc and focus back; "Add" and Enter; a contact detail;
+  a field the section does not show opens the form; flag off) and a Studio test (flag off). In the real app on a 1440
+  px screen with the keyboard only: Tab from Edit reaches Words; Enter opens the menu on the first entry; arrows, Home,
+  End move; Esc closes back to the button; Enter on "Business name" opened the typing box, typing and Enter kept it and
+  focus came back to Words; Ctrl+Z undid it; in the contact section "Phone" opened its box and Esc came back to Words.
+  On an iPhone 13 size screen the same by touch. axe on the open menu: no findings.
+- **Part 2 feature flag:** `studio_words_menu` (on). Public check: `GET /api/flags/studio-words-menu`. **How to
+  reverse:** turn it off (`FF_STUDIO_WORDS_MENU=false`): no Words button; words are reached by clicking them or in the
+  form.
 

@@ -209,6 +209,8 @@ function ShowroomCreate({
   const addMissingWordsOn = useFeatureFlag("studio-add-missing-words", true);
   // Step 5 part 2: phone, WhatsApp, email, social and video links changed on the page.
   const inlineDetailsOn = useFeatureFlag("studio-inline-details", true);
+  // Step 6 part 2: a "Words" menu in each section's toolbar, for keyboard and screen-reader users.
+  const wordsMenuOn = useFeatureFlag("studio-words-menu", true);
   // Lists filled from a connected data source (editing a live site): the form
   // hides them, so the page offers no item buttons on them either.
   const [lockedLists, setLockedLists] = useState<string[]>([]);
@@ -802,6 +804,7 @@ function ShowroomCreate({
     onPhotoChange: inlinePhotosOn ? (k, v) => previewEditRef.current.onPhotoChange(k, v) : undefined,
     listText: inlineTextOn && inlineItemsOn,
     addWords: inlineTextOn && addMissingWordsOn,
+    wordsMenu: wordsMenuOn,
     onFieldStandIn: inlineTextOn && addMissingWordsOn ? (k, v) => previewEditRef.current.onFieldStandIn(k, v) : undefined,
     onDetailChange: inlineDetailsOn ? (k, v) => previewEditRef.current.onDetailChange(k, v) : undefined,
     onListChange: inlineListItemsOn ? (k, l) => previewEditRef.current.onListChange(k, l) : undefined,
@@ -809,7 +812,7 @@ function ShowroomCreate({
     lockedLists,
     // Phones drag in the Sections list only; the preview keeps its arrows (Step 4, choice 2).
     onReorder: sectionDragOn && layout !== "phone" ? (k, b) => previewEditRef.current.onReorder(k, b) : undefined,
-  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, addMissingWordsOn, inlineDetailsOn, layout, lockedLists, selectedSection, activeSections]);
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectedSection, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";

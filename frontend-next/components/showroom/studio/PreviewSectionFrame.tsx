@@ -11,10 +11,11 @@
  * order, so it works without a mouse.
  */
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, GripVertical, PenLine, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, PenLine, Plus, Search, Trash2, Type } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
 import { SECTION_GROUPS, SectionIcon, TierBadge, addSectionName } from '@/components/showroom/studio/SectionsPanel';
@@ -90,6 +91,12 @@ export interface PreviewEditing {
    * studio_add_missing_words, Step 5 part 1). Needs onFieldChange.
    */
   addWords?: boolean;
+  /**
+   * A "Words" button in each section's toolbar (flag studio_words_menu, Step 6
+   * part 2): a menu of the section's words and links for keyboard and
+   * screen-reader users, each opening the box a click or chip opens.
+   */
+  wordsMenu?: boolean;
   /** Puts a stand-in into an empty field for "Add …": the next keystroke joins its Undo step. */
   onFieldStandIn?: (key: string, value: unknown) => void;
   /**
@@ -217,7 +224,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     });
   };
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string; fresh?: boolean } | null>(null);
+  const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string; fresh?: boolean; fromMenu?: boolean } | null>(null);
   const canType = Boolean(editing.onFieldChange && data);
   const fields = canType ? inlineTextFields(sectionKey, data!, Boolean(editing.listText)) : [];
   const localFields = getSection(sectionKey)?.fields;
@@ -230,9 +237,9 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   // the form opens at the section instead.
   const missing = canType && editing.addWords && selected && !typing ? emptyTextFields(sectionKey, data!) : [];
   const typedRef = useRef<string | undefined>(undefined);
-  const pendingAdd = useRef<{ field: InlineField; marker: string; opener: HTMLElement | null } | null>(null);
+  const pendingAdd = useRef<{ field: InlineField; marker: string; opener: HTMLElement | null; fromMenu?: boolean } | null>(null);
   const [addNote, setAddNote] = useState('');
-  const startAdd = (f: InlineField, opener: HTMLElement | null) => {
+  const startAdd = (f: InlineField, opener: HTMLElement | null, fromMenu = false) => {
     if (!editing.onFieldChange) return;
     // The field's name, with an invisible word joiner so it is told apart from the same words elsewhere.
     const name = labelOf(f.key);
@@ -240,7 +247,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     editing.onSelect(sectionKey);
     editing.onTypingStart?.();
     setAddNote('');
-    pendingAdd.current = { field: { ...f, label: name }, marker, opener };
+    pendingAdd.current = { field: { ...f, label: name }, marker, opener, fromMenu };
     (editing.onFieldStandIn ?? editing.onFieldChange)(f.field, marker);
   };
   useLayoutEffect(() => {
@@ -251,7 +258,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     if (data?.[p.field.field] !== p.marker) return;
     pendingAdd.current = null;
     const el = findTextElement(root, p.marker, toolbarRef.current);
-    if (el) { setTyping({ field: p.field, target: el, value: '', fresh: true }); return; }
+    if (el) { setTyping({ field: p.field, target: el, value: '', fresh: true, fromMenu: p.fromMenu }); return; }
     (editing.onFieldRevert ?? editing.onFieldChange)?.(p.field.field, '');
     setAddNote(t('studio.addWords.inForm', { field: p.field.label }));
     editing.onEdit(sectionKey, p.opener);
@@ -262,7 +269,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   // the ones not on the page as a link get "Add …" or "Change …" chips.
   const canDetails = Boolean(editing.onDetailChange && data);
   const details = canDetails ? detailFields(sectionKey, data!) : [];
-  const [detail, setDetail] = useState<{ field: DetailField; anchor: HTMLElement } | null>(null);
+  const [detail, setDetail] = useState<{ field: DetailField; anchor: HTMLElement; fromMenu?: boolean } | null>(null);
   const [detailsOnPage, setDetailsOnPage] = useState('');
   const [detailNote, setDetailNote] = useState('');
   const detailHintId = useId();
@@ -290,21 +297,23 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   });
   const detailChips = canDetails && selected && !typing && !detail
     ? details.filter((d) => !detailsOnPage.split(',').includes(d.key)) : [];
-  const openDetail = (key: string, anchor: HTMLElement) => {
+  const openDetail = (key: string, anchor: HTMLElement, fromMenu = false) => {
     const field = details.find((d) => d.key === key);
     if (!field) return;
     editing.onSelect(sectionKey);
     setDetailNote('');
-    setDetail({ field, anchor });
+    setDetail({ field, anchor, fromMenu });
   };
   // Focus goes back once a box has closed and the page has redrawn (Studio
   // hands the preview its words a moment later, useDeferredValue): to the link
   // (or the new one after a save), else the field's chip, else the first chip,
   // else the section's tools. Never left on the page's body (WCAG 2.4.3).
-  const refocus = useRef<{ key: string; kind: 'detail' | 'word'; anchor: HTMLElement | null; expect?: string; at: number } | null>(null);
+  const refocus = useRef<{ key: string; kind: 'detail' | 'word'; anchor: HTMLElement | null; expect?: string; at: number; menu?: boolean } | null>(null);
+  // A box opened from the Words menu gives focus back to the menu's button.
+  const wordsBtn = useRef<HTMLButtonElement>(null);
   const savedDetail = useRef<string | undefined>(undefined);
   const closeDetail = () => {
-    if (detail) refocus.current = { key: detail.field.key, kind: 'detail', anchor: detail.anchor, expect: savedDetail.current, at: Date.now() };
+    if (detail) refocus.current = { key: detail.field.key, kind: 'detail', anchor: detail.anchor, expect: savedDetail.current, at: Date.now(), menu: detail.fromMenu };
     savedDetail.current = undefined;
     setDetail(null);
   };
@@ -319,7 +328,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     if (r.kind === 'detail' && !root?.querySelector(`[data-inline-detail="${r.key}"]`)
       && detailsOnPage.split(',').includes(r.key)) return;
     refocus.current = null;
-    const back = (r.kind === 'detail' && root?.querySelector<HTMLElement>(`[data-inline-detail="${r.key}"]`))
+    const back = (r.menu && wordsBtn.current?.isConnected ? wordsBtn.current : null)
+      || (r.kind === 'detail' && root?.querySelector<HTMLElement>(`[data-inline-detail="${r.key}"]`))
       || root?.querySelector<HTMLElement>(`[data-add-${r.kind === 'detail' ? 'detail' : 'word'}="${r.key}"]`)
       || (r.anchor?.isConnected ? r.anchor : null)
       || root?.querySelector<HTMLElement>('[data-add-word], [data-add-detail]')
@@ -505,6 +515,42 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     markInlineFields(root, fields, toolbarRef.current);
   });
 
+  // The Words menu (Step 6 part 2): the section's own words and links in the
+  // section's field order, each doing what a click or chip does. Built when it
+  // opens, from what the page shows then.
+  type WordsEntry = { key: string; label: string; value: string; act: (btn: HTMLElement) => void; hint?: string };
+  const [wordsEntries, setWordsEntries] = useState<WordsEntry[]>([]);
+  const menuOpened = useRef(false);
+  const canWords = Boolean(editing.wordsMenu && data && (canType || canDetails));
+  const buildWords = (): WordsEntry[] => {
+    const root = frameRef.current;
+    if (!root || !data) return [];
+    const out: WordsEntry[] = [];
+    const empty = canType && editing.addWords ? emptyTextFields(sectionKey, data) : [];
+    for (const lf of localFields ?? []) {
+      const name = labelOf(lf.key);
+      const word = fields.find((f) => f.key === lf.key && f.index === undefined);
+      const det = details.find((d) => d.key === lf.key);
+      const add = empty.find((f) => f.key === lf.key);
+      if (word) {
+        const el = root.querySelector<HTMLElement>(`[data-inline-field="${lf.key}"]`);
+        out.push({ key: lf.key, label: name, value: word.value, hint: el ? undefined : t('studio.wordsMenu.inForm'), act: (btn) => {
+          if (!el?.isConnected) { editing.onEdit(sectionKey, btn); return; }
+          editing.onSelect(sectionKey);
+          editing.onTypingStart?.();
+          setTyping({ field: { ...word, label: typingLabel(word) }, target: el, value: word.value, fromMenu: true });
+        } });
+      } else if (add) {
+        out.push({ key: lf.key, label: t('studio.addWords.chip', { field: name }), value: '', act: (btn) => startAdd(add, btn, true) });
+      } else if (det) {
+        const el = root.querySelector<HTMLElement>(`[data-inline-detail="${lf.key}"]`);
+        out.push({ key: lf.key, label: det.value ? name : t('studio.inlineDetail.add', { field: name }), value: det.value,
+          act: (btn) => openDetail(lf.key, el?.isConnected ? el : btn, true) });
+      }
+    }
+    return out;
+  };
+
   /** A click on words that can be typed in opens the typing box instead of the page's own action. */
   const onClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!e.currentTarget.contains(e.target as Node)) return;
@@ -576,6 +622,30 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           aria-label={t('studio.previewEdit.edit', { name: label })} title={t('studio.previewEdit.edit', { name: label })}>
           <PenLine className="h-4 w-4" aria-hidden="true" />
         </button>
+        {canWords && (
+          <DropdownMenu modal={false} onOpenChange={(open) => { if (open) { menuOpened.current = false; setWordsEntries(buildWords()); } }}>
+            <DropdownMenuTrigger asChild>
+              <button ref={wordsBtn} type="button" className={toolBtn} data-words-menu=""
+                aria-label={t('studio.wordsMenu.button', { name: label })} title={t('studio.wordsMenu.button', { name: label })}>
+                <Type className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" collisionPadding={8} className="max-h-[min(24rem,70vh)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto font-sans"
+              // A box opened from the menu takes the focus; otherwise it goes back to the button.
+              onCloseAutoFocus={(e: Event) => { if (menuOpened.current) e.preventDefault(); }}>
+              {wordsEntries.length === 0 && (
+                <p className="px-2 py-1.5 text-sm text-muted-foreground">{t('studio.wordsMenu.none')}</p>
+              )}
+              {wordsEntries.map((w) => (
+                <DropdownMenuItem key={w.key} data-words-item={w.key} className="min-h-11 flex-col items-start gap-0"
+                  onSelect={() => { menuOpened.current = true; const btn = wordsBtn.current; if (btn) requestAnimationFrame(() => w.act(btn)); }}>
+                  <span className="text-sm font-medium">{w.label}</span>
+                  {(w.value || w.hint) && <>{' '}<span className="w-full truncate text-xs text-muted-foreground">{w.hint ?? w.value}</span></>}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         <button type="button" className={toolBtn} onClick={() => editing.onMove(sectionKey, -1)} disabled={index === 0}
           aria-label={t('studio.moveUp', { name: label })} title={t('studio.moveUp', { name: label })}>
           <ArrowUp className="h-4 w-4" aria-hidden="true" />
@@ -616,7 +686,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
             typing.field.index === undefined ? v : slotValue(typing.field, data ?? {}, v)); } : undefined}
           onClose={() => {
             // A box opened from an "Add …" chip gives focus back to the chips (or the tools).
-            if (typing.fresh) refocus.current = { key: typing.field.field, kind: 'word', anchor: null, expect: typedRef.current, at: Date.now() };
+            if (typing.fresh || typing.fromMenu) refocus.current = { key: typing.field.field, kind: 'word', anchor: null, expect: typedRef.current, at: Date.now(), menu: typing.fromMenu };
             typedRef.current = undefined;
             setTyping(null);
           }}

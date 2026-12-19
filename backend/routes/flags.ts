@@ -88,6 +88,7 @@ router.get([
   '/studio-section-drag',
   '/studio-add-missing-words',
   '/studio-inline-details',
+  '/studio-words-menu',
 ], optionalAuth, async (req: Request, res: Response) => {
   const name = req.path.slice(1).replace(/-/g, '_') as Parameters<typeof isEnabled>[0];
   try {

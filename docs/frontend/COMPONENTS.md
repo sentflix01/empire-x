@@ -369,6 +369,12 @@ get "Add …" or "Change …" chips (`data-add-detail`). The chips sit in a row
 cover it. The box is a modal dialog: Tab stays inside it. When a box closes,
 focus waits for the page to redraw (Studio's preview data is deferred) and then
 goes to the link, its chip, the first chip or the section's tools.
+With `studio_words_menu` (Step 6) the section toolbar has a "Words" menu button
+(`data-words-menu`, a Radix `DropdownMenu`). It is built when it opens, from
+the section's localized fields in order: words marked on the page
+(`data-inline-field`) open `InlineTextEditor` over them, empty words call the
+"Add …" path, details open `InlineDetailEditor`, and words not drawn on their
+own call `onEdit`. A box opened from the menu returns focus to its button.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.
