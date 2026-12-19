@@ -41,8 +41,34 @@ function clearLegacyTokenArtifacts() {
   try { document.cookie = 'access_token=; path=/; max-age=0'; } catch { /* ignore */ }
 }
 
+// ── Change of signed-in person ───────────────────────────────────────────────
+// Fired when the person behind the session changes (sign-in, sign-out, account
+// switch), not on the routine 15-minute refresh. Per-person caches listen
+// (lib/useFeatureFlag.ts). Reads only the JWT's public `sub`/`id` claim.
+export const VIEWER_CHANGED_EVENT = 'nb:viewer-changed';
+let _viewer = 'guest';
+
+function viewerOf(token: string | null): string {
+  if (!token) return 'guest';
+  try {
+    const part = token.split('.')[1] ?? '';
+    const claims = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: unknown; id?: unknown };
+    return String(claims.sub ?? claims.id ?? 'signed-in');
+  } catch {
+    return 'signed-in';
+  }
+}
+
+function noteViewer(token: string | null) {
+  const next = viewerOf(token);
+  if (next === _viewer) return;
+  _viewer = next;
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(VIEWER_CHANGED_EVENT));
+}
+
 export function storeToken(token: string) {
   _accessToken = token;
+  noteViewer(token);
   // Hint cookie only — never the token itself (TD-014).
   if (typeof window !== 'undefined') {
     setHintCookie();
@@ -53,6 +79,7 @@ export function storeToken(token: string) {
 
 export function clearToken() {
   _accessToken = null;
+  noteViewer(null);
   if (typeof window !== 'undefined') {
     clearHintCookie();
     clearLegacyTokenArtifacts();
@@ -204,6 +231,61 @@ export async function apiFetch(input: RequestInfo | URL, init: RequestInit = {})
   });
 }
 
+// ── Service busy (edge challenge, overload, cold start) ─────────────────────
+// Render serves the API behind Cloudflare. When Cloudflare's bot protection
+// challenges a request it answers 429 (or 403/503) with an HTML "Just a
+// moment..." page and `cf-mitigated: challenge`; a waking or overloaded
+// instance answers 502/503/504 with an HTML page too. A script cannot pass a
+// challenge, so the app used to show that HTML as an error message and log
+// unhandled rejections (18 Dec 2026). Such answers are now one clear error
+// with `code: 'SERVICE_BUSY'`, a safe GET is retried once after a short
+// pause, and `isServiceBusy()` lets background work (error reports) hold off.
+export const SERVICE_BUSY_CODE = 'SERVICE_BUSY';
+export const SERVICE_BUSY_MESSAGE = 'The service is busy right now. Please try again in a moment.';
+const BUSY_STATUSES = new Set([429, 502, 503, 504]);
+const BUSY_COOLDOWN_MS = 30_000;
+let _busyUntil = 0;
+
+export const SERVICE_BUSY_EVENT = 'nb:service-busy';
+
+export function isServiceBusy(now = Date.now()): boolean {
+  return now < _busyUntil;
+}
+
+/** Start (or extend) the quiet period; announced once per period. */
+function markServiceBusy() {
+  if (typeof window === 'undefined') return;
+  const now = Date.now();
+  const announce = now >= _busyUntil;
+  _busyUntil = now + BUSY_COOLDOWN_MS;
+  if (announce) window.dispatchEvent(new CustomEvent(SERVICE_BUSY_EVENT, { detail: { until: _busyUntil } }));
+}
+
+function headerValue(headers: unknown, name: string): string {
+  if (!headers || typeof headers !== 'object') return '';
+  const h = headers as { get?: (n: string) => unknown } & Record<string, unknown>;
+  const v = typeof h.get === 'function' ? h.get(name) : h[name] ?? h[name.toLowerCase()];
+  return v == null ? '' : String(v);
+}
+
+/** An error answer that did not come from our API: an edge challenge or an HTML error page. */
+export function isServiceBusyResponse(status: number | undefined, data: unknown, headers?: unknown): boolean {
+  if (status === undefined) return false;
+  if (headerValue(headers, 'cf-mitigated') === 'challenge') return true;
+  const html = typeof data === 'string' && /^\s*<(?:!doctype html|html)/i.test(data);
+  return html && (BUSY_STATUSES.has(status) || status === 403);
+}
+
+/** Milliseconds to wait before one retry, or null when a retry should not be made. */
+export function busyRetryDelayMs(status: number, headers: unknown, random = Math.random): number | null {
+  const after = Number(headerValue(headers, 'retry-after'));
+  if (Number.isFinite(after) && after > 0) return after <= 10 ? after * 1000 : null;
+  if (!BUSY_STATUSES.has(status)) return null;
+  return 1500 + Math.round(random() * 1500); // 1.5–3 s, spread so tabs do not retry together
+}
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 // ── Axios instance ────────────────────────────────────────────────────────────
 const client = axios.create({
   baseURL: API_BASE_URL,
@@ -293,6 +375,24 @@ client.interceptors.response.use(
         // refreshAccessToken() already cleared the token and announced the
         // lost session when the API said there is none.
       }
+    }
+
+    // Edge challenge, overload or an HTML error page: retry a GET once, then
+    // give callers one clear error instead of the page's HTML.
+    const status: number | undefined = error.response?.status;
+    const busy = isServiceBusyResponse(status, error.response?.data, error.response?.headers);
+    if (status !== undefined && (busy || status === 429)) {
+      markServiceBusy();
+      const method = String(originalRequest?.method ?? 'get').toLowerCase();
+      const delay = busyRetryDelayMs(status, error.response?.headers);
+      if (originalRequest && method === 'get' && !originalRequest._busyRetried && delay !== null && typeof window !== 'undefined') {
+        originalRequest._busyRetried = true;
+        await wait(delay);
+        return client(originalRequest);
+      }
+    }
+    if (busy) {
+      return Promise.reject({ error: SERVICE_BUSY_MESSAGE, code: SERVICE_BUSY_CODE, status });
     }
 
     // Normalise timeout errors into a consistent shape

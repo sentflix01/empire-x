@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **543** across **66** mounted modules · Generated: 2026-12-18
+> Endpoints: **543** across **66** mounted modules · Generated: 2026-12-19
 
 | Legend | Meaning |
 |---|---|
@@ -506,10 +506,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/livez` | 🌐 public | index.ts:129 |
 | `GET` | `/readyz` | 🌐 public | index.ts:130 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:344 |
-| `GET` | `/health` | ⚪ optional | index.ts:344 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:421 |
-| `GET` | `/metrics` | 👑 admin | index.ts:421 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:351 |
+| `GET` | `/health` | ⚪ optional | index.ts:351 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:428 |
+| `GET` | `/metrics` | 👑 admin | index.ts:428 |
 
 ## internalJobs — run scheduled jobs on request.
 

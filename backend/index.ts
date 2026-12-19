@@ -175,6 +175,13 @@ function checkEnv(): void {
     }
     warnings.push('OTP_SALT not set (or under 32 characters) — required in production');
   }
+  // Without the shared proxy secret the API cannot see visitors' addresses
+  // behind the web app: every visitor counts as the web app's few outbound
+  // addresses, so they share one rate-limit bucket (500 calls per 15 minutes
+  // for the whole site; 10 Demo starts). Seen live on 18 Dec 2026.
+  if ((process.env.API_PROXY_SECRET ?? '').length < 32) {
+    warnings.push('API_PROXY_SECRET missing or under 32 characters — all visitors behind the web app share one rate-limit bucket. Set the same value in Render and Vercel (docs/operations/ENVIRONMENT_VARIABLES.md).');
+  }
   // A missing password blocklist must fail the deploy, not a sign-up.
   assertPasswordPolicyReady();
   const r2  = ['R2_ACCOUNT_ID','R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY','R2_BUCKET_NAME','R2_PUBLIC_URL'];
