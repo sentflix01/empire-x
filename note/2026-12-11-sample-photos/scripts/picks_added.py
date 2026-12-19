@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Medical Clinic" / "Blood pressure and sugar check" was the same photo as Public Health's "Screening day": now a gloved hand starting a blood pressure monitor beside a patient's arm (batch 48).
+  "Medical Clinic": {"Blood pressure and sugar check": "id:tnoTjGGo45s"},
+  # "Plumbing & Electrical" / "Emergency plumber" was the same photo as Vocational Training's "Plumbing": now a plumber's hand fixing the trap under a sink (batch 48).
+  "Plumbing & Electrical": {"Emergency plumber": "id:c314Gh8dXAo"},
   # "Mountain Climb" / "Ras Dashen climb" was the same photo as Tour Operator's "4-day Simien trek": now two hikers crossing a rocky ridge with peaks behind (batch 46).
   "Mountain Climb": {"Ras Dashen climb": "id:MOaF9peUqbY"},
   # "Cleaning Services" / "Move-in or move-out clean" was the same photo as Cleaning Supplies' "Floor cleaner 5 L": now an empty, freshly finished apartment with light wood floors (batch 46).
@@ -147,7 +151,8 @@ A = {
   "Food Truck": {"Soft drink": "id:ujenujDrMjc", "Veggie wrap": "id:7O9lUwmU5mA"},
   "Fruit Orchard": {"Mangoes": "id:Dyc95dKuGp4"},
   "Funeral Services": {"Mourning tent and chairs": "id:RKYvBvSlevE"},
-  "Gas Station": {"Tyre air and repair": "id:iqTlJhC2pys", "Shop": "id:cghqmLvDvvQ"},
+  # "Gas Station" / "Engine oil 4 L" was the same photo as Auto Parts & Garage's "Engine oil 5W-30, 4 L": now an oil dipstick wiped with a cloth over an engine (batch 48).
+  "Gas Station": {"Tyre air and repair": "id:iqTlJhC2pys", "Shop": "id:cghqmLvDvvQ", "Engine oil 4 L": "id:wqvimijWut0"},
   "Gift Shop": {"Custom gift hamper": "id:N5fp98wt6h8", "Gift box": "id:ckUYLQFe4Ek", "Personalised mug": "id:xf38DdLyBvI"},
   "Goat & Sheep": {"Delivery to your home": "id:22zfQm4GMQI"},
   "Graphic Design": {"Brand book": "id:9bC6YPVk0Ts"},
