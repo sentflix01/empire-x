@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Mountain Climb" / "Ras Dashen climb" was the same photo as Tour Operator's "4-day Simien trek": now two hikers crossing a rocky ridge with peaks behind (batch 46).
+  "Mountain Climb": {"Ras Dashen climb": "id:MOaF9peUqbY"},
+  # "Cleaning Services" / "Move-in or move-out clean" was the same photo as Cleaning Supplies' "Floor cleaner 5 L": now an empty, freshly finished apartment with light wood floors (batch 46).
+  "Cleaning Services": {"Move-in or move-out clean": "id:nQlVMCHPysY"},
   # "Lake Cruise" / "Private boat" was the same photo as Boat Transport's "Boat hire for groups": now the bow of a wooden boat on a green mountain lake (batch 45).
   "Lake Cruise": {"Private boat": "id:O453M2Liufs"},
   # "Meal Prep Service" / "Vegetarian meal" was the same photo as Food Delivery's "Fasting lunch box": now a bowl of roasted vegetables, salad and couscous (batch 45).
@@ -241,7 +245,8 @@ A = {
   "Vocational Training": {"Electrical installation": "id:39Npb2siceI"},
   "Beauty Equipment": {"Facial steamer": "id:5RzO9Ne1Avo"},
   "Water & Sanitation": {"Emergency septic emptying": "id:4BJKhAkikQI"},
-  "Waxing Salon": {"Gift set": "id:c7ep_zsHDk4", "Full leg wax": "id:uVr9DOk15hU", "Underarm wax": "id:k8lvbvqCc6w"},
+  # "Waxing Salon" / "Aftercare products you use in the salon" was the same photo as Skin Care's "Cleansers and creams you use in the salon": now an amber cream jar with a blank label on a wooden board (batch 46).
+  "Waxing Salon": {"Gift set": "id:c7ep_zsHDk4", "Full leg wax": "id:uVr9DOk15hU", "Underarm wax": "id:k8lvbvqCc6w", "Aftercare products you use in the salon": "id:dYPo3uV-wNg"},
   # "Weight Loss" / "Meal planning session" was the same photo as Food Delivery's "Fasting lunch box": now fresh vegetables and herbs laid out on a grey table (batch 42).
   # "Weight Loss" / "Weekly check-in" was the same photo as Meal Prep Service's "Fasting meal": now a bathroom scale (batch 42).
   "Weight Loss": {"First consultation": "id:NFvdKIhxYlU", "Weekly check-in": "id:TLEI9o1HdY4", "Meal planning session": "id:HRqvi4QnJlM"},
