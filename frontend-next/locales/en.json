@@ -3313,6 +3313,12 @@
       "saved": "{{field}} saved.",
       "removed": "{{field}} removed.",
       "linkHint": "In Studio this opens a box to change it."
+    },
+    "wordsMenu": {
+      "button": "Words and links in {{name}}",
+      "inForm": "Not shown on its own here: opens the form",
+      "none": "No words or links to change in this section.",
+      "item": "Words in {{name}}"
     }
   },
   "tours": {
