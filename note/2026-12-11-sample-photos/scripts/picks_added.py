@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Medical Clinic" / "Blood pressure and sugar check" was the same photo as Public Health's "Screening day": now a gloved hand starting a blood pressure monitor beside a patient's arm (batch 48).
+  "Medical Clinic": {"Blood pressure and sugar check": "id:tnoTjGGo45s"},
+  # "Plumbing & Electrical" / "Emergency plumber" was the same photo as Vocational Training's "Plumbing": now a plumber's hand fixing the trap under a sink (batch 48).
+  "Plumbing & Electrical": {"Emergency plumber": "id:c314Gh8dXAo"},
   # "Mountain Climb" / "Ras Dashen climb" was the same photo as Tour Operator's "4-day Simien trek": now two hikers crossing a rocky ridge with peaks behind (batch 46).
   "Mountain Climb": {"Ras Dashen climb": "id:MOaF9peUqbY"},
   # "Cleaning Services" / "Move-in or move-out clean" was the same photo as Cleaning Supplies' "Floor cleaner 5 L": now an empty, freshly finished apartment with light wood floors (batch 46).
@@ -147,7 +151,8 @@ A = {
   "Food Truck": {"Soft drink": "id:ujenujDrMjc", "Veggie wrap": "id:7O9lUwmU5mA"},
   "Fruit Orchard": {"Mangoes": "id:Dyc95dKuGp4"},
   "Funeral Services": {"Mourning tent and chairs": "id:RKYvBvSlevE"},
-  "Gas Station": {"Tyre air and repair": "id:iqTlJhC2pys", "Shop": "id:cghqmLvDvvQ"},
+  # "Gas Station" / "Engine oil 4 L" was the same photo as Auto Parts & Garage's "Engine oil 5W-30, 4 L": now an oil dipstick wiped with a cloth over an engine (batch 48).
+  "Gas Station": {"Tyre air and repair": "id:iqTlJhC2pys", "Shop": "id:cghqmLvDvvQ", "Engine oil 4 L": "id:wqvimijWut0"},
   "Gift Shop": {"Custom gift hamper": "id:N5fp98wt6h8", "Gift box": "id:ckUYLQFe4Ek", "Personalised mug": "id:xf38DdLyBvI"},
   "Goat & Sheep": {"Delivery to your home": "id:22zfQm4GMQI"},
   "Graphic Design": {"Brand book": "id:9bC6YPVk0Ts"},
@@ -212,7 +217,8 @@ A = {
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
   # "Sleep Clinic" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a pulse sensor on a patient's finger (batch 37).
   "Sleep Clinic": {"Follow-up visit": "id:U2EDiBqK0Es"},
-  "Snacks Brand": {"Kolo (250 g)": "id:g__QWsAjhg8", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
+  # "Snacks Brand" / "Kolo (250 g)" was the same photo as Street Food Aggregator's "Kolo": now roasted barley grains on a wooden plate beside barley ears (batch 49).
+  "Snacks Brand": {"Kolo (250 g)": "id:eHxElyImzLg", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
   "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
   # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
@@ -235,7 +241,9 @@ A = {
   "Toys & Children": {"Picture book": "id:uCUpEmcgxzw"},
   # "Travel Insurance" / "Medical cover" was the same photo as Safety Training's "First aid course": now a hand sorting tablets in a pill organiser (batch 40).
   "Travel Insurance": {"Group cover": "id:SIOdjcYotms", "Trip cover": "id:ONpGBpns3cs", "Medical cover": "id:1TL8AoEDj_c"},
-  "Truck Stop": {"Meals for drivers": "id:YCIsQDGfd40", "Shower and rest room": "id:lJewNo29uf0"},
+  # "Truck Stop" / "Benzine" was the same photo as Gas Station's "Benzine": now a hand holding a fuel nozzle in a car's filler (batch 49).
+  # "Truck Stop" / "Diesel" was the same photo as Gas Station's "Diesel": now a gloved hand lifting a diesel nozzle beside a truck wheel (batch 49).
+  "Truck Stop": {"Meals for drivers": "id:YCIsQDGfd40", "Shower and rest room": "id:lJewNo29uf0", "Benzine": "id:f4UbPVbJcjw", "Diesel": "id:OkDuyuQAPv4"},
   # "Vehicle Import" / "Pre-purchase inspection" was the same photo as Auto Parts & Garage's "Car service": now a hand shining a small torch into an engine bay (batch 45).
   "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE", "Pre-purchase inspection": "id:ZFIgxM5BP5g"},
   "Vehicle Leasing": {"Pick-up lease": "id:YhsS8zptm2o"},

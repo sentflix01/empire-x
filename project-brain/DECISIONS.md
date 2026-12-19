@@ -2989,7 +2989,8 @@ items in the open list until confirmed.
   after a 1.5 s pause, typing showed on the page and in the form; one Undo emptied it and the chip came back; Esc
   after typing left it empty.
 - **Found while checking (already on main, not part of this change):** on a phone the top section's "Change photo"
-  and "Remove photo" buttons overlap the section's own toolbar. Listed for the owner.
+  and "Remove photo" buttons overlap the section's own toolbar. Listed for the owner. **Fixed 19 Dec 2026** (Step 6
+  part 1, entry below).
 - **Feature flag:** `studio_add_missing_words` (on). Public check: `GET /api/flags/studio-add-missing-words`.
 - **How to reverse:** turn the flag off (`FF_STUDIO_ADD_MISSING_WORDS=false` or the admin flag route): no chips;
   empty words are filled in on the form only. Typing over words already on the page stays.
@@ -3036,7 +3037,73 @@ items in the open list until confirmed.
   the field, its field is marked invalid with the message as its description and an alert. Not checked: a real
   screen reader (VoiceOver, TalkBack, NVDA) and a phone's on-screen keyboard covering the box; the box scrolls
   itself into view and phones also scroll a focused field into view. Listed for the owner to try on a phone.
-  The phone overlap of the top section's photo buttons with its toolbar (above) is still open.
+  The phone overlap of the top section's photo buttons with its toolbar (above) was fixed in Step 6 part 1.
+
+### 2026-12-19 — Studio: reach every word and link on the page with a keyboard or screen reader (Step 6)
+
+- **Status:** Accepted (owner, 19 Dec 2026: "Start Step 6", with the recommended option 1).
+- **Decision owner:** Project owner
+- **Context:** after Steps 1–5, a mouse or touch user can type over words, change photos, list items, contact
+  details and links on Studio's Live preview, but words already on the page are reached only by clicking them. A
+  keyboard or screen-reader user had to use the form for them. That meets WCAG 2.1.1 (the form does the same), but
+  is not the same experience.
+- **Options:** (1) a "Words" button in each section's toolbar opening a menu of the section's words and links,
+  each opening the same box a click opens (WAI-ARIA menu button pattern; one more Tab stop per section; site
+  builders such as Wix and Squarespace let keyboard users pick text from a panel or menu); (2) make every word on
+  the page a Tab stop (rejected: the top section alone adds 3 stops and a product list dozens, and the page reads
+  differently to a screen reader while editing); (3) arrow keys within a chosen section (rejected: hard to
+  discover, and it clashes with screen-reader keys). Chosen: 1.
+- **Part 1, phone photo buttons (the item listed in the Step 5 entry):** on a phone the top section's "Change
+  photo" and "Remove photo" buttons (in the photo's top-left corner) were under the section's toolbar (top-right,
+  about 310 px wide on a 390 px screen). They already stepped below an item's toolbar; they now step below the
+  section's toolbar too, the same way. On a wide screen they stay in the photo's corner. Checked on an iPhone 13
+  size screen (toolbar 173–215 px, buttons from 219 px: no overlap) and in tests (narrow and wide).
+- **Part 2, the "Words" menu (section words and links):** each section's toolbar has a "Words" button (a "T", named
+  "Words and links in Top of your page") after Edit. It opens a menu (Radix `DropdownMenu`: Enter, Space or ArrowDown
+  opens it, arrow keys, Home and End move, Esc closes and gives focus back to the button) listing the section's own
+  words and links in the form's order, each with its current words under its name. Choosing one does what a click or
+  chip does: words on the page open the Step 2 typing box over them; empty words ("Add One line about you") the Step 5
+  empty box; a phone, email or link (Step 5 part 2) its box, under the link or else under the button; words the
+  section does not show on their own (such as a team heading with no members) say so and open the form at the
+  section. When that box closes (Enter, Esc, Save, Cancel), focus goes back to the Words button. Words of list entries
+  are not in this menu (part 3). The menu stays 8 px inside the screen.
+- **Part 2 checks:** unit tests (the order and names; typing, Esc and focus back; "Add" and Enter; a contact detail;
+  a field the section does not show opens the form; flag off) and a Studio test (flag off). In the real app on a 1440
+  px screen with the keyboard only: Tab from Edit reaches Words; Enter opens the menu on the first entry; arrows, Home,
+  End move; Esc closes back to the button; Enter on "Business name" opened the typing box, typing and Enter kept it and
+  focus came back to Words; Ctrl+Z undid it; in the contact section "Phone" opened its box and Esc came back to Words.
+  On an iPhone 13 size screen the same by touch. axe on the open menu: no findings.
+- **Part 3, words of list entries:** each list entry's own toolbar (Step 3: move, copy, delete) now starts with a
+  Words button ("Words in Linen shirt") opening a menu of that entry's words only (name, description, price …), each
+  opening the typing box over them on the page; words the entry does not show on their own (a product's choices) say
+  so and open the form at the section. Focus comes back to that entry's Words button when the box closes. The menu
+  is the same component as the section's (`components/showroom/studio/WordsMenu.tsx`), under the same flag; there
+  is no "Add …" for an entry's empty words (as in Step 5, "Add item" covers new entries). The entry toolbar is one
+  button (32 px) wider.
+- **Part 3 checks:** a unit test (the entry's own words only; typing over the price changes only that entry; focus
+  comes back to its Words button). In the real app on a 1440 px screen, keyboard only: Tab reached the first
+  product's Words button, Enter opened its menu (name, short description, price, and four choice fields marked
+  "opens the form"), ArrowDown and Enter opened the typing box over the description, Esc came back to the button. On
+  an iPhone 13 size screen the same by touch. axe on the menu: no findings.
+- **Part 2 feature flag:** `studio_words_menu` (on). Public check: `GET /api/flags/studio-words-menu`. **How to
+  reverse:** turn it off (`FF_STUDIO_WORDS_MENU=false`): no Words button; words are reached by clicking them or in the
+  form.
+- **Part 4, checks:** full gates (lint with no errors, type check, all 3419 frontend tests, the production build, the
+  CSS check, backend type check and flag tests, docs freshness). In the real app on a 1440 px screen, an iPhone 13 size
+  screen and a 320 px wide screen (WCAG 1.4.10 reflow), every section of the starter page: the Words menu opened by
+  keyboard, listed the section's words with its name and words as each entry's name (screen readers read "Business
+  name Fashion & Clothing Store"), stayed inside the screen, had no axe findings (WCAG 2.2 A and AA), and Esc gave
+  focus back to the button; axe on the whole preview with toolbars showing: no findings. Found and fixed:
+  1. On a 320 px screen the section toolbar, one button wider with Words, was 348 px and started 25 px off the screen.
+     Each section frame is now a CSS container (`@container`) and the toolbar's section name (shown for sighted users
+     only; every button already says it) hides when the section is narrower than 24rem (384 px): 232 px, inside.
+  2. On a 320 px screen the left product cards' toolbars (174 px with Words, on 140 px cards) started 26 px off the
+     screen. An entry's toolbar now never starts left of the section.
+  3. (Already on main since Step 2.) On narrow product cards the "Change photo" button (about 180 px with Remove)
+     spilled over the next card and covered its Remove button. On a photo narrower than 220 px, Change photo now
+     shows its icon only (36 px, with its full name for screen readers and as a tooltip).
+  Not checked: a real screen reader (VoiceOver, TalkBack, NVDA); listed for the owner. A production build right after
+  the local dev server failed on unrelated pages with stale dev files in `.next`; with a clean `.next` it passes.
 
 ### 2026-12-19 — Files are deleted with an account only if the person uploaded them (NB-576)
 

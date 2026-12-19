@@ -281,7 +281,10 @@ joined with other text) are not marked and change in the form.
 
 With the flag `studio_inline_photos` (DECISIONS 2026-12-18, part 2) each
 photo of the chosen or pointed-at section gets `InlinePhotoControls`: Change
-photo and Remove in the photo's top-left corner. `photoSlots`
+photo and Remove in the photo's top-left corner, moved down below the
+section's toolbar or an item's toolbar when one covers that corner (a phone,
+a narrow card); on a photo narrower than 220 px (`COMPACT_PHOTO_WIDTH`) Change
+photo shows its icon only, keeping its name as `aria-label` and `title`. `photoSlots`
 (`lib/inlinePhotos.ts`) lists the section's own image fields and the image
 fields of its list entries; `findPhotoElements` finds the `<img>` showing each
 (also through the image optimizer's `/_next/image?url=` address). Change
@@ -367,6 +370,18 @@ get "Add …" or "Change …" chips (`data-add-detail`). The chips sit in a row
 cover it. The box is a modal dialog: Tab stays inside it. When a box closes,
 focus waits for the page to redraw (Studio's preview data is deferred) and then
 goes to the link, its chip, the first chip or the section's tools.
+With `studio_words_menu` (Step 6) the section toolbar has a "Words" menu button
+(`data-words-menu`, a Radix `DropdownMenu`). It is built when it opens, from
+the section's localized fields in order: words marked on the page
+(`data-inline-field`) open `InlineTextEditor` over them, empty words call the
+"Add …" path, details open `InlineDetailEditor`, and words not drawn on their
+own call `onEdit`. A box opened from the menu returns focus to its button.
+The menu is `components/showroom/studio/WordsMenu.tsx`; `InlineItemControls`
+takes an optional `words(index)` and puts one in each entry's toolbar, listing
+that entry's words (`InlineField`s with its `index`). Each section frame is a
+CSS container (`@container`): below 24rem the toolbar hides its visual section
+name so it fits a 320 px screen, and an entry's toolbar never starts left of
+the section.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

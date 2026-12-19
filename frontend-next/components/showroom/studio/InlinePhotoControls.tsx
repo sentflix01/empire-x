@@ -21,7 +21,12 @@ export interface PlacedPhoto {
   name: string;
   left: number;
   top: number;
+  /** The photo's width: on a narrow one (a card on a small screen) Change photo shows its icon only. */
+  width?: number;
 }
+
+/** Narrower than this, the two buttons (about 180 px) would spill over the next card. */
+export const COMPACT_PHOTO_WIDTH = 220;
 
 interface Props {
   photos: PlacedPhoto[];
@@ -74,13 +79,14 @@ export default function InlinePhotoControls({ photos, onSave, onStart }: Props) 
         data-testid="inline-photo-input" onChange={(e) => { void pick(e.target.files?.[0]); }} />
       {photos.map((p) => {
         const loading = busy && keyOf(busy) === keyOf(p);
+        const compact = p.width !== undefined && p.width < COMPACT_PHOTO_WIDTH;
         return (
           <div key={keyOf(p)} data-inline-photo={keyOf(p)} className="absolute z-20 flex items-center gap-1" style={{ left: p.left + 8, top: p.top + 8 }}>
-            <button type="button" className={chip} disabled={Boolean(busy)}
-              aria-label={t('studio.photo.changeFor', { label: p.name })}
+            <button type="button" className={compact ? `${chip} w-9 justify-center px-0` : chip} disabled={Boolean(busy)}
+              aria-label={t('studio.photo.changeFor', { label: p.name })} title={compact ? t('studio.photo.changeFor', { label: p.name }) : undefined}
               onClick={(e) => { e.stopPropagation(); onStart(); setTarget(p); input.current?.click(); }}>
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />}
-              {loading ? t('studio.photo.uploading') : t('studio.photo.change')}
+              {!compact && (loading ? t('studio.photo.uploading') : t('studio.photo.change'))}
             </button>
             <button type="button" className={`${chip} w-9 justify-center px-0 hover:text-destructive`} disabled={Boolean(busy)}
               aria-label={t('studio.inlinePhoto.remove', { label: p.name })}
