@@ -217,7 +217,8 @@ A = {
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
   # "Sleep Clinic" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a pulse sensor on a patient's finger (batch 37).
   "Sleep Clinic": {"Follow-up visit": "id:U2EDiBqK0Es"},
-  "Snacks Brand": {"Kolo (250 g)": "id:g__QWsAjhg8", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
+  # "Snacks Brand" / "Kolo (250 g)" was the same photo as Street Food Aggregator's "Kolo": now roasted barley grains on a wooden plate beside barley ears (batch 49).
+  "Snacks Brand": {"Kolo (250 g)": "id:eHxElyImzLg", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
   "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
   # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
@@ -240,7 +241,9 @@ A = {
   "Toys & Children": {"Picture book": "id:uCUpEmcgxzw"},
   # "Travel Insurance" / "Medical cover" was the same photo as Safety Training's "First aid course": now a hand sorting tablets in a pill organiser (batch 40).
   "Travel Insurance": {"Group cover": "id:SIOdjcYotms", "Trip cover": "id:ONpGBpns3cs", "Medical cover": "id:1TL8AoEDj_c"},
-  "Truck Stop": {"Meals for drivers": "id:YCIsQDGfd40", "Shower and rest room": "id:lJewNo29uf0"},
+  # "Truck Stop" / "Benzine" was the same photo as Gas Station's "Benzine": now a hand holding a fuel nozzle in a car's filler (batch 49).
+  # "Truck Stop" / "Diesel" was the same photo as Gas Station's "Diesel": now a gloved hand lifting a diesel nozzle beside a truck wheel (batch 49).
+  "Truck Stop": {"Meals for drivers": "id:YCIsQDGfd40", "Shower and rest room": "id:lJewNo29uf0", "Benzine": "id:f4UbPVbJcjw", "Diesel": "id:OkDuyuQAPv4"},
   # "Vehicle Import" / "Pre-purchase inspection" was the same photo as Auto Parts & Garage's "Car service": now a hand shining a small torch into an engine bay (batch 45).
   "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE", "Pre-purchase inspection": "id:ZFIgxM5BP5g"},
   "Vehicle Leasing": {"Pick-up lease": "id:YhsS8zptm2o"},
