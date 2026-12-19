@@ -1,7 +1,7 @@
 # Nodbusiness — Frontend State Management
 
 > How state is managed in `frontend-next/`. Read this before adding new state.
-> Last updated: 2026-12-10
+> Last updated: 2026-12-18 (busy API answers, shared flag checks); 2026-12-10
 
 ---
 
@@ -230,3 +230,20 @@ const [allProducts, setAllProducts] = useState([])
 // ❌ Don't use Redux for this project
 // TanStack Query + Context (+ the existing Zustand store) is enough
 ```
+
+## API errors when the service is busy and shared flag checks (18 Dec 2026)
+
+- `lib/api/client.ts` turns an edge challenge (`cf-mitigated: challenge`) or an
+  HTML 429/502/503/504 page into `{ error, code: 'SERVICE_BUSY', status }`, so
+  screens that show `err.error` show a readable message. A GET is retried once
+  after 1.5–3 seconds (or a `Retry-After` of 10 seconds or less); POST, PUT,
+  PATCH and DELETE never are. `isServiceBusy()` is true for 30 seconds after
+  such an answer, and `nb:service-busy` is fired once per period.
+- `components/GlobalErrorReporter.tsx` sends no reports during that period,
+  never reports a `SERVICE_BUSY` rejection, and reports API errors by message.
+- `lib/useFeatureFlag.ts` keeps one answer per flag for five minutes and reuses
+  a check already on its way (`fetchFeatureFlag`). Answers are dropped when the
+  signed-in person changes: `storeToken`/`clearToken` fire `nb:viewer-changed`
+  only when the token's `sub` changes. Flags only decide what is shown; the
+  server enforces any flag that guards data.
+

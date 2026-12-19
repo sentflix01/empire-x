@@ -78,8 +78,9 @@ describe('page guide auto-open', () => {
 
     nav.pathname = '/marketplace';
     render(<><main id="main-content">Marketplace</main><PageGuide /></>);
-    await waitFor(() => expect(http.get).toHaveBeenCalledTimes(2));
+    // The flag answer from the first page is reused (lib/useFeatureFlag.ts), not asked for again.
     await new Promise((r) => setTimeout(r, 50));
+    expect(http.get).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
     // The button still opens it.
     fireEvent.click(screen.getByRole('button', { name: 'Page guide' }));

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Add the item photos (A), hero overrides (H) and About overrides (B) in picks_added.py to the generated
-library, in place.
+"""Add the item photos (A), hero overrides (H), About overrides (B) and gallery replacements (G) in
+picks_added.py to the generated library, in place.
 
 gen.py rebuilds the whole library from picks.py and the cached Unsplash search
 results, which are not kept in Git. This script needs no cache: each added
@@ -28,6 +28,7 @@ exec(open(f'{HERE}/picks_added.py').read(), ns)
 A = ns['A']
 H = ns.get('H', {})
 B = ns.get('B', {})  # About-photo overrides, same rules as H
+G = ns.get('G', {})  # gallery replacements: type -> {old photo id: 'id:new photo id'}
 REC = json.load(open(os.path.join(HERE, '..', 'added_photos.json')))
 
 
@@ -113,6 +114,38 @@ for slot, t, ref in [('hero', t, r) for t, r in H.items()] + [('about', t, r) fo
     else:
         abouts += 1
 
+# Gallery replacements (G): swap one gallery photo for another, in the same position.
+galleries = 0
+for t, repl in G.items():
+    if t not in lib:
+        errors.append(f'unknown type {t!r}')
+        continue
+    e = lib[t]
+    gal = e.get('gallery', [])
+    for old, ref in repl.items():
+        assert ref.startswith('id:'), ref
+        uid = ref[3:]
+        if uid in gal and old not in gal:
+            continue  # already replaced
+        if old not in gal:
+            errors.append(f'{t} / gallery: photo {old} is not in the gallery')
+            continue
+        r = REC[uid]
+        mm = re.match(r'https://images\.unsplash\.com/((?:flagged/)?([A-Za-z0-9_-]+))\?ixid=([A-Za-z0-9_-]+)', r['raw'])
+        path, pid, ixid = mm.group(1), mm.group(2), mm.group(3)
+        if not ixid.startswith(PREFIX) or not pid.startswith('photo-'):
+            errors.append(f'{t} / gallery: not a plain photo address')
+            continue
+        used = [e.get('hero'), e.get('about'), *gal, *e.get('items', {}).values()]
+        if uid in used:
+            errors.append(f'{t} / gallery: photo {uid} is already used in this type')
+            continue
+        gal[gal.index(old)] = uid
+        photos.setdefault(uid, f'{path}|{ixid[len(PREFIX):]}')
+        credits[pid] = (r['name'], r['username'])
+        pings[uid] = r['download_location']
+        galleries += 1
+
 if errors:
     sys.exit('\n'.join(errors))
 
@@ -139,4 +172,5 @@ if os.environ.get('S'):
     queued.update(pings)
     json.dump(queued, open(pf, 'w'), indent=0)
 print(f'{added} item photos added; {heroes} hero photos replaced; {abouts} About photos replaced; '
+      f'{galleries} gallery photos replaced; '
       f'{len(photos)} photos in the library')

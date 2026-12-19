@@ -9,6 +9,8 @@
 export const CLIENT_IP_HEADER = 'x-nb-client-ip';
 export const PROXY_SECRET_HEADER = 'x-nb-proxy-secret';
 
+let warnedMissingSecret = false;
+
 export function applyClientIpHeaders(
   pathname: string,
   headers: Headers,
@@ -16,7 +18,16 @@ export function applyClientIpHeaders(
 ): void {
   headers.delete(CLIENT_IP_HEADER);
   headers.delete(PROXY_SECRET_HEADER);
-  if (!pathname.startsWith('/api/') || secret.length < 32) return;
+  if (!pathname.startsWith('/api/')) return;
+  if (secret.length < 32) {
+    // Logged once per instance in production (Vercel's function logs): without
+    // the secret, every visitor shares the API's per-address rate limits.
+    if (!warnedMissingSecret && process.env.NODE_ENV === 'production') {
+      warnedMissingSecret = true;
+      console.warn('[api-proxy] API_PROXY_SECRET is not set (32+ characters): the API sees every visitor as this app and rate-limits them together. Set the same value in Vercel and Render.');
+    }
+    return;
+  }
   const ip = (headers.get('x-forwarded-for') ?? '').split(',')[0].trim();
   if (!ip) return;
   headers.set(CLIENT_IP_HEADER, ip);
