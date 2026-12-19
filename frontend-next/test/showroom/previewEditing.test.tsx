@@ -364,6 +364,14 @@ describe('Studio: editing from the Live preview', () => {
     expect(undo).toBeDisabled();
   });
 
+  it('words menu flag off: no Words button; typing on the page stays', async () => {
+    http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-words-menu') } }));
+    setWidth(1440);
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(lastEditing?.wordsMenu).toBe(false));
+    expect(lastEditing?.onFieldChange).toBeDefined();
+  });
+
   it('contact details flag off: links on the page are not changed there', async () => {
     http.get.mockImplementation(async (url: string) => ({ data: { enabled_for_user: !url.endsWith('/studio-inline-details') } }));
     setWidth(1440);
