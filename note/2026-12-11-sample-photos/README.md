@@ -437,6 +437,8 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
 - Totals after batch 47: 2,209 Unsplash photos in the library; 8 heroes are still also another type's item photo; 18 item photos are still shared by two or more types.
 - Batch 48 (2026-12-19, 9 searches): Plumbing & Electrical "Emergency plumber" (Timur Shakerzianov), Gas Station "Engine oil 4 L" (Erik Mclean) and Medical Clinic "Blood pressure and sugar check" (Nappy) get their own photos, so they no longer share with Vocational Training, Auto Parts & Garage and Public Health. Rejected: a sprayer whose credit names a sprayer brand, a hose that looked like oil but was water, honey instead of oil, papers with readable lines, branded wellies, a pipeline weld, and a monitor whose cuff text and display were readable.
 - Totals after batch 48: 2,212 Unsplash photos in the library; 8 heroes are still also another type's item photo; 15 item photos are still shared by two or more types.
+- Batch 49 (2026-12-19, 14 searches): Snacks Brand "Kolo (250 g)" (roasted barley, Charles Chen) and Truck Stop "Benzine" (engin akyurt) and "Diesel" (Marek Studzinski) get their own photos, so they no longer share with Street Food Aggregator and Gas Station. Rejected: field sprayers with a recognisable face or a sports-brand shirt, a nozzle marked "NR", truck and container photos with brand names and number plates, running shoes with brand names, a soda crate with a logo, and a masked worker whose face was the subject.
+- Totals after batch 49: 2,215 Unsplash photos in the library; 8 heroes are still also another type's item photo; 12 item photos are still shared by two or more types.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
