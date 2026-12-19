@@ -41,7 +41,8 @@ for t in sorted(P):
     if v.get('hero'): e['hero']=use(v['hero'])
     if v.get('about'): e['about']=use(v['about'])
     gal=v.get('gallery',[]); gal=gal[:6] if len(gal)>=6 else gal[:3]  # the gallery is a 3-column grid
-    g=[use(x) for x in gal]
+    _g=_ns.get('G',{}).get(t,{})  # gallery replacements (picks_added.py G): old photo id -> 'id:new'
+    g=[use(_g.get(res(x)['id'],x)) for x in gal]
     if g: e['gallery']=g
     it={k:use(x) for k,x in v.get('items',{}).items()}
     if it: e['items']=it
