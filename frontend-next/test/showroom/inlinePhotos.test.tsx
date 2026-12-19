@@ -126,6 +126,24 @@ describe('changing photos on the page', () => {
     expect(editing.onPhotoChange).toHaveBeenCalledWith('items', [{ ...ITEMS[0], photo: '' }, ITEMS[1]]);
   });
 
+  it('on a narrow section (a phone) the photo buttons go below the section toolbar, not under it', () => {
+    // Every box here is 200 by 120 at the top-left: the toolbar covers the photo's corner.
+    setup('hero', ['hero'], HERO);
+    const place = document.querySelector<HTMLElement>('[data-inline-photo]')!;
+    expect(place.style.top).toBe('124px'); // the toolbar's bottom (120) - 4 + 8
+  });
+
+  it('on a wide section the photo buttons stay in the photo\'s corner, clear of the toolbar on the right', () => {
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const bar = this.hasAttribute('data-preview-toolbar');
+      return (bar
+        ? { x: 900, y: 8, left: 900, top: 8, right: 1190, bottom: 46, width: 290, height: 38 }
+        : { x: 0, y: 0, left: 0, top: 0, right: 1200, bottom: 600, width: 1200, height: 600 }) as DOMRect;
+    };
+    setup('hero', ['hero'], HERO);
+    expect(document.querySelector<HTMLElement>('[data-inline-photo]')!.style.top).toBe('8px');
+  });
+
   it('flag off: no photo buttons', () => {
     setup('hero', ['hero'], HERO, false);
     expect(screen.queryByRole('button', { name: /^Change photo/ })).toBeNull();

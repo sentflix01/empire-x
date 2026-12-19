@@ -427,9 +427,12 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         const name = slot.index === undefined ? label(slot.field) : entryName?.trim() || t('studio.inlinePhoto.listLabel', { label: label(slot.field), n: slot.index + 1 });
         let top = Math.max(0, r.top - f.top);
         const left = Math.max(0, r.left - f.left);
-        // An item's toolbar sits in the card's top-right corner: on a narrow card the photo's
-        // buttons (top-left, about 180 by 36 px) go below it rather than under it.
-        for (const bar of Array.from(root.querySelectorAll<HTMLElement>('[data-item-toolbar]'))) {
+        // An item's toolbar sits in the card's top-right corner, and the section's own toolbar in
+        // the section's: on a narrow card or a phone the photo's buttons (top-left, about 180 by
+        // 36 px) go below it rather than under it.
+        const bars = [toolbarRef.current, ...Array.from(root.querySelectorAll<HTMLElement>('[data-item-toolbar]'))];
+        for (const bar of bars) {
+          if (!bar) continue;
           const b = bar.getBoundingClientRect();
           const x0 = left + 8, y0 = top + 8;
           if (b.width && x0 < b.right - f.left && x0 + 180 > b.left - f.left && y0 < b.bottom - f.top && y0 + 36 > b.top - f.top) top = b.bottom - f.top - 4;

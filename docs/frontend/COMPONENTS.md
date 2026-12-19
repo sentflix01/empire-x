@@ -281,7 +281,9 @@ joined with other text) are not marked and change in the form.
 
 With the flag `studio_inline_photos` (DECISIONS 2026-12-18, part 2) each
 photo of the chosen or pointed-at section gets `InlinePhotoControls`: Change
-photo and Remove in the photo's top-left corner. `photoSlots`
+photo and Remove in the photo's top-left corner, moved down below the
+section's toolbar or an item's toolbar when one covers that corner (a phone,
+a narrow card). `photoSlots`
 (`lib/inlinePhotos.ts`) lists the section's own image fields and the image
 fields of its list entries; `findPhotoElements` finds the `<img>` showing each
 (also through the image optimizer's `/_next/image?url=` address). Change

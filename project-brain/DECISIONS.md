@@ -2796,7 +2796,8 @@ items in the open list until confirmed.
   after a 1.5 s pause, typing showed on the page and in the form; one Undo emptied it and the chip came back; Esc
   after typing left it empty.
 - **Found while checking (already on main, not part of this change):** on a phone the top section's "Change photo"
-  and "Remove photo" buttons overlap the section's own toolbar. Listed for the owner.
+  and "Remove photo" buttons overlap the section's own toolbar. Listed for the owner. **Fixed 19 Dec 2026** (Step 6
+  part 1, entry below).
 - **Feature flag:** `studio_add_missing_words` (on). Public check: `GET /api/flags/studio-add-missing-words`.
 - **How to reverse:** turn the flag off (`FF_STUDIO_ADD_MISSING_WORDS=false` or the admin flag route): no chips;
   empty words are filled in on the form only. Typing over words already on the page stays.
@@ -2843,5 +2844,25 @@ items in the open list until confirmed.
   the field, its field is marked invalid with the message as its description and an alert. Not checked: a real
   screen reader (VoiceOver, TalkBack, NVDA) and a phone's on-screen keyboard covering the box; the box scrolls
   itself into view and phones also scroll a focused field into view. Listed for the owner to try on a phone.
-  The phone overlap of the top section's photo buttons with its toolbar (above) is still open.
+  The phone overlap of the top section's photo buttons with its toolbar (above) was fixed in Step 6 part 1.
+
+### 2026-12-19 — Studio: reach every word and link on the page with a keyboard or screen reader (Step 6)
+
+- **Status:** Accepted (owner, 19 Dec 2026: "Start Step 6", with the recommended option 1).
+- **Decision owner:** Project owner
+- **Context:** after Steps 1–5, a mouse or touch user can type over words, change photos, list items, contact
+  details and links on Studio's Live preview, but words already on the page are reached only by clicking them. A
+  keyboard or screen-reader user had to use the form for them. That meets WCAG 2.1.1 (the form does the same), but
+  is not the same experience.
+- **Options:** (1) a "Words" button in each section's toolbar opening a menu of the section's words and links,
+  each opening the same box a click opens (WAI-ARIA menu button pattern; one more Tab stop per section; site
+  builders such as Wix and Squarespace let keyboard users pick text from a panel or menu); (2) make every word on
+  the page a Tab stop (rejected: the top section alone adds 3 stops and a product list dozens, and the page reads
+  differently to a screen reader while editing); (3) arrow keys within a chosen section (rejected: hard to
+  discover, and it clashes with screen-reader keys). Chosen: 1.
+- **Part 1, phone photo buttons (the item listed in the Step 5 entry):** on a phone the top section's "Change
+  photo" and "Remove photo" buttons (in the photo's top-left corner) were under the section's toolbar (top-right,
+  about 310 px wide on a 390 px screen). They already stepped below an item's toolbar; they now step below the
+  section's toolbar too, the same way. On a wide screen they stay in the photo's corner. Checked on an iPhone 13
+  size screen (toolbar 173–215 px, buttons from 219 px: no overlap) and in tests (narrow and wide).
 
