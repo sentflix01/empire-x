@@ -9,6 +9,8 @@ import { notBlockedSql } from '../lib/socialGraph';
 import { isEnabled } from '../lib/featureFlags';
 import { isEmoji } from '../lib/emoji';
 import { ownUpload } from '../lib/uploadLedger';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -163,7 +165,8 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query('SELECT user_id FROM stories WHERE id=$1', [req.params.id]);
     if (!rows.length) { res.status(404).json({ error: 'Story not found' }); return; }
-    if (rows[0].user_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (rows[0].user_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, rows[0].user_id);
     await pool.query('DELETE FROM stories WHERE id=$1', [req.params.id]);
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete story' }); }

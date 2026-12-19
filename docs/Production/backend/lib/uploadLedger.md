@@ -20,7 +20,7 @@ only linked to, and stories accepted any URL.
 
 `migrate120` also attributes files uploaded before it existed. A URL that exactly one account uses in its profile
 photos, posts, stories, chat files or verification documents becomes that account's. A URL used by two or more
-accounts is left out and kept at deletion (DECISIONS 2026-12-19, Proposed).
+accounts is left out and kept at deletion (DECISIONS 2026-12-19, Accepted).
 
 ## 4. What does it touch?
 

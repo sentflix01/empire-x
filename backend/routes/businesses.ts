@@ -27,7 +27,7 @@ function paymentAudit(req: Request, action: string, accountId: string | null, de
   const masked: Record<string, unknown> = { ...details };
   for (const k of Object.keys(masked)) if (k.endsWith('account_number')) masked[k] = maskAccount(masked[k]);
   void auditLog({ actor_id: req.user!.id, action, entity_type: 'business_payment_account', entity_id: accountId,
-    metadata: { business_id: req.params.id, by_admin: req.user!.role === 'admin', ...masked }, ip_address: req.ip ?? null });
+    metadata: { business_id: req.params.id, by_admin: isAdminWithMfa(req.user), ...masked }, ip_address: req.ip ?? null });
 }
 
 /**

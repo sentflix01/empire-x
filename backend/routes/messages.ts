@@ -29,6 +29,9 @@ import * as apiError from '../lib/apiError';
 import type { Redis as RedisClient } from 'ioredis';
 import { classify, decide } from '../lib/clef';
 import { flagContent } from '../lib/moderation';
+import { BLOCKED_TEXT_MESSAGE, screenText } from '../lib/contentGate';
+import { chatHasRetainedMessages, isRetained } from '../lib/moderationRetention';
+import { recordAdminOverride } from '../lib/adminOverride';
 import { isEmoji } from '../lib/emoji';
 import {
   acceptChatPhoto, CHAT_PHOTO_LINK_SECONDS, chatPhotoPrefix, isOwnChatPhotoRef, MODERATOR_PHOTO_LINK_SECONDS,
@@ -36,6 +39,7 @@ import {
 } from '../lib/chatMedia';
 import { PRIVATE_STORAGE_UNAVAILABLE, storePrivateFile } from '../lib/privateFiles';
 import { validateFileBytes } from '../middleware/upload';
+import { isAdminWithMfa } from '../lib/adminMfa';
 
 const router = Router();
 const memPresence = new Map<string, { status: string; last_seen: string }>();
@@ -50,7 +54,12 @@ const perUser = (max: number, message: string) => rateLimit({
 const sendLimiter = perUser(30, 'You’re sending messages too quickly. Wait a moment.');
 const startLimiter = perUser(20, 'You’re starting chats too quickly. Wait a moment.');
 
-const isAdmin = (req: Request) => req.user!.role === 'admin';
+const isAdmin = (req: Request) => isAdminWithMfa(req.user);
+/** Reported, held or under appeal: kept as moderators found it (NB-550, DECISIONS 2026-12-19). */
+const underReview = (res: Response, what = 'This message') => res.status(409).json({
+  error: 'under_review', code: 'UNDER_REVIEW',
+  message: `${what} is being reviewed by our moderators, so it can’t be changed or deleted right now. You can still delete it for yourself.`,
+});
 const refuse = (res: Response, message: string) => res.status(403).json({ error: 'messages_not_allowed', code: 'MESSAGES_NOT_ALLOWED', message });
 const fail = (res: Response, err: unknown, what: string) => {
   // Clef blocked the content — surface a clear 400 to the sender
@@ -732,7 +741,12 @@ async function editMessage(req: Request, res: Response) {
     if (!role) { apiError.forbidden(res, 'You’re no longer in this conversation'); return; }
     const why = await postRefusal(conv, ids, me, role);
     if (why) { refuse(res, why); return; }
+    if (await isRetained(pool, 'message', String(msg.id))) { underReview(res); return; }
+    // Edits get the same content check as new messages (NB-507).
+    const screened = await screenText(clean.text, { userId: me, kind: 'message_edit' });
+    if (screened.blocked) { apiError.validationError(res, BLOCKED_TEXT_MESSAGE); return; }
     const { rows: [updated] } = await pool.query('UPDATE messages SET content=$1, edited=TRUE, updated_at=NOW() WHERE id=$2 RETURNING *', [clean.text, msg.id]);
+    if (screened.flag) await flagContent('message', String(msg.id), { convId: conv.id, ...screened.flag });
     const { rows: [latest] } = await pool.query('SELECT id FROM messages WHERE conversation_id=$1 ORDER BY created_at DESC LIMIT 1', [conv.id]);
     if (latest && String(latest.id) === String(msg.id)) await refreshLastMessage(pool, conv.id);
     emitMessageEdited(conv.id, updated as Record<string, unknown>);
@@ -751,6 +765,9 @@ async function deleteMessage(req: Request, res: Response) {
     if (mine && !isAdmin(req) && Date.now() - new Date(msg.created_at).getTime() > DELETE_FOR_EVERYONE_WINDOW_MS) {
       apiError.validationError(res, 'Messages can be deleted for everyone within 24 hours of sending'); return;
     }
+    // A reported message is evidence until it is reviewed, for every report reason (NB-550).
+    if (await isRetained(pool, 'message', String(msg.id))) { underReview(res); return; }
+    if (!mine) recordAdminOverride(req, msg.sender_id);
     await pool.query('DELETE FROM messages WHERE id=$1', [msg.id]);
     await refreshLastMessage(pool, String(msg.conversation_id));
     emitMessageDeleted(String(msg.conversation_id), String(msg.id));
@@ -871,6 +888,9 @@ router.delete('/conversations/:id', requireAuth, async (req: Request, res: Respo
     const found = await loadForMember(req, res, req.params.id); if (!found) return;
     if (found.conv.type === 'dm' && !isAdmin(req)) { apiError.validationError(res, 'One-to-one chats can’t be deleted for both people'); return; }
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can delete the group'); return; }
+    // Deleting the chat deletes every message in it; not while one is evidence (NB-550).
+    if (await chatHasRetainedMessages(pool, found.conv.id)) { underReview(res, 'A message in this chat'); return; }
+    if (!found.role) recordAdminOverride(req, found.ids);
     await pool.query('DELETE FROM conversations WHERE id=$1', [found.conv.id]);
     emitMembersChanged(found.conv.id, found.ids);
     for (const id of found.ids) removeUserFromConversationRoom(id, found.conv.id);

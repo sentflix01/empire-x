@@ -1,10 +1,18 @@
 # Project Brain Changelog
 
+## 2026-12-19 — Moderation cannot be bypassed (audit Medium batch 4)
+
+- Admin powers on someone else's data need two-factor sign-in, as the admin tools do, and are audit-logged (NB-505).
+- Reported, held or removed posts, comments and messages cannot be edited or deleted by their author until reviewed;
+  deleting a post or comment with a kept reply hides it instead of deleting the reply (NB-506, NB-550; DECISIONS
+  2026-12-19, Proposed).
+- Post edits, comments, comment edits and message edits get the content check (NB-507).
+
 ## 2026-12-19 — Abuse limits on uploads, stories, push and polls (audit Medium batch 3)
 
 - Uploads record who sent them (`migrate120`). Deleting an account, or purging removed content, deletes only that
   person's own files, so someone else's photo referenced in a post survives (NB-576). Older files used by two or
-  more accounts are kept (DECISIONS 2026-12-19, Proposed).
+  more accounts are kept (DECISIONS 2026-12-19, Accepted).
 - Stories take only the person's own uploads, an image or video type and one emoji per reaction (NB-532).
 - Push subscriptions only on browser push services, valid keys, at most 10 per account, a 10 s send timeout (NB-529).
 - Poll votes cast at the same moment all count, and counts match the total (NB-509).

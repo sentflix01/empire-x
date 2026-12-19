@@ -12,6 +12,8 @@ import { redactContactFields, parsePublicContactFields } from '../lib/contactPri
 import { uuidParams } from '../lib/uuidParams';
 
 import { parseUuidList } from '../lib/uuidList';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -317,9 +319,10 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<Record<string, unknown>>('user_profiles', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Profile not found' }); return; }
-    if (existing.user_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (existing.user_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, existing.user_id);
     const body = sanitizeCoverPositions(editableProfileFields(req.body as Record<string, unknown>));
     const validationError = profileValidationError(body);
     if (validationError) { res.status(422).json({ error: validationError }); return; }

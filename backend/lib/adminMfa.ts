@@ -14,6 +14,6 @@ export function adminMfaRequired(): boolean {
  * has two-factor sign-in turned on. The same rule as middleware requireAdmin,
  * for routes where an admin overrides an owner check (audit NB-574).
  */
-export function isAdminWithMfa(user: { role?: string; mfa_enabled?: boolean } | null | undefined): boolean {
+export function isAdminWithMfa(user: { role?: string | null; mfa_enabled?: boolean | null } | null | undefined): boolean {
   return !!user && user.role === 'admin' && (!adminMfaRequired() || !!user.mfa_enabled);
 }

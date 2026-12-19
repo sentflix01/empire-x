@@ -16,6 +16,8 @@ import rateLimit from 'express-rate-limit';
 import { addSignup, hasNewsletterSection, listSignups, normaliseSignupEmail } from '../lib/newsletterSignups';
 import { uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -48,7 +50,7 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
       res.status(423).json({ error: 'business_profile_blocked', message: 'This business profile is blocked until its subscription is renewed.' });
       return;
     }
-    if (status && status !== 'published' && !ownList && req.user?.role !== 'admin') {
+    if (status && status !== 'published' && !ownList && !isAdminWithMfa(req.user)) {
       res.status(404).json({ error: 'Showroom not found' });
       return;
     }
@@ -117,9 +119,10 @@ router.post('/:id/recheck/:sectionKey', requireAuth, async (req: Request, res: R
   try {
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id);
     if (!showroom) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (showroom.owner_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (showroom.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, showroom.owner_id);
     const { getRedis } = await import('../lib/redis');
     const { fetchSection, buildCacheKey } = await import('../services/proxyGateway');
     const redis = getRedis();
@@ -142,9 +145,10 @@ router.get('/:id/doctor', requireAuth, async (req: Request, res: Response) => {
   try {
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id);
     if (!showroom) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (showroom.owner_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (showroom.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, showroom.owner_id);
     const result = await runDoctor(pool, req.params.id);
     if (!result) { res.status(404).json({ error: 'Showroom not found' }); return; }
     // Score history — every run is recorded so owners see trends over time.
@@ -259,9 +263,10 @@ router.patch('/:id/spotlight', requireAuth, async (req: Request, res: Response) 
   try {
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id, { realOnly: req.realOnly });
     if (!showroom) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (showroom.owner_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (showroom.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, showroom.owner_id);
     const { spotlight_mode, spotlight_section_ids, spotlight_carousel_count } = req.body as Record<string, unknown>;
     // Shared with create/update (lib/showroomInput.ts checkSpotlight).
     const spot = checkSpotlight(spotlight_mode, spotlight_section_ids);
@@ -325,7 +330,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     }
     if (businessId) {
       const owned = await pool.query('SELECT id FROM businesses WHERE id=$1 AND owner_id=$2', [businessId, req.user!.id]);
-      if (!owned.rowCount && req.user!.role !== 'admin') { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
+      if (!owned.rowCount && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
     }
     const businessProfileRequired = requestedStatus === 'published' && !req.user!.is_demo && !businessId && !businessSelectionRequired;
     const requestedSections = input.sections;
@@ -395,7 +400,8 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown; cover_image: string | null; logo_url: string | null; removed_at: Date | null }>('SELECT owner_id, status, expires_at, business_id, sections, cover_image, logo_url, removed_at FROM showrooms WHERE id=$1', [req.params.id]);
     const existing = currentRows[0];
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.owner_id);
     if (existing.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return; }
     if (existing.status === 'draft' && existing.expires_at && new Date(existing.expires_at).getTime() <= Date.now()) {
       res.status(410).json({ error: 'draft_expired', message: 'This website draft expired after three days. Start a new draft to continue.' });
@@ -423,7 +429,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     }
     if (businessId) {
       const owned = await pool.query('SELECT id FROM businesses WHERE id=$1 AND owner_id=$2', [businessId, req.user!.id]);
-      if (!owned.rowCount && req.user!.role !== 'admin') { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
+      if (!owned.rowCount && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
     }
     updates.business_id = businessId ?? null;
     // Re-check entitlements whenever the result is a published site with new
@@ -495,7 +501,8 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<{ owner_id: string; removed_at?: string | null }>('showrooms', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.owner_id);
     // A taken-down site is evidence until the decision or an appeal is settled.
     if (existing.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return; }
     await deleteRecord('showrooms', req.params.id);

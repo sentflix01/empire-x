@@ -12,6 +12,7 @@ import * as apiError from '../lib/apiError';
 import { requireAuth } from '../middleware/auth';
 import { isUuid } from '../lib/uuidParams';
 import { acknowledge, publishCheck } from '../lib/publishAcknowledgements';
+import { isAdminWithMfa } from '../lib/adminMfa';
 
 const router = Router({ mergeParams: true });
 
@@ -19,7 +20,7 @@ async function owned(req: Request, res: Response, ownerOnly = false): Promise<bo
   if (!isUuid(req.params.businessId)) { apiError.notFound(res, 'Not found'); return false; }
   const { rows } = await pool.query('SELECT owner_id FROM businesses WHERE id=$1', [req.params.businessId]);
   if (!rows.length) { apiError.notFound(res, 'Business not found'); return false; }
-  if (rows[0].owner_id !== req.user!.id && (ownerOnly || req.user!.role !== 'admin')) { res.status(403).json({ error: 'Forbidden' }); return false; }
+  if (rows[0].owner_id !== req.user!.id && (ownerOnly || !isAdminWithMfa(req.user))) { res.status(403).json({ error: 'Forbidden' }); return false; }
   return true;
 }
 

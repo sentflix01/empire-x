@@ -5,6 +5,8 @@ import { requireAuth } from '../middleware/auth';
 import { emitNotification } from '../socket';
 import { sendPushToUser } from './push';
 import { personProfileJoin } from '../lib/personProfile';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -128,9 +130,10 @@ async function resolveReturn(req: Request, res: Response, status: 'approved' | '
       await client.query('ROLLBACK'); res.status(404).json({ error: 'Return request not found' }); return;
     }
     const ret = rows[0] as Record<string, unknown>;
-    if (ret.order_seller_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (ret.order_seller_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       await client.query('ROLLBACK'); res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, ret.order_seller_id);
     if (ret.status !== 'pending') {
       await client.query('ROLLBACK'); res.status(409).json({ error: 'Return request is no longer pending' }); return;
     }

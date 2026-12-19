@@ -14,6 +14,7 @@ import {
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { auditLog } from '../lib/auditLogger';
 import { withdrawVerification } from '../lib/verificationRetention';
+import { isAdminWithMfa } from '../lib/adminMfa';
 
 /**
  * Identity verification (audit F-013).
@@ -251,7 +252,7 @@ router.get('/:id/documents', requireAuth, async (req: Request, res: Response) =>
     );
     const row = rows[0] as { user_id: string; selfie_url: string | null; id_document_url: string | null } | undefined;
     // Same answer for "missing" and "not yours", so request IDs cannot be probed.
-    if (!row || (row.user_id !== req.user!.id && req.user!.role !== 'admin')) { res.status(404).json({ error: 'Request not found' }); return; }
+    if (!row || (row.user_id !== req.user!.id && !isAdminWithMfa(req.user))) { res.status(404).json({ error: 'Request not found' }); return; }
     if (row.user_id !== req.user!.id) {
       // Who opened whose identity documents, and when (NB-472). No file references in the log.
       await auditLog({

@@ -56,10 +56,47 @@ function underReviewSql(type: string, idExpr: string): string {
  * the post would cascade to that comment.
  */
 export function retainedSql(type: RetainedTarget, alias: string): string {
-  const own = `(${alias}.removed_at IS NOT NULL OR ${heldSql(type, `${alias}.id`)} OR ${underReviewSql(type, `${alias}.id`)})`;
+  const own = ownRetainedSql(type, alias);
   if (type !== 'post') return own;
   return `(${own} OR EXISTS (SELECT 1 FROM comments rc WHERE rc.post_id = ${alias}.id AND ${retainedSql('comment', 'rc')}))`;
 }
+
+/** SQL: row `alias` itself is removed, held, reported or under appeal (not counting its comments). */
+export function ownRetainedSql(type: RetainedTarget, alias: string): string {
+  return `(${alias}.removed_at IS NOT NULL OR ${heldSql(type, `${alias}.id`)} OR ${underReviewSql(type, `${alias}.id`)})`;
+}
+
+const RETAINED_TABLES: Record<RetainedTarget, string> = { post: 'posts', comment: 'comments', message: 'messages', product: 'products' };
+
+/**
+ * True when the row is evidence moderators still need (audit NB-506, NB-550):
+ * removed or hidden for review, under an evidence hold, reported and not yet
+ * decided, or under appeal. Its author may not edit or delete it until then.
+ */
+export async function isRetained(db: Queryable, type: RetainedTarget, id: string): Promise<boolean> {
+  const { rows } = await db.query(
+    `SELECT 1 FROM ${RETAINED_TABLES[type]} t WHERE t.id = $1 AND ${ownRetainedSql(type, 't')}`, [id],
+  );
+  return rows.length > 0;
+}
+
+/** True when a reply under this comment, or a comment under this post, must be kept. */
+export async function hasRetainedChildren(db: Queryable, type: 'post' | 'comment', id: string): Promise<boolean> {
+  const where = type === 'post' ? 'c.post_id = $1' : 'c.parent_id = $1';
+  const { rows } = await db.query(`SELECT 1 FROM comments c WHERE ${where} AND ${ownRetainedSql('comment', 'c')} LIMIT 1`, [id]);
+  return rows.length > 0;
+}
+
+/** True when a message in this chat must be kept. */
+export async function chatHasRetainedMessages(db: Queryable, conversationId: string): Promise<boolean> {
+  const { rows } = await db.query(
+    `SELECT 1 FROM messages m WHERE m.conversation_id = $1 AND ${ownRetainedSql('message', 'm')} LIMIT 1`, [conversationId],
+  );
+  return rows.length > 0;
+}
+
+/** removal_reason of a post or comment its author deleted while a reply under it was still evidence. */
+export const AUTHOR_DELETED = 'author_deleted';
 
 /** SQL: removed row `alias` of `type` is due for purge. */
 function dueSql(type: RetainedTarget, alias: string): string {
@@ -148,7 +185,10 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
     const limit = `LIMIT ${PURGE_BATCH}`;
 
     // Removed by a moderator, due, nothing keeps them.
-    const comments = await idsOf(client, `SELECT c.id FROM comments c WHERE ${dueSql('comment', 'c')} ${limit}`);
+    // A comment goes only once no reply under it is still kept (deleting it would cascade to them).
+    const comments = await idsOf(client, `SELECT c.id FROM comments c WHERE ${dueSql('comment', 'c')}
+      AND NOT EXISTS (SELECT 1 FROM comments rc WHERE rc.parent_id = c.id AND rc.id <> c.id AND ${ownRetainedSql('comment', 'rc')}
+                        AND NOT (${dueSql('comment', 'rc')})) ${limit}`);
     result.comments = await deleteComments(client, comments, false);
     const messages = await idsOf(client, `SELECT m.id FROM messages m WHERE ${dueSql('message', 'm')} ${limit}`);
     result.messages = await deleteMessages(client, messages, refs);

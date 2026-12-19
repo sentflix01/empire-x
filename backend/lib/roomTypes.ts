@@ -6,6 +6,8 @@
 import type { Request, Response } from 'express';
 import * as apiError from './apiError';
 import { MAX_CALENDAR_DAYS, addDays, daysBetween, parseDay, today } from './roomAvailability';
+import { isAdminWithMfa } from './adminMfa';
+import { recordAdminOverride } from './adminOverride';
 
 export const ROOM_COLUMNS = 'id, business_id, kind, name, description, photo_url, price_per_night, currency, max_guests, units, active, sort_order, created_at, updated_at, self_drive, driver_price_per_day, deposit_amount, licence_required, min_days, delivery_offered';
 
@@ -24,7 +26,14 @@ export function publicRoom(row: Record<string, unknown>): Record<string, unknown
 export const isRental = (kind: unknown) => kind === 'vehicle' || kind === 'equipment';
 export const ROOM_KINDS = ['room', 'vehicle', 'equipment'] as const;
 
-export const isOwnerOrAdmin = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
+/** Owner, or an admin (two-factor where required); an admin acting for an owner is audit-logged (NB-505). */
+export const isOwnerOrAdmin = (req: Request, ownerId: unknown): boolean => {
+  if (!req.user) return false;
+  if (req.user.id === ownerId) return true;
+  if (!isAdminWithMfa(req.user)) return false;
+  recordAdminOverride(req, ownerId);
+  return true;
+};
 
 /** Validated room fields from a create (all required) or update (any) body. */
 export function roomFields(body: Record<string, unknown>, partial: boolean): Record<string, unknown> | { error: string } {

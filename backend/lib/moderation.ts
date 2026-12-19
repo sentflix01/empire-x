@@ -110,7 +110,7 @@ async function notify(db: Queryable, userId: string, title: string, body: string
  * No reporter (the system flags it, not the author); one open flag per target.
  * Never throws: a failed flag must not fail the post or message.
  */
-export async function flagContent(targetType: 'post' | 'message', targetId: string, details: Record<string, unknown>): Promise<void> {
+export async function flagContent(targetType: 'post' | 'message' | 'comment', targetId: string, details: Record<string, unknown>): Promise<void> {
   try {
     await pool.query(
       `INSERT INTO reports (reporter_id, is_automated, target_id, target_type, reason, details)

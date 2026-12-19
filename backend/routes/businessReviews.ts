@@ -20,6 +20,8 @@ import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { OUTCOME_MESSAGE, isServiceOnly, mentionsOutcome, screenForDisplay } from '../lib/healthReviews';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router({ mergeParams: true });
 // :businessId comes from the mount path, where router.param does not fire.
@@ -157,7 +159,8 @@ router.delete('/:reviewId', requireAuth, async (req: Request, res: Response) => 
   try {
     const { rows: [review] } = await pool.query('SELECT reviewer_id FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
     if (!review) { res.status(404).json({ error: 'Review not found' }); return; }
-    if (review.reviewer_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (review.reviewer_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, review.reviewer_id);
     await pool.query('DELETE FROM business_reviews WHERE id = $1', [reviewId]);
     res.json({ deleted: true, ...(await recalculate(pool, businessId)) });
   } catch {

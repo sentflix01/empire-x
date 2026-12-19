@@ -19,6 +19,7 @@ import { requireFeatureFlag } from '../middleware/featureFlag';
 import { platformCollectionRetired } from '../middleware/platformCollectionRetired';
 import { safeFrontendReturn, scriptString, urlUnder } from '../lib/sandboxPage';
 import crypto from 'crypto';
+import { isAdminWithMfa } from '../lib/adminMfa';
 
 const walletRetired = platformCollectionRetired('The wallet no longer accepts money. NodBusiness never holds funds; you can still withdraw an existing balance.');
 
@@ -115,7 +116,7 @@ router.get('/me', requireAuth, async (req: Request, res: Response) => {
 });
 
 router.post('/topup', walletRetired, requireAuth, async (req: Request, res: Response) => {
-  if (process.env.NODE_ENV==='production' && req.user!.role !== 'admin') { res.status(403).json({ error: 'Admin access required' }); return; }
+  if (process.env.NODE_ENV==='production' && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Admin access required' }); return; }
   const { amount, reference } = req.body as { amount?: number; reference?: string };
   if (!amount || amount <= 0) { apiError.validationError(res, 'Valid amount is required'); return; }
   try {
@@ -142,7 +143,7 @@ router.post('/withdraw', requireAuth, requireIsolatedPaymentEnvironment, async (
 });
 
 router.post('/debit', walletRetired, requireAuth, async (req: Request, res: Response) => {
-  if (req.user!.role !== 'admin') { res.status(403).json({ error: 'Admin only' }); return; }
+  if (!isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Admin only' }); return; }
   const { user_id, amount, description, reference } = req.body as Record<string,unknown>;
   if (!user_id || !amount || Number(amount) <= 0) { apiError.validationError(res, 'user_id and a positive amount are required'); return; }
   try {
@@ -155,7 +156,7 @@ router.post('/debit', walletRetired, requireAuth, async (req: Request, res: Resp
 });
 
 router.post('/refund', walletRetired, requireAuth, async (req: Request, res: Response) => {
-  if (req.user!.role !== 'admin') { res.status(403).json({ error: 'Admin access required' }); return; }
+  if (!isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Admin access required' }); return; }
   const { user_id, amount, description, reference } = req.body as Record<string,unknown>;
   if (!user_id || !amount || Number(amount) <= 0) { apiError.validationError(res, 'user_id and a positive amount are required'); return; }
   try {

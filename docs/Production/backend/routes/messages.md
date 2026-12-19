@@ -68,6 +68,7 @@ Chat REST layer backing Socket.IO: conversation lists, message history paginatio
 ## 4. What does it touch?
 
 **Notes:**
+- A reported or held message cannot be edited or deleted for everyone, and a chat holding one cannot be deleted (409 `UNDER_REVIEW`); message edits go through `screenText` (audit NB-550, NB-507).
 - Search and pins use `visibleToSql` from `lib/messaging.ts`: messages deleted or cleared for the caller, or from chats they left, are not returned (audit NB-549).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.

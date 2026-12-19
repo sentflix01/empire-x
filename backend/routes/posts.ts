@@ -20,10 +20,17 @@ import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { attachPostViewerState, commentRefusal, feedFilterSql, isBlockedEitherWay, isReaction, notBlockedSql, authorVisibleSql } from '../lib/socialGraph';
 import { classify, decide } from '../lib/clef';
 import { flagContent } from '../lib/moderation';
+import { BLOCKED_TEXT_MESSAGE, screenText } from '../lib/contentGate';
+import { AUTHOR_DELETED, hasRetainedChildren, isRetained } from '../lib/moderationRetention';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
+
+/** Reported, held or under appeal: kept as moderators found it (NB-506, DECISIONS 2026-12-19). */
+const UNDER_REVIEW = { error: 'under_review', code: 'UNDER_REVIEW', message: 'This is being reviewed by our moderators, so it can’t be changed or deleted right now.' };
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['id', 'postId', 'commentId']);
 // ── GET / — smart feed with scoring + keyset cursor ──────────────────────────
@@ -296,7 +303,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<{author_id:string; image_url:string|null; removed_at?:string|null}>('posts', req.params.id);
     // A post removed by moderators stays as it was (evidence); it is hidden from everyone.
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
-    if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.author_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.author_id);
+    if (await isRetained(pool, 'post', req.params.id)) { res.status(409).json(UNDER_REVIEW); return; }
     const body = req.body as Record<string, unknown>;
     const allowed = ['content', 'image_url', 'post_type'] as const;
     const updates = Object.fromEntries(allowed.filter(key => body[key] !== undefined).map(key => [key, body[key]]));
@@ -315,8 +324,12 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (updates.post_type !== undefined && !['text', 'image', 'product', 'task', 'event', 'poll'].includes(String(updates.post_type))) {
       res.status(422).json({ error: 'Invalid post_type' }); return;
     }
+    // Edits get the same content check as new posts (NB-507).
+    const screened = typeof updates.content === 'string' ? await screenText(updates.content, { userId: req.user!.id, kind: 'post_edit' }) : null;
+    if (screened?.blocked) { res.status(400).json({ error: BLOCKED_TEXT_MESSAGE }); return; }
     if (updates.content !== undefined || updates.image_url !== undefined) (updates as Record<string, unknown>).edited_at = new Date().toISOString();
     const updated = await updateRecord('posts', req.params.id, updates);
+    if (screened && !screened.blocked && screened.flag) await flagContent('post', req.params.id, screened.flag);
     if (typeof updates.content === 'string') await resyncHashtags(req.params.id, updates.content).catch(() => undefined);
     invalidateCache('posts:list').catch(() => undefined);
     res.json(updated);
@@ -331,7 +344,22 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<{author_id:string; removed_at?:string|null}>('posts', req.params.id);
     // Removed or hidden-for-review posts are evidence until the moderation purge (DECISIONS 2026-12-09, decision 8).
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
-    if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.author_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.author_id);
+    if (await isRetained(pool, 'post', req.params.id)) { res.status(409).json(UNDER_REVIEW); return; }
+    // A comment under the post is still evidence: deleting the post would
+    // delete it too (ON DELETE CASCADE). The post is hidden and emptied
+    // instead, and the purge deletes it once nothing under it is kept (NB-506).
+    if (await hasRetainedChildren(pool, 'post', req.params.id)) {
+      await pool.query(
+        `UPDATE posts SET removed_at = NOW(), removed_by = $2, removal_reason = $3, content = '', image_url = NULL, updated_at = NOW()
+          WHERE id = $1 AND removed_at IS NULL`,
+        [req.params.id, req.user!.id, AUTHOR_DELETED],
+      );
+      invalidateCache('posts:list').catch(() => undefined);
+      res.json({ success: true });
+      return;
+    }
     // Likes and saves point at posts by target_id without a foreign key, and
     // hashtag post counts are denormalised, so tidy them before the delete.
     const { rows: tagRows } = await pool.query<{ hashtag_id: string }>('SELECT hashtag_id FROM post_hashtags WHERE post_id = $1', [req.params.id]);
@@ -561,6 +589,8 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
     if (!postResult.rows.length || !(await viewerMaySeePost(req.params.id, req.user!.id))) { res.status(404).json({ error: 'Post not found' }); return; }
     const refusal = await commentRefusal(postResult.rows[0], req.user!.id);
     if (refusal) { res.status(403).json({ error: 'comments_not_allowed', message: refusal }); return; }
+    const screened = await screenText(content.trim(), { userId: req.user!.id, kind: 'comment' });
+    if (screened.blocked) { res.status(400).json({ error: BLOCKED_TEXT_MESSAGE }); return; }
     const profile = (profileResult.rows[0] ?? {}) as Record<string,string>;
     const [commentResult] = await Promise.all([
       pool.query(
@@ -569,6 +599,7 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
       ),
       pool.query('UPDATE posts SET comment_count=comment_count+1 WHERE id=$1', [req.params.id]),
     ]);
+    if (screened.flag) await flagContent('comment', String(commentResult.rows[0].id), screened.flag);
     invalidateCache('posts:list').catch(()=>undefined);
     const commenterName = profile.display_name ?? 'Someone';
     if (postResult.rows.length && postResult.rows[0].author_id !== req.user!.id && !postResult.rows[0].notifications_off) {
@@ -603,8 +634,31 @@ router.delete('/:postId/comments/:commentId', requireAuth, async (req: Request, 
   try {
     const { rows } = await pool.query('SELECT c.author_id, c.parent_id, p.author_id AS post_author_id FROM comments c JOIN posts p ON p.id=c.post_id WHERE c.id=$1 AND c.post_id=$2 AND c.removed_at IS NULL AND p.removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!rows.length) { res.status(404).json({ error: 'Comment not found' }); return; }
-    const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || req.user!.role === 'admin';
+    const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || isAdminWithMfa(req.user);
     if (!mayDelete) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, [rows[0].author_id, rows[0].post_author_id]);
+    if (await isRetained(pool, 'comment', req.params.commentId)) { res.status(409).json(UNDER_REVIEW); return; }
+    // A reply under it is still evidence: hide and empty this comment instead of
+    // deleting it with its replies; the purge deletes it later (NB-506).
+    if (await hasRetainedChildren(pool, 'comment', req.params.commentId)) {
+      await pool.query(
+        `UPDATE comments SET removed_at = NOW(), removed_by = $2, removal_reason = $3, content = '', updated_at = NOW()
+          WHERE id = $1 AND removed_at IS NULL`,
+        [req.params.commentId, req.user!.id, AUTHOR_DELETED],
+      );
+      // Replies nobody needs to keep go now, as before.
+      const { rowCount: repliesGone } = await pool.query(
+        `DELETE FROM comments c WHERE c.parent_id = $1 AND c.removed_at IS NULL
+           AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.target_type = 'comment' AND r.target_id = c.id AND r.status IN ('pending','reviewed'))
+           AND NOT EXISTS (SELECT 1 FROM evidence_holds h WHERE h.target_type = 'comment' AND h.target_id = c.id AND h.released_at IS NULL AND h.hold_until > NOW())`,
+        [req.params.commentId],
+      );
+      const gone = 1 + (repliesGone ?? 0);
+      await pool.query('UPDATE posts SET comment_count=GREATEST(0,comment_count-$1) WHERE id=$2', [gone, req.params.postId]);
+      invalidateCache('posts:list').catch(()=>undefined);
+      res.json({ success: true, deleted: gone });
+      return;
+    }
     const { rows: countRows } = await pool.query(`SELECT COUNT(*)::int AS n FROM comments WHERE id=$1 OR parent_id=$1`, [req.params.commentId]);
     await pool.query('DELETE FROM comments WHERE id=$1 OR parent_id=$1', [req.params.commentId]);
     await pool.query('UPDATE posts SET comment_count=GREATEST(0,comment_count-$1) WHERE id=$2', [countRows[0].n, req.params.postId]);
@@ -619,10 +673,17 @@ router.put('/:postId/comments/:commentId', requireAuth, async (req: Request, res
   if (!content) { res.status(422).json({ error: 'content must be a non-empty string' }); return; }
   if (content.length > 2000) { res.status(422).json({ error: 'content is too long' }); return; }
   try {
-    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2', [req.params.commentId, req.params.postId]);
+    // A comment moderators removed or hid for review stays as it was (NB-506).
+    const { rows: [comment] } = await pool.query(
+      'SELECT c.author_id FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.id=$1 AND c.post_id=$2 AND c.removed_at IS NULL AND p.removed_at IS NULL',
+      [req.params.commentId, req.params.postId]);
     if (!comment) { res.status(404).json({ error: 'Comment not found' }); return; }
     if (comment.author_id !== req.user!.id) { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (await isRetained(pool, 'comment', req.params.commentId)) { res.status(409).json(UNDER_REVIEW); return; }
+    const screened = await screenText(content, { userId: req.user!.id, kind: 'comment_edit' });
+    if (screened.blocked) { res.status(400).json({ error: BLOCKED_TEXT_MESSAGE }); return; }
     const { rows: [updated] } = await pool.query('UPDATE comments SET content=$1, edited_at=NOW(), updated_at=NOW() WHERE id=$2 RETURNING *', [content, req.params.commentId]);
+    if (screened.flag) await flagContent('comment', req.params.commentId, screened.flag);
     res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to edit comment' }); }
 });

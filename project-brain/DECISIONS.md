@@ -3040,7 +3040,8 @@ items in the open list until confirmed.
 
 ### 2026-12-19 — Files are deleted with an account only if the person uploaded them (NB-576)
 
-- **Status:** Proposed (owner to confirm). Counsel to confirm before the production clone launches.
+- **Status:** Accepted (owner, 19 Dec 2026: "Accept and continue", option 1 and the limits below). Counsel to
+  confirm before the production clone launches.
 - **Decision owner:** Project owner
 - **Context:** account deletion deleted every app storage URL in the person's rows. Rows such as a post's image
   take any URL, so a member could point a post at someone else's photo, delete their own account, and that photo
@@ -3073,3 +3074,39 @@ items in the open list until confirmed.
 - **Cost:** free.
 - **Related documentation:** `docs/backend/API.md` (Abuse limits), `docs/Production/backend/lib/uploadLedger.md`,
   `docs/Production/backend/lib/storedFiles.md`.
+
+### 2026-12-19 — Reported content is kept until it is reviewed (NB-506, NB-550)
+
+- **Status:** Proposed (owner to confirm). Counsel to confirm before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** moderators review reports after they are filed. Until now, the author of a reported chat message
+  could delete it for everyone (24 hours), a group admin could delete the whole chat, and a post author could delete
+  the post with every comment under it, including comments moderators had removed and keep as evidence (DECISIONS
+  2026-12-09, decision 8). The report then pointed at nothing. Only child-safety reports took a snapshot.
+- **Proposed rule:**
+  1. Content that is reported and not yet decided, under an evidence hold, or under appeal cannot be edited or
+     deleted by its author (`409 UNDER_REVIEW`). The author can still hide a message for themselves.
+  2. A chat holding such a message cannot be deleted.
+  3. When the author deletes a post or comment that has such a comment under it, the post or comment is hidden
+     at once and its text and photo cleared. The row stays until the purge, so the kept comment is not deleted.
+  4. This applies to admins too: moderators act through the moderation tools, which record a decision.
+- **Options considered:**
+  1. Refuse while under review, and hide-and-empty parents (recommended). Simple, nothing extra is stored,
+     and the author's own text still goes at once.
+  2. Snapshot every reported item into `evidence_holds` and let the delete go ahead. Keeps deletes instant,
+     but stores a copy of every reported message for a year (the hold length), for every report reason. That is
+     a larger privacy footprint (GDPR Art. 5(1)(c) data minimisation).
+  3. Turn every delete into a soft delete kept for the retention period. The widest change: every list and
+     search would need a new filter.
+- **Why option 1:**
+  - Reports are reviewed within days, so the wait is short.
+  - Messaging and social apps keep reported content for review (WhatsApp sends reported messages to its
+    moderators; Meta keeps reported content for review).
+  - The DSA Art. 16 notice-and-action process and Ethiopia's Hate Speech and Disinformation Prevention
+    Proclamation No. 1185/2020 both expect reported content to be reviewable.
+- **How to reverse:**
+  - Remove the `isRetained` / `hasRetainedChildren` / `chatHasRetainedMessages` checks in `routes/posts.ts` and
+    `routes/messages.ts`.
+  - Rows already hidden with `removal_reason = 'author_deleted'` are purged on the normal schedule.
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Moderation cannot be bypassed).

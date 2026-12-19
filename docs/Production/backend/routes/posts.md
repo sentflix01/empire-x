@@ -38,6 +38,7 @@ The social feed engine: smart ranked feed (recency + engagement + social boost, 
 ## 4. What does it touch?
 
 **Notes:**
+- Edits and deletes of content under review answer 409 (`isRetained`); a post or comment with a kept comment under it is hidden and emptied (`author_deleted`) instead of deleted; edits and comments go through `screenText` (audit NB-505, NB-506, NB-507).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

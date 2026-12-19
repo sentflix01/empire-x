@@ -1679,6 +1679,34 @@ Audit 2026-12-18, Medium batch 3:
   `TOO_MANY_UNSUBMITTED_DOCUMENTS`). Unsent files are deleted after 24 hours,
   which frees the allowance.
 
+## Moderation cannot be bypassed: admin overrides, edits, deletes
+
+Audit 2026-12-18, Medium batch 4:
+
+- **Admin overrides** (NB-505): wherever an admin may act on someone else's
+  post, comment, profile, notification, product, variant, coupon, showroom,
+  order, delivery, return, review, story, gift offer or business data, the
+  admin needs two-factor sign-in where `requireAdmin` needs it
+  (`lib/adminMfa.ts`, on by default in production). Without it, the route
+  answers as for any other member (`403` or `404`). Each such action writes an
+  `admin.override` audit entry with the route, method and owners
+  (`lib/adminOverride.ts`).
+- **Content under review** (NB-506, NB-550): a post, comment or chat message
+  that is reported and not yet decided, under an evidence hold or under appeal
+  cannot be edited or deleted by its author. The answer is `409`
+  `{ code: 'UNDER_REVIEW' }`. A removed comment answers `404` to edits. Deleting
+  a chat (`DELETE /api/messages/conversations/:id`) is refused (`409`) while a
+  message in it is kept. "Delete for me" still works.
+- **Deleting a post or comment with a kept comment under it** (NB-506): the
+  post or comment is hidden and emptied (`removed_at`,
+  `removal_reason = 'author_deleted'`, text and photo cleared) instead of being
+  deleted with the kept comment. Other replies go as before. The purge deletes
+  it once nothing under it is kept.
+- **Content check** (NB-507): post edits, new comments, comment edits and chat
+  message edits get the same Clef check as new posts. Blocked text is `400`;
+  flagged text is saved and an automated report is queued. If Clef is
+  unavailable, the write goes through, as before.
+
 ---
 
 ## Feature Flags
