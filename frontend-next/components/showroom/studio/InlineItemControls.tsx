@@ -16,6 +16,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Copy, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
 
 export interface PlacedItem {
   index: number;
@@ -36,11 +37,13 @@ interface Props {
   active: number | null;
   /** Delete is called only after the owner confirms. */
   onAction: (index: number, action: ItemAction) => void;
+  /** The item's words for its Words menu (flag studio_words_menu, Step 6 part 3); no menu without it. */
+  words?: (index: number) => WordsEntry[];
 }
 
 const btn = 'flex h-8 w-8 items-center justify-center rounded-md text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 disabled:hover:bg-transparent';
 
-export default function InlineItemControls({ items, count, active, onAction }: Props) {
+export default function InlineItemControls({ items, count, active, onAction, words }: Props) {
   const { t } = useTranslation();
   const [removing, setRemoving] = useState<PlacedItem | null>(null);
 
@@ -58,6 +61,7 @@ export default function InlineItemControls({ items, count, active, onAction }: P
             ${active === it.index ? 'opacity-100' : 'opacity-0 focus-within:opacity-100'}`}
           style={{ left: it.right - 6, top: it.top + 6 }}
         >
+          {words && <WordsMenu name={t('studio.wordsMenu.item', { name: it.name })} build={() => words(it.index)} className={btn} />}
           <button type="button" className={btn} data-action="earlier" disabled={it.index === 0}
             aria-label={t('studio.inlineItem.earlier', { name: it.name })} title={t('studio.inlineItem.earlier', { name: it.name })}
             onClick={() => onAction(it.index, 'earlier')}>

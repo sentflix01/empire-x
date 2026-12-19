@@ -375,6 +375,9 @@ the section's localized fields in order: words marked on the page
 (`data-inline-field`) open `InlineTextEditor` over them, empty words call the
 "Add …" path, details open `InlineDetailEditor`, and words not drawn on their
 own call `onEdit`. A box opened from the menu returns focus to its button.
+The menu is `components/showroom/studio/WordsMenu.tsx`; `InlineItemControls`
+takes an optional `words(index)` and puts one in each entry's toolbar, listing
+that entry's words (`InlineField`s with its `index`).
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

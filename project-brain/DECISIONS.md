@@ -2880,6 +2880,18 @@ items in the open list until confirmed.
   End move; Esc closes back to the button; Enter on "Business name" opened the typing box, typing and Enter kept it and
   focus came back to Words; Ctrl+Z undid it; in the contact section "Phone" opened its box and Esc came back to Words.
   On an iPhone 13 size screen the same by touch. axe on the open menu: no findings.
+- **Part 3, words of list entries:** each list entry's own toolbar (Step 3: move, copy, delete) now starts with a
+  Words button ("Words in Linen shirt") opening a menu of that entry's words only (name, description, price …), each
+  opening the typing box over them on the page; words the entry does not show on their own (a product's choices) say
+  so and open the form at the section. Focus comes back to that entry's Words button when the box closes. The menu
+  is the same component as the section's (`components/showroom/studio/WordsMenu.tsx`), under the same flag; there
+  is no "Add …" for an entry's empty words (as in Step 5, "Add item" covers new entries). The entry toolbar is one
+  button (32 px) wider.
+- **Part 3 checks:** a unit test (the entry's own words only; typing over the price changes only that entry; focus
+  comes back to its Words button). In the real app on a 1440 px screen, keyboard only: Tab reached the first
+  product's Words button, Enter opened its menu (name, short description, price, and four choice fields marked
+  "opens the form"), ArrowDown and Enter opened the typing box over the description, Esc came back to the button. On
+  an iPhone 13 size screen the same by touch. axe on the menu: no findings.
 - **Part 2 feature flag:** `studio_words_menu` (on). Public check: `GET /api/flags/studio-words-menu`. **How to
   reverse:** turn it off (`FF_STUDIO_WORDS_MENU=false`): no Words button; words are reached by clicking them or in the
   form.

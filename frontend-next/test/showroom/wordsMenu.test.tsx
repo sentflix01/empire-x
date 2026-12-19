@@ -5,7 +5,7 @@
  * to the button when that box closes.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
 import React, { useState } from 'react';
 
 vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
@@ -23,8 +23,8 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
 
-function Harness({ sections, start, menu = true, onEdit = vi.fn() }: {
-  sections: string[]; start: Record<string, unknown>; menu?: boolean; onEdit?: (k: string, o: HTMLElement | null) => void;
+function Harness({ sections, start, menu = true, onEdit = vi.fn(), lists = false }: {
+  sections: string[]; start: Record<string, unknown>; menu?: boolean; onEdit?: (k: string, o: HTMLElement | null) => void; lists?: boolean;
 }) {
   const [data, setData] = useState<Record<string, unknown>>(start);
   const set = (k: string, v: unknown) => setData((d) => ({ ...d, [k]: v }));
@@ -33,6 +33,7 @@ function Harness({ sections, start, menu = true, onEdit = vi.fn() }: {
     onSelect: vi.fn(), onEdit, onMove: vi.fn(), onRemove: vi.fn(), onAddAfter: vi.fn(),
     onFieldChange: set, onFieldRevert: set, onFieldStandIn: set, onTypingStart: vi.fn(),
     onDetailChange: set, addWords: true, wordsMenu: menu,
+    ...(lists ? { listText: true, onListChange: set } : {}),
   };
   return (
     <>
@@ -108,8 +109,29 @@ describe('the Words menu', () => {
     await waitFor(() => expect(onEdit).toHaveBeenCalledWith('team', words()));
   });
 
+  it('each list entry has its own Words menu with its words; choosing one types over it there', async () => {
+    const ITEMS = [{ name: 'Linen shirt', desc: 'Sizes S–XXL', price: '500 ETB' }, { name: 'Scarf', price: '300 ETB' }];
+    render(<Harness sections={['items']} start={{ itemsTitle: 'Things', items: ITEMS }} lists />);
+    const bar = screen.getByRole('toolbar', { name: 'Item: Scarf' });
+    const btn = within(bar).getByRole('button', { name: 'Words in Scarf' });
+    act(() => { fireEvent.keyDown(btn, { key: 'Enter' }); });
+    const list = items();
+    expect(list.some((x) => /^Name.*Scarf/.test(x ?? ''))).toBe(true);
+    expect(list.some((x) => /300 ETB/.test(x ?? ''))).toBe(true);
+    expect(list.some((x) => /Linen shirt|500 ETB/.test(x ?? ''))).toBe(false); // only this entry's words
+    act(() => { fireEvent.click(screen.getByRole('menuitem', { name: /300 ETB/ })); });
+    const box = await screen.findByRole('textbox', { name: /typing on the page/ });
+    expect(box).toHaveValue('300 ETB');
+    fireEvent.change(box, { target: { value: '350 ETB' } });
+    act(() => { fireEvent.keyDown(box, { key: 'Enter' }); });
+    expect(screen.getByTestId('data')).toHaveTextContent('"price":"350 ETB"');
+    expect(screen.getByTestId('data')).toHaveTextContent('"price":"500 ETB"');
+    await waitFor(() => expect(within(screen.getByRole('toolbar', { name: 'Item: Scarf' })).getByRole('button', { name: 'Words in Scarf' })).toHaveFocus());
+  });
+
   it('with the flag off there is no Words button', () => {
     render(<Harness sections={['hero']} start={HERO} menu={false} />);
     expect(screen.queryByRole('button', { name: /^Words and links in / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Words in / })).toBeNull();
   });
 });

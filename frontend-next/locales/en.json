@@ -3317,7 +3317,8 @@
     "wordsMenu": {
       "button": "Words and links in {{name}}",
       "inForm": "Not shown on its own here: opens the form",
-      "none": "No words or links to change in this section."
+      "none": "No words or links to change in this section.",
+      "item": "Words in {{name}}"
     }
   },
   "tours": {
