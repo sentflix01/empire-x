@@ -2914,8 +2914,8 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Studio: typing on a large page stays fast, and on-page editing is guarded by browser tests (Step 7)
 
-- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 7", with the recommended option 1). Part 1 done; parts 2–4
-  (browser tests in CI, a speed guard, docs) follow.
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 7", with the recommended option 1). Parts 1 and 2 done; parts 3–4
+  (a speed guard, docs) follow.
 - **Decision owner:** Project owner
 - **Context:** Steps 1–6 added editing on Studio's Live preview. Nothing measured how fast typing stays on a big
   page, and no browser test covered on-page editing. Target: Google's Interaction to Next Paint (INP) "good" limit,
@@ -2963,6 +2963,22 @@ items in the open list until confirmed.
   while scrolling and breaks the find-on-page approach); deferring section choice with `startTransition` (the
   outline would lag behind the click); turning features off on big pages.
 - **Cost:** free. **To reverse:** revert the part 1 commit; nothing is stored or sent differently.
+- **Part 2, browser tests:** `frontend-next/e2e/studio-preview-editing.spec.ts`, in the existing `chromium`
+  project of the CI job `e2e` (production build, throwaway Postgres, seeded E2E account; no new job, no new secret).
+  Six tests on a 1440 px screen, each starting from the first Business & Commerce template: typing over the business
+  name changes the page and the form, Esc leaves words as they were, Undo puts them back; "Add" for an empty contact
+  word; a wrong phone number is refused with a message and `aria-invalid`, a right one is saved as a `tel:` link and
+  focus comes back to it; moving a product earlier changes the page and Undo moves it back, focus staying on the
+  moved product's buttons; the Words menu by keyboard alone (Tab to it, Enter opens on the first entry, Esc back to
+  the button, Enter on an entry opens the typing box with focus, Esc back to the button); axe (WCAG 2.2 A and AA) on
+  the chosen contact section with its tools and chips showing. Locally: 18 of 18 runs passed (each test three
+  times), about 8 seconds per test.
+- **Part 2, found and fixed:** pressing Enter on a Words menu entry very quickly after the menu opened (as a test
+  does, and as a fast keyboard or switch user might) opened the typing box and closed it again at once: the closing
+  menu took the focus back from the box. The box now opens only when the menu has finished closing
+  (`onCloseAutoFocus` in `WordsMenu.tsx`); the test failed 3 of 3 times before and passes 3 of 3 after.
+- **Part 2, CI cost:** about 1 minute more per run of the `e2e` job (six tests, each signing in and opening
+  Studio). GitHub Actions minutes on this public repository are free; nothing else changes.
 
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
