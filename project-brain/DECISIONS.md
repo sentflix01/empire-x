@@ -3000,8 +3000,8 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Studio: drag list items on the Live preview (Step 8)
 
-- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 8", with the recommended option 1). Parts 1 and 2 done
-  (20 Dec 2026); part 3 (browser test, docs, checks) to follow.
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 8", with the recommended option 1). Parts 1–3 done
+  (20 Dec 2026).
 - **Decision owner:** Project owner
 - **Context:** Step 3 gave each list item on the page a toolbar with Move earlier and Move later. Moving an item
   from first to last place in a list of 12 takes 11 clicks. Website builders let owners drag the item instead
@@ -3050,6 +3050,18 @@ items in the open list until confirmed.
   drop line showed beside the next card; the drop saved and said "… moved to place 2 of 3."; one Undo put it back;
   no text was selected; the toolbar stayed inside the screen. **Not checked:** a real phone, and Safari's engine
   (iOS Safari is expected to behave the same: it honours non-passive `touchmove` the same way).
+- **Part 3, browser tests (owner, 20 Dec 2026: "Continue to part 3"):** two tests in
+  `e2e/studio-preview-editing.spec.ts`, run by the CI `e2e` job against the real API: (1) at 1440 px, the mouse drags
+  the first card onto the second (drop line shown, the order changes, "… moved to place 2 of 3."), one Undo puts
+  it back, and Esc during a second drag leaves the order and says "… stays in place 1."; (2) at 390 px with touch
+  (Chrome DevTools Protocol touch events, so Chromium only, as all the CI journeys are), a fast swipe starting on
+  the grip scrolls the preview and moves nothing, then a short press lifts the card, the page does not scroll under
+  the finger, the drop moves it and Undo puts it back. The touch test was checked to fail when the short press is
+  removed (the swipe then drags instead of scrolling). About 20 seconds more per `e2e` run.
+- **Part 3 checks:** lint, type check and strict type check, all frontend unit tests, the production build and CSS
+  check, docs freshness and links, backend type check and flag tests; on that build every Studio browser test
+  three times in a row (27 of 27 passed; speed guard p75 under 270 ms, limit 600 ms). The whole `e2e` job runs in
+  CI on the pull request.
 - **Cost:** free; no backend or database change apart from the flag.
 - **To reverse:** turn `studio_item_drag` off (or `FF_STUDIO_ITEM_DRAG=false`); the move buttons are unchanged.
 
