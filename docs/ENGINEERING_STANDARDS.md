@@ -259,6 +259,10 @@ touches `components/showroom/studio/`, `BuilderPreview` or `ShowroomCreate`, run
 against a production build (`npx playwright test e2e/studio-preview-editing.spec.ts
 --project=chromium`); keys are pressed with no pause, so it also catches focus races a
 person would rarely hit.
+`e2e/studio-typing-speed.spec.ts` is the speed guard: on a page with every section and 24
+products, with the CPU slowed 4×, typing and choosing a section must stay under 600 ms at p75
+(3× the 200 ms INP "good" limit). If it fails, read the numbers in the failure message, then
+profile the change (redraws of every section or field are the usual cause).
 
 ---
 

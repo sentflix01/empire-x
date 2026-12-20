@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openStudio, STUDIO_PASSWORD } from './studio';
 
 /**
  * Editing on Studio's Live preview (Steps 1–6, DECISIONS 2026-12-17 to
@@ -7,45 +8,15 @@ import { test, expect, type Page } from '@playwright/test';
  * check what only a browser shows — the words found on the page, the boxes
  * placed over them, focus coming back, and axe on the chosen section.
  *
- * Signs in with the seeded E2E account (backend `npm run seed:e2e`) and starts
- * from the first Business & Commerce template. Nothing is published: the draft
- * stays in this browser context's storage.
+ * Each test signs in and starts from the first Business & Commerce template
+ * (e2e/studio.ts).
  */
-const EMAIL = process.env.E2E_TEST_EMAIL ?? 'e2e-buyer@example.test';
-const PASSWORD = process.env.E2E_TEST_PASSWORD ?? '';
 const AXE = require.resolve('axe-core/axe.min.js');
-
-async function closeGuide(page: Page) {
-  for (let i = 0; i < 3 && await page.locator('[aria-label="Page guide"].fixed').count(); i++) {
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(500);
-  }
-}
-
-/** Signs in and opens Studio on the first Business & Commerce template. */
-async function openStudio(page: Page) {
-  await page.goto('/login', { waitUntil: 'networkidle' });
-  await page.getByLabel('Email').fill(EMAIL);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await Promise.all([
-    page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30_000 }),
-    page.getByRole('button', { name: 'Sign in', exact: true }).click(),
-  ]);
-  await page.goto('/showroom/create?step=2&category=Business+%26+Commerce');
-  const tile = page.getByTestId('template-tile').first();
-  await expect(tile).toBeVisible({ timeout: 30_000 });
-  await closeGuide(page);
-  // The card is display-only; the name row under it is the button that picks the template.
-  await tile.locator('button[aria-pressed]').last().click();
-  await page.getByRole('button', { name: 'Customize Starter' }).click();
-  await expect(page.locator('[data-preview-section=hero] [data-inline-field=title]')).toBeVisible({ timeout: 30_000 });
-  await closeGuide(page);
-}
 
 const undo = (page: Page) => page.getByRole('button', { name: /^Undo/ }).first();
 
 test.describe('Studio: editing on the Live preview', () => {
-  test.skip(!PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
   test.use({ viewport: { width: 1440, height: 900 } });
   test.beforeEach(async ({ page }) => {
     test.setTimeout(120_000);

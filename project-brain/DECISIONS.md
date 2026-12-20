@@ -2914,8 +2914,8 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Studio: typing on a large page stays fast, and on-page editing is guarded by browser tests (Step 7)
 
-- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 7", with the recommended option 1). Parts 1 and 2 done; parts 3–4
-  (a speed guard, docs) follow.
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 7", with the recommended option 1). Parts 1–3 done; part 4 (docs and
+  the full checks) follows.
 - **Decision owner:** Project owner
 - **Context:** Steps 1–6 added editing on Studio's Live preview. Nothing measured how fast typing stays on a big
   page, and no browser test covered on-page editing. Target: Google's Interaction to Next Paint (INP) "good" limit,
@@ -2925,7 +2925,7 @@ items in the open list until confirmed.
   page (about 8,500 elements) with 24 products, in Chromium with the Event Timing API (the slowest event of each
   key press or click, as INP counts it). Three actions: typing 12 keys in the form's "Business name", typing 12 keys
   in the typing box over the business name on the page, and four clicks choosing other sections. The
-  measuring script becomes the speed guard of part 3. Runs vary by about ±30%; each line is a typical run.
+  measuring script became the speed guard of part 3. Runs vary by about ±30%; each line is a typical run.
 - **Part 1, what was slow:** (1) every key press in the form redrew every field of all 51 sections (each field got a
   new handler on every keystroke), about 57 ms of the browser updating inputs per key at 4× CPU; (2) the preview
   rebuilt every section's data on each change, so every section redrew and searched its page for words and links
@@ -2979,6 +2979,16 @@ items in the open list until confirmed.
   (`onCloseAutoFocus` in `WordsMenu.tsx`); the test failed 3 of 3 times before and passes 3 of 3 after.
 - **Part 2, CI cost:** about 1 minute more per run of the `e2e` job (six tests, each signing in and opening
   Studio). GitHub Actions minutes on this public repository are free; nothing else changes.
+- **Part 3, the speed guard:** `frontend-next/e2e/studio-typing-speed.spec.ts`, in the same `chromium` project. It
+  does what part 1 measured (every section, 24 products, CPU slowed 4× through the Chrome DevTools Protocol; 12 keys
+  in the form, 12 keys in the typing box on the page, four clicks choosing sections) and fails if the p75 of any of
+  the three is over 600 ms, 3× the 200 ms target, so a slower CI machine does not fail it but a gross regression
+  does. Each run's numbers are attached to the test result and printed in the CI log. Locally: three runs passed
+  (p75 64–96 ms typing in the form, 80–96 ms on the page, 192–208 ms choosing a section). With part 1's changes taken
+  out again it failed as it should (choosing a section 944 ms; typing 360 and 376 ms). It times the browser on the
+  CI machine, so it guards against big slowdowns, not small ones. **To reverse:** delete the spec file. The sign-in
+  and template steps both Studio specs use are in `frontend-next/e2e/studio.ts`.
+- **Part 3, CI cost:** about 30 seconds more per `e2e` run (free on this public repository).
 
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
