@@ -357,6 +357,18 @@ A change goes through `PreviewEditing.onSettingChange`, which Studio saves like
 a form change (quick repeats of the same field share one Undo step). The
 toolbar drops the section's name on a section narrower than 448 px
 (`@max-md:hidden`), so the extra button still fits on a phone.
+Part 2: `InlineItemControls` takes `settings`, which the frame fills with a
+`SettingsPanel` (exported from `SectionSettings.tsx`) holding the form's
+`ItemField` for each of the item's settings (`itemSettingsFields`: choices,
+dates, switches and labels; the "sell" and "lot" groups follow the
+`farm-units` and `export-lots` flags as in the form). The fields get their own
+ids (`preview-<list>-<n>-<field>`) so they never clash with the form's. A change
+saves the whole new list through `onListChange` (one Undo step). An item toolbar
+that is not shown takes no pointer events (`pointer-events-none` unless it is
+the active item or has keyboard focus): two items' toolbars can sit in the same
+place on a narrow grid. After a touch, the frame ignores the "mouse leave" the
+browser sends for the finger, so the tapped item keeps its buttons, and the
+first tap on an item of a section not chosen yet shows that item's buttons.
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):

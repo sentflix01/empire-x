@@ -16,8 +16,10 @@ import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
-import SectionSettings from '@/components/showroom/studio/SectionSettings';
-import { settingsFields } from '@/lib/inlineSettings';
+import SectionSettings, { SettingsPanel } from '@/components/showroom/studio/SectionSettings';
+import { itemSettingsFields, settingsFields } from '@/lib/inlineSettings';
+import { ItemField } from '@/components/showroom/BuilderForm';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
 import { SECTION_GROUPS, SectionIcon, TierBadge, addSectionName } from '@/components/showroom/studio/SectionsPanel';
@@ -411,6 +413,28 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const canItems = Boolean(editing.onListChange && data && listField && !editing.lockedLists?.includes(sectionKey));
   const [focusWithin, setFocusWithin] = useState(false);
   const showItems = canItems && (selected || hovered || focusWithin);
+  // Each item's own settings (Step 9 part 2), with the form's item fields; groups the form hides stay hidden.
+  const farmUnits = useFeatureFlag('farm-units', true);
+  const exportLots = useFeatureFlag('export-lots', true);
+  const listDef = listField ? localFields?.find((f) => f.key === listField.key) : undefined;
+  const itemSettings = useMemo(() => (editing.onSettingChange && listDef
+    ? itemSettingsFields(listDef.itemFields, { sell: farmUnits, lot: exportLots }) : []),
+  [editing.onSettingChange, listDef, farmUnits, exportLots]);
+  const setItemSetting = (index: number, key: string, value: unknown) => {
+    if (!listField || !editing.onListChange) return;
+    const next = listItems.map((it, i) => (i === index && it && typeof it === 'object' ? { ...(it as Record<string, unknown>), [key]: value } : it));
+    editing.onSelect(sectionKey);
+    editing.onListChange(listField.key, next);
+  };
+  const itemSettingsPanel = itemSettings.length && listField ? (it: { index: number; name: string }, className: string) => (
+    <SettingsPanel name={it.name} sheet={editing.settingsSheet} className={className} onOpen={() => editing.onSelect(sectionKey)}>
+      {itemSettings.map((sub) => (
+        // Its own ids: the form beside the preview shows the same fields.
+        <ItemField key={sub.key} fieldKey={`preview-${listField.key}`} idx={it.index} sub={sub}
+          item={(listItems[it.index] ?? {}) as Record<string, unknown>} update={setItemSetting} />
+      ))}
+    </SettingsPanel>
+  ) : undefined;
   // Pictures load and the page reflows: place the buttons again.
   useLayoutEffect(() => {
     const root = frameRef.current;
@@ -430,6 +454,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const pendingFocus = useRef<{ index: number; action: ItemAction } | null>(null);
   /** What the pointer is on: the items are found only once the section is pointed at. */
   const pointerOn = useRef<EventTarget | null>(null);
+  /** The kind of pointer last pressed in this section (mouse, pen or touch). */
+  const lastPointer = useRef('');
   const nameOfItem = (index: number) => itemName(listItems[index])
     || t('studio.inlinePhoto.listLabel', { label: (listField && localFields?.find((f) => f.key === listField.key)?.label) ?? listField?.label ?? '', n: index + 1 });
   useLayoutEffect(() => {
@@ -680,7 +706,14 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
       ref={frameRef}
       onClickCapture={onClickCapture}
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => { setHovered(false); setActiveItem(null); pointerOn.current = null; }}
+      onPointerDownCapture={(e) => { lastPointer.current = e.pointerType; }}
+      onMouseLeave={() => {
+        setHovered(false);
+        // After a tap, browsers send mouse events for the finger, and a "leave" when the page changes under
+        // it: a finger has not left, so the tapped item keeps its buttons (Step 9 part 2).
+        if (lastPointer.current === 'touch') return;
+        setActiveItem(null); pointerOn.current = null;
+      }}
       onMouseOver={(e) => {
         // (Not gated on showItems: entering the section and this first mouseover come together.)
         if (!canItems || (e.target as HTMLElement).closest?.('[data-item-toolbar]')) return;
@@ -697,9 +730,11 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
       onClick={(e) => {
         // Portalled dialogs and menus bubble here through React: only real clicks on the page count.
         if (!e.currentTarget.contains(e.target as Node) || (e.target as HTMLElement).closest('[data-preview-toolbar]')) return;
+        // A tap on an item shows its buttons (touch screens have no pointer to rest on it). On a section
+        // not chosen yet its items are found only once it is chosen: remember the tap, so its item's
+        // buttons show then, at the first tap (Step 9 part 2).
+        if (canItems) { pointerOn.current = e.target; setActiveItem(itemAt(e.target)); }
         editing.onSelect(sectionKey);
-        // A tap on an item shows its buttons (touch screens have no pointer to rest on it).
-        if (canItems) setActiveItem(itemAt(e.target));
       }}
       // @container: on a narrow section (under 448 px, any phone) the toolbar drops its name to fit (WCAG 1.4.10).
       className={`group/frame @container relative scroll-mt-2 outline-offset-[-2px] data-[dragging]:opacity-50 ${selected
@@ -728,6 +763,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         {canWords && <WordsMenu name={t('studio.wordsMenu.button', { name: label })} build={buildWords} className={toolBtn} />}
         {editing.onSettingChange && settings.length > 0 && (
           <SectionSettings name={label} fields={settings} values={data} sheet={editing.settingsSheet} className={toolBtn}
+            onOpen={() => editing.onSelect(sectionKey)}
             onChange={(k, v) => { editing.onSelect(sectionKey); editing.onSettingChange?.(k, v); }} />
         )}
         <button type="button" className={toolBtn} onClick={() => editing.onMove(sectionKey, -1)} disabled={index === 0}
@@ -747,7 +783,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
       {/* The published section, watched for redraws (display: contents keeps its layout). */}
       <div ref={contentRef} data-preview-content="" className="contents">{children}</div>
       {editing.onReorder && <p role="status" data-drag-note="" className="sr-only">{dragNote}</p>}
-      {showItems && <InlineItemControls items={items} count={listItems.length} active={activeItem} onAction={onItem} words={itemWords} onGrip={editing.itemDrag ? startItemGrip : undefined} />}
+      {showItems && <InlineItemControls items={items} count={listItems.length} active={activeItem} onAction={onItem} words={itemWords} onGrip={editing.itemDrag ? startItemGrip : undefined} settings={itemSettingsPanel} />}
       {showItems && addAt && listField && (
         <button type="button" data-item-add=""
           onClick={(e) => { e.stopPropagation(); onItem(listItems.length, 'add'); }}

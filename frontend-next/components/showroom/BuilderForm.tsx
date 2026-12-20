@@ -293,7 +293,7 @@ function ChoicePricesField({ id, item, set }: { id: string; item: Record<string,
   );
 }
 
-function ItemField({ fieldKey, idx, sub, item, update }: { fieldKey: string; idx: number; sub: any; item: Record<string, any>; update: (idx: number, key: string, val: unknown) => void }) {
+export function ItemField({ fieldKey, idx, sub, item, update }: { fieldKey: string; idx: number; sub: any; item: Record<string, any>; update: (idx: number, key: string, val: unknown) => void }) {
   const id = `${fieldKey}-${idx}-${sub.key}`;
   if (sub.type === "choicePrices") return <ChoicePricesField id={id} item={item} set={(v) => update(idx, sub.key, v)} />;
   if (sub.type === "toggle") {

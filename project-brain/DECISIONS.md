@@ -3067,8 +3067,8 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Studio: change a section's settings on the Live preview (Step 9)
 
-- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 9", with the recommended option 1). Part 1 done (20 Dec
-  2026); parts 2 (item settings), 3 ("Sell as product") and 4 (browser test, docs, checks) to follow.
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 9", with the recommended option 1). Parts 1 and 2 done
+  (20 Dec 2026); parts 3 ("Sell as product") and 4 (browser test, docs, checks) to follow.
 - **Decision owner:** Project owner
 - **Context:** after Step 8 every word, photo, list item, link and contact detail can be changed on the page. What
   is left in the form are settings with nothing to click on the page: switches (the top section's "Add a Call now
@@ -3098,6 +3098,27 @@ items in the open list until confirmed.
   1440 px, iPhone 13, Pixel 7 and 320 px sizes: the Call now switch adds the button to the page and the form's
   switch follows; Esc closes the panel and focus is back on the button; Undo takes it away; the offer's Last day
   reaches the form; the opening hours editor works in the panel (desktop); the toolbar stays inside the screen.
+- **Part 2, item settings (owner, 20 Dec 2026: "Continue to part 2"):**
+  1. Each list item's toolbar gets a Settings button ("Settings for Teff flour") when the item has settings: its
+     choices ("Sold by", "Availability"), dates ("Available from"), switches ("Can be ordered every day or week",
+     "Ask before buying", "This is an export lot") and a dish's labels (`itemSettingsFields`). The form's own item
+     fields (`ItemField`) are used; the "sell" and "lot" groups stay hidden where the form hides them (flags
+     `farm-units`, `export-lots`). A change saves the whole new list as one Undo step, like the item's other buttons.
+  2. **Bug fixed (since Step 3):** an item toolbar that was not shown still took taps. On a narrow grid (phones,
+     two cards to a row) both cards' toolbars sit in the same place, so a tap on the first card's Delete could press
+     the second card's hidden button on top of it. Hidden toolbars now take no taps or clicks (keyboard focus still
+     shows and enables them).
+  3. **Bug fixed (since Step 3):** on a phone the first tap on an item of a section not chosen yet only chose the
+     section, and the item's buttons were hidden again about 20 ms after showing: after a tap, browsers send a
+     "mouse leave" for the finger when the page changes under it. The frame now ignores that leave after a touch
+     and remembers the tapped item, so one tap shows its buttons.
+- **Part 2 checks:** six more unit tests in `test/showroom/sectionSettings.test.tsx` (which item fields are
+  settings and the hidden groups; a change saves the list with only that item changed, with its own ids, axe clean;
+  none without the flag; hidden toolbars take no clicks; the first tap; the finger's "mouse leave"), the last three
+  each failing without its fix. In Chromium on the production build at 1440 px, iPhone 13, Pixel 7 and 320 px: the
+  item's Settings open (a sheet on phones) with the six fields; "Sold out" shows on the page and its Buy button goes;
+  the panel stays open through changes; Esc closes it with focus back on the button; Undo puts it back; the form
+  agrees. All 8 Studio on-page browser tests pass on that build, the finger drag included.
 - **Known limit:** on a computer the popover can cover the section it changes (the opening hours section is
   short); the page shows the change once it closes, and the form beside it shows the same values.
 - **Cost:** free; no backend or database change apart from the flag.
