@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **553** across **66** mounted modules · Generated: 2026-12-20
+> Endpoints: **554** across **66** mounted modules · Generated: 2026-12-20
 
 | Legend | Meaning |
 |---|---|
@@ -65,7 +65,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`push`](#push--push) (4)
 - [`referral`](#referral--referral) (3)
 - [`returns`](#returns--returns) (6)
-- [`reviews`](#reviews--reviews) (4)
+- [`reviews`](#reviews--reviews) (5)
 - [`rooms`](#rooms--availability-per-night-and-closed-nights-for-a-room-type) (2)
 - [`saves`](#saves--saves) (4)
 - [`search`](#search--cross-entity-full-text-search) (1)
@@ -502,9 +502,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/hashtags/trending` | 🌐 public | routes/hashtags.ts:71 |
-| `GET` | `/api/hashtags/:name` | ⚪ optional | routes/hashtags.ts:91 |
-| `GET` | `/api/hashtags/:name/posts` | ⚪ optional | routes/hashtags.ts:111 |
+| `GET` | `/api/hashtags/trending` | 🌐 public | routes/hashtags.ts:89 |
+| `GET` | `/api/hashtags/:name` | ⚪ optional | routes/hashtags.ts:109 |
+| `GET` | `/api/hashtags/:name/posts` | ⚪ optional | routes/hashtags.ts:129 |
 
 ## index — Server endpoints (index.ts)
 
@@ -768,9 +768,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/reviews/` | ⚪ optional | routes/reviews.ts:19 |
-| `GET` | `/api/reviews/product/:productId` | ⚪ optional | routes/reviews.ts:45 |
-| `POST` | `/api/reviews/` | 🔒 auth | routes/reviews.ts:62 |
-| `DELETE` | `/api/reviews/:id` | 🔒 auth | routes/reviews.ts:106 |
+| `GET` | `/api/reviews/product/:productId` | ⚪ optional | routes/reviews.ts:65 |
+| `GET` | `/api/reviews/product/:productId/mine` | 🔒 auth | routes/reviews.ts:96 |
+| `POST` | `/api/reviews/` | 🔒 auth | routes/reviews.ts:106 |
+| `DELETE` | `/api/reviews/:id` | 🔒 auth | routes/reviews.ts:154 |
 
 ## rooms — availability per night and closed nights for a room type.
 

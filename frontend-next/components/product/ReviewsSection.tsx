@@ -37,12 +37,28 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [validationError, setValidationError] = useState("");
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  /** One page of reviews (audit NB-478: the API returns 20 at a time). Accepts the older plain-array answer too. */
+  const fetchPage = async (cursor: string | null): Promise<{ list: Review[]; next: string | null }> => {
+    const { data } = await client.get(`/api/reviews/product/${productId}`, {
+      params: cursor ? { paged: '1', cursor } : { paged: '1' },
+    });
+    if (Array.isArray(data)) return { list: data as Review[], next: null };
+    return { list: Array.isArray(data?.reviews) ? (data.reviews as Review[]) : [], next: typeof data?.next_cursor === 'string' ? data.next_cursor : null };
+  };
 
   const loadReviews = async () => {
     try {
-      const { data } = await client.get(`/api/reviews/product/${productId}`);
-      setReviews(data);
-      const mine = data.find((r: Review) => r.reviewer_id === currentUser?.id) ?? null;
+      const [{ list, next }, mineRes] = await Promise.all([
+        fetchPage(null),
+        // The person's own review may be on a later page, so it is asked for on its own.
+        currentUser ? client.get(`/api/reviews/product/${productId}/mine`).catch(() => ({ data: null })) : Promise.resolve({ data: null }),
+      ]);
+      setReviews(list);
+      setNextCursor(next);
+      const mine = ((mineRes as { data: Review | null }).data ?? list.find((r: Review) => r.reviewer_id === currentUser?.id)) ?? null;
       setMyReview(mine);
       if (mine) {
         setRatingInput(mine.rating);
@@ -52,6 +68,20 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
       // silently fail — reviews section is non-critical
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadMore = async () => {
+    if (!nextCursor) return;
+    setLoadingMore(true);
+    try {
+      const { list, next } = await fetchPage(nextCursor);
+      setReviews((prev) => [...prev, ...list.filter((r) => !prev.some((p) => p.id === r.id))]);
+      setNextCursor(next);
+    } catch {
+      toast.error("Could not load more reviews");
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -142,6 +172,11 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
               )}
             </div>
           ))}
+          {nextCursor && (
+            <Button type="button" variant="outline" className="w-full rounded-full" onClick={() => { void loadMore(); }} disabled={loadingMore}>
+              {loadingMore ? "Loading…" : "Show more reviews"}
+            </Button>
+          )}
         </div>
       )}
 
@@ -165,6 +200,7 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
             value={commentInput}
             onChange={(e) => setCommentInput(e.target.value)}
             rows={3}
+            aria-label="Your review (optional)"
             placeholder="Share your thoughts (optional)"
             className="w-full rounded-xl border border-border/50 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
           />

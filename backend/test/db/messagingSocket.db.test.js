@@ -144,3 +144,11 @@ it('tells members and the removed person when the group changes (M6)', async () 
   await http_('post', `/conversations/${group.id}/messages`, users.a).send({ content: 'after removal' });
   expect(await cHearsMessage).toBeNull();
 });
+
+it('drops events over the per-connection budget and disconnects a flooding socket (NB-303)', async () => {
+  const c = await open(users.c);
+  const closed = new Promise((resolve) => c.once('disconnect', resolve));
+  for (let i = 0; i < 200; i++) c.emit('join_conversation', crypto.randomUUID());
+  const reason = await Promise.race([closed, settle(3000).then(() => 'still connected')]);
+  expect(reason).toBe('io server disconnect');
+});

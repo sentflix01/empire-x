@@ -328,6 +328,14 @@ Edit a post. Only the author or an admin; others get `403`.
 Accepts `content`, `image_url` (string or `null` to remove the photo) and `post_type`. A post with a photo may have an empty caption; a post must keep text or a photo (`422` otherwise).
 Changing `content` or `image_url` sets `edited_at`, which the feed shows as "Edited", and re-syncs the post's hashtags.
 
+Hashtags (audit NB-512): a post links at most 10 different hashtags of up to
+64 characters; further tags stay in the text but are not linked or counted.
+`GET /api/hashtags/trending` returns up to 30 `{ name, post_count, people }`,
+counting only posts of the last 7 days that are not removed, ranked by the
+number of different authors (`people`), then by posts. One account posting a
+tag many times cannot push it to the top. Proposed rule: see DECISIONS.md
+(2026-12-20).
+
 ### DELETE /api/posts/:id
 Delete a post. Only the author or an admin. This is a hard delete. Comments, hashtag links and poll votes cascade. Likes and saves (bookmarks) of the post are removed, and hashtag post counts are decremented.
 **Response:** `{ "success": true }`
@@ -1471,6 +1479,7 @@ The older `/api/messages/messages/:id…` paths still work.
 - **Connecting:** use an access token (`auth.token`). A demo session's socket uses the demo database. A ban closes the connection, and a recovered connection is checked again.
 - **Joining:** `join_conversation` (members only).
 - **Typing:** `typing { conversationId, isTyping }` reaches only the chat and respects blocks. Repeats are sent at most once every 3 s.
+- **Event budget (audit NB-303):** each connection may send 30 events at once, refilled at 3 per second. Events over the budget are dropped; after 100 dropped events the server closes the connection (`io server disconnect`). Conversation and business ids must be UUIDs, otherwise the event is ignored without a database query.
 - **Server events, to the chat room:** `new_message`, `message_edited`, `message_deleted`, `typing_updated`.
 - **Server events, to each person's own room (all their devices):** `conversation_updated` (the new list summary), `unread_changed`, `conversation_read`, `conversation_delivered`, `message_hidden`, `presence_updated`, `new_notification`.
 
@@ -1482,14 +1491,25 @@ The older `/api/messages/messages/:id…` paths still work.
 List reviews. Optional: `product_id`, `reviewer_id`, `sort`, `limit`
 
 ### GET /api/reviews/product/:productId
-Get all reviews for a product.
+Reviews of a product, newest first, a page at a time (audit NB-478).
+
+- Without query parameters: a plain array of the first 20 reviews (the older
+  answer, kept for existing clients).
+- With `paged=1`, `cursor` or `limit`: `{ reviews, next_cursor }`. `limit` is
+  1–100 (default 20). Pass `next_cursor` back as `cursor` for the next page;
+  it is `null` on the last page. An invalid cursor returns `400`.
+
+### GET /api/reviews/product/:productId/mine
+Requires auth. The caller's own review of the product, or `null`. The product
+page uses it because the person's review may not be on the first page.
 
 ### POST /api/reviews
 Create or update a review. Requires auth (one review per user per product).
 Verified purchase only: the reviewer needs an order for the product in status
 `paid`, `confirmed`, `processing`, `shipped`, `delivered` or `completed`,
-otherwise `403 REVIEW_REQUIRES_PURCHASE`. The order's id is stored with the
-review. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-23).
+otherwise `403 REVIEW_REQUIRES_PURCHASE`. The product may be the order's own
+product or any line of a cart order (`order_items`, audit NB-477). The order's
+id is stored with the review. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-23).
 
 **Request:**
 ```json

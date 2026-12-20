@@ -50,7 +50,9 @@ describe('POST /api/reviews integrity', () => {
     expect(res.status).toBe(403);
     expect(res.body.code).toBe('REVIEW_REQUIRES_PURCHASE');
     const [sql, params] = pool.query.mock.calls[1];
-    expect(sql).toMatch(/buyer_id=\$1 AND product_id=\$2/);
+    expect(sql).toMatch(/o\.buyer_id=\$1/);
+    // The product may be the order's own or any cart line (NB-477).
+    expect(sql).toMatch(/o\.product_id=\$2 OR EXISTS \(SELECT 1 FROM order_items oi WHERE oi\.order_id=o\.id AND oi\.product_id=\$2\)/);
     expect(params[0]).toBe('buyer-1');
     expect(params[1]).toBe('p1');
     expect(params[3]).toBe('someone-elses');

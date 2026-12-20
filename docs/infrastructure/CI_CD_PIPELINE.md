@@ -101,7 +101,7 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 ```
 
 ### 4. audit
-- `npm audit --audit-level=high --package-lock-only` for the backend, the frontend and the pinned Vercel CLI in `.github/tools/vercel-cli` (added 2026-12-10: the CLI was not audited and had gathered a critical and 20 high advisories in packages it bundles; `overrides` in its `package.json` pin patched versions)
+- `npm audit --audit-level=high --package-lock-only` for the backend, the frontend and the pinned Vercel CLI in `.github/tools/vercel-cli` (added 2026-12-10: the CLI was not audited and had gathered a critical and 20 high advisories in packages it bundles; `overrides` in its `package.json` pin patched versions). The results go through `backend/scripts/audit-ignore-list.cjs`, which fails closed (exit 2) when the report is empty, not JSON, an npm error, or has no vulnerability summary, so a registry outage can no longer pass the gate; advisories without a GHSA id are reported by source id or package name (audit NB-345, 2026-12-20)
 - Blocks on high (CVSS ≥7.0) or critical vulnerabilities
 
 ### 5. e2e — Chromium journeys (blocking, since 6 Nov 2026, audit F-032)

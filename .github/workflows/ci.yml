@@ -472,6 +472,8 @@ jobs:
       # temporary-ignore list, which is empty (audit F-021, 2026-11-07).
       # A new entry needs the advisory ID, why it cannot be fixed yet, and a
       # review-by date at most 30 days out, in a comment next to it.
+      # `|| true` only keeps the report when npm exits 1 for findings: the
+      # script fails closed (exit 2) on an npm error or an empty report (NB-345).
       - name: Audit backend
         working-directory: backend
         run: |

@@ -3223,9 +3223,41 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
   `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
 
-### 2026-12-20 — Feature-flag overrides live in the database and are kept until changed (NB-310)
+### 2026-12-20 — Hashtags: at most 10 linked per post; trending counts people, over 7 days (NB-512)
 
 - **Status:** Proposed (owner to confirm).
+- **Context:** a post could link any number of hashtags (two queries each), and `/api/hashtags/trending` ranked tags by
+  their all-time `post_count`. One account posting the same tag many times, or one post with hundreds of tags, could
+  fill the trending list and load the database. Tags of removed posts and old tags stayed on top for ever.
+- **Sources (checked 20 Dec 2026):** Instagram began capping posts and Reels at 5 hashtags in December 2025 (reported
+  by Social Media Today and Business Today; some guides still quote the older help-centre limit of 30, which we could
+  not confirm either way); most platform guidance recommends 3–5 relevant tags; X/Twitter and TikTok trends weigh how
+  many different accounts use a term recently, not raw post counts, to resist spam; OWASP API Security Top 10 2023
+  API4 (unrestricted resource consumption).
+- **Decision (in code, easy to reverse):**
+  1. A post links at most `MAX_HASHTAGS_PER_POST` = 10 different tags of up to `HASHTAG_MAX_LENGTH` = 64 characters,
+     in one statement. Further tags stay in the text, as written, but are not linked or counted. Posting is never
+     refused because of tags.
+  2. Trending (`TRENDING_DAYS` = 7) counts posts of the last 7 days that are not removed, and ranks by different
+     authors, then posts, then name. The answer adds `people`; `name` and `post_count` stay.
+- **Options considered:**
+  1. 10 tags, people over 7 days (recommended): generous for marketplace sellers (product, place, category tags) and
+     still stops tag stuffing.
+  2. 5 tags (Instagram's new cap): stricter; sellers with several product and city tags may lose some.
+  3. 30 tags (Instagram's old cap): allows stuffing and 60 queries per post before this change.
+  4. Refusing a post with too many tags: clearer, but breaks pasted text and gives spammers feedback.
+  5. Trending by all-time `post_count` (before): easy to game and never changes.
+- **Cost:** free; fewer queries than before.
+- **How to reverse:** change the three constants at the top of `backend/routes/hashtags.ts` (for example 5 or 30 tags,
+  or 30 days); for the old ranking restore the `/trending` query from git history. Existing links stay. Tests:
+  `backend/test/db/auditMediumBatch12.db.test.js`.
+- **Related, not product decisions (recorded in the docs):** reviews load 20 at a time with a cursor (NB-478); each
+  Socket.IO connection may send 30 events at once and 3 per second, and is closed after 100 dropped events (NB-303,
+  `docs/Production/backend/lib/socketRateLimit.md`).
+
+### 2026-12-20 — Feature-flag overrides live in the database and are kept until changed (NB-310)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
 - **Context:** an admin override (the "kill switch" in the admin flag panel and the DevOps copilot) was a Redis key
   with a one-hour expiry, so a feature switched off in an incident switched itself back on an hour later without
   anyone being told. Without Redis the switch did not work at all, and the admin list did not show overrides.

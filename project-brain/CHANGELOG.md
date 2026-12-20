@@ -1,5 +1,17 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Reviews, hashtags, the audit gate and socket floods (audit Medium batch 12)
+
+- A buyer can review every item of a paid cart order, not only the first one (NB-477).
+- Product reviews load 20 at a time with "Show more reviews"; the person's own review is fetched on its own (NB-478).
+- A post links at most 10 hashtags in one statement; trending counts different people over the last 7 days and leaves
+  out removed posts (NB-512). DECISIONS 2026-12-20 (hashtags), Proposed.
+- The npm audit gate fails closed when the audit report is empty or failed, so a registry outage no longer passes it
+  (NB-345).
+- Each live-chat connection has an event budget and a flooding connection is closed; ids are checked before any query
+  (NB-303).
+- Batch 11 decision (feature-flag overrides, NB-310) recorded as Accepted.
+
 ## 2026-12-20 — Kill switches that stay off, real error counts, honest payment page (audit Medium batch 11)
 
 - Admin feature-flag overrides are kept in the database until changed or cleared, reach every instance within a

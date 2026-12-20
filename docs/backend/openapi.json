@@ -9713,7 +9713,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/hashtags.ts:71"
+        "x-source": "backend/routes/hashtags.ts:89"
       }
     },
     "/api/hashtags/{name}": {
@@ -9751,7 +9751,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/hashtags.ts:91"
+        "x-source": "backend/routes/hashtags.ts:109"
       }
     },
     "/api/hashtags/{name}/posts": {
@@ -9789,7 +9789,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/hashtags.ts:111"
+        "x-source": "backend/routes/hashtags.ts:129"
       }
     },
     "/livez": {
@@ -15378,7 +15378,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/reviews.ts:62"
+        "x-source": "backend/routes/reviews.ts:106"
       }
     },
     "/api/reviews/product/{productId}": {
@@ -15416,7 +15416,47 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/reviews.ts:45"
+        "x-source": "backend/routes/reviews.ts:65"
+      }
+    },
+    "/api/reviews/product/{productId}/mine": {
+      "get": {
+        "operationId": "get_reviews_product_productId_mine",
+        "tags": [
+          "reviews"
+        ],
+        "summary": "GET /api/reviews/product/{productId}/mine",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/reviews.ts:96"
       }
     },
     "/api/reviews/{id}": {
@@ -15456,7 +15496,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/reviews.ts:106"
+        "x-source": "backend/routes/reviews.ts:154"
       }
     },
     "/api/rooms/{roomId}/availability": {

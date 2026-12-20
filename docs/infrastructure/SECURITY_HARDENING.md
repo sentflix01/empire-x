@@ -264,7 +264,7 @@ Rule 4: Allow Stripe webhook IPs only for /api/orders/webhook
 | A03 Injection | ✅ Mitigated | Parameterized SQL, ALLOWED_TABLES, input validation |
 | A04 Insecure Design | ⚠️ Ongoing | Security reviews in code review checklist |
 | A05 Security Misconfiguration | ⚠️ Partial | Helmet.js done; review Render env vars |
-| A06 Vulnerable Components | ✅ Monitored | `npm audit --audit-level=high` blocks in CI for the backend, the frontend and the pinned Vercel CLI. Transitive fixes that a package's own version range does not allow are pinned with npm `overrides` (version-scoped, e.g. `"glob@>=9"`), each checked against that package's tests or build |
+| A06 Vulnerable Components | ✅ Monitored | `npm audit --audit-level=high` blocks in CI for the backend, the frontend and the pinned Vercel CLI. Transitive fixes that a package's own version range does not allow are pinned with npm `overrides` (version-scoped, e.g. `"glob@>=9"`), each checked against that package's tests or build. The ignore-list filter fails closed on an empty or failed audit report (NB-345) |
 | A07 Auth Failures | ✅ Mitigated | Rate limiting, optional TOTP MFA, HttpOnly refresh cookie, in-memory access token |
 | A08 Software Integrity | ⚠️ Partial | Dependabot alerts enabled |
 | A09 Logging/Monitoring | ⚠️ Partial | Pino logging done; Sentry; UptimeRobot on `/health` |
