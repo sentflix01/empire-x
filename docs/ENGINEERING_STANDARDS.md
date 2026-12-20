@@ -1,6 +1,6 @@
 # Nodbusiness — Engineering Standards
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-20
 > Owner: engineering lead (the founder until one is hired)
 
 > Rules every developer follows. Consistency reduces friction, bugs, and arguments.
@@ -249,6 +249,20 @@ cd frontend-next && npx playwright test
 `npm test` in `backend/` runs only the live-server script `test/e2e.test.js`, which is
 not a CI gate. CI also runs `node scripts/docs-freshness.mjs --changed origin/main`:
 every changed doc must carry a `Last updated:` or `Last reviewed:` date within 31 days.
+
+Editing on Studio's Live preview has its own browser tests,
+`frontend-next/e2e/studio-preview-editing.spec.ts` (DECISIONS 2026-12-20, Step 7). They
+sign in with the seeded E2E account and cover what jsdom cannot: typing over words and
+Undo, "Add" for empty words, a wrong and a right phone number, moving a list item, the
+Words menu by keyboard (focus comes back), and axe on the chosen section. When a change
+touches `components/showroom/studio/`, `BuilderPreview` or `ShowroomCreate`, run it
+against a production build (`npx playwright test e2e/studio-preview-editing.spec.ts
+--project=chromium`); keys are pressed with no pause, so it also catches focus races a
+person would rarely hit.
+`e2e/studio-typing-speed.spec.ts` is the speed guard: on a page with every section and 24
+products, with the CPU slowed 4×, typing and choosing a section must stay under 600 ms at p75
+(3× the 200 ms INP "good" limit). If it fails, read the numbers in the failure message, then
+profile the change (redraws of every section or field are the usual cause).
 
 ---
 

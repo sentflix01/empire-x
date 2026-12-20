@@ -38,9 +38,10 @@ export default function WordsMenu({ name, build, className, iconClass = 'h-4 w-4
   const { t } = useTranslation();
   const [entries, setEntries] = useState<WordsEntry[]>([]);
   const button = useRef<HTMLButtonElement>(null);
-  const picked = useRef(false);
+  /** The entry chosen: its box opens once the menu has closed. */
+  const picked = useRef<WordsEntry | null>(null);
   return (
-    <DropdownMenu modal={false} onOpenChange={(open) => { if (open) { picked.current = false; setEntries(build()); } }}>
+    <DropdownMenu modal={false} onOpenChange={(open) => { if (open) { picked.current = null; setEntries(build()); } }}>
       <DropdownMenuTrigger asChild>
         <button ref={button} type="button" className={className} data-words-menu="" aria-label={name} title={name}>
           <Type className={iconClass} aria-hidden="true" />
@@ -48,16 +49,21 @@ export default function WordsMenu({ name, build, className, iconClass = 'h-4 w-4
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" collisionPadding={8} className="max-h-[min(24rem,70vh)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto font-sans"
         // A box opened from the menu takes the focus; otherwise it goes back to the button.
-        onCloseAutoFocus={(e: Event) => { if (picked.current) e.preventDefault(); }}>
+        // The box opens only here, once the menu has finished closing and moving focus:
+        // opened earlier, a quick Enter right after the menu opened lost the box's focus
+        // to the closing menu and the box closed again (found by the Step 7 browser test).
+        onCloseAutoFocus={(e: Event) => {
+          const entry = picked.current;
+          const b = button.current;
+          if (!entry) return;
+          e.preventDefault();
+          picked.current = null;
+          if (b) requestAnimationFrame(() => entry.act(b));
+        }}>
         {entries.length === 0 && <p className="px-2 py-1.5 text-sm text-muted-foreground">{t('studio.wordsMenu.none')}</p>}
         {entries.map((w) => (
           <DropdownMenuItem key={w.key} data-words-item={w.key} className="min-h-11 flex-col items-start gap-0"
-            onSelect={() => {
-              picked.current = true;
-              const b = button.current;
-              // After the menu has closed, so the box keeps the focus.
-              if (b) requestAnimationFrame(() => w.act(b));
-            }}>
+            onSelect={() => { picked.current = w; }}>
             <span className="text-sm font-medium">{w.label}</span>
             {(w.value || w.hint) && <>{' '}<span className="w-full truncate text-xs text-muted-foreground">{w.hint ?? w.value}</span></>}
           </DropdownMenuItem>

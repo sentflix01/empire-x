@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-18
+> Last updated: 2026-12-20
 
 ---
 
@@ -375,13 +375,29 @@ With `studio_words_menu` (Step 6) the section toolbar has a "Words" menu button
 the section's localized fields in order: words marked on the page
 (`data-inline-field`) open `InlineTextEditor` over them, empty words call the
 "Add …" path, details open `InlineDetailEditor`, and words not drawn on their
-own call `onEdit`. A box opened from the menu returns focus to its button.
+own call `onEdit`. A box opened from the menu returns focus to its button. The
+chosen entry's box opens in `onCloseAutoFocus`, once the menu has finished
+closing: opened sooner, a quick Enter lost the box's focus to the closing menu
+(Step 7).
 The menu is `components/showroom/studio/WordsMenu.tsx`; `InlineItemControls`
 takes an optional `words(index)` and puts one in each entry's toolbar, listing
 that entry's words (`InlineField`s with its `index`). Each section frame is a
 CSS container (`@container`): below 24rem the toolbar hides its visual section
 name so it fits a 320 px screen, and an entry's toolbar never starts left of
 the section.
+Typing speed (Step 7, DECISIONS 2026-12-20): `BuilderForm` redraws a section's
+fields only when one of its own values changes (`SectionFields` is memoised;
+Studio passes handlers that never change). `BuilderPreview` keeps an unchanged
+section's data object and memoises `SectionRenderer`. Each frame looks for its
+words and links again only when its page was redrawn (a `MutationObserver` on
+`[data-preview-content]`, a `display: contents` wrapper) or what it looks for
+changed. Studio hands the chosen section over in `editing.selection`
+(`lib/selectionStore.ts`), read with `useSyncExternalStore`, so choosing a
+section redraws only two frames; `selectedKey` is used when no store is given.
+Keep these props steady when adding to the preview: a new object or function
+on every render redraws every section.
+Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing) and
+`e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

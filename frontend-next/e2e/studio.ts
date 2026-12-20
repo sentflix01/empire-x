@@ -1,0 +1,38 @@
+import { expect, type Page } from '@playwright/test';
+
+/**
+ * Shared steps for the Studio browser tests (studio-preview-editing.spec.ts,
+ * studio-typing-speed.spec.ts; DECISIONS 2026-12-20, Step 7). Signs in with the
+ * seeded E2E account (backend `npm run seed:e2e`). Nothing is published: the
+ * draft stays in the browser context's storage.
+ */
+export const STUDIO_EMAIL = process.env.E2E_TEST_EMAIL ?? 'e2e-buyer@example.test';
+export const STUDIO_PASSWORD = process.env.E2E_TEST_PASSWORD ?? '';
+
+/** Closes the page guide if it opened over the page. */
+export async function closeGuide(page: Page) {
+  for (let i = 0; i < 3 && await page.locator('[aria-label="Page guide"].fixed').count(); i++) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+  }
+}
+
+/** Signs in and opens Studio on the first Business & Commerce template. */
+export async function openStudio(page: Page) {
+  await page.goto('/login', { waitUntil: 'networkidle' });
+  await page.getByLabel('Email').fill(STUDIO_EMAIL);
+  await page.getByLabel('Password', { exact: true }).fill(STUDIO_PASSWORD);
+  await Promise.all([
+    page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30_000 }),
+    page.getByRole('button', { name: 'Sign in', exact: true }).click(),
+  ]);
+  await page.goto('/showroom/create?step=2&category=Business+%26+Commerce');
+  const tile = page.getByTestId('template-tile').first();
+  await expect(tile).toBeVisible({ timeout: 30_000 });
+  await closeGuide(page);
+  // The card is display-only; the name row under it is the button that picks the template.
+  await tile.locator('button[aria-pressed]').last().click();
+  await page.getByRole('button', { name: 'Customize Starter' }).click();
+  await expect(page.locator('[data-preview-section=hero] [data-inline-field=title]')).toBeVisible({ timeout: 30_000 });
+  await closeGuide(page);
+}

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useEffectEvent, useRef, useCallback, useDeferredValue } from "react";
+import React, { useState, useEffect, useEffectEvent, useLayoutEffect, useRef, useCallback, useDeferredValue } from "react";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from "@/lib/AuthContext";
 import { entities } from "@/lib/api/entities";
@@ -30,6 +30,7 @@ import { hasCategoryStarter } from "@/lib/starterContent";
 import BuilderForm from "@/components/showroom/BuilderForm";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import type { PreviewEditing } from "@/components/showroom/studio/PreviewSectionFrame";
+import { createSelectionStore } from "@/lib/selectionStore";
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { VisibilitySelect, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
@@ -788,10 +789,21 @@ function ShowroomCreate({
     onReorder: reorderSectionBefore,
   };
   // The preview is memoised; keep its callbacks stable and read the latest handlers.
+  // The form gets handlers that never change (Step 7, typing speed): with them, a
+  // keystroke redraws only the section whose words changed (BuilderForm's SectionFields).
+  const formEditRef = useRef({ updateField, setListField });
+  useEffect(() => { formEditRef.current = { updateField, setListField }; });
+  const onFormChange = useCallback((key: string, value: unknown) => formEditRef.current.updateField(key, value), []);
+  const onFormListChange = useCallback((key: string, list: unknown[]) => formEditRef.current.setListField(key, list), []);
+  // The chosen section reaches the preview's frames through a store (Step 7, typing
+  // speed): choosing another section redraws those two frames, not the whole preview.
+  const [selectionStore] = useState(() => createSelectionStore(selectedSection));
+  useLayoutEffect(() => { selectionStore.set(selectedSection); }, [selectionStore, selectedSection]);
   const previewEditRef = useRef(previewEditHandlers);
   useEffect(() => { previewEditRef.current = previewEditHandlers; });
   const previewEditing = React.useMemo<PreviewEditing | undefined>(() => previewEditingOn ? {
-    selectedKey: selectedSection,
+    selectedKey: null,
+    selection: selectionStore,
     activeSections,
     onSelect: (k) => previewEditRef.current.onSelect(k),
     onEdit: (k, o) => previewEditRef.current.onEdit(k, o),
@@ -812,7 +824,7 @@ function ShowroomCreate({
     lockedLists,
     // Phones drag in the Sections list only; the preview keeps its arrows (Step 4, choice 2).
     onReorder: sectionDragOn && layout !== "phone" ? (k, b) => previewEditRef.current.onReorder(k, b) : undefined,
-  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectedSection, activeSections]);
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectionStore, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";
@@ -1242,7 +1254,7 @@ function ShowroomCreate({
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
-        <BuilderForm activeSections={activeSections} formData={formData} onChange={updateField} sampleText={sampleTextMarks} onListChange={setListField} />
+        <BuilderForm activeSections={activeSections} formData={formData} onChange={onFormChange} sampleText={sampleTextMarks} onListChange={onFormListChange} />
       </div>
     </div>
   );
@@ -1299,7 +1311,7 @@ function ShowroomCreate({
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
-        <BuilderForm activeSections={[editKey]} formData={formData} onChange={updateField} sampleText={sampleTextMarks} onListChange={setListField} />
+        <BuilderForm activeSections={[editKey]} formData={formData} onChange={onFormChange} sampleText={sampleTextMarks} onListChange={onFormListChange} />
       </div>
     </div>
   ) : null;
